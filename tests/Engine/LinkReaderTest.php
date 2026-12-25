@@ -7,8 +7,8 @@ namespace Tests\Engine;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\LinkReader;
 use App\Engine\Records\RecordReference;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Models\Task;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
@@ -16,6 +16,8 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(LinkReader::class)]
 final class LinkReaderTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     private const string TASK_ID = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
     private const string DIFFERENT_TASK_ID = '01JCCCCCCCCCCCCCCCCCCCCCCC';
@@ -45,12 +47,11 @@ final class LinkReaderTest extends EngineTestCase
 
     public function test_the_records_of_one_class_linked_to_a_record_are_found_at_either_end(): void
     {
-        $inboxes = $this->domain(InboxesApi::class);
         $members = [$this->actor()];
 
         $chats = [
-            $inboxes->create(label: 'First', members: $members)->id,
-            $inboxes->create(label: 'Second', members: $members)->id,
+            $this->openInbox('First', $members)->id,
+            $this->openInbox('Second', $members)->id,
         ];
 
         $task = new RecordReference('task', self::TASK_ID);

@@ -352,7 +352,7 @@ readonly news: BookPageNewsData | null,
 readonly nextNewHref: string | null,
 readonly readHref: string,
 readonly href: string,
-readonly commentsHref: string,
+readonly commentsHref: string | null,
 readonly historyHref: string,
 readonly editHref: string,
 };

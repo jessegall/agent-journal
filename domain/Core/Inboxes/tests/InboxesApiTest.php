@@ -12,6 +12,7 @@ use Domain\Core\Inboxes\Contracts\InboxMemberContract;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\Tests;
@@ -21,6 +22,7 @@ use Tests\Support\EngineTestCase;
 final class InboxesApiTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     /**
      * The queries of one message in a chat of a user alone, with everything that listens to it.
@@ -41,7 +43,7 @@ final class InboxesApiTest extends EngineTestCase
     {
         $inboxes = $this->domain(InboxesApi::class);
         $members = [$this->actor(), $this->agentActor()];
-        $inboxId = $inboxes->create('Talk', $members)->id;
+        $inboxId = $this->openInbox('Talk', $members)->id;
 
         $this->assertEqualsCanonicalizing(
             array_map(static fn (Actor $member): string => $member->actorId(), $members),
@@ -79,7 +81,7 @@ final class InboxesApiTest extends EngineTestCase
         Queue::fake();
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inboxId = $inboxes->create(label: 'Talk', members: [$this->actor()])->id;
+        $inboxId = $this->openInbox('Talk', [$this->actor()])->id;
         $message = $inboxes->send($inboxId, 'Good morning to you');
 
         $queries = $this->queriesOf(fn () => $this->app->call([new MentionLinker($inboxId, $message->id), 'handle']));
@@ -93,7 +95,7 @@ final class InboxesApiTest extends EngineTestCase
     private function assertQueriesOfSend(int $expected, Actor ...$members): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $inboxId = $inboxes->create(label: 'Talk', members: array_values($members))->id;
+        $inboxId = $this->openInbox('Talk', array_values($members))->id;
 
         $inboxes->send($inboxId, 'Good morning');
 

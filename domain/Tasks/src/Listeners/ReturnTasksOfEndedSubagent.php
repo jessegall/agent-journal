@@ -7,6 +7,7 @@ namespace Domain\Tasks\Listeners;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\ClosedWorkActorIds;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Tasks\Commands\ReturnTasks\ReturnTasksCommand;
 use Domain\Tasks\Models\Task;
@@ -16,7 +17,11 @@ use Domain\Tasks\Models\Task;
  */
 final readonly class ReturnTasksOfEndedSubagent
 {
-    public function __construct(private AgentsApi $agents, private CommandBus $commands) {}
+    public function __construct(
+        private AgentsApi $agents,
+        private ClosedWorkActorIds $closedWork,
+        private CommandBus $commands,
+    ) {}
 
     /**
      * Looks only at the agent whose run ended; nothing for one that goes on in a later run.
@@ -39,6 +44,6 @@ final readonly class ReturnTasksOfEndedSubagent
     {
         return Task::query()->heldBy($actorId)->notEnded()->exists()
             && $this->agents->exists(AgentFilters::nativeGiversOf($actorId))
-            && $this->agents->isWorkOver($actorId);
+            && $this->agents->findMany(AgentFilters::forActors($actorId), $this->closedWork) !== [];
     }
 }

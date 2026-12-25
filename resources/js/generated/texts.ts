@@ -9,6 +9,7 @@ export const texts = {
     "agents.frontend.account_connected.line": "Available to agents",
     "agents.frontend.account_connected.name_hint": "To tell accounts apart",
     "agents.frontend.account_connected.title": ":provider is connected",
+    "agents.frontend.account_login.not_started": "The journal did not answer, so nothing was started.",
     "agents.frontend.account_login.open_again": "Reopen sign-in page",
     "agents.frontend.account_name.label": "Name",
     "agents.frontend.starts.hide_output": "Hide the output",

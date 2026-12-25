@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Routes;
 use Domain\Chat\Http\Controllers\ChatReactionController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -14,11 +15,13 @@ use Tests\Support\EngineTestCase;
 #[Tests(ChatReactionController::class)]
 final class ChatReactionControllerTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_reaction_shows_under_its_message_and_taking_it_back_removes_it(): void
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
         $message = $inboxes->send($chat->id, 'Hello');
         $address = "/chats/{$chat->id}/messages/{$message->id}/reactions";
         $reaction = ['reaction' => Reaction::Party->value];

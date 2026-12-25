@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Pages;
 use Domain\Chat\Enums\ChatTabStatus;
 use Domain\Chat\Http\Resolvers\ChatSwitcherResolver;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -16,16 +16,16 @@ use Tests\Support\EngineTestCase;
 final class ChatSwitcherResolverTest extends EngineTestCase
 {
     use SeedsDockItems;
+    use SeedsInbox;
 
     public function test_the_list_holds_the_chat_that_needs_you_first_then_the_open_and_the_recent_chats(): void
     {
-        $inboxes = $this->domain(InboxesApi::class);
         $viewer = $this->actor();
-        $open = $inboxes->create(label: 'Open one', members: [$viewer]);
+        $open = $this->openInbox('Open one', [$viewer]);
 
         $this->travel(1)->seconds();
 
-        $waiting = $inboxes->create(label: 'Waiting one', members: [$viewer]);
+        $waiting = $this->openInbox('Waiting one', [$viewer]);
 
         $this->workInRun($viewer, $waiting->id);
 
@@ -48,11 +48,10 @@ final class ChatSwitcherResolverTest extends EngineTestCase
 
     public function test_the_words_typed_list_the_chats_whose_name_holds_them(): void
     {
-        $inboxes = $this->domain(InboxesApi::class);
         $viewer = $this->actor();
-        $open = $inboxes->create(label: 'Garden notes', members: [$viewer]);
+        $open = $this->openInbox('Garden notes', [$viewer]);
 
-        $inboxes->create(label: 'Mail four', members: [$viewer]);
+        $this->openInbox('Mail four', [$viewer]);
 
         $this->get("/chats/{$open->id}?find=garden")->assertInertia(fn (AssertableInertia $page) => $page
             ->reloadOnly('chatSwitcher', fn (AssertableInertia $reload) => $reload

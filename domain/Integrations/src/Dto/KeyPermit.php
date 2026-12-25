@@ -1,0 +1,68 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Dto;
+
+use App\Engine\Data\JournalDto;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Domain\Integrations\Exceptions\IntegrationAccountRefused;
+use Domain\Integrations\Models\IntegrationAccount;
+
+/**
+ * Lets whoever holds it open the key of one account, and send it to the servers of that account's service alone.
+ */
+final class KeyPermit extends JournalDto
+{
+    /**
+     * @param  string  $accountId
+     * @param  Option<string>  $reference  where the key is sealed; none for a service that takes no key
+     * @param  string  $owner  who the key was sealed for
+     * @param  list<string>  $hosts  the servers the key may go to
+     */
+    private function __construct(
+        public readonly string $accountId,
+        public readonly Option $reference,
+        public readonly string $owner,
+        public readonly array $hosts,
+    ) {}
+
+    /**
+     * A permit for the key the account keeps.
+     */
+    public static function of(IntegrationAccount $account): self
+    {
+        return new self($account->id, $account->keyReference(), $account->secretOwner(), $account->keyHosts());
+    }
+
+    /**
+     * A permit for a key the account does not keep yet, to try it at its service.
+     */
+    public static function toTry(IntegrationAccount $account, string $reference): self
+    {
+        return new self($account->id, new Some($reference), $account->secretOwner(), $account->keyHosts());
+    }
+
+    /**
+     * The same permit for the key the account keeps by now; refused for another account.
+     */
+    public function renewedFor(IntegrationAccount $account): self
+    {
+        throw_if($account->id !== $this->accountId, IntegrationAccountRefused::unavailable());
+
+        return clone ($this, ['reference' => $account->keyReference()]);
+    }
+
+    /**
+     * Where the key is sealed that goes to the server; refused for a server of another service, and without a key.
+     */
+    public function referenceFor(string $host): string
+    {
+        $refusal = IntegrationAccountRefused::unavailable();
+
+        throw_unless(in_array($host, $this->hosts, true), $refusal);
+
+        return $this->reference->getOrThrow($refusal);
+    }
+}

@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountLimitsData, MenuReferenceData, ReaderSettingData, PageActionData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, Icon, IconStatus, RecordReaderData, PagePanelData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, StartStep, DriverRunToolCall, DriverRunFileChangeResource, ToolType } from '../core';
+import { DriverMarkData, AccountLimitsData, MenuReferenceData, ReaderSettingData, PageActionData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, Icon, IconStatus, RecordReaderData, PagePanelData, MenuData, ReaderFieldData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, StartStep, ToolType } from '../core';
 export type AccountAgentData = {
 readonly name: string,
 readonly href: string,
@@ -484,10 +484,6 @@ export type StartedConversationData = {
 readonly agentActorId: string,
 readonly inbox: undefined,
 };
-export type SubagentActivity = {
-readonly toolCalls: DriverRunToolCall[],
-readonly fileChanges: DriverRunFileChangeResource[],
-};
 export type SubagentMessageContent = {
 readonly agentId: string,
 readonly type: SubagentMessageType,
@@ -525,7 +521,7 @@ readonly waitingFor: SubagentWait | null,
 export type SubagentStanding = {
 readonly agentId: string,
 readonly status: SubagentStatus,
-readonly facts: any[],
+readonly digest: string,
 readonly progress: SubagentProgress | null,
 };
 export type SubagentStartOptions = {
@@ -557,10 +553,6 @@ export type TextNotice = {
 readonly agentActorId: string,
 readonly inboxId: string,
 readonly notice: string,
-};
-export type TurnDeliveryAddress = {
-readonly id: string,
-readonly version: number,
 };
 export type TurnDeliveryResource = {
 readonly id: string,

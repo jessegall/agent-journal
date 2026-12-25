@@ -6,7 +6,6 @@ namespace Domain\Chat\Tests\Support;
 
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Support\ChatTabReader;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\CountsDatabaseQueries;
@@ -22,9 +21,8 @@ final class ChatTabReaderTest extends EngineTestCase
     {
         $viewer = $this->actor();
         $writer = $this->newActor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $open = $inboxes->create(label: 'Open', members: [$viewer, $writer]);
-        $beside = $inboxes->create(label: 'Beside', members: [$viewer, $writer]);
+        $open = $this->openInbox('Open', [$viewer, $writer]);
+        $beside = $this->openInbox('Beside', [$viewer, $writer]);
 
         $this->fillInbox($open->id, $writer, 5);
         $this->fillInbox($beside->id, $writer, 2);

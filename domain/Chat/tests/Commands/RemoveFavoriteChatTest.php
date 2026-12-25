@@ -12,17 +12,19 @@ use Domain\Chat\Exceptions\ChatPreferenceRefused;
 use Domain\Chat\Models\ChatPreference;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(RemoveFavoriteChatCommand::class)]
 final class RemoveFavoriteChatTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_member_takes_the_inbox_off_its_favorites_once(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
 
         $this->dispatch(new AddFavoriteChatCommand($chat->id));
 
@@ -37,7 +39,7 @@ final class RemoveFavoriteChatTest extends EngineTestCase
 
     public function test_an_actor_outside_the_chat_is_refused(): void
     {
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
+        $chat = $this->openInbox('Talk', [$this->actor()]);
         $stranger = $this->newActor();
 
         $this->expectException(ChatPreferenceRefused::class);
@@ -48,7 +50,7 @@ final class RemoveFavoriteChatTest extends EngineTestCase
     public function test_removing_a_favorite_keeps_its_pin(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
 
         $this->dispatch(new PinChatCommand($chat->id));
         $this->dispatch(new AddFavoriteChatCommand($chat->id));
@@ -65,7 +67,7 @@ final class RemoveFavoriteChatTest extends EngineTestCase
         $actor = $this->actor();
         $other = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$actor, $other]);
+        $chat = $this->openInbox('Talk', [$actor, $other]);
 
         $this->dispatch(new AddFavoriteChatCommand($chat->id));
         $this->asActor($other, fn () => $this->dispatch(new PinChatCommand($chat->id)));

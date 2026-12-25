@@ -6,7 +6,7 @@ namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Mcp\JournalServer;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Data\ServiceDraftData;
@@ -24,6 +24,7 @@ use Tests\Support\EngineTestCase;
  */
 trait SeedsProposals
 {
+    use SeedsInbox;
     use SeedsServices;
 
     protected Actor $user;
@@ -42,8 +43,7 @@ trait SeedsProposals
         $this->user = $this->actor();
         $this->agent = $this->newActor();
 
-        $this->chatId = $this->domain(InboxesApi::class)
-            ->create(label: 'Weather', members: [$this->user, $this->agent])
+        $this->chatId = $this->openInbox('Weather', [$this->user, $this->agent])
             ->id;
     }
 

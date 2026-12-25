@@ -12,7 +12,7 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -20,12 +20,13 @@ use Tests\Support\EngineTestCase;
 final class UpdateChatAgentControllerTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     public function test_the_agent_goes_on_with_the_chosen_account_model_and_effort(): void
     {
         $user = $this->actor();
         $agent = $this->agentOn($this->codexAccount('First'));
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
+        $chat = $this->openInbox('Talk', [$user, $agent]);
         $second = $this->codexAccount('Second');
 
         $this->post(route('chats.agent.update', $chat->id), [
@@ -48,9 +49,8 @@ final class UpdateChatAgentControllerTest extends EngineTestCase
         $data = CreateAgentData::new(driver: TerminalDriver::class, model: 'gpt-6-luna', effort: 'low');
         $terminalAgent = $this->dispatch(new CreateAgentCommand($accountId, $data));
         $agent = $this->agentOn($accountId);
-        $inboxes = $this->domain(InboxesApi::class);
-        $terminalChat = $inboxes->create(label: 'Terminal', members: [$user, $terminalAgent]);
-        $chat = $inboxes->create(label: 'Talk', members: [$user, $agent]);
+        $terminalChat = $this->openInbox('Terminal', [$user, $terminalAgent]);
+        $chat = $this->openInbox('Talk', [$user, $agent]);
 
         $choices = [
             'account' => $accountId,

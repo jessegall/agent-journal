@@ -9,8 +9,8 @@ use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Data\ReplyToChatMarkData;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Questions\Models\Question;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -20,6 +20,7 @@ final class ReplyToChatMarkTest extends EngineTestCase
 {
     use ResolvesMessages;
     use SeedsChatQuestions;
+    use SeedsInbox;
 
     public function test_the_reply_is_written_once_and_kept_on_the_mark(): void
     {
@@ -44,7 +45,7 @@ final class ReplyToChatMarkTest extends EngineTestCase
         $actor = $this->actor();
         $this->chatOf($actor);
         $question = $this->question();
-        $other = $this->domain(InboxesApi::class)->create('Elsewhere', $actor);
+        $other = $this->openInbox('Elsewhere', $actor);
         $record = RecordReference::to(Question::class, $question->id);
         $data = ReplyToChatMarkData::new('Postgres');
 

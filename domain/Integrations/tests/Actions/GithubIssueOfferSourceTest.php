@@ -17,6 +17,7 @@ use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Integrations\Models\IntegrationChange;
+use Domain\Integrations\Support\ChatAccess;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -54,6 +55,8 @@ final class GithubIssueOfferSourceTest extends EngineTestCase
         $this->owner = $this->actor();
         $this->agent = $this->agentActor();
         $this->chatId = $this->domain(InboxesApi::class)->createFor($this->owner, 'Work', [$this->owner, $this->agent])->id;
+
+        $this->workInRun($this->agent, $this->chatId);
     }
 
     public function test_an_issue_waits_for_the_owner_and_goes_out_with_the_account_of_the_chat(): void
@@ -71,7 +74,8 @@ final class GithubIssueOfferSourceTest extends EngineTestCase
             'body' => 'The exact text.',
         ]);
 
-        $output = $this->app->make(ActionSender::class)->send($offer, $request, static function (): void {});
+        $permit = $this->app->make(ChatAccess::class)->permitToCall($this->agent->actorId(), $offer);
+        $output = $this->app->make(ActionSender::class)->send($offer, $permit, $request, static function (): void {});
 
         $this->assertSame('{"number":12}', $output->text);
 

@@ -15,6 +15,7 @@ use Domain\Chat\Tests\Support\SeedsChatPins;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\CommandTest;
@@ -26,6 +27,7 @@ final class CreateChatPinTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsChatPins;
     use SeedsDockItems;
+    use SeedsInbox;
 
     public function test_the_same_pinned_again_gets_the_new_words_and_goes_first(): void
     {
@@ -93,7 +95,7 @@ final class CreateChatPinTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent])->id;
+        $chatId = $this->openInbox('Talk', [$user, $agent])->id;
 
         $this->pin($chatId, 'https://example.com/mine');
 

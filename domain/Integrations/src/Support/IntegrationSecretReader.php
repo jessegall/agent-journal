@@ -7,6 +7,7 @@ namespace Domain\Integrations\Support;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
+use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 
 /**
@@ -18,12 +19,14 @@ final readonly class IntegrationSecretReader
     public function __construct(private SecretStorage $secrets) {}
 
     /**
-     * The token sealed under the reference for its owner.
+     * The token the permit is for, to send to the server.
      */
-    public function open(string $reference, string $owner): string
+    public function open(KeyPermit $permit, string $host): string
     {
+        $reference = $permit->referenceFor($host);
+
         try {
-            return $this->secrets->open($reference, $owner);
+            return $this->secrets->open($reference, $permit->owner);
         } catch (SecretUnreadable $unreadable) {
             throw IntegrationAccountRefused::reconnect($unreadable);
         } catch (SecretServiceUnreachable $unreachable) {

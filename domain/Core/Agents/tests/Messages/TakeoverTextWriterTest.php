@@ -11,6 +11,7 @@ use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -19,6 +20,7 @@ use Tests\Support\EngineTestCase;
 final class TakeoverTextWriterTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
     use SeedsOutsiders;
 
     public function test_what_an_agent_missed_names_each_writer_and_quotes_who_is_outside(): void
@@ -68,7 +70,7 @@ final class TakeoverTextWriterTest extends EngineTestCase
         $agent = $this->agentActor();
         $user = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inboxId = $inboxes->create(label: 'Talk', members: [$user, $agent])->id;
+        $inboxId = $this->openInbox('Talk', [$user, $agent])->id;
         $versions = [];
 
         foreach (['First', 'Second', 'Third'] as $word) {

@@ -7,7 +7,7 @@ namespace Domain\Plans\Tests\Pages;
 use App\Engine\Records\RecordReference;
 use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Contracts\ChatApi;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Data\CreatePlanData;
@@ -22,6 +22,8 @@ use Tests\Support\EngineTestCase;
 #[PageTest(ChatPlansPage::class)]
 final class ChatPlansPageTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_tab_lists_the_docked_plans_each_opening_in_the_panel(): void
     {
         [$chatId, $recordId] = $this->dockedChat();
@@ -54,7 +56,7 @@ final class ChatPlansPageTest extends EngineTestCase
 
     public function test_the_tab_is_empty_for_a_chat_without_docked_plans(): void
     {
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
+        $chatId = $this->openInbox('Talk', [$this->actor()])->id;
 
         $this->get(route('chats.plans', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items.items', 0));
@@ -68,7 +70,7 @@ final class ChatPlansPageTest extends EngineTestCase
     private function dockedChat(): array
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+        $chatId = $this->openInbox('Talk', [$user])->id;
 
         $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Roadmap', brief: 'All of it.')));
 

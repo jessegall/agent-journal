@@ -7,17 +7,19 @@ namespace Domain\Chat\Tests\Commands;
 use Domain\Chat\Commands\MarkSubagentMessage\MarkSubagentMessageCommand;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Events\ChatMarkCreated;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(MarkSubagentMessageCommand::class)]
 final class MarkSubagentMessageTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_mark_of_the_message_comes_into_the_chat(): void
     {
         $actor = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor])->id;
+        $chatId = $this->openInbox('Talk', [$actor])->id;
 
         $this->recordEvents();
 

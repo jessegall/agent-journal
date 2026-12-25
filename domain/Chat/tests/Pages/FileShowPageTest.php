@@ -8,9 +8,9 @@ use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Http\Pages\FileShowPage;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\Data\CreateUploadData;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
@@ -20,6 +20,8 @@ use Tests\Support\EngineTestCase;
 #[PageTest(FileShowPage::class)]
 final class FileShowPageTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_markdown_file_shows_beside_the_grid_with_its_facts_its_actions_and_its_page(): void
     {
         Storage::fake('uploads');
@@ -147,8 +149,7 @@ final class FileShowPageTest extends EngineTestCase
         $this->actor();
 
         $stranger = $this->newActor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $elsewhere = $inboxes->create(label: 'Other', members: [$stranger]);
+        $elsewhere = $this->openInbox('Other', [$stranger]);
         $shared = UploadedFile::fake()->create('shared.txt', 1);
 
         $upload = $this->asActor(
@@ -167,7 +168,7 @@ final class FileShowPageTest extends EngineTestCase
     {
         $viewer = $this->actor();
 
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$viewer]);
+        return $this->openInbox('Talk', [$viewer]);
     }
 
     /**

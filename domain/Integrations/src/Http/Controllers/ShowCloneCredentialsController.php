@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Controllers;
 use Domain\Integrations\Http\Requests\IntegrationImportCredentialsRequest;
 use Domain\Integrations\Http\Support\RepositoryLoginResponder;
 use Domain\Integrations\Models\RepositoryImport;
+use Domain\Integrations\Support\WorkAccess;
 use Illuminate\Http\Response;
 
 /**
@@ -14,7 +15,7 @@ use Illuminate\Http\Response;
  */
 final readonly class ShowCloneCredentialsController
 {
-    public function __construct(private RepositoryLoginResponder $logins) {}
+    public function __construct(private RepositoryLoginResponder $logins, private WorkAccess $access) {}
 
     /**
      * The username and password lines Git reads; not found for any other token, repository or an import that ended.
@@ -28,6 +29,6 @@ final readonly class ShowCloneCredentialsController
 
         abort_unless($request->isFor($import->repository), 404);
 
-        return $this->logins->loginOf($import->account);
+        return $this->logins->loginOf($this->access->permitForImport($import));
     }
 }

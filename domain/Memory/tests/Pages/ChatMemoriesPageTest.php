@@ -6,7 +6,7 @@ namespace Domain\Memory\Tests\Pages;
 
 use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
@@ -23,12 +23,13 @@ use Tests\Support\EngineTestCase;
 final class ChatMemoriesPageTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     public function test_the_tab_lists_the_memories_of_the_agents_in_the_chat_each_opening_beside_it(): void
     {
         $viewer = $this->actor();
         $agent = $this->agentActor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$viewer, $agent])->id;
+        $chatId = $this->openInbox('Talk', [$viewer, $agent])->id;
 
         $this->asActor($agent, fn () => $this->remember('Light', 2));
         $this->asActor($agent, fn () => $this->remember('Heavy', 8));
@@ -58,7 +59,7 @@ final class ChatMemoriesPageTest extends EngineTestCase
         $first = $this->actor();
         $agent = $this->agentActor();
         $second = $this->newActor();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$first, $agent, $second]);
+        $inbox = $this->openInbox('Talk', [$first, $agent, $second]);
 
         $this->asActor($agent, fn () => $this->remember('Heavy', 8));
         $this->actingAs($second);
@@ -73,7 +74,7 @@ final class ChatMemoriesPageTest extends EngineTestCase
     {
         $viewer = $this->actor();
         $agent = $this->agentActor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$viewer, $agent])->id;
+        $chatId = $this->openInbox('Talk', [$viewer, $agent])->id;
 
         $this->asActor($agent, fn () => $this->remember('Heavy', 8));
         $this->asActor($agent, fn () => $this->remember('For good', 2));

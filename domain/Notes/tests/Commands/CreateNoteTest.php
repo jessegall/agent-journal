@@ -7,7 +7,7 @@ namespace Domain\Notes\Tests\Commands;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Notes\Commands\CreateNote\CreateNoteCommand;
 use Domain\Notes\Data\CreateNoteData;
 use Domain\Notes\Exceptions\NoteRefused;
@@ -19,6 +19,7 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(CreateNoteCommand::class)]
 final class CreateNoteTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsNotes;
     use SeedsToolCalls;
 
@@ -72,7 +73,7 @@ final class CreateNoteTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->newActor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent])->id;
+        $chatId = $this->openInbox('Talk', [$user, $agent])->id;
         $project = $this->project();
 
         $this->enterChatRun($this->startChatRun($agent, $chatId));

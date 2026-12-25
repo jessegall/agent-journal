@@ -17,12 +17,15 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(RecordTurnDeliveryCommand::class)]
 final class RecordTurnDeliveryTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     /**
      * The inbox the messages were sent to, once it is made.
      */
@@ -214,6 +217,6 @@ final class RecordTurnDeliveryTest extends EngineTestCase
      */
     private function inboxId(): string
     {
-        return $this->inboxId ??= $this->domain(InboxesApi::class)->create('Deliveries')->id;
+        return $this->inboxId ??= $this->openInbox('Deliveries')->id;
     }
 }

@@ -44,6 +44,7 @@ use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -57,6 +58,7 @@ final class AgentsRootStateTest extends EngineTestCase
     use MovesCommandsToBackground;
     use RecordsNativeChildren;
     use SeedsAccounts;
+    use SeedsInbox;
 
     public function test_an_agent_starts_with_its_shell_line_messages_and_published_text_states(): void
     {
@@ -176,7 +178,7 @@ final class AgentsRootStateTest extends EngineTestCase
     public function test_a_choice_made_in_the_journal_waits_while_the_terminal_still_runs_on_the_one_before(): void
     {
         $agent = $this->terminalAgent();
-        $inboxId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$agent])->id;
+        $inboxId = $this->openInbox('Talk', [$agent])->id;
 
         $used = UsedChoiceData::ofAgent($agent);
         $this->dispatch(new RecordUsedChoiceCommand($agent->id, $used, $inboxId));
@@ -445,7 +447,7 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $agent = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $inbox = $this->openInbox('Talk', [$this->actor(), $agent]);
         $question = $inboxes->send($inbox->id, 'Ready?');
 
         $origin = $this->workInRun($agent, $inbox->id)->origin();

@@ -70,6 +70,14 @@ final readonly class GithubClient
     ) {}
 
     /**
+     * The server the requests go to.
+     */
+    public function host(): string
+    {
+        return $this->github()->host;
+    }
+
+    /**
      * Whether the repository is private and the token reads it.
      */
     public function canReadPrivate(#[SensitiveParameter] string $token, string $repository): bool

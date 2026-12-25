@@ -22,6 +22,7 @@ use Domain\Integrations\Enums\CallOutcome;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Exceptions\IntegrationChangeRefused;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\ChatAccess;
 use Domain\Integrations\Support\InstallationAddress;
 use Generator;
 
@@ -35,6 +36,7 @@ final readonly class CallIntegrationActionHandler extends CommandHandler
         private OfferedActionReader $offers,
         private ActionRequestBuilder $requests,
         private ActionSender $sender,
+        private ChatAccess $access,
         private CommandBus $commands,
         private CurrentInbox $inbox,
         private InstallationAddress $address,
@@ -64,6 +66,7 @@ final readonly class CallIntegrationActionHandler extends CommandHandler
         try {
             $output = $this->sender->send(
                 $offer,
+                $this->access->permitToCall($actor->actorId(), $offer),
                 $request,
                 fn (): OfferedAction => $this->offers->get($actor->actorId(), $reference),
             );

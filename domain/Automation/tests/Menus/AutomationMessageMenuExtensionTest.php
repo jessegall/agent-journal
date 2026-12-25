@@ -16,17 +16,20 @@ use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(AutomationMessageMenuExtension::class)]
 final class AutomationMessageMenuExtensionTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_writer_can_draft_from_words_of_a_message_without_its_quote(): void
     {
         $writer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$writer]);
+        $chat = $this->openInbox('Talk', [$writer]);
         $message = $inboxes->send($chat->id, "> Quoted message\n\nBlocked again");
 
         $groups = array_column($this->open($message->id, $writer)->get()->toArray()['groups'], 'items', 'key');

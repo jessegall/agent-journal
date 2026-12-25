@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Tests\Commands;
 
+use Domain\Automation\AutomationFilters;
 use Domain\Automation\Commands\RunAutomationDraft\RunAutomationDraftCommand;
+use Domain\Automation\Contracts\AutomationApi;
 use Domain\Automation\Data\DraftRunData;
 use Domain\Automation\Data\RunNowData;
 use Domain\Automation\Enums\AutomationStatus;
@@ -44,6 +46,12 @@ final class RunAutomationDraftTest extends EngineTestCase
         $this->assertSame(AutomationStatus::Draft, $trial->status);
         $this->assertTrue($trial->next_at->isEmpty());
         $this->assertSame(0, Automation::offeredQuery()->count());
+
+        $automations = $this->domain(AutomationApi::class);
+        $runId = AutomationRun::query()->sole()->id;
+
+        $this->assertTrue($automations->findById($trial->id)->isEmpty());
+        $this->assertTrue($automations->exists(AutomationFilters::behindRuns([$runId])));
     }
 
     public function test_a_try_does_not_use_the_one_run_of_the_automation_it_becomes(): void

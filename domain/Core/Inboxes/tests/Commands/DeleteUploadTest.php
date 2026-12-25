@@ -7,10 +7,10 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Events\UploadDeleted;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -21,12 +21,14 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(DeleteUploadCommand::class)]
 final class DeleteUploadTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_member_deletes_a_file_with_its_stored_copy(): void
     {
         Storage::fake('uploads');
 
         $member = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$member]);
+        $inbox = $this->openInbox('Team', [$member]);
 
         $upload = $this->dispatch(
             new CreateUploadCommand(
@@ -51,7 +53,7 @@ final class DeleteUploadTest extends EngineTestCase
     {
         Storage::fake('uploads');
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$this->actor()]);
+        $inbox = $this->openInbox('Team', [$this->actor()]);
         $data = CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2));
         $upload = $this->dispatch(new CreateUploadCommand($inbox->id, $data));
         $stored = Inbox::query()->findOrFail($inbox->id)->getUpload($upload->id)->stored_path;
@@ -72,7 +74,7 @@ final class DeleteUploadTest extends EngineTestCase
     {
         Storage::fake('uploads');
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$this->actor()]);
+        $inbox = $this->openInbox('Team', [$this->actor()]);
         $data = CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2));
         $this->dispatch(new CreateUploadCommand($inbox->id, $data));
 
@@ -87,7 +89,7 @@ final class DeleteUploadTest extends EngineTestCase
     {
         Storage::fake('uploads');
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$this->actor()]);
+        $inbox = $this->openInbox('Team', [$this->actor()]);
         $this->dispatch(
             new CreateUploadCommand($inbox->id, CreateUploadData::new(UploadedFile::fake()->create('notes.txt', 2))),
         );

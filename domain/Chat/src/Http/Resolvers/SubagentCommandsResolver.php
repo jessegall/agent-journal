@@ -10,7 +10,9 @@ use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Data\TerminalOutputData;
 use Domain\Chat\Http\Requests\ChatSubagentRequest;
 use Domain\Chat\Support\SubagentActivityReader;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\SubagentToolCalls;
 use Override;
 
 /**
@@ -23,6 +25,7 @@ final readonly class SubagentCommandsResolver implements PageResolver
     public function __construct(
         private ChatSubagentRequest $request,
         private AgentsApi $agents,
+        private SubagentToolCalls $toolCalls,
         private SubagentActivityReader $activities,
     ) {}
 
@@ -54,6 +57,8 @@ final readonly class SubagentCommandsResolver implements PageResolver
      */
     private function calls(): array
     {
-        return $this->agents->subagentActivityOf($this->request->record()->id)->toolCalls;
+        $filters = AgentFilters::all()->only($this->request->record()->id);
+
+        return $this->agents->findMany($filters, $this->toolCalls)->sole();
     }
 }

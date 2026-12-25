@@ -9,7 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Skills\Events\SkillRead;
 use Domain\Skills\Listeners\ReadLoadedSkill;
 use Domain\Skills\Tests\Support\SeedsSkills;
@@ -21,6 +21,7 @@ use Tests\Support\EngineTestCase;
 #[ListenerTest(ReadLoadedSkill::class)]
 final class ReadLoadedSkillTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsSkills;
     use SeedsToolCalls;
 
@@ -44,7 +45,7 @@ final class ReadLoadedSkillTest extends EngineTestCase
         parent::setUp();
 
         $this->agent = $this->actor();
-        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->agent])->id;
+        $this->chatId = $this->openInbox('Talk', [$this->agent])->id;
 
         Event::listen(SkillRead::class, function (SkillRead $read): void {
             $this->reads[] = [$read->skillId, $read->readerId];

@@ -48,6 +48,7 @@ use Override;
  * @property ClearableOption<string> $token_digest
  * @property ClearableOption<string> $note
  * @property ClearableOption<string> $fill_operation_id
+ * @property list<string> $work_subjects
  * @property-read IntegrationAccount $account
  * @property-read Project|null $project
  *
@@ -88,6 +89,15 @@ final class RepositoryImport extends RootModel
     ];
 
     /**
+     * What the import works for is internal to the domain.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['work_subjects'];
+
+    /**
+     * @column work_subjects list<string>
+     *
      * @return array<string, mixed>
      */
     #[Override]
@@ -98,6 +108,7 @@ final class RepositoryImport extends RootModel
             'project_id' => ClearableOption::class,
             'token_digest' => ClearableOption::class,
             'fill_operation_id' => ClearableOption::class,
+            'work_subjects' => 'array',
             'note' => ClearableOption::class,
         ];
     }
@@ -160,6 +171,23 @@ final class RepositoryImport extends RootModel
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Keeps what the turn counted for that started it, so the import goes on only while its chats allow the account;
+     * nothing for a user, who works in no turn.
+     *
+     * @param  list<string>  $subjects
+     */
+    public function keepWork(array $subjects): void
+    {
+        if ($subjects === []) {
+            return;
+        }
+
+        $this->work_subjects = $subjects;
+
+        $this->save();
+    }
 
     /**
      * Marks the import cloned or failed; its attempt's token stops working.

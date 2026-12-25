@@ -21,6 +21,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(OutsiderPlaces::class)]
 final class OutsiderPlacesTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsOutsiders;
 
     public function test_someone_of_another_journal_is_in_no_chat_but_the_shared_one(): void
@@ -29,7 +30,7 @@ final class OutsiderPlacesTest extends EngineTestCase
         $outsider = $this->outsider();
         $inboxes = $this->domain(InboxesApi::class);
         $shared = $this->sharedInbox($outsider, $user);
-        $other = $inboxes->create('Other', $user);
+        $other = $this->openInbox('Other', $user);
 
         $this->assertContains(
             $outsider->actorId(),
@@ -37,7 +38,7 @@ final class OutsiderPlacesTest extends EngineTestCase
         );
 
         $this->assertRefused(static fn () => $inboxes->addMember($other->id, $outsider->actorId()));
-        $this->assertRefused(static fn () => $inboxes->create('New', $user, $outsider));
+        $this->assertRefused(fn () => $this->openInbox('New', $user, $outsider));
     }
 
     public function test_a_message_to_someone_of_another_journal_goes_to_the_shared_chat_or_nowhere(): void
@@ -57,7 +58,7 @@ final class OutsiderPlacesTest extends EngineTestCase
         $outsider = $this->outsider();
         $user = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $named = $inboxes->create('Harbour planning', $user);
+        $named = $this->openInbox('Harbour planning', $user);
         $shared = $this->sharedInbox($outsider, $user);
         $words = 'Look at the chat Harbour planning.';
 

@@ -9,17 +9,20 @@ use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxUnarchived;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(UnarchiveInboxCommand::class)]
 final class UnarchiveInboxTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_an_inbox_out_of_the_archive_is_active_and_open_again(): void
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$actor]);
+        $inbox = $this->openInbox('Talk', [$actor]);
 
         $inboxes->archive($inbox->id);
 

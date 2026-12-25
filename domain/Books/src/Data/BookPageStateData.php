@@ -35,7 +35,7 @@ final class BookPageStateData extends JournalData
      * @param  Option<string>  $nextNewHref
      * @param  string  $readHref  keeps that its viewer read it
      * @param  string  $href
-     * @param  string  $commentsHref
+     * @param  Option<string>  $commentsHref  none while the domain Comments is off
      * @param  string  $historyHref
      * @param  string  $editHref
      */
@@ -52,7 +52,7 @@ final class BookPageStateData extends JournalData
         public readonly Option $nextNewHref,
         public readonly string $readHref,
         public readonly string $href,
-        public readonly string $commentsHref,
+        public readonly Option $commentsHref,
         public readonly string $historyHref,
         public readonly string $editHref,
     ) {}

@@ -229,6 +229,11 @@ final readonly class DataResolver implements InjectsPropertyValue
      */
     private static function liveReadOfEvents(Closure $read, array $events, int|null $pauseMilliseconds): LiveProp
     {
+        // The events can all be of domains that are switched off, and then the page alone reads it.
+        if ($events === []) {
+            return self::liveReadOfNamedEvents($read, static fn (): array => []);
+        }
+
         return new LiveProp(
             static fn (): mixed => Option::plainValueOf($read()),
             $events,

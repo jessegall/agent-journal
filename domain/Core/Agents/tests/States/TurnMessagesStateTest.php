@@ -27,6 +27,7 @@ use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Override;
@@ -38,6 +39,7 @@ final class TurnMessagesStateTest extends EngineTestCase
 {
     use ResolvesMessages;
     use SeedsAccounts;
+    use SeedsInbox;
 
     private const string TEXT = 'Use the blue one.';
 
@@ -61,7 +63,7 @@ final class TurnMessagesStateTest extends EngineTestCase
 
         $this->agent = $this->agentActor();
 
-        $inbox = $this->inboxes()->create(label: 'Talk', members: [$user, $this->agent]);
+        $inbox = $this->openInbox('Talk', [$user, $this->agent]);
 
         $this->inboxId = $inbox->id;
     }

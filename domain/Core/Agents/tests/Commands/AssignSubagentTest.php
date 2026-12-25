@@ -16,7 +16,7 @@ use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -24,6 +24,7 @@ use Tests\Support\EngineTestCase;
 final class AssignSubagentTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     private const string SUBJECT = 'task:7';
 
@@ -123,8 +124,7 @@ final class AssignSubagentTest extends EngineTestCase
         string $work,
         string $request = 'routes',
     ): AgentAssignmentResource {
-        $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Routes', members: [$this->actor()]);
+        $inbox = $this->openInbox('Routes', [$this->actor()]);
 
         $data = AssignmentReceiptData::new(self::SUBJECT, hash('sha256', $request), hash('sha256', $work));
 

@@ -13,15 +13,18 @@ use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Http\Menus\Actions\OpenChatMenuActionData;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(ChatMenu::class)]
 final class ChatMenuTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_chat_offers_the_favorites_first_then_its_new_name_the_archive_and_delete_after_a_question(): void
     {
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
+        $chat = $this->openInbox('Talk', [$this->actor()]);
 
         [$open, $cards, $related, $tab, $delete] = $this->open($chat->id)->get()->toArray()['groups'];
 
@@ -71,7 +74,7 @@ final class ChatMenuTest extends EngineTestCase
 
     public function test_pin_a_link_pins_the_address_at_the_top_and_names_the_field_that_is_wrong(): void
     {
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
+        $chatId = $this->openInbox('Talk', [$this->actor()])->id;
         $forms = $this->open($chatId)->get()->forms;
         $form = array_find($forms, static fn ($one): bool => $one->title === __('chat.pin_form.label'));
 
@@ -87,7 +90,7 @@ final class ChatMenuTest extends EngineTestCase
     public function test_a_member_of_the_chat_of_another_is_offered_no_rename_and_no_delete(): void
     {
         $member = $this->newActor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Shared', members: [$this->actor(), $member]);
+        $chat = $this->openInbox('Shared', [$this->actor(), $member]);
 
         $this->current()->actAs($member);
 
@@ -102,7 +105,7 @@ final class ChatMenuTest extends EngineTestCase
     public function test_an_archived_chat_offers_to_come_back(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$this->actor()]);
+        $chat = $this->openInbox('Talk', [$this->actor()]);
 
         $inboxes->archive($chat->id);
 
@@ -113,9 +116,8 @@ final class ChatMenuTest extends EngineTestCase
 
     public function test_a_favorite_offers_to_be_taken_off_the_favorites(): void
     {
-        $inboxes = $this->domain(InboxesApi::class);
         $actor = $this->actor();
-        $chat = $inboxes->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
 
         $this->dispatch(new AddFavoriteChatCommand($chat->id));
 
@@ -128,9 +130,8 @@ final class ChatMenuTest extends EngineTestCase
 
     public function test_a_pinned_tab_offers_to_be_unpinned(): void
     {
-        $inboxes = $this->domain(InboxesApi::class);
         $actor = $this->actor();
-        $chat = $inboxes->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
 
         $this->dispatch(new PinChatCommand($chat->id));
 
@@ -145,7 +146,7 @@ final class ChatMenuTest extends EngineTestCase
     public function test_a_chat_that_is_gone_has_no_menu(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$this->actor()]);
+        $chat = $this->openInbox('Talk', [$this->actor()]);
 
         $inboxes->delete($chat->id);
 

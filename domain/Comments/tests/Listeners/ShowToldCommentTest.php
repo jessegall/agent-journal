@@ -12,7 +12,7 @@ use Domain\Comments\Commands\TellAgentsOfComments\TellAgentsOfCommentsCommand;
 use Domain\Comments\Listeners\ShowToldComment;
 use Domain\Comments\Tests\Support\CommentsOnTask;
 use Domain\Core\Agents\Jobs\StartWithNotice;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
@@ -24,6 +24,7 @@ use Tests\Support\EngineTestCase;
 final class ShowToldCommentTest extends EngineTestCase
 {
     use CommentsOnTask;
+    use SeedsInbox;
 
     /**
      * {@inheritDoc}
@@ -41,9 +42,8 @@ final class ShowToldCommentTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentActor();
         $second = $this->agentActor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$user, $agent, $second]);
-        $other = $inboxes->create(label: 'Other', members: [$this->newActor(), $agent]);
+        $chat = $this->openInbox('Talk', [$user, $agent, $second]);
+        $other = $this->openInbox('Other', [$this->newActor(), $agent]);
         $record = $this->taskOf($agent);
 
         $this->dispatch(new CreateLinkCommand($record, "inbox:{$chat->id}"));
@@ -71,7 +71,7 @@ final class ShowToldCommentTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
+        $chat = $this->openInbox('Talk', [$user, $agent]);
         $record = $this->taskOf($agent);
         $task = RecordReference::fromText($record);
 
@@ -99,7 +99,7 @@ final class ShowToldCommentTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$this->newActor(), $agent]);
+        $chat = $this->openInbox('Other', [$this->newActor(), $agent]);
         $record = $this->taskOf($agent);
 
         $this->commentOf($user, $record);

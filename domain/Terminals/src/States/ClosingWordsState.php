@@ -28,7 +28,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\MessageFilters;
-use Domain\Core\Inboxes\Support\AnsweredMessageReader;
+use Domain\Core\Inboxes\Contracts\AnsweredMessageReader;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\RepeatedWords;

@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Commands;
 
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\DismissSubagent\DismissSubagentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Events\SubagentDismissed;
 use Domain\Core\Agents\Exceptions\AgentRefused;
+use Domain\Core\Agents\SubagentProgresses;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\CommandTest;
@@ -37,7 +39,11 @@ final class DismissSubagentTest extends EngineTestCase
             static fn (SubagentDismissed $event): bool => $event->parentActorId->get() === $parent->actorId(),
         );
 
-        $progress = $this->domain(AgentsApi::class)->subagentProgressOf([$child->id]);
+        $progress = $this->domain(AgentsApi::class)->findMany(
+            AgentFilters::all()->only($child->id),
+            $this->app->make(SubagentProgresses::class),
+        );
+
         $this->assertSame('The routes are ready.', $progress[$child->id]->result->get());
     }
 

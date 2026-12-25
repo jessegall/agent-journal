@@ -6,7 +6,7 @@ namespace Domain\Chat\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Resources\QuestionResource;
@@ -16,12 +16,14 @@ use Domain\Questions\Resources\QuestionResource;
  */
 trait SeedsChatQuestions
 {
+    use SeedsInbox;
+
     /**
      * A chat the actor works in, so a question the actor asks shows there.
      */
     private function chatOf(Actor $actor): InboxContract
     {
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
 
         $this->workInRun($actor, $chat->id);
 

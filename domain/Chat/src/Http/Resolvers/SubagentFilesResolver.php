@@ -9,7 +9,9 @@ use Domain\Chat\Data\ChatEditedFileData;
 use Domain\Chat\Data\ChatFileEditDetailsData;
 use Domain\Chat\Http\Requests\ChatSubagentRequest;
 use Domain\Chat\Support\ChatFileChanges;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\SubagentFileChanges;
 use Override;
 
 /**
@@ -22,6 +24,7 @@ final readonly class SubagentFilesResolver implements PageResolver
     public function __construct(
         private ChatSubagentRequest $request,
         private AgentsApi $agents,
+        private SubagentFileChanges $fileChanges,
     ) {}
 
     /**
@@ -56,6 +59,9 @@ final readonly class SubagentFilesResolver implements PageResolver
      */
     private function changes(): ChatFileChanges
     {
-        return new ChatFileChanges($this->agents->subagentActivityOf($this->request->record()->id)->fileChanges);
+        $filters = AgentFilters::all()->only($this->request->record()->id);
+        $changes = $this->agents->findMany($filters, $this->fileChanges)->sole();
+
+        return new ChatFileChanges($changes);
     }
 }

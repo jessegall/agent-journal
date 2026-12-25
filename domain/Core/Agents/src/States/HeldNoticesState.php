@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Commands\ForgetRunSubjects\ForgetRunSubjectsCommand;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\ActorState;
@@ -139,14 +140,20 @@ final class HeldNoticesState extends ActorState
 
     /**
      * Gives the agent its held notices with the prompt it is sent. Those that need a turn of their own come with a prompt
-     * of the journal itself, once nothing else waits.
+     * of the journal itself, once nothing else waits. A turn for a message starts anew, one for news goes on.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|OnDelivery>
+     * @return Generator<mixed, ContextLine|ForgetRunSubjectsCommand|OnDelivery>
      */
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): Generator
     {
+        if ($call->promptText() === JournalPrompt::of(__('agents.prompts.message_waiting'))) {
+            foreach ($this->runs->openRunOfActor($this->actorId) as $run) {
+                yield new ForgetRunSubjectsCommand($run->id);
+            }
+        }
+
         $notices = $this->sharedNotices();
 
         if ($notices === [] && JournalPrompt::isGiven((string) $call->promptText())) {

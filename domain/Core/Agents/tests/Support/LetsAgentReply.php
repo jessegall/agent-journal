@@ -16,6 +16,7 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\ContainerRecordedLauncher;
 use Tests\Support\RecordedDriver;
@@ -27,6 +28,7 @@ trait LetsAgentReply
 {
     use PlaysRecordedReplies;
     use ResolvesMessages;
+    use SeedsInbox;
 
     private Actor $user;
 
@@ -45,9 +47,7 @@ trait LetsAgentReply
 
         $this->agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
 
-        $this->inboxId = $this->domain(InboxesApi::class)
-            ->create(label: 'Talk', members: [$this->user, $this->agent])
-            ->id;
+        $this->inboxId = $this->openInbox('Talk', [$this->user, $this->agent])->id;
     }
 
     /**

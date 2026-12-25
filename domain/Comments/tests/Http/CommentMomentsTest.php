@@ -20,6 +20,7 @@ use Domain\Comments\Resources\CommentResource;
 use Domain\Comments\Tests\Support\CommentsOnTask;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
@@ -30,13 +31,14 @@ use Tests\Support\EngineTestCase;
 final class CommentMomentsTest extends EngineTestCase
 {
     use CommentsOnTask;
+    use SeedsInbox;
 
     public function test_an_answer_of_an_agent_shows_in_its_chat_with_the_comment_and_the_record(): void
     {
         $user = $this->actor();
         $agent = $this->agentActor();
         $record = $this->taskOf($user);
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
+        $chat = $this->openInbox('Talk', [$user, $agent]);
         $asked = $this->dispatch(new CreateCommentCommand(CreateCommentData::new('Which words?', $record)));
 
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $chat->id]);
@@ -67,7 +69,7 @@ final class CommentMomentsTest extends EngineTestCase
     {
         $agent = $this->agentActor();
         $record = $this->taskOf($agent);
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$agent]);
+        $chat = $this->openInbox('Talk', [$agent]);
 
         $this->workInRun($agent, $chat->id);
 
@@ -85,9 +87,8 @@ final class CommentMomentsTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentActor();
         $other = $this->newActor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$user, $agent]);
-        $work = $inboxes->create(label: 'Work', members: [$agent]);
+        $chat = $this->openInbox('Talk', [$user, $agent]);
+        $work = $this->openInbox('Work', [$agent]);
         $record = $this->taskOf($agent);
         $comment = $this->commentOf($user, $record, 'Which words?');
         $replyTo = new Some($comment->id);
@@ -147,7 +148,7 @@ final class CommentMomentsTest extends EngineTestCase
     {
         $user = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$user]);
+        $chat = $this->openInbox('Talk', [$user]);
         $message = $inboxes->send($chat->id, 'Copy the files first.');
         $comment = $this->commentOnMessage($user, $chat->id, $message->id);
         $reference = RecordReference::to(Comment::class, $comment->id);

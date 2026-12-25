@@ -21,6 +21,7 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -358,7 +359,7 @@ final class DriverRun extends RootModel
         if (! $isLate) {
             $this->current_turn_id = Some::create($turnId)->filterNot($observed->endsTurn(...));
             $this->is_stop_requested = $this->is_stop_requested && ! $this->isNewTerminalTurn($call);
-            $this->added_subjects = $this->isNewTerminalTurn($call) ? [] : $this->added_subjects;
+            $this->added_subjects = $this->isPromptOfUser($call) ? [] : $this->added_subjects;
             $this->is_in_turn = $this->isInTurnAfter($observed);
 
             // What a native child reports is about its own context, never about that of the agent.
@@ -437,6 +438,16 @@ final class DriverRun extends RootModel
     public function leaveCutOff(): void
     {
         $this->is_to_go_on = false;
+
+        $this->save();
+    }
+
+    /**
+     * Has the turn count only for what the run works for.
+     */
+    public function forgetSubjects(): void
+    {
+        $this->added_subjects = [];
 
         $this->save();
     }
@@ -1507,6 +1518,14 @@ final class DriverRun extends RootModel
         }
 
         return None::create();
+    }
+
+    /**
+     * Whether a user typed the prompt in the terminal. One of the journal goes on with the work of the turn before.
+     */
+    private function isPromptOfUser(HookCall $call): bool
+    {
+        return $this->isNewTerminalTurn($call) && ! JournalPrompt::isGiven((string) $call->promptText());
     }
 
     /**

@@ -19,7 +19,6 @@ use App\Engine\States\Contracts\KnownFrameReader;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Core\Agents\Contracts\SubagentWaitSource;
-use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Dto\SubagentWait;
 use Domain\Core\Agents\Enums\SubagentStatus;
@@ -64,18 +63,6 @@ final readonly class SubagentProgressReader
     }
 
     /**
-     * How far each subagent is that starts, works or waits among those started in the subject and those they started
-     * themselves, by its id.
-     *
-     * @param  string  $subject
-     * @return array<string, SubagentProgress>
-     */
-    public function atWorkUnder(string $subject): array
-    {
-        return self::withoutOver($this->possiblyAtWorkUnder($subject));
-    }
-
-    /**
      * How far each subagent is that starts, works or waits among those the query keeps, by its id.
      *
      * @param  ModelQuery<Agent>  $agents
@@ -87,24 +74,13 @@ final readonly class SubagentProgressReader
     }
 
     /**
-     * How far each subagent is that is not over for sure among those started in the subject and those they started
-     * themselves, by its id. The others are left out first, as reading how far one is takes a few queries.
-     *
-     * @param  string  $subject
-     * @return array<string, SubagentProgress>
-     */
-    public function possiblyAtWorkUnder(string $subject): array
-    {
-        return $this->possiblyAtWorkAmong(Agent::query()->underSubject($subject)->undismissed());
-    }
-
-    /**
-     * How far each subagent is that is not over for sure among those the query keeps, by its id.
+     * How far each subagent is that is not over for sure among those the query keeps, by its id. The others are left out
+     * first, as reading how far one is takes a few queries.
      *
      * @param  ModelQuery<Agent>  $agents
      * @return array<string, SubagentProgress>
      */
-    private function possiblyAtWorkAmong(ModelQuery $agents): array
+    public function possiblyAtWorkAmong(ModelQuery $agents): array
     {
         $actorIds = $agents->clone()->textsOf('actor_id');
 
@@ -144,23 +120,21 @@ final readonly class SubagentProgressReader
     }
 
     /**
-     * The tools the subagent itself used for its work and the files it changed, without those of the agent that started
-     * it and those of other work it did.
+     * The tools the subagent itself used for its work, without those of the agent that started it and those of other work
+     * it did.
+     *
+     * @param  AgentResource  $agent
+     * @return list<DriverRunToolCall>
      */
-    public function activityOf(AgentResource $agent): SubagentActivity
+    public function toolCallsOf(AgentResource $agent): array
     {
         foreach ($agent->nativeKey as $key) {
-            return new SubagentActivity($this->nativeSubagents->toolCallsOf($key), $this->fileChangesOf($agent));
+            return $this->nativeSubagents->toolCallsOf($key);
         }
 
-        foreach (self::subjectOf($agent) as $subject) {
-            return new SubagentActivity(
-                $this->runs->toolCallsOfActor($agent->actorId, $subject),
-                $this->fileChangesOf($agent),
-            );
-        }
-
-        return new SubagentActivity([], []);
+        return self::subjectOf($agent)
+            ->map($this->runs->toolCallsOfActor($agent->actorId, ?))
+            ->getOrElse([]);
     }
 
     /**

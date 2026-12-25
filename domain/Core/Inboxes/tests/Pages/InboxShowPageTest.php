@@ -9,6 +9,7 @@ use App\Http\Data\DialogReferenceData;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Http\Pages\InboxShowPage;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Mockery;
@@ -18,11 +19,13 @@ use Tests\Support\EngineTestCase;
 #[PageTest(InboxShowPage::class)]
 final class InboxShowPageTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_inbox_shows_beside_the_list_with_its_messages(): void
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Team', members: [$actor]);
+        $inbox = $this->openInbox('Team', [$actor]);
 
         $inboxes->send($inbox->id, 'First');
         $inboxes->send($inbox->id, 'Second');
@@ -47,7 +50,7 @@ final class InboxShowPageTest extends EngineTestCase
 
     public function test_a_member_nobody_can_name_any_more_shows_no_id(): void
     {
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$this->actor()]);
+        $inbox = $this->openInbox('Team', [$this->actor()]);
 
         $this->get("/inboxes/{$inbox->id}")->assertInertia(function (AssertableInertia $page): void {
             $this->app->instance(ActorNameReader::class, Mockery::mock(ActorNameReader::class, ['namesOf' => []]));
@@ -61,7 +64,7 @@ final class InboxShowPageTest extends EngineTestCase
     public function test_a_message_of_the_journal_shows_its_name_though_it_is_no_member(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Team', members: [$this->actor()]);
+        $inbox = $this->openInbox('Team', [$this->actor()]);
 
         $this->current()->actingAsJournal(static fn () => $inboxes->send($inbox->id, 'A release is out.'));
 
@@ -73,7 +76,7 @@ final class InboxShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Team', members: [$actor]);
+        $inbox = $this->openInbox('Team', [$actor]);
 
         foreach (range(1, 51) as $number) {
             $inboxes->send($inbox->id, "Message text {$number}");
@@ -98,7 +101,7 @@ final class InboxShowPageTest extends EngineTestCase
     public function test_the_rename_form_gives_the_inbox_the_name_it_sends(): void
     {
         $actor = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$actor]);
+        $inbox = $this->openInbox('Team', [$actor]);
         $forms = $this->get(route('inboxes.show', $inbox->id))->inertiaProps('reader.menu.forms');
 
         $rename = array_find(

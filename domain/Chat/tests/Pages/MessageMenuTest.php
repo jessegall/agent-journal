@@ -14,6 +14,7 @@ use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -21,6 +22,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(MessageMenu::class)]
 final class MessageMenuTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_message_gives_reply_quote_react_then_copy(): void
     {
         $written = CarbonImmutable::parse('2026-12-11 09:12:00');
@@ -28,7 +31,7 @@ final class MessageMenuTest extends EngineTestCase
         $this->travelTo($written);
 
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
         $body = implode("\n", ['First line', '    indented', '']);
         $message = $this->domain(InboxesApi::class)->send($chat->id, $body);
 
@@ -46,7 +49,7 @@ final class MessageMenuTest extends EngineTestCase
     public function test_a_message_is_pinned_at_the_top_with_its_first_sentence(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
 
         $message = $this->domain(InboxesApi::class)->send(
             $chat->id,
@@ -66,7 +69,7 @@ final class MessageMenuTest extends EngineTestCase
     public function test_a_message_in_a_hidden_or_foreign_chat_gives_its_menu_and_one_that_is_gone_none(): void
     {
         $member = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$member]);
+        $chat = $this->openInbox('Talk', [$member]);
         $message = $this->domain(InboxesApi::class)->send($chat->id, 'Hello');
 
         $this->assertTrue($this->open($message->id, $this->newActor())->isDefined());
@@ -80,7 +83,7 @@ final class MessageMenuTest extends EngineTestCase
     public function test_the_menu_reply_names_the_message_and_the_conversation_sends_its_controls_once(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
         $message = $this->domain(InboxesApi::class)->send($chat->id, 'Hello');
         $target = MessageMenu::KEY.'/'.$message->id;
 

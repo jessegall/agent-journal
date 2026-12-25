@@ -9,7 +9,7 @@ use Domain\Chat\Broadcasts\ChatAgentTurnShown;
 use Domain\Chat\Listeners\ShowAgentTurn;
 use Domain\Chat\Support\ChatMemberCache;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
 use Tests\Support\Attributes\ListenerTest;
@@ -20,13 +20,14 @@ use Tests\Support\EngineTestCase;
 final class ShowAgentTurnTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
+    use SeedsInbox;
     use SeedsToolCalls;
 
     public function test_the_viewers_get_the_turn_and_who_they_are_is_kept_no_longer_than_the_run(): void
     {
         $owner = $this->actor();
         $agent = $this->newActor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$owner, $agent])->id;
+        $chatId = $this->openInbox('Talk', [$owner, $agent])->id;
         $members = $this->app->make(ChatMemberCache::class);
 
         Event::fake([ChatAgentTurnShown::class]);
@@ -49,7 +50,7 @@ final class ShowAgentTurnTest extends EngineTestCase
     {
         $owner = $this->actor();
         $agent = $this->newActor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$owner, $agent])->id;
+        $chatId = $this->openInbox('Talk', [$owner, $agent])->id;
 
         URL::useOrigin(config('journal.docker.journal_origin'));
 

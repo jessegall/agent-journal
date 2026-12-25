@@ -9,13 +9,14 @@ use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Mcp\Tools\IndexAutomationsTool;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
 #[ToolTest(IndexAutomationsTool::class)]
 final class IndexAutomationsToolTest extends EngineTestCase
 {
+    use SeedsInbox;
     use UsesAutomationTools;
 
     public function test_the_index_only_pages_the_automations_in_the_current_chat(): void
@@ -39,7 +40,7 @@ final class IndexAutomationsToolTest extends EngineTestCase
     {
         [$agent] = $this->workingHome();
         $automation = $this->createdBy($agent);
-        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$agent]);
+        $other = $this->openInbox('Other', [$agent]);
 
         $this->workInRun($agent, $other->id);
 

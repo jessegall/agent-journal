@@ -10,6 +10,7 @@ use Domain\Chat\Tests\Support\OpensChatWindows;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -17,6 +18,7 @@ use Tests\Support\EngineTestCase;
 final class WindowConversationsResolverTest extends EngineTestCase
 {
     use OpensChatWindows;
+    use SeedsInbox;
 
     public function test_two_chats_each_give_their_own_conversation_in_one_read(): void
     {
@@ -97,7 +99,7 @@ final class WindowConversationsResolverTest extends EngineTestCase
 
         $this->actor();
 
-        $hidden = $this->domain(InboxesApi::class)->create(label: 'Of others', members: [$owner]);
+        $hidden = $this->openInbox('Of others', [$owner]);
 
         $response = $this->tabValues("openConversations.{$hidden->id}");
 
@@ -113,7 +115,7 @@ final class WindowConversationsResolverTest extends EngineTestCase
     private function chatWithMessage(string $label): array
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: $label, members: [$this->current()->actor()]);
+        $chat = $this->openInbox($label, [$this->current()->actor()]);
 
         return [$chat, $inboxes->send($chat->id, "A message in {$label}.")];
     }

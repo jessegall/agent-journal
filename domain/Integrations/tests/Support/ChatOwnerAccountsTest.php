@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Policies\IntegrationAccountPolicy;
@@ -20,6 +24,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(ChatOwnerAccounts::class)]
 final class ChatOwnerAccountsTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsProposals;
 
     public function test_an_integration_of_this_chat_is_used_by_who_is_in_it_and_by_a_subagent_whose_work_shows_there(): void
@@ -27,12 +32,17 @@ final class ChatOwnerAccountsTest extends EngineTestCase
         $account = $this->approvedIntegration(IntegrationReach::OneChat);
         $elsewhere = $this->agentInAnotherChat();
 
+        $this->workInRun($this->agent, $this->chatId);
+
         $this->assertTrue($this->isUsable($this->agent, $account));
         $this->assertFalse($this->isUsable($elsewhere, $account));
 
         $chats = $this->createStub(UserChats::class);
 
         $chats->method('shownFor')->willReturn(Option::fromValue($this->chatId));
+        $chats->method('userIn')->willReturnCallback(fn (string $chatId): Option => $chatId === $this->chatId
+            ? new Some($this->user->actorId())
+            : new None());
 
         $this->app->instance(UserChats::class, $chats);
 
@@ -45,6 +55,20 @@ final class ChatOwnerAccountsTest extends EngineTestCase
 
         $this->assertTrue($this->isUsable($this->agentInAnotherChat(), $account));
         $this->assertFalse($this->isUsable($this->newActor(), $account));
+    }
+
+    public function test_an_agent_that_runs_nothing_counts_for_its_last_turn_and_gets_nothing_before_its_first(): void
+    {
+        $account = $this->approvedIntegration(IntegrationReach::AllChats);
+        $agent = $this->newActor();
+        $garden = $this->openInbox('Garden', [$this->user, $agent]);
+
+        $this->assertFalse($this->isUsable($agent, $account));
+
+        $run = $this->workInRun($agent, $garden->id);
+        $this->dispatch(new EndDriverRunCommand($run->id));
+
+        $this->assertTrue($this->isUsable($agent, $account));
     }
 
     public function test_a_turn_uses_only_what_every_chat_that_reached_it_allows(): void
@@ -78,7 +102,9 @@ final class ChatOwnerAccountsTest extends EngineTestCase
     {
         $agent = $this->newActor();
 
-        $this->domain(InboxesApi::class)->create(label: 'Garden', members: [$this->user, $agent]);
+        $garden = $this->openInbox('Garden', [$this->user, $agent]);
+
+        $this->workInRun($agent, $garden->id);
 
         return $agent;
     }

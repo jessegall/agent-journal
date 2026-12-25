@@ -8,6 +8,7 @@ use Domain\Chat\Http\Resolvers\ChatWindowsResolver;
 use Domain\Chat\Tests\Support\OpensChatWindows;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -15,6 +16,7 @@ use Tests\Support\EngineTestCase;
 final class ChatWindowsResolverTest extends EngineTestCase
 {
     use OpensChatWindows;
+    use SeedsInbox;
 
     public function test_a_chat_gives_its_name_and_how_the_newest_unread_message_starts(): void
     {
@@ -22,7 +24,7 @@ final class ChatWindowsResolverTest extends EngineTestCase
         $viewer = $this->actor();
         $other = $this->newActor();
 
-        $chat = $inboxes->create(label: 'Webshop stock', members: [$viewer, $other]);
+        $chat = $this->openInbox('Webshop stock', [$viewer, $other]);
 
         $this->asActor($other, static fn (): MessageHeader => $inboxes->send($chat->id, 'The first one.'));
         $this->asActor($other, static fn (): MessageHeader => $inboxes->send($chat->id, 'All tests pass.'));
@@ -43,7 +45,7 @@ final class ChatWindowsResolverTest extends EngineTestCase
 
         $this->actor();
 
-        $hidden = $this->domain(InboxesApi::class)->create(label: 'Of others', members: [$owner]);
+        $hidden = $this->openInbox('Of others', [$owner]);
         $gone = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
         $response = $this->tabValues("openChats.{$hidden->id},openChats.{$gone}");

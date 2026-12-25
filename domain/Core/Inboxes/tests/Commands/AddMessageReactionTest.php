@@ -9,17 +9,20 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(AddMessageReactionCommand::class)]
 final class AddMessageReactionTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_reaction_is_given_once_per_actor_and_emoji(): void
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Team', members: [$actor]);
+        $inbox = $this->openInbox('Team', [$actor]);
         $message = $inboxes->send($inbox->id, 'Hello');
         $data = MessageReactionData::new(Reaction::ThumbsUp);
 
@@ -41,7 +44,7 @@ final class AddMessageReactionTest extends EngineTestCase
         $writer = $this->actor();
         $reader = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Team', members: [$writer, $reader]);
+        $inbox = $this->openInbox('Team', [$writer, $reader]);
         $message = $inboxes->send($inbox->id, 'Hello');
         $data = MessageReactionData::new(Reaction::ThumbsUp);
 

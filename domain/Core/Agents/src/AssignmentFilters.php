@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents;
+
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\ResourceFilters;
+use Domain\Core\Agents\Models\AgentAssignment;
+use Override;
+
+/**
+ * Which work that agents gave their subagents to read.
+ *
+ * @extends ResourceFilters<AgentAssignment>
+ */
+final readonly class AssignmentFilters extends ResourceFilters
+{
+    /**
+     * The work the agent gave for the request; none for a request it did not make before.
+     *
+     * @param  string  $parentActorId
+     * @param  string  $requestDigest  the digest that recognises the request
+     * @return self
+     */
+    public static function ofRequest(string $parentActorId, string $requestDigest): self
+    {
+        return self::all()->whereBounded(
+            static fn (ModelQuery $query): ModelQuery => $query
+                ->forParentActor($parentActorId)
+                ->forRequest($requestDigest),
+        );
+    }
+
+    /**
+     * The first given first.
+     */
+    #[Override]
+    protected function inDefaultOrder(): static
+    {
+        return $this->inOrder(static fn (ModelQuery $query): ModelQuery => $query->oldest('id'));
+    }
+}

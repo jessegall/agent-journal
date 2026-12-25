@@ -10,8 +10,8 @@ use Domain\Automation\Http\Pages\AutomationNewPage;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -21,13 +21,14 @@ final class AutomationNewPageTest extends EngineTestCase
 {
     use MakesAutomations;
     use MakesDrafts;
+    use SeedsInbox;
     use UsesAutomationTools;
 
     public function test_it_offers_the_chats_with_an_agent_and_the_ten_examples(): void
     {
         [, $home, $user] = $this->workingHome();
 
-        $this->domain(InboxesApi::class)->create('No agent here', $user);
+        $this->openInbox('No agent here', $user);
 
         $this->get('/automations/new')->assertInertia(static fn (AssertableInertia $page) => $page
             ->component('automation/Index')

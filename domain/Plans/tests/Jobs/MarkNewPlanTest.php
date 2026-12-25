@@ -6,7 +6,7 @@ namespace Domain\Plans\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Jobs\MarkNewPlan;
@@ -18,6 +18,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(MarkNewPlan::class)]
 final class MarkNewPlanTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsToolCalls;
 
     private Actor $agent;
@@ -35,7 +36,7 @@ final class MarkNewPlanTest extends EngineTestCase
         $user = $this->actor();
         $this->agent = $this->newActor();
 
-        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $this->agent])->id;
+        $this->chatId = $this->openInbox('Talk', [$user, $this->agent])->id;
     }
 
     public function test_a_plan_created_in_a_chat_shows_in_the_chat_itself_with_its_title_and_opens_the_plan(): void

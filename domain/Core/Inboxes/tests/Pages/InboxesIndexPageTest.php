@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Pages;
 
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Http\Pages\InboxesIndexPage;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -13,13 +13,14 @@ use Tests\Support\EngineTestCase;
 #[PageTest(InboxesIndexPage::class)]
 final class InboxesIndexPageTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_actor_sees_the_inboxes_they_are_in(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $viewers = $inboxes->create(label: 'Mine', members: [$actor]);
+        $viewers = $this->openInbox('Mine', [$actor]);
 
-        $inboxes->create(label: 'Not mine');
+        $this->openInbox('Not mine');
 
         $this->get('/inboxes')->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')

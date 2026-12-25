@@ -16,9 +16,9 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
+use Domain\Core\Agents\Support\ReceivedWork;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
@@ -35,6 +35,7 @@ final class ElsewhereMessagesState extends NewMessagesState
     public function __construct(
         private readonly ReplyTriggerResolver $triggers,
         private readonly DriverRunStore $runs,
+        private readonly ReceivedWork $work,
         InboxesApi $inboxes,
         MessageTextWriter $writer,
         ActorResolver $actors,
@@ -66,8 +67,8 @@ final class ElsewhereMessagesState extends NewMessagesState
     // ----------[ Internals ]----------
 
     /**
-     * Lets go of the messages the agent was given, has its turn count for their chat too, and records that it read
-     * those of a user.
+     * Lets go of the messages the agent was given, has its turn count for their chat and for what their writers
+     * worked for too, and records that it read those of a user.
      *
      * @param  array<string, int>  $versions
      * @return Generator<mixed, AddRunSubjectCommand|ReadShownMessagesCommand>
@@ -77,7 +78,9 @@ final class ElsewhereMessagesState extends NewMessagesState
         $this->numbers = array_diff_key($this->numbers, $versions);
 
         foreach ($this->runs->openRunOfActor($this->actorId) as $run) {
-            yield new AddRunSubjectCommand($run->id, InboxSubject::of($this->inboxId));
+            foreach ($this->work->subjectsOf($this->inboxId, array_keys($versions)) as $subject) {
+                yield new AddRunSubjectCommand($run->id, $subject);
+            }
         }
 
         $filters = MessageFilters::inInbox($this->inboxId)->only(array_keys($versions));

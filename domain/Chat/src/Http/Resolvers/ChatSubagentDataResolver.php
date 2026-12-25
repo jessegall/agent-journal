@@ -23,12 +23,16 @@ use Domain\Chat\Support\AccountLabelReader;
 use Domain\Chat\Support\SubagentActivityReader;
 use Domain\Chat\Support\SubagentFactWriter;
 use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\AgentStatuses;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\SubagentMessageContent;
 use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Enums\SubagentStatus;
+use Domain\Core\Agents\SubagentMessageContents;
 use Domain\Core\Agents\SubagentMessageFilters;
+use Domain\Core\Agents\SubagentProgresses;
+use Domain\Core\Agents\SubagentToolCalls;
 use Illuminate\Support\Collection;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -43,6 +47,10 @@ final readonly class ChatSubagentDataResolver implements PageResolver
     public function __construct(
         private ChatSubagentRequest $request,
         private AgentsApi $agents,
+        private SubagentToolCalls $calls,
+        private AgentStatuses $statuses,
+        private SubagentProgresses $progress,
+        private SubagentMessageContents $contents,
         private DriverRegistry $drivers,
         private DriverRunStore $runs,
         private SubagentActivityReader $activities,
@@ -57,7 +65,8 @@ final readonly class ChatSubagentDataResolver implements PageResolver
     public function resolve(): ChatSubagentData
     {
         $agent = $this->request->record();
-        $progress = $this->agents->subagentProgressOf([$agent->id])[$agent->id] ?? throw new NotFoundHttpException();
+        $progress = $this->agents->findMany(AgentFilters::all()->only($agent->id), $this->progress)->first()
+            ?? throw new NotFoundHttpException();
         $parentName = $this->parentNameOf($agent);
         $run = $this->runOf($agent, $progress);
         $runsOn = $this->runsOn($agent);
@@ -90,14 +99,18 @@ final readonly class ChatSubagentDataResolver implements PageResolver
             return new None();
         }
 
-        $activity = $this->agents->subagentActivityOf($agent->id);
-        $messages = $this->agents->findSubagentMessages(SubagentMessageFilters::withSubagent($agent->id));
+        $itself = AgentFilters::all()->only($agent->id);
+        $calls = $this->agents->findMany($itself, $this->calls)->sole();
+        $messages = $this->agents->findSubagentMessages(
+            SubagentMessageFilters::withSubagent($agent->id),
+            $this->contents,
+        );
 
-        $text = Option::fromValue(array_last($messages))
+        $text = Option::fromValue($messages->last())
             ->filter(static fn (SubagentMessageContent $message): bool => $message->isBySubagent)
             ->flatMap(static fn (SubagentMessageContent $message): Option => $message->text);
 
-        $newest = Option::fromArraysValue($activity->toolCalls, 0);
+        $newest = Option::fromArraysValue($calls, 0);
 
         if (! $progress->isRunning()) {
             $inboxId = (string) $this->request->route('inbox');
@@ -106,10 +119,10 @@ final readonly class ChatSubagentDataResolver implements PageResolver
 
             $line = match (true) {
                 $wasInterrupted => new Some(__('chat.pages.subagents.interrupted_reason')),
-                $progress->status->is(SubagentStatus::Waiting) => $this->agents->statusIn(
-                    $agent->actorId,
-                    $inboxId,
-                )->awaited,
+                $progress->status->is(SubagentStatus::Waiting) => $this->agents->findMany(
+                    $itself,
+                    $this->statuses->inInbox($inboxId),
+                )->sole()->awaited,
                 default => $newest->map($this->activities->pastWordsOf(...)),
             };
 

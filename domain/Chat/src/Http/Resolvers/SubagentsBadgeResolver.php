@@ -10,6 +10,7 @@ use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\SubagentProgress;
+use Domain\Core\Agents\SubagentsAtWork;
 use Override;
 
 /**
@@ -19,7 +20,11 @@ use Override;
  */
 final readonly class SubagentsBadgeResolver implements PageResolver
 {
-    public function __construct(private ChatRequest $request, private AgentsApi $agents) {}
+    public function __construct(
+        private ChatRequest $request,
+        private AgentsApi $agents,
+        private SubagentsAtWork $atWork,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -27,27 +32,19 @@ final readonly class SubagentsBadgeResolver implements PageResolver
     #[Override]
     public function resolve(): ChildCardBadgeData
     {
-        $atWork = $this->agents->subagentsAtWorkUnder($this->request->runSubject());
+        $filters = AgentFilters::startedUnder($this->request->runSubject())->undismissed();
+        $atWork = $this->agents->findMany($filters, $this->atWork);
 
-        if ($atWork === []) {
-            return ChildCardBadgeData::from(['isHidden' => ! $this->hasSubagents()]);
+        if ($atWork->isEmpty()) {
+            // One that finished still shows, so the card stays.
+            return ChildCardBadgeData::from(['isHidden' => ! $this->agents->exists($filters)]);
         }
 
-        $needsViewer = array_any($atWork, static fn (SubagentProgress $progress): bool => $progress->waitsForUser());
+        $needsViewer = $atWork->contains(static fn (SubagentProgress $progress): bool => $progress->waitsForUser());
 
         return ChildCardBadgeData::from([
-            'count' => count($atWork),
+            'count' => $atWork->count(),
             'needsViewer' => $needsViewer,
         ]);
-    }
-
-    /**
-     * Whether the chat has a subagent to show, such as one that finished.
-     */
-    private function hasSubagents(): bool
-    {
-        $filters = AgentFilters::startedUnder($this->request->runSubject())->undismissed();
-
-        return $this->agents->exists($filters);
     }
 }

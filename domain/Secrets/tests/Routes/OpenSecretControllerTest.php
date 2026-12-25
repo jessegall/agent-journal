@@ -12,6 +12,7 @@ use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Secrets\Http\Controllers\OpenSecretController;
@@ -27,6 +28,7 @@ use Tests\Support\EngineTestCase;
 final class OpenSecretControllerTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
     use SeedsProfiles;
     use SeedsSecrets;
 
@@ -46,7 +48,7 @@ final class OpenSecretControllerTest extends EngineTestCase
         $secret = $this->savedSecret(self::VALUE);
         $token = $secret->asResource()->token();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agent]);
+        $inbox = $this->openInbox('Talk', [$user, $agent]);
 
         $this->open($secret->id)->assertForbidden();
 
@@ -89,7 +91,7 @@ final class OpenSecretControllerTest extends EngineTestCase
 
         $secret = $this->savedSecret(self::VALUE);
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Alone', members: [$user]);
+        $inbox = $this->openInbox('Alone', [$user]);
 
         $inboxes->send($inbox->id, $secret->asResource()->token());
 
@@ -105,7 +107,7 @@ final class OpenSecretControllerTest extends EngineTestCase
         $agent = $this->agentActor();
         $secret = $this->savedSecret(self::VALUE);
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agent]);
+        $inbox = $this->openInbox('Talk', [$user, $agent]);
 
         $inboxes->send($inbox->id, "Use {$secret->asResource()->token()} for it.");
 
@@ -161,7 +163,7 @@ final class OpenSecretControllerTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->runningAgent();
         $secret = $this->savedSecret(self::VALUE);
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
+        $inbox = $this->openInbox('Talk', [$user, $agent]);
 
         $this->assertStringContainsString(
             $secret->asResource()->token(),

@@ -10,10 +10,13 @@ use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
@@ -24,6 +27,7 @@ use App\Engine\States\Enums\HookType;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 use Carbon\CarbonImmutable;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
@@ -33,9 +37,12 @@ use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\SubagentProgresses;
+use Domain\Core\Agents\SubagentsAtWork;
+use Domain\Core\Agents\SubagentToolCalls;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\EngineTest;
@@ -45,6 +52,7 @@ use Tests\Support\EngineTestCase;
 final class SubagentProgressReaderTest extends EngineTestCase
 {
     use SeedsAssignments;
+    use SeedsInbox;
 
     public function test_a_journal_subagent_is_done_once_it_wrote_the_newest_message(): void
     {
@@ -183,18 +191,35 @@ final class SubagentProgressReaderTest extends EngineTestCase
 
         [$parent, $child, $inboxId] = $this->assignedFamily();
 
-        $other = $this->domain(InboxesApi::class)->create(label: 'Other work', members: [$parent, $child]);
+        $other = $this->openInbox('Other work', [$parent, $child]);
 
         $this->startToolRun($child, $inboxId, 'given.php');
         $secondRequestId = $this->startToolRun($child, $other->id, 'other.php');
 
-        $agents = $this->domain(AgentsApi::class);
-        $calls = $agents->subagentActivityOf($child->id)->toolCalls;
+        $calls = $this->callsOf($child);
 
         $this->assertCount(1, $calls);
         $this->assertSame('given.php', $calls[0]->request->detail->get());
-        $this->assertTrue($agents->subagentToolCallOf($child->id, $calls[0]->request->id)->isDefined());
-        $this->assertTrue($agents->subagentToolCallOf($child->id, $secondRequestId)->isEmpty());
+        $this->assertCount(1, $this->callsOf($child, new Some($calls[0]->request->id)));
+        $this->assertSame([], $this->callsOf($child, new Some($secondRequestId)));
+    }
+
+    /**
+     * The tools the agent used for its work, or only that of the request.
+     *
+     * @param  AgentResource  $agent
+     * @param  Option<string>  $requestId
+     * @return list<DriverRunToolCall>
+     */
+    private function callsOf(AgentResource $agent, Option $requestId = new None()): array
+    {
+        $format = $this->app->make(SubagentToolCalls::class);
+
+        foreach ($requestId as $id) {
+            $format = $format->ofRequest($id);
+        }
+
+        return $this->domain(AgentsApi::class)->findMany(AgentFilters::all()->only($agent->id), $format)->sole();
     }
 
     /**
@@ -222,7 +247,7 @@ final class SubagentProgressReaderTest extends EngineTestCase
         $this->startToolRun($parent, $inboxId, 'parent.php');
         $this->startToolRun($child, $inboxId, 'child.php');
 
-        $calls = $this->domain(AgentsApi::class)->subagentActivityOf($child->id)->toolCalls;
+        $calls = $this->callsOf($child);
 
         $this->assertCount(1, $calls);
         $this->assertSame('child.php', $calls[0]->request->detail->get());
@@ -271,7 +296,7 @@ final class SubagentProgressReaderTest extends EngineTestCase
 
         [, $child, $inboxId] = $this->assignedFamily();
         $nested = $this->agentOn($child->accountId);
-        $nestedInbox = $this->domain(InboxesApi::class)->create(label: 'Routes', members: [$child, $nested]);
+        $nestedInbox = $this->openInbox('Routes', [$child, $nested]);
         $data = AssignmentReceiptData::new(
             InboxSubject::of($inboxId),
             hash('sha256', 'nested'),
@@ -292,8 +317,10 @@ final class SubagentProgressReaderTest extends EngineTestCase
 
         $agents = $this->domain(AgentsApi::class);
 
-        $this->assertSame([], $agents->subagentProgressOf([$parent->id]));
-        $this->assertSame([], $agents->subagentActivityOf($parent->id)->toolCalls);
+        $progress = $this->app->make(SubagentProgresses::class);
+
+        $this->assertEmpty($agents->findMany(AgentFilters::all()->only($parent->id), $progress));
+        $this->assertSame([], $this->callsOf($parent));
     }
 
     /**
@@ -332,13 +359,12 @@ final class SubagentProgressReaderTest extends EngineTestCase
     private function progressOf(AgentResource $child): SubagentProgress
     {
         $agents = $this->domain(AgentsApi::class);
-        $progress = $agents->subagentProgressOf([$child->id])[$child->id];
-        $subject = $agents->findOrFailById($child->id)->originSubject->get();
+        $progresses = $this->app->make(SubagentProgresses::class);
+        $progress = $agents->findMany(AgentFilters::all()->only($child->id), $progresses)->sole();
+        $started = AgentFilters::startedUnder($agents->findOrFailById($child->id)->originSubject->get());
+        $atWork = $agents->findMany($started, $this->app->make(SubagentsAtWork::class));
 
-        $this->assertSame(
-            ! $progress->status->isOver(),
-            array_key_exists($child->id, $agents->subagentsAtWorkUnder($subject)),
-        );
+        $this->assertSame(! $progress->status->isOver(), $atWork->has($child->id));
 
         return $progress;
     }

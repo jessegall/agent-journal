@@ -30,7 +30,7 @@ const isHistoryOpen = computed(() => props.pageState.panel === "history");
 <template>
     <template v-if="textPart">
         <BaseButton
-            :href="isCommentsOpen ? pageState.href : pageState.commentsHref"
+            :href="isCommentsOpen ? pageState.href : (pageState.commentsHref ?? undefined)"
             preserve-state
             preserve-scroll
             :aria-pressed="isCommentsOpen"

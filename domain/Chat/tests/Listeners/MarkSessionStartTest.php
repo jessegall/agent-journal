@@ -17,7 +17,7 @@ use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
@@ -30,6 +30,7 @@ final class MarkSessionStartTest extends EngineTestCase
 {
     use OpensMarks;
     use SeedsAccounts;
+    use SeedsInbox;
 
     private const string TOKEN = 'a-token-of-forty-characters-for-the-test';
 
@@ -187,7 +188,7 @@ final class MarkSessionStartTest extends EngineTestCase
     {
         $members = [$user, $agent];
 
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
+        return $this->openInbox('Talk', $members)->id;
     }
 
     /**

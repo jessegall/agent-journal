@@ -13,10 +13,13 @@ use App\Http\Support\PanelListEntry;
 use App\Http\Support\PanelListReader;
 use Domain\Chat\Data\SubagentPanelItemData;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Dto\SubagentStanding;
+use Domain\Core\Agents\SubagentProgresses;
+use Domain\Core\Agents\SubagentStandings;
 use Override;
 
 /**
@@ -30,6 +33,8 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
     public function __construct(
         private ChatRequest $request,
         private AgentsApi $agents,
+        private SubagentStandings $standings,
+        private SubagentProgresses $progress,
         private DriverRegistry $drivers,
         private PanelListReader $lists,
     ) {}
@@ -40,7 +45,8 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
     #[Override]
     public function resolve(): PanelListData
     {
-        $standings = $this->agents->subagentStandingsUnder($this->request->runSubject());
+        $filters = AgentFilters::startedUnder($this->request->runSubject())->undismissed();
+        $standings = $this->agents->findMany($filters, $this->standings)->values()->all();
 
         return $this->lists->listOf(array_map(self::entryOf(...), $standings), $this->itemsOf($standings, ?));
     }
@@ -50,12 +56,12 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
      */
     private static function entryOf(SubagentStanding $standing): PanelListEntry
     {
-        return new PanelListEntry($standing->agentId, $standing->facts, new Some($standing->status->group()));
+        return new PanelListEntry($standing->agentId, [$standing->digest], new Some($standing->status->group()));
     }
 
     /**
-     * The subagents with these ids as the items of the list, each opening beside the chat. How far one is whose work may
-     * go on was read with its standing.
+     * The subagents with these ids as the items of the list, each opening beside the chat. How far one is whose work
+     * may go on was read with its standing.
      *
      * @param  list<SubagentStanding>  $standings
      * @param  list<string>  $agentIds
@@ -72,7 +78,8 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
         }
 
         $unread = array_values(array_diff($agentIds, array_keys($progress)));
-        $progress = [...$progress, ...$this->agents->subagentProgressOf($unread)];
+        $settled = $this->agents->findMany(AgentFilters::all()->only($unread), $this->progress);
+        $progress = [...$progress, ...$settled];
         $items = [];
 
         foreach ($this->agents->findManyById($agentIds) as $agent) {

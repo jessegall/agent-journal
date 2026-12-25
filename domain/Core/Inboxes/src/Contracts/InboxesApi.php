@@ -55,15 +55,6 @@ interface InboxesApi extends ResourceApi
     public function openDirect(Actor $actor, Actor $other): InboxContract;
 
     /**
-     * Creates an inbox with these members.
-     *
-     * @param  string  $label
-     * @param  Actor|list<Actor>  ...$members
-     * @return InboxContract
-     */
-    public function create(string $label, Actor|array ...$members): InboxContract;
-
-    /**
      * Opens a chat for the owner, the person it is for, with the members in it.
      *
      * @param  Actor  $owner

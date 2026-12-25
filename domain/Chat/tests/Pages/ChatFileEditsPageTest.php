@@ -17,7 +17,7 @@ use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\ReloadRequest;
 use Tests\Support\Attributes\PageTest;
@@ -28,12 +28,13 @@ use Tests\Support\TimeLimits\TimeLimit;
 final class ChatFileEditsPageTest extends EngineTestCase
 {
     use RecordsNativeChildren;
+    use SeedsInbox;
     use SeedsToolCalls;
 
     public function test_the_panel_sends_only_the_requested_files_lines_on_a_partial_reload(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
 
         $entries = [
@@ -90,7 +91,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
     public function test_the_panel_groups_repeated_edits_and_puts_the_newest_change_first(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
 
         $paths = [
@@ -138,7 +139,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $this->freezeSecond();
 
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
         $change = new FileChangeData('notes.md', FileChangeType::Update, 1, 0, []);
 
@@ -162,7 +163,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $host = $this->host();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $host]);
+        $chat = $this->openInbox('Talk', [$actor, $host]);
         $runId = $this->startChatRun($host, $chat->id, driver: TerminalDriver::class);
 
         $this->play($runId, 'claude', 'subagent start');
@@ -186,7 +187,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $host = $this->host();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $host]);
+        $chat = $this->openInbox('Talk', [$actor, $host]);
         $runId = $this->startChatRun($host, $chat->id, driver: TerminalDriver::class);
         $worktrees = self::RUN_FOLDER.'/.claude/worktrees';
 
@@ -222,7 +223,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $host = $this->host();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $host]);
+        $chat = $this->openInbox('Talk', [$actor, $host]);
         $runId = $this->startChatRun($host, $chat->id, driver: TerminalDriver::class);
 
         $this->play($runId, 'claude', 'shell command', changes: ['journal_context_percent' => 20]);
@@ -237,7 +238,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $host = $this->host();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $host]);
+        $chat = $this->openInbox('Talk', [$actor, $host]);
         $runId = $this->startChatRun($host, $chat->id, driver: TerminalDriver::class);
         $byHost = new FileChangeData(self::RUN_FOLDER.'/shared.md', FileChangeType::Update, 3, 0, []);
 

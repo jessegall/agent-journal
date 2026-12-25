@@ -7,13 +7,15 @@ namespace Domain\Chat\Tests\Mcp;
 use App\Mcp\JournalServer;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
 #[ToolTest(CreateChatMarkTool::class)]
 final class CreateChatMarkToolTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_working_mark_is_drawn(): void
     {
         $chat = $this->chat();
@@ -51,6 +53,6 @@ final class CreateChatMarkToolTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        return $this->openInbox('Talk', [$actor]);
     }
 }

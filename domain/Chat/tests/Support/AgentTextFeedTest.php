@@ -12,7 +12,7 @@ use Domain\Chat\Broadcasts\ChatAgentWordsWritten;
 use Domain\Chat\Data\ChatAgentTextData;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\CountsDatabaseQueries;
@@ -22,6 +22,7 @@ use Tests\Support\EngineTestCase;
 final class AgentTextFeedTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
+    use SeedsInbox;
 
     public function test_the_words_reach_the_members_of_the_chat_but_not_the_agent_or_anyone_else(): void
     {
@@ -30,7 +31,7 @@ final class AgentTextFeedTest extends EngineTestCase
 
         $this->newActor();
 
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$owner, $agent]);
+        $chat = $this->openInbox('Talk', [$owner, $agent]);
 
         Event::fake([ChatAgentWordsWritten::class]);
 
@@ -148,7 +149,7 @@ final class AgentTextFeedTest extends EngineTestCase
     private function chatOrigin(): RunOrigin
     {
         $agent = $this->newActor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $chat = $this->openInbox('Talk', [$this->actor(), $agent]);
 
         return new RunOrigin('run', $agent->actorId(), InboxSubject::of($chat->id));
     }

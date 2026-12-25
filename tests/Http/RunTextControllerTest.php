@@ -15,7 +15,7 @@ use App\Http\Controllers\Hooks\RunTextController;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\Response;
 use Illuminate\Testing\TestResponse;
 use Override;
@@ -26,6 +26,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(RunTextController::class)]
 final class RunTextControllerTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     /**
      * The token of the run.
      */
@@ -42,7 +44,7 @@ final class RunTextControllerTest extends EngineTestCase
         parent::setUp();
 
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
 
         $command = new CreateDriverRunCommand(
             $actor->actorId(),

@@ -22,6 +22,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\Data\CreateProfileData;
@@ -33,6 +34,7 @@ use Tests\Support\EngineTestCase;
 final class StartChatToolTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     private const array CHAT = ['title' => 'Fix the login', 'message' => 'The login page answers 500. Find out why.'];
 
@@ -164,7 +166,7 @@ final class StartChatToolTest extends EngineTestCase
 
         $parent = $this->agentIn($this->conversation());
         $child = $this->agentIn($this->conversation());
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Route review', members: [$parent, $child]);
+        $inbox = $this->openInbox('Route review', [$parent, $child]);
 
         $this->asActor($child, function () use ($child, $inbox): void {
             $this->workInRun($child, $inbox->id);

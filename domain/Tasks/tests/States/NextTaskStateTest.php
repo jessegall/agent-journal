@@ -13,6 +13,7 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskHolding;
@@ -30,6 +31,7 @@ use Tests\Support\EngineTestCase;
 final class NextTaskStateTest extends EngineTestCase
 {
     use CallsHooksWithTasks;
+    use SeedsInbox;
 
     public function test_a_stop_with_a_task_started_is_refused_once_and_then_passes(): void
     {
@@ -88,7 +90,7 @@ final class NextTaskStateTest extends EngineTestCase
 
         $user = $this->actor();
         $agent = $this->agentActor();
-        $inbox = $this->domain(InboxesApi::class)->create('Work', $user, $agent);
+        $inbox = $this->openInbox('Work', $user, $agent);
         $first = $this->taskOf($agent, 'Fix the socket');
         $next = $this->taskOf($agent, 'Write the docs', TaskPriority::High);
         $last = $this->taskOf($agent, 'Fix the login');

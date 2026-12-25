@@ -7,8 +7,8 @@ namespace Domain\Tasks\Tests\Jobs;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
-use Domain\Core\Inboxes\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Jobs\TaskMentionLinker;
@@ -19,6 +19,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(TaskMentionLinker::class)]
 final class TaskMentionLinkerTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     /**
      * The migration that turns the links made the other way round before.
      */
@@ -62,7 +64,7 @@ final class TaskMentionLinkerTest extends EngineTestCase
      */
     private function chat(): RecordReference
     {
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Harbour planning', members: [$this->actor()]);
+        $inbox = $this->openInbox('Harbour planning', [$this->actor()]);
 
         return RecordReference::to(Inbox::class, $inbox->id);
     }

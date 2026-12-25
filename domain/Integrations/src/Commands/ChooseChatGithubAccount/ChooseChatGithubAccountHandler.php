@@ -31,7 +31,8 @@ final readonly class ChooseChatGithubAccountHandler extends CommandHandler
         IntegrationAccount $account,
         Actor $actor,
     ): ChatGithubAccount {
-        $account->githubReferenceFor($actor);
+        $account->assertUsedBy($actor);
+        $account->assertCanClone();
 
         $ownerId = $this->inboxes->findOrFailById($command->inboxId)->ownerActorId;
 
