@@ -74,7 +74,6 @@ trait SeedsImportedReleases
         $projects->method('findMany')->willReturn(new Collection([$project]));
         $projects->method('exists')->willReturn(true);
         $projects->method('findById')->willReturn(new Some($project));
-        $projects->method('exists')->willReturn(true);
 
         $this->app->instance(ProjectsApi::class, $projects);
     }
