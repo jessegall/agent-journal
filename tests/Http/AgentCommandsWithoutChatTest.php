@@ -29,7 +29,7 @@ final class AgentCommandsWithoutChatTest extends EngineTestCase
 
         $this->app->forgetInstance(CommandBus::class);
 
-        $change = ReaderActionAddress::of(UpdateAgentCommand::class, $agent->id, ['compactWindow' => 500_000]);
+        $change = ReaderActionAddress::of(UpdateAgentCommand::class, $agent->id, ['compactWindow' => 200_000]);
 
         $this->post($change)->assertRedirect();
         $this->withExceptionHandling()->actingAs($this->newActor())->post($change)->assertNotFound();

@@ -200,6 +200,7 @@ return [
     'engine.drivers.accounts.refused.login_takes_no_code' => 'This sign-in does not wait for a code. Start it again.',
     'engine.drivers.accounts.refused.provider_mismatch' => 'Account :account_id is not a :driver account.',
     'engine.drivers.accounts.resource.connected_notice' => ':label connected',
+    'engine.drivers.accounts.setting_refused.compact_window_unavailable' => ':provider cannot compact :model at this size.',
     'engine.drivers.accounts.setting_refused.effort_unknown' => ':provider has no effort level :effort.',
     'engine.drivers.accounts.setting_refused.model_unknown' => ':provider has no model :model.',
     'engine.drivers.delivery_method.label.background_hook' => 'Background hook',

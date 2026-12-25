@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http;
 
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -21,10 +22,7 @@ use Override;
  */
 final readonly class AgentCompactionSetting implements AgentMenuSetting
 {
-    /**
-     * The windows to choose from, in tokens, as Claude Code offers them; 0 leaves it to the agent's driver.
-     */
-    private const array WINDOWS = [0, 400_000, 500_000, 600_000, 700_000, 800_000, 900_000, 1_000_000];
+    public function __construct(private AccountProviderRegistry $providers) {}
 
     /**
      * {@inheritDoc}
@@ -36,7 +34,9 @@ final readonly class AgentCompactionSetting implements AgentMenuSetting
             return None::create();
         }
 
-        $choices = array_map(self::choiceOf($agent, ?), self::WINDOWS);
+        $provider = $this->providers->ofDriver($agent->driver);
+        $current = $provider->fittingCompactWindow($agent->model, $agent->compactWindow);
+        $choices = array_map(self::choiceOf($agent, $current, ?), [0, ...$provider->compactWindows($agent->model)]);
 
         return new Some(ReaderSettingData::from([
             'title' => __('chat.agent_compaction.title'),
@@ -45,21 +45,25 @@ final readonly class AgentCompactionSetting implements AgentMenuSetting
     }
 
     /**
-     * The choice that has the agent compact its context after the window, in tokens.
+     * The choice that has the agent compact its context after the window, in tokens. The current one says so when it
+     * stands in for a chosen size that is too large for the model.
      */
-    private static function choiceOf(AgentContract $agent, int $window): ReaderChoiceData
+    private static function choiceOf(AgentContract $agent, int $current, int $window): ReaderChoiceData
     {
-        if ($window === 0) {
-            $label = __('chat.agent_compaction.auto');
-        } else {
-            $label = __('chat.agent_compaction.window', ['size' => self::sizeOf($window)]);
-        }
+        $isCurrent = $window === $current;
+        $size = self::sizeOf($window);
+
+        $label = match (true) {
+            $window === 0 => __('chat.agent_compaction.auto'),
+            $isCurrent && $agent->compactWindow > $window => __('chat.agent_compaction.largest', ['size' => $size]),
+            default => __('chat.agent_compaction.window', ['size' => $size]),
+        };
 
         $action = PageActionData::ofCommand($label, UpdateAgentCommand::class, $agent->id, [
             'compactWindow' => $window,
         ]);
 
-        return ReaderChoiceData::ofAction($action, $agent->compactWindow === $window);
+        return ReaderChoiceData::ofAction($action, $isCurrent);
     }
 
     /**

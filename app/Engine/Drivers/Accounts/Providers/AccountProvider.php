@@ -276,6 +276,30 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator,
     abstract public function needsCompactWindow(): bool;
 
     /**
+     * After how many tokens its driver can compact the context of the model, the smallest first; nothing when that is not
+     * known.
+     *
+     * @param  DriverModel  $model
+     * @return list<int>
+     */
+    abstract public function compactWindows(DriverModel $model): array;
+
+    /**
+     * The size the driver works with for the chosen one: the largest it takes in place of one that is too large for the
+     * model.
+     */
+    final public function fittingCompactWindow(DriverModel $model, int $chosen): int
+    {
+        $windows = $this->compactWindows($model);
+
+        if ($windows === []) {
+            return $chosen;
+        }
+
+        return min($chosen, max($windows));
+    }
+
+    /**
      * The one flag that starts the driver without its own tools that open web pages, as a terminal on a user's machine
      * gives it.
      */

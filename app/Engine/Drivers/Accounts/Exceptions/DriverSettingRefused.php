@@ -32,4 +32,15 @@ final class DriverSettingRefused extends DomainRefusal
             'effort' => $effort,
         ]), 'effort');
     }
+
+    /**
+     * Refuses to compact at a size the provider does not offer for the model.
+     */
+    public static function compactWindowUnavailable(string $provider, string $model): self
+    {
+        return new self('driver.compact_window_unavailable', __(
+            'core.engine.drivers.accounts.setting_refused.compact_window_unavailable',
+            ['provider' => $provider, 'model' => $model],
+        ), 'compactWindow');
+    }
 }

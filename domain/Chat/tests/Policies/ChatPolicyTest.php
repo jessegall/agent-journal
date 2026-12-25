@@ -208,7 +208,7 @@ final class ChatPolicyTest extends EngineTestCase
         $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agentActor->actorId()))->sole();
         Agent::query()->whereKey($agent->id)->update(['owner_actor_id' => $owner->actorId()]);
         $renaming = ReaderActionAddress::of(RenameInboxCommand::class, $chat->id, ['label' => 'Ours']);
-        $changing = ReaderActionAddress::of(UpdateAgentCommand::class, $agent->id, ['compactWindow' => 500_000]);
+        $changing = ReaderActionAddress::of(UpdateAgentCommand::class, $agent->id, ['compactWindow' => 200_000]);
 
         $this->withExceptionHandling()->actingAs($member);
         $this->current()->actAs($member);
@@ -233,7 +233,7 @@ final class ChatPolicyTest extends EngineTestCase
         $this->openInbox('Private', [$user, $agentActor]);
 
         $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agentActor->actorId()))->sole();
-        $change = ReaderActionAddress::of(UpdateAgentCommand::class, $agent->id, ['compactWindow' => 500_000]);
+        $change = ReaderActionAddress::of(UpdateAgentCommand::class, $agent->id, ['compactWindow' => 200_000]);
 
         $this->post($change)->assertRedirect();
 
