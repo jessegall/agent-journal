@@ -77,6 +77,15 @@ final readonly class SendMessage implements ActsInHome, LinksReceipts
      * {@inheritDoc}
      */
     #[Override]
+    public function chatField(): Option
+    {
+        return new Some('to');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function assertTakes(array $input): void
     {
         AutomatedMessageData::validateAndCreate($input);

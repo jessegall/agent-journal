@@ -126,7 +126,7 @@ abstract class CommandTool extends JournalTool
     }
 
     /**
-     * Refuses the command unless every policy of the tool allows it.
+     * Refuses the command unless every policy for it allows it.
      */
     private function authorize(Command $command): void
     {
@@ -134,7 +134,7 @@ abstract class CommandTool extends JournalTool
         $authorizer = $app->make(CommandAuthorizer::class);
         $actor = $app->make(CurrentActor::class)->actor();
 
-        foreach (Reflector::of($this)->attributes(Policy::class) as $policy) {
+        foreach ($this->policiesFor($command) as $policy) {
             $authorizer->authorize($command, $policy, $actor);
         }
     }
@@ -184,6 +184,17 @@ abstract class CommandTool extends JournalTool
         $json = json_encode($output, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
         return Response::text($json);
+    }
+
+    /**
+     * The policies that decide about the command: those the tool names, unless it takes another one for some calls.
+     *
+     * @param  Command  $command
+     * @return iterable<Policy>
+     */
+    protected function policiesFor(Command $command): iterable
+    {
+        return Reflector::of($this)->attributes(Policy::class);
     }
 
     /**

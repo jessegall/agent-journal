@@ -16,6 +16,7 @@ use Tests\Fixtures\DockCards\Bookmark;
  */
 #[Registers(models: ['bookmark' => Bookmark::class], extensions: [
     DeskAccess::class,
+    NotifyTeam::class,
     WriteNote::class,
     DeskCalledSource::class,
     DeskCheckRunner::class,

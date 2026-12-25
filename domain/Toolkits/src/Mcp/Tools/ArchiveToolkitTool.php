@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Data\ToolkitVersionData;
+use Domain\Toolkits\Models\ToolkitEntry;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -17,6 +20,7 @@ use Override;
 
 #[Name('toolkits_archive')]
 #[Description('toolkits.mcp.tools.archive.description')]
+#[Policy(ToolkitEntry::class, Authorize::Delete)]
 final class ArchiveToolkitTool extends CommandTool
 {
     protected string $command = ArchiveToolkitEntryCommand::class;

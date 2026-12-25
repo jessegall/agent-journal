@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Command;
 use App\Mcp\CommandTool;
 use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
 use Domain\Toolkits\Data\UpdateToolkitEntryData;
+use Domain\Toolkits\Models\ToolkitEntry;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -17,6 +20,7 @@ use Override;
 
 #[Name('toolkits_update')]
 #[Description('toolkits.mcp.tools.update.description')]
+#[Policy(ToolkitEntry::class, Authorize::Update)]
 final class UpdateToolkitTool extends CommandTool
 {
     protected string $command = UpdateToolkitEntryCommand::class;

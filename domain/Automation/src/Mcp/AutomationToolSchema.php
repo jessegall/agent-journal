@@ -6,7 +6,6 @@ namespace Domain\Automation\Mcp;
 
 use Closure;
 use Domain\Automation\Contracts\Action;
-use Domain\Automation\Contracts\ActsInHome;
 use Domain\Automation\Contracts\ConfiguresAction;
 use Domain\Automation\Enums\CatchUp;
 use Domain\Automation\Enums\Limit;
@@ -154,8 +153,8 @@ final class AutomationToolSchema
 
         $fields['text'] = $schema->string()->required();
 
-        if ($action instanceof ActsInHome) {
-            $fields['to'] = $schema->string()->max(26)->description(__('automation.mcp.destination'));
+        foreach ($action->chatField() as $field) {
+            $fields[$field] = $schema->string()->max(26)->description(__('automation.mcp.destination'));
         }
 
         return $fields;

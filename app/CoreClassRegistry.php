@@ -174,6 +174,7 @@ use App\Http\Pages\Setups\Join\JoinPage;
 use App\Http\Pages\Users\UsersPage;
 use App\Http\Support\RecordOwnerReaderExtension;
 use App\Http\Support\RecordSharePageGuard;
+use App\Http\TerminalMenus\Files\CopiesFolderFile;
 use App\Http\TerminalMenus\Files\TerminalTextsFile;
 use App\Http\TerminalMenus\Offline\DockerAccessMenu;
 use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
@@ -235,6 +236,7 @@ use Laravel\Mcp\Server\Tool;
     extensions: [
         ...self::MENUS,
         ...self::TERMINAL_MENUS,
+        CopiesFolderFile::class,
         TerminalTextsFile::class,
         InstructionFileSource::class,
         ContainerPlaceholder::class,

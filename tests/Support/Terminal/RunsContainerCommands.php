@@ -22,6 +22,7 @@ trait RunsContainerCommands
         'bundle/lib/end-programs.sh' => 'resources/terminal/lib/end-programs.sh',
         'bundle/lib/end-orphans.sh' => 'resources/terminal/lib/end-orphans.sh',
         'bundle/lib/container-programs.sh' => 'resources/terminal/lib/container-programs.sh',
+        'bundle/lib/copies-folder.sh' => 'resources/terminal/lib/copies-folder.sh',
         'bundle/lib/sweep-containers.sh' => 'resources/terminal/lib/sweep-containers.sh',
         'bundle/lib/copy-state.sh' => 'domain/Projects/resources/checkout/lib/copy-state.sh',
         'bundle/lib/sweep-copies.sh' => 'resources/terminal/lib/sweep-copies.sh',

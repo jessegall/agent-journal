@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Commands\UpdateToolkitEntry;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\Enums\PageAccess;
 use Domain\Toolkits\Commands\CatalogueCommand;
 use Domain\Toolkits\Data\UpdateToolkitEntryData;
 use Domain\Toolkits\Models\ToolkitEntry;
@@ -17,7 +18,8 @@ use Domain\Toolkits\Resources\ToolkitEntryResource;
  *
  * @extends CatalogueCommand<ToolkitEntryResource>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand]
+#[Policy(ToolkitEntry::class, Authorize::Update)]
 final readonly class UpdateToolkitEntryCommand extends CatalogueCommand
 {
     public function __construct(

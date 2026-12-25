@@ -14,6 +14,7 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Contracts\DriverConnection;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -215,7 +216,7 @@ final class KeptDriverLauncherTest extends EngineTestCase
 
     public function test_nothing_stays_open_when_the_setting_says_no_minutes(): void
     {
-        $this->dispatch(new UpdateSettingCommand(KeptDriverLauncher::OPEN_MINUTES, 0));
+        $this->dispatch(new UpdateSettingCommand(DriverLauncher::OPEN_MINUTES, 0));
 
         $this->turn('token-1');
 

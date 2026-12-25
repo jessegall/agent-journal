@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Models;
 
-use App\Authorization\WithoutPolicy;
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
@@ -139,7 +138,6 @@ use Spatie\LaravelData\Optional;
     'number' => ColumnMatch::Number,
     'name' => ColumnMatch::CloseText,
 ])]
-#[WithoutPolicy('Every agent sets up profiles. The model itself keeps from an agent what only a user grants.')]
 final class Profile extends RootModel implements
     ActionableRecord,
     ApiRecordProvider,

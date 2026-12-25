@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Commands\SaveCustomTool;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\Enums\PageAccess;
+use App\Engine\Bus\Concerns\HasAuthenticatedActor;
+use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Toolkits\Commands\CatalogueCommand;
 use Domain\Toolkits\Data\CustomToolData;
 use Domain\Toolkits\Models\ToolkitImage;
@@ -18,9 +21,12 @@ use Domain\Toolkits\Resources\ToolkitImageResource;
  *
  * @extends CatalogueCommand<ToolkitImageResource>
  */
-#[PageCommand(PageAccess::Everyone)]
-final readonly class SaveCustomToolCommand extends CatalogueCommand
+#[PageCommand]
+#[Policy(ToolkitImage::class, Authorize::Update)]
+final readonly class SaveCustomToolCommand extends CatalogueCommand implements AuthenticatedCommand
 {
+    use HasAuthenticatedActor;
+
     public function __construct(
         #[Target(ToolkitImage::class)]
         public string $imageId,

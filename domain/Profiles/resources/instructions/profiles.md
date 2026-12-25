@@ -21,3 +21,9 @@ it once and go on with other work: the journal starts you again when they chose.
 
 An open address holds from your next turn on, and for a new subagent at once. Only a user gives a profile the permission.
 A private address stays closed for everyone.
+
+# Profiles
+
+You change the profiles that you, your subagents or your user made. By one of another agent you work, and you start
+subagents on it, but you do not change it: ask that agent, or make one with `profiles_create`. An address you may always
+request for the profile you work by.

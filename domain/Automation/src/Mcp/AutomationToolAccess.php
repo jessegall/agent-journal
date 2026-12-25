@@ -29,6 +29,7 @@ use Domain\Automation\Support\ServiceRegistry;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 /**
@@ -178,7 +179,13 @@ final readonly class AutomationToolAccess
         if (self::listensInChats($arguments)) {
             $arguments['trigger']['source'] ??= $other->id;
         } else {
-            $arguments['action']['input']['to'] ??= $other->id;
+            $field = Option::fromValue(Arr::get($arguments, 'action.key'))
+                ->filter(is_string(...))
+                ->flatMap($this->actions->available(...))
+                ->flatMap(static fn (Action $action): Option => $action->chatField())
+                ->getOrThrow(AutomationRefused::unavailableReach());
+
+            $arguments['action']['input'][$field] ??= $other->id;
         }
 
         return $arguments;
@@ -248,7 +255,9 @@ final readonly class AutomationToolAccess
     {
         $home = RecordReference::fromText($automation->place);
 
-        if ($this->mayReadReach(Reach::of($automation->trigger, $automation->action, $home))) {
+        $chatId = $this->actions->chatReachedBy($automation->action->key, $automation->action->input);
+
+        if ($this->mayReadReach(Reach::of($automation->trigger, $home, $chatId))) {
             return $automation;
         }
 

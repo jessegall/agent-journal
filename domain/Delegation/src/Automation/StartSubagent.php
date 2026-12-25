@@ -92,6 +92,15 @@ final readonly class StartSubagent implements DeferredAction, FillsInInput
      * {@inheritDoc}
      */
     #[Override]
+    public function chatField(): Option
+    {
+        return new None();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function inputFields(): array
     {
         return [

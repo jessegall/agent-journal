@@ -51,6 +51,12 @@ return [
     'machine_folder' => env('JOURNAL_MACHINE_FOLDER', '/proc'),
 
     /*
+     * The folder in the home of a computer that holds the copies of projects, each at <branch>/<project>. The terminal's
+     * scripts get it from php artisan terminal:files. Copies of agents at work stand there, so moving it leaves those.
+     */
+    'copies_folder' => '.local/share/journal/worktrees',
+
+    /*
      * The code in the address a server's installer prints, without which nobody makes the first account; empty on your own
      * machine, where nothing asks for it. The installer writes JOURNAL_SETUP_CODE.
      */

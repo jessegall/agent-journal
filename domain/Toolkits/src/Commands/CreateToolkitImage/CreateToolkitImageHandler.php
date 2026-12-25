@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Commands\CreateToolkitImage;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Toolkits\Data\CreateToolkitImageData;
@@ -15,8 +16,8 @@ final readonly class CreateToolkitImageHandler extends CommandHandler
     /**
      * Makes the image, not built yet.
      */
-    public function handle(CreateToolkitImageData $data): ToolkitImage
+    public function handle(Actor $actor, CreateToolkitImageData $data): ToolkitImage
     {
-        return ToolkitImage::create($data);
+        return ToolkitImage::create($actor, $data);
     }
 }

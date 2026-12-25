@@ -13,6 +13,7 @@ use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Illuminate\Support\Facades\DB;
+use Override;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -20,6 +21,14 @@ use Tests\Support\EngineTestCase;
 final class UpdateToolkitEntryTest extends EngineTestCase
 {
     use SeedsToolkitEntries;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actor();
+    }
 
     public function test_an_author_saves_a_second_version_and_the_first_stays_as_it_was(): void
     {

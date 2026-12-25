@@ -57,11 +57,6 @@ final readonly class FolderReach
     private const array HOME_CACHES = ['.cache', '.npm', '.composer', '.config', '.local/share/journal/tmp'];
 
     /**
-     * The folder in the user's home that holds the copies of a project, each at <branch>/<project>.
-     */
-    private const string COPIES_FOLDER = '/.local/share/journal/worktrees/';
-
-    /**
      * @param  string  $folder  the subagent's own folder
      * @param  string  $currentFolder  the folder its shell stands in now, from which a path such as ../src is read
      * @param  list<string>  $driverCaches  home folders contributed by the installed drivers
@@ -73,20 +68,21 @@ final readonly class FolderReach
     ) {}
 
     /**
-     * The reach of a subagent whose shell stands in the folder: its copy of the project, or else the folder its run
-     * started in. A subagent that went into a folder of its own keeps the whole.
+     * The reach of a subagent whose shell stands in the folder: the whole folder it works in, or only this one when it
+     * lies outside that.
      *
      * @param  string  $currentFolder
      * @param  list<string>  $driverCaches
-     * @param  Option<string>  $startFolder
+     * @param  Option<string>  $workFolder  its copy of the project, or the folder its run started in
      * @return self
      */
-    public static function from(string $currentFolder, array $driverCaches = [], Option $startFolder = new None()): self
+    public static function from(string $currentFolder, array $driverCaches = [], Option $workFolder = new None()): self
     {
-        $start = $startFolder->filter(self::contains(?, $currentFolder));
-        $own = self::copyAround($currentFolder)->orElse($start)->getOrElse($currentFolder);
+        $folder = $workFolder
+            ->filter(self::contains(?, $currentFolder))
+            ->getOrElse($currentFolder);
 
-        return new self($own, $currentFolder, $driverCaches);
+        return new self($folder, $currentFolder, $driverCaches);
     }
 
     /**
@@ -97,31 +93,6 @@ final readonly class FolderReach
         $prefix = rtrim($folder, '/').'/';
 
         return str_starts_with("{$path}/", $prefix);
-    }
-
-    /**
-     * The copy of a project the folder is in; none outside the copies.
-     *
-     * @param  string  $folder
-     * @return Option<string>
-     */
-    private static function copyAround(string $folder): Option
-    {
-        if (! str_contains($folder, self::COPIES_FOLDER)) {
-            return new None();
-        }
-
-        [$home, $rest] = explode(self::COPIES_FOLDER, $folder, 2);
-        $folders = explode('/', $rest);
-        $parts = array_slice($folders, 0, 2);
-
-        if (count($parts) !== 2) {
-            return new None();
-        }
-
-        $copy = $home.self::COPIES_FOLDER.implode('/', $parts);
-
-        return new Some($copy);
     }
 
     /**

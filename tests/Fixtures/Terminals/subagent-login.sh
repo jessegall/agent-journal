@@ -68,6 +68,7 @@ prepare_subagent_folder() { printf '%s\n' "$JOURNAL_PROJECT_ROOT"; }
 is_journal_reachable() { return 0; }
 start_value() { printf '%s\n' "$1" | jq -r --arg name "$2" '.[$name] // ""'; }
 . "$root/resources/terminal/lib/signed-request.sh"
+. "$root/resources/terminal/lib/copies-folder.sh"
 . "$root/domain/Terminals/resources/terminal/lib/headless.sh"
 . "$root/resources/terminal-drivers/claude/lib/drivers/claude.sh"
 start_driver() { run_headless claude "$config" haiku low --skip; }

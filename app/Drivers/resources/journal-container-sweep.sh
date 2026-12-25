@@ -11,6 +11,7 @@ PROJECT_DOCKER=${PROJECT_DOCKER:-/run/project-docker/docker.sock}
 . "$JOURNAL_BUNDLE/lib/end-programs.sh"
 . "$JOURNAL_BUNDLE/lib/end-orphans.sh"
 . "$JOURNAL_BUNDLE/lib/container-programs.sh"
+. "$JOURNAL_BUNDLE/lib/copies-folder.sh"
 . "$JOURNAL_BUNDLE/lib/sweep-containers.sh"
 
 main() {

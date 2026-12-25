@@ -6,6 +6,8 @@ namespace Domain\Notifications\Automation;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use Domain\Automation\Attributes\ActionKey;
@@ -57,6 +59,15 @@ final readonly class NotifyRecipient implements Action
             'namesRecipient' => true,
             'icon' => Icon::Bell,
         ]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function chatField(): Option
+    {
+        return new None();
     }
 
     /**

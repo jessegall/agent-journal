@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\Unit;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use Domain\Core\Agents\Support\FolderReach;
@@ -112,20 +113,20 @@ final class FolderReachTest extends EngineTestCase
 
     /**
      * @param  string  $currentFolder
-     * @param  string|null  $startFolder
+     * @param  string|null  $workFolder
      * @param  string  $folder
      */
-    #[TestWith([self::FOLDER.'/domain/Plugins', '/Users/ada/project', self::FOLDER])]
+    #[TestWith([self::FOLDER.'/domain/Plugins', self::FOLDER, self::FOLDER])]
     #[TestWith([self::FOLDER, null, self::FOLDER])]
     #[TestWith(['/Users/ada/project/src', '/Users/ada/project', '/Users/ada/project'])]
     #[TestWith(['/Users/ada/project-two', '/Users/ada/project', '/Users/ada/project-two'])]
     #[TestWith(['/Users/ada/project', null, '/Users/ada/project'])]
     public function test_a_shell_that_went_into_a_folder_of_its_own_keeps_the_whole(
         string $currentFolder,
-        string|null $startFolder,
+        string|null $workFolder,
         string $folder,
     ): void {
-        $reach = FolderReach::from($currentFolder, startFolder: Option::fromValue($startFolder));
+        $reach = FolderReach::from($currentFolder, workFolder: Option::fromValue($workFolder));
         $back = $this->app->make(ShellLineReader::class)->read("cd {$folder}", ShellDialect::Bash);
 
         $this->assertSame($folder, $reach->folder);
@@ -134,7 +135,7 @@ final class FolderReachTest extends EngineTestCase
 
     public function test_a_way_up_is_read_from_where_the_shell_stands(): void
     {
-        $reach = FolderReach::from(self::FOLDER.'/domain/Plugins');
+        $reach = FolderReach::from(self::FOLDER.'/domain/Plugins', workFolder: new Some(self::FOLDER));
         $read = fn (string $command): array => $reach->outsideOf(
             $this->app->make(ShellLineReader::class)->read($command, ShellDialect::Bash),
             self::readsNothing(...),

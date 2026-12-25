@@ -17,6 +17,7 @@ use Closure;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\FolderReach;
 use Domain\Core\Agents\Support\OutsidePathReader;
+use Domain\Core\Agents\Support\ProjectCopyReader;
 use Domain\Core\Agents\Support\SubagentReach;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 
@@ -27,6 +28,7 @@ final readonly class FolderGuard
 {
     public function __construct(
         private WalkedAgentReader $agents,
+        private ProjectCopyReader $copies,
         private AccountProviderRegistry $providers,
         private SubagentReach $subagentReach,
         private OutsidePathReader $outsidePaths,
@@ -109,11 +111,17 @@ final readonly class FolderGuard
         return $this->agents->agentOf($this->machineActorIdOf($actorId))
             ->filter(static fn (Agent $agent): bool => $agent->parent_id->isDefined() && $agent->isLocal())
             ->flatMap(static fn (): Option => $call->workingFolder())
-            ->map(fn (string $folder): FolderReach => FolderReach::from(
-                $folder,
-                $this->providers->homeCacheFolders(),
-                $this->startFolderOf($actorId),
-            ));
+            ->map($this->reachFrom(?, $actorId));
+    }
+
+    /**
+     * What the agent may use while it works in the folder: the copy around it, or else the folder it started in.
+     */
+    private function reachFrom(string $folder, string $actorId): FolderReach
+    {
+        $workFolder = $this->copies->copyAround($folder)->orElse($this->startFolderOf($actorId));
+
+        return FolderReach::from($folder, $this->providers->homeCacheFolders(), $workFolder);
     }
 
     /**

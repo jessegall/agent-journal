@@ -36,6 +36,7 @@ load_round() {
     JOURNAL_BUNDLE=$ROOT/resources/terminal
     export JOURNAL_SERVER_FOLDER JOURNAL_BUNDLE
     . "$ROOT/resources/terminal/lib/end-programs.sh"
+    . "$ROOT/resources/terminal/lib/copies-folder.sh"
     . "$ROOT/resources/terminal/lib/sweep-containers.sh"
     . "$ROOT/domain/Projects/resources/checkout/lib/copy-state.sh"
     . "$ROOT/resources/terminal/lib/sweep-copies.sh"

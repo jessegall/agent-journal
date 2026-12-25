@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Command;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
@@ -19,6 +21,7 @@ use Override;
 
 #[Name('profiles_update')]
 #[Description('profiles.mcp.tools.update.description')]
+#[Policy(Profile::class, Authorize::Update)]
 final class UpdateProfileTool extends CommandTool
 {
     protected string $command = UpdateProfileCommand::class;
@@ -61,6 +64,29 @@ final class UpdateProfileTool extends CommandTool
         }
 
         return parent::commandFor($request);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * A call that only requests addresses is for each agent that works by the profile.
+     */
+    #[Override]
+    protected function policiesFor(Command $command): iterable
+    {
+        if (! $command instanceof UpdateProfileCommand) {
+            return parent::policiesFor($command);
+        }
+
+        $isRequest = Profile::findById($command->profileId)
+            ->filter(static fn (Profile $profile): bool => $command->data->changesOnlyAddressesOf($profile->access))
+            ->isDefined();
+
+        if ($isRequest) {
+            return [new Policy(Profile::class, Authorize::Use)];
+        }
+
+        return parent::policiesFor($command);
     }
 
     /**
