@@ -514,14 +514,6 @@ final class Profile extends RootModel implements
     }
 
     /**
-     * Whether the actor works by the profile.
-     */
-    public function isWorkedBy(Actor $actor): bool
-    {
-        return $this->agents()->forActor($actor)->exists();
-    }
-
-    /**
      * Whether the actor decides what the profile may reach: an owner of the journal, or the user who made the profile
      * or whose agent made it.
      */

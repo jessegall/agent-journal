@@ -148,6 +148,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
         $entry = new self();
 
         $entry->setActor($actor);
+
         $entry->appendFirst($review);
 
         return $entry;

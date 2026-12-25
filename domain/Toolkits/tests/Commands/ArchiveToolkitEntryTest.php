@@ -13,6 +13,7 @@ use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Illuminate\Support\Facades\DB;
+use Override;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -20,6 +21,14 @@ use Tests\Support\EngineTestCase;
 final class ArchiveToolkitEntryTest extends EngineTestCase
 {
     use SeedsToolkitEntries;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actor();
+    }
 
     public function test_an_unused_local_entry_is_archived_and_its_key_stays_reserved(): void
     {

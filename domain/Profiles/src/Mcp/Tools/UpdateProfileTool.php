@@ -82,7 +82,11 @@ final class UpdateProfileTool extends CommandTool
             ->filter(static fn (Profile $profile): bool => $command->data->changesOnlyAddressesOf($profile->access))
             ->isDefined();
 
-        return $isRequest ? [new Policy(Profile::class, Authorize::Use)] : parent::policiesFor($command);
+        if ($isRequest) {
+            return [new Policy(Profile::class, Authorize::Use)];
+        }
+
+        return parent::policiesFor($command);
     }
 
     /**

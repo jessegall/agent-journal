@@ -14,6 +14,7 @@ use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Illuminate\Support\Facades\DB;
+use Override;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -21,6 +22,14 @@ use Tests\Support\EngineTestCase;
 final class CreateToolkitEntryTest extends EngineTestCase
 {
     use SeedsToolkitEntries;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actor();
+    }
 
     public function test_an_author_creates_a_local_kit_at_version_one_with_what_it_reaches(): void
     {

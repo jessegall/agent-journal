@@ -20,6 +20,7 @@ use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Illuminate\Support\Facades\DB;
+use Override;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -28,6 +29,14 @@ final class ImportToolkitCatalogueTest extends EngineTestCase
 {
     use SeedsToolkitEntries;
     use UsesTestCatalogs;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actor();
+    }
 
     public function test_the_release_ships_its_kits_as_shipped_entries(): void
     {

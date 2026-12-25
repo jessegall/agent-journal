@@ -98,8 +98,16 @@ final class UpdateProfileData extends CommandData
             $this->toolkitImageId,
         ];
 
-        return array_all($given, static fn (mixed $value): bool => $value instanceof Optional)
+        return array_all($given, self::isLeftOut(...))
             && $this->access->withAddressesOf($current)->toArray() === $current->toArray();
+    }
+
+    /**
+     * Whether a value was not given.
+     */
+    private static function isLeftOut(mixed $value): bool
+    {
+        return $value instanceof Optional;
     }
 
     /**

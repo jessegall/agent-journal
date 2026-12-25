@@ -35,7 +35,7 @@ final readonly class ProfilePolicy extends OwnedRecordPolicy
      */
     public function use(Actor $actor, Profile $profile): Response
     {
-        if ($profile->isWorkedBy($actor)) {
+        if (Profile::query()->forAgent($actor->actorId())->whereKey($profile->id)->exists()) {
             return Response::allow();
         }
 
