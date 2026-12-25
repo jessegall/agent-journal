@@ -6,7 +6,7 @@ CHANGES_DAYS=7
 
 # Reads what is in no other place than the copy: the commit it stands on in COPY_HEAD, its loose files in COPY_FILES and
 # its commits that are merged nowhere in COPY_COMMITS, one to a line. Fails when git does not say it.
-#   read_copy <copy> <branch>
+#   read_copy <copy> <branch, or nothing for a copy on no branch of its own>
 read_copy() {
     local output status=0
     output=$(mktemp) || return 1
@@ -30,7 +30,11 @@ print_unmerged() {
     local copy=$1 branch=$2 root base upstream taken='' commit commits
     root=$(print_project_of "$copy") || return 1
     base=$(git_copy "$copy" config --get "branch.$branch.journalBase") || base=
-    commits=$(git_copy "$copy" rev-list HEAD "refs/heads/$branch" --not --exclude="$branch" --branches) || return 1
+    if [ -n "$branch" ]; then
+        commits=$(git_copy "$copy" rev-list HEAD "refs/heads/$branch" --not --exclude="$branch" --branches) || return 1
+    else
+        commits=$(git_copy "$copy" rev-list HEAD --not --branches) || return 1
+    fi
     [ -n "$commits" ] || return 0
     for upstream in "$base" "$(git_copy "$root" rev-parse --verify --quiet HEAD)"; do
         [ -z "$upstream" ] || taken="$taken$(git_copy "$copy" cherry "$upstream" HEAD | sed -n 's/^- //p')

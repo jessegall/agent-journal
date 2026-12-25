@@ -26,6 +26,11 @@ final class TerminalCommandsRequest extends HookRequest
     private const string COPY_BRANCH = '/^journal\/[a-z0-9-]{1,90}$/';
 
     /**
+     * The folder of a copy a user started a chat in, named by the time, with that of its project.
+     */
+    private const string DATED_COPY = '/^\d{8}-\d{6}\/[^\/\x00-\x1f]{1,120}$/u';
+
+    /**
      * The id of a commit.
      */
     private const string COMMIT = '/^[0-9a-f]{40,64}$/';
@@ -136,6 +141,17 @@ final class TerminalCommandsRequest extends HookRequest
     public function removedBranch(): Option
     {
         return $this->copyBranchUnder('removedCopy');
+    }
+
+    /**
+     * The copy a user started a chat in that the machine removed, by its folder; none when it removed none.
+     *
+     * @return Option<string>
+     */
+    public function removedFolder(): Option
+    {
+        return Option::fromValue($this->string('removedFolder')->value())
+            ->filter(static fn (string $folder): bool => preg_match(self::DATED_COPY, $folder) === 1);
     }
 
     /**

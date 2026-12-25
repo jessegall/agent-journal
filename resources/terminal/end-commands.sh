@@ -44,7 +44,10 @@ main() {
             # Last, as a copy with many files takes a while.
             if [ -n "${3:-}" ]; then
                 sweep_copies "$3"
-                sweep_chats "$2" "$3"
+                if claim_look_at_chats "$2"; then
+                    sweep_chats "$2" "$3"
+                    sweep_dated_copies "$2" "$3"
+                fi
             fi
             rmdir "$2/.commands-check"
             return "$left"

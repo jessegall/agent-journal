@@ -1,12 +1,19 @@
-# Removes the folders of chats the journal is done with, for the check of every minute in end-commands.sh: those of
-# subagents that were cleaned up and of chats that were deleted. It uses print_copy_branches of sweep-copies.sh.
+# Removes the folders of chats that are done, for the check in end-commands.sh: those of subagents that were cleaned up
+# and of chats that were deleted, and the copies users started a chat in. It uses copy-state.sh and sweep-copies.sh.
 
-# Every ten minutes, as a project can have hundreds of them.
+# The minutes a copy a user started a chat in stands without a change before it goes.
+QUIET_COPY_MINUTES=1440
+
+# A look every ten minutes is enough, as a project can have hundreds of chats.
+#   claim_look_at_chats <folder of the chats>
+claim_look_at_chats() {
+    [ -z "$(find "$1/.chats-checked" -prune -mmin -10 2> /dev/null)" ] || return 1
+    : > "$1/.chats-checked"
+}
+
 #   sweep_chats <folder of the chats> <origin>
 sweep_chats() {
-    local checked="$1/.chats-checked" names name
-    [ -z "$(find "$checked" -prune -mmin -10 2> /dev/null)" ] || return 0
-    : > "$checked"
+    local names name
     names=$(ls "$1" 2> /dev/null | LC_ALL=C grep -Ex '[0-9A-Za-z]{26}')
     [ -n "$names" ] || return 0
     names=$(printf '%s' "$names" | tr '\n' ',')
@@ -20,4 +27,44 @@ remove_chat() {
     [ -d "$1" ] && [ ! -L "$1" ] || return 0
     ! is_chat_running "$PROCESSES" "$1" || return 0
     rm -rf -- "$1"
+}
+
+# Removes the copies users started a chat in, once no chat runs there, none of it changed for a day and git finds all it
+# holds in another place. The journal does not know these copies, so this machine decides, and tells it.
+#   sweep_dated_copies <folder of the chats> <origin>
+sweep_dated_copies() {
+    local chats copy root digits='[0-9][0-9][0-9][0-9][0-9][0-9]'
+    chats=$(cd "$1" && pwd -P) || return 0
+    # The pattern is left open for the shell to fill in.
+    # shellcheck disable=SC2231
+    for copy in "$COPIES"/[0-9][0-9]$digits-$digits/*/; do
+        copy=${copy%/}
+        [ -e "$copy/.git" ] && root=$(print_project_of "$copy") || continue
+        # Those of another project are for the terminals of that project.
+        case "$chats" in "$root"/*) ;; *) continue ;; esac
+        ! is_copy_used "$root" "$copy" && is_copy_quiet "$copy" || continue
+        read_copy "$copy" '' && [ -z "$COPY_FILES$COPY_COMMITS" ] || continue
+        # Without force, so git looks once more itself.
+        git -C "$root" worktree remove "$copy" 2> /dev/null || continue
+        rmdir "$(dirname "$copy")" 2> /dev/null
+        request_journal "$2" "removedFolder=${copy#"$COPIES"/}" > /dev/null
+    done
+}
+
+# Whether a chat of any journal runs in the copy: is_copy_used <project folder> <copy>
+is_copy_used() {
+    local running pid
+    for running in "$1"/.journal/*/chats/*/running.json; do
+        [ -f "$running" ] || continue
+        pid=$(jq -r --arg copy "$2" 'select(.folder == $copy) | .pid' "$running" 2> /dev/null)
+        [ -z "$pid" ] || ! kill -0 "$pid" 2> /dev/null || return 0
+    done
+    return 1
+}
+
+# Whether git changed nothing in the copy for a while.
+is_copy_quiet() {
+    local index
+    index=$(git_copy "$1" rev-parse --absolute-git-dir)/index
+    [ -n "$(find "$index" -prune -mmin "+$QUIET_COPY_MINUTES" 2> /dev/null)" ]
 }

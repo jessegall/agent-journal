@@ -137,6 +137,14 @@ final readonly class SweptCommandLog
     }
 
     /**
+     * Writes that the copy a user started a chat in was removed, as all it held is in another place.
+     */
+    public function recordRemovedFolder(string $folder): void
+    {
+        $this->log->info('Removed a copy of a project no chat works in any more.', ['folder' => $folder]);
+    }
+
+    /**
      * The name of the agent of the run.
      */
     private function agentOf(string $runId): string

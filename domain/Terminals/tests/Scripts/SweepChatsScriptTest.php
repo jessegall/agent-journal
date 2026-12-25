@@ -1,0 +1,121 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Tests\Scripts;
+
+use Domain\Terminals\Tests\Concerns\SweepsCopies;
+use Illuminate\Contracts\Process\InvokedProcess;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+
+/**
+ * The round of a user's machine through the folders of its chats, and the copies users started a chat in.
+ */
+#[ScriptTest('resources/terminal/lib/sweep-chats.sh')]
+final class SweepChatsScriptTest extends EngineTestCase
+{
+    use SweepsCopies;
+
+    public function test_the_folders_of_chats_the_journal_is_done_with_go_once_in_ten_minutes(): void
+    {
+        $done = '01man2y684293d1728s25ysnqt';
+        $working = '01man2y684293d1728s25ysnqv';
+        $other = '01man2y684293d1728s25ysnqw';
+
+        foreach ([$done, $working, $other] as $run) {
+            File::ensureDirectoryExists("{$this->chats}/{$run}/projects");
+        }
+
+        File::put("{$this->chats}/kept.txt", '');
+
+        $launcher = $this->runChat($working, "{$this->folder}/project");
+
+        $answer = ['doneChats' => [$done, $working, '../project', 'kept.txt']];
+        $this->copyOf('ada-1');
+        $this->look($answer);
+
+        $this->assertContains("chats={$done},{$working},{$other}&copies=journal/ada-1", $this->requests());
+        $this->assertDirectoryDoesNotExist("{$this->chats}/{$done}");
+        $this->assertDirectoryExists("{$this->chats}/{$working}");
+        $this->assertDirectoryExists("{$this->chats}/{$other}");
+        $this->assertFileExists("{$this->chats}/kept.txt");
+        $this->assertDirectoryExists("{$this->folder}/project");
+
+        File::ensureDirectoryExists("{$this->chats}/{$done}");
+        $this->look($answer);
+        $this->assertDirectoryExists("{$this->chats}/{$done}");
+
+        $launcher->stop(0);
+    }
+
+    public function test_a_copy_a_user_started_a_chat_in_goes_a_day_after_its_last_change(): void
+    {
+        $copy = $this->datedCopyOf('20261221-101500');
+
+        $this->look([]);
+        $this->assertDirectoryExists($copy);
+
+        $this->leaveForADay($copy);
+        $this->look([]);
+
+        $this->assertDirectoryDoesNotExist(dirname($copy));
+        $this->assertContains('removedFolder=20261221-101500/project', $this->requests());
+    }
+
+    public function test_such_a_copy_stays_while_a_chat_runs_in_it_or_git_finds_its_work_nowhere_else(): void
+    {
+        $used = $this->datedCopyOf('20261221-101500');
+        $loose = $this->datedCopyOf('20261221-111500');
+        $committed = $this->datedCopyOf('20261221-121500');
+        $merged = $this->datedCopyOf('20261221-131500');
+
+        File::put("{$loose}/new.txt", '');
+        $this->commit($committed, 'Merged nowhere');
+        $this->commit($merged, 'Merged');
+        $this->git("{$this->folder}/project", 'cherry-pick', $this->git($merged, 'rev-parse', 'HEAD'));
+
+        $launcher = $this->runChat('01man2y684293d1728s25ysnqt', $used);
+
+        foreach ([$used, $loose, $committed, $merged] as $copy) {
+            $this->leaveForADay($copy);
+        }
+
+        $this->look([]);
+
+        $this->assertDirectoryExists($used);
+        $this->assertFileExists("{$loose}/new.txt");
+        $this->assertDirectoryExists($committed);
+        $this->assertDirectoryDoesNotExist($merged);
+
+        $launcher->stop(0);
+    }
+
+    /**
+     * Starts what stands for the journal command of the chat, which works in the folder.
+     */
+    private function runChat(string $run, string $folder): InvokedProcess
+    {
+        File::put("{$this->folder}/launcher.sh", "sleep 60\n");
+        File::ensureDirectoryExists("{$this->chats}/{$run}");
+
+        $launcher = Process::start(['sh', "{$this->folder}/launcher.sh"]);
+        $running = json_encode(['pid' => $launcher->id(), 'folder' => $folder], JSON_THROW_ON_ERROR);
+
+        File::put("{$this->chats}/{$run}/running.json", $running);
+
+        return $launcher;
+    }
+
+    /**
+     * Has the copy stand for more than a day without a change, and lets the next look go at once.
+     */
+    private function leaveForADay(string $copy): void
+    {
+        touch($this->git($copy, 'rev-parse', '--absolute-git-dir').'/index', time() - 25 * 60 * 60);
+
+        File::delete("{$this->chats}/.chats-checked");
+    }
+}

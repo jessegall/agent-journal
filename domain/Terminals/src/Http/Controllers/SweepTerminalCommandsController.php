@@ -94,5 +94,9 @@ final readonly class SweepTerminalCommandsController
         foreach ($request->removedBranch() as $branch) {
             $this->copies->recordRemoval($actorId, $branch, $request->keptChangesFile());
         }
+
+        foreach ($request->removedFolder() as $folder) {
+            $this->log->recordRemovedFolder($folder);
+        }
     }
 }
