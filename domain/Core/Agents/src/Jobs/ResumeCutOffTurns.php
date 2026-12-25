@@ -6,7 +6,9 @@ namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Attributes\RunEvery;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\TurnLock;
 use App\Engine\Sessions\TurnQueue;
 use Illuminate\Contracts\Queue\Factory;
@@ -33,14 +35,14 @@ final class ResumeCutOffTurns implements BusMessage, ShouldQueue
     /**
      * Puts the turn of each agent that works on nothing else in line, the one cut off first at the front.
      */
-    public function handle(TurnLock $lock, Factory $queues): void
+    public function handle(TurnLock $lock, Factory $queues, DriverRunStore $runs): void
     {
         $line = $queues->connection(TurnQueue::CONNECTION);
 
-        $runIds = DriverRun::query()->toGoOn()->get()
-            ->reject(static fn (DriverRun $run): bool => $lock->isTaken($run->actor_id))
+        $runIds = $runs->findMany(DriverRunFilters::toGoOn())
+            ->reject(static fn (DriverRunContract $run): bool => $lock->isTaken($run->actorId))
             ->take(self::MOST_AGENTS)
-            ->modelKeys();
+            ->keys();
 
         foreach ($runIds as $place => $runId) {
             $line->later($place * self::SECONDS_BETWEEN, new ResumeCutOffTurn($runId));

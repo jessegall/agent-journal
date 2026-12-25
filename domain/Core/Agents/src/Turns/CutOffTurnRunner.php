@@ -11,7 +11,7 @@ use App\Engine\Domains\Ids;
 use App\Engine\Drivers\Exceptions\CommandsStillRunning;
 use App\Engine\Drivers\Exceptions\StartNotReady;
 use App\Engine\Sessions\Commands\LeaveCutOffRun\LeaveCutOffRunCommand;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\InboxSubject;
@@ -40,9 +40,10 @@ final readonly class CutOffTurnRunner
      * Has the agent go on in the inbox its turn was about. An agent that is gone, or that runs in a place of its own by
      * now, goes on without the journal.
      */
-    public function goOn(DriverRun $run): void
+    public function goOn(DriverRunContract $run): void
     {
-        $actorId = $run->actor_id;
+        $actorId = $run->actorId;
+
         $isJournals = Agent::query()->forActorId($actorId)->exists()
             && $this->runners->claimingRunnerOf($actorId)->isEmpty();
 
@@ -59,14 +60,14 @@ final readonly class CutOffTurnRunner
      * Runs the turn in the inbox. While its folder, its image or a command of the agent keeps it from starting it is
      * tried again a minute later; when it cannot start at all, the chat says why.
      */
-    private function goOnIn(string $inboxId, DriverRun $run): void
+    private function goOnIn(string $inboxId, DriverRunContract $run): void
     {
         try {
-            $this->start($inboxId, $run->actor_id);
+            $this->start($inboxId, $run->actorId);
         } catch (CommandsStillRunning) {
             return;
         } catch (StartNotReady $refusal) {
-            $this->runner->waitFor($run->actor_id, $inboxId, $refusal);
+            $this->runner->waitFor($run->actorId, $inboxId, $refusal);
         } catch (DomainRefusal $refusal) {
             $this->giveUp($inboxId, $run, $refusal);
         } catch (Throwable $error) {
@@ -93,27 +94,27 @@ final readonly class CutOffTurnRunner
     /**
      * Shows in the chat why the agent cannot go on, with the messages it did not get waiting for Resume.
      */
-    private function giveUp(string $inboxId, DriverRun $run, DomainRefusal $refusal): void
+    private function giveUp(string $inboxId, DriverRunContract $run, DomainRefusal $refusal): void
     {
         $this->leave($run);
 
-        $waitingIds = $this->waitingIds($inboxId, $run->actor_id);
+        $waitingIds = $this->waitingIds($inboxId, $run->actorId);
 
         if ($waitingIds === []) {
-            $this->runner->refuse($run->actor_id, $inboxId, $refusal);
+            $this->runner->refuse($run->actorId, $inboxId, $refusal);
 
             return;
         }
 
         $failure = StartFailureData::ofRefusal($refusal);
 
-        $this->runner->keepWaiting($run->actor_id, $inboxId, $waitingIds, $failure);
+        $this->runner->keepWaiting($run->actorId, $inboxId, $waitingIds, $failure);
     }
 
     /**
      * Has nothing go on with the run any more.
      */
-    private function leave(DriverRun $run): void
+    private function leave(DriverRunContract $run): void
     {
         $this->commands->dispatch(new LeaveCutOffRunCommand($run->id));
     }

@@ -79,7 +79,7 @@ trait DrivesEditingAgent
 
         $runs->method('fileChangesOfRun')->willReturnCallback($this->recordedChanges(...));
         $runs->method('changedPathsOfActor')->willReturnCallback($this->changedPathsOf(...));
-        $runs->method('newestRunOf')->willReturn(new None());
+        $runs->method('findFirst')->willReturn(new None());
 
         $this->app->instance(DriverRunStore::class, $runs);
     }

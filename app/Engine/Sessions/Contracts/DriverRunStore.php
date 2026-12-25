@@ -13,7 +13,6 @@ use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\HookCalled;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use Carbon\CarbonInterface;
@@ -144,14 +143,6 @@ interface DriverRunStore extends ResourceApi
      * @return Option<DriverRunHookCallResource>
      */
     public function newestPromptOf(RunOrigin $origin): Option;
-
-    /**
-     * The run a request came from, locked, while it has not ended and nobody requested it to stop; none for any other.
-     *
-     * @param  RunOrigin  $origin
-     * @return Option<DriverRun>
-     */
-    public function active(RunOrigin $origin): Option;
 
     /**
      * The id of the saved request a tool finish answers: the run's one request of that tool with the driver's id, let

@@ -11,7 +11,8 @@ use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Terminals\Data\TerminalSubagentStartData;
@@ -29,6 +30,7 @@ final readonly class LocalSubagentAccountChooser
         private CommandBus $commands,
         private CurrentActor $current,
         private LoginFileWriter $logins,
+        private DriverRunStore $runs,
     ) {}
 
     /**
@@ -53,10 +55,8 @@ final readonly class LocalSubagentAccountChooser
      */
     public function moveToLocal(TerminalSubagentStartData $start): void
     {
-        $run = DriverRun::query()->issuedToken($start->token)->firstOrFail();
-
-        foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
-            $this->moveChatToLocal($chat);
+        foreach ($this->runs->findFirst(DriverRunFilters::byToken($start->token)) as $run) {
+            TerminalChat::query()->forRun($run->id)->option()->forAll($this->moveChatToLocal(...));
         }
     }
 

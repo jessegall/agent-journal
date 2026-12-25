@@ -7,7 +7,7 @@ namespace Domain\Integrations\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunContract;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use Domain\Integrations\Dto\ContainerCaller;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Str;
@@ -23,7 +23,7 @@ final readonly class FetchKeyStore
 
     private const int KEY_LENGTH = 64;
 
-    public function __construct(private Repository $cache) {}
+    public function __construct(private Repository $cache, private DriverRunStore $runs) {}
 
     /**
      * A new key that reads what the agent may read in the work of the run.
@@ -55,7 +55,7 @@ final readonly class FetchKeyStore
      */
     public function callerWith(#[SensitiveParameter] string $key): Option
     {
-        return Option::fromValue($this->cache->get(self::entryOf($key)))->map(self::callerOf(...));
+        return Option::fromValue($this->cache->get(self::entryOf($key)))->map($this->callerOf(...));
     }
 
     /**
@@ -64,11 +64,11 @@ final readonly class FetchKeyStore
      * @param  array{actorId: string, runIds: list<string>, subjects: list<string>}  $entry
      * @return ContainerCaller
      */
-    private static function callerOf(array $entry): ContainerCaller
+    private function callerOf(array $entry): ContainerCaller
     {
         $subjects = $entry['subjects'];
 
-        foreach (DriverRun::query()->whereKey($entry['runIds'])->get() as $run) {
+        foreach ($this->runs->findManyById($entry['runIds']) as $run) {
             $subjects = [...$subjects, ...$run->subjects()];
         }
 

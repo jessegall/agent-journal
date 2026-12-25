@@ -202,20 +202,6 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
-    public function active(RunOrigin $origin): Option
-    {
-        return DriverRun::query()
-            ->whereKey($origin->runId)
-            ->forOrigin($origin->actorId, $origin->subject)
-            ->active()
-            ->lockForUpdate()
-            ->option();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function requestFor(HookCalled $call): Option
     {
         return $this->database->transaction(static function () use ($call): Option {

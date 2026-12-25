@@ -16,7 +16,7 @@ use App\Engine\Projects\Commands\DeleteScratchVolume\DeleteScratchVolumeCommand;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Models\Process;
 use App\Http\Contracts\PageCommandGuard;
@@ -51,6 +51,7 @@ final readonly class AgentCommandGuard implements PageCommandGuard
         private AgentUserChat $userChat,
         private AgentPolicy $policy,
         private JournalOwners $owners,
+        private DriverRunStore $runs,
     ) {}
 
     /**
@@ -69,11 +70,11 @@ final readonly class AgentCommandGuard implements PageCommandGuard
     public function allows(Command $command, Actor $user): bool
     {
         if ($command instanceof StopDriverRunCommand) {
-            $run = DriverRun::query()->findOrFail($command->runId);
+            $run = $this->runs->findOrFailById($command->runId);
 
             return InboxSubject::inboxIdOf($run->subject)
                 ->map($this->mayChange(?, $user))
-                ->getOrCall(fn (): bool => $this->mayChangeActor($run->actor_id, $user));
+                ->getOrCall(fn (): bool => $this->mayChangeActor($run->actorId, $user));
         }
 
         foreach (self::actorIdIn($command) as $actorId) {

@@ -10,7 +10,9 @@ use App\Drivers\DriverWorkSignals;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Http\Requests\TakeTerminalProcessWorkLegacyRequest;
 use Domain\Terminals\Http\Requests\TerminalProcessesRequest;
@@ -61,7 +63,8 @@ final readonly class TakeTerminalProcessWorkController
         private ProcessorTimeRecorder $times,
         private MachineMemoryRecorder $memory,
         private LocalSubagentQueue $subagents,
-        private TerminalRunEnder $runs,
+        private TerminalRunEnder $runEnder,
+        private DriverRunStore $runs,
         private TurnInterrupts $interrupts,
         private WakeTerminalDriverController $wake,
         private DriverWorkSignals $signals,
@@ -96,13 +99,13 @@ final readonly class TakeTerminalProcessWorkController
         $headers = [];
 
         if ($usesSignal) {
-            foreach ($this->signals->offerFor($run) as $signal) {
+            foreach ($this->signals->offerTo($request) as $signal) {
                 $headers[self::SIGNAL_HEADER] = $signal;
             }
         }
 
-        foreach ($this->subagents->sendAgainWhenLost($run->actor_id) as $subagent) {
-            $this->runs->end($subagent->token, __('terminals.subagent.never_started'));
+        foreach ($this->subagents->sendAgainWhenLost($run->actorId) as $subagent) {
+            $this->runEnder->end($subagent->token, __('terminals.subagent.never_started'));
         }
 
         $hasWork = $this->queue->hasWork($run->id);
@@ -115,13 +118,13 @@ final readonly class TakeTerminalProcessWorkController
 
         $this->lost->endFor($run->id, $request);
 
-        $this->times->record($run->actor_id, $request);
-        $this->memory->record($run->actor_id, $request);
+        $this->times->record($run->actorId, $request);
+        $this->memory->record($run->actorId, $request);
 
         $headers = [...$headers, ...$this->memory->answerTo($request)];
 
         $takesWake = $request->header(self::WAKE_HEADER);
-        $isWorking = ($takesWake === null || $takesWake === 'yes') && $run->isWorkingOnTurn();
+        $isWorking = $this->isWorkingBesideWaiter($run, $takesWake);
 
         if ($takesWake === null && $isWorking) {
             $headers[self::POLL_HEADER] = 'yes';
@@ -130,7 +133,7 @@ final readonly class TakeTerminalProcessWorkController
         $needsFastPoll = $isWorking
             || $takesWake === 'no'
             || $hasWork
-            || $this->subagents->hasWaiting($run->actor_id);
+            || $this->subagents->hasWaiting($run->actorId);
 
         if ($usesSignal && $needsFastPoll) {
             $headers[self::POLL_HEADER] = 'yes';
@@ -158,14 +161,14 @@ final readonly class TakeTerminalProcessWorkController
      * The work with the line to type now: that of a setting chosen in the journal, or else the one that starts a turn;
      * none without one.
      *
-     * @param  DriverRun  $run
+     * @param  DriverRunContract  $run
      * @param  Request  $request
      * @param  TerminalProcessWorkData  $work
      * @param  array<string, string>  $headers
      * @return Option<JsonResponse>
      */
     private function lineReply(
-        DriverRun $run,
+        DriverRunContract $run,
         Request $request,
         TerminalProcessWorkData $work,
         array $headers,
@@ -219,7 +222,7 @@ final readonly class TakeTerminalProcessWorkController
     /**
      * Lends the waiter only the changes it has yet to acknowledge.
      */
-    private function processesFor(DriverRun $run, Request $request): TerminalProcessWorkData
+    private function processesFor(DriverRunContract $run, Request $request): TerminalProcessWorkData
     {
         $starts = $this->queue->waitingStartsOf($run->id);
         $started = $this->lost->startedAmong($starts);
@@ -240,5 +243,21 @@ final readonly class TakeTerminalProcessWorkController
         }
 
         return new JsonResponse($work, headers: $headers);
+    }
+
+    /**
+     * Whether the driver of the run works on a turn now; never for a waiter that takes its lines in another place.
+     */
+    private function isWorkingBesideWaiter(DriverRunContract $run, string|null $takesWake = null): bool
+    {
+        if (! in_array($takesWake, [null, 'yes'], true) || ! $run->isInTurn) {
+            return false;
+        }
+
+        $filters = DriverRunFilters::all()->only($run->id)->withActivity();
+
+        return $this->runs->findFirst($filters)
+            ->filter(static fn (DriverRunContract $read): bool => $read->isWorkingOnTurn())
+            ->isDefined();
     }
 }

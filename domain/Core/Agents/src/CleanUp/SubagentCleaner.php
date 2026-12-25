@@ -10,7 +10,8 @@ use App\Engine\Drivers\CleanUp\Contracts\CleanUpReason;
 use App\Engine\Drivers\CleanUp\Exceptions\CleanUpRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\CleanUp\Reasons\AtWork;
 use Domain\Core\Agents\CleanUp\Reasons\Kept;
 use Domain\Core\Agents\Dto\SubagentProgress;
@@ -23,7 +24,11 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class SubagentCleaner
 {
-    public function __construct(private AgentCleaner $drivers, private SubagentProgressReader $subagents) {}
+    public function __construct(
+        private AgentCleaner $drivers,
+        private SubagentProgressReader $subagents,
+        private DriverRunStore $runs,
+    ) {}
 
     /**
      * Whether the subagent can be cleaned up when these loose files may be lost.
@@ -70,7 +75,7 @@ final readonly class SubagentCleaner
         $isDone = $progress->filter(static fn (SubagentProgress $found): bool => $found->status->isOver())->isDefined();
 
         // Its last turn may go on for a while after its report.
-        if (! $isDone || DriverRun::query()->openOfActor($agent->actor_id)->inTurn()->exists()) {
+        if (! $isDone || $this->runs->exists(DriverRunFilters::byActors($agent->actor_id)->open()->inTurn())) {
             $reasons[] = new AtWork();
         }
 

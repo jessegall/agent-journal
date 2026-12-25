@@ -204,12 +204,15 @@ final class DriverRunStoreTest extends EngineTestCase
         $actorId = DriverRun::query()->findOrFail($runId)->actor_id;
         $origin = new RunOrigin($runId, $actorId, 'inbox:chat');
 
-        $this->assertTrue($this->runs()->active($origin)->isDefined());
+        $active = DriverRunFilters::ofOrigin($origin)->open()->unstopped()->locked();
+        $elsewhere = DriverRunFilters::ofOrigin(new RunOrigin($runId, $actorId, 'inbox:other'));
+
+        $this->assertTrue($this->runs()->findFirst($active)->isDefined());
 
         $this->dispatch(new StopDriverRunCommand($runId));
 
-        $this->assertTrue($this->runs()->active($origin)->isEmpty());
-        $this->assertTrue($this->runs()->active(new RunOrigin($runId, $actorId, 'inbox:other'))->isEmpty());
+        $this->assertTrue($this->runs()->findFirst($active)->isEmpty());
+        $this->assertTrue($this->runs()->findFirst($elsewhere)->isEmpty());
     }
 
     public function test_a_turn_begins_with_its_run_and_the_next_one_with_the_session_that_resumed(): void

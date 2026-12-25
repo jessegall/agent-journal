@@ -8,7 +8,8 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\Commands\InterruptQuietSubagent\InterruptQuietSubagentCommand;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -28,13 +29,13 @@ final class InterruptQuietSubagents implements BusMessage, ShouldQueue
     /**
      * Interrupts each quiet child and ends its run. One that fails holds up none of the others.
      */
-    public function handle(CommandBus $commands): void
+    public function handle(CommandBus $commands, DriverRunStore $runs): void
     {
         $since = now()->subMinutes(self::QUIET_MINUTES);
 
-        foreach (DriverRun::query()->observedQuietSince($since)->get() as $run) {
+        foreach ($runs->findMany(DriverRunFilters::observedQuietSince($since)) as $run) {
             rescue(static function () use ($commands, $run): void {
-                foreach (Agent::query()->forActorId($run->actor_id)->option() as $child) {
+                foreach (Agent::query()->forActorId($run->actorId)->option() as $child) {
                     $commands->dispatch(new InterruptQuietSubagentCommand($child->id));
                 }
 

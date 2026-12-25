@@ -33,7 +33,7 @@ final readonly class ActAsToolCaller
             return $next($request);
         }
 
-        $host = ActAsDriverRun::runOf($request);
+        $host = ActAsDriverRun::recordOf($request);
         $tool = $request->json('params.name');
         $meta = $request->json('params._meta');
 

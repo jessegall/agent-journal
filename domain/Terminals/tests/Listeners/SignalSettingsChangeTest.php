@@ -11,6 +11,7 @@ use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Terminals\Listeners\SignalSettingsChange;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Illuminate\Http\Request;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
 
@@ -25,11 +26,15 @@ final class SignalSettingsChangeTest extends EngineTestCase
         $run = DriverRun::query()->findOrFail($started->id);
         $agent = Agent::query()->forActorIds([$started->actorId])->sole();
 
+        $request = new Request();
+
+        $request->attributes->set('driver_run', $run);
+
         $signals = $this->app->make(DriverWorkSignals::class);
-        $before = $signals->offerFor($run)->get();
+        $before = $signals->offerTo($request)->get();
 
         $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(effort: 'high')));
 
-        $this->assertNotSame($before, $signals->offerFor($run)->get());
+        $this->assertNotSame($before, $signals->offerTo($request)->get());
     }
 }

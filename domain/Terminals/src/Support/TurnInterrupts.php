@@ -7,7 +7,7 @@ namespace Domain\Terminals\Support;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookCall;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 
@@ -22,15 +22,14 @@ final readonly class TurnInterrupts
     /**
      * Takes the interrupt that waits for the run's own turn, once; false when none does.
      */
-    public function takeFor(DriverRun $run): bool
+    public function takeFor(DriverRunContract $run): bool
     {
-        if (! $run->is_stop_requested) {
+        if (! $run->isStopRequested) {
             return false;
         }
 
         $call = HookCall::ofHookType(HookType::InterruptRequested)->fromRun($run->id);
-        $reply = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
 
-        return $reply->decision->is(HookDecision::Stop);
+        return $this->commands->dispatch(new ListenHookCommand($run->actorId, $call))->decision->is(HookDecision::Stop);
     }
 }

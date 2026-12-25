@@ -9,9 +9,9 @@ use App\Drivers\Data\TerminalProcessStartData;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\WebAccessReader;
 use App\Engine\Files\JournalFilesystem;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunSightingLog;
 use App\Engine\Shell\Contracts\ShellSegmentWriter;
 use App\Engine\Updates\Contracts\UpdateFolder;
@@ -187,8 +187,10 @@ final readonly class LocalSubagentQueue
      */
     private function isAwaited(stdClass $row): bool
     {
-        return DriverRun::query()->whereKey($row->run_id)->notEnded()->option()
-            ->filterNot(fn (DriverRun $open): bool => $open->hasReported() || $this->sightings->hasSeen($open->id))
+        $filters = DriverRunFilters::all()->only($row->run_id)->open()->withActivity();
+
+        return $this->runs->findFirst($filters)
+            ->filterNot(fn (DriverRunContract $open): bool => $open->hasCalled() || $this->sightings->hasSeen($open->id))
             ->isDefined();
     }
 
@@ -212,11 +214,11 @@ final readonly class LocalSubagentQueue
      */
     private function handedOver(Collection $rows): array
     {
-        $agentIds = DriverRun::query()->whereKey($rows->pluck('run_id'))->pluck('actor_id', 'id');
+        $runs = $this->runs->findManyById($rows->pluck('run_id')->values()->all());
 
-        return $rows->map(function (stdClass $row) use ($agentIds): TerminalSubagentStartData {
+        return $rows->map(function (stdClass $row) use ($runs): TerminalSubagentStartData {
             $start = $this->startOf($row);
-            $opensWeb = $this->webAccess->allowsWeb($agentIds[$row->run_id]);
+            $opensWeb = $this->webAccess->allowsWeb($runs[$row->run_id]->actorId);
 
             return $start->withWebFlag($this->providers->of($start->driver)->webFlagWhen($opensWeb));
         })->values()->all();

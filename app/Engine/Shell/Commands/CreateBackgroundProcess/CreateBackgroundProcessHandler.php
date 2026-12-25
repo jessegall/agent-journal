@@ -8,9 +8,11 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Options\Option;
 use App\Engine\Projects\Contracts\WorkingFolderReader;
 use App\Engine\Sessions\Contracts\CurrentRun;
-use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Dto\ProcessReadiness;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Jobs\StartProcess;
@@ -23,7 +25,6 @@ final readonly class CreateBackgroundProcessHandler extends CommandHandler
 {
     public function __construct(
         private DriverRegistry $drivers,
-        private DriverRunStore $runs,
         private CurrentRun $currentRun,
         private ProcessQueue $queue,
         private WorkingFolderReader $folders,
@@ -40,7 +41,7 @@ final readonly class CreateBackgroundProcessHandler extends CommandHandler
     public function handle(CreateBackgroundProcessCommand $command, Actor $actor): Generator
     {
         $refusal = ProcessRefused::noActiveRun();
-        $run = $this->currentRun->origin()->flatMap($this->runs->active(...))->getOrThrow($refusal);
+        $run = $this->currentRun->origin()->flatMap(self::activeRunOf(...))->getOrThrow($refusal);
         $launcher = $this->drivers->processLauncherFor($run->processDriver());
         $projectKey = $this->folders->projectKeyOf($actor)->getOrElse($actor->actorId());
         $readiness = new ProcessReadiness($launcher->refusalFor($run->machineRun()->actor_id), $projectKey);
@@ -50,5 +51,21 @@ final readonly class CreateBackgroundProcessHandler extends CommandHandler
         yield from $this->queue->fill();
 
         return $process->refresh();
+    }
+
+    /**
+     * The run of the origin, locked, while it has not ended and nobody requested it to stop.
+     *
+     * @param  RunOrigin  $origin
+     * @return Option<DriverRun>
+     */
+    private static function activeRunOf(RunOrigin $origin): Option
+    {
+        return DriverRun::query()
+            ->whereKey($origin->runId)
+            ->forOrigin($origin->actorId, $origin->subject)
+            ->active()
+            ->lockForUpdate()
+            ->option();
     }
 }

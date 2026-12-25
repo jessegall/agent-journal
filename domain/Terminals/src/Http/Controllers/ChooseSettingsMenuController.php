@@ -9,7 +9,7 @@ use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -44,7 +44,7 @@ final readonly class ChooseSettingsMenuController
     public function __invoke(ChooseSettingsMenuRequest $request): MenuResponseData
     {
         $run = ActAsDriverRun::runOf($request);
-        $project = $this->settings->projectOf($run->asResource());
+        $project = $this->settings->projectOf($run);
         $options = $this->start->optionsFor($project, $request->selection());
 
         if ($options->revision() !== $request->revision()) {
@@ -79,7 +79,7 @@ final readonly class ChooseSettingsMenuController
      */
     private function keptOption(
         ChooseSettingsMenuRequest $request,
-        DriverRun $run,
+        DriverRunContract $run,
         ProjectContract $project,
         StartOptions $options,
     ): MenuResponseData {
@@ -95,12 +95,12 @@ final readonly class ChooseSettingsMenuController
         if ($item->is(StartItem::Wake)) {
             $this->keepDeliveryMethod($project, $chosen);
         } else {
-            $this->keep($this->settings->agentOfRun($run->asResource()), $chosen->chosen);
+            $this->keep($this->settings->agentOfRun($run), $chosen->chosen);
         }
 
         $menu = $this->settings->settingsMenuOf(
-            $run->asResource(),
-            $run->isTurnOpen(),
+            $run,
+            $run->isInTurn,
             $request->switchKey(),
             $request->canType(),
         );

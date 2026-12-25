@@ -34,6 +34,11 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 final class DriverRunResource extends JournalResource implements DriverRunContract
 {
     /**
+     * How long an open turn may be silent before nothing is expected of it, in minutes.
+     */
+    private const int SILENT_TURN_MINUTES = 3;
+
+    /**
      * @param  string  $id
      * @param  string  $actorId
      * @param  Option<string>  $currentTurnId
@@ -136,6 +141,17 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
     public function isActive(): bool
     {
         return ! $this->isEnded && ! $this->isStopRequested;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isWorkingOnTurn(): bool
+    {
+        $silentSince = CarbonImmutable::now()->subMinutes(self::SILENT_TURN_MINUTES);
+
+        return $this->isInTurn && $this->hasCalled() && $this->newestCallAt->filter($silentSince->isBefore(...))->isDefined();
     }
 
     /**

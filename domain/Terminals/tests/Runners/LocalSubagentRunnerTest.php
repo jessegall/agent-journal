@@ -568,7 +568,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
             $this->withToken('a-terminal-token')->post(route('terminals.processes'));
         }
 
-        $this->assertFalse($run->hasReported());
+        $this->assertFalse($run->hasNewestHookCalls());
         $this->assertSame([], $this->bodiesWrittenBy($receipt->inboxId, $child));
         $this->assertFalse($run->refresh()->is_ended);
     }

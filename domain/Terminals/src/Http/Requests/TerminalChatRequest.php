@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Requests;
 
+use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -32,8 +36,18 @@ class TerminalChatRequest extends TerminalRequest
         return TerminalChat::query()
             ->forProject($project->id)
             ->forOwner($project->actorId)
-            ->named($chatId)
+            ->named($chatId, $this->inboxIdNamed($chatId))
             ->option()
             ->getOrThrow(new NotFoundHttpException());
+    }
+
+    /**
+     * The inbox the id names: that of an earlier run of the chat, or else its own.
+     */
+    private function inboxIdNamed(string $id): string
+    {
+        return $this->container->make(DriverRunStore::class)->findById($id)
+            ->flatMap(static fn (DriverRunContract $run): Option => InboxSubject::inboxIdOf($run->subject))
+            ->getOrElse($id);
     }
 }

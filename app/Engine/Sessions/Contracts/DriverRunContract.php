@@ -132,6 +132,16 @@ interface DriverRunContract extends ApiRecord
     public function isActive(): bool;
 
     /**
+     * Whether the driver works on a turn now, so its next hook call is soon to come: the turn is open and reported
+     * something in the last minutes.
+     *
+     * @return bool
+     *
+     * @throws RelationNotSelected when its activity was not selected
+     */
+    public function isWorkingOnTurn(): bool;
+
+    /**
      * Whether it lasts as long as its work, as its driver says, so nothing of the work follows once it ended.
      */
     public function spansItsWork(): bool;

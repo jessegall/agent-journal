@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunEntrance;
 use App\Engine\Sessions\RunSightingLog;
@@ -37,7 +38,15 @@ final readonly class ActAsDriverRun
     /**
      * The run the request was let through for.
      */
-    public static function runOf(Request $request): DriverRun
+    public static function runOf(Request $request): DriverRunContract
+    {
+        return self::recordOf($request)->asResource();
+    }
+
+    /**
+     * The record of the run the request was let through for, which the engine alone changes.
+     */
+    public static function recordOf(Request $request): DriverRun
     {
         return $request->attributes->get(self::RUN);
     }

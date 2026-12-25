@@ -7,7 +7,9 @@ namespace Domain\Terminals\Http\Controllers;
 use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\HookCall;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Contracts\KnownFrameReader;
 use App\Engine\States\Enums\HookType;
@@ -20,6 +22,7 @@ use Domain\Terminals\Support\ProcessorTimeRecorder;
 use Domain\Terminals\Support\TurnInterrupts;
 use Illuminate\Http\Response;
 use Illuminate\Support\Sleep;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Gives the waiter beside a driver in a terminal the line that starts a turn of the driver, an interrupt when the user
@@ -55,6 +58,7 @@ final readonly class WakeTerminalDriverController
         private ProcessorTimeRecorder $times,
         private TurnInterrupts $interrupts,
         private KnownFrameReader $frames,
+        private DriverRunStore $runs,
     ) {}
 
     /**
@@ -62,14 +66,14 @@ final readonly class WakeTerminalDriverController
      */
     public function __invoke(TerminalWakeRequest $request): Response
     {
-        $run = ActAsDriverRun::runOf($request);
+        $run = $this->readRun(ActAsDriverRun::runOf($request)->id);
 
         $this->lost->endFor($run->id, $request);
 
-        $this->times->record($run->actor_id, $request);
+        $this->times->record($run->actorId, $request);
 
         for ($second = 0; $second <= self::WAIT_SECONDS; $second++) {
-            if ($run->is_ended) {
+            if ($run->isEnded) {
                 return new Response(status: Response::HTTP_UNAUTHORIZED);
             }
 
@@ -92,7 +96,7 @@ final readonly class WakeTerminalDriverController
 
             if ($second < self::WAIT_SECONDS) {
                 Sleep::for(1)->second();
-                $run->refresh();
+                $run = $this->readRun($run->id);
             }
         }
 
@@ -109,7 +113,7 @@ final readonly class WakeTerminalDriverController
      */
     public function once(WakeTerminalDriverOnceRequest $request): Response
     {
-        $run = ActAsDriverRun::runOf($request);
+        $run = $this->readRun(ActAsDriverRun::runOf($request)->id);
 
         if ($this->interrupts->takeFor($run)) {
             return self::interruptReply();
@@ -123,17 +127,17 @@ final readonly class WakeTerminalDriverController
     }
 
     /**
-     * The wake line that can be delivered now. An agent none of whose states can give one is not asked, as asking locks
+     * The line that starts a turn now. The states of an agent are read only when one of them can give it, as that locks
      * its stack.
      */
-    public function lineFor(DriverRun $run): Response
+    public function lineFor(DriverRunContract $run): Response
     {
-        if (! $this->frames->canAnswer($run->actor_id, HookType::WakeRequested)) {
+        if (! $this->frames->canAnswer($run->actorId, HookType::WakeRequested)) {
             return self::noLine();
         }
 
         $call = HookCall::ofHookType(HookType::WakeRequested);
-        $reply = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
+        $reply = $this->commands->dispatch(new ListenHookCommand($run->actorId, $call));
 
         foreach ($reply->context as $line) {
             return $this->waitingLine($run, $line);
@@ -161,7 +165,7 @@ final readonly class WakeTerminalDriverController
     /**
      * The waiting line as text, naming the way to reach the driver when the run belongs to a terminal chat.
      */
-    private function waitingLine(DriverRun $run, string $line): Response
+    private function waitingLine(DriverRunContract $run, string $line): Response
     {
         $response = new Response($line, Response::HTTP_OK, ['Content-Type' => 'text/plain; charset=utf-8']);
 
@@ -170,5 +174,15 @@ final readonly class WakeTerminalDriverController
         }
 
         return $response;
+    }
+
+    /**
+     * The run as it is now, with whether its driver works on a turn.
+     */
+    private function readRun(string $runId): DriverRunContract
+    {
+        $filters = DriverRunFilters::all()->only($runId)->withActivity();
+
+        return $this->runs->findFirst($filters)->getOrThrow(new NotFoundHttpException());
     }
 }
