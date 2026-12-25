@@ -26,7 +26,21 @@ final class DeprecatedFile
             return false;
         }
 
-        return self::$returns[$file] ??= self::isInDeprecatedFolder($file) || self::headIsDeprecated($file);
+        return self::$returns[$file] ??= self::isInDeprecatedFolder($file)
+            || self::isMarked((string) file_get_contents($file, length: self::HEAD_BYTES));
+    }
+
+    /**
+     * Whether the file is old code, told by the code it holds, for a reader that has the code of the file already.
+     */
+    public static function isOldCode(string $file, string $code): bool
+    {
+        if (! str_ends_with($file, '.php')) {
+            return false;
+        }
+
+        return self::$returns[$file] ??= self::isInDeprecatedFolder($file)
+            || self::isMarked(substr($code, 0, self::HEAD_BYTES));
     }
 
     /**
@@ -38,13 +52,10 @@ final class DeprecatedFile
     }
 
     /**
-     * Whether the file's first part, where its type's doc comment stands, carries the `@deprecated` tag: only that
-     * part is read.
+     * Whether the first part of a file, where its type's doc comment stands, carries the `@deprecated` tag.
      */
-    private static function headIsDeprecated(string $file): bool
+    private static function isMarked(string $head): bool
     {
-        $head = (string) file_get_contents($file, length: self::HEAD_BYTES);
-
         return str_contains($head, "\n * @deprecated");
     }
 }

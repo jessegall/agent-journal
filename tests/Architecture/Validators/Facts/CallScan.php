@@ -155,19 +155,33 @@ final readonly class CallScan extends CodeValidator
                 $bare = [];
 
                 foreach (CodeValidatorRegistry::findingsInFolders(CallScan::class, $folders) as $path => $calls) {
+                    $fakes = array_filter($calls, self::isEventFake(...));
+
+                    if ($fakes === []) {
+                        continue;
+                    }
+
                     $lines = file($path) ?: [];
 
-                    foreach ($calls as $call) {
-                        $isEventFake = $call['method'] === 'fake' && $call['class'] === 'Illuminate\Support\Facades\Event';
-                        $line = $lines[$call['line'] - 1] ?? '';
-
-                        if ($isEventFake && preg_match('/::fake\(\s*\)/', $line) === 1) {
+                    foreach ($fakes as $call) {
+                        if (preg_match('/::fake\(\s*\)/', $lines[$call['line'] - 1] ?? '') === 1) {
                             $bare[] = substr($path, strlen(base_path()) + 1).":{$call['line']}";
                         }
                     }
                 }
 
                 $this->assertNoResults(array_values(array_unique($bare)), self::HOW_TO_FIX);
+            }
+
+            /**
+             * Whether the call fakes events through the facade.
+             *
+             * @param  array{line: int, method: string, class: string|null}  $call
+             * @return bool
+             */
+            private static function isEventFake(array $call): bool
+            {
+                return $call['method'] === 'fake' && $call['class'] === 'Illuminate\Support\Facades\Event';
             }
         };
     }

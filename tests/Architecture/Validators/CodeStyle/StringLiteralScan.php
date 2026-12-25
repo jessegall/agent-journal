@@ -13,6 +13,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\FrontendFileList;
 use Tests\Architecture\Support\FrontendTextScan;
 use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\FolderFileIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -136,7 +137,7 @@ final readonly class StringLiteralScan extends CodeValidator
                     ...(DomainFileReader::pathsMatching($root.'/domain/*/src/Http/View')),
                 ];
 
-                $files = DomainFileReader::in(array_values(array_filter($folders, is_dir(...))));
+                $files = FolderFileIndex::phpFilesIn($folders);
 
                 foreach (CodeValidatorRegistry::findingsByFile(
                     StringLiteralScan::class,

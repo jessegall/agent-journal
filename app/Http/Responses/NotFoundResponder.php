@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Http\Responses;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Exceptions\RecordMissing;
+use App\Http\Exceptions\RecordHidden;
 use App\Http\Requests\NotFoundRequest;
 use App\Http\Screens\PageAboveReader;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +16,9 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
 use Illuminate\Routing\UrlGenerator;
 use Inertia\ResponseFactory;
+use Inertia\Support\Header;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The page shown for an address the journal has no page for, or for a record that does not exist, with a way home.
@@ -33,6 +39,43 @@ final readonly class NotFoundResponder
     public function __invoke(NotFoundRequest $request): Response
     {
         return $this->forMissingPage($request);
+    }
+
+    /**
+     * The not-found page for what a request did not find; none for a program, which keeps the plain answer.
+     *
+     * @param  NotFoundHttpException  $notFound
+     * @param  Request  $request
+     * @return Option<Response>
+     */
+    public function responseTo(NotFoundHttpException $notFound, Request $request): Option
+    {
+        if ($request->expectsJson()) {
+            return new None();
+        }
+
+        $missing = $notFound->getPrevious();
+
+        if ($notFound instanceof RecordHidden) {
+            return new Some($this->forMissingPage($request));
+        }
+
+        if ($missing instanceof ModelNotFoundException) {
+            return new Some($this->forMissingRecord($request, $missing));
+        }
+
+        return Option::when(self::isPageVisit($request), fn (): Response => $this->forMissingPage($request));
+    }
+
+    /**
+     * Whether somebody who signed in opens a whole page, not a file on it or a part of it.
+     */
+    private static function isPageVisit(Request $request): bool
+    {
+        return $request->isMethod(Request::METHOD_GET)
+            && Option::fromValue($request->user())->isDefined()
+            && str_contains((string) $request->header('Accept'), 'text/html')
+            && ! $request->hasHeader(Header::PARTIAL_COMPONENT);
     }
 
     /**

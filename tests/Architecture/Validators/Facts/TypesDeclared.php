@@ -1637,7 +1637,9 @@ final readonly class TypesDeclared extends CodeValidator
             #[TimeLimit(seconds: 25, reason: 'It compares the declared fields of concrete Data, Dto and Resource classes.')]
             public function test_data_classes_share_fields_through_a_value_class(): void
             {
-                $found = $this->overlaps([app_path(), ...DomainFileReader::domainCode()]);
+                $folders = [app_path(), ...DomainFileReader::domainCode()];
+                $found = self::mayFindAPairIn($folders) ? $this->overlaps($folders) : [];
+
                 $findings = array_map(fn (array $pair) => implode(' and ', array_map(self::locationOf(...), $pair)), $found);
 
                 $this->assertNoResults($findings, 'Extract the repeated properties into a shared value.');
@@ -1696,18 +1698,16 @@ final readonly class TypesDeclared extends CodeValidator
                 $findings = [];
                 $types = array_keys($fields);
 
-                foreach ($types as $index => $first) {
-                    foreach (array_slice($types, $index + 1) as $second) {
-                        $shared = array_intersect_assoc($fields[$first], $fields[$second]);
+                foreach (self::alikePairsOf(array_values($fields)) as $index => $alikeIndexes) {
+                    foreach ($alikeIndexes as $alikeIndex) {
+                        $first = $types[$index];
+                        $second = $types[$alikeIndex];
 
-                        // Most pairs share too little to look at, so the dearer questions come after the count.
-                        if (
-                            count($shared) < self::RESOURCE_FIELD_MINIMUM
-                            || self::isSharedByDesign($first, $second, $resources)
-                        ) {
+                        if (self::isSharedByDesign($first, $second, $resources)) {
                             continue;
                         }
 
+                        $shared = array_intersect_assoc($fields[$first], $fields[$second]);
                         $overlap = count(array_diff_key($shared, self::contractFieldsOf($first, $second)));
 
                         if ($overlap >= self::SHARED_FIELD_MINIMUM
@@ -1719,6 +1719,64 @@ final readonly class TypesDeclared extends CodeValidator
                 }
 
                 return $findings;
+            }
+
+            /**
+             * Whether a run that names changed files can report a pair: one of those files declares a class with fields
+             * to compare. A run that names none reports them all.
+             *
+             * @param  list<string>  $folders
+             * @return bool
+             */
+            private static function mayFindAPairIn(array $folders): bool
+            {
+                $changed = array_map(base_path(...), self::changedFiles());
+
+                if ($changed === []) {
+                    return true;
+                }
+
+                $facts = CodeValidatorRegistry::findingsInFolders(TypesDeclared::class, $folders);
+                $declared = array_merge(...array_values(array_intersect_key($facts, array_flip($changed))));
+
+                return array_any(
+                    array_column($declared, 'name'),
+                    static fn (string $class): bool => Reflector::isStrictSubtype($class, BaseData::class),
+                );
+            }
+
+            /**
+             * The types after each type that share enough fields with it to look at, both by their place in the list.
+             *
+             * @param  list<array<string, string>>  $fields  the type of each field, by its name, of each type
+             * @return array<int, list<int>>
+             */
+            private static function alikePairsOf(array $fields): array
+            {
+                $holders = [];
+                $pairs = [];
+
+                foreach ($fields as $index => $typesByName) {
+                    $sharedCounts = [];
+
+                    foreach ($typesByName as $name => $type) {
+                        foreach ($holders["{$name} {$type}"] ?? [] as $holder) {
+                            $sharedCounts[$holder] = ($sharedCounts[$holder] ?? 0) + 1;
+                        }
+
+                        $holders["{$name} {$type}"][] = $index;
+                    }
+
+                    foreach ($sharedCounts as $holder => $count) {
+                        if ($count >= self::RESOURCE_FIELD_MINIMUM) {
+                            $pairs[$holder][] = $index;
+                        }
+                    }
+                }
+
+                ksort($pairs);
+
+                return $pairs;
             }
 
             /**
