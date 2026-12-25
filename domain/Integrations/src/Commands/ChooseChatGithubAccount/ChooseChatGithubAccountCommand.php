@@ -13,12 +13,12 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Integrations\Commands\IntegrationAccountCommand;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Resources\ChatGithubAccountResource;
+use Domain\Integrations\Resources\ChatAccountResource;
 
 /**
  * Lets the agents of a chat work on GitHub with this account from now on.
  *
- * @extends IntegrationAccountCommand<ChatGithubAccountResource>
+ * @extends IntegrationAccountCommand<ChatAccountResource>
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[Policy(IntegrationAccount::class, Authorize::Update)]

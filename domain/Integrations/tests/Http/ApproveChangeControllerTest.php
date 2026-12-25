@@ -74,13 +74,13 @@ final class ApproveChangeControllerTest extends EngineTestCase
 
         $this->approve($this->changeDraft($this->waitingChange()))->assertSessionHasNoErrors();
 
-        $this->assertSame([$this->chatId], $this->serviceOf($this->account)->allowed_chats);
+        $this->assertTrue($this->serviceOf($this->account)->isAllowedAnywhere());
 
         $this->proposeChange(['actions' => ['createAlert']])->assertHasNoErrors();
 
         $this->approve($this->changeDraft($this->waitingChange()))->assertSessionHasNoErrors();
 
-        $this->assertSame([], $this->serviceOf($this->account)->allowed_chats);
+        $this->assertFalse($this->serviceOf($this->account)->isAllowedAnywhere());
     }
 
     public function test_another_address_asks_the_key_before_the_review(): void

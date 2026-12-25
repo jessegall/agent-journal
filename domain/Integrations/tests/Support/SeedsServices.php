@@ -181,6 +181,17 @@ trait SeedsServices
     }
 
     /**
+     * Checks that the agents of the chat use the account, and those of no other chat.
+     */
+    protected function assertUsedOnlyIn(string $chatId, IntegrationAccount $account): void
+    {
+        $account->refresh();
+
+        $this->assertFalse($account->isUsedElsewhere($chatId));
+        $this->assertTrue($account->isUsedElsewhere('another chat'));
+    }
+
+    /**
      * The described service of the account, as it is now.
      */
     protected function serviceOf(IntegrationAccount $account): DescribedService

@@ -31,6 +31,28 @@ final readonly class ChatAccountReader
     }
 
     /**
+     * Whether a user turned the account on in the chat.
+     */
+    public function isChosenIn(string $chatId, IntegrationAccount $account): bool
+    {
+        return ChatAccount::query()->forChat($chatId)->forAccount($account->id)->turnedOn()->exists();
+    }
+
+    /**
+     * Whether the account is on in every one of the chats.
+     *
+     * @param  list<string>  $chatIds
+     * @param  IntegrationAccount  $account
+     * @return bool
+     */
+    public function isOnIn(array $chatIds, IntegrationAccount $account): bool
+    {
+        return array_all($chatIds, fn (string $chatId): bool => $this->accessIn($chatId, $account)->isNot(
+            ChatAccountAccess::Off,
+        ));
+    }
+
+    /**
      * The least that one of the chats lets its agents do with the account, and nothing without a chat.
      *
      * @param  list<string>  $chatIds

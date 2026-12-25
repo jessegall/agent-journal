@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Domains\ActorIds;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\InboxMemberFilters;
+use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\TurnChats;
-use Domain\Integrations\Models\ChatGithubAccount;
 use Domain\Integrations\Models\IntegrationAccount;
 
 /**
@@ -19,13 +20,13 @@ final readonly class ChatGithubAccountReader
 {
     public function __construct(
         private TurnChatReader $turns,
-        private ChatLimits $limits,
+        private ChatAccountReader $chatAccounts,
         private InboxesApi $inboxes,
     ) {}
 
     /**
-     * The account the agent may work with in the chat its run or process began in; none without a choice, none once its
-     * owner left the chat, and none once a chat that does not allow it reached the turn.
+     * The account the agent may work with in the chat its run or process began in; none when none is on there, none once
+     * its owner left the chat, and none once a chat that does not allow it reached the turn.
      *
      * @param  ContainerCaller  $caller
      * @return Option<IntegrationAccount>
@@ -33,6 +34,26 @@ final readonly class ChatGithubAccountReader
     public function accountOf(ContainerCaller $caller): Option
     {
         return Option::fromValue($this->accountsIn($this->turns->chatsOfCaller($caller))[0] ?? null);
+    }
+
+    /**
+     * The account a user chose in the chat the work began in, while every chat of the turn allows it.
+     *
+     * @param  ContainerCaller  $caller
+     * @return Option<IntegrationAccount>
+     */
+    public function chosenOf(ContainerCaller $caller): Option
+    {
+        $chats = $this->turns->chatsOfCaller($caller);
+        $chosen = array_find(
+            $this->accountsIn($chats),
+            fn (IntegrationAccount $account): bool => array_any(
+                $chats->offeringIds,
+                $this->chatAccounts->isChosenIn(?, $account),
+            ),
+        );
+
+        return Option::fromValue($chosen);
     }
 
     /**
@@ -57,7 +78,7 @@ final readonly class ChatGithubAccountReader
     }
 
     /**
-     * The accounts chosen in the chats that offer theirs, each once, that every other chat of the turn allows.
+     * The accounts that are on in every chat of the turn, each once, the newest first.
      *
      * @param  TurnChats  $chats
      * @return list<IntegrationAccount>
@@ -67,12 +88,12 @@ final readonly class ChatGithubAccountReader
         $accounts = [];
 
         foreach ($chats->offeringIds as $chatId) {
-            foreach ($this->accountIn($chatId) as $account) {
+            foreach ($this->accountsOnIn($chatId) as $account) {
                 $accounts[$account->id] = $account;
             }
         }
 
-        return array_values(array_filter($accounts, $this->limits->allow(?, $chats->limitingIds)));
+        return array_values(array_filter($accounts, $this->chatAccounts->isOnIn($chats->limitingIds, ?)));
     }
 
     /**
@@ -84,17 +105,22 @@ final readonly class ChatGithubAccountReader
     }
 
     /**
-     * The account chosen in the chat, while its owner is still in it.
+     * The accounts of who takes part in the chat that are on there.
      *
-     * @param  string  $inboxId
-     * @return Option<IntegrationAccount>
+     * @param  string  $chatId
+     * @return list<IntegrationAccount>
      */
-    private function accountIn(string $inboxId): Option
+    private function accountsOnIn(string $chatId): array
     {
-        return ChatGithubAccount::query()->forChat($inboxId)->option()
-            ->map(static fn (ChatGithubAccount $chosen): IntegrationAccount => $chosen->account)
-            ->filter(fn (IntegrationAccount $account): bool => $this->inboxes->exists(
-                InboxFilters::all()->only($inboxId)->withAnyOf([$account->owner_actor_id]),
-            ));
+        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($chatId), new ActorIds());
+
+        return IntegrationAccount::query()
+            ->forOwners($memberIds)
+            ->forProvider(IntegrationManifestData::GITHUB)
+            ->newestNumberFirst()
+            ->get()
+            ->filter($this->chatAccounts->isOnIn([$chatId], ?))
+            ->values()
+            ->all();
     }
 }

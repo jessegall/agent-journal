@@ -23,7 +23,7 @@ final readonly class ChatOwnerAccounts
     public function __construct(
         private InboxesApi $inboxes,
         private TurnChatReader $turns,
-        private ChatLimits $limits,
+        private ChatAccountReader $chatAccounts,
     ) {}
 
     /**
@@ -64,10 +64,7 @@ final readonly class ChatOwnerAccounts
             ->forAccounts($this->accountsIn($chats)->withStatus(IntegrationAccountStatus::Connected))
             ->byName()
             ->get()
-            ->filter(fn (DescribedService $service): bool => $this->limits->allow(
-                $service->account,
-                $chats->limitingIds,
-            ))
+            ->filter(fn (DescribedService $service): bool => $this->isOnIn($chats, $service->account))
             ->values()
             ->all();
     }
@@ -87,11 +84,11 @@ final readonly class ChatOwnerAccounts
     {
         return $account->owner_actor_id !== $actor->actorId()
             && $this->accountsIn($chats)->whereKey($account->id)->exists()
-            && $this->limits->allow($account, $chats->limitingIds);
+            && $this->isOnIn($chats, $account);
     }
 
     /**
-     * The accounts of the people the offering chats are for that are used in one of them.
+     * The accounts of the people the offering chats are for.
      *
      * @param  TurnChats  $chats
      * @return ModelQuery<IntegrationAccount>
@@ -104,6 +101,14 @@ final readonly class ChatOwnerAccounts
             ->values()
             ->all();
 
-        return IntegrationAccount::query()->forOwners($ownerIds)->usedInOneOf($chats->offeringIds);
+        return IntegrationAccount::query()->forOwners($ownerIds);
+    }
+
+    /**
+     * Whether the account is on in every chat of the turn.
+     */
+    private function isOnIn(TurnChats $chats, IntegrationAccount $account): bool
+    {
+        return $this->chatAccounts->isOnIn([...$chats->offeringIds, ...$chats->limitingIds], $account);
     }
 }

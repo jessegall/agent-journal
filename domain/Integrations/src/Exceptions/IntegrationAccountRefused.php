@@ -127,7 +127,7 @@ final class IntegrationAccountRefused extends DomainRefusal
     }
 
     /**
-     * Refuses Git an account nobody chose, in a chat with more than one user.
+     * Refuses Git an account that is off in the chat, as in one with more than one user where nobody chose it.
      */
     public static function notChosen(): self
     {

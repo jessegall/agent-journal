@@ -11,7 +11,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
-use Domain\Integrations\Models\ChatGithubAccount;
+use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\IntegrationAccount;
 
 #[RequiresOptionalDomain(ChatDomain::class)]
@@ -30,7 +30,7 @@ final readonly class ChooseChatGithubAccountHandler extends CommandHandler
         ChooseChatGithubAccountCommand $command,
         IntegrationAccount $account,
         Actor $actor,
-    ): ChatGithubAccount {
+    ): ChatAccount {
         $account->assertUsedBy($actor);
         $account->assertCanClone();
 
@@ -40,6 +40,6 @@ final readonly class ChooseChatGithubAccountHandler extends CommandHandler
             throw IntegrationAccountRefused::notChatOwner();
         }
 
-        return ChatGithubAccount::create($account, $command->inboxId);
+        return ChatAccount::chooseGithub($account, $command->inboxId);
     }
 }

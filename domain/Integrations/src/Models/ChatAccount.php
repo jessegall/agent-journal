@@ -14,10 +14,33 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
  * What a user set for an account in a chat.
+ *
+ * @property string $id
+ * @property string $inbox_id
+ * @property string $account_id
+ * @property ChatAccountAccess $access
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read IntegrationAccount $account
+ * @property-read Inbox $inbox
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> forAccount(string $accountId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forAccountOwner(string $ownerActorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forChat(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forChats(list<string> $inboxIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofProvider(string $provider)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> setTo(\Domain\Integrations\Enums\ChatAccountAccess $access)
+ * @method static \App\Engine\Domains\ModelQuery<static> turnedOn()
+ *
+ * @mixin \Eloquent
  */
 #[Table('chat_accounts')]
 final class ChatAccount extends RootModel
@@ -52,6 +75,16 @@ final class ChatAccount extends RootModel
         $set->save();
 
         return $set;
+    }
+
+    /**
+     * Has the chat work with this account of GitHub alone.
+     */
+    public static function chooseGithub(IntegrationAccount $account, string $inboxId): self
+    {
+        self::query()->forChat($inboxId)->ofProvider($account->provider)->delete();
+
+        return self::create($account, $inboxId, ChatAccountAccess::All);
     }
 
     // ----------[ Relations ]----------
@@ -111,6 +144,42 @@ final class ChatAccount extends RootModel
     protected function forAccount(Builder $query, string $accountId): void
     {
         $query->where('account_id', $accountId);
+    }
+
+    /**
+     * Keeps what is set in the chats.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $inboxIds
+     */
+    #[Scope]
+    protected function forChats(Builder $query, array $inboxIds): void
+    {
+        $query->whereIn('inbox_id', $inboxIds);
+    }
+
+    /**
+     * Keeps the accounts that are set to it.
+     *
+     * @param  Builder<self>  $query
+     * @param  ChatAccountAccess  $access
+     */
+    #[Scope]
+    protected function setTo(Builder $query, ChatAccountAccess $access): void
+    {
+        $query->where('access', $access);
+    }
+
+    /**
+     * Keeps what is set for the accounts of the actor.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $ownerActorId
+     */
+    #[Scope]
+    protected function forAccountOwner(Builder $query, string $ownerActorId): void
+    {
+        $query->whereHas('account', static fn (Builder $accounts) => $accounts->forOwners([$ownerActorId]));
     }
 
     /**

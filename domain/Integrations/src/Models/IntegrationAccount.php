@@ -126,7 +126,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> usedInOneOf(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> withDescribedService()
@@ -496,6 +495,42 @@ final class IntegrationAccount extends RootModel implements
         $query->visibleTo($viewer);
     }
 
+    /**
+     * Has only the agents of the chat use the account, and nobody in the other chats of its owner.
+     */
+    public function useOnlyIn(string $inboxId): void
+    {
+        $this->new_chats = ChatAccountAccess::Off;
+
+        $this->save();
+
+        ChatAccount::query()->forAccount($this->id)->whereNot('inbox_id', $inboxId)->delete();
+
+        if (ChatAccount::query()->forAccount($this->id)->turnedOn()->doesntExist()) {
+            ChatAccount::create($this, $inboxId, ChatAccountAccess::AsksFirst);
+        }
+    }
+
+    /**
+     * Has the agents of every chat of its owner use the account, each after its owner allowed it.
+     */
+    public function useInNewChats(): void
+    {
+        $this->new_chats = ChatAccountAccess::AsksFirst;
+
+        $this->save();
+    }
+
+    /**
+     * Has the agents ask first again in each chat where they did everything at once.
+     */
+    public function askAgainEverywhere(): void
+    {
+        ChatAccount::query()->forAccount($this->id)->setTo(ChatAccountAccess::AtOnce)->update([
+            'access' => ChatAccountAccess::AsksFirst,
+        ]);
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -560,6 +595,23 @@ final class IntegrationAccount extends RootModel implements
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether nobody uses the account in a chat of its owner where nothing is set for it.
+     */
+    public function isOffInNewChats(): bool
+    {
+        return $this->new_chats->is(ChatAccountAccess::Off);
+    }
+
+    /**
+     * Whether the account is used in another chat alone, and not in this one.
+     */
+    public function isUsedElsewhere(string $inboxId): bool
+    {
+        return $this->isOffInNewChats()
+            && ChatAccount::query()->forAccount($this->id)->forChat($inboxId)->turnedOn()->doesntExist();
+    }
 
     /**
      * Whether the owner may put a new token in the place of the saved one: the account is connected and its reads are
@@ -1285,22 +1337,6 @@ final class IntegrationAccount extends RootModel implements
     protected function forOwners(Builder $query, array $ownerIds): void
     {
         $query->whereIn('owner_actor_id', $ownerIds);
-    }
-
-    /**
-     * Limits the query to the accounts that may be used in one of the chats: every one but that of a described service
-     * that is used in another chat.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $inboxIds
-     */
-    #[Scope]
-    protected function usedInOneOf(Builder $query, array $inboxIds): void
-    {
-        $query->whereDoesntHave(
-            'describedService',
-            static fn (Builder $service): Builder => $service->usedInNoneOf($inboxIds),
-        );
     }
 
     /**

@@ -33,7 +33,7 @@ final readonly class GitAccountReader
         private InboxesApi $inboxes,
         private ChatGithubAccountReader $chatAccounts,
         private TurnChatReader $turns,
-        private ChatLimits $limits,
+        private ChatAccountReader $onInChats,
     ) {}
 
     /**
@@ -44,7 +44,7 @@ final readonly class GitAccountReader
         $agent = $this->actors->actorOf($caller->actorId);
 
         foreach ($this->services->find(IntegrationManifestData::GITHUB) as $service) {
-            $chosen = $this->chatAccounts->accountOf($caller)->orElse($this->accountOfProject($agent, $repository));
+            $chosen = $this->chatAccounts->chosenOf($caller)->orElse($this->accountOfProject($agent, $repository));
 
             foreach ($chosen as $account) {
                 $approved = $this->allowedOf(self::approvedOnly($account, $service), $caller);
@@ -92,8 +92,8 @@ final readonly class GitAccountReader
             return new GitAccountChoice([]);
         }
 
-        $inOffering = array_values(array_filter($accounts, $this->limits->allow(?, $chats->offeringIds)));
-        $allowed = array_values(array_filter($inOffering, $this->limits->allow(?, $chats->limitingIds)));
+        $inOffering = array_values(array_filter($accounts, $this->onInChats->isOnIn($chats->offeringIds, ?)));
+        $allowed = array_values(array_filter($inOffering, $this->onInChats->isOnIn($chats->limitingIds, ?)));
 
         return match (true) {
             $allowed !== [] => new GitAccountChoice($allowed),
@@ -113,7 +113,7 @@ final readonly class GitAccountReader
     {
         $limitingIds = $this->turns->chatsOfCaller($caller)->limitingIds;
 
-        return array_values(array_filter($accounts, $this->limits->allow(?, $limitingIds)));
+        return array_values(array_filter($accounts, $this->onInChats->isOnIn($limitingIds, ?)));
     }
 
     /**

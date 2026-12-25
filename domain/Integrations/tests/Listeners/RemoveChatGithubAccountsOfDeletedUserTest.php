@@ -8,7 +8,7 @@ use App\Events\ActorLeft;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
 use Domain\Integrations\Listeners\RemoveChatGithubAccountsOfDeletedUser;
-use Domain\Integrations\Models\ChatGithubAccount;
+use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
@@ -33,6 +33,6 @@ final class RemoveChatGithubAccountsOfDeletedUserTest extends EngineTestCase
 
         $this->app->make(RemoveChatGithubAccountsOfDeletedUser::class)->handle($left);
 
-        $this->assertFalse(ChatGithubAccount::query()->forChat($chatId)->exists());
+        $this->assertFalse(ChatAccount::query()->forChat($chatId)->exists());
     }
 }

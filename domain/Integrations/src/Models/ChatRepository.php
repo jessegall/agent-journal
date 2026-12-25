@@ -13,10 +13,31 @@ use Domain\Integrations\Resources\ChatRepositoryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
  * A repository on the list of a chat, or every repository of one owner when it has no name.
+ *
+ * @property string $id
+ * @property string $inbox_id
+ * @property string $host
+ * @property string $owner
+ * @property ClearableOption<string> $name
+ * @property ClearableOption<string> $project_id
+ * @property string $actor_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> covering(\Domain\Integrations\Dto\RepositoryAddress $address)
+ * @method static \App\Engine\Domains\ModelQuery<static> forChat(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> named(\Domain\Integrations\Dto\RepositoryAddress $address)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofWholeOwner(string $host, string $owner)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
  */
 #[Table('chat_repositories')]
 final class ChatRepository extends RootModel
@@ -53,7 +74,7 @@ final class ChatRepository extends RootModel
         $listed = self::query()->forChat($inboxId)->named($address)->option();
 
         return $listed->getOrCall(static function () use ($inboxId, $actorId, $address, $projectId): self {
-            $repository = self::make($inboxId, $actorId, $address->host, $address->owner);
+            $repository = self::lineFor($inboxId, $actorId, $address->host, $address->owner);
 
             $repository->name = $address->name;
             $repository->project_id = $projectId;
@@ -69,7 +90,7 @@ final class ChatRepository extends RootModel
      */
     public static function createForOwner(string $inboxId, string $actorId, string $host, string $owner): self
     {
-        $repository = self::make($inboxId, $actorId, mb_strtolower($host), mb_strtolower($owner));
+        $repository = self::lineFor($inboxId, $actorId, mb_strtolower($host), mb_strtolower($owner));
 
         $listed = self::query()->forChat($inboxId)->ofWholeOwner($repository->host, $repository->owner)->option();
 
@@ -96,7 +117,7 @@ final class ChatRepository extends RootModel
     /**
      * A line of the list that is not saved yet.
      */
-    private static function make(string $inboxId, string $actorId, string $host, string $owner): self
+    private static function lineFor(string $inboxId, string $actorId, string $host, string $owner): self
     {
         $repository = new self();
 
