@@ -155,7 +155,7 @@ final readonly class ProjectDockerRunner implements ContainerExtension
     }
 
     /**
-     * Lets go of the folder the container held before it is removed.
+     * Lets go of the folder the container held before it is removed, also while a command cleans up after its agent.
      */
     #[Override]
     public function beforeRemoval(string $containerId): void
@@ -166,7 +166,7 @@ final readonly class ProjectDockerRunner implements ContainerExtension
             $this->daemons->stop($this->storeFolderOf($store->asResource()));
         }
 
-        $this->commands->dispatch(
+        $this->commands->dispatchAfterCommit(
             new ReleaseProjectDockerCommand(ReleaseProjectDockerData::new($containerId)),
         );
     }
