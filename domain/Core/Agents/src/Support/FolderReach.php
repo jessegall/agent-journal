@@ -9,10 +9,12 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Parsing\Dto\CommandSegment;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
+use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use Closure;
 
 /**
- * The paths of a shell line that reach outside a local subagent's own folder, such as a search from the home folder.
+ * The paths of a shell line that reach outside a local subagent's own folder, such as a search from the home folder. It is
+ * a fence for an agent that means well, not a lock: a path known only when the line runs is not seen.
  */
 final readonly class FolderReach
 {
@@ -132,14 +134,39 @@ final readonly class FolderReach
      */
     public function outsideOf(ShellLine $line, Closure $isReadable): array
     {
-        $outside = [];
-        $folders = LineFolderReader::read($line, $this->currentFolder);
+        if ($line->outcome->is(LineOutcome::Unsupported)) {
+            return $this->writtenOutside($line->source, $isReadable);
+        }
 
-        foreach ($line->segments as $index => $segment) {
+        $outside = [];
+        $resolved = LineVariableResolver::resolve($line);
+        $folders = LineFolderReader::read($resolved, $this->currentFolder);
+
+        foreach ($resolved->segments as $index => $segment) {
             $outside = [...$outside, ...$this->outsideIn($segment, $folders[$index], $isReadable)];
         }
 
         return array_values(array_unique($outside));
+    }
+
+    /**
+     * The paths in the user's home that stand in the text of a line the journal does not take apart, such as one with a
+     * loop. A path elsewhere often belongs to a container or to the text of a script there.
+     *
+     * @param  string  $source
+     * @param  Closure(string): bool  $isReadable
+     * @return list<string>
+     */
+    private function writtenOutside(string $source, Closure $isReadable): array
+    {
+        $home = preg_quote($this->home(), '#');
+
+        preg_match_all("#(?<![^\\s'\"=:;|&<>(])(?:~|{$home})/[^\\s'\"`;|&<>()$]+#", $source, $found);
+
+        return array_values(array_unique(array_filter(
+            $found[0],
+            fn (string $path): bool => ! $this->mayReach($this->wholeOf($path)) && ! $isReadable($this->wholeOf($path)),
+        )));
     }
 
     /**

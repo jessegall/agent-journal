@@ -27,6 +27,7 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Replies\TaggedReply;
 use Generator;
+use Override;
 
 /**
  * The answer an agent owes at the end of a turn. One to a user's message refuses the stop of a turn elsewhere that took it
@@ -47,6 +48,25 @@ final class ReplyToMessageState extends OwedReplyState
     }
 
     // ----------[ Hooks ]----------
+
+    /**
+     * Ends the debt to an agent whose message was taken before this prompt. Its turn is over, also when another state let
+     * the agent stop before this one was asked, such as a wait for a process.
+     *
+     * @param  HookCall  $call
+     * @return list<never>
+     */
+    #[Hook(HookType::PromptSubmitted)]
+    #[Override]
+    public function onPromptSubmitted(HookCall $call): array
+    {
+        $this->isDone = $this->isTaken
+            && ! $this->isCovered
+            && ! $this->isGivenBy($call)
+            && ! $this->isOwedToUser();
+
+        return parent::onPromptSubmitted($call);
+    }
 
     /**
      * Keeps the agent working while a user's message that this turn leaves open has no answer; of several only the newest.

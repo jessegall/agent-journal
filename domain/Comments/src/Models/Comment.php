@@ -336,7 +336,7 @@ final class Comment extends RootModel implements
     }
 
     /**
-     * The comment with the record it is on, its author and its text.
+     * The comment by its number, with the one it answers.
      */
     #[Override]
     public function toRecordReader(): RecordReaderData

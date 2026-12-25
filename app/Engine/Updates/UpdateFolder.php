@@ -192,13 +192,33 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
     #[Override]
     public function usages(): array
     {
+        return array_column($this->usagesIn('usage'), null, 'name');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function outsideUsages(): array
+    {
+        return $this->usagesIn('outside-usage');
+    }
+
+    /**
+     * The usages one file of the report holds.
+     *
+     * @param  string  $report
+     * @return list<ContainerUsage>
+     */
+    private function usagesIn(string $report): array
+    {
         $usages = [];
 
-        foreach ($this->reportLines('usage') as $line) {
+        foreach ($this->reportLines($report) as $line) {
             array_push($usages, ...ContainerUsage::ofLine($line));
         }
 
-        return array_column($usages, null, 'name');
+        return $usages;
     }
 
     /**

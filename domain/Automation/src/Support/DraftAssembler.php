@@ -24,6 +24,7 @@ final readonly class DraftAssembler
         private AutomationAccess $access,
         private DraftGapFinder $gaps,
         private AutomationNamer $names,
+        private ServiceRegistry $services,
     ) {}
 
     /**
@@ -57,7 +58,7 @@ final readonly class DraftAssembler
             $editor,
             $presser,
             $draft->set_from,
-            $definition->services(),
+            $this->services->settledIn($definition->services(), $place),
         );
     }
 

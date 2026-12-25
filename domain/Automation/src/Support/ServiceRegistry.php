@@ -9,12 +9,18 @@ use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\ServiceSource;
 use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Enums\ServiceState;
+use Illuminate\Support\Str;
 
 /**
  * The integrations the automations of a record can use, as the domains that connect them say.
  */
 final readonly class ServiceRegistry
 {
+    /**
+     * What stands before the name of an integration that was not connected when the automation named it.
+     */
+    private const string NAMED = 'name:';
+
     public function __construct(private Journal $journal) {}
 
     /**
@@ -32,6 +38,43 @@ final readonly class ServiceRegistry
         }
 
         return $offered;
+    }
+
+    /**
+     * What an automation names each of the integrations by: the one the owner of the record has, or its name until it is
+     * connected. None while no domain connects any.
+     *
+     * @param  list<string>  $names
+     * @param  RecordReference  $home
+     * @return list<string>
+     */
+    public function referencesFor(array $names, RecordReference $home): array
+    {
+        if ($names === [] || $this->sources() === []) {
+            return [];
+        }
+
+        $offered = $this->offeredByName($home);
+
+        return array_map(
+            static fn (string $name): string => $offered[mb_strtolower($name)]->reference ?? self::NAMED.$name,
+            $names,
+        );
+    }
+
+    /**
+     * The same integrations, each named by its own reference once it is connected.
+     */
+    public function settledIn(ServiceUseBag $uses, RecordReference $home): ServiceUseBag
+    {
+        $standings = $this->namedStandingsOf($uses, $home);
+        $settled = [];
+
+        foreach ($uses->uses as $reference => $use) {
+            $settled[$standings[$reference]->reference ?? $reference] = $use;
+        }
+
+        return new ServiceUseBag($settled);
     }
 
     /**
@@ -54,7 +97,60 @@ final readonly class ServiceRegistry
             $standings += $source->standingsOf($references, $home);
         }
 
+        return $standings + $this->namedStandingsOf($uses, $home);
+    }
+
+    /**
+     * How each integration that was named by its name stands: the one the owner has by now, or one to connect.
+     *
+     * @param  ServiceUseBag  $uses
+     * @param  RecordReference  $home
+     * @return array<string, ServiceStanding>
+     */
+    private function namedStandingsOf(ServiceUseBag $uses, RecordReference $home): array
+    {
+        $named = array_filter($uses->references(), self::isNamed(...));
+        $sources = $this->sources();
+
+        if ($named === [] || $sources === []) {
+            return [];
+        }
+
+        $offered = $this->offeredByName($home);
+        $standings = [];
+
+        foreach ($named as $reference) {
+            $name = Str::after($reference, self::NAMED);
+
+            $standings[$reference] = $offered[mb_strtolower($name)] ?? $sources[0]->missingNamed($name, $home);
+        }
+
         return $standings;
+    }
+
+    /**
+     * Whether the reference holds the name of an integration.
+     */
+    private static function isNamed(string $reference): bool
+    {
+        return str_starts_with($reference, self::NAMED);
+    }
+
+    /**
+     * Every integration of the owner of the record by its name in small letters, the first of a name.
+     *
+     * @param  RecordReference  $home
+     * @return array<string, ServiceStanding>
+     */
+    private function offeredByName(RecordReference $home): array
+    {
+        $byName = [];
+
+        foreach ($this->offeredIn($home) as $standing) {
+            $byName[mb_strtolower($standing->name)] ??= $standing;
+        }
+
+        return $byName;
     }
 
     /**
@@ -99,11 +195,13 @@ final readonly class ServiceRegistry
      */
     private static function obstacleOf(ServiceStanding $standing): string
     {
-        if ($standing->state->is(ServiceState::Elsewhere)) {
-            return __('automation.service_obstacle.elsewhere', ['name' => $standing->name]);
-        }
+        $key = match ($standing->state) {
+            ServiceState::Elsewhere => 'elsewhere',
+            ServiceState::NotConnected => 'not_connected',
+            default => 'no_sign_in',
+        };
 
-        return __('automation.service_obstacle.no_sign_in', ['name' => $standing->name]);
+        return __("automation.service_obstacle.{$key}", ['name' => $standing->name]);
     }
 
     /**

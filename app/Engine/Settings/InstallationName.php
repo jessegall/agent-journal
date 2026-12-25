@@ -23,6 +23,11 @@ final readonly class InstallationName
     public const string UNNAMED = 'Agent Journal';
 
     /**
+     * The names an install has by itself, before anybody chose one.
+     */
+    private const array PLAIN_NAMES = [self::UNNAMED, 'Journal', 'Laravel'];
+
+    /**
      * How long a name may be; what is longer is cut off.
      */
     private const int LENGTH_LIMIT = 60;
@@ -55,6 +60,6 @@ final readonly class InstallationName
      */
     public function isGiven(): bool
     {
-        return $this->value() !== self::UNNAMED;
+        return ! in_array($this->value(), self::PLAIN_NAMES, true);
     }
 }

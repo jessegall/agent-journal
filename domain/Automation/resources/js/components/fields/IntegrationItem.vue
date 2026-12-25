@@ -11,7 +11,7 @@ import LineChoice from "./LineChoice.vue";
 
 /**
  * One integration of an automation: how far it is, and at the end of the line what helps it further or how its changes
- * are allowed.
+ * are allowed. One that is gone or not connected can be taken away there.
  */
 
 // ----------[ Setup ]----------
@@ -45,7 +45,7 @@ const line = computed(() => {
 });
 
 const tone = computed(() => {
-    if (props.integration.state === "sign_in_needed") return "warn";
+    if (["sign_in_needed", "not_connected"].includes(props.integration.state)) return "warn";
 
     return ["no_answer", "gone"].includes(props.integration.state) ? "danger" : undefined;
 });
@@ -53,12 +53,12 @@ const tone = computed(() => {
 const control = computed(() => {
     if (props.integration.state === "signing_in") return "busy";
     if (props.integration.action) return "help";
-    if (props.integration.state === "gone") return "gone";
     if (!isConnected.value || !props.integration.hasChanges) return "nothing";
 
     return props.integration.canManage ? "choice" : "permission";
 });
 
+const isRemovable = computed(() => ["gone", "not_connected"].includes(props.integration.state));
 const permissionLabel = computed(() => PERMISSIONS.find(({ value }) => value === props.integration.changes)?.label);
 
 const permission = computed({
@@ -96,13 +96,14 @@ const permission = computed({
             <template #permission>
                 <span class="text-small text-text-3">{{ permissionLabel }}</span>
             </template>
-            <template #gone>
-                <IconButton
-                    :label="translate('automation.frontend.draft.remove_integration')"
-                    icon="close"
-                    @click="emit('remove')"
-                />
-            </template>
         </SwitchCase>
+        <template v-if="isRemovable">
+            <IconButton
+                :label="translate('automation.frontend.draft.remove_integration')"
+                icon="close"
+                data-remove-integration
+                @click="emit('remove')"
+            />
+        </template>
     </FieldRecord>
 </template>

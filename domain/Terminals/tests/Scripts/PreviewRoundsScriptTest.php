@@ -56,10 +56,10 @@ final class PreviewRoundsScriptTest extends EngineTestCase
         $words = ['sh', base_path('tools/preview-rounds/preview.sh'), $this->chats, "{$this->folder}/decide"];
         $result = Process::env(['HOME' => $this->folder])->run($words)->throw();
         $output = $result->output();
-        $asked = "chats={$done},{$deleted},{$kept}&copies=journal/ada-1";
+        $request = "chats={$done},{$deleted},{$kept}&copies=journal/ada-1";
 
         $this->assertSame('', $result->errorOutput());
-        $this->assertSame($asked, File::get("{$this->folder}/asked"));
+        $this->assertSame($request, File::get("{$this->folder}/asked"));
         $this->assertStringContainsString('Folders: 3, 4 MB', $output);
         $this->assertStringContainsString('20261221-101500', $output);
         $this->assertMatchesRegularExpression("/3 MB +cleaned-up-subagent +{$done} +Ada\n +1 MB/", $output);
@@ -73,13 +73,15 @@ final class PreviewRoundsScriptTest extends EngineTestCase
     }
 
     /**
-     * Every file under the folder with its size and time.
+     * Every file under the folder with its size and time, without the folder itself, as the answer the test keeps there
+     * for a moment changes its time.
      *
      * @return list<string>
      */
     private function filesOf(string $folder): array
     {
-        $files = Process::run(['find', $folder, '-exec', 'stat', '-c', '%n %s %Y', '{}', '+'])->throw()->output();
+        $words = ['find', $folder, '-mindepth', '1', '-exec', 'stat', '-c', '%n %s %Y', '{}', '+'];
+        $files = Process::run($words)->throw()->output();
 
         return explode("\n", $files);
     }

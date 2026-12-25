@@ -122,6 +122,30 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->assertSame(0, $this->owedCountOf($this->agent));
     }
 
+    public function test_a_debt_to_an_agent_ends_at_the_next_prompt_when_nobody_told_of_the_end_of_its_turn(): void
+    {
+        $userMessageId = $this->write();
+        $messageId = $this->writeAsAgent();
+
+        $this->startTurnElsewhere();
+        $this->read($userMessageId);
+        $this->read($messageId);
+
+        $this->assertSame(2, $this->owedCountOf($this->agent));
+
+        $this->listen(HookType::PromptSubmitted, ToolType::Other, ['prompt' => 'Go on.']);
+
+        $this->assertSame(1, $this->owedCountOf($this->agent));
+
+        $newMessageId = $this->writeAs($this->agentOn($this->codexAccount('Later')));
+        $prompt = "[inbox={$this->inboxId}, message={$newMessageId}, from=Ada]";
+
+        $this->read($newMessageId);
+        $this->listen(HookType::PromptSubmitted, ToolType::Other, ['prompt' => $prompt]);
+
+        $this->assertSame(2, $this->owedCountOf($this->agent));
+    }
+
     public function test_a_users_message_taken_in_a_turn_elsewhere_refuses_every_stop_until_it_is_answered(): void
     {
         $messageId = $this->write();

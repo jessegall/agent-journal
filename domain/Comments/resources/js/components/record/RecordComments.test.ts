@@ -60,6 +60,21 @@ describe("RecordComments", () => {
 
     afterEach(() => view.unmount());
 
+    it("leaves the words and new comments to the record when it stands on a page of its own", async () => {
+        const start = comment("one", { quote: "the files", isResolved: true });
+
+        view = mount(RecordComments, {
+            props: { part: partOf([start, comment("two", { replyHref: null })]), text: null, isOneTalk: true },
+            attachTo: document.body,
+        });
+
+        expect(talkKeys()).toEqual(["one"]);
+        expect(view.find("textarea").exists()).toBe(false);
+
+        await view.get("[data-comment-words] [role=button]").trigger("click");
+        expect(view.emitted("show")).toHaveLength(1);
+    });
+
     it("says who reads a comment, and sends it with the button that comes with the first word", async () => {
         show([]);
 
