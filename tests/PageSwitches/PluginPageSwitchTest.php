@@ -9,7 +9,7 @@ use Override;
 use Tests\Support\Attributes\EveryPageTest;
 
 /**
- * Every page of the plugins, opened from the others.
+ * Every page of the plugins, and the page a plugin has in a project, opened from the others.
  */
 #[EveryPageTest]
 final class PluginPageSwitchTest extends PageSwitchTestCase
@@ -35,7 +35,7 @@ final class PluginPageSwitchTest extends PageSwitchTestCase
     #[Override]
     protected static function opens(string $address): bool
     {
-        return explode('/', $address)[0] === 'plugins';
+        return explode('/', $address)[0] === 'plugins' || str_contains($address, '{plugin}');
     }
 
     #[Override]
@@ -43,7 +43,12 @@ final class PluginPageSwitchTest extends PageSwitchTestCase
     {
         $this->useSignedInOwner();
 
-        $release = $this->approvedImport($this->owner, '1.0.0', ['project.read', 'checks.run'], [
+        $release = $this->approvedImport($this->owner, '1.0.0', ['project.read', 'checks.run', 'dashboard.show'], [
+            'manifestVersion' => 2,
+            'dashboard' => [
+                'title' => 'Words',
+                'command' => ['sh', 'tools/dashboard.sh', '{input}'],
+            ],
             'checks' => [[
                 'id' => 'php',
                 'paths' => ['app/**'],

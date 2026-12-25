@@ -16,17 +16,6 @@ final class PageSwitchTest extends PageSwitchTestCase
     use MakesPageRecords;
     use OpensSecondRecords;
 
-    /**
-     * The first words of the addresses a test of their own opens, as they need another state or other records.
-     */
-    private const array SEPARATE_ADDRESSES = ['integrations', 'join', 'login', 'plugins', 'setup'];
-
-    #[Override]
-    protected static function opens(string $address): bool
-    {
-        return ! in_array(explode('/', $address)[0], self::SEPARATE_ADDRESSES, true);
-    }
-
     public function test_every_page_of_the_journal_is_opened_by_one_of_the_tests(): void
     {
         $tests = [

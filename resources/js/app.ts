@@ -45,17 +45,16 @@ const developmentMiddleware = import.meta.env.DEV ? [new RequestBurstMiddleware(
 
 const pageReads = new PageReadsMiddleware(() => liveReloads.takeGathered());
 const tabValues = new TabValuesMiddleware();
+const isLive = (): boolean => journalEcho().connectionStatus() === "connected";
+const childPages = new ChildPageMiddleware(isLive, () => pageReads.takeUnread());
 
 tabValues.watchHistory();
 
 // Everything that changes how Inertia's router works, each a small class of its own.
 useRouterMiddleware([
     tabValues,
-    new ChildPageMiddleware(
-        () => journalEcho().connectionStatus() === "connected",
-        () => pageReads.takeUnread(),
-    ),
-    new ActionAnswerMiddleware(() => journalEcho().connectionStatus() === "connected", liveReloads),
+    childPages,
+    new ActionAnswerMiddleware(isLive, liveReloads, childPages),
     pageReads,
     new OpenDialogMiddleware(),
     new OpenCardMiddleware(),

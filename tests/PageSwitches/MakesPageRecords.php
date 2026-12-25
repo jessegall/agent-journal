@@ -69,6 +69,7 @@ use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
+use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\RecordsHealth;
 use Tests\Support\SeedsSystemLog;
@@ -94,6 +95,18 @@ trait MakesPageRecords
      * How many records were made, so each has a name of its own.
      */
     private int $made = 0;
+
+    /**
+     * The pages of the journal itself: those of a plugin, a service and the first steps need another state or other
+     * records, and a test of their own opens them.
+     */
+    #[Override]
+    protected static function opens(string $address): bool
+    {
+        $isSeparate = in_array(explode('/', $address)[0], ['integrations', 'join', 'login', 'setup'], true);
+
+        return ! $isSeparate && ! PluginPageSwitchTest::opens($address);
+    }
 
     /**
      * Signs in an owner of the journal, with what the pages need beside the records in their addresses.

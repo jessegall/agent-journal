@@ -13,6 +13,7 @@ import { chromium, type Page, type Request } from "playwright";
 import { assertCleanConsole, base, ownerPage, required } from "../walk-session/session.ts";
 
 const SETTLE_MS = 1_500;
+const SENT = `Sent by the walk ${Date.now()}`;
 const TYPED = "Half a message";
 const isOffline = process.env.WALK_OFFLINE === "yes";
 
@@ -22,32 +23,80 @@ type Load = { action: string; answeredIn: number; bytes: number; requests: strin
 /** One action: the press, and the wait for what it changed to show. */
 type Action = { name: string; press: (page: Page) => Promise<void>; shows: (page: Page) => Promise<void> };
 
-const newestOwn = (page: Page) => page.locator("[role=log] article").last();
-const composer = (page: Page) => page.locator("[data-chat-composer] textarea, [data-chat-composer] [contenteditable=true]");
+const TASK_PAGE = `/tasks/${required("TASK")}`;
+const SETTINGS_PAGE = "/settings/domains/tasks";
+
+const ownMessage = (page: Page) => page.locator("[data-turn] article").last();
+const composer = (page: Page) => page.locator("[data-chat-composer] textarea");
+const switchOf = (page: Page) => page.getByRole("switch", { name: "Let agents choose tasks" });
+const tabOf = (page: Page) => page.locator(`[data-chat-tab="${required("CHAT")}"]`);
+
+/** Gives the newest message the reaction at this place among the choices. */
+async function react(page: Page, place: number): Promise<void> {
+    await ownMessage(page).hover();
+    await ownMessage(page).locator("[data-chat-control=react]").click();
+    await ownMessage(page).locator("[data-chat-reaction-choice]").nth(place).click();
+}
+
+const reactions = (page: Page, count: number) =>
+    page.waitForFunction(
+        (wanted) => [...document.querySelectorAll("[data-turn] article")].at(-1)
+            ?.querySelectorAll("[data-chat-reaction]").length === wanted,
+        count,
+    );
 
 const CHAT_ACTIONS: Action[] = [
     {
         name: "send a message",
         press: async (page) => {
-            await composer(page).fill("Sent by the walk");
+            await composer(page).fill(SENT);
             await page.keyboard.press("Enter");
         },
-        shows: (page) => newestOwn(page).getByText("Sent by the walk").waitFor(),
+        shows: (page) => ownMessage(page).getByText(SENT).waitFor(),
     },
     {
         name: "react to a message",
-        press: async (page) => {
-            await newestOwn(page).hover();
-            await newestOwn(page).locator("[data-chat-control=react]").click();
-        },
-        shows: (page) => newestOwn(page).locator("[data-chat-reaction]").waitFor(),
+        press: (page) => react(page, 0),
+        shows: async (page) => void await reactions(page, 1),
     },
     {
-        name: "close a docked card",
-        press: (page) => page.locator("[data-dock-close]").first().click(),
-        shows: (page) => page.waitForTimeout(0),
+        name: "pin the tab of the chat",
+        press: async (page) => {
+            await tabOf(page).click({ button: "right" });
+            await page.getByRole("menuitem", { name: "Pin", exact: true }).click();
+        },
+        shows: async (page) => {
+            await tabOf(page).click({ button: "right" });
+            await page.getByRole("menuitem", { name: "Unpin", exact: true }).waitFor();
+            await page.keyboard.press("Escape");
+        },
     },
 ];
+
+const CLOSE_CARD: Action = {
+    name: "close a docked card",
+    press: (page) => page.locator("[data-dock-close]").first().click(),
+    shows: async () => undefined,
+};
+
+const START_TASK: Action = {
+    name: "start a task",
+    press: (page) => page.getByRole("button", { name: "Start", exact: true }).click(),
+    shows: (page) => page.getByRole("button", { name: "Start", exact: true }).waitFor({ state: "detached" }),
+};
+
+const FLIP_SETTING: Action = {
+    name: "flip a setting",
+    press: (page) => switchOf(page).click(),
+    shows: async () => undefined,
+};
+
+/** Opens the page and waits until it rests. */
+async function open(page: Page, address: string): Promise<void> {
+    await page.goto(`${base}${address}`);
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(SETTLE_MS);
+}
 
 /** Presses the action and gives every request it made until the page rests. */
 async function loadOf(page: Page, action: Action): Promise<Load> {
@@ -102,15 +151,31 @@ try {
 
     if (isOffline) await page.routeWebSocket(/\/app\//, (socket) => void socket.close());
 
-    await page.goto(`${base}/chats/${required("CHAT")}`);
-    await page.locator("[role=log] article").last().waitFor();
-    await page.waitForTimeout(SETTLE_MS);
+    await open(page, `/chats/${required("CHAT")}`);
+    await ownMessage(page).waitFor();
 
     for (const action of CHAT_ACTIONS) print(await loadOf(page, action));
 
+    const card = page.locator("[data-dock-key]").first();
+    const closed = await card.getAttribute("data-dock-key");
+    print(await loadOf(page, CLOSE_CARD));
+    assert.equal(await page.locator(`[data-dock-key="${closed}"]`).count(), 0, "The closed card is gone.");
+
     await composer(page).fill(TYPED);
-    print(await loadOf(page, { ...CHAT_ACTIONS[1], name: "react while a message is half typed" }));
+    print(await loadOf(page, {
+        name: "react while a message is half typed",
+        press: (at) => react(at, 1),
+        shows: async (at) => void await reactions(at, 2),
+    }));
     assert.equal(await composer(page).inputValue(), TYPED, "What was typed stays.");
+
+    await open(page, TASK_PAGE);
+    print(await loadOf(page, START_TASK));
+
+    await open(page, SETTINGS_PAGE);
+    const wasOn = await switchOf(page).getAttribute("aria-checked");
+    print(await loadOf(page, FLIP_SETTING));
+    assert.notEqual(await switchOf(page).getAttribute("aria-checked"), wasOn, "The switch shows its new side.");
 
     if (!isOffline) assertCleanConsole(errors);
 } finally {

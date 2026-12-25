@@ -103,6 +103,22 @@ final readonly class RenderPageController
     }
 
     /**
+     * The names of the props an action changed that goes to the page; none for a visit.
+     *
+     * @param  PageObject  $page
+     * @param  Request  $request
+     * @return list<string>
+     */
+    private function changedNamesOn(PageObject $page, Request $request): array
+    {
+        foreach (AnswerWithChanges::changesLeavingIn($request) as $changes) {
+            return $this->changedProps->changedNamesOf($page->component(), $page->toArray(), $changes);
+        }
+
+        return [];
+    }
+
+    /**
      * What the page sends, with the dialog that is open over it; a child page leaves out what the browser has, and says so.
      *
      * @param  PageObject  $page
@@ -116,9 +132,11 @@ final readonly class RenderPageController
         $sent = $page;
 
         foreach (LoadChildPage::childPageIn($request) as $childPage) {
-            $sent = $page->except(...$childPage->kept);
+            $unchanged = $childPage->keepingNoneOf($this->changedNamesOn($page, $request));
 
-            $added[self::CHILD_PAGE] = $childPage;
+            $sent = $page->except(...$unchanged->kept);
+
+            $added[self::CHILD_PAGE] = $unchanged;
         }
 
         foreach ($dialogs->read() as $dialog) {

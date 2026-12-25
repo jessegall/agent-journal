@@ -15,10 +15,18 @@ import type { NextVisit, RouterCall, RouterHandlers, RouterMiddleware } from "./
 export const SHOWN_PAGE_HEADER = "Journal-Shown-Page";
 
 /**
+ * Makes the answer to a visit of another page the page to show.
+ */
+export interface PageTaker {
+    /** Takes the answer in, and gives the names of the props of the page before that are to be read again. */
+    takePage(page: Page, childPage: ChildPageData): string[];
+}
+
+/**
  * Opens another page as a partial reload that asks for what the page adds to the one shown: Inertia merges the answer into
  * the page shown, and what only that page had is dropped just before the new one shows.
  */
-export class ChildPageMiddleware implements RouterMiddleware {
+export class ChildPageMiddleware implements RouterMiddleware, PageTaker {
     /**
      * The props each reload under way reads, by the id of its visit.
      */
@@ -46,7 +54,7 @@ export class ChildPageMiddleware implements RouterMiddleware {
 
                 if (isUnfit) return keepShown(page);
 
-                if (childPage) names = this.namesToRead(page, childPage);
+                if (childPage) names = this.takePage(page, childPage);
 
                 options.onBeforeUpdate?.(page);
             },
@@ -75,10 +83,11 @@ export class ChildPageMiddleware implements RouterMiddleware {
     }
 
     /**
-     * Drops what only the page shown had, and gives the kept props to read again: those a reload was reading, as it was
-     * cancelled or its answer for the page before is thrown away, those the page shown had let go of, and those nothing kept up to date there.
+     * Makes the answer the page to show, without what only the page shown had. Gives the kept props to read again: those
+     * a reload was reading, as it was cancelled or its answer for the page before is thrown away, those the page shown
+     * had let go of, and those nothing kept up to date there.
      */
-    private namesToRead(page: Page, { kept }: ChildPageData): string[] {
+    takePage(page: Page, { kept }: ChildPageData): string[] {
         const unread = [...this.readNames.values()].flat().concat(this.takeUnread());
         const beingRead = new Set(unread.map((name) => name.split(".")[0]));
 
@@ -115,7 +124,7 @@ function fits(page: Page, childPage: ChildPageData | undefined): boolean {
 /**
  * Drops what only the page shown had from the page that takes its place.
  */
-export function dropUnkept(page: Page): void {
+function dropUnkept(page: Page): void {
     const { kept, dropped } = page.props.childPage as ChildPageData;
 
     delete page.props.childPage;

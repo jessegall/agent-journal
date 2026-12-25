@@ -3,7 +3,9 @@ import { isUrlMethodPair } from "@inertiajs/core";
 import type { Page, VisitOptions } from "@inertiajs/core";
 import { toRaw } from "vue";
 import { ACTION_HEADER, asksForChanges, CHANGES, newActionId } from "@shared/actionChanges";
-import { dropUnkept, keepShown, SHOWN_PAGE_HEADER } from "./childPage";
+import { reloadAutomatically } from "@shared/automaticRequests";
+import type { ChildPageData } from "@generated/types/core";
+import { keepShown, type PageTaker, SHOWN_PAGE_HEADER } from "./childPage";
 import { shownAddress } from "./routerMiddleware";
 import type { NextVisit, RouterCall, RouterMiddleware } from "./routerMiddleware";
 
@@ -18,6 +20,11 @@ export interface ActionFollower {
     end(id: string, brought: string[]): void;
 }
 
+/** The live props an answer brought, and those of the page before that are to be read again, by their names. */
+type Answer = { brought: string[]; old: string[] };
+
+const NOTHING: Answer = { brought: [], old: [] };
+
 /**
  * Has an action that names no props of its own bring back what it changed, in place of the whole page. The server knows
  * what that is. Without a live connection the page comes whole, as nothing else keeps the rest of it up to date.
@@ -26,6 +33,7 @@ export class ActionAnswerMiddleware implements RouterMiddleware {
     constructor(
         private readonly isLive: () => boolean,
         private readonly follower: ActionFollower,
+        private readonly pages: PageTaker,
     ) {}
 
     visit(call: RouterCall, next: NextVisit): void {
@@ -35,16 +43,21 @@ export class ActionAnswerMiddleware implements RouterMiddleware {
 
         const id = newActionId();
         const shown = shownAddress();
-        let brought: string[] = [];
+        let answer = NOTHING;
 
         const follow: Partial<VisitOptions> = {
             onBeforeUpdate: (page) => {
-                brought = takeAnswer(page, shown);
+                answer = this.takeAnswer(page, shown);
 
                 options.onBeforeUpdate?.(page);
             },
+            onSuccess: (page) => {
+                if (answer.old.length > 0) reloadAutomatically({ only: answer.old });
+
+                return options.onSuccess?.(page);
+            },
             onFinish: (visit) => {
-                this.follower.end(id, brought);
+                this.follower.end(id, answer.brought);
 
                 options.onFinish?.(visit);
             },
@@ -56,31 +69,30 @@ export class ActionAnswerMiddleware implements RouterMiddleware {
 
         next({ href, options: { ...options, ...follow, only: [CHANGES], headers } });
     }
-}
 
-/**
- * Makes the answer the page to show, and gives the names of the live props it brought of the page shown.
- */
-function takeAnswer(page: Page, shown: string): string[] {
-    if (page.component !== usePage().component) return [];
+    /**
+     * Makes the answer the page to show, and gives what it says of the live props.
+     */
+    private takeAnswer(page: Page, shown: string): Answer {
+        if (page.component !== usePage().component) return NOTHING;
 
-    // The viewer went to another page of the same sort meanwhile, which the answer says nothing of.
-    if (shownAddress() !== shown) {
-        keepShown(page);
+        // The viewer went to another page of the same sort meanwhile, which the answer says nothing of.
+        if (shownAddress() !== shown) {
+            keepShown(page);
 
-        return [];
+            return NOTHING;
+        }
+
+        const brought = broughtNames(page);
+        const childPage = page.props.childPage as ChildPageData | undefined;
+
+        if (childPage !== undefined) return { brought, old: this.pages.takePage(page, childPage) };
+
+        // An open dialog reads itself again when the page comes without it, as the action may have changed what it shows.
+        delete page.props.dialog;
+
+        return { brought, old: [] };
     }
-
-    if (page.props.childPage !== undefined) {
-        dropUnkept(page);
-
-        return [];
-    }
-
-    // An open dialog reads itself again when the page comes without it, as the action may have changed what it shows.
-    delete page.props.dialog;
-
-    return broughtNames(page);
 }
 
 /**

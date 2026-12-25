@@ -90,10 +90,11 @@ final readonly class LoadChildPage
         $destination = $this->destinationOf($request);
 
         foreach ($this->addresses->pageAt($from) as $shown) {
-            // An action may have changed what the browser has, so the page it goes to is sent whole.
-            $kept = $request->hasHeader(AnswerWithChanges::ACTION_HEADER)
-                ? []
-                : $this->pages->keptNamesBetween($shown, $destination);
+            // An action nobody knows the changes of may have changed all the browser has.
+            $isUnknown = $request->hasHeader(AnswerWithChanges::ACTION_HEADER)
+                && AnswerWithChanges::changesLeavingIn($request)->isEmpty();
+
+            $kept = $isUnknown ? [] : $this->pages->keptNamesBetween($shown, $destination);
 
             return new Some($this->childPageBetween($from, $shown, $destination, $kept));
         }

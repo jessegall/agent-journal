@@ -68,11 +68,10 @@ final class ProcessItemData extends JournalData
     }
 
     /**
-     * Stop, after which the list is read again.
+     * The button that stops the process.
      */
     private static function stopOf(ProcessResource $process): PageActionData
     {
-        return PageActionData::ofCommand(__('core.process.stop'), StopProcessCommand::class, $process->id)
-            ->reading(['processes']);
+        return PageActionData::ofCommand(__('core.process.stop'), StopProcessCommand::class, $process->id);
     }
 }

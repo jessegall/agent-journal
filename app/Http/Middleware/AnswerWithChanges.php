@@ -22,7 +22,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * Has an action of a page answered with what it changed. The browser asks for the changes in place of naming props; the
  * request that runs the action keeps what it raised, and the page it goes back to sends the props that follow it. An
- * action that goes to another page is answered as a visit of that page.
+ * action that goes to another page is answered as a visit of that page, which keeps what the action did not change.
  */
 final readonly class AnswerWithChanges
 {
@@ -35,6 +35,11 @@ final readonly class AnswerWithChanges
      * The header with the id the browser gave the action.
      */
     public const string ACTION_HEADER = 'Journal-Action';
+
+    /**
+     * The name under which the request keeps what an action changed that goes to another page.
+     */
+    private const string CHANGES_LEAVING = '__changes_leaving__';
 
     /**
      * What such an id looks like, as it goes on to every browser with the live updates.
@@ -75,13 +80,16 @@ final readonly class AnswerWithChanges
             return $response;
         }
 
-        $changes = $this->store->take($actionId)->filter(fn (): bool => $this->isShown($request));
+        $changes = $this->store->take($actionId);
 
-        if ($changes->isEmpty()) {
-            $request->headers->set(Header::PARTIAL_ONLY, LoadChildPage::CHILD_PAGE);
+        if ($changes->isDefined() && $this->isShown($request)) {
+            $request->attributes->set(self::CHANGES, $changes);
+
+            return $next($request);
         }
 
-        $request->attributes->set(self::CHANGES, $changes);
+        $request->headers->set(Header::PARTIAL_ONLY, LoadChildPage::CHILD_PAGE);
+        $request->attributes->set(self::CHANGES_LEAVING, $changes);
 
         return $next($request);
     }
@@ -95,6 +103,18 @@ final readonly class AnswerWithChanges
     public static function changesIn(Request $request): Option
     {
         return $request->attributes->get(self::CHANGES, new None());
+    }
+
+    /**
+     * What the action that goes to this other page changed; none for a request that answers no action, and for an action
+     * of which that is not known.
+     *
+     * @param  Request  $request
+     * @return Option<ActionChanges>
+     */
+    public static function changesLeavingIn(Request $request): Option
+    {
+        return $request->attributes->get(self::CHANGES_LEAVING, new None());
     }
 
     /**

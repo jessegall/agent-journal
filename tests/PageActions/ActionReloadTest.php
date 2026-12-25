@@ -4,26 +4,28 @@ declare(strict_types=1);
 
 namespace Tests\PageActions;
 
+use App\Engine\Domains\Contracts\Journal;
+use App\Http\Actions\PageCommandAccess;
 use App\Http\AppContext\Resolvers\MenuReplyResolver;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Inertia\Support\Header;
-use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\PageSwitches\MakesPageRecords;
 use Tests\PageSwitches\PageTestCase;
 use Tests\Support\Attributes\EveryPageTest;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\TimeLimits\TimeLimit;
-use Throwable;
 
 /**
- * Presses every action the pages of the journal offer, and proves that its answer brings what it changed.
+ * Presses every action the pages of the journal offer, and proves that its answer brings what it changed and not the
+ * whole page. With PAGE_ACTIONS_FILE set it also writes there what each action brought, one line of JSON for each.
  */
 #[EveryPageTest]
 #[TimeLimit(120, 'it presses every action a page offers, and opens the page anew after each')]
@@ -31,12 +33,39 @@ final class ActionReloadTest extends PageTestCase
 {
     use MakesPageRecords;
 
-    private const array SEPARATE_ADDRESSES = ['integrations', 'join', 'login', 'plugins', 'setup'];
+    /**
+     * The most bytes one prop may take that comes back unchanged. One that is bigger has to be a live prop, which comes
+     * only when what it shows changed.
+     */
+    private const int MOST_UNCHANGED_BYTES = 6_600;
 
     /**
-     * @var array<string, true>
+     * The props that may come back bigger than that without a change.
+     *
+     * @var array<string, string>
+     */
+    private const array BIG_PROPS = [
+        'profile' => 'The editor of a profile is that one value, and a copy of it is made on the same page.',
+        'reader' => 'The record the action was pressed on. A change of its account or a comment shows elsewhere in it.',
+        'vocabulary' => 'The words a script knows follow the domains that are on, which no event of a script says.',
+    ];
+
+    /**
+     * The lists that take in their changes from another prop, which has to come in their place.
+     */
+    private const array FOLLOWED_LISTS = ['entries' => 'newestEntries'];
+
+    /**
+     * The sorts of actions pressed so far, by the page they were pressed on and their name.
+     *
+     * @var array<string, string>
      */
     private static array $pressed = [];
+
+    /**
+     * How many addresses were opened to press their actions.
+     */
+    private static int $opened = 0;
 
     /**
      * The names of the props live updates gave a new value since the action was pressed.
@@ -44,12 +73,6 @@ final class ActionReloadTest extends PageTestCase
      * @var list<string>
      */
     private array $sentLive = [];
-
-    #[Override]
-    protected static function opens(string $address): bool
-    {
-        return ! in_array(explode('/', $address)[0], self::SEPARATE_ADDRESSES, true);
-    }
 
     #[DataProvider('addresses')]
     public function test_an_action_brings_back_what_it_changes(string $address): void
@@ -60,56 +83,85 @@ final class ActionReloadTest extends PageTestCase
 
         $records = [];
         $shown = $this->addressWith($address, $records);
+        $chatId = array_find($records, static fn (string $id, string $part): bool => str_ends_with($part, '{inbox}'));
 
-        $this->fillChats($records);
+        if ($chatId !== null) {
+            $this->fillChat($chatId);
+        }
 
-        // The page opens after everything was made, so only what an action changes is newer than the page.
-        $this->travel(5)->minutes();
-
+        // The first visit may still make what a page keeps, such as the place of a tab.
         $this->openWhole($shown);
 
-        $start = hrtime(true);
         $before = $this->openWhole($shown);
-        $pageMs = intdiv(hrtime(true) - $start, 1_000_000);
-        $lines = [];
+        $findings = [];
 
-        foreach ([...self::writtenIn($before), ...$this->actionsOf($before)] as $action) {
-            $key = "{$before['component']} {$action->name($this->router())}";
+        foreach ([...self::writtenIn($before, $chatId), ...$this->actionsOf($before)] as $action) {
+            $name = $action->name($this->router());
+            $sort = "{$before['component']} {$name}";
 
-            if (isset(self::$pressed[$key])) {
+            if (isset(self::$pressed[$sort]) || in_array($name, UnpressedActions::names(), true)) {
                 continue;
             }
 
-            self::$pressed[$key] = true;
+            self::$pressed[$sort] = $name;
 
             DB::statement('SAVEPOINT pressed_action');
 
-            try {
-                $line = $this->lineOf($action, $before);
-            } catch (Throwable $failure) {
-                $line = ['failed' => $failure::class.' '.mb_substr($failure->getMessage(), 0, 200)];
+            foreach ($this->findingsOf($action, $before) as $finding) {
+                $findings[] = "{$name} on {$address}: {$finding}";
             }
 
             DB::statement('ROLLBACK TO SAVEPOINT pressed_action');
             Cache::flush();
-
-            $lines[] = [
-                'page' => $address,
-                'action' => $action->name($this->router()),
-                'only' => $action->only,
-                'pageMs' => $pageMs,
-                'pageBytes' => strlen((string) json_encode($before)),
-                ...$line,
-            ];
         }
 
-        $file = storage_path('logs/page-actions.jsonl');
+        self::$opened++;
 
-        foreach ($lines as $line) {
-            file_put_contents($file, json_encode($line)."\n", FILE_APPEND);
+        $this->assertSame([], $findings);
+    }
+
+    /**
+     * Runs after the pages. With only some of them opened it reads the list alone.
+     */
+    public function test_every_action_is_pressed_or_left_out_with_a_reason(): void
+    {
+        $actions = $this->writingNames();
+
+        $this->assertSame([], array_values(array_diff(UnpressedActions::names(), $actions)), 'These are no actions.');
+
+        if (self::$opened < iterator_count(self::addresses())) {
+            return;
         }
 
-        $this->addToAssertionCount(1);
+        $unknown = array_diff($actions, self::$pressed, UnpressedActions::names());
+
+        $this->assertSame([], array_values($unknown), 'No page the test opens offers these: add them to UnpressedActions.');
+        $this->assertSame([], array_values(array_intersect(UnpressedActions::names(), self::$pressed)));
+    }
+
+    /**
+     * The name of every command a page may run and of every other route a browser writes to.
+     *
+     * @return list<string>
+     */
+    private function writingNames(): array
+    {
+        $access = $this->app->make(PageCommandAccess::class);
+        $commands = array_filter($this->app->make(Journal::class)->commands()->all(), $access->isForPages(...));
+
+        $routes = array_filter(
+            $this->router()->getRoutes()->getRoutes(),
+            static fn (Route $route): bool => ! in_array('GET', $route->methods(), true)
+                && $route->getName() !== PressedAction::COMMAND_ROUTE
+                && in_array('web', $route->gatherMiddleware(), true),
+        );
+
+        $names = [
+            ...array_map(class_basename(...), $commands),
+            ...array_map(PressedAction::nameOfRoute(...), $routes),
+        ];
+
+        return array_values(array_unique($names));
     }
 
     /**
@@ -129,56 +181,55 @@ final class ActionReloadTest extends PageTestCase
     }
 
     /**
-     * Fills the chat of the page with messages, straight in the table, as none of what follows a message counts.
-     *
-     * @param  array<string, string>  $records  what was made for the parts of the address
+     * Fills the chat of the page with a docked card and many messages, those straight in the table, as none of what
+     * follows a message counts. What an action writes is newer than all of it.
      */
     #[WritesRecords('Sending many messages one by one passes the time limit of a test.')]
-    private function fillChats(array $records): void
+    private function fillChat(string $chatId): void
     {
-        $inboxId = $records['chats/{inbox}'] ?? null;
-
-        if ($inboxId === null) {
-            return;
-        }
-
         $writer = $this->viewer()->actorId();
         $body = str_repeat('Words of a message as long as most are. ', 8);
 
+        $this->dockTask($chatId);
+
         DB::table('messages')->insert(array_map(static fn (int $number): array => [
             'id' => strtolower((string) Str::ulid()),
-            'inbox_id' => $inboxId,
+            'inbox_id' => $chatId,
             'actor_id' => $writer,
             'number' => 1000 + $number,
             'body' => "{$number} {$body}",
             'created_at' => now(),
             'updated_at' => now(),
         ], range(1, 300)));
+
+        $this->travel(5)->minutes();
     }
 
     /**
      * What the viewer does in the conversation of the page without a button of its own there: writing a message,
-     * changing one, and leaving a reaction. None for a page without a conversation.
+     * changing one, leaving a reaction, and choosing in the chat. None for a page without a conversation.
      *
      * @param  array<string, mixed>  $page
+     * @param  string|null  $chatId
      * @return list<PressedAction>
      */
-    private static function writtenIn(array $page): array
+    private static function writtenIn(array $page, string|null $chatId): array
     {
         $entries = array_reverse($page['props']['entries']['items'] ?? []);
         $written = array_find($entries, static fn (array $entry): bool => $entry['type'] === 'message');
 
-        if ($written === null) {
+        if ($written === null || $chatId === null) {
             return [];
         }
 
-        $chat = implode('/', array_slice(explode('/', $page['url']), 0, 3));
+        $chat = "/chats/{$chatId}";
         $message = "{$chat}/messages/{$written['id']}";
 
         return [
             new PressedAction('post', "{$chat}/messages", ['body' => 'Hello']),
             new PressedAction('patch', $message, ['body' => 'Changed']),
             new PressedAction('post', "{$message}/reactions", ['reaction' => Reaction::Party->value]),
+            new PressedAction('delete', "{$message}/reactions", ['reaction' => Reaction::Party->value]),
             new PressedAction('post', "{$chat}/settings", ['notifiesWhenBehind' => false]),
         ];
     }
@@ -202,13 +253,13 @@ final class ActionReloadTest extends PageTestCase
             $actions = [...PageActionReader::actionsIn($reply), ...$actions];
         }
 
-        $kinds = [];
+        $named = [];
 
         foreach ($actions as $action) {
-            $kinds[$action->name($this->router())] ??= $action;
+            $named[$action->name($this->router())] ??= $action;
         }
 
-        return $kinds;
+        return $named;
     }
 
     private function router(): Router
@@ -217,54 +268,120 @@ final class ActionReloadTest extends PageTestCase
     }
 
     /**
-     * What the action changes of the page, with what its answer brought before and brings now.
+     * What is wrong with the answer to the action, each in one line: an error, the whole page, a value that changed and
+     * did not come, or a big one that came without a change.
      *
      * @param  PressedAction  $action
      * @param  array<string, mixed>  $before
-     * @return array<string, mixed>
+     * @return list<string>
      */
-    private function lineOf(PressedAction $action, array $before): array
+    private function findingsOf(PressedAction $action, array $before): array
     {
         $this->sentLive = [];
 
-        $start = hrtime(true);
         $answer = $action->only === []
             ? $this->press($before, $action->method, $action->href, $action->values)
             : $this->follow($before, $action->method, $action->href, $action->values, [
                 Header::PARTIAL_COMPONENT => $before['component'],
                 Header::PARTIAL_ONLY => implode(',', $action->only),
             ]);
-        $ms = intdiv(hrtime(true) - $start, 1_000_000);
-
-        $line = [
-            'status' => $answer->status(),
-            'ms' => $ms,
-            'bytes' => strlen((string) $answer->getContent()),
-        ];
 
         if ($answer->status() !== 200) {
-            return [...$line, 'message' => $answer->exception?->getMessage() ?? mb_substr((string) $answer->getContent(), 0, 200)];
+            return ["answers with {$answer->status()} {$answer->exception?->getMessage()}"];
         }
 
         $sent = $answer->json();
+        $isLeaving = $sent['url'] !== $before['url'];
 
-        if ($sent['url'] !== $before['url']) {
-            return [...$line, 'to' => $sent['url']];
+        if ($isLeaving !== isset($sent['props']['childPage']) && $action->only === []) {
+            return ['brings the whole page'];
         }
 
-        $after = $this->openWhole($before['url'])['props'];
-        $changed = array_filter(
-            array_keys($after + $before['props']),
-            static fn (string $name): bool => ($after[$name] ?? null) != ($before['props'][$name] ?? null),
+        $after = $this->openWhole($sent['url']);
+        $shown = $isLeaving
+            ? self::shownAfter($before, $sent)['props']
+            : [...$before['props'], ...$sent['props']];
+        $changed = self::differencesBetween($before['props'], $after['props']);
+
+        $this->writeLine($action, $before, $after, $sent, $changed);
+
+        $old = array_diff(self::differencesBetween($shown, $after['props']), $this->sentLive, self::followedIn($sent));
+
+        // An action that names its own props leaves the others to the live updates.
+        if ($action->only !== []) {
+            $old = array_diff($old, array_keys($before['liveProps'] ?? []));
+        }
+
+        $big = array_filter(
+            self::sizesOf(array_diff_key($sent['props'], array_flip($changed), self::BIG_PROPS)),
+            static fn (int $size): bool => ! $isLeaving && $size > self::MOST_UNCHANGED_BYTES,
         );
 
         return [
-            ...$line,
-            'errors' => $sent['props']['errors'],
-            'changed' => array_values($changed),
-            'missing' => array_values(array_diff($changed, array_keys($sent['props']), $this->sentLive)),
-            'brought' => self::sizesOf($sent['props']),
+            ...array_map(static fn (string $name): string => "leaves {$name} old", array_values($old)),
+            ...array_map(static fn (string $name): string => "brings {$name} unchanged", array_keys($big)),
         ];
+    }
+
+    /**
+     * The names of the props that differ between two states of a page. The errors and what is read later say nothing.
+     *
+     * @param  array<string, mixed>  $before
+     * @param  array<string, mixed>  $after
+     * @return list<string>
+     */
+    private static function differencesBetween(array $before, array $after): array
+    {
+        $names = array_filter(
+            array_keys($after + $before),
+            static fn (string $name): bool => ($after[$name] ?? null) != ($before[$name] ?? null),
+        );
+
+        return array_values(array_diff($names, ['errors']));
+    }
+
+    /**
+     * The lists of the page shown that take in what changed from another prop of the answer.
+     *
+     * @param  array<string, mixed>  $sent
+     * @return list<string>
+     */
+    private static function followedIn(array $sent): array
+    {
+        return array_keys(array_filter(
+            self::FOLLOWED_LISTS,
+            static fn (string $changes): bool => array_key_exists($changes, $sent['props']),
+        ));
+    }
+
+    /**
+     * Writes what the action brought to the file that was asked for, to compare the sizes by.
+     *
+     * @param  PressedAction  $action
+     * @param  array<string, mixed>  $before
+     * @param  array<string, mixed>  $after
+     * @param  array<string, mixed>  $sent
+     * @param  list<string>  $changed
+     */
+    private function writeLine(PressedAction $action, array $before, array $after, array $sent, array $changed): void
+    {
+        $file = getenv('PAGE_ACTIONS_FILE');
+
+        if ($file === false) {
+            return;
+        }
+
+        file_put_contents($file, json_encode([
+            'page' => $before['url'],
+            'component' => $before['component'],
+            'action' => $action->name($this->router()),
+            'to' => $sent['url'] === $before['url'] ? '' : $sent['url'],
+            'pageBytes' => strlen((string) json_encode($after)),
+            'bytes' => strlen((string) json_encode($sent)),
+            'changed' => $changed,
+            'errors' => $sent['props']['errors'] ?? [],
+            'brought' => self::sizesOf($sent['props']),
+        ])."\n", FILE_APPEND);
     }
 
     /**

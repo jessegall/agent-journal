@@ -102,6 +102,21 @@ final class AnswerWithChangesTest extends EngineTestCase
         $this->assertEquals($whole['props'], self::shownAfter($shown, $sent)['props']);
     }
 
+    public function test_an_action_that_goes_to_another_page_leaves_out_what_it_did_not_change(): void
+    {
+        $shown = $this->openWhole('/test-shelves/1/notes');
+        $whole = $this->openWhole('/test-shelves/1');
+
+        $unchanged = $this->press($shown, 'post', '/test-actions/close')->json();
+        $changed = $this->press($shown, 'post', '/test-actions/remove')->json();
+
+        $this->assertContains('live', $unchanged['props']['childPage']['kept']);
+        $this->assertNotContains('live', $changed['props']['childPage']['kept']);
+        $this->assertSame('live of 1', $changed['props']['live']);
+        $this->assertEquals($whole['props'], self::shownAfter($shown, $unchanged)['props']);
+        $this->assertEquals($whole['props'], self::shownAfter($shown, $changed)['props']);
+    }
+
     public function test_the_changes_of_an_action_are_given_once(): void
     {
         $shown = $this->openWhole('/test-shelves/1');
@@ -167,6 +182,12 @@ final class AnswerWithChangesTest extends EngineTestCase
                 return back();
             });
             Route::post('/test-actions/nothing', static fn (): RedirectResponse => back());
+            Route::post('/test-actions/close', static fn (): RedirectResponse => redirect('/test-shelves/1'));
+            Route::post('/test-actions/remove', static function (): RedirectResponse {
+                event(new InboxUnarchived('inbox-1'));
+
+                return redirect('/test-shelves/1');
+            });
             Route::post('/test-actions/leave', static fn (): RedirectResponse => redirect('/test-shelves/2/notes'));
             Route::post(
                 '/test-actions/refuse',

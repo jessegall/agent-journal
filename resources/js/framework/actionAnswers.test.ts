@@ -5,7 +5,7 @@ import { createInertiaApp, http, router, usePage } from "@inertiajs/vue3";
 import { HttpCancelledError, type HttpRequestConfig, type HttpResponse } from "@inertiajs/core";
 import { ACTION_HEADER, CHANGES } from "@shared/actionChanges";
 import { ActionAnswerMiddleware } from "./actionAnswers";
-import { SHOWN_PAGE_HEADER } from "./childPage";
+import { ChildPageMiddleware, SHOWN_PAGE_HEADER } from "./childPage";
 import { useRouterMiddleware } from "./routerMiddleware";
 
 /**
@@ -18,6 +18,7 @@ type Asked = { path: string; headers: Record<string, string>; answer: (page: Jso
 const LIVE = { listeners: [{ channel: "shelves", events: ["ShelfEvent"] }] };
 
 const follower = { begin: vi.fn(), end: vi.fn() };
+const pages = new ChildPageMiddleware(() => true);
 
 let asked: Asked[] = [];
 let app: App | undefined;
@@ -31,7 +32,7 @@ beforeEach(async () => {
     follower.end.mockReset();
     document.body.innerHTML = '<div id="app"></div>';
     window.history.replaceState({}, "", "/shelves/1");
-    unwrap = useRouterMiddleware([new ActionAnswerMiddleware(() => isConnected, follower)]);
+    unwrap = useRouterMiddleware([new ActionAnswerMiddleware(() => isConnected, follower, pages)]);
 
     http.setClient({ request: holdRequest });
 
@@ -151,7 +152,27 @@ describe("an action that names no props", () => {
 
         expect(shown()).toEqual({ live: "live of 2" });
         expect(window.location.pathname).toBe("/shelves/2");
-        expect(follower.end).toHaveBeenCalledExactlyOnceWith(expect.any(String), []);
+        expect(follower.end).toHaveBeenCalledExactlyOnceWith(expect.any(String), ["live"]);
+    });
+
+    test("keeps what the page it goes to left out, as it did not change", async () => {
+        const childPage = { from: "/shelves/1", kept: ["books"], dropped: [] };
+
+        await (await press()).answer(changed({ live: "live of 2", childPage }, "/shelves/2"));
+
+        expect(shown()).toEqual({ live: "live of 2", books: "books of 1" });
+        expect(Object.keys(usePage().liveProps ?? {}).sort()).toEqual(["books", "live"]);
+        expect(asked).toHaveLength(1);
+    });
+
+    test("reads what it keeps again when nothing keeps that right", async () => {
+        const childPage = { from: "/shelves/1", kept: ["count"], dropped: [] };
+
+        (usePage().props as Json).count = 1;
+
+        await (await press()).answer(changed({ live: "live of 2", childPage }, "/shelves/2"));
+
+        expect(asked.at(-1)?.headers["X-Inertia-Partial-Data"]).toBe("count");
     });
 
     test("leaves the page the viewer went to meanwhile as it is", async () => {

@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\PageActions;
+
+/**
+ * The actions the walk over the pages does not press, by why. All but those that end a session or answer no page are
+ * answered in the same way as the others; they only need something the made-up pages do not have.
+ */
+final class UnpressedActions
+{
+    /**
+     * The names by why they are not pressed.
+     *
+     * @var array<string, list<string>>
+     */
+    private const array NAMES = [
+        'It ends the session, or begins one, which reads the page of somebody else whole.' => [
+            'logout', 'login.store', 'login.code.store', 'join.store',
+        ],
+        'It goes from one step of a setup to the next, a page of its own.' => [
+            'setup.store', 'setup.code.store', 'setup.email.store', 'setup.name.store', 'setup.scan.store',
+            'setup.security.store', 'setups.update', 'setup.connect.folder.store', 'setup.connect.local.store',
+            'setup.connect.local.destroy', 'setup.connect.github.account.store', 'setup.connect.github.account.choose',
+            'setup.connect.github.account.repository.choose', 'setup.connect.github.repositories.store',
+        ],
+        'It answers what is asked with JSON or a file, and shows no page.' => [
+            'automation_checks.preview', 'automation_choices.show', 'automation_times.show', 'run-texts',
+            'scripts.compile', 'scripts.format', 'secrets.open', 'journal-links.exchange', 'journal-links.files.store',
+            'plugins.checks.files', 'projects.transfers.store', 'projects.transfers.files', 'projects.transfers.done',
+        ],
+        'The browser sends it by itself or names what comes back, tested beside its component.' => [
+            'chats.open', 'chats.move', 'chats.read', 'chats.cards.place', 'chats.agent.update', 'drafts.store',
+            'profiles.update', 'scripts.test-runs.store', 'settings.update', 'settings.reset', 'texts.files.add',
+            'UpdateScriptCommand', 'UpdateProfileCommand', 'MoveTaskCommand', 'MoveUserInstructionCommand',
+            'MoveAutomationDraftCommand', 'ChangeAutomationDraftCommand', 'UpdateDockItemCommand', 'OpenChatPinCommand',
+            'SaveCustomToolCommand', 'TestCustomToolCommand',
+        ],
+        'It needs a service, a sign-in at one or a change that waits for it.' => [
+            'integrations.token.store', 'integrations.connect', 'integrations.imports.credentials',
+            'integrations.proposals.review', 'integrations.publications.credentials', 'integrations.services.approve',
+            'integrations.services.approve-change', 'integrations.services.read-proposed',
+            'integrations.services.remote-sign-in', 'integrations.services.save', 'integrations.services.sign-in',
+            'integrations.services.read', 'integrations.approve.store', 'integrations.sign-in-again',
+            'integrations.versions.undo', 'chats.integrations.allow', 'chats.integrations.stop',
+            'chats.integrations.github.leave', 'chats.integrations.github.use', 'publications.store',
+            'accounts.logins.store', 'accounts.logins.cancel', 'accounts.logins.code', 'UpdateAccountCommand',
+            'DeleteIntegrationAccountCommand', 'RenameIntegrationAccountCommand', 'AllowIntegrationChangeCommand',
+            'RefuseIntegrationChangeCommand', 'RefuseIntegrationProposalCommand', 'RestoreIntegrationDefinitionCommand',
+            'ChooseIntegrationReachCommand', 'ChooseProjectGithubAccountCommand', 'CreateRepositoryImportCommand',
+            'CreateRepositoryPublicationCommand', 'StartRepositoryReimportCommand', 'CloneProjectRepositoryCommand',
+        ],
+        'It needs a plugin.' => [
+            'plugins.releases.store', 'plugins.releases.approve', 'plugins.findings.give', 'plugins.checks.retry',
+            'plugins.checks.store', 'plugins.dashboards.store', 'plugins.projects.settings', 'plugins.projects.apply',
+            'CancelPluginCheckCommand', 'CancelPluginReviewCommand', 'StartPluginReviewCommand', 'RunCheckCommand',
+            'RevokePluginReleaseCommand', 'SwitchPluginOffCommand', 'SwitchPluginOnCommand',
+            'RestoreProjectPluginCommand', 'UpdateProjectPluginAccessCommand', 'UpdateProjectPluginReviewCommand',
+        ],
+        'It needs another journal, or a computer of the user that is on.' => [
+            'journal-invites.store', 'journal-invites.accept', 'journal-invites.preview', 'journal-invites.withdraw',
+            'journal-links.store', 'journal-links.preview', 'journal-links.leave', 'journal-tunnels.update',
+            'ChangeLinkWorkCommand', 'ChooseTunnelCommand', 'CloseTunnelCommand', 'RenewConnectCodeCommand',
+            'projects.link', 'projects.link-folder', 'projects.link-agents.store', 'projects.link-agents.end',
+            'ChooseProjectTransferCommand', 'UpdateProjectLinkCommand', 'RequestFolderAccessCommand',
+            'CancelFolderAccessCommand', 'AllowTerminalChatContinuationCommand', 'DeleteTerminalChatCommand',
+        ],
+        'It needs a container, a volume, a build or a backup.' => [
+            'settings.resources.apply', 'projects.agents.store', 'projects.checkouts.switch', 'projects.new.store',
+            'RequestDockerMemoryCommand', 'CancelDockerMemoryCommand', 'TryServiceAgainCommand',
+            'ChooseProjectCheckoutCommand', 'CreateProjectCheckoutCommand', 'EndProjectCheckoutCommand',
+            'CreateProjectBackupCommand', 'RestoreProjectBackupCommand', 'RestoreProjectLeftoverCommand',
+            'CreateProjectStorageCommand', 'CopyProjectStorageCommand', 'DeleteProjectStorageCommand',
+            'ReconnectProjectStorageCommand', 'SwitchProjectStorageCommand', 'DeleteScratchVolumeCommand',
+            'DeleteUnusedVolumesCommand', 'DeleteProjectCommand', 'BuildToolkitImageCommand',
+            'RetryToolkitBuildCommand', 'ImportToolkitArchiveCommand', 'VerifyToolkitArchiveCommand',
+        ],
+        'It needs an agent that works, waits or stopped.' => [
+            'MarkActorOfflineCommand', 'ResumeTurnDeliveryCommand', 'StartFreshSessionCommand', 'StopDriverRunCommand',
+            'DismissSubagentCommand', 'AllowAddressRequestCommand', 'DenyAddressRequestCommand',
+            'AnswerWaitingMessagesCommand', 'TryAutomationRunAgainCommand', 'DecideAutomationReachCommand',
+        ],
+        'It needs a record in another state than the page is opened with, such as an archived chat.' => [
+            'chats.unarchive', 'chats.unfavorite', 'chats.unpin', 'DeleteChatPinCommand', 'ReopenCommentCommand',
+            'ResolveCommentCommand', 'ApproveScriptCommand', 'DeleteScriptStoreValueCommand',
+            'IgnoreHealthAlertCommand', 'ResumeHealthAlertCommand', 'PublishDocumentCommand', 'PublishSkillCommand',
+            'PublishUserInstructionCommand', 'TurnOnAutomationDraftCommand', 'HandAutomationDraftCommand',
+            'RunAutomationDraftCommand', 'UndoTaskProjectsCommand', 'ArchiveToolkitEntryCommand',
+        ],
+        'Its form opens in a dialog the page does not have in its props.' => [
+            'automation_wishes.store', 'chats.store', 'profiles.store', 'scripts.create', 'scripts.chat.store',
+            'users.store', 'users.delete', 'users.role', 'secret-values', 'AddInboxMemberCommand',
+            'RemoveInboxMemberCommand', 'ChangeInboxAccessCommand', 'AddPhaseTaskCommand', 'AssignTaskCommand',
+            'ChooseTaskProjectsCommand', 'CreateAutomationCommand', 'CreateAutomationDraftCommand',
+            'UpdateAutomationCommand', 'CreateToolkitEntryCommand', 'UpdateToolkitEntryCommand',
+            'UpdateToolkitImageCommand', 'SwitchProfileInstructionCommand', 'UndockChatItemsCommand',
+        ],
+    ];
+
+    /**
+     * Every name, whatever the reason.
+     *
+     * @return list<string>
+     */
+    public static function names(): array
+    {
+        return array_merge(...array_values(self::NAMES));
+    }
+}
