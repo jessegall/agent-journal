@@ -26,4 +26,16 @@ final class ProjectSourceTest extends EngineTestCase
     {
         $this->assertTrue(ProjectSource::siteOf($remote)->isEmpty());
     }
+
+    #[TestWith(['git@git.example.com:acme/shop.git', 'https://git.example.com/acme/shop.git'])]
+    #[TestWith(['ssh://git@git.example.com:2222/acme/shop.git', 'https://git.example.com/acme/shop.git'])]
+    #[TestWith(['https://git.example.com:3000/acme/shop', 'https://git.example.com:3000/acme/shop'])]
+    #[TestWith(['https://ada:word@git.example.com/acme/shop', 'https://ada:word@git.example.com/acme/shop'])]
+    #[TestWith(['/srv/git/shop.git', '/srv/git/shop.git'])]
+    public function test_a_remote_written_for_ssh_is_cloned_on_the_web_and_any_other_as_written(
+        string $remote,
+        string $address,
+    ): void {
+        $this->assertSame($address, ProjectSource::webAddressOf($remote));
+    }
 }

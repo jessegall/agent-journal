@@ -37,10 +37,13 @@ RUN chmod 0755 /usr/local/bin/journal-hook
 COPY journal-file-scan.sh /usr/local/bin/journal-file-scan
 RUN chmod 0755 /usr/local/bin/journal-file-scan
 
-# Git reaches GitHub through the journal, which adds the login of the connected account itself; the container never holds it.
+# Git reaches GitHub through the journal, also at an address of SSH. The journal adds the login of the connected account
+# itself; the container never holds it.
 COPY journal-git-credential.sh /usr/local/bin/journal-git-credential
 RUN chmod 0755 /usr/local/bin/journal-git-credential \
     && git config --system url.http://journal:54700/git/github/.insteadOf https://github.com/ \
+    && git config --system --add url.http://journal:54700/git/github/.insteadOf git@github.com: \
+    && git config --system --add url.http://journal:54700/git/github/.insteadOf ssh://git@github.com/ \
     && git config --system credential.http://journal:54700.helper /usr/local/bin/journal-git-credential
 
 # The GitHub command line works through the journal too, with the account chosen in the chat.

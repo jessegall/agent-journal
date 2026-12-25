@@ -9,6 +9,7 @@ use App\Engine\Data\CommandData;
 use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
 
@@ -81,6 +82,28 @@ final class CreateProjectData extends CommandData
     public function makesVolume(): bool
     {
         return $this->startsRepository || $this->isClone();
+    }
+
+    /**
+     * The remote the project starts as a clone of; none for any other project.
+     *
+     * @return Option<string>
+     */
+    public function clonedRemote(): Option
+    {
+        if ($this->isClone() && is_string($this->remote)) {
+            return new Some($this->remote);
+        }
+
+        return new None();
+    }
+
+    /**
+     * The same project, cloned from the address.
+     */
+    public function clonedAt(string $address): self
+    {
+        return self::new($this->name, $this->startsRepository, $address, $this->folder, $this->branch);
     }
 
     /**

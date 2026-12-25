@@ -25,6 +25,11 @@ final class ProjectSource extends JournalDto
     private const string FAMILIAR_HOST = 'github.com';
 
     /**
+     * A remote written for SSH: with its scheme, or in short as user@host:path.
+     */
+    private const string SSH_PATTERN = '#^(ssh://|[^@/:]+@[^/:]+:)#i';
+
+    /**
      * @param  ProjectSourceType  $type
      * @param  Option<string>  $location
      */
@@ -125,11 +130,26 @@ final class ProjectSource extends JournalDto
     }
 
     /**
-     * The host and the path of the remote, whatever way it is reached.
+     * The address a new project is cloned from: that on the web for a remote written for SSH, and any other as it is
+     * written.
+     */
+    public static function webAddressOf(string $remote): string
+    {
+        if (preg_match(self::SSH_PATTERN, $remote) === 1) {
+            return self::cloneAddressOf($remote)->getOrElse($remote);
+        }
+
+        return $remote;
+    }
+
+    /**
+     * The host and the path of the remote, whatever way it is reached. The port of SSH is left out, as the web does not
+     * use it.
      */
     private static function hostAndPathOf(string $remote): string
     {
-        $withoutScheme = MatchRemover::remove('#^[a-z+]+://#i', $remote);
+        $withoutPort = (string) preg_replace('#^(ssh://[^/:]+):\d+/#i', '$1/', $remote);
+        $withoutScheme = MatchRemover::remove('#^[a-z+]+://#i', $withoutPort);
         $withoutUser = MatchRemover::remove('#^[^@/]+@#', $withoutScheme);
 
         return (string) preg_replace('#^([^/:]+):(?!\d)#', '$1/', $withoutUser);

@@ -20,6 +20,7 @@ use Domain\Integrations\Jobs\RequestRefusedRepository;
 use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\FetchKeyStore;
 use Domain\Integrations\Support\TransferSlotKeeper;
 use Domain\Integrations\Tests\Support\PlaysGitServer;
 use Illuminate\Http\Client\Request;
@@ -249,6 +250,35 @@ final class RelayGitServerControllerTest extends EngineTestCase
 
         $this->git('GET', self::WRITABLE.'.git/'.self::FETCH)->assertNotFound();
 
+        $this->assertSame([], $this->sentWithKey());
+    }
+
+    public function test_a_user_reads_the_one_repository_of_their_key_and_pushes_nowhere(): void
+    {
+        $address = RepositoryAddress::on(self::SERVER, self::READABLE)->get();
+        $key = $this->app->make(FetchKeyStore::class)->issueForOwn($this->user, $address);
+
+        $this->git('GET', self::READABLE.'.git/'.self::FETCH, token: $key)->assertOk();
+        $this->git('GET', self::WRITABLE.'.git/'.self::FETCH, token: $key)->assertNotFound();
+        $this->git('GET', 'team/tools.git/'.self::FETCH, token: $key)->assertNotFound();
+        $this->git('GET', self::READABLE.'.git/'.self::PUSH, token: $key)->assertUnauthorized();
+
+        $this->get('/git/github/octo-test/hello.git/'.self::FETCH, [
+            'Authorization' => 'Basic '.base64_encode("journal:{$key}"),
+        ])->assertNotFound();
+
+        $this->assertSame(['https://git.example.com:3000/Team/tools.git/'.self::FETCH], $this->sentWithKey());
+    }
+
+    public function test_the_key_of_a_user_never_opens_the_account_of_somebody_else_in_the_chat(): void
+    {
+        $bob = $this->newActor();
+        $address = RepositoryAddress::on(self::SERVER, self::WRITABLE)->get();
+        $key = $this->app->make(FetchKeyStore::class)->issueForOwn($bob, $address);
+
+        $this->domain(InboxesApi::class)->addMember($this->chatId, $bob->actorId());
+
+        $this->git('GET', self::WRITABLE.'.git/'.self::FETCH, token: $key)->assertNotFound();
         $this->assertSame([], $this->sentWithKey());
     }
 
