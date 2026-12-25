@@ -27,7 +27,9 @@ final readonly class TagRecordsHandler extends CommandHandler
         $tag = Tag::query()->named($data->name)->option()
             ->getOrCall(static fn (): Tag => Tag::create($actor, $data));
 
-        $tag->putOn($this->untagged->recordsWithout($tag, $records), $actor);
+        $untagged = $this->untagged->recordsWithout($tag->asResource(), $records);
+
+        $tag->putOn($untagged, $actor);
 
         return $tag;
     }

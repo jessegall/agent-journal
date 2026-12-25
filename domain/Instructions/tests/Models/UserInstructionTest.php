@@ -15,7 +15,7 @@ use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(UserInstruction::class)]
-final class UserInstructionMigrationTest extends EngineTestCase
+final class UserInstructionTest extends EngineTestCase
 {
     use SeedsInstructions;
 

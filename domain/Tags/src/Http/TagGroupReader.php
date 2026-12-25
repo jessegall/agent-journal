@@ -124,12 +124,6 @@ final readonly class TagGroupReader
      */
     private static function lineOf(RootModel&SearchableRecord $record): ReaderLineData
     {
-        $hit = $record->searchHit();
-
-        return ReaderLineData::from([
-            'text' => $hit->title,
-            'href' => $hit->address,
-            ...$hit->line->map(static fn (string $line): array => ['line' => $line])->getOrElse([]),
-        ]);
+        return ReaderLineData::ofSearchHit($record->searchHit());
     }
 }
