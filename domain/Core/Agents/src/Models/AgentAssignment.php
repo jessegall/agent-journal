@@ -10,6 +10,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\Exceptions\AgentRefused;
@@ -63,6 +64,7 @@ use Override;
  * @property-read Agent $parent
  * @property-read Actor $parentActor
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> answeredSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> betweenActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> childIds()
  * @method static \App\Engine\Domains\ModelQuery<static> existingForAgents()
@@ -432,6 +434,20 @@ final class AgentAssignment extends RootModel
     protected function forParentActor(Builder $query, string $actorId): void
     {
         $query->where('parent_actor_id', $actorId);
+    }
+
+    /**
+     * Limits the query to the receipts of work whose subagent wrote in its inbox after the time.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function answeredSince(Builder $query, CarbonInterface $time): void
+    {
+        $query->whereHas('messages', static fn (Builder $messages): Builder => $messages
+            ->whereColumn('messages.actor_id', 'agent_assignments.child_actor_id')
+            ->writtenSince($time));
     }
 
     /**
