@@ -6,6 +6,7 @@ namespace Domain\Projects\Http\Dialogs;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Engine\Actors\CurrentActor;
 use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
@@ -17,6 +18,7 @@ use App\Http\Requests\DialogRequest;
 use Domain\Projects\Commands\CloneProjectRepository\CloneProjectRepositoryCommand;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Support\RemoteSettingsReader;
 use Domain\Projects\Support\TransferApplier;
 use Override;
 
@@ -27,7 +29,12 @@ use Override;
 #[Policy(Project::class, Authorize::Update)]
 final readonly class CloneRepositoryDialog extends FormDialog
 {
-    public function __construct(private DialogRequest $request, private TransferApplier $applier) {}
+    public function __construct(
+        private DialogRequest $request,
+        private TransferApplier $applier,
+        private RemoteSettingsReader $remotes,
+        private CurrentActor $current,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -36,7 +43,7 @@ final readonly class CloneRepositoryDialog extends FormDialog
     public function content(): CreationFormData
     {
         $project = Project::query()->findOrFail($this->request->recordId());
-        $address = $project->cloneAddress()->getOrThrow(ProjectRefused::noRepository());
+        $address = $this->addressOf($project)->getOrThrow(ProjectRefused::noRepository());
 
         $dialog = DialogReferenceData::forRecord(self::class, $project->id);
         $title = __('projects.actions.clone');
@@ -45,6 +52,21 @@ final readonly class CloneRepositoryDialog extends FormDialog
         $cloning = self::cloningOf($project);
 
         return CreationFormData::of($dialog, $title, [$branch], $submit, $cloning);
+    }
+
+    /**
+     * Where the repository of the project is cloned from; none without one.
+     *
+     * @param  Project  $project
+     * @return Option<string>
+     */
+    private function addressOf(Project $project): Option
+    {
+        $userId = $this->current->actor()->actorId();
+
+        return $project->remoteAddress()
+            ->flatMap($this->remotes->connectedAddressOf(?, $userId))
+            ->orElse($project->cloneAddress());
     }
 
     /**
@@ -63,7 +85,7 @@ final readonly class CloneRepositoryDialog extends FormDialog
      */
     private function branchFieldOf(Project $project, string $address): CreationFieldData
     {
-        $branches = $this->applier->branchesOf($address)->getOrElse([]);
+        $branches = $this->applier->branchesOf($address, $this->current->actor()->actorId())->getOrElse([]);
         $first = Option::fromValue(array_first($branches));
         $chosen = $project->branch->filter(in_array(?, $branches, true));
         $label = __('projects.pages.setups.new.branch_label');

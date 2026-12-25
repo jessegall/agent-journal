@@ -124,7 +124,7 @@ final readonly class TakeTerminalProcessWorkController
         $headers = [...$headers, ...$this->memory->answerTo($request)];
 
         $takesWake = $request->header(self::WAKE_HEADER);
-        $isWorking = $this->isWorkingBesideWaiter($run, $takesWake);
+        $isWorking = $this->isWorkingBesideWaiter($run, $request);
 
         if ($takesWake === null && $isWorking) {
             $headers[self::POLL_HEADER] = 'yes';
@@ -248,9 +248,11 @@ final readonly class TakeTerminalProcessWorkController
     /**
      * Whether the driver of the run works on a turn now; never for a waiter that takes its lines in another place.
      */
-    private function isWorkingBesideWaiter(DriverRunContract $run, string|null $takesWake = null): bool
+    private function isWorkingBesideWaiter(DriverRunContract $run, Request $request): bool
     {
-        if (! in_array($takesWake, [null, 'yes'], true) || ! $run->isInTurn) {
+        $isElsewhere = $request->header(self::WAKE_HEADER, 'yes') !== 'yes';
+
+        if ($isElsewhere || ! $run->isInTurn) {
             return false;
         }
 

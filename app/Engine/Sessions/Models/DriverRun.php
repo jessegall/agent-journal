@@ -811,16 +811,11 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Whether the driver made any hook call; none for a run read without its activity.
-     *
-     * @return Option<bool>
+     * Whether the run was read with its activity.
      */
-    public function hasCalled(): Option
+    public function isActivityRead(): bool
     {
-        return Option::when(
-            $this->hasAttribute('newest_call_at'),
-            fn (): bool => $this->newestCallAt()->isDefined(),
-        );
+        return $this->hasAttribute('newest_call_at');
     }
 
     /**

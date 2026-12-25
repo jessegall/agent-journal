@@ -60,7 +60,7 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
      * @param  Option<int>  $contextPercent
      * @param  Option<string>  $folderKey
      * @param  Option<int>  $contextWindow
-     * @param  Option<bool>  $hasCalled
+     * @param  bool  $isActivityRead
      * @param  Option<Carbon>  $newestCallAt
      * @param  Option<self>  $hostRun
      * @param  Collection<int, DriverRunFileChangeResource>  $fileChanges
@@ -92,7 +92,7 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
         public readonly Option $contextPercent,
         public readonly Option $folderKey,
         public readonly Option $contextWindow,
-        public readonly Option $hasCalled,
+        public readonly bool $isActivityRead,
         public readonly Option $newestCallAt,
         #[RelatedResourceOf(DriverRun::class)]
         public readonly Option $hostRun,
@@ -191,7 +191,11 @@ final class DriverRunResource extends JournalResource implements DriverRunContra
     #[Override]
     public function hasCalled(): bool
     {
-        return $this->hasCalled->getOrThrow(RelationNotSelected::named('hasCalled'));
+        if (! $this->isActivityRead) {
+            throw RelationNotSelected::named('hasCalled');
+        }
+
+        return $this->newestCallAt->isDefined();
     }
 
     /**

@@ -31,14 +31,17 @@ write_git_identity() {
     git config --global user.email "$JOURNAL_GIT_EMAIL"
 }
 
-# Leads Git to the journal for each server somebody connected, and for no server that is connected no longer.
+# Leads Git to the journal for each server somebody connected, and for no server that is connected no longer. An address
+# of SSH goes there too, as no container holds a key for it; it does not name the port of the web.
 write_git_servers() {
-    local relay='http://journal:54700/git/server' server key
-    git config --global --name-only --get-regexp "^url\\.$relay/" 2> /dev/null | while read -r key; do
+    local relay='http://journal:54700/git/server' server key written
+    git config --global --name-only --get-regexp "^url\\.$relay/" 2> /dev/null | sort -u | while read -r key; do
         git config --global --unset-all "$key"
     done
     for server in ${JOURNAL_GIT_SERVERS:-}; do
-        git config --global "url.$relay/$server/.insteadOf" "https://$server/"
+        for written in "https://$server/" "git@${server%:*}:" "ssh://git@${server%:*}/"; do
+            git config --global --add "url.$relay/$server/.insteadOf" "$written"
+        done
     done
 }
 

@@ -12,7 +12,7 @@ use Closure;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Support\ContainerCallerReader;
-use Domain\Integrations\Support\FetchKeyStore;
+use Domain\Integrations\Support\FetchKeyKeeper;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use SensitiveParameter;
@@ -29,7 +29,7 @@ final readonly class ActAsGitCaller
         private CurrentActor $current,
         private ActorResolver $actors,
         private ContainerCallerReader $callers,
-        private FetchKeyStore $fetchKeys,
+        private FetchKeyKeeper $fetchKeys,
     ) {}
 
     /**

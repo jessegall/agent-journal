@@ -59,7 +59,7 @@ final readonly class GitServerClient
         GitService $service,
         #[SensitiveParameter] GitLogin $login,
     ): GitServerReply {
-        $repository = "https://{$address->host}/{$address->fullName()}";
+        $repository = $address->webAddress();
         $isLoginRefused = false;
 
         // Some servers end the name of a repository in .git, and others refuse that.

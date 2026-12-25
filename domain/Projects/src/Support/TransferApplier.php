@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\MountSource;
@@ -44,6 +46,11 @@ final readonly class TransferApplier
      */
     private const string BUNDLE_FILE = 'history.bundle';
 
+    /**
+     * The name under which the container reaches the journal.
+     */
+    private const string JOURNAL_HOST = 'journal';
+
     private const int SECONDS_LIMIT = 600;
 
     /**
@@ -57,8 +64,11 @@ final readonly class TransferApplier
         private ShortLivedContainerRunner $containers,
         private Filesystem $files,
         private AccountProviderRegistry $providers,
+        private RemoteSettingsReader $remotes,
         #[Config('projects.transfers_folder')]
         private string $transfersFolder,
+        #[Config('journal.docker.journal_address')]
+        private string $journalAddress,
     ) {}
 
     /**
@@ -132,6 +142,7 @@ final readonly class TransferApplier
      * @param  Option<string>  $remote
      * @param  Option<string>  $commit
      * @param  Option<string>  $branch  the remote's default branch when none is given
+     * @param  Option<string>  $readerId  who reads the remote; a public one alone when nobody is given
      * @return bool
      */
     public function cloneInto(
@@ -140,6 +151,7 @@ final readonly class TransferApplier
         Option $remote = new None(),
         Option $commit = new None(),
         Option $branch = new None(),
+        Option $readerId = new None(),
     ): bool {
         $environment = self::cloneEnvironmentOf($remote, $commit, $branch);
 
@@ -149,32 +161,53 @@ final readonly class TransferApplier
 
         $mount = Mount::writable($volume, self::TARGET_FOLDER);
 
-        return $this->containers->result(self::IMAGE, self::DOCKERFILE, $environment, [$mount], self::SECONDS_LIMIT)
-            ->hasExitedWith(0);
+        foreach ($remote as $address) {
+            foreach ($readerId as $actorId) {
+                $environment = $environment->merge($this->remotes->environmentForRemote($address, $actorId));
+            }
+        }
+
+        return $this->resultWithRemote($environment, [$mount], self::SECONDS_LIMIT)->hasExitedWith(0);
     }
 
     /**
-     * The branches of the remote, its default branch first, read over the same network as a clone; none when the remote
-     * could not be read.
+     * The branches of the remote, its default branch first, read over the same network as a clone, as the actor may read
+     * it; none when it could not be read.
      *
      * @param  string  $remote
+     * @param  string  $readerId
      * @return Option<list<string>>
      */
-    public function branchesOf(string $remote): Option
+    public function branchesOf(string $remote, string $readerId): Option
     {
-        $environment = new EnvironmentVariableBag()->with('MODE', 'branches')->with('REMOTE', $remote);
+        $environment = $this->remotes->environmentForRemote($remote, $readerId)
+            ->with('MODE', 'branches')
+            ->with('REMOTE', $remote);
 
-        $result = $this->containers->result(
-            self::IMAGE,
-            self::DOCKERFILE,
-            $environment,
-            [],
-            self::BRANCHES_SECONDS_LIMIT,
-        );
+        $result = $this->resultWithRemote($environment, [], self::BRANCHES_SECONDS_LIMIT);
 
         $lines = preg_split('/\R/', $result->output, flags: PREG_SPLIT_NO_EMPTY) ?: [];
 
         return Option::when($result->hasExitedWith(0), $lines);
+    }
+
+    /**
+     * How the script ended with a network and the journal within reach.
+     *
+     * @param  EnvironmentVariableBag  $environment
+     * @param  list<Mount>  $mounts
+     * @param  int  $secondsLimit
+     * @return ContainerResult
+     */
+    private function resultWithRemote(
+        EnvironmentVariableBag $environment,
+        array $mounts,
+        int $secondsLimit,
+    ): ContainerResult {
+        $start = ContainerStart::shortLived(self::IMAGE, $environment, $mounts)
+            ->withHosts([self::JOURNAL_HOST => $this->journalAddress]);
+
+        return $this->containers->resultOfBuild(self::DOCKERFILE, $start, $secondsLimit);
     }
 
     /**

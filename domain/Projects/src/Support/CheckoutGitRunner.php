@@ -9,9 +9,7 @@ use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
-use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use Domain\Projects\Contracts\RemoteSettingsSource;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Dto\GitFolder;
@@ -59,7 +57,7 @@ final readonly class CheckoutGitRunner
         private ShortLivedContainerRunner $containers,
         private AccountProviderRegistry $providers,
         private Filesystem $files,
-        private Journal $journal,
+        private RemoteSettingsReader $remotes,
         #[Config('journal.docker.journal_address')]
         private string $journalAddress,
     ) {}
@@ -99,7 +97,9 @@ final readonly class CheckoutGitRunner
     private function runWithRemote(string $mode, GitFolder $repository, string $actorId): CheckoutStart
     {
         $folder = $repository->writable();
-        $environment = $folder->environment()->merge($this->remoteSettingsFor($actorId))->with('MODE', $mode);
+        $environment = $folder->environment()
+            ->merge($this->remotes->environmentFor($actorId))
+            ->with('MODE', $mode);
 
         $start = ContainerStart::shortLived(self::IMAGE, $environment, $folder->mounts)
             ->withHosts([self::JOURNAL_HOST => $this->journalAddress]);
@@ -107,28 +107,6 @@ final readonly class CheckoutGitRunner
         $result = $this->containers->resultOfBuild(self::DOCKERFILE, $start, self::NEWEST_SECONDS_LIMIT);
 
         return self::reportOf($result);
-    }
-
-    /**
-     * The settings of Git to read a remote for the agent, in the variables Git reads settings from.
-     */
-    private function remoteSettingsFor(string $actorId): EnvironmentVariableBag
-    {
-        $settings = [];
-
-        foreach ($this->journal->extensions()->implementing(RemoteSettingsSource::class)->make() as $source) {
-            $settings = [...$settings, ...$source->settingsFor($actorId)];
-        }
-
-        $environment = new EnvironmentVariableBag()->with('GIT_CONFIG_COUNT', (string) count($settings));
-
-        foreach (array_keys($settings) as $number => $name) {
-            $environment = $environment
-                ->with("GIT_CONFIG_KEY_{$number}", $name)
-                ->with("GIT_CONFIG_VALUE_{$number}", $settings[$name]);
-        }
-
-        return $environment;
     }
 
     /**
