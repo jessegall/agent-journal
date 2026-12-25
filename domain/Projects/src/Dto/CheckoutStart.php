@@ -57,6 +57,30 @@ final class CheckoutStart extends JournalDto
     }
 
     /**
+     * The same start, of which newer commits may be missing.
+     */
+    public function withUnreadRemote(): self
+    {
+        return clone ($this, ['isRemoteUnread' => true]);
+    }
+
+    /**
+     * The branch with the commit it stands on; none when either is missing.
+     *
+     * @return Option<array{string, string}>
+     */
+    public function branchWithCommit(): Option
+    {
+        foreach ($this->branch as $branch) {
+            foreach ($this->commit as $commit) {
+                return new Some([$branch, $commit]);
+            }
+        }
+
+        return new None();
+    }
+
+    /**
      * The rest of the first line that starts with the prefix; none when no line does or the rest is empty.
      *
      * @param  list<string>  $lines

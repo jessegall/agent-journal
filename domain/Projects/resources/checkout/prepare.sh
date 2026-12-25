@@ -1,7 +1,7 @@
 #!/bin/sh
-# Works on the repository SOURCE as MODE says: read or newest (its commit and branch), forward (to its newest commit), copy
-# (to COPY), worktree, verify, unregister or unmerged (the worktree SOURCE of COMMON on BRANCH), status (changed files) or
-# contents (what would be lost with it) or size (the bytes it takes). Exits 3 no Git, 4 no commit, 5 refused worktree.
+# Works on the repository SOURCE as MODE says: read or newest (commit and branch), forward (to its newest commit), copy (to
+# COPY), worktree, verify, unregister, unmerged (worktree SOURCE of COMMON on BRANCH), status (changed files), contents (what
+# is lost with it), size (bytes) or fetch (commits of REMOTE, by fetch.sh). Exits 3 no Git, 4 no commit, 5 refused worktree.
 set -eu
 
 # The ref that marks the commit a separate copy was made at.
@@ -19,6 +19,9 @@ COMMON=${COMMON:-/projects/common/.git}
 main() {
     local folder
     [ "$(id -u)" = "${AGENT_OWNER%:*}" ] || go_on_as_agent
+    if [ "${MODE:-read}" = fetch ]; then
+        exec "$(dirname "$0")/fetch.sh"
+    fi
     turn_off_repository_hooks
     case "${MODE:-read}" in
         status)

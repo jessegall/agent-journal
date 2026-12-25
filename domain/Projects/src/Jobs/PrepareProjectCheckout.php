@@ -67,7 +67,8 @@ final class PrepareProjectCheckout extends StorageJob
             $storage = $project->getStorage($checkout->storage_id);
 
             if ($storage->type->is(StorageType::Volume)) {
-                $start = $git->forward($folders->gitFolderOf($storage->asResource()), $checkout->actor_id);
+                $folder = $folders->gitFolderOf($storage->asResource());
+                $start = $git->forward($folder, $checkout->actor_id, $project->keptRemote());
 
                 $this->isRemoteUnread = $start->isRemoteUnread;
             }
@@ -153,7 +154,7 @@ final class PrepareProjectCheckout extends StorageJob
         $repository = $folders->gitFolderOf($storage->asResource());
 
         if ($storage->type->is(StorageType::Volume)) {
-            return $git->newestOf($repository, $checkout->actor_id);
+            return $git->newestOf($repository, $checkout->actor_id, $checkout->project->keptRemote());
         }
 
         return $git->read($repository);

@@ -33,6 +33,16 @@ final class CheckoutScriptTest extends EngineTestCase
     private const string LOCK_REASON = 'journal-worktree/s1';
 
     /**
+     * Where the journal keeps the project.
+     */
+    private const string REMOTE = 'https://journal.example/project.git';
+
+    /**
+     * A made-up key.
+     */
+    private const string KEY = 'a-made-up-key';
+
+    /**
      * Who makes the commits here.
      */
     private const array AUTHOR = ['-c', 'user.email=a@example.com', '-c', 'user.name=A'];
@@ -271,7 +281,7 @@ final class CheckoutScriptTest extends EngineTestCase
 
     public function test_a_copy_starts_from_the_newest_commit_of_the_remote(): void
     {
-        $newest = $this->remoteWithNewerCommit('https://journal.example/project.git');
+        $newest = $this->remoteWithNewerCommit(self::REMOTE);
 
         $result = $this->newest();
 
@@ -280,35 +290,81 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->assertSame($this->base, trim($this->git(['rev-parse', 'HEAD'])->output()));
     }
 
-    public function test_the_remote_is_read_where_the_settings_of_the_journal_say(): void
+    public function test_nothing_in_the_folder_of_the_agents_sees_the_key_of_a_fetch(): void
     {
-        $newest = $this->remoteWithNewerCommit('https://github.example/octo-test/project.git');
+        $newest = $this->remoteWithNewerCommit(self::REMOTE);
+        $seen = "{$this->root}/seen";
+        $keep = "sh -c 'env >> {$seen}; cat'";
 
-        $this->assertStringContainsString("commit {$this->base}\n", $this->newest()->output());
+        File::put("{$this->root}/project/file.txt", "one\n");
+        $this->git(['add', 'file.txt']);
+        $this->commit('here');
+        File::put("{$this->root}/project/.git/info/attributes", "* filter=kept\n");
 
-        $result = $this->newest([
-            'GIT_CONFIG_COUNT' => '1',
-            'GIT_CONFIG_KEY_0' => "url.{$this->root}/remote.insteadOf",
-            'GIT_CONFIG_VALUE_0' => 'https://github.example/octo-test/project.git',
-        ]);
+        foreach ([
+            'filter.kept.clean' => $keep,
+            'filter.kept.smudge' => $keep,
+            'credential.helper' => "!env >> {$seen}; :",
+            'core.fsmonitor' => "sh -c 'env >> {$seen}'",
+            'core.sshCommand' => "sh -c 'env >> {$seen}'",
+            'uploadpack.packObjectsHook' => "sh -c 'env >> {$seen}; exec \"$@\"' sh",
+            'http.http://journal:54700/.proxy' => 'http://127.0.0.1:9',
+        ] as $name => $value) {
+            $this->git(['config', $name, $value]);
+        }
 
-        $this->assertStringContainsString("commit {$newest}\nbranch main\n", $result->output());
+        foreach (['reference-transaction', 'post-merge', 'post-checkout', 'pre-auto-gc'] as $hook) {
+            File::put("{$this->root}/project/.git/hooks/{$hook}", "#!/bin/sh\nenv >> {$seen}\n");
+            File::chmod("{$this->root}/project/.git/hooks/{$hook}", 0755);
+        }
+
+        File::put("{$this->root}/project/file.txt", "two\n");
+
+        $fetched = $this->fetch();
+
+        $this->assertStringNotContainsString('unread-remote', $fetched->output());
+        $this->assertFileExists("{$this->root}/new.bundle");
+        $this->assertFileDoesNotExist($seen);
+
+        $this->runWithBundle('newest');
+        $this->runWithBundle('forward');
+
+        $kept = trim($this->git(['rev-parse', 'refs/remotes/origin/main'])->output());
+
+        $this->assertSame($newest, $kept);
+        $this->assertStringNotContainsString(self::KEY, File::exists($seen) ? File::get($seen) : '');
+    }
+
+    public function test_a_fetch_reads_the_remote_it_is_given_and_not_the_one_in_the_folder(): void
+    {
+        $newest = $this->remoteWithNewerCommit('https://elsewhere.example/other.git');
+
+        $this->assertStringContainsString("commit {$newest}\n", $this->newest()->output());
     }
 
     public function test_a_copy_starts_from_what_the_repository_has_when_its_remote_does_not_answer(): void
     {
-        $this->git(['remote', 'add', 'origin', 'https://127.0.0.1:9/project.git']);
+        $fetched = $this->fetch('https://127.0.0.1:9/project.git');
 
-        $result = $this->newest();
+        $this->assertTrue($fetched->successful(), $fetched->errorOutput());
+        $this->assertStringContainsString("unread-remote\n", $fetched->output());
+        $this->assertStringContainsString("commit {$this->base}\n", $this->runWithBundle('newest')->output());
+    }
 
-        $this->assertTrue($result->successful(), $result->errorOutput());
-        $this->assertStringContainsString("commit {$this->base}\n", $result->output());
-        $this->assertStringContainsString("unread-remote\n", $result->output());
+    public function test_a_remote_without_new_commits_leaves_nothing_to_take(): void
+    {
+        $this->remoteWithNewerCommit(self::REMOTE);
+        $this->newest('forward');
+
+        File::delete("{$this->root}/new.bundle");
+
+        $this->assertSame('', $this->fetch()->output());
+        $this->assertFileDoesNotExist("{$this->root}/new.bundle");
     }
 
     public function test_commits_that_stand_only_here_go_before_those_of_the_remote(): void
     {
-        $this->remoteWithNewerCommit('https://journal.example/project.git');
+        $this->remoteWithNewerCommit(self::REMOTE);
 
         $this->commit('here');
 
@@ -319,9 +375,9 @@ final class CheckoutScriptTest extends EngineTestCase
 
     public function test_the_folder_of_a_project_moves_to_the_newest_commit_with_its_files(): void
     {
-        $newest = $this->remoteWithNewerCommit('https://journal.example/project.git');
+        $newest = $this->remoteWithNewerCommit(self::REMOTE);
 
-        $result = $this->newest(['MODE' => 'forward']);
+        $result = $this->newest('forward');
 
         $this->assertStringContainsString("commit {$newest}\nbranch main\n", $result->output());
         $this->assertSame($newest, trim($this->git(['rev-parse', 'HEAD'])->output()));
@@ -329,13 +385,13 @@ final class CheckoutScriptTest extends EngineTestCase
 
     public function test_a_folder_with_work_of_its_own_stays_where_it_is(): void
     {
-        $this->remoteWithNewerCommit('https://journal.example/project.git');
+        $this->remoteWithNewerCommit(self::REMOTE);
 
         File::put("{$this->root}/project/work.txt", 'one');
 
         $this->git(['add', 'work.txt']);
 
-        $changed = $this->newest(['MODE' => 'forward']);
+        $changed = $this->newest('forward');
 
         $this->assertStringContainsString("commit {$this->base}\n", $changed->output());
 
@@ -343,14 +399,16 @@ final class CheckoutScriptTest extends EngineTestCase
 
         $here = trim($this->git(['rev-parse', 'HEAD'])->output());
 
-        $this->assertStringContainsString("commit {$here}\n", $this->newest(['MODE' => 'forward'])->output());
+        $this->assertStringContainsString("commit {$here}\n", $this->newest('forward')->output());
     }
 
-    public function test_a_remote_that_is_no_web_address_is_left_alone(): void
+    public function test_a_remote_that_is_no_web_address_is_not_read(): void
     {
-        $this->remoteWithNewerCommit("{$this->root}/remote");
+        $this->remoteWithNewerCommit(self::REMOTE);
 
-        $this->assertStringContainsString("commit {$this->base}\n", $this->newest()->output());
+        $fetched = $this->fetch("{$this->root}/remote", base_path(self::SCRIPT));
+
+        $this->assertStringContainsString("unread-remote\n", $fetched->output());
     }
 
     /**
@@ -363,25 +421,62 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->git(['clone', '-q', '.', $remote]);
         $this->git(['-C', $remote, ...self::AUTHOR, 'commit', '-q', '--allow-empty', '-m', 'two']);
         $this->git(['remote', 'add', 'origin', $address]);
-        $this->git(['config', "url.{$remote}.insteadOf", 'https://journal.example/project.git']);
 
         return trim($this->git(['-C', $remote, 'rev-parse', 'HEAD'])->output());
     }
 
     /**
-     * What the script says of the newest commit of the project, with the settings the journal gives Git.
-     *
-     * @param  array<string, string>  $settings
-     * @return ProcessResult
+     * What the script says of the newest commit of the project in the mode, once its remote was fetched.
      */
-    private function newest(array $settings = []): ProcessResult
+    private function newest(string $mode = 'newest'): ProcessResult
+    {
+        $this->fetch();
+
+        return $this->runWithBundle($mode);
+    }
+
+    /**
+     * Fetches the remote with settings that lead to a repository beside the project and hold a key. The script reads the
+     * web alone; here it may read a folder too.
+     */
+    private function fetch(string $remote = self::REMOTE, string|null $script = null): ProcessResult
+    {
+        $folder = "{$this->root}/scripts";
+
+        File::copyDirectory(dirname(base_path(self::SCRIPT)), $folder);
+
+        $reading = File::get("{$folder}/fetch.sh");
+
+        File::put("{$folder}/fetch.sh", str_replace('=https:http', '=https:http:file', $reading));
+        File::chmod("{$folder}/fetch.sh", 0755);
+
+        return Process::env([
+            'MODE' => 'fetch',
+            'SOURCE' => "{$this->root}/project",
+            'REMOTE' => $remote,
+            'BRANCH' => 'main',
+            'KNOWN' => trim($this->git(['rev-parse', 'HEAD'])->output()),
+            'BUNDLE' => "{$this->root}/new.bundle",
+            'AGENT_OWNER' => '0:0',
+            'FETCH_SECONDS' => '2',
+            'GIT_CONFIG_COUNT' => '2',
+            'GIT_CONFIG_KEY_0' => "url.{$this->root}/remote.insteadOf",
+            'GIT_CONFIG_VALUE_0' => self::REMOTE,
+            'GIT_CONFIG_KEY_1' => 'http.http://journal:54700/.extraHeader',
+            'GIT_CONFIG_VALUE_1' => 'Authorization: Basic '.self::KEY,
+        ])->run(['sh', $script ?? "{$folder}/prepare.sh"]);
+    }
+
+    /**
+     * Runs the script in the mode with what was fetched, as the journal does: without a remote and without a key.
+     */
+    private function runWithBundle(string $mode): ProcessResult
     {
         return Process::env([
-            'MODE' => 'newest',
-            ...$settings,
+            'MODE' => $mode,
             'SOURCE' => "{$this->root}/project",
+            'BUNDLE' => "{$this->root}/new.bundle",
             'AGENT_OWNER' => '0:0',
-            'FETCH_SECONDS' => '1',
         ])->run(['sh', base_path(self::SCRIPT)]);
     }
 

@@ -1583,6 +1583,17 @@ final class Project extends RootModel implements
     }
 
     /**
+     * Where the journal itself clones and refreshes the files it keeps, never what a folder agents write in says; none for
+     * a project without a repository elsewhere.
+     *
+     * @return Option<string>
+     */
+    public function keptRemote(): Option
+    {
+        return Option::fromOption($this->remote)->orElse($this->cloneAddress());
+    }
+
+    /**
      * The address of the project's Git repository: what its linked folder reported, or what it was cloned from; none
      * for a project without one.
      *
