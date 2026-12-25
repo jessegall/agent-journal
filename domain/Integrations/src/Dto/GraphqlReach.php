@@ -17,6 +17,7 @@ final class GraphqlReach extends JournalDto
      * @param  list<string>  $userIds  the ids of users, bots and teams
      * @param  list<string>  $branchOwners  who it names as the owner of a branch
      * @param  array<int, string>  $rewrites  what is written instead of a token before the request goes on
+     * @param  list<string>  $headIds  the pull requests whose own branch is changed, wherever that stands
      */
     public function __construct(
         public readonly array $repositories,
@@ -24,5 +25,6 @@ final class GraphqlReach extends JournalDto
         public readonly array $userIds,
         public readonly array $branchOwners,
         public readonly array $rewrites,
+        public readonly array $headIds = [],
     ) {}
 }

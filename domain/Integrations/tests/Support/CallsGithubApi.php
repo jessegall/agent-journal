@@ -10,9 +10,11 @@ use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Integrations\Enums\ChatAccountAccess;
+use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\EngineTestCase;
 use Tests\Support\NamedHostResolver;
@@ -32,6 +34,11 @@ trait CallsGithubApi
     private string $runToken = '';
 
     /**
+     * @var array<string, array<string, mixed>>
+     */
+    private array $newestResponses = [];
+
+    /**
      * Starts a turn of the agent in a chat with acme/site on its list, while GitHub responds as given.
      *
      * @param  array<string, mixed>  $responses
@@ -40,6 +47,7 @@ trait CallsGithubApi
     {
         Bus::fake();
 
+        Http::fake($this->newestResponseTo(...));
         Http::fake([
             'api.github.com/user' => Http::response([
                 'id' => 4242,
@@ -82,13 +90,24 @@ trait CallsGithubApi
 
     /**
      * What the command line gets for a request, the way the front door passes it on.
+     *
+     * @param  string  $method
+     * @param  string  $address
+     * @param  string  $body
+     * @param  array<string, string>  $headers
+     * @return TestResponse
      */
-    private function githubRequest(string $method, string $address, string $body = ''): TestResponse
-    {
+    private function githubRequest(
+        string $method,
+        string $address,
+        string $body = '',
+        array $headers = [],
+    ): TestResponse {
         return $this->call($method, "/git/github/{$address}", server: [
             'HTTP_AUTHORIZATION' => "token journal:{$this->runToken}",
             'CONTENT_TYPE' => 'application/json; charset=utf-8',
             'CONTENT_LENGTH' => (string) strlen($body),
+            ...$headers,
         ], content: $body);
     }
 
@@ -105,6 +124,31 @@ trait CallsGithubApi
             'query' => $query,
             'variables' => (object) $variables,
         ], JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * Has GitHub give this at the address from now on, in the place of what it gave there.
+     *
+     * @param  string  $address
+     * @param  array<string, mixed>  $response
+     */
+    private function fakeResponse(string $address, array $response): void
+    {
+        $this->newestResponses = [$address => $response, ...array_diff_key($this->newestResponses, [$address => true])];
+    }
+
+    /**
+     * What a test gives in the place of the responses of its start.
+     */
+    private function newestResponseTo(Request $sent): PromiseInterface|null
+    {
+        foreach ($this->newestResponses as $address => $response) {
+            if (Str::is("https://{$address}", $sent->url())) {
+                return Http::response($response);
+            }
+        }
+
+        return null;
     }
 
     /**

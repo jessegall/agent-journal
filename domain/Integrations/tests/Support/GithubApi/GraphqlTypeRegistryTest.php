@@ -12,6 +12,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
+use stdClass;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -36,7 +37,7 @@ final class GraphqlTypeRegistryTest extends EngineTestCase
 
         $this->startListedTurn([
             'api.github.com/graphql' => fn (Request $sent) => Http::response($this->responseTo($sent)),
-            '*' => Http::response('[]'),
+            '*' => Http::response('[]', 200, ['Content-Type' => 'application/json']),
         ]);
     }
 
@@ -44,7 +45,7 @@ final class GraphqlTypeRegistryTest extends EngineTestCase
     {
         $lock = File::get(app_path('Drivers/resources/locks/linux-arm64/gh.lock'));
 
-        $this->assertStringContainsString('gh_'.self::recorded()['version'].'_', $lock);
+        $this->assertStringContainsString('gh_'.self::recorded()->version.'_', $lock);
     }
 
     /**
@@ -53,8 +54,8 @@ final class GraphqlTypeRegistryTest extends EngineTestCase
     public static function commandGroups(): array
     {
         $groups = array_map(
-            static fn (array $command): string => explode(' ', $command['command'])[0],
-            self::recorded()['commands'],
+            static fn (stdClass $command): string => explode(' ', $command->command)[0],
+            self::recorded()->commands,
         );
 
         return array_combine($groups, array_map(static fn (string $group): array => [$group], $groups));
@@ -125,6 +126,7 @@ final class GraphqlTypeRegistryTest extends EngineTestCase
 
         return ['data' => ['nodes' => array_fill(0, count($ids), [
             '__typename' => 'Label',
+            'headRepository' => ['nameWithOwner' => $this->repository],
             'repository' => ['nameWithOwner' => $this->repository],
         ])]];
     }
@@ -139,18 +141,18 @@ final class GraphqlTypeRegistryTest extends EngineTestCase
     {
         $requests = [];
 
-        foreach (self::recorded()['commands'] as $command) {
-            if (! str_starts_with($command['command'], "{$group} ")) {
+        foreach (self::recorded()->commands as $command) {
+            if (! str_starts_with($command->command, "{$group} ")) {
                 continue;
             }
 
-            foreach ($command['requests'] as $request) {
-                $body = isset($request['body']) ? json_encode($request['body'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES) : '';
+            foreach ($command->requests as $request) {
+                $body = isset($request->body) ? json_encode($request->body, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES) : '';
 
-                $requests["{$request['method']} {$request['path']} {$body}"] = [
-                    'command' => $command['command'],
-                    'method' => $request['method'],
-                    'address' => "{$request['host']}/{$request['path']}",
+                $requests["{$request->method} {$request->path} {$body}"] = [
+                    'command' => $command->command,
+                    'method' => $request->method,
+                    'address' => "{$request->host}/{$request->path}",
                     'body' => $body,
                 ];
             }
@@ -161,11 +163,9 @@ final class GraphqlTypeRegistryTest extends EngineTestCase
 
     /**
      * What was recorded, with the version of the command line.
-     *
-     * @return array{version: string, commands: list<array<string, mixed>>}
      */
-    private static function recorded(): array
+    private static function recorded(): stdClass
     {
-        return json_decode((string) file_get_contents(self::COMMANDS), associative: true, flags: JSON_THROW_ON_ERROR);
+        return json_decode((string) file_get_contents(self::COMMANDS), flags: JSON_THROW_ON_ERROR);
     }
 }

@@ -6,37 +6,55 @@ namespace Domain\Integrations\Support\GithubApi;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Dto\GithubRestRequest;
+use Domain\Integrations\Dto\GithubRestRoute;
+use Domain\Integrations\Dto\KeyPermit;
+use Domain\Integrations\Enums\GithubRestForm;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\RelayGithubApiRequest;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatAccess;
 use Domain\Integrations\Support\ChatGithubAccountReader;
 use Domain\Integrations\Support\IntegrationSecretReader;
+use Illuminate\Support\Carbon;
+use stdClass;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Passes a request to an address of GitHub's API on for an agent whose chats open some repositories alone. Nothing of
- * another repository comes back.
+ * Passes a request to an address of GitHub's API on for an agent whose chats open some repositories alone. Only a request
+ * that is named in the list goes on, and only what is named there comes back.
  */
 final readonly class ListedRepositoryRelay
 {
+    private const string API = 'https://'.RelayGithubApiRequest::API_HOST;
+
     /**
-     * What may be searched, with the repositories in the words.
+     * What a search may be given beside its words.
      */
-    private const array SEARCHES = ['search/issues', 'search/commits', 'search/code'];
+    private const array SEARCH_VALUES = ['advanced_search', 'order', 'page', 'per_page', 'q', 'sort'];
+
+    /**
+     * What may be said of a file of a release.
+     */
+    private const array FILE_VALUES = ['label', 'name'];
+
+    /**
+     * The count of requests an agent sees, whatever was requested with the login: a true one tells of others.
+     */
+    private const int SHOWN_LIMIT = 5000;
 
     public function __construct(
         private ListedAccountReader $accounts,
         private ChatGithubAccountReader $chatAccounts,
-        private ForkReader $forks,
         private ChatAccess $access,
         private IntegrationSecretReader $credentials,
-        private GithubApiRelay $relay,
+        private GithubRestExchange $exchange,
+        private GithubRestRegistry $registry,
     ) {}
 
     /**
-     * GitHub's response, with the names of repositories in the links to its next pages.
+     * GitHub's response, with what may be shown of it.
      *
      * @param  RelayGithubApiRequest  $request
      * @return Response
@@ -45,88 +63,180 @@ final readonly class ListedRepositoryRelay
      */
     public function relay(RelayGithubApiRequest $request): Response
     {
-        $address = $request->githubPath();
-
-        if ($request->isReading() && RepositoryPath::isFree($address)) {
-            return $this->relayFree($request);
+        if ($request->isUpload()) {
+            return $this->relayUpload($request);
         }
 
-        if ($request->isReading() && in_array($address, self::SEARCHES, true)) {
-            return $this->relaySearch($request);
-        }
-
-        $path = RepositoryPath::in($address)->getOrThrow(IntegrationAccountRefused::unplaced($address));
-
-        return $this->relayOf($path, $request);
+        return match ("{$request->method()} {$request->githubPath()}") {
+            'GET ' => $this->relayFree(GithubRestRegistry::NOTHING, self::API.'/', $request),
+            'GET user' => $this->relayFree(GithubRestRegistry::USER, self::API.'/user', $request),
+            'GET rate_limit' => self::countsOfNobody(),
+            'GET search/issues' => $this->relaySearch($request),
+            default => $this->relayNamed($request),
+        };
     }
 
     /**
      * What GitHub says about no repository, such as whose login it is, with the newest account that is on.
      */
-    private function relayFree(RelayGithubApiRequest $request): Response
+    private function relayFree(string $type, string $address, RelayGithubApiRequest $request): Response
     {
         $accounts = $this->chatAccounts->accountsOf($request->caller());
         $account = $accounts[0] ?? throw IntegrationAccountRefused::notChosen();
         $permit = $this->access->permitForNoRepository($request->caller(), $account->id);
-        $token = $this->credentials->open($permit, RelayGithubApiRequest::API_HOST);
 
-        return self::accepted($this->relay->relay($request, $token), $account);
+        return $this->send(new GithubRestRequest(new GithubRestRoute($type), 'GET', $address), $account, $permit);
     }
 
     /**
-     * What a search finds that is held to repositories the chats open.
+     * A search among the issues and pull requests of repositories the chats open. Each result has to stand in one of them,
+     * whatever the words of the search say.
      */
     private function relaySearch(RelayGithubApiRequest $request): Response
     {
-        $repositories = $request->searchedWords()
+        $refused = IntegrationAccountRefused::unplaced($request->githubPath());
+        $values = self::onlyWith(self::SEARCH_VALUES, $request->addressValues());
+        $repositories = Option::fromArraysValue($values, 'q')
             ->flatMap(RepositorySearch::repositoriesIn(...))
-            ->getOrThrow(IntegrationAccountRefused::unplaced($request->githubPath()));
+            ->getOrThrow($refused);
 
         $account = $this->accounts->accountFor($request->caller(), $repositories);
+        $address = self::API.'/search/issues?'.http_build_query($values, encoding_type: PHP_QUERY_RFC3986);
+        $route = new GithubRestRoute(GithubRestRegistry::ISSUES);
+        $permit = $this->access->permitForRepository($request->caller(), $repositories[0]->fullName(), $account->id);
+        $response = $this->send(new GithubRestRequest($route, 'GET', $address), $account, $permit);
 
-        return self::accepted($this->send($request, $account, $repositories[0]), $account);
-    }
-
-    /**
-     * What GitHub says about one repository.
-     */
-    private function relayOf(RepositoryPath $path, RelayGithubApiRequest $request): Response
-    {
-        $values = $request->isReading() || $request->isUpload() ? [] : $request->changedValues();
-        $isWithin = $request->isReading() ? $path->isReadable() : $path->isWritableWith($values);
-
-        throw_unless($isWithin, IntegrationAccountRefused::unplaced($request->githubPath()));
-
-        $account = $this->accounts->accountFor($request->caller(), [$path->address]);
-
-        foreach (RepositoryPath::branchOwnerIn($values) as $owner) {
-            $this->forks->assertOpens($request->caller(), $account, $path->address, $owner);
+        if ($response->isSuccessful()) {
+            RepositorySearch::assertStandIn($repositories, json_decode((string) $response->getContent()));
         }
 
-        $response = $this->send($request, $account, $path->address);
-
-        return self::withNamedLinks(self::accepted($response, $account), $path->address);
+        return $response;
     }
 
     /**
-     * Sends the request with the account, held to the repository when GitHub sends it on.
+     * A file for a release of a repository the chats open.
      */
-    private function send(
-        RelayGithubApiRequest $request,
-        IntegrationAccount $account,
-        RepositoryAddress $repository,
-    ): Response {
-        $permit = $this->access->permitForRepository($request->caller(), $repository->fullName(), $account->id);
-        $token = $this->credentials->open($permit, RelayGithubApiRequest::API_HOST);
-
-        return $this->relay->relay($request, $token, new Some($repository));
-    }
-
-    /**
-     * The response, unless GitHub no longer takes the login of the account.
-     */
-    private static function accepted(Response $response, IntegrationAccount $account): Response
+    private function relayUpload(RelayGithubApiRequest $request): Response
     {
+        $refused = IntegrationAccountRefused::unplaced($request->githubPath());
+        $path = RepositoryPath::in($request->githubPath())->getOrThrow($refused);
+        $isRelease = preg_match('#^releases/[1-9]\d*/assets$#D', $path->rest) === 1;
+
+        throw_unless($request->isMethod('POST') && $isRelease, $refused);
+
+        $values = self::onlyWith(self::FILE_VALUES, $request->addressValues());
+        $host = RelayGithubApiRequest::UPLOAD_HOST;
+        $query = http_build_query($values, encoding_type: PHP_QUERY_RFC3986);
+        $account = $this->accounts->accountFor($request->caller(), [$path->address]);
+
+        return $this->send(
+            new GithubRestRequest(
+                new GithubRestRoute(GithubRestRegistry::ASSET),
+                'POST',
+                "https://{$host}/repos/{$path->address->fullName()}/{$path->rest}?{$query}",
+                new Some($path->address),
+                file: new Some($request->sentFile()),
+            ),
+            $account,
+            $this->access->permitForRepository($request->caller(), $path->address->fullName(), $account->id),
+        );
+    }
+
+    /**
+     * A request about one repository that is named in the list.
+     */
+    private function relayNamed(RelayGithubApiRequest $request): Response
+    {
+        $refused = IntegrationAccountRefused::unplaced($request->githubPath());
+        $path = RepositoryPath::in($request->githubPath())->getOrThrow($refused);
+        $route = $this->registry->routeOf($request->method(), $path->rest)->getOrThrow($refused);
+        $values = $request->addressValues();
+
+        foreach (array_keys($values) as $name) {
+            throw_unless($this->registry->takesQuery($name), IntegrationAccountRefused::unplaced($name));
+        }
+
+        $body = $request->isMethod('GET') ? new stdClass() : self::judged($route, $request->bodyValues());
+        $account = $this->accounts->accountFor($request->caller(), [$path->address]);
+        $rest = self::restOf($request);
+        $query = $values === [] ? '' : '?'.http_build_query($values, encoding_type: PHP_QUERY_RFC3986);
+
+        return $this->send(
+            new GithubRestRequest(
+                $route,
+                $request->method(),
+                self::API."/repos/{$path->address->fullName()}{$rest}{$query}",
+                new Some($path->address),
+                $rest,
+                self::acceptOf($route, (string) $request->header('Accept')),
+                $body,
+            ),
+            $account,
+            $this->access->permitForRepository($request->caller(), $path->address->fullName(), $account->id),
+        );
+    }
+
+    /**
+     * What follows the name of the repository in the address, as it was written.
+     */
+    private static function restOf(RelayGithubApiRequest $request): string
+    {
+        $parts = array_slice(explode('/', $request->rawPath()), 3);
+
+        return $parts === [] ? '' : '/'.implode('/', $parts);
+    }
+
+    /**
+     * The values of a change, each a field the request may hold.
+     */
+    private static function judged(GithubRestRoute $route, stdClass $values): stdClass
+    {
+        foreach (get_object_vars($values) as $name => $value) {
+            throw_unless($route->holds($name, $value), IntegrationAccountRefused::unplaced($name));
+        }
+
+        return $values;
+    }
+
+    /**
+     * How GitHub is requested to give what the route holds, in words of the journal: as records, unless the command line
+     * wants the changes of a pull request, the text of a file, or a file itself.
+     */
+    private static function acceptOf(GithubRestRoute $route, string $wanted): string
+    {
+        return match (true) {
+            $route->isOf(GithubRestForm::Diff) && str_contains($wanted, 'patch') => 'application/vnd.github.patch',
+            $route->isOf(GithubRestForm::Diff) && str_contains($wanted, 'diff') => 'application/vnd.github.diff',
+            $route->isOf(GithubRestForm::Raw) && str_contains($wanted, 'raw') => 'application/vnd.github.raw',
+            $route->isOf(GithubRestForm::File) && str_contains($wanted, 'octet-stream') => 'application/octet-stream',
+            default => GithubRestRequest::RECORDS,
+        };
+    }
+
+    /**
+     * The values, which may have no other names than these.
+     *
+     * @param  list<string>  $names
+     * @param  array<string, string>  $values
+     * @return array<string, string>
+     */
+    private static function onlyWith(array $names, array $values): array
+    {
+        foreach (array_diff(array_keys($values), $names) as $name) {
+            throw IntegrationAccountRefused::unplaced($name);
+        }
+
+        return $values;
+    }
+
+    /**
+     * Sends the request with the key of the account.
+     */
+    private function send(GithubRestRequest $request, IntegrationAccount $account, KeyPermit $permit): Response
+    {
+        $token = $this->credentials->open($permit, RelayGithubApiRequest::API_HOST);
+        $response = $this->exchange->responseTo($request, $token);
+
         if ($response->getStatusCode() === Response::HTTP_UNAUTHORIZED) {
             throw IntegrationAccountRefused::signInAgain($account->shortName());
         }
@@ -135,18 +245,24 @@ final readonly class ListedRepositoryRelay
     }
 
     /**
-     * The response whose links to the next pages name the repository, which GitHub links by its number.
+     * The counts GitHub gives for a login nobody used yet, without a request to it.
      */
-    private static function withNamedLinks(Response $response, RepositoryAddress $address): Response
+    private static function countsOfNobody(): Response
     {
-        foreach (Option::fromValue($response->headers->get('Link')) as $links) {
-            $host = RelayGithubApiRequest::API_HOST;
-            $numbered = '#https://'.preg_quote($host, '#').'/repositories/\d+#';
-            $named = "https://{$host}/repos/{$address->fullName()}";
+        $count = [
+            'limit' => self::SHOWN_LIMIT,
+            'remaining' => self::SHOWN_LIMIT,
+            'reset' => Carbon::now()->addHour()->getTimestamp(),
+            'used' => 0,
+        ];
 
-            $response->headers->set('Link', (string) preg_replace($numbered, $named, $links));
-        }
-
-        return $response;
+        return new JsonResponse([
+            'resources' => [
+                'core' => $count,
+                'graphql' => $count,
+                'search' => $count,
+            ],
+            'rate' => $count,
+        ]);
     }
 }

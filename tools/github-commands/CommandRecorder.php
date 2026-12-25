@@ -14,6 +14,11 @@ final class CommandRecorder
     private const int SECONDS_LIMIT = 15;
 
     /**
+     * What the journal gives no agent: the e-mail addresses of its user.
+     */
+    private const array LEFT_OUT = ['viewerDefaultCommitEmail', 'viewerPossibleCommitEmails'];
+
+    /**
      * @var resource
      */
     private $server;
@@ -47,7 +52,7 @@ final class CommandRecorder
 
             preg_match_all('/^  (\w+)$/m', $help, $names);
 
-            $command = substr($command, 0, -3).implode(',', $names[1]);
+            $command = substr($command, 0, -3).implode(',', array_diff($names[1], self::LEFT_OUT));
         }
 
         [$requests, $exitCode, $problem] = $this->run($command);
@@ -142,11 +147,11 @@ final class CommandRecorder
         preg_match('/^host: *(\S+)/im', $head, $host);
 
         $text = self::bodyAfter($head, $connection);
-        $body = json_decode($text, associative: true);
+        $body = json_decode($text);
         $path = explode('?', $first[2])[0];
 
         [$status, $response] = $path === 'graphql'
-            ? $github->graphql($body)
+            ? $github->graphql(json_decode($text, associative: true))
             : $github->rest($first[1], $path, str_contains($head, 'v3.diff'));
 
         $type = str_starts_with($response, 'PK') ? 'application/zip' : 'application/json';

@@ -26,6 +26,14 @@ final class ListedGraphqlRelayTest extends EngineTestCase
     private const array RECORDS = [
         'I_site' => ['repository' => ['nameWithOwner' => 'acme/site']],
         'I_other' => ['repository' => ['nameWithOwner' => 'acme/other']],
+        'P_fork' => [
+            'repository' => ['nameWithOwner' => 'acme/site'],
+            'headRepository' => ['nameWithOwner' => 'ada/site'],
+        ],
+        'P_site' => [
+            'repository' => ['nameWithOwner' => 'acme/site'],
+            'headRepository' => ['nameWithOwner' => 'acme/site'],
+        ],
         'R_site' => ['nameWithOwner' => 'acme/site'],
         'U_bob' => ['__typename' => 'User'],
     ];
@@ -45,6 +53,7 @@ final class ListedGraphqlRelayTest extends EngineTestCase
 
         $this->startListedTurn([
             'api.github.com/graphql' => fn (Request $sent) => Http::response($this->responseTo($sent), $this->status),
+            'api.github.com/repos/ada/site' => Http::response(['parent' => ['full_name' => 'acme/site']]),
         ]);
     }
 
@@ -177,6 +186,28 @@ final class ListedGraphqlRelayTest extends EngineTestCase
         $this->assertSame([], $this->sentQueries());
 
         $this->graphqlRequest($mutation('acme:feature'))->assertOk();
+    }
+
+    public function test_a_branch_of_a_fork_passes_once_the_fork_is_on_the_list_too(): void
+    {
+        $mutation = 'mutation { createPullRequest(input: {repositoryId: "R_site", headRefName: "ada:main"}) '
+            .'{ pullRequest { url } } }';
+
+        $this->graphqlRequest($mutation)->assertForbidden();
+        $this->listIn($this->chatId, 'ada/site');
+        $this->graphqlRequest($mutation)->assertOk();
+        $this->graphqlRequest(str_replace('ada:main', 'ada:other:main', $mutation))->assertForbidden();
+    }
+
+    public function test_a_branch_is_updated_only_where_the_pull_request_comes_from_the_list(): void
+    {
+        $mutation = static fn (string $id): string => 'mutation { updatePullRequestBranch(input: {pullRequestId: '
+            ."\"{$id}\"}) { clientMutationId } }";
+
+        $this->graphqlRequest($mutation('P_fork'))->assertForbidden();
+        $this->assertSame([], $this->sentQueries());
+
+        $this->graphqlRequest($mutation('P_site'))->assertOk();
     }
 
     public function test_an_issue_that_moved_to_another_repository_is_not_shown(): void

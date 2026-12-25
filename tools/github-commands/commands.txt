@@ -34,6 +34,7 @@ pr review 7 -R acme/site --approve
 pr review 7 -R acme/site --request-changes --body No
 pr merge 7 -R acme/site --squash
 pr merge 7 -R acme/site --squash --auto
+pr merge 7 -R acme/site --squash --delete-branch
 pr close 7 -R acme/site
 pr reopen 7 -R acme/site
 pr ready 7 -R acme/site
@@ -65,9 +66,11 @@ run cancel 11 -R acme/site
 run download 11 -R acme/site --dir ../dist
 workflow list -R acme/site
 workflow view ci.yml -R acme/site
+workflow view ci.yml -R acme/site --yaml
 workflow run ci.yml -R acme/site --ref main
 cache list -R acme/site
 ruleset list -R acme/site
+ruleset view 4 -R acme/site
 ruleset check main -R acme/site
 search issues crash --repo acme/site
 search prs crash --repo acme/site

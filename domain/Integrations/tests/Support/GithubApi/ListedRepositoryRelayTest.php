@@ -33,33 +33,29 @@ final class ListedRepositoryRelayTest extends EngineTestCase
         parent::setUp();
 
         $this->startListedTurn([
+            self::SITE.'/issues/10' => Http::response(['message' => 'Not Found', 'documentation_url' => 'x', 'status' => '404'], 404),
+            self::SITE.'/issues/7/comments' => Http::response(['id' => 3], 201),
             self::SITE.'/issues/8' => Http::response('', 301, [
                 'Location' => 'https://api.github.com/repositories/2/issues/3',
             ]),
             self::SITE.'/issues/9' => Http::response('', 301, [
-                'Location' => 'https://api.github.com/repositories/1/issues/4',
+                'Location' => 'https://api.github.com/repositories/1/issues/9',
             ]),
             self::SITE.'/issues*' => Http::response([['number' => 7]], 200, [
+                'X-RateLimit-Used' => '20',
                 'Link' => '<https://api.github.com/repositories/1/issues?page=2>; rel="next"',
             ]),
             self::SITE.'/actions/runs/5/logs' => Http::response('', 302, [
                 'Location' => 'https://files.example/log.zip',
             ]),
-            self::SITE.'/pulls' => Http::response(['number' => 8], 201),
             self::SITE => static fn (Request $sent) => $sent->hasHeader('Authorization', 'Bearer '.self::SECOND_TOKEN)
                 ? Http::response(['message' => 'Not Found'], 404)
                 : Http::response([
                     'id' => 1,
                     'full_name' => 'acme/site',
                 ]),
-            self::API.'/repos/ada/site' => Http::response([
-                'id' => 5,
-                'full_name' => 'ada/site',
-                'parent' => ['full_name' => 'acme/site'],
-            ]),
             self::API.'/repositories/*' => Http::response(['number' => 4]),
             self::API.'/search/issues*' => Http::response(['total_count' => 0]),
-            self::API.'/rate_limit' => Http::response(['rate' => []]),
             'uploads.github.com/*' => Http::response(['id' => 3], 201),
             'files.example/*' => Http::response('the-log'),
         ]);
@@ -85,6 +81,8 @@ final class ListedRepositoryRelayTest extends EngineTestCase
             'the timeline of an issue' => ['repos/acme/site/issues/7/timeline'],
             'the events of an issue' => ['repos/acme/site/issues/7/events'],
             'the forks' => ['repos/acme/site/forks'],
+            'the pull requests of a commit' => ['repos/acme/site/commits/feature/pulls'],
+            'a value nobody knows' => ['repos/acme/site/issues?repository=acme/other'],
             'a comparison with a fork' => ['repos/acme/site/compare/main...other:main'],
             'the repositories of the login' => ['user/repos'],
             'the repositories of an organisation' => ['orgs/acme/repos'],
@@ -136,6 +134,10 @@ final class ListedRepositoryRelayTest extends EngineTestCase
             ],
             'a branch given in both' => ['repos/acme/site/pulls?head=bob:main', '{"head":"main"}'],
             'a repository beside the branch' => ['repos/acme/site/pulls', '{"head":"main","head_repo":"other"}'],
+            'work for Copilot elsewhere' => [
+                'repos/acme/site/issues',
+                '{"title":"a","agent_assignment":{"target_repo":"acme/other"}}',
+            ],
             'an issue below another one' => ['repos/acme/site/issues/7/sub_issues', '{"sub_issue_id":9}'],
             'the changes of the first repository' => ['repos/acme/site/merge-upstream', '{"branch":"main"}'],
             'a body that is no record' => ['repos/acme/site/pulls', 'head=bob:main'],
@@ -152,35 +154,72 @@ final class ListedRepositoryRelayTest extends EngineTestCase
         $this->assertSame([], $this->requestsWithKey());
     }
 
-    public function test_a_change_in_a_repository_of_the_list_goes_on_as_it_is(): void
+    public function test_a_change_goes_on_in_words_of_the_journal(): void
     {
-        $body = '{"head":"acme:feature","base":"main"}';
+        $this->githubRequest('POST', self::SITE.'/issues/7/comments', '{"body": "a", "body": "b/c"}', [
+            'HTTP_ACCEPT' => 'application/vnd.github.full+json',
+            'HTTP_CONTENT_ENCODING' => 'gzip',
+        ])->assertCreated();
 
-        $this->githubRequest('POST', self::SITE.'/pulls', $body)->assertCreated();
-
-        Http::assertSent(static fn (Request $sent): bool => $sent->body() === $body);
+        Http::assertSent(static fn (Request $sent): bool => $sent->body() === json_encode(['body' => 'b/c'])
+            && $sent->header('Accept') === ['application/vnd.github+json']
+            && $sent->header('Content-Type') === ['application/json']
+            && ! $sent->hasHeader('Content-Encoding'));
     }
 
-    public function test_a_branch_of_a_fork_passes_once_the_fork_is_on_the_list_too(): void
+    public function test_a_response_holds_no_key_and_of_another_repository_only_where_it_is(): void
     {
-        $this->githubRequest('POST', self::SITE.'/pulls', '{"head":"ada:feature","base":"main"}')->assertForbidden();
+        $other = ['full_name' => 'partner/site', 'description' => 'Secret', 'temp_clone_token' => 'key'];
 
-        $this->assertSame([], $this->requestsWithKey());
+        $this->fakeResponse(self::SITE.'/pulls/7', [
+            'number' => 7,
+            'temp_clone_token' => 'key',
+            'head' => ['ref' => 'main', 'repo' => $other],
+            'new_field' => ['title' => 'Secret'],
+        ]);
 
-        $this->listIn($this->chatId, 'ada/site');
-
-        $this->githubRequest('POST', self::SITE.'/pulls', '{"head":"ada:feature","base":"main"}')->assertCreated();
+        $this->githubRequest('GET', self::SITE.'/pulls/7')->assertOk()->assertExactJson([
+            'number' => 7,
+            'head' => ['ref' => 'main', 'repo' => ['full_name' => 'partner/site']],
+        ]);
     }
 
-    public function test_an_issue_that_moved_is_followed_in_its_own_repository_alone(): void
+    public function test_an_issue_that_moved_answers_as_one_that_is_not_there(): void
     {
-        $this->githubRequest('GET', self::SITE.'/issues/8')->assertForbidden();
+        $moved = $this->githubRequest('GET', self::SITE.'/issues/8')->assertNotFound();
+        $missing = $this->githubRequest('GET', self::SITE.'/issues/10')->assertNotFound();
 
+        $this->assertSame($missing->getContent(), $moved->getContent());
         $this->assertNotContains('GET https://api.github.com/repositories/2/issues/3', $this->requestsWithKey());
 
-        $response = $this->githubRequest('GET', self::SITE.'/issues/9')->assertOk();
+        $this->githubRequest('GET', self::SITE.'/issues/9')->assertOk()->assertExactJson(['number' => 4]);
+    }
 
-        $this->assertSame('{"number":4}', $response->streamedContent());
+    public function test_the_counts_of_the_login_are_the_same_whatever_was_requested(): void
+    {
+        $counts = fn (): array => $this->githubRequest('GET', self::API.'/rate_limit')->assertOk()->json('resources.core');
+
+        $before = $counts();
+
+        $this->githubRequest('GET', self::SITE.'/issues')->assertOk()->assertHeaderMissing('X-RateLimit-Used');
+
+        $this->assertSame([5000, 0], [$before['remaining'], $before['used']]);
+        $this->assertSame($before['remaining'], $counts()['remaining']);
+        $this->assertCount(1, $this->requestsWithKey());
+    }
+
+    public function test_a_search_shows_nothing_of_another_repository_whatever_github_made_of_the_words(): void
+    {
+        $result = static fn (string $name): array => [
+            'title' => 'Crash',
+            'repository_url' => "https://api.github.com/repos/{$name}",
+        ];
+
+        $this->fakeResponse(self::API.'/search/issues*', ['items' => [$result('acme/site')]]);
+        $this->githubRequest('GET', self::API.'/search/issues?q=repo:acme/site')->assertOk();
+
+        $this->fakeResponse(self::API.'/search/issues*', ['items' => [$result('acme/site'), $result('acme/other')]]);
+        $this->githubRequest('GET', self::API.'/search/issues?q=repo:acme/site')->assertForbidden();
     }
 
     public function test_a_log_is_read_where_github_keeps_it_without_the_key(): void
@@ -203,8 +242,10 @@ final class ListedRepositoryRelayTest extends EngineTestCase
     public function test_a_search_in_a_repository_of_the_list_and_what_is_about_none_pass(): void
     {
         $this->githubRequest('GET', self::API.'/search/issues?q=%28+crash+%29+repo%3Aacme%2Fsite+type%3Aissue')->assertOk();
-        $this->githubRequest('GET', self::API.'/user')->assertOk();
-        $this->githubRequest('GET', self::API.'/rate_limit')->assertOk();
+        $this->githubRequest('GET', self::API.'/user')->assertOk()->assertExactJson([
+            'id' => 4242,
+            'login' => self::FAKE_LOGIN,
+        ]);
     }
 
     public function test_of_two_accounts_the_one_that_reaches_the_repository_is_used(): void
