@@ -39,6 +39,7 @@ lib/command-times.sh	resources/terminal/lib/command-times.sh
 lib/connection-check.sh	domain/Terminals/resources/terminal/lib/connection-check.sh
 lib/container-programs.sh	resources/terminal/lib/container-programs.sh
 lib/continue-chat.sh	domain/Terminals/resources/terminal/lib/continue-chat.sh
+lib/copies-folder.sh	resources/terminal/lib/copies-folder.sh
 lib/copy-state.sh	domain/Projects/resources/checkout/lib/copy-state.sh
 lib/digest.sh	domain/Terminals/resources/terminal/lib/digest.sh
 lib/drivers/claude.sh	resources/terminal-drivers/claude/lib/drivers/claude.sh

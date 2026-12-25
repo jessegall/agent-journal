@@ -12,6 +12,7 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 
 . "$JOURNAL_BUNDLE/lib/end-programs.sh"
 . "$JOURNAL_BUNDLE/lib/container-programs.sh"
+. "$JOURNAL_BUNDLE/lib/copies-folder.sh"
 . "$JOURNAL_BUNDLE/lib/sweep-containers.sh"
 . "$JOURNAL_BUNDLE/lib/signed-request.sh"
 

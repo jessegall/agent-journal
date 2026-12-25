@@ -17,6 +17,7 @@ use Closure;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\FolderReach;
 use Domain\Core\Agents\Support\OutsidePathReader;
+use Domain\Core\Agents\Support\ProjectCopyReader;
 use Domain\Core\Agents\Support\SubagentReach;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 
@@ -27,6 +28,7 @@ final readonly class FolderGuard
 {
     public function __construct(
         private WalkedAgentReader $agents,
+        private ProjectCopyReader $copies,
         private AccountProviderRegistry $providers,
         private SubagentReach $subagentReach,
         private OutsidePathReader $outsidePaths,
@@ -112,7 +114,7 @@ final readonly class FolderGuard
             ->map(fn (string $folder): FolderReach => FolderReach::from(
                 $folder,
                 $this->providers->homeCacheFolders(),
-                $this->startFolderOf($actorId),
+                $this->copies->copyAround($folder)->orElse($this->startFolderOf($actorId)),
             ));
     }
 

@@ -1,6 +1,6 @@
 # Looks at the copies of projects the journal made for subagents on this machine, for the check of every minute in
 # end-commands.sh. It sends what a copy holds that is in no other place, and removes one once the journal says so. It uses
-# copy-state.sh and COPIES of sweep-containers.sh.
+# copy-state.sh and copies-folder.sh.
 
 # The folder with the loose files of the copies that were removed.
 CHANGES_FOLDER="${HOME:-}/.local/share/journal/kept-changes"

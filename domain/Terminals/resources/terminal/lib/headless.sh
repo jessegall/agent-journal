@@ -251,8 +251,8 @@ prepare_subagent_folder() {
 }
 
 print_subagent_copy() {
-    printf '%s/.local/share/journal/worktrees/%s/%s\n' \
-        "$HOME" "$(printf '%s' "$1" | tr / -)" "$(basename "$JOURNAL_PROJECT_ROOT")"
+    printf '%s/%s/%s\n' \
+        "$COPIES" "$(printf '%s' "$1" | tr / -)" "$(basename "$JOURNAL_PROJECT_ROOT")"
 }
 
 # The copy on the branch of its earlier work, or on a new one from the branch its parent works on, else from that of the

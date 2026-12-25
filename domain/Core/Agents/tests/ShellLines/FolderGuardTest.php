@@ -87,6 +87,24 @@ final class FolderGuardTest extends EngineTestCase
         $this->assertFalse($this->isFileRefused($subagent, $type, $path));
     }
 
+    public function test_a_subagent_works_in_its_own_copy_and_not_in_another_wherever_the_setting_puts_them(): void
+    {
+        config(['journal.copies_folder' => '.copies']);
+
+        [$subagent] = $this->subagentWithRun();
+
+        $folder = '/Users/ada/.copies/ada-builder/project';
+        $isRefused = fn (string $path): bool => $this->isFileRefused(
+            $subagent,
+            ToolType::Write,
+            $path,
+            "{$folder}/domain",
+        );
+
+        $this->assertFalse($isRefused("{$folder}/app/User.php"));
+        $this->assertTrue($isRefused('/Users/ada/.copies/bert-builder/project/app/User.php'));
+    }
+
     public function test_a_file_tool_reads_a_skill_of_its_own_run_and_never_its_token(): void
     {
         [$subagent, $runId] = $this->subagentWithRun();
@@ -138,11 +156,15 @@ final class FolderGuardTest extends EngineTestCase
     }
 
     /**
-     * Whether the guard refuses a file tool that is given the path, in the copy of the project.
+     * Whether the guard refuses a file tool that is given the path, in the copy of the project unless its shell stands elsewhere.
      */
-    private function isFileRefused(Actor $agent, ToolType $type, string $path): bool
-    {
-        $call = new HookCall('PreToolUse', ['cwd' => self::FOLDER], $type, filePaths: [$path]);
+    private function isFileRefused(
+        Actor $agent,
+        ToolType $type,
+        string $path,
+        string $currentFolder = self::FOLDER,
+    ): bool {
+        $call = new HookCall('PreToolUse', ['cwd' => $currentFolder], $type, filePaths: [$path]);
 
         return $this->app->make(FolderGuard::class)->fileRefusalOf($agent->actorId(), $call)->isDefined();
     }
