@@ -4,24 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts;
 
-use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Domains\Attributes\TextColumns;
-use App\Engine\Domains\Contracts\WrittenText;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\Reflector;
-use App\Http\Actions\ReaderActionAddress;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Data\EditorTextData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\TextWordsOfferData;
 use App\Http\Dto\EditorCommandSet;
-use App\Http\Menus\RecordMenu;
 use App\Http\Requests\WrittenTextRequest;
-use App\Http\Support\RecordNumberWriter;
+use App\Http\Support\EditorTextReader;
 use App\Http\Support\TextWordsOfferReader;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -32,14 +26,8 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class RecordEditorPageLayout extends EditorPageLayout
 {
-    #[Hidden, FromContainer(ActorNameReader::class)]
-    public ActorNameReader $names;
-
-    #[Hidden, FromContainer(CurrentActor::class)]
-    public CurrentActor $current;
-
-    #[Hidden, FromContainer(RecordNumberWriter::class)]
-    public RecordNumberWriter $numbers;
+    #[Hidden, FromContainer(EditorTextReader::class)]
+    public EditorTextReader $texts;
 
     #[Hidden, FromContainer(TextWordsOfferReader::class)]
     public TextWordsOfferReader $wordsOfferReader;
@@ -126,43 +114,18 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
     #[Override]
     final protected function textOf(): EditorTextData
     {
+        $text = $this->textRequest()->record();
+
         if ($this->textRequest()->namesRevision()) {
-            return $this->versionText();
+            return $this->texts->versionOf($text, $this->textRequest()->revision(), $this->commands()->restore);
         }
 
-        $text = $this->textRequest()->record();
-        $reference = RecordReference::of($text);
-        $writerId = $text->lastWriterId()->getOrElse($this->current->actor()->actorId());
-
-        $authorTime = Option::when($this->isShared(), $text->changedAt()->toIso8601String(...));
         $changedText = $this->changedText();
         $isWritable = ! $this->isLocked() && $changedText->isEmpty();
+        $saveCommand = Option::when($isWritable, $this->commands()->update);
+        $action = $this->primaryAction($text->id);
 
-        return EditorTextData::builder()
-            ->key($text->id)
-            ->title($text->writtenTitle())
-            ->shownTitle($text->shownTitle())
-            ->titleName(TextColumns::of($text)->title)
-            ->body($text->writtenBody())
-            ->textVersion($text->textVersion())
-            ->authorName($this->writerNameOf($text, $writerId))
-            ->authorLine($this->authorLineOf($text, $writerId))
-            ->authorTime($authorTime)
-            ->saveHref(Option::when(
-                $isWritable,
-                fn (): string => ReaderActionAddress::of(
-                    $this->commands()->update,
-                    $text->id,
-                    ReaderActionAddress::QUIET,
-                ),
-            ))
-            ->filesHref(route('texts.files.add', [$reference->type, $reference->id]))
-            ->contextMenu(RecordMenu::referenceOf($text))
-            ->placeholders($this->placeholders())
-            ->recordNames($this->numbers->namesIn($text->writtenBody()))
-            ->primaryAction($this->primaryAction($text->id))
-            ->previousBody($changedText)
-            ->build();
+        return $this->texts->newestOf($text, $saveCommand, $this->placeholders(), $action, $changedText);
     }
 
     /**
@@ -219,39 +182,6 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
     }
 
     /**
-     * The text as it was in the version the address names, which is only read, with the way to restore it.
-     */
-    private function versionText(): EditorTextData
-    {
-        $text = $this->textRequest()->record();
-        $revision = $this->textRequest()->revision();
-        $writer = $this->writerNameOf($text, $revision->actor_id);
-        $previous = $text->findRevision($revision->number - 1);
-
-        $restore = PageActionData::ofCommand(__('core.editor.actions.restore'), $this->commands()->restore, $text->id, [
-            'revision' => $revision->id,
-            'notice' => __('core.editor.actions.restored'),
-        ]);
-
-        $previousBody = $previous->map(static fn ($previous): string => $previous->writtenBody());
-
-        return EditorTextData::builder()
-            ->key($revision->id)
-            ->title($revision->writtenTitle())
-            ->shownTitle($text->shownTitle())
-            ->titleName(TextColumns::of($text)->title)
-            ->body($revision->writtenBody())
-            ->textVersion($text->textVersion())
-            ->authorName($writer)
-            ->authorLine($writer)
-            ->authorTime($revision->created_at->toIso8601String())
-            ->primaryAction($restore)
-            ->recordNames($this->numbers->namesIn($revision->writtenBody()))
-            ->previousBody($previousBody)
-            ->build();
-    }
-
-    /**
      * What the page's button does: it publishes a draft, or opens the change that waits; none for a text without either.
      *
      * @param  string  $id
@@ -277,37 +207,5 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
             $id,
             ['notice' => __('core.editor.actions.published')],
         );
-    }
-
-    /**
-     * The name of who wrote in the text: the journal for one that comes with it.
-     */
-    private function writerNameOf(WrittenText $text, string $writerId): string
-    {
-        if ($text->isShipped()) {
-            return __('core.editor.journal');
-        }
-
-        return $this->names->nameOf($writerId);
-    }
-
-    /**
-     * Who wrote in the text last; that only you see it while it is a draft.
-     */
-    private function authorLineOf(WrittenText $text, string $writerId): string
-    {
-        if ($text->isDraft()) {
-            return __('core.editor.draft_line');
-        }
-
-        if ($text->isShipped()) {
-            return __('core.editor.journal');
-        }
-
-        if ($writerId === $this->current->actor()->actorId()) {
-            return __('core.editor.your_line');
-        }
-
-        return __('core.editor.author_line', ['name' => $this->names->nameOf($writerId)]);
     }
 }

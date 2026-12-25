@@ -5,19 +5,18 @@ declare(strict_types=1);
 namespace App\Http\Help;
 
 use App\Engine\Help\HelpAddress;
-use App\Engine\Help\HelpFind;
 use App\Engine\Help\HelpLibrary;
 use App\Engine\Help\HelpPage;
-use App\Engine\Help\HelpSearch;
 use App\Engine\Help\HelpSubject;
 use App\Engine\Help\WordStartMatcher;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Http\Data\OutlineEntryData;
 use App\Http\Data\Reading\ReadingHitData;
 use App\Http\Data\Reading\ReadingHitGroupData;
+use App\Http\Dto\SearchedPage;
 use App\Http\Enums\HelpArea;
-use App\Http\Support\SafeMarkdown;
+use App\Http\Support\ReadingHitReader;
 use App\Mcp\ToolGroup;
 use App\Mcp\ToolGroupCollector;
 use Laravel\Mcp\Server\Tool;
@@ -27,13 +26,8 @@ use Laravel\Mcp\Server\Tool;
  */
 final readonly class HelpHitReader
 {
-    /**
-     * The level of the headings a page is divided by.
-     */
-    private const int HEADING_LEVEL = 2;
-
     public function __construct(
-        private HelpSearch $search,
+        private ReadingHitReader $hits,
         private HelpLibrary $library,
         private ToolGroupCollector $tools,
     ) {}
@@ -47,8 +41,11 @@ final readonly class HelpHitReader
     public function groupsWith(string $words): array
     {
         $matcher = WordStartMatcher::of($words);
-        $subjectHits = $this->hitsOf($this->search->inSubjects($words), $matcher);
-        $guideHits = $this->hitsOf($this->search->inGuide($words), $matcher);
+        $subjects = array_map(self::pagesOf(...), $this->library->subjects());
+        $guide = array_map(self::searched(...), $this->library->guide()->pages());
+
+        $subjectHits = $this->hits->hitsIn(array_merge(...$subjects), $matcher);
+        $guideHits = $this->hits->hitsIn($guide, $matcher);
 
         return [
             ReadingHitGroupData::from([
@@ -67,82 +64,28 @@ final readonly class HelpHitReader
     }
 
     /**
-     * The parts of pages that were found, as hits.
+     * The pages of the subject to search, each under its title.
      *
-     * @param  list<HelpFind>  $found
-     * @param  WordStartMatcher  $matcher
-     * @return list<ReadingHitData>
+     * @param  HelpSubject  $subject
+     * @return list<SearchedPage>
      */
-    private function hitsOf(array $found, WordStartMatcher $matcher): array
+    private static function pagesOf(HelpSubject $subject): array
     {
-        return array_map($this->hitOf(?, $matcher), $found);
+        $owner = new Some($subject->title);
+
+        return array_map(static fn (HelpPage $page): SearchedPage => self::searched($page, $owner), $subject->pages);
     }
 
     /**
-     * The hit of one part of a page: a heading under the title of its page, or the page under its subject.
-     */
-    private function hitOf(HelpFind $find, WordStartMatcher $matcher): ReadingHitData
-    {
-        $page = $find->page;
-        $text = SafeMarkdown::plainTextOf($find->section->prose());
-        $title = $find->section->heading->map(SafeMarkdown::plainTextOf(...))->getOrElse($page->title);
-        $href = implode([HelpAddress::of($page), ...self::fragmentOf($find)]);
-
-        return ReadingHitData::from([
-            'title' => $title,
-            'href' => $href,
-            'excerpt' => self::excerptOf($text, $matcher),
-            'owner' => $this->ownerOf($find),
-        ]);
-    }
-
-    /**
-     * What the hit stands under: the page for a heading in it, or the subject for the page itself.
-     *
-     * @param  HelpFind  $find
-     * @return Option<string>
-     */
-    private function ownerOf(HelpFind $find): Option
-    {
-        if ($find->section->heading->isDefined()) {
-            return new Some($find->page->title);
-        }
-
-        return $this->subjectOf($find->page);
-    }
-
-    /**
-     * The name of the subject the page is about; none for a page of the guide.
+     * The page to search, under what it belongs to.
      *
      * @param  HelpPage  $page
-     * @return Option<string>
+     * @param  Option<string>  $owner
+     * @return SearchedPage
      */
-    private function subjectOf(HelpPage $page): Option
+    private static function searched(HelpPage $page, Option $owner = new None()): SearchedPage
     {
-        return $this->library->subjectOf($page->subject)
-            ->map(static fn (HelpSubject $subject): string => $subject->title);
-    }
-
-    /**
-     * Where the part starts on its page; none for the text above the first heading.
-     *
-     * @param  HelpFind  $find
-     * @return Option<string>
-     */
-    private static function fragmentOf(HelpFind $find): Option
-    {
-        $headings = array_filter(SafeMarkdown::outlineOf($find->page->text), self::isDividing(...));
-
-        return Option::fromArraysValue(array_values($headings), $find->section->number - 1)
-            ->map(static fn (OutlineEntryData $heading): string => "#{$heading->anchor}");
-    }
-
-    /**
-     * Whether the heading divides its page.
-     */
-    private static function isDividing(OutlineEntryData $entry): bool
-    {
-        return $entry->level === self::HEADING_LEVEL;
+        return new SearchedPage($page->title, $page->body(), HelpAddress::of($page), $owner);
     }
 
     /**
@@ -175,7 +118,7 @@ final readonly class HelpHitReader
     private static function hitOfTool(Tool $tool, ToolGroup $group, WordStartMatcher $matcher): ReadingHitData
     {
         $href = route('help.tools.show', $tool->name());
-        $excerpt = self::excerptOf($tool->description(), $matcher);
+        $excerpt = $matcher->excerptIn($tool->description());
 
         return ReadingHitData::from([
             'title' => $tool->name(),
@@ -184,17 +127,5 @@ final readonly class HelpHitReader
             'owner' => $group->title,
             'isName' => true,
         ]);
-    }
-
-    /**
-     * The piece of the text around the words; none for a part without a text.
-     *
-     * @param  string  $text
-     * @param  WordStartMatcher  $matcher
-     * @return Option<string>
-     */
-    private static function excerptOf(string $text, WordStartMatcher $matcher): Option
-    {
-        return Option::fromValue($text)->map($matcher->excerptOf(...));
     }
 }

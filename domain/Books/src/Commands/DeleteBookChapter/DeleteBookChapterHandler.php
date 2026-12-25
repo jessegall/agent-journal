@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Books\Commands\DeleteBookChapter;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Books\Models\BookChapter;
@@ -12,10 +13,10 @@ use Domain\Books\Models\BookChapter;
 final readonly class DeleteBookChapterHandler extends CommandHandler
 {
     /**
-     * Deletes the chapter.
+     * Takes the chapter out of its book.
      */
-    public function handle(BookChapter $chapter): void
+    public function handle(Actor $actor, BookChapter $chapter): void
     {
-        $chapter->delete();
+        $chapter->takeOut($actor);
     }
 }

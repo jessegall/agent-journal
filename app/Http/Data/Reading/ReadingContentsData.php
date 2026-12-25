@@ -39,6 +39,14 @@ final class ReadingContentsData extends JournalData
     ) {}
 
     /**
+     * Whether there are so many pages that a reader wants to know where they are among them.
+     */
+    public static function isLong(int $pages): bool
+    {
+        return $pages >= self::COUNTED_FROM;
+    }
+
+    /**
      * The contents of chapters that fold, each counted once there are so many pages that a reader wants to know.
      *
      * @param  list<ReadingChapterData>  $chapters
@@ -50,7 +58,7 @@ final class ReadingContentsData extends JournalData
         $counts = array_map(static fn (ReadingChapterData $chapter): int => count($chapter->pages), $chapters);
         $pages = array_sum($counts);
 
-        if ($pages < self::COUNTED_FROM) {
+        if (! self::isLong($pages)) {
             return new self($chapters, $sections);
         }
 

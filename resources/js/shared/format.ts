@@ -150,6 +150,13 @@ export function messageTime(at: string, now: Date): string {
     return isToday ? clockTime(at) : dayTime(at, now);
 }
 
+/** When something changed, as a list shows it: its time of day when that was today, else its date. */
+export function timeOrDate(at: string, now: Date): string {
+    const date = new Date(at);
+
+    return calendarDaysBetween(date, now) === 0 ? clockTime(at) : dateOf(date, now);
+}
+
 /** How long ago a moment was: "Just now", "2 min ago" or "1 hour ago"; from a day on, its day and time. */
 export function timeAgo(at: string, now: Date): string {
     const minutes = Math.floor((now.getTime() - Date.parse(at)) / 60_000);

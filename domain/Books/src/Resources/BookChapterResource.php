@@ -26,17 +26,19 @@ final class BookChapterResource extends JournalResource
     /**
      * @param  string  $id
      * @param  string  $bookId
+     * @param  Option<string>  $deleterId
      * @param  string  $title
      * @param  int  $position
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<string>  $deletedAt
      * @param  Collection<int, BookPageResource>  $pages
      * @param  Collection<int, BookPageResource>  $pagesFromLast
      * @param  Collection<int, BookPageResource>  $pagesInOrder
      * @param  Option<BookResource>  $root
      */
     public function __construct(
-        public readonly string $id, public readonly string $bookId, public readonly string $title, public readonly int $position, public readonly Carbon $createdAt, public readonly Carbon $updatedAt, #[RelatedResourceOf(BookPage::class)]
+        public readonly string $id, public readonly string $bookId, public readonly Option $deleterId, public readonly string $title, public readonly int $position, public readonly Carbon $createdAt, public readonly Carbon $updatedAt, public readonly Option $deletedAt, #[RelatedResourceOf(BookPage::class)]
         #[DataCollectionOf(BookPageResource::class)]
         public readonly Collection $pages, #[RelatedResourceOf(BookPage::class)]
         #[DataCollectionOf(BookPageResource::class)]

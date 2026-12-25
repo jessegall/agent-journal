@@ -14,6 +14,8 @@ use App\Http\Data\Reading\ReadingHitGroupData;
 use App\Http\Data\Reading\ReadingLinkData;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Contracts\Screen;
+use Closure;
+use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -65,11 +67,11 @@ abstract class ReadingPageLayout extends PageObject implements Screen
     /**
      * The contents beside the page; none for a page that stands alone.
      *
-     * @var ClosureLazy|Option<ReadingContentsData>
+     * @var LiveProp|ClosureLazy|Option<ReadingContentsData>
      */
     #[Computed]
-    public ClosureLazy|Option $contents {
-        get => DataResolver::lazyReadOf($this->contents(...));
+    public LiveProp|ClosureLazy|Option $contents {
+        get => $this->followed($this->contents(...));
     }
 
     /**
@@ -85,15 +87,36 @@ abstract class ReadingPageLayout extends PageObject implements Screen
     /**
      * The page to read; none for a page that draws something else there.
      *
-     * @var ClosureLazy|Option<ReadingArticleData>
+     * @var LiveProp|ClosureLazy|Option<ReadingArticleData>
      */
     #[Computed]
-    public ClosureLazy|Option $article {
-        get => DataResolver::lazyReadOf($this->article(...));
+    public LiveProp|ClosureLazy|Option $article {
+        get => $this->followed($this->article(...));
     }
 
     /**
-     * What the page draws in place of a text, such as a list; none for a page that is read.
+     * What stands in the bar above the page, such as its history; none for a page without one.
+     *
+     * @var ClosureLazy|Option<PageComponentData>
+     */
+    #[Computed]
+    public ClosureLazy|Option $bar {
+        get => DataResolver::lazyReadOf($this->bar(...));
+    }
+
+    /**
+     * What changes the contents in their place; none for contents a reader cannot change.
+     *
+     * @var ClosureLazy|Option<PageComponentData>
+     */
+    #[Computed]
+    public ClosureLazy|Option $contentsEditor {
+        get => DataResolver::lazyReadOf($this->contentsEditor(...));
+    }
+
+    /**
+     * What the page draws in place of its text, such as a list, or around it when it has both; none for a page that is
+     * only read.
      *
      * @var ClosureLazy|Option<PageComponentData>
      */
@@ -184,7 +207,54 @@ abstract class ReadingPageLayout extends PageObject implements Screen
     }
 
     /**
-     * What the page draws in place of a text; none by default.
+     * What stands in the bar above the page; none by default.
+     *
+     * @return Option<PageComponentData>
+     */
+    protected function bar(): Option
+    {
+        return new None();
+    }
+
+    /**
+     * What changes the contents in their place; none by default.
+     *
+     * @return Option<PageComponentData>
+     */
+    protected function contentsEditor(): Option
+    {
+        return new None();
+    }
+
+    /**
+     * The event groups that change what is read and its contents; none by default.
+     *
+     * @return list<class-string>
+     */
+    protected function readingSignals(): array
+    {
+        return [];
+    }
+
+    /**
+     * The value, read again after each event that changes it; one nothing changes comes with the page alone.
+     *
+     * @template TValue
+     *
+     * @param  Closure(): TValue  $read
+     * @return LiveProp|ClosureLazy
+     */
+    private function followed(Closure $read): LiveProp|ClosureLazy
+    {
+        if ($this->readingSignals() === []) {
+            return DataResolver::lazyReadOf($read);
+        }
+
+        return DataResolver::liveReadOf($read, $this->readingSignals());
+    }
+
+    /**
+     * What the page draws in place of its text or around it; none by default.
      *
      * @return Option<PageComponentData>
      */

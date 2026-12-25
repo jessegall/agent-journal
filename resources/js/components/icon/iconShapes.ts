@@ -113,6 +113,7 @@ export const SHAPES = {
     warning: '<path d="M8 2.6 14 13H2zM8 6.6v3.2M8 11.6v.1" stroke-linejoin="round"/>',
     alert: '<circle cx="8" cy="8" r="5.75"/><path d="M8 4.8v3.8M8 11v.1"/>',
     book: '<path d="M8 4.3C6.8 3.4 5 3.1 2.5 3.3v9.2c2.5-.2 4.3.1 5.5 1 1.2-.9 3-1.2 5.5-1V3.3C11 3.1 9.2 3.4 8 4.3Z"/><path d="M8 4.3v9.2"/>',
+    books: '<path d="M3 3v10M6 3v10M9.2 3.2l3.6 9.6"/>',
     lock: '<rect x="3.5" y="7" width="9" height="6.5" rx="1.2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/>',
     toolbox: '<rect x="2" y="5" width="12" height="8.5" rx="1.5"/><path d="M5.5 5V3.5h5V5M2 8.5h12"/>',
     layers: '<path d="M8 2 14 5 8 8 2 5z"/><path d="M2 8l6 3 6-3M2 11l6 3 6-3"/>',

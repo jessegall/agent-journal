@@ -75,14 +75,21 @@ final class BookPageTest extends EngineTestCase
         $this->actor();
 
         $page = $this->page($this->book(), 'Bookings', 'Slots', 'It **fits**, or it does not fit.');
-        $comment = ['record' => "book_page:{$page->id}", 'text' => 'Which day?'];
+        $comment = [
+            'record' => "book_page:{$page->id}",
+            'text' => 'Which day?',
+        ];
 
-        JournalServer::tool(CreateCommentTool::class, [...$comment, 'quote' => 'It fits'])->assertHasNoErrors();
+        JournalServer::tool(CreateCommentTool::class, [
+            ...$comment,
+            'quote' => 'It fits',
+        ])->assertHasNoErrors();
         JournalServer::tool(CreateCommentTool::class, $comment)->assertHasNoErrors();
 
-        JournalServer::tool(CreateCommentTool::class, [...$comment, 'quote' => 'fit'])->assertHasErrors([
-            __('comments.refused.quoted_more_than_once', ['count' => 2]),
-        ]);
+        JournalServer::tool(CreateCommentTool::class, [
+            ...$comment,
+            'quote' => 'fit',
+        ])->assertHasErrors([__('comments.refused.quoted_more_than_once', ['count' => 2])]);
 
         $this->assertDatabaseCount('comments', 2);
     }
@@ -92,7 +99,10 @@ final class BookPageTest extends EngineTestCase
      */
     private function share(Actor $owner, Actor $reader, string $record): TestResponse
     {
-        $arguments = ['record' => $record, 'with' => $reader->actorId()];
+        $arguments = [
+            'record' => $record,
+            'with' => $reader->actorId(),
+        ];
 
         return $this->asActor($owner, static fn () => JournalServer::tool(ShareRecordTool::class, $arguments));
     }

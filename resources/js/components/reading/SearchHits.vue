@@ -39,7 +39,7 @@ const hasGroups = computed(() => props.groups.length > 1);
             icon="search"
             :title="translate('core.frontend.reading.nothing_found')"
             :detail="`“${words.trim()}”`"
-            class="mt-18"
+            class="mt-18 max-w-none! min-[761px]:pt-11"
         >
             <StateButton @click="emit('clear')">{{ translate("core.frontend.reading.clear") }}</StateButton>
         </ReadingState>

@@ -27,6 +27,9 @@ final class UpdateBookPageToolTest extends EngineTestCase
             'status' => 'writing',
         ])->assertHasNoErrors()->assertSee('"status":"writing"')->assertDontSee('A customer');
 
-        $this->assertDatabaseHas('book_pages', ['id' => $page->id, 'body' => 'A customer names']);
+        $this->assertDatabaseHas('book_pages', [
+            'id' => $page->id,
+            'body' => 'A customer names',
+        ]);
     }
 }

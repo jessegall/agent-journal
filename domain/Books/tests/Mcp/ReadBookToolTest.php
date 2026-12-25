@@ -23,7 +23,12 @@ final class ReadBookToolTest extends EngineTestCase
         $page = $this->page($book, 'Bookings', 'Slots', "A customer names a day. More.\n\n## Minutes");
 
         JournalServer::tool(ReadBookTool::class, ['book' => $book->id])
-            ->assertSee(['"title":"Bookings"', "\"id\":\"{$page->id}\"", '"line":"A customer names a day"', '"status":"written"'])
+            ->assertSee([
+                '"title":"Bookings"',
+                "\"id\":\"{$page->id}\"",
+                '"line":"A customer names a day."',
+                '"status":"written"',
+            ])
             ->assertDontSee('Minutes');
     }
 }

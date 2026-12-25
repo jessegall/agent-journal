@@ -4,15 +4,33 @@ declare(strict_types=1);
 
 namespace Domain\Books\Http\Support;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\OutlineEntryData;
 use App\Http\Data\Reading\ReadingArticleData;
 use App\Http\Data\Reading\ReadingChapterData;
 use App\Http\Data\Reading\ReadingContentsData;
 use App\Http\Data\Reading\ReadingLinkData;
+use App\Http\Data\Reading\ReadingMark;
 use App\Http\Support\ReadingText;
+use Domain\Books\Commands\MarkBookPageRead\MarkBookPageReadCommand;
+use Domain\Books\Commands\PutBackBookPage\PutBackBookPageCommand;
+use Domain\Books\Contracts\AskSource;
+use Domain\Books\Data\AskData;
+use Domain\Books\Data\BookCoverChapterData;
+use Domain\Books\Data\BookCoverPageData;
+use Domain\Books\Data\BookPageDeletionData;
+use Domain\Books\Data\BookPageStateData;
+use Domain\Books\Data\BookProgressData;
+use Domain\Books\Enums\BookPagePanel;
 use Domain\Books\Models\Book;
 use Domain\Books\Models\BookChapter;
 use Domain\Books\Models\BookPage;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -21,24 +39,157 @@ use Illuminate\Support\Collection;
 final readonly class BookReader
 {
     /**
+     * How many pages are shown that stand close to a deleted one.
+     */
+    private const int NEAR_PAGES = 3;
+
+    public function __construct(
+        private BookFactsReader $facts,
+        private BookNewsReader $news,
+        private Journal $journal,
+        private ActorNameReader $names,
+    ) {}
+
+    /**
+     * Whom the viewer can ask about the book; none without a chat with its writer.
+     *
+     * @param  Book  $book
+     * @return Option<AskData>
+     */
+    public function askAbout(Book $book): Option
+    {
+        $sources = $this->journal->extensions()->implementing(AskSource::class)->make();
+
+        foreach ($sources as $source) {
+            return $source->askAbout($book);
+        }
+
+        return new None();
+    }
+
+    /**
+     * The chapters on the cover of the book, each page with what is new on it.
+     *
+     * @param  Book  $book
+     * @return list<BookCoverChapterData>
+     */
+    public function coverOf(Book $book): array
+    {
+        $news = $this->news->newsIn($book);
+
+        return $book->allChaptersWithPages()->toBase()
+            ->map(static fn (BookChapter $chapter): BookCoverChapterData => BookCoverChapterData::ofChapter($chapter, $news))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The chapters beside the cover of a long book; none for one whose cover shows them at a glance.
+     *
+     * @param  Book  $book
+     * @return list<OutlineEntryData>
+     */
+    public function outlineOf(Book $book): array
+    {
+        if (! ReadingContentsData::isLong(count(self::pagesOf($book)))) {
+            return [];
+        }
+
+        return $book->allChaptersWithPages()->toBase()
+            ->map(static fn (BookChapter $chapter): OutlineEntryData => new OutlineEntryData(1, $chapter->title, $chapter->id))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Where the viewer was in the book, and what is new in it.
+     */
+    public function progressIn(Book $book): BookProgressData
+    {
+        $newPages = $this->newPagesOf($book);
+        $address = static fn (BookPage $page): string => $page->address();
+
+        return BookProgressData::from([
+            'lastReadHref' => $this->news->lastReadIn($book)->map($address),
+            'newCount' => count($newPages),
+            'firstNewHref' => Option::fromArraysValue($newPages, 0)->map($address),
+        ]);
+    }
+
+    /**
+     * The pages of the book with something new for its viewer, in the order they are read.
+     *
+     * @param  Book  $book
+     * @return list<BookPage>
+     */
+    private function newPagesOf(Book $book): array
+    {
+        $news = $this->news->newsIn($book);
+        $hasNews = static fn (BookPage $page): bool => array_key_exists($page->id, $news);
+
+        return array_values(array_filter(self::pagesOf($book), $hasNews));
+    }
+
+    /**
+     * Where the next page with something new is, after this one and then from the start; none when no other page has any.
+     *
+     * @param  BookPage  $page
+     * @return Option<string>
+     */
+    private function nextNewAfter(BookPage $page): Option
+    {
+        $pages = self::pagesOf($page->book);
+        $at = (int) array_search($page->id, array_column($pages, 'id'), true);
+        $news = $this->news->newsIn($page->book);
+
+        foreach ([...array_slice($pages, $at + 1), ...array_slice($pages, 0, $at)] as $other) {
+            if (array_key_exists($other->id, $news)) {
+                return new Some($other->address());
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * How far the page is, who writes its book and what is open with it.
+     *
+     * @param  BookPage  $page
+     * @param  Option<BookPagePanel>  $panel
+     * @return BookPageStateData
+     */
+    public function stateOf(BookPage $page, Option $panel): BookPageStateData
+    {
+        $values = [$page->book_id, $page->id];
+        $facts = $this->facts->factsOfOne($page->book);
+
+        return BookPageStateData::from([
+            'status' => $page->status,
+            'writer' => $facts->writer,
+            'menu' => $facts->menu,
+            'bookTitle' => $page->book->title,
+            'bookHref' => $page->book->address(),
+            'panel' => $panel,
+            'deletion' => $this->deletionOf($page),
+            'ask' => $this->askAbout($page->book),
+            'news' => Option::fromArraysValue($this->news->newsIn($page->book), $page->id),
+            'nextNewHref' => $this->nextNewAfter($page),
+            'readHref' => ReaderActionAddress::of(MarkBookPageReadCommand::class, $page->id, ReaderActionAddress::QUIET),
+            'href' => $page->address(),
+            'commentsHref' => route('books.pages.comments', $values),
+            'historyHref' => route('books.pages.history', $values),
+            'editHref' => route('books.pages.edit', $values),
+        ]);
+    }
+
+    /**
      * The chapters of the book with their pages; a chapter whose only page has its own title is that page.
      */
     public function contentsOf(Book $book): ReadingContentsData
     {
-        $chapters = array_map(self::entryOf(...), $book->allChaptersWithPages()->values()->all());
+        $chapters = array_map($this->entryOf(...), $book->allChaptersWithPages()->values()->all());
 
         return ReadingContentsData::ofChapters($chapters);
-    }
-
-    /**
-     * The front of the book: its title and what it is about.
-     */
-    public function frontOf(Book $book): ReadingArticleData
-    {
-        return ReadingArticleData::from([
-            'title' => $book->title,
-            'summary' => $book->summary->map(e(...)),
-        ]);
     }
 
     /**
@@ -48,17 +199,57 @@ final readonly class BookReader
     {
         $text = ReadingText::of($page->writtenBody(), static fn (string $address): string => $address);
         $pages = self::pagesOf($book);
-        $at = (int) array_search($page->id, array_column($pages, 'id'), true);
+        $at = self::placeOf($page, $pages);
+        $next = $page->deleted_at->isDefined() ? $at : $at + 1;
 
         return ReadingArticleData::from([
             'title' => $page->title,
             'blocks' => $text->blocks,
             'outline' => $text->outline,
-            'chapter' => $page->chapter->title,
+            'chapter' => count($pages) === 1 ? $this->facts->projectNameOf($book) : $page->chapter->title,
             'summary' => $text->summary,
             'previous' => self::linkAt($pages, $at - 1),
-            'next' => self::linkAt($pages, $at + 1),
+            'next' => self::linkAt($pages, $next),
         ]);
+    }
+
+    /**
+     * Who deleted the page and what stands close to where it was; none for a page that stands in its book.
+     *
+     * @param  BookPage  $page
+     * @return Option<BookPageDeletionData>
+     */
+    private function deletionOf(BookPage $page): Option
+    {
+        return $page->deleted_at->map(function (string $deletedAt) use ($page): BookPageDeletionData {
+            $pages = self::pagesOf($page->book);
+            $near = array_slice($pages, max(0, self::placeOf($page, $pages) - 1), self::NEAR_PAGES);
+
+            return BookPageDeletionData::from([
+                'name' => $page->deleter_id->map($this->names->nameOf(...))->getOrElse(__('books.writer.gone')),
+                'time' => Carbon::parse($deletedAt)->toIso8601String(),
+                'putBackHref' => ReaderActionAddress::of(PutBackBookPageCommand::class, $page->book_id, [
+                    'page' => $page->id,
+                    ...ReaderActionAddress::QUIET,
+                ]),
+                'nearPages' => array_map(BookCoverPageData::ofPage(...), $near),
+            ]);
+        });
+    }
+
+    /**
+     * How many of the pages are read before the page, which is not among them when it is deleted.
+     *
+     * @param  BookPage  $page
+     * @param  list<BookPage>  $pages
+     * @return int
+     */
+    private static function placeOf(BookPage $page, array $pages): int
+    {
+        $place = static fn (BookPage $one): array => [$one->chapter->position, $one->position, $one->id];
+        $before = array_filter($pages, static fn (BookPage $other): bool => $place($other) < $place($page));
+
+        return count($before);
     }
 
     /**
@@ -78,19 +269,56 @@ final readonly class BookReader
     /**
      * The chapter in the contents.
      */
-    private static function entryOf(BookChapter $chapter): ReadingChapterData
+    private function entryOf(BookChapter $chapter): ReadingChapterData
     {
         foreach ($chapter->onlyPageOfItsName() as $page) {
             return ReadingChapterData::from([
                 'label' => $chapter->title,
                 'href' => $page->address(),
+                'mark' => $this->markOf($page),
             ]);
         }
 
+        $pages = $chapter->pagesInOrder->map($this->entryOfPage(...))->all();
+
         return ReadingChapterData::from([
             'label' => $chapter->title,
-            'pages' => $chapter->pagesInOrder->map(self::linkTo(...))->all(),
+            'pages' => $pages,
+            'isOpen' => array_any($pages, self::isChanging(...)),
         ]);
+    }
+
+    /**
+     * Whether the page is being written or new to its viewer, so its chapter stands open.
+     */
+    private static function isChanging(ReadingLinkData $page): bool
+    {
+        return $page->mark->filterNot(static fn (ReadingMark $mark): bool => $mark === ReadingMark::Planned)->isDefined();
+    }
+
+    /**
+     * The page in the contents, with its mark.
+     */
+    private function entryOfPage(BookPage $page): ReadingLinkData
+    {
+        return ReadingLinkData::from([
+            'label' => $page->title,
+            'href' => $page->address(),
+            'mark' => $this->markOf($page),
+        ]);
+    }
+
+    /**
+     * That the page is still to come or being written, or else that something on it is new to its viewer.
+     *
+     * @param  BookPage  $page
+     * @return Option<ReadingMark>
+     */
+    private function markOf(BookPage $page): Option
+    {
+        $hasNews = array_key_exists($page->id, $this->news->newsIn($page->book));
+
+        return $page->status->mark()->orElse(Option::when($hasNews, ReadingMark::New));
     }
 
     /**

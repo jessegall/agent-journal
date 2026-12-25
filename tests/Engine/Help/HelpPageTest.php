@@ -6,7 +6,7 @@ namespace Tests\Engine\Help;
 
 use App\Engine\Help\HelpFrontMatter;
 use App\Engine\Help\HelpPage;
-use App\Engine\Help\HelpSection;
+use App\Engine\Texts\TextSection;
 use App\Engine\Options\Some;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\EngineTest;
@@ -38,7 +38,7 @@ final class HelpPageTest extends EngineTestCase
 
         $this->assertSame(
             ['', 'First', 'Second'],
-            array_map(static fn (HelpSection $section): string => $section->heading->getOrElse(''), $sections),
+            array_map(static fn (TextSection $section): string => $section->heading->getOrElse(''), $sections),
         );
 
         $this->assertStringContainsString('## no heading', $sections[1]->text);
@@ -48,7 +48,7 @@ final class HelpPageTest extends EngineTestCase
     {
         $line = 'Read [the guide](guide.md).';
         $text = "> [!NOTE]\n> {$line}\n\n```sh\nnpm test\n```\n\n<details>\n<summary>More</summary>\nEnd.";
-        $section = new HelpSection(1, $text, new Some('First'));
+        $section = new TextSection(1, $text, new Some('First'));
 
         $this->assertStringContainsString(str_replace(['[', '](guide.md)'], '', $line), $section->prose());
         $this->assertStringContainsString('More', $section->prose());

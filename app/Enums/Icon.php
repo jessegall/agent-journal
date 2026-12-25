@@ -44,6 +44,7 @@ enum Icon: string
     case Unassigned = 'unassigned';
     case IdCard = 'id-card';
     case Book = 'book';
+    case Books = 'books';
     case Project = 'folder';
     case Github = 'github';
     case Laptop = 'laptop';

@@ -8,24 +8,40 @@ use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
+use App\Enums\Icon;
 use Domain\Books\Commands\CreateBook\CreateBookCommand;
 use Domain\Books\Commands\CreateBookChapter\CreateBookChapterCommand;
 use Domain\Books\Commands\CreateBookPage\CreateBookPageCommand;
 use Domain\Books\Commands\DeleteBook\DeleteBookCommand;
 use Domain\Books\Commands\DeleteBookChapter\DeleteBookChapterCommand;
 use Domain\Books\Commands\DeleteBookPage\DeleteBookPageCommand;
+use Domain\Books\Commands\MarkBookPageRead\MarkBookPageReadCommand;
 use Domain\Books\Commands\MoveBookChapter\MoveBookChapterCommand;
 use Domain\Books\Commands\MoveBookPage\MoveBookPageCommand;
 use Domain\Books\Commands\MoveBooksOfProject\MoveBooksOfProjectCommand;
+use Domain\Books\Commands\PutBackBookChapter\PutBackBookChapterCommand;
+use Domain\Books\Commands\PutBackBookPage\PutBackBookPageCommand;
 use Domain\Books\Commands\ReadBook\ReadBookCommand;
 use Domain\Books\Commands\ReadBookPage\ReadBookPageCommand;
 use Domain\Books\Commands\RestoreBookPage\RestoreBookPageCommand;
 use Domain\Books\Commands\UpdateBook\UpdateBookCommand;
 use Domain\Books\Commands\UpdateBookChapter\UpdateBookChapterCommand;
 use Domain\Books\Commands\UpdateBookPage\UpdateBookPageCommand;
+use Domain\Books\Http\BookCard;
+use Domain\Books\Http\ChatAskSource;
+use Domain\Books\Http\PageAskOffer;
+use Domain\Books\Http\Pages\BookNewPage;
+use Domain\Books\Http\Pages\BookPageCommentsPage;
+use Domain\Books\Http\Pages\BookPageEditPage;
+use Domain\Books\Http\Pages\BookPageHistoryPage;
+use Domain\Books\Http\Pages\BookPageRevisionPage;
 use Domain\Books\Http\Pages\BookPageShowPage;
 use Domain\Books\Http\Pages\BookShowPage;
+use Domain\Books\Http\Pages\BooksIndexPage;
 use Domain\Books\Listeners\JoinBooksOfLinkedProject;
+use Domain\Books\Marks\CreatedBookMark;
 use Domain\Books\Mcp\Tools\CreateBookChapterTool;
 use Domain\Books\Mcp\Tools\CreateBookPageTool;
 use Domain\Books\Mcp\Tools\CreateBookTool;
@@ -42,6 +58,7 @@ use Domain\Books\Mcp\Tools\UpdateBookPageTool;
 use Domain\Books\Mcp\Tools\UpdateBookTool;
 use Domain\Books\Models\Book;
 use Domain\Books\Models\BookPage;
+use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -67,12 +84,15 @@ use Override;
         UpdateBookChapterCommand::class,
         MoveBookChapterCommand::class,
         DeleteBookChapterCommand::class,
+        PutBackBookChapterCommand::class,
         CreateBookPageCommand::class,
         UpdateBookPageCommand::class,
         ReadBookPageCommand::class,
         RestoreBookPageCommand::class,
+        MarkBookPageReadCommand::class,
         MoveBookPageCommand::class,
         DeleteBookPageCommand::class,
+        PutBackBookPageCommand::class,
     ],
     tools: [
         IndexBooksTool::class,
@@ -90,7 +110,22 @@ use Override;
         MoveBookPageTool::class,
         DeleteBookPageTool::class,
     ],
-    pages: [BookShowPage::class, BookPageShowPage::class],
+    extensions: [
+        BookCard::class,
+        CreatedBookMark::class,
+        ChatAskSource::class,
+        PageAskOffer::class,
+    ],
+    pages: [
+        BooksIndexPage::class,
+        BookNewPage::class,
+        BookShowPage::class,
+        BookPageShowPage::class,
+        BookPageCommentsPage::class,
+        BookPageHistoryPage::class,
+        BookPageRevisionPage::class,
+        BookPageEditPage::class,
+    ],
 )]
 final readonly class BooksDomain implements Domain
 {
@@ -111,7 +146,7 @@ final readonly class BooksDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class, InboxesDomain::class, ProjectsDomain::class],
-            optional: [CommentsDomain::class],
+            optional: [ChatDomain::class, CommentsDomain::class],
         );
     }
 
@@ -142,6 +177,14 @@ final readonly class BooksDomain implements Domain
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::none();
+        return Navigation::of(
+            new NavigationItem(
+                'books.index',
+                __('books.domain.title'),
+                Icon::Books,
+                section: NavigationSection::Knowledge,
+                position: 22,
+            ),
+        );
     }
 }

@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Books\Tests\Pages;
 
+use Domain\Books\Commands\DeleteBookPage\DeleteBookPageCommand;
+use Domain\Books\Commands\UpdateBookPage\UpdateBookPageCommand;
+use Domain\Books\Data\UpdateBookPageData;
+use Domain\Books\Enums\BookPageStatus;
 use Domain\Books\Http\Pages\BookPageShowPage;
+use Domain\Books\Models\BookPage;
 use Domain\Books\Tests\Support\SeedsBooks;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
@@ -32,6 +37,18 @@ final class BookPageShowPageTest extends EngineTestCase
             ->where('article.next.href', $next->address()));
     }
 
+    public function test_the_only_page_of_a_book_stands_under_its_project(): void
+    {
+        $this->actor();
+
+        $page = $this->page($this->book(['Bookings']), 'Bookings', 'Slots');
+
+        $this->get($page->address())->assertInertia(static fn (AssertableInertia $shown) => $shown
+            ->where('article.title', 'Slots')
+            ->where('article.chapter', null)
+            ->etc());
+    }
+
     public function test_a_page_of_another_book_is_not_found(): void
     {
         $this->actor();
@@ -41,5 +58,84 @@ final class BookPageShowPageTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->get(route('books.pages.show', [$this->book()->id, $page->id]))->assertNotFound();
+    }
+
+    public function test_a_search_finds_a_heading_under_its_page_and_a_page_by_its_words(): void
+    {
+        $this->actor();
+
+        $book = $this->book();
+        $page = $this->page($book, 'Bookings', 'Slots', "It fits, or not.\n\n## Parts first\n\nThey are here.");
+
+        $this->page($book, 'Workbench', 'Board', 'A part is missing.');
+
+        $this->get("{$page->address()}?words=part")->assertInertia(static fn (AssertableInertia $shown) => $shown
+            ->missing('hitGroups')
+            ->reloadOnly('hitGroups', static fn (AssertableInertia $found) => $found
+                ->has('hitGroups', 1)
+                ->has('hitGroups.0.hits', 2)
+                ->where('hitGroups.0.hits.0.title', 'Parts first')
+                ->where('hitGroups.0.hits.0.owner', 'Slots')
+                ->where('hitGroups.0.hits.0.href', "{$page->address()}#heading-parts-first")
+                ->where('hitGroups.0.hits.1.title', 'Board')
+                ->where('hitGroups.0.hits.1.owner', null)));
+    }
+
+    public function test_a_page_says_how_far_it_is_and_what_can_be_opened_with_it(): void
+    {
+        $this->actor();
+
+        $book = $this->book();
+        $page = $this->page($book, 'Bookings', 'Slots');
+
+        $this->dispatch(new UpdateBookPageCommand($page->id, UpdateBookPageData::new(status: BookPageStatus::Writing)));
+
+        $this->get($page->address())->assertInertia(static fn (AssertableInertia $shown) => $shown
+            ->where('pageState.status', 'writing')
+            ->where('pageState.panel', null)
+            ->where('pageState.historyHref', "{$page->address()}/history")
+            ->where('contents.chapters.0.pages.0.mark', 'writing')
+            ->where('contents.chapters.0.isOpen', true)
+            ->where('contents.chapters.1.isOpen', false)
+            ->etc());
+    }
+
+    public function test_the_contents_come_with_where_each_change_goes_once_somebody_changes_them(): void
+    {
+        $this->actor();
+
+        $book = $this->book(['Bookings']);
+        $page = $this->page($book, 'Bookings', 'Slots');
+        $shown = $this->get($page->address());
+
+        $shown->assertInertia(static fn (AssertableInertia $opened) => $opened
+            ->missing('editedContents')
+            ->reloadOnly('editedContents', static fn (AssertableInertia $read) => $read
+                ->where('editedContents.chapters.0.title', 'Bookings')
+                ->where('editedContents.chapters.0.pages.0.id', $page->id)
+                ->has('editedContents.addChapterHref')));
+    }
+
+    public function test_a_deleted_page_says_who_deleted_it_and_what_stands_close_to_it(): void
+    {
+        $actor = $this->actor();
+
+        $book = $this->book(['Bookings']);
+
+        [$first, $gone, $last] = array_map(
+            fn (string $title): BookPage => $this->page($book, 'Bookings', $title),
+            ['Slots', 'Repairs', 'Changes'],
+        );
+
+        $this->dispatch(new DeleteBookPageCommand($gone->id));
+
+        $this->get($gone->address())->assertInertia(static fn (AssertableInertia $shown) => $shown
+            ->where('pageState.deletion.name', $actor->name())
+            ->where('pageState.deletion.nearPages.0.href', $first->address())
+            ->where('pageState.deletion.nearPages.1.href', $last->address())
+            ->has('contents.chapters.0.pages', 2)
+            ->where('article.previous.href', $first->address())
+            ->where('article.next.href', $last->address())
+            ->etc());
     }
 }

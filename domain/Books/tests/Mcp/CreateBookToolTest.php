@@ -45,7 +45,11 @@ final class CreateBookToolTest extends EngineTestCase
     {
         $this->actor();
 
-        JournalServer::tool(CreateBookTool::class, ['title' => 'Manual', 'summary' => 'All of it.', 'chapters' => ['One']]);
+        JournalServer::tool(CreateBookTool::class, [
+            'title' => 'Manual',
+            'summary' => 'All of it.',
+            'chapters' => ['One'],
+        ]);
 
         $book = Book::query()->sole();
         $chapterId = $this->chapterId($book, 'One');
@@ -60,7 +64,7 @@ final class CreateBookToolTest extends EngineTestCase
         }
 
         JournalServer::tool(ReadBookTool::class, ['book' => $book->id])
-            ->assertSee(['"title":"Page 1"', '"title":"Page 20"', '"line":"Opening of 20"'])
+            ->assertSee(['"title":"Page 1"', '"title":"Page 20"', '"line":"Opening of 20."'])
             ->assertDontSee('Then the rest');
     }
 }

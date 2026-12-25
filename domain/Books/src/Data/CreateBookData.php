@@ -7,6 +7,7 @@ namespace Domain\Books\Data;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use App\Engine\Domains\Attributes\ChildValue;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Books\Enums\BookType;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -22,6 +23,7 @@ final class CreateBookData extends CommandData
      * @param  Option<string>  $project  the project it is about; none for the one its writer works in, if any
      * @param  BookType  $type
      * @param  list<string>  $chapters  the titles of its chapters in their order; empty for those of its type
+     * @param  Option<string>  $writer  the id of who writes it; none for whoever makes it
      */
     public function __construct(
         #[Trimmed]
@@ -36,6 +38,9 @@ final class CreateBookData extends CommandData
         #[Max(100)]
         #[ChildValue]
         public readonly array $chapters = [],
+        #[Max(191)]
+        #[ChildValue]
+        public readonly Option $writer = new None(),
     ) {}
 
     /**
@@ -46,6 +51,7 @@ final class CreateBookData extends CommandData
      * @param  string|Option<string>|null  $project
      * @param  BookType  $type
      * @param  list<string>  $chapters
+     * @param  string|Option<string>|null  $writer
      * @return static
      */
     public static function new(
@@ -54,6 +60,7 @@ final class CreateBookData extends CommandData
         string|Option|null $project = null,
         BookType $type = BookType::Empty,
         array $chapters = [],
+        string|Option|null $writer = null,
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

@@ -31,10 +31,12 @@ use Domain\Books\Events\BookPageCreated;
 use Domain\Books\Events\BookPageDeleted;
 use Domain\Books\Events\BookPageEvent;
 use Domain\Books\Events\BookPageMoved;
+use Domain\Books\Events\BookPagePutBack;
 use Domain\Books\Events\BookPageRestored;
 use Domain\Books\Events\BookPageUpdated;
 use Domain\Books\Exceptions\BookRefused;
 use Domain\Books\Models\Concerns\Api\BookPageRelationApi;
+use Domain\Books\Models\Concerns\CanBePutBack;
 use Domain\Books\Models\Concerns\StandsInOrder;
 use Domain\Books\Resources\BookPageResource;
 use Domain\Comments\Attributes\TakesComments;
@@ -45,7 +47,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -62,21 +63,29 @@ use Override;
  * @property int $text_version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $deleted_at
+ * @property ClearableOption<string> $deleter_id
  * @property-read Book $book
  * @property-read BookChapter $chapter
+ * @property-read Collection<int, BookPageReading> $readings
+ * @property-read int|null $readings_count
  * @property-read Collection<int, BookPageRevision> $revisions
  * @property-read int|null $revisions_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> beingWritten()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> finished()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> lastFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> lastReadFirst(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withBodyStart()
+ * @method static \App\Engine\Domains\ModelQuery<static> withDeleted()
+ * @method static \App\Engine\Domains\ModelQuery<static> withReadingsOf(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutText()
  * @method static \App\Engine\Domains\ModelQuery<static> written()
  *
@@ -86,11 +95,12 @@ use Override;
 #[Searchable('title', 'body')]
 #[TextColumns('title', 'body')]
 #[TakesComments(isOnText: true)]
-#[ListedWithin(Book::class, 'book_id')]
 #[ReloadSignal(BookPageEvent::class)]
+#[ListedWithin(Book::class, 'book_id')]
 final class BookPage extends RootModel implements AddressedRecord, ReadableRecord, SearchableRecord, WrittenText
 {
     use BookPageRelationApi;
+    use CanBePutBack;
 
     /**
      * @use KeepsRevisions<BookPageRevision>
@@ -123,6 +133,8 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
         return [
             'body' => ClearableOption::class,
             'status' => BookPageStatus::class,
+            'deleted_at' => ClearableOption::class,
+            'deleter_id' => ClearableOption::class,
         ];
     }
 
@@ -210,7 +222,41 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     }
 
     /**
-     * {@inheritDoc}
+     * Keeps the text the actor read, so only what comes later is new to them.
+     */
+    public function markReadBy(Actor $actor): void
+    {
+        foreach ($this->findReadingOf($actor) as $reading) {
+            $reading->keepTextOf($this);
+
+            return;
+        }
+
+        $this->createReading($actor);
+    }
+
+    /**
+     * Takes the page out of its book, from where it can be put back.
+     */
+    public function takeOut(Actor $actor): void
+    {
+        $this->markDeleted($actor);
+
+        $this->raise(new BookPageDeleted($this->book_id, $this->id));
+    }
+
+    /**
+     * Puts the deleted page back in its chapter. Called only by its book.
+     */
+    public function putBack(): void
+    {
+        $this->clearDeletion();
+
+        $this->raise(new BookPagePutBack($this->book_id, $this->id));
+    }
+
+    /**
+     * Deletes the page for good, with its files.
      */
     #[Override]
     public function delete(): bool
@@ -235,13 +281,13 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     }
 
     /**
-     * The chapter the page stands in.
+     * The chapter the page stands in, also when that is deleted.
      *
      * @return BelongsTo<BookChapter, $this>
      */
     public function chapter(): BelongsTo
     {
-        return $this->belongsTo(BookChapter::class);
+        return $this->belongsTo(BookChapter::class)->withDeleted();
     }
 
     /**
@@ -252,6 +298,16 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     public function revisions(): HasMany
     {
         return $this->hasMany(BookPageRevision::class, 'page_id');
+    }
+
+    /**
+     * What each reader of the page saw of it last.
+     *
+     * @return HasMany<BookPageReading, $this>
+     */
+    public function readings(): HasMany
+    {
+        return $this->hasMany(BookPageReading::class, 'page_id');
     }
 
     // ----------[ Predicates ]----------
@@ -266,6 +322,17 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * What the actor saw of the page last; none for one they never opened.
+     *
+     * @param  Actor  $actor
+     * @return Option<BookPageReading>
+     */
+    private function findReadingOf(Actor $actor): Option
+    {
+        return Option::fromValue($this->readings()->forActor($actor)->first());
+    }
 
     /**
      * Who writes the book of the page.
@@ -367,7 +434,9 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     {
         $words = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5);
 
-        return Str::before($words, '. ');
+        $end = mb_strpos($words, '. ');
+
+        return $end === false ? $words : mb_substr($words, 0, $end + 1);
     }
 
     /**
@@ -399,6 +468,43 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     }
 
     /**
+     * Keeps the pages somebody is writing.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function beingWritten(Builder $query): void
+    {
+        $query->where('status', BookPageStatus::Writing);
+    }
+
+    /**
+     * Loads what the actor saw of each page last, and nothing of other readers.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withReadingsOf(Builder $query, Actor $actor): void
+    {
+        $query->with(['readings' => static fn (HasMany $readings): HasMany => $readings->forActor($actor)]);
+    }
+
+    /**
+     * Keeps the pages the actor read, the last read first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function lastReadFirst(Builder $query, Actor $actor): void
+    {
+        $query
+            ->join('book_page_readings', 'book_page_readings.page_id', '=', 'book_pages.id')
+            ->where('book_page_readings.actor_id', $actor->actorId())
+            ->orderByDesc('book_page_readings.updated_at')
+            ->select('book_pages.*');
+    }
+
+    /**
      * Gives the pages with only the start of their text, for a list of them.
      *
      * @param  Builder<self>  $query
@@ -407,7 +513,7 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     protected function withBodyStart(Builder $query): void
     {
         $query
-            ->select(['id', 'book_id', 'chapter_id', 'position', 'title', 'status', 'updated_at'])
+            ->select(['id', 'book_id', 'chapter_id', 'position', 'title', 'status', 'text_version', 'updated_at'])
             ->selectRaw('left(body, ?) as body', [self::BODY_START]);
     }
 }

@@ -18,7 +18,7 @@ use App\Http\Layouts\ListPageLayout;
 use Domain\Notes\Commands\CreateNote\CreateNoteCommand;
 use Domain\Notes\Http\NoteFieldBuilder;
 use Domain\Notes\Models\Note;
-use Domain\Notes\Support\NoteProjectFinder;
+use Domain\Projects\Contracts\ProjectFinder;
 use Domain\Projects\Contracts\ProjectRecords;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -43,8 +43,8 @@ abstract class NotesPageLayout extends ListPageLayout
      */
     private const string ALL = 'all';
 
-    #[Hidden, FromContainer(NoteProjectFinder::class)]
-    public NoteProjectFinder $projects;
+    #[Hidden, FromContainer(ProjectFinder::class)]
+    public ProjectFinder $projects;
 
     #[Hidden, FromContainer(NoteFieldBuilder::class)]
     public NoteFieldBuilder $fields;

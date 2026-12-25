@@ -28,6 +28,9 @@ final class MoveBookPageToolTest extends EngineTestCase
             'chapter' => $this->chapterId($book, 'Workbench'),
         ])->assertHasNoErrors();
 
-        $this->assertSame(['Bookings' => [], 'Workbench' => ['Board']], $this->contentsOf($book));
+        $this->assertSame([
+            'Bookings' => [],
+            'Workbench' => ['Board'],
+        ], $this->contentsOf($book));
     }
 }

@@ -23,6 +23,6 @@ final class DeleteBookPageToolTest extends EngineTestCase
 
         JournalServer::tool(DeleteBookPageTool::class, ['page' => $page->id])->assertHasNoErrors();
 
-        $this->assertDatabaseCount('book_pages', 0);
+        $this->assertSame([], $page->book->allPages()->all());
     }
 }

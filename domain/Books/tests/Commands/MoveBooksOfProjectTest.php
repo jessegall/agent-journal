@@ -28,8 +28,14 @@ final class MoveBooksOfProjectTest extends EngineTestCase
 
         $this->dispatch(new MoveBooksOfProjectCommand($left, $destination));
 
-        $this->assertDatabaseHas('books', ['id' => $moved, 'project_id' => $destination]);
-        $this->assertDatabaseHas('books', ['id' => $kept, 'project_id' => $other]);
+        $this->assertDatabaseHas('books', [
+            'id' => $moved,
+            'project_id' => $destination,
+        ]);
+        $this->assertDatabaseHas('books', [
+            'id' => $kept,
+            'project_id' => $other,
+        ]);
         $this->assertRaised(BookMoved::class);
     }
 

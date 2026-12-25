@@ -54,7 +54,7 @@ const emit = defineEmits<{
         </template>
         <template #component>
             <template v-if="mainComponent">
-                <PageComponent :named="mainComponent" v-bind="$attrs" />
+                <PageComponent :named="mainComponent" v-bind="{ ...$attrs, ...(article ? { article } : {}) }" />
             </template>
         </template>
     </SwitchCase>
