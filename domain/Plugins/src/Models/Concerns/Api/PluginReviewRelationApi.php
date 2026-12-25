@@ -12,7 +12,7 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait PluginReviewRelationApi
 {
-    use PluginReviewInboxApi;
     use PluginReviewRootApi;
     use PluginReviewRunApi;
+    use PluginReviewInboxApi;
 }
