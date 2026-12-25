@@ -40,7 +40,7 @@ enum UnusedFilesFilter: string implements ListFilter
             self::Lost => $query->scopes(['withFaults' => [[VolumeFault::NotCurrent, VolumeFault::AgentDeleted]]]),
             self::Remakeable => $query->scopes(['withFaults' => [[VolumeFault::LeftAfterWork]]]),
             self::Unrecognised => $query->scopes([
-                'withFaults' => [[VolumeFault::NotRecorded, VolumeFault::WrongLabels]],
+                'withFaults' => [[VolumeFault::NotRecorded, VolumeFault::WrongLabels, VolumeFault::OtherJournal]],
             ]),
         };
     }

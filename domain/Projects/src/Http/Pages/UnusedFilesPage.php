@@ -152,7 +152,7 @@ final class UnusedFilesPage extends ListPageLayout
     #[Override]
     protected function pendingAction(): Option
     {
-        if (! UnusedVolume::query()->withoutAgentFiles()->exists()) {
+        if (! UnusedVolume::query()->deletableTogether()->exists()) {
             return None::create();
         }
 

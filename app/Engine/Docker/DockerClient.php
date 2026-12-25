@@ -443,13 +443,31 @@ final readonly class DockerClient implements TemporaryFolderSource
      */
     public function listVolumes(string $installationId): array
     {
-        $label = VolumeLabel::Installation->value."={$installationId}";
+        return $this->volumesWithLabel(VolumeLabel::Installation->value."={$installationId}");
+    }
+
+    /**
+     * Every volume that carries the label of an installation, whichever that is.
+     *
+     * @return list<VolumeInspection>
+     */
+    public function listLabelledVolumes(): array
+    {
+        return $this->volumesWithLabel(VolumeLabel::Installation->value);
+    }
+
+    /**
+     * Every volume that carries the label.
+     *
+     * @param  string  $label
+     * @return list<VolumeInspection>
+     */
+    private function volumesWithLabel(string $label): array
+    {
         $filters = json_encode(['label' => [$label]], JSON_THROW_ON_ERROR);
         $listed = $this->endpoint()->get('volumes', ['filters' => $filters])->throw()->collect('Volumes');
 
-        $volumes = array_map(VolumeInspection::from(...), $listed->all());
-
-        return array_values($volumes);
+        return array_values(array_map(VolumeInspection::from(...), $listed->all()));
     }
 
     /**

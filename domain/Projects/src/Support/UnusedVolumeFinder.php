@@ -56,8 +56,26 @@ final readonly class UnusedVolumeFinder
         array_push($unused, ...$this->temporaryFilesOfDeletedAgents($volumes));
 
         array_push($unused, ...$this->unusedProjectVolumes($volumes, $scratchVolumes));
+        array_push($unused, ...$this->volumesOfOtherJournals());
 
         return $unused;
+    }
+
+    /**
+     * The volumes another journal made, which may still use them, or an earlier install of this one.
+     *
+     * @return list<UnusedVolumeData>
+     */
+    private function volumesOfOtherJournals(): array
+    {
+        return array_map(
+            static fn (VolumeInspection $volume): UnusedVolumeData => UnusedVolumeData::of(
+                $volume,
+                VolumeFault::OtherJournal,
+                None::create(),
+            ),
+            $this->docker->volumesOfOthers($this->installation->value()),
+        );
     }
 
     /**

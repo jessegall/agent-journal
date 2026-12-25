@@ -16,13 +16,13 @@ use Generator;
 final readonly class DeleteUnusedVolumesHandler extends CommandHandler
 {
     /**
-     * Forgets each unused volume but a deleted agent's files, and yields the removal of each from Docker.
+     * Forgets each unused volume that may be deleted with the others, and yields the removal of each from Docker.
      *
      * @return Generator<int, BusMessage>
      */
     public function handle(): Generator
     {
-        foreach (UnusedVolume::query()->withoutAgentFiles()->get() as $volume) {
+        foreach (UnusedVolume::query()->deletableTogether()->get() as $volume) {
             $volume->delete();
 
             foreach ($volume->inspection as $inspection) {

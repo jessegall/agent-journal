@@ -58,6 +58,7 @@ final class InspectInstallationStorageTest extends EngineTestCase
             $changed->location => VolumeFault::WrongLabels,
             $known->location => VolumeFault::LeftAfterWork,
             'journal-left' => VolumeFault::NotRecorded,
+            'journal-elsewhere' => VolumeFault::OtherJournal,
         ], $faults);
 
         $this->assertCount(4, $docker->volumes);

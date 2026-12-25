@@ -752,6 +752,7 @@ return [
     'volume_fault.label.left_after_work' => 'Finished work · Deleted automatically later',
     'volume_fault.label.not_current' => 'Unsaved work · Review on the project page before deleting',
     'volume_fault.label.not_recorded' => 'No project uses it',
+    'volume_fault.label.other_journal' => 'Made by another journal, or by an earlier install of this one',
     'volume_fault.label.other_labels' => 'Belongs to another project',
 
     // ----------[ Page ]----------

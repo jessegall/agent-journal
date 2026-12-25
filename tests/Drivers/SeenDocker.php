@@ -24,7 +24,6 @@ use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\MountType;
-use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\ExecOutput;
 use App\Engine\Options\Option;
@@ -395,10 +394,20 @@ final class SeenDocker implements DockerService
     #[Override]
     public function volumes(string $installationId): array
     {
-        $labels = [VolumeLabel::Installation->value => $installationId];
-        $isOfInstallation = static fn (VolumeInspection $volume): bool => $volume->hasLabels($labels);
+        $isOfInstallation = static fn (VolumeInspection $volume): bool => $volume->isOfInstallation($installationId);
 
         return array_values(array_filter($this->volumes, $isOfInstallation));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function volumesOfOthers(string $installationId): array
+    {
+        $isOfOther = static fn (VolumeInspection $volume): bool => ! $volume->isOfInstallation($installationId);
+
+        return array_values(array_filter($this->volumes, $isOfOther));
     }
 
     /**
