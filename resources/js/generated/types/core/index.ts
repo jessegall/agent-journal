@@ -32,6 +32,9 @@ readonly userIds: string[],
 readonly isLocal: boolean,
 };
 export type Action = 'read' | 'write' | 'edit' | 'delete' | 'network' | 'process_control' | 'elevate' | 'version_control' | 'package_install' | 'verification' | 'build';
+export type ActionChange = {
+readonly groups: string[],
+};
 export type ActorFrameResource = {
 readonly id: string,
 readonly actorId: string,
@@ -888,6 +891,7 @@ readonly filesHref: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly primaryAction: PageActionData | null,
 readonly placeholders: Record<string, string>,
+readonly recordNames: Record<string, RecordNameData>,
 readonly previousBody: string | null,
 };
 export type EditorVersionData = {
@@ -1044,7 +1048,7 @@ export type HealthFactData = {
 readonly label: string,
 readonly value: string,
 };
-export type HealthMeasure = 'rounds' | 'memory' | 'blocked' | 'queue' | 'failed-jobs' | 'left-commands' | 'processor' | 'second-journal' | 'pages' | 'agent-steps' | 'terminal-hooks' | 'terminal-requests' | 'command-wait';
+export type HealthMeasure = 'rounds' | 'memory' | 'blocked' | 'queue' | 'failed-jobs' | 'left-commands' | 'processor' | 'second-journal' | 'copies' | 'pages' | 'agent-steps' | 'terminal-hooks' | 'terminal-requests' | 'command-wait';
 export type HealthMeasureData = {
 readonly measure: HealthMeasure,
 readonly name: string,
@@ -2473,6 +2477,10 @@ hasTopBar: boolean,
 export type RecordFileChangesData = {
 readonly changes: FileChangeData[],
 readonly call: string | null,
+};
+export type RecordNameData = {
+readonly label: string,
+readonly href: string | null,
 };
 export type RecordReaderData = {
 readonly title: string,

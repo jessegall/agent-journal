@@ -379,6 +379,7 @@ readonly place: string,
 export type ChatAutomationReaderData = {
 readonly automations: ChatAutomationsData,
 readonly automation: ChatAutomationData,
+readonly shownText: string | null,
 readonly chat: string,
 readonly chatMark: DriverMarkData | null,
 readonly readerLabel: string,
