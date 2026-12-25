@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
+use App\Http\Attributes\DiffersPerPage;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
@@ -40,7 +41,7 @@ abstract class BookPageLayout extends BookReadingPageLayout
     /**
      * How far the page is and what is open with it, read again after each change of it.
      */
-    #[Computed]
+    #[Computed, DiffersPerPage]
     public LiveProp|BookPageStateData $pageState {
         get => DataResolver::liveReadAt(
             fn (): BookPageStateData => $this->reader->stateOf($this->request->record(), $this->panel()),
