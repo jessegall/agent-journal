@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Engine\SignIns\Data\SignInFormData;
+use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -21,6 +22,7 @@ final class TunnelServiceData extends JournalData
     /**
      * @param  string  $key
      * @param  string  $name
+     * @param  Icon  $icon
      * @param  string  $line  whose sign-in it has, or what it takes to have one
      * @param  bool  $isUsed  whether it is the one the journal uses, also while it is off
      * @param  bool  $isOpen  whether its tunnel is open or being opened
@@ -35,6 +37,7 @@ final class TunnelServiceData extends JournalData
     public function __construct(
         public readonly string $key,
         public readonly string $name,
+        public readonly Icon $icon,
         public readonly string $line,
         public readonly bool $isUsed,
         public readonly bool $isOpen,

@@ -48,7 +48,17 @@ const accountForm = {
 function service(key: string, changes: Partial<TunnelServiceData>): TunnelServiceData {
     const states = { isUsed: false, isOpen: false, canSignIn: false, use: null, form };
 
-    return { key, name: key, line: "", ...states, signedInAs: {}, question: null, warning: null, ...changes };
+    return {
+        key,
+        name: key,
+        icon: "tunler",
+        line: "",
+        ...states,
+        signedInAs: {},
+        question: null,
+        warning: null,
+        ...changes,
+    };
 }
 
 async function fillIn(view: ReturnType<typeof show>, answers: Record<string, string>): Promise<void> {
@@ -65,6 +75,7 @@ function show(services: TunnelServiceData[], needsSignIn = false) {
         address: { ...address, isWorking: !needsSignIn, needsSignIn, close: use, closeQuestion: null, open: null },
         services,
         uses: [],
+        offers: [],
     };
 
     return mount(defineComponent({ render: () => h(Tunnels, { tunnels }) }));

@@ -6,12 +6,14 @@ namespace Domain\JournalLinks\Http\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Enums\StateTone;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\JournalLinks\Data\SharedChatData;
 use Domain\JournalLinks\Enums\JournalLinkRole;
 use Domain\JournalLinks\Enums\JournalLinkStatus;
+use Domain\JournalLinks\Http\Dialogs\InviteJournalDialog;
 use Domain\JournalLinks\Models\JournalLink;
 
 /**
@@ -81,6 +83,10 @@ final readonly class SharedChatReader
             },
             'endedAt' => $link->ended_at,
             'endsAt' => $isHost && $state === 'offline' ? $link->quietEndAt() : new None(),
+            'again' => Option::when($hasEnded && $isHost, PageActionData::dialog(
+                __('journal-links.shared.again'),
+                DialogReferenceData::forRecord(InviteJournalDialog::class, $link->id),
+            )),
             'leave' => Option::when(! $hasEnded, PageActionData::post(
                 __('journal-links.leave.label'),
                 route('journal-links.leave', $link->id),

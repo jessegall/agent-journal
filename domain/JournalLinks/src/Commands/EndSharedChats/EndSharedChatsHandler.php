@@ -18,7 +18,7 @@ use Generator;
 final readonly class EndSharedChatsHandler extends CommandHandler
 {
     /**
-     * Ends the chats and withdraws the invites. A chat somebody here joined goes on, as it uses the address of the other.
+     * Ends the chats and withdraws the invites. A chat somebody here joined goes on, as it uses the other address.
      *
      * @return Generator<mixed, EndJournalLinkCommand|CancelJournalInviteCommand>
      */

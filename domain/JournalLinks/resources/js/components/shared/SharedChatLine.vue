@@ -48,6 +48,13 @@ const state = computed(() => [props.chat.state, moment.value].filter(Boolean).jo
         <span class="hidden @2xl/page:block">{{ chat.agents }}</span>
         <span class="col-start-1 text-field @2xl/page:hidden">{{ chat.invitedBy }} · {{ chat.agents }}</span>
         <StateBadge class="col-start-1 @2xl/page:col-start-auto" :label="state" :tone="chat.tone" is-quiet />
+        <template v-if="chat.again">
+            <PageActionButton
+                class="col-start-2 row-start-1 @2xl/page:col-start-auto @2xl/page:row-start-auto"
+                :action="chat.again"
+                data-invite-again
+            />
+        </template>
         <template v-if="chat.leave">
             <PageActionButton
                 class="col-start-2 row-start-1 @2xl/page:col-start-auto @2xl/page:row-start-auto"

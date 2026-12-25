@@ -7,6 +7,7 @@ namespace Domain\JournalLinks\Contracts;
 use App\Engine\Options\Option;
 use App\Engine\SignIns\Contracts\OutsideService;
 use App\Engine\SignIns\Dto\SignIn;
+use App\Enums\Icon;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Dto\TunnelRequest;
 use SensitiveParameter;
@@ -16,6 +17,11 @@ use SensitiveParameter;
  */
 interface Tunnel extends OutsideService
 {
+    /**
+     * What it is recognised by.
+     */
+    public function icon(): Icon;
+
     /**
      * What it takes to have an address there, in a few words.
      */

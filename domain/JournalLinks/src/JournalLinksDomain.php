@@ -33,6 +33,7 @@ use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Commands\SignInToTunnel\SignInToTunnelCommand;
 use Domain\JournalLinks\Commands\SignOutOfTunnel\SignOutOfTunnelCommand;
 use Domain\JournalLinks\Commands\StartJoining\StartJoiningCommand;
+use Domain\JournalLinks\Commands\SwitchTunnelService\SwitchTunnelServiceCommand;
 use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
 use Domain\JournalLinks\Http\Extensions\JournalChatConnection;
 use Domain\JournalLinks\Http\Extensions\SharedChatEntrySource;
@@ -40,6 +41,7 @@ use Domain\JournalLinks\Http\Menus\LeaveChatMenuExtension;
 use Domain\JournalLinks\Http\Pages\TunnelsPage;
 use Domain\JournalLinks\Http\Settings\SharedChatsBlock;
 use Domain\JournalLinks\Http\Settings\TunnelsSection;
+use Domain\JournalLinks\Http\Support\TunnelServiceSource;
 use Domain\JournalLinks\Jobs\ExchangeStarter;
 use Domain\JournalLinks\Jobs\QuietLinkSweeper;
 use Domain\JournalLinks\Jobs\TellOwnersOfClosedTunnel;
@@ -90,6 +92,7 @@ use Override;
         CloseTunnelCommand::class,
         SignInToTunnelCommand::class,
         SignOutOfTunnelCommand::class,
+        SwitchTunnelServiceCommand::class,
         EndSharedChatsCommand::class,
         RecordTunnelStateCommand::class,
         NoteOwnersToldCommand::class,
@@ -106,6 +109,7 @@ use Override;
         JournalChatConnection::class,
         LeaveChatMenuExtension::class,
         TunnelsSection::class,
+        TunnelServiceSource::class,
         SharedChatsBlock::class,
         TunnelKeeper::class,
         Tunler::class,

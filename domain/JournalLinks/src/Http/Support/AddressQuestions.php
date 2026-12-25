@@ -61,6 +61,34 @@ final readonly class AddressQuestions
     }
 
     /**
+     * Before the service is turned off.
+     *
+     * @param  AddressedChats  $chats
+     * @param  Tunnel  $service
+     * @return Option<AddressQuestionData>
+     */
+    public function switchingOff(AddressedChats $chats, Tunnel $service): Option
+    {
+        $title = __('journal-links.tunnels.question.service_off', ['service' => $service->name()]);
+
+        return self::closing($chats, $title, __('journal-links.tunnels.turn_off'));
+    }
+
+    /**
+     * Before somebody signs out of the service.
+     *
+     * @param  AddressedChats  $chats
+     * @param  Tunnel  $service
+     * @return Option<AddressQuestionData>
+     */
+    public function signingOut(AddressedChats $chats, Tunnel $service): Option
+    {
+        $title = __('journal-links.tunnels.question.sign_out', ['service' => $service->name()]);
+
+        return self::closing($chats, $title, __('journal-links.service.sign_out'));
+    }
+
+    /**
      * Before the address goes to a new one, which ends what uses it.
      *
      * @param  AddressedChats  $chats

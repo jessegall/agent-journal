@@ -29,6 +29,7 @@ final class SharedChatData extends JournalData
      * @param  Option<string>  $endedAt
      * @param  Option<string>  $endsAt  when it ends for good for want of a connection
      * @param  Option<PageActionData>  $leave  none once it ended
+     * @param  Option<PageActionData>  $again  invites to it anew once it ended, for the one who invited before
      */
     public function __construct(
         public readonly string $id,
@@ -42,5 +43,7 @@ final class SharedChatData extends JournalData
         public readonly Option $endsAt,
         #[WithCastAndTransformer(OptionCast::class, PageActionData::class)]
         public readonly Option $leave,
+        #[WithCastAndTransformer(OptionCast::class, PageActionData::class)]
+        public readonly Option $again,
     ) {}
 }

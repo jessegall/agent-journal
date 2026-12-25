@@ -14,7 +14,8 @@ use SensitiveParameter;
 use Symfony\Component\HttpFoundation;
 
 /**
- * Signs in at a Tunler server. Each request is sent once: after five wrong passwords it locks out everybody for a while.
+ * Signs in at a Tunler server. Each request is sent once: after five wrong passwords it locks out everybody for a
+ * while.
  */
 final readonly class TunlerServer
 {
@@ -57,8 +58,8 @@ final readonly class TunlerServer
     }
 
     /**
-     * Signs in and gives the secret the server made for this journal. An account nobody has yet is made with the password
-     * of the server.
+     * Signs in and gives the secret the server made for this journal. An account nobody has yet is made with the
+     * password of the server.
      *
      * @throws SignInRefused
      */

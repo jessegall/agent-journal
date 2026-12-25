@@ -33,7 +33,8 @@ final class TunlerTest extends EngineTestCase
         TunnelFault::NotReached,
     ])]
     #[TestWith([
-        '05:20:16 domain already has an active tunnel (domain already has an active tunnel (409 Conflict)); reconnecting in 1s',
+        '05:20:16 domain already has an active tunnel (domain already has an active tunnel (409 Conflict))'
+            .'; reconnecting in 1s',
         TunnelFault::InUse,
     ])]
     #[TestWith(['rejected by server: domain is owned by another user (403 Forbidden)', TunnelFault::NameTaken])]

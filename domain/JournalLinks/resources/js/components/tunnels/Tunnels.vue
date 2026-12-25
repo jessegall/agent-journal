@@ -3,6 +3,8 @@ import { computed, ref } from "vue";
 import type { TunnelsData } from "@generated/types/journallinks";
 import { translate } from "@shared/translate";
 import AddressUse from "./AddressUse.vue";
+import InviteNote from "./InviteNote.vue";
+import NoService from "./NoService.vue";
 import PublicAddress from "./PublicAddress.vue";
 import TunnelSection from "./TunnelSection.vue";
 import TunnelService from "./TunnelService.vue";
@@ -35,6 +37,7 @@ function signInAgain(): void {
 
 <template>
     <div class="flex flex-col gap-7.5 px-settings pt-5.5 pb-16" data-tunnels>
+        <InviteNote :is-ready="tunnels.address.isWorking" />
         <PublicAddress :address="tunnels.address" @sign-in="signInAgain" />
         <template v-if="tunnels.services.length > 0">
             <TunnelSection :title="translate('journal-links.frontend.tunnels.service')">
@@ -48,6 +51,11 @@ function signInAgain(): void {
                         />
                     </template>
                 </div>
+            </TunnelSection>
+        </template>
+        <template v-else-if="tunnels.offers.length > 0">
+            <TunnelSection :title="translate('journal-links.frontend.tunnels.service')">
+                <NoService :offers="tunnels.offers" />
             </TunnelSection>
         </template>
         <TunnelSection :title="translate('journal-links.frontend.tunnels.uses')">

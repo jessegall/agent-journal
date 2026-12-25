@@ -21,7 +21,8 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Psr\Log\LoggerInterface;
 
 /**
- * Ends a sign-in the tunnel no longer uses at its service, unless its key is used elsewhere too, and erases the key here.
+ * Ends a sign-in the tunnel no longer uses at its service, unless its key is used elsewhere too, and erases the key
+ * here.
  */
 final readonly class EndTunnelSignIn implements BusMessage, ShouldQueue
 {

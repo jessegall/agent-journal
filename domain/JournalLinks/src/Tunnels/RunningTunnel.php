@@ -48,7 +48,8 @@ final readonly class RunningTunnel
             return $newest;
         }
 
-        $fault = $newest->fault->orElse(Option::when($newest->state->is(TunnelStatus::Starting), TunnelFault::DidNotStart));
+        $didNotStart = Option::when($newest->state->is(TunnelStatus::Starting), TunnelFault::DidNotStart);
+        $fault = $newest->fault->orElse($didNotStart);
 
         return new TunnelReading(TunnelStatus::Stopped, $newest->address, $newest->isAddressKept, $fault);
     }

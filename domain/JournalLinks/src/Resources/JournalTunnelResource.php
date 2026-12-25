@@ -55,6 +55,7 @@ final class JournalTunnelResource extends JournalResource
         public readonly Option $keyReference,
         public readonly bool $isChosen,
         public readonly bool $isTurnedOn,
+        public readonly bool $isServiceOn,
         public readonly TunnelStatus $state,
         public readonly Option $address,
         public readonly bool $isAddressKept,

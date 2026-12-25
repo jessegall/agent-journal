@@ -15,6 +15,8 @@ use App\Engine\SignIns\Dto\SignInAnswers;
 use App\Engine\SignIns\Dto\SignInDetails;
 use App\Engine\SignIns\Enums\SignInFieldType;
 use App\Engine\SignIns\Exceptions\SignInRefused;
+use App\Enums\Icon;
+use Domain\JournalLinks\Contracts\IdleAccountEnder;
 use Domain\JournalLinks\Contracts\SignInEnder;
 use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Dto\TunlerLogin;
@@ -30,7 +32,7 @@ use SensitiveParameter;
  * Tunler, which leads a name on a server of the user's own to the door. The name stays with the account that took it
  * first, so the address is the same at each start.
  */
-final readonly class Tunler implements PastedKeyService, SignInEnder, Tunnel
+final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignInEnder, Tunnel
 {
     public const string SERVER = 'server';
 
@@ -57,6 +59,11 @@ final readonly class Tunler implements PastedKeyService, SignInEnder, Tunnel
      * What a user name may be at the server.
      */
     private const string USERNAME_FORM = '/^[a-z0-9]([a-z0-9._@+-]{0,62}[a-z0-9])?$/D';
+
+    /**
+     * After how many days a server deletes an account, unless whoever runs it chose otherwise.
+     */
+    private const int IDLE_DAYS = 30;
 
     private const string FILE = '/opt/sharing/bin/tunler';
 
@@ -100,6 +107,15 @@ final readonly class Tunler implements PastedKeyService, SignInEnder, Tunnel
     public function name(): string
     {
         return __('journal-links.tunler.name');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function icon(): Icon
+    {
+        return Icon::Tunler;
     }
 
     /**
@@ -172,6 +188,15 @@ final readonly class Tunler implements PastedKeyService, SignInEnder, Tunnel
     public function end(#[SensitiveParameter] SignIn $signIn): void
     {
         $this->servers->endSecret($signIn->details->server->get(), $signIn->key);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function idleDays(): int
+    {
+        return self::IDLE_DAYS;
     }
 
     /**

@@ -1,4 +1,4 @@
-import { StateTone, PageActionData, SignInDetails, SignInFormData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData, PagePanelData, BreadcrumbData } from '../core';
+import { StateTone, PageActionData, SignInDetails, Icon, SignInFormData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData, PagePanelData, BreadcrumbData } from '../core';
 import { Reaction, InboxResource } from '../inboxes';
 export type AcceptRequestData = {
 readonly code: string,
@@ -102,6 +102,7 @@ readonly address: string,
 readonly isPublic: boolean,
 readonly invites: JournalInviteItemData[],
 readonly settingsHref: string | null,
+readonly label: string,
 };
 export type InviteLink = {
 readonly host: string,
@@ -182,6 +183,7 @@ readonly name: string,
 readonly server: string | null,
 readonly isChosen: boolean,
 readonly isTurnedOn: boolean,
+readonly isServiceOn: boolean,
 readonly state: TunnelStatus,
 readonly address: string | null,
 readonly isAddressKept: boolean,
@@ -324,6 +326,7 @@ readonly tone: StateTone,
 readonly endedAt: string | null,
 readonly endsAt: string | null,
 readonly leave: PageActionData | null,
+readonly again: PageActionData | null,
 };
 export type SharedChatsData = {
 readonly isReachable: boolean,
@@ -340,6 +343,24 @@ readonly password: string,
 readonly masterPassword: string | null,
 };
 export type TunnelFault = 'not-reached' | 'in-use' | 'name-taken' | 'too-many' | 'too-old' | 'did-not-start' | 'key-lost';
+export type TunnelIntegrationData = {
+readonly service: TunnelServiceData,
+readonly isOn: boolean,
+readonly switch: PageActionData,
+readonly offQuestion: AddressQuestionData | null,
+readonly state: string,
+readonly tone: StateTone,
+readonly isSignedIn: boolean,
+readonly username: string | null,
+readonly server: string | null,
+readonly signedInAt: string | null,
+readonly signedInBy: string | null,
+readonly keptUntil: string | null,
+readonly signOut: PageActionData | null,
+readonly signOutQuestion: AddressQuestionData | null,
+readonly signOutNote: string,
+readonly tunnelsHref: string,
+};
 export type TunnelReading = {
 readonly state: TunnelStatus,
 readonly address: string | null,
@@ -354,6 +375,7 @@ readonly signIn: SignInDetails,
 export type TunnelServiceData = {
 readonly key: string,
 readonly name: string,
+readonly icon: Icon,
 readonly line: string,
 readonly isUsed: boolean,
 readonly isOpen: boolean,
@@ -364,11 +386,13 @@ readonly signedInAs: Record<string, string>,
 readonly question: AddressQuestionData | null,
 readonly warning: string | null,
 };
+export type TunnelServiceStatus = 'off' | 'signed-out' | 'signed-in' | 'needs-user' | 'starting' | 'in-use' | 'failed';
 export type TunnelStatus = 'starting' | 'open' | 'refused' | 'stopped';
 export type TunnelsData = {
 readonly address: PublicAddressData,
 readonly services: TunnelServiceData[],
 readonly uses: AddressUseData[],
+readonly offers: PageActionData[],
 };
 export type TunnelsPage = {
 tunnels: TunnelsData,

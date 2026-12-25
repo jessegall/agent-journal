@@ -11,6 +11,7 @@ use App\Engine\SignIns\Data\SignInFieldData;
 use App\Engine\SignIns\Dto\SignIn;
 use App\Engine\SignIns\Dto\SignInAnswers;
 use App\Engine\SignIns\Enums\SignInFieldType;
+use App\Enums\Icon;
 use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Dto\NgrokLogEntry;
 use Domain\JournalLinks\Dto\TunnelReading;
@@ -73,7 +74,8 @@ final readonly class Ngrok implements Tunnel
     /**
      * What it writes in its log when it lost its server or does not reach it.
      */
-    private const string LOST = '~^(session closed, starting reconnect loop|failed to reconnect session|heartbeat timeout, terminating session)$~D';
+    private const string LOST = '~^(session closed, starting reconnect loop|failed to reconnect session'
+        .'|heartbeat timeout, terminating session)$~D';
 
     /**
      * {@inheritDoc}
@@ -91,6 +93,15 @@ final readonly class Ngrok implements Tunnel
     public function name(): string
     {
         return __('journal-links.ngrok.name');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function icon(): Icon
+    {
+        return Icon::Ngrok;
     }
 
     /**

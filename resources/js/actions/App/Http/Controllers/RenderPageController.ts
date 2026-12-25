@@ -4460,6 +4460,64 @@ RenderPageControllercd5d4833a70af27fab980be503914f72.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/built-in/{service}'
+*/
+const RenderPageController4b8183ac0028dfd8db021a5d92676813 = (args: { service: string | number } | [service: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController4b8183ac0028dfd8db021a5d92676813.url(args, options),
+    method: 'get',
+})
+
+RenderPageController4b8183ac0028dfd8db021a5d92676813.definition = {
+    methods: ["get","head"],
+    url: '/integrations/built-in/{service}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/built-in/{service}'
+*/
+RenderPageController4b8183ac0028dfd8db021a5d92676813.url = (args: { service: string | number } | [service: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { service: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            service: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        service: args.service,
+    }
+
+    return RenderPageController4b8183ac0028dfd8db021a5d92676813.definition.url
+            .replace('{service}', parsedArgs.service.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/built-in/{service}'
+*/
+RenderPageController4b8183ac0028dfd8db021a5d92676813.get = (args: { service: string | number } | [service: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController4b8183ac0028dfd8db021a5d92676813.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/built-in/{service}'
+*/
+RenderPageController4b8183ac0028dfd8db021a5d92676813.head = (args: { service: string | number } | [service: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController4b8183ac0028dfd8db021a5d92676813.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/integrations/{integration}/lists/{tool}'
 */
 const RenderPageControllerc62ac3dca784b6b245dc521f59892ed5 = (args: { integration: string | number, tool: string | number } | [integration: string | number, tool: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -8776,6 +8834,7 @@ const RenderPageController = {
     '/projects/deleted': RenderPageController5ce9d438cc9c6afe4f3f4ccd15cdeac3,
     '/projects/{project}': RenderPageController506e97b57d862c7a6e6006aa3bd3e3f3,
     '/integrations': RenderPageControllercd5d4833a70af27fab980be503914f72,
+    '/integrations/built-in/{service}': RenderPageController4b8183ac0028dfd8db021a5d92676813,
     '/integrations/{integration}/lists/{tool}': RenderPageControllerc62ac3dca784b6b245dc521f59892ed5,
     '/integrations/{integration}': RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1,
     '/integrations/{integration}/calls': RenderPageController594b1932a42e30e97ac08a7bb07f0dd1,

@@ -26,7 +26,8 @@ final class NgrokTest extends EngineTestCase
      * in the program and its documentation.
      */
     #[TestWith([
-        '{"t":"2026-12-24T05:59:33+0000","lvl":"eror","msg":"failed to reconnect session","obj":"tunnels.session","err":"failed to dial ngrok server"}',
+        '{"t":"2026-12-24T05:59:33+0000","lvl":"eror","msg":"failed to reconnect session",'
+            .'"obj":"tunnels.session","err":"failed to dial ngrok server"}',
         TunnelStatus::Stopped,
     ])]
     #[TestWith(['{"lvl":"info","msg":"session closed, starting reconnect loop"}', TunnelStatus::Stopped])]

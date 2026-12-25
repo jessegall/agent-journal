@@ -26,8 +26,8 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * One service that can lead other journals to this one: the sign-in it is opened with, and how it is now. At most one is
- * chosen, and it is open unless it is turned off.
+ * One service that can lead other journals to this one: the sign-in it is opened with, and how it is now. At most one
+ * is chosen, and it is open unless it is turned off.
  *
  * @property string $id
  * @property string $provider
@@ -36,6 +36,7 @@ use Override;
  * @property ClearableOption<string> $key_reference
  * @property bool $is_chosen
  * @property bool $is_turned_on
+ * @property bool $is_service_on
  * @property TunnelStatus $state
  * @property ClearableOption<string> $address
  * @property bool $is_address_kept
@@ -78,6 +79,7 @@ final class JournalTunnel extends RootModel
     protected $attributes = [
         'is_chosen' => false,
         'is_turned_on' => true,
+        'is_service_on' => true,
         'state' => TunnelStatus::Starting,
         'is_address_kept' => false,
         'is_key_shared' => true,
@@ -95,6 +97,7 @@ final class JournalTunnel extends RootModel
             'key_reference' => ClearableOption::class,
             'is_chosen' => 'boolean',
             'is_turned_on' => 'boolean',
+            'is_service_on' => 'boolean',
             'state' => TunnelStatus::class,
             'address' => ClearableOption::class,
             'is_address_kept' => 'boolean',
@@ -144,6 +147,7 @@ final class JournalTunnel extends RootModel
     {
         $this->is_chosen = true;
         $this->is_turned_on = true;
+        $this->is_service_on = true;
 
         $this->startAnew();
     }
@@ -156,6 +160,24 @@ final class JournalTunnel extends RootModel
         $this->is_turned_on = false;
 
         $this->startAnew();
+    }
+
+    /**
+     * Has the service offered for a tunnel or not. Without it the tunnel is closed, and its sign-in stays.
+     */
+    public function switchService(bool $isOn): void
+    {
+        $this->is_service_on = $isOn;
+
+        if (! $isOn && $this->is_chosen && $this->is_turned_on) {
+            $this->turnOff();
+
+            return;
+        }
+
+        $this->save();
+
+        $this->raise(new JournalTunnelChanged($this->id));
     }
 
     /**
@@ -252,7 +274,9 @@ final class JournalTunnel extends RootModel
      */
     public function isNameTaken(): bool
     {
-        return $this->fault->filter(static fn (TunnelFault $fault): bool => $fault->is(TunnelFault::NameTaken))->isDefined();
+        return $this->fault
+            ->filter(static fn (TunnelFault $fault): bool => $fault->is(TunnelFault::NameTaken))
+            ->isDefined();
     }
 
     /**

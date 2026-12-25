@@ -54,7 +54,9 @@ final class TunnelLineReaderTest extends EngineTestCase
 
         $address = new Some('https://journal-abc.tunler.example');
 
-        $this->assertEquals(new TunnelReading(TunnelStatus::Stopped, $address, true, new Some(TunnelFault::NotReached)), $lines->newest);
+        $expected = new TunnelReading(TunnelStatus::Stopped, $address, true, new Some(TunnelFault::NotReached));
+
+        $this->assertEquals($expected, $lines->newest);
     }
 
     public function test_a_session_without_an_address_is_not_open_yet(): void

@@ -64,10 +64,11 @@ final class IntegrationsIndexPageTest extends EngineTestCase
         ]);
 
         $this->get('/integrations')->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('results.items', 2)
-            ->where('results.items.0.key', $mine->id)
-            ->where('results.items.1.key', $theirs->id)
-            ->where('results.items.1.line', $line));
+            ->where('results.total', 2)
+            ->where('results.sections.1.label', 'Added')
+            ->where('results.items.2.key', $mine->id)
+            ->where('results.items.3.key', $theirs->id)
+            ->where('results.items.3.line', $line));
     }
 
     public function test_a_user_who_does_not_own_the_journal_sees_only_their_own_accounts(): void

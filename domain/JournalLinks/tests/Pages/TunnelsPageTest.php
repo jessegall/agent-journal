@@ -10,6 +10,7 @@ use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
 use Domain\JournalLinks\Commands\CreateJournalInvite\CreateJournalInviteCommand;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Commands\SignOutOfTunnel\SignOutOfTunnelCommand;
+use Domain\JournalLinks\Commands\SwitchTunnelService\SwitchTunnelServiceCommand;
 use Domain\JournalLinks\Data\CreateJournalInviteData;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelStatus;
@@ -234,6 +235,28 @@ final class TunnelsPageTest extends EngineTestCase
             ->where('tunnels.services.0.canSignIn', true)
             ->where('tunnels.services.0.isUsed', false)
             ->where('tunnels.services.1.question.title', 'Switch to ngrok?')
+            ->etc());
+    }
+
+    public function test_a_service_that_is_off_is_not_offered_and_none_at_all_can_be_turned_on_in_place(): void
+    {
+        $this->tunnelIn(TunnelStatus::Open);
+
+        $this->dispatch(new SwitchTunnelServiceCommand('tunler', false));
+
+        $this->page()->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('tunnels.services', 1)
+            ->where('tunnels.services.0.key', 'ngrok')
+            ->where('tunnels.address.address', null)
+            ->where('tunnels.offers', [])
+            ->etc());
+
+        $this->dispatch(new SwitchTunnelServiceCommand('ngrok', false));
+
+        $this->page()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('tunnels.services', [])
+            ->where('tunnels.address.note', 'No service is on')
+            ->where('tunnels.offers.0.label', 'Turn on Tunler')
             ->etc());
     }
 

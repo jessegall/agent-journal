@@ -25,6 +25,7 @@ const content: InviteJournalContentData = {
     isPublic: true,
     invites: [{ id: "01invite", label: "Release planning", expiresAt: TOMORROW, closed: null }],
     settingsHref: null,
+    label: "",
 };
 
 const made: MadeInviteData = {

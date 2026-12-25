@@ -10,10 +10,14 @@ use App\Engine\Actors\JournalOwners;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DialogComponent;
 use App\Http\Dialogs\Contracts\PageDialog;
+use App\Http\Requests\DialogRequest;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\JournalLinks\Data\InviteJournalContentData;
 use Domain\JournalLinks\Data\JournalInviteItemData;
 use Domain\JournalLinks\Http\Settings\TunnelsSection;
 use Domain\JournalLinks\Models\JournalInvite;
+use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\InviteAddress;
 use Override;
 
@@ -28,6 +32,8 @@ final readonly class InviteJournalDialog implements PageDialog
         private CurrentActor $current,
         private JournalOwners $owners,
         private ActorUserReader $users,
+        private DialogRequest $request,
+        private InboxesApi $inboxes,
     ) {}
 
     /**
@@ -47,6 +53,25 @@ final readonly class InviteJournalDialog implements PageDialog
             'isPublic' => $this->address->isPublic(),
             'invites' => JournalInviteItemData::collect($invites->all()),
             'settingsHref' => $settingsHref,
+            'label' => $this->labelFor($actorIds),
         ]);
+    }
+
+    /**
+     * The name of the ended chat the user invites to again; empty for a new one, or for a chat of somebody else.
+     *
+     * @param  list<string>  $actorIds
+     * @return string
+     */
+    private function labelFor(array $actorIds): string
+    {
+        return $this->request->findRecordId()
+            ->flatMap(static fn (string $id): Option => (
+                JournalLink::query()->letInFor($actorIds)->whereKey($id)->option()
+            ))
+            ->flatMap(static fn (JournalLink $link): Option => $link->inbox_id)
+            ->flatMap($this->inboxes->findById(...))
+            ->map(static fn (InboxContract $inbox): string => $inbox->label)
+            ->getOrElse('');
     }
 }
