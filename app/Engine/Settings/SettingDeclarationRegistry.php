@@ -67,7 +67,7 @@ final class SettingDeclarationRegistry
     }
 
     /**
-     * Every declared setting.
+     * Every declared setting, those of the journal itself first.
      *
      * @return list<SettingDeclaration>
      */
@@ -75,9 +75,7 @@ final class SettingDeclarationRegistry
     {
         $perDomain = array_map(self::settingsOf(...), $this->domains->domains());
 
-        $perDomain[] = $this->engineSettings();
-
-        return array_merge([], ...$perDomain);
+        return array_merge($this->engineSettings(), ...$perDomain);
     }
 
     /**
