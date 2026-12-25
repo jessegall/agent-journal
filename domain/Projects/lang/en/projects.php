@@ -743,6 +743,9 @@ return [
     // ----------[ Unknown Volume ]----------
 
     'unknown_volume.agent_label' => 'Files of :name',
+    'unknown_volume.delete' => 'Delete',
+    'unknown_volume.delete_question' => 'Delete “:name”? What is in it is lost, also for another journal that still uses it.',
+    'unknown_volume.deleted' => 'Deleted',
     'unknown_volume.label' => ':project: :files',
     'unknown_volume.line' => ':fault · created :made_on',
 

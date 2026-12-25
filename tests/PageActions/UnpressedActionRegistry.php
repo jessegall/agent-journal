@@ -89,8 +89,8 @@ final class UnpressedActionRegistry
             'CreateProjectBackupCommand', 'RestoreProjectBackupCommand', 'RestoreProjectLeftoverCommand',
             'CreateProjectStorageCommand', 'CopyProjectStorageCommand', 'DeleteProjectStorageCommand',
             'ReconnectProjectStorageCommand', 'SwitchProjectStorageCommand', 'DeleteScratchVolumeCommand',
-            'DeleteUnusedVolumesCommand', 'DeleteProjectCommand', 'BuildToolkitImageCommand',
-            'RetryToolkitBuildCommand', 'ImportToolkitArchiveCommand', 'VerifyToolkitArchiveCommand',
+            'DeleteUnusedVolumeCommand', 'DeleteUnusedVolumesCommand', 'DeleteProjectCommand',
+            'BuildToolkitImageCommand', 'RetryToolkitBuildCommand', 'ImportToolkitArchiveCommand', 'VerifyToolkitArchiveCommand',
         ],
         'It needs an agent that works, waits or stopped.' => [
             'MarkActorOfflineCommand', 'ResumeTurnDeliveryCommand', 'StartFreshSessionCommand', 'StopDriverRunCommand',

@@ -44,6 +44,7 @@ use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
+use Domain\Projects\Commands\DeleteUnusedVolume\DeleteUnusedVolumeCommand;
 use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
 use Domain\Projects\Commands\EndNativeCheckout\EndNativeCheckoutCommand;
 use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
@@ -183,6 +184,7 @@ use Override;
         RecordStorageInspectionCommand::class,
         StartInstallationInspectionCommand::class,
         RecordUnusedVolumesCommand::class,
+        DeleteUnusedVolumeCommand::class,
         DeleteUnusedVolumesCommand::class,
         CreateProjectStorageCommand::class,
         CloneProjectRepositoryCommand::class,
