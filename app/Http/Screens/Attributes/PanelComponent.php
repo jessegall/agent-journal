@@ -20,8 +20,13 @@ final readonly class PanelComponent
     /**
      * @param  string  $path
      * @param  Option<class-string>|class-string  $owner
+     * @param  bool  $hasHeader  whether the component draws the header of the panel itself
      */
-    public function __construct(private string $path, private Option|string $owner = new None()) {}
+    public function __construct(
+        private string $path,
+        private Option|string $owner = new None(),
+        private bool $hasHeader = false,
+    ) {}
 
     /**
      * The component of the page's panel, named by the page or by a layout it extends.
@@ -31,10 +36,33 @@ final readonly class PanelComponent
      */
     public static function of(string $page): PageComponentData
     {
-        $reflector = Reflector::of($page);
-        $declaring = $reflector->findClassWithAttribute(self::class)->getOrElse($reflector);
+        $declaring = self::declaringClassOf($page);
 
         return $declaring->attribute(self::class)->componentFor($declaring->name());
+    }
+
+    /**
+     * Whether the component of the page's panel draws the header of the panel itself.
+     *
+     * @param  class-string  $page
+     * @return bool
+     */
+    public static function hasHeaderOf(string $page): bool
+    {
+        return self::declaringClassOf($page)->attribute(self::class)->hasHeader;
+    }
+
+    /**
+     * The class that names the component: the page, or a layout it extends.
+     *
+     * @param  class-string  $page
+     * @return Reflector<object>
+     */
+    private static function declaringClassOf(string $page): Reflector
+    {
+        $reflector = Reflector::of($page);
+
+        return $reflector->findClassWithAttribute(self::class)->getOrElse($reflector);
     }
 
     /**

@@ -65,6 +65,16 @@ final class HeadlessScriptTest extends EngineTestCase
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
+    public function test_a_turn_waits_until_the_journal_answers(): void
+    {
+        $turns = $this->turnsOfSubagent(['ANSWERS_AT' => '3']);
+
+        $this->assertStringEndsWith('< first line', $turns[0]);
+        $this->assertContains('looks=3', $turns);
+        $this->assertSame('failure=', end($turns));
+    }
+
+    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_each_turn_of_a_subagent_kept_from_the_web_leaves_out_the_web_search(): void
     {
         $webFlag = new CodexAccountProvider()->withoutWebFlag();

@@ -12,6 +12,7 @@ use Domain\Plugins\Data\ProjectDashboardData;
 use Domain\Plugins\Events\PluginEvent;
 use Domain\Plugins\Http\Layouts\PluginsPageLayout;
 use Domain\Plugins\Http\Requests\ProjectDashboardRequest;
+use Domain\Plugins\Http\Support\ProjectDashboardLocation;
 use Domain\Plugins\Http\Support\ProjectDashboardReader;
 use Inertia\LiveProp;
 use Override;
@@ -33,6 +34,9 @@ final class ProjectDashboardPage extends PluginsPageLayout
 
     #[Hidden, FromContainer(ProjectDashboardReader::class)]
     public ProjectDashboardReader $dashboards;
+
+    #[Hidden, FromContainer(ProjectDashboardLocation::class)]
+    public ProjectDashboardLocation $location;
 
     /**
      * The open page of the dashboard, read again after each event of a plugin.
@@ -74,6 +78,6 @@ final class ProjectDashboardPage extends PluginsPageLayout
      */
     private function readDashboard(): ProjectDashboardData
     {
-        return $this->dashboards->read($this->request->record(), $this->request->pageKey());
+        return $this->dashboards->read($this->request->record(), $this->location, $this->request->pageKey());
     }
 }

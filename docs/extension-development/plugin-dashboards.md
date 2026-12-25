@@ -3,6 +3,10 @@
 A plugin can show a dashboard on the page of each project it is on for. It prints JSON, and the journal draws that in its
 own style. No code of the plugin runs in the journal or in the browser.
 
+It also opens beside a chat whose agent works in the project, from the three dots of the chat, and on a phone. There is
+room for one column there: blocks of a `row` stand below each other, and a table shows its first column with the others
+below it. So put what names a row in the first column.
+
 ## Declare it
 
 ```json

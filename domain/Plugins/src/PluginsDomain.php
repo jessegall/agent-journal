@@ -45,6 +45,8 @@ use Domain\Plugins\Commands\UpdateProjectPluginReview\UpdateProjectPluginReviewC
 use Domain\Plugins\Events\PluginReleaseRevoked;
 use Domain\Plugins\Events\ProjectPluginSwitched;
 use Domain\Plugins\Events\ProjectPluginUpdated;
+use Domain\Plugins\Http\Menus\DashboardChatMenuExtension;
+use Domain\Plugins\Http\Pages\ChatDashboardPage;
 use Domain\Plugins\Http\Pages\PluginAddFolderPage;
 use Domain\Plugins\Http\Pages\PluginAddGitPage;
 use Domain\Plugins\Http\Pages\PluginAddIncludedPage;
@@ -159,6 +161,7 @@ use Override;
         PluginProjectPage::class,
         PluginUpdatePage::class,
         ProjectDashboardPage::class,
+        ChatDashboardPage::class,
         PluginRunPage::class,
         PluginFindingsPage::class,
     ],
@@ -177,6 +180,7 @@ use Override;
         EndEachFinishedReview::class,
         StartDueDashboards::class,
         ProjectDashboardsPart::class,
+        DashboardChatMenuExtension::class,
         CheckWork::class,
         PluginReleaseDisk::class,
     ],

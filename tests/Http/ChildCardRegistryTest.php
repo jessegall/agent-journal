@@ -11,6 +11,7 @@ use App\Http\Screens\Exceptions\ChildScreenRefused;
 use Illuminate\Http\Request;
 use Inertia\Support\Header;
 use Tests\Fixtures\Screens\BoardCard;
+use Tests\Fixtures\Screens\BoardGuestsCard;
 use Tests\Fixtures\Screens\BoardNotesScreen;
 use Tests\Fixtures\Screens\BoardOtherVisitorsCard;
 use Tests\Fixtures\Screens\BoardPage;
@@ -61,6 +62,22 @@ final class ChildCardRegistryTest extends EngineTestCase
         $this->app->make(Request::class)->headers->set(Header::PARTIAL_ONLY, 'cards');
 
         $this->assertSame([], $contents());
+    }
+
+    public function test_a_value_read_on_request_comes_only_with_a_reload_that_names_it(): void
+    {
+        $this->runDomain(CardBoardsDomain::class);
+
+        $contents = $this->domain(ChildCardRegistry::class)->contentsOf(BoardCard::class);
+        $headers = $this->app->make(Request::class)->headers;
+
+        $headers->set(Header::PARTIAL_ONLY, BoardGuestsCard::contentName());
+
+        $this->assertSame(['count' => 2], $contents()['guests']->toArray());
+
+        $headers->set(Header::PARTIAL_ONLY, BoardGuestsCard::valueName('invitable'));
+
+        $this->assertSame(['invitable'], array_keys($contents()['guests']->toArray()));
     }
 
     public function test_a_second_card_with_a_key_its_page_has_already_is_refused(): void

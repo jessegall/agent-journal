@@ -68,6 +68,7 @@ final class PagePanelData extends JournalData
      * @param  string|Optional  $closeHref
      * @param  string|Optional  $heading  the open panel's name, shown in place of the tabs of a panel with fewer than two
      * @param  string|Optional  $backHref  the address of the list the open record stands in; left out for any other page
+     * @param  bool|Optional  $hasCustomHeader  whether the open page draws the header of the panel itself
      */
     public function __construct(
         public readonly string $key,
@@ -79,6 +80,7 @@ final class PagePanelData extends JournalData
         public readonly string|Optional $closeHref = new Optional(),
         public readonly string|Optional $heading = new Optional(),
         public readonly string|Optional $backHref = new Optional(),
+        public readonly bool|Optional $hasCustomHeader = new Optional(),
     ) {}
 
     /**
@@ -156,6 +158,10 @@ final class PagePanelData extends JournalData
             ->map(self::nameOf(?, $tabs))
             ->getOrCall(Optional::create(...));
 
+        $hasCustomHeader = $openPage->filter(PanelComponent::hasHeaderOf(...))
+            ->map(static fn (): bool => true)
+            ->getOrCall(Optional::create(...));
+
         return new self(
             $key,
             $label,
@@ -164,6 +170,7 @@ final class PagePanelData extends JournalData
             $component,
             $closeHref,
             $heading,
+            hasCustomHeader: $hasCustomHeader,
         );
     }
 

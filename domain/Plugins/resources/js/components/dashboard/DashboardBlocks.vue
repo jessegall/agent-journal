@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import TypeCase from "@components/tabs/TypeCase.vue";
 import RichText from "@components/text/RichText.vue";
@@ -22,18 +23,35 @@ import DashboardTrend from "./DashboardTrend.vue";
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     blocks: ProjectDashboardData["blocks"];
     isBeside?: boolean;
 }>();
+
+const NUMBERS_LOOK = [
+    "grid gap-y-4.5 @max-xl:grid-cols-2 @xl:grid-flow-col @xl:auto-cols-fr",
+    "[&>*]:border-l [&>*]:border-line [&>*]:px-4 @xl:[&>*]:px-6",
+    "[&>*:first-child]:border-l-0 [&>*:first-child]:pl-0",
+    "@max-xl:[&>*:nth-child(odd)]:border-l-0 @max-xl:[&>*:nth-child(odd)]:pl-0",
+];
+
+// ----------[ Computed ]----------
+
+const order = computed(() => {
+    if (!props.isBeside) return "below";
+
+    return props.blocks.every(({ type }) => type === "number") ? "numbers" : "beside";
+});
 </script>
 
 <template>
     <div
         :class="
-            isBeside
-                ? 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] gap-x-10 gap-y-6'
-                : 'flex min-w-0 flex-col gap-8'
+            {
+                numbers: NUMBERS_LOOK,
+                beside: 'grid gap-x-10 gap-y-6 @xl:grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))]',
+                below: 'flex min-w-0 flex-col gap-8',
+            }[order]
         "
         data-dashboard-blocks
     >

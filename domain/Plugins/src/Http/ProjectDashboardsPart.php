@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Http;
 
+use Domain\Plugins\Data\DashboardTabData;
 use Domain\Plugins\Events\PluginEvent;
-use Domain\Plugins\Http\Support\DashboardTabReader;
+use Domain\Plugins\Http\Support\DashboardChoiceFinder;
+use Domain\Plugins\Http\Support\ProjectDashboardLocation;
 use Domain\Projects\Contracts\ProjectPagePart;
 use Domain\Projects\Data\ProjectPageData;
 use Override;
@@ -15,7 +17,7 @@ use Override;
  */
 final readonly class ProjectDashboardsPart implements ProjectPagePart
 {
-    public function __construct(private DashboardTabReader $tabs) {}
+    public function __construct(private DashboardChoiceFinder $choices, private ProjectDashboardLocation $location) {}
 
     /**
      * {@inheritDoc}
@@ -23,7 +25,7 @@ final readonly class ProjectDashboardsPart implements ProjectPagePart
     #[Override]
     public function addTo(ProjectPageData $page, string $projectId): ProjectPageData
     {
-        foreach ($this->tabs->tabsOf($projectId) as $tab) {
+        foreach (DashboardTabData::listOf($this->choices->choicesOf($projectId), $this->location) as $tab) {
             $page = $page->withTab($tab->label, $tab->href);
         }
 

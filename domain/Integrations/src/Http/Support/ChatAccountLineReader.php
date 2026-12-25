@@ -24,6 +24,7 @@ use Domain\Integrations\Data\ChatIntegrationData;
 use Domain\Integrations\Data\IntegrationActionData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationReadiness;
+use Domain\Integrations\Http\Cards\IntegrationsCard;
 use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -159,8 +160,9 @@ final readonly class ChatAccountLineReader
         return array_map(static function (ChatAccountAccess $access) use ($account, $chatId, $current): ReaderChoiceData {
             $values = ['inboxId' => $chatId, 'access' => $access];
             $action = PageActionData::ofCommand($access->label(), SetChatAccountCommand::class, $account->id, $values);
+            $readsCard = $action->reading([IntegrationsCard::valueName('integrations')]);
 
-            return ReaderChoiceData::ofAction($action, $access->is($current));
+            return ReaderChoiceData::ofAction($readsCard, $access->is($current));
         }, $account->chatAccesses());
     }
 
@@ -183,7 +185,7 @@ final readonly class ChatAccountLineReader
                 __('integrations.chat_panel.turn_off'),
                 TurnOffChatAccountCommand::class,
                 $set->id,
-            ),
+            )->reading([IntegrationsCard::valueName('integrations')]),
         );
     }
 

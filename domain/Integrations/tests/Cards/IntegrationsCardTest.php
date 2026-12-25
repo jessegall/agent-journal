@@ -50,6 +50,7 @@ final class IntegrationsCardTest extends EngineTestCase
         $this->assertSame($account->id, $shown['key']);
         $this->assertSame(ChatAccountAccess::NeedsApproval->label(), $shown['access']);
         $this->assertCount(3, $shown['choices']);
+        $this->assertSame([IntegrationsCard::valueName('integrations')], $shown['choices'][0]['action']['only']);
         $this->assertTrue($this->offerOf($agent, 'createAlert')->needsApproval);
 
         $this->press($chatId, $shown, ChatAccountAccess::AtOnce);
@@ -171,6 +172,8 @@ final class IntegrationsCardTest extends EngineTestCase
         $chosen = SetChatAccountData::new($chatId, ChatAccountAccess::Chosen);
 
         $this->dispatch(new SetChatAccountCommand($account->id, $chosen));
+
+        $this->assertArrayNotHasKey('picker', $this->cardIn($chatId, IntegrationsCard::class));
 
         $options = $this->pickerIn($chatId)['groups'][0]['options'];
 

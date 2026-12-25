@@ -33,13 +33,14 @@ final class ProjectDashboardPageTest extends PluginPageTestCase
                 ],
             ],
             'words/long' => ['title' => 'Long words', 'parent' => 'overview', 'blocks' => []],
+            'words/longest' => ['title' => 'The longest', 'parent' => 'words/long', 'blocks' => []],
         ]));
         $this->dispatch(new MakeDashboardCommand($choice->pluginId, $choice->id));
 
         $this->get($this->addressOf($choice))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('plugins/Dashboard')
             ->where('dashboard.title', 'Overview')
-            ->where('dashboard.parent', null)
+            ->where('dashboard.parents', [])
             ->where('dashboard.blocks.0', ['text' => 'Words', 'type' => 'heading'])
             ->where('dashboard.blocks.1.html', "<p>All is <strong>well</strong>.</p>\n")
             ->where('dashboard.tabs.0.label', 'Project')
@@ -51,8 +52,14 @@ final class ProjectDashboardPageTest extends PluginPageTestCase
         $this->get($this->addressOf($choice, ['page' => 'words/long']))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('dashboard.title', 'Long words')
-                ->where('dashboard.parent.label', 'Overview')
-                ->where('dashboard.parent.href', $this->addressOf($choice, ['page' => 'overview']))
+                ->where('dashboard.parents.0.label', 'Overview')
+                ->where('dashboard.parents.0.href', $this->addressOf($choice, ['page' => 'overview']))
+                ->etc());
+
+        $this->get($this->addressOf($choice, ['page' => 'words/longest']))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('dashboard.parents.0.label', 'Overview')
+                ->where('dashboard.parents.1.label', 'Long words')
                 ->etc());
     }
 

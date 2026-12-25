@@ -3,7 +3,7 @@
 
 # The seconds between two looks, and how many looks come sooner, as a short command is over by then.
 MEMORY_SECONDS=5
-EARLY_COUNT=4
+EARLY_COUNT=10
 
 # Programs that do the work of others and may run already, so no mark says whose work it is. Each line holds the words of
 # the one that asks for the work and, behind a tab, the words of the one that does it.

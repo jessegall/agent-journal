@@ -12,6 +12,7 @@ import notes9e663f from './notes'
 import documentsC2fd24 from './documents'
 import questions21d3d2 from './questions'
 import memoriesA341ad from './memories'
+import plugins from './plugins'
 /**
 * @see \Domain\Chat\Http\Controllers\OpenLastChatController::__invoke
 * @route '/last-chat'
@@ -1706,6 +1707,7 @@ const chats = {
     documents: Object.assign(documents, documentsC2fd24),
     questions: Object.assign(questions, questions21d3d2),
     memories: Object.assign(memories, memoriesA341ad),
+    plugins: Object.assign(plugins, plugins),
     integrations: Object.assign(integrations, integrations),
     automations: Object.assign(automations, automations),
 }
