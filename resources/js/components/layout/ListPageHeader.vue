@@ -16,6 +16,7 @@ import type {
     ListSearchData,
     PageActionData,
 } from "@/generated/types/core";
+import { listPageMenu } from "@shared/listPageMenu";
 import { translate } from "@shared/translate";
 
 /**
@@ -48,6 +49,7 @@ const field = useTemplateRef<InstanceType<typeof SearchField>>("field");
 
 // ----------[ Computed ]----------
 
+const menu = computed(() => listPageMenu(props.frame));
 const hasFilterChoices = computed(
     () =>
         props.filters.choices.length > 1 ||
@@ -93,8 +95,8 @@ function closeSearch(): void {
         <template v-else>
             <h1 class="truncate text-empty font-semibold text-text">{{ frame.title }}</h1>
             <span class="pl-1 text-field text-text-3 tabular-nums" data-list-count>{{ results.total }}</span>
-            <template v-if="frame.menu">
-                <ItemMenuButton :mark="menuMark" :subject="frame.title" :menu="frame.menu" />
+            <template v-if="menu">
+                <ItemMenuButton :mark="menuMark" :subject="frame.title" :menu="menu" />
             </template>
             <span class="flex-1" />
             <template v-if="pendingAction">
