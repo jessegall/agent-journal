@@ -6,7 +6,7 @@ set -eu
 main() {
     local folder=${FOLDER:-.}
     cd "$folder"
-    ENTRIES=$(mktemp)
+    ENTRIES=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX")
     trap 'rm -f "$ENTRIES"' EXIT
     print_head
     list_entries > "$ENTRIES"

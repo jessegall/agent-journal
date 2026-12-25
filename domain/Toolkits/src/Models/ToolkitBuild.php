@@ -73,7 +73,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> problems()
  * @method static \App\Engine\Domains\ModelQuery<static> publishedFor(string $provider, \App\Engine\Drivers\Data\DriverImageData $previous)
- * @method static \App\Engine\Domains\ModelQuery<static> publishing(list<string> $digests)
+ * @method static \App\Engine\Domains\ModelQuery<static> published()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutWorkerAt(\Carbon\CarbonInterface $time)
  *
@@ -829,17 +829,14 @@ final class ToolkitBuild extends RootModel
     }
 
     /**
-     * Limits the builds to those whose published attempt made any of the images.
+     * Limits the builds to those with an attempt that passed its checks.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $digests
      */
     #[Scope]
-    protected function publishing(Builder $query, array $digests): void
+    protected function published(Builder $query): void
     {
-        $query->whereHas('attempts', static function (Builder $attempts) use ($digests): void {
-            $attempts->whereIn('image_digest', $digests)->whereColumn('number', 'toolkit_builds.published_attempt');
-        });
+        $query->whereNotNull('published_attempt');
     }
 
     /**
@@ -852,7 +849,7 @@ final class ToolkitBuild extends RootModel
     #[Scope]
     protected function publishedFor(Builder $query, string $provider, DriverImageData $previous): void
     {
-        $query->whereNotNull('published_attempt')
+        $query->published()
             ->where('target->provider', $provider)
             ->where('target->machine', $previous->machine)
             ->where('target->platform', $previous->platform);

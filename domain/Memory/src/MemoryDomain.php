@@ -13,6 +13,7 @@ use App\Engine\Settings\SettingDeclaration;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
@@ -26,6 +27,7 @@ use Domain\Memory\Http\Pages\ChatMemoriesPage;
 use Domain\Memory\Http\Pages\ChatMemoryPage;
 use Domain\Memory\Http\Pages\MemoryIndexPage;
 use Domain\Memory\Http\Pages\MemoryShowPage;
+use Domain\Memory\Listeners\DeleteMemoriesOfDeletedAgent;
 use Domain\Memory\Marks\DeletedMemoryMark;
 use Domain\Memory\Marks\EditedMemoryMark;
 use Domain\Memory\Marks\FadedMemoriesMark;
@@ -103,7 +105,7 @@ final readonly class MemoryDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [AgentDeleted::class => [DeleteMemoriesOfDeletedAgent::class]];
     }
 
     #[Override]

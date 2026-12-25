@@ -35,6 +35,16 @@ final class BoundedCheck extends JournalDto
     public const int RESERVATION_SECONDS_LIMIT = self::LOCK_SECONDS_LIMIT + 100;
 
     /**
+     * How long, in seconds, the secrets of a check may stay on the disk: the command with the start of its container.
+     */
+    public const int SECRETS_SECONDS_LIMIT = 300;
+
+    /**
+     * How the names of the containers that run a check start, and of their folders.
+     */
+    public const string NAME_PREFIX = 'journal-check-';
+
+    /**
      * What the shell ends with when the time was over.
      */
     private const int TIMED_OUT = 124;
@@ -69,6 +79,6 @@ final class BoundedCheck extends JournalDto
      */
     public static function containerName(): string
     {
-        return 'journal-check-'.Str::lower((string) Str::ulid());
+        return self::NAME_PREFIX.Str::lower((string) Str::ulid());
     }
 }

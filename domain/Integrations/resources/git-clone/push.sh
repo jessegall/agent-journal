@@ -9,7 +9,7 @@ set -eu
 main() {
     local remote="${GIT_HOST}/${REPOSITORY}.git" work branch
     has_commit || return 0
-    work=$(mktemp -d)
+    work=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
     branch=$(find_branch)
     export_commits "$branch" > "$work/commits.bundle"
     make_clean_repository "$work" "$branch"

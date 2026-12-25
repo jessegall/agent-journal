@@ -11,8 +11,10 @@ use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Str;
 use Override;
 use SensitiveParameter;
 
@@ -38,9 +40,29 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
     private const string COPY_DOCKERFILE = 'app/Drivers/resources/session-copy/Dockerfile';
 
     /**
-     * The seconds a copy of sessions may take.
+     * How long a folder stays after it was last changed, in seconds: that of a sign-in is not of an account yet.
      */
-    private const int COPY_SECONDS_LIMIT = 600;
+    private const int KEPT_SECONDS_LIMIT = 86_400;
+
+    /**
+     * The image of the container that removes a session.
+     */
+    private const string REMOVAL_IMAGE = 'journal-session-removal';
+
+    /**
+     * The dockerfile of that image.
+     */
+    private const string REMOVAL_DOCKERFILE = 'app/Drivers/resources/session-removal/Dockerfile';
+
+    /**
+     * What the id of a session looks like. Nothing else is looked for, as every file whose name holds it goes.
+     */
+    private const string SESSION_ID = '/^[0-9A-Za-z-]{20,64}$/D';
+
+    /**
+     * The seconds a copy or the removal of sessions may take.
+     */
+    private const int SESSION_SECONDS_LIMIT = 600;
 
     public function __construct(
         private Filesystem $files,
@@ -79,7 +101,7 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
     #[Override]
     public function sessionsPathOf(string $accountId): string
     {
-        $path = "{$this->root}/{$accountId}/".self::SESSIONS_FOLDER;
+        $path = $this->sessionsFolderOf($accountId);
 
         $this->files->ensureDirectoryExists($path);
 
@@ -137,6 +159,27 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
      * {@inheritDoc}
      */
     #[Override]
+    public function removeFoldersExcept(array $accountIds): void
+    {
+        if (! $this->files->isDirectory($this->root)) {
+            return;
+        }
+
+        $oldest = CarbonImmutable::now()->subSeconds(self::KEPT_SECONDS_LIMIT)->getTimestamp();
+
+        foreach ($this->files->directories($this->root) as $folder) {
+            $isOfAccount = Str::isUlid(basename($folder)) && ! in_array(basename($folder), $accountIds, true);
+
+            if ($isOfAccount && $this->files->lastModified($folder) < $oldest) {
+                $this->files->deleteDirectory($folder);
+            }
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function copySessions(string $accountId, string $newAccountId): void
     {
         $sessions = $this->sessionsPathOf($accountId);
@@ -156,8 +199,42 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
             self::COPY_DOCKERFILE,
             new EnvironmentVariableBag(),
             $mounts,
-            self::COPY_SECONDS_LIMIT,
+            self::SESSION_SECONDS_LIMIT,
         );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function removeSession(string $sessionId, array $accountIds): void
+    {
+        $mounts = [];
+
+        foreach ($accountIds as $accountId) {
+            $folder = $this->sessionsFolderOf($accountId);
+
+            if ($this->files->isDirectory($folder)) {
+                $mounts[] = Mount::writable($folder, "/accounts/{$accountId}");
+            }
+        }
+
+        if ($mounts === [] || preg_match(self::SESSION_ID, $sessionId) !== 1) {
+            return;
+        }
+
+        // Agents wrote the folders in it as their own user, so no other user can remove what they hold.
+        $result = $this->containers->resultWithoutNetwork(
+            self::REMOVAL_IMAGE,
+            self::REMOVAL_DOCKERFILE,
+            new EnvironmentVariableBag()->with('SESSION_ID', $sessionId),
+            $mounts,
+            self::SESSION_SECONDS_LIMIT,
+        );
+
+        if (! $result->hasExitedWith(0)) {
+            throw AccountRefused::sessionNotRemoved();
+        }
     }
 
     /**
@@ -167,5 +244,13 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
     public function loginPathOf(string $accountId, AccountProvider $provider): string
     {
         return "{$this->root}/{$accountId}/{$provider->loginFile()}";
+    }
+
+    /**
+     * The path of the account's folder of session transcripts, whether it is there or not.
+     */
+    private function sessionsFolderOf(string $accountId): string
+    {
+        return "{$this->root}/{$accountId}/".self::SESSIONS_FOLDER;
     }
 }

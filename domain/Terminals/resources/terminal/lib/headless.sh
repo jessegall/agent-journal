@@ -284,14 +284,14 @@ end_left_processes() {
     return "$left"
 }
 
-# It goes on in the session of its last run, whose files are copied into its new chat folder.
+# It goes on in the session of its last run, whose files are linked into its new chat folder.
 copy_subagent_session() {
     local config=$1 previous kept
     case "$2" in '' | *[!0-9A-Za-z]*) return 0 ;; esac
     previous="$(print_chats_folder)/$2"
     [ -s "$previous/session" ] || return 0
     for kept in projects sessions; do
-        [ ! -d "$previous/$kept" ] || cp -R "$previous/$kept" "$config/" || return 0
+        [ ! -d "$previous/$kept" ] || link_files "$previous/$kept" "$config/$kept" || return 0
     done
     cp "$previous/session" "$config/resumed"
 }

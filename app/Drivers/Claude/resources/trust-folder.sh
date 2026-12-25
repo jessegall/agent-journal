@@ -17,7 +17,7 @@ ensure_settings() {
 # Writes the folder's trust into the settings through a copy, since jq cannot write the file it reads.
 trust_folder() {
     local copy
-    copy=$(mktemp)
+    copy=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX")
     jq --arg folder "$2" \
         '.projects[$folder] += {"hasTrustDialogAccepted": true, "hasCompletedProjectOnboarding": true}' \
         "$1" > "$copy"

@@ -25,6 +25,8 @@ use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Docker\Exceptions\IncompleteDockerReply;
 use App\Engine\Docker\Support\BuildLineReader;
 use App\Engine\Docker\Support\DockerLogText;
+use App\Engine\Files\Contracts\TemporaryFolderSource;
+use App\Engine\Files\Dto\TemporaryFolder;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -39,6 +41,7 @@ use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Str;
+use Override;
 use PharData;
 use Psr\Http\Message\StreamInterface;
 
@@ -46,13 +49,18 @@ use Psr\Http\Message\StreamInterface;
  * The Docker Engine API on the agent daemon's socket: one method for each endpoint the journal calls, which builds the
  * request, sends it and returns Docker's response.
  */
-final readonly class DockerClient
+final readonly class DockerClient implements TemporaryFolderSource
 {
     /**
     /**
      * The longest a read of an attached output waits for bytes, so a silent command does not block its reader.
      */
     private const int READ_WAIT_SECOND_LIMIT = 1;
+
+    /**
+     * The folder of the storage that holds what a build sends and answers.
+     */
+    private const string BUILDS_FOLDER = 'framework/docker-contexts';
 
     /**
      * The longest line of a build's answer the journal reads.
@@ -67,6 +75,15 @@ final readonly class DockerClient
     ) {}
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function temporaryFolders(): array
+    {
+        return [TemporaryFolder::in(storage_path(self::BUILDS_FOLDER))];
+    }
+
+    /**
      * Builds the image from its Dockerfile with the Dockerfile's folder as the context before the deadline, and gives
      * each line of Docker's answer, which is written to a scratch file rather than held in memory. A build that fails
      * leaves no container of its steps behind.
@@ -79,7 +96,7 @@ final readonly class DockerClient
      */
     public function buildSteps(DockerImage $image, CarbonImmutable $deadline): Generator
     {
-        $scratch = storage_path('framework/docker-contexts/'.Str::ulid());
+        $scratch = storage_path(self::BUILDS_FOLDER.'/'.Str::ulid());
 
         try {
             $body = $this->buildResponseBodyOf($image, $deadline, $scratch);

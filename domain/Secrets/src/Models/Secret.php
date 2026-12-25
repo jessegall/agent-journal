@@ -118,6 +118,14 @@ final class Secret extends RootModel implements ActionableRecord, ApiRecordProvi
     {
         $this->assertHeldBy($this->actor_id, $actor);
 
+        $this->removeWithOwner();
+    }
+
+    /**
+     * Deletes the secret as its owner leaves the journal.
+     */
+    public function removeWithOwner(): void
+    {
         $this->delete();
 
         $this->raise(new SecretDeleted($this->id, $this->actor_id));

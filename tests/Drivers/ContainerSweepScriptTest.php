@@ -52,6 +52,8 @@ final class ContainerSweepScriptTest extends EngineTestCase
         $this->environment = $this->containerEnvironmentIn($this->folder, "{$this->folder}/shared/processes");
         $this->commandLine = "sleep {$seconds}";
 
+        $this->removeFilesOfMachine();
+
         $this->limitOrphansTo("{$this->folder}/bundle", $this->commandLine);
         $this->sweepRecentStartsIn("{$this->folder}/bundle");
         $this->nameTheContainerEnvironment();
@@ -156,5 +158,15 @@ final class ContainerSweepScriptTest extends EngineTestCase
     private function ended(): string
     {
         return File::get("{$this->folder}/shared/processes/swept");
+    }
+
+    /**
+     * Leaves in the bundle only what the image of an agent holds, without what looks after a user's machine.
+     */
+    private function removeFilesOfMachine(): void
+    {
+        foreach (['copy-state', 'sweep-copies', 'sweep-chats', 'left-ends', 'temporary-folder', 'sweep-temporary'] as $name) {
+            $this->assertTrue(File::delete("{$this->folder}/bundle/lib/{$name}.sh"));
+        }
     }
 }

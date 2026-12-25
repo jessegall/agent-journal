@@ -77,8 +77,10 @@ use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
+use Domain\Core\Agents\Jobs\DeletedAccountFolderCleaner;
 use Domain\Core\Agents\Jobs\DoneSubagentRetirement;
 use Domain\Core\Agents\Jobs\FailEachLostStart;
+use Domain\Core\Agents\Jobs\FinishedAgentFileCleanup;
 use Domain\Core\Agents\Jobs\InterruptQuietSubagents;
 use Domain\Core\Agents\Jobs\NotifySubagentProgress;
 use Domain\Core\Agents\Jobs\ResumeCutOffTurns;
@@ -238,8 +240,10 @@ use Override;
         TurnDelivery::class,
         InterruptQuietSubagents::class,
         DoneSubagentRetirement::class,
+        FinishedAgentFileCleanup::class,
         NotifySubagentProgress::class,
         FailEachLostStart::class,
+        DeletedAccountFolderCleaner::class,
         ResumeCutOffTurns::class,
         JournalOverviewSection::class,
         AgentDriverSource::class,

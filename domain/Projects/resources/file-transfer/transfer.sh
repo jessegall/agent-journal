@@ -38,7 +38,7 @@ refuse_unchosen_entries() {
 # A chosen path the archive does not hold was deleted where the files came from.
 delete_missing() {
     local listed path
-    listed=$(mktemp)
+    listed=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX")
     [ -f "$ARCHIVE" ] && tar -tf "$ARCHIVE" > "$listed"
     while IFS= read -r path; do
         grep -qxF -- "$path" "$listed" || rm -f -- "$path"
@@ -55,7 +55,7 @@ extract_archive() {
 # the one file there this user may write; none leaves it empty.
 pack_files() {
     local existing
-    existing=$(mktemp)
+    existing=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX")
     cd "$SOURCE"
     keep_existing_paths < "$PATHS" > "$existing"
     if [ -s "$existing" ]; then

@@ -60,7 +60,7 @@ confirm_agents() (
     # shellcheck disable=SC1091
     . "$JOURNAL_BUNDLE/lib/menu.sh"
     keep_work_folder
-    values=$(mktemp) || exit 1
+    values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || exit 1
     jq -n --arg folder "$JOURNAL_PROJECT_ROOT" --arg journal "$1" '{folder: $folder, journal: $journal}' > "$values" || exit 1
     run_one_screen "$JOURNAL_BUNDLE/offline/allow-agents.json" "$values"
 )

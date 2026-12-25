@@ -13,6 +13,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Data\CheckResultData;
+use Domain\Automation\Dto\BoundedCheck;
 use Domain\Automation\Enums\CheckStatus;
 use Domain\Automation\Support\AgentCheckRunner;
 use Domain\Core\Agents\Models\Agent;
@@ -26,10 +27,12 @@ use Tests\Drivers\SeenDocker;
 use Tests\Drivers\SeenFileSource;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tests\Support\LeavesTemporaryFolders;
 
 #[Tests(AgentCheckRunner::class)]
 final class AgentCheckRunnerTest extends EngineTestCase
 {
+    use LeavesTemporaryFolders;
     use SeedsProfiles;
     use SeedsSecrets;
 
@@ -44,6 +47,15 @@ final class AgentCheckRunnerTest extends EngineTestCase
      * @var list<string>
      */
     private array $files = [];
+
+    public function test_the_secrets_of_a_check_that_was_cut_off_go_within_minutes(): void
+    {
+        $shared = storage_path('framework/testing/checks');
+
+        config(['journal.accounts.driver_stdio_root' => $shared]);
+
+        $this->assertLeftFoldersGo($shared, BoundedCheck::SECRETS_SECONDS_LIMIT, BoundedCheck::NAME_PREFIX);
+    }
 
     public function test_a_check_runs_as_the_agent_with_its_addresses_and_secrets_and_leaves_no_file(): void
     {

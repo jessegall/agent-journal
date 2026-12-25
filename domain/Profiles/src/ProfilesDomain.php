@@ -17,6 +17,7 @@ use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Instructions\InstructionsDomain;
 use Domain\Notifications\NotificationsDomain;
@@ -50,6 +51,7 @@ use Domain\Profiles\Instructions\ProfileInstructionFilter;
 use Domain\Profiles\Instructions\ProfileNamePlaceholder;
 use Domain\Profiles\Instructions\ProfileToolsPlaceholder;
 use Domain\Profiles\Jobs\WriteShippedProfiles;
+use Domain\Profiles\Listeners\DeleteProfileChoiceOfDeletedAgent;
 use Domain\Profiles\Listeners\ShippedProfileCreator;
 use Domain\Profiles\Listeners\ShowAddressRequest;
 use Domain\Profiles\Listeners\UndockAddressRequest;
@@ -171,6 +173,7 @@ final readonly class ProfilesDomain implements Domain
     {
         return [
             AddressesRequested::class => [ShowAddressRequest::class],
+            AgentDeleted::class => [DeleteProfileChoiceOfDeletedAgent::class],
             AddressRequestDecided::class => [UndockAddressRequest::class],
             UserCreated::class => [ShippedProfileCreator::class],
         ];

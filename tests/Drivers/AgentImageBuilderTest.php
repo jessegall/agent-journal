@@ -14,16 +14,24 @@ use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tests\Support\LeavesTemporaryFolders;
 
 #[Tests(AgentImageBuilder::class)]
 final class AgentImageBuilderTest extends EngineTestCase
 {
+    use LeavesTemporaryFolders;
+
     private SeenDocker $docker;
 
     /**
      * The folder this test's images are written in.
      */
     private string $imagesRoot;
+
+    public function test_a_build_folder_nobody_used_for_a_day_goes_and_one_in_use_stays(): void
+    {
+        $this->assertLeftFoldersGo("{$this->imagesRoot}/claude", 86_400, writtenFile: 'Dockerfile');
+    }
 
     public function test_the_image_of_each_provider_holds_the_shared_files_and_those_of_the_provider(): void
     {

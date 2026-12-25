@@ -31,7 +31,7 @@ go_on_after_restart() {
     # The end of the run may not have reached a journal that was updating itself.
     end_run "$origin" "$RESTART_TOKEN" || :
     RESTART_FAILURE=refused
-    folder=$(mktemp -d) || exit 1
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || exit 1
     chosen=$(take_up_chat "$origin" "$key" "$chat" "$code" "$folder") || stop_not_started_again "$chat"
     RESTART_FAILURE=unstarted
     RESTART_TOKEN=$(start_value "$chosen" token)
