@@ -30,6 +30,7 @@ use Domain\Projects\Jobs\PrepareProjectCheckout;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\TasksDomain;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
@@ -456,9 +457,7 @@ final class DispatchAgentToolTest extends EngineTestCase
             'role' => 'Ada',
             'work' => self::WORK,
             'task' => $task->id,
-        ])->assertHasErrors(
-            ["Task {$task->number} is of Tester. You can read it. To work on it, ask Tester to give it to you with tasks_assign."],
-        );
+        ])->assertHasErrors([TaskRefused::heldByAnother((string) $task->number, 'Tester')->messageForAgent()]);
 
         $this->assertDatabaseCount('agents', 1);
     }

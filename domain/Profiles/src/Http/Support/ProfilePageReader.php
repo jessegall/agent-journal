@@ -164,9 +164,10 @@ final readonly class ProfilePageReader
     private function agentsLabelOf(Profile $profile): string
     {
         $agents = AgentFilters::forActors($profile->agentActorIds())->listed();
-        $total = $this->agents->findMany($agents, new ActorIds());
-        $subagents = count($this->agents->findMany($agents->subagents(), new ActorIds()));
-        $label = trans_choice('profiles.profile_page.agents', count($total) - $subagents);
+        $total = count($this->agents->findMany($agents, new ActorIds()));
+        $main = count($this->agents->findMany($agents->withoutSubagents(), new ActorIds()));
+        $subagents = $total - $main;
+        $label = trans_choice('profiles.profile_page.agents', $main);
 
         if ($subagents === 0) {
             return $label;
