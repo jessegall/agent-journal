@@ -15,17 +15,6 @@ use App\Engine\Options\Some;
 final class GraphqlDocument
 {
     /**
-     * Every token of the language: texts, comments, a spread, names, numbers, marks, and what separates them.
-     */
-    private const string TOKEN = '/\G(?:"[^"\\\\\r\n]*+(?:\\\\.[^"\\\\\r\n]*+)*+"|#[^\r\n]*|\.\.\.|[A-Za-z_]\w*'
-        .'|-?\d[\w.+-]*|[{}()\[\]:!$@=|&]|[\s,]+)/u';
-
-    /**
-     * The mark around a text of several lines. How GitHub reads its end is not certain, so nothing with it goes on.
-     */
-    private const string LONG_TEXT = '"""';
-
-    /**
      * The words that begin a definition which changes nothing.
      */
     private const array READING_WORDS = ['query', 'subscription', 'fragment'];
@@ -52,31 +41,7 @@ final class GraphqlDocument
      */
     public static function mutationsIn(string $text): Option
     {
-        return self::tokensOf($text)->flatMap(static fn (array $tokens): Option => new self($tokens)->mutations());
-    }
-
-    /**
-     * The tokens that mean something, in their order; none when the text holds anything else.
-     *
-     * @param  string  $text
-     * @return Option<list<string>>
-     */
-    private static function tokensOf(string $text): Option
-    {
-        if (str_contains($text, self::LONG_TEXT)) {
-            return new None();
-        }
-
-        if (! preg_match_all(self::TOKEN, $text, $found) || implode($found[0]) !== $text) {
-            return new None();
-        }
-
-        $tokens = array_filter(
-            $found[0],
-            static fn (string $token): bool => trim($token, ", \t\r\n") !== '' && $token[0] !== '#',
-        );
-
-        return new Some(array_values($tokens));
+        return GraphqlTokenizer::tokensOf($text)->flatMap(static fn (array $tokens): Option => new self($tokens)->mutations());
     }
 
     /**

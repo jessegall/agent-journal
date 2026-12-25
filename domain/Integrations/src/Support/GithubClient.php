@@ -112,6 +112,29 @@ final readonly class GithubClient
     }
 
     /**
+     * The repositories this one is a fork of, written owner/name: the one it was made of and the one all of them began
+     * with. Empty for one that is no fork, or that GitHub does not show.
+     *
+     * @param  string  $token
+     * @param  string  $repository
+     * @return list<string>
+     */
+    public function originsOf(#[SensitiveParameter] string $token, string $repository): array
+    {
+        $github = $this->github();
+        $response = $this->client->get($github, ServiceRequest::record("repos/{$repository}"), $token);
+
+        if (! $response->successful()) {
+            return [];
+        }
+
+        $found = $this->client->objectOf($github, $response);
+        $names = [$found['parent']['full_name'] ?? null, $found['source']['full_name'] ?? null];
+
+        return array_values(array_filter($names, is_string(...)));
+    }
+
+    /**
      * The branch of the repository, its default one when none is given, and the commit at its tip; refused when the token
      * cannot read the repository, it has no commit or the branch is not there.
      *

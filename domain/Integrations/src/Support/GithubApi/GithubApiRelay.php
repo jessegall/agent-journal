@@ -9,7 +9,10 @@ use App\Engine\Http\Contracts\PrivateHttpClient;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Http\Exceptions\StreamLimitExceeded;
 use App\Engine\Http\ResponseSizeLimit;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\RelayGithubApiRequest;
 use Domain\Integrations\Support\GithubResponseStream;
 use GuzzleHttp\Psr7\Utils;
@@ -57,15 +60,21 @@ final readonly class GithubApiRelay
     ) {}
 
     /**
-     * GitHub's response to the request, with the login of the token. A file GitHub sends the reader elsewhere for comes
-     * from there, without the login.
+     * GitHub's response to the request, with the login of the token, or without it from where GitHub keeps a file. Inside
+     * the API it follows GitHub to another address for the one repository alone, when that is given.
+     *
+     * @param  RelayGithubApiRequest  $request
+     * @param  string  $token
+     * @param  Option<RepositoryAddress>  $only
+     * @return HttpFoundation\Response
      */
     public function relay(
         RelayGithubApiRequest $request,
         #[SensitiveParameter] string $token,
+        Option $only = new None(),
     ): HttpFoundation\Response {
         try {
-            $response = $this->stream->withinLimit(fn (): Response => $this->responseTo($request, $token));
+            $response = $this->stream->withinLimit(fn (): Response => $this->responseTo($request, $token, $only));
         } catch (ConnectionException|PublicAddressRefused) {
             return new HttpFoundation\Response(status: HttpFoundation\Response::HTTP_BAD_GATEWAY);
         } catch (StreamLimitExceeded) {
@@ -76,10 +85,50 @@ final readonly class GithubApiRelay
     }
 
     /**
-     * What GitHub gives for the request, at the address it names in the end for one that only reads.
+     * GitHub's whole response to a GraphQL request with this body, with the login of the token.
+     *
+     * @param  RelayGithubApiRequest  $request
+     * @param  string  $token
+     * @param  string  $body
+     * @return Response
+     *
+     * @throws ConnectionException
      */
-    private function responseTo(RelayGithubApiRequest $request, #[SensitiveParameter] string $token): Response
+    public function graphqlResponseTo(
+        RelayGithubApiRequest $request,
+        #[SensitiveParameter] string $token,
+        string $body,
+    ): Response {
+        return $this->stream->withinLimit(
+            fn (): Response => self::postGraphql($this->clientFor($request, $token), $request->address(), $body),
+        );
+    }
+
+    /**
+     * The response to a GraphQL request with this text instead of the one GitHub gave.
+     */
+    public static function responseWith(Response $response, string $text): HttpFoundation\Response
     {
+        return new HttpFoundation\Response($text, $response->status(), [
+            ...self::givenHeadersOf($response),
+            'Content-Type' => 'application/json; charset=utf-8',
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
+    /**
+     * What GitHub gives for the request, at the address it names in the end for one that only reads.
+     *
+     * @param  RelayGithubApiRequest  $request
+     * @param  string  $token
+     * @param  Option<RepositoryAddress>  $only
+     * @return Response
+     */
+    private function responseTo(
+        RelayGithubApiRequest $request,
+        #[SensitiveParameter] string $token,
+        Option $only = new None(),
+    ): Response {
         $client = $this->clientFor($request, $token);
         $response = self::send($client, $request);
 
@@ -91,12 +140,41 @@ final readonly class GithubApiRelay
 
         // The API sends the old name of a repository on to its new address, which needs the login again.
         if (parse_url($address, PHP_URL_HOST) === RelayGithubApiRequest::API_HOST) {
-            return $client->get($address);
+            $isWithin = $only
+                ->map(self::isIn($client, ?, $address))
+                ->getOrElse(true);
+
+            if ($isWithin) {
+                return $client->get($address);
+            }
+
+            throw IntegrationAccountRefused::notListed($only->get()->fullName());
         }
 
         return $this->http
             ->toPublicUrl($address, new ResponseSizeLimit(self::FILE_LIMIT), GithubResponseStream::SECONDS_LIMIT)
             ->get($address);
+    }
+
+    /**
+     * Whether the address is one of the repository, which GitHub names there by its number, as after a rename.
+     */
+    private static function isIn(PendingRequest $client, RepositoryAddress $repository, string $address): bool
+    {
+        $pattern = '#^https://[^/]+/repositories/(\d+)(?:/|\?|$)#';
+
+        if (preg_match($pattern, $address, $sentOn) !== 1) {
+            return false;
+        }
+
+        $host = RelayGithubApiRequest::API_HOST;
+        $found = $client->get("https://{$host}/repos/{$repository->fullName()}");
+
+        if ($found->redirect() && preg_match($pattern, $found->header('Location'), $renamed) === 1) {
+            return $renamed[1] === $sentOn[1];
+        }
+
+        return $found->successful() && (string) $found->json('id') === $sentOn[1];
     }
 
     /**
@@ -130,17 +208,23 @@ final readonly class GithubApiRelay
         }
 
         if ($request->isGraphql()) {
-            $body = $request->graphqlBody();
-
-            return $client->withHeader('Content-Length', (string) strlen($body))
-                ->withBody($body)
-                ->post($request->address());
+            return self::postGraphql($client, $request->address(), $request->graphqlBody());
         }
 
         $body = new BoundedStream(Utils::streamFor($request->getContent(true)), self::UPLOAD_LIMIT);
 
         return $client->withBody($body, (string) $request->header('Content-Type'))
             ->send($request->method(), $request->address());
+    }
+
+    /**
+     * Sends a GraphQL request with its body, whose length stands in the place of the one the command line gave.
+     */
+    private static function postGraphql(PendingRequest $client, string $address, string $body): Response
+    {
+        return $client->replaceHeaders(['Content-Length' => (string) strlen($body)])
+            ->withBody($body)
+            ->post($address);
     }
 
     /**

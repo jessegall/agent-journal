@@ -107,6 +107,16 @@ final class RepositoryGrant extends RootModel
     }
 
     /**
+     * The repository, or an address that stands for any one of its owner.
+     */
+    public function address(): RepositoryAddress
+    {
+        return $this->name
+            ->flatMap(fn (string $name): Option => RepositoryAddress::on($this->host, "{$this->owner}/{$name}"))
+            ->getOrElse(RepositoryAddress::anyOf($this->host, $this->owner));
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

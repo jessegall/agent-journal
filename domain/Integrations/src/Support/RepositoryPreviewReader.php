@@ -53,6 +53,18 @@ final readonly class RepositoryPreviewReader
     }
 
     /**
+     * The repositories this one is a fork of, as GitHub gives them to the account of the permit.
+     *
+     * @param  KeyPermit  $permit
+     * @param  string  $repository
+     * @return list<string>
+     */
+    public function originsOf(KeyPermit $permit, string $repository): array
+    {
+        return $this->github->originsOf($this->credentials->open($permit, $this->github->host()), $repository);
+    }
+
+    /**
      * Every branch of the repository with the commit at its tip, as GitHub gives them to the account of the permit.
      *
      * @param  KeyPermit  $permit
