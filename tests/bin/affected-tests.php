@@ -8,11 +8,13 @@ use Tests\Architecture\TestCase;
 use Tests\Support\AffectedTests\AffectedTestPicker;
 use Tests\Support\AffectedTests\ConfigChange;
 use Tests\Support\AffectedTests\PackageChange;
+use Tests\Support\AffectedTests\TypeChecks;
 use Tools\Refactoring\PHP\Support\RefactorToolRegistry;
 
 /*
- * Runs the tests a change can break (AffectedTestPicker) and judges the changed files by every architecture rule that
- * reads them. It reads the changes git sees, those since --since=<commit>, or the paths given.
+ * Checks a change, all in one: runs the tests it can break (AffectedTestPicker), judges the changed files by every
+ * architecture rule that reads them, and checks the types. It reads the changes git sees, those since --since=<commit>,
+ * or the paths given.
  *
  *   composer test:affected
  *   composer test:affected -- --since=main
@@ -109,7 +111,7 @@ $selection = new AffectedTestPicker($root)->for($traced);
 if ($selection->files() === []) {
     fwrite(STDOUT, "No test reaches the changed code.\n");
 
-    exit(checkChangedFileRules($files, $environment, $root));
+    exit(max(checkChangedFileRules($files, $environment, $root), checkTypes($files, $environment, $root)));
 }
 
 fwrite(STDOUT, sprintf(
@@ -153,7 +155,9 @@ foreach ($selection->filters() as $filter) {
 }
 
 @unlink($configuration);
-exit(max($exitCode, checkChangedFileRules($files, $environment, $root)));
+$rulesExitCode = checkChangedFileRules($files, $environment, $root);
+
+exit(max($exitCode, $rulesExitCode, checkTypes($files, $environment, $root)));
 
 /**
  * Judges the changed files by the architecture rules: every rule that reads one of them, and the proofs of the rules
@@ -182,6 +186,27 @@ function checkChangedFileRules(array $files, array $environment, string $root): 
         $root,
         false,
     );
+}
+
+/**
+ * Checks the types the changed files can break (TypeChecks), one after the other.
+ *
+ * @param  list<string>  $files
+ * @param  array<string, string>  $environment
+ * @param  string  $root
+ * @return int
+ */
+function checkTypes(array $files, array $environment, string $root): int
+{
+    $exitCode = 0;
+
+    foreach (TypeChecks::commandsFor($files) as $subject => $command) {
+        fwrite(STDOUT, "\nChecking {$subject}:\n");
+
+        $exitCode = max($exitCode, (int) run($command, $environment, $root, false));
+    }
+
+    return $exitCode;
 }
 
 /**
