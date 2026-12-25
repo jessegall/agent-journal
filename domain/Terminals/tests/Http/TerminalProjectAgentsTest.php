@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Http;
 
+use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -11,6 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Http\Enums\StateTone;
 use Domain\Chat\Enums\ChatAgentStatus;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\Http\Support\ProjectDeletionReader;
 use Domain\Projects\Models\Project;
@@ -121,6 +123,23 @@ final class TerminalProjectAgentsTest extends EngineTestCase
         $this->assertStringNotContainsString('ABC123', (string) $response->getContent());
     }
 
+    public function test_a_subagent_without_a_terminal_shows_the_worktree_it_works_in(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $agent = Agent::query()->forActorIds([$chat->agent_actor_id])->sole();
+
+        $this->runWithoutTerminal($agent);
+
+        $this->showsProjectOf($chat, fn (AssertableInertia $page) => $page
+            ->where('sections.agents.rows.0.line', __('terminals.project_agents.folder')));
+
+        $this->workInWorktree($chat, 'journal/ada');
+
+        $this->showsProjectOf($chat, fn (AssertableInertia $page) => $page
+            ->where('sections.agents.rows.0.line', __('terminals.project_agents.copy', ['branch' => 'journal/ada'])));
+    }
+
     /**
      * Opens the page of the chat's project and checks it.
      *
@@ -139,5 +158,23 @@ final class TerminalProjectAgentsTest extends EngineTestCase
     private function moveToCopy(TerminalChat $chat): void
     {
         $this->seedAsCommand(static fn (): bool => $chat->forceFill(['is_in_copy' => true])->save());
+    }
+
+    /**
+     * The chat works on a branch of its own.
+     */
+    #[WritesRecords('a worktree only a terminal on a machine makes')]
+    private function workInWorktree(TerminalChat $chat, string $branch): void
+    {
+        $this->seedAsCommand(static fn (): bool => $chat->forceFill(['copy_branch' => $branch])->save());
+    }
+
+    /**
+     * The agent runs without a terminal, as one that another agent started does.
+     */
+    #[WritesRecords('a subagent only a terminal on a machine starts')]
+    private function runWithoutTerminal(Agent $agent): void
+    {
+        $this->seedAsCommand(static fn (): bool => $agent->forceFill(['driver' => AppServerDriver::class])->save());
     }
 }
