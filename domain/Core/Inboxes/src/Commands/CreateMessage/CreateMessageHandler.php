@@ -56,7 +56,11 @@ final readonly class CreateMessageHandler extends CommandHandler
             }
         }
 
-        $message = $inbox->addMessage($actor, $repliesToMessage, $data, $command->writtenAt);
+        $shownAt = $command->keepsPlace
+            ? $command->writtenAt
+            : $command->writtenAt->map($inbox->shownTimeFor($actor, ?));
+
+        $message = $inbox->addMessage($actor, $repliesToMessage, $data, $shownAt);
 
         $message->keepWork($this->work->subjects());
 

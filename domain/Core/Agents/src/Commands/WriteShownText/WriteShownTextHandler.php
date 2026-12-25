@@ -23,7 +23,12 @@ final readonly class WriteShownTextHandler extends CommandHandler
     public function handle(WriteShownTextCommand $command): MessageHeader
     {
         // The text only grows, so the longer one is the newer version.
-        $copy = new MessageCopy($command->key, strlen($command->text), $command->writtenAt);
+        $copy = new MessageCopy(
+            $command->key,
+            strlen($command->text),
+            $command->writtenAt,
+            keepsPlace: $command->isOfStoppedTurn,
+        );
 
         return $this->current->actingAs(
             $command->actorId,
