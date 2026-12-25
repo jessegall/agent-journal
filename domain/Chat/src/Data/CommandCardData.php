@@ -119,7 +119,7 @@ final class CommandCardData extends RecordCardData
             return $reason;
         }
 
-        $isWaitedFor = $process->status->is(ProcessStatus::Running) && $process->name->isEmpty();
+        $isWaitedFor = $process->status->is(ProcessStatus::Running) && ! $process->source->isInBackground();
 
         if ($isWaitedFor) {
             return __('chat.command_card.output_when_ended');
@@ -136,7 +136,7 @@ final class CommandCardData extends RecordCardData
      */
     private static function stopOf(ProcessResource $process): Option
     {
-        $isStoppable = $process->status->isPending() && $process->name->isDefined();
+        $isStoppable = $process->status->isPending() && $process->source->isInBackground();
 
         if (! $isStoppable) {
             return None::create();

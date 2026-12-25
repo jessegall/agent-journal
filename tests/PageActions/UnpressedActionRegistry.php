@@ -61,7 +61,7 @@ final class UnpressedActionRegistry
             'CancelTunnelLineCommand', 'SetChatAccountCommand', 'SetNewChatAccessCommand', 'publications.store',
             'TurnOffChatAccountCommand', 'AddChatRepositoryCommand', 'RemoveChatRepositoryCommand',
             'RestoreChatRepositoryCommand', 'AskForChatRepositoryCommand', 'AnswerRepositoryRequestCommand',
-            'DeleteRepositoryGrantCommand',
+            'DeleteRepositoryGrantCommand', 'LimitChatsCommand',
             'accounts.logins.store', 'accounts.logins.cancel', 'accounts.logins.code', 'UpdateAccountCommand',
             'DeleteIntegrationAccountCommand', 'RenameIntegrationAccountCommand', 'AllowIntegrationChangeCommand',
             'RefuseIntegrationChangeCommand', 'RefuseIntegrationProposalCommand', 'RestoreIntegrationDefinitionCommand',

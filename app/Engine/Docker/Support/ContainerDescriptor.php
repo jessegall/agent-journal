@@ -30,6 +30,11 @@ final readonly class ContainerDescriptor
     private const string LABEL_PREFIX = 'journal.';
 
     /**
+     * The labels that change nothing about how a container runs, so one made without them stays.
+     */
+    private const array UNCOMPARED_LABELS = [self::LABEL, ContainerStart::PURPOSE_LABEL];
+
+    /**
      * @param  string  $image
      * @param  list<string>  $command
      * @param  array<string, string>  $labels
@@ -146,7 +151,7 @@ final readonly class ContainerDescriptor
      */
     private static function isComparedLabel(string $key): bool
     {
-        return str_starts_with($key, self::LABEL_PREFIX) && $key !== self::LABEL;
+        return str_starts_with($key, self::LABEL_PREFIX) && ! in_array($key, self::UNCOMPARED_LABELS, true);
     }
 
     /**

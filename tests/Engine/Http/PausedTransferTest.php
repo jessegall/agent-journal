@@ -13,6 +13,7 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tests\Support\MockServer;
 
 #[Tests(PausedTransfer::class)]
 final class PausedTransferTest extends EngineTestCase
@@ -31,6 +32,26 @@ final class PausedTransferTest extends EngineTestCase
         $this->expectException(StreamLimitExceeded::class);
 
         iterator_to_array($this->transferOf('the-pack', 3)->pieces());
+    }
+
+    public function test_a_small_body_that_unpacks_to_a_large_one_is_never_unpacked(): void
+    {
+        $server = MockServer::start(base_path('tests/Fixtures/Http/packed-server.php'), []);
+
+        try {
+            $transfer = PausedTransfer::start(
+                Http::createPendingRequest(),
+                static fn (PendingRequest $client): Response => $client->get($server->address()),
+                1024 ** 2,
+            );
+
+            $body = implode('', iterator_to_array($transfer->pieces()));
+        } finally {
+            $server->stop();
+        }
+
+        $this->assertLessThan(100_000, strlen($body));
+        $this->assertSame(32 * 1024 ** 2, strlen((string) gzdecode($body)));
     }
 
     /**

@@ -48,6 +48,7 @@ return [
     // ----------[ Agent Compaction ]----------
 
     'agent_compaction.auto' => 'Auto',
+    'agent_compaction.largest' => ':size · Most for this model',
     'agent_compaction.title' => 'Compact at',
     'agent_compaction.window' => ':size',
 

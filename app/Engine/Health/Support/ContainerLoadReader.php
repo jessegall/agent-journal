@@ -19,11 +19,6 @@ use App\Engine\Updates\Dto\ReportedContainer;
 final readonly class ContainerLoadReader
 {
     /**
-     * The service in whose container the agents run.
-     */
-    private const string AGENT_SERVICE = 'agent-docker';
-
-    /**
      * How many containers a measure names.
      */
     private const int NAMED_LIMIT = 3;
@@ -148,8 +143,7 @@ final readonly class ContainerLoadReader
     private static function loadOf(ReportedContainer $container, float $percent, int $memoryBytes): ContainerLoad
     {
         $name = $container->role()->getOrElse($container->service);
-        $holdsAgents = $container->service === self::AGENT_SERVICE;
 
-        return new ContainerLoad($name, $container->name, $holdsAgents, $percent, $memoryBytes);
+        return new ContainerLoad($name, $container->name, $container->holdsAgents(), $percent, $memoryBytes);
     }
 }

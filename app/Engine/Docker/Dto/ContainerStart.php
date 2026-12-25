@@ -6,6 +6,7 @@ namespace App\Engine\Docker\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Concerns\MergesEnvironment;
+use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Docker\Support\ContainerDescriptor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -34,6 +35,11 @@ final class ContainerStart extends JournalDto
      * The label of a container that only checks an image for a few seconds; no page lists it or shows its log.
      */
     public const string PROBE_LABEL = 'journal.check';
+
+    /**
+     * The label that says what a container is for, one of the purposes.
+     */
+    public const string PURPOSE_LABEL = 'journal.purpose';
 
     /**
      * The annotation with the addresses the container may reach besides HTTPS, such as "203.0.113.7:22". The script beside
@@ -157,6 +163,14 @@ final class ContainerStart extends JournalDto
     }
 
     /**
+     * The same start with a label that says what the container is for.
+     */
+    public function withPurpose(ContainerPurpose $purpose): self
+    {
+        return $this->withLabels([self::PURPOSE_LABEL => $purpose->value]);
+    }
+
+    /**
      * The same start with one more annotation.
      */
     public function withAnnotation(string $name, string $value): self
@@ -170,11 +184,13 @@ final class ContainerStart extends JournalDto
     }
 
     /**
-     * The same start for one piece of work that removes the container at its end.
+     * The same start for one piece of work that removes the container at its end; a short task unless its purpose says
+     * more.
      */
     public function asTemporary(): self
     {
         $labels = [
+            self::PURPOSE_LABEL => ContainerPurpose::Task->value,
             ...$this->labels,
             self::TEMPORARY_LABEL => 'yes',
         ];
@@ -195,7 +211,7 @@ final class ContainerStart extends JournalDto
      */
     public function asDockerDaemonOn(string $containerId): self
     {
-        return clone ($this, [
+        return clone ($this->withPurpose(ContainerPurpose::Docker), [
             'runsDocker' => true,
             'networkOf' => new Some($containerId),
         ]);

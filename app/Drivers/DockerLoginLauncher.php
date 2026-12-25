@@ -7,6 +7,7 @@ namespace App\Drivers;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -150,13 +151,15 @@ final readonly class DockerLoginLauncher implements LoginLauncher
             'isReadOnly' => false,
         ]);
 
-        return new ContainerStart(
+        $start = new ContainerStart(
             image: $image,
             name: $name,
             command: $command,
             mounts: [$configMount, Mount::readOnly($replySource, $target)],
             labels: [self::LABEL => $loginId],
         );
+
+        return $start->withPurpose(ContainerPurpose::SignIn);
     }
 
     /**

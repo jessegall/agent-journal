@@ -12,19 +12,32 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * A model by the name Codex itself has of it, such as gpt-6.2-sol: its family and the version of that.
+ * A model by the name Codex itself has of it, such as gpt-6.2-sol: its family, the version of that and how many tokens its
+ * context holds.
  */
 final readonly class ListedModel implements DriverModel
 {
     /**
      * A name with a version and a family. Any other, such as that of a trial, is no model to choose.
      */
-    private const string NAME = '/^gpt-(\d+(?:\.\d+)*)-([a-z]+)$/';
-
-    private function __construct(private string $name, public string $version, public string $family) {}
+    private const string NAME = '/^(gpt-(\d+(?:\.\d+)*)-([a-z]+))(?::(\d*))?$/';
 
     /**
-     * The model of the name; none for a name without a version and a family.
+     * @param  string  $name
+     * @param  string  $version
+     * @param  string  $family
+     * @param  Option<int>  $contextWindow  none for a name that came without it
+     */
+    private function __construct(
+        private string $name,
+        public string $version,
+        public string $family,
+        public Option $contextWindow = new None(),
+    ) {}
+
+    /**
+     * The model of the name, which may have the size of its context after it, such as gpt-6.2-sol:500000; none for a name
+     * without a version and a family.
      *
      * @param  string  $name
      * @return Option<self>
@@ -35,7 +48,9 @@ final readonly class ListedModel implements DriverModel
             return new None();
         }
 
-        return new Some(new self($name, $matched[1], $matched[2]));
+        $contextWindow = Option::fromArraysValue($matched, 4)->filter(is_numeric(...))->map(intval(...));
+
+        return new Some(new self($matched[1], $matched[2], $matched[3], $contextWindow));
     }
 
     /**

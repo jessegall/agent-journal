@@ -9,6 +9,7 @@ use App\Drivers\DockerLoginLauncher;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerSummary;
+use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -142,12 +143,12 @@ final readonly class ServicesDataResolver implements PageResolver
      */
     private function agentItemOf(ContainerSummary $container): AgentContainerItemData
     {
-        $name = ltrim($container->names[0] ?? $container->id, '/');
+        $name = $container->name();
         $createdAt = CarbonImmutable::createFromTimestamp($container->created)->toIso8601String();
 
         return AgentContainerItemData::from([
             'container' => $name,
-            'purpose' => $this->purposeOf($name),
+            'purpose' => self::purposeOf($container)->label(),
             'owner' => $this->ownerOf($container),
             'isRunning' => $container->isRunning(),
             'statusLabel' => $this->stateLabel($container->state),
@@ -160,17 +161,23 @@ final readonly class ServicesDataResolver implements PageResolver
     }
 
     /**
-     * What the agent daemon's container is for, read from the start of its name.
+     * What the agent daemon's container is for.
      */
-    private function purposeOf(string $name): string
+    private static function purposeOf(ContainerSummary $container): ContainerPurpose
+    {
+        return $container->purpose()->getOrElse(self::purposeByName($container->name()));
+    }
+
+    /**
+     * What a container made before 26 December 2026 is for, by the start of its name, as it carries no label. This can go
+     * once no journal runs one of those: an agent keeps its container until its image, account or folder changes.
+     */
+    private static function purposeByName(string $name): ContainerPurpose
     {
         return match (true) {
-            str_starts_with($name, AgentContainer::NAME_PREFIX) => __('core.pages.settings.services.purposes.agent'),
-            str_starts_with(
-                $name,
-                DockerLoginLauncher::CONTAINER_PREFIX,
-            ) => __('core.pages.settings.services.purposes.sign_in'),
-            default => __('core.pages.settings.services.purposes.driver'),
+            str_starts_with($name, AgentContainer::NAME_PREFIX) => ContainerPurpose::Agent,
+            str_starts_with($name, DockerLoginLauncher::CONTAINER_PREFIX) => ContainerPurpose::SignIn,
+            default => ContainerPurpose::Driver,
         };
     }
 

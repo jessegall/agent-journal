@@ -33,7 +33,8 @@ final class PausedTransfer
     ) {}
 
     /**
-     * Sends the request and waits for the headers of the response.
+     * Sends the request and waits for the headers of the response. Its body is requested as it is and never unpacked, so
+     * it cannot become larger than what was sent.
      *
      * @param  PendingRequest  $client
      * @param  Closure(PendingRequest): Response  $send
@@ -42,7 +43,8 @@ final class PausedTransfer
      */
     public static function start(PendingRequest $client, Closure $send, int $bytesLimit): self
     {
-        $waiting = $client->withOptions([
+        $waiting = $client->replaceHeaders(['Accept-Encoding' => 'identity'])->withOptions([
+            'decode_content' => false,
             'sink' => self::sinkOf($bytesLimit),
             'on_headers' => static function (ResponseInterface $head): void {
                 Fiber::suspend($head);

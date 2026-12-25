@@ -92,8 +92,6 @@ final readonly class GitServerClient
         try {
             $client = $this->http
                 ->toPublicServer($repository, new ResponseSizeLimit(self::BYTE_LIMIT), self::SECONDS_LIMIT)
-                ->withHeaders(['Accept-Encoding' => 'identity'])
-                ->withOptions(['decode_content' => false])
                 ->withBasicAuth($login->username, $login->password);
 
             $transfer = PausedTransfer::start(
