@@ -38,13 +38,13 @@ use Override;
  * @property string $place
  * @property array<string, mixed> $fields
  * @property ClearableOption<string> $agent_actor_id
- * @property ClearableOption<string> $editor_actor_id
  * @property ClearableOption<string> $set_from
  * @property ClearableOption<string> $automation_id
  * @property ClearableOption<string> $request_key
  * @property int $version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $editor_actor_id
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)

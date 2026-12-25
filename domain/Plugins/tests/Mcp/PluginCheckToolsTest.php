@@ -91,6 +91,7 @@ final class PluginCheckToolsTest extends EngineTestCase
         $projects = $this->createStub(ProjectsApi::class);
 
         $projects->method('findMany')->willReturnCallback($this->foundAs(...));
+        $projects->method('exists')->willReturn(true);
         $projects->method('findFirst')->willReturn(new None());
 
         $this->app->instance(ProjectsApi::class, $projects);
@@ -101,6 +102,7 @@ final class PluginCheckToolsTest extends EngineTestCase
             ->willReturn(new ContainerResult(new Some(0), "head\tabc\nfile\tf00\t3\ta.php\nresult\tcaptured\n"));
 
         $containers->method('resultOfBuild')->willReturn(new ContainerResult(new Some(1), ''));
+        $containers->method('followedResultOfBuild')->willReturn(new ContainerResult(new Some(1), ''));
 
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
 

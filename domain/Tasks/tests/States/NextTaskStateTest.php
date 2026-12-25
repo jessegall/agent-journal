@@ -306,7 +306,7 @@ final class NextTaskStateTest extends EngineTestCase
 
         $inboxes = $this->domain(InboxesApi::class);
 
-        $inboxes->send($inboxes->sharedBy($this->actor(), $agent), $text);
+        $inboxes->send($inboxes->openDirect($this->actor(), $agent)->id, $text);
     }
 
     /**

@@ -55,6 +55,7 @@ use Override;
  * @property-read Collection<int, PluginReview> $reviews
  * @property-read int|null $reviews_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> chosenIn(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -376,6 +377,20 @@ final class Plugin extends RootModel
     protected function inUse(Builder $query): void
     {
         $query->whereHas('projectPlugins', static fn (Builder $choices): Builder => $choices->switchedOn());
+    }
+
+    /**
+     * The plugins the project has a choice for, on or off.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function chosenIn(Builder $query, string $projectId): void
+    {
+        $query->whereHas(
+            'projectPlugins',
+            static fn (Builder $choices): Builder => $choices->forProject($projectId),
+        );
     }
 
     /**

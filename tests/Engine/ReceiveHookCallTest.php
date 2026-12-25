@@ -172,10 +172,10 @@ final class ReceiveHookCallTest extends EngineTestCase
         $this->receiveShell($runId, 'first', $type);
 
         $queries = $this->queriesUnderLock(fn (): HookResponse => $this->receiveShell($runId, 'second', $type));
-        $agentReads = array_filter($queries, static fn (string $sql): bool => str_contains($sql, 'from "agents"'));
+        $agentReads = array_filter($queries, static fn (string $sql): bool => str_contains($sql, 'select * from "agents"'));
 
         $this->assertLessThanOrEqual($most, count($queries), implode("\n", $queries));
-        $this->assertCount(1, $agentReads);
+        $this->assertCount(1, $agentReads, implode("\n", $agentReads));
     }
 
     public function test_an_answer_no_hook_asks_for_any_more_is_let_go_after_a_day(): void

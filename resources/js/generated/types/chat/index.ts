@@ -1,4 +1,4 @@
-import { DriverMarkData, PageActionData, MenuReferenceData, Icon, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, CreationFormData, ReaderSettingData, TextBlockData, UsageData, AccountLimitsData, CardPlace, MenuItemData, DialogReferenceData, FileChangeEntryData, IconStatus, DialogHeight, PageNoticeData, ProcessListData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageComponentData, PageLinkData, CreationOptionData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
+import { DriverMarkData, PageActionData, MenuReferenceData, Icon, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, CreationFormData, ReaderSettingData, TextBlockData, UsageData, AccountLimitsData, CardPlace, MenuItemData, DialogReferenceData, FileChangeEntryData, IconStatus, DialogHeight, PageNoticeData, ProcessListData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageComponentData, PageLinkData, CreationOptionData, StateTone, ProcessProgressData, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
 import { AgentStartStatus, StartStepStatus, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
 export type AgentAccountChoiceData = {
 readonly id: string,
@@ -1223,6 +1223,7 @@ readonly users: ReaderSettingData[],
 export type ChatWorkOptionData = {
 readonly action: PageActionData,
 readonly isChosen: boolean,
+readonly line: string | null,
 };
 export type ChatsIndexPage = {
 results: ListResultsData,
@@ -1265,6 +1266,7 @@ readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 readonly action: PageActionData | null,
 readonly standsInChat?: boolean,
+readonly isActionForWriters: boolean,
 readonly author?: PageLinkData,
 };
 export type ComposerData = {
@@ -1303,7 +1305,6 @@ export type DockItemActionPair = {
 readonly pin: PageActionData,
 readonly close: PageActionData,
 };
-export type DockItemCloser = 'user' | 'agent';
 export type DockItemData = {
 readonly key: string,
 readonly card: RecordCardData,
@@ -1423,6 +1424,7 @@ readonly files: undefined[],
 export type FloatingDockItemsPropsData = {
 floatingDockItems?: DockItemData[],
 };
+export type MarkDetailType = 'given' | 'result' | 'refusal';
 export type MarkDialogData = {
 readonly id: string,
 readonly facts: ChatMarkDetailData[],
@@ -1591,6 +1593,7 @@ readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 readonly action: PageActionData | null,
 readonly standsInChat?: boolean,
+readonly isActionForWriters: boolean,
 readonly author?: PageLinkData,
 };
 export type RecordCardStatus = 'open' | 'waiting' | 'ended';
@@ -1600,6 +1603,8 @@ readonly elapsedMs: number | null,
 readonly isCounting: boolean,
 readonly phrase: string | null,
 readonly tone: StateTone,
+readonly progress: ProcessProgressData | null,
+readonly processId: string | null,
 };
 export type RecordMomentData = {
 readonly component: PageComponentData,
@@ -1816,7 +1821,6 @@ readonly output: string | null,
 };
 export type UndockItemData = {
 readonly version?: number,
-readonly closer: DockItemCloser,
 };
 export type UndockItemsData = {
 readonly versions: Record<string, number>,

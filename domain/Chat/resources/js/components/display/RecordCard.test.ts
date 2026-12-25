@@ -42,6 +42,7 @@ const card = {
     contextMenu: { mark: "record/note:7" },
     iconStatus: null,
     action: null,
+    isActionForWriters: false,
 };
 
 describe("RecordCard", () => {
@@ -49,7 +50,15 @@ describe("RecordCard", () => {
         const marked = {
             ...card,
             iconStatus: "failed" as const,
-            value: { text: "3 of 5", elapsedMs: null, isCounting: false, phrase: null, tone: "quiet" as const },
+            value: {
+                text: "3 of 5",
+                elapsedMs: null,
+                isCounting: false,
+                phrase: null,
+                tone: "quiet" as const,
+                progress: null,
+                processId: null,
+            },
         };
         const shown = mount(menuHosted(RecordCard), { props: { card: marked } });
 

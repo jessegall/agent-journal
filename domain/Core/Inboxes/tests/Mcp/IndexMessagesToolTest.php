@@ -114,8 +114,7 @@ final class IndexMessagesToolTest extends EngineTestCase
 
         $this->asActor($outsider, static fn () => $inboxes->send($inbox->id, 'Theirs'));
 
-        $response = $this->app->make(IndexMessagesTool::class)->handle(new Request(['inbox' => $inbox->id]));
-        $items = json_decode((string) $response->content(), true)['items'];
+        $items = $this->itemsOf(['inbox' => $inbox->id]);
 
         $this->assertStringContainsString('Bolt of Journal of Ada', $items[0]['outside']);
         $this->assertArrayNotHasKey('outside', $items[1]);
@@ -131,14 +130,26 @@ final class IndexMessagesToolTest extends EngineTestCase
      */
     private function numbersOn(string $inboxId, int $page, int $size): array
     {
-        $request = new Request([
+        $items = $this->itemsOf([
             'inbox' => $inboxId,
             'page' => $page,
             'page_size' => $size,
         ]);
 
-        $response = $this->app->make(IndexMessagesTool::class)->handle($request);
+        return array_column($items, 'number');
+    }
 
-        return array_column(json_decode((string) $response->content(), true)['items'], 'number');
+    /**
+     * What the list gives for the arguments.
+     *
+     * @param  array<string, mixed>  $arguments
+     * @return list<array<string, mixed>>
+     */
+    private function itemsOf(array $arguments): array
+    {
+        $tool = $this->app->make(IndexMessagesTool::class);
+        $response = $this->app->call($tool->handle(...), ['request' => new Request($arguments)]);
+
+        return json_decode((string) $response->content(), true)['items'];
     }
 }
