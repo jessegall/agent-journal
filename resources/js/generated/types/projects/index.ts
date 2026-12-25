@@ -46,6 +46,7 @@ export type CheckoutRole = 'ordinary' | 'reader' | 'native';
 export type CheckoutStart = {
 readonly commit: string | null,
 readonly branch: string | null,
+readonly isRemoteUnread: boolean,
 };
 export type ChooseProjectTransferData = {
 readonly path: string,
@@ -373,6 +374,7 @@ hasTopBar: boolean,
 export type PreparedCheckoutData = {
 readonly commit: string | null,
 readonly branch: string | null,
+readonly isRemoteUnread: boolean,
 };
 export type ProjectActionsData = {
 readonly actions: PageActionData[],
@@ -456,6 +458,7 @@ readonly status: ProjectCheckoutStatus,
 readonly generation: string,
 readonly startCommit: string | null,
 readonly branch: string | null,
+readonly isRemoteUnread: boolean,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly role: CheckoutRole,

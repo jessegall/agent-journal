@@ -319,6 +319,7 @@ readonly number: number,
 readonly title: string,
 readonly body: string | null,
 readonly createdAt: string,
+readonly updatedAt: string,
 readonly root: BookPageResource | null,
 };
 export type BookPageScope = 'whole' | 'revisions';
