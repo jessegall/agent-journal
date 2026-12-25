@@ -230,7 +230,10 @@ prepare_subagent_folder() {
     copy=$(print_subagent_copy "$branch")
     if [ ! -d "$copy" ]; then
         mkdir -p "$(dirname "$copy")" || return 1
-        make_subagent_copy "$branch" "$copy" "${2:-}" > /dev/null 2>&1 || return 1
+        make_subagent_copy "$branch" "$copy" "${2:-}" > /dev/null 2>&1 || {
+            rmdir "$(dirname "$copy")" 2> /dev/null
+            return 1
+        }
     fi
     printf '%s\n' "$copy"
 }

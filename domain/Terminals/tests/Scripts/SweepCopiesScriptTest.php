@@ -52,6 +52,24 @@ final class SweepCopiesScriptTest extends EngineTestCase
         $this->assertGreaterThan(0, (int) File::get($note));
     }
 
+    public function test_a_folder_without_a_copy_goes_unless_it_was_made_a_moment_ago(): void
+    {
+        $copies = "{$this->folder}/.local/share/journal/worktrees";
+        $this->copyOf('ada-1');
+
+        File::ensureDirectoryExists("{$copies}/journal-left-2");
+        File::ensureDirectoryExists("{$copies}/journal-new-3");
+        touch("{$copies}/journal-left-2", now()->subHour()->getTimestamp());
+        touch("{$copies}/journal-ada-1", now()->subHour()->getTimestamp());
+
+        $this->look([]);
+
+        $this->assertDirectoryDoesNotExist("{$copies}/journal-left-2");
+        $this->assertDirectoryExists("{$copies}/journal-new-3");
+        $this->assertDirectoryExists("{$copies}/journal-ada-1/project");
+        $this->assertSame(['copies=journal/ada-1,journal/new-3'], $this->requests());
+    }
+
     public function test_a_commit_counts_as_merged_when_its_change_is_on_the_branch_it_came_from(): void
     {
         $project = "{$this->folder}/project";

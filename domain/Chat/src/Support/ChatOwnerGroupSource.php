@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
@@ -13,12 +12,8 @@ use App\Http\Data\PageActionData;
 use App\Http\Dto\OwnerGroup;
 use App\Http\Dto\OwnerGroupAgent;
 use App\Http\Pages\Contracts\OwnerGroupSource;
-use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Support\Collection;
 use Override;
 
@@ -29,11 +24,9 @@ use Override;
 final readonly class ChatOwnerGroupSource implements OwnerGroupSource
 {
     public function __construct(
-        private AgentsApi $agents,
-        private InboxesApi $inboxes,
+        private OwnerChatReader $owners,
         private DriverRegistry $drivers,
         private ActorNameReader $names,
-        private CurrentActor $viewer,
     ) {}
 
     /**
@@ -46,11 +39,11 @@ final readonly class ChatOwnerGroupSource implements OwnerGroupSource
             return [];
         }
 
-        $mainAgents = $this->mainAgentsOf($actorIds);
+        $mainAgents = $this->owners->mainAgentsOf($actorIds);
         $gone = $this->goneNamesOf($actorIds, $mainAgents);
         $mainActorIds = self::mainActorIdsOf($mainAgents, $gone);
 
-        $chats = $this->chatsOf(array_values(array_unique($mainActorIds)));
+        $chats = $this->owners->chatsOf(array_values(array_unique($mainActorIds)));
         $groupByChat = $this->groupsOfChats($chats, array_column($mainAgents, null, 'actorId'), $gone);
 
         return self::groupOfEach($mainActorIds, $chats, $groupByChat);
@@ -136,92 +129,6 @@ final readonly class ChatOwnerGroupSource implements OwnerGroupSource
         }
 
         return $groups;
-    }
-
-    /**
-     * The main agent above each actor, or the agent itself, by the id of the actor; an actor that is no agent any more
-     * is left out.
-     *
-     * @param  list<string>  $actorIds
-     * @return array<string, AgentContract>
-     */
-    private function mainAgentsOf(array $actorIds): array
-    {
-        $owners = $this->agents->findMany(AgentFilters::forActors($actorIds));
-        $known = $owners->all();
-        $missing = self::parentIdsMissingFrom($known);
-
-        while ($missing !== []) {
-            $parents = $this->agents->findMany(AgentFilters::all()->only($missing))->all();
-            $known = [...$known, ...$parents];
-            $missing = array_values(array_diff(self::parentIdsMissingFrom($known), $missing));
-        }
-
-        return $owners
-            ->mapWithKeys(static fn (AgentContract $agent): array => [
-                $agent->actorId => self::mainAgentAbove($agent, $known),
-            ])
-            ->all();
-    }
-
-    /**
-     * The parents of the agents that are not among them yet.
-     *
-     * @param  array<string, AgentContract>  $agents
-     * @return list<string>
-     */
-    private static function parentIdsMissingFrom(array $agents): array
-    {
-        $missing = [];
-
-        foreach ($agents as $agent) {
-            foreach ($agent->parentId as $parentId) {
-                if (! array_key_exists($parentId, $agents)) {
-                    $missing[$parentId] = $parentId;
-                }
-            }
-        }
-
-        return array_values($missing);
-    }
-
-    /**
-     * The agent no other started, above the agent or itself.
-     *
-     * @param  AgentContract  $agent
-     * @param  array<string, AgentContract>  $agents
-     * @return AgentContract
-     */
-    private static function mainAgentAbove(AgentContract $agent, array $agents): AgentContract
-    {
-        return $agent->parentId->flatMap(Option::fromArraysValue($agents, ?))
-            ->map(self::mainAgentAbove(?, $agents))
-            ->getOrElse($agent);
-    }
-
-    /**
-     * The chat each actor was last written in, by the id of the actor, of those the viewer may see.
-     *
-     * @param  list<string>  $actorIds
-     * @return array<string, InboxContract>
-     */
-    private function chatsOf(array $actorIds): array
-    {
-        $filters = InboxFilters::visibleTo($this->viewer->actor())
-            ->withAnyOf($actorIds)
-            ->withUsers()
-            ->withMembers()
-            ->lastWrittenFirst();
-
-        $chats = [];
-
-        foreach ($this->inboxes->findMany($filters) as $chat) {
-            foreach (array_intersect($chat->memberActorIds(), $actorIds) as $actorId) {
-                $chats[$actorId] ??= $chat;
-            }
-        }
-
-        return $chats;
     }
 
     /**

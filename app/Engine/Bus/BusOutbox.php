@@ -6,6 +6,7 @@ namespace App\Engine\Bus;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -17,6 +18,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Log\Context\Repository;
 use Illuminate\Support\Str;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -46,6 +48,7 @@ final readonly class BusOutbox
         private ReflectorFactory $reflectors,
         private StringEncrypter $encrypter,
         private Repository $context,
+        private LoggerInterface $log,
     ) {}
 
     /**
@@ -102,8 +105,8 @@ final readonly class BusOutbox
 
     /**
      * Sends each message its command left unsent for a while as whoever the command ran for, and lets go of those that
-     * were sent. One that fails on the code itself or whose record exists already is let go of too, any other failure is
-     * tried again for a day.
+     * were sent. One that is refused, that fails on the code itself or whose record exists already is let go of too, any
+     * other failure is tried again for a day.
      *
      * @param  Closure(BusMessage): void  $send
      */
@@ -122,7 +125,7 @@ final readonly class BusOutbox
 
             try {
                 foreach ($this->restored($message->message) as $kept) {
-                    $kept->sendWith($send, $this->context);
+                    $this->send($kept, $send);
                 }
             } catch (Error|UniqueConstraintViolationException $failure) {
                 report($failure);
@@ -135,6 +138,25 @@ final readonly class BusOutbox
             }
 
             $this->forget([$message->id]);
+        }
+    }
+
+    /**
+     * Sends the message; one that is refused is only logged, as it would be refused each time.
+     *
+     * @param  KeptMessage  $kept
+     * @param  Closure(BusMessage): void  $send
+     */
+    private function send(KeptMessage $kept, Closure $send): void
+    {
+        try {
+            $kept->sendWith($send, $this->context);
+        } catch (DomainRefusal $refusal) {
+            $this->log->warning('A message that was left in the outbox was refused, so it is not sent again.', [
+                'message' => $kept->type(),
+                'refusal' => $refusal->refusal,
+                'reason' => $refusal->getMessage(),
+            ]);
         }
     }
 
