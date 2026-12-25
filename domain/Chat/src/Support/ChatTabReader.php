@@ -14,7 +14,6 @@ use App\Http\Attributes\DataResolver;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Events\ChatPreferenceEvent;
 use Domain\Chat\Events\DockItemEvent;
-use Domain\Chat\Models\DockItem;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageCountEvent;
