@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
+import server from './server'
 /**
 * @see \Domain\Integrations\Http\Controllers\RelayGitController::relay
 * @route '/git/github/{owner}/{repository}/{operation}'
@@ -113,6 +114,7 @@ transfer.post = (args: { owner: string | number, repository: string | number, op
 const git = {
     relay: Object.assign(relay, relay),
     transfer: Object.assign(transfer, transfer),
+    server: Object.assign(server, server),
 }
 
 export default git

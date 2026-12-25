@@ -49,7 +49,7 @@ trait PlaysGitServer
         ]));
 
         Http::fake([
-            'https://'.self::SERVER.'/*' => static fn (Request $request): PromiseInterface => self::answerTo($request),
+            'https://'.self::SERVER.'/*' => static fn (Request $request): PromiseInterface => self::replyTo($request),
         ]);
     }
 
@@ -68,9 +68,9 @@ trait PlaysGitServer
     }
 
     /**
-     * What the server answers to a request of Git.
+     * What the server replies to a request of Git.
      */
-    private static function answerTo(Request $request): PromiseInterface
+    private static function replyTo(Request $request): PromiseInterface
     {
         $path = Str::before(Str::after($request->url(), self::SERVER.'/'), '?');
         $repository = mb_strtolower(Str::before(Str::before($path, '/info/refs'), '/git-'));

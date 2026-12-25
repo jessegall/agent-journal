@@ -37,11 +37,6 @@ final readonly class GitServerClient
     private const int BYTE_LIMIT = 1024 ** 2;
 
     /**
-     * How a server may end the name of a repository.
-     */
-    private const array ENDINGS = ['.git', ''];
-
-    /**
      * How a server writes that it does not take the login.
      */
     private const array LOGIN_REFUSALS = [401, 403];
@@ -64,10 +59,12 @@ final readonly class GitServerClient
         GitService $service,
         #[SensitiveParameter] GitLogin $login,
     ): GitServerReply {
+        $repository = "https://{$address->host}/{$address->fullName()}";
         $isLoginRefused = false;
 
-        foreach (self::ENDINGS as $ending) {
-            $reply = $this->replyAt("https://{$address->host}/{$address->fullName()}{$ending}", $service, $login);
+        // Some servers end the name of a repository in .git, and others refuse that.
+        foreach (["{$repository}.git", $repository] as $written) {
+            $reply = $this->replyAt($written, $service, $login);
 
             if ($reply->is(GitServerReply::Open)) {
                 return $reply;

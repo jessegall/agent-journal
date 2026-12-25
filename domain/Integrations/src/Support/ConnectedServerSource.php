@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
-use App\Engine\Sessions\Contracts\GitServerSource;
+use Domain\Core\Agents\Contracts\GitServerSource;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Models\IntegrationAccount;
 use Override;
@@ -28,9 +29,9 @@ final readonly class ConnectedServerSource implements GitServerSource
      * {@inheritDoc}
      */
     #[Override]
-    public function serversFor(string $actorId): array
+    public function serversFor(string $actorId, array $subjects): array
     {
-        return $this->serversIn($this->turns->chatsOf($actorId));
+        return $this->serversIn($this->turns->chatsOfCaller(new ContainerCaller($actorId, $subjects)));
     }
 
     /**

@@ -12,10 +12,10 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 /**
- * The place of one transfer of Git among those that run at once. It is lost by itself soon after nobody keeps it any
+ * The slot of one transfer of Git among those that run at once. It is lost by itself soon after nobody keeps it any
  * more, so a transfer that is cut off never holds it for long.
  */
-final class TransferPlace
+final class TransferSlot
 {
     /**
      * How long it is held without being kept, in seconds.
@@ -38,7 +38,7 @@ final class TransferPlace
     }
 
     /**
-     * Keeps the place, as the transfer still goes on.
+     * Keeps the slot, as the transfer still goes on.
      */
     public function keep(): void
     {
@@ -54,7 +54,7 @@ final class TransferPlace
     }
 
     /**
-     * What the transfer gives, which holds the place until all of it was sent. The place is given back at once for a
+     * What the transfer gives, which holds the slot until all of it was sent. The slot is given back at once for a
      * response that is whole already, and when there is none.
      *
      * @param  Closure(): Response  $transfer
@@ -72,7 +72,7 @@ final class TransferPlace
     }
 
     /**
-     * The response, which gives the place back once all of it was sent; at once for one that is whole already.
+     * The response, which gives the slot back once all of it was sent; at once for one that is whole already.
      */
     private function heldBy(Response $response): Response
     {
@@ -94,7 +94,7 @@ final class TransferPlace
     }
 
     /**
-     * Gives the place to the next transfer.
+     * Gives the slot to the next transfer.
      */
     private function release(): void
     {

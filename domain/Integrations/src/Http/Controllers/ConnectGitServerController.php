@@ -25,7 +25,7 @@ final readonly class ConnectGitServerController
         private CommandBus $commands,
         private Redirector $redirect,
         private GitServerVersionControl $server,
-        private SignInAnswerReader $answers,
+        private SignInAnswerReader $reader,
         private CurrentActor $current,
         private LookUpLimiter $limiter,
     ) {}
@@ -36,9 +36,9 @@ final readonly class ConnectGitServerController
     public function __invoke(ConnectGitServerRequest $request): RedirectResponse
     {
         $userId = $this->current->actor()->actorId();
-        $answers = $request->answers($this->answers, $userId);
+        $typed = $request->answers($this->reader, $userId);
 
-        $signIn = $this->limiter->during($userId, fn (): SignIn => $this->server->signIn($answers))
+        $signIn = $this->limiter->during($userId, fn (): SignIn => $this->server->signIn($typed))
             ->getOrThrow(SignInRefused::at('repository', __('integrations.git_server.refused.busy')));
 
         $account = $this->commands->dispatch(new ConnectGitServerCommand($signIn));

@@ -196,7 +196,7 @@ final readonly class GitAccountReader
                 ->getOrElse(IntegrationAccount::query()->whereKey([]));
         }
 
-        return IntegrationAccount::query()->onGitServers()->where('server', $address->host);
+        return IntegrationAccount::query()->onGitServers()->onServer($address->host);
     }
 
     /**

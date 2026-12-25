@@ -18,7 +18,7 @@ use Domain\Integrations\Jobs\RequestRefusedRepository;
 use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\TransferPlaceKeeper;
+use Domain\Integrations\Support\TransferSlotKeeper;
 use Domain\Integrations\Tests\Support\PlaysGitServer;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Bus;
@@ -162,10 +162,10 @@ final class RelayGitServerControllerTest extends EngineTestCase
 
     public function test_a_fifth_transfer_of_an_agent_is_sent_back_with_a_line_git_prints(): void
     {
-        $keeper = $this->app->make(TransferPlaceKeeper::class);
+        $keeper = $this->app->make(TransferSlotKeeper::class);
 
         foreach (range(1, 4) as $number) {
-            $keeper->placeFor($this->agent->actorId());
+            $keeper->slotFor($this->agent->actorId());
         }
 
         $busy = $this->git('GET', self::WRITABLE.'.git/'.self::FETCH);
@@ -173,7 +173,7 @@ final class RelayGitServerControllerTest extends EngineTestCase
         $busy->assertServiceUnavailable();
 
         $this->assertStringStartsWith('text/plain', (string) $busy->headers->get('Content-Type'));
-        $this->assertSame(__('integrations.prompts.git_relay.busy')."\n", $busy->getContent());
+        $this->assertSame(__('integrations.git_relay.busy')."\n", $busy->getContent());
 
         Http::assertNothingSent();
     }

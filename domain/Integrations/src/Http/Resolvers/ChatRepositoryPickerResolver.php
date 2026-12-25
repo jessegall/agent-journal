@@ -69,10 +69,8 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
             )->getOrElse(ChatRepositoryPickerData::failed([], __('integrations.chat_panel.look_up_busy')));
         }
 
-        $listing = array_values(array_filter(
-            $accounts,
-            static fn (IntegrationAccount $account): bool => $account->isOfGithub(),
-        ));
+        $ofGithub = array_filter($accounts, static fn (IntegrationAccount $account): bool => $account->isOfGithub());
+        $listing = array_values($ofGithub);
 
         $groups = $this->projectGroup($listing);
         $isCutOff = false;

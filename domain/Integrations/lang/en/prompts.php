@@ -22,8 +22,6 @@ return [
 
     // ----------[ Git Relay ]----------
 
-    'git_relay.busy' => 'The journal is passing on as much as it can. Try again in a moment.',
-
     // ----------[ Github Api ]----------
 
     'github_api.held_back' => 'A message from another chat reached this turn, and somebody in that chat may not use this GitHub account. It works again in your next turn, or once your user turns the account on in that chat too.',

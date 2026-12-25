@@ -14,7 +14,7 @@ use Domain\Integrations\Support\GithubApi\GithubApiRelay;
 use Domain\Integrations\Support\GithubApi\ListedGraphqlRelay;
 use Domain\Integrations\Support\GithubApi\ListedRepositoryRelay;
 use Domain\Integrations\Support\IntegrationSecretReader;
-use Domain\Integrations\Support\TransferPlaceKeeper;
+use Domain\Integrations\Support\TransferSlotKeeper;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -32,20 +32,20 @@ final readonly class RelayGithubApiController
         private ChatAccess $access,
         private ListedRepositoryRelay $listed,
         private ListedGraphqlRelay $graphql,
-        private TransferPlaceKeeper $places,
+        private TransferSlotKeeper $slots,
     ) {}
 
     /**
-     * GitHub's response, or why the request is not passed on. It holds a place among the transfers of the agent, as a file
+     * GitHub's response, or why the request is not passed on. It holds a slot among the transfers of the agent, as a file
      * of a release takes as long as one of Git.
      */
     public function __invoke(RelayGithubApiRequest $request): Response
     {
-        foreach ($this->places->placeFor($request->caller()->actorId) as $place) {
-            return $place->during(fn (): Response => $this->responseTo($request));
+        foreach ($this->slots->slotFor($request->caller()->actorId) as $slot) {
+            return $slot->during(fn (): Response => $this->responseTo($request));
         }
 
-        return self::refused(__('integrations.prompts.git_relay.busy'));
+        return self::refused(__('integrations.git_relay.busy'));
     }
 
     /**

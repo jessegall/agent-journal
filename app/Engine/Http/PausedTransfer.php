@@ -16,10 +16,8 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
 
 /**
- * A request that waits once the headers of its response are in, so they can be judged before the body is read piece by
- * piece. Nothing of the body is kept, also over a connection that is tied to one checked address, and the transfer ends
- * with whoever let go of it. The request runs in a fiber, which itself never writes output: the web server cannot take
- * that from a fiber.
+ * A request that waits at the headers of its response, so they can be judged before the body is read piece by piece and
+ * nothing of it is kept. It runs in a fiber, which never writes output, as the web server cannot take that from one.
  */
 final class PausedTransfer
 {
@@ -62,9 +60,7 @@ final class PausedTransfer
             $pieces[] = $next;
         }
 
-        $response = $request->getReturn();
-
-        return new self($request, $response->toPsrResponse(), $pieces === [] ? [$response->body()] : $pieces);
+        return new self($request, $request->getReturn()->toPsrResponse(), $pieces);
     }
 
     /**
@@ -75,7 +71,7 @@ final class PausedTransfer
     {
         $length = 0;
 
-        return FnStream::decorate(Utils::streamFor(''), [
+        return FnStream::decorate(Utils::streamFor(), [
             'write' => static function (string $piece) use (&$length, $bytesLimit): int {
                 $length += strlen($piece);
 

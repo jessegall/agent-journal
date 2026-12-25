@@ -14,7 +14,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Integrations\Dto\GitLogin;
-use Domain\Integrations\Dto\TransferPlace;
+use Domain\Integrations\Dto\TransferSlot;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Http\Requests\RelayGitRequest;
 use GuzzleHttp\Psr7\Stream;
@@ -43,7 +43,7 @@ final readonly class GitHttpRelay
     public function __construct(
         private PrivateHttpClient $http,
         private GithubResponseStream $stream,
-        private TransferPlaceKeeper $places,
+        private TransferSlotKeeper $slots,
     ) {}
 
     /**
@@ -64,47 +64,42 @@ final readonly class GitHttpRelay
             return self::tooLarge();
         }
 
-        foreach ($this->places->placeFor($request->caller()->actorId) as $place) {
-            return $place->during(
-                fn (): HttpFoundation\Response => $this->relayIn($place, $request, $service, $login),
-            );
+        foreach ($this->slots->slotFor($request->caller()->actorId) as $slot) {
+            $transfer = fn (): HttpFoundation\Response => $this->relayIn($slot, $request, $service, $login);
+
+            return $slot->during($transfer);
         }
 
         return self::busy();
     }
 
     /**
-     * The response while the transfer holds the place.
+     * The response while the transfer holds the slot.
      *
-     * @param  TransferPlace  $place
+     * @param  TransferSlot  $slot
      * @param  RelayGitRequest  $request
      * @param  GitService  $service
      * @param  Option<GitLogin>  $login
      * @return HttpFoundation\Response
      */
     private function relayIn(
-        TransferPlace $place,
+        TransferSlot $slot,
         RelayGitRequest $request,
         GitService $service,
         #[SensitiveParameter] Option $login = new None(),
     ): HttpFoundation\Response {
         try {
-            $client = $this->clientFor($request, $service, $login)->withOptions([
-                'progress' => static fn () => $place->keep(),
-            ]);
-            $send = fn (PendingRequest $client): Response => $this->send($client, $request, $service);
+            $client = $this->clientFor($request, $service, $login)->withOptions(['progress' => $slot->keep(...)]);
 
             if ($request->address()->isAtGithub()) {
-                $response = $this->stream->withinLimit(static fn (): Response => $send($client));
+                $response = $this->stream->withinLimit(fn (): Response => $this->send($client, $request, $service));
 
-                return $this->passedOn($response, $place);
+                return $this->passedOn($response, $slot);
             }
 
-            $transfer = $this->stream->withinLimit(static fn (): PausedTransfer => PausedTransfer::start(
-                $client,
-                $send,
-                GithubResponseStream::RESPONSE_LIMIT,
-            ));
+            $transfer = $this->stream->withinLimit(
+                fn (): PausedTransfer => $this->startTransfer($client, $request, $service),
+            );
         } catch (ConnectionException) {
             return new HttpFoundation\Response(status: HttpFoundation\Response::HTTP_BAD_GATEWAY);
         } catch (StreamLimitExceeded) {
@@ -118,19 +113,34 @@ final readonly class GitHttpRelay
         $isList = ! $request->isDiscovery() || $transfer->contentType() === $service->listType();
 
         if ($transfer->status() === HttpFoundation\Response::HTTP_OK && $isList) {
-            return $this->stream->passOnTransfer($transfer, $place);
+            return $this->stream->passOnTransfer($transfer, $slot);
         }
 
         return new HttpFoundation\Response(status: self::refusalStatusOf($transfer->status()));
     }
 
     /**
+     * The transfer with a server a user named, waiting at the headers of its response.
+     */
+    private function startTransfer(
+        PendingRequest $client,
+        RelayGitRequest $request,
+        GitService $service,
+    ): PausedTransfer {
+        return PausedTransfer::start(
+            $client,
+            fn (PendingRequest $waiting): Response => $this->send($waiting, $request, $service),
+            GithubResponseStream::RESPONSE_LIMIT,
+        );
+    }
+
+    /**
      * What Git gets back of GitHub: its response, or only the status of its refusal.
      */
-    private function passedOn(Response $response, TransferPlace $place): HttpFoundation\Response
+    private function passedOn(Response $response, TransferSlot $slot): HttpFoundation\Response
     {
         if ($response->successful()) {
-            return $this->stream->passOn($response, place: new Some($place));
+            return $this->stream->passOn($response, slot: new Some($slot));
         }
 
         return new HttpFoundation\Response(status: self::refusalStatusOf($response->status()));
@@ -176,6 +186,9 @@ final readonly class GitHttpRelay
     /**
      * A request to the server of the repository, which follows no redirect. One to a server a user named is tied to the
      * public address it was checked at.
+     *
+     * @param  RelayGitRequest  $request
+     * @return PendingRequest
      *
      * @throws PublicAddressRefused
      */
@@ -238,11 +251,11 @@ final readonly class GitHttpRelay
     }
 
     /**
-     * What Git gets, and prints, while there is no place for its transfer.
+     * What Git gets, and prints, while there is no slot for its transfer.
      */
     private static function busy(): HttpFoundation\Response
     {
-        $line = __('integrations.prompts.git_relay.busy');
+        $line = __('integrations.git_relay.busy');
 
         return new HttpFoundation\Response("{$line}\n", HttpFoundation\Response::HTTP_SERVICE_UNAVAILABLE, [
             'Content-Type' => 'text/plain',

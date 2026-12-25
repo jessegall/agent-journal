@@ -28,6 +28,7 @@ final readonly class SessionSettings
      * @param  bool  $hasDriverTools  whether the driver works with its own tools for files and commands
      * @param  int  $compactWindow  how many tokens its context holds before it is compacted; 0 leaves it to the driver
      * @param  list<string>  $addedSubjects  what the turn counts for beside the record, from its start
+     * @param  list<string>  $gitServers  the Git servers the turn reaches through the journal, beside GitHub
      */
     public function __construct(
         public string $driver,
@@ -41,7 +42,19 @@ final readonly class SessionSettings
         public Option $folderKey = new None(),
         public int $compactWindow = 0,
         public array $addedSubjects = [],
+        public array $gitServers = [],
     ) {}
+
+    /**
+     * The same settings for a turn whose Git reaches these servers through the journal.
+     *
+     * @param  list<string>  $servers
+     * @return self
+     */
+    public function reaching(array $servers): self
+    {
+        return clone ($this, ['gitServers' => $servers]);
+    }
 
     /**
      * The same settings for a turn that counts for these subjects too.

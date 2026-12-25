@@ -140,7 +140,7 @@ final readonly class GitRelayResponder
     }
 
     /**
-     * Has the users of the chats that do not open the repository asked to allow it.
+     * Sends the users of the chats that do not open the repository a request to allow it.
      */
     private function requestAccess(GitAccountChoice $accounts, RelayGitRequest $request): void
     {

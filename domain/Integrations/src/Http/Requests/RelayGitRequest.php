@@ -70,9 +70,13 @@ class RelayGitRequest extends GitRequest
     public function remote(): string
     {
         $address = $this->address();
-        $ending = $address->isAtGithub() || str_ends_with($this->repositoryPath(), self::ENDING) ? self::ENDING : '';
+        $remote = "https://{$address->host}/{$address->fullName()}";
 
-        return "https://{$address->host}/{$address->fullName()}{$ending}";
+        if ($address->isAtGithub() || str_ends_with($this->repositoryPath(), self::ENDING)) {
+            return $remote.self::ENDING;
+        }
+
+        return $remote;
     }
 
     /**
@@ -125,7 +129,11 @@ class RelayGitRequest extends GitRequest
         if ($this->isDiscovery()) {
             $service = $this->query('service');
 
-            return $this->serviceNamed(is_string($service) ? $service : 'none', Request::METHOD_GET);
+            if (! is_string($service)) {
+                return new None();
+            }
+
+            return $this->serviceNamed($service, Request::METHOD_GET);
         }
 
         return $this->serviceNamed($this->operation(), Request::METHOD_POST);

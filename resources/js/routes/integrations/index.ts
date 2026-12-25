@@ -4,6 +4,7 @@ import publications from './publications'
 import git from './git'
 import github from './github'
 import approve from './approve'
+import gitServers from './git-servers'
 import token from './token'
 import services from './services'
 import proposals from './proposals'
@@ -369,6 +370,7 @@ const integrations = {
     github: Object.assign(github, github),
     connect: Object.assign(connect, connect),
     approve: Object.assign(approve, approve),
+    gitServers: Object.assign(gitServers, gitServers),
     token: Object.assign(token, token),
     services: Object.assign(services, services),
     proposals: Object.assign(proposals, proposals),

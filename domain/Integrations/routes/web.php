@@ -77,19 +77,19 @@ Route::middleware([ActAsGitCaller::class, 'throttle:120,1,git-relay'])
             ->defaults(SensitiveRoute::DEFAULT, true)
             ->name('integrations.git.transfer');
 
-        $serverParts = [
+        $serverPatterns = [
             'host' => '[A-Za-z0-9.-]+(?::[0-9]+)?',
             'path' => '.+',
             'operation' => $parts['operation'],
         ];
 
         Route::get('/git/server/{host}/{path}/{operation}', [RelayGitServerController::class, 'discover'])
-            ->where($serverParts)
+            ->where($serverPatterns)
             ->defaults(SensitiveRoute::DEFAULT, true)
             ->name('integrations.git.server.relay');
 
         Route::post('/git/server/{host}/{path}/{operation}', [RelayGitServerController::class, 'transfer'])
-            ->where($serverParts)
+            ->where($serverPatterns)
             ->defaults(SensitiveRoute::DEFAULT, true)
             ->name('integrations.git.server.transfer');
     });

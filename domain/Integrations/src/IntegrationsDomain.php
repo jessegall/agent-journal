@@ -131,7 +131,7 @@ use Domain\Integrations\Support\GithubRemoteSettings;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\RunningCloneWork;
 use Domain\Integrations\Support\ServiceFileValidator;
-use Domain\Integrations\Support\TransferPlaceKeeper;
+use Domain\Integrations\Support\TransferSlotKeeper;
 use Domain\JournalLinks\JournalLinksDomain;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Profiles\ProfilesDomain;
@@ -351,17 +351,17 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
                 __('integrations.settings.repository_refusals_kept.unit'),
             ),
             SettingDeclaration::number(
-                TransferPlaceKeeper::PER_AGENT,
+                TransferSlotKeeper::PER_AGENT,
                 __('integrations.settings.transfers_per_agent.label'),
                 __('integrations.settings.transfers_per_agent.description'),
-                TransferPlaceKeeper::PER_AGENT_DEFAULT,
+                TransferSlotKeeper::PER_AGENT_DEFAULT,
                 __('integrations.settings.transfers_per_agent.unit'),
             ),
             SettingDeclaration::number(
-                TransferPlaceKeeper::TOGETHER,
+                TransferSlotKeeper::TOGETHER,
                 __('integrations.settings.transfers_together.label'),
                 __('integrations.settings.transfers_together.description'),
-                TransferPlaceKeeper::TOGETHER_DEFAULT,
+                TransferSlotKeeper::TOGETHER_DEFAULT,
                 __('integrations.settings.transfers_together.unit'),
             ),
         ];

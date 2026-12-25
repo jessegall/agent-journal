@@ -134,8 +134,8 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
     }
 
     /**
-     * Whether it differs from the other address in capitals at most. For what a user said of a repository, never for
-     * what a key is opened for.
+     * Whether it differs from the other address in capitals at most. For the decision of a user about a repository,
+     * never for what a key is opened for.
      */
     public function isLike(self $other): bool
     {

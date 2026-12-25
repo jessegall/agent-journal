@@ -12,7 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Closure;
-use Domain\Integrations\Dto\TransferPlace;
+use Domain\Integrations\Dto\TransferSlot;
 use Generator;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
@@ -44,27 +44,27 @@ final readonly class GithubResponseStream
      *
      * @param  Response  $response
      * @param  array<string, string>  $headers
-     * @param  Option<TransferPlace>  $place  the place it keeps while it goes on
+     * @param  Option<TransferSlot>  $slot  the slot it keeps while it goes on
      * @return StreamedResponse
      */
-    public function passOn(Response $response, array $headers = [], Option $place = new None()): StreamedResponse
+    public function passOn(Response $response, array $headers = [], Option $slot = new None()): StreamedResponse
     {
         $body = new BoundedStream($response->toPsrResponse()->getBody(), self::RESPONSE_LIMIT);
 
         return $this->responseOf(self::piecesOf($body), $response->status(), [
             ...$headers,
             'Content-Type' => $response->header('Content-Type'),
-        ], $place);
+        ], $slot);
     }
 
     /**
      * The response of a server whose transfer waits at its headers, passed on as it comes, with its type alone.
      */
-    public function passOnTransfer(PausedTransfer $transfer, TransferPlace $place): StreamedResponse
+    public function passOnTransfer(PausedTransfer $transfer, TransferSlot $slot): StreamedResponse
     {
         $headers = ['Content-Type' => $transfer->contentType()];
 
-        return $this->responseOf($transfer->pieces(), $transfer->status(), $headers, new Some($place));
+        return $this->responseOf($transfer->pieces(), $transfer->status(), $headers, new Some($slot));
     }
 
     /**
@@ -73,22 +73,31 @@ final readonly class GithubResponseStream
      * @param  Generator<int, string>  $pieces
      * @param  int  $status
      * @param  array<string, string>  $headers
-     * @param  Option<TransferPlace>  $place
+     * @param  Option<TransferSlot>  $slot
      * @return StreamedResponse
      */
     private function responseOf(
         Generator $pieces,
         int $status,
         array $headers,
-        Option $place = new None(),
+        Option $slot = new None(),
     ): StreamedResponse {
-        $send = static fn () => self::send($pieces, $place);
-
-        return new StreamedResponse(fn () => $this->withinLimit($send), $status, [
+        return new StreamedResponse(fn () => $this->sendWithinLimit($pieces, $slot), $status, [
             ...$headers,
             'Cache-Control' => 'no-store',
             'X-Accel-Buffering' => 'no',
         ]);
+    }
+
+    /**
+     * Sends the pieces on in the time one transfer may take.
+     *
+     * @param  Generator<int, string>  $pieces
+     * @param  Option<TransferSlot>  $slot
+     */
+    private function sendWithinLimit(Generator $pieces, Option $slot = new None()): void
+    {
+        $this->withinLimit(static fn () => self::send($pieces, $slot));
     }
 
     /**
@@ -107,6 +116,7 @@ final readonly class GithubResponseStream
     /**
      * The bytes of the body in pieces, as they arrive; the body is closed with the last, or when nobody reads on.
      *
+     * @param  StreamInterface  $body
      * @return Generator<int, string>
      */
     private static function piecesOf(StreamInterface $body): Generator
@@ -121,13 +131,13 @@ final readonly class GithubResponseStream
     }
 
     /**
-     * Sends the pieces on. A response over the limit, or one its server broke off, ends there, which the caller takes for
-     * a broken one. When the caller is gone nothing more is read.
+     * Sends the pieces on, until the caller is gone. A response over the limit, or one its server broke off, ends there,
+     * which the caller takes for a broken one.
      *
      * @param  Generator<int, string>  $pieces
-     * @param  Option<TransferPlace>  $place
+     * @param  Option<TransferSlot>  $slot
      */
-    private static function send(Generator $pieces, Option $place = new None()): void
+    private static function send(Generator $pieces, Option $slot = new None()): void
     {
         $stops = ignore_user_abort(true);
 
@@ -141,7 +151,7 @@ final readonly class GithubResponseStream
                     return;
                 }
 
-                foreach ($place as $held) {
+                foreach ($slot as $held) {
                     $held->keep();
                 }
             }

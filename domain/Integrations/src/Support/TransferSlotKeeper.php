@@ -8,14 +8,14 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
-use Domain\Integrations\Dto\TransferPlace;
+use Domain\Integrations\Dto\TransferSlot;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Cache\Lock;
 
 /**
- * Gives each transfer of Git a place, so agents that fetch or push much never hold every request the journal can serve.
+ * Gives each transfer of Git a slot, so agents that fetch or push much never hold every request the journal can serve.
  */
-final readonly class TransferPlaceKeeper
+final readonly class TransferSlotKeeper
 {
     /**
      * The key of the setting with how many transfers one agent has at once.
@@ -37,16 +37,16 @@ final readonly class TransferPlaceKeeper
     public function __construct(private CacheManager $cache, private Settings $settings) {}
 
     /**
-     * A place for a transfer of the agent; none while the agent, or all of them together, have as many as they may.
+     * A slot for a transfer of the agent; none while the agent, or all of them together, have as many as they may.
      *
      * @param  string  $agentId
-     * @return Option<TransferPlace>
+     * @return Option<TransferSlot>
      */
-    public function placeFor(string $agentId): Option
+    public function slotFor(string $agentId): Option
     {
         foreach ($this->freeAmong("agent.{$agentId}", $this->settings->numberOf(self::PER_AGENT)) as $ofAgent) {
             foreach ($this->freeAmong('together', $this->settings->numberOf(self::TOGETHER)) as $ofAll) {
-                return new Some(new TransferPlace([$ofAgent, $ofAll]));
+                return new Some(new TransferSlot([$ofAgent, $ofAll]));
             }
 
             $ofAgent->release();
@@ -56,7 +56,7 @@ final readonly class TransferPlaceKeeper
     }
 
     /**
-     * The first of the numbered places that nobody holds, now held; none when all are.
+     * The first of the numbered slots that nobody holds, now held; none when all are.
      *
      * @param  string  $name
      * @param  int  $count
@@ -65,7 +65,7 @@ final readonly class TransferPlaceKeeper
     private function freeAmong(string $name, int $count): Option
     {
         for ($number = 1; $number <= $count; $number++) {
-            $lock = $this->cache->lock("integrations.git.place.{$name}.{$number}", TransferPlace::SECONDS);
+            $lock = $this->cache->lock("integrations.git.slot.{$name}.{$number}", TransferSlot::SECONDS);
 
             if ($lock instanceof Lock && $lock->get() === true) {
                 return new Some($lock);

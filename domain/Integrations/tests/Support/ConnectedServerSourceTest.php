@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Support;
 
-use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
-use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Dto\RepositoryAddress;
@@ -43,11 +40,8 @@ final class ConnectedServerSourceTest extends EngineTestCase
 
         $this->accountOnServer($ada);
 
-        $this->startRunIn($this->chatOf($bob));
-        $this->assertSame([], $this->servers());
-
-        $this->startRunIn($this->chatOf($bob, $ada));
-        $this->assertSame([self::SERVER], $this->servers());
+        $this->assertSame([], $this->serversIn($this->chatOf($bob)));
+        $this->assertSame([self::SERVER], $this->serversIn($this->chatOf($bob, $ada)));
     }
 
     public function test_an_agent_learns_of_the_server_of_an_account_lent_to_its_chat(): void
@@ -60,25 +54,19 @@ final class ConnectedServerSourceTest extends EngineTestCase
         $this->seedAsCommand(static fn () => RepositoryGrant::create($account, $address, new Some($chatId)));
         $this->seedAsCommand(static fn () => ChatRepository::create($chatId, $bob->actorId(), $address));
 
-        $this->startRunIn($chatId);
-        $this->assertSame([self::SERVER], $this->servers());
-    }
-
-    public function test_an_agent_that_never_worked_learns_of_none(): void
-    {
-        $this->accountOnServer($this->actor());
-
-        $this->assertSame([], $this->servers());
+        $this->assertSame([self::SERVER], $this->serversIn($chatId));
     }
 
     /**
-     * The servers the agent learns of.
+     * The servers the agent learns of in a turn for the chat.
      *
      * @return list<string>
      */
-    private function servers(): array
+    private function serversIn(string $chatId): array
     {
-        return $this->app->make(ConnectedServerSource::class)->serversFor($this->agent->actorId());
+        $subjects = [InboxSubject::of($chatId)];
+
+        return $this->app->make(ConnectedServerSource::class)->serversFor($this->agent->actorId(), $subjects);
     }
 
     /**
@@ -87,19 +75,5 @@ final class ConnectedServerSourceTest extends EngineTestCase
     private function chatOf(Actor ...$users): string
     {
         return $this->domain(InboxesApi::class)->createFor($users[0], 'Work', [...$users, $this->agent])->id;
-    }
-
-    /**
-     * Opens a run of the agent in the chat.
-     */
-    private function startRunIn(string $chatId): void
-    {
-        $this->dispatch(new CreateDriverRunCommand(
-            $this->agent->actorId(),
-            $chatId,
-            DriverRun::hashOf("a-run-token-for-{$chatId}"),
-            driver: StreamJsonDriver::class,
-            workingFolder: None::create(),
-        ));
     }
 }

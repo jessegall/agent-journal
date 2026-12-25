@@ -109,7 +109,7 @@ final class RequestRefusedRepositoryTest extends EngineTestCase
         $this->assertCount(1, self::requestsFor('acme/made-up-21'));
     }
 
-    public function test_a_denied_repository_is_not_asked_for_again_in_other_capitals(): void
+    public function test_a_refused_repository_is_not_requested_again_in_other_capitals(): void
     {
         $this->playGitServer();
 

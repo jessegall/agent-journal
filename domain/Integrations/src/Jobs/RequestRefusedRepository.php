@@ -27,8 +27,8 @@ use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Queue;
 
 /**
- * Asks the users of the chats to allow a repository an agent was refused. Only what their account really reaches is asked
- * for, so no name an agent made up comes on their screen.
+ * Requests the users of the chats to allow a repository an agent was refused. That happens only when their
+ * account reaches it, so no name an agent made up comes on their screen.
  */
 #[Queue('long'), Connection('long')]
 final class RequestRefusedRepository implements Job, ShouldQueue

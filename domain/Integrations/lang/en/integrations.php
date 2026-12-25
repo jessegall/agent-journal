@@ -282,6 +282,7 @@ return [
 
     // ----------[ Git Server ]----------
 
+    'git_relay.busy' => 'The journal is passing on as much as it can. Try again in a moment.',
     'git_server.key' => 'Key',
     'git_server.key_note' => 'An access token or app password that can read and write repositories',
     'git_server.line' => 'GitLab, Gitea, Forgejo, Bitbucket or your own · Clone, fetch and push',

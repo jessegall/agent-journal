@@ -129,6 +129,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> onGitServers()
+ * @method static \App\Engine\Domains\ModelQuery<static> onServer(string $server)
  * @method static \App\Engine\Domains\ModelQuery<static> onServerAs(string $server, string $username)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -1525,6 +1526,18 @@ final class IntegrationAccount extends RootModel implements
     protected function onGitServers(Builder $query): void
     {
         $query->whereNotNull('server')->where('status', IntegrationAccountStatus::Connected);
+    }
+
+    /**
+     * Limits the query to the accounts at the Git server.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $server
+     */
+    #[Scope]
+    protected function onServer(Builder $query, string $server): void
+    {
+        $query->where('server', $server);
     }
 
     /**
