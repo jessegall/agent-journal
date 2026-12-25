@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, onMounted, useTemplateRef } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import { useAskForPart } from "@components/reader/readerPart";
 import Chip from "@components/display/Chip.vue";
+import PageComponent from "@components/layout/PageComponent.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import { titleLineOf } from "@components/reader/readerFacts";
 import type { RecordReaderData } from "@/generated/types/core";
@@ -10,7 +11,7 @@ import { useShownPaths } from "@shared/shownPath";
 
 /**
  * A record's whole title at the start of its content, with its state as a badge and its facts under it, and in a narrow
- * reader its times or the fields it chose too, then its subtitle. It tells whether the title is in sight, so the bar
+ * reader its times or the fields it chose too, and what the domains add to that line, then its subtitle. It tells whether the title is in sight, so the bar
  * above names the record once it is not.
  */
 
@@ -43,7 +44,11 @@ const titleLine = computed(() => titleLineOf(props.reader));
 const partLink = computed(() => props.reader.sectionPart?.link);
 
 const hasLine = computed(
-    () => Boolean(props.reader.state ?? partLink.value) || factLine.value !== "" || titleLine.value !== "",
+    () =>
+        Boolean(props.reader.state ?? partLink.value) ||
+        factLine.value !== "" ||
+        titleLine.value !== "" ||
+        props.reader.titleParts.length > 0,
 );
 
 // ----------[ Lifecycle ]----------
@@ -62,7 +67,7 @@ onBeforeUnmount(() => observer?.disconnect());
     <div class="px-6 pt-5" data-record-title>
         <h2 ref="heading" class="text-reader font-semibold text-pretty text-text">{{ shown(reader.title) }}</h2>
         <template v-if="hasLine">
-            <p class="mt-1 flex flex-wrap items-center gap-x-2 text-small text-text-3" data-reader-meta>
+            <div class="mt-1 flex flex-wrap items-center gap-x-2 text-small text-text-3" data-reader-meta>
                 <template v-if="reader.badge">
                     <Chip variant="inverse" :title="reader.badge.hint" data-item-badge>{{ reader.badge.label }}</Chip>
                 </template>
@@ -84,7 +89,10 @@ onBeforeUnmount(() => observer?.disconnect());
                         {{ partLink }}
                     </BaseButton>
                 </template>
-            </p>
+                <template v-for="part in reader.titleParts" :key="part.component.path">
+                    <PageComponent :named="part.component" :part="part" />
+                </template>
+            </div>
         </template>
         <template v-if="reader.subtitle">
             <p class="mt-3 text-body text-pretty text-text-2" data-reader-abstract>{{ reader.subtitle }}</p>

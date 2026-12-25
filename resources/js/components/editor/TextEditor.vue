@@ -161,7 +161,7 @@ defineExpose({
             data-text-title
             @keydown.enter.prevent="startText"
         />
-        <div class="mt-2 mb-7 flex items-center gap-2 text-field text-text-3" data-text-author>
+        <div class="mt-2 mb-7 flex flex-wrap items-center gap-2 text-field text-text-3" data-text-author>
             <slot name="author" />
         </div>
         <template v-if="previousBody"><TextChanges :before="previousBody" :after="body" /></template>

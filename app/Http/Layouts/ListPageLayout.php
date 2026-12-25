@@ -38,6 +38,7 @@ use App\Http\Data\ReaderSectionData;
 use App\Http\Data\WayData;
 use App\Http\Dto\ChosenOwnerGroup;
 use App\Http\Dto\OwnerFilter;
+use App\Http\Filters\AddedFilterReader;
 use App\Http\Filters\Contracts\ListFilter;
 use App\Http\Filters\ListFilterGroup;
 use App\Http\Layouts\Exceptions\ListItemMissing;
@@ -117,6 +118,9 @@ abstract class ListPageLayout extends PageObject implements Screen
 
     #[Hidden, FromContainer(OwnerLandingReader::class)]
     public OwnerLandingReader $ownerLandings;
+
+    #[Hidden, FromContainer(AddedFilterReader::class)]
+    public AddedFilterReader $addedFilters;
 
     /**
      * The records the page gave when it was first read; none before.
@@ -1077,6 +1081,7 @@ abstract class ListPageLayout extends PageObject implements Screen
                 $groups[] = ListFilterGroupData::from([
                     'title' => $group->title,
                     'choices' => $choices[$group->name],
+                    'searchHint' => $group->searchHint,
                 ]);
             }
         }
@@ -1123,7 +1128,20 @@ abstract class ListPageLayout extends PageObject implements Screen
         return $this->fetchedFilterGroups ??= [
             ...$this->filterType()->map(ListFilterGroup::ofFilters(...)),
             ...$this->filterGroups(),
+            ...$this->addedFilterGroups(),
         ];
+    }
+
+    /**
+     * What other domains let the list be narrowed by; nothing for records the page reads no query of.
+     *
+     * @return list<ListFilterGroup>
+     */
+    private function addedFilterGroups(): array
+    {
+        return $this->listQuery()->records()
+            ->map(fn (Builder $records): array => $this->addedFilters->groupsFor($this->scoped($records), $this->address))
+            ->getOrElse([]);
     }
 
     /**
@@ -1183,6 +1201,10 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function countOf(ListFilterGroup $group, string $value): Option
     {
+        if (array_key_exists($value, $group->counts)) {
+            return new Some($group->counts[$value]);
+        }
+
         if (! $group->isCounted) {
             return None::create();
         }

@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\EditorTextData;
+use App\Http\Data\ReaderTitlePartData;
 use App\Http\Data\TextWordsOfferData;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Attributes\ChildScreen;
@@ -49,6 +50,17 @@ abstract class EditorPageLayout extends PageObject implements Screen
 
             return DataResolver::liveReadOf($this->textOf(...), $this->reloadSignals());
         }
+    }
+
+    /**
+     * What the domains add to the line under the title, read again after each event that changes it.
+     *
+     * @var LiveProp|list<ReaderTitlePartData>
+     */
+    #[Computed]
+    #[DataCollectionOf(ReaderTitlePartData::class)]
+    public LiveProp|array $titleParts {
+        get => DataResolver::liveReadOfNamedEvents($this->partsUnderTitle(...), $this->titlePartEvents(...));
     }
 
     /**
@@ -156,6 +168,26 @@ abstract class EditorPageLayout extends PageObject implements Screen
     protected function openPanelPage(): Option
     {
         return new None();
+    }
+
+    /**
+     * What the domains add to the line under the title; nothing for a text that is no record.
+     *
+     * @return list<ReaderTitlePartData>
+     */
+    protected function partsUnderTitle(): array
+    {
+        return [];
+    }
+
+    /**
+     * The broadcasts that change what the domains add under the title.
+     *
+     * @return list<string>
+     */
+    protected function titlePartEvents(): array
+    {
+        return [];
     }
 
     /**

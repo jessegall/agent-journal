@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Filters;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Http\Filters\Contracts\ListFilter;
 use App\Http\Support\ListPageAddress;
 use BackedEnum;
@@ -24,6 +26,8 @@ final readonly class ListFilterGroup
      * @param  Closure(Builder<covariant Model>, string): void  $narrow  narrows the list to the choice with the value,
      *                                                                   also to the first
      * @param  bool  $isCounted  whether each choice says how many records it leaves
+     * @param  array<string, int>  $counts  how many records a choice leaves, for those that are counted already
+     * @param  Option<string>  $searchHint  what stands in the field that finds a choice; none for a group without one
      */
     public function __construct(
         public string $name,
@@ -31,6 +35,8 @@ final readonly class ListFilterGroup
         public array $choices,
         public Closure $narrow,
         public bool $isCounted = false,
+        public array $counts = [],
+        public Option $searchHint = new None(),
     ) {}
 
     /**

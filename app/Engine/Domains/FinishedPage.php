@@ -47,6 +47,15 @@ final readonly class FinishedPage implements ListSource
      * {@inheritDoc}
      */
     #[Override]
+    public function records(): Option
+    {
+        return None::create();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function ownerColumn(): Option
     {
         return None::create();

@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordOwnerFilter;
+use App\Engine\Search\Attributes\FoundFirst;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\Contracts\SearchSource;
@@ -71,7 +72,7 @@ final readonly class Search
     }
 
     /**
-     * The records the searches find, those whose name holds the words first.
+     * The records the searches find: those that are found before all else, then those whose name holds the words.
      *
      * @param  array<array-key, ModelSearch<*>>  $searches
      * @param  SearchQuery  $query
@@ -79,16 +80,20 @@ final readonly class Search
      */
     private static function hitsOf(array $searches, SearchQuery $query): array
     {
-        $hitsByModel = array_map(
-            static fn (ModelSearch $search): array => $search->find($query),
-            array_values($searches),
-        );
+        $first = [];
+        $others = [];
 
-        $hits = array_merge(...$hitsByModel);
+        foreach ($searches as $search) {
+            $hits = $search->find($query);
+            $leading = array_slice(array_filter($hits, $search->isFoundFirst(...)), 0, FoundFirst::LIMIT);
 
-        usort($hits, static fn (SearchHit $one, SearchHit $other): int => $other->isNamed <=> $one->isNamed);
+            array_push($first, ...$leading);
+            array_push($others, ...array_filter($hits, static fn (SearchHit $hit): bool => ! in_array($hit, $leading, true)));
+        }
 
-        return $hits;
+        usort($others, static fn (SearchHit $one, SearchHit $other): int => $other->isNamed <=> $one->isNamed);
+
+        return [...$first, ...$others];
     }
 
     /**
@@ -136,7 +141,12 @@ final readonly class Search
         foreach ($models->all() as $model) {
             $attributes = $model->attribute(Searchable::class)->attributes;
 
-            $searches[$model->recordType->get()] = new ModelSearch($model->name, $attributes, $this->owners);
+            $searches[$model->recordType->get()] = new ModelSearch(
+                $model->name,
+                $attributes,
+                $this->owners,
+                $model->hasAttribute(FoundFirst::class),
+            );
         }
 
         return $searches;
