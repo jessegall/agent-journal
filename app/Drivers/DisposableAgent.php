@@ -18,6 +18,8 @@ use App\Engine\Drivers\DisposableAgents\DisposableUsageRecorder;
 use App\Engine\Drivers\DisposableAgents\PromptOutcome;
 use App\Engine\Drivers\DisposableAgents\Reply;
 use App\Engine\Drivers\Enums\PromptFailure;
+use App\Engine\Files\Contracts\TemporaryFolderSource;
+use App\Engine\Files\Dto\TemporaryFolder;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -34,8 +36,13 @@ use Psr\Log\LoggerInterface;
 /**
  * Runs a provider's driver in a container of its own for one reply, with only the prompt in its context.
  */
-final readonly class DisposableAgent implements Contracts\DisposableAgent
+final readonly class DisposableAgent implements Contracts\DisposableAgent, TemporaryFolderSource
 {
+    /**
+     * How the names of its containers and their folders start.
+     */
+    private const string NAME_PREFIX = 'journal-disposable-';
+
     /**
      * How many accounts it tries for one reply.
      */
@@ -69,6 +76,15 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
         #[Config('journal.accounts.driver_stdio_root')]
         private string $sharedRoot,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function temporaryFolders(): array
+    {
+        return [TemporaryFolder::in($this->sharedRoot)->startingWith(self::NAME_PREFIX)];
+    }
 
     /**
      * {@inheritDoc}
@@ -138,7 +154,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
     private function outcomeOn(Account $account, string $attemptId, string $prompt, array $schema): PromptOutcome
     {
         $driver = $this->drivers->disposableFor($account->provider)->get();
-        $name = 'journal-disposable-'.Str::lower($attemptId);
+        $name = self::NAME_PREFIX.Str::lower($attemptId);
         $folder = "{$this->sharedRoot}/{$name}";
 
         try {

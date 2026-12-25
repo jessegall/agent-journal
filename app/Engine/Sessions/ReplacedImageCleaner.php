@@ -125,7 +125,7 @@ final readonly class ReplacedImageCleaner
 
     /**
      * The ids of the builds of each image that stay because they are its newest. An image a domain no longer has keeps
-     * none.
+     * none, and neither do the builds without a name, which no start asks for.
      *
      * @param  Collection<int, DriverImage>  $builds
      * @return list<string>
@@ -136,7 +136,9 @@ final readonly class ReplacedImageCleaner
         $byName = [];
 
         foreach ($builds as $build) {
-            $byName[self::nameOf($build)][] = $build->id;
+            foreach ($build->name as $name) {
+                $byName[$name][] = $build->id;
+            }
         }
 
         $forgotten = array_flip($this->resolver->forgottenImages(array_keys($byName)));
@@ -238,14 +240,6 @@ final readonly class ReplacedImageCleaner
     private static function digestsOf(DriverImage $image): array
     {
         return [...$image->image_digest];
-    }
-
-    /**
-     * What the image is a build of; the images built before their name was kept count as one.
-     */
-    private static function nameOf(DriverImage $image): string
-    {
-        return $image->name->getOrElse('(unnamed)');
     }
 
     /**

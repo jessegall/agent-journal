@@ -55,4 +55,9 @@ interface JournalFilesystem
      * @return Option<string>
      */
     public function linkTarget(string $path): Option;
+
+    /**
+     * Gives the file or folder at the path the time of now, as if it was just written.
+     */
+    public function touch(string $path): void;
 }

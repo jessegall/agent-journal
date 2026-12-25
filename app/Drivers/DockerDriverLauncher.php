@@ -109,6 +109,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         private ProcessReader $processes,
         private DriverCommandWriter $writer,
         private KeptDriverLauncher $keptDrivers,
+        private AgentFolderCleaner $folders,
         private MachineShares $shares,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $stdioRoot,
@@ -125,6 +126,8 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         $containerId = $this->agentContainerFor($start);
 
         $this->prepareTurn($start, $containerId);
+
+        $this->folders->removeEndedTurns($start->actorId);
 
         foreach ($start->lastingArguments->filter($this->keptDrivers->isOn(...)) as $lastingArguments) {
             return $this->keptDrivers->start($start, $containerId, $lastingArguments);
@@ -165,6 +168,8 @@ final readonly class DockerDriverLauncher implements DriverLauncher
             $this->docker->stopContainer($found->id, self::STOP_GRACE_SECONDS);
 
             $this->docker->removeContainer($found->id);
+
+            $this->folders->removeTurns($actorId);
 
             $this->events->dispatch(new AgentContainerStopped($actorId));
         }

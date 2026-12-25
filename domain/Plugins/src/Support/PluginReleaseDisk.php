@@ -4,15 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
+use App\Engine\Files\Contracts\TemporaryFolderSource;
+use App\Engine\Files\Dto\TemporaryFolder;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
+use Override;
 
 /**
  * Keeps the exact files of every staged release in a folder named after its digest, so two projects on two releases
  * each read their own bytes, and a copy is staged in a folder of its own before it is kept.
  */
-final readonly class PluginReleaseDisk
+final readonly class PluginReleaseDisk implements TemporaryFolderSource
 {
     /**
      * The folder under the releases folder that copies are staged in.
@@ -26,11 +29,20 @@ final readonly class PluginReleaseDisk
     ) {}
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function temporaryFolders(): array
+    {
+        return [TemporaryFolder::in($this->stagingFolder())];
+    }
+
+    /**
      * A new empty folder to stage a copy in.
      */
     public function newStagingFolder(): string
     {
-        $staging = $this->folder.'/'.self::STAGING.'/'.strtolower((string) Str::ulid());
+        $staging = $this->stagingFolder().'/'.strtolower((string) Str::ulid());
 
         $this->disk->ensureDirectoryExists($staging);
 
@@ -93,5 +105,13 @@ final readonly class PluginReleaseDisk
     public function delete(string $digest): void
     {
         $this->disk->deleteDirectory($this->folderOf($digest));
+    }
+
+    /**
+     * The folder copies are staged in.
+     */
+    private function stagingFolder(): string
+    {
+        return $this->folder.'/'.self::STAGING;
     }
 }

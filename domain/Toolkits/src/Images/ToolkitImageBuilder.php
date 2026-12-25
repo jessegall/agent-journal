@@ -6,18 +6,21 @@ namespace Domain\Toolkits\Images;
 
 use App\Engine\Docker\Contracts;
 use App\Engine\Docker\Dto\DockerImage;
+use App\Engine\Files\Contracts\TemporaryFolderSource;
+use App\Engine\Files\Dto\TemporaryFolder;
+use App\Engine\Files\JournalFilesystem;
 use App\Engine\Sessions\Dto\SourceImage;
 use Domain\Toolkits\Dto\StagedFile;
 use Domain\Toolkits\Exceptions\ImageContextRefused;
 use Illuminate\Container\Attributes\Config;
-use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
+use Override;
 
 /**
  * The images of a toolkit: one of an install step with the files it copies, and one of an agent with the folders of its
  * steps, each written with its recipe into a build folder named after what it holds.
  */
-final readonly class ToolkitImageBuilder
+final readonly class ToolkitImageBuilder implements TemporaryFolderSource
 {
     /**
      * A command name an export may have: letters, digits, dots, dashes, pluses and underscores.
@@ -35,15 +38,44 @@ final readonly class ToolkitImageBuilder
     private const string ABSOLUTE_PATH = '#^(/[A-Za-z0-9._+-]+)+$#';
 
     /**
+     * The folder of the images that holds the context of each recipe.
+     */
+    private const string CONTEXTS = 'contexts';
+
+    /**
+     * The folder of the images that a context is staged in.
+     */
+    private const string STAGING = 'staging';
+
+    /**
+     * How long, in seconds, a context stays after its last use. Every change of an image makes another one.
+     */
+    private const int CONTEXT_KEPT_SECONDS = 86_400;
+
+    /**
      * The mode of the private folder files are staged in.
      */
     private const int PRIVATE_FOLDER_MODE = 0700;
 
     public function __construct(
-        private Filesystem $files,
+        private JournalFilesystem $files,
         #[Config('journal.docker.agent_images_root')]
         private string $imagesRoot,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function temporaryFolders(): array
+    {
+        $contexts = TemporaryFolder::in($this->imagesFolder(self::CONTEXTS));
+
+        return [
+            TemporaryFolder::in($this->imagesFolder(self::STAGING)),
+            $contexts->keptFor(self::CONTEXT_KEPT_SECONDS)->sinceWritten('Dockerfile'),
+        ];
+    }
 
     /**
      * An image of one recipe and the files it copies, written into a context of its own: every file a regular one,
@@ -248,7 +280,7 @@ final readonly class ToolkitImageBuilder
 
     /**
      * Writes the recipe and the files into the context folder named after them, staging them in a private folder that
-     * is removed whatever happens; a context written before is used as it is.
+     * is removed whatever happens; a context written before is used as it is, and marked as used now.
      *
      * @param  string  $recipe
      * @param  list<StagedFile>  $files
@@ -260,13 +292,15 @@ final readonly class ToolkitImageBuilder
     {
         $this->assertDestinations($files);
 
-        $folder = $this->imagesFolder('contexts/'.self::contextDigestOf($recipe, $files));
+        $folder = $this->imagesFolder(self::CONTEXTS.'/'.self::contextDigestOf($recipe, $files));
 
         if ($this->files->exists("{$folder}/Dockerfile")) {
+            $this->files->touch("{$folder}/Dockerfile");
+
             return $folder;
         }
 
-        $staging = $this->imagesFolder('staging/'.Str::ulid());
+        $staging = $this->imagesFolder(self::STAGING.'/'.Str::ulid());
 
         try {
             $this->files->ensureDirectoryExists($staging, self::PRIVATE_FOLDER_MODE);

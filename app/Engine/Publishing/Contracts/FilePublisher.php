@@ -22,9 +22,15 @@ interface FilePublisher
     public function write(string $actorId, string $digest, array $files): void;
 
     /**
-     * Makes the written version of that digest the one the agent's next turn reads.
+     * Makes the written version of that digest the one the agent's next turn reads. The one before it stays for a turn
+     * that still runs; older ones go.
      */
     public function select(string $actorId, string $digest): void;
+
+    /**
+     * Deletes every version of an agent that is no more.
+     */
+    public function delete(string $actorId): void;
 
     /**
      * The folder a container of the agent mounts.
