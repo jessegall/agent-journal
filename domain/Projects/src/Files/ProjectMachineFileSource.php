@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Files;
 
-use App\Http\TerminalMenus\Contracts\TerminalFileSource;
+use App\Engine\Machine\Contracts\MachineFileSource;
 use Override;
 
 /**
- * The files that send and get the files of a project on a computer, with those the containers of a project use as well.
+ * The files that send and get the files of a project on a machine, with those the containers of a project use as well.
  */
-final readonly class ProjectTerminalFiles implements TerminalFileSource
+final readonly class ProjectMachineFileSource implements MachineFileSource
 {
     /**
-     * The files the containers of a project use as well, by their path on a computer.
+     * The files the containers of a project use as well, by their path on a machine.
      */
     private const array SHARED_FILES = [
         'host/file-list.sh' => 'file-list/list.sh',

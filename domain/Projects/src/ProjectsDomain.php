@@ -77,7 +77,7 @@ use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Commands\WriteFolderFile\WriteFolderFileCommand;
 use Domain\Projects\Files\PrivateFilesFile;
-use Domain\Projects\Files\ProjectTerminalFiles;
+use Domain\Projects\Files\ProjectMachineFileSource;
 use Domain\Projects\Http\AgentProjectSetting;
 use Domain\Projects\Http\FolderCommandMark;
 use Domain\Projects\Http\FolderFileMark;
@@ -275,7 +275,7 @@ use Override;
         TransferComparingMenu::class,
         TransferMovingMenu::class,
         PrivateFilesFile::class,
-        ProjectTerminalFiles::class,
+        ProjectMachineFileSource::class,
         ResumeStorageWork::class,
         ReadFolderAccess::class,
         InspectInstallationStorage::class,

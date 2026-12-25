@@ -6,8 +6,7 @@ namespace Domain\Terminals\Files;
 
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Http\TerminalMenus\Contracts\TerminalFileSource;
+use App\Engine\Machine\Contracts\MachineFileSource;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 
@@ -95,12 +94,8 @@ final readonly class TerminalBundle
             $sources[$name] = base_path($path);
         }
 
-        foreach ($this->journal->extensions()->implementing(TerminalFileSource::class)->make() as $source) {
+        foreach ($this->machineFileSources() as $source) {
             $sources = [...$sources, ...$this->pathsIn($source->terminalFolder()), ...$source->sharedTerminalFiles()];
-        }
-
-        foreach ($this->providers->all() as $provider) {
-            $sources = [...$sources, ...$this->pathsOf($provider)];
         }
 
         ksort($sources, SORT_STRING);
@@ -109,21 +104,15 @@ final readonly class TerminalBundle
     }
 
     /**
-     * The files a driver brings to a terminal, its own and those it shares with its image: their path in the bundle and
-     * on disk.
+     * The files of the domains and after them those of the drivers.
      *
-     * @param  AccountProvider  $provider
-     * @return array<string, string>
+     * @return list<MachineFileSource>
      */
-    private function pathsOf(AccountProvider $provider): array
+    private function machineFileSources(): array
     {
-        $paths = $this->pathsIn($provider->terminalFolder());
+        $domains = $this->journal->extensions()->implementing(MachineFileSource::class)->make();
 
-        foreach ($provider->sharedTerminalFiles() as $name => $file) {
-            $paths[$name] = "{$provider->resourceFolder()}/{$file}";
-        }
-
-        return $paths;
+        return [...$domains, ...$this->providers->all()];
     }
 
     /**

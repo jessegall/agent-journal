@@ -153,9 +153,11 @@ final readonly class CodexAccountProvider extends AccountProvider
     #[Override]
     public function sharedTerminalFiles(): array
     {
+        $folder = $this->resourceFolder();
+
         return [
-            'codex-context-usage.jq' => 'context-usage.jq',
-            'codex-hooks.json' => 'hooks.json',
+            'codex-context-usage.jq' => "{$folder}/context-usage.jq",
+            'codex-hooks.json' => "{$folder}/hooks.json",
         ];
     }
 

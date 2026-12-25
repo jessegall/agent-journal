@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
-use App\Http\TerminalMenus\Contracts\TerminalFileSource;
-use Domain\Projects\Files\ProjectTerminalFiles;
+use App\Engine\Machine\Contracts\MachineFileSource;
+use Domain\Projects\Files\ProjectMachineFileSource;
 use Domain\Terminals\Files\TerminalBundle;
 use Generator;
 use Illuminate\Routing\Route;
@@ -63,12 +63,12 @@ final class TerminalBundleTest extends EngineTestCase
         Facades\File::put("{$folder}/own/lib/print-words.sh", "print_words\n");
         Facades\File::put("{$folder}/words.txt", "words\n");
 
-        $source = $this->createStub(TerminalFileSource::class);
+        $source = $this->createStub(MachineFileSource::class);
 
         $source->method('terminalFolder')->willReturn("{$folder}/own");
         $source->method('sharedTerminalFiles')->willReturn(['host/words.txt' => "{$folder}/words.txt"]);
 
-        $this->app->instance(ProjectTerminalFiles::class, $source);
+        $this->app->instance(ProjectMachineFileSource::class, $source);
 
         $contents = $this->app->make(TerminalBundle::class)->contents();
 

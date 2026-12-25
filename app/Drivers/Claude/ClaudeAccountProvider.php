@@ -159,10 +159,12 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     #[Override]
     public function sharedTerminalFiles(): array
     {
+        $folder = $this->resourceFolder();
+
         return [
-            'claude-context-usage.jq' => 'context-usage.jq',
-            'claude-hook-facts.sh' => 'hook-facts.sh',
-            'claude-status-line.sh' => 'status-line.sh',
+            'claude-context-usage.jq' => "{$folder}/context-usage.jq",
+            'claude-hook-facts.sh' => "{$folder}/hook-facts.sh",
+            'claude-status-line.sh' => "{$folder}/status-line.sh",
         ];
     }
 
