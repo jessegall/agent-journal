@@ -12,15 +12,12 @@ use App\Mcp\JournalServer;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
+use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\States\MemoryRootState;
-use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
-use Domain\Rules\Commands\UpdateRule\UpdateRuleCommand;
-use Domain\Rules\Data\CreateRuleData;
-use Domain\Rules\Data\UpdateRuleData;
-use Domain\Rules\Enums\RuleStatus;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskHolding;
@@ -36,13 +33,13 @@ final class ReadOverviewToolTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    public function test_it_gives_the_agent_its_rules_memories_tasks_and_waiting_messages_and_what_to_do_next(): void
+    public function test_it_gives_the_agent_its_instructions_memories_tasks_and_waiting_messages_and_what_to_do_next(): void
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $rule = $this->dispatch(new CreateRuleCommand(CreateRuleData::new(text: 'Name things plainly.')));
+        $instruction = CreateUserInstructionData::new('Names', 'Name things plainly.');
 
-        $this->dispatch(new UpdateRuleCommand($rule->id, UpdateRuleData::new(status: RuleStatus::Active)));
+        $this->dispatch(new CreateUserInstructionCommand($instruction));
         $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Task of the user', brief: 'Do it.')));
 
         $inboxes = $this->domain(InboxesApi::class);

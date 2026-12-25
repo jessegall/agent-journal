@@ -305,7 +305,7 @@ describe("ChatPageLayout", () => {
             slots: {
                 default: () => [
                     h("a", { href: "/documents/5", "data-record": "" }, "Document 5"),
-                    h("a", { href: "/rules/2", "data-other": "", onClick: (event: Event) => event.preventDefault() }),
+                    h("a", { href: "/notes/2", "data-other": "", onClick: (event: Event) => event.preventDefault() }),
                 ],
             },
         });

@@ -1,8 +1,8 @@
 import { CommentPanelData } from '../comments';
 import { EditorTextData, ChildScreenTabData, TextWordsOfferData, PagePanelData, BreadcrumbData, EditorDetailData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
 export type CreateUserInstructionData = {
-readonly name: string,
 readonly body: string,
+readonly name: string,
 readonly isEnabled: boolean,
 };
 export type InstructionCommentsPage = {
@@ -48,6 +48,7 @@ panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type InstructionListFilter = 'all' | 'active' | 'proposed';
 export type InstructionPanelPageLayout = {
 text: EditorTextData,
 title: string,
@@ -79,6 +80,7 @@ panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type InstructionStatus = 'proposed' | 'active' | 'refused';
 export type InstructionsIndexPage = {
 results: ListResultsData,
 frame: ListFrameData,
@@ -206,6 +208,9 @@ export type UserInstructionResource = {
 readonly id: string,
 readonly textActorId: string | null,
 readonly drafterId: string | null,
+readonly changedInstructionId: string | null,
+readonly number: number,
+readonly status: InstructionStatus,
 readonly name: string,
 readonly body: string,
 readonly textDigest: string | null,

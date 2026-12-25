@@ -24,6 +24,7 @@ use App\Http\Layouts\ListPageLayout;
 use App\Http\Pages\Concerns\HasPublicationReview;
 use App\Http\Publishing\PublicationReviewDialog;
 use Domain\Instructions\Commands\DraftUserInstruction\DraftUserInstructionCommand;
+use Domain\Instructions\Enums\InstructionStatus;
 use Domain\Instructions\Http\Dialogs\InstructionPreviewDialog;
 use Domain\Instructions\Models\UserInstruction;
 use Domain\Instructions\Support\InstructionUploadForm;
@@ -62,7 +63,18 @@ abstract class InstructionsPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        return new ListQuery(UserInstruction::reachableQuery()->written()->newestFirst());
+        $instructions = UserInstruction::reachableQuery()->written()->with('changedInstruction');
+
+        return new ListQuery($instructions->newestNumberFirst());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function statusType(): Option
+    {
+        return new Some(InstructionStatus::class);
     }
 
     /**

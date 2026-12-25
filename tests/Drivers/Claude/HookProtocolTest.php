@@ -103,7 +103,7 @@ final class HookProtocolTest extends EngineTestCase
     public function test_the_tools_of_the_journal_a_search_loaded_or_the_agent_used_are_reported_once_that_finished(): void
     {
         $hooks = new HookProtocol();
-        $found = ['mcp__journal__tasks_create', 'WebSearch', 'mcp__journal__rules_create'];
+        $found = ['mcp__journal__tasks_create', 'WebSearch', 'mcp__journal__instructions_create'];
         $search = [
             'hook_event_name' => 'PostToolUse',
             'tool_name' => 'ToolSearch',
@@ -111,7 +111,7 @@ final class HookProtocolTest extends EngineTestCase
         ];
         $use = ['hook_event_name' => 'PostToolUse', 'tool_name' => 'mcp__journal__tasks_create'];
 
-        $this->assertSame(['tasks_create', 'rules_create'], $hooks->callOf($search)->loadedTools);
+        $this->assertSame(['tasks_create', 'instructions_create'], $hooks->callOf($search)->loadedTools);
         $this->assertSame(['tasks_create'], $hooks->callOf($use)->loadedTools);
         $this->assertSame([], $hooks->callOf([...$use, 'tool_name' => 'Bash'])->loadedTools);
         $this->assertSame([], $hooks->callOf([...$use, 'hook_event_name' => 'PreToolUse'])->loadedTools);
