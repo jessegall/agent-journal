@@ -115,9 +115,11 @@ use App\Engine\Shell\Commands\StopIdleProcess\StopIdleProcessCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
 use App\Engine\Shell\Models\Process;
+use App\Engine\States\Commands\ClearStates\ClearStatesCommand;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
+use App\Engine\States\Commands\RestoreRootStates\RestoreRootStatesCommand;
 use App\Engine\SystemLog\Commands\RecordSystemLogEntry\RecordSystemLogEntryCommand;
 use App\Engine\SystemLog\Models\SystemLogEntry;
 use App\Engine\Texts\TextFilesMount;
@@ -377,6 +379,8 @@ final class CoreClassRegistry
         ListenHookCommand::class,
         ListenEventCommand::class,
         PushRootStatesCommand::class,
+        RestoreRootStatesCommand::class,
+        ClearStatesCommand::class,
         NotifyUpdateChangeCommand::class,
         RequestFactoryResetCommand::class,
         RequestUninstallCommand::class,
