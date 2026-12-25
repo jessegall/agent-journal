@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, usePage } from "@inertiajs/vue3";
-import { computed, watch } from "vue";
+import { computed, useTemplateRef, watch } from "vue";
 import HealthBar from "@components/health/HealthBar.vue";
 import KeyboardHelp from "@components/shell/KeyboardHelp.vue";
 import AppSidebar from "@components/shell/AppSidebar.vue";
@@ -16,6 +16,7 @@ import { useShellShortcuts } from "@/composables/useShellOverlays";
 import { keepPageBefore } from "@shared/pageBefore";
 import { useAppearance } from "@shared/useAppearance";
 import { provideMenuHost } from "@shared/useContextMenu";
+import { translate } from "@shared/translate";
 import type { BreadcrumbData, ListFrameData } from "@/generated/types/all";
 
 /**
@@ -37,6 +38,7 @@ const page = usePage<{
     breadcrumbs?: BreadcrumbData[];
 }>();
 
+const content = useTemplateRef<HTMLElement>("content");
 const documentTitle = useDocumentTitle(() => tabTitle.value);
 
 // ----------[ Computed ]----------
@@ -67,6 +69,14 @@ function keepWayBack(): void {
         <Head :title="documentTitle" />
     </template>
     <div class="flex h-dvh w-full flex-col overflow-hidden bg-bg text-text">
+        <button
+            type="button"
+            class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-(--z-menu) focus:rounded-control focus:border focus:border-border-2 focus:bg-raised focus:px-3 focus:py-1.5 focus:text-body focus:outline-2 focus:outline-focus"
+            data-skip-to-page
+            @click="content?.focus()"
+        >
+            {{ translate("core.frontend.shell.skip_to_page") }}
+        </button>
         <PageActionHost>
             <HealthBar />
             <AppUpdateBar />
@@ -78,7 +88,11 @@ function keepWayBack(): void {
                     <template v-if="page.props.hasTopBar">
                         <AppTopbar :title="title" :breadcrumbs="page.props.breadcrumbs ?? []" />
                     </template>
-                    <main class="min-h-0 flex-1 overflow-hidden max-[760px]:pb-(--open-chats-height,0px)">
+                    <main
+                        ref="content"
+                        tabindex="-1"
+                        class="outline-none min-h-0 flex-1 overflow-hidden max-[760px]:pb-(--open-chats-height,0px)"
+                    >
                         <slot />
                         <ContextMenu />
                         <FrameSections />
