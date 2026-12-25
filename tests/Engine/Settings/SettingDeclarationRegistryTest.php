@@ -16,7 +16,7 @@ use Tests\Support\EngineTestCase;
 final class SettingDeclarationRegistryTest extends EngineTestCase
 {
     /**
-     * @param  string  $key  as people's journals hold it since the Agents domain declared it
+     * @param  string  $key  as it was saved while the Agents domain declared it
      */
     #[TestWith(['presence.offline_after_minutes'])]
     #[TestWith(['drivers.open_minutes'])]
