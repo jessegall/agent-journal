@@ -9,7 +9,6 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\PageActionData;
@@ -291,16 +290,15 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
     }
 
     /**
-     * Changes to the tabs of the viewer's chats and to the run of the open chat.
+     * Changes to the tabs of the viewer's chats, and with them to how the agent of the open chat stands.
      *
      * @return list<string>
      */
     private function layoutEvents(): array
     {
-        return [
-            ...$this->tabs->reloadEventsOf($this->current->actor(), $this->chatTabs()),
-            DataResolver::broadcastNameAt(DriverRunShownEvent::class, $this->chatRequest->place()),
-        ];
+        $openInboxId = new Some($this->chatRequest->recordId());
+
+        return $this->tabs->reloadEventsOf($this->current->actor(), $this->chatTabs(), $openInboxId);
     }
 
     /**

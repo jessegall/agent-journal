@@ -8,8 +8,9 @@ namespace Domain\Core\Inboxes\Events;
  * A message was removed.
  */
 use Domain\Core\Inboxes\Contracts\MessageContentEvent;
+use Domain\Core\Inboxes\Contracts\MessageCountEvent;
 
-final readonly class MessageDeleted implements MessageContentEvent, MessageEvent
+final readonly class MessageDeleted implements MessageContentEvent, MessageCountEvent, MessageEvent
 {
     /**
      * @param  string  $inboxId
