@@ -374,11 +374,9 @@ final class Agent extends RootModel implements
     {
         $this->assertNotNative();
 
-        $this->fillFromData($data);
+        $this->assertCompactWindowOffered($data);
 
-        if ($this->hasUnavailableCompactWindow()) {
-            throw DriverSettingRefused::compactWindowUnavailable($this->provider()->label(), $this->model->label());
-        }
+        $this->fillFromData($data);
 
         if (! $this->isDirty()) {
             return;
@@ -705,16 +703,6 @@ final class Agent extends RootModel implements
     // ----------[ Predicates ]----------
 
     /**
-     * Whether it is to compact at a newly chosen size that its driver does not offer for its model.
-     */
-    private function hasUnavailableCompactWindow(): bool
-    {
-        return $this->compact_window !== 0
-            && $this->isDirty('compact_window')
-            && ! in_array($this->compact_window, $this->provider()->compactWindows($this->model), true);
-    }
-
-    /**
      * Whether the agent's own copy lies behind as the lag says, as its driver last reported it.
      */
     public function isBehindBy(CopyLagData $lag): bool
@@ -988,6 +976,26 @@ final class Agent extends RootModel implements
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses to compact at a newly chosen size that its driver does not offer for the model it then has.
+     */
+    private function assertCompactWindowOffered(UpdateAgentData $data): void
+    {
+        $changed = clone $this;
+
+        $changed->fillFromData($data);
+
+        if ($changed->compact_window === 0 || ! $changed->isDirty('compact_window')) {
+            return;
+        }
+
+        $provider = $changed->provider();
+
+        if (! in_array($changed->compact_window, $provider->compactWindows($changed->model), true)) {
+            throw DriverSettingRefused::compactWindowUnavailable($provider->label(), $changed->model->label());
+        }
+    }
 
     /**
      * Refuses the stop of its processes by any but the agent itself and the agents above it.
