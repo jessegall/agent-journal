@@ -81,7 +81,7 @@ final readonly class TerminalProjectAgents implements ProjectAgentSource
         return new WorkingAgent(
             actorId: $agent->actorId,
             name: $agent->name,
-            place: self::placeOf($chat, $agent),
+            place: self::locationOf($chat, $agent),
             state: new Some($state),
             startedAt: Option::fromValue($chat->created_at?->toImmutable()),
             badge: new Some(AgentPlaceBadge::of($agent)),
@@ -92,7 +92,7 @@ final readonly class TerminalProjectAgents implements ProjectAgentSource
      * Where the agent works: in a terminal, or for one that runs without it in its copy of the project or in the folder
      * itself.
      */
-    private static function placeOf(TerminalChat $chat, AgentContract $agent): string
+    private static function locationOf(TerminalChat $chat, AgentContract $agent): string
     {
         $isInTerminal = Reflector::matchesType($agent->driver, TerminalDriver::class);
 

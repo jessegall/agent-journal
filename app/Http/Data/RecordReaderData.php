@@ -433,14 +433,20 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
      */
     public function withNamedRecords(RecordNumberWriter $numbers, RecordReference $reference): static
     {
-        $nameIn = static fn (ReaderSectionData $section): ReaderSectionData => $section->withNamedRecords($numbers);
-        $isLed = $this->leadingSection instanceof ReaderSectionData;
+        $changes = ['sections' => array_map(
+            static fn (ReaderSectionData $section): ReaderSectionData => $section->withNamedRecords($numbers),
+            $this->sections,
+        )];
 
-        $named = clone ($this, [
-            'body' => is_string($this->body) ? $numbers->textOf($this->body) : $this->body,
-            'leadingSection' => $isLed ? $nameIn($this->leadingSection) : $this->leadingSection,
-            'sections' => array_map($nameIn, $this->sections),
-        ]);
+        if (is_string($this->body)) {
+            $changes['body'] = $numbers->textOf($this->body);
+        }
+
+        if ($this->leadingSection instanceof ReaderSectionData) {
+            $changes['leadingSection'] = $this->leadingSection->withNamedRecords($numbers);
+        }
+
+        $named = clone ($this, $changes);
 
         return $this->bodyMarkdown
             ->map(static fn (string $markdown): static => $named->withShownBody($numbers->textOf($markdown), $reference))

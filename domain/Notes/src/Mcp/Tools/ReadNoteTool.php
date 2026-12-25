@@ -37,6 +37,10 @@ final class ReadNoteTool extends CommandTool
     #[Override]
     protected function outputOf(mixed $result): mixed
     {
-        return $result instanceof JournalResource ? ToolReceipt::whole($result) : parent::outputOf($result);
+        if ($result instanceof JournalResource) {
+            return ToolReceipt::whole($result);
+        }
+
+        return parent::outputOf($result);
     }
 }

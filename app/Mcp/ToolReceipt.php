@@ -91,7 +91,7 @@ final readonly class ToolReceipt
     }
 
     /**
-     * The fields of a record an agent asked to read, with its texts whole.
+     * The fields of a record an agent reads, with its texts whole.
      *
      * @param  JournalResource  $record
      * @return array<string, mixed>

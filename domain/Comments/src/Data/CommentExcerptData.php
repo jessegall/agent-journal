@@ -7,6 +7,7 @@ namespace Domain\Comments\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Domain\Comments\Models\Comment;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,6 +23,7 @@ final class CommentExcerptData extends JournalData
      * @param  Option<string>  $quote  the words the comment is about
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $writerName,
         public readonly string $text,

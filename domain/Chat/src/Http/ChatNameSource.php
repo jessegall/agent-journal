@@ -30,6 +30,6 @@ final readonly class ChatNameSource implements RecordNameSource
 
         $address = route('chats.show', $record->id);
 
-        return new Some(new RecordNameData(__('chat.record_name'), new Some($address)));
+        return new Some(RecordNameData::linked(__('chat.record_name'), $address));
     }
 }

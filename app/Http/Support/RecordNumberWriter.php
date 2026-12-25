@@ -13,9 +13,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
-use App\Engine\Shell\Models\Process;
 use App\Http\Data\RecordNameData;
-use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\RecordNameSource;
 
 /**
@@ -63,7 +61,7 @@ final readonly class RecordNumberWriter
             return $texts;
         }
 
-        $names = $this->namesOf(array_values(array_unique($references)));
+        $names = $this->namesOf($references);
         $named = self::nameFor(?, $names);
 
         return array_map(preg_replace_callback(self::REFERENCE, $named, ?), $texts);
@@ -77,7 +75,7 @@ final readonly class RecordNumberWriter
      */
     public function namesIn(string $text): array
     {
-        $references = array_values(array_unique(self::referencesIn($text)));
+        $references = self::referencesIn($text);
 
         if ($references === []) {
             return [];
@@ -96,7 +94,7 @@ final readonly class RecordNumberWriter
     }
 
     /**
-     * The references in the text, in small letters.
+     * The references in the text, each once and in small letters.
      *
      * @param  string  $text
      * @return list<string>
@@ -107,7 +105,9 @@ final readonly class RecordNumberWriter
 
         $references = array_filter([...$written['marked'], ...$written['bare']]);
 
-        return array_values(array_map(strtolower(...), $references));
+        $lowered = array_map(strtolower(...), $references);
+
+        return array_values(array_unique($lowered));
     }
 
     /**
@@ -138,7 +138,7 @@ final readonly class RecordNumberWriter
     {
         $named = array_map(RecordReference::fromText(...), $references);
         $hidden = $this->current->acting()->map($this->records->hiddenFrom(?, $named))->getOrElse([]);
-        $shown = array_filter($named, static fn (RecordReference $one): bool => ! array_any($hidden, $one->equals(...)));
+        $shown = array_diff_key(self::byText($named), self::byText($hidden));
         $names = [];
 
         foreach ($this->records->findRecords(array_values($shown)) as $record) {
@@ -151,6 +151,19 @@ final readonly class RecordNumberWriter
     }
 
     /**
+     * The references by their text, each once.
+     *
+     * @param  list<RecordReference>  $references
+     * @return array<string, RecordReference>
+     */
+    private static function byText(array $references): array
+    {
+        $texts = array_map(static fn (RecordReference $reference): string => $reference->toText(), $references);
+
+        return array_combine($texts, $references);
+    }
+
+    /**
      * What the record is called, by its number or by the domain that names it; none for any other record without a number.
      *
      * @param  RootModel  $record
@@ -159,7 +172,7 @@ final readonly class RecordNumberWriter
     private function nameOf(RootModel $record): Option
     {
         if (SequenceNumber::numbers($record)) {
-            return Option::ensure($record->getAttribute('number'))->map(self::numberedName($record, ?));
+            return Option::ensure($record->getAttribute('number'))->map(RecordNameData::numbered($record, ?));
         }
 
         foreach ($this->journal->extensions()->implementing(RecordNameSource::class)->make() as $source) {
@@ -169,21 +182,5 @@ final readonly class RecordNumberWriter
         }
 
         return new None();
-    }
-
-    /**
-     * The type and the number of the record, with its page when it has one.
-     */
-    private static function numberedName(RootModel $record, int $number): RecordNameData
-    {
-        $type = RecordReference::of($record)->type;
-        $isProcess = $record instanceof Process;
-        $label = $isProcess ? __('core.process.number', ['number' => $number]) : "{$type} {$number}";
-
-        if ($record instanceof AddressedRecord) {
-            return new RecordNameData($label, new Some($record->address()));
-        }
-
-        return new RecordNameData($label);
     }
 }

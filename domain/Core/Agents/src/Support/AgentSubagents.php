@@ -32,9 +32,9 @@ final readonly class AgentSubagents implements SubagentSource
     #[Override]
     public function subagentsAmong(array $actorIds): array
     {
-        $agents = AgentFilters::forActors($actorIds);
-        $agentIds = $this->agents->findMany($agents, new ActorIds());
-        $mainIds = $this->agents->findMany($agents->withoutSubagents(), new ActorIds());
+        $filters = AgentFilters::forActors($actorIds);
+        $agentIds = $this->agents->findMany($filters, new ActorIds());
+        $mainIds = $this->agents->findMany($filters->withoutSubagents(), new ActorIds());
 
         return array_values(array_diff($agentIds, $mainIds));
     }

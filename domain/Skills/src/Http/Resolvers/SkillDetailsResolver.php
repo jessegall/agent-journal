@@ -9,6 +9,7 @@ use App\Engine\Publishing\Models\AgentPublication;
 use App\Http\Data\EditorDetailData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Skills\Http\Requests\SkillRequest;
+use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\SkillFileSource;
 use Override;
 
@@ -47,12 +48,22 @@ final readonly class SkillDetailsResolver implements PageResolver
             $details[] = EditorDetailData::fact('folder', __('skills.editor.folder'), $skill->folder_name);
         }
 
-        $author = $skill->isShipped() ? __('core.editor.journal') : $this->names->nameOf($skill->actor_id);
-
         return [
             ...$details,
             EditorDetailData::fact('number', __('core.editor.number'), (string) $skill->number),
-            EditorDetailData::fact('author', __('core.editor.made_by'), $author),
+            EditorDetailData::fact('author', __('core.editor.made_by'), $this->authorNameOf($skill)),
         ];
+    }
+
+    /**
+     * Who made the skill: the journal itself for one that comes with it.
+     */
+    private function authorNameOf(Skill $skill): string
+    {
+        if ($skill->isShipped()) {
+            return __('core.editor.journal');
+        }
+
+        return $this->names->nameOf($skill->actor_id);
     }
 }
