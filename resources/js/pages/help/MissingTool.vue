@@ -31,7 +31,7 @@ defineOptions({
                     {{ translate("core.frontend.help.all_tools") }}
                 </SecondaryButton>
             </ReadingState>
-            <h2 class="m-0 mt-7.5 mb-1.5 text-small leading-5 font-normal text-text-3">
+            <h2 class="m-0 mt-7.5 mb-0.75 text-small leading-5 font-normal text-text-3">
                 {{ translate("core.frontend.help.close_to_it") }}
             </h2>
             <template v-for="tool in missingTool.similar" :key="tool.name">

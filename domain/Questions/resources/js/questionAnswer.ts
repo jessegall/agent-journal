@@ -1,3 +1,17 @@
+import type { QuestionAnswerData } from "@generated/types/questions";
+
+const MOST_BUTTONS = 3;
+const LONGEST_BUTTON = 24;
+
+/**
+ * Whether one press answers the question: it takes one of a few short choices that need no more words.
+ */
+export function isPressed({ choices, takesSeveral }: Pick<QuestionAnswerData, "choices" | "takesSeveral">): boolean {
+    if (takesSeveral || choices.length === 0 || choices.length > MOST_BUTTONS) return false;
+
+    return choices.every(({ label, note }) => !note && label.length <= LONGEST_BUTTON);
+}
+
 /**
  * The answer an agent gets: the one in own words, or what was chosen, each on a line of its own when there are several.
  */

@@ -31,7 +31,7 @@ final readonly class MemoryPanelItemSource implements PanelItemSource
         $entries = [];
 
         foreach (Memory::query()->heaviestFirst()->forPanelList()->findMany($recordIds) as $memory) {
-            $entries[] = PanelListEntry::ofRecord($memory, MemoryPanelItemData::groupOf($memory->status));
+            $entries[] = PanelListEntry::ofRecord($memory, $memory->status->group());
         }
 
         return $entries;

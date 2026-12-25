@@ -54,7 +54,9 @@ const details = computed(() => {
             <template v-if="details">
                 <p class="m-0 text-meta text-text-3" data-run-details>{{ details }}</p>
             </template>
-            <CheckOutput v-if="run.output" :output="run.output" reason="" />
+            <template v-if="run.output">
+                <CheckOutput :output="run.output" reason="" />
+            </template>
         </div>
         <template v-if="run.tryAgain">
             <PageActionButton :action="run.tryAgain" data-try-again />

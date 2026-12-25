@@ -7,14 +7,17 @@ namespace Domain\Automation\Tests\Cards;
 use App\Engine\Options\Some;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
+use App\Http\Actions\ReaderActionAddress;
 use App\Mcp\JournalServer;
 use Domain\Automation\Actions\SendMessage;
+use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Http\Cards\AutomationsCard;
 use Domain\Automation\Mcp\Tools\CreateAutomationTool;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Tests\Support\AutomatesChats;
+use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Chat\Tests\Support\OpensCards;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
@@ -43,6 +46,7 @@ use Tests\Support\EngineTestCase;
 final class AutomationsCardTest extends EngineTestCase
 {
     use AutomatesChats;
+    use MakesDrafts;
     use OpensCards;
     use SeedsAccounts;
     use SeedsInbox;
@@ -185,7 +189,7 @@ final class AutomationsCardTest extends EngineTestCase
         $source = $this->inboxWith($user);
         $card = $this->reachCardIn($home->id);
 
-        $this->fromChat($home->id)->post($card['createHref'], [
+        $this->fromChat($home->id)->post(self::creationAddress(), [
             'title' => 'Release watch',
             'place' => $card['place'],
             'trigger' => [
@@ -353,6 +357,43 @@ final class AutomationsCardTest extends EngineTestCase
         ]);
     }
 
+    public function test_a_draft_is_started_and_turned_on_without_leaving_the_chat(): void
+    {
+        $chat = $this->inboxWith($this->actor(), $this->newActor());
+        $drafts = $this->draftsIn($chat->id);
+
+        $this->assertSame([], $drafts['drafts']);
+        $this->assertCount(5, $drafts['examples']);
+
+        $this->fromChat($chat->id)
+            ->post($drafts['createHref'], [
+                'place' => $drafts['place'],
+                'fields' => self::completeFields(),
+            ])
+            ->assertRedirect(route('chats.show', $chat->id));
+
+        $draft = $this->draftsIn($chat->id)['drafts'][0];
+
+        $this->assertSame([], $draft['left']);
+
+        $this->fromChat($chat->id)
+            ->post($draft['turnOn']['href'])
+            ->assertRedirect(route('chats.show', $chat->id));
+
+        $this->assertSame([], $this->draftsIn($chat->id)['items']);
+        $this->assertCount(1, $this->reachCardIn($chat->id)['items']);
+    }
+
+    /**
+     * The drafts of the card, read as the browser does when opening it.
+     *
+     * @return array<string, mixed>
+     */
+    private function draftsIn(string $home): array
+    {
+        return $this->cardIn($home)['drafts'];
+    }
+
     /**
      * @return array{string, string, string}
      */
@@ -389,18 +430,28 @@ final class AutomationsCardTest extends EngineTestCase
     }
 
     /**
-     * Reads only the card, as the browser does when opening it.
+     * The automations of the card.
      *
      * @return array<string, mixed>
      */
     private function reachCardIn(string $home): array
+    {
+        return $this->cardIn($home)['automations'];
+    }
+
+    /**
+     * Reads only the card, as the browser does when opening it.
+     *
+     * @return array<string, mixed>
+     */
+    private function cardIn(string $home): array
     {
         $url = route('chats.show', $home);
         $name = AutomationsCard::contentName();
         $reload = new ReloadRequest($url, 'chat/Chat', '', only: $name, app: $this->app);
         $page = $reload()->assertSuccessful()->viewData('page');
 
-        return data_get($page['props'], "{$name}.automations");
+        return data_get($page['props'], $name);
     }
 
     public function test_the_form_of_the_card_makes_changes_switches_and_deletes_an_automation(): void
@@ -429,7 +480,7 @@ final class AutomationsCardTest extends EngineTestCase
             ],
         ];
 
-        $this->fromChat($chat->id)->post($empty['createHref'], $sent)->assertSessionHasNoErrors();
+        $this->fromChat($chat->id)->post(self::creationAddress(), $sent)->assertSessionHasNoErrors();
 
         $made = $this->automationsIn($chat->id)['items'][0];
 
@@ -517,7 +568,7 @@ final class AutomationsCardTest extends EngineTestCase
             ],
         ];
 
-        $this->fromChat($chat->id)->post($card['createHref'], $sent)->assertSessionHasNoErrors();
+        $this->fromChat($chat->id)->post(self::creationAddress(), $sent)->assertSessionHasNoErrors();
 
         $made = $this->automationsIn($chat->id)['items'][0];
 
@@ -578,7 +629,7 @@ final class AutomationsCardTest extends EngineTestCase
             'project' => $project->id,
         ];
 
-        $this->fromChat($chat->id)->post($card['createHref'], [
+        $this->fromChat($chat->id)->post(self::creationAddress(), [
             'title' => 'Release watch',
             'place' => $card['place'],
             'trigger' => [
@@ -640,7 +691,7 @@ final class AutomationsCardTest extends EngineTestCase
 
         $this->assertTrue($this->badgeIn($chat->id, AutomationsCard::class)['isHidden']);
 
-        $address = $this->automationsIn($chat->id)['createHref'];
+        $address = self::creationAddress();
 
         $this->withExceptionHandling()->fromChat($chat->id)->post($address, [
             'title' => 'Release watch',
@@ -687,5 +738,13 @@ final class AutomationsCardTest extends EngineTestCase
     private function fromChat(string $chatId): static
     {
         return $this->from(route('chats.show', $chatId));
+    }
+
+    /**
+     * The address that makes an automation at once.
+     */
+    private static function creationAddress(): string
+    {
+        return ReaderActionAddress::withoutRecord(CreateAutomationCommand::class);
     }
 }

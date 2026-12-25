@@ -38,6 +38,7 @@ use Override;
  * @property string $place
  * @property array<string, mixed> $fields
  * @property ClearableOption<string> $agent_actor_id
+ * @property ClearableOption<string> $editor_actor_id
  * @property ClearableOption<string> $set_from
  * @property ClearableOption<string> $automation_id
  * @property ClearableOption<string> $request_key
@@ -76,13 +77,14 @@ final class AutomationDraft extends RootModel implements ApiRecordProvider
     /**
      * @var list<string>
      */
-    protected $hidden = ['agent_actor_id', 'set_from', 'automation_id', 'request_key'];
+    protected $hidden = ['agent_actor_id', 'editor_actor_id', 'set_from', 'automation_id', 'request_key'];
 
     /**
      * {@inheritDoc}
      *
      * @column fields array<string, mixed>
      * @column agent_actor_id \App\Engine\Options\ClearableOption<string>
+     * @column editor_actor_id \App\Engine\Options\ClearableOption<string>
      * @column set_from \App\Engine\Options\ClearableOption<string>
      * @column automation_id \App\Engine\Options\ClearableOption<string>
      * @column request_key \App\Engine\Options\ClearableOption<string>
@@ -95,6 +97,7 @@ final class AutomationDraft extends RootModel implements ApiRecordProvider
         return [
             'fields' => 'array',
             'agent_actor_id' => ClearableOption::class,
+            'editor_actor_id' => ClearableOption::class,
             'set_from' => ClearableOption::class,
             'automation_id' => ClearableOption::class,
             'request_key' => ClearableOption::class,
@@ -167,6 +170,16 @@ final class AutomationDraft extends RootModel implements ApiRecordProvider
         $this->keepEditor($editor, $access);
 
         $this->saveNextVersion();
+    }
+
+    /**
+     * Leaves the draft to an agent, which fills it in and whose user answers for it.
+     */
+    public function handTo(string $agentActorId): void
+    {
+        $this->agent_actor_id = $agentActorId;
+
+        $this->save();
     }
 
     /**
@@ -272,10 +285,13 @@ final class AutomationDraft extends RootModel implements ApiRecordProvider
     // ----------[ Internals ]----------
 
     /**
-     * Remembers the last agent that changed the draft, whose user answers for it, and the chat it did so from.
+     * Remembers who changed the draft last, and the last agent that did, whose user answers for it, with the chat it did
+     * so from.
      */
     private function keepEditor(Actor $editor, AutomationAccess $access): void
     {
+        $this->editor_actor_id = $editor->actorId();
+
         if (! $access->isAgent($editor)) {
             return;
         }

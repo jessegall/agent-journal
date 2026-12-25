@@ -8,12 +8,14 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Http\Data\ListItemGroupData;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
+use App\Http\Pages\Contracts\ListedStatus;
+use Override;
 
 /**
  * The status of a subagent, whoever started it: at work, waiting for its next turn, interrupted before it was done, or
  * finished.
  */
-enum SubagentStatus: string
+enum SubagentStatus: string implements ListedStatus
 {
     use ComparesSelf;
 
@@ -62,6 +64,7 @@ enum SubagentStatus: string
     /**
      * The group of a list the subagents of the status stand in, the finished ones folded.
      */
+    #[Override]
     public function group(): ListItemGroupData
     {
         return ListItemGroupData::ofStatus($this, $this->label(), self::cases(), $this->is(self::Finished));

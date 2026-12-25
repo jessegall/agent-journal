@@ -70,7 +70,7 @@ final readonly class RunReaderActionController
 
     /**
      * To the page of the record the action made or changed when that record names one, to the list when the record of the
-     * page is gone, and else back to the page with the notice.
+     * page is gone, and else, or when the action stays where it is, back to the page with the notice.
      *
      * @param  PageOutcome  $outcome
      * @param  Request  $request
@@ -84,6 +84,10 @@ final readonly class RunReaderActionController
         mixed $result,
         Option $notice = new None(),
     ): RedirectResponse {
+        if ($request->string('then')->is(ReaderActionAddress::STAYING['then'])) {
+            return $this->responder->backWithNotice($notice);
+        }
+
         if ($outcome->isOneOf(PageOutcome::NewRecord, PageOutcome::Record) && $result instanceof CreatedAddress) {
             return $this->responder->redirectWithNotice($result->createdAddress(), $notice);
         }

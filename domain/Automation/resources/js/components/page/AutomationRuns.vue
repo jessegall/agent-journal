@@ -29,20 +29,22 @@ const shownRuns = computed(() => (isWhole.value ? props.runs : props.runs.slice(
 
 <template>
     <PageSection :title="translate('automation.frontend.history.label')" :count="runs.length" data-automation-runs>
-        <ol v-if="runs.length > 0" class="m-0 list-none border-t border-line p-0">
-            <RunLine v-for="run in shownRuns" :key="run.id" :run="run" />
-        </ol>
-        <p v-else class="m-0 border-t border-line py-2 text-body text-text-3" data-no-runs>
-            {{ translate("automation.frontend.history.empty") }}
-        </p>
-        <GhostButton
-            v-if="runs.length > shownRuns.length"
-            size="touch"
-            class="mt-1"
-            data-all-runs
-            @click="isWhole = true"
-        >
-            {{ translate("automation.frontend.history.more", { count: runs.length }) }}
-        </GhostButton>
+        <template v-if="runs.length > 0">
+            <ol class="m-0 list-none border-t border-line p-0">
+                <template v-for="run in shownRuns" :key="run.id">
+                    <RunLine :run="run" />
+                </template>
+            </ol>
+        </template>
+        <template v-else>
+            <p class="m-0 border-t border-line py-2 text-body text-text-3" data-no-runs>
+                {{ translate("automation.frontend.history.empty") }}
+            </p>
+        </template>
+        <template v-if="runs.length > shownRuns.length">
+            <GhostButton size="touch" class="mt-1" data-all-runs @click="isWhole = true">
+                {{ translate("automation.frontend.history.more", { count: runs.length }) }}
+            </GhostButton>
+        </template>
     </PageSection>
 </template>

@@ -1,16 +1,15 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, reactive, ref, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
-import { hasEnded } from "@components/list/hasEnded";
 import ListGroup from "@components/list/ListGroup.vue";
 import PanelListItem from "@components/list/PanelListItem.vue";
 import type { ListItemGroupData, PanelItemData } from "@/generated/types/core";
 import { isBeingDeleted } from "@shared/askedActions";
-import { keepStored, readStored } from "@shared/browserStorage";
 import { keepListPosition, takeListPosition, type ListPosition } from "@shared/listPositions";
 import { translate } from "@shared/translate";
 import { showPanelViewOptions } from "@shared/panelViewOptions";
 import { usePanelListPlace } from "@shared/panelListPlace";
+import { useGroupFolds, type FoldingGroup } from "@shared/useGroupFolds";
 import { usePanelListPages } from "@shared/usePanelListPages";
 import { usePanelListView } from "@shared/usePanelListView";
 import { useSettledItems } from "@shared/useSettledItems";
@@ -38,13 +37,12 @@ const props = defineProps<{
     olderCounts: Record<string, number>;
 }>();
 
-const OPEN = "open";
 const UNGROUPED = "ungrouped";
+const NO_GROUP: FoldingGroup = { key: UNGROUPED, isFolded: false };
 
 // ----------[ State ]----------
 
 const list = useTemplateRef<HTMLElement>("list");
-const pressed = reactive(new Map<string, boolean>());
 const selectedKey = ref<string>();
 const isResizing = ref(false);
 
@@ -54,16 +52,17 @@ const PLACE = usePanelListPlace();
 const settled = useSettledItems(() => props.items.filter((item) => !isBeingDeleted(item.key)));
 const { showOlder } = usePanelListPages(() => props.items, PLACE.valueName("items"));
 const { size, parts, options } = usePanelListView(PLACE.name, () => props.items);
+const { isOpen, setOpen } = useGroupFolds(`panel-group.${PLACE.name}`, () => foldingGroups.value);
 
 // ----------[ Computed ]----------
 
-const hasAllEnded = computed(() => settled.value.every(hasEnded));
+const foldingGroups = computed<FoldingGroup[]>(() => settled.value.map(({ group }) => group ?? NO_GROUP));
 
 const groups = computed<ShownGroup[]>(() =>
     [...Map.groupBy(settled.value, (item) => item.group?.key ?? UNGROUPED)].map(([key, items]) => {
         const group = items[0].group;
         const olderCount = props.olderCounts[key] ?? 0;
-        const isShown = isOpen(group);
+        const isShown = group === null || isOpen(group);
 
         return {
             key,
@@ -83,33 +82,9 @@ watch([size, parts], keepPlace);
 // ----------[ Lifecycle ]----------
 
 showPanelViewOptions(() => options.value);
-onMounted(readFolds);
 onMounted(returnToPosition);
 
 // ----------[ Methods ]----------
-
-function isOpen(group: ListItemGroupData | null): boolean {
-    if (group === null) return true;
-
-    return pressed.get(group.key) ?? (!group.isFolded || hasAllEnded.value);
-}
-
-function readFolds(): void {
-    for (const { key } of groups.value) {
-        const stored = readStored("local", storageKeyOf(key));
-
-        if (stored) pressed.set(key, stored === OPEN);
-    }
-}
-
-function storageKeyOf(group: string): string {
-    return `panel-group.${PLACE.name}.${group}`;
-}
-
-function setOpen(key: string, isGroupOpen: boolean): void {
-    pressed.set(key, isGroupOpen);
-    keepStored("local", storageKeyOf(key), isGroupOpen ? OPEN : "folded");
-}
 
 function keepPosition(itemKey: string): void {
     keepListPosition(PLACE.address, { itemKey, scrollTop: scroller()?.scrollTop ?? 0 });

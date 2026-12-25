@@ -8,9 +8,7 @@ use App\Engine\Health\Dto\MeasureState;
 use App\Engine\Health\Enums\HealthStatus;
 use App\Engine\Health\HealthStateReader;
 use App\Engine\Health\Models\HealthAlert;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Http\Data\Health\HealthAlertItemData;
 use App\Http\Data\Health\HealthSummaryData;
 use App\Http\Data\Health\SolvedAlertData;
@@ -44,7 +42,7 @@ final readonly class HealthSummaryReader
     }
 
     /**
-     * The alert that was solved a moment ago; none without one.
+     * The alert that was solved a moment ago; none without one, or when it was kept quiet.
      *
      * @return Option<SolvedAlertData>
      */
@@ -52,11 +50,9 @@ final readonly class HealthSummaryReader
     {
         $since = CarbonImmutable::now()->subSeconds(self::SOLVED_SECONDS);
 
-        foreach (HealthAlert::query()->solvedSince($since)->newestFirst()->limit(1)->option() as $alert) {
-            return new Some(SolvedAlertData::from($alert));
-        }
-
-        return new None();
+        return HealthAlert::query()->solvedSince($since)->newestFirst()->limit(1)->option()
+            ->filterNot(static fn (HealthAlert $alert): bool => $alert->isIgnored())
+            ->map(SolvedAlertData::from(...));
     }
 
     /**

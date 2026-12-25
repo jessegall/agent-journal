@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
-use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -14,8 +13,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
-use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
-use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Overview\JournalOverviewSection;
 use Domain\Core\Agents\States\PublishedTextState;
@@ -62,19 +59,6 @@ final class PublishedTextStateTest extends EngineTestCase
         $this->answerTo($agent, 'PostToolUse', $overview, ToolType::Journal);
 
         $this->assertTrue($this->answerTo($agent, 'PreToolUse', 'Bash', ToolType::Shell)->reason->isEmpty());
-    }
-
-    /**
-     * An agent whose driver runs in a terminal on the user's machine.
-     */
-    private function terminalAgent(): Actor
-    {
-        return $this->dispatch(
-            new CreateAgentCommand(
-                $this->accountId(),
-                CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low'),
-            ),
-        );
     }
 
     /**

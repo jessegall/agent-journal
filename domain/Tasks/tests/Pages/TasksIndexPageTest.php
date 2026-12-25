@@ -14,14 +14,20 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
+use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
+use Spatie\LaravelData\Optional;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\FillsListPages;
 
 #[PageTest(TasksIndexPage::class)]
 final class TasksIndexPageTest extends EngineTestCase
 {
+    use FillsListPages;
+
     public function test_the_tasks_show_newest_number_first(): void
     {
         $this->task();
@@ -154,5 +160,85 @@ final class TasksIndexPageTest extends EngineTestCase
             ->where('results.items.0.line', 'Completed · Tester')
             ->has('filters.choices', 3)
             ->where('filters.choices.2.isCurrent', true));
+    }
+
+    public function test_the_tasks_stand_in_the_sections_of_the_panel_beside_a_chat(): void
+    {
+        $completed = $this->taskWith(TaskStatus::Completed);
+        $olderOpen = $this->task();
+        $testing = $this->taskWith(TaskStatus::Testing);
+        $started = $this->taskWith(TaskStatus::Started);
+        $cancelled = $this->taskWith(TaskStatus::Cancelled);
+        $blocked = $this->taskWith(TaskStatus::Blocked);
+        $newerOpen = $this->task();
+
+        $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items', fn (Collection $items): bool => $items->pluck('key')->all() === [
+                $started->id,
+                $testing->id,
+                $blocked->id,
+                $newerOpen->id,
+                $olderOpen->id,
+                $cancelled->id,
+                $completed->id,
+            ])
+            ->where('results.items.5.section', TaskStatus::Completed->value)
+            ->where('results.sections', fn (Collection $sections): bool => $sections->pluck('total', 'label')->all() === [
+                __('tasks.status.label.started') => 1,
+                __('tasks.status.label.testing') => 1,
+                __('tasks.status.label.blocked') => 1,
+                __('tasks.status.label.open') => 2,
+                __('tasks.status.group.ended') => 2,
+            ])
+            ->where(
+                'results.sections',
+                fn (Collection $sections): bool => $sections->where('isFolded', true)->pluck('key')->all() === [
+                    TaskStatus::Completed->value,
+                ],
+            ));
+    }
+
+    public function test_a_section_goes_on_on_the_second_page_with_its_full_count(): void
+    {
+        $completed = $this->taskWith(TaskStatus::Completed);
+        $oldest = $this->task();
+
+        $this->addRecordsLike(Task::class, $oldest->id, 49);
+
+        $started = $this->taskWith(TaskStatus::Started);
+
+        $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 50)
+            ->where('results.items.0.key', $started->id));
+
+        $this->get('/tasks?page=2')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where(
+                'results.items',
+                fn (Collection $items): bool => $items->pluck('key')->all() === [$oldest->id, $completed->id],
+            )
+            ->where('results.sections', fn (Collection $sections): bool => $sections->pluck('total', 'key')->all() === [
+                TaskStatus::Started->value => 1,
+                TaskStatus::Open->value => 50,
+                TaskStatus::Completed->value => 1,
+            ]));
+    }
+
+    public function test_a_filter_leaves_only_the_sections_of_what_it_keeps(): void
+    {
+        $this->task();
+        $this->taskWith(TaskStatus::Completed);
+
+        $this->get('/tasks?filter=done')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.sections', 1)
+            ->where('results.sections.0.key', TaskStatus::Completed->value)
+            ->where('results.sections.0.total', 1));
+    }
+
+    private function taskWith(TaskStatus $status): TaskResource
+    {
+        $outcome = $status->isEnded() ? 'Nothing is left to do.' : new Optional();
+        $data = UpdateTaskData::new(status: $status, outcome: $outcome);
+
+        return $this->dispatch(new UpdateTaskCommand($this->task()->id, $data));
     }
 }

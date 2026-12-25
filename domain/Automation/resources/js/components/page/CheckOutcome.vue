@@ -34,9 +34,13 @@ const reason = computed(() => (props.check.status === "passing" ? "" : props.che
 </script>
 
 <template>
-    <p v-if="check.status" class="m-0 text-small tabular-nums" :class="tone" data-check-outcome>
-        {{ check.label }}
-        <time v-if="check.at" :datetime="check.at">{{ shortMoment(check.at, now) }}</time>
-    </p>
+    <template v-if="check.status">
+        <p class="m-0 text-small tabular-nums" :class="tone" data-check-outcome>
+            {{ check.label }}
+            <template v-if="check.at">
+                <time :datetime="check.at">{{ shortMoment(check.at, now) }}</time>
+            </template>
+        </p>
+    </template>
     <CheckOutput :output="check.output" :reason="reason" />
 </template>

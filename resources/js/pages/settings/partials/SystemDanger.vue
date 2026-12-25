@@ -26,7 +26,7 @@ provideActionScope(() => props.danger.forms);
 </script>
 
 <template>
-    <div class="flex max-w-190 flex-col px-4 @2xl/page:px-8 pb-10" data-system-danger>
+    <div class="flex flex-col pb-10" data-system-danger>
         <SettingGroup :title="danger.title">
             <template v-for="item in danger.actions" :key="item.title">
                 <SettingItem :title="item.title" :hint="item.line">

@@ -12,6 +12,7 @@ use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\AutomationHomePage;
+use Domain\Automation\Data\AutomationStartPlaceData;
 use Domain\Automation\Exceptions\RegistrationConflict;
 
 /**
@@ -50,6 +51,23 @@ final readonly class AutomationHomePages
     }
 
     /**
+     * The places the viewer can start an automation in with an agent.
+     *
+     * @param  Actor  $viewer
+     * @return list<AutomationStartPlaceData>
+     */
+    public function startPlaces(Actor $viewer): array
+    {
+        $places = [];
+
+        foreach ($this->classes() as $class) {
+            array_push($places, ...$class->make()->startPlaces($viewer));
+        }
+
+        return $places;
+    }
+
+    /**
      * The page contribution, when the domain of a record type supplies one.
      *
      * @param  string  $type
@@ -57,12 +75,20 @@ final readonly class AutomationHomePages
      */
     public function forType(string $type): Option
     {
-        $pages = $this->journal->extensions()
+        return $this->types->findClassOf($type)
+            ->flatMap(Option::fromArraysValue($this->classes(), ?))
+            ->map(static fn (JournalClass $class): AutomationHomePage => $class->make());
+    }
+
+    /**
+     * The page contributions, by the class of the record they are for.
+     *
+     * @return array<string, JournalClass<AutomationHomePage>>
+     */
+    private function classes(): array
+    {
+        return $this->journal->extensions()
             ->implementing(AutomationHomePage::class)
             ->keyedBy(ForRecord::class, 'model', RegistrationConflict::twoClasses(...));
-
-        return $this->types->findClassOf($type)
-            ->flatMap(Option::fromArraysValue($pages, ?))
-            ->map(static fn (JournalClass $class): AutomationHomePage => $class->make());
     }
 }

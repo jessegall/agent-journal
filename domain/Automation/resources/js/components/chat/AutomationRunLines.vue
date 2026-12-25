@@ -44,14 +44,14 @@ function open(automationId: string, panelHref: string): void {
 
 <template>
     <div class="flex flex-col gap-1">
-        <QuietLine
-            v-for="line in lines"
-            :key="line.id"
-            :icon="line.hasFailed ? 'warning' : 'bolt'"
-            :text="line.text"
-            :class="{ 'text-tone-warn!': line.hasFailed }"
-            data-automation-run-line
-            @click="open(line.automationId, line.panelHref)"
-        />
+        <template v-for="line in lines" :key="line.id">
+            <QuietLine
+                :icon="line.hasFailed ? 'warning' : 'bolt'"
+                :text="line.text"
+                :class="{ 'text-tone-warn!': line.hasFailed }"
+                data-automation-run-line
+                @click="open(line.automationId, line.panelHref)"
+            />
+        </template>
     </div>
 </template>

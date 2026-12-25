@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Memory\Overview;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Overview\Contracts\OverviewSection;
+use App\Engine\Overview\Dto\OverviewList;
+use App\Engine\Overview\Enums\ShorteningTurn;
 use App\Engine\Settings\Contracts\Settings;
 use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Models\Memory;
@@ -34,16 +37,36 @@ final readonly class MemoryOverviewSection implements OverviewSection
     #[Override]
     public function linesFor(Actor $actor): array
     {
-        $limit = $this->settings->numberOf(MemoryRootState::OVERVIEW_MEMORY_LIMIT);
-        $held = Memory::query()->forActor($actor->actorId())->held();
-        $leftOut = $held->count() - $limit;
-        $lines = $held->heaviestFirst()->limit($limit)->get()->map(self::lineOf(...))->values()->all();
+        $remembered = Memory::query()->forActor($actor->actorId());
+        $permanent = $remembered->clone()->permanent()->heaviestFirst()->get()->map(self::lineOf(...))->values()->all();
+        $limit = $this->settings->numberOf(MemoryRootState::OVERVIEW_MEMORY_LIMIT) - count($permanent);
+        $fading = self::listOf($remembered->active(), max(0, $limit));
 
-        if ($leftOut > 0) {
-            return [...$lines, __('memory.overview.left_out', ['count' => $leftOut])];
+        if ($fading->lines === [] && $fading->leftOutCount === 0) {
+            return $permanent;
         }
 
-        return $lines;
+        return [...$permanent, $fading];
+    }
+
+    /**
+     * The heaviest memories of those that fade.
+     *
+     * @param  ModelQuery<Memory>  $active
+     * @param  int  $limit  the most it names
+     * @return OverviewList
+     */
+    private static function listOf(ModelQuery $active, int $limit): OverviewList
+    {
+        $leftOut = $active->count() - $limit;
+
+        return new OverviewList(
+            lines: $active->heaviestFirst()->limit($limit)->get()->map(self::lineOf(...))->values()->all(),
+            turn: ShorteningTurn::Third,
+            keptCount: 0,
+            leftOutCount: max(0, $leftOut),
+            leftOutText: 'memory.overview.left_out',
+        );
     }
 
     /**

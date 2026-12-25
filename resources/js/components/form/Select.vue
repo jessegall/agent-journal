@@ -39,7 +39,7 @@ const props = withDefaults(
         searchLabel?: string;
         narrow?: boolean;
         hidesLine?: boolean;
-        size?: "normal" | "small";
+        size?: "normal" | "small" | "chip" | "bare";
     }>(),
     {
         placeholder: translate("core.frontend.form.select.choose_one"),
@@ -63,10 +63,14 @@ defineSlots<{
 const value = defineModel<Value | null>({ default: null });
 
 const SEARCH_FROM = 8;
+const FIELD_CLASSES = "w-full rounded-field bg-bg max-sm:h-11 disabled:hover:bg-bg";
+const CHIP_CLASSES = "h-7 rounded-button px-2.5 text-field pointer-coarse:h-11 pointer-coarse:text-empty";
 
 const SIZE_CLASSES = {
-    normal: "select-button",
-    small: "h-6.5 px-2.5 text-small",
+    normal: `select-button ${FIELD_CLASSES}`,
+    small: `h-6.5 px-2.5 text-small ${FIELD_CLASSES}`,
+    chip: `${CHIP_CLASSES} bg-sel`,
+    bare: `${CHIP_CLASSES} border-transparent! bg-transparent px-2!`,
 } as const;
 
 const LIST_ID = `select-${useId()}`;
@@ -88,7 +92,8 @@ const dialog = useDialog();
 // ----------[ Computed ]----------
 
 const selected = computed(() => props.options.find((option) => option.value === value.value));
-const isNothingChosen = computed(() => selected.value === undefined || selected.value.value === "");
+const isChip = computed(() => props.size === "chip" || props.size === "bare");
+const isNothingChosen = computed(() => selected.value === undefined || (selected.value.value === "" && !isChip.value));
 const isSearchable = computed(() => props.options.length > SEARCH_FROM);
 const hasLines = computed(() => props.options.some((option) => Boolean(option.note)));
 const chosen = computed(() => (isNothingChosen.value ? undefined : selected.value));
@@ -192,7 +197,7 @@ function passOrOpen(event: KeyboardEvent): void {
             :label="translate('core.frontend.form.select.choices')"
             :align="narrow ? 'right' : 'left'"
             :fits-trigger="narrow"
-            :matches-trigger="!narrow"
+            :matches-trigger="!narrow && !isChip"
             keeps-focus
             keeps-mounted
             closes-on-scroll
@@ -210,7 +215,7 @@ function passOrOpen(event: KeyboardEvent): void {
                     :aria-controls="panelId"
                     :aria-activedescendant="open ? (activeId ?? undefined) : undefined"
                     :aria-invalid="invalid || undefined"
-                    class="flex w-full min-w-0 items-center gap-2 rounded-field border bg-bg text-left text-text outline-none transition-colors duration-(--duration-hover) hover:border-border-3 hover:bg-hover focus-visible:border-focus focus-visible:shadow-[inset_0_0_0_1px_var(--focus)] disabled:cursor-default disabled:opacity-45 disabled:hover:border-border-2 disabled:hover:bg-bg max-sm:h-11"
+                    class="flex min-w-0 items-center gap-2 border text-left text-text outline-none transition-colors duration-(--duration-hover) hover:border-border-3 hover:bg-hover focus-visible:border-focus focus-visible:shadow-[inset_0_0_0_1px_var(--focus)] disabled:cursor-default disabled:opacity-45 disabled:hover:border-border-2"
                     :class="[
                         SIZE_CLASSES[size],
                         invalid ? 'border-danger hover:border-danger' : 'border-border-2',
@@ -231,12 +236,16 @@ function passOrOpen(event: KeyboardEvent): void {
                     </template>
                     <span
                         class="shrink truncate"
-                        :class="isNothingChosen ? 'text-text-4' : 'text-text'"
+                        :class="[isNothingChosen ? 'text-text-4' : 'text-text', { 'text-text-2!': size === 'bare' }]"
                         :title="selected?.label ?? placeholder"
                     >
                         {{ selected?.label ?? placeholder }}
                     </span>
-                    <span class="min-w-0 flex-1 truncate text-badge text-text-3" :title="closedLine ?? undefined">
+                    <span
+                        v-if="!isChip"
+                        class="min-w-0 flex-1 truncate text-badge text-text-3"
+                        :title="closedLine ?? undefined"
+                    >
                         {{ closedLine }}
                     </span>
                     <Icon name="caret" :size="14" class="text-text-3" />

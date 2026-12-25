@@ -326,6 +326,24 @@
     --term-out: #d0d6e0;
 }
 
+/* The one left and right edge of a settings page: its title, headings, rows and tables start and end there. */
+@utility px-settings {
+    padding-inline: --spacing(4);
+
+    @container page (width >= 42rem) {
+        padding-inline: --spacing(8);
+    }
+}
+
+/* Around items with 8 px of room of their own, such as a line that lights up, so their text stands on that same edge. */
+@utility px-settings-item {
+    padding-inline: --spacing(2);
+
+    @container page (width >= 42rem) {
+        padding-inline: --spacing(6);
+    }
+}
+
 @layer base {
     * {
         @apply border-border outline-ring/50;

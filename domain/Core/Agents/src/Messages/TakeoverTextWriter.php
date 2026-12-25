@@ -23,6 +23,11 @@ final readonly class TakeoverTextWriter
      */
     private const int LIMIT = 40;
 
+    /**
+     * How long those messages are at most together, so they fit in the overview beside its other texts.
+     */
+    private const int BYTES_LIMIT = 8_000;
+
     public function __construct(
         private AgentSessionReader $sessions,
         private InboxesApi $inboxes,
@@ -64,7 +69,8 @@ final readonly class TakeoverTextWriter
     }
 
     /**
-     * The messages after the opening, each after its writer, with words from outside as a quote.
+     * The messages after the opening, each after its writer, with words from outside as a quote. The oldest that do not
+     * fit are counted.
      *
      * @param  Collection<string, covariant MessageContract>  $messages
      * @return string
@@ -75,10 +81,44 @@ final readonly class TakeoverTextWriter
 
         $lines = $messages->map(
             static fn (MessageContract $message): string => $writers[$message->actorId]->lineOf($message->body),
-        );
+        )->values()->all();
 
-        $opening = __('agents.messages.takeover_text.opening');
+        $texts = [__('agents.messages.takeover_text.opening')];
+        $newest = self::newestOf($lines);
+        $leftOut = count($lines) - count($newest);
 
-        return "{$opening}\n\n{$lines->implode("\n\n")}";
+        if ($leftOut > 0) {
+            $texts[] = trans_choice('agents.messages.takeover_text.left_out', $leftOut);
+        }
+
+        return implode("\n\n", [...$texts, ...$newest]);
+    }
+
+    /**
+     * The newest lines that fit together, in their order; the last one is always there, cut off when it is too long.
+     *
+     * @param  list<string>  $lines
+     * @return list<string>
+     */
+    private static function newestOf(array $lines): array
+    {
+        $newest = [];
+        $bytes = 0;
+
+        foreach (array_reverse($lines) as $line) {
+            $bytes += strlen($line);
+
+            if ($bytes > self::BYTES_LIMIT) {
+                break;
+            }
+
+            array_unshift($newest, $line);
+        }
+
+        if ($newest === []) {
+            return [mb_strcut(array_last($lines), 0, self::BYTES_LIMIT).'…'];
+        }
+
+        return $newest;
     }
 }

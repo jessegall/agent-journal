@@ -16,6 +16,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Models\Question;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -52,6 +53,15 @@ abstract class QuestionsPageLayout extends ListPageLayout
     final protected function query(): ListSource
     {
         return new ListQuery($this->questions()->newestNumberFirst());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function statusType(): Option
+    {
+        return new Some(QuestionStatus::class);
     }
 
     /**

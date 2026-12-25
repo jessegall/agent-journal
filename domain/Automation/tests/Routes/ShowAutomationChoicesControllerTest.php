@@ -29,6 +29,12 @@ final class ShowAutomationChoicesControllerTest extends EngineTestCase
         $this->assertContains(SendMessage::KEY, $choices->json('actions.*.value'));
         $this->assertSame([$user->actorId()], $choices->json('speakers.*.value'));
         $this->assertContains('tasks.completed', $choices->json('events.*.value'));
+
+        $actions = array_column($choices->json('actions'), null, 'value');
+
+        $this->assertTrue($actions[SendMessage::KEY]['sendsToChat']);
+        $this->assertSame('for', $actions['tasks.create']['joints']['holder']);
+        $this->assertSame('todos', $actions['tasks.create']['icon']);
     }
 
     public function test_someone_outside_the_chat_gets_no_form(): void

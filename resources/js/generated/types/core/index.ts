@@ -1540,6 +1540,7 @@ export type ListLandingData = {
 readonly line?: string,
 readonly ways: WayData[],
 readonly sections: ReaderSectionData[],
+readonly component?: PageComponentData,
 };
 export type ListPageItemData = {
 readonly key: string,
@@ -1595,6 +1596,8 @@ readonly key: string,
 readonly label: string,
 readonly total: number,
 readonly isRest: boolean,
+readonly isFolding: boolean,
+readonly isFolded: boolean,
 };
 export type LockedFile = {
 readonly url: string,

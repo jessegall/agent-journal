@@ -190,6 +190,10 @@ Users can read the text under **Instructions** in the journal, but not change it
 The overview is what an agent reads first: its tasks, its rules, its memories. Your domain adds a part to it. Leave it
 empty when there is nothing to do, and the heading stays away.
 
+A whole overview has a limit, so the agent gets it in one piece. A line you give always stays. Can there be many? Give an
+`OverviewList` instead: it loses its last lines when the overview is too long, and says how many it left out and which
+tool reads them.
+
 **`src/Overview/BoxLabelOverviewSection.php`**
 
 ```php

@@ -38,7 +38,7 @@ const about = computed(() => {
         :href="tool.href"
         preserve-state
         class="grid min-h-9.5 items-center gap-x-5 border-b border-line text-body hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus max-[760px]:min-h-15 max-[760px]:grid-cols-[minmax(0,1fr)_auto] max-[760px]:py-2.5"
-        :class="isNarrow ? 'grid-cols-[128px_minmax(0,1fr)_auto]' : 'grid-cols-[260px_minmax(0,1fr)_auto]'"
+        :class="isNarrow ? 'grid-cols-[minmax(128px,max-content)_minmax(0,1fr)_auto]' : 'grid-cols-[260px_minmax(0,1fr)_auto]'"
         data-tool-line
     >
         <span class="min-w-0 truncate font-mono text-text">

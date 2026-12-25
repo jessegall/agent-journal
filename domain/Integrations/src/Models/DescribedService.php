@@ -255,6 +255,14 @@ final class DescribedService extends RootModel implements ConnectedService
             && ! $this->definition->changesWritesAfter($allowance->version);
     }
 
+    /**
+     * Whether its owner can see that it answers with an action that only reads and takes nothing.
+     */
+    public function canReadPlainly(): bool
+    {
+        return $this->plainRead()->isDefined();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -386,6 +394,20 @@ final class DescribedService extends RootModel implements ConnectedService
     }
 
     /**
+     * An action that only reads and takes nothing, with which its owner sees whether the service answers; none when it has
+     * none.
+     *
+     * @param  Actor  $actor
+     * @return Option<OfferedAction>
+     */
+    public function offerToRead(Actor $actor): Option
+    {
+        $this->assertOwnedBy($actor);
+
+        return $this->plainRead()->map($this->offerOf(?, false));
+    }
+
+    /**
      * Every action, as an agent that works for the owner may use them: reads at once, anything more only once the owner
      * allows the request.
      *
@@ -455,6 +477,21 @@ final class DescribedService extends RootModel implements ConnectedService
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The first action that only reads and takes nothing.
+     *
+     * @return Option<IntegrationActionData>
+     */
+    private function plainRead(): Option
+    {
+        $action = array_find(
+            $this->definition->actions,
+            static fn (IntegrationActionData $action): bool => $action->readsWithoutValues(),
+        );
+
+        return Option::fromValue($action);
+    }
 
     /**
      * The account as it is now, held until the running command ends, so no renewed sign-in is lost.

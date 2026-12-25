@@ -26,14 +26,14 @@ final class AutomationOfferData extends WordsOfferData
     /**
      * @param  PageComponentData  $component
      * @param  string  $place  the chat, as a new automation names it
-     * @param  string  $panelHref  the chat with its automations beside it
+     * @param  string  $createHref  starts a draft of a new one
      * @param  list<string>  $actions  the keys of what an automation can do
      * @param  list<ChatAutomationSpeakerData>  $speakers  whose words one can wait for
      */
     public function __construct(
         PageComponentData $component,
         public readonly string $place,
-        public readonly string $panelHref,
+        public readonly string $createHref,
         public readonly array $actions,
         #[DataCollectionOf(ChatAutomationSpeakerData::class)]
         public readonly array $speakers,
@@ -45,17 +45,17 @@ final class AutomationOfferData extends WordsOfferData
      * The offer in one chat.
      *
      * @param  string  $place
-     * @param  string  $panelHref
+     * @param  string  $createHref
      * @param  list<string>  $actions
      * @param  list<ChatAutomationSpeakerData>  $speakers
      * @return self
      */
-    public static function in(string $place, string $panelHref, array $actions, array $speakers): self
+    public static function in(string $place, string $createHref, array $actions, array $speakers): self
     {
         return new self(
             PageComponentData::ofPage(self::class, self::COMPONENT),
             $place,
-            $panelHref,
+            $createHref,
             $actions,
             $speakers,
         );

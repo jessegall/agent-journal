@@ -63,17 +63,19 @@ final class CheckTriggerData extends TriggerData
     #[Override]
     public function listLabel(array $names, array $events = []): string
     {
+        return __('automation.check.listed', ['interval' => self::intervalLabel($this->everyMinutes)]);
+    }
+
+    /**
+     * How often a command that runs every so many minutes does so, as a user reads it.
+     */
+    public static function intervalLabel(int $minutes): string
+    {
         return match (true) {
-            $this->everyMinutes === 0 => __('automation.check.by_hand'),
-            $this->everyMinutes % self::DAY === 0 => trans_choice(
-                'automation.check.every_days',
-                intdiv($this->everyMinutes, self::DAY),
-            ),
-            $this->everyMinutes % self::HOUR === 0 => trans_choice(
-                'automation.check.every_hours',
-                intdiv($this->everyMinutes, self::HOUR),
-            ),
-            default => trans_choice('automation.check.every_minutes', $this->everyMinutes),
+            $minutes === 0 => __('automation.frontend.check.hand'),
+            $minutes % self::DAY === 0 => trans_choice('automation.frontend.repeat.every_days', intdiv($minutes, self::DAY)),
+            $minutes % self::HOUR === 0 => trans_choice('automation.frontend.repeat.every_hours', intdiv($minutes, self::HOUR)),
+            default => trans_choice('automation.frontend.repeat.every_minutes', $minutes),
         };
     }
 

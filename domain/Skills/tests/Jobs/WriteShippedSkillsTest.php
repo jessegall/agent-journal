@@ -34,10 +34,20 @@ final class WriteShippedSkillsTest extends EngineTestCase
         $this->write();
         $this->write();
 
-        $skill = Skill::query()->sole();
+        $skill = Skill::query()->required()->sole();
 
         $this->assertSame(['Memory', 'journal-memory', true], [$skill->name, $skill->folder_name, $skill->is_required]);
         $this->assertStringStartsWith('# Memory', $skill->body);
+    }
+
+    public function test_the_long_instructions_an_agent_seldom_needs_are_skills_it_may_read(): void
+    {
+        $this->owner();
+        $this->write();
+
+        $names = Skill::query()->where('is_required', false)->orderBy('name')->pluck('name')->all();
+
+        $this->assertSame(['Automations', 'Integrations', 'Toolkits'], $names);
     }
 
     public function test_an_agent_whose_version_has_no_memory_skill_yet_must_read_it_too(): void
@@ -51,7 +61,7 @@ final class WriteShippedSkillsTest extends EngineTestCase
         $this->write();
 
         $this->assertSame(
-            [Skill::query()->sole()->id],
+            [Skill::query()->required()->sole()->id],
             $this->app->make(PinnedSkillReader::class)->requiredSkillIdsOf($agentId),
         );
     }

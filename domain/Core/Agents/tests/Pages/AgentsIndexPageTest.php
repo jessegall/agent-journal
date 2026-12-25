@@ -5,24 +5,39 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\TerminalDriver;
+use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Options\None;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Data\UpdateAgentData;
+use Domain\Core\Agents\Enums\AgentActivity;
 use Domain\Core\Agents\Http\Filters\AgentListFilter;
 use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\FillsListPages;
 
 #[PageTest(AgentsIndexPage::class)]
 final class AgentsIndexPageTest extends EngineTestCase
 {
+    use FillsListPages;
     use RecordsNativeChildren;
+    use SeedsAssignments;
 
     public function test_the_agents_show_newest_number_first(): void
     {
@@ -86,5 +101,107 @@ final class AgentsIndexPageTest extends EngineTestCase
         }
 
         $this->assertNotContains(false, $placed);
+    }
+
+    public function test_the_agents_stand_in_sections_by_what_they_do_now(): void
+    {
+        $accountId = $this->codexAccount('Work');
+        $idle = $this->agentOn($accountId);
+        $working = $this->agentOn($accountId);
+        $offline = $this->terminalAgent();
+        $tokenHash = DriverRun::hashOf('token');
+
+        $this->dispatch(new CreateDriverRunCommand($working->actorId(), '7', $tokenHash, AppServerDriver::class));
+
+        $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items', fn (Collection $items): bool => $items->pluck('section', 'key')->all() === [
+                $working->id => AgentActivity::Working->value,
+                $idle->id => AgentActivity::Idle->value,
+                $offline->id => AgentActivity::Offline->value,
+            ])
+            ->where('results.sections', fn (Collection $sections): bool => $sections->pluck('total', 'key')->all() === [
+                AgentActivity::Working->value => 1,
+                AgentActivity::Idle->value => 1,
+                AgentActivity::Offline->value => 1,
+            ]));
+    }
+
+    public function test_a_section_goes_on_on_the_second_page_with_its_full_count(): void
+    {
+        $accountId = $this->codexAccount('Work');
+        $oldest = $this->agentOn($accountId);
+        $offline = $this->terminalAgent();
+
+        $this->addRecordsLike(Agent::class, $oldest->id, 50, ['actor_id']);
+
+        $this->get('/agents?page=2')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where(
+                'results.items',
+                fn (Collection $items): bool => $items->pluck('key')->all() === [$oldest->id, $offline->id],
+            )
+            ->where('results.sections', fn (Collection $sections): bool => $sections->pluck('total', 'key')->all() === [
+                AgentActivity::Idle->value => 51,
+                AgentActivity::Offline->value => 1,
+            ]));
+    }
+
+    public function test_only_main_agents_are_listed_searched_and_counted(): void
+    {
+        [$main, $child] = $this->assignedFamily();
+
+        $grandchild = $this->childOf($child);
+
+        foreach ([$main, $child, $grandchild] as $agent) {
+            $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new('Grace')));
+        }
+
+        foreach (['/agents', '/agents?search=grace'] as $address) {
+            $this->get($address)->assertInertia(fn (AssertableInertia $page) => $this->listsOnly($page, $main));
+        }
+
+        $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('landing.line', trans_choice('agents.landing.agent_count', 1, ['count' => 1])));
+    }
+
+    public function test_the_page_of_a_subagent_stands_beside_the_list_of_main_agents(): void
+    {
+        [$main, $child] = $this->assignedFamily();
+
+        $this->get(route('agents.show', $child->id))
+            ->assertInertia(fn (AssertableInertia $page) => $this->listsOnly($page, $main));
+    }
+
+    public function test_a_subagent_whose_parent_was_deleted_is_still_not_listed(): void
+    {
+        [$main] = $this->assignedFamily();
+
+        $this->dispatch(new DeleteAgentCommand($main->id, DeleteAgentData::new(true)));
+
+        $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page->where('results.items', []));
+    }
+
+    /**
+     * Holds when the list is the one agent, found and counted.
+     */
+    private function listsOnly(AssertableInertia $page, AgentResource $agent): AssertableInertia
+    {
+        return $page
+            ->has('results.items', 1)
+            ->where('results.items.0.key', $agent->id)
+            ->where('results.total', 1)
+            ->where('results.sections.0.total', 1);
+    }
+
+    /**
+     * An agent that works at a terminal of the user's machine, with none connected.
+     */
+    private function terminalAgent(): AgentResource
+    {
+        return $this->dispatch(
+            new CreateAgentCommand(
+                $this->accountId(),
+                CreateAgentData::new(driver: TerminalDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
+        );
     }
 }

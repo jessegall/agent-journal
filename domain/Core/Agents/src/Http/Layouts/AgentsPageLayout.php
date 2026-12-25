@@ -6,26 +6,36 @@ namespace Domain\Core\Agents\Http\Layouts;
 
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\PageNoticeData;
 use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Core\Agents\Data\AddAccountDialogData;
+use Domain\Core\Agents\Enums\AgentActivity;
 use Domain\Core\Agents\Http\Dialogs\AddAccountDialog;
 use Domain\Core\Agents\Models\Agent;
 use Override;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
- * Every agent but those the journal uses for itself, newest number first: the list every agent page shows.
+ * Every main agent but those the journal uses for itself, newest number first: the list every agent page shows. The
+ * agents another agent started stand in no part of it.
  *
  * @extends ListPageLayout<Agent>
  */
 #[Dialog(AddAccountDialog::class)]
 abstract class AgentsPageLayout extends ListPageLayout
 {
+    #[Hidden, FromContainer(DriverRegistry::class)]
+    public DriverRegistry $drivers;
+
     /**
      * The title of the agents list.
      */
@@ -41,7 +51,27 @@ abstract class AgentsPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        return new ListQuery(Agent::query()->listed()->newestNumberFirst());
+        $agents = $this->mainAgents()->withActivity($this->drivers->containerKeys());
+
+        return new ListQuery(Agent::query()->fromSub($agents, 'agents')->newestNumberFirst());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function statusType(): Option
+    {
+        return new Some(AgentActivity::class);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function resultReloadSignals(): array
+    {
+        return [...parent::resultReloadSignals(), DriverRunShownEvent::class];
     }
 
     /**
@@ -70,7 +100,7 @@ abstract class AgentsPageLayout extends ListPageLayout
     #[Override]
     final protected function landingLine(): Option
     {
-        $agentCount = $this->scoped(Agent::query()->listed())->count();
+        $agentCount = $this->scoped($this->mainAgents())->count();
 
         return new Some(trans_choice('agents.landing.agent_count', $agentCount, ['count' => $agentCount]));
     }
@@ -82,5 +112,15 @@ abstract class AgentsPageLayout extends ListPageLayout
     final protected function ways(): array
     {
         return [WayData::of(Icon::Accounts, AddAccountDialogData::addAction(), __('agents.accounts.way_line'))];
+    }
+
+    /**
+     * The agents the page is about: those no other agent started.
+     *
+     * @return ModelQuery<Agent>
+     */
+    private function mainAgents(): ModelQuery
+    {
+        return Agent::query()->main()->listed();
     }
 }

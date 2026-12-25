@@ -1,17 +1,9 @@
-import type { RepeatData, AutomationOfferData } from "@generated/types/automation";
-import type { TriggerValues } from "./triggerValues";
+import type { AutomationOfferData } from "@generated/types/automation";
+import type { DraftAction, DraftFields } from "../../composables/draftFields";
+import { viewerZone } from "../../timeZones";
 
 /** What an automation can do in a chat, and whose words it can wait for. */
 type Choices = Pick<AutomationOfferData, "actions" | "speakers">;
-
-/** The fields supplied by one explicit automation suggestion. */
-export type AutomationDraft = {
-    trigger: Partial<TriggerValues> & Pick<TriggerValues, "type">;
-    title: string;
-    repeat?: RepeatData;
-    actionKey?: string;
-    text?: string;
-};
 
 const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 const WEEKLY = /^every ([a-z]+) at ([01]\d|2[0-3]):([0-5]\d),\s+(.+)$/i;
@@ -19,10 +11,8 @@ const SAID = /^when (.+?) says ("[^"]+"|“[^”]+”|[^,"“”]+),\s+(.+)$/i;
 const NOTICE = "notifications.create";
 const SEND = "chat.send_message";
 
-export const ONCE: RepeatData = { type: "once", hours: 1, days: [], missedTimes: "only-last", until: null };
-
 /** The explicit schedule or phrase and action in the complete sentence. */
-export function suggestionOf(body: string, choices: AutomationOfferData, now = new Date()): AutomationDraft | null {
+export function suggestionOf(body: string, choices: AutomationOfferData, now = new Date()): DraftFields | null {
     const text = body.trim();
 
     if (text.includes("\n") || containsInsertedText(text)) return null;
@@ -36,10 +26,13 @@ export function suggestionOf(body: string, choices: AutomationOfferData, now = n
         if (weekday === 0 || action === null) return null;
 
         return {
-            ...action,
-            title: action.text.slice(0, 120) || text.slice(0, 120),
-            trigger: { type: "time", localTime: nextLocalTime(weekday, hour, minute, now) },
-            repeat: { ...ONCE, type: "chosen_days", days: [weekday] },
+            action,
+            trigger: {
+                type: "time",
+                localTime: nextLocalTime(weekday, hour, minute, now),
+                timezone: viewerZone(),
+                repeat: { type: "chosen_days", days: [weekday] },
+            },
         };
     }
 
@@ -49,18 +42,18 @@ export function suggestionOf(body: string, choices: AutomationOfferData, now = n
     const [, speaker, phrase, words] = said;
     const actorId = speakerOf(speaker, choices);
     const action = actionOf(words, choices.actions);
-    const draft = saidDraft(unquote(phrase), actorId ?? null);
+    const draft = spokenDraft(unquote(phrase), actorId ?? null);
 
-    return actorId === undefined || action === null || draft === null ? null : { ...draft, ...action };
+    return actorId === undefined || action === null || draft === null ? null : { ...draft, action };
 }
 
 /** An exact selection that fits the phrase field and contains ordinary written words. */
-export function saidDraft(phrase: string, actorId: string | null): AutomationDraft | null {
+export function spokenDraft(phrase: string, actorId: string | null): DraftFields | null {
     const words = phrase.trim();
 
     if ([...words].length > 80 || !/[\p{L}\p{N}]/u.test(words) || containsInsertedText(words)) return null;
 
-    return { trigger: { type: "said", phrase: words, actorId }, title: words };
+    return { trigger: { type: "said", phrase: words, actorId: actorId ?? undefined } };
 }
 
 /** A named speaker must identify exactly one member. */
@@ -77,19 +70,24 @@ function speakerOf(name: string, choices: Choices): string | null | undefined {
  * A supported action with an explicit destination. "Tell me what we shipped" is a request, which goes to the agent of the
  * chat as it stands, since only an answer tells anything.
  */
-function actionOf(sentence: string, available: string[]): { actionKey: string; text: string } | null {
+function actionOf(sentence: string, available: string[]): DraftAction | null {
     const notice = /^notify me(?:\s*:\s*(.+))?$/i.exec(sentence);
     if (notice && available.includes(NOTICE)) {
-        return { actionKey: NOTICE, text: capitalised(unquote(notice[1] ?? "")) };
+        return messageBy(NOTICE, capitalised(unquote(notice[1] ?? "")));
     }
 
     if (/^tell me\s+\S/i.test(sentence) && available.includes(SEND)) {
-        return { actionKey: SEND, text: capitalised(sentence.trim()) };
+        return messageBy(SEND, capitalised(sentence.trim()));
     }
 
     const send = /^send\s+("[^"]+"|“[^”]+”)$/i.exec(sentence);
 
-    return send && available.includes(SEND) ? { actionKey: SEND, text: unquote(send[1]) } : null;
+    return send && available.includes(SEND) ? messageBy(SEND, unquote(send[1])) : null;
+}
+
+/** The action with its text, when it has one. */
+function messageBy(key: string, text: string): DraftAction {
+    return text === "" ? { key } : { key, input: { text } };
 }
 
 /** The text inside a pair of straight or curly double quotes, when given. */

@@ -24,6 +24,8 @@ const { choices, hasFailed, read } = useAutomationChoices(() => props.place);
 
 <template>
     <PanelPage :is-loading="choices === null" :has-failed="hasFailed" @try-again="read">
-        <slot v-if="choices" :choices="choices" />
+        <template v-if="choices">
+            <slot :choices="choices" />
+        </template>
     </PanelPage>
 </template>

@@ -44,7 +44,8 @@ final readonly class NotifyJournalDeveloper
     {
         foreach ($this->states->read() as $state) {
             $alert = $state->leadingAlert()
-                ->filter(static fn (HealthAlert $leading): bool => $leading->id === $shown->alertId);
+                ->filter(static fn (HealthAlert $leading): bool => $leading->id === $shown->alertId)
+                ->filterNot(static fn (HealthAlert $leading): bool => $leading->isIgnored());
 
             foreach ($alert as $found) {
                 $this->notify(RecordReference::of($found), self::lineOf($state));

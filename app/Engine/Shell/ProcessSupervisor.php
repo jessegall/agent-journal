@@ -75,7 +75,12 @@ final readonly class ProcessSupervisor
     public const int STOP_IDLE_AFTER_MINUTES_DEFAULT = 3;
 
     /**
-     * How many processes one round looks at, the oldest first.
+     * The name of its round over the running processes.
+     */
+    private const string ROUND = 'supervised-processes';
+
+    /**
+     * How many commands of native children one round looks at, the oldest first.
      */
     private const int ROUND_LIMIT = 200;
 
@@ -97,6 +102,7 @@ final readonly class ProcessSupervisor
         private ProcessActivityReader $activities,
         private ProcessorTimeCache $times,
         private ProcessStartReader $starts,
+        private ProcessRound $round,
     ) {}
 
     /**
@@ -107,12 +113,9 @@ final readonly class ProcessSupervisor
     {
         $this->followLongCommandsOfSubagents();
 
-        $running = Process::query()->runningInBackground()->withMachineRuns()
-            ->oldest('id')
-            ->limit(self::ROUND_LIMIT)
-            ->get();
+        $running = Process::query()->runningInBackground()->withMachineRuns();
 
-        foreach ($running as $process) {
+        foreach ($this->round->next(self::ROUND, $running) as $process) {
             try {
                 $this->supervise($process);
             } catch (Throwable $failure) {

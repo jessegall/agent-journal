@@ -1,22 +1,30 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import LandingLines from "@components/list/LandingLines.vue";
 import WayCards from "@components/list/WayCards.vue";
+import { pageComponent } from "@layouts/pageComponents";
 import type { ListLandingData } from "@/generated/types/core";
 
 /**
  * What shows beside a list while none of its records is chosen: a line of counts, a card for every way to add, then
- * what needs you, what runs now and what changed. Its empty bar carries on the line of the list's header.
+ * what needs you, what runs now and what changed. Its empty bar carries on the line of the list's header. A page that
+ * names a component of its own has that drawn in place of it.
  */
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     landing: ListLandingData;
 }>();
+
+// ----------[ Computed ]----------
+
+const drawnComponent = computed(() => (props.landing.component ? pageComponent(props.landing.component) : null));
 </script>
 
 <template>
-    <section class="flex min-h-full flex-col" data-list-landing>
+    <component :is="drawnComponent" v-if="drawnComponent" v-bind="landing" />
+    <section v-else class="flex min-h-full flex-col" data-list-landing>
         <div class="h-11 flex-none border-b border-line" />
         <div class="flex flex-col gap-5 px-6 py-5">
             <template v-if="landing.line">

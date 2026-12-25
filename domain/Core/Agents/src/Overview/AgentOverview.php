@@ -23,11 +23,14 @@ final readonly class AgentOverview
      *
      * @param  Actor  $actor
      * @param  Option<string>  $inboxId  the chat the agent works in
+     * @param  list<string>  $otherTexts  what the agent reads in the same answer
      * @return list<string>
      */
-    public function textsFor(Actor $actor, Option $inboxId = new None()): array
+    public function textsFor(Actor $actor, Option $inboxId = new None(), array $otherTexts = []): array
     {
-        return [...$this->sections->textsFor($actor), ...$this->missedBy($actor, $inboxId)];
+        $missed = [...$this->missedBy($actor, $inboxId)];
+
+        return [...$this->sections->textsFor($actor, [...$missed, ...$otherTexts]), ...$missed];
     }
 
     /**

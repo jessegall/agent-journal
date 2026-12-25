@@ -31,7 +31,7 @@ final readonly class QuestionPanelItemSource implements PanelItemSource
         $entries = [];
 
         foreach (Question::query()->forPanelList()->findMany($recordIds) as $question) {
-            $entries[] = PanelListEntry::ofRecord($question, QuestionPanelItemData::groupOf($question->status));
+            $entries[] = PanelListEntry::ofRecord($question, $question->status->group());
         }
 
         return $entries;
