@@ -20,35 +20,37 @@ final class RemoveAbandonedWorktreeTest extends EngineTestCase
 {
     use SeedsStorage;
 
-    #[TestWith(['fingerprint of-nothing'], 'nothing changed')]
-    #[TestWith(["ignored 40 vendor/autoload.php\nfingerprint of-the-vendors"], 'only files Git ignores')]
-    public function test_a_worktree_without_files_of_its_own_is_deleted(string $contents): void
+    public function test_a_worktree_goes_when_it_holds_nothing_but_files_that_may_be_lost(): void
     {
-        $worktree = $this->worktreeHolding($contents);
+        $worktree = $this->worktreeHolding("loose lingering.txt\n");
 
-        $this->runJob($worktree);
+        $this->runJob(RemoveAbandonedWorktree::of($worktree->firstUnsharedCheckout()->get(), ['lingering.txt']));
 
         $this->assertSame(ProjectStorageStatus::Deleting, $worktree->fresh()->status);
         Bus::assertDispatchedTimes(DeleteProjectVolume::class);
     }
 
-    #[TestWith(["new 12 notes.txt\nfingerprint of-the-notes"], 'a new file')]
-    #[TestWith(["changed 0 README.md\nfingerprint of-the-readme"], 'a changed file')]
-    #[TestWith(["staged 0 README.md\nfingerprint of-the-readme"], 'a staged file')]
-    public function test_a_worktree_with_a_file_no_commit_has_stays(string $contents): void
+    #[TestWith(["loose lingering.txt\nloose notes.txt\n"], 'another loose file')]
+    #[TestWith(["unmerged abc123 Work\n"], 'a commit that is merged nowhere')]
+    public function test_a_worktree_with_something_new_stays_unless_it_goes_by_force(string $state): void
     {
-        $worktree = $this->worktreeHolding($contents);
+        $worktree = $this->worktreeHolding($state);
+        $checkout = $worktree->firstUnsharedCheckout()->get();
 
-        $this->runJob($worktree);
+        $this->runJob(RemoveAbandonedWorktree::of($checkout, ['lingering.txt']));
 
         $this->assertSame(ProjectStorageStatus::Ready, $worktree->fresh()->status);
         Bus::assertNotDispatched(DeleteProjectVolume::class);
+
+        $this->runJob(RemoveAbandonedWorktree::byForce($checkout));
+
+        $this->assertSame(ProjectStorageStatus::Deleting, $worktree->fresh()->status);
     }
 
     /**
-     * A ready worktree in which the Docker of the agents reads the contents.
+     * A ready worktree whose state the Docker of the agents reads as the lines, once it read its contents.
      */
-    private function worktreeHolding(string $contents): ProjectStorage
+    private function worktreeHolding(string $state): ProjectStorage
     {
         $this->actor();
 
@@ -56,15 +58,16 @@ final class RemoveAbandonedWorktreeTest extends EngineTestCase
         $docker = $this->agentsDocker();
         $worktree = $this->readyCopy($project, $docker, FolderMode::Worktree);
 
-        $docker->output = $contents;
+        $docker->output = 'fingerprint of-the-files';
+        $docker->containerOutputs[count($docker->startedContainers) + 1] = $state;
 
         return $worktree;
     }
 
-    private function runJob(ProjectStorage $worktree): void
+    private function runJob(RemoveAbandonedWorktree $job): void
     {
         Bus::fake([DeleteProjectVolume::class]);
 
-        $this->app->call(new RemoveAbandonedWorktree($worktree->project_id, $worktree->id)->handle(...));
+        $this->app->call($job->handle(...));
     }
 }

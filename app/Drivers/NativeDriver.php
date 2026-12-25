@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Drivers\Concerns\CleansUpCopy;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Data\DriverMarkData;
@@ -20,6 +21,8 @@ use Override;
  */
 abstract readonly class NativeDriver implements Contracts\NativeDriver
 {
+    use CleansUpCopy;
+
     /**
      * {@inheritDoc}
      */

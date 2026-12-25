@@ -19,14 +19,21 @@ final class AbandonedWorktreeCleanupTest extends EngineTestCase
 {
     use SeedsNativeHosts;
 
-    public function test_the_worktree_of_a_deleted_agent_is_removed(): void
+    public function test_the_worktree_of_a_deleted_agent_is_removed_once_its_work_is_merged(): void
     {
         $this->actor();
 
         $project = $this->readyProject();
-        [$agent, $checkout] = $this->hostWithCopy($project, $this->agentsDocker(), FolderMode::Worktree);
+        $docker = $this->agentsDocker();
+        [$agent, $checkout] = $this->hostWithCopy($project, $docker, FolderMode::Worktree);
 
         $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new()));
+
+        $docker->output = "unmerged abc123 Work\n";
+        $this->runJob();
+        Bus::assertNotDispatched(RemoveAbandonedWorktree::class);
+
+        $docker->output = '';
         $this->runJob();
 
         Bus::assertDispatched(

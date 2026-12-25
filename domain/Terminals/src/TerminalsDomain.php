@@ -64,6 +64,7 @@ use Domain\Terminals\Runners\LocalSubagentRunner;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Domain\Terminals\States\ClosingWordsState;
 use Domain\Terminals\States\TerminalChatState;
+use Domain\Terminals\Support\MachineCopySource;
 use Domain\Terminals\Support\TerminalUpdateOffer;
 use Domain\Terminals\Support\UnsentTextWriter;
 use Override;
@@ -116,6 +117,7 @@ use Override;
         LoginFilesFile::class,
         SkipFlagsFile::class,
         EndQuietTerminalRun::class,
+        MachineCopySource::class,
         UnsentTextWriter::class,
         TerminalChatCard::class,
     ],

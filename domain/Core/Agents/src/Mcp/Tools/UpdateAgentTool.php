@@ -29,7 +29,8 @@ final class UpdateAgentTool extends CommandTool
     {
         return [
             'agent' => $schema->string()->description(__('agents.mcp.tools.update.agent.description'))->required(),
-            'name' => $schema->string()->description(__('agents.mcp.tools.update.name.description'))->required(),
+            'name' => $schema->string()->description(__('agents.mcp.tools.update.name.description')),
+            'isKept' => $schema->boolean()->description(__('agents.mcp.tools.update.is_kept.description')),
         ];
     }
 }

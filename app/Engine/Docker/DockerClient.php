@@ -474,13 +474,11 @@ final readonly class DockerClient
     }
 
     /**
-     * Removes the container with the volumes without a name it made; one that is gone already counts as removed.
+     * Removes the container; one that is gone already counts as removed.
      */
     public function removeContainer(string $containerId): void
     {
-        $response = $this->containers()
-            ->withQueryParameters(['force' => 'true', 'v' => 'true'])
-            ->delete($containerId);
+        $response = $this->containers()->withQueryParameters(['force' => 'true', 'v' => 'true'])->delete($containerId);
 
         if ($response->notFound()) {
             return;

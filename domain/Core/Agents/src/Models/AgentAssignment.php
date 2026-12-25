@@ -64,7 +64,7 @@ use Override;
  * @property-read Agent $parent
  * @property-read Actor $parentActor
  *
- * @method static \App\Engine\Domains\ModelQuery<static> answeredSince(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> repliedSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> betweenActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> childIds()
  * @method static \App\Engine\Domains\ModelQuery<static> existingForAgents()
@@ -79,7 +79,10 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> reportedBefore(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> sampled(int $size)
  * @method static \App\Engine\Domains\ModelQuery<static> withJobStart()
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutKeptChildren()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutReport()
  *
  * @mixin \Eloquent
@@ -425,6 +428,32 @@ final class AgentAssignment extends RootModel
     }
 
     /**
+     * Limits the query to the receipts of work whose inbox ends with a message the child wrote before the time.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function reportedBefore(Builder $query, CarbonInterface $time): void
+    {
+        $query
+            ->whereNot(static fn (Builder $work): Builder => $work->withoutReport())
+            ->whereDoesntHave('messages', static fn (Builder $messages): Builder => $messages->writtenSince($time));
+    }
+
+    /**
+     * Takes at most so many of the receipts at random, each with the agent that gave the work.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $size
+     */
+    #[Scope]
+    protected function sampled(Builder $query, int $size): void
+    {
+        $query->inRandomOrder()->limit($size)->with('parent');
+    }
+
+    /**
      * Limits the query to the receipts given by the parent.
      *
      * @param  Builder<self>  $query
@@ -443,7 +472,7 @@ final class AgentAssignment extends RootModel
      * @param  CarbonInterface  $time
      */
     #[Scope]
-    protected function answeredSince(Builder $query, CarbonInterface $time): void
+    protected function repliedSince(Builder $query, CarbonInterface $time): void
     {
         $query->whereHas('messages', static fn (Builder $messages): Builder => $messages
             ->whereColumn('messages.actor_id', 'agent_assignments.child_actor_id')
@@ -517,6 +546,19 @@ final class AgentAssignment extends RootModel
     protected function forUndismissedChildren(Builder $query): void
     {
         $query->whereHas('child', static fn (Builder $child): Builder => $child->undismissed())->with('child');
+    }
+
+    /**
+     * Leaves out the receipts of subagents that are kept, or that have subagents of their own in the lists.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutKeptChildren(Builder $query): void
+    {
+        $query
+            ->whereHas('child', static fn (Builder $child): Builder => $child->where('is_kept', false))
+            ->whereNotIn('child_actor_id', self::query()->forUndismissedChildren()->select('parent_actor_id'));
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ProcessReader;
@@ -117,6 +118,31 @@ final readonly class SweptCommandLog
             'removed' => $removed,
             'run' => $runId,
         ]);
+    }
+
+    /**
+     * Writes that the copy of a subagent was removed, and where its loose files are kept for a while.
+     *
+     * @param  string  $branch
+     * @param  string  $agentActorId
+     * @param  Option<string>  $changesFile
+     */
+    public function recordRemovedCopy(string $branch, string $agentActorId, Option $changesFile = new None()): void
+    {
+        $agent = $this->names->nameOf($agentActorId);
+
+        $this->log->info("Removed the copy of {$agent} with its branch.", [
+            'branch' => $branch,
+            'loose files' => $changesFile->getOrElse('none'),
+        ]);
+    }
+
+    /**
+     * Writes that the copy a user started a chat in was removed, as all it held is in another place.
+     */
+    public function recordRemovedFolder(string $folder): void
+    {
+        $this->log->info('Removed a copy of a project no chat works in any more.', ['folder' => $folder]);
     }
 
     /**

@@ -22,6 +22,7 @@ enum HealthMeasure: string
     case LeftCommands = 'left-commands';
     case Processor = 'processor';
     case SecondJournal = 'second-journal';
+    case Copies = 'copies';
     case Pages = 'pages';
     case AgentSteps = 'agent-steps';
     case TerminalHooks = 'terminal-hooks';
@@ -42,6 +43,7 @@ enum HealthMeasure: string
             self::LeftCommands => __('core.engine.health.measure.left_commands'),
             self::Processor => __('core.engine.health.measure.processor'),
             self::SecondJournal => __('core.engine.health.measure.second_journal'),
+            self::Copies => __('core.engine.health.measure.copies'),
             self::Pages => __('core.engine.health.measure.pages'),
             self::AgentSteps => __('core.engine.health.measure.agent_steps'),
             self::TerminalHooks => __('core.engine.health.measure.terminal_hooks'),
@@ -64,6 +66,7 @@ enum HealthMeasure: string
             self::LeftCommands => __('core.engine.health.alert.left_commands'),
             self::Processor => __('core.engine.health.alert.processor'),
             self::SecondJournal => __('core.engine.health.alert.second_journal'),
+            self::Copies => __('core.engine.health.alert.copies'),
             self::Pages => __('core.engine.health.alert.pages'),
             self::AgentSteps => __('core.engine.health.alert.agent_steps'),
             self::TerminalHooks => __('core.engine.health.alert.terminal_hooks'),
@@ -78,7 +81,7 @@ enum HealthMeasure: string
     public function unit(): HealthUnit
     {
         return match ($this) {
-            self::Memory => HealthUnit::Bytes,
+            self::Memory, self::Copies => HealthUnit::Bytes,
             self::Processor => HealthUnit::Percent,
             self::FailedJobs => HealthUnit::PerHour,
             self::TerminalRequests => HealthUnit::PerMinute,

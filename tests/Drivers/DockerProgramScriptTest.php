@@ -108,6 +108,12 @@ final class DockerProgramScriptTest extends EngineTestCase
             'record' => '',
         ];
 
+        yield 'a network' => [
+            'line' => 'network create --driver bridge tests',
+            'given' => 'network create --label journal.folder=<folder> --driver bridge tests',
+            'record' => '',
+        ];
+
         yield 'a line that starts nothing' => ['line' => 'ps -a', 'given' => 'ps -a', 'record' => ''];
     }
 

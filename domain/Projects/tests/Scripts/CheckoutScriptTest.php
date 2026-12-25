@@ -183,7 +183,7 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->assertSame('', $result->errorOutput());
     }
 
-    public function test_a_removed_worktree_leaves_its_branch_and_a_second_removal_is_done(): void
+    public function test_a_removed_worktree_takes_its_merged_branch_and_a_second_removal_is_done(): void
     {
         $this->runScript('worktree', self::LOCK_REASON);
 
@@ -191,9 +191,44 @@ final class CheckoutScriptTest extends EngineTestCase
         $again = $this->runScript('unregister', self::LOCK_REASON);
         $worktrees = $this->git(['worktree', 'list', '--porcelain'])->output();
 
-        $this->assertSame([0, 0], [$removed->exitCode(), $again->exitCode()]);
+        $this->assertSame([0, 0], [$removed->exitCode(), $again->exitCode()], $removed->errorOutput());
         $this->assertStringNotContainsString("{$this->root}/tree", $worktrees);
+        $this->assertSame('', $this->git(['branch', '--list', self::BRANCH])->output());
+    }
+
+    public function test_a_worktree_says_what_only_it_holds_and_leaves_that_behind(): void
+    {
+        $this->runScript('worktree', self::LOCK_REASON);
+
+        File::put("{$this->root}/tree/two words.txt", 'work');
+        Process::path("{$this->root}/tree")
+            ->run(['git', ...self::AUTHOR, 'commit', '-q', '--allow-empty', '-m', 'Merged nowhere'])
+            ->throw();
+
+        $state = $this->runScript('unmerged', self::LOCK_REASON);
+
+        $this->assertStringContainsString("loose two words.txt\n", $state->output(), $state->errorOutput());
+        $this->assertMatchesRegularExpression('/^unmerged [0-9a-f]+ Merged nowhere$/m', $state->output());
+
+        $this->runScript('unregister', self::LOCK_REASON)->throw();
+
+        $changes = File::glob("{$this->root}/project/.git/journal-changes/*.patch");
+
+        $this->assertStringContainsString('two words.txt', File::get($changes[0]));
         $this->assertStringContainsString(self::BRANCH, $this->git(['branch', '--list', self::BRANCH])->output());
+    }
+
+    public function test_the_room_a_worktree_takes_counts_what_git_ignores_too(): void
+    {
+        $this->runScript('worktree', self::LOCK_REASON);
+
+        File::put("{$this->root}/tree/library", str_repeat('x', 2 * 1024 ** 2));
+        File::put("{$this->root}/project/.git/info/exclude", "/library\n");
+
+        $result = $this->runScript('size', self::LOCK_REASON);
+
+        $this->assertMatchesRegularExpression('/^size \d+\n$/', $result->output(), $result->errorOutput());
+        $this->assertGreaterThan(2 * 1024 ** 2, (int) substr($result->output(), strlen('size ')));
     }
 
     public function test_a_worktree_locked_for_something_else_is_not_removed(): void

@@ -89,6 +89,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $id)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofOwnerOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofRunInTerminal(\App\Engine\Sessions\Models\DriverRun $run)
  * @method static \App\Engine\Domains\ModelQuery<static> ofSubagentsOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> offlineAfter(\Carbon\CarbonInterface $time)
@@ -430,6 +431,15 @@ final class TerminalChat extends RootModel
     }
 
     /**
+     * Whether the program of the chat is gone since the time or longer.
+     */
+    public function isOfflineSince(CarbonInterface $time): bool
+    {
+        return ! $this->is_connected
+            && $this->offline_since->filter(static fn (string $since): bool => $time->gte($since))->isDefined();
+    }
+
+    /**
      * Whether the chat is connected on the run, and not on a later one.
      */
     public function isConnectedOn(string $runId): bool
@@ -663,6 +673,18 @@ final class TerminalChat extends RootModel
     protected function forAgent(Builder $query, string $actorId): void
     {
         $query->where('agent_actor_id', $actorId);
+    }
+
+    /**
+     * Limits the chats to those of the owner of the agent.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function ofOwnerOf(Builder $query, string $actorId): void
+    {
+        $query->whereIn('owner_id', self::query()->forAgent($actorId)->select('owner_id'));
     }
 
     /**

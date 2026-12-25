@@ -11,9 +11,9 @@ use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Exceptions\RecordMissing;
 use Closure;
 use Domain\Core\Agents\Data\SendMessagesData;
+use Domain\Core\Agents\Dto\BulkMessageOutcome;
 use Domain\Core\Agents\Dto\LeftOutAgent;
 use Domain\Core\Agents\Dto\SentMessage;
-use Domain\Core\Agents\Dto\SentMessages;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -40,7 +40,7 @@ final readonly class BulkMessageSender
      * Sends the message to the agents it names, or to the subagents of the sender that are at work; refused when it
      * names both or neither, or more agents than one call may wake.
      */
-    public function send(SendMessagesData $message): SentMessages
+    public function send(SendMessagesData $message): BulkMessageOutcome
     {
         $isForNamed = $message->to !== [];
 
@@ -58,26 +58,25 @@ final readonly class BulkMessageSender
     /**
      * Sends the message to each agent it names, once.
      */
-    private function sendToNamed(SendMessagesData $message): SentMessages
+    private function sendToNamed(SendMessagesData $message): BulkMessageOutcome
     {
         $names = array_values(array_unique($message->to));
 
         self::assertFew(count($names));
 
-        return SentMessages::of(array_map(
-            fn (string $name): SentMessage|LeftOutAgent => $this->attempt(
-                $name,
-                fn (): Agent => $this->agentNamed($name),
-                $message,
-            ),
-            $names,
-        ));
+        $outcomes = [];
+
+        foreach ($names as $name) {
+            $outcomes[] = $this->attempt($name, fn (): Agent => $this->agentNamed($name), $message);
+        }
+
+        return BulkMessageOutcome::of($outcomes);
     }
 
     /**
      * Sends the message to each subagent of the sender that is at work, and names those whose work ended lately.
      */
-    private function sendToSubagents(SendMessagesData $message): SentMessages
+    private function sendToSubagents(SendMessagesData $message): BulkMessageOutcome
     {
         $sender = Agent::query()->forActorId($this->current->actor()->actorId())->option()
             ->getOrThrow(AgentRefused::withoutSubagents());
@@ -86,17 +85,17 @@ final readonly class BulkMessageSender
 
         self::assertFew($atWork->count());
 
-        $outcomes = $atWork->map(fn (Agent $agent): SentMessage|LeftOutAgent => $this->attempt(
-            $agent->name,
-            static fn (): Agent => $agent,
-            $message,
-        ));
+        $outcomes = [];
 
-        $over = $this->subagents->recentlyDoneFor($sender, $atWork)->map(
-            static fn (Agent $agent): LeftOutAgent => new LeftOutAgent($agent->name, __('agents.bulk_message.over')),
-        );
+        foreach ($atWork as $agent) {
+            $outcomes[] = $this->attempt($agent->name, static fn (): Agent => $agent, $message);
+        }
 
-        return SentMessages::of([...$outcomes, ...$over]);
+        foreach ($this->subagents->recentlyDoneFor($sender, $atWork) as $agent) {
+            $outcomes[] = new LeftOutAgent($agent->name, __('agents.bulk_message.over'));
+        }
+
+        return BulkMessageOutcome::of($outcomes);
     }
 
     /**

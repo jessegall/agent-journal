@@ -25,7 +25,7 @@ final class OpenTaskSourceTest extends EngineTestCase
     public function test_only_the_holder_of_a_task_that_is_not_done_has_open_work(): void
     {
         $holderId = $this->newActor()->actorId();
-        $otherId = $this->newActor()->actorId();
+        $idleId = $this->newActor()->actorId();
         $this->actor();
 
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Read the routes')));
@@ -34,10 +34,10 @@ final class OpenTaskSourceTest extends EngineTestCase
 
         $source = new OpenTaskSource();
 
-        $this->assertSame([$holderId], $source->actorIdsWithOpenWork([$holderId, $otherId]));
+        $this->assertSame([$holderId], $source->actorIdsWithOpenWork([$holderId, $idleId]));
 
         Task::query()->whereKey($task->id)->update(['status' => TaskStatus::Completed]);
-        $this->assertSame([], $source->actorIdsWithOpenWork([$holderId, $otherId]));
+        $this->assertSame([], $source->actorIdsWithOpenWork([$holderId, $idleId]));
     }
 
     public function test_a_subagent_that_paused_with_a_blocked_task_still_gets_a_message_for_all_at_work(): void

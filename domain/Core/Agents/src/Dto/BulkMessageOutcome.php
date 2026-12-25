@@ -9,7 +9,7 @@ use App\Engine\Data\JournalDto;
 /**
  * Who got a message sent to several agents, and who did not.
  */
-final class SentMessages extends JournalDto
+final class BulkMessageOutcome extends JournalDto
 {
     /**
      * @param  list<SentMessage>  $sent

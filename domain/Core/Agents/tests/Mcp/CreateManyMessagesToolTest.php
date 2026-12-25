@@ -52,9 +52,7 @@ final class CreateManyMessagesToolTest extends EngineTestCase
     {
         [$parent, $done, $doneInboxId] = $this->assignedFamily();
         $working = $this->childOf($parent);
-        $dismissed = $this->childOf($parent);
 
-        Agent::query()->whereKey($dismissed->id)->update(['is_dismissed' => true]);
         $this->asActor($done, fn (): string => $this->write($doneInboxId, 'The routes are ready.'));
 
         $this->send($parent, ['subagents' => true])
@@ -63,45 +61,40 @@ final class CreateManyMessagesToolTest extends EngineTestCase
                 "\"sent\":[{\"name\":\"{$working->name}\"",
                 "\"leftOut\":[{\"agent\":\"{$done->name}\"",
                 __('agents.bulk_message.over'),
-            ])
-            ->assertDontSee($dismissed->name);
+            ]);
 
-        $this->assertSame(1, $this->sentBy($parent));
+        Agent::query()->whereKey($working->id)->update(['is_dismissed' => true]);
 
         $this->travel(2)->days();
 
-        $this->send($parent, ['subagents' => true])->assertHasNoErrors()->assertDontSee($done->name);
+        $this->send($parent, ['subagents' => true])->assertHasNoErrors()->assertSee('{"sent":[],"leftOut":[]}');
+        $this->assertSame(1, $this->sentBy($parent));
     }
 
     public function test_those_that_are_named_get_it_once_and_a_refused_one_stops_no_other(): void
     {
         [$parent, $child] = $this->assignedFamily();
         $dismissed = $this->childOf($parent);
-        $other = $this->childOf($parent);
 
         Agent::query()->whereKey($dismissed->id)->update(['is_dismissed' => true]);
 
-        $call = [
-            'to' => [$child->id, $dismissed->id, $parent->id, $other->id, $child->id],
-            'requestKey' => 'merge-main',
-        ];
+        $call = ['to' => [$dismissed->id, $parent->id, $child->id, $child->id], 'requestKey' => 'merge-main'];
 
         $this->send($parent, $call)
             ->assertHasNoErrors()
             ->assertSee([
-                $child->name,
-                $other->name,
+                "\"sent\":[{\"name\":\"{$child->name}\"",
                 "{\"agent\":\"{$dismissed->id}\",\"reason\":\"".AgentRefused::messageToDismissed()->getMessage(),
                 "{\"agent\":\"{$parent->id}\",\"reason\":",
             ]);
 
-        $this->assertSame(2, $this->sentBy($parent));
+        $this->assertSame(1, $this->sentBy($parent));
 
         $this->send($parent, $call)->assertHasNoErrors();
-        $this->assertSame(2, $this->sentBy($parent));
+        $this->assertSame(1, $this->sentBy($parent));
 
         $this->send($parent, [...$call, 'requestKey' => 'merge-main-again'])->assertHasNoErrors();
-        $this->assertSame(4, $this->sentBy($parent));
+        $this->assertSame(2, $this->sentBy($parent));
     }
 
     /**
