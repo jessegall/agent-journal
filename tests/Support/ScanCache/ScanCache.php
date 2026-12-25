@@ -818,7 +818,7 @@ final class ScanCache
     /**
      * The file's content, read from disk the first time this process asks for it.
      */
-    private static function contentsOf(string $file): string
+    public static function contentsOf(string $file): string
     {
         return self::$codes[$file] ??= (string) file_get_contents($file);
     }

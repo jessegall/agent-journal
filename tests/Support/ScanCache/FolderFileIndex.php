@@ -35,6 +35,21 @@ final class FolderFileIndex
     }
 
     /**
+     * The PHP files written by hand under the folders, in one order for all of them together.
+     *
+     * @param  list<string>  $folders
+     * @return list<string>
+     */
+    public static function phpFilesIn(array $folders): array
+    {
+        $files = array_merge(...array_map(self::matching(?, ['*.php']), $folders));
+
+        sort($files);
+
+        return $files;
+    }
+
+    /**
      * Every file under the folder, whatever its extension; none for a folder that is not there.
      *
      * @param  string  $folder

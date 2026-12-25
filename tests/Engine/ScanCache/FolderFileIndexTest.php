@@ -30,6 +30,13 @@ final class FolderFileIndexTest extends EngineTestCase
         $this->assertSame($walked, FolderFileIndex::matching(base_path($folder).'/', $patterns));
     }
 
+    public function test_the_php_files_of_several_folders_stand_in_one_order(): void
+    {
+        $folders = [base_path('tools/refactoring'), base_path('routes'), base_path('no-such-folder')];
+
+        $this->assertSame(DomainFileReader::in($folders), FolderFileIndex::phpFilesIn($folders));
+    }
+
     public function test_a_folder_that_is_not_there_holds_no_files(): void
     {
         $this->assertSame([], FolderFileIndex::matching(base_path('tools/no-such-folder'), ['*.php']));

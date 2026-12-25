@@ -1491,7 +1491,15 @@ final class CodeValidatorRegistry
      */
     private static function withoutDeprecated(array $files): array
     {
-        return array_values(array_filter($files, static fn (string $file) => ! DeprecatedFile::is($file)));
+        return array_values(array_filter($files, static fn (string $file) => ! self::isOldCode($file)));
+    }
+
+    /**
+     * Whether the file is marked as old code, by the code the walk reads of it anyway.
+     */
+    private static function isOldCode(string $file): bool
+    {
+        return str_ends_with($file, '.php') && DeprecatedFile::isOldCode($file, ScanCache::contentsOf($file));
     }
 
     /**

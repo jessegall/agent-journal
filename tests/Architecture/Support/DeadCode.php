@@ -14,6 +14,7 @@ use Tests\Architecture\Validators\Domains\DeadCodeValidator;
 use Tests\Support\ScanCache\DeprecatedFile;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\FolderFileIndex;
+use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\ScanCache\ScanCache;
 
 /**
@@ -87,7 +88,7 @@ final class DeadCode
     public static function filesRead(string $root): array
     {
         $packageFiles = array_map(
-            static fn (string $file): array => DomainFileReader::pathsMatching("{$root}/vendor/*/*/config/".basename($file)),
+            static fn (string $file): array => ParsedFile::filesMatching("{$root}/vendor/*/*/config/".basename($file)),
             DomainFileReader::pathsMatching("{$root}/config/*.php"),
         );
 
@@ -603,7 +604,7 @@ final class DeadCode
                 continue;
             }
 
-            foreach (DomainFileReader::pathsMatching("{$root}/vendor/*/*/config/".basename($path)) as $config) {
+            foreach (ParsedFile::filesMatching("{$root}/vendor/*/*/config/".basename($path)) as $config) {
                 $packages[dirname($config, 2).'/src'] = true;
             }
         }
@@ -695,7 +696,7 @@ final class DeadCode
         $defaults = [];
 
         foreach ($config as $path) {
-            $packageFiles = DomainFileReader::pathsMatching("{$root}/vendor/*/*/config/".basename($path));
+            $packageFiles = ParsedFile::filesMatching("{$root}/vendor/*/*/config/".basename($path));
 
             foreach (CodeValidatorRegistry::findings(new DeadCodeValidator(), $packageFiles) as $facts) {
                 $defaults += array_fill_keys($facts['config'], true);

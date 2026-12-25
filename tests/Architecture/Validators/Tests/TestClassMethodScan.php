@@ -15,6 +15,7 @@ use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Validators\Tests;
 use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\FolderFileIndex;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tests\Support\TimeLimits\TimeLimit;
@@ -153,7 +154,7 @@ final readonly class TestClassMethodScan extends CodeValidator
             {
                 $folders = [base_path('tests'), ...DomainFileReader::domainFolders('tests')];
 
-                $paths = DomainFileReader::in($folders);
+                $paths = FolderFileIndex::phpFilesIn($folders);
                 $fixtures = base_path('tests/Fixtures').'/';
                 $tests = array_filter($paths, fn (string $path): bool => ! str_starts_with($path, $fixtures));
                 $findings = $this->collisionsIn(array_values($tests));

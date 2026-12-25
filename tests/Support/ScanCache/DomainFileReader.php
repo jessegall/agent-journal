@@ -222,7 +222,7 @@ final class DomainFileReader
      */
     public static function isHandWrittenPhp(string $file): bool
     {
-        return pathinfo($file, PATHINFO_EXTENSION) === 'php' && ! str_contains($file, '/Models/Concerns/Api/');
+        return str_ends_with($file, '.php') && ! str_contains($file, '/Models/Concerns/Api/');
     }
 
     /**

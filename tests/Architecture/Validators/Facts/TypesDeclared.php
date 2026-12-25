@@ -1637,7 +1637,9 @@ final readonly class TypesDeclared extends CodeValidator
             #[TimeLimit(seconds: 25, reason: 'It compares the declared fields of concrete Data, Dto and Resource classes.')]
             public function test_data_classes_share_fields_through_a_value_class(): void
             {
-                $found = $this->overlaps([app_path(), ...DomainFileReader::domainCode()]);
+                $folders = [app_path(), ...DomainFileReader::domainCode()];
+                $found = self::mayFindAPairIn($folders) ? $this->overlaps($folders) : [];
+
                 $findings = array_map(fn (array $pair) => implode(' and ', array_map(self::locationOf(...), $pair)), $found);
 
                 $this->assertNoResults($findings, 'Extract the repeated properties into a shared value.');
@@ -1717,6 +1719,30 @@ final readonly class TypesDeclared extends CodeValidator
                 }
 
                 return $findings;
+            }
+
+            /**
+             * Whether a run that names changed files can report a pair: one of those files declares a class with fields
+             * to compare. A run that names none reports them all.
+             *
+             * @param  list<string>  $folders
+             * @return bool
+             */
+            private static function mayFindAPairIn(array $folders): bool
+            {
+                $changed = array_map(base_path(...), self::changedFiles());
+
+                if ($changed === []) {
+                    return true;
+                }
+
+                $facts = CodeValidatorRegistry::findingsInFolders(TypesDeclared::class, $folders);
+                $declared = array_merge(...array_values(array_intersect_key($facts, array_flip($changed))));
+
+                return array_any(
+                    array_column($declared, 'name'),
+                    static fn (string $class): bool => Reflector::isStrictSubtype($class, BaseData::class),
+                );
             }
 
             /**
