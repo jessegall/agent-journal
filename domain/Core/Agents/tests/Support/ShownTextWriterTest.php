@@ -90,13 +90,13 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->toolRequestOf($agent);
         $this->show($origin, 1, self::SAMPLE_LINE);
         $this->dispatch(new StopDriverRunCommand($origin->runId));
-        $this->show($origin, 2, 'A last word.');
+        $this->show($origin, 2, 'What came until its driver was gone.');
 
-        $this->assertSame([self::SAMPLE_LINE], $this->bodies());
-        $this->assertSame(['A last word.'], $this->app->make(RunTextLog::class)->textsOf($origin));
+        $this->assertSame([], $this->bodies());
 
         $this->dispatch(new EndDriverRunCommand($origin->runId));
 
+        $this->assertSame([self::SAMPLE_LINE."\n\nWhat came until its driver was gone."], $this->bodies());
         $this->assertSame([], $this->app->make(RunTextLog::class)->textsOf($origin));
     }
 

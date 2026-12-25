@@ -8,23 +8,29 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\DriverRunEnded;
+use Domain\Core\Agents\Support\ShownTextKeeper;
 
 /**
- * Has the pages let go of the words an agent still wrote between the stop of its turn and its end: what it wrote until
- * the stop stands in its message.
+ * Keeps what a stopped turn wrote until its driver was gone as the agent's message, and then has the pages let go of the
+ * words they showed while it wrote.
  */
 final readonly class ForgetStoppedText
 {
-    public function __construct(private DriverRunStore $runs, private RunTextLog $texts) {}
+    public function __construct(
+        private DriverRunStore $runs,
+        private ShownTextKeeper $shown,
+        private RunTextLog $texts,
+    ) {}
 
     /**
-     * Forgets the texts of a run that ended because it was stopped.
+     * Writes and then forgets the texts of a run that ended because it was stopped.
      */
     public function handle(DriverRunEnded $ended): void
     {
         $origin = new RunOrigin($ended->runId, $ended->actorId, $ended->subject);
 
         if (! $this->runs->isUnstoppedRun($origin)) {
+            $this->shown->keep($origin);
             $this->texts->clear($origin);
         }
     }
