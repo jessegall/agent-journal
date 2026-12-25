@@ -119,6 +119,7 @@ final class GitRemoteSettingsTest extends EngineTestCase
 
     #[TestWith(['git@git.example.com:Team/sub/Site.git', self::SITE])]
     #[TestWith(['ssh://git@git.example.com:2222/Team/sub/Site.git', self::SITE])]
+    #[TestWith(['git@git.example.com:2222/Team/Site.git', 'https://git.example.com:3000/2222/Team/Site.git'])]
     #[TestWith(['https://git.example.com:3000/Team/sub/Site', 'https://git.example.com:3000/Team/sub/Site'])]
     #[TestWith(['https://ada:word@git.example.com:3000/Team/sub/Site.git', self::SITE])]
     public function test_a_remote_on_a_server_of_the_user_has_its_address_on_the_web(string $remote, string $address): void

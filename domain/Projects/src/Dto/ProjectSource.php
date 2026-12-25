@@ -144,15 +144,17 @@ final class ProjectSource extends JournalDto
 
     /**
      * The host and the path of the remote, whatever way it is reached. The port of SSH is left out, as the web does not
-     * use it.
+     * use it; in the short form without a scheme all that follows the colon is the path.
      */
     private static function hostAndPathOf(string $remote): string
     {
         $withoutPort = (string) preg_replace('#^(ssh://[^/:]+):\d+/#i', '$1/', $remote);
         $withoutScheme = MatchRemover::remove('#^[a-z+]+://#i', $withoutPort);
         $withoutUser = MatchRemover::remove('#^[^@/]+@#', $withoutScheme);
+        $isShort = $withoutScheme === $remote;
+        $pathStart = $isShort ? '#^([^/:]+):#' : '#^([^/:]+):(?!\d)#';
 
-        return (string) preg_replace('#^([^/:]+):(?!\d)#', '$1/', $withoutUser);
+        return (string) preg_replace($pathStart, '$1/', $withoutUser);
     }
 
     /**

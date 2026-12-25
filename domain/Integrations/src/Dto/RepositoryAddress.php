@@ -28,9 +28,11 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
     private const string WEB_PATTERN = '#^https://(?:[^@/]+@)?([a-z0-9][a-z0-9.-]*)(?::(\d{1,5}))?/(.+)$#Di';
 
     /**
-     * An address of SSH: the server and the path. A port is that of SSH, which the web does not use.
+     * An address of SSH: the server and the path. With its scheme it may have a port, which is that of SSH and not of the
+     * web; in the short form all that follows the colon is the path.
      */
-    private const string SSH_PATTERN = '#^(?:ssh://(?:[^@/]+@)?|[^@/:]+@)([a-z0-9][a-z0-9.-]*)(?::\d+)?[/:](.+)$#Di';
+    private const string SSH_PATTERN = '#^(?|ssh://(?:[^@/]+@)?([a-z0-9][a-z0-9.-]*)(?::\d+)?[/:](.+)'
+        .'|[^@/:]+@([a-z0-9][a-z0-9.-]*):(.+))$#Di';
 
     /**
      * One step of a path. A step with a percent sign is refused, as a server may read another path in it.

@@ -30,6 +30,7 @@ final class RepositoryAddressTest extends EngineTestCase
     #[TestWith(['https://git.example.com:3000/group/site/', 'git.example.com:3000', 'group/site'])]
     #[TestWith(['git@git.example.com:group/sub/site.git', 'git.example.com', 'group/sub/site'])]
     #[TestWith(['ssh://git@git.example.com:2222/group/site', 'git.example.com', 'group/site'])]
+    #[TestWith(['git@git.example.com:2222/group/site.git', 'git.example.com', '2222/group/site'])]
     #[TestWith(['https://dev.example.com/team/shop/_git/site', 'dev.example.com', 'team/shop/_git/site'])]
     public function test_another_server_keeps_its_port_a_deep_path_and_capitals(
         string $text,
