@@ -309,7 +309,7 @@ final class Document extends RootModel implements
             $this,
             'documents.show',
             "#{$this->number} {$this->title}",
-        )->withLine($this->status->value);
+        )->withLine($this->status->label());
     }
 
     /**

@@ -321,7 +321,7 @@ final class Plan extends RootModel implements
     #[Override]
     public function searchHit(): SearchHit
     {
-        return SearchHit::of($this, 'plans.show', "#{$this->number} {$this->title}")->withLine($this->status->value);
+        return SearchHit::of($this, 'plans.show', "#{$this->number} {$this->title}")->withLine($this->status->label());
     }
 
     /**

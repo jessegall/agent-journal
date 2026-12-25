@@ -656,7 +656,7 @@ final class Task extends RootModel implements
     #[Override]
     public function searchHit(): SearchHit
     {
-        return SearchHit::of($this, 'tasks.show', "{$this->label()} {$this->title}")->withLine($this->status->value);
+        return SearchHit::of($this, 'tasks.show', "{$this->label()} {$this->title}")->withLine($this->status->label());
     }
 
     /**
