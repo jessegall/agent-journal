@@ -37,7 +37,7 @@ final class AcceptIntegrationProposalTest extends EngineTestCase
         $messages = $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($this->chatId)->last(5));
 
         $this->assertSame($this->user->actorId(), $account->owner_actor_id);
-        $this->assertSame($this->chatId, $this->serviceOf($account)->inbox_id->get());
+        $this->assertUsedOnlyIn($this->chatId, $account);
         $this->assertSame(IntegrationProposalStatus::Approved, $proposal->fresh()->status);
         $this->assertTrue($proposal->fresh()->getService()->is($this->serviceOf($account)));
 

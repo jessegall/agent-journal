@@ -11,7 +11,11 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\GitAccountChoice;
+use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
+use Domain\Integrations\Models\ChatAccount;
+use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\GitAccountReader;
 use Tests\Support\Attributes\Tests;
@@ -96,11 +100,64 @@ final class GitAccountReaderTest extends EngineTestCase
         $this->assertSame('integration.held_back', $this->refusalOf($choice));
     }
 
+    public function test_a_chat_with_a_list_opens_those_repositories_and_no_other(): void
+    {
+        $chatId = $this->chatOf($this->ada);
+
+        $this->set($chatId, ChatAccountAccess::Chosen);
+
+        $refused = $this->choiceIn($chatId);
+
+        $this->assertUsed([], $refused);
+        $this->assertSame('integration.not_listed', $this->refusalOf($refused));
+
+        $this->list($chatId, 'acme/tools');
+        $this->assertUsed([], $this->choiceIn($chatId));
+
+        $this->list($chatId, 'acme/shop');
+        $this->assertUsed([$this->accountId], $this->choiceIn($chatId));
+    }
+
+    public function test_a_turn_of_two_chats_gets_only_what_both_open(): void
+    {
+        [$wide, $limited] = [$this->chatOf($this->ada), $this->chatOf($this->ada)];
+
+        $this->set($limited, ChatAccountAccess::Chosen);
+
+        $this->assertUsed([], $this->choiceIn($wide, $limited));
+        $this->assertUsed([], $this->choiceIn($limited, $wide));
+
+        $this->list($limited, 'acme/shop');
+
+        $this->assertUsed([$this->accountId], $this->choiceIn($wide, $limited));
+        $this->assertUsed([$this->accountId], $this->choiceIn($limited, $wide));
+    }
+
     public function test_an_agent_that_works_in_no_chat_gets_no_account(): void
     {
         $this->chatOf($this->ada);
 
         $this->assertUsed([], $this->choiceIn());
+    }
+
+    /**
+     * Sets the account in the chat.
+     */
+    private function set(string $chatId, ChatAccountAccess $access): void
+    {
+        $account = IntegrationAccount::query()->findOrFail($this->accountId);
+
+        $this->seedAsCommand(static fn () => ChatAccount::create($account, $chatId, $access));
+    }
+
+    /**
+     * Puts the repository on the list of the chat.
+     */
+    private function list(string $chatId, string $repository): void
+    {
+        $address = RepositoryAddress::on('github.com', $repository)->get();
+
+        $this->seedAsCommand(fn () => ChatRepository::create($chatId, $this->ada->actorId(), $address));
     }
 
     /**

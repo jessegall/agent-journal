@@ -54,6 +54,7 @@ final class CallIntegrationActionToolTest extends EngineTestCase
         $forecast = $this->nameOf($account, 'forecast');
 
         $this->offer($agent, reads: [$forecast], prepares: [$forecast]);
+        $this->workForOwnerOf($account, $agent);
 
         $this->readAs($agent, $forecast)->assertSee('"state":"waiting"');
 
@@ -199,6 +200,7 @@ final class CallIntegrationActionToolTest extends EngineTestCase
         $account = $this->weatherAccount($this->newActor());
 
         $this->offer($agent, reads: [$this->nameOf($account, 'forecast')]);
+        $this->workForOwnerOf($account, $agent);
 
         return [$agent, $account];
     }

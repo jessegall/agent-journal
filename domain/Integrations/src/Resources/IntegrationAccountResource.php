@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Models\RepositoryImport;
 use Illuminate\Support\Carbon;
@@ -41,8 +42,9 @@ final class IntegrationAccountResource extends JournalResource
      * @param  Option<string>  $connectionHash
      * @param  Option<string>  $readsHash
      * @param  Option<string>  $name
-     * @param  Option<string>  $keyToken
      * @param  Option<string>  $signInRefusedAt
+     * @param  Option<string>  $keyToken
+     * @param  ChatAccountAccess  $newChats
      * @param  Option<string>  $connectCommand
      * @param  string  $recipientName
      * @param  string  $serviceName
@@ -67,8 +69,9 @@ final class IntegrationAccountResource extends JournalResource
         public readonly Option $connectionHash,
         public readonly Option $readsHash,
         public readonly Option $name,
-        public readonly Option $keyToken,
         public readonly Option $signInRefusedAt,
+        public readonly Option $keyToken,
+        public readonly ChatAccountAccess $newChats,
         public readonly Option $connectCommand,
         public readonly string $recipientName,
         public readonly string $serviceName,

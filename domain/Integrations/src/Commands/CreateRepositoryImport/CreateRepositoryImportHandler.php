@@ -45,7 +45,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
         CreateRepositoryImportData $data,
     ): Generator {
         $preview = $this->previews
-            ->previewOf($this->access->permitNow($actor, $account), $data->repository, $data->branch)
+            ->previewOf($this->access->permitToImport($actor, $account, $data->repository), $data->repository, $data->branch)
             ->at($data->commit);
 
         $confirmed = RepositoryImport::query()

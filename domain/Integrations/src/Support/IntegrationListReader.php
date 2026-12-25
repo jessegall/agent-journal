@@ -25,11 +25,12 @@ final readonly class IntegrationListReader
         private IntegrationSecretReader $credentials,
         private IntegrationClient $client,
         private WorkAccess $access,
+        private ChatOwnerAccounts $accounts,
     ) {}
 
     /**
-     * The items of the service's list that hold the words, or all of them without words, read with the actor's
-     * newest account that is ready; refused before any token is opened when the service or the list is not offered, or
+     * The items of the service's list that hold the words, or all of them without words, read with the
+     * newest account that is ready of those the actor may use; refused before any token is opened when the service or the list is not offered, or
      * the account is missing or not ready.
      *
      * @param  Actor  $actor
@@ -44,11 +45,7 @@ final readonly class IntegrationListReader
         $tool = $service->tool($key);
         $missing = IntegrationAccountRefused::missing($service->name);
 
-        $accounts = IntegrationAccount::query()
-            ->forActor($actor->actorId())
-            ->forProvider($provider)
-            ->newestNumberFirst()
-            ->get();
+        $accounts = $this->accounts->readableNowBy($actor)->where('provider', $provider);
 
         $ready = $accounts->first(static fn (IntegrationAccount $found): bool => $found->readiness()->is(
             IntegrationReadiness::Ready,

@@ -26,11 +26,11 @@ final class ChooseIntegrationReachTest extends EngineTestCase
 
         $this->choose($account, IntegrationReach::AllChats, $this->user);
 
-        $this->assertTrue($this->serviceOf($account)->inbox_id->isEmpty());
+        $this->assertFalse($account->refresh()->isUsedElsewhere('another chat'));
 
         $this->choose($account, IntegrationReach::OneChat, $this->user);
 
-        $this->assertSame($this->chatId, $this->serviceOf($account)->inbox_id->get());
+        $this->assertUsedOnlyIn($this->chatId, $account);
     }
 
     public function test_nobody_else_chooses_where_it_is_used(): void
@@ -42,7 +42,7 @@ final class ChooseIntegrationReachTest extends EngineTestCase
             RecordMissing::class,
         );
 
-        $this->assertSame($this->chatId, $this->serviceOf($account)->inbox_id->get());
+        $this->assertUsedOnlyIn($this->chatId, $account);
     }
 
     public function test_one_its_owner_added_alone_belongs_to_no_chat(): void

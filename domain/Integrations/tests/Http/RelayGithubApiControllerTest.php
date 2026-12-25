@@ -106,8 +106,15 @@ final class RelayGithubApiControllerTest extends EngineTestCase
             && $sent->url() === 'https://'.self::ISSUES.'?page=1&state=open');
     }
 
-    public function test_a_chat_without_an_account_is_refused_with_where_the_user_chooses_one(): void
+    public function test_a_chat_with_one_user_works_with_their_account_without_a_choice(): void
     {
+        $this->githubRequest('GET', self::ISSUES)->assertOk();
+    }
+
+    public function test_a_shared_chat_without_a_choice_is_refused_with_where_its_owner_makes_one(): void
+    {
+        $this->domain(InboxesApi::class)->addMember($this->chatId, $this->newActor()->actorId());
+
         $this->githubRequest('GET', self::ISSUES)
             ->assertForbidden()
             ->assertExactJson(['message' => __('integrations.prompts.github_api.no_account')]);

@@ -6,7 +6,7 @@ namespace Domain\Integrations\Commands\RemoveChatGithubAccounts;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Integrations\Models\ChatGithubAccount;
+use Domain\Integrations\Models\ChatAccount;
 
 #[Handles(RemoveChatGithubAccountsCommand::class)]
 final readonly class RemoveChatGithubAccountsHandler extends CommandHandler
@@ -16,7 +16,7 @@ final readonly class RemoveChatGithubAccountsHandler extends CommandHandler
      */
     public function handle(RemoveChatGithubAccountsCommand $command): void
     {
-        foreach (ChatGithubAccount::query()->forAccountOwner($command->ownerActorId)->get() as $chosen) {
+        foreach (ChatAccount::query()->forAccountOwner($command->ownerActorId)->get() as $chosen) {
             $chosen->delete();
         }
     }
