@@ -6,7 +6,6 @@ namespace Domain\Instructions\Commands\MoveUserInstruction;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Instructions\Models\UserInstruction;
 
@@ -14,14 +13,14 @@ use Domain\Instructions\Models\UserInstruction;
 final readonly class MoveUserInstructionHandler extends CommandHandler
 {
     /**
-     * Puts the instruction after the other one.
-     *
-     * @param  UserInstruction  $instruction
-     * @param  Option<UserInstruction>  $previous
-     * @return UserInstruction
+     * Puts the instruction after the other one, or before all others when there is no such one.
      */
-    public function handle(UserInstruction $instruction, Option $previous = new None()): UserInstruction
+    public function handle(MoveUserInstructionCommand $command, UserInstruction $instruction): UserInstruction
     {
+        $previous = $command->previousId->flatMap(
+            static fn (string $id): Option => Option::fromValue(UserInstruction::query()->find($id)),
+        );
+
         $instruction->moveAfter($previous);
 
         return $instruction;
