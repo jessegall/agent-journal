@@ -117,7 +117,7 @@ final class AutomationDraftCardData extends RecordCardData
             'command' => class_basename(ChangeAutomationDraftCommand::class),
             'target' => $draft->id,
             'fields' => ['integrations' => [$integration->key => '']],
-        ]);
+        ], absolute: false);
 
         $leaveOut = PageActionData::post(__('automation.draft.leave_out'), $address);
 
