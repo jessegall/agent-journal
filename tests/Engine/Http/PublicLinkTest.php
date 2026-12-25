@@ -68,6 +68,17 @@ final class PublicLinkTest extends EngineTestCase
         ];
     }
 
+    public function test_a_server_may_have_a_port_of_its_own_and_is_as_public(): void
+    {
+        $url = 'https://api.example:8443/v1';
+        $link = PublicLink::ofServer($url, new NamedHostResolver(['api.example' => ['93.184.215.14']]));
+
+        $this->assertSame('api.example:8443:93.184.215.14', $link->pinned());
+        $this->expectException(PublicAddressRefused::class);
+
+        PublicLink::ofServer($url, new NamedHostResolver(['api.example' => ['192.168.1.4']]));
+    }
+
     #[DataProvider('unsupportedAddresses')]
     public function test_only_a_plain_https_address_is_taken(string $url): void
     {

@@ -35,20 +35,12 @@ final class AddChatRepositoryData extends CommandData
     }
 
     /**
-     * The address of the repository; refused for a text that is none, or one of another server.
+     * The address of the repository on the server; refused for a text that is none, or one of another server.
      */
-    public function address(): RepositoryAddress
+    public function addressOn(string $host): RepositoryAddress
     {
         return RepositoryAddress::typed($this->repository)
-            ->filter(static fn (RepositoryAddress $found): bool => $found->host === self::host())
+            ->filter(static fn (RepositoryAddress $found): bool => $found->host === $host)
             ->getOrThrow(IntegrationAccountRefused::noAddress());
-    }
-
-    /**
-     * The server the repositories are at.
-     */
-    public static function host(): string
-    {
-        return IntegrationManifestData::GIT_HOST;
     }
 }

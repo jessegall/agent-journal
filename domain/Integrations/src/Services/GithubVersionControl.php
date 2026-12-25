@@ -39,7 +39,7 @@ final readonly class GithubVersionControl implements VersionControl
      * {@inheritDoc}
      */
     #[Override]
-    public function loginWith(#[SensitiveParameter] string $key): GitLogin
+    public function loginWith(KeyPermit $permit, #[SensitiveParameter] string $key): GitLogin
     {
         return new GitLogin(self::USERNAME, $key);
     }

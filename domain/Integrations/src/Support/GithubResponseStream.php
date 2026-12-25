@@ -25,7 +25,7 @@ final readonly class GithubResponseStream
     /**
      * The most bytes of a response that are passed on.
      */
-    private const int RESPONSE_LIMIT = 4 * 1024 ** 3;
+    public const int RESPONSE_LIMIT = 4 * 1024 ** 3;
 
     /**
      * The bytes that are read and passed on at once.

@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use Domain\Integrations\Enums\IntegrationReadiness;
+use Domain\Integrations\Support\GithubSignInLine;
 use Throwable;
 
 /**
@@ -129,9 +130,11 @@ final class IntegrationAccountRefused extends DomainRefusal
     /**
      * Refuses Git an account that is off in the chat, as in one with more than one user where nobody turned it on.
      */
-    public static function notChosen(): self
+    public static function notChosen(string $service = GithubSignInLine::SERVICE_NAME): self
     {
-        return new self('integration.not_chosen', __('integrations.account_refused.not_chosen'));
+        return new self('integration.not_chosen', __('integrations.account_refused.not_chosen', [
+            'service' => $service,
+        ]));
     }
 
     /**

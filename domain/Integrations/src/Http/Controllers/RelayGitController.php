@@ -27,7 +27,7 @@ use Illuminate\Contracts\Cache\Repository;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Lets Git in an agent's container reach GitHub through the journal, with the accounts its chat opens the repository to.
+ * Lets Git in an agent's container reach GitHub and other Git servers through the journal, with the accounts its chat opens the repository to.
  * The login is added here, so the container never holds it.
  */
 final readonly class RelayGitController
@@ -48,12 +48,15 @@ final readonly class RelayGitController
     ) {}
 
     /**
-     * Relays Git's discovery request to GitHub with the first account that reaches the repository, or as anyone when it
-     * is public, and keeps that account for the fetch or push that follows. When GitHub refuses them all, Git gets why.
+     * Relays Git's discovery request to the server with the first account that reaches the repository, or as anyone when it
+     * is public, and keeps that account for the fetch or push that follows. When the server refuses them all, Git gets why.
      */
     public function discover(IntegrationGitRelayRequest $request): Response
     {
         $service = self::serviceOf($request);
+
+        $this->assertServed($request);
+
         $accounts = $this->accountsFor($request);
 
         foreach ($this->relayWithFirst($accounts, $request, $service) as $response) {
@@ -74,11 +77,14 @@ final readonly class RelayGitController
     }
 
     /**
-     * Relays Git's transfer request to GitHub while the agent may still use the account that served discovery.
+     * Relays Git's transfer request to the server while the agent may still use the account that served discovery.
      */
     public function transfer(IntegrationGitTransferRequest $request): Response
     {
         $service = self::serviceOf($request);
+
+        $this->assertServed($request);
+
         $keptId = $this->cache->get($this->keyOf($request, $service));
 
         abort_unless(is_string($keptId), 404);
@@ -93,7 +99,7 @@ final readonly class RelayGitController
     }
 
     /**
-     * GitHub's response to the first account it does not refuse, which is kept for what follows; none when it refuses
+     * The server's response to the first account it does not refuse, which is kept for what follows; none when it refuses
      * them all.
      *
      * @param  GitAccountChoice  $accounts
@@ -115,7 +121,7 @@ final readonly class RelayGitController
     }
 
     /**
-     * GitHub's response to the account; none when GitHub refuses it, or its token can no longer be read.
+     * The server's response to the account; none when it refuses that account, or its token can no longer be read.
      *
      * @param  IntegrationAccount  $account
      * @param  RelayGitRequest  $request
@@ -149,6 +155,14 @@ final readonly class RelayGitController
         $this->jobs->dispatch(
             new RequestRefusedRepository($agentId, $accounts->closedInboxIds, $request->address()->displayName()),
         );
+    }
+
+    /**
+     * Refuses a server nobody connected, as if there is no such address: Git reaches it by itself.
+     */
+    private function assertServed(RelayGitRequest $request): void
+    {
+        abort_unless($this->accounts->serves($request->address()), 404);
     }
 
     /**
@@ -196,7 +210,7 @@ final readonly class RelayGitController
     }
 
     /**
-     * Whether GitHub refuses the login, or hides the repository from it.
+     * Whether the server refuses the login, or hides the repository from it.
      */
     private static function isRefusal(Response $response): bool
     {

@@ -9,7 +9,6 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
 use Domain\Integrations\Data\AnswerRepositoryRequestData;
-use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\RepositoryAnswer;
@@ -36,7 +35,7 @@ final readonly class AnswerRepositoryRequestHandler extends CommandHandler
      */
     public function handle(RepositoryRequest $request, Actor $actor, AnswerRepositoryRequestData $data): Generator
     {
-        $only = RepositoryAddress::on(IntegrationManifestData::GIT_HOST, $data->repository);
+        $only = RepositoryAddress::typed($data->repository);
 
         foreach ($request->answer($data->answer, $only) as $address) {
             $this->open($request, $actor, $address, $data->answer);

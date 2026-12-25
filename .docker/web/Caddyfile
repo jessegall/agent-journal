@@ -39,14 +39,14 @@
 	}
 
 	# A sign-in, a handoff or a credential request carries a secret in its address or body: it never reaches the log.
-	@secret path /login /login/code /setup/code /setup/open/* /join/* /settings/uninstall /settings/factory-reset /github/* /link/* /projects/link /projects/link/* /folder-work/* /accounts/logins/*/code /git/github/* /integrations/github/* /integrations/connect/* /integrations/*/credentials /integrations/*/approve /integrations/services/*/sign-in /integrations/services/*/remote-sign-in /integrations/remote-sign-in/* /setup/github/account /secrets /secrets/* /secret-values/* /line-tokens/* /plugins/*/checks/*/files /journal-invites /journal-invites/* /journal-links /journal-links/* /journal-tunnels/*
+	@secret path /login /login/code /setup/code /setup/open/* /join/* /settings/uninstall /settings/factory-reset /github/* /link/* /projects/link /projects/link/* /folder-work/* /accounts/logins/*/code /git/github/* /git/server/* /integrations/github/* /integrations/git-servers /integrations/connect/* /integrations/*/credentials /integrations/*/approve /integrations/services/*/sign-in /integrations/services/*/remote-sign-in /integrations/remote-sign-in/* /setup/github/account /secrets /secrets/* /secret-values/* /line-tokens/* /plugins/*/checks/*/files /journal-invites /journal-invites/* /journal-links /journal-links/* /journal-tunnels/*
 	log_skip @secret
 
 	@terminal_work path /hooks/journal/terminal-work /hooks/journal/terminal-work/*
 	log_skip @terminal_work
 
 	# Only a push of Git, the files of a message, ten of 20 MB at most, and those of a plugin check are larger than this.
-	@small not path /git/github/* /chats /chats/*/messages /plugins/*/checks/*/files
+	@small not path /git/github/* /git/server/* /chats /chats/*/messages /plugins/*/checks/*/files
 	request_body @small {
 		max_size 8MiB
 	}
@@ -54,7 +54,7 @@
 	request_body @files {
 		max_size 220MiB
 	}
-	@git path /git/github/*
+	@git path /git/github/* /git/server/*
 	request_body @git {
 		max_size 1GiB
 	}
@@ -83,7 +83,7 @@
 # What agents call from their containers, and nothing else of the journal: their network sends them here from the usual
 # port (.docker/agent/dockerd.sh).
 :54701 {
-	@other not path /hooks/* /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /terminal/sessions/sign /terminal/menus/v1/settings /up
+	@other not path /hooks/* /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /git/server/* /terminal/sessions/sign /terminal/menus/v1/settings /up
 	respond @other 404
 	import journal
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -37,6 +38,14 @@ final readonly class GitAccountReader
     ) {}
 
     /**
+     * Whether the journal relays Git for the server of the repository: GitHub, and a server somebody connected.
+     */
+    public function serves(RepositoryAddress $address): bool
+    {
+        return $address->isAtGithub() || $this->connectedAt($address)->exists();
+    }
+
+    /**
      * The accounts for the repository, and why none may be used when there is one that could.
      */
     public function accountsFor(ContainerCaller $caller, RepositoryAddress $address): GitAccountChoice
@@ -48,7 +57,7 @@ final readonly class GitAccountReader
         }
 
         foreach ($this->openAccountOfProject($caller->actorId, $chats, $address) as $account) {
-            return new GitAccountChoice($this->approvedOnly($account), ofProject: new Some($account));
+            return new GitAccountChoice($this->connectedOnly($account), ofProject: new Some($account));
         }
 
         return $this->choiceAmong($this->accountsInOrder($address), $chats, $address);
@@ -77,21 +86,14 @@ final readonly class GitAccountReader
     }
 
     /**
-     * The account alone while its user approved it for the service, and nothing otherwise.
+     * The account alone while Git can sign in with it, and nothing otherwise.
      *
      * @param  IntegrationAccount  $account
      * @return list<IntegrationAccount>
      */
-    private function approvedOnly(IntegrationAccount $account): array
+    private function connectedOnly(IntegrationAccount $account): array
     {
-        return $this->services->find(IntegrationManifestData::GITHUB)
-            ->map(static fn (IntegrationManifestData $service): array => IntegrationAccount::query()
-                ->approvedFor($service)
-                ->whereKey($account->id)
-                ->get()
-                ->values()
-                ->all())
-            ->getOrElse([]);
+        return $account->givesGitAccess() ? [$account] : [];
     }
 
     /**
@@ -144,7 +146,11 @@ final readonly class GitAccountReader
             return new Some(IntegrationAccountRefused::needsAccountOf($owner->name(), $address->displayName()));
         }
 
-        return Option::when($near->isNotEmpty(), IntegrationAccountRefused::notChosen());
+        return Option::fromValue($near->first())->map(
+            static fn (IntegrationAccount $account): IntegrationAccountRefused => IntegrationAccountRefused::notChosen(
+                $account->service_name,
+            ),
+        );
     }
 
     /**
@@ -155,17 +161,34 @@ final readonly class GitAccountReader
      */
     private function accountsInOrder(RepositoryAddress $address): Collection
     {
-        foreach ($this->services->find(IntegrationManifestData::GITHUB) as $service) {
-            $uses = ProjectGithubAccount::query()->forRepository($address)->get();
+        $uses = ProjectGithubAccount::query()->forRepository($address)->get();
 
-            return IntegrationAccount::query()->approvedFor($service)->newestNumberFirst()->get()
-                ->filter(static fn (IntegrationAccount $account): bool => $account->isOnServerOf($address))
-                ->sortByDesc($uses->contains->isOf(?))
-                ->values()
-                ->toBase();
+        return $this->connectedAt($address)
+            ->newestNumberFirst()
+            ->get()
+            ->filter(static fn (IntegrationAccount $account): bool => $account->isOnServerOf($address))
+            ->sortByDesc($uses->contains->isOf(?))
+            ->values()
+            ->toBase();
+    }
+
+    /**
+     * The connected accounts of the service that keeps the repository: those of GitHub that its file still grants, and
+     * otherwise those of a Git server.
+     *
+     * @param  RepositoryAddress  $address
+     * @return ModelQuery<IntegrationAccount>
+     */
+    private function connectedAt(RepositoryAddress $address): ModelQuery
+    {
+        if ($address->isAtGithub()) {
+            return $this->services->find(IntegrationManifestData::GITHUB)
+                ->map(static fn (IntegrationManifestData $service): ModelQuery => IntegrationAccount::query()
+                    ->approvedFor($service))
+                ->getOrElse(IntegrationAccount::query()->whereKey([]));
         }
 
-        return new Collection();
+        return IntegrationAccount::query()->ofGitServers()->where('server', $address->host);
     }
 
     /**

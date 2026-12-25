@@ -11,7 +11,6 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 use Domain\Integrations\Commands\CreateRepositoryRequest\CreateRepositoryRequestCommand;
 use Domain\Integrations\Commands\ForgetRepositoryRefusal\ForgetRepositoryRefusalCommand;
 use Domain\Integrations\Commands\KeepRepositoryRefusal\KeepRepositoryRefusalCommand;
-use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\RequestedRepositoryData;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\ChatAccountAccess;
@@ -106,9 +105,8 @@ final class RequestRefusedRepository implements Job, ShouldQueue
         RepositoryAddress $address,
     ): array {
         return IntegrationAccount::query()
-            ->forProvider(IntegrationManifestData::GITHUB)
             ->get()
-            ->filter(static fn (IntegrationAccount $account): bool => $account->canClone()
+            ->filter(static fn (IntegrationAccount $account): bool => $account->givesGitAccess()
                 && $account->isOnServerOf($address)
                 && $chatAccounts->accessIn($inboxId, $account)->is(ChatAccountAccess::Chosen)
                 && ! $chatAccounts->opensIn([$inboxId], $account, $address))

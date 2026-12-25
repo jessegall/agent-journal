@@ -51,11 +51,15 @@ final readonly class ChatIntegrationsResolver implements PageResolver
         $viewer = $this->current->actor();
         $accounts = $this->accounts->accountsIn($chatId, $viewer);
 
-        $github = array_filter($accounts, static fn (IntegrationAccount $account): bool => $account->isOfGithub());
-        $whole = $this->withAccess($github, $chatId, ChatAccountAccess::All);
-        $limited = $this->withAccess($github, $chatId, ChatAccountAccess::Chosen);
+        $withRepositories = array_filter(
+            $accounts,
+            static fn (IntegrationAccount $account): bool => $account->keepsRepositories(),
+        );
 
-        $lines = $this->lines->linesOfAll($whole, count($github) > 1);
+        $whole = $this->withAccess($withRepositories, $chatId, ChatAccountAccess::All);
+        $limited = $this->withAccess($withRepositories, $chatId, ChatAccountAccess::Chosen);
+
+        $lines = $this->lines->linesOfAll($whole, count($withRepositories) > 1);
 
         $listed = $limited === []
             ? $this->lines->linesOfLenders($chatId, $viewer)
@@ -65,7 +69,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
 
         return new ChatIntegrationsData(
             accounts: array_map($this->accounts->accountLineOf(?, $chatId, $viewer), $accounts),
-            hasRepositories: $github !== [] || $lines !== [],
+            hasRepositories: $withRepositories !== [] || $lines !== [],
             repositories: $lines,
             emptyNote: $this->lines->keptNote($chatId),
             canAdd: array_any($limited, static fn (IntegrationAccount $account): bool => $account->isOwnedBy($viewer)),

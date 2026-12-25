@@ -75,6 +75,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         private RunTextLog $texts,
         private CompactionWindowReader $windows,
         private GitIdentityReader $gitIdentity,
+        private GitServerReader $gitServers,
         private WebAccessReader $webAccess,
     ) {}
 
@@ -334,6 +335,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
         $tokenedStart = self::sizedStartOf($start)
             ->withEnvironment($this->gitIdentity->variablesFor($settings->accountId))
+            ->withEnvironment($this->gitServers->variables())
             ->withEnvironment($tokenEnvironment);
 
         $origin = new RunOrigin($driverRun->id, $driverRun->actorId, $driverRun->subject);

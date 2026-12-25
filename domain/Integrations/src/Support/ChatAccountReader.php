@@ -110,7 +110,7 @@ final readonly class ChatAccountReader
         $alone = InboxFilters::forActor($user)->withNobodyBut($this->users->idsUnder($account->owner_actor_id));
         $ids = self::idsOf($this->inboxes->findMany($alone));
 
-        if ($account->isOfGithub()) {
+        if ($account->keepsRepositories()) {
             return $ids;
         }
 
@@ -291,7 +291,7 @@ final readonly class ChatAccountReader
             return true;
         }
 
-        if ($account->isOfGithub()) {
+        if ($account->keepsRepositories()) {
             return false;
         }
 

@@ -1,4 +1,4 @@
-import { PageActionData, ReaderChoiceData, PageComponentData, StepProgressData, DialogChoiceData, Icon, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, SavedKeyLinkData, ReaderLineData, SignInFieldData } from '../core';
+import { PageActionData, ReaderChoiceData, PageComponentData, StepProgressData, DialogChoiceData, Icon, SignInFormData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, SavedKeyLinkData, ReaderLineData, SignInFieldData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type AccountChatLineData = {
 readonly key: string,
@@ -297,6 +297,14 @@ readonly ofProject: undefined | null,
 export type GitLogin = {
 readonly username: string,
 readonly password: string,
+};
+export type GitServerAnswer = 'open' | 'login_refused' | 'not_found';
+export type GitServerDialog = {
+signInForm: SignInFormData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
 };
 export type GitService = 'git-upload-pack' | 'git-receive-pack';
 export type GithubAccountsDialog = {
@@ -1037,6 +1045,7 @@ hasTopBar: boolean,
 export type KeyPermit = {
 readonly accountId: string,
 readonly provider: string,
+readonly username: string | null,
 readonly reference: string | null,
 readonly owner: string,
 readonly hosts: string[],

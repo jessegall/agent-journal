@@ -15,4 +15,12 @@ enum GitService: string
 
     case UploadPack = 'git-upload-pack';
     case ReceivePack = 'git-receive-pack';
+
+    /**
+     * What a server calls the list of branches it answers with, by which it is told from a page of a website.
+     */
+    public function listType(): string
+    {
+        return "application/x-{$this->value}-advertisement";
+    }
 }

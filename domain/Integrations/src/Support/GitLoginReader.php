@@ -24,6 +24,6 @@ final readonly class GitLoginReader
     {
         $key = $this->credentials->open($permit, $host);
 
-        return $this->services->get($permit->provider)->loginWith($key);
+        return $this->services->get($permit->provider)->loginWith($permit, $key);
     }
 }

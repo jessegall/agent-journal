@@ -34,6 +34,7 @@ use Domain\Integrations\Commands\AnswerRepositoryRequest\AnswerRepositoryRequest
 use Domain\Integrations\Commands\AskForChatRepository\AskForChatRepositoryCommand;
 use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
+use Domain\Integrations\Commands\ConnectGitServer\ConnectGitServerCommand;
 use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateIntegrationCall\CreateIntegrationCallCommand;
@@ -124,6 +125,8 @@ use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Models\RepositoryRefusal;
 use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Services\GithubVersionControl;
+use Domain\Integrations\Services\GitServerVersionControl;
+use Domain\Integrations\Support\ConnectedServerSource;
 use Domain\Integrations\Support\GithubRemoteSettings;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\RunningCloneWork;
@@ -162,6 +165,7 @@ use Override;
         SetNewChatAccessCommand::class,
         TurnOffChatAccountCommand::class,
         CreateIntegrationAccountCommand::class,
+        ConnectGitServerCommand::class,
         UpdateIntegrationAccountCommand::class,
         RenameIntegrationAccountCommand::class,
         RenewConnectCodeCommand::class,
@@ -228,6 +232,8 @@ use Override;
     ],
     extensions: [
         GithubVersionControl::class,
+        GitServerVersionControl::class,
+        ConnectedServerSource::class,
         RunningCloneWork::class,
         GithubSetupOption::class,
         GithubRepositoriesMenu::class,
