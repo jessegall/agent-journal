@@ -201,7 +201,13 @@ describe("ChatPageLayout", () => {
     });
 
     it("shows the button that solves the notice in the place of a command", () => {
-        const offlineAction = { label: "Update by itself", href: "/ask", method: "post", options: [], only: [] } as unknown;
+        const offlineAction = {
+            label: "Update by itself",
+            href: "/ask",
+            method: "post",
+            options: [],
+            only: [],
+        } as unknown;
         const page = mount(hosted(ChatPageLayout), {
             props: {
                 layout: { ...layout, offlineNotice: "Newer files", offlineAction: offlineAction as PageActionData },
@@ -232,19 +238,19 @@ describe("ChatPageLayout", () => {
         await closeOpenTab(tabsOf(["a", "b", "c"], "b"), "b");
 
         expect(post).toHaveBeenCalledWith("/chats/b/close", {}, expect.anything());
-        expect(visit).toHaveBeenCalledWith("/chats/a");
+        expect(visit).toHaveBeenCalledWith("/chats/a", {});
     });
 
     it("opens the chat to the right when the first tab closes", async () => {
         await closeOpenTab(tabsOf(["a", "b"], "a"), "a");
 
-        expect(visit).toHaveBeenCalledWith("/chats/b");
+        expect(visit).toHaveBeenCalledWith("/chats/b", {});
     });
 
     it("opens the chats page when the last tab closes", async () => {
         await closeOpenTab(tabsOf(["a"], "a"), "a");
 
-        expect(visit).toHaveBeenCalledWith("/chats");
+        expect(visit).toHaveBeenCalledWith("/chats", {});
     });
 
     it("stays on the chat when another tab closes", async () => {
