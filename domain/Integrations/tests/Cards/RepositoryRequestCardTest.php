@@ -74,6 +74,22 @@ final class RepositoryRequestCardTest extends EngineTestCase
             ]]));
     }
 
+    public function test_the_title_stays_while_one_repository_waits_beside_one_that_was_allowed(): void
+    {
+        $chatId = $this->chatOf($this->ada);
+
+        $this->requestAsAgent($chatId, 'acme/shop');
+        $this->requestAsAgent($chatId, 'acme/tools');
+
+        $this->listIn($chatId, 'acme/shop');
+
+        $this->chatFor($this->ada, $chatId, static fn (AssertableInertia $page) => $page
+            ->where(self::CARD.'.title', __('integrations.repository_request.title'))
+            ->where(self::CARD.'.badge.label', __('chat.card_value.waits_for_you'))
+            ->where(self::CARD.'.decision.repositories.0.repository', 'acme/tools')
+            ->where(self::CARD.'.decision.decided.0.decision', RepositoryAnswer::OneChat->label()));
+    }
+
     public function test_another_reader_of_the_chat_sees_for_whom_it_waits_and_no_answers(): void
     {
         $chatId = $this->chatOf($this->bob, $this->ada);

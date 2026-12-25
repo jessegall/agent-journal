@@ -65,7 +65,7 @@ final class RepositoryRequestCardData extends RecordCardData
             $repositoryRequest->is_for_others => __('integrations.repository_request.asked', [
                 'name' => $names->nameOf($repositoryRequest->actor_id),
             ]),
-            $repositoryRequest->holdsAllowed() => __('integrations.repository_request.title_allowed'),
+            ! $isWaiting && $repositoryRequest->holdsAllowed() => __('integrations.repository_request.title_allowed'),
             default => __('integrations.repository_request.title'),
         };
 
