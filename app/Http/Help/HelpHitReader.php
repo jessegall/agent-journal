@@ -98,14 +98,12 @@ final readonly class HelpHitReader
      */
     private static function fragmentOf(HelpFind $find): string
     {
-        if ($find->section->number === 0) {
-            return '';
-        }
-
         $isHeading = static fn (OutlineEntryData $entry): bool => $entry->level === self::HEADING_LEVEL;
         $headings = array_values(array_filter(SafeMarkdown::outlineOf($find->page->text), $isHeading));
 
-        return "#{$headings[$find->section->number - 1]->anchor}";
+        return Option::fromValue($headings[$find->section->number - 1] ?? null)
+            ->map(static fn (OutlineEntryData $heading): string => "#{$heading->anchor}")
+            ->getOrElse('');
     }
 
     /**

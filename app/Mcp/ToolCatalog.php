@@ -8,7 +8,9 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\JournalClass;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Mcp\Contracts\ToolGroupSource;
 use Illuminate\Container\Attributes\Scoped;
 use Laravel\Mcp\Server\Tool;
@@ -116,7 +118,7 @@ final class ToolCatalog
     /**
      * The tools that belong to the owner, under its key and title; none for an owner without a tool.
      *
-     * @param  string  $owner
+     * @param  class-string<Domain>|JournalClass::ENGINE  $owner
      * @param  string  $key
      * @param  string  $title
      * @return Option<ToolGroup>
@@ -128,6 +130,10 @@ final class ToolCatalog
          */
         $tools = $this->journal->tools()->ownedBy([$owner])->make();
 
-        return Option::fromValue($tools)->map(static fn (array $found): ToolGroup => ToolGroup::of($key, $title, $found));
+        if ($tools === []) {
+            return new None();
+        }
+
+        return new Some(ToolGroup::of($key, $title, $tools));
     }
 }

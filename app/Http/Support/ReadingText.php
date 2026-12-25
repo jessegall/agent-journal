@@ -66,7 +66,7 @@ final readonly class ReadingText
      */
     public static function of(string $markdown, Closure $addressOf): self
     {
-        $nodes = [...SafeMarkdown::documentOf($markdown, $addressOf)->children()];
+        $nodes = iterator_to_array(SafeMarkdown::documentOf($markdown, $addressOf)->children(), false);
         $title = self::titleIn($nodes);
         $body = $title->isDefined() ? array_slice($nodes, 1) : $nodes;
         $summary = self::summaryIn($body);

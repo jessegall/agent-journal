@@ -137,11 +137,11 @@ final class HelpLibrary
             ->implementing(HelpSource::class)
             ->gather(static fn (HelpSource $source): array => $source->folders());
 
-        return [
+        return array_values([
             ...array_map(self::folderOfJournal(...), $this->files->directories(base_path(self::FOLDER))),
             ...array_map(self::folderOfDomain(...), $this->journal->domains()->make()),
             ...$sources,
-        ];
+        ]);
     }
 
     /**
