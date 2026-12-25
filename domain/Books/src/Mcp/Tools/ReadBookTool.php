@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Books\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\CommandTool;
 use Domain\Books\Commands\ReadBook\ReadBookCommand;
+use Domain\Books\Models\Book;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -16,6 +19,7 @@ use Override;
  */
 #[Name('books_read')]
 #[Description('books.mcp.tools.books_read.description')]
+#[Policy(Book::class, Authorize::Read)]
 final class ReadBookTool extends CommandTool
 {
     protected string $command = ReadBookCommand::class;

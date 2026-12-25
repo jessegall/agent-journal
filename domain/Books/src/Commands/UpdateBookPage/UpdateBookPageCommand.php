@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Books\Commands\UpdateBookPage;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
-use App\Engine\Bus\Enums\PageAccess;
 use Domain\Books\Commands\BookCommand;
 use Domain\Books\Data\UpdateBookPageData;
 use Domain\Books\Models\BookPage;
@@ -19,7 +20,8 @@ use Domain\Books\Resources\BookPageResource;
  *
  * @extends BookCommand<BookPageResource>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand]
+#[Policy(BookPage::class, Authorize::Update)]
 final readonly class UpdateBookPageCommand extends BookCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;
