@@ -80,6 +80,7 @@ trait RunsPluginChecks
         $projects = $this->createStub(ProjectsApi::class);
 
         $projects->method('findMany')->willReturnCallback($this->foundAs(...));
+        $projects->method('exists')->willReturn(true);
         $projects->method('findFirst')->willReturn(new None());
         $projects->method('findById')->willReturn(new None());
 

@@ -8,7 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
-use Domain\Plugins\Http\Requests\ProjectPluginRequest;
+use Domain\Plugins\Http\Requests\PluginRequest;
 use Domain\Plugins\Models\Plugin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
@@ -24,9 +24,9 @@ final readonly class RefreshDashboardController
     /**
      * Stays on the page, which shows that it is busy.
      */
-    public function __invoke(ProjectPluginRequest $request): RedirectResponse
+    public function __invoke(PluginRequest $request): RedirectResponse
     {
-        $choice = $request->record();
+        $choice = $request->plugin()->projectPlugins()->forProject($request->chosenProjectId())->firstOrFail();
 
         $this->commands->dispatch(new MakeDashboardCommand($choice->plugin_id, $choice->id));
 

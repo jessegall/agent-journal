@@ -75,7 +75,10 @@ final class OutsiderPlacesTest extends EngineTestCase
      */
     private function inboxIdBetween(Actor $actor, Actor $other): string
     {
-        return $this->app->make(SharedInboxResolver::class)->inboxIdBetween($actor, $other);
+        return $this->asActor(
+            $actor,
+            fn (): string => $this->app->make(SharedInboxResolver::class)->inboxIdOf($other->actorId()),
+        );
     }
 
     /**

@@ -137,10 +137,10 @@ trait RecordsNativeChildren
     {
         $agent = Agent::query()->with('parent')->findOrFail($child->id);
         $actors = $this->app->make(ActorResolver::class);
-        $inboxId = $this->domain(InboxesApi::class)->sharedBy(
+        $inboxId = $this->domain(InboxesApi::class)->openDirect(
             $actors->actorOf($agent->actor_id),
             $actors->actorOf($agent->parent->actor_id),
-        );
+        )->id;
 
         return $this->dispatch(
             new OpenObservedRunCommand($agent->actor_id, $hostRunId, $inboxId, $agent->native_key->get()),

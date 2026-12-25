@@ -119,7 +119,7 @@ final class ClosingWordsState extends ActorState
             $hasJustAnswered = $this->questions->onlyCloseReply($words, $subject, $origin);
 
             if (! $hasJustAnswered && $this->isFirstRepeat($chat, $words)) {
-                $this->repeatedWords = new Some($words);
+                $this->repeatedWords = new Some(trim($words));
 
                 yield StateResponse::deny(__('terminals.closing_repeats', ['words' => self::NOTHING_NEW]));
 
@@ -220,11 +220,18 @@ final class ClosingWordsState extends ActorState
     {
         $kept = array_filter(
             $texts,
-            fn (string $text): bool => $this->repeatedWords->select(trim($text))->isEmpty()
-                && ! $this->isNothingNew($chat, $text),
+            fn (string $text): bool => ! $this->isRepeated($text) && ! $this->isNothingNew($chat, $text),
         );
 
         return array_values($kept);
+    }
+
+    /**
+     * Whether these are the words that were sent back, as they only repeated what stands in the chat.
+     */
+    private function isRepeated(string $words): bool
+    {
+        return $this->repeatedWords->select(trim($words))->isDefined();
     }
 
     /**
@@ -250,8 +257,8 @@ final class ClosingWordsState extends ActorState
 
     /**
      * The words of a refused stop that stand in no message yet, as a refusal of another state ends the walk before this
-     * one gets the stop; none when they are among the texts or the words the agent closes with now, or only closed an
-     * answer.
+     * one gets the stop; none when they are among the texts or the words the agent closes with now, only closed an answer,
+     * or were sent back as a repeat.
      *
      * @param  TerminalChat  $chat
      * @param  list<string>  $texts
@@ -259,7 +266,9 @@ final class ClosingWordsState extends ActorState
      */
     private function lostWordsOf(TerminalChat $chat, array $texts): Option
     {
-        $refused = $this->refusedWords()->filterNot($this->isClosingReply(...));
+        $refused = $this->refusedWords()
+            ->filterNot($this->isClosingReply(...))
+            ->filterNot($this->isRepeated(...));
 
         if ($refused->isEmpty()) {
             return $refused;

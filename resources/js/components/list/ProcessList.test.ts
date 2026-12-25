@@ -23,7 +23,7 @@ function itemOf(changes: Partial<ProcessItemData>): ProcessItemData {
         id: "a",
         name: "tests",
         facts: "Test · #4 · Ada",
-        state: { words: "Queued · 2nd", tone: "waiting", runningSince: null, elapsedMs: null },
+        state: { words: "Queued · 2nd", tone: "waiting", runningSince: null, elapsedMs: null, progress: null },
         hasEnded: false,
         href: "/settings/processes/a",
         stop: null,
@@ -43,14 +43,29 @@ describe("ProcessList", () => {
 
         const list = listOf({
             items: [
-                itemOf({ id: "a", state: { words: "Running · :time", tone: "busy", runningSince, elapsedMs: null } }),
+                itemOf({
+                    id: "a",
+                    state: { words: "Running · :time", tone: "busy", runningSince, elapsedMs: null, progress: null },
+                }),
                 itemOf({
                     id: "b",
-                    state: { words: "Queued · 2nd", tone: "waiting", runningSince: null, elapsedMs: null },
+                    state: {
+                        words: "Queued · 2nd",
+                        tone: "waiting",
+                        runningSince: null,
+                        elapsedMs: null,
+                        progress: null,
+                    },
                 }),
                 itemOf({
                     id: "c",
-                    state: { words: "Passed · :time", tone: "good", runningSince: null, elapsedMs: 2 * MINUTE },
+                    state: {
+                        words: "Passed · :time",
+                        tone: "good",
+                        runningSince: null,
+                        elapsedMs: 2 * MINUTE,
+                        progress: null,
+                    },
                 }),
             ],
         });
