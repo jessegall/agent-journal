@@ -346,7 +346,7 @@ final class DriverRun extends RootModel
             // What a native child reports is about its own context, never about that of the agent.
             if ($nativeSubagentKey->isEmpty()) {
                 $this->context_percent = $this->contextPercentAfter($call);
-                $this->context_window = $call->reportedWindow()->orElse($this->context_window);
+                $this->context_window = $this->contextWindowAfter($call);
                 $this->working_folder = $this->working_folder->orElse($this->reportedFolderOf($call));
             }
 
@@ -1274,6 +1274,22 @@ final class DriverRun extends RootModel
         }
 
         return $call->contextPercent()->orElse($this->context_percent);
+    }
+
+    /**
+     * At how many tokens the context is full once the call came in: what the call says, and none for a call that tells how
+     * full it is without a size, as of a terminal whose user leaves that to the driver again.
+     *
+     * @param  HookCall  $call
+     * @return Option<int>
+     */
+    private function contextWindowAfter(HookCall $call): Option
+    {
+        if ($call->contextPercent()->isDefined()) {
+            return $call->reportedWindow();
+        }
+
+        return $call->reportedWindow()->orElse($this->context_window);
     }
 
     /**

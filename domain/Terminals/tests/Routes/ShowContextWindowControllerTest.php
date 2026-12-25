@@ -41,6 +41,23 @@ final class ShowContextWindowControllerTest extends EngineTestCase
         $this->assertSame('600000', $this->sizeOf($token));
     }
 
+    public function test_a_parent_whose_user_leaves_the_size_to_the_driver_again_gives_its_old_one_no_more(): void
+    {
+        $parent = $this->startedParent();
+
+        [, $token] = $this->subagentOf($parent, new ClaudeAccountProvider(), 'haiku');
+
+        $this->work($parent, 1_000_000);
+
+        $call = new HookCall('PostToolUse', ['journal_context_percent' => 40], ToolType::Other);
+
+        $this->dispatch(new RecordHookCallCommand($parent->driverRun->id, $call, HookResponse::neutral()));
+
+        $setting = $this->app->make(Settings::class)->numberOf(CompactionWindowReader::TOKENS);
+
+        $this->assertSame((string) $setting, $this->sizeOf($token));
+    }
+
     public function test_a_size_the_user_chose_for_the_subagent_stays(): void
     {
         $parent = $this->startedParent();

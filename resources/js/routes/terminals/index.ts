@@ -230,6 +230,37 @@ login.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
+* @see \Domain\Terminals\Http\Controllers\ShowContextWindowController::__invoke
+* @route '/terminal/sessions/context-window'
+*/
+export const context_window = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: context_window.url(options),
+    method: 'post',
+})
+
+context_window.definition = {
+    methods: ["post"],
+    url: '/terminal/sessions/context-window',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowContextWindowController::__invoke
+* @route '/terminal/sessions/context-window'
+*/
+context_window.url = (options?: RouteQueryOptions) => {
+    return context_window.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Terminals\Http\Controllers\ShowContextWindowController::__invoke
+* @route '/terminal/sessions/context-window'
+*/
+context_window.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: context_window.url(options),
+    method: 'post',
+})
+
+/**
 * @see \Domain\Terminals\Http\Controllers\SignTerminalChatController::__invoke
 * @route '/terminal/sessions/sign'
 */
@@ -301,6 +332,7 @@ const terminals = {
     subagents: Object.assign(subagents, subagents),
     commands: Object.assign(commands, commands),
     login: Object.assign(login, login),
+    context_window: Object.assign(context_window, context_window),
     sign: Object.assign(sign, sign),
     run: Object.assign(run, run),
     end: Object.assign(end, end),
