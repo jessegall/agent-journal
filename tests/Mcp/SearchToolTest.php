@@ -13,6 +13,7 @@ use App\Engine\Search\Search;
 use App\Engine\Search\SearchHit;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\SearchTool;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
@@ -26,6 +27,7 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(SearchTool::class)]
 final class SearchToolTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsNotifications;
 
     public function test_the_hits_name_their_records(): void
@@ -51,7 +53,9 @@ final class SearchToolTest extends EngineTestCase
                 ->assertSee(trans_choice('core.mcp.tools.search.found_elsewhere', 1));
 
             JournalServer::tool(SearchTool::class, ['words' => 'Rust plan', 'whose' => 'all'])->assertSee('Rust plan');
-            JournalServer::tool(SearchTool::class, ['words' => 'Nowhere'])->assertSee('[]');
+            JournalServer::tool(SearchTool::class, ['words' => 'Nowhere'])
+                ->assertHasNoErrors()
+                ->assertDontSee('whose');
         });
     }
 
