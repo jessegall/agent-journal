@@ -26,7 +26,7 @@ use Generator;
 final class MemoryMarksState extends ActorState
 {
     /**
-     * The highest context mark the agent passed since its last compaction; 0 before the first.
+     * The highest context mark the agent passed since its session began or was compacted; 0 before the first.
      */
     public int $highestPercentPassed = 0;
 
@@ -38,17 +38,15 @@ final class MemoryMarksState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Starts counting the marks again after a compaction.
+     * Starts counting the marks again: a new session holds nothing yet, and one after a compaction little. One that is
+     * resumed comes in as a hook of its own, and keeps the marks it passed.
      *
-     * @param  HookCall  $call
      * @return list<never>
      */
     #[Hook(HookType::SessionStarted)]
-    public function onSessionStarted(HookCall $call): array
+    public function onSessionStarted(): array
     {
-        if ($call->isAfterCompaction()) {
-            $this->highestPercentPassed = 0;
-        }
+        $this->highestPercentPassed = 0;
 
         return [];
     }
