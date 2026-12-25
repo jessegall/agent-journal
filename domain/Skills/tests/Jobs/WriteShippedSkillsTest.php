@@ -6,8 +6,8 @@ namespace Domain\Skills\Tests\Jobs;
 
 use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
-use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Contracts\PublishedFileReader;
+use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Updates\Events\UpdateChanged;
 use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
