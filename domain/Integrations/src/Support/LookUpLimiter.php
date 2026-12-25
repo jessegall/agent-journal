@@ -12,8 +12,8 @@ use Illuminate\Cache\CacheManager;
 use Illuminate\Cache\RateLimiter;
 
 /**
- * Lets a user look up one repository at a time while a page waits for it, and only so many in a minute, so a slow server
- * never holds more than one request of the journal for them.
+ * Lets a user look up one repository at a time while a page waits for it, and only so many in a minute, so a slow
+ * server never holds more than one request of the journal for them.
  */
 final readonly class LookUpLimiter
 {

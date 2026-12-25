@@ -35,7 +35,8 @@ interface PrivateHttpClient
     public function toPublicUrl(string $url, ResponseSizeLimit $limit, int $seconds): PendingRequest;
 
     /**
-     * The same request to a server that may have a port of its own, such as the one with the Git repositories of a user.
+     * The same request to a server that may have a port of its own, such as the one with the Git repositories of a
+     * user.
      *
      * @param  string  $url
      * @param  ResponseSizeLimit  $limit  the most bytes the answer may have

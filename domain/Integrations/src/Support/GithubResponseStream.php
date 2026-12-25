@@ -131,8 +131,8 @@ final readonly class GithubResponseStream
     }
 
     /**
-     * Sends the pieces on, until the caller is gone. A response over the limit, or one its server broke off, ends there,
-     * which the caller takes for a broken one.
+     * Sends the pieces on, until the caller is gone. A response over the limit, or one its server broke off, ends
+     * there, which the caller takes for a broken one.
      *
      * @param  Generator<int, string>  $pieces
      * @param  Option<TransferSlot>  $slot

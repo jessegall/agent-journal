@@ -23,8 +23,8 @@ use SensitiveParameter;
 use Symfony\Component\HttpFoundation;
 
 /**
- * Sends a request of Git in an agent's container on to the server of the repository with the login of a connected account,
- * and gives back the answer without anything of the login.
+ * Sends a request of Git in an agent's container on to the server of the repository with the login of a connected
+ * account, and gives back the answer without anything of the login.
  */
 final readonly class GitHttpRelay
 {
@@ -40,8 +40,8 @@ final readonly class GitHttpRelay
     ) {}
 
     /**
-     * The response of the repository's server to the request of Git, with the login, or as anyone without one. Git is sent
-     * back while its agent, or all of them together, have as many transfers as they may.
+     * The response of the repository's server to the request of Git, with the login, or as anyone without one. Git is
+     * sent back while its agent, or all of them together, have as many transfers as they may.
      *
      * @param  RelayGitRequest  $request
      * @param  GitService  $service
@@ -107,9 +107,9 @@ final readonly class GitHttpRelay
             return new HttpFoundation\Response(status: HttpFoundation\Response::HTTP_NOT_FOUND);
         }
 
-        $isAnswered = $exchange->isAnsweredWith($transfer->contentType());
+        $isRequested = $exchange->fitsType($transfer->contentType());
 
-        if ($transfer->status() === HttpFoundation\Response::HTTP_OK && $isAnswered) {
+        if ($transfer->status() === HttpFoundation\Response::HTTP_OK && $isRequested) {
             return $this->stream->passOnTransfer($transfer, $slot);
         }
 
@@ -186,12 +186,14 @@ final readonly class GitHttpRelay
     }
 
     /**
-     * The status Git gets when the server refuses: a request for a login, one for another address and a page of a website
-     * become a repository not found, so Git requests no password and follows nothing.
+     * The status Git gets when the server refuses: a request for a login, one for another address and a page of a
+     * website become a repository not found, so Git requests no password and follows nothing.
      */
     private static function refusalStatusOf(int $status): int
     {
-        if ($status < HttpFoundation\Response::HTTP_BAD_REQUEST || $status === HttpFoundation\Response::HTTP_UNAUTHORIZED) {
+        $isLogin = $status === HttpFoundation\Response::HTTP_UNAUTHORIZED;
+
+        if ($status < HttpFoundation\Response::HTTP_BAD_REQUEST || $isLogin) {
             return HttpFoundation\Response::HTTP_NOT_FOUND;
         }
 

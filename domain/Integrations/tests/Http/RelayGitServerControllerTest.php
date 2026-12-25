@@ -67,7 +67,8 @@ final class RelayGitServerControllerTest extends EngineTestCase
         $this->user = $this->actor();
         $this->agent = $this->agentActor();
         $this->account = $this->accountOnServer($this->user);
-        $this->chatId = $this->domain(InboxesApi::class)->createFor($this->user, 'Work', [$this->user, $this->agent])->id;
+        $chat = $this->domain(InboxesApi::class)->createFor($this->user, 'Work', [$this->user, $this->agent]);
+        $this->chatId = $chat->id;
 
         $this->setIn(ChatAccountAccess::Chosen);
         $this->list(self::WRITABLE);

@@ -350,7 +350,8 @@ final class IntegrationAccount extends RootModel implements
     // ----------[ Mutations ]----------
 
     /**
-     * Puts the sealed copy of a new key in the place of the one it held, and gives back the reference it no longer uses.
+     * Puts the sealed copy of a new key in the place of the one it held, and gives back the reference it no longer
+     * uses.
      */
     public function takeKeyOf(SealedGitServer $sealed): string
     {
@@ -1370,8 +1371,8 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * The service the account is of: its Git server, the one its owner described with it, or else the one that ships with
-     * the journal.
+     * The service the account is of: its Git server, the one its owner described with it, or else the one that ships
+     * with the journal.
      */
     private function connectedService(): ConnectedService
     {

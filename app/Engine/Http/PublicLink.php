@@ -65,8 +65,8 @@ final readonly class PublicLink
     }
 
     /**
-     * The link to a server that may have a port of its own, with its address; refused when it is not https, holds a login,
-     * or leads to any address that is not public.
+     * The link to a server that may have a port of its own, with its address; refused when it is not https, holds a
+     * login, or leads to any address that is not public.
      *
      * @param  string  $url
      * @param  Contracts\DnsHostResolver  $hosts

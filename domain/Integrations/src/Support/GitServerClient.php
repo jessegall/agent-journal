@@ -112,7 +112,9 @@ final readonly class GitServerClient
             return GitServerReply::LoginRefused;
         }
 
-        if ($transfer->status() === HttpFoundation\Response::HTTP_OK && $transfer->contentType() === $service->listType()) {
+        $isList = $transfer->contentType() === $service->listType();
+
+        if ($transfer->status() === HttpFoundation\Response::HTTP_OK && $isList) {
             return GitServerReply::Open;
         }
 

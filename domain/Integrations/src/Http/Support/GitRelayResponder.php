@@ -25,8 +25,8 @@ use Illuminate\Contracts\Cache\Repository;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Lets Git in an agent's container reach GitHub and other Git servers through the journal, with the accounts its chat opens the repository to.
- * The login is added here, so the container never holds it.
+ * Lets Git in an agent's container reach GitHub and other Git servers through the journal, with the accounts its chat
+ * opens the repository to. The login is added here, so the container never holds it.
  */
 final readonly class GitRelayResponder
 {
@@ -46,8 +46,9 @@ final readonly class GitRelayResponder
     ) {}
 
     /**
-     * Relays Git's discovery request to the server with the first account that reaches the repository, or as anyone when it
-     * is public, and keeps that account for the fetch or push that follows. When the server refuses them all, Git gets why.
+     * Relays Git's discovery request to the server with the first account that reaches the repository, or as anyone
+     * when it is public, and keeps that account for the fetch or push that follows. When the server refuses them all,
+     * Git gets why.
      */
     public function discover(RelayGitRequest $request): Response
     {
@@ -97,8 +98,8 @@ final readonly class GitRelayResponder
     }
 
     /**
-     * The server's response to the first account it does not refuse, which is kept for what follows; none when it refuses
-     * them all.
+     * The server's response to the first account it does not refuse, which is kept for what follows; none when it
+     * refuses them all.
      *
      * @param  GitAccountChoice  $accounts
      * @param  RelayGitRequest  $request

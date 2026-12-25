@@ -20,8 +20,6 @@ return [
     'action_refused.argument' => 'Read what the action takes with integration_actions_read.',
     'action_refused.unavailable' => 'Look for it with integration_actions_index.',
 
-    // ----------[ Git Relay ]----------
-
     // ----------[ Github Api ]----------
 
     'github_api.held_back' => 'A message from another chat reached this turn, and somebody in that chat may not use this GitHub account. It works again in your next turn, or once your user turns the account on in that chat too.',

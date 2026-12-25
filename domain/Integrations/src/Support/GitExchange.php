@@ -12,7 +12,7 @@ use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 
 /**
- * What Git asks of the server of its repository: the list of branches, or an exchange of packs.
+ * What Git requests from the server of its repository: the list of branches, or an exchange of packs.
  */
 final readonly class GitExchange
 {
@@ -41,9 +41,9 @@ final readonly class GitExchange
     }
 
     /**
-     * Whether the response holds what Git asked for: a list of branches says so in its type, unlike a page of a website.
+     * Whether a response of the type is what Git requested: a list of branches has a type of its own.
      */
-    public function isAnsweredWith(string $contentType): bool
+    public function fitsType(string $contentType): bool
     {
         return ! $this->request->isDiscovery() || $contentType === $this->service->listType();
     }

@@ -422,7 +422,9 @@ final class RelayGitControllerTest extends EngineTestCase
             repository: 'private.git',
         )->assertNotFound();
 
-        $this->assertSame(__('integrations.account_refused.not_chosen', ['service' => 'GitHub'])."\n", $refusal->getContent());
+        $line = __('integrations.account_refused.not_chosen', ['service' => 'GitHub']);
+
+        $this->assertSame("{$line}\n", $refusal->getContent());
         $this->assertSame([''], $this->tokensGithubGot());
     }
 

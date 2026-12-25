@@ -51,12 +51,13 @@ class RelayGitRequest extends GitRequest
     }
 
     /**
-     * The repository the request is for; not found for an address that names none, and for one of GitHub on the route of
-     * the other servers.
+     * The repository the request is for; not found for an address that names none, and for one of GitHub on the route
+     * of the other servers.
      */
     public function address(): RepositoryAddress
     {
-        $address = RepositoryAddress::on($this->gitHost(), $this->repositoryPath())->getOrCall(static fn (): never => abort(404));
+        $address = RepositoryAddress::on($this->gitHost(), $this->repositoryPath())
+            ->getOrCall(static fn (): never => abort(404));
 
         abort_if($address->isAtGithub() && $this->isForServer(), 404);
 

@@ -210,7 +210,9 @@ final class ProcessScriptTest extends EngineTestCase
         $servers = ['git.example.com:3000 gitlab.com', 'gitlab.com', ''];
 
         File::ensureDirectoryExists("{$folder}/turn-1");
-        File::put("{$folder}/turn-1/argv.json", json_encode(['sh', '-c', 'cat "$HOME/.gitconfig"'], JSON_THROW_ON_ERROR));
+        $command = json_encode(['sh', '-c', 'cat "$HOME/.gitconfig"'], JSON_THROW_ON_ERROR);
+
+        File::put("{$folder}/turn-1/argv.json", $command);
         File::put("{$folder}/.gitconfig", "[user]\n\tname = Ada\n");
         File::put("{$folder}/bin/journal-trust-folder", "#!/bin/sh\n");
         File::chmod("{$folder}/bin/journal-trust-folder", 0755);

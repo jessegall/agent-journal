@@ -39,8 +39,8 @@ final readonly class GitAccountReader
     ) {}
 
     /**
-     * Whether the journal relays Git of the caller to the server of the repository: GitHub, and a server the chats of its
-     * turn may know of.
+     * Whether the journal relays Git of the caller to the server of the repository: GitHub, and a server the chats of
+     * its turn may know of.
      */
     public function serves(ContainerCaller $caller, RepositoryAddress $address): bool
     {

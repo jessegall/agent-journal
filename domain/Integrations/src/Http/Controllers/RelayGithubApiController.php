@@ -36,8 +36,8 @@ final readonly class RelayGithubApiController
     ) {}
 
     /**
-     * GitHub's response, or why the request is not passed on. It holds a slot among the transfers of the agent, as a file
-     * of a release takes as long as one of Git.
+     * GitHub's response, or why the request is not passed on. It holds a slot among the transfers of the agent, as a
+     * file of a release takes as long as one of Git.
      */
     public function __invoke(RelayGithubApiRequest $request): Response
     {

@@ -8,7 +8,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Keeps the server of an account of a Git server, of which a user may have several. Every account there is stays as it is.
+ * Keeps the server of an account of a Git server, of which a user may have several. Every account there is stays as it
+ * is.
  */
 return new class extends Migration
 {
