@@ -7,11 +7,8 @@ namespace Domain\Tasks\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Records\RecordTypeRegistry;
-use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Contracts\ProjectFinder;
 use Domain\Projects\Contracts\ProjectRecords;
-use Domain\Projects\Contracts\ProjectsApi;
-use Domain\Projects\Models\Project;
 use Domain\Tasks\Exceptions\TaskRefused;
 
 /**
@@ -19,7 +16,7 @@ use Domain\Tasks\Exceptions\TaskRefused;
  */
 final readonly class TaskProjects
 {
-    public function __construct(private RecordTypeRegistry $types, private ProjectsApi $projects) {}
+    public function __construct(private ProjectFinder $projects) {}
 
     /**
      * The id of the project of the name, or of the one that holds its folder; none for the choice of no project.
@@ -33,9 +30,6 @@ final readonly class TaskProjects
             return new None();
         }
 
-        $projectId = $this->projects->findById($this->types->idOf(Project::class, $name))
-            ->map(static fn (ProjectContract $project): string => $project->joinedProjectId->getOrElse($project->id));
-
-        return new Some($projectId->getOrThrow(TaskRefused::projectGone()));
+        return new Some($this->projects->idNamed($name)->getOrThrow(TaskRefused::projectGone()));
     }
 }
