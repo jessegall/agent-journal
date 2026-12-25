@@ -1055,7 +1055,8 @@ abstract class ListPageLayout extends PageObject implements Screen
         $forms = $this->draftedForms();
         $actions = $this->actions();
         $menuGroups = $this->menuGroupsOf($actions);
-        $pageMenu = PageMenu::from($menuGroups, $forms, $this->listHref());
+        // The page gives its menu the forms of the frame, so they are sent once.
+        $pageMenu = PageMenu::from($menuGroups, [], $this->listHref());
 
         return ListFrameData::builder()
             ->title($this->title())

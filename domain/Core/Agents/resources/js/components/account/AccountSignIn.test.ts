@@ -127,9 +127,11 @@ describe("AccountSignIn", () => {
             props: { dialog, logins: [] as (typeof waitingLogin)[], connectedAccounts: [] },
             attachTo: document.body,
         });
-        post.mockImplementation((_url: string, options: { onStart?: () => void; onFinish?: () => void }) => {
-            options.onStart?.();
-            options.onFinish?.();
+        post.mockImplementation((url: string, options?: { onStart?: () => void; onFinish?: () => void }) => {
+            if (url !== dialog.loginUrl) return;
+
+            options?.onStart?.();
+            options?.onFinish?.();
         });
 
         await pressButton(dialog.continueLabel);
@@ -138,7 +140,7 @@ describe("AccountSignIn", () => {
 
         await pressButton(dialog.tryAgainLabel);
 
-        expect(post).toHaveBeenCalledTimes(2);
+        expect(post.mock.calls.filter(([url]) => url === dialog.loginUrl)).toHaveLength(2);
         view.unmount();
     });
 

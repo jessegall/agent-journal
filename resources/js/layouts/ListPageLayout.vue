@@ -17,6 +17,7 @@ import type {
     ListResultsData,
     PageActionData,
 } from "@/generated/types/core";
+import { listPageMenu } from "@shared/listPageMenu";
 import { provideActionScope } from "@shared/usePageActions";
 import { useMenuTarget } from "@shared/useContextMenu";
 import { addressOf, usePageVisit, usePageVisitAddress } from "@shared/usePageVisit";
@@ -74,7 +75,7 @@ const visitAddress = usePageVisitAddress();
 const pageTarget = useMenuTarget(() => ({
     key: "page",
     subject: props.frame.menu?.subject ?? "",
-    menu: props.frame.menu,
+    menu: listPageMenu(props.frame),
 }));
 
 // ----------[ Computed ]----------
