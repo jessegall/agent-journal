@@ -17,7 +17,7 @@ enum ChatAccountAccess: string
     case Off = 'off';
     case Chosen = 'chosen';
     case All = 'all';
-    case AsksFirst = 'asks_first';
+    case NeedsApproval = 'needs_approval';
     case AtOnce = 'at_once';
 
     /**
@@ -37,6 +37,6 @@ enum ChatAccountAccess: string
      */
     public static function forActions(): array
     {
-        return [self::Off, self::AsksFirst, self::AtOnce];
+        return [self::Off, self::NeedsApproval, self::AtOnce];
     }
 }

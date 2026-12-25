@@ -29,8 +29,8 @@ final readonly class ProfileActionLimit implements ActionLimit
         $access = $this->profiles->accessOf($actorId);
         $reading = $access->grantsOfEach(ReadActionsGrant::KEY);
 
-        foreach ($access->grantsOfEach(ActionApprovalGrant::KEY) as $place => $asking) {
-            $kept = array_filter($offers, self::isNamed(?, [...$asking, ...$reading[$place]]));
+        foreach ($access->grantsOfEach(ActionApprovalGrant::KEY) as $position => $asking) {
+            $kept = array_filter($offers, self::isNamed(?, [...$asking, ...$reading[$position]]));
             $offers = array_values(array_map(self::asNamed(?, $asking), $kept));
         }
 
@@ -52,7 +52,7 @@ final readonly class ProfileActionLimit implements ActionLimit
     }
 
     /**
-     * The action, which waits for approval when its name is among those that ask first.
+     * The action, which waits for approval when its name is among those that need approval.
      *
      * @param  OfferedAction  $offer
      * @param  list<string>  $asking

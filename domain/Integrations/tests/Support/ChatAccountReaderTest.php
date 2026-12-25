@@ -69,14 +69,14 @@ final class ChatAccountReaderTest extends EngineTestCase
     public function test_a_turn_gets_the_least_of_its_chats_and_nothing_without_one(): void
     {
         $wide = $this->chatOf($this->ada);
-        $narrow = $this->chatOf($this->ada);
+        $limited = $this->chatOf($this->ada);
 
-        $this->set($narrow, ChatAccountAccess::Chosen);
+        $this->set($limited, ChatAccountAccess::Chosen);
 
         $reader = $this->app->make(ChatAccountReader::class);
 
         $this->assertSame(ChatAccountAccess::All, $reader->leastIn([$wide], $this->account));
-        $this->assertSame(ChatAccountAccess::Chosen, $reader->leastIn([$wide, $narrow], $this->account));
+        $this->assertSame(ChatAccountAccess::Chosen, $reader->leastIn([$wide, $limited], $this->account));
         $this->assertSame(ChatAccountAccess::Off, $reader->leastIn([], $this->account));
     }
 

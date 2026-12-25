@@ -44,11 +44,11 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
      */
     public static function read(string $text): Option
     {
-        if (preg_match(self::PATTERN, mb_strtolower(trim($text)), $parts) !== 1) {
+        if (preg_match(self::PATTERN, mb_strtolower(trim($text)), $matches) !== 1) {
             return new None();
         }
 
-        [, $host, $owner, $name] = $parts;
+        [, $host, $owner, $name] = $matches;
 
         if (array_intersect([$owner, $name], self::STEPS) !== []) {
             return new None();

@@ -186,7 +186,7 @@ final class DescribedService extends RootModel implements ConnectedService
     {
         $this->assertOwnedBy($actor);
 
-        ChatAccount::create($this->account, $inboxId, ChatAccountAccess::AsksFirst);
+        ChatAccount::create($this->account, $inboxId, ChatAccountAccess::NeedsApproval);
 
         $this->saveChange();
     }

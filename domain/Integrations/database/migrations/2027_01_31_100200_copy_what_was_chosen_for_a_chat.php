@@ -18,7 +18,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('integration_accounts', static function (Blueprint $table): void {
-            $table->string('new_chats')->default('asks_first');
+            $table->string('new_chats')->default('needs_approval');
         });
 
         DB::table('integration_accounts')->where('provider', 'github')->update(['new_chats' => 'all']);
@@ -33,7 +33,7 @@ return new class extends Migration
             if ($isInOneChat) {
                 DB::table('integration_accounts')->where('id', $service->account_id)->update(['new_chats' => 'off']);
 
-                $this->set($service->inbox_id, $service->account_id, 'asks_first');
+                $this->set($service->inbox_id, $service->account_id, 'needs_approval');
             }
 
             foreach (json_decode($service->allowed_chats, true) as $chatId) {

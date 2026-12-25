@@ -82,9 +82,7 @@ final readonly class ChatAccountReader
      */
     public function isClosedByChoice(array $chatIds, IntegrationAccount $account, RepositoryAddress $address): bool
     {
-        $set = ChatAccount::query()->forAccount($account->id)->forChats($chatIds)->get();
-
-        return $set->contains(
+        return ChatAccount::query()->forAccount($account->id)->forChats($chatIds)->get()->contains(
             fn (ChatAccount $choice): bool => ! $this->opens($choice->inbox_id, $choice->access, $address),
         );
     }
@@ -111,6 +109,7 @@ final readonly class ChatAccountReader
     public function leastIn(array $chatIds, IntegrationAccount $account): ChatAccountAccess
     {
         $found = array_map($this->accessIn(?, $account), $chatIds);
+
         $least = array_find($account->chatAccesses(), static fn (ChatAccountAccess $access): bool => in_array(
             $access,
             $found,
@@ -121,9 +120,9 @@ final readonly class ChatAccountReader
     }
 
     /**
-     * What an account nobody set in the chat is there. One of GitHub is on where nobody but its user and their own agents
-     * takes part, unless another one is on there by a choice. Any other is in the chats of its owner what the account says
-     * for them.
+     * What an account nobody set in the chat is there: one of GitHub is on where only its user and
+     * their agents take part and no other is on by a choice; any other is what the account says in the chats of its
+     * owner.
      */
     private function accessNobodySet(string $chatId, IntegrationAccount $account): ChatAccountAccess
     {
@@ -149,9 +148,9 @@ final readonly class ChatAccountReader
      */
     private function isAlone(string $chatId, IntegrationAccount $account): bool
     {
-        $ownIds = $this->users->idsUnder($account->owner_actor_id);
+        $teamIds = $this->users->idsUnder($account->owner_actor_id);
 
-        return $this->inboxes->exists(InboxFilters::all()->only($chatId)->withNobodyBut($ownIds));
+        return $this->inboxes->exists(InboxFilters::all()->only($chatId)->withNobodyBut($teamIds));
     }
 
     /**

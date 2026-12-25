@@ -62,14 +62,14 @@ final class ChatAccountTest extends EngineTestCase
         $this->assertEqualsCanonicalizing([
             [$first, $github, 'all'],
             [$second, $everywhere, 'at_once'],
-            [$first, $inOne, 'asks_first'],
+            [$first, $inOne, 'needs_approval'],
         ], ChatAccount::query()->get()->map(static fn (ChatAccount $set): array => [
             $set->inbox_id,
             $set->account_id,
             $set->access->value,
         ])->all());
 
-        $this->assertSame(['all', 'asks_first', 'off'], array_map(
+        $this->assertSame(['all', 'needs_approval', 'off'], array_map(
             static fn (string $id): string => IntegrationAccount::query()->findOrFail($id)->new_chats->value,
             [$github, $everywhere, $inOne],
         ));

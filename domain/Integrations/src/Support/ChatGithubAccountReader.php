@@ -45,6 +45,7 @@ final readonly class ChatGithubAccountReader
     public function chosenOf(ContainerCaller $caller): Option
     {
         $chats = $this->turns->chatsOfCaller($caller);
+
         $chosen = array_find(
             $this->accountsIn($chats),
             fn (IntegrationAccount $account): bool => array_any(

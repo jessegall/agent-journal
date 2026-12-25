@@ -178,7 +178,7 @@ final class IntegrationAccount extends RootModel implements
      */
     protected $attributes = [
         'status' => IntegrationAccountStatus::Waiting,
-        'new_chats' => ChatAccountAccess::AsksFirst,
+        'new_chats' => ChatAccountAccess::NeedsApproval,
     ];
 
     /**
@@ -507,7 +507,7 @@ final class IntegrationAccount extends RootModel implements
         ChatAccount::query()->forAccount($this->id)->whereNot('inbox_id', $inboxId)->delete();
 
         if (ChatAccount::query()->forAccount($this->id)->turnedOn()->doesntExist()) {
-            ChatAccount::create($this, $inboxId, ChatAccountAccess::AsksFirst);
+            ChatAccount::create($this, $inboxId, ChatAccountAccess::NeedsApproval);
         }
     }
 
@@ -516,7 +516,7 @@ final class IntegrationAccount extends RootModel implements
      */
     public function useInNewChats(): void
     {
-        $this->new_chats = ChatAccountAccess::AsksFirst;
+        $this->new_chats = ChatAccountAccess::NeedsApproval;
 
         $this->save();
     }
@@ -527,7 +527,7 @@ final class IntegrationAccount extends RootModel implements
     public function endOutrightUse(): void
     {
         ChatAccount::query()->forAccount($this->id)->setTo(ChatAccountAccess::AtOnce)->update([
-            'access' => ChatAccountAccess::AsksFirst,
+            'access' => ChatAccountAccess::NeedsApproval,
         ]);
     }
 

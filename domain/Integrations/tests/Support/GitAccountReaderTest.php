@@ -120,17 +120,17 @@ final class GitAccountReaderTest extends EngineTestCase
 
     public function test_a_turn_of_two_chats_gets_only_what_both_open(): void
     {
-        [$wide, $narrow] = [$this->chatOf($this->ada), $this->chatOf($this->ada)];
+        [$wide, $limited] = [$this->chatOf($this->ada), $this->chatOf($this->ada)];
 
-        $this->set($narrow, ChatAccountAccess::Chosen);
+        $this->set($limited, ChatAccountAccess::Chosen);
 
-        $this->assertUsed([], $this->choiceIn($wide, $narrow));
-        $this->assertUsed([], $this->choiceIn($narrow, $wide));
+        $this->assertUsed([], $this->choiceIn($wide, $limited));
+        $this->assertUsed([], $this->choiceIn($limited, $wide));
 
-        $this->list($narrow, 'acme/shop');
+        $this->list($limited, 'acme/shop');
 
-        $this->assertUsed([$this->accountId], $this->choiceIn($wide, $narrow));
-        $this->assertUsed([$this->accountId], $this->choiceIn($narrow, $wide));
+        $this->assertUsed([$this->accountId], $this->choiceIn($wide, $limited));
+        $this->assertUsed([$this->accountId], $this->choiceIn($limited, $wide));
     }
 
     public function test_an_agent_that_works_in_no_chat_gets_no_account(): void
