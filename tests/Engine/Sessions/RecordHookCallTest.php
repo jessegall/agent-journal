@@ -14,6 +14,7 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
@@ -309,6 +310,18 @@ final class RecordHookCallTest extends EngineTestCase
         $this->record($runId, 'UserPromptSubmit');
 
         $this->assertCount(1, DriverRun::query()->findOrFail($runId)->subjects());
+    }
+
+    public function test_a_terminal_the_journal_wakes_goes_on_with_what_the_turn_before_counted_for(): void
+    {
+        $runId = $this->startRun(DriverRunType::Terminal);
+
+        $this->record($runId, 'UserPromptSubmit');
+        $this->dispatch(new AddRunSubjectCommand($runId, 'another chat'));
+        $this->record($runId, 'Stop');
+        $this->record($runId, 'UserPromptSubmit', ['prompt' => JournalPrompt::of('A process ended.')]);
+
+        $this->assertCount(2, DriverRun::query()->findOrFail($runId)->subjects());
     }
 
     public function test_a_call_after_a_stop_that_went_through_opens_no_terminal_turn(): void

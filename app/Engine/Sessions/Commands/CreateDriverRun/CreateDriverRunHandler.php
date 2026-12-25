@@ -40,6 +40,7 @@ final readonly class CreateDriverRunHandler extends CommandHandler
             workingFolder: $command->workingFolder,
             driverImage: $command->driverImage,
             folderKey: $command->folderKey,
+            addedSubjects: array_values(array_diff(array_unique($command->addedSubjects), [$subject])),
         );
 
         return DriverRun::create($actor, WorkScope::openFor($actor, $subject), $data);

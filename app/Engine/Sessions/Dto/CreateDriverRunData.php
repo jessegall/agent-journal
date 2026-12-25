@@ -23,6 +23,7 @@ final class CreateDriverRunData extends JournalDto
      * @param  Option<string>  $workingFolder  the root of the project the driver works in, when it is known
      * @param  Option<DriverImageData>  $driverImage  the image the run's container runs on
      * @param  Option<string>  $folderKey  what the source of the working folder calls it
+     * @param  list<string>  $addedSubjects  what the turn counts for beside its subject, from its start
      */
     public function __construct(
         public readonly string $subject,
@@ -32,5 +33,6 @@ final class CreateDriverRunData extends JournalDto
         public readonly Option $workingFolder,
         public readonly Option $driverImage,
         public readonly Option $folderKey,
+        public readonly array $addedSubjects = [],
     ) {}
 }

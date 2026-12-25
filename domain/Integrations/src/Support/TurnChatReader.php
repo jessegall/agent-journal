@@ -4,15 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
-use App\Engine\Actors\Contracts\ActorResolver;
-use App\Engine\Domains\Ids;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\TurnChats;
 
@@ -24,26 +22,23 @@ final readonly class TurnChatReader
     public function __construct(
         private DriverRunStore $runs,
         private UserChats $chats,
-        private InboxesApi $inboxes,
-        private ActorResolver $actors,
+        private CurrentRun $current,
     ) {}
 
     /**
-     * The chats of the turn the agent is in; every chat it is in while it runs nothing, such as for a change its user
-     * allowed after the turn.
+     * The chats of the turn the agent calls from, and otherwise of its last turn, such as for a change its user allowed
+     * after it; none for an agent that never ran.
      */
     public function chatsOf(string $actorId): TurnChats
     {
-        foreach ($this->runs->openRunOfActor($actorId) as $run) {
-            return $this->chatsAmong($actorId, $run->subjects());
-        }
+        $calling = $this->current->origin()
+            ->filter(static fn (RunOrigin $origin): bool => $origin->actorId === $actorId)
+            ->flatMap(static fn (RunOrigin $origin): Option => DriverRun::findById($origin->runId));
 
-        $memberOfIds = $this->inboxes->findMany(InboxFilters::forActor($this->actors->actorOf($actorId)), new Ids());
-
-        return new TurnChats(array_values(array_unique([
-            ...$memberOfIds,
-            ...$this->chats->shownFor($actorId, new None()),
-        ])));
+        return $calling->orElse($this->runs->openRunOfActor($actorId))
+            ->orElse($this->runs->newestRunOf($actorId))
+            ->map(fn (DriverRun $run): TurnChats => $this->chatsAmong($actorId, $run->subjects()))
+            ->getOrElse(new TurnChats([]));
     }
 
     /**
@@ -55,8 +50,9 @@ final readonly class TurnChatReader
     }
 
     /**
-     * The chats behind the subjects, the first of which the work began with. What agents say among themselves counts
-     * for the chat of the user they work for.
+     * The chats of users behind the subjects, the first of which offers its accounts while each other one limits them.
+     * Agents that work for no chat a user is in, such as a subagent whose message named none, count for the chat their
+     * work began in.
      *
      * @param  string  $actorId
      * @param  list<string>  $subjects
@@ -64,14 +60,27 @@ final readonly class TurnChatReader
      */
     private function chatsAmong(string $actorId, array $subjects): TurnChats
     {
-        $began = Option::fromValue($subjects[0] ?? null)->flatMap(InboxSubject::inboxIdOf(...));
-        $beganIn = iterator_to_array($this->chats->shownFor($actorId, $began), preserve_keys: false);
-        $addedIds = [];
+        $chatIds = [];
 
-        foreach (array_slice($subjects, 1) as $subject) {
-            $addedIds = [...$addedIds, ...$this->chats->shownFor($actorId, InboxSubject::inboxIdOf($subject))];
+        foreach ($subjects as $subject) {
+            $chatIds = [...$chatIds, ...InboxSubject::inboxIdOf($subject)->filter($this->hasUser(...))];
         }
 
-        return new TurnChats($beganIn, array_values(array_diff(array_unique($addedIds), $beganIn)));
+        if ($chatIds === []) {
+            $began = Option::fromValue($subjects[0] ?? null)->flatMap(InboxSubject::inboxIdOf(...));
+            $chatIds = iterator_to_array($this->chats->shownFor($actorId, $began), preserve_keys: false);
+        }
+
+        $chatIds = array_values(array_unique($chatIds));
+
+        return new TurnChats(array_slice($chatIds, 0, 1), array_slice($chatIds, 1));
+    }
+
+    /**
+     * Whether a user takes part in the chat.
+     */
+    private function hasUser(string $chatId): bool
+    {
+        return $this->chats->userIn($chatId)->isDefined();
     }
 }

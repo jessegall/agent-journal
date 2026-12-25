@@ -297,6 +297,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
             workingFolder: new Some($settings->workingFolder),
             driverImage: $driverImage,
             folderKey: $settings->folderKey,
+            addedSubjects: $settings->addedSubjects,
         );
 
         return $this->commands->dispatch($command);

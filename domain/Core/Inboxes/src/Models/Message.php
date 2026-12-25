@@ -30,6 +30,7 @@ use Domain\Core\Inboxes\Events\MessageReactionAdded;
 use Domain\Core\Inboxes\Events\MessageReactionRemoved;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageReaderRemoved;
+use Domain\Core\Inboxes\Events\MessageReopened;
 use Domain\Core\Inboxes\Events\MessageUpdated;
 use Domain\Core\Inboxes\Models\Concerns\Api\MessageRelationApi;
 use Domain\Core\Inboxes\Models\Concerns\BelongsToInbox;
@@ -61,6 +62,7 @@ use Override;
  * @property string|null $send_key
  * @property int $send_revision
  * @property ClearableOption<ChainData> $chain
+ * @property list<string>|null $work_subjects
  * @property-read Collection<int, InboxMember> $inboxMembers
  * @property-read int|null $inbox_members_count
  * @property-read Collection<int, MessageReaction> $reactions
@@ -136,12 +138,12 @@ final class Message extends ChildModel implements ApiRecordProvider
     ];
 
     /**
-     * The name and version the browser of the writer gave the message, and the chain of automations it comes from, are
-     * internal to the domain.
+     * The name and version the browser of the writer gave the message, the chain of automations it comes from and what
+     * its writer worked for are internal to the domain.
      *
      * @var list<string>
      */
-    protected $hidden = ['send_key', 'send_revision', 'chain'];
+    protected $hidden = ['send_key', 'send_revision', 'chain', 'work_subjects'];
 
     /**
      * @return array<string, string>
@@ -152,6 +154,7 @@ final class Message extends ChildModel implements ApiRecordProvider
         return [
             'replies_to_message_id' => ClearableOption::class,
             'chain' => ClearableOption::asCast(ChainData::class),
+            'work_subjects' => 'array',
             'replies_by_others_count' => 'integer',
             'awaited_readers_count' => 'integer',
             'version' => 'integer',
@@ -254,6 +257,18 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
+     * Keeps what its writer worked for, so whoever gets the message works for that too.
+     *
+     * @param  list<string>  $subjects
+     */
+    public function keepWork(array $subjects): void
+    {
+        $this->work_subjects = $subjects;
+
+        $this->save();
+    }
+
+    /**
      * Gives the message the words of a newer version its browser sent under its key; an older or the same version
      * changes nothing.
      */
@@ -295,13 +310,15 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
-     * Records that the actor opened the message; nothing for an actor who read it already.
+     * Records that the actor opened the message, for the first time or once more.
      */
     public function read(Actor $actor): void
     {
         $this->receiptOf($actor);
 
         if ($this->isReadBy($actor)) {
+            $this->raise(new MessageReopened($this->inbox_id, $this->id, $actor->actorId()));
+
             return;
         }
 
