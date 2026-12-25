@@ -32,6 +32,11 @@ final readonly class BusOutbox
     private const int LEFT_AFTER_SECONDS = 60;
 
     /**
+     * How long a left message that fails is tried again before the outbox gives it up, in hours.
+     */
+    private const int TRIED_HOURS = 24;
+
+    /**
      * The most left messages one round sends.
      */
     private const int ROUND_LIMIT = 200;
@@ -98,7 +103,7 @@ final readonly class BusOutbox
     /**
      * Sends each message its command left unsent for a while as whoever the command ran for, and lets go of those that
      * were sent. One that fails on the code itself or whose record exists already is let go of too, any other failure is
-     * tried again.
+     * tried again for a day.
      *
      * @param  Closure(BusMessage): void  $send
      */
@@ -107,16 +112,16 @@ final readonly class BusOutbox
         $left = $this->leftMessages()
             ->orderBy('id')
             ->limit(self::ROUND_LIMIT)
-            ->pluck('message', 'id');
+            ->get(['id', 'message', 'created_at']);
 
-        foreach ($left as $id => $stored) {
+        foreach ($left as $row) {
             // Its command may have sent it while the ones before it were sent here.
-            if ($this->leftMessages()->where('id', $id)->doesntExist()) {
+            if ($this->leftMessages()->where('id', $row->id)->doesntExist()) {
                 continue;
             }
 
             try {
-                foreach ($this->restored((string) $stored) as $kept) {
+                foreach ($this->restored($row->message) as $kept) {
                     $kept->sendWith($send, $this->context);
                 }
             } catch (Error|UniqueConstraintViolationException $failure) {
@@ -124,10 +129,12 @@ final readonly class BusOutbox
             } catch (Throwable $failure) {
                 report($failure);
 
-                continue;
+                if (CarbonImmutable::parse($row->created_at)->addHours(self::TRIED_HOURS)->isFuture()) {
+                    continue;
+                }
             }
 
-            $this->forget([(string) $id]);
+            $this->forget([$row->id]);
         }
     }
 
@@ -141,33 +148,24 @@ final readonly class BusOutbox
     }
 
     /**
-     * The message the stored form holds; none for a form that can never be a message again, which is let go of. One kept
-     * before is only the message itself, and goes out under what holds now.
+     * The message the stored form holds; none for a form that can never be a message again, which is let go of.
      *
      * @param  string  $stored
      * @return list<KeptMessage>
      */
     private function restored(string $stored): array
     {
-        $kept = @unserialize($this->serializedIn($stored));
-
-        return match (true) {
-            $kept instanceof KeptMessage => [$kept],
-            $kept instanceof BusMessage => [KeptMessage::of($kept, $this->context)],
-            default => [],
-        };
-    }
-
-    /**
-     * The serialized form the stored one holds; one kept before messages were encrypted is only in base64.
-     */
-    private function serializedIn(string $stored): string
-    {
         try {
-            return $this->encrypter->decryptString($stored);
+            $kept = @unserialize($this->encrypter->decryptString($stored));
         } catch (DecryptException) {
-            return base64_decode($stored);
+            return [];
         }
+
+        if ($kept instanceof KeptMessage) {
+            return [$kept];
+        }
+
+        return [];
     }
 
     /**

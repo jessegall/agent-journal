@@ -46,6 +46,21 @@ final class DriverReleaseFinderTest extends EngineTestCase
         ], $packages['node_modules/@acme/driver-linux-x64']);
     }
 
+    public function test_a_release_that_puts_its_program_in_place_itself_says_so_in_its_lock(): void
+    {
+        $this->registryHas('@acme/driver', '2.0.0', [
+            'scripts' => ['postinstall' => 'node install.cjs', 'prepare' => 'node build.cjs'],
+            'optionalDependencies' => ['@acme/driver-linux-x64' => '2.0.1'],
+        ]);
+
+        $this->registryHas('@acme/driver-linux-x64', '2.0.1', ['scripts' => ['prepare' => 'node build.cjs']]);
+
+        $packages = json_decode($this->lockOfNewest()->packageLock, true)['packages'];
+
+        $this->assertTrue($packages['node_modules/@acme/driver']['hasInstallScript']);
+        $this->assertArrayNotHasKey('hasInstallScript', $packages['node_modules/@acme/driver-linux-x64']);
+    }
+
     public function test_a_release_that_installs_anything_else_gets_no_lock(): void
     {
         $this->registryHas('@acme/driver', '2.0.0', ['dependencies' => ['left-pad' => '^1.0.0']]);
