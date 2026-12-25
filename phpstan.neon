@@ -43,6 +43,17 @@ parameters:
         - domain/*/tests/*
         - domain/Core/*/tests/*
         - tests/Architecture/Seeding/*
+        # PHPStan hashes every file Composer can load, also one it does not check, and forgets all it found when one
+        # differs. Named here they are left out of that, so a changed test costs no full check.
+        - tests/Drivers/*
+        - tests/Engine/*
+        - tests/Fixtures/*
+        - tests/Http/*
+        - tests/Install/*
+        - tests/Mcp/*
+        - tests/PageSwitches/*
+        - tests/Tools/*
+        - tests/bootstrap.php
 
     level: 7
 
