@@ -67,7 +67,7 @@ final readonly class OfferedActionReader
         $allowances = $this->allowancesFor($actorId);
 
         foreach ($this->ownerAccounts->usableBy($agent, $chats) as $service) {
-            $isAllowed = $service->allowsAllIn($chats) || array_any($allowances, $service->isCoveredBy(...));
+            $isAllowed = $this->ownerAccounts->allowsAllIn($chats, $service) || array_any($allowances, $service->isCoveredBy(...));
 
             $helped = $isAllowed
                 ? $service->offersAllowedOutright()

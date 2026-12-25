@@ -8,7 +8,6 @@ use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Engine\SignIns\Data\SavedKeyLinkData;
-use App\Http\Data\ReaderChoiceData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -26,8 +25,6 @@ final class IntegrationOverviewData extends JournalData
      * @param  string  $address
      * @param  string  $signIn
      * @param  Option<SavedKeyLinkData>  $signInKey  the saved key it points at, for its owner
-     * @param  string  $usedIn
-     * @param  list<ReaderChoiceData>  $reaches  where its owner can have it used; none when there is nothing to choose
      * @param  list<IntegrationActionLineData>  $actions
      * @param  list<IntegrationVersionLineData>  $versions  the newest first
      * @param  int  $versionCount
@@ -43,9 +40,6 @@ final class IntegrationOverviewData extends JournalData
         public readonly string $signIn,
         #[WithCastAndTransformer(OptionCast::class, SavedKeyLinkData::class)]
         public readonly Option $signInKey,
-        public readonly string $usedIn,
-        #[DataCollectionOf(ReaderChoiceData::class)]
-        public readonly array $reaches,
         #[DataCollectionOf(IntegrationActionLineData::class)]
         public readonly array $actions,
         #[DataCollectionOf(IntegrationVersionLineData::class)]

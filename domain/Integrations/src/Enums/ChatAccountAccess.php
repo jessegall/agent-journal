@@ -21,6 +21,14 @@ enum ChatAccountAccess: string
     case AtOnce = 'at_once';
 
     /**
+     * The access as a user reads it.
+     */
+    public function label(): string
+    {
+        return __("integrations.chat_access.{$this->value}");
+    }
+
+    /**
      * What can be set for an account of version control, the least first.
      *
      * @return list<self>

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Models;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Events\ChatRepositoryUpdated;
 use Domain\Integrations\Models\Concerns\Api\ChatRepositoryRelationApi;
 use Domain\Integrations\Resources\ChatRepositoryResource;
 use Domain\Projects\Models\Project;
@@ -29,12 +31,18 @@ use Override;
  * @property string $owner
  * @property ClearableOption<string> $name
  * @property ClearableOption<string> $project_id
+ * @property ClearableOption<Carbon> $removed_at
+ * @property ClearableOption<string> $removed_by_actor_id
  * @property string $actor_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
  * @method static \App\Engine\Domains\ModelQuery<static> covering(\Domain\Integrations\Dto\RepositoryAddress $address)
  * @method static \App\Engine\Domains\ModelQuery<static> forChat(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> listedIn(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> removedIn(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> addedBy(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> addedByOthers(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> named(\Domain\Integrations\Dto\RepositoryAddress $address)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -57,13 +65,16 @@ final class ChatRepository extends RootModel
         return [
             'name' => ClearableOption::class,
             'project_id' => ClearableOption::class,
+            'removed_at' => ClearableOption::class,
+            'removed_by_actor_id' => ClearableOption::class,
         ];
     }
 
     // ----------[ Constructors ]----------
 
     /**
-     * Puts the repository on the list of the chat, for a project or by itself; the one that is there already stays.
+     * Puts the repository on the list of the chat, for a project or by itself; the one that is there already stays, and
+     * one that was taken off comes back as it was.
      *
      * @param  string  $inboxId
      * @param  string  $actorId  the user who adds it
@@ -79,13 +90,15 @@ final class ChatRepository extends RootModel
     ): self {
         $listed = self::query()->forChat($inboxId)->named($address)->option();
 
-        return $listed->getOrCall(static function () use ($inboxId, $actorId, $address, $projectId): self {
+        return $listed->map(self::listedAgain(...))->getOrCall(static function () use ($inboxId, $actorId, $address, $projectId): self {
             $repository = self::lineFor($inboxId, $actorId, $address->host, $address->owner);
 
             $repository->name = $address->name;
             $repository->project_id = $projectId;
 
             $repository->save();
+
+            $repository->raise(new ChatRepositoryUpdated($repository->id, $repository->inbox_id));
 
             return $repository;
         });
@@ -100,11 +113,41 @@ final class ChatRepository extends RootModel
 
         $listed = self::query()->forChat($inboxId)->forWholeOwner($repository->host, $repository->owner)->option();
 
-        return $listed->getOrCall(static function () use ($repository): self {
+        return $listed->map(self::listedAgain(...))->getOrCall(static function () use ($repository): self {
             $repository->save();
+
+            $repository->raise(new ChatRepositoryUpdated($repository->id, $repository->inbox_id));
 
             return $repository;
         });
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Takes the repository off the list; the line stays, so it can be put back.
+     */
+    public function remove(Actor $actor): void
+    {
+        $this->removed_at = now();
+        $this->removed_by_actor_id = $actor->actorId();
+
+        $this->save();
+
+        $this->raise(new ChatRepositoryUpdated($this->id, $this->inbox_id));
+    }
+
+    /**
+     * Puts the repository back on the list as it was.
+     */
+    public function restore(): void
+    {
+        $this->removed_at->clear();
+        $this->removed_by_actor_id->clear();
+
+        $this->save();
+
+        $this->raise(new ChatRepositoryUpdated($this->id, $this->inbox_id));
     }
 
     // ----------[ Relations ]----------
@@ -129,7 +172,38 @@ final class ChatRepository extends RootModel
         return $this->belongsTo(Project::class);
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the line is the repository itself.
+     */
+    public function isFor(RepositoryAddress $address): bool
+    {
+        return $this->host === $address->host
+            && $this->owner === $address->owner
+            && $this->name->select($address->name)->isDefined();
+    }
+
+    /**
+     * Whether the line stands for every repository of the owner.
+     */
+    public function isForAllOf(string $owner): bool
+    {
+        return $this->name->isEmpty() && $this->owner === mb_strtolower($owner);
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * The address of the repository; none for a line that stands for a whole owner.
+     *
+     * @return Option<RepositoryAddress>
+     */
+    public function address(): Option
+    {
+        return Option::fromOption($this->name)
+            ->flatMap(fn (string $name): Option => RepositoryAddress::on($this->host, "{$this->owner}/{$name}"));
+    }
 
     /**
      * {@inheritDoc}
@@ -141,6 +215,18 @@ final class ChatRepository extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The line, back on the list when it was taken off.
+     */
+    private static function listedAgain(self $line): self
+    {
+        if ($line->removed_at->isDefined()) {
+            $line->restore();
+        }
+
+        return $line;
+    }
 
     /**
      * A line of the list that is not saved yet.
@@ -160,7 +246,7 @@ final class ChatRepository extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Keeps the list of the chat.
+     * Keeps the lines of the chat, also those that were taken off its list.
      *
      * @param  Builder<self>  $query
      * @param  string  $inboxId
@@ -169,6 +255,54 @@ final class ChatRepository extends RootModel
     protected function forChat(Builder $query, string $inboxId): void
     {
         $query->where('inbox_id', $inboxId);
+    }
+
+    /**
+     * Keeps what is on the list of the chat.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $inboxId
+     */
+    #[Scope]
+    protected function listedIn(Builder $query, string $inboxId): void
+    {
+        $query->where('inbox_id', $inboxId)->whereNull('removed_at');
+    }
+
+    /**
+     * Keeps what was taken off the list of the chat.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $inboxId
+     */
+    #[Scope]
+    protected function removedIn(Builder $query, string $inboxId): void
+    {
+        $query->where('inbox_id', $inboxId)->whereNotNull('removed_at');
+    }
+
+    /**
+     * Keeps what the user put there.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function addedBy(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * Keeps what somebody else put there.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function addedByOthers(Builder $query, string $actorId): void
+    {
+        $query->where('actor_id', '!=', $actorId);
     }
 
     /**

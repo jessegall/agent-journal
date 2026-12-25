@@ -24,6 +24,7 @@ use Override;
  * @property string $inbox_id
  * @property string $account_id
  * @property ChatAccountAccess $access
+ * @property bool $is_chosen
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read IntegrationAccount $account
@@ -33,9 +34,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forAccountOwner(string $ownerActorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forChat(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> forChats(list<string> $inboxIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> chosenByUser()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> forProvider(string $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> setTo(\Domain\Integrations\Enums\ChatAccountAccess $access)
  * @method static \App\Engine\Domains\ModelQuery<static> turnedOn()
@@ -53,13 +54,16 @@ final class ChatAccount extends RootModel
     #[Override]
     protected function casts(): array
     {
-        return ['access' => ChatAccountAccess::class];
+        return [
+            'access' => ChatAccountAccess::class,
+            'is_chosen' => 'boolean',
+        ];
     }
 
     // ----------[ Constructors ]----------
 
     /**
-     * Sets what the agents of the chat may do with the account, in the place of what was set before.
+     * Sets what the agents of the chat may do with the account, as its user chose, in the place of what was set before.
      */
     public static function create(IntegrationAccount $account, string $inboxId, ChatAccountAccess $access): self
     {
@@ -71,6 +75,7 @@ final class ChatAccount extends RootModel
         $set->inbox_id = $inboxId;
         $set->account_id = $account->id;
         $set->access = $access;
+        $set->is_chosen = true;
 
         $set->save();
 
@@ -78,13 +83,36 @@ final class ChatAccount extends RootModel
     }
 
     /**
-     * Has the chat work with this account of GitHub alone.
+     * Keeps what the account is now in a chat where its user chose nothing, so it stays that when they change what it is
+     * in new chats. It counts as long as the account would be on there without a choice.
      */
-    public static function chooseGithub(IntegrationAccount $account, string $inboxId): self
+    public static function createUnchosen(IntegrationAccount $account, string $inboxId): self
     {
-        self::query()->forChat($inboxId)->forProvider($account->provider)->delete();
+        $kept = new self();
 
-        return self::create($account, $inboxId, ChatAccountAccess::All);
+        $kept->inbox_id = $inboxId;
+        $kept->account_id = $account->id;
+        $kept->access = $account->new_chats;
+        $kept->is_chosen = false;
+
+        $kept->save();
+
+        return $kept;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Turns the account off in the chat, as its user or the owner of the chat chose.
+     */
+    public function turnOff(): void
+    {
+        $this->access = ChatAccountAccess::Off;
+        $this->is_chosen = true;
+
+        $this->save();
+
+        $this->account->noteChatChange();
     }
 
     // ----------[ Relations ]----------
@@ -183,6 +211,17 @@ final class ChatAccount extends RootModel
     }
 
     /**
+     * Keeps what a user chose, and not what the journal kept itself.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function chosenByUser(Builder $query): void
+    {
+        $query->where('is_chosen', true);
+    }
+
+    /**
      * Keeps the accounts that are on.
      *
      * @param  Builder<self>  $query
@@ -191,17 +230,5 @@ final class ChatAccount extends RootModel
     protected function turnedOn(Builder $query): void
     {
         $query->where('access', '!=', ChatAccountAccess::Off);
-    }
-
-    /**
-     * Keeps the accounts of the service.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $provider
-     */
-    #[Scope]
-    protected function forProvider(Builder $query, string $provider): void
-    {
-        $query->whereHas('account', static fn (Builder $accounts) => $accounts->forProvider($provider));
     }
 }

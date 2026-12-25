@@ -5,13 +5,20 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Cards;
 
 use Domain\Chat\Tests\Support\OpensCards;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Actions\OfferedActionReader;
-use Domain\Integrations\Dto\TurnChats;
+use Domain\Integrations\Commands\AddChatRepository\AddChatRepositoryCommand;
+use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
+use Domain\Integrations\Data\AddChatRepositoryData;
+use Domain\Integrations\Data\SetChatAccountData;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Http\Cards\IntegrationsCard;
+use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Integrations\Tests\Support\SeedsServices;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 
@@ -19,10 +26,11 @@ use Tests\Support\EngineTestCase;
 final class IntegrationsCardTest extends EngineTestCase
 {
     use OpensCards;
+    use SeedsAccounts;
     use SeedsIntegrations;
     use SeedsServices;
 
-    public function test_the_owner_lets_the_agents_do_everything_with_an_integration_and_makes_them_ask_again(): void
+    public function test_one_press_on_an_integration_lets_the_agents_do_everything_and_another_makes_them_wait_again(): void
     {
         $this->fakeSecrets();
 
@@ -33,63 +41,77 @@ final class IntegrationsCardTest extends EngineTestCase
 
         $this->workInRun($agent, $chatId);
 
-        $shown = $this->cardIn($chatId, IntegrationsCard::class)['integrations'];
+        $shown = $this->accountIn($chatId);
 
-        $this->assertSame($owner->name(), $shown['ownerName']);
-        $this->assertTrue($shown['isOwner']);
-        $this->assertSame($account->id, $shown['items'][0]['key']);
-        $this->assertFalse($shown['items'][0]['isOn']);
-        $this->assertNull($shown['items'][0]['switch']['disabledReason']);
-        $this->assertSame([IntegrationsCard::valueName('integrations')], $shown['items'][0]['switch']['only']);
-
+        $this->assertSame($account->id, $shown['key']);
+        $this->assertSame(ChatAccountAccess::NeedsApproval->label(), $shown['access']);
+        $this->assertCount(3, $shown['choices']);
         $this->assertTrue($this->offerOf($agent, 'createAlert')->needsApproval);
 
-        $this->from(route('chats.show', $chatId))
-            ->post(route('chats.integrations.allow', [
-                'inbox' => $chatId,
-                'integration' => $account->id,
-            ]))
-            ->assertRedirect(route('chats.show', $chatId));
+        $this->press($chatId, $shown, ChatAccountAccess::AtOnce);
 
-        $this->assertTrue($this->serviceOf($account)->allowsAllIn(new TurnChats([$chatId])));
         $this->assertFalse($this->offerOf($agent, 'createAlert')->needsApproval);
 
-        $this->post(route('chats.integrations.stop', [
-            'inbox' => $chatId,
-            'integration' => $account->id,
-        ]));
+        $this->press($chatId, $shown, ChatAccountAccess::NeedsApproval);
 
         $this->assertTrue($this->offerOf($agent, 'createAlert')->needsApproval);
     }
 
-    public function test_anyone_else_in_the_chat_sees_the_switches_held_back_and_is_refused(): void
+    public function test_anyone_else_sees_an_account_that_is_on_without_a_control_and_none_that_is_off(): void
     {
+        $this->setUpSeedsIntegrations();
         $this->fakeSecrets();
+        $this->fakeGithub();
 
         $owner = $this->newActor();
-        $account = $this->weatherAccount($owner);
         $member = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Weather', [$owner, $member])->id;
+        $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner, $member])->id;
+        $account = $this->asActor($owner, fn (): string => $this->connectedAccount($owner)->id);
 
-        $shown = $this->cardIn($chatId, IntegrationsCard::class)['integrations'];
+        $this->assertSame([], $this->shownIn($chatId)['accounts']);
 
-        $this->assertFalse($shown['isOwner']);
+        $data = SetChatAccountData::new($chatId, ChatAccountAccess::All);
+        $this->asActor($owner, fn () => $this->dispatch(new SetChatAccountCommand($account, $data)));
 
-        $this->assertSame(
-            __('integrations.frontend.chat_panel.owner_only'),
-            $shown['items'][0]['switch']['disabledReason'],
-        );
+        $card = $this->shownIn($chatId);
+        $shown = $card['accounts'][0];
 
-        $this->withExceptionHandling()
-            ->post(route('chats.integrations.allow', [
-                'inbox' => $chatId,
-                'integration' => $account->id,
-            ]));
-
-        $this->assertFalse($this->serviceOf($account)->allowsAllIn(new TurnChats([$chatId])));
+        $this->assertSame([], $shown['choices']);
+        $this->assertNull($shown['action']);
+        $this->assertStringContainsString($owner->name(), $shown['line']);
+        $this->assertFalse($card['canAdd']);
     }
 
-    public function test_the_owner_chooses_the_github_account_the_agents_of_the_chat_work_with(): void
+    /**
+     * @param  list<string>  $owners  what stands before each name on the list
+     */
+    #[TestWith([ChatAccountAccess::All, [''], false])]
+    #[TestWith([ChatAccountAccess::Chosen, ['acme/'], true])]
+    #[TestWith([ChatAccountAccess::Off, [], false])]
+    public function test_the_card_shows_the_list_of_the_chat_only_while_an_account_uses_it(
+        ChatAccountAccess $access,
+        array $owners,
+        bool $canAdd,
+    ): void {
+        $this->setUpSeedsIntegrations();
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $owner = $this->actor();
+        $account = $this->connectedAccount($owner);
+        $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner, $this->agentActor()])->id;
+
+        $this->dispatch(new AddChatRepositoryCommand($account->id, AddChatRepositoryData::new($chatId, 'acme/shop')));
+        $this->dispatch(new SetChatAccountCommand($account->id, SetChatAccountData::new($chatId, $access)));
+
+        $shown = $this->shownIn($chatId);
+
+        $this->assertSame($owners, array_column($shown['repositories'], 'owner'));
+        $this->assertSame($canAdd, $shown['canAdd']);
+        $this->assertNotSame('', $shown['emptyNote']);
+    }
+
+    public function test_the_picker_holds_what_the_account_reads_and_a_tick_puts_it_on_the_list(): void
     {
         $this->setUpSeedsIntegrations();
         $this->fakeSecrets();
@@ -97,23 +119,48 @@ final class IntegrationsCardTest extends EngineTestCase
 
         $owner = $this->actor();
         $account = $this->connectedAccount($owner);
-        $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner, $this->newActor()])->id;
+        $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner, $this->agentActor()])->id;
+        $chosen = SetChatAccountData::new($chatId, ChatAccountAccess::Chosen);
 
-        $item = $this->cardIn($chatId, IntegrationsCard::class)['integrations']['items'][0];
+        $this->dispatch(new SetChatAccountCommand($account->id, $chosen));
 
-        $this->assertStringContainsString(self::FAKE_LOGIN, $item['name']);
-        $this->assertSame(__('integrations.frontend.chat_panel.use_here'), $item['switch']['label']);
-        $this->assertFalse($item['isOn']);
+        $group = $this->pickerIn($chatId)['groups'][0];
 
-        $address = ['inbox' => $chatId, 'integration' => $account->id];
+        $this->assertSame('octo-test', $group['name']);
+        $this->assertSame(['octo-test', self::READABLE_REPOSITORY, 'octo-test/notes'], array_column(
+            $group['options'],
+            'repository',
+        ));
+        $this->assertSame([false, false, false], array_column($group['options'], 'isListed'));
 
-        $this->post(route('chats.integrations.github.use', $address))->assertRedirect();
+        $this->post($group['addHref'], ['repository' => self::READABLE_REPOSITORY])->assertRedirect();
 
-        $this->assertTrue($this->cardIn($chatId, IntegrationsCard::class)['integrations']['items'][0]['isOn']);
+        $options = $this->pickerIn($chatId)['groups'][0]['options'];
 
-        $this->post(route('chats.integrations.github.leave', $address))->assertRedirect();
+        $this->assertSame([false, true, false], array_column($options, 'isListed'));
 
-        $this->assertFalse($this->cardIn($chatId, IntegrationsCard::class)['integrations']['items'][0]['isOn']);
+        $this->post($options[1]['removeHref'])->assertRedirect();
+
+        $this->assertFalse(ChatRepository::query()->listedIn($chatId)->exists());
+    }
+
+    public function test_a_pasted_address_is_found_when_the_account_reaches_it(): void
+    {
+        $this->setUpSeedsIntegrations();
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $owner = $this->actor();
+        $account = $this->connectedAccount($owner);
+        $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner, $this->agentActor()])->id;
+        $chosen = SetChatAccountData::new($chatId, ChatAccountAccess::Chosen);
+
+        $this->dispatch(new SetChatAccountCommand($account->id, $chosen));
+
+        $found = $this->pickerIn($chatId, 'https://github.com/'.self::READABLE_REPOSITORY);
+
+        $this->assertSame(self::READABLE_REPOSITORY, $found['groups'][0]['options'][0]['repository']);
+        $this->assertSame('acme/secret', $this->pickerIn($chatId, 'acme/secret')['notReached']);
     }
 
     public function test_the_button_is_marked_for_the_owner_alone_while_an_integration_waits_for_a_sign_in(): void
@@ -136,6 +183,53 @@ final class IntegrationsCardTest extends EngineTestCase
         $this->current()->actAs($member);
 
         $this->assertFalse($this->badgeIn($chatId, IntegrationsCard::class)['needsViewer']);
+    }
+
+    /**
+     * What the card of the chat shows.
+     *
+     * @return array<string, mixed>
+     */
+    private function shownIn(string $chatId): array
+    {
+        return $this->cardIn($chatId, IntegrationsCard::class)['integrations'];
+    }
+
+    /**
+     * The first account the card shows.
+     *
+     * @return array<string, mixed>
+     */
+    private function accountIn(string $chatId): array
+    {
+        return $this->shownIn($chatId)['accounts'][0];
+    }
+
+    /**
+     * What the picker of the card holds, for a pasted address when there is one.
+     *
+     * @return array<string, mixed>
+     */
+    private function pickerIn(string $chatId, string $address = ''): array
+    {
+        return $this->cardIn($chatId, IntegrationsCard::class, 'picker', ['address' => $address])['picker'];
+    }
+
+    /**
+     * Presses the access on the control of the account.
+     *
+     * @param  string  $chatId
+     * @param  array<string, mixed>  $account
+     * @param  ChatAccountAccess  $access
+     */
+    private function press(string $chatId, array $account, ChatAccountAccess $access): void
+    {
+        $labels = array_column($account['choices'], 'label');
+        $choice = $account['choices'][array_search($access->label(), $labels, true)];
+
+        $this->from(route('chats.show', $chatId))
+            ->post($choice['action']['href'])
+            ->assertRedirect(route('chats.show', $chatId));
     }
 
     /**

@@ -45,6 +45,8 @@ final readonly class GrowingTableValidator extends CodeValidator
             'ChatAccount',
             'ChatProject',
             'ChatRepository',
+            'RepositoryGrant',
+            'RepositoryRequest',
             'DescribedService',
             'Document',
             'DocumentRevision',

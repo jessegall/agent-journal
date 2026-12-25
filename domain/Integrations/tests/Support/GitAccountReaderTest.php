@@ -8,7 +8,8 @@ use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
+use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
+use Domain\Integrations\Data\SetChatAccountData;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\GitAccountChoice;
 use Domain\Integrations\Dto\RepositoryAddress;
@@ -17,7 +18,11 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\ProjectGithubAccount;
+use Domain\Integrations\Models\RepositoryGrant;
 use Domain\Integrations\Support\GitAccountReader;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -64,7 +69,7 @@ final class GitAccountReaderTest extends EngineTestCase
         $this->assertUsed([], $choice);
         $this->assertSame('integration.not_chosen', $this->refusalOf($choice));
 
-        $this->dispatch(new ChooseChatGithubAccountCommand($this->accountId, $sharedId));
+        $this->dispatch(new SetChatAccountCommand($this->accountId, SetChatAccountData::new($sharedId, ChatAccountAccess::All)));
 
         $this->assertUsed([$this->accountId], $this->choiceIn($sharedId));
     }
@@ -76,7 +81,30 @@ final class GitAccountReaderTest extends EngineTestCase
         $choice = $this->choiceIn($this->chatOf($this->bob));
 
         $this->assertUsed([], $choice);
-        $this->assertSame('integration.not_chosen', $this->refusalOf($choice));
+        $this->assertTrue($choice->refusal->isEmpty());
+    }
+
+    public function test_a_project_that_was_connected_with_an_account_lends_it_to_nobody_else(): void
+    {
+        $chatId = $this->chatOf($this->bob);
+        $account = IntegrationAccount::query()->findOrFail($this->accountId);
+
+        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Garden planner')));
+
+        $this->seedAsCommand(static fn () => ProjectGithubAccount::create($account, $project->id, 'acme/shop'));
+
+        $choice = $this->choiceIn($chatId);
+
+        $this->assertUsed([], $choice);
+        $this->assertSame('integration.needs_account', $this->refusalOf($choice));
+
+        $address = RepositoryAddress::on('github.com', 'acme/shop')->get();
+
+        $this->seedAsCommand(static fn () => RepositoryGrant::create($account, $address));
+        $this->assertUsed([], $this->choiceIn($chatId));
+
+        $this->seedAsCommand(fn () => ChatRepository::create($chatId, $this->bob->actorId(), $address));
+        $this->assertUsed([$this->accountId], $this->choiceIn($chatId));
     }
 
     public function test_a_chat_an_agent_made_follows_the_chat_it_was_made_in(): void

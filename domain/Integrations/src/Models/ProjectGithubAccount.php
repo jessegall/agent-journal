@@ -131,6 +131,18 @@ final class ProjectGithubAccount extends RootModel
     }
 
     /**
+     * Keeps the projects that use one of the accounts.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $accountIds
+     */
+    #[Scope]
+    protected function forAccounts(Builder $query, array $accountIds): void
+    {
+        $query->whereIn('account_id', $accountIds);
+    }
+
+    /**
      * Keeps the accounts of the projects at the repository, written owner/name in any case, as GitHub reads it.
      *
      * @param  Builder<self>  $query

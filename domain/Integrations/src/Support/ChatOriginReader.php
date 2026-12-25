@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Domains\ActorIds;
 use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\KeptWork;
 use Domain\Integrations\Models\ChatAccount;
 
@@ -71,10 +73,20 @@ final readonly class ChatOriginReader
     }
 
     /**
+     * Whether the actor takes part in the chat.
+     */
+    public function includesActor(string $chatId, string $actorId): bool
+    {
+        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($chatId), new ActorIds());
+
+        return in_array($actorId, $memberIds, true);
+    }
+
+    /**
      * Whether a user set an account in the chat.
      */
     private function hasChosenService(string $chatId): bool
     {
-        return ChatAccount::query()->forChat($chatId)->exists();
+        return ChatAccount::query()->forChat($chatId)->chosenByUser()->exists();
     }
 }

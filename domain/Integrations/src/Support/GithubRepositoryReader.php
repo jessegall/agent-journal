@@ -54,7 +54,7 @@ final readonly class GithubRepositoryReader
      * The repositories of the account, read again once a minute has passed.
      *
      * @param  KeyPermit  $permit
-     * @return list<array{full_name: string, private: bool, updated_at: string}>
+     * @return list<array{full_name: string, private: bool, updated_at: string, can_push: bool}>
      */
     private function listOf(KeyPermit $permit): array
     {
@@ -71,7 +71,7 @@ final readonly class GithubRepositoryReader
      * The repositories as GitHub lists them now.
      *
      * @param  KeyPermit  $permit
-     * @return list<array{full_name: string, private: bool, updated_at: string}>
+     * @return list<array{full_name: string, private: bool, updated_at: string, can_push: bool}>
      */
     private function requestListOf(KeyPermit $permit): array
     {

@@ -22,7 +22,9 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
+use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
+use Domain\Integrations\Data\SetChatAccountData;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Http\Controllers\RelayGithubApiController;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Http\Client\Request;
@@ -151,7 +153,7 @@ final class RelayGithubApiControllerTest extends EngineTestCase
             ->assertExactJson(['message' => __('integrations.prompts.github_api.held_back')]);
 
         $this->asActor($this->owner, fn () => $this->dispatch(
-            new ChooseChatGithubAccountCommand($this->accountId, $shared->id),
+            new SetChatAccountCommand($this->accountId, SetChatAccountData::new($shared->id, ChatAccountAccess::All)),
         ));
 
         $this->githubRequest('GET', self::ISSUES)->assertOk();
@@ -285,7 +287,7 @@ final class RelayGithubApiControllerTest extends EngineTestCase
      */
     private function chooseAccount(): void
     {
-        $this->dispatch(new ChooseChatGithubAccountCommand($this->accountId, $this->chatId));
+        $this->dispatch(new SetChatAccountCommand($this->accountId, SetChatAccountData::new($this->chatId, ChatAccountAccess::All)));
     }
 
     /**
