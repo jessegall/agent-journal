@@ -100,6 +100,7 @@ final readonly class PhpTextReader
         'json',
         'listen',
         'raw',
+        'expression',
         'select',
         'selectone',
         'statement',

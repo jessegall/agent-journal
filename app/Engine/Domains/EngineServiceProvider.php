@@ -54,12 +54,14 @@ use App\Engine\Reflection\ReflectorCache;
 use App\Engine\RequestLog\Queries\QueryRecorder;
 use App\Engine\Sessions;
 use App\Engine\Sessions\AbandonedTurnCleaner;
+use App\Engine\Sessions\Console\HookHourPrinter;
 use App\Engine\Sessions\Console\TurnDispatcherRunner;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\HookReceiptLog;
+use App\Engine\Sessions\Hours\HookHourLog;
 use App\Engine\Sessions\Listeners\DeleteRecordsOfRetiredActor;
 use App\Engine\Sessions\Listeners\RecordRefusedToolCall;
 use App\Engine\Sessions\PreparedStartRegistry;
@@ -271,6 +273,7 @@ final class EngineServiceProvider extends ServiceProvider
                 BackgroundRunner::class,
                 BuildCacheChoiceWriter::class,
                 GithubKeyPrinter::class,
+                HookHourPrinter::class,
                 SignalListenerRunner::class,
                 TurnDispatcherRunner::class,
                 UpdateChangeNotifier::class,
@@ -312,6 +315,7 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(RecordPruner::class)->everyFiveMinutes()->name('prune-records')->withoutOverlapping();
         $schedule->call(GoneRecordCleaner::class)->daily()->name('delete-what-names-gone-records');
         $schedule->call(HookReceiptLog::class.'@deleteOld')->hourly()->name('delete-old-hook-receipts');
+        $schedule->call(HookHourLog::class.'@deleteOld')->daily()->name('delete-old-hook-hours');
         $schedule->call(UsageReceiptLog::class.'@deleteOld')->daily()->name('delete-old-usage-receipts');
         $schedule->call(DisposableAttemptLog::class.'@deleteOld')->daily()->name('delete-old-disposable-attempts');
 
