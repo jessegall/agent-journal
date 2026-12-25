@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Pages;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
 use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
@@ -15,7 +16,9 @@ use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\UpdateAgentPublicationData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Publishing\PublicationReviewDialog;
+use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Commands\WriteShippedProfile\WriteShippedProfileCommand;
@@ -35,6 +38,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[PageTest(ProfileShowPage::class)]
@@ -65,6 +69,27 @@ final class ProfileShowPageTest extends EngineTestCase
             ->where('profile.image.imagesHref', route('toolkits.images.index'))
             ->where('profile.requirements', [])
             ->etc());
+    }
+
+    public function test_the_number_of_agents_is_that_of_the_list_behind_it_with_the_subagents_apart(): void
+    {
+        $profile = $this->profile();
+        $profiles = $this->domain(ProfilesApi::class);
+
+        foreach ([$this->agentActor(), $this->subagentActor()] as $agent) {
+            $profiles->addAgent($profile->id, $agent->actorId());
+        }
+
+        $label = implode(' · ', [
+            trans_choice('profiles.profile_page.agents', 1),
+            trans_choice('profiles.profile_page.subagents', 1),
+        ]);
+
+        $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('profile.top.agentsLabel', $label));
+
+        $this->get("/profiles/{$profile->id}/agents")->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 1));
     }
 
     public function test_the_profile_picks_one_of_the_named_images_in_place(): void
@@ -196,7 +221,7 @@ final class ProfileShowPageTest extends EngineTestCase
         $this->domain(ProfilesApi::class)->addAgent($profile->id, $actorId);
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 1, ['count' => 1])));
+            ->where('pendingAction.label', self::publishLabelFor(trans_choice('core.publishing.review.agents', 1))));
 
         $forRecord = DialogReferenceData::forRecord(
             ProfileReviewDialog::class,
@@ -211,7 +236,7 @@ final class ProfileShowPageTest extends EngineTestCase
         $this->dispatch(new MarkActorOfflineCommand($actorId));
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 1, ['count' => 1])));
+            ->where('pendingAction.label', self::publishLabelFor(trans_choice('core.publishing.review.agents', 1))));
     }
 
     public function test_an_agent_of_a_hidden_profile_is_counted_apart_and_a_failed_delivery_can_be_tried_again(): void
@@ -227,7 +252,7 @@ final class ProfileShowPageTest extends EngineTestCase
         );
 
         $this->get('/skills')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 0, ['count' => 0])));
+            ->where('pendingAction.label', self::publishLabelFor(__('core.publishing.review.journal_agents'))));
 
         $this->assertDialog('/skills', DialogReferenceData::to(
             PublicationReviewDialog::class,
@@ -289,6 +314,22 @@ final class ProfileShowPageTest extends EngineTestCase
     /**
      * @return ProfileResource
      */
+    /**
+     * An agent another agent started.
+     */
+    #[WritesRecords('a subagent without the run that starts one')]
+    private function subagentActor(): Actor
+    {
+        $actor = $this->agentActor();
+        $agent = Agent::query()->forActorIds([$actor->actorId()])->sole();
+
+        $this->seedAsCommand(static fn (): bool => $agent->forceFill([
+            'subagent_type' => SubagentType::Journal,
+        ])->save());
+
+        return $actor;
+    }
+
     private function profile(): ProfileResource
     {
         $this->actor();
@@ -356,5 +397,13 @@ final class ProfileShowPageTest extends EngineTestCase
         $this->dispatch(new ComparePublicationCommand($actorId, 'changed'));
 
         return $actorId;
+    }
+
+    /**
+     * The label of the button that publishes to them.
+     */
+    private static function publishLabelFor(string $who): string
+    {
+        return __('core.publishing.review.publish', ['who' => $who]);
     }
 }

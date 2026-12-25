@@ -137,6 +137,7 @@ function loadSavedText(): void {
                 :is-readonly="!text.saveHref"
                 :quote-label="quotePanel?.label"
                 :placeholders="text.placeholders"
+                :record-names="text.recordNames"
                 :files-href="text.filesHref"
                 :previous-body="text.previousBody ?? undefined"
                 :marked-words="WORDS.marked.value"

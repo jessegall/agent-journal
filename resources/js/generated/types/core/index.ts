@@ -198,6 +198,7 @@ export type BehindAgent = {
 readonly actorId: string,
 readonly failure: string | null,
 readonly isInternal: boolean,
+readonly isSubagent: boolean,
 };
 export type BindOptionData = {
 readonly NonRecursive: boolean,
@@ -889,6 +890,7 @@ readonly filesHref: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly primaryAction: PageActionData | null,
 readonly placeholders: Record<string, string>,
+readonly recordNames: Record<string, RecordNameData>,
 readonly previousBody: string | null,
 };
 export type EditorVersionData = {
@@ -2541,6 +2543,10 @@ hasTopBar: boolean,
 export type RecordFileChangesData = {
 readonly changes: FileChangeData[],
 readonly call: string | null,
+};
+export type RecordNameData = {
+readonly label: string,
+readonly href: string | null,
 };
 export type RecordReaderData = {
 readonly title: string,

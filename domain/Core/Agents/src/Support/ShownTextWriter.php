@@ -14,6 +14,7 @@ use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\RunDeliveries;
+use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
@@ -62,11 +63,12 @@ final readonly class ShownTextWriter
      * there is nothing.
      *
      * @param  RunOrigin  $origin
+     * @param  Option<CarbonImmutable>  $stoppedAt  when it was stopped, which places a text of an unknown time
      * @return list<AtomicCommandBatch>
      */
-    public function batchesOfStopped(RunOrigin $origin): array
+    public function batchesOfStopped(RunOrigin $origin, Option $stoppedAt = new None()): array
     {
-        $this->texts->noteTool($origin, [], isWork: true);
+        $this->texts->noteTool($origin, [], isWork: true, reportedAt: $stoppedAt);
 
         return [...$this->batchOf($origin)];
     }

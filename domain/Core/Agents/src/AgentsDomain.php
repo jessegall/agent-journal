@@ -95,6 +95,7 @@ use Domain\Core\Agents\Listeners\ForgetClosingText;
 use Domain\Core\Agents\Listeners\ForgetStoppedText;
 use Domain\Core\Agents\Listeners\KeepRefusedText;
 use Domain\Core\Agents\Listeners\KeepStoppedText;
+use Domain\Core\Agents\Listeners\KeepTextBeforePrompt;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\NoticeProcessLine;
 use Domain\Core\Agents\Listeners\NoticeSharedRecord;
@@ -316,6 +317,7 @@ final readonly class AgentsDomain implements Domain
                 FinishStartAtFirstTool::class,
                 ForgetClosingText::class,
                 KeepRefusedText::class,
+                KeepTextBeforePrompt::class,
                 RecordNativeSubagentMessage::class,
             ],
             DriverRunEnded::class => [

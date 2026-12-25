@@ -12,6 +12,7 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\CreationOptionData;
+use App\Http\Support\RecordNumberWriter;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Models\Phase;
 use Domain\Tasks\Contracts\TaskContract;
@@ -56,6 +57,22 @@ final class PlanPhasesData extends JournalData
             'phases' => self::viewsOf($phases, $summaries),
             'forms' => self::formsOf($phases, $openTasks),
         ]);
+    }
+
+    /**
+     * The phases, each record their goals name by an id shown by its number, linked to its page.
+     */
+    public function withNamedRecords(RecordNumberWriter $numbers): self
+    {
+        $goals = $numbers->textsOf(array_column($this->phases, 'goal'));
+
+        $phases = array_map(
+            static fn (PhaseViewData $phase, string $goal): PhaseViewData => $phase->withGoal($goal),
+            $this->phases,
+            $goals,
+        );
+
+        return clone ($this, ['phases' => $phases]);
     }
 
     /**

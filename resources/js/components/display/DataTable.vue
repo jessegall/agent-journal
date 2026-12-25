@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="Item">
 import { router } from "@inertiajs/vue3";
+import { computed } from "vue";
 import DataTableCells, { type DataTableColumn } from "./DataTableCells.vue";
 
 /**
@@ -24,6 +25,13 @@ defineSlots<{
 const OPENABLE_ITEM_CLASS =
     "cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
+const PHONE_TABLE_CLASS = "max-[760px]:block";
+const PHONE_ITEM_CLASS = "max-[760px]:flex max-[760px]:flex-wrap max-[760px]:items-center max-[760px]:py-1.5";
+
+// ----------[ Computed ]----------
+
+const hasFilling = computed(() => props.columns.some((column) => column.fills));
+
 // ----------[ Methods ]----------
 
 function open(item: Item): void {
@@ -40,8 +48,8 @@ function itemClass(item: Item): string[] {
 </script>
 
 <template>
-    <table class="w-full border-collapse text-body" data-data-table>
-        <thead>
+    <table class="w-full border-collapse text-body" :class="{ [PHONE_TABLE_CLASS]: hasFilling }" data-data-table>
+        <thead :class="{ 'max-[760px]:hidden': hasFilling }">
             <tr class="border-b border-line">
                 <template v-for="column in columns" :key="column.key">
                     <th
@@ -54,11 +62,11 @@ function itemClass(item: Item): string[] {
                 </template>
             </tr>
         </thead>
-        <tbody>
+        <tbody :class="{ [PHONE_TABLE_CLASS]: hasFilling }">
             <template v-for="item in items" :key="itemKey(item)">
                 <tr
                     class="border-b border-line"
-                    :class="itemClass(item)"
+                    :class="[itemClass(item), { [PHONE_ITEM_CLASS]: hasFilling }]"
                     :tabindex="itemHref ? 0 : undefined"
                     :aria-current="isOpen?.(item) ? 'true' : undefined"
                     data-data-table-row

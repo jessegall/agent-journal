@@ -20,6 +20,7 @@ use Domain\Skills\Jobs\WriteShippedSkills;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\PinnedSkillReader;
 use Domain\Skills\Shipping\ShippedSkillWriter;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -38,6 +39,22 @@ final class WriteShippedSkillsTest extends EngineTestCase
 
         $this->assertSame(['Memory', 'journal-memory', true], [$skill->name, $skill->folder_name, $skill->is_required]);
         $this->assertStringStartsWith('# Memory', $skill->body);
+    }
+
+    public function test_the_page_of_a_skill_the_journal_ships_names_the_journal_as_its_writer(): void
+    {
+        $this->owner();
+        $this->write();
+
+        $skill = Skill::query()->required()->sole();
+        $journal = __('core.editor.journal');
+
+        $this->get(route('skills.show', $skill->id))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('text.authorName', $journal)
+            ->where('text.authorLine', $journal));
+
+        $this->get(route('skills.history', $skill->id))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('versions.0.name', $journal));
     }
 
     public function test_the_long_instructions_an_agent_seldom_needs_are_skills_it_may_read(): void

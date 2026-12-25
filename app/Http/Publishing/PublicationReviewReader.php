@@ -234,36 +234,41 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
         $actorIds = array_map(static fn (BehindAgent $agent): string => $agent->actorId, $behind);
         $href = route('publications.store', ['actors' => $actorIds]);
 
-        $count = count(self::usersAgentsOf($behind));
-        $confirm = trans_choice('core.publishing.review.confirm', $count, ['count' => $count]);
+        $confirm = __('core.publishing.review.confirm', ['who' => self::namesOf($behind)]);
 
         return PageActionData::post(self::publishLabelOf($behind), $href, ['review'])->withConfirm($confirm);
     }
 
     /**
-     * The label of publishing to the agents, which counts only the user's own.
+     * The label of publishing to the agents.
      *
      * @param  list<BehindAgent>  $behind
      * @return string
      */
     private static function publishLabelOf(array $behind): string
     {
-        $count = count(self::usersAgentsOf($behind));
-
-        return trans_choice('core.publishing.review.publish', $count, ['count' => $count]);
+        return __('core.publishing.review.publish', ['who' => self::namesOf($behind)]);
     }
 
     /**
-     * The agents that the journal does not use for itself.
+     * How many agents of the user those are, as the page of the agents lists them, and how many subagents; only those the
+     * journal uses for itself when it is none of either.
      *
      * @param  list<BehindAgent>  $behind
-     * @return list<BehindAgent>
+     * @return string
      */
-    private static function usersAgentsOf(array $behind): array
+    private static function namesOf(array $behind): string
     {
-        $agents = new Collection($behind);
+        [$subagents, $agents] = new Collection($behind)
+            ->reject(static fn (BehindAgent $agent): bool => $agent->isInternal)
+            ->partition(static fn (BehindAgent $agent): bool => $agent->isSubagent);
 
-        return $agents->reject(static fn (BehindAgent $agent): bool => $agent->isInternal)->values()->all();
+        $names = array_filter([
+            trans_choice('core.publishing.review.agents', $agents->count()),
+            trans_choice('core.publishing.review.subagents', $subagents->count()),
+        ]);
+
+        return implode(__('core.publishing.review.and'), $names) ?: __('core.publishing.review.journal_agents');
     }
 
     /**

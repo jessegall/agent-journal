@@ -38,12 +38,11 @@ const page = usePage();
 
 // ----------[ Computed ]----------
 
-/** The address of the entry whose details are open, without what the log is narrowed by. */
 const openAddress = computed(() => page.url.split(/[?#]/, 1)[0]);
 
 const columns = computed<DataTableColumn[]>(() => [
     { key: "severity", label: props.systemLog.severityLabel },
-    { key: "message", label: props.systemLog.messageLabel },
+    { key: "message", label: props.systemLog.messageLabel, fills: true },
     { key: "times", label: props.systemLog.timesLabel, isNumeric: true },
     { key: "time", label: props.systemLog.timeLabel },
 ]);

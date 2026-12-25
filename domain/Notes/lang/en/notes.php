@@ -59,7 +59,7 @@ return [
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.description' => 'Keeps a fact with a project, such as the address of its server, where the user and every agent of that project find it. Look with notes_index first: change the note that says it already. Never put a key or a password in it.',
-    'mcp.tools.create.project.description' => 'The id of the project it is for. Leave it out for the project you work in.',
+    'mcp.tools.create.project.description' => 'The id of the project it is for, or none for a note outside every project. Leave it out for the project you work in.',
     'mcp.tools.create.text.description' => 'The fact in Markdown, the most important part on the first line, as lists show that line.',
     'mcp.tools.create.title.description' => 'What it is about, such as Test server.',
     'mcp.tools.delete.description' => 'Deletes a note.',

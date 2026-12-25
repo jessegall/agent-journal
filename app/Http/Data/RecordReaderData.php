@@ -8,12 +8,14 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Actions\Contracts\ActionOffer;
 use App\Http\Enums\IconStatus;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuReferenceData;
+use App\Http\Support\RecordNumberWriter;
 use App\Http\Support\SafeMarkdown;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -426,15 +428,40 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
     }
 
     /**
-     * The reader with its body in parts, each code block of it named by the record the reference text names.
+     * The reader with each record its texts name by an id shown by its number, linked to its page, and its body in parts,
+     * each code block of it named by the record of the reader.
      */
-    public function withTextBlocksOf(string $reference): static
+    public function withNamedRecords(RecordNumberWriter $numbers, RecordReference $reference): static
     {
-        if ($this->bodyMarkdown->isEmpty()) {
-            return $this;
+        $changes = ['sections' => array_map(
+            static fn (ReaderSectionData $section): ReaderSectionData => $section->withNamedRecords($numbers),
+            $this->sections,
+        )];
+
+        if (is_string($this->body)) {
+            $changes['body'] = $numbers->textOf($this->body);
         }
 
-        return clone ($this, ['textBlocks' => TextBlockData::listOf($this->bodyMarkdown->get(), $reference)]);
+        if ($this->leadingSection instanceof ReaderSectionData) {
+            $changes['leadingSection'] = $this->leadingSection->withNamedRecords($numbers);
+        }
+
+        $named = clone ($this, $changes);
+
+        return $this->bodyMarkdown
+            ->map(static fn (string $markdown): static => $named->withShownBody($numbers->textOf($markdown), $reference))
+            ->getOrElse($named);
+    }
+
+    /**
+     * The reader with the Markdown its body shows, in parts when it holds code.
+     */
+    private function withShownBody(string $markdown, RecordReference $reference): static
+    {
+        return clone ($this, [
+            'bodyHtml' => SafeMarkdown::htmlOf($markdown),
+            'textBlocks' => TextBlockData::listOf($markdown, $reference->toText()),
+        ]);
     }
 
     /**

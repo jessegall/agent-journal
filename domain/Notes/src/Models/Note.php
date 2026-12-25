@@ -141,16 +141,20 @@ final class Note extends RootModel implements
     // ----------[ Constructors ]----------
 
     /**
-     * A new note of the project with the next note number.
+     * A new note with the next note number, of the project or outside every one.
+     *
+     * @param  Actor  $actor
+     * @param  Option<string>  $projectId
+     * @param  CreateNoteData  $data
      */
-    public static function create(Actor $actor, string $projectId, CreateNoteData $data): self
+    public static function create(Actor $actor, Option $projectId, CreateNoteData $data): self
     {
         $note = new self();
 
         $note->setActor($actor);
         $note->fillFromData($data);
 
-        $note->putIn(new Some($projectId));
+        $note->putIn($projectId);
 
         $note->save();
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import LinkedText from "@components/text/LinkedText.vue";
 import type { ChatAutomationData } from "@generated/types/automation";
 import { translate } from "@shared/translate";
 import type { AutomationValues } from "../../composables/useAutomationChange";
@@ -15,6 +16,7 @@ import WrittenValue from "./WrittenValue.vue";
 
 const props = defineProps<{
     automation: ChatAutomationData;
+    shownText: string | null;
     canChange: boolean;
 }>();
 
@@ -45,6 +47,7 @@ function changeText(text: string): void {
             <WrittenValue
                 :key="automation.id"
                 :value="automation.text ?? ''"
+                :shown-text="shownText"
                 :label="textTitle"
                 :is-required="automation.actionKey === SEND_MESSAGE"
                 class="max-w-160 rounded-xl border border-border bg-raised px-3.5 py-3 text-body leading-6 text-text hover:border-border-3 focus:border-text-4"
@@ -55,8 +58,9 @@ function changeText(text: string): void {
         <template v-else>
             <p
                 class="m-0 max-w-160 rounded-xl border border-border bg-raised px-3.5 py-3 text-body leading-6 wrap-anywhere whitespace-pre-line text-text"
-                v-text="automation.text"
-            />
+            >
+                <LinkedText :text="shownText ?? ''" />
+            </p>
         </template>
     </PageSection>
 </template>

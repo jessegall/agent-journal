@@ -15,6 +15,7 @@ use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\ListPageItemData;
 use App\Http\Pages\Contracts\ListedRecord;
+use App\Http\Support\RecordNumberWriter;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\RecordMoments;
 use Domain\Comments\Data\CommentExcerptData;
@@ -39,6 +40,7 @@ final readonly class CommentMoments implements RecordMoments
         private ActorNameReader $names,
         private AgentsApi $agents,
         private UserReader $users,
+        private RecordNumberWriter $numbers,
     ) {}
 
     /**
@@ -65,7 +67,9 @@ final readonly class CommentMoments implements RecordMoments
 
         $parents = $comments->pluck('parentComment')->filter();
         $replies = $userComments->pluck('replies')->collapse();
-        $names = $this->names->namesOfOwners($comments->concat($parents)->concat($replies));
+        $shownComments = $comments->concat($parents)->concat($replies);
+        $names = $this->names->namesOfOwners($shownComments);
+        $texts = $this->numbers->textsOf($shownComments->pluck('text', 'id')->all());
         $records = $this->recordsOf($comments);
         $moments = [];
 
@@ -77,11 +81,15 @@ final readonly class CommentMoments implements RecordMoments
                 continue;
             }
 
-            $question = CommentExcerptData::of($comment, $names[$comment->actor_id]);
+            $question = CommentExcerptData::of($comment, $names[$comment->actor_id], $texts[$comment->id]);
             $reply = $isUser ? $shown->replies->first() : $shown;
 
             $answer = Option::fromValue($reply)->map(
-                static fn (Comment $one): CommentExcerptData => CommentExcerptData::of($one, $names[$one->actor_id]),
+                static fn (Comment $one): CommentExcerptData => CommentExcerptData::of(
+                    $one,
+                    $names[$one->actor_id],
+                    $texts[$one->id],
+                ),
             );
 
             $moments[$shown->id] = CommentMomentData::of($shown, $records[$shown->record], $question, $answer);

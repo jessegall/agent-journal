@@ -15,6 +15,7 @@ interface ReadBlock {
 }
 
 const BLANK_LINE = "\n\n";
+const LINE_END = /[ \t]*\n[ \t]*/g;
 const REPLACEABLE = /\\([\\`*_[\]~])|&(lt|gt|amp|quot);|\[(https?:\/\/[^\s\]]+)\]\(([^\s)]+)\)/g;
 const ENTITIES: Record<string, string> = { lt: "<", gt: ">", amp: "&", quot: '"' };
 
@@ -88,7 +89,7 @@ export class MarkdownText {
     }
 
     private contentOf(source: string): JSONContent[] {
-        const content = this.manager.parse(source).content ?? [];
+        const content = (this.manager.parse(source).content ?? []).map(withJoinedLines);
 
         return content.length > 0 ? content : [{ type: "paragraph", content: [{ type: "text", text: source }] }];
     }
@@ -142,6 +143,14 @@ export class MarkdownText {
     private meaningOf(text: string): string {
         return JSON.stringify(this.manager.parse(text));
     }
+}
+
+/** The block with each line end inside a paragraph as the space Markdown takes it for; code keeps its lines. */
+function withJoinedLines(node: JSONContent): JSONContent {
+    if (node.type === "codeBlock") return node;
+    if (node.text !== undefined) return { ...node, text: node.text.replace(LINE_END, " ") };
+
+    return node.content === undefined ? node : { ...node, content: node.content.map(withJoinedLines) };
 }
 
 function startsWith(nodes: readonly BlockNode[], start: readonly BlockNode[]): boolean {

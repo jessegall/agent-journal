@@ -19,6 +19,7 @@ final class ChatAutomationReaderData extends JournalData
     /**
      * @param  ChatAutomationsData  $automations
      * @param  ChatAutomationData  $automation
+     * @param  Option<string>  $shownText  what it says, with the records it names by their number
      * @param  string  $chat
      * @param  Option<DriverMarkData>  $chatMark  the mark of the agent in the chat
      * @param  string  $readerLabel
@@ -29,6 +30,7 @@ final class ChatAutomationReaderData extends JournalData
     public function __construct(
         public readonly ChatAutomationsData $automations,
         public readonly ChatAutomationData $automation,
+        public readonly Option $shownText,
         public readonly string $chat,
         public readonly Option $chatMark,
         public readonly string $readerLabel,

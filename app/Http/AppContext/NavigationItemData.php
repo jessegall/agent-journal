@@ -7,6 +7,7 @@ namespace App\Http\AppContext;
 use App\Engine\Data\JournalData;
 use App\Enums\Icon;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -26,6 +27,7 @@ final class NavigationItemData extends JournalData
      * @param  string  $url  the address its pages stand under
      * @param  string  $entryUrl  where a press on it leads, such as the chat opened last
      * @param  string  $group
+     * @param  non-empty-list<string>  $addresses  every address its pages stand under, its own first
      */
     public function __construct(
         public readonly string $key,
@@ -39,5 +41,7 @@ final class NavigationItemData extends JournalData
         public readonly string $url,
         public readonly string $entryUrl,
         public readonly string $group,
+        #[Hidden]
+        public readonly array $addresses,
     ) {}
 }

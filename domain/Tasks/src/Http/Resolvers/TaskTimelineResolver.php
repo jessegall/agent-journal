@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
+use App\Http\Support\RecordNumberWriter;
 use Domain\Tasks\Data\TimelineData;
 use Domain\Tasks\Data\TimelineEntryData;
 use Domain\Tasks\Http\Requests\TaskRequest;
@@ -23,7 +24,11 @@ use Override;
  */
 final readonly class TaskTimelineResolver implements PageResolver, PlacedResolver
 {
-    public function __construct(private TaskRequest $request, private ActorNameReader $names) {}
+    public function __construct(
+        private TaskRequest $request,
+        private ActorNameReader $names,
+        private RecordNumberWriter $numbers,
+    ) {}
 
     /**
      * The task's log.
@@ -67,8 +72,9 @@ final readonly class TaskTimelineResolver implements PageResolver, PlacedResolve
     private function entriesOf(Collection $logs): array
     {
         $names = $this->names->namesOfOwners($logs);
+        $texts = $this->numbers->textsOf($logs->pluck('text', 'id')->all());
 
-        return $logs->map(self::entryOf(?, $names))->values()->all();
+        return $logs->map(self::entryOf(?, $names, $texts))->values()->all();
     }
 
     /**
@@ -76,15 +82,16 @@ final readonly class TaskTimelineResolver implements PageResolver, PlacedResolve
      *
      * @param  TaskLog  $log
      * @param  array<string, string>  $names
+     * @param  array<string, string>  $texts  what each line says, by its id
      * @return TimelineEntryData
      */
-    private static function entryOf(TaskLog $log, array $names): TimelineEntryData
+    private static function entryOf(TaskLog $log, array $names, array $texts): TimelineEntryData
     {
         return TimelineEntryData::of(
             $log->id,
             $log->created_at,
             $names[$log->actor_id],
-            $log->text,
+            $texts[$log->id],
             $log->is_important,
         );
     }

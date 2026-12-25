@@ -3,6 +3,7 @@ import { computed } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import GroupLabel from "@components/list/GroupLabel.vue";
 import { dayTime } from "@shared/format";
+import { wordsOfLinked } from "@shared/linkedText";
 import { translate } from "@shared/translate";
 import { talksOf, type CommentTalk } from "../../commentTalks";
 import { openedKey, placedKeys } from "../../openComment";
@@ -74,7 +75,7 @@ function open(talk: CommentTalk): void {
                             {{ talk.start.quote }}
                         </span>
                     </template>
-                    <span class="line-clamp-2 text-text">{{ talk.start.text }}</span>
+                    <span class="line-clamp-2 text-text">{{ wordsOfLinked(talk.start.text) }}</span>
                     <span class="mt-px block text-small text-text-3">{{ aboutOf(talk) }}</span>
                 </BaseButton>
                 <template v-if="talk.answers.length > 0">

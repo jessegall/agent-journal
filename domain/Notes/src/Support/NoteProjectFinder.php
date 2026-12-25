@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace Domain\Notes\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordTypeRegistry;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
 use Domain\Notes\Exceptions\NoteRefused;
 use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\Models\Project;
@@ -39,6 +43,21 @@ final readonly class NoteProjectFinder
         return $this->projects->findById($this->types->idOf(Project::class, $name))
             ->map(static fn (ProjectContract $project): string => $project->joinedProjectId->getOrElse($project->id))
             ->getOrThrow(NoteRefused::projectGone());
+    }
+
+    /**
+     * The id of the project of the name; none for the choice of no project.
+     *
+     * @param  string  $name
+     * @return Option<string>
+     */
+    public function chosen(string $name): Option
+    {
+        if ($name === ProjectRecords::NO_PROJECT) {
+            return new None();
+        }
+
+        return new Some($this->named($name));
     }
 
     /**
