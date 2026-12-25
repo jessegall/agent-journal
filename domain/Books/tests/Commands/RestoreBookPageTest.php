@@ -20,7 +20,8 @@ final class RestoreBookPageTest extends EngineTestCase
     public function test_the_earlier_text_comes_back_and_the_one_it_replaces_stays_in_the_history(): void
     {
         $this->actor();
-        $page = $this->page($this->book(), 'A booking', 'When a slot is free');
+
+        $page = $this->page($this->book(), 'Bookings', 'Slots');
 
         $this->travel(1)->hours();
         $this->dispatch(new UpdateBookPageCommand($page->id, UpdateBookPageData::new(body: 'Now it fits.')));
@@ -28,9 +29,9 @@ final class RestoreBookPageTest extends EngineTestCase
 
         $restored = $this->dispatch(new RestoreBookPageCommand($page->id, $page->findRevision(1)->get()->id));
 
-        $this->assertSame('It fits, or not.', $restored->body->get());
+        $this->assertSame(self::TEXT, $restored->body->get());
         $this->assertDatabaseHas('book_page_revisions', ['number' => 2, 'body' => 'Now it fits.']);
-        $this->assertDatabaseHas('book_page_revisions', ['number' => 3, 'body' => 'It fits, or not.']);
+        $this->assertDatabaseHas('book_page_revisions', ['number' => 3, 'body' => self::TEXT]);
         $this->assertRaised(BookPageRestored::class);
     }
 }

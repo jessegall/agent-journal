@@ -19,13 +19,15 @@ final class UpdateBookTest extends EngineTestCase
     public function test_only_what_is_given_changes(): void
     {
         $this->actor();
+
         $book = $this->book();
+
         $this->recordEvents();
 
-        $updated = $this->dispatch(new UpdateBookCommand($book->id, UpdateBookData::new(title: 'The planner')));
+        $updated = $this->dispatch(new UpdateBookCommand($book->id, UpdateBookData::new(title: 'Schedule')));
 
-        $this->assertSame('The planner', $updated->title);
-        $this->assertSame('How the shop plans its repairs.', $updated->summary->get());
+        $this->assertSame('Schedule', $updated->title);
+        $this->assertSame(self::SUMMARY, $updated->summary->get());
         $this->assertRaised(BookUpdated::class);
     }
 }

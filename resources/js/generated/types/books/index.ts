@@ -24,8 +24,6 @@ readonly id: string,
 readonly number: number,
 readonly title: string,
 readonly summary: string | null,
-readonly type: BookType,
-readonly projectId: string | null,
 readonly chapters: BookContentsChapterData[],
 };
 export type BookContentsPageData = {
@@ -72,7 +70,7 @@ readonly chapter: string,
 readonly title: string,
 readonly status: BookPageStatus,
 readonly revision: number,
-readonly body: string | null,
+readonly text: string | null,
 readonly revisions: BookPageRevisionLineData[],
 };
 export type BookPageResource = {
@@ -146,7 +144,9 @@ readonly updatedAt: string,
 readonly chapters: BookChapterResource[],
 readonly chaptersFromLast: BookChapterResource[],
 readonly chaptersInOrder: BookChapterResource[],
+readonly chaptersWithPages: BookChapterResource[],
 readonly pages: BookPageResource[],
+readonly writtenPages: BookPageResource[],
 };
 export type BookShowPage = {
 title: string,

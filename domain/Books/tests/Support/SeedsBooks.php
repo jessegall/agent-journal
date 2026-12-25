@@ -18,14 +18,24 @@ use Domain\Books\Models\BookPage;
 trait SeedsBooks
 {
     /**
+     * What a seeded book is about.
+     */
+    private const string SUMMARY = 'How the shop plans its repairs.';
+
+    /**
+     * What a seeded page says.
+     */
+    private const string TEXT = 'It fits, or not.';
+
+    /**
      * A new book with the chapters.
      *
      * @param  list<string>  $chapters
      * @return Book
      */
-    private function book(array $chapters = ['A booking', 'The workbench']): Book
+    private function book(array $chapters = ['Bookings', 'Workbench']): Book
     {
-        $data = CreateBookData::new('Workshop planner', summary: 'How the shop plans its repairs.', chapters: $chapters);
+        $data = CreateBookData::new('Planner', summary: self::SUMMARY, chapters: $chapters);
 
         return Book::query()->findOrFail($this->dispatch(new CreateBookCommand($data))->id);
     }
@@ -33,7 +43,7 @@ trait SeedsBooks
     /**
      * A new page at the end of the chapter with the title.
      */
-    private function page(Book $book, string $chapter, string $title, string $body = 'It fits, or not.'): BookPage
+    private function page(Book $book, string $chapter, string $title, string $body = self::TEXT): BookPage
     {
         $data = CreateBookPageData::new($title, $body);
         $command = new CreateBookPageCommand($book->id, $this->chapterId($book, $chapter), $data);

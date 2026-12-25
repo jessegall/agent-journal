@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Books\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 
 /**
  * How far a page of a book is.
@@ -27,10 +29,13 @@ enum BookPageStatus: string
 
     /**
      * How far a page with the text is when its writer does not say so.
+     *
+     * @param  Option<string>  $body
+     * @return self
      */
-    public static function ofBody(string $body): self
+    public static function ofBody(Option $body = new None()): self
     {
-        if (trim($body) === '') {
+        if ($body->map(trim(...))->flatMap(Option::fromValue(...))->isEmpty()) {
             return self::Planned;
         }
 

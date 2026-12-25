@@ -43,8 +43,10 @@ return new class extends Migration
 
         Schema::create('book_pages', function (Blueprint $table): void {
             $table->ulid('id')->primary();
+
             $table->foreignUlid('book_id')->index()->constrained('books')->cascadeOnDelete();
             $table->foreignUlid('chapter_id')->constrained('book_chapters')->cascadeOnDelete();
+
             $table->unsignedInteger('position');
 
             $table->string('title', 200);
@@ -60,8 +62,10 @@ return new class extends Migration
             $table->ulid('id')->primary();
             $table->foreignUlid('page_id')->constrained('book_pages')->cascadeOnDelete();
             $table->unsignedInteger('number');
+
             $table->string('actor_id', 64);
             $table->string('title', 200);
+
             $table->text('body')->nullable();
             $table->timestampTz('created_at');
 

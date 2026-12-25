@@ -22,11 +22,11 @@ final class ShareRefused extends DomainRefusal
     }
 
     /**
-     * For a part of a record, such as a page of a book, which is shared with the whole of it.
+     * For a record inside another one, such as a page of a book, which is shared with the whole of it.
      */
-    public static function partOfAnother(string $record): self
+    public static function insideAnother(string $record): self
     {
-        return new self('share.part_of_another', __('core.engine.records.share_refused.part_of_another', [
+        return new self('share.inside_another', __('core.engine.records.share_refused.inside_another', [
             'record' => $record,
         ]));
     }

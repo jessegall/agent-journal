@@ -18,10 +18,11 @@ final class UpdateBookToolTest extends EngineTestCase
     public function test_the_line_changes_and_the_title_stays(): void
     {
         $this->actor();
+
         $book = $this->book();
 
         JournalServer::tool(UpdateBookTool::class, ['book' => $book->id, 'summary' => 'Every repair.'])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('books', ['title' => 'Workshop planner', 'summary' => 'Every repair.']);
+        $this->assertDatabaseHas('books', ['title' => 'Planner', 'summary' => 'Every repair.']);
     }
 }

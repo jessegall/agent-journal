@@ -18,14 +18,15 @@ final class BookShowPageTest extends EngineTestCase
     public function test_the_front_shows_the_line_and_the_contents_beside_it(): void
     {
         $this->actor();
-        $book = $this->book(['A booking', 'Open questions']);
-        $page = $this->page($book, 'A booking', 'When a slot is free');
-        $questions = $this->page($book, 'Open questions', 'Open questions');
+
+        $book = $this->book(['Bookings', 'Questions']);
+        $page = $this->page($book, 'Bookings', 'Slots');
+        $questions = $this->page($book, 'Questions', 'Questions');
 
         $this->get(route('books.show', $book->id))->assertInertia(static fn (AssertableInertia $shown) => $shown
             ->component('reading/Index')
-            ->where('name', 'Workshop planner')
-            ->where('article.summary', 'How the shop plans its repairs.')
+            ->where('name', 'Planner')
+            ->where('article.summary', self::SUMMARY)
             ->where('contents.chapters.0.pages.0.href', $page->address())
             ->where('contents.chapters.1.href', $questions->address())
             ->where('contents.chapters.1.pages', []));

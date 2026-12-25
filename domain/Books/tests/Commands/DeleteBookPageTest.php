@@ -18,14 +18,16 @@ final class DeleteBookPageTest extends EngineTestCase
     public function test_one_page_goes_and_the_others_stay(): void
     {
         $this->actor();
-        $book = $this->book(['A booking']);
-        $page = $this->page($book, 'A booking', 'Changes');
-        $this->page($book, 'A booking', 'Repairs');
+
+        $book = $this->book(['Bookings']);
+        $page = $this->page($book, 'Bookings', 'Changes');
+
+        $this->page($book, 'Bookings', 'Repairs');
         $this->recordEvents();
 
         $this->dispatch(new DeleteBookPageCommand($page->id));
 
-        $this->assertSame(['A booking' => ['Repairs']], $this->contentsOf($book));
+        $this->assertSame(['Bookings' => ['Repairs']], $this->contentsOf($book));
         $this->assertRaised(BookPageDeleted::class);
     }
 }

@@ -18,15 +18,16 @@ final class MoveBookPageToolTest extends EngineTestCase
     public function test_a_page_goes_to_another_chapter(): void
     {
         $this->actor();
+
         $book = $this->book();
-        $page = $this->page($book, 'A booking', 'The board');
+        $page = $this->page($book, 'Bookings', 'Board');
 
         JournalServer::tool(MoveBookPageTool::class, [
             'book' => $book->id,
             'page' => $page->id,
-            'chapter' => $this->chapterId($book, 'The workbench'),
+            'chapter' => $this->chapterId($book, 'Workbench'),
         ])->assertHasNoErrors();
 
-        $this->assertSame(['A booking' => [], 'The workbench' => ['The board']], $this->contentsOf($book));
+        $this->assertSame(['Bookings' => [], 'Workbench' => ['Board']], $this->contentsOf($book));
     }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Books\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Books\Data\BookChapterData;
 use Domain\Books\Models\BookChapter;
@@ -101,12 +100,12 @@ trait BookChaptersApi
     /**
      * Creates a chapter of the record, with the record as its parent.
      *
-     * @param  BookChapterData  $data
      * @param  Option<BookChapter>  $previous
+     * @param  BookChapterData  $data
      * @return BookChapter
      */
-    protected function createChapter(BookChapterData $data, Option $previous = new None()): BookChapter
+    protected function createChapter(Option $previous, BookChapterData $data): BookChapter
     {
-        return BookChapter::create($this, $data, $previous);
+        return BookChapter::create($this, $previous, $data);
     }
 }

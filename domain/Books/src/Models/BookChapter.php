@@ -17,7 +17,9 @@ use Domain\Books\Events\BookChapterUpdated;
 use Domain\Books\Models\Concerns\Api\BookChapterRelationApi;
 use Domain\Books\Models\Concerns\StandsInOrder;
 use Domain\Books\Resources\BookChapterResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -46,6 +48,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withPages()
  *
  * @mixin \Eloquent
  */
@@ -61,17 +64,17 @@ final class BookChapter extends ChildModel
      * A new chapter right after the other one, or the first when there is none. Made only by its book.
      *
      * @param  Book  $book
-     * @param  BookChapterData  $data
      * @param  Option<BookChapter>  $previous
+     * @param  BookChapterData  $data
      * @return self
      */
-    public static function create(Book $book, BookChapterData $data, Option $previous = new None()): self
+    public static function create(Book $book, Option $previous, BookChapterData $data): self
     {
         $chapter = new self();
 
         $chapter->setBook($book);
         $chapter->fillFromData($data);
-        $chapter->standAfter($book->chapters()->getQuery(), $previous);
+        $chapter->insertAmong($book->chapters()->getQuery(), $previous);
 
         $chapter->save();
         $chapter->raise(new BookChapterCreated($book->id, $chapter->id));
@@ -101,7 +104,7 @@ final class BookChapter extends ChildModel
      */
     public function moveAfter(Book $book, Option $previous = new None()): void
     {
-        $this->standAfter($book->chapters()->getQuery(), $previous);
+        $this->insertAmong($book->chapters()->getQuery(), $previous);
 
         $this->save();
 
@@ -118,7 +121,7 @@ final class BookChapter extends ChildModel
      */
     public function addPage(Actor $actor, CreateBookPageData $data, Option $previous = new None()): BookPage
     {
-        return BookPage::create($this, $actor, $data, $previous->orElse($this->firstPagesFromLast()));
+        return BookPage::create($this, $actor, $previous->orElse($this->firstPagesFromLast()), $data);
     }
 
     /**
@@ -203,5 +206,18 @@ final class BookChapter extends ChildModel
     public function asResource(): BookChapterResource
     {
         return BookChapterResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Loads the pages of each chapter in their order, with only the start of their texts.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withPages(Builder $query): void
+    {
+        $query->with(['pagesInOrder' => static fn (HasMany $pages): HasMany => $pages->withBodyStart()]);
     }
 }

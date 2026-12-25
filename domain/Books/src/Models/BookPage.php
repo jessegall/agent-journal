@@ -13,7 +13,6 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ListedWithin;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\RecordReference;
@@ -130,29 +129,24 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     // ----------[ Constructors ]----------
 
     /**
-     * A new page in the chapter, right after the other page or before all others when there is none. It has no revision
-     * while it has no text. Made only by its chapter.
+     * A new page in the chapter, right after the other page or before all others when there is none. It gets its first
+     * revision with its first text.
      *
      * @param  BookChapter  $chapter
      * @param  Actor  $actor
+     * @param  Option<BookPage>  $previous
      * @param  CreateBookPageData  $data
-     * @param  Option<self>  $previous
      * @return self
      */
-    public static function create(
-        BookChapter $chapter,
-        Actor $actor,
-        CreateBookPageData $data,
-        Option $previous = new None(),
-    ): self {
+    public static function create(BookChapter $chapter, Actor $actor, Option $previous, CreateBookPageData $data): self
+    {
         $page = new self();
 
-        $page->title = $data->title;
-        $page->body = $data->body->getOrElse(null);
-        $page->status = $data->status->getOrElse(BookPageStatus::ofBody($page->writtenBody()));
-
         $page->setBook($chapter->root);
-        $page->takePlaceIn($chapter, $previous);
+        $page->insertIn($chapter, $previous);
+
+        $page->fillFromData($data, $data->columnValue(...));
+
         $page->save();
 
         if ($page->body->isDefined()) {
@@ -181,6 +175,7 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
         $this->status = $status;
 
         $this->saveText($actor, $isNewRevision);
+
         $this->raise(new BookPageUpdated($this->book_id, $this->id));
     }
 
@@ -191,9 +186,10 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     {
         $this->setTextOf($revision);
 
-        $this->status = BookPageStatus::ofBody($this->writtenBody());
+        $this->status = BookPageStatus::ofBody($this->body);
 
         $this->saveText($actor, isNewRevision: true);
+
         $this->raise(new BookPageRestored($this->book_id, $this->id));
     }
 
@@ -206,7 +202,7 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
      */
     public function moveIn(BookChapter $chapter, Option $previous = new None()): void
     {
-        $this->takePlaceIn($chapter, $previous);
+        $this->insertIn($chapter, $previous);
 
         $this->save();
 
@@ -287,12 +283,9 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
      */
     public function firstSentence(): Option
     {
-        $summary = ReadingText::of($this->writtenBody(), static fn (string $address): string => $address)->summary;
+        $text = ReadingText::of($this->writtenBody(), static fn (string $address): string => $address);
 
-        return $summary->map(static fn (string $html): string => Str::before(
-            html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5),
-            '. ',
-        ));
+        return $text->summary->map(self::firstSentenceIn(...));
     }
 
     /**
@@ -300,11 +293,10 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
      */
     public function withTextOfRevision(int $number): self
     {
+        $missing = BookRefused::revisionMissing($this->title, $number);
         $page = clone $this;
 
-        $page->setTextOf(
-            $this->findRevision($number)->getOrThrow(BookRefused::revisionMissing($this->title, $number)),
-        );
+        $page->setTextOf($this->findRevision($number)->getOrThrow($missing));
 
         return $page;
     }
@@ -315,7 +307,7 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     #[Override]
     public function searchHit(): SearchHit
     {
-        return new SearchHit(RecordReference::of($this), $this->title, $this->address(), line: new Some($this->book->title));
+        return new SearchHit(RecordReference::of($this), $this->title, $this->address())->withLine($this->book->title);
     }
 
     /**
@@ -369,18 +361,28 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     // ----------[ Internals ]----------
 
     /**
-     * Takes the place in the chapter right after the other page, or before all others when there is none.
+     * The first sentence of the HTML, as plain words.
+     */
+    private static function firstSentenceIn(string $html): string
+    {
+        $words = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5);
+
+        return Str::before($words, '. ');
+    }
+
+    /**
+     * Stands in the chapter right after the other page, or before all others when there is none.
      *
      * @param  BookChapter  $chapter
      * @param  Option<self>  $previous
      */
-    private function takePlaceIn(BookChapter $chapter, Option $previous = new None()): void
+    private function insertIn(BookChapter $chapter, Option $previous = new None()): void
     {
         $previous->forAll(self::assertStandsIn($chapter, ?));
 
         $this->setChapter($chapter);
 
-        $this->standAfter($chapter->pages()->getQuery(), $previous);
+        $this->insertAmong($chapter->pages()->getQuery(), $previous);
     }
 
     // ----------[ Scopes ]----------

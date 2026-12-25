@@ -18,11 +18,13 @@ final class IndexBooksToolTest extends EngineTestCase
     public function test_each_book_says_how_many_of_its_pages_are_written(): void
     {
         $this->actor();
+
         $book = $this->book();
-        $this->page($book, 'A booking', 'Changes');
-        $this->page($book, 'The workbench', 'The board', body: '');
+
+        $this->page($book, 'Bookings', 'Changes');
+        $this->page($book, 'Workbench', 'Board', body: '');
 
         JournalServer::tool(IndexBooksTool::class)
-            ->assertSee(['"title":"Workshop planner"', '"pages":2', '"writtenPages":1', '"total":1']);
+            ->assertSee(['"title":"Planner"', '"pages":2', '"writtenPages":1', '"total":1']);
     }
 }

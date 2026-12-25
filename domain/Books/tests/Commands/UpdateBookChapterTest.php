@@ -19,14 +19,18 @@ final class UpdateBookChapterTest extends EngineTestCase
     public function test_the_chapter_gets_the_title_and_keeps_its_pages(): void
     {
         $this->actor();
-        $book = $this->book(['A booking']);
-        $this->page($book, 'A booking', 'From call to pick-up');
+
+        $book = $this->book(['Bookings']);
+
+        $this->page($book, 'Bookings', 'Steps');
+
         $this->recordEvents();
 
-        $chapterId = $this->chapterId($book, 'A booking');
-        $this->dispatch(new UpdateBookChapterCommand($book->id, $chapterId, BookChapterData::new('Bookings')));
+        $chapterId = $this->chapterId($book, 'Bookings');
 
-        $this->assertSame(['Bookings' => ['From call to pick-up']], $this->contentsOf($book));
+        $this->dispatch(new UpdateBookChapterCommand($book->id, $chapterId, BookChapterData::new('Orders')));
+
+        $this->assertSame(['Orders' => ['Steps']], $this->contentsOf($book));
         $this->assertRaised(BookChapterUpdated::class);
     }
 }

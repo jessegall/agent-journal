@@ -4,23 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Books\Models\Concerns;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Gives a record its place among the others beside it, counted from 1. A book is locked while its order changes, so two
- * records never take the same place.
+ * Gives a record its position among the others beside it, counted from 1. A book is locked while its order changes, so two
+ * records never get the same one.
  */
 trait StandsInOrder
 {
     /**
-     * Takes the place right after the other one, or the first when there is none, and has those behind it make room.
+     * Sets the position right after the other one, or the first when there is none, and moves those behind it up.
      *
      * @param  Builder<covariant static>  $others
      * @param  Option<static>  $previous
      */
-    private function standAfter(Builder $others, Option $previous): void
+    private function insertAmong(Builder $others, Option $previous = new None()): void
     {
         $this->position = $previous->map(static fn (self $other): int => $other->position)->getOrElse(0) + 1;
 

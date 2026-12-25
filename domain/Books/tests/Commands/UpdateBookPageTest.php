@@ -23,23 +23,26 @@ final class UpdateBookPageTest extends EngineTestCase
     public function test_one_page_changes_and_keeps_the_text_it_had_as_a_revision(): void
     {
         $this->actor();
+
         $book = $this->book();
-        $page = $this->page($book, 'A booking', 'When a slot is free');
-        $other = $this->page($book, 'A booking', 'Changes');
+        $page = $this->page($book, 'Bookings', 'Slots');
+        $other = $this->page($book, 'Bookings', 'Changes');
+
         $this->recordEvents();
 
         $this->asActor($this->newActor(), fn () => $this->write($page, UpdateBookPageData::new(body: 'Now it fits.')));
 
-        $this->assertDatabaseHas('book_page_revisions', ['page_id' => $page->id, 'number' => 1, 'body' => 'It fits, or not.']);
+        $this->assertDatabaseHas('book_page_revisions', ['page_id' => $page->id, 'number' => 1, 'body' => self::TEXT]);
         $this->assertDatabaseHas('book_page_revisions', ['page_id' => $page->id, 'number' => 2, 'body' => 'Now it fits.']);
-        $this->assertDatabaseHas('book_pages', ['id' => $other->id, 'body' => 'It fits, or not.', 'text_version' => 1]);
+        $this->assertDatabaseHas('book_pages', ['id' => $other->id, 'body' => self::TEXT, 'text_version' => 1]);
         $this->assertRaised(BookPageUpdated::class);
     }
 
     public function test_a_page_is_being_written_until_its_writer_says_it_is_done(): void
     {
         $this->actor();
-        $page = $this->page($this->book(), 'A booking', 'When a slot is free');
+
+        $page = $this->page($this->book(), 'Bookings', 'Slots');
 
         $writing = $this->write($page, UpdateBookPageData::new(body: 'It fits', status: BookPageStatus::Writing));
         $renamed = $this->write($page, UpdateBookPageData::new(title: 'Free slots'));
@@ -53,7 +56,8 @@ final class UpdateBookPageTest extends EngineTestCase
     public function test_a_text_written_on_an_older_version_is_refused(): void
     {
         $this->actor();
-        $page = $this->page($this->book(), 'A booking', 'When a slot is free');
+
+        $page = $this->page($this->book(), 'Bookings', 'Slots');
 
         $this->write($page, UpdateBookPageData::new(body: 'Theirs.'));
 

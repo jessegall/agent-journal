@@ -19,14 +19,17 @@ final class DeleteBookChapterTest extends EngineTestCase
     public function test_a_chapter_goes_with_its_pages_and_the_others_stay(): void
     {
         $this->actor();
+
         $book = $this->book();
-        $this->page($book, 'A booking', 'When a slot is free');
-        $this->page($book, 'The workbench', 'The board');
+
+        $this->page($book, 'Bookings', 'Slots');
+        $this->page($book, 'Workbench', 'Board');
+
         $this->recordEvents();
 
-        $this->dispatch(new DeleteBookChapterCommand($book->id, $this->chapterId($book, 'A booking')));
+        $this->dispatch(new DeleteBookChapterCommand($book->id, $this->chapterId($book, 'Bookings')));
 
-        $this->assertSame(['The workbench' => ['The board']], $this->contentsOf($book));
+        $this->assertSame(['Workbench' => ['Board']], $this->contentsOf($book));
         $this->assertRaised(BookPageDeleted::class);
         $this->assertRaised(BookChapterDeleted::class);
     }

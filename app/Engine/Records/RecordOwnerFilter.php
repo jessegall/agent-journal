@@ -32,7 +32,7 @@ final readonly class RecordOwnerFilter
     ) {}
 
     /**
-     * Limits the query, the parts of a record to those of the records themselves; one for records that belong to nobody
+     * Limits the query, the records inside another one to those of the ones they stand in; one for records that belong to nobody
      * stays as it is.
      *
      * @param  Builder<*>  $query
@@ -48,12 +48,12 @@ final readonly class RecordOwnerFilter
             $this->limitListed($query, $whose, $actorId, $listed);
         }
 
-        foreach ($model->findAttribute(ListedWithin::class) as $part) {
-            $wholes = $part->whole::query();
+        foreach ($model->findAttribute(ListedWithin::class) as $inner) {
+            $wholes = $inner->whole::query();
 
             $this->limit($wholes, $whose, $actorId);
 
-            $query->whereIn($query->qualifyColumn($part->column), $wholes->select('id'));
+            $query->whereIn($query->qualifyColumn($inner->column), $wholes->select('id'));
         }
     }
 
@@ -120,7 +120,7 @@ final readonly class RecordOwnerFilter
     }
 
     /**
-     * Refuses a record that belongs to nobody or is a part of another, and one that neither the actor nor an agent below
+     * Refuses a record that belongs to nobody or stands inside another, and one that neither the actor nor an agent below
      * it has. A user may decide about every record.
      */
     public function assertOwned(RecordReference $record, Actor $actor): void
@@ -128,7 +128,7 @@ final readonly class RecordOwnerFilter
         $class = $this->types->classOf($record->type);
 
         if ($this->reflectors->make($class)->findAttribute(ListedWithin::class)->isDefined()) {
-            throw ShareRefused::partOfAnother($record->toText());
+            throw ShareRefused::insideAnother($record->toText());
         }
 
         $query = $class::query()->whereKey($record->id);

@@ -17,8 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The front of a book, with its contents beside it.
  */
 #[TypeScript]
-#[Route('/books/{book}', 'books.show', ['auth'])]
 #[PageRequest(BookShowRequest::class)]
+#[Route('/books/{book}', 'books.show', ['auth'])]
 final class BookShowPage extends BookReadingPageLayout
 {
     /**

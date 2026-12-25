@@ -19,8 +19,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One page of a book, with the pages before and after it.
  */
 #[TypeScript]
-#[Route('/books/{book}/pages/{page}', 'books.pages.show', ['auth'])]
 #[PageRequest(BookPageShowRequest::class)]
+#[Route('/books/{book}/pages/{page}', 'books.pages.show', ['auth'])]
 final class BookPageShowPage extends BookReadingPageLayout
 {
     #[Hidden, FromContainer(BookPageShowRequest::class)]

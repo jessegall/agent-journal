@@ -18,7 +18,8 @@ final class DeleteBookPageToolTest extends EngineTestCase
     public function test_the_page_is_gone(): void
     {
         $this->actor();
-        $page = $this->page($this->book(), 'A booking', 'Changes');
+
+        $page = $this->page($this->book(), 'Bookings', 'Changes');
 
         JournalServer::tool(DeleteBookPageTool::class, ['page' => $page->id])->assertHasNoErrors();
 

@@ -14,8 +14,8 @@ use Domain\Tasks\Jobs\WithdrawTaskNotice;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskProjectChoice;
 use Domain\Tasks\Support\TaskAccess;
+use Domain\Tasks\Support\TaskProjectFinder;
 use Domain\Tasks\Support\TaskProjectProposals;
-use Domain\Tasks\Support\TaskProjects;
 use Generator;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -25,7 +25,7 @@ final readonly class ChooseTaskProjectsHandler extends CommandHandler
     public function __construct(
         private TaskAccess $access,
         private TaskProjectProposals $proposals,
-        private TaskProjects $projects,
+        private TaskProjectFinder $projects,
     ) {}
 
     /**

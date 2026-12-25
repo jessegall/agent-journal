@@ -29,23 +29,27 @@ use Domain\Books\Events\BookCreated;
 use Domain\Books\Events\BookDeleted;
 use Domain\Books\Events\BookEvent;
 use Domain\Books\Events\BookMoved;
+use Domain\Books\Events\BookPageEvent;
 use Domain\Books\Events\BookUpdated;
 use Domain\Books\Exceptions\BookRefused;
 use Domain\Books\Models\Concerns\Api\BookRelationApi;
 use Domain\Books\Resources\BookResource;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
+use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Models\Project;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * A book: pages in chapters, which a user and an agent write together and read as one whole. The root of the Books
- * domain. It belongs to who writes it.
+ * Pages in chapters, which a user and an agent write together and read as one whole. It belongs to who writes it, and is
+ * the root of the Books domain.
  *
  * @property string $id
  * @property string $actor_id
@@ -62,8 +66,11 @@ use Override;
  * @property-read int|null $chapters_from_last_count
  * @property-read Collection<int, BookChapter> $chaptersInOrder
  * @property-read int|null $chapters_in_order_count
+ * @property-read Collection<int, BookChapter> $chaptersWithPages
+ * @property-read int|null $chapters_with_pages_count
  * @property-read Collection<int, BookPage> $pages
  * @property-read int|null $pages_count
+ * @property-read Project|null $project
  * @property-read Collection<int, BookPage> $writtenPages
  * @property-read int|null $written_pages_count
  *
@@ -86,7 +93,7 @@ use Override;
 #[Table('books')]
 #[SequenceNumber('number')]
 #[Searchable('title', 'summary')]
-#[ReloadSignal(BookEvent::class)]
+#[ReloadSignal(BookEvent::class, BookPageEvent::class)]
 #[Mentionable(['book'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
@@ -119,19 +126,22 @@ final class Book extends RootModel implements AddressedRecord, SearchableRecord,
      * A new book with the next book number and its first chapters. One that starts empty has one page to write on.
      *
      * @param  Actor  $actor  who writes it
-     * @param  Option<string>  $projectId
+     * @param  Option<ProjectContract>  $project
      * @param  CreateBookData  $data
      * @return self
      */
-    public static function create(Actor $actor, Option $projectId, CreateBookData $data): self
+    public static function create(Actor $actor, Option $project, CreateBookData $data): self
     {
         $book = new self();
 
         $book->setActor($actor);
+
+        $project->forAll($book->setProject(...));
+
         $book->fillFromData($data);
-        $book->setProject($projectId);
 
         $book->save();
+
         $book->raise(new BookCreated($book->id, $book->number));
         $book->addFirstChapters($actor, $data);
 
@@ -153,13 +163,11 @@ final class Book extends RootModel implements AddressedRecord, SearchableRecord,
     }
 
     /**
-     * Has the book be about the project from now on, or about none.
-     *
-     * @param  Option<string>  $projectId
+     * Has the book be about the project from now on.
      */
-    public function moveTo(Option $projectId = new None()): void
+    public function moveTo(ProjectContract $project): void
     {
-        $this->setProject($projectId);
+        $this->setProject($project);
 
         $this->save();
 
@@ -175,7 +183,7 @@ final class Book extends RootModel implements AddressedRecord, SearchableRecord,
      */
     public function addChapter(BookChapterData $data, Option $previous = new None()): BookChapter
     {
-        return $this->createChapter($data, $previous->orElse($this->firstChaptersFromLast()));
+        return $this->createChapter($previous->orElse($this->firstChaptersFromLast()), $data);
     }
 
     /**
@@ -188,6 +196,7 @@ final class Book extends RootModel implements AddressedRecord, SearchableRecord,
     public function movePage(BookPage $page, Option $chapter = new None(), Option $previous = new None()): void
     {
         $this->assertHolds($page);
+
         $previous->forAll($this->assertHolds(...));
 
         $chapterId = $chapter->map(static fn (BookChapter $chosen): string => $chosen->id)
@@ -217,6 +226,16 @@ final class Book extends RootModel implements AddressedRecord, SearchableRecord,
     // ----------[ Relations ]----------
 
     /**
+     * The project the book is about, if any.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
+    }
+
+    /**
      * The chapters of the book.
      *
      * @return HasMany<BookChapter, $this>
@@ -234,6 +253,16 @@ final class Book extends RootModel implements AddressedRecord, SearchableRecord,
     public function chaptersInOrder(): HasMany
     {
         return $this->chapters()->inOrder();
+    }
+
+    /**
+     * The chapters of the book in their order, each with its pages and only the start of their texts.
+     *
+     * @return HasMany<BookChapter, $this>
+     */
+    public function chaptersWithPages(): HasMany
+    {
+        return $this->chaptersInOrder()->withPages();
     }
 
     /**
@@ -332,16 +361,6 @@ final class Book extends RootModel implements AddressedRecord, SearchableRecord,
                 $chapter->addPage($actor, CreateBookPageData::new($this->title));
             }
         }
-    }
-
-    /**
-     * Sets the project of the book; none leaves it without one.
-     *
-     * @param  Option<string>  $projectId
-     */
-    private function setProject(Option $projectId = new None()): void
-    {
-        $this->project_id = $projectId->getOrElse(null);
     }
 
     // ----------[ Scopes ]----------

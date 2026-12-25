@@ -20,17 +20,20 @@ final class CreateBookChapterTest extends EngineTestCase
     public function test_a_chapter_comes_at_the_end_or_after_the_one_that_is_named(): void
     {
         $this->actor();
+
         $book = $this->book();
+
         $this->recordEvents();
 
         $this->dispatch(new CreateBookChapterCommand($book->id, BookChapterData::new('Costs')));
+
         $this->dispatch(new CreateBookChapterCommand(
             $book->id,
             BookChapterData::new('Messages'),
-            new Some($this->chapterId($book, 'A booking')),
+            new Some($this->chapterId($book, 'Bookings')),
         ));
 
-        $this->assertSame(['A booking', 'Messages', 'The workbench', 'Costs'], array_keys($this->contentsOf($book)));
+        $this->assertSame(['Bookings', 'Messages', 'Workbench', 'Costs'], array_keys($this->contentsOf($book)));
         $this->assertRaised(BookChapterCreated::class);
     }
 }

@@ -14,7 +14,7 @@ use Domain\Tasks\Exceptions\TaskRefused;
 /**
  * Finds the project a task goes to.
  */
-final readonly class TaskProjects
+final readonly class TaskProjectFinder
 {
     public function __construct(private ProjectFinder $projects) {}
 

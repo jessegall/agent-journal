@@ -8,13 +8,13 @@ use App\Engine\Domains\RootModel;
 use Attribute;
 
 /**
- * Says that a record is a part of another one, such as a page of a book: whoever finds that one finds its parts.
+ * Says that a record stands inside another one, such as a page in a book: whoever finds that one finds it too.
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class ListedWithin
 {
     /**
-     * @param  class-string<RootModel>  $whole  the class of the record it is a part of
+     * @param  class-string<RootModel>  $whole  the class of the record it stands in
      * @param  literal-string  $column  the column with the id of that record
      */
     public function __construct(public string $whole, public string $column) {}

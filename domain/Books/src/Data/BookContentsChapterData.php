@@ -7,6 +7,7 @@ namespace Domain\Books\Data;
 use App\Engine\Data\JournalData;
 use Domain\Books\Models\BookChapter;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * A chapter in the contents of a book an agent reads, with its pages in their order.
@@ -19,6 +20,7 @@ final class BookContentsChapterData extends JournalData
      * @param  list<BookContentsPageData>  $pages
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $title,
         #[DataCollectionOf(BookContentsPageData::class)]
@@ -30,8 +32,10 @@ final class BookContentsChapterData extends JournalData
      */
     public static function fromBookChapter(BookChapter $chapter): self
     {
-        $pages = $chapter->pagesInOrder->map(BookContentsPageData::fromBookPage(...))->values()->all();
-
-        return new self($chapter->id, $chapter->title, $pages);
+        return self::from([
+            'id' => $chapter->id,
+            'title' => $chapter->title,
+            'pages' => $chapter->pagesInOrder,
+        ]);
     }
 }

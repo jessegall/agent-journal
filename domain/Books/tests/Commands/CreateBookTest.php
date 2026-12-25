@@ -24,7 +24,10 @@ final class CreateBookTest extends EngineTestCase
         $this->actor();
         $this->recordEvents();
 
-        $this->assertSame(['A booking' => [], 'The workbench' => []], $this->contentsOf($this->book()));
+        $this->assertSame([
+            'Bookings' => [],
+            'Workbench' => [],
+        ], $this->contentsOf($this->book()));
         $this->assertRaised(BookCreated::class);
     }
 
@@ -50,7 +53,10 @@ final class CreateBookTest extends EngineTestCase
             $this->contentsOf(Book::query()->findOrFail($created->id)),
         );
 
-        $this->assertDatabaseHas('book_pages', ['title' => 'Opening hours', 'status' => 'planned']);
+        $this->assertDatabaseHas('book_pages', [
+            'title' => 'Opening hours',
+            'status' => 'planned',
+        ]);
         $this->assertDatabaseCount('book_page_revisions', 0);
     }
 

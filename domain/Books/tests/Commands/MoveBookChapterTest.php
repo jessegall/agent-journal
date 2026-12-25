@@ -22,7 +22,9 @@ final class MoveBookChapterTest extends EngineTestCase
     public function test_a_chapter_goes_after_the_other_one_or_before_all_others(): void
     {
         $this->actor();
+
         $book = $this->book(['One', 'Two', 'Three']);
+
         $this->recordEvents();
 
         $this->move($book, 'One', new Some('Three'));
@@ -32,6 +34,7 @@ final class MoveBookChapterTest extends EngineTestCase
         $this->assertSame(['Three', 'Two', 'One'], array_keys($this->contentsOf($book)));
 
         $this->move($book, 'Two', new Some('Three'));
+
         $this->assertSame(['Three', 'Two', 'One'], array_keys($this->contentsOf($book)));
 
         $this->assertRaised(BookChapterMoved::class);

@@ -53,7 +53,10 @@ use Override;
  * The Books domain: texts in chapters and pages that a user and an agent write together, such as a design or a manual.
  */
 #[Registers(
-    models: ['book' => Book::class, 'book_page' => BookPage::class],
+    models: [
+        'book' => Book::class,
+        'book_page' => BookPage::class,
+    ],
     commands: [
         CreateBookCommand::class,
         UpdateBookCommand::class,

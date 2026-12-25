@@ -25,6 +25,8 @@ abstract class BookPageWritingTool extends CommandTool
             return parent::outputOf($result);
         }
 
-        return SavedBookPage::fromBookPage(BookPage::query()->findOrFail($result->id));
+        $page = BookPage::query()->findOrFail($result->id);
+
+        return SavedBookPage::fromBookPage($page);
     }
 }

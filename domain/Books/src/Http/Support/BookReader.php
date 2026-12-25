@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Books\Http\Support;
 
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Http\Data\Reading\ReadingArticleData;
 use App\Http\Data\Reading\ReadingChapterData;
 use App\Http\Data\Reading\ReadingContentsData;
@@ -14,6 +13,7 @@ use App\Http\Support\ReadingText;
 use Domain\Books\Models\Book;
 use Domain\Books\Models\BookChapter;
 use Domain\Books\Models\BookPage;
+use Illuminate\Support\Collection;
 
 /**
  * Makes a book ready for the reading screen: its contents, and one page of it with those before and after it.
@@ -25,7 +25,9 @@ final readonly class BookReader
      */
     public function contentsOf(Book $book): ReadingContentsData
     {
-        return ReadingContentsData::ofChapters(array_map(self::entryOf(...), self::chaptersOf($book)));
+        $chapters = array_map(self::entryOf(...), $book->allChaptersWithPages()->all());
+
+        return ReadingContentsData::ofChapters($chapters);
     }
 
     /**
@@ -33,7 +35,10 @@ final readonly class BookReader
      */
     public function frontOf(Book $book): ReadingArticleData
     {
-        return new ReadingArticleData($book->title, [], [], summary: $book->summary->map(e(...)));
+        return ReadingArticleData::from([
+            'title' => $book->title,
+            'summary' => $book->summary->map(e(...)),
+        ]);
     }
 
     /**
@@ -42,40 +47,32 @@ final readonly class BookReader
     public function articleOf(Book $book, BookPage $page): ReadingArticleData
     {
         $text = ReadingText::of($page->writtenBody(), static fn (string $address): string => $address);
-        $pages = array_merge(...array_map(self::pagesIn(...), self::chaptersOf($book)));
+        $pages = self::pagesOf($book);
         $at = (int) array_search($page->id, array_column($pages, 'id'), true);
 
-        return new ReadingArticleData(
-            $page->title,
-            $text->blocks,
-            $text->outline,
-            new Some($page->chapter->title),
-            $text->summary,
-            previous: self::linkAt($pages, $at - 1),
-            next: self::linkAt($pages, $at + 1),
-        );
+        return ReadingArticleData::from([
+            'title' => $page->title,
+            'blocks' => $text->blocks,
+            'outline' => $text->outline,
+            'chapter' => $page->chapter->title,
+            'summary' => $text->summary,
+            'previous' => self::linkAt($pages, $at - 1),
+            'next' => self::linkAt($pages, $at + 1),
+        ]);
     }
 
     /**
-     * The chapters of the book in their order, each with its pages without their text.
+     * Every page of the book in the order they are read.
      *
      * @param  Book  $book
-     * @return list<BookChapter>
-     */
-    private static function chaptersOf(Book $book): array
-    {
-        return $book->chaptersInOrder()->with('pagesInOrder:id,book_id,chapter_id,title')->get()->values()->all();
-    }
-
-    /**
-     * The pages of the chapter in their order.
-     *
-     * @param  BookChapter  $chapter
      * @return list<BookPage>
      */
-    private static function pagesIn(BookChapter $chapter): array
+    private static function pagesOf(Book $book): array
     {
-        return $chapter->pagesInOrder->values()->all();
+        return $book->allChaptersWithPages()->toBase()
+            ->flatMap(static fn (BookChapter $chapter): Collection => $chapter->pagesInOrder)
+            ->values()
+            ->all();
     }
 
     /**
@@ -84,14 +81,20 @@ final readonly class BookReader
     private static function entryOf(BookChapter $chapter): ReadingChapterData
     {
         foreach ($chapter->onlyPageOfItsName() as $page) {
-            return new ReadingChapterData($chapter->title, href: new Some($page->address()));
+            return ReadingChapterData::from([
+                'label' => $chapter->title,
+                'href' => $page->address(),
+            ]);
         }
 
-        return new ReadingChapterData($chapter->title, array_map(self::linkTo(...), self::pagesIn($chapter)));
+        return ReadingChapterData::from([
+            'label' => $chapter->title,
+            'pages' => $chapter->pagesInOrder->map(self::linkTo(...))->all(),
+        ]);
     }
 
     /**
-     * The link to the page at the place; none before the first and after the last.
+     * The link to the page at the position; none before the first and after the last.
      *
      * @param  list<BookPage>  $pages
      * @param  int  $at
@@ -107,6 +110,9 @@ final readonly class BookReader
      */
     private static function linkTo(BookPage $page): ReadingLinkData
     {
-        return new ReadingLinkData($page->title, $page->address());
+        return ReadingLinkData::from([
+            'label' => $page->title,
+            'href' => $page->address(),
+        ]);
     }
 }

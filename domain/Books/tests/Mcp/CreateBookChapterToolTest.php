@@ -18,14 +18,15 @@ final class CreateBookChapterToolTest extends EngineTestCase
     public function test_a_chapter_is_added_after_the_named_one(): void
     {
         $this->actor();
+
         $book = $this->book();
 
         JournalServer::tool(CreateBookChapterTool::class, [
             'book' => $book->id,
             'title' => 'Messages',
-            'previous' => $this->chapterId($book, 'A booking'),
+            'previous' => $this->chapterId($book, 'Bookings'),
         ])->assertHasNoErrors()->assertSee("\"id\":\"{$this->chapterId($book, 'Messages')}\"");
 
-        $this->assertSame(['A booking', 'Messages', 'The workbench'], array_keys($this->contentsOf($book)));
+        $this->assertSame(['Bookings', 'Messages', 'Workbench'], array_keys($this->contentsOf($book)));
     }
 }

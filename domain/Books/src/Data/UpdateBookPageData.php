@@ -6,6 +6,7 @@ namespace Domain\Books\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
+use App\Engine\Options\Option;
 use Domain\Books\Enums\BookPageStatus;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -55,7 +56,7 @@ final class UpdateBookPageData extends CommandData
         }
 
         if (is_string($this->body)) {
-            return BookPageStatus::ofBody($this->body);
+            return BookPageStatus::ofBody(Option::fromValue($this->body));
         }
 
         return $status;

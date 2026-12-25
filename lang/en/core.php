@@ -303,7 +303,7 @@ return [
     'engine.publishing.publication_refused.path' => ':path cannot be published because it is outside its folder or private.',
     'engine.records.link_refused.already_linked' => ':source and :target are linked already.',
     'engine.records.share_refused.found_by_all' => ':record is found by every agent already.',
-    'engine.records.share_refused.part_of_another' => ':record is a part of another record. Give that one.',
+    'engine.records.share_refused.inside_another' => ':record stands inside another record. Share or give that one.',
     'engine.records.share_refused.outside_project' => 'You work in no project now. Name the agent to share it with.',
     'engine.records.share_refused.unknown_audience' => 'No agent is called :name. Write it as agent:17, or project for everybody in your project.',
     'engine.records.share_refused.not_yours' => ':record belongs to another agent. Only that agent, one above it or a user shares it.',

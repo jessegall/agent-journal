@@ -9,7 +9,7 @@ use App\Engine\Records\Attributes\PlacedIn;
 use Domain\Books\Models\Book;
 
 /**
- * Something happened to a book, or to a chapter or a page of it.
+ * Something happened to a book or to a chapter of it.
  */
 #[PlacedIn(Book::class, 'bookId')]
 interface BookEvent extends BusMessage

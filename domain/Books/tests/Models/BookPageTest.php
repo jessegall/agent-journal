@@ -32,8 +32,8 @@ final class BookPageTest extends EngineTestCase
         $user = $this->actor();
         [$writer, $stranger] = [$this->agentActor(), $this->agentActor()];
 
-        $this->asActor($user, fn () => $this->page($this->book(), 'A booking', 'Slot of the user'));
-        $this->asActor($writer, fn () => $this->page($this->book(), 'A booking', 'Slot of the writer'));
+        $this->asActor($user, fn () => $this->page($this->book(), 'Bookings', 'Slot of the user'));
+        $this->asActor($writer, fn () => $this->page($this->book(), 'Bookings', 'Slot of the writer'));
 
         $this->assertFinds($writer, ['Slot of the user', 'Slot of the writer']);
         $this->assertFinds($stranger, ['Slot of the user']);
@@ -42,13 +42,14 @@ final class BookPageTest extends EngineTestCase
     public function test_a_page_is_shared_with_its_book_and_never_alone(): void
     {
         $this->actor();
+
         [$writer, $reader] = [$this->agentActor(), $this->agentActor()];
-        $page = $this->asActor($writer, fn () => $this->page($this->book(), 'A booking', 'Slot of the writer'));
+        $page = $this->asActor($writer, fn () => $this->page($this->book(), 'Bookings', 'Slot of the writer'));
 
         $this->assertFinds($reader, []);
 
         $this->share($writer, $reader, "book_page:{$page->id}")
-            ->assertHasErrors([ShareRefused::partOfAnother("book_page:{$page->id}")->getMessage()]);
+            ->assertHasErrors([ShareRefused::insideAnother("book_page:{$page->id}")->getMessage()]);
 
         $this->share($writer, $reader, "book:{$page->book_id}")->assertHasNoErrors();
 
@@ -59,7 +60,7 @@ final class BookPageTest extends EngineTestCase
     {
         $user = $this->actor();
         [$writer, $next] = [$this->agentActor(), $this->agentActor()];
-        $page = $this->asActor($writer, fn () => $this->page($this->book(), 'A booking', 'Slot of the writer'));
+        $page = $this->asActor($writer, fn () => $this->page($this->book(), 'Bookings', 'Slot of the writer'));
 
         $this->asActor($user, fn () => $this->dispatch(
             new TransferRecordCommand("book:{$page->book_id}", $next->actorId()),
@@ -72,11 +73,13 @@ final class BookPageTest extends EngineTestCase
     public function test_a_page_takes_comments_on_its_words_and_on_the_whole_of_it(): void
     {
         $this->actor();
-        $page = $this->page($this->book(), 'A booking', 'When a slot is free', 'It **fits**, or it does not fit.');
+
+        $page = $this->page($this->book(), 'Bookings', 'Slots', 'It **fits**, or it does not fit.');
         $comment = ['record' => "book_page:{$page->id}", 'text' => 'Which day?'];
 
         JournalServer::tool(CreateCommentTool::class, [...$comment, 'quote' => 'It fits'])->assertHasNoErrors();
         JournalServer::tool(CreateCommentTool::class, $comment)->assertHasNoErrors();
+
         JournalServer::tool(CreateCommentTool::class, [...$comment, 'quote' => 'fit'])->assertHasErrors([
             __('comments.refused.quoted_more_than_once', ['count' => 2]),
         ]);

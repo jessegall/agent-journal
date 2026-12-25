@@ -18,14 +18,15 @@ final class BookPageShowPageTest extends EngineTestCase
     public function test_a_page_shows_its_text_between_the_one_before_and_the_one_after_it(): void
     {
         $this->actor();
+
         $book = $this->book();
-        $page = $this->page($book, 'A booking', 'When a slot is free', "It fits, or not.\n\n## Minutes on a day\n\nMany.");
-        $next = $this->page($book, 'The workbench', 'The board');
+        $page = $this->page($book, 'Bookings', 'Slots', "It fits, or not.\n\n## Minutes on a day\n\nMany.");
+        $next = $this->page($book, 'Workbench', 'Board');
 
         $this->get($page->address())->assertInertia(static fn (AssertableInertia $shown) => $shown
-            ->where('article.chapter', 'A booking')
-            ->where('article.title', 'When a slot is free')
-            ->where('article.summary', 'It fits, or not.')
+            ->where('article.chapter', 'Bookings')
+            ->where('article.title', 'Slots')
+            ->where('article.summary', self::TEXT)
             ->where('article.outline.0.text', 'Minutes on a day')
             ->where('article.previous', null)
             ->where('article.next.href', $next->address()));
@@ -34,7 +35,9 @@ final class BookPageShowPageTest extends EngineTestCase
     public function test_a_page_of_another_book_is_not_found(): void
     {
         $this->actor();
-        $page = $this->page($this->book(), 'A booking', 'Changes');
+
+        $page = $this->page($this->book(), 'Bookings', 'Changes');
+
         $this->withExceptionHandling();
 
         $this->get(route('books.pages.show', [$this->book()->id, $page->id]))->assertNotFound();

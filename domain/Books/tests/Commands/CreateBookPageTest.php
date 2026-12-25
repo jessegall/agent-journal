@@ -22,9 +22,12 @@ final class CreateBookPageTest extends EngineTestCase
     public function test_a_page_comes_at_the_end_or_after_the_one_that_is_named(): void
     {
         $this->actor();
+
         $book = $this->book();
-        $first = $this->page($book, 'A booking', 'From call to pick-up');
-        $this->page($book, 'A booking', 'Changes');
+        $first = $this->page($book, 'Bookings', 'Steps');
+
+        $this->page($book, 'Bookings', 'Changes');
+
         $this->recordEvents();
 
         $this->dispatch(new CreateBookPageCommand(
@@ -34,22 +37,24 @@ final class CreateBookPageTest extends EngineTestCase
             new Some($first->id),
         ));
 
-        $this->assertSame(['From call to pick-up', 'Repairs', 'Changes'], $this->contentsOf($book)['A booking']);
+        $this->assertSame(['Steps', 'Repairs', 'Changes'], $this->contentsOf($book)['Bookings']);
         $this->assertRaised(BookPageCreated::class);
     }
 
     public function test_a_page_with_a_text_is_written_and_one_without_is_planned(): void
     {
         $this->actor();
-        $book = $this->book();
-        $chapterId = $this->chapterId($book, 'A booking');
 
-        $written = $this->page($book, 'A booking', 'Changes');
+        $book = $this->book();
+        $chapterId = $this->chapterId($book, 'Bookings');
+
+        $written = $this->page($book, 'Bookings', 'Changes');
         $planned = $this->dispatch(new CreateBookPageCommand($book->id, $chapterId, CreateBookPageData::new('Repairs')));
+
         $outlined = $this->dispatch(new CreateBookPageCommand(
             $book->id,
             $chapterId,
-            CreateBookPageData::new('The till', "What it asks.\n\n## Money", BookPageStatus::Planned),
+            CreateBookPageData::new('Till', "What it asks.\n\n## Money", BookPageStatus::Planned),
         ));
 
         $this->assertSame(BookPageStatus::Written, $written->status);
@@ -60,15 +65,16 @@ final class CreateBookPageTest extends EngineTestCase
     public function test_a_place_after_a_page_of_another_chapter_is_refused(): void
     {
         $this->actor();
+
         $book = $this->book();
-        $page = $this->page($book, 'A booking', 'Changes');
+        $page = $this->page($book, 'Bookings', 'Changes');
 
         $this->expectException(BookRefused::class);
 
         $this->dispatch(new CreateBookPageCommand(
             $book->id,
-            $this->chapterId($book, 'The workbench'),
-            CreateBookPageData::new('The board'),
+            $this->chapterId($book, 'Workbench'),
+            CreateBookPageData::new('Board'),
             new Some($page->id),
         ));
     }

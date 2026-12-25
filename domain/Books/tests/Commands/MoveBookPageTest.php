@@ -21,17 +21,20 @@ final class MoveBookPageTest extends EngineTestCase
     public function test_a_page_goes_after_the_other_one_also_in_another_chapter(): void
     {
         $this->actor();
+
         $book = $this->book();
         $pages = $this->threePages($book);
-        $board = $this->page($book, 'The workbench', 'The board');
+        $board = $this->page($book, 'Workbench', 'Board');
+
         $this->recordEvents();
 
         $this->dispatch(new MoveBookPageCommand($book->id, $pages['One'], previousId: new Some($pages['Three'])));
-        $this->assertSame(['Two', 'Three', 'One'], $this->contentsOf($book)['A booking']);
+        $this->assertSame(['Two', 'Three', 'One'], $this->contentsOf($book)['Bookings']);
 
         $this->dispatch(new MoveBookPageCommand($book->id, $pages['Two'], previousId: new Some($board->id)));
+
         $this->assertSame(
-            ['A booking' => ['Three', 'One'], 'The workbench' => ['The board', 'Two']],
+            ['Bookings' => ['Three', 'One'], 'Workbench' => ['Board', 'Two']],
             $this->contentsOf($book),
         );
 
@@ -41,23 +44,28 @@ final class MoveBookPageTest extends EngineTestCase
     public function test_a_page_without_another_one_stands_first_in_its_own_or_the_named_chapter(): void
     {
         $this->actor();
+
         $book = $this->book();
         $pages = $this->threePages($book);
-        $this->page($book, 'The workbench', 'The board');
+
+        $this->page($book, 'Workbench', 'Board');
 
         $this->dispatch(new MoveBookPageCommand($book->id, $pages['Three']));
-        $this->assertSame(['Three', 'One', 'Two'], $this->contentsOf($book)['A booking']);
+        $this->assertSame(['Three', 'One', 'Two'], $this->contentsOf($book)['Bookings']);
 
-        $workbench = new Some($this->chapterId($book, 'The workbench'));
+        $workbench = new Some($this->chapterId($book, 'Workbench'));
+
         $this->dispatch(new MoveBookPageCommand($book->id, $pages['One'], $workbench));
-        $this->assertSame(['One', 'The board'], $this->contentsOf($book)['The workbench']);
+
+        $this->assertSame(['One', 'Board'], $this->contentsOf($book)['Workbench']);
     }
 
     public function test_a_page_of_another_book_is_refused(): void
     {
         $this->actor();
+
         $book = $this->book();
-        $page = $this->page($this->book(), 'A booking', 'Elsewhere');
+        $page = $this->page($this->book(), 'Bookings', 'Elsewhere');
 
         $this->expectException(BookRefused::class);
 
@@ -74,7 +82,7 @@ final class MoveBookPageTest extends EngineTestCase
         $ids = [];
 
         foreach (['One', 'Two', 'Three'] as $title) {
-            $ids[$title] = $this->page($book, 'A booking', $title)->id;
+            $ids[$title] = $this->page($book, 'Bookings', $title)->id;
         }
 
         return $ids;

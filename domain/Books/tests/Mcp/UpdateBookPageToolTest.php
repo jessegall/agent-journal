@@ -18,7 +18,8 @@ final class UpdateBookPageToolTest extends EngineTestCase
     public function test_a_page_that_is_being_written_says_so(): void
     {
         $this->actor();
-        $page = $this->page($this->book(), 'A booking', 'When a slot is free');
+
+        $page = $this->page($this->book(), 'Bookings', 'Slots');
 
         JournalServer::tool(UpdateBookPageTool::class, [
             'page' => $page->id,

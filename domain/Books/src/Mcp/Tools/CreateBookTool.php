@@ -57,6 +57,8 @@ final class CreateBookTool extends CommandTool
             return parent::outputOf($result);
         }
 
-        return BookContentsData::fromBook(Book::query()->findOrFail($result->id));
+        $book = Book::query()->findOrFail($result->id);
+
+        return BookContentsData::fromBook($book);
     }
 }

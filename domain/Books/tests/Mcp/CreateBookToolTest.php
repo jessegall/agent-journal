@@ -22,7 +22,7 @@ final class CreateBookToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $answer = JournalServer::tool(CreateBookTool::class, [
+        $response = JournalServer::tool(CreateBookTool::class, [
             'title' => 'Opening a second shop',
             'summary' => 'What it costs.',
             'type' => 'research',
@@ -31,7 +31,7 @@ final class CreateBookToolTest extends EngineTestCase
 
         $book = Book::query()->sole();
 
-        $answer->assertSee([
+        $response->assertSee([
             "\"id\":\"{$book->id}\"",
             "\"id\":\"{$this->chapterId($book, 'The question')}\"",
             "\"id\":\"{$this->chapterId($book, 'Sources')}\"",
@@ -44,6 +44,7 @@ final class CreateBookToolTest extends EngineTestCase
     public function test_an_agent_writes_a_book_of_twenty_pages_one_by_one_and_never_gets_or_sends_a_text_twice(): void
     {
         $this->actor();
+
         JournalServer::tool(CreateBookTool::class, ['title' => 'Manual', 'summary' => 'All of it.', 'chapters' => ['One']]);
 
         $book = Book::query()->sole();

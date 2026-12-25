@@ -18,13 +18,14 @@ final class MoveBookChapterToolTest extends EngineTestCase
     public function test_a_chapter_without_a_named_one_comes_first(): void
     {
         $this->actor();
+
         $book = $this->book();
 
         JournalServer::tool(MoveBookChapterTool::class, [
             'book' => $book->id,
-            'chapter' => $this->chapterId($book, 'The workbench'),
+            'chapter' => $this->chapterId($book, 'Workbench'),
         ])->assertHasNoErrors();
 
-        $this->assertSame(['The workbench', 'A booking'], array_keys($this->contentsOf($book)));
+        $this->assertSame(['Workbench', 'Bookings'], array_keys($this->contentsOf($book)));
     }
 }

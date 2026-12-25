@@ -18,14 +18,15 @@ final class UpdateBookChapterToolTest extends EngineTestCase
     public function test_a_chapter_gets_another_title(): void
     {
         $this->actor();
-        $book = $this->book(['A booking']);
+
+        $book = $this->book(['Bookings']);
 
         JournalServer::tool(UpdateBookChapterTool::class, [
             'book' => $book->id,
-            'chapter' => $this->chapterId($book, 'A booking'),
-            'title' => 'Bookings',
+            'chapter' => $this->chapterId($book, 'Bookings'),
+            'title' => 'Orders',
         ])->assertHasNoErrors();
 
-        $this->assertSame(['Bookings'], array_keys($this->contentsOf($book)));
+        $this->assertSame(['Orders'], array_keys($this->contentsOf($book)));
     }
 }

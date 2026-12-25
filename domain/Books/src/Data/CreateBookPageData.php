@@ -43,4 +43,17 @@ final class CreateBookPageData extends CommandData
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }
+
+    /**
+     * What a column of the page gets: the value as it is given, and for its status how far the text says it is when the
+     * writer does not.
+     */
+    public function columnValue(mixed $value, string $property): mixed
+    {
+        if ($property === 'status') {
+            return $this->status->getOrElse(BookPageStatus::ofBody($this->body));
+        }
+
+        return $value;
+    }
 }

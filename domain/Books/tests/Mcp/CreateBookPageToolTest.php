@@ -18,16 +18,17 @@ final class CreateBookPageToolTest extends EngineTestCase
     public function test_the_answer_says_which_page_it_is_and_how_far_and_leaves_the_text_out(): void
     {
         $this->actor();
+
         $book = $this->book();
 
         JournalServer::tool(CreateBookPageTool::class, [
             'book' => $book->id,
-            'chapter' => $this->chapterId($book, 'A booking'),
+            'chapter' => $this->chapterId($book, 'Bookings'),
             'title' => 'Changes',
-            'body' => 'People change their minds.',
+            'body' => 'Riders change their minds.',
         ])
             ->assertHasNoErrors()
             ->assertSee(['"id":', '"status":"written"', '"revision":1'])
-            ->assertDontSee('People');
+            ->assertDontSee('Riders');
     }
 }

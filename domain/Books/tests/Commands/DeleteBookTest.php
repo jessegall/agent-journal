@@ -19,8 +19,10 @@ final class DeleteBookTest extends EngineTestCase
     public function test_a_book_goes_with_its_pages_and_their_revisions(): void
     {
         $this->actor();
+
         $book = $this->book();
-        $this->page($book, 'A booking', 'When a slot is free');
+
+        $this->page($book, 'Bookings', 'Slots');
         $this->recordEvents();
 
         $this->dispatch(new DeleteBookCommand($book->id));

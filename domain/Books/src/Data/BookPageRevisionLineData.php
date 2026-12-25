@@ -29,6 +29,10 @@ final class BookPageRevisionLineData extends JournalData
      */
     public static function fromRevision(BookPageRevision $revision): self
     {
-        return new self($revision->number, $revision->actor_id, $revision->created_at);
+        return self::from([
+            'revision' => $revision->number,
+            'actor' => $revision->actor_id,
+            'savedAt' => $revision->created_at,
+        ]);
     }
 }
