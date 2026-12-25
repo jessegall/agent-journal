@@ -121,6 +121,26 @@ it("marks what somebody else changed and puts it back", async () => {
     expect(shown.find("[data-changed]").exists()).toBe(false);
 });
 
+it("saves the time zone it shows for a time that came without one, once its agent is done", async () => {
+    const trigger = { type: "time", localTime: "2027-02-01T08:00", timezone: null, repeat: { type: "every_day" } };
+    const left = ["trigger.timezone"];
+    const shown = await draw({ trigger, left, isWriting: true });
+
+    expect(posts).toHaveLength(0);
+
+    await shown.setProps({ draft: draftOf({ trigger, left, isWriting: false }) });
+
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+    expect(posts.map(({ data }) => data)).toEqual([{ fields: { trigger: { timezone } } }]);
+});
+
+it("leaves the time zone a draft has", async () => {
+    await draw({ trigger: { type: "time", localTime: "2027-02-01T08:00", timezone: "Asia/Tokyo" } });
+
+    expect(posts).toHaveLength(0);
+});
+
 it("lists what its user approves", async () => {
     const approvals = [{ icon: "term", title: "Runs a command", line: "Website" }];
     const shown = await draw({ approvals, turnOn: action("Approve"), left: [], leftLabel: "Ready" });
