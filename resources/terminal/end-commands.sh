@@ -182,15 +182,6 @@ print_names() {
     done
 }
 
-# Whether the journal command of the chat still runs, or the waiter beside its driver.
-is_chat_running() {
-    local pid
-    pid=$(jq -r '.pid // empty' "$2/running.json" 2> /dev/null)
-    [ -z "$pid" ] || ! printf '%s\n' "$1" | grep "^$pid .*launcher\.sh" > /dev/null || return 0
-    pid=$(cat "$2/wake.lock/pid" 2> /dev/null)
-    [ -n "$pid" ] && printf '%s\n' "$1" | grep "^$pid .*wait-for-work\.sh" > /dev/null
-}
-
 # Whether the program that waits for the command is there: the one before a part of a shell line, the shell of a line
 # with an id, or the runner of a process.
 is_command_running() {
