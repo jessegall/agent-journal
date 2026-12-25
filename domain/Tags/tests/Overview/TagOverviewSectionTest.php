@@ -36,9 +36,10 @@ final class TagOverviewSectionTest extends EngineTestCase
         $names = array_map(static fn (int $number): string => 'subject '.chr(96 + $number).' 1', range(1, 9));
 
         $this->assertSame(
-            [__('tags.prompts.overview.line', ['tags' => implode(', ', ['stock 2', ...$names])])],
+            [__('tags.overview.line', ['tags' => implode(', ', ['stock 2', ...$names])])],
             [$line],
         );
+
         $this->assertSame(1, $this->queryCountOf(static fn () => $section->linesFor($user)));
     }
 }

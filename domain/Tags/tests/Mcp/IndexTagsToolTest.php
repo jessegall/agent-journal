@@ -28,6 +28,7 @@ final class IndexTagsToolTest extends EngineTestCase
         $this->tag('prices', $task);
         $this->tag('stock', $task, $this->document(), $hidden);
         $this->tag('salary', $hidden);
+
         $this->hide($hidden);
 
         $this->asActor($this->agentActor(), function (): void {

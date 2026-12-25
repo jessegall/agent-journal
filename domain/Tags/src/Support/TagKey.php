@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tags\Support;
 
 use Domain\Tags\Exceptions\TagRefused;
+use Illuminate\Support\Str;
 
 /**
  * What every spelling of one name shares: its letters and digits, without capitals, spaces, hyphens and underscores.
@@ -21,7 +22,7 @@ final readonly class TagKey
      */
     public static function of(string $name): string
     {
-        $key = mb_strtolower((string) preg_replace('/[\s\-_]+/u', '', $name));
+        $key = implode(Str::of($name)->lower()->split('/[\s\-_]+/u')->all());
 
         if (preg_match('/[\p{L}\p{N}]/u', $key) !== 1) {
             throw TagRefused::withoutWord();

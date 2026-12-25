@@ -24,7 +24,7 @@ const props = defineProps<{
 }>();
 
 const FORM_ID = `rename-${useId()}`;
-const NOTE_ID = `rename-note-${useId()}`;
+const MESSAGE_ID = `rename-message-${useId()}`;
 const NAME_LIMIT = 40;
 
 // ----------[ State ]----------
@@ -43,11 +43,14 @@ const { close } = useDialog();
 
 const key = computed(() => keyOf(form.name));
 const namesake = computed(() => props.content?.choices.find((choice) => choice.key === key.value));
-
 const refusal = computed(() => Object.values(form.errors)[0]);
 
 const note = computed(() =>
     namesake.value ? translate("tags.frontend.rename.taken", { name: namesake.value.name }) : refusal.value,
+);
+
+const sendLabel = computed(() =>
+    namesake.value ? translate("tags.frontend.rename.join") : translate("tags.frontend.rename.rename"),
 );
 
 const title = computed(() =>
@@ -80,7 +83,7 @@ function send(): void {
 </script>
 
 <template>
-    <OpenedDialog size="sm" :title="title">
+    <OpenedDialog size="sm" body-height="short" :title="title">
         <template v-if="content && into">
             <JoinFacts :tag="content" :into="into" />
         </template>
@@ -94,11 +97,11 @@ function send(): void {
                     v-model="form.name"
                     :maxlength="NAME_LIMIT"
                     :invalid="note !== undefined || undefined"
-                    :aria-describedby="NOTE_ID"
+                    :aria-describedby="MESSAGE_ID"
                     data-tag-name
                 />
                 <template v-if="note">
-                    <FieldNote :id="NOTE_ID" tone="error">{{ note }}</FieldNote>
+                    <FieldNote :id="MESSAGE_ID" tone="error">{{ note }}</FieldNote>
                 </template>
             </form>
         </template>
@@ -115,7 +118,7 @@ function send(): void {
                     :pending="form.processing"
                     data-rename-send
                 >
-                    {{ translate(namesake ? "tags.frontend.rename.join" : "tags.frontend.rename.rename") }}
+                    {{ sendLabel }}
                 </PrimaryButton>
             </template>
         </template>

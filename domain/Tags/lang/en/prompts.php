@@ -3,11 +3,6 @@
 declare(strict_types=1);
 
 return [
-    // ----------[ Overview ]----------
-
-    'overview.heading' => 'Tags',
-    'overview.line' => 'Tags in use, with how many records each has: :tags. Read one with `tags_read`.',
-
     // ----------[ Refused ]----------
 
     'refused.alike' => 'Tags that look like it: :names.',

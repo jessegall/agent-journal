@@ -30,20 +30,30 @@ final readonly class TagRecordsHandler extends CommandHandler
     public function handle(Actor $actor, TagRecordsData $data): AddedTagsData
     {
         $records = $this->records->recordsOf($data->records, $actor);
-        $newNames = $this->known->newNamesAmong($data, $actor);
-        $names = [];
+        $newTags = $this->known->newNamesAmong($data, $actor);
+        $tags = [];
 
         foreach ($data->names as $name) {
-            $tag = Tag::query()->named($name)->option()
-                ->getOrCall(static fn (): Tag => Tag::create($actor, CreateTagData::new($name)));
-
+            $tag = self::tagNamed($name, $actor);
             $untagged = $this->untagged->recordsWithout($tag->asResource(), $records);
 
             $tag->putOn($untagged, $actor);
 
-            $names[] = $tag->name;
+            $tags[] = $tag->name;
         }
 
-        return new AddedTagsData($names, $newNames);
+        return AddedTagsData::from([
+            'tags' => $tags,
+            'newTags' => $newTags,
+        ]);
+    }
+
+    /**
+     * The tag with the name, made when there is none.
+     */
+    private static function tagNamed(string $name, Actor $actor): Tag
+    {
+        return Tag::query()->named($name)->option()
+            ->getOrCall(static fn (): Tag => Tag::create($actor, CreateTagData::new($name)));
     }
 }

@@ -17,12 +17,12 @@ final readonly class JoinTagsHandler extends CommandHandler
     /**
      * Moves the records of the tag to the one it is joined into, and gives that one back.
      */
-    public function handle(Tag $tag, Actor $actor, JoinTagsData $data): Tag
+    public function handle(JoinTagsCommand $command, Tag $tag, Actor $actor, JoinTagsData $data): Tag
     {
-        $kept = Tag::query()->shownTo($actor)->whereKey($data->into)->whereKeyNot($tag->id)->option()
+        $kept = Tag::query()->shownTo($actor)->whereKey($data->into)->whereKeyNot($command->tagId)->option()
             ->getOrThrow(TagRefused::gone());
 
-        $kept->join($tag);
+        $kept->joinWith($tag);
 
         return $kept;
     }

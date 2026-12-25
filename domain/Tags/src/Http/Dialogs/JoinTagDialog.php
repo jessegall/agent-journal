@@ -34,6 +34,6 @@ final readonly class JoinTagDialog implements PageDialog
         $viewer = $this->current->actor();
         $tag = Tag::query()->openTo($viewer)->findOrFail($this->request->recordId());
 
-        return $this->choices->dialogOf($tag, __('tags.join_dialog.title', ['name' => $tag->name]), $viewer);
+        return $this->choices->dialogOf($tag->asResource(), __('tags.join_dialog.title', ['name' => $tag->name]), $viewer);
     }
 }

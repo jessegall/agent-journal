@@ -27,6 +27,7 @@ final class ReadTagToolTest extends EngineTestCase
         $hidden = $this->document('Pay');
 
         $this->tag('stock', $task, $document, $hidden);
+
         $this->hide($hidden);
 
         $this->asActor($this->agentActor(), function () use ($task, $document): void {
@@ -34,7 +35,10 @@ final class ReadTagToolTest extends EngineTestCase
                 ->assertSee(['"tag":"stock"', '"total":2', $task, 'Count the parts', $document, 'Stock list'])
                 ->assertDontSee('Pay');
 
-            JournalServer::tool(ReadTagTool::class, ['tag' => 'stock', 'type' => 'task'])
+            JournalServer::tool(ReadTagTool::class, [
+                'tag' => 'stock',
+                'type' => 'task',
+            ])
                 ->assertSee($task)
                 ->assertDontSee($document);
         });
@@ -49,7 +53,12 @@ final class ReadTagToolTest extends EngineTestCase
         $this->tag('stock', ...$tasks);
 
         JournalServer::tool(ReadTagTool::class, ['tag' => 'stock'])->assertSee($tasks[20])->assertDontSee($tasks[0]);
-        JournalServer::tool(ReadTagTool::class, ['tag' => 'stock', 'type' => 'task', 'page' => 2])
+
+        JournalServer::tool(ReadTagTool::class, [
+            'tag' => 'stock',
+            'type' => 'task',
+            'page' => 2,
+        ])
             ->assertSee($tasks[0])
             ->assertDontSee($tasks[1]);
     }

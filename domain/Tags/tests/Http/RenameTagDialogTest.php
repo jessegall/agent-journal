@@ -35,6 +35,7 @@ final class RenameTagDialogTest extends EngineTestCase
         $href = $content['renameHref'];
 
         $this->from($address)->post($href, ['name' => 'boxes'])->assertRedirect($address);
+
         $this->assertSame('boxes', Tag::query()->findOrFail($tag->id)->name);
 
         $this->withExceptionHandling()

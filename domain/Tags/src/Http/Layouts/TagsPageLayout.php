@@ -19,6 +19,7 @@ use Domain\Tags\Http\TagLandingReader;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Support\TagItemBuilder;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -91,13 +92,17 @@ abstract class TagsPageLayout extends ListPageLayout
     #[Override]
     final protected function sectionOf(object $record): Option
     {
-        return new Some(TagSection::of($record));
+        if ($record->tagged_records_count === 1) {
+            return new Some(TagSection::Once);
+        }
+
+        return new Some(TagSection::Used);
     }
 
     /**
      * Keeps the tags one record has, among those the search leaves.
      *
-     * @param  Builder<Tag>  $query
+     * @param  Builder<covariant Model>  $query
      */
     private function filterOnce(Builder $query): void
     {

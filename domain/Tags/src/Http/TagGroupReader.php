@@ -77,7 +77,7 @@ final readonly class TagGroupReader
     private function groupOf(Tag $tag, TaggableType $type, int $count, Actor $viewer): TagGroupData
     {
         $hits = $this->content->hitsOf($tag->id, $type, $viewer, self::SHOWN_LIMIT);
-        $lines = array_map(ReaderLineData::ofSearchHit(...), $hits);
+        $lines = array_values(ReaderLineData::collect($hits));
 
         return TagGroupData::from([
             'section' => ReaderSectionData::withTotal($type->title(), $lines, $count),

@@ -25,18 +25,18 @@ final class JoinTagsTest extends EngineTestCase
         $note = $this->note();
         $document = $this->document();
 
-        $docs = $this->tag('docs', $task, $note);
-        $documents = $this->tag('documents', $task, $document);
+        $gone = $this->tag('docs', $task, $note);
+        $kept = $this->tag('documents', $task, $document);
         $prices = $this->tag('prices', $task);
 
-        $this->dispatch(new JoinTagsCommand($docs->id, JoinTagsData::new($documents->id)));
+        $this->dispatch(new JoinTagsCommand($gone->id, JoinTagsData::new($kept->id)));
 
-        $held = Tag::query()->findOrFail($documents->id)->taggedRecords()->orderBy('record_type')->get()
+        $held = Tag::query()->findOrFail($kept->id)->taggedRecords()->orderBy('record_type')->get()
             ->map(static fn ($tagged): string => $tagged->record()->toText())
             ->all();
 
         $this->assertSame([$document, $note, $task], $held);
-        $this->assertNull(Tag::query()->find($docs->id));
+        $this->assertNull(Tag::query()->find($gone->id));
         $this->assertSame(1, Tag::query()->findOrFail($prices->id)->taggedRecords()->count());
     }
 

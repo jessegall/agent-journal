@@ -4,12 +4,12 @@ import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import ListBox from "@components/list/ListBox.vue";
-import MenuSearchField from "@components/menu/MenuSearchField.vue";
 import type { TagDialogData } from "@generated/types/tags";
 import { translate } from "@shared/translate";
 import { useDialog } from "@shared/useDialog";
 import { keyOf } from "../../tagNames";
 import TagChoice from "../TagChoice.vue";
+import TagSearchField from "../TagSearchField.vue";
 import JoinButtons from "./JoinButtons.vue";
 import JoinFacts from "./JoinFacts.vue";
 
@@ -59,15 +59,13 @@ const title = computed(() =>
         </template>
         <template v-else-if="content">
             <div class="flex h-full flex-col gap-1.5 px-3 pt-3 pb-2" data-join-choices>
-                <div class="rounded-field border border-border-2">
-                    <MenuSearchField
-                        v-model="words"
-                        :label="translate('tags.frontend.join.search')"
-                        :aria-controls="LIST_ID"
-                        :aria-activedescendant="activeId ?? undefined"
-                        @keydown="list?.controlKeys($event)"
-                    />
-                </div>
+                <TagSearchField
+                    v-model="words"
+                    :label="translate('tags.frontend.join.search')"
+                    :aria-controls="LIST_ID"
+                    :aria-activedescendant="activeId ?? undefined"
+                    @keydown="list?.controlKeys($event)"
+                />
                 <ListBox
                     :id="LIST_ID"
                     ref="list"

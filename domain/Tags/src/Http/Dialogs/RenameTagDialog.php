@@ -34,6 +34,6 @@ final readonly class RenameTagDialog implements PageDialog
         $viewer = $this->current->actor();
         $tag = Tag::query()->openTo($viewer)->findOrFail($this->request->recordId());
 
-        return $this->choices->dialogOf($tag, __('tags.rename_dialog.title'), $viewer);
+        return $this->choices->dialogOf($tag->asResource(), __('tags.rename_dialog.title'), $viewer);
     }
 }

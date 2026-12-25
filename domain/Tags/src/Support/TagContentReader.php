@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use Domain\Tags\Dto\TaggableType;
 use Domain\Tags\Models\Tag;
@@ -36,9 +37,17 @@ final readonly class TagContentReader
             ->scopes(['newestNumberFirst'])
             ->forPage($page, $limit)
             ->get()
-            ->map(static fn (RootModel $record): SearchHit => $record->searchHit())
+            ->map(self::hitOf(...))
             ->values()
             ->all();
+    }
+
+    /**
+     * The record as search shows it.
+     */
+    private static function hitOf(RootModel&SearchableRecord $record): SearchHit
+    {
+        return $record->searchHit();
     }
 
     /**

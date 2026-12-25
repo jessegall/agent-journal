@@ -6,6 +6,7 @@ namespace Domain\Tags\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\Option;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
 use Domain\Tags\Support\TagOverviewReader;
@@ -30,11 +31,11 @@ final class ReadTagTool extends JournalTool
     public function handle(Request $request, CurrentActor $current, TagOverviewReader $overviews): Response
     {
         $name = $request->string('tag')->toString();
-        $type = $request->string('type')->toString();
+        $type = Option::fromValue($request->string('type')->toString());
         $page = max(1, $request->integer('page', 1));
 
         try {
-            return Response::json($overviews->overviewOf($name, $type, $page, $current->actor()));
+            return Response::json($overviews->overviewOf($name, $page, $current->actor(), $type));
         } catch (DomainRefusal $refusal) {
             return Response::error($refusal->messageForAgent());
         }

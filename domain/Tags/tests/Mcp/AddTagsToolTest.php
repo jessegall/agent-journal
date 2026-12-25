@@ -58,7 +58,10 @@ final class AddTagsToolTest extends EngineTestCase
 
         $this->assertDatabaseCount('tags', 1);
 
-        JournalServer::tool(AddTagsTool::class, [...$arguments, 'isNew' => true])->assertSee('"newTags":["refactoring"]');
+        JournalServer::tool(AddTagsTool::class, [
+            ...$arguments,
+            'isNew' => true,
+        ])->assertSee('"newTags":["refactoring"]');
 
         $this->assertDatabaseCount('tags', 2);
     }
@@ -70,6 +73,7 @@ final class AddTagsToolTest extends EngineTestCase
         $document = $this->document();
 
         $this->tag('salary', $document);
+
         $this->hide($document);
 
         $agent = $this->agentActor();

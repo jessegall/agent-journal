@@ -60,7 +60,10 @@ final class SearchTest extends EngineTestCase
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
         $record = Task::query()->findOrFail($task->id);
 
-        $search = $this->app->make(ModelSearch::class, ['model' => Task::class, 'attributes' => ['title']]);
+        $search = $this->app->make(ModelSearch::class, [
+            'model' => Task::class,
+            'attributes' => ['title'],
+        ]);
 
         [$hit] = $search->find(new SearchQuery('socket', 5));
 
@@ -76,6 +79,7 @@ final class SearchTest extends EngineTestCase
 
         foreach (range(1, 3) as $number) {
             $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: "Stock {$number}", brief: '')));
+
             $tasks[] = "task:{$task->id}";
         }
 

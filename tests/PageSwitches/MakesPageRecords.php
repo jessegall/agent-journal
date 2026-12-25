@@ -247,7 +247,11 @@ trait MakesPageRecords
     private function chat(): string
     {
         $host = $this->agentOn($this->codexAccount("Host {$this->made}"));
-        $chat = $this->domain(InboxesApi::class)->create(label: "Talk {$this->made}", members: [$this->viewer(), $host]);
+
+        $chat = $this->domain(InboxesApi::class)->create(label: "Talk {$this->made}", members: [
+            $this->viewer(),
+            $host,
+        ]);
 
         $runId = $this->startChatRun($host, $chat->id, "token {$this->made}", TerminalDriver::class);
 
@@ -258,6 +262,10 @@ trait MakesPageRecords
         return $chat->id;
     }
 
+    /**
+     * @param  string  $chatId
+     * @return string
+     */
     private function subagentIn(string $chatId): string
     {
         return $this->newestSubagentIn($chatId)->id;
@@ -340,6 +348,9 @@ trait MakesPageRecords
         return $id;
     }
 
+    /**
+     * @return string
+     */
     private function memory(): string
     {
         $data = CreateMemoryData::new(text: "Run the tests {$this->made}.", weight: 9);
@@ -347,6 +358,9 @@ trait MakesPageRecords
         return $this->dispatch(new CreateMemoryCommand($data))->id;
     }
 
+    /**
+     * @return string
+     */
     private function note(): string
     {
         $data = CreateNoteData::new("Address {$this->made}", 'The server is 203.0.113.7.', $this->project());
@@ -366,6 +380,9 @@ trait MakesPageRecords
         return $measure->value;
     }
 
+    /**
+     * @return string
+     */
     private function book(): string
     {
         $data = CreateBookData::new("Planner {$this->made}", chapters: ['Bookings']);
@@ -373,6 +390,10 @@ trait MakesPageRecords
         return $this->dispatch(new CreateBookCommand($data))->id;
     }
 
+    /**
+     * @param  string  $bookId
+     * @return string
+     */
     private function bookPageIn(string $bookId): string
     {
         $chapterId = Book::query()->findOrFail($bookId)->chapters()->sole()->id;
@@ -381,6 +402,9 @@ trait MakesPageRecords
         return $this->dispatch(new CreateBookPageCommand($bookId, $chapterId, $data))->id;
     }
 
+    /**
+     * @return string
+     */
     private function plan(): string
     {
         $data = CreatePlanData::new(title: "Ship it {$this->made}", brief: 'Release 6.');
@@ -388,6 +412,9 @@ trait MakesPageRecords
         return $this->dispatch(new CreatePlanCommand($data))->id;
     }
 
+    /**
+     * @return string
+     */
     private function question(): string
     {
         $data = CreateQuestionData::new(title: "Which database {$this->made}?", context: 'Postgres or SQLite.');
@@ -395,6 +422,9 @@ trait MakesPageRecords
         return $this->dispatch(new CreateQuestionCommand($data))->id;
     }
 
+    /**
+     * @return string
+     */
     private function task(): string
     {
         $data = CreateTaskData::new(title: "Fix the socket {$this->made}", brief: 'It drops.');
@@ -402,6 +432,9 @@ trait MakesPageRecords
         return $this->dispatch(new CreateTaskCommand($data))->id;
     }
 
+    /**
+     * @return string
+     */
     private function comment(): string
     {
         $data = CreateCommentData::new(text: "This needs a test {$this->made}.", record: "task:{$this->task()}");
@@ -409,6 +442,9 @@ trait MakesPageRecords
         return $this->dispatch(new CreateCommentCommand($data))->id;
     }
 
+    /**
+     * @return string
+     */
     private function tag(): string
     {
         $name = "subject {$this->made}";
@@ -418,6 +454,9 @@ trait MakesPageRecords
         return Tag::query()->named($name)->sole()->id;
     }
 
+    /**
+     * @return string
+     */
     private function project(): string
     {
         $folder = "/Users/someone/projects/project-{$this->made}";

@@ -25,7 +25,7 @@ final readonly class TagOverviewSection implements OverviewSection
     #[Override]
     public function heading(): string
     {
-        return __('tags.prompts.overview.heading');
+        return __('tags.overview.heading');
     }
 
     /**
@@ -42,6 +42,6 @@ final readonly class TagOverviewSection implements OverviewSection
 
         $names = $tags->map(static fn (Tag $tag): string => "{$tag->name} {$tag->tagged_records_count}")->implode(', ');
 
-        return [__('tags.prompts.overview.line', ['tags' => $names])];
+        return [__('tags.overview.line', ['tags' => $names])];
     }
 }

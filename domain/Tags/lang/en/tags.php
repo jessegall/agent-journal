@@ -86,6 +86,11 @@ return [
 
     'navigation.label' => 'Tags',
 
+    // ----------[ Overview ]----------
+
+    'overview.heading' => 'Tags',
+    'overview.line' => 'Tags in use, with how many records each has: :tags. Read one with `tags_read`.',
+
     // ----------[ Reader ]----------
 
     'reader.all' => 'All :count in :list',

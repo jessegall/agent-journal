@@ -36,6 +36,7 @@ final class DeleteTagTest extends EngineTestCase
         $this->assertDatabaseCount('documents', 1);
         $this->assertDatabaseMissing('tags', ['id' => $tag->id]);
         $this->assertSame([$prices->id], $this->tagIdsOf($task));
+
         $this->withExceptionHandling()->get($address)->assertNotFound();
     }
 }

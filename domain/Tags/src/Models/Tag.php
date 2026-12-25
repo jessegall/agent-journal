@@ -64,6 +64,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> hiddenFrom(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> mostUsedFirst(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $name)
@@ -118,8 +119,8 @@ final class Tag extends RootModel implements ActionableRecord, PrivateRecord, Re
         $tag = new self();
 
         $tag->setActor($actor);
+        $tag->fillFromData($data);
 
-        $tag->name = $data->name;
         $tag->key = TagKey::of($data->name);
 
         $tag->save();
@@ -157,18 +158,14 @@ final class Tag extends RootModel implements ActionableRecord, PrivateRecord, Re
     }
 
     /**
-     * Gives the tag another name, or another spelling of its own. A tag the actor does not find that has the name is
-     * joined into this one, and one the actor finds keeps it.
+     * Gives the tag another name, or another spelling of its own.
      */
-    public function rename(Actor $actor, CreateTagData $data): void
+    public function rename(CreateTagData $data): void
     {
-        foreach (self::query()->named($data->name)->whereKeyNot($this->id)->get() as $namesake) {
-            $namesake->assertHiddenFrom($actor);
+        $this->assertNameFree($data);
 
-            $this->join($namesake);
-        }
+        $this->fillFromData($data);
 
-        $this->name = $data->name;
         $this->key = TagKey::of($data->name);
 
         $this->save();
@@ -179,9 +176,9 @@ final class Tag extends RootModel implements ActionableRecord, PrivateRecord, Re
     /**
      * Takes over the records of the other tag, which is deleted. A record that had both has this one once.
      */
-    public function join(self $gone): void
+    public function joinWith(self $gone): void
     {
-        $moved = $gone->taggedRecords()->withoutTag($this)->pluck('id');
+        $moved = $gone->taggedRecords()->withoutTag($this->id)->pluck('id');
 
         TaggedRecord::queryUnder(self::query()->whereKey($gone->id))
             ->whereKey($moved)
@@ -258,12 +255,12 @@ final class Tag extends RootModel implements ActionableRecord, PrivateRecord, Re
     // ----------[ Asserts ]----------
 
     /**
-     * Refuses the name of this tag for another one, while the actor finds this one.
+     * Refuses a name another tag has.
      */
-    public function assertHiddenFrom(Actor $actor): void
+    private function assertNameFree(CreateTagData $data): void
     {
-        if (self::query()->shownTo($actor)->whereKey($this->id)->exists()) {
-            throw TagRefused::taken($this->name);
+        foreach (self::query()->named($data->name)->whereKeyNot($this->id)->get() as $namesake) {
+            throw TagRefused::taken($namesake->name);
         }
     }
 
@@ -315,7 +312,7 @@ final class Tag extends RootModel implements ActionableRecord, PrivateRecord, Re
     {
         $query->where(static fn (Builder $any): Builder => $any
             ->scopes(['containingWords' => [$name]])
-            ->orWhere(static fn (Builder $close): Builder => $close->scopes(['closeTo' => [$name]])));
+            ->orWhereIn('key', TagKey::closeTo($name)));
     }
 
     /**
@@ -346,6 +343,20 @@ final class Tag extends RootModel implements ActionableRecord, PrivateRecord, Re
         $tagged = TaggedRecord::queryUnder(self::query())->shownTo($viewer);
 
         $query->whereIn('tags.id', $tagged->select('tag_id'));
+    }
+
+    /**
+     * Keeps the tags without a record the viewer sees.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $viewer
+     */
+    #[Scope]
+    protected function hiddenFrom(Builder $query, Actor $viewer): void
+    {
+        $tagged = TaggedRecord::queryUnder(self::query())->shownTo($viewer);
+
+        $query->whereNotIn('tags.id', $tagged->select('tag_id'));
     }
 
     /**

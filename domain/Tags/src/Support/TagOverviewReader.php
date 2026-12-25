@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tags\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Search\SearchHit;
 use Domain\Tags\Dto\TaggableType;
 use Domain\Tags\Dto\TagUse;
@@ -36,12 +38,12 @@ final readonly class TagOverviewReader
      * The tag the word names with its records by their sort; one sort alone when its type is given.
      *
      * @param  string  $name
-     * @param  string  $type  the type to read alone, or an empty text for every sort
      * @param  int  $page
      * @param  Actor  $viewer
+     * @param  Option<string>  $type  the type to read alone; none for every sort
      * @return array<string, mixed>
      */
-    public function overviewOf(string $name, string $type, int $page, Actor $viewer): array
+    public function overviewOf(string $name, int $page, Actor $viewer, Option $type = new None()): array
     {
         $tag = Tag::query()->openTo($viewer)->named($name)->option()
             ->getOrCall(static fn (): Tag => throw TagRefused::unknownBeside($name, self::namesLike($name, $viewer)));
@@ -72,18 +74,18 @@ final readonly class TagOverviewReader
     /**
      * The sorts to read: the one with the type, or every sort when none is given.
      *
-     * @param  string  $type
+     * @param  Option<string>  $type
      * @return list<TaggableType>
      */
-    private function typesFor(string $type): array
+    private function typesFor(Option $type = new None()): array
     {
         $types = $this->types->all();
 
-        if ($type === '') {
-            return $types;
+        foreach ($type as $named) {
+            return [$this->types->find($named)->getOrThrow(TagRefused::takesNone($types))];
         }
 
-        return [$this->types->find($type)->getOrThrow(TagRefused::takesNone($types))];
+        return $types;
     }
 
     /**
@@ -95,7 +97,7 @@ final readonly class TagOverviewReader
      */
     private static function namesLike(string $name, Actor $viewer): array
     {
-        return Tag::query()->mostUsedFirst($viewer)->alike($name)->limit(self::ALIKE_LIMIT)->pluck('name')->all();
+        return Tag::query()->mostUsedFirst($viewer)->alike($name)->limit(self::ALIKE_LIMIT)->textsOf('name');
     }
 
     /**
