@@ -19,6 +19,7 @@ final class ReadIntegrationDefinitionToolTest extends EngineTestCase
     public function test_an_agent_reads_how_the_integration_of_its_user_is_set_up_and_never_the_key(): void
     {
         $this->startChat();
+        $this->workInRun($this->agent, $this->chatId);
 
         $this->read(['integration' => $this->account->id])
             ->assertHasNoErrors()
@@ -39,6 +40,7 @@ final class ReadIntegrationDefinitionToolTest extends EngineTestCase
     public function test_an_unknown_action_is_named_and_the_keys_can_be_read_further(): void
     {
         $this->startChat();
+        $this->workInRun($this->agent, $this->chatId);
 
         $this->read([
             'integration' => $this->account->id,
@@ -54,6 +56,7 @@ final class ReadIntegrationDefinitionToolTest extends EngineTestCase
     public function test_the_integration_of_another_user_is_not_found(): void
     {
         $this->startChat();
+        $this->workInRun($this->agent, $this->chatId);
 
         $other = $this->weatherAccount($this->newActor());
 

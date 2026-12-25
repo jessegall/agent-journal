@@ -13,6 +13,7 @@ use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChange
 use Domain\Integrations\Data\FinishIntegrationChangeData;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Models\IntegrationChange;
+use Domain\Integrations\Support\ChatAccess;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -35,10 +36,14 @@ final class SendIntegrationChange implements Job, ShouldQueue
     /**
      * Sends exactly what was prepared, when the agent may still use the action, and keeps what came of it.
      */
-    public function handle(OfferedActionReader $offers, ActionSender $sender, CommandBus $commands): void
-    {
+    public function handle(
+        OfferedActionReader $offers,
+        ActionSender $sender,
+        ChatAccess $access,
+        CommandBus $commands,
+    ): void {
         foreach (IntegrationChange::query()->sendingInTime()->whereKey($this->changeId)->option() as $change) {
-            $data = $this->send($change, $offers, $sender);
+            $data = $this->send($change, $offers, $sender, $access);
 
             $commands->dispatch(new FinishIntegrationChangeCommand($change->id, $data));
         }
@@ -51,12 +56,14 @@ final class SendIntegrationChange implements Job, ShouldQueue
         IntegrationChange $change,
         OfferedActionReader $offers,
         ActionSender $sender,
+        ChatAccess $access,
     ): FinishIntegrationChangeData {
         try {
             $offer = $offers->getForChange($change);
 
             $sent = $sender->send(
                 $offer,
+                $access->permitToSend($change),
                 $change->request,
                 static fn (): OfferedAction => $offers->getForChange($change),
             );

@@ -248,6 +248,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
                 $sent->writtenAt,
                 $sent->key,
                 $sent->revision,
+                keepsPlace: $sent->keepsPlace,
             ));
 
         return MessageHeaderData::from($this->commands->dispatch($command));

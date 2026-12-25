@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Domain\Integrations\JournalLinks;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatGithubAccountReader;
 use Domain\Integrations\Support\ChatOwnerAccounts;
+use Domain\Integrations\Support\TurnChatReader;
 use Domain\JournalLinks\Contracts\LinkedWorkSource;
 use Domain\JournalLinks\JournalLinksDomain;
 use Override;
@@ -20,7 +20,7 @@ use Override;
 #[RequiresOptionalDomain(JournalLinksDomain::class)]
 final readonly class SharedChatIntegrations implements LinkedWorkSource
 {
-    public function __construct(private ChatOwnerAccounts $services, private ChatGithubAccountReader $github) {}
+    public function __construct(private ChatOwnerAccounts $services, private ChatGithubAccountReader $github, private TurnChatReader $turns) {}
 
     /**
      * {@inheritDoc}
@@ -28,7 +28,7 @@ final readonly class SharedChatIntegrations implements LinkedWorkSource
     #[Override]
     public function namesFor(string $inboxId): array
     {
-        $chats = new TurnChats([$inboxId]);
+        $chats = $this->turns->chatsIn($inboxId);
 
         return [
             ...array_map(

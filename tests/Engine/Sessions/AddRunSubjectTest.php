@@ -34,24 +34,24 @@ final class AddRunSubjectTest extends EngineTestCase
     public function test_what_reaches_a_turn_counts_for_the_processes_it_started_and_not_for_those_of_an_earlier_turn(): void
     {
         $run = $this->workInRun($this->actor(), 'chat');
-        $thisTurn = (string) Str::ulid();
-        $earlierTurn = (string) Str::ulid();
+        $currentTurn = (string) Str::ulid();
+        $outsideTurn = (string) Str::ulid();
 
         DriverRun::query()->whereKey($run->id)->update([
             'type' => DriverRunType::Terminal,
-            'current_turn_id' => $thisTurn,
+            'current_turn_id' => $currentTurn,
         ]);
 
-        $ofThisTurn = $this->processIn($run, $thisTurn, ProcessStatus::Running);
-        $waiting = $this->processIn($run, $thisTurn, ProcessStatus::Queued);
-        $ofEarlierTurn = $this->processIn($run, $earlierTurn, ProcessStatus::Running);
-        $ended = $this->processIn($run, $thisTurn, ProcessStatus::Finished);
+        $running = $this->processIn($run, $currentTurn, ProcessStatus::Running);
+        $waiting = $this->processIn($run, $currentTurn, ProcessStatus::Queued);
+        $outside = $this->processIn($run, $outsideTurn, ProcessStatus::Running);
+        $ended = $this->processIn($run, $currentTurn, ProcessStatus::Finished);
 
         $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
 
-        $this->assertSame(['another chat'], $ofThisTurn->refresh()->added_subjects);
+        $this->assertSame(['another chat'], $running->refresh()->added_subjects);
         $this->assertSame(['another chat'], $waiting->refresh()->added_subjects);
-        $this->assertSame([], $ofEarlierTurn->refresh()->added_subjects);
+        $this->assertSame([], $outside->refresh()->added_subjects);
         $this->assertSame([], $ended->refresh()->added_subjects);
     }
 

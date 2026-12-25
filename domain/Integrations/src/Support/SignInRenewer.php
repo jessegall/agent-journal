@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use Domain\Integrations\Actions\ActionRequestBuilder;
@@ -33,6 +34,8 @@ final readonly class SignInRenewer
         private ActionRequestBuilder $requests,
         private ActionSender $sender,
         private CommandBus $commands,
+        private UserAccess $access,
+        private CurrentActor $current,
     ) {}
 
     /**
@@ -108,8 +111,11 @@ final readonly class SignInRenewer
                 return;
             }
 
-            foreach ($service->offerToTry($reference) as $offer) {
-                $this->sender->send($offer, $this->requests->build($offer->action, []), static fn (): bool => true);
+            foreach ($service->offerToTry() as $offer) {
+                $permit = $this->access->permitToTry($this->current->actor(), $service->account, $reference);
+                $request = $this->requests->build($offer->action, []);
+
+                $this->sender->send($offer, $permit, $request, static fn (): bool => true);
             }
         } catch (ActionRefused|RemoteMcpRefused $refused) {
             throw_if($refused->isSignedOut(), ServiceDraftRefused::signInRefused($definition->host(), $refused));

@@ -79,6 +79,7 @@ use Override;
  * @property bool $is_archived
  * @property ClearableOption<string> $owner_actor_id
  * @property int $label_revision
+ * @property list<string> $work_subjects
  * @property-read Collection<int, InboxMember> $members
  * @property-read int|null $members_count
  * @property-read Collection<int, Message> $messages
@@ -141,10 +142,20 @@ final class Inbox extends RootModel implements
     protected $attributes = [
         'is_archived' => false,
         'label_revision' => 0,
+        'work_subjects' => '[]',
     ];
 
     /**
+     * What the maker of the inbox worked for is internal to the domain.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['work_subjects'];
+
+    /**
      * {@inheritDoc}
+     *
+     * @column work_subjects list<string>
      */
     #[Override]
     protected function casts(): array
@@ -154,6 +165,7 @@ final class Inbox extends RootModel implements
             'is_archived' => 'boolean',
             'label_revision' => 'integer',
             'unread_count' => 'integer',
+            'work_subjects' => 'array',
         ];
     }
 
@@ -182,6 +194,23 @@ final class Inbox extends RootModel implements
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Keeps what its maker worked for, so the inbox allows no more than that did;
+     * nothing for a user, who works in no turn.
+     *
+     * @param  list<string>  $subjects
+     */
+    public function keepWork(array $subjects): void
+    {
+        if ($subjects === []) {
+            return;
+        }
+
+        $this->work_subjects = $subjects;
+
+        $this->save();
+    }
 
     /**
      * Gives the inbox another name; one thought up for an earlier name leaves a newer one as it is.
@@ -376,20 +405,33 @@ final class Inbox extends RootModel implements
     }
 
     /**
+     * Where a message that arrives late stands: at the moment its writer wrote it, before what they sent since, but never
+     * above a message of someone else, which already stood there without it.
+     */
+    public function shownTimeFor(Actor $writer, CarbonInterface $writtenAt): CarbonInterface
+    {
+        $newest = $this->messages()->writtenByOthersThan($writer)->writtenSince($writtenAt)->max('created_at');
+
+        return Option::fromValue($newest)
+            ->map(Carbon::parse(?))
+            ->getOrElse($writtenAt);
+    }
+
+    /**
      * Adds a message of a member, replying to another one or not, with the files sent with it stored and attached as
      * its uploads; a message that replies to another answers that one for its writer.
      *
      * @param  Actor  $actor
      * @param  Option<Message>  $repliesTo
      * @param  CreateMessageData  $data
-     * @param  Option<CarbonInterface>  $writtenAt  when it was written, for one that arrives later
+     * @param  Option<CarbonInterface>  $shownAt  where it stands between the others; none for the end
      * @return Message
      */
     public function addMessage(
         Actor $actor,
         Option $repliesTo,
         CreateMessageData $data,
-        Option $writtenAt = new None(),
+        Option $shownAt = new None(),
     ): Message {
         $uploads = [];
 
@@ -397,7 +439,6 @@ final class Inbox extends RootModel implements
             $uploads[] = $this->createUpload($actor, $upload);
         }
 
-        $shownAt = $writtenAt->map($this->shownTimeFor($actor, ?));
         $message = $this->createMessage($actor, $repliesTo, $data, $shownAt);
 
         foreach ($uploads as $upload) {
@@ -653,19 +694,6 @@ final class Inbox extends RootModel implements
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * Where a message that arrives late stands: at the moment its writer wrote it, before what they sent since, but never
-     * above a message of someone else, which already stood there without it.
-     */
-    private function shownTimeFor(Actor $writer, CarbonInterface $writtenAt): CarbonInterface
-    {
-        $newest = $this->messages()->writtenByOthersThan($writer)->writtenSince($writtenAt)->max('created_at');
-
-        return Option::fromValue($newest)
-            ->map(Carbon::parse(?))
-            ->getOrElse($writtenAt);
-    }
 
     /**
      * The actor's membership of the inbox; refused for an actor who is no member.

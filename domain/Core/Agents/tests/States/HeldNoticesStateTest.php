@@ -12,6 +12,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -118,6 +119,29 @@ final class HeldNoticesStateTest extends EngineTestCase
             JournalPrompt::of(__('agents.prompts.message_waiting')),
             $this->wakeOf($actorId)->context->getOrElse(''),
         );
+    }
+
+    public function test_a_wake_for_a_message_starts_the_turn_anew_and_one_for_news_goes_on_with_the_turn_before(): void
+    {
+        $agent = $this->agentActor();
+        $run = $this->workInRun($agent, 'chat');
+
+        $this->dispatch(new AddRunSubjectCommand($run->id, 'another chat'));
+        $this->dispatch(
+            new HoldAgentNoticeCommand($agent->actorId(), HoldAgentNoticeData::new('process:7', 'It ended.')),
+        );
+
+        $this->promptOf($agent->actorId(), JournalPrompt::of(__('agents.prompts.news_waiting')));
+
+        $this->assertSame([$run->subject, 'another chat'], $run->refresh()->subjects());
+
+        $this->dispatch(
+            new HoldAgentNoticeCommand($agent->actorId(), HoldAgentNoticeData::new('message:7', 'Message 7 waits.')),
+        );
+
+        $this->promptOf($agent->actorId(), JournalPrompt::of(__('agents.prompts.message_waiting')));
+
+        $this->assertSame([$run->subject], $run->refresh()->subjects());
     }
 
     public function test_a_wake_the_driver_never_took_is_sent_again_after_a_minute(): void

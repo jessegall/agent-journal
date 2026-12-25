@@ -14,6 +14,7 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\GitAccountChoice;
+use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ProjectGithubAccount;
@@ -51,7 +52,7 @@ final readonly class GitAccountReader
                 return new GitAccountChoice($approved, new Some($account));
             }
 
-            return new GitAccountChoice($this->allowedOf($this->accountsNear($agent, $repository, $service), $caller));
+            return $this->choiceAmong($this->accountsNear($agent, $repository, $service), $caller);
         }
 
         return new GitAccountChoice([]);
@@ -73,6 +74,32 @@ final readonly class GitAccountReader
         }
 
         return new None();
+    }
+
+    /**
+     * Those of the accounts nobody chose that may be used without a choice: the turn works in a chat, and every chat it
+     * counts for has nobody but the owner of the account and their own agents, or has the account as its choice.
+     *
+     * @param  list<IntegrationAccount>  $accounts
+     * @param  ContainerCaller  $caller
+     * @return GitAccountChoice
+     */
+    private function choiceAmong(array $accounts, ContainerCaller $caller): GitAccountChoice
+    {
+        $chats = $this->turns->chatsOfCaller($caller);
+
+        if ($accounts === [] || $chats->offeringIds === []) {
+            return new GitAccountChoice([]);
+        }
+
+        $inOffering = array_values(array_filter($accounts, $this->limits->allow(?, $chats->offeringIds)));
+        $allowed = array_values(array_filter($inOffering, $this->limits->allow(?, $chats->limitingIds)));
+
+        return match (true) {
+            $allowed !== [] => new GitAccountChoice($allowed),
+            $inOffering !== [] => new GitAccountChoice([], refusal: new Some(IntegrationAccountRefused::heldBack())),
+            default => new GitAccountChoice([], refusal: new Some(IntegrationAccountRefused::notChosen())),
+        };
     }
 
     /**

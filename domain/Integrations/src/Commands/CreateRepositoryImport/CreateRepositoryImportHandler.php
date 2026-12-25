@@ -13,6 +13,8 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\RepositoryPreviewReader;
+use Domain\Integrations\Support\WorkAccess;
+use Domain\Integrations\Support\WorkingRunReader;
 use Domain\Projects\Contracts\ProjectsApi;
 use Generator;
 
@@ -22,6 +24,8 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
     public function __construct(
         private RepositoryPreviewReader $previews,
         private ProjectsApi $projects,
+        private WorkAccess $access,
+        private WorkingRunReader $runs,
     ) {}
 
     /**
@@ -41,7 +45,7 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
         CreateRepositoryImportData $data,
     ): Generator {
         $preview = $this->previews
-            ->previewOf($account->githubReference(), $account->secretOwner(), $data->repository, $data->branch)
+            ->previewOf($this->access->permitNow($actor, $account), $data->repository, $data->branch)
             ->at($data->commit);
 
         $confirmed = RepositoryImport::query()
@@ -54,6 +58,8 @@ final readonly class CreateRepositoryImportHandler extends CommandHandler
 
         $fill = $this->projects->startImport($preview->remote(), $preview->branch);
         $import = RepositoryImport::create($account, $actor, $fill, $preview);
+
+        $import->keepWork($this->runs->subjects());
 
         ProjectGithubAccount::create($account, $fill->projectId, $preview->repository);
 

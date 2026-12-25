@@ -72,7 +72,7 @@ final readonly class ShownTextWriter
     {
         $this->texts->noteTool($origin, [], isWork: true, reportedAt: $stoppedAt);
 
-        return [...$this->batchOf($origin)];
+        return [...$this->batchOf($origin, isOfStoppedTurn: true)];
     }
 
     /**
@@ -113,9 +113,10 @@ final readonly class ShownTextWriter
      * The write of the run's texts that stay, in the inbox it works in.
      *
      * @param  RunOrigin  $origin
+     * @param  bool  $isOfStoppedTurn
      * @return Option<AtomicCommandBatch>
      */
-    private function batchOf(RunOrigin $origin): Option
+    private function batchOf(RunOrigin $origin, bool $isOfStoppedTurn = false): Option
     {
         if ($this->unwrittenTextOf($origin)->isEmpty()) {
             return new None();
@@ -124,15 +125,15 @@ final readonly class ShownTextWriter
         return InboxSubject::inboxIdOf($origin->subject)
             ->filter($this->isWithoutOtherAgents(?, $origin->actorId))
             ->filterNot($this->outsiders->isIn(...))
-            ->map($this->batchIn(?, $origin));
+            ->map($this->batchIn(?, $origin, $isOfStoppedTurn));
     }
 
     /**
      * The write of the run's texts that stay in the inbox, while no one else writes them.
      */
-    private function batchIn(string $inboxId, RunOrigin $origin): AtomicCommandBatch
+    private function batchIn(string $inboxId, RunOrigin $origin, bool $isOfStoppedTurn): AtomicCommandBatch
     {
-        $steps = $this->texts->whileLocked($origin, fn (): Generator => $this->write($inboxId, $origin));
+        $steps = $this->texts->whileLocked($origin, fn (): Generator => $this->write($inboxId, $origin, $isOfStoppedTurn));
 
         return new AtomicCommandBatch($steps);
     }
@@ -157,9 +158,10 @@ final readonly class ShownTextWriter
      *
      * @param  string  $inboxId
      * @param  RunOrigin  $origin
+     * @param  bool  $isOfStoppedTurn
      * @return Generator<int, WriteShownTextCommand>
      */
-    private function write(string $inboxId, RunOrigin $origin): Generator
+    private function write(string $inboxId, RunOrigin $origin, bool $isOfStoppedTurn): Generator
     {
         $texts = $this->texts->stayingTextsOf($origin);
 
@@ -167,7 +169,14 @@ final readonly class ShownTextWriter
             $writtenAt = $this->texts->stayingSince($origin);
             $key = new Some($this->texts->sendKeyOf($origin, $texts));
 
-            yield new WriteShownTextCommand($origin->actorId, $inboxId, $text, $writtenAt, $key);
+            yield new WriteShownTextCommand(
+                $origin->actorId,
+                $inboxId,
+                $text,
+                $writtenAt,
+                $key,
+                $isOfStoppedTurn,
+            );
 
             $this->texts->noteStoppedMessage($origin, $texts, $key->get(), $writtenAt);
 

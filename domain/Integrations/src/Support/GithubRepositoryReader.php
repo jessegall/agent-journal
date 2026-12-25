@@ -7,6 +7,7 @@ namespace Domain\Integrations\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\GithubRepositoryData;
+use Domain\Integrations\Dto\KeyPermit;
 use Illuminate\Cache\CacheManager;
 
 /**
@@ -30,14 +31,13 @@ final readonly class GithubRepositoryReader
      * The repositories of the account, most recently updated first, whose names hold the words; refused when GitHub does
      * not list them.
      *
-     * @param  string  $reference  where the token of the account is kept
-     * @param  string  $secretOwner  who the token was stored for
+     * @param  KeyPermit  $permit
      * @param  Option<string>  $words
      * @return list<GithubRepositoryData>
      */
-    public function repositoriesOf(string $reference, string $secretOwner, Option $words = new None()): array
+    public function repositoriesOf(KeyPermit $permit, Option $words = new None()): array
     {
-        $named = array_filter($this->listOf($reference, $secretOwner), self::nameHolds(?, $words));
+        $named = array_filter($this->listOf($permit), self::nameHolds(?, $words));
 
         return array_values(GithubRepositoryData::collect($named));
     }
@@ -45,37 +45,37 @@ final readonly class GithubRepositoryReader
     /**
      * Whether the account may read more repositories than are listed.
      */
-    public function isCutOff(string $reference, string $secretOwner): bool
+    public function isCutOff(KeyPermit $permit): bool
     {
-        return count($this->listOf($reference, $secretOwner)) >= GithubClient::REPOSITORY_COUNT_LIMIT;
+        return count($this->listOf($permit)) >= GithubClient::REPOSITORY_COUNT_LIMIT;
     }
 
     /**
      * The repositories of the account, read again once a minute has passed.
      *
-     * @param  string  $reference
-     * @param  string  $secretOwner
+     * @param  KeyPermit  $permit
      * @return list<array{full_name: string, private: bool, updated_at: string}>
      */
-    private function listOf(string $reference, string $secretOwner): array
+    private function listOf(KeyPermit $permit): array
     {
+        $reference = $permit->referenceFor($this->github->host());
+
         return $this->cache->remember(
             "github-repositories:{$reference}",
             self::KEPT_SECONDS_LIMIT,
-            fn (): array => $this->requestListOf($reference, $secretOwner),
+            fn (): array => $this->requestListOf($permit),
         );
     }
 
     /**
      * The repositories as GitHub lists them now.
      *
-     * @param  string  $reference
-     * @param  string  $secretOwner
+     * @param  KeyPermit  $permit
      * @return list<array{full_name: string, private: bool, updated_at: string}>
      */
-    private function requestListOf(string $reference, string $secretOwner): array
+    private function requestListOf(KeyPermit $permit): array
     {
-        $token = $this->credentials->open($reference, $secretOwner);
+        $token = $this->credentials->open($permit, $this->github->host());
 
         return $this->github->repositoriesOf($token);
     }

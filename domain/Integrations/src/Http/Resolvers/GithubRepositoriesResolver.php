@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Data\RepositoryPickerData;
 use Domain\Integrations\Http\Requests\GithubRepositoriesRequest;
 use Domain\Integrations\Support\GithubRepositoryReader;
+use Domain\Integrations\Support\UserAccess;
 use Override;
 
 /**
@@ -25,6 +27,8 @@ final readonly class GithubRepositoriesResolver implements PageResolver
         private GithubRepositoriesRequest $request,
         private SetupGithubAccountResolver $setup,
         private GithubRepositoryReader $repositories,
+        private UserAccess $access,
+        private CurrentActor $current,
     ) {}
 
     /**
@@ -38,13 +42,9 @@ final readonly class GithubRepositoriesResolver implements PageResolver
         $account = $this->setup->connectedAccount();
 
         try {
-            $repositories = $this->repositories->repositoriesOf(
-                $account->githubReference(),
-                $account->secretOwner(),
-                $this->request->words(),
-            );
-
-            $isCutOff = $this->repositories->isCutOff($account->githubReference(), $account->secretOwner());
+            $permit = $this->access->permitFor($this->current->actor(), $account);
+            $repositories = $this->repositories->repositoriesOf($permit, $this->request->words());
+            $isCutOff = $this->repositories->isCutOff($permit);
 
             return [
                 'repositories' => $repositories,

@@ -33,6 +33,7 @@ final readonly class CreateDriverRunCommand extends Command
      * @param  Option<DriverImageData>  $driverImage  the image the run's container runs on; none for a run on the user's
      *                                                machine
      * @param  Option<string>  $folderKey  what the source of the working folder calls it
+     * @param  list<string>  $addedSubjects  what the turn counts for beside the record, from its start
      */
     public function __construct(
         #[Target(Actor::class)]
@@ -44,5 +45,6 @@ final readonly class CreateDriverRunCommand extends Command
         public Option $driverImage = new None(),
         public Option $workingFolder = new None(),
         public Option $folderKey = new None(),
+        public array $addedSubjects = [],
     ) {}
 }

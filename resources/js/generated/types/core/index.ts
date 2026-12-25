@@ -1318,6 +1318,7 @@ export type HereDocumentBodyToken = {
 readonly hereDocument: HereDocument,
 readonly body: undefined,
 };
+export type HoldStatus = 'open' | 'held' | 'without_redis';
 export type HookDecision = 'allow' | 'deny' | 'neutral' | 'stop';
 export type HookToolUse = {
 readonly toolUseId: string | null,

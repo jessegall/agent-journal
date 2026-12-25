@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Support;
 
+use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\Enums\InboxAccess;
+use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
 use Domain\Integrations\Dto\ContainerCaller;
+use Domain\Integrations\Dto\GitAccountChoice;
+use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\GitAccountReader;
 use Tests\Support\Attributes\Tests;
@@ -21,35 +23,131 @@ final class GitAccountReaderTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsIntegrations;
 
-    public function test_only_the_account_of_somebody_who_writes_in_the_chat_is_used(): void
+    private Actor $ada;
+
+    private Actor $bob;
+
+    private Actor $agent;
+
+    private string $accountId = '';
+
+    /**
+     * Ada has a GitHub account, Bob has none, and an agent works for both.
+     */
+    protected function setUp(): void
     {
-        $this->setUpSeedsIntegrations();
+        parent::setUp();
+
         $this->fakeSecrets();
         $this->fakeGithub();
 
-        $writer = $this->actor();
-        $written = $this->connectedAccount($writer);
-        $reader = $this->actor();
-        $this->connectedAccount($reader);
+        $this->bob = $this->newActor();
+        $this->ada = $this->actor();
+        $this->agent = $this->agentActor();
+        $this->accountId = $this->connectedAccount($this->ada)->id;
+    }
 
-        $agent = $this->agentActor();
-        $chat = $this->domain(InboxesApi::class)->createFor($writer, 'Talk', [$writer, $reader, $agent]);
+    public function test_a_chat_with_one_user_uses_their_account_without_a_choice(): void
+    {
+        $this->assertUsed([$this->accountId], $this->choiceIn($this->chatOf($this->ada)));
+    }
 
-        $this->asActor($writer, fn () => $this->dispatch(
-            new ChangeInboxAccessCommand($chat->id, $reader->actorId(), InboxAccess::Read),
-        ));
+    public function test_a_chat_with_somebody_else_uses_the_account_only_once_it_is_chosen(): void
+    {
+        $sharedId = $this->chatOf($this->ada, $this->bob);
+        $choice = $this->choiceIn($sharedId);
 
-        $caller = new ContainerCaller($agent->actorId());
-        $choice = $this->app->make(GitAccountReader::class)->accountsFor($caller, 'acme/shop');
+        $this->assertUsed([], $choice);
+        $this->assertSame('integration.not_chosen', $this->refusalOf($choice));
 
-        $this->assertSame(
-            [$written->id],
-            array_map(static fn (IntegrationAccount $account): string => $account->id, $choice->accounts),
-        );
+        $this->dispatch(new ChooseChatGithubAccountCommand($this->accountId, $sharedId));
 
-        $shared = $this->domain(InboxesApi::class)->createFor($writer, 'Shared', [$writer, $reader, $agent]);
-        $reached = new ContainerCaller($agent->actorId(), [InboxSubject::of($chat->id), InboxSubject::of($shared->id)]);
+        $this->assertUsed([$this->accountId], $this->choiceIn($sharedId));
+    }
 
-        $this->assertSame([], $this->app->make(GitAccountReader::class)->accountsFor($reached, 'acme/shop')->accounts);
+    public function test_the_chat_of_another_user_never_uses_the_account(): void
+    {
+        $this->chatOf($this->ada);
+
+        $choice = $this->choiceIn($this->chatOf($this->bob));
+
+        $this->assertUsed([], $choice);
+        $this->assertSame('integration.not_chosen', $this->refusalOf($choice));
+    }
+
+    public function test_a_chat_an_agent_made_follows_the_chat_it_was_made_in(): void
+    {
+        foreach ([[$this->ada], [$this->ada, $this->bob]] as $users) {
+            $chatId = $this->chatOf(...$users);
+
+            $this->workInRun($this->agent, $chatId);
+
+            $madeId = $this->asActor($this->agent, fn (): string => $this->chatOf($this->ada));
+
+            $this->assertEquals($this->idsIn($this->choiceIn($chatId)), $this->idsIn($this->choiceIn($madeId)));
+        }
+    }
+
+    public function test_a_second_chat_that_reached_the_turn_holds_the_account_back(): void
+    {
+        $choice = $this->choiceIn($this->chatOf($this->ada), $this->chatOf($this->ada, $this->bob));
+
+        $this->assertUsed([], $choice);
+        $this->assertSame('integration.held_back', $this->refusalOf($choice));
+    }
+
+    public function test_an_agent_that_works_in_no_chat_gets_no_account(): void
+    {
+        $this->chatOf($this->ada);
+
+        $this->assertUsed([], $this->choiceIn());
+    }
+
+    /**
+     * The id of a chat of the first user, with the others and the agent.
+     */
+    private function chatOf(Actor ...$users): string
+    {
+        return $this->domain(InboxesApi::class)->createFor($users[0], 'Talk', [...$users, $this->agent])->id;
+    }
+
+    /**
+     * What Git may use for a repository in a turn that counts for the chats.
+     */
+    private function choiceIn(string ...$chatIds): GitAccountChoice
+    {
+        $caller = new ContainerCaller($this->agent->actorId(), array_map(InboxSubject::of(...), array_values($chatIds)));
+
+        return $this->app->make(GitAccountReader::class)->accountsFor($caller, 'acme/shop');
+    }
+
+    /**
+     * Checks the ids of the accounts Git may use.
+     *
+     * @param  list<string>  $accountIds
+     * @param  GitAccountChoice  $choice
+     */
+    private function assertUsed(array $accountIds, GitAccountChoice $choice): void
+    {
+        $this->assertSame($accountIds, $this->idsIn($choice));
+    }
+
+    /**
+     * The ids of the accounts Git may use.
+     *
+     * @param  GitAccountChoice  $choice
+     * @return list<string>
+     */
+    private function idsIn(GitAccountChoice $choice): array
+    {
+        return array_map(static fn (IntegrationAccount $account): string => $account->id, $choice->accounts);
+    }
+
+    /**
+     * The name of the reason no account may be used.
+     */
+    private function refusalOf(GitAccountChoice $choice): string
+    {
+        return $choice->refusal->map(static fn (IntegrationAccountRefused $refused): string => $refused->refusal)->get();
     }
 }

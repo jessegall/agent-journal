@@ -10,12 +10,14 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Support\RepositoryPreviewReader;
+use Domain\Integrations\Support\UserAccess;
 
 #[Handles(ChooseProjectGithubAccountCommand::class)]
 final readonly class ChooseProjectGithubAccountHandler extends CommandHandler
 {
     public function __construct(
         private RepositoryPreviewReader $previews,
+        private UserAccess $access,
     ) {}
 
     /**
@@ -29,11 +31,7 @@ final readonly class ChooseProjectGithubAccountHandler extends CommandHandler
     ): ProjectGithubAccount {
         $chosen = ProjectGithubAccount::query()->forProject($command->projectId)->sole();
 
-        $preview = $this->previews->previewOf(
-            $account->githubReferenceFor($actor),
-            $account->secretOwner(),
-            $chosen->repository,
-        );
+        $preview = $this->previews->previewOf($this->access->permitToChoose($actor, $account), $chosen->repository);
 
         return ProjectGithubAccount::create($account, $command->projectId, $preview->repository);
     }
