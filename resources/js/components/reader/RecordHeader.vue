@@ -44,7 +44,7 @@ const navigation = useRecordNavigation();
                 <Icon :name="icon" :size="16" :state="iconStatus" />
             </span>
         </template>
-        <template v-if="meta && titleOnPage !== 'none' && titleOnPage !== undefined">
+        <template v-if="meta && titleOnPage !== 'none' && titleOnPage">
             <Transition
                 mode="out-in"
                 enter-active-class="transition duration-(--duration-pop) ease-journal motion-reduce:transition-none"

@@ -412,24 +412,20 @@ final class Inbox extends RootModel implements
     }
 
     /**
-     * Where a message that arrives late stands: at the moment its writer wrote it, before what they sent since, but never
-     * above a message of someone else, which already stood there without it.
-     */
-    private function placeFor(Actor $writer, CarbonInterface $writtenAt): CarbonInterface
-    {
-        $newest = $this->messages()->writtenByOthersThan($writer)->writtenSince($writtenAt)->max('created_at');
-
-        return Option::fromValue($newest)
-            ->map(Carbon::parse(?))
-            ->getOrElse($writtenAt);
-    }
-
-    /**
      * Adds a file a member uploads, to be attached to a message.
      */
     public function addUpload(Actor $actor, CreateUploadData $data): Upload
     {
         return $this->createUpload($actor, $data);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
+    {
+        $query->visibleTo($viewer);
     }
 
     // ----------[ Relations ]----------
@@ -657,6 +653,19 @@ final class Inbox extends RootModel implements
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Where a message that arrives late stands: at the moment its writer wrote it, before what they sent since, but never
+     * above a message of someone else, which already stood there without it.
+     */
+    private function placeFor(Actor $writer, CarbonInterface $writtenAt): CarbonInterface
+    {
+        $newest = $this->messages()->writtenByOthersThan($writer)->writtenSince($writtenAt)->max('created_at');
+
+        return Option::fromValue($newest)
+            ->map(Carbon::parse(?))
+            ->getOrElse($writtenAt);
+    }
 
     /**
      * The actor's membership of the inbox; refused for an actor who is no member.
@@ -940,15 +949,6 @@ final class Inbox extends RootModel implements
         $query->addSelect(['selected_members' => $members])->withCasts([
             'selected_members' => DataCollection::asCast(InboxMemberRow::class),
         ]);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
-    {
-        $query->visibleTo($viewer);
     }
 
     /**

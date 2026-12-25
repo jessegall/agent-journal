@@ -48,7 +48,7 @@ final class ProcessStateData extends JournalData
             ProcessStage::Running => self::ofRunning($observation),
             ProcessStage::Stopped => self::ofStopped($observation, $words),
             ProcessStage::Finished => $observation->process->exitCode
-                ->map(static fn (int $code): self => self::ofEnded($observation, $code, $now))
+                ->map(self::ofEnded($observation, ?, $now))
                 ->getOrElse(new self($words, StateTone::Quiet)),
         };
     }
@@ -58,10 +58,8 @@ final class ProcessStateData extends JournalData
      */
     private static function ofRunning(ProcessObservation $observation): self
     {
-        $words = __('core.engine.shell.process_observation.running');
-
         return new self(
-            $words,
+            __('core.engine.shell.process_observation.running'),
             StateTone::Busy,
             $observation->process->startedAt,
             progress: $observation->progress->map(ProcessProgressData::ofProgress(...)),

@@ -11,7 +11,7 @@ final readonly class ShelfReader
      */
     public function open(): array
     {
-        $chosen = ShelfFilters::all()->before('top');
+        $chosen = ShelfFilters::standing()->before('top');
 
         return [$chosen];
     }
@@ -21,7 +21,7 @@ final readonly class ShelfReader
      */
     public function around(string $position): array
     {
-        $here = ShelfFilters::all();
+        $here = ShelfFilters::standing();
         $older = $here->before($position);
 
         return [$here, $older];
@@ -32,7 +32,7 @@ final readonly class ShelfReader
      */
     public function names(): array
     {
-        $filters = ShelfFilters::all();
+        $filters = ShelfFilters::standing();
         $names = $filters->names();
 
         return [...$names, $filters::class];

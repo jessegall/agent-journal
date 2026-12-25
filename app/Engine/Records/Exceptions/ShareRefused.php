@@ -16,7 +16,9 @@ final class ShareRefused extends DomainRefusal
      */
     public static function foundByAll(string $record): self
     {
-        return new self('share.found_by_all', __('core.engine.records.share_refused.found_by_all', ['record' => $record]));
+        return new self('share.found_by_all', __('core.engine.records.share_refused.found_by_all', [
+            'record' => $record,
+        ]));
     }
 
     /**
@@ -34,7 +36,9 @@ final class ShareRefused extends DomainRefusal
      */
     public static function unknownAudience(string $name): self
     {
-        return new self('share.unknown_audience', __('core.engine.records.share_refused.unknown_audience', ['name' => $name]));
+        return new self('share.unknown_audience', __('core.engine.records.share_refused.unknown_audience', [
+            'name' => $name,
+        ]));
     }
 
     /**

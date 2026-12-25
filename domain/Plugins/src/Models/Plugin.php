@@ -125,42 +125,6 @@ final class Plugin extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Stages the exact copy of a package from the source as a release, not approved; the same copy staged again is
-     * the same release, another copy under a version that is there already is refused.
-     */
-    public function stage(StagePluginReleaseData $source, PluginManifest $manifest, string $digest): PluginRelease
-    {
-        $known = $this->releases()->where('version', $manifest->version)->first();
-
-        if ($known !== null) {
-            $known->assertDigest($digest);
-
-            return $known;
-        }
-
-        return PluginRelease::stagedFor($this, $source, $manifest, $digest);
-    }
-
-    /**
-     * Switches the plugin on for one project with an approved release of its own, in a folder of that project; the
-     * grant revision the owner saw must still be the project's.
-     */
-    public function switchOnFor(
-        PluginRelease $release,
-        WorkingFolder $workingFolder,
-        int $seenRevision,
-    ): ProjectPlugin {
-        $release->assertApproved();
-
-        $choice = $this->projectPlugins()->forProject($workingFolder->projectId)->lockForUpdate()->first()
-            ?? ProjectPlugin::chosenFor($this, $workingFolder->projectId);
-
-        $choice->switchOn($release, $workingFolder, $seenRevision);
-
-        return $choice;
-    }
-
-    /**
      * Switches the plugin off for the project; the grant revision the owner saw must still be the project's.
      */
     public function switchOffFor(string $projectId, int $seenRevision): void
@@ -203,38 +167,6 @@ final class Plugin extends RootModel
         $choice->restorePrevious($data);
 
         $this->cancelChecksBefore($choice);
-    }
-
-    /**
-     * Schedules one check of the release the project uses, for the actor's edits in its checkout, and cancels the run
-     * of that check the actor's earlier edits started; refused when the plugin is no longer on there with the grant
-     * the check was planned on, or its release has no such check.
-     */
-    public function scheduleCheck(ScheduleAdvisoryCheckData $data, Actor $actor): PluginCheckRun
-    {
-        $choice = $this->projectPlugins()
-            ->forWorkingFolder($data->workingFolder())
-            ->where('state', ProjectPluginState::On)
-            ->where('grant_revision', $data->grantRevision)
-            ->with('release')
-            ->option()
-            ->getOrCall(static fn (): never => throw PluginRefused::grantMoved($data->grantRevision));
-
-        $choice->release->assertDeclares($data->checkKey);
-
-        $earlier = $this->checkRuns()
-            ->forWorkingFolder($data->workingFolder())
-            ->where('check_key', $data->checkKey)
-            ->where('actor_id', $actor->actorId())
-            ->whereIn('state', [CheckRunState::Queued, CheckRunState::Running])
-            ->limit(self::STALE_CHECKS_LIMIT)
-            ->get();
-
-        foreach ($earlier as $run) {
-            $run->cancel();
-        }
-
-        return PluginCheckRun::scheduledFor($choice, $data, $actor->actorId());
     }
 
     // ----------[ Relations ]----------
@@ -307,6 +239,113 @@ final class Plugin extends RootModel
     public function newestCheckRun(): HasOne
     {
         return $this->hasOne(PluginCheckRun::class, 'plugin_id')->latestOfMany();
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * Stages the exact copy of a package from the source as a release, not approved; the same copy staged again is
+     * the same release, another copy under a version that is there already is refused.
+     */
+    public function stage(StagePluginReleaseData $source, PluginManifest $manifest, string $digest): PluginRelease
+    {
+        $known = $this->releases()->where('version', $manifest->version)->first();
+
+        if ($known !== null) {
+            $known->assertDigest($digest);
+
+            return $known;
+        }
+
+        return PluginRelease::stagedFor($this, $source, $manifest, $digest);
+    }
+
+    /**
+     * Switches the plugin on for one project with an approved release of its own, in a folder of that project; the
+     * grant revision the owner saw must still be the project's.
+     */
+    public function switchOnFor(
+        PluginRelease $release,
+        WorkingFolder $workingFolder,
+        int $seenRevision,
+    ): ProjectPlugin {
+        $release->assertApproved();
+
+        $choice = $this->projectPlugins()->forProject($workingFolder->projectId)->lockForUpdate()->first()
+            ?? ProjectPlugin::chosenFor($this, $workingFolder->projectId);
+
+        $choice->switchOn($release, $workingFolder, $seenRevision);
+
+        return $choice;
+    }
+
+    /**
+     * Schedules one check of the release the project uses, for the actor's edits in its checkout, and cancels the run
+     * of that check the actor's earlier edits started; refused when the plugin is no longer on there with the grant
+     * the check was planned on, or its release has no such check.
+     */
+    public function scheduleCheck(ScheduleAdvisoryCheckData $data, Actor $actor): PluginCheckRun
+    {
+        $choice = $this->projectPlugins()
+            ->forWorkingFolder($data->workingFolder())
+            ->where('state', ProjectPluginState::On)
+            ->where('grant_revision', $data->grantRevision)
+            ->with('release')
+            ->option()
+            ->getOrCall(static fn (): never => throw PluginRefused::grantMoved($data->grantRevision));
+
+        $choice->release->assertDeclares($data->checkKey);
+
+        $earlier = $this->checkRuns()
+            ->forWorkingFolder($data->workingFolder())
+            ->where('check_key', $data->checkKey)
+            ->where('actor_id', $actor->actorId())
+            ->whereIn('state', [CheckRunState::Queued, CheckRunState::Running])
+            ->limit(self::STALE_CHECKS_LIMIT)
+            ->get();
+
+        foreach ($earlier as $run) {
+            $run->cancel();
+        }
+
+        return PluginCheckRun::scheduledFor($choice, $data, $actor->actorId());
+    }
+
+    /**
+     * The name its release that counts now gives it, as plain text.
+     */
+    public function displayName(): string
+    {
+        return PluginManifest::nameIn(ReleaseStanding::of($this)->current()->manifest);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): PluginResource
+    {
+        return PluginResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Cancels the project's queued and running checks started under an older revision of its grant, so their findings
+     * never arrive.
+     */
+    private function cancelChecksBefore(ProjectPlugin $choice): void
+    {
+        $stale = $this->checkRuns()
+            ->where('project_id', $choice->project_id)
+            ->whereIn('state', [CheckRunState::Queued, CheckRunState::Running])
+            ->where('grant_revision', '<', $choice->grant_revision)
+            ->limit(self::STALE_CHECKS_LIMIT)
+            ->get();
+
+        foreach ($stale as $run) {
+            $run->cancel();
+        }
     }
 
     // ----------[ Scopes ]----------
@@ -383,6 +422,7 @@ final class Plugin extends RootModel
      * The plugins the project has a choice for, on or off.
      *
      * @param  Builder<self>  $query
+     * @param  string  $projectId
      */
     #[Scope]
     protected function chosenIn(Builder $query, string $projectId): void
@@ -429,44 +469,5 @@ final class Plugin extends RootModel
     protected function named(Builder $query, string ...$keys): void
     {
         $query->with('releases')->whereIn('key', $keys);
-    }
-
-    // ----------[ Getters ]----------
-
-    /**
-     * The name its release that counts now gives it, as plain text.
-     */
-    public function displayName(): string
-    {
-        return PluginManifest::nameIn(ReleaseStanding::of($this)->current()->manifest);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function asResource(): PluginResource
-    {
-        return PluginResource::from($this);
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * Cancels the project's queued and running checks started under an older revision of its grant, so their findings
-     * never arrive.
-     */
-    private function cancelChecksBefore(ProjectPlugin $choice): void
-    {
-        $stale = $this->checkRuns()
-            ->where('project_id', $choice->project_id)
-            ->whereIn('state', [CheckRunState::Queued, CheckRunState::Running])
-            ->where('grant_revision', '<', $choice->grant_revision)
-            ->limit(self::STALE_CHECKS_LIMIT)
-            ->get();
-
-        foreach ($stale as $run) {
-            $run->cancel();
-        }
     }
 }

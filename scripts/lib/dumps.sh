@@ -18,3 +18,42 @@ clear_old_dumps() {
     done
     return 0
 }
+
+# Puts the database back as the dump holds it. The dump is read into a database of its own first, which then takes the
+# place of the one that runs, so a dump that cannot be read changes nothing. What the update made stays as <name>_failed.
+#   restore_dump <dump> <user> <database>
+restore_dump() {
+    local dump=$1 user=$2 database=$3
+    case $dump in *.gz) gzip -t -- "$dump" || return 1 ;; esac
+    ask_postgres "$user" "DROP DATABASE IF EXISTS \"${database}_restored\"" \
+        "CREATE DATABASE \"${database}_restored\" TEMPLATE template0" || return 1
+    print_dump "$dump" | docker compose exec -T postgres \
+        psql -q -X -v ON_ERROR_STOP=1 -U "$user" -d "${database}_restored" > /dev/null || return 1
+    ask_postgres "$user" "ALTER DATABASE \"$database\" ALLOW_CONNECTIONS false" \
+        "SELECT pg_terminate_backend(pid, 10000) FROM pg_stat_activity WHERE datname = '$database'" \
+        "DROP DATABASE IF EXISTS \"${database}_failed\"" \
+        "ALTER DATABASE \"$database\" RENAME TO \"${database}_failed\"" \
+        "ALTER DATABASE \"${database}_restored\" RENAME TO \"$database\"" && return 0
+    # What runs must never be left without a database: whatever step failed, the one that ran takes connections again.
+    ask_postgres "$user" "ALTER DATABASE \"${database}_failed\" RENAME TO \"$database\"" 2> /dev/null || :
+    ask_postgres "$user" "ALTER DATABASE \"$database\" ALLOW_CONNECTIONS true" || :
+    return 1
+}
+
+print_dump() {
+    case $1 in
+        *.gz) gzip -dc -- "$1" ;;
+        *) cat -- "$1" ;;
+    esac
+}
+
+# Runs each statement by itself, as Postgres makes and renames no database inside a transaction; stops at the first that
+# fails.
+ask_postgres() {
+    local user=$1 statement
+    shift
+    for statement in "$@"; do
+        docker compose exec -T -e PGOPTIONS=--client-min-messages=warning postgres \
+            psql -q -X -v ON_ERROR_STOP=1 -U "$user" -d postgres -c "$statement" < /dev/null > /dev/null || return 1
+    done
+}

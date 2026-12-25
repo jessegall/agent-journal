@@ -413,6 +413,7 @@ export const texts = {
     "core.frontend.form.select.nothing_matches": "Nothing matches",
     "core.frontend.form.select.search": "Search",
     "core.frontend.framework.browser_errors.browser_error": "Browser error",
+    "core.frontend.framework.failed_presses.not_reached": "No connection with the journal. Try again.",
     "core.frontend.framework.page_table.the_page_is_drawn": "The page :name is drawn by both :first and :second.",
     "core.frontend.help.all": "All",
     "core.frontend.help.all_tools": "All tools",

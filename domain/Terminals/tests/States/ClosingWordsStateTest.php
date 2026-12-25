@@ -16,6 +16,7 @@ use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Data\RunTextPieceData;
+use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -705,7 +706,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame([self::SENT_ANSWER, 'The upload is done too.'], $this->bodiesOfAgentIn($chat));
     }
 
-    #[TestWith([ClosingWordsState::NOTHING_NEW])]
+    #[TestWith([TurnReply::NOTHING_NEW])]
     #[TestWith([''])]
     public function test_an_agent_with_nothing_new_leaves_no_message(string $words): void
     {
@@ -721,7 +722,7 @@ final class ClosingWordsStateTest extends EngineTestCase
     {
         $chat = $this->answeredChat();
 
-        $this->stopWith($chat, ClosingWordsState::NOTHING_NEW);
+        $this->stopWith($chat, TurnReply::NOTHING_NEW);
 
         $this->assertSame([self::SENT_ANSWER], $this->bodiesOfAgentIn($chat));
     }
@@ -730,9 +731,9 @@ final class ClosingWordsStateTest extends EngineTestCase
     {
         $silent = $this->chat();
 
-        $this->stopWith($silent, ClosingWordsState::NOTHING_NEW);
+        $this->stopWith($silent, TurnReply::NOTHING_NEW);
 
-        $this->assertSame([ClosingWordsState::NOTHING_NEW], $this->bodiesOfAgentIn($silent));
+        $this->assertSame([TurnReply::NOTHING_NEW], $this->bodiesOfAgentIn($silent));
     }
 
     public function test_closing_words_the_driver_tells_of_again_in_the_next_turn_are_not_written_twice(): void

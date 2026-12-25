@@ -220,6 +220,8 @@ final class PluginCheckRun extends ChildModel implements Prunable
         return $run;
     }
 
+    // ----------[ Mutations ]----------
+
     /**
      * A queued run that checks the same as this one that ended: its check, its reach and the changes it looks at. It is
      * of the release and the grant the choice has now.
@@ -249,8 +251,6 @@ final class PluginCheckRun extends ChildModel implements Prunable
 
         return $run;
     }
-
-    // ----------[ Mutations ]----------
 
     /**
      * Claims the queued run, or one whose claim ran out, for the seconds given; the claim, or none when another
@@ -293,33 +293,6 @@ final class PluginCheckRun extends ChildModel implements Prunable
     }
 
     /**
-     * Ends the run held by the claim with its one outcome from the snapshot it read, only while the plugin is still on
-     * for the project under the grant revision the run started with; whether it ended.
-     *
-     * @param  string  $claim
-     * @param  CheckoutSnapshot  $snapshot
-     * @param  CheckReport  $report
-     * @return bool
-     */
-    public function endWith(string $claim, CheckoutSnapshot $snapshot, CheckReport $report): bool
-    {
-        $outcome = [
-            'state' => $report->state,
-            'snapshot_folder' => $snapshot->folder,
-            'snapshot_digest' => $snapshot->digest(),
-            'head' => $snapshot->head,
-            'coverage' => $report->coverage->toJson(),
-            'scope' => $report->scope->getOrElse(null),
-        ];
-
-        if (! $this->isStillGranted()) {
-            return false;
-        }
-
-        return $this->getConnection()->transaction(fn (): bool => $this->endHeldWith($claim, $outcome, $report));
-    }
-
-    /**
      * Adds the findings of the ended run, in the order of the report.
      *
      * @param  list<ReportedFinding>  $findings
@@ -333,17 +306,6 @@ final class PluginCheckRun extends ChildModel implements Prunable
         }
 
         self::queryUnder(Plugin::query())->whereKey($this->id)->update(['findings_count' => count($findings)]);
-    }
-
-    /**
-     * Ends the run held by the claim as failed for the reason; whether it ended.
-     */
-    public function failWith(string $claim, string $reason): bool
-    {
-        return $this->endHeld($claim, [
-            'state' => CheckRunState::Failed,
-            'reason' => $reason,
-        ]);
     }
 
     /**
@@ -414,6 +376,233 @@ final class PluginCheckRun extends ChildModel implements Prunable
     public function root(): BelongsTo
     {
         return $this->belongsTo(Plugin::class, 'plugin_id');
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Ends the run held by the claim with its one outcome from the snapshot it read, only while the plugin is still on
+     * for the project under the grant revision the run started with; whether it ended.
+     *
+     * @param  string  $claim
+     * @param  CheckoutSnapshot  $snapshot
+     * @param  CheckReport  $report
+     * @return bool
+     */
+    public function endWith(string $claim, CheckoutSnapshot $snapshot, CheckReport $report): bool
+    {
+        $outcome = [
+            'state' => $report->state,
+            'snapshot_folder' => $snapshot->folder,
+            'snapshot_digest' => $snapshot->digest(),
+            'head' => $snapshot->head,
+            'coverage' => $report->coverage->toJson(),
+            'scope' => $report->scope->getOrElse(null),
+        ];
+
+        if (! $this->isStillGranted()) {
+            return false;
+        }
+
+        return $this->getConnection()->transaction(fn (): bool => $this->endHeldWith($claim, $outcome, $report));
+    }
+
+    /**
+     * Ends the run held by the claim as failed for the reason; whether it ended.
+     */
+    public function failWith(string $claim, string $reason): bool
+    {
+        return $this->endHeld($claim, [
+            'state' => CheckRunState::Failed,
+            'reason' => $reason,
+        ]);
+    }
+
+    /**
+     * Whether the run is queued and reads the linked folder, whose files have to come from a machine.
+     */
+    public function isWaitingForFolder(): bool
+    {
+        return $this->state->is(CheckRunState::Queued) && $this->checkout_id->isEmpty();
+    }
+
+    /**
+     * Whether the plugin is still on for the project under the grant revision the run started with.
+     */
+    public function isStillGranted(): bool
+    {
+        return ProjectPlugin::queryUnder(Plugin::query())
+            ->onUnderGrant($this->plugin_id, $this->project_id, $this->grant_revision)
+            ->exists();
+    }
+
+    /**
+     * Whether the run failed because its checkout could not be read at all, such as one without Git.
+     */
+    public function isUnavailable(): bool
+    {
+        $reasons = [SnapshotResult::Unavailable->value, SnapshotResult::UnsupportedSource->value];
+
+        return $this->state->is(CheckRunState::Failed) && in_array($this->reason, $reasons, true);
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * What an owner approves now for a review of the run; none once the grant it ran with is no longer the project's.
+     *
+     * @return Option<ReviewConsentData>
+     */
+    public function reviewConsent(): Option
+    {
+        return ProjectPlugin::queryUnder(Plugin::query())
+            ->onUnderGrant($this->plugin_id, $this->project_id, $this->grant_revision)
+            ->option()
+            ->flatMap(static fn (ProjectPlugin $choice): Option => $choice->reviewConsent());
+    }
+
+    /**
+     * The commit the last check of the whole project before this run read; none while no such check ended well.
+     *
+     * @return Option<string>
+     */
+    public function lastWholeHead(): Option
+    {
+        return self::queryUnder(Plugin::query())
+            ->forWorkingFolder($this->workingFolder())
+            ->beforeRun($this)
+            ->forWholeProject()
+            ->withResult()
+            ->newestFirst()
+            ->option()
+            ->flatMap(static fn (self $run): Option => Option::fromValue($run->head));
+    }
+
+    /**
+     * The runs that ended, but the newest of each plugin in each project: that one shows how the plugin stands there.
+     *
+     * @return ModelQuery<self>
+     */
+    #[Override]
+    public function prunable(): ModelQuery
+    {
+        return self::queryUnder(Plugin::query())->ended()->replaced()->newestFirst();
+    }
+
+    /**
+     * When a worker took the run; none while it waits.
+     *
+     * @return Option<CarbonImmutable>
+     */
+    public function startedAt(): Option
+    {
+        return Option::fromValue($this->started_at);
+    }
+
+    /**
+     * That the run ended, with its outcome, its findings counted and the snapshot it read, for the actor that started
+     * it.
+     */
+    public function endedEvent(): PluginCheckEnded
+    {
+        return new PluginCheckEnded(
+            $this->plugin_id,
+            $this->id,
+            $this->actor_id,
+            $this->grant_revision,
+            $this->state,
+            $this->findings_count,
+            $this->checkout_id,
+            Option::fromValue($this->snapshot_digest),
+        );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): PluginCheckRunResource
+    {
+        return PluginCheckRunResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Ends the running run the claim holds with its outcome and its findings, those compared with the ones of the check
+     * before it; whether it did.
+     *
+     * @param  string  $claim
+     * @param  array<string, mixed>  $outcome
+     * @param  CheckReport  $report
+     * @return bool
+     */
+    private function endHeldWith(string $claim, array $outcome, CheckReport $report): bool
+    {
+        if (! $this->endHeld($claim, $outcome)) {
+            return false;
+        }
+
+        $this->addFindings($report->findings);
+
+        foreach ($report->scope as $scope) {
+            $this->compareWithin($scope);
+        }
+
+        return true;
+    }
+
+    /**
+     * The finding as it is stored, at its place in the report.
+     *
+     * @param  int  $position
+     * @param  ReportedFinding  $finding
+     * @param  string  $identity
+     * @return array<string, int|string>
+     */
+    private function findingValuesOf(int $position, ReportedFinding $finding, string $identity): array
+    {
+        return [
+            'id' => strtolower((string) Str::ulid()),
+            'run_id' => $this->id,
+            'position' => $position,
+            'rule' => $finding->rule,
+            'path' => $finding->path,
+            'line' => max(0, $finding->line),
+            'text' => $finding->text,
+            'identity' => $identity,
+        ];
+    }
+
+    /**
+     * Ends the running run the claim holds with the values; whether it did.
+     *
+     * @param  string  $claim
+     * @param  array<string, mixed>  $values
+     * @return bool
+     */
+    private function endHeld(string $claim, array $values): bool
+    {
+        return $this->updateHeld($claim, [
+            ...$values,
+            'claim' => null,
+            'ended_at' => CarbonImmutable::now(),
+        ]);
+    }
+
+    /**
+     * Writes the values to the running run while the claim holds it; whether it did.
+     *
+     * @param  string  $claim
+     * @param  array<string, mixed>  $values
+     * @return bool
+     */
+    private function updateHeld(string $claim, array $values): bool
+    {
+        return self::queryUnder(Plugin::query())->whereKey($this->id)
+            ->where('state', CheckRunState::Running)
+            ->where('claim', $claim)
+            ->update($values) === 1;
     }
 
     // ----------[ Scopes ]----------
@@ -587,196 +776,5 @@ final class PluginCheckRun extends ChildModel implements Prunable
     protected function heldUntilBefore(Builder $query, CarbonImmutable $now): void
     {
         $query->where('state', CheckRunState::Running)->where('claimed_until', '<', $now);
-    }
-
-    // ----------[ Predicates ]----------
-
-    /**
-     * Whether the run is queued and reads the linked folder, whose files have to come from a machine.
-     */
-    public function isWaitingForFolder(): bool
-    {
-        return $this->state->is(CheckRunState::Queued) && $this->checkout_id->isEmpty();
-    }
-
-    /**
-     * Whether the plugin is still on for the project under the grant revision the run started with.
-     */
-    public function isStillGranted(): bool
-    {
-        return ProjectPlugin::queryUnder(Plugin::query())
-            ->onUnderGrant($this->plugin_id, $this->project_id, $this->grant_revision)
-            ->exists();
-    }
-
-    /**
-     * Whether the run failed because its checkout could not be read at all, such as one without Git.
-     */
-    public function isUnavailable(): bool
-    {
-        $reasons = [SnapshotResult::Unavailable->value, SnapshotResult::UnsupportedSource->value];
-
-        return $this->state->is(CheckRunState::Failed) && in_array($this->reason, $reasons, true);
-    }
-
-    // ----------[ Getters ]----------
-
-    /**
-     * What an owner approves now for a review of the run; none once the grant it ran with is no longer the project's.
-     *
-     * @return Option<ReviewConsentData>
-     */
-    public function reviewConsent(): Option
-    {
-        return ProjectPlugin::queryUnder(Plugin::query())
-            ->onUnderGrant($this->plugin_id, $this->project_id, $this->grant_revision)
-            ->option()
-            ->flatMap(static fn (ProjectPlugin $choice): Option => $choice->reviewConsent());
-    }
-
-    /**
-     * The commit the last check of the whole project before this run read; none while no such check ended well.
-     *
-     * @return Option<string>
-     */
-    public function lastWholeHead(): Option
-    {
-        return self::queryUnder(Plugin::query())
-            ->forWorkingFolder($this->workingFolder())
-            ->beforeRun($this)
-            ->forWholeProject()
-            ->withResult()
-            ->newestFirst()
-            ->option()
-            ->flatMap(static fn (self $run): Option => Option::fromValue($run->head));
-    }
-
-    /**
-     * The runs that ended, but the newest of each plugin in each project: that one shows how the plugin stands there.
-     *
-     * @return ModelQuery<self>
-     */
-    #[Override]
-    public function prunable(): ModelQuery
-    {
-        return self::queryUnder(Plugin::query())->ended()->replaced()->newestFirst();
-    }
-
-    /**
-     * When a worker took the run; none while it waits.
-     *
-     * @return Option<CarbonImmutable>
-     */
-    public function startedAt(): Option
-    {
-        return Option::fromValue($this->started_at);
-    }
-
-    /**
-     * That the run ended, with its outcome, its findings counted and the snapshot it read, for the actor that started
-     * it.
-     */
-    public function endedEvent(): PluginCheckEnded
-    {
-        $snapshotDigest = Option::fromValue($this->snapshot_digest);
-
-        return new PluginCheckEnded(
-            $this->plugin_id,
-            $this->id,
-            $this->actor_id,
-            $this->grant_revision,
-            $this->state,
-            $this->findings_count,
-            $this->checkout_id,
-            $snapshotDigest,
-        );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function asResource(): PluginCheckRunResource
-    {
-        return PluginCheckRunResource::from($this);
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * Ends the running run the claim holds with its outcome and its findings, those compared with the ones of the check
-     * before it; whether it did.
-     *
-     * @param  string  $claim
-     * @param  array<string, mixed>  $outcome
-     * @param  CheckReport  $report
-     * @return bool
-     */
-    private function endHeldWith(string $claim, array $outcome, CheckReport $report): bool
-    {
-        if (! $this->endHeld($claim, $outcome)) {
-            return false;
-        }
-
-        $this->addFindings($report->findings);
-
-        foreach ($report->scope as $scope) {
-            $this->compareWithin($scope);
-        }
-
-        return true;
-    }
-
-    /**
-     * The finding as it is stored, at its place in the report.
-     *
-     * @param  int  $position
-     * @param  ReportedFinding  $finding
-     * @param  string  $identity
-     * @return array<string, int|string>
-     */
-    private function findingValuesOf(int $position, ReportedFinding $finding, string $identity): array
-    {
-        return [
-            'id' => strtolower((string) Str::ulid()),
-            'run_id' => $this->id,
-            'position' => $position,
-            'rule' => $finding->rule,
-            'path' => $finding->path,
-            'line' => max(0, $finding->line),
-            'text' => $finding->text,
-            'identity' => $identity,
-        ];
-    }
-
-    /**
-     * Ends the running run the claim holds with the values; whether it did.
-     *
-     * @param  string  $claim
-     * @param  array<string, mixed>  $values
-     * @return bool
-     */
-    private function endHeld(string $claim, array $values): bool
-    {
-        return $this->updateHeld($claim, [
-            ...$values,
-            'claim' => null,
-            'ended_at' => CarbonImmutable::now(),
-        ]);
-    }
-
-    /**
-     * Writes the values to the running run while the claim holds it; whether it did.
-     *
-     * @param  string  $claim
-     * @param  array<string, mixed>  $values
-     * @return bool
-     */
-    private function updateHeld(string $claim, array $values): bool
-    {
-        return self::queryUnder(Plugin::query())->whereKey($this->id)
-            ->where('state', CheckRunState::Running)
-            ->where('claim', $claim)
-            ->update($values) === 1;
     }
 }

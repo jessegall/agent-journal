@@ -49,9 +49,7 @@ final class ProfileChangeRequest extends ProfileRequest
      */
     public function changes(): UpdateProfileData
     {
-        $changes = [...$this->validated(), ...$this->imagePick()];
-
-        return UpdateProfileData::validateAndCreate($changes);
+        return UpdateProfileData::validateAndCreate([...$this->validated(), ...$this->imagePick()]);
     }
 
     /**

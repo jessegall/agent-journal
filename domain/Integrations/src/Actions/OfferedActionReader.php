@@ -115,6 +115,9 @@ final readonly class OfferedActionReader
      * The action a change was prepared with, by the chat that change stands in: its user allows it at any time, also
      * while the agent works for another chat.
      *
+     * @param  IntegrationChange  $change
+     * @return OfferedAction
+     *
      * @throws ActionRefused when the agent may not use it, whatever the reason
      */
     public function getForChange(IntegrationChange $change): OfferedAction

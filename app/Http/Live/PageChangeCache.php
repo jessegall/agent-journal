@@ -11,7 +11,7 @@ use Illuminate\Contracts\Cache\Repository;
 /**
  * Keeps what an action changed from the request that ran it until the browser requests the page it goes back to.
  */
-final readonly class ActionChangeCache
+final readonly class PageChangeCache
 {
     /**
      * How long the browser has to request that page, in seconds.
@@ -23,7 +23,7 @@ final readonly class ActionChangeCache
     /**
      * Keeps the changes of the action with the id the browser gave it.
      */
-    public function keep(string $actionId, ActionChange $change): void
+    public function keep(string $actionId, PageChange $change): void
     {
         $this->cache->put($this->keyOf($actionId), ['groups' => $change->groups], self::KEPT_SECONDS);
     }
@@ -32,11 +32,11 @@ final readonly class ActionChangeCache
      * Gives the changes of the action and forgets them; none for an action that never ran or whose changes were given.
      *
      * @param  string  $actionId
-     * @return Option<ActionChange>
+     * @return Option<PageChange>
      */
     public function take(string $actionId): Option
     {
-        return Option::fromValue($this->cache->pull($this->keyOf($actionId)))->map(ActionChange::from(...));
+        return Option::fromValue($this->cache->pull($this->keyOf($actionId)))->map(PageChange::from(...));
     }
 
     /**

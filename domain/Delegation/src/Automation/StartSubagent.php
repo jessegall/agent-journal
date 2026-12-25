@@ -165,6 +165,7 @@ final readonly class StartSubagent implements DeferredAction, FillsInInput
     public function filledIn(Actor $actor, RecordReference $place, array $input): array
     {
         $members = $this->inboxes->findMembers(InboxMemberFilters::inInbox($place->id), new ActorIds());
+
         $filters = AgentFilters::forActors($members)
             ->ownedBy($this->ownerOf($actor))
             ->undismissed();

@@ -27,13 +27,7 @@ enum TaskStatus: string implements ListedStatus
     /**
      * The statuses in the order their groups stand; a cancelled task stands among the completed ones.
      */
-    private const array GROUP_ORDER = [
-        self::Started,
-        self::Testing,
-        self::Blocked,
-        self::Open,
-        self::Completed,
-    ];
+    private const array GROUP_ORDER = [self::Started, self::Testing, self::Blocked, self::Open, self::Completed];
 
     /**
      * The statuses a task ends in.

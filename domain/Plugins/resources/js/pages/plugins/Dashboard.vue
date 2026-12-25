@@ -41,10 +41,10 @@ const hasNotice = computed(() => !isBusy.value && (props.dashboard.failure !== n
                     <span aria-hidden="true" class="h-4 w-px flex-none bg-line max-sm:hidden" />
                     <PageTabs class="max-sm:hidden" :tabs="dashboard.tabs" :label="TABS_LABEL" />
                 </template>
-                <template v-if="dashboard.madeAt !== null">
+                <template v-if="dashboard.madeAt">
                     <DashboardMadeAt class="max-sm:hidden" :at="dashboard.madeAt" :is-old="isOld" />
                 </template>
-                <template v-if="dashboard.refreshHref !== null && dashboard.title !== null && !hasNotice">
+                <template v-if="dashboard.refreshHref && dashboard.title && !hasNotice">
                     <DashboardRefresh :href="dashboard.refreshHref" :is-busy="isBusy" />
                 </template>
             </PluginBar>
@@ -52,11 +52,11 @@ const hasNotice = computed(() => !isBusy.value && (props.dashboard.failure !== n
                 <PageTabs :tabs="dashboard.tabs" :label="TABS_LABEL" />
             </div>
         </template>
-        <template v-if="dashboard.title === null"><DashboardNone :dashboard="dashboard" /></template>
+        <template v-if="!dashboard.title"><DashboardNone :dashboard="dashboard" /></template>
         <template v-else>
             <div class="flex flex-col gap-8 px-4 pt-5 pb-10 sm:px-6" data-dashboard>
                 <header class="flex flex-col gap-2">
-                    <template v-if="dashboard.parent !== null">
+                    <template v-if="dashboard.parent">
                         <Link
                             :href="dashboard.parent.href"
                             class="-ml-1 flex h-7 items-center gap-1 self-start rounded-control px-1 text-body text-text hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-10"
@@ -69,7 +69,7 @@ const hasNotice = computed(() => !isBusy.value && (props.dashboard.failure !== n
                     <h1 class="m-0 text-[18px] leading-7 font-semibold wrap-anywhere text-text">
                         {{ dashboard.title }}
                     </h1>
-                    <template v-if="dashboard.madeAt !== null">
+                    <template v-if="dashboard.madeAt">
                         <DashboardMadeAt class="sm:hidden" :at="dashboard.madeAt" :is-old="isOld" />
                     </template>
                 </header>

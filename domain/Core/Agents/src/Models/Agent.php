@@ -747,6 +747,8 @@ final class Agent extends RootModel implements
     /**
      * Whether the agent was given work, for one read with how it stands.
      *
+     * @return bool
+     *
      * @throws RelationNotSelected for an agent read without how it stands
      */
     public function hasAssignment(): bool
@@ -756,14 +758,6 @@ final class Agent extends RootModel implements
         }
 
         return (bool) $this->getAttribute('has_assignment');
-    }
-
-    /**
-     * Whether the actor is an agent above this one: the one that started it, the one that started that, and so on.
-     */
-    private function isBelow(Actor $actor): bool
-    {
-        return self::query()->above($this->actor_id)->forActorId($actor->actorId())->exists();
     }
 
     // ----------[ Getters ]----------
@@ -1062,6 +1056,14 @@ final class Agent extends RootModel implements
     // ----------[ Internals ]----------
 
     /**
+     * Whether the actor is an agent above this one: the one that started it, the one that started that, and so on.
+     */
+    private function isBelow(Actor $actor): bool
+    {
+        return self::query()->above($this->actor_id)->forActorId($actor->actorId())->exists();
+    }
+
+    /**
      * Names a new agent that was given no name after its number, once the number is filled.
      */
     private static function giveDefaultName(self $agent): void
@@ -1346,6 +1348,7 @@ final class Agent extends RootModel implements
      * Limits the query to the agents the user owns, without those their agents started.
      *
      * @param  Builder<self>  $query
+     * @param  string  $ownerActorId
      */
     #[Scope]
     protected function ownedBy(Builder $query, string $ownerActorId): void

@@ -302,6 +302,8 @@ update.clearing_space	The disk is nearly full, so what earlier versions left is 
 update.cluster_not_started	The new version did not start in the cluster.
 update.cluster_silent	The cluster :context does not answer, or kubectl uses another one now.
 update.compose_rejected	Compose does not accept the new release's compose.yaml.
+update.database_back	The database is as it was before the update again.
+update.database_not_back	The database could not be put back. Its backup is :file.
 update.docker_needed	Docker is needed: install Docker Desktop or Docker Engine first.
 update.docker_silent	Docker does not answer: start Docker, then run this again.
 update.download_empty	The download holds no commit, so nothing changed.

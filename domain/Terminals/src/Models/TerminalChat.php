@@ -295,7 +295,9 @@ final class TerminalChat extends RootModel
         $this->setDriverRun($run);
 
         $this->is_connected = true;
+
         $this->offline_since->clear();
+
         $this->connected_until = now()->addMinutes(self::QUIET_MINUTES);
         $this->version += 1;
 
@@ -323,7 +325,9 @@ final class TerminalChat extends RootModel
         $this->setDriverRun($run);
 
         $this->is_connected = true;
+
         $this->offline_since->clear();
+
         $this->connected_until = now()->addMinutes(self::QUIET_MINUTES);
         $this->version += 1;
 
@@ -436,7 +440,7 @@ final class TerminalChat extends RootModel
     public function isOfflineSince(CarbonInterface $time): bool
     {
         return ! $this->is_connected
-            && $this->offline_since->filter(static fn (string $since): bool => $time->gte($since))->isDefined();
+            && $this->offline_since->filter($time->gte(?))->isDefined();
     }
 
     /**
@@ -456,16 +460,6 @@ final class TerminalChat extends RootModel
     public function asResource(): TerminalChatResource
     {
         return TerminalChatResource::from($this);
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * The moment a chat's connection must have lasted until for its terminal to still be awaited at the time.
-     */
-    private static function latestReturnAt(CarbonInterface $time): CarbonInterface
-    {
-        return $time->copy()->subMinutes(self::RETURN_MINUTES);
     }
 
     // ----------[ Asserts ]----------
@@ -531,6 +525,14 @@ final class TerminalChat extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The moment a chat's connection must have lasted until for its terminal to still be awaited at the time.
+     */
+    private static function latestReturnAt(CarbonInterface $time): CarbonInterface
+    {
+        return $time->copy()->subMinutes(self::RETURN_MINUTES);
+    }
 
     /**
      * Whether the user allowed this very terminal to go on with the chat.

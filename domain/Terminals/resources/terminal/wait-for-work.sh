@@ -542,8 +542,10 @@ leave_line_for_display() {
     mv "$target.next" "$target"
 }
 
-# The display presses Escape in the driver, which stops its turn as a user's Escape would.
+# The display presses Escape in the driver, which stops its turn as a user's Escape would; the mark stays until the next
+# line is typed.
 leave_interrupt_for_display() {
+    : > "$JOURNAL_DISPLAY_FOLDER/interrupted"
     : > "$JOURNAL_DISPLAY_FOLDER/interrupt"
 }
 

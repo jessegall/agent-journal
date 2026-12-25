@@ -32,9 +32,6 @@ readonly userIds: string[],
 readonly isLocal: boolean,
 };
 export type Action = 'read' | 'write' | 'edit' | 'delete' | 'network' | 'process_control' | 'elevate' | 'version_control' | 'package_install' | 'verification' | 'build';
-export type ActionChange = {
-readonly groups: string[],
-};
 export type ActorFrameResource = {
 readonly id: string,
 readonly actorId: string,
@@ -2038,6 +2035,9 @@ export type PageAddress = {
 readonly page: string,
 readonly routeValues: Record<string, string>,
 readonly query: Record<string, any>,
+};
+export type PageChange = {
+readonly groups: string[],
 };
 export type PageComponentData = {
 readonly owner: string | null,

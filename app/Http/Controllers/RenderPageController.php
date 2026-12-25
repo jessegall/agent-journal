@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Dialogs\OpenDialogReader;
-use App\Http\Live\ActionChange;
 use App\Http\Live\ChangedValueReader;
+use App\Http\Live\PageChange;
 use App\Http\Middleware\LimitActionResponse;
 use App\Http\Middleware\LoadChildPage;
 use App\Http\Pages\Contracts\RedirectingPage;
@@ -90,10 +90,10 @@ final readonly class RenderPageController
      * @param  Request  $request
      * @param  string  $component
      * @param  array<string, mixed>  $props
-     * @param  ActionChange  $change
+     * @param  PageChange  $change
      * @return Response
      */
-    private function renderChanged(Request $request, string $component, array $props, ActionChange $change): Response
+    private function renderChanged(Request $request, string $component, array $props, PageChange $change): Response
     {
         $names = $this->changedValues->changedNamesOf($component, $props, $change);
 

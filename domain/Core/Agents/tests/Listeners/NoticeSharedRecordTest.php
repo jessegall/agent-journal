@@ -93,6 +93,7 @@ final class NoticeSharedRecordTest extends EngineTestCase
         });
 
         $this->app->instance(AgentsApi::class, $agents);
+
         $this->app->make(NoticeSharedRecord::class)->handle($event);
 
         return $held;
