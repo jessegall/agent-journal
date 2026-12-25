@@ -10,6 +10,7 @@ use App\Engine\Domains\Contracts\WrittenText;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\EditorVersionData;
+use Illuminate\Support\Collection;
 
 /**
  * Reads the versions of a written text as its history lists them.
@@ -35,7 +36,7 @@ final readonly class TextVersionReader
     ): array {
         $revisions = $text->newestRevisions();
         $newest = (int) $revisions->max('number');
-        $names = $this->names->namesOfOwners($revisions);
+        $names = $this->namesOf($text, $revisions);
         $versions = [];
 
         foreach ($revisions as $revision) {
@@ -45,6 +46,22 @@ final readonly class TextVersionReader
         }
 
         return $versions;
+    }
+
+    /**
+     * The name of who wrote each revision, by the id of the actor: the journal for a text that comes with it.
+     *
+     * @param  WrittenText  $text
+     * @param  Collection<int, covariant TextRevision>  $revisions
+     * @return array<string, string>
+     */
+    private function namesOf(WrittenText $text, Collection $revisions): array
+    {
+        if ($text->isShipped()) {
+            return array_fill_keys($revisions->pluck('actor_id')->all(), __('core.editor.journal'));
+        }
+
+        return $this->names->namesOfOwners($revisions);
     }
 
     /**

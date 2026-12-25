@@ -91,6 +91,18 @@ final class TasksIndexPageTest extends EngineTestCase
             ->where('landing.sections.1.lines.0.action.href', route('tasks.show', $open->id)));
     }
 
+    public function test_a_section_of_the_landing_page_shows_a_few_tasks_and_counts_them_all(): void
+    {
+        foreach (range(1, 7) as $_) {
+            $this->task();
+        }
+
+        $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('landing.sections.0.title', __('tasks.landing.next'))
+            ->where('landing.sections.0.count', 7)
+            ->has('landing.sections.0.lines', 5));
+    }
+
     public function test_the_page_offers_a_new_task_action(): void
     {
         $this->actor();

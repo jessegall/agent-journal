@@ -57,15 +57,16 @@ final class PanelCommentData extends JournalData
     ) {}
 
     /**
-     * The comment as the panel shows it; only the one that starts a talk can be replied to and resolved.
+     * The comment as the panel shows it, with its text as users read it; only the one that starts a talk can be replied to
+     * and resolved.
      */
-    public static function ofComment(Comment $comment, string $authorName): self
+    public static function ofComment(Comment $comment, string $authorName, string $text): self
     {
         $panelComment = self::from([
             'key' => $comment->id,
             'authorName' => $authorName,
             'time' => $comment->created_at,
-            'text' => $comment->text,
+            'text' => $text,
             'quote' => $comment->quote,
             'quoteBefore' => $comment->quote_before,
             'quoteAfter' => $comment->quote_after,

@@ -158,6 +158,7 @@ return [
     'editor.history' => 'History',
     'editor.comments' => 'Comments',
     'editor.details' => 'Details',
+    'editor.journal' => 'Journal',
     'editor.made_by' => 'Made by',
     'editor.now' => 'Now',
     'editor.number' => 'Number',
@@ -1469,11 +1470,15 @@ return [
     // ----------[ Publishing ]----------
 
     'publishing.review.added' => 'New',
+    'publishing.review.agents' => '{0}|{1} :count agent|[2,*] :count agents',
+    'publishing.review.and' => ' and ',
     'publishing.review.changed' => 'Changed',
-    'publishing.review.confirm' => '{0} Publish to the journal\'s agents?|{1} Publish to :count agent?|[2,*] Publish to :count agents?',
+    'publishing.review.confirm' => 'Publish to :who?',
     'publishing.review.internal' => 'Used by the journal itself',
-    'publishing.review.publish' => '{0} Publish to the journal\'s agents|{1} Publish to :count agent|[2,*] Publish to :count agents',
+    'publishing.review.journal_agents' => 'the journal\'s agents',
+    'publishing.review.publish' => 'Publish to :who',
     'publishing.review.removed' => 'Removed',
+    'publishing.review.subagents' => '{0}|{1} :count subagent|[2,*] :count subagents',
     'publishing.review.up_to_date' => 'Every agent has the newest instructions and skills.',
 
     // ----------[ Receivers ]----------

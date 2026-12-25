@@ -20,7 +20,7 @@ defineProps<{
     <SwitchCase :value="column">
         <template #severity><StateBadge :label="item.severityLabel" :tone="item.severityTone" /></template>
         <template #message>
-            <span class="line-clamp-1 text-text" :title="item.message">{{ item.message }}</span>
+            <span class="text-text" :title="item.message">{{ item.message }}</span>
         </template>
         <template #times>
             <span class="text-text-3">{{ item.timesLogged }}</span>

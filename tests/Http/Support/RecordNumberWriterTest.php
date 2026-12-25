@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Tests\Support;
+namespace Tests\Http\Support;
 
 use App\Engine\Options\Some;
 use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\Search;
+use App\Http\Support\RecordNumberWriter;
 use Domain\Chat\Http\CommandCard;
-use Domain\Chat\Support\RecordNumberWriter;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
@@ -64,6 +64,16 @@ final class RecordNumberWriterTest extends EngineTestCase
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
 
         $text = "task:01jaaaaaaaaaaaaaaaaaaaaaaa, inbox:01jaaaaaaaaaaaaaaaaaaaaaaa\n\n```\nread task:{$task->id}\n```";
+
+        $this->assertSame($text, $this->app->make(RecordNumberWriter::class)->textOf($text));
+    }
+
+    public function test_a_chat_the_reader_may_not_see_stays_as_written(): void
+    {
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Atlas', members: [$this->actor()]);
+        $text = "I started inbox:{$chat->id}.";
+
+        $this->actor();
 
         $this->assertSame($text, $this->app->make(RecordNumberWriter::class)->textOf($text));
     }

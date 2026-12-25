@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Http\Support\RecordNumberWriter;
 use Closure;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Optional;
@@ -69,6 +70,22 @@ final class ReaderSectionData extends JournalData
         $lines = array_map(
             static fn (ReaderLineData $line): ReaderLineData => $line->offering($isOffered),
             $this->lines,
+        );
+
+        return clone ($this, ['lines' => $lines]);
+    }
+
+    /**
+     * The section, each record its lines name by an id shown by its number, linked to its page.
+     */
+    public function withNamedRecords(RecordNumberWriter $numbers): self
+    {
+        $texts = $numbers->textsOf(array_column($this->lines, 'text'));
+
+        $lines = array_map(
+            static fn (ReaderLineData $line, string $text): ReaderLineData => $line->saying($text),
+            $this->lines,
+            $texts,
         );
 
         return clone ($this, ['lines' => $lines]);

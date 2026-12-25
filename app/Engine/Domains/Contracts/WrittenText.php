@@ -52,6 +52,11 @@ interface WrittenText
     public function lastWriterId(): Option;
 
     /**
+     * Whether the journal wrote it itself, as the texts that come with it, whoever put the update on.
+     */
+    public function isShipped(): bool;
+
+    /**
      * When it was changed last.
      */
     public function changedAt(): Carbon;

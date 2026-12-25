@@ -89,6 +89,14 @@ final class PhaseViewData extends JournalData
     }
 
     /**
+     * The phase with its goal in other words.
+     */
+    public function withGoal(string $goal): self
+    {
+        return clone ($this, ['goal' => $goal]);
+    }
+
+    /**
      * Whether every task of the phase that is still there has ended; a phase without tasks is not finished.
      *
      * @param  Phase  $phase

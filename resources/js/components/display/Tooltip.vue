@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, useId, useTemplateRef, type CSSProperties } from "vue";
-import { WINDOW_EDGE } from "@/composables/fixedPosition";
+import { WINDOW_EDGE } from "@shared/fixedPosition";
 
 /**
  * A short label on hover (after a delay) and on keyboard focus, on the page's top layer so no container clips it; it

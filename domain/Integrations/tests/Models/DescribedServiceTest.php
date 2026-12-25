@@ -6,9 +6,9 @@ namespace Domain\Integrations\Tests\Models;
 
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\RecordTypeRegistry;
+use App\Http\Support\RecordNumberWriter;
 use App\Mcp\JournalServer;
 use Domain\Automation\Tests\Support\AutomatesChats;
-use Domain\Chat\Support\RecordNumberWriter;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
