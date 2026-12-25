@@ -45,8 +45,9 @@ final class ConnectGitServerTest extends EngineTestCase
     {
         Bus::fake([EraseAccountToken::class]);
 
-        $first = $this->accountOnServer($this->actor());
-        $again = $this->accountOnServer($this->actor(), 'a-newer-key');
+        $user = $this->actor();
+        $first = $this->accountOnServer($user);
+        $again = $this->accountOnServer($user, 'a-newer-key');
 
         $this->assertSame($first->id, $again->id);
         $this->assertFalse($again->secret_reference->isSameAs($first->secret_reference));

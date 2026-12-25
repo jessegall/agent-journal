@@ -117,7 +117,7 @@ final class GitServerVersionControlTest extends EngineTestCase
             $this->service()->signIn($answers);
         } catch (SignInRefused $refused) {
             $this->assertSame(__("integrations.git_server.refused.{$reason}"), $refused->getMessage());
-            $this->assertSame($field, $refused->field);
+            $this->assertSame($field, $refused->field()->get());
 
             return;
         }
