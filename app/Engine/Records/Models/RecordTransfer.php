@@ -11,7 +11,9 @@ use App\Engine\Records\Concerns\NamesRecords;
 use App\Engine\Records\Events\RecordTransferred;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\Resources\RecordTransferResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -27,6 +29,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> firstOf(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> namingGone(string $end, string $type, \App\Engine\Domains\RootModel $named)
@@ -83,5 +86,22 @@ final class RecordTransfer extends RootModel
     public function asResource(): RecordTransferResource
     {
         return RecordTransferResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the transfers to the first one of the record, which names who made it.
+     *
+     * @param  Builder<self>  $query
+     * @param  RecordReference  $record
+     */
+    #[Scope]
+    protected function firstOf(Builder $query, RecordReference $record): void
+    {
+        $query->where('record_type', $record->type)
+            ->where('record_id', $record->id)
+            ->oldest('id')
+            ->limit(1);
     }
 }
