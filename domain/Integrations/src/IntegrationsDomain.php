@@ -22,7 +22,7 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\GithubIssueOfferSource;
-use Domain\Integrations\Actions\ProfileActionOffers;
+use Domain\Integrations\Actions\ProfileActionLimit;
 use Domain\Integrations\Actions\ReadActionsGrant;
 use Domain\Integrations\Automation\AccountServiceSource;
 use Domain\Integrations\Automation\AutomationAllowanceSource;
@@ -43,6 +43,7 @@ use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPub
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Commands\DeleteOutdatedIntegrationChange\DeleteOutdatedIntegrationChangeCommand;
 use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChangeCommand;
+use Domain\Integrations\Commands\ListProjectOfChat\ListProjectOfChatCommand;
 use Domain\Integrations\Commands\RefuseIntegrationChange\RefuseIntegrationChangeCommand;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
 use Domain\Integrations\Commands\RemoveChatGithubAccounts\RemoveChatGithubAccountsCommand;
@@ -87,6 +88,7 @@ use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
 use Domain\Integrations\Jobs\ResumeCloneWork;
 use Domain\Integrations\JournalLinks\SharedChatIntegrations;
+use Domain\Integrations\Listeners\ListProjectOfChat;
 use Domain\Integrations\Listeners\RemoveChatGithubAccountsOfDeletedUser;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Integrations\Mcp\Tools\CreateIntegrationAccountTool;
@@ -110,6 +112,7 @@ use Domain\Integrations\Support\RunningCloneWork;
 use Domain\Integrations\Support\ServiceFileValidator;
 use Domain\JournalLinks\JournalLinksDomain;
 use Domain\Profiles\ProfilesDomain;
+use Domain\Projects\Events\ProjectGivenToChat;
 use Domain\Projects\ProjectsDomain;
 use Illuminate\Container\Container;
 use Override;
@@ -161,6 +164,7 @@ use Override;
         ChooseChatGithubAccountCommand::class,
         RemoveChatGithubAccountsCommand::class,
         StopUsingChatGithubAccountCommand::class,
+        ListProjectOfChatCommand::class,
     ],
     tools: [
         CreateIntegrationAccountTool::class,
@@ -206,7 +210,7 @@ use Override;
         ResumeCloneWork::class,
         ReadActionsGrant::class,
         ActionApprovalGrant::class,
-        ProfileActionOffers::class,
+        ProfileActionLimit::class,
         AutomationAllowanceSource::class,
         AccountServiceSource::class,
         GithubIssueOfferSource::class,
@@ -249,7 +253,10 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
     #[Override]
     public function listeners(): array
     {
-        return [ActorLeft::class => [RemoveChatGithubAccountsOfDeletedUser::class]];
+        return [
+            ActorLeft::class => [RemoveChatGithubAccountsOfDeletedUser::class],
+            ProjectGivenToChat::class => [ListProjectOfChat::class],
+        ];
     }
 
     #[Override]

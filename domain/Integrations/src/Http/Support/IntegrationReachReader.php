@@ -26,7 +26,7 @@ final readonly class IntegrationReachReader
      */
     public function usedIn(DescribedService $service): string
     {
-        if ($service->inbox_id->isEmpty()) {
+        if (! $service->account->isOffInNewChats()) {
             return IntegrationReach::AllChats->label();
         }
 
@@ -44,7 +44,7 @@ final readonly class IntegrationReachReader
     public function choicesOf(DescribedService $service): array
     {
         $chats = $this->chatOf($service);
-        $isUsedInOne = $service->inbox_id->isDefined();
+        $isUsedInOne = $service->account->isOffInNewChats();
 
         $hasChoice = $chats->isDefined() || $isUsedInOne;
 

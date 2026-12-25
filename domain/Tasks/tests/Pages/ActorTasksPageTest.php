@@ -79,11 +79,16 @@ final class ActorTasksPageTest extends EngineTestCase
 
         $this->subagentsOf($parent, $accountId, 1);
 
+        $this->app->forgetScopedInstances();
         $ofOne = $this->queriesOn('agents', fn (): mixed => $this->get($uri)->assertOk());
 
         $this->subagentsOf($parent, $accountId, 4);
 
-        $this->assertSameSize($ofOne, $this->queriesOn('agents', fn (): mixed => $this->get($uri)->assertOk()));
+        // A request begins without what the one before it kept.
+        $this->app->forgetScopedInstances();
+        $ofFive = $this->queriesOn('agents', fn (): mixed => $this->get($uri)->assertOk());
+
+        $this->assertSameSize($ofOne, $ofFive);
     }
 
     public function test_the_tasks_of_an_agent_lead_back_to_the_agent(): void

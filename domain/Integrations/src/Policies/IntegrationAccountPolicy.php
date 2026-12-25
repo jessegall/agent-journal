@@ -7,6 +7,7 @@ namespace Domain\Integrations\Policies;
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
+use App\Engine\Actors\UserActorType;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatOwnerAccounts;
 
@@ -33,12 +34,14 @@ final class IntegrationAccountPolicy
     }
 
     /**
-     * Whether the actor may call the account's service: its own account, or the account of the person who owns a chat
-     * the actor is in and the account is used in, so an agent works with what its user connected.
+     * Whether the actor may call the account's service: a user with an account they may read, and an agent with one that is
+     * on in every chat its turn counts for, also when that agent asked for it.
      */
     public function use(Actor $actor, IntegrationAccount $account): bool
     {
-        return $this->view($actor, $account) || $this->accounts->includes($actor, $account);
+        $isOfUser = new UserActorType()->includes($actor) && $this->view($actor, $account);
+
+        return $isOfUser || $account->isOwnedBy($actor) || $this->accounts->includes($actor, $account);
     }
 
     /**

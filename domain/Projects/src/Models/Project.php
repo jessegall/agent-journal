@@ -80,6 +80,7 @@ use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\Events\ProjectDockerAccessChanged;
 use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Events\ProjectFolderLinked;
+use Domain\Projects\Events\ProjectGivenToChat;
 use Domain\Projects\Events\ProjectUpdated;
 use Domain\Projects\Events\StorageLockEvent;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -306,6 +307,16 @@ final class Project extends RootModel implements
         $this->save();
 
         $this->raise(new ProjectDockerAccessChanged($this->id, $this->number));
+    }
+
+    /**
+     * Gives the project to the chat, with the address its repository has now.
+     */
+    public function giveTo(string $inboxId, Actor $user): void
+    {
+        $this->raise(
+            new ProjectGivenToChat($this->id, $this->number, $inboxId, $user->actorId(), $this->cloneAddress()),
+        );
     }
 
     /**

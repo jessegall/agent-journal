@@ -21,9 +21,9 @@ use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Enums\ChatIntegrationSwitch;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Http\Cards\IntegrationsCard;
-use Domain\Integrations\Models\ChatGithubAccount;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\ChatAccountReader;
 use Override;
 
 /**
@@ -39,6 +39,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
         private InboxesApi $inboxes,
         private ActorResolver $actors,
         private CurrentActor $current,
+        private ChatAccountReader $chatAccounts,
     ) {}
 
     /**
@@ -53,13 +54,10 @@ final readonly class ChatIntegrationsResolver implements PageResolver
 
         $accounts = IntegrationAccount::query()
             ->forOwners([...$owner])
-            ->usedInOneOf([$chatId])
             ->withDescribedService()
             ->orderBy('number')
-            ->get();
-
-        $chosenId = ChatGithubAccount::query()->forChat($chatId)->option()
-            ->map(static fn (ChatGithubAccount $chosen): string => $chosen->account_id);
+            ->get()
+            ->reject(static fn (IntegrationAccount $account): bool => $account->isUsedElsewhere($chatId));
 
         return ChatIntegrationsData::from([
             'ownerName' => $owner->map(
@@ -67,7 +65,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
             )->getOrElse(''),
             'isOwner' => $isOwner,
             'items' => $accounts
-                ->map(self::itemOf(?, $chatId, $isOwner, $chosenId))
+                ->map($this->itemOf(?, $chatId, $isOwner))
                 ->values()
                 ->all(),
             'manageHref' => route('integrations.index'),
@@ -94,15 +92,10 @@ final readonly class ChatIntegrationsResolver implements PageResolver
      * @param  IntegrationAccount  $account
      * @param  string  $chatId
      * @param  bool  $isOwner
-     * @param  Option<string>  $chosenId  the GitHub account the chat works with
      * @return ChatIntegrationData
      */
-    private static function itemOf(
-        IntegrationAccount $account,
-        string $chatId,
-        bool $isOwner,
-        Option $chosenId = new None(),
-    ): ChatIntegrationData {
+    private function itemOf(IntegrationAccount $account, string $chatId, bool $isOwner): ChatIntegrationData
+    {
         $service = Option::fromValue($account->describedService);
         $actions = $service->map(static fn (DescribedService $found): array => $found->definition->actions)->getOrElse([]);
 
@@ -116,7 +109,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
         $chats = new TurnChats([$chatId]);
 
         $isOn = $service->map(static fn (DescribedService $found): bool => $found->allowsAllIn($chats))
-            ->getOrElse($chosenId->select($account->id)->isDefined());
+            ->getOrCall(fn (): bool => $isBuiltIn && $this->chatAccounts->isOnIn([$chatId], $account));
 
         $reads = count(array_filter($actions, static fn ($action): bool => $action->isRead));
 

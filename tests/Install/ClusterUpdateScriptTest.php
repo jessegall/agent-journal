@@ -185,7 +185,9 @@ final class ClusterUpdateScriptTest extends EngineTestCase
 
         $this->docker->run("{$this->folder}/update.sh");
 
-        preg_match_all('#image rm \S*/(app|credentials|web):(\S+)#', $this->calls(), $removed);
+        $calls = implode("\n", $this->docker->calls());
+
+        preg_match_all('#image rm \S*/(app|credentials|web):(\S+)#', $calls, $removed);
 
         $this->assertSame(['app', 'credentials', 'web'], $removed[1]);
         $this->assertNotContains(self::INSTALLED, $removed[2]);

@@ -212,6 +212,7 @@ readonly isSignInRefused: boolean,
 export type GitAccountChoice = {
 readonly accounts: undefined[],
 readonly ofProject: undefined | null,
+readonly refusal: undefined | null,
 };
 export type GitService = 'git-upload-pack' | 'git-receive-pack';
 export type GithubAccountsDialog = {
@@ -806,8 +807,7 @@ readonly label: string,
 };
 export type IntegrationReadAccess = {
 readonly service: IntegrationManifestData,
-readonly tokenReference: string,
-readonly tokenOwner: string,
+readonly permit: KeyPermit,
 };
 export type IntegrationReadiness = 'missing' | 'waiting' | 'changed' | 'connected' | 'approval_needed' | 'ready' | 'sign_in_refused';
 export type IntegrationSection = 'built-in' | 'added';
@@ -899,6 +899,12 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type KeyPermit = {
+readonly accountId: string,
+readonly reference: string | null,
+readonly owner: string,
+readonly hosts: string[],
+};
 export type LeftOutAction = {
 readonly key: string,
 readonly reason: string,
@@ -955,8 +961,6 @@ readonly accountId: string,
 readonly service: string,
 readonly definition: IntegrationDefinitionData,
 readonly action: IntegrationActionData,
-readonly signInReference: string | null,
-readonly signInOwner: string,
 readonly needsApproval: boolean,
 readonly tokenName: string | null,
 };

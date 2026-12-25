@@ -9,8 +9,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\KeptWork;
-use Domain\Integrations\Models\ChatGithubAccount;
-use Domain\Integrations\Models\DescribedService;
+use Domain\Integrations\Models\ChatAccount;
 
 /**
  * Finds the chats that decide what may be used in a chat: a chat an agent made allows what the chat it was made in allows,
@@ -72,11 +71,10 @@ final readonly class ChatOriginReader
     }
 
     /**
-     * Whether a user chose an account for the chat, or a service that is used only there.
+     * Whether a user set an account in the chat.
      */
     private function hasChosenService(string $chatId): bool
     {
-        return ChatGithubAccount::query()->forChat($chatId)->exists()
-            || DescribedService::query()->usedOnlyIn($chatId)->exists();
+        return ChatAccount::query()->forChat($chatId)->exists();
     }
 }

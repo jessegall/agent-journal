@@ -14,6 +14,7 @@ use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Commands\GiveProjectToChat\GiveProjectToChatCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Models\Project;
@@ -32,12 +33,14 @@ final readonly class CreateCheckoutOfNewAgent
     ) {}
 
     /**
-     * Creates the new agent's checkout on the project, in the folder chosen for it, or lets it work in the folder on the
+     * Gives the project to the chat, and creates the new agent's checkout on it, in the folder chosen for it, or lets it work in the folder on the
      * user's machine where agents may; a refused checkout, such as a folder
      * another agent writes in, becomes the agent's first message in the new chat, so the chat itself is kept.
      */
     public function handle(ChatStartedInProject $event): void
     {
+        $this->commands->dispatch(new GiveProjectToChatCommand($event->project, $event->inboxId));
+
         $this->current->actingAs($event->agentActorId, fn (): bool => $this->createCheckout($event));
     }
 

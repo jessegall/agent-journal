@@ -188,9 +188,8 @@ final readonly class RelayGitController
         RelayGitRequest $request,
         GitService $service,
     ): Response {
-        $refusal = $accounts->ofProject
-            ->map(self::refusalFor(?, $request->repository(), $service))
-            ->orElse($accounts->refusal)
+        $refusal = $accounts->refusal
+            ->orElse($accounts->ofProject->map(self::refusalFor(?, $request->repository(), $service)))
             ->getOrCall(static fn (): IntegrationAccountRefused => IntegrationAccountRefused::noneReaches(
                 $request->repository(),
             ));

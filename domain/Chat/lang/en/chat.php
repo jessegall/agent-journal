@@ -60,8 +60,6 @@ return [
 
     'agent_mark.line' => ':state · :driver · :model',
 
-    // ----------[ Agent Place ]----------
-
     // ----------[ Archived Notice ]----------
 
     'archived_notice.text' => 'Archived chats appear here',

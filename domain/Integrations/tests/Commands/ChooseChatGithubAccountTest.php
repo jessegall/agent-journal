@@ -8,7 +8,7 @@ use App\Engine\Records\Exceptions\RecordMissing;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
-use Domain\Integrations\Models\ChatGithubAccount;
+use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -31,7 +31,7 @@ final class ChooseChatGithubAccountTest extends EngineTestCase
         $this->dispatch(new ChooseChatGithubAccountCommand($first->id, $chatId));
         $this->dispatch(new ChooseChatGithubAccountCommand($second->id, $chatId));
 
-        $this->assertSame([$second->id], ChatGithubAccount::query()->forChat($chatId)->pluck('account_id')->all());
+        $this->assertSame([$second->id], ChatAccount::query()->forChat($chatId)->pluck('account_id')->all());
     }
 
     public function test_nobody_gives_the_account_of_somebody_else_to_a_chat(): void

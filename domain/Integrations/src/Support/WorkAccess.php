@@ -38,6 +38,20 @@ final readonly class WorkAccess
     }
 
     /**
+     * The permit to import the repository now with the account.
+     */
+    public function permitToImport(Actor $actor, IntegrationAccount $account, string $repository): KeyPermit
+    {
+        if (self::isUser($actor)) {
+            return $this->users->permitFor($actor, $account);
+        }
+
+        $chats = $this->turns->chatsOf($actor->actorId());
+
+        return $this->chats->permitToClone($actor, $chats, $account, $repository);
+    }
+
+    /**
      * The permit to clone the repository of the import: for one of an agent, as the chats of that turn allow it now.
      */
     public function permitForImport(RepositoryImport $import): KeyPermit
@@ -52,7 +66,7 @@ final readonly class WorkAccess
 
         $chats = $this->turns->chatsOfCaller(new ContainerCaller($import->actor_id, $import->work_subjects));
 
-        return $this->chats->permitForWork($actor, $chats, $import->account);
+        return $this->chats->permitToClone($actor, $chats, $import->account, $import->repository);
     }
 
     /**

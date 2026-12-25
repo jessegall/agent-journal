@@ -59,6 +59,8 @@ final readonly class CallIntegrationActionHandler extends CommandHandler
         $offer = $this->offers->get($actor->actorId(), $reference);
         $request = $this->requests->build($offer->action, $command->data->arguments);
 
+        $this->access->assertReaches($actor->actorId(), $offer, $request);
+
         if ($offer->needsApproval) {
             return $this->prepare($offer, $request);
         }

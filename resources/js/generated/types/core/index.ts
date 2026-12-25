@@ -445,6 +445,7 @@ readonly type: DriverRunType,
 readonly workingFolder: string | null,
 readonly driverImage: DriverImageData | null,
 readonly folderKey: string | null,
+readonly addedSubjects: string[],
 };
 export type CreateDriverRunFileChangeData = {
 readonly path: string,

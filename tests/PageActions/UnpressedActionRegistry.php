@@ -36,6 +36,10 @@ final class UnpressedActionRegistry
             'UpdateScriptCommand', 'UpdateProfileCommand', 'MoveTaskCommand', 'MoveUserInstructionCommand',
             'MoveAutomationDraftCommand', 'ChangeAutomationDraftCommand', 'UpdateDockItemCommand', 'OpenChatPinCommand',
             'SaveCustomToolCommand', 'TestCustomToolCommand',
+            'CreateBookCommand', 'UpdateBookCommand', 'CreateBookChapterCommand', 'UpdateBookChapterCommand',
+            'MoveBookChapterCommand', 'DeleteBookChapterCommand', 'PutBackBookChapterCommand', 'CreateBookPageCommand',
+            'UpdateBookPageCommand', 'MarkBookPageReadCommand', 'MoveBookPageCommand', 'DeleteBookPageCommand',
+            'PutBackBookPageCommand', 'TagRecordsCommand', 'UntagRecordsCommand',
         ],
         'A program sends it, such as a hook, the client in a terminal or a container, and no page.' => [
             'mcp', 'hooks', 'file-changes', 'folder-work.next', 'folder-work.end', 'folder-work.output', 'shell-lines',
@@ -52,7 +56,9 @@ final class UnpressedActionRegistry
             'integrations.services.approve-change', 'integrations.services.read-proposed',
             'integrations.services.remote-sign-in', 'integrations.services.save', 'integrations.services.sign-in',
             'integrations.services.read', 'integrations.approve.store', 'integrations.sign-in-again',
-            'integrations.versions.undo', 'chats.integrations.allow', 'chats.integrations.stop',
+            'integrations.versions.undo', 'journal-tunnels.sign-in', 'journal-tunnels.line.sign-in',
+            'SignOutOfTunnelCommand', 'SwitchTunnelServiceCommand', 'CreateTunnelLineCommand',
+            'CancelTunnelLineCommand', 'chats.integrations.allow', 'chats.integrations.stop',
             'chats.integrations.github.leave', 'chats.integrations.github.use', 'publications.store',
             'accounts.logins.store', 'accounts.logins.cancel', 'accounts.logins.code', 'UpdateAccountCommand',
             'DeleteIntegrationAccountCommand', 'RenameIntegrationAccountCommand', 'AllowIntegrationChangeCommand',
@@ -74,6 +80,7 @@ final class UnpressedActionRegistry
             'projects.link', 'projects.link-folder', 'projects.link-agents.store', 'projects.link-agents.end',
             'ChooseProjectTransferCommand', 'UpdateProjectLinkCommand', 'RequestFolderAccessCommand',
             'CancelFolderAccessCommand', 'AllowTerminalChatContinuationCommand', 'DeleteTerminalChatCommand',
+            'AskAboutTerminalUpdatesCommand',
         ],
         'It needs a container, a volume, a build or a backup.' => [
             'settings.resources.apply', 'projects.agents.store', 'projects.checkouts.switch', 'projects.new.store',
@@ -87,6 +94,7 @@ final class UnpressedActionRegistry
         ],
         'It needs an agent that works, waits or stopped.' => [
             'MarkActorOfflineCommand', 'ResumeTurnDeliveryCommand', 'StartFreshSessionCommand', 'StopDriverRunCommand',
+            'CleanUpSubagentCommand', 'ForceSubagentCleanUpCommand', 'CleanUpFreeSubagentsCommand',
             'DismissSubagentCommand', 'AllowAddressRequestCommand', 'DenyAddressRequestCommand',
             'AnswerWaitingMessagesCommand', 'TryAutomationRunAgainCommand', 'DecideAutomationReachCommand',
         ],
@@ -94,6 +102,7 @@ final class UnpressedActionRegistry
             'chats.unarchive', 'chats.unfavorite', 'chats.unpin', 'DeleteChatPinCommand', 'ReopenCommentCommand',
             'ResolveCommentCommand', 'ApproveScriptCommand', 'DeleteScriptStoreValueCommand',
             'IgnoreHealthAlertCommand', 'ResumeHealthAlertCommand', 'PublishDocumentCommand', 'PublishSkillCommand',
+            'ApproveUserInstructionCommand', 'RefuseUserInstructionCommand',
             'PublishUserInstructionCommand', 'TurnOnAutomationDraftCommand', 'HandAutomationDraftCommand',
             'RunAutomationDraftCommand', 'UndoTaskProjectsCommand', 'ArchiveToolkitEntryCommand',
         ],
@@ -104,6 +113,8 @@ final class UnpressedActionRegistry
             'ChooseTaskProjectsCommand', 'CreateAutomationCommand', 'CreateAutomationDraftCommand',
             'UpdateAutomationCommand', 'CreateToolkitEntryCommand', 'UpdateToolkitEntryCommand',
             'UpdateToolkitImageCommand', 'SwitchProfileInstructionCommand', 'UndockChatItemsCommand',
+            'ShareRecordWithOnlyCommand', 'HandOverRecordCommand', 'HandOverRecordsOfCommand', 'RenameTagCommand',
+            'JoinTagsCommand',
         ],
     ];
 

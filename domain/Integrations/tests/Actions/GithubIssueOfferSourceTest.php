@@ -15,13 +15,20 @@ use Domain\Integrations\Actions\GithubIssueOfferSource;
 use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
+use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Enums\ChatAccountAccess;
+use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
+use Domain\Integrations\Models\ChatAccount;
+use Domain\Integrations\Models\ChatRepository;
+use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Support\ChatAccess;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Inertia\Testing\AssertableInertia;
+use Laravel\Mcp\Server\Testing\TestResponse;
 use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -119,6 +126,34 @@ final class GithubIssueOfferSourceTest extends EngineTestCase
         $this->assertStringNotContainsString(self::FAKE_TOKEN, $content);
     }
 
+    public function test_an_issue_goes_only_to_a_repository_the_chat_opens_when_it_is_prepared_and_when_it_is_sent(): void
+    {
+        $this->chooseAccount();
+
+        $account = IntegrationAccount::query()->sole();
+        $address = RepositoryAddress::on('github.com', 'octo-test/hello')->get();
+        $access = $this->app->make(ChatAccess::class);
+
+        $this->seedAsCommand(fn () => ChatAccount::create($account, $this->chatId, ChatAccountAccess::Chosen));
+
+        $this->prepareIssue()->assertHasErrors();
+        $this->assertDatabaseCount('integration_changes', 0);
+
+        $listed = $this->seedAsCommand(
+            fn (): ChatRepository => ChatRepository::create($this->chatId, $this->owner->actorId(), $address),
+        );
+
+        $this->prepareIssue()->assertHasNoErrors();
+
+        $change = IntegrationChange::query()->sole();
+
+        $this->assertSame($account->id, $access->permitToSend($change)->accountId);
+
+        $this->seedAsCommand(static fn () => $listed->delete());
+
+        $this->assertThrows(static fn () => $access->permitToSend($change), ActionRefused::class);
+    }
+
     public function test_an_agent_without_an_account_in_its_chats_cannot_prepare_one(): void
     {
         $this->assertSame([], $this->offers());
@@ -130,6 +165,24 @@ final class GithubIssueOfferSourceTest extends EngineTestCase
         $this->dispatch(new RemoveInboxMemberCommand($this->chatId, $this->owner->actorId()));
 
         $this->assertSame([], $this->offers());
+    }
+
+    /**
+     * What the agent is told when it prepares an issue.
+     */
+    private function prepareIssue(): TestResponse
+    {
+        [$offer] = $this->offers();
+
+        return $this->asActor($this->agent, fn (): TestResponse => JournalServer::tool(CallIntegrationActionTool::class, [
+            'action' => $offer->reference(),
+            'arguments' => [
+                'owner' => 'octo-test',
+                'repository' => 'hello',
+                'title' => 'A rule reports a loop that runs once',
+                'body' => 'The exact text.',
+            ],
+        ]));
     }
 
     /**

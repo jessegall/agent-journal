@@ -66,7 +66,8 @@ final class ChatTaskReloadTest extends EngineTestCase
         $only = $part === 'all' ? implode(',', self::PARTS) : $part;
         $measurements = [$part => $this->measure($uri, $only, $page['version'])];
 
-        $this->assertSame([], $affected);
+        // The other chat has a tab, which shows that its agent works.
+        $this->assertSame(['layout'], $affected);
 
         if ($part === 'newestEntries') {
             $this->assertLessThanOrEqual(37, $measurements[$part]['queries']);

@@ -82,7 +82,7 @@ final class ChangeReviewFormData extends JournalData
         $next = $service->version + 1;
         $reviewed = $draft->toService($draft->reading->name, ActionChoiceData::from(['isAll' => true]));
 
-        return $service->allowed_chats !== []
+        return $service->isAllowedAnywhere()
             && $reviewed->definition->replacing($service->definition, $next)->changesWritesIn($next);
     }
 }

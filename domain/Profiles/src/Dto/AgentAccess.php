@@ -125,6 +125,18 @@ final readonly class AgentAccess
     }
 
     /**
+     * What each profile that holds the agent chose of the grant with the key, in the order of the profiles: for a domain
+     * whose grant closes something, where every profile closes by itself, also for an agent without a profile of its own.
+     *
+     * @param  string  $key
+     * @return list<list<string>>
+     */
+    public function grantsOfEach(string $key): array
+    {
+        return array_map(static fn (Profile $profile): array => $profile->access->chosenOf($key), $this->profiles);
+    }
+
+    /**
      * The same, for the journal tool that uses it: none when that tool is refused.
      *
      * @param  string  $key

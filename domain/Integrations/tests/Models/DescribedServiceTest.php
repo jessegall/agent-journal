@@ -29,6 +29,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(DescribedService::class)]
@@ -38,12 +39,18 @@ final class DescribedServiceTest extends EngineTestCase
     use SeedsIntegrations;
     use SeedsProposedChanges;
 
+    #[WritesRecords('the chats of a service in the columns an older version kept them in')]
     public function test_the_migration_moves_the_service_with_its_versions_and_proposals_and_leaves_the_account(): void
     {
         $proposal = $this->approvedChange();
         $accountId = $this->account->id;
         $forecast = $this->nameOf($this->account, 'forecast');
         $before = $this->serviceOf($this->account);
+
+        DB::table('described_services')->where('account_id', $accountId)->update([
+            'inbox_id' => $this->chatId,
+            'allowed_chats' => json_encode([$this->chatId], JSON_THROW_ON_ERROR),
+        ]);
 
         $this->migration()->down();
 
