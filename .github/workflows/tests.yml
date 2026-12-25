@@ -91,11 +91,14 @@ jobs:
             - name: Check the layout and the types of the screens
               if: success() || failure()
               run: |
-                  npm run check
+                  npm run lint
                   npm run types:check
 
             - name: Test the screens
               if: success() || failure()
+              env:
+                  # The tests load the plugin of Laravel for Vite, which refuses to serve pages on a machine like this.
+                  LARAVEL_BYPASS_ENV_CHECK: 1
               run: npx vitest run
 
             - name: Check the layout and the types of PHP
