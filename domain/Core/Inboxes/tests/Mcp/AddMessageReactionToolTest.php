@@ -19,7 +19,8 @@ final class AddMessageReactionToolTest extends EngineTestCase
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Team', members: [$actor]);
-        $message = $inboxes->send($inbox->id, 'Hello');
+        $report = str_repeat('The page keeps its place. ', 20);
+        $message = $inboxes->send($inbox->id, $report);
 
         $arguments = [
             'inbox' => $inbox->id,
@@ -27,7 +28,10 @@ final class AddMessageReactionToolTest extends EngineTestCase
             'reaction' => Reaction::ThumbsUp->value,
         ];
 
-        JournalServer::tool(AddMessageReactionTool::class, $arguments)->assertHasNoErrors();
+        JournalServer::tool(AddMessageReactionTool::class, $arguments)
+            ->assertHasNoErrors()
+            ->assertSee($message->id)
+            ->assertDontSee($report);
 
         $this->assertDatabaseHas('message_reactions', [
             'message_id' => $message->id,

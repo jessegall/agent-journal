@@ -68,7 +68,7 @@ final class DispatchAgentToolTest extends EngineTestCase
             'profile' => $this->readerProfile(),
             'role' => '  Ada  ',
             'work' => self::WORK,
-        ])->assertHasNoErrors();
+        ])->assertHasNoErrors()->assertSee($checkout->project_id)->assertDontSee('"project":');
 
         $this->assertDatabaseHas('agents', [
             'role' => 'Ada',
