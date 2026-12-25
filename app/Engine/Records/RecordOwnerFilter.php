@@ -10,6 +10,7 @@ use App\Engine\Domains\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ListedByOwner;
+use App\Engine\Records\Attributes\ListedWithin;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Enums\Whose;
 use App\Engine\Records\Exceptions\ShareRefused;
@@ -31,7 +32,8 @@ final readonly class RecordOwnerFilter
     ) {}
 
     /**
-     * Limits the query; one for records that belong to nobody stays as it is.
+     * Limits the query, the parts of a record to those of the records themselves; one for records that belong to nobody
+     * stays as it is.
      *
      * @param  Builder<*>  $query
      * @param  Whose  $whose
@@ -40,8 +42,18 @@ final readonly class RecordOwnerFilter
      */
     public function limit(Builder $query, Whose $whose, string $actorId): void
     {
-        foreach ($this->reflectors->make($query->getModel()::class)->findAttribute(ListedByOwner::class) as $listed) {
+        $model = $this->reflectors->make($query->getModel()::class);
+
+        foreach ($model->findAttribute(ListedByOwner::class) as $listed) {
             $this->limitListed($query, $whose, $actorId, $listed);
+        }
+
+        foreach ($model->findAttribute(ListedWithin::class) as $part) {
+            $wholes = $part->whole::query();
+
+            $this->limit($wholes, $whose, $actorId);
+
+            $query->whereIn($query->qualifyColumn($part->column), $wholes->select('id'));
         }
     }
 
@@ -108,12 +120,18 @@ final readonly class RecordOwnerFilter
     }
 
     /**
-     * Refuses a record that belongs to nobody, and one that neither the actor nor an agent below it has. A user may
-     * decide about every record.
+     * Refuses a record that belongs to nobody or is a part of another, and one that neither the actor nor an agent below
+     * it has. A user may decide about every record.
      */
     public function assertOwned(RecordReference $record, Actor $actor): void
     {
-        $query = $this->types->classOf($record->type)::query()->whereKey($record->id);
+        $class = $this->types->classOf($record->type);
+
+        if ($this->reflectors->make($class)->findAttribute(ListedWithin::class)->isDefined()) {
+            throw ShareRefused::partOfAnother($record->toText());
+        }
+
+        $query = $class::query()->whereKey($record->id);
 
         $listed = $this->reflectors->make($query->getModel()::class)->findAttribute(ListedByOwner::class)
             ->getOrThrow(ShareRefused::foundByAll($record->toText()));

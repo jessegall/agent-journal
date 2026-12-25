@@ -20,6 +20,16 @@ final class ShareRefused extends DomainRefusal
     }
 
     /**
+     * For a part of a record, such as a page of a book, which is shared with the whole of it.
+     */
+    public static function partOfAnother(string $record): self
+    {
+        return new self('share.part_of_another', __('core.engine.records.share_refused.part_of_another', [
+            'record' => $record,
+        ]));
+    }
+
+    /**
      * For a name no agent goes by.
      */
     public static function unknownAudience(string $name): self
