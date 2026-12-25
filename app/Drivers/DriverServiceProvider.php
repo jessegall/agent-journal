@@ -126,8 +126,8 @@ final class DriverServiceProvider extends ServiceProvider
     }
 
     /**
-     * Schedules the end of what commands left in containers and of containers nobody uses, the removal of agents' temporary
-     * files, and the look for newer drivers.
+     * Schedules the end of what commands left in containers and of containers nobody uses, the removal of temporary files
+     * of agents, and the look for newer drivers.
      */
     private static function scheduleCleaning(Schedule $schedule): void
     {
