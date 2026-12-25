@@ -52,7 +52,7 @@ final readonly class AgentFilters extends ResourceFilters
      */
     public static function main(): self
     {
-        return self::all()->where(static fn (ModelQuery $query): ModelQuery => $query->main());
+        return self::all()->withoutSubagents();
     }
 
     /**
@@ -120,6 +120,14 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
+     * The agents without those another agent started, also when the agent that started one is gone.
+     */
+    public function withoutSubagents(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->main());
+    }
+
+    /**
      * The agents another agent started.
      */
     public function subagents(): self
@@ -141,6 +149,14 @@ final readonly class AgentFilters extends ResourceFilters
     public function undismissed(): self
     {
         return $this->where(static fn (ModelQuery $query): ModelQuery => $query->undismissed());
+    }
+
+    /**
+     * The agents somebody still needs: those shown in the lists, and those their agent keeps.
+     */
+    public function retained(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->retained());
     }
 
     /**

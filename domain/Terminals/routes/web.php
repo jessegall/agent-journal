@@ -102,11 +102,7 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->group(function
 
 // The waiter beside a driver in a terminal asks, with the run's token, whether work waits for the driver's agent. That
 // of a run that ended still gets the stops of what the run left there.
-Route::withoutMiddleware([
-    'auth',
-    PreventRequestForgery::class,
-    ...MachineRoute::BROWSER_MIDDLEWARE,
-])->middleware([StopWorkOfEndedRunMiddleware::class, ActAsDriverRun::class])->group(function (): void {
+Route::withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])->middleware([StopWorkOfEndedRunMiddleware::class, ActAsDriverRun::class])->group(function (): void {
     Route::post('/hooks/journal/wake', WakeTerminalDriverController::class)
         ->defaults(PolledRoute::DEFAULT, PolledRoute::UNTIL_WORK)
         ->name('terminals.wake');

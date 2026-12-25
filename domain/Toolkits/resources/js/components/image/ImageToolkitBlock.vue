@@ -8,7 +8,7 @@ import { translate } from "@shared/translate";
 import type { ImageToolkitData } from "@generated/types/toolkits";
 
 /**
- * One toolkit of an image as a block: its name and commands, opening to each tool's Dockerfile lines, with a way to take
+ * One toolkit of an image as a block: its name, with its commands beside it or below it when they need the room, opening to each tool's Dockerfile lines, with a way to take
  * it out.
  */
 
@@ -29,21 +29,23 @@ const isOpen = ref(false);
 
 <template>
     <div class="rounded-card border border-line" :data-image-toolkit="toolkit.key">
-        <div class="flex items-center gap-3 px-3 py-2.5">
-            <BaseButton
-                class="flex min-w-0 flex-1 items-center gap-2 text-left"
-                :aria-expanded="isOpen"
-                @click="isOpen = !isOpen"
-            >
-                <Icon name="toolbox" :size="16" class="flex-none text-text-3" />
-                <span class="truncate text-field text-text">{{ toolkit.name }}</span>
-                <template v-if="toolkit.isCustom">
-                    <span class="text-small text-text-3">
-                        {{ translate("toolkits.frontend.image_editor.custom") }}
-                    </span>
-                </template>
-            </BaseButton>
-            <CommandChips :commands="toolkit.commands.split(/\s+/).filter(Boolean)" />
+        <div class="flex items-start gap-3 px-3 py-2.5">
+            <div class="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+                <BaseButton
+                    class="flex min-h-6 max-w-full min-w-0 items-center gap-2 text-left"
+                    :aria-expanded="isOpen"
+                    @click="isOpen = !isOpen"
+                >
+                    <Icon name="toolbox" :size="16" class="flex-none text-text-3" />
+                    <span class="truncate text-field text-text">{{ toolkit.name }}</span>
+                    <template v-if="toolkit.isCustom">
+                        <span class="flex-none text-small text-text-3">
+                            {{ translate("toolkits.frontend.image_editor.custom") }}
+                        </span>
+                    </template>
+                </BaseButton>
+                <CommandChips :commands="toolkit.commands.split(/\s+/).filter(Boolean)" />
+            </div>
             <IconButton
                 icon="close"
                 size="sm"

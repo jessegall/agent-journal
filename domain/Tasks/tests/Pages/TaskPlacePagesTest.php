@@ -142,6 +142,7 @@ final class TaskPlacePagesTest extends EngineTestCase
         [$user, $agent, $project] = $this->place();
         [, $subagent] = $this->assignedFamily();
         $task = $this->task('Fix the socket', $agent->actorId, $project->id);
+
         $offers = static fn ($options): bool => $options->contains('value', $agent->actorId)
             && ! $options->contains('value', $subagent->actorId);
 
@@ -222,6 +223,9 @@ final class TaskPlacePagesTest extends EngineTestCase
     }
 
     /**
+     * @param  string  $title
+     * @param  string  $holder
+     * @param  string  $project
      * @return TaskResource
      */
     private function task(string $title, string $holder, string $project): TaskResource

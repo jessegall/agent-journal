@@ -39,6 +39,22 @@ final class SearchToolTest extends EngineTestCase
             ->assertSee("task:{$task->id}");
     }
 
+    public function test_a_search_without_a_hit_says_how_many_records_of_others_hold_the_words(): void
+    {
+        $data = CreateDocumentData::new(title: 'Rust plan', body: 'The hooks.');
+
+        $this->asActor($this->agentActor(), fn () => $this->dispatch(new CreateDocumentCommand($data)));
+
+        $this->asActor($this->agentActor(), function (): void {
+            JournalServer::tool(SearchTool::class, ['words' => 'Rust plan'])
+                ->assertHasNoErrors()
+                ->assertSee(trans_choice('core.mcp.tools.search.found_elsewhere', 1));
+
+            JournalServer::tool(SearchTool::class, ['words' => 'Rust plan', 'whose' => 'all'])->assertSee('Rust plan');
+            JournalServer::tool(SearchTool::class, ['words' => 'Nowhere'])->assertSee('[]');
+        });
+    }
+
     public function test_a_named_type_gives_records_of_that_type_only(): void
     {
         $this->actor();

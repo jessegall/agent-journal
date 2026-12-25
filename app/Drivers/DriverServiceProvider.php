@@ -18,6 +18,7 @@ use App\Engine\Domains\RequestContainerListener;
 use App\Engine\Drivers\Accounts;
 use App\Engine\Drivers\Accounts\Contracts\LoginLauncher;
 use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
+use App\Engine\Drivers\CleanUp;
 use App\Engine\Drivers\Contracts\DisposableAgent;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
@@ -91,7 +92,9 @@ final class DriverServiceProvider extends ServiceProvider
         $this->app->bind(FolderSnapshotReader::class, DockerFolderSnapshotReader::class);
         $this->app->bind(FilePublisher::class, DockerFilePublisher::class);
         $this->app->bind(LoginLauncher::class, DockerLoginLauncher::class);
+        $this->app->bind(CleanUp\Contracts\AgentFileStore::class, AgentFileStore::class);
         $this->app->bind(DisposableAgent::class, Drivers\DisposableAgent::class);
+
         $this->app->scoped(Contracts\DockerService::class, LoggingDockerService::class);
         $this->app->bind(Contracts\ShortLivedContainerRunner::class, ShortLivedContainerRunner::class);
     }
@@ -124,8 +127,8 @@ final class DriverServiceProvider extends ServiceProvider
     }
 
     /**
-     * Schedules the end of what commands left in containers and of containers nobody uses, and the look for newer
-     * drivers.
+     * Schedules the end of what commands left in containers and of containers nobody uses, the removal of temporary files
+     * of agents, and the look for newer drivers.
      */
     private static function scheduleCleaning(Schedule $schedule): void
     {
@@ -137,6 +140,11 @@ final class DriverServiceProvider extends ServiceProvider
         $schedule->call(UnusedAgentContainerCleaner::class)
             ->everyMinute()
             ->name('stop-unused-agent-containers')
+            ->withoutOverlapping();
+
+        $schedule->call(TemporaryVolumeCleaner::class)
+            ->hourly()
+            ->name('remove-temporary-files')
             ->withoutOverlapping();
 
         $schedule->call(static fn (QueueingDispatcher $jobs) => $jobs->dispatch(new RunDriverUpdate()))

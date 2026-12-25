@@ -80,6 +80,7 @@ use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
 use Domain\Core\Agents\Jobs\DeletedAccountFolderCleaner;
 use Domain\Core\Agents\Jobs\DoneSubagentRetirement;
 use Domain\Core\Agents\Jobs\FailEachLostStart;
+use Domain\Core\Agents\Jobs\FinishedAgentFileCleanup;
 use Domain\Core\Agents\Jobs\InterruptQuietSubagents;
 use Domain\Core\Agents\Jobs\NotifySubagentProgress;
 use Domain\Core\Agents\Jobs\ResumeCutOffTurns;
@@ -92,7 +93,9 @@ use Domain\Core\Agents\Listeners\FinishStartAtFirstTool;
 use Domain\Core\Agents\Listeners\FollowCutOffTurn;
 use Domain\Core\Agents\Listeners\ForgetClosingText;
 use Domain\Core\Agents\Listeners\ForgetStoppedText;
+use Domain\Core\Agents\Listeners\KeepRefusedText;
 use Domain\Core\Agents\Listeners\KeepStoppedText;
+use Domain\Core\Agents\Listeners\KeepTextBeforePrompt;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\NoticeProcessLine;
 use Domain\Core\Agents\Listeners\NoticeSharedRecord;
@@ -238,6 +241,7 @@ use Override;
         TurnDelivery::class,
         InterruptQuietSubagents::class,
         DoneSubagentRetirement::class,
+        FinishedAgentFileCleanup::class,
         NotifySubagentProgress::class,
         FailEachLostStart::class,
         DeletedAccountFolderCleaner::class,
@@ -312,6 +316,8 @@ final readonly class AgentsDomain implements Domain
                 RecordUsageReport::class,
                 FinishStartAtFirstTool::class,
                 ForgetClosingText::class,
+                KeepRefusedText::class,
+                KeepTextBeforePrompt::class,
                 RecordNativeSubagentMessage::class,
             ],
             DriverRunEnded::class => [

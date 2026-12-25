@@ -24,6 +24,7 @@ final class AskAboutTerminalUpdatesTest extends EngineTestCase
         $log = $this->app->make(TerminalUpdateLog::class);
 
         $this->dispatch(new AskAboutTerminalUpdatesCommand($chat->id));
+
         $this->assertTrue($log->stateOf($chat->driver_run_id)->isEmpty());
 
         $log->note($chat->driver_run_id, new TerminalUpdateData(needsUpdate: true, needsRestart: false, canAsk: true));

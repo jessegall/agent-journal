@@ -27,6 +27,7 @@ final readonly class ReaderDecorator
         private ContextMenuRegistry $menus,
         private CurrentActor $current,
         private PageActionAccess $access,
+        private RecordNumberWriter $numbers,
     ) {}
 
     /**
@@ -40,7 +41,7 @@ final readonly class ReaderDecorator
         $request = MenuRequest::of(RecordMenu::KEY, $reference->toText(), $this->current->actor());
 
         $menu = $this->menus->withExtensions(RecordMenu::ofRecord($record), $request);
-        $added = $reader->withContextMenu($recordMenu, $menu)->withTextBlocksOf($reference->toText());
+        $added = $reader->withContextMenu($recordMenu, $menu)->withNamedRecords($this->numbers, $reference);
 
         foreach ($this->extensions() as $extension) {
             $added = $extension->addTo($added, $reference);

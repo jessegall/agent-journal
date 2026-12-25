@@ -158,16 +158,11 @@ abstract class PlansPageLayout extends ListPageLayout
     #[Override]
     final protected function landingSections(): array
     {
-        $awaiting = $this->linesWith(PlanStatus::AwaitingApproval);
-        $started = $this->linesWith(PlanStatus::Started, PlanStatus::Approved);
-        $drafts = $this->linesWith(PlanStatus::Draft);
-        $ended = $this->linesWith(PlanStatus::Completed, PlanStatus::Cancelled);
-
         return [
-            ReaderSectionData::counted(__('plans.landing.awaiting_approval'), $awaiting),
-            ReaderSectionData::counted(__('plans.landing.started'), $started),
-            ReaderSectionData::counted(__('plans.landing.drafts'), $drafts),
-            ReaderSectionData::counted(__('plans.landing.ended'), $ended),
+            $this->landingSection(__('plans.landing.awaiting_approval'), PlanStatus::AwaitingApproval),
+            $this->landingSection(__('plans.landing.started'), PlanStatus::Started, PlanStatus::Approved),
+            $this->landingSection(__('plans.landing.drafts'), PlanStatus::Draft),
+            $this->landingSection(__('plans.landing.ended'), PlanStatus::Completed, PlanStatus::Cancelled),
         ];
     }
 
@@ -213,17 +208,17 @@ abstract class PlansPageLayout extends ListPageLayout
     }
 
     /**
-     * The few plans in one of the statuses changed last, as lines of the landing page.
-     *
-     * @param  PlanStatus  ...$statuses
-     * @return list<ReaderLineData>
+     * The few plans in one of the statuses changed last, with how many there are in all.
      */
-    private function linesWith(PlanStatus ...$statuses): array
+    private function landingSection(string $title, PlanStatus ...$statuses): ReaderSectionData
     {
         $plans = Plan::query()->withStatuses(...$statuses)->lastChangedFirst(self::LANDING_MAXIMUM)->get();
+        $total = Plan::query()->withStatuses(...$statuses)->count();
 
         $this->progress->count($plans->values()->all());
 
-        return $plans->map(self::lineOf(...))->values()->all();
+        $lines = $plans->map(self::lineOf(...))->values()->all();
+
+        return ReaderSectionData::withTotal($title, $lines, $total);
     }
 }

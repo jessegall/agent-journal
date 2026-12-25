@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Entries;
 
+use App\Http\Support\RecordNumberWriter;
 use Domain\Chat\Dto\SubagentTalk;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Entries\Dto\MessageBox;
@@ -18,7 +19,6 @@ use Domain\Chat\Support\InsertedTextNames;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Chat\Support\RecordMomentRegistry;
-use Domain\Chat\Support\RecordNumberWriter;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Illuminate\Support\Collection;

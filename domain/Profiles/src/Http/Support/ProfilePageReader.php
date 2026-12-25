@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Http\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
@@ -16,6 +17,8 @@ use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationOptionData;
 use App\Mcp\Contracts\ToolIndex;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Data\NewProfileData;
 use Domain\Profiles\Data\ProfileAccessChoicesData;
@@ -53,6 +56,7 @@ final readonly class ProfilePageReader
         private InstructionComposer $composer,
         private AddressRequestReader $addressRequests,
         private CurrentActor $current,
+        private AgentsApi $agents,
     ) {}
 
     /**
@@ -61,7 +65,7 @@ final readonly class ProfilePageReader
     public function read(Profile $profile): ProfilePageData
     {
         return ProfilePageData::from([
-            'top' => self::topOf($profile),
+            'top' => $this->topOf($profile),
             'agent' => $this->agentOf($profile),
             'image' => $this->imageOf($profile->toolkit_image_id),
             'access' => $profile->access,
@@ -142,17 +146,34 @@ final readonly class ProfilePageReader
     /**
      * The name, the brief, the number and the agents of the profile.
      */
-    private static function topOf(Profile $profile): ProfileTopData
+    private function topOf(Profile $profile): ProfileTopData
     {
-        $agents = count($profile->agentActorIds());
 
         return ProfileTopData::from([
             'name' => $profile->name,
             'brief' => $profile->brief,
             'meta' => self::metaOf($profile->number),
-            'agentsLabel' => trans_choice('profiles.profile_page.agents', $agents, ['count' => $agents]),
+            'agentsLabel' => $this->agentsLabelOf($profile),
             'agentsHref' => route('profiles.agents', $profile->id),
         ]);
+    }
+
+    /**
+     * How many agents work by the profile, as the list behind it counts them, and how many subagents beside those.
+     */
+    private function agentsLabelOf(Profile $profile): string
+    {
+        $filters = AgentFilters::forActors($profile->agentActorIds())->listed();
+        $total = count($this->agents->findMany($filters, new ActorIds()));
+        $main = count($this->agents->findMany($filters->withoutSubagents(), new ActorIds()));
+        $subagents = $total - $main;
+        $label = trans_choice('profiles.profile_page.agents', $main);
+
+        if ($subagents === 0) {
+            return $label;
+        }
+
+        return implode(' · ', [$label, trans_choice('profiles.profile_page.subagents', $subagents)]);
     }
 
     /**

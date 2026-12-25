@@ -81,7 +81,7 @@ return [
     'mcp.tools.create_message.done' => 'Sent a message',
     'mcp.tools.create_message.replies_to_message.description' => 'The id of the message this one answers on purpose. Leave it out for a message that answers none; the reply your turn ends with answers the messages you were shown by itself.',
     'mcp.tools.create_message.requests_answer.description' => 'Set to true when you need an answer to go on. A reply then wakes you even if this message is itself a reply. Defaults to false.',
-    'mcp.tools.create_message.to.description' => 'Who gets it, such as agent:17 or the id of an agent, or the id of an inbox. A message to an agent goes in the inbox you share with it, which is made when there is none.',
+    'mcp.tools.create_message.to.description' => 'Who gets it: the id of an agent or of an inbox. A message to an agent goes in the inbox you share with it, which is made when there is none.',
     'mcp.tools.delete_inbox.description' => 'Deletes an inbox with its members and messages.',
     'mcp.tools.delete_inbox.inbox.description' => 'The id of the inbox.',
     'mcp.tools.delete_message.description.deletes_a_message' => 'Deletes a message.',

@@ -11,11 +11,12 @@ JOURNAL_PROJECT_ROOT="$folder/my project"
 config="$folder/server/chats/run2"
 export JOURNAL_BUNDLE JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT
 
-mkdir -p "$JOURNAL_BUNDLE/lib" "$JOURNAL_BUNDLE/bin" "$folder/tools" "$config" "$JOURNAL_PROJECT_ROOT"
+mkdir -p "$JOURNAL_BUNDLE/lib/sign-ins" "$JOURNAL_BUNDLE/bin" "$folder/tools" "$config" "$JOURNAL_PROJECT_ROOT"
 : > "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
 : > "$JOURNAL_BUNDLE/lib/project-skills.sh"
 cp "$root/resources/terminal-drivers/codex/codex-config.toml" "$config/journal.toml"
 cp "$root/domain/Terminals/resources/terminal/lib/newest-script.sh" "$JOURNAL_BUNDLE/lib/"
+cp "$root/resources/terminal-drivers/codex/lib/sign-ins/codex.sh" "$JOURNAL_BUNDLE/lib/sign-ins/"
 
 cat > "$JOURNAL_BUNDLE/wait-for-work.sh" <<'MOCK'
 give() {

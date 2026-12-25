@@ -56,7 +56,7 @@ final class SkillsIndexPageTest extends EngineTestCase
         $this->skill('Deploy');
 
         $this->get('/skills')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 1, ['count' => 1]))
+            ->where('pendingAction.label', self::publishLabelFor(trans_choice('core.publishing.review.agents', 1)))
             ->where('pendingAction.dialog.key', DialogReferenceData::to(PublicationReviewDialog::class)->key));
 
         $this->assertDialog('/skills', DialogReferenceData::to(
@@ -92,5 +92,13 @@ final class SkillsIndexPageTest extends EngineTestCase
                 ReaderActionAddress::withoutRecord(DraftSkillCommand::class, ReaderActionAddress::QUIET),
             )
             ->where('frame.forms', []));
+    }
+
+    /**
+     * The label of the button that publishes to them.
+     */
+    private static function publishLabelFor(string $who): string
+    {
+        return __('core.publishing.review.publish', ['who' => $who]);
     }
 }

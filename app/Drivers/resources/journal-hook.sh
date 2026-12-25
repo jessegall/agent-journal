@@ -66,7 +66,7 @@ main() {
     failure=$(choose_failure_code "$hook_type")
     limit=$(choose_reply_limit "$hook_type")
     command -v jq > /dev/null 2>&1 || fail "jq is missing, so the hook cannot be relayed" "$failure"
-    folder=$(mktemp -d)
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
     trap 'clean_up "$folder"' EXIT
     cat > "$folder/payload"
     read_facts "$folder/payload"

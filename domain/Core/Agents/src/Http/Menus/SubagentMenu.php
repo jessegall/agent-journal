@@ -54,7 +54,7 @@ final readonly class SubagentMenu implements LazyMenu
     public function open(MenuRequest $request): Option
     {
         return Agent::findById($request->subject)->flatMap(
-            fn (Agent $agent): Option => $this->menuOf($agent, $request->actor),
+            $this->menuOf(?, $request->actor),
         );
     }
 
@@ -164,6 +164,6 @@ final readonly class SubagentMenu implements LazyMenu
         $progress = $this->subagents->progressOf(new Collection([$agent]));
 
         return Option::fromArraysValue($progress, $agent->id)
-            ->map(fn (SubagentProgress $found): MenuData => $this->actionsOf($agent, $found, $viewer));
+            ->map($this->actionsOf($agent, ?, $viewer));
     }
 }

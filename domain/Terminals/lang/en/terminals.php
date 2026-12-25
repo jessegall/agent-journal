@@ -278,5 +278,7 @@ return [
 
     // ----------[ Project Agents ]----------
 
+    'project_agents.copy' => 'Worktree :branch',
+    'project_agents.folder' => 'In the folder',
     'project_agents.place' => 'In a terminal',
 ];

@@ -9,8 +9,10 @@ remember_run() (
         '{folder: $folder, pid: $pid, driver: $driver, started: $started}' > "$1/running.json"
 )
 
+# A driver with a sign-in in the chat folder takes it out with the run; one it cannot bring to the user stays there.
 forget_run() {
     rm -f -- "$1/token" "$1/running.json"
+    ! command -v release_sign_in > /dev/null || release_sign_in "$1" || :
 }
 
 # The settings of a conversation running in this folder, for a terminal where F12 cannot show them: the one running,
@@ -45,7 +47,7 @@ list_running_chats() {
 # A list of the conversations running here, by when each started; prints the chat folder of the one chosen.
 choose_running_chat() {
     local folder choice=
-    folder=$(mktemp -d) || return 1
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     if write_running_chats "$1" "$folder"; then
         choice=$(run_one_screen "$folder/screen.json" "$folder/values.json" < /dev/tty 2> /dev/tty) || choice=
     fi

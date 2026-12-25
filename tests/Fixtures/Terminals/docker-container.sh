@@ -28,7 +28,7 @@ case "$way" in
             [ ! -e "${DOCKER_BLIND:-/nowhere}" ] || exec env -u JOURNAL_SEGMENT sh -s
             # The programs of the machine are in the list as well here; in a real container every mark can be read. The
             # client is none of them there, so the shell takes its place.
-            script=$(mktemp)
+            script=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX")
             # The main program of the machine is one of root, which this shell may not look at.
             sed -e '$i\' -e 'reads_every_mark() { :; }; print_main_frame() { echo 1; }' \
                 -e '$i\' -e 'print_given_names() { echo DOCKER_CONTAINERS; }' > "$script"
@@ -36,7 +36,7 @@ case "$way" in
             rm -- "$script"
             exec env -u JOURNAL_SEGMENT setpriv --reuid=65534 --clear-groups sh -s <&3 3<&-
         fi
-        ended=$(mktemp)
+        ended=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX")
         chmod 666 "$ended"
         # What leaves its parent at once is found by nobody who follows the client.
         (env -u JOURNAL_SEGMENT ${mark:+"$mark"} setpriv --reuid=65534 --clear-groups setsid \

@@ -42,7 +42,7 @@ fetch_screen() {
 # The offline screen of this folder's journal: ends with 0 when Try again is chosen and 1 when it is left.
 show_offline() {
     local values status=0
-    values=$(mktemp) || return 1
+    values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     jq -n --arg journal "${JOURNAL_SERVER_FOLDER##*/}" --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
         '{journal: $journal, project: $project}' > "$values"
     run_screen "$JOURNAL_BUNDLE/offline/journal-offline.json" "$values" > /dev/null || status=$?

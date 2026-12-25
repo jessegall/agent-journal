@@ -24,6 +24,7 @@ start_driver() {
     else
         copy_previous_session "$config" "$(start_value "$values" previousRun)"
     fi
+    name_temporary_folder "$config" "$(print_chats_folder)" "$(start_value "$values" previousRun)"
     run_driver "$driver" "$config" "$token" "$(start_value "$values" model)" "$(start_value "$values" effort)" \
         "$(start_value "$values" skipFlag)" "$(start_value "$values" webFlag)" "$@"
 }
@@ -117,7 +118,7 @@ print_chats_folder() {
 # driver's file gets, as that one counts them:
 # run_driver <driver> <chat folder> <token> <model> <effort> <skip flag> <web flag> [the user's flags...]
 run_driver() {
-    local driver=$1 config=$2 model=$4 effort=$5 skip_flag=$6 remaining argument status first
+    local driver=$1 config=$2 model=$4 effort=$5 skip_flag=$6 remaining argument status first outside
     local JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER JOURNAL_WEB_FLAG JOURNAL_COMMANDS_FOLDER
     JOURNAL_TOKEN=$3
     JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
@@ -173,6 +174,8 @@ run_driver() {
     [ -z "$skip_flag" ] || set -- "$skip_flag" "$@"
     cd "$JOURNAL_PROJECT_ROOT" || stop_unconfigured
     remove_work_folder
+    outside=${TMPDIR:-}
+    enter_temporary_folder "$config"
     # Ctrl-C belongs to the driver; a closed terminal or a stop still ends the chat's run.
     trap ':' INT
     trap 'end_left_processes "$config"; forget_run "$config"; end_commands_beside "$config"; end_chat_run; exit 129' \
@@ -181,6 +184,7 @@ run_driver() {
         run_headless "$driver" "$config" "$model" "$effort" "$@"
         end_left_processes "$config"
         forget_run "$config"
+        leave_temporary_folder "$outside"
         sh "$JOURNAL_BUNDLE/end-commands.sh" --ended "$config" > /dev/null 2>&1
         end_chat_run "$HEADLESS_FAILURE"
         exit 0
@@ -189,6 +193,7 @@ run_driver() {
     status=$?
     end_left_processes "$config"
     forget_run "$config"
+    leave_temporary_folder "$outside"
     end_commands_beside "$config"
     end_chat_run
     [ ! -s "$config/restart" ] || start_again "$config"

@@ -11,6 +11,7 @@ use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\States\ReplyDuringTurnState;
 use Domain\Core\Agents\Tests\Support\OwesReplies;
 use Domain\Core\Inboxes\Enums\Reaction;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
@@ -237,6 +238,23 @@ final class ReplyDuringTurnStateTest extends EngineTestCase
         $this->assertSame(HookDecision::Deny, $refused->decision);
         $this->assertStringContainsString($messageId, $refused->reason->get());
         $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::StopRequested, ToolType::Other)->decision);
+    }
+
+    #[TestWith(['Ducks love a slow river.', false])]
+    #[TestWith(['Done.', true])]
+    #[TestWith(['', true])]
+    public function test_what_the_agent_writes_right_after_a_stop_gave_it_the_message_is_the_answer(
+        string $words,
+        bool $isRefused,
+    ): void {
+        $this->startTurn();
+        $this->write();
+
+        $given = $this->listen(HookType::StopRequested, ToolType::Other);
+        $next = $this->listen(HookType::StopRequested, ToolType::Other, ['last_assistant_message' => $words]);
+
+        $this->assertSame(HookDecision::Deny, $given->decision);
+        $this->assertSame($isRefused, $next->decision->is(HookDecision::Deny));
     }
 
     public function test_an_answer_owed_during_a_turn_goes_on_after_the_split_of_its_state(): void

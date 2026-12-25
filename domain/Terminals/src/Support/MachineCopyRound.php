@@ -77,7 +77,9 @@ final readonly class MachineCopyRound
     {
         foreach ($this->chatsOf($actorId, [$branch]) as $chat) {
             $this->log->forget($branch);
+
             $this->sweptLog->recordRemovedCopy($branch, $chat->agent_actor_id, $changesFile);
+
             $this->events->dispatch(new AgentCopyMeasured($chat->agent_actor_id));
         }
     }
@@ -138,7 +140,7 @@ final readonly class MachineCopyRound
         return $chats
             ->filter(static fn (TerminalChat $chat): bool => $chat->isOfflineSince($settled))
             ->keys()
-            ->filter(fn (string $branch): bool => $this->log->needsLook($branch))
+            ->filter($this->log->needsLook(?))
             ->reject(fn (string $branch): bool => $this->log->removalOf($branch)->isDefined())
             ->take(self::LOOK_LIMIT)
             ->values()

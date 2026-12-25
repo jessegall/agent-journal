@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Controllers;
 
-use Domain\Terminals\Enums\UpdateFailure;
 use Domain\Terminals\Http\Requests\TerminalEndRequest;
 use Domain\Terminals\Support\TerminalRunEnder;
 use Illuminate\Http\Response;
@@ -32,7 +31,7 @@ final readonly class EndTerminalChatController
         $isEnded = $this->runs->end($token, $failure);
 
         $request->restartFailure()->forAll(
-            fn (UpdateFailure $restartFailure) => $this->runs->recordFailedRestart($token, $restartFailure),
+            $this->runs->recordFailedRestart($token, ?),
         );
 
         return new Response(status: $isEnded ? Response::HTTP_NO_CONTENT : Response::HTTP_UNAUTHORIZED);

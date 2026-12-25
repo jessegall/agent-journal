@@ -150,13 +150,16 @@ trait SweepsCopies
             for word; do
                 case "\$word" in
                     chats=* | kept=* | copy=* | copies=* | head=* | *Count=* | files* | commits* | removedCopy=* | \
-                        changes=* | removedFolder=*)
+                        changes=* | removedFolder=* | temporaryKilobytes=*)
                         line="\$line \$word"
                         ;;
                 esac
             done
             [ -z "\$line" ] || printf '%s\\n' "\${line# }" >> {$this->folder}/requests
-            cat {$this->folder}/answer.json
+            case " \$* " in
+                *' --write-out '*) printf '%s' "\${STATUS:-503}" ;;
+                *) cat {$this->folder}/answer.json ;;
+            esac
             SH);
 
         File::chmod("{$this->folder}/machine/curl", 0755);

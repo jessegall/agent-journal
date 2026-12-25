@@ -43,7 +43,8 @@ interface RunTextLog
 
     /**
      * Notes the tool the agent requests, with the texts the driver reports with it. Every text written so far stays to be
-     * written, but before a tool of the journal the newest one waits, as a reply may follow it.
+     * written, but before a tool of the journal the newest one waits, as a reply may follow it, unless its start stands in
+     * a message already.
      *
      * @param  RunOrigin  $origin
      * @param  array<string, string>  $reported  by the driver's id of each

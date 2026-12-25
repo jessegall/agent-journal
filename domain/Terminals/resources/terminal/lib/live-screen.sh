@@ -8,7 +8,7 @@ wait_for_journal() {
         print_text launcher.unreached address "$1" reason "$(reach_failure "$1")" >&2
         exit 1
     fi
-    values=$(mktemp) || exit 1
+    values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || exit 1
     print_offline_names > "$values"
     if ! run_held_menu offer_retry "$1" "$values"; then
         rm -f -- "$values"
@@ -30,7 +30,7 @@ offer_reconnect() {
     local values status=0 RECONNECT_DRIVER=$1
     has_menu_terminal || return 0
     keep_work_folder
-    values=$(mktemp) || return 0
+    values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 0
     print_offline_names > "$values"
     run_held_menu run_screen "$JOURNAL_BUNDLE/offline/disconnected.json" "$values" || status=$?
     rm -f -- "$values"

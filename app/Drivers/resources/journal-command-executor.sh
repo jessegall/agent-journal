@@ -125,7 +125,7 @@ tokens_in() {
 # Keeps the value of each token the segment uses in a folder only this user can read, with the edits that turn a value into its token.
 read_secrets() {
     local name origin
-    SECRETS_FOLDER=$(mktemp -d) || return 1
+    SECRETS_FOLDER=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     read -r origin < "${JOURNAL_ORIGIN_FILE:-/etc/journal/origin}" || return 1
     (umask 077 && : > "$SECRETS_FOLDER/edits")
     for name in $1; do

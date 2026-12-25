@@ -36,7 +36,7 @@ final readonly class RequestTerminalChatContinuationController
         $chat = $request->chat();
         $restartCode = $request->restartCode();
 
-        $restartCode->forAll(fn (string $given) => $this->restartCodes->assertGiven($chat->id, $given));
+        $restartCode->forAll($this->restartCodes->assertGiven($chat->id, ?));
 
         $code = Str::upper(Str::random(6));
         $secret = bin2hex(random_bytes(32));
@@ -53,6 +53,7 @@ final readonly class RequestTerminalChatContinuationController
         $command = new RequestTerminalChatContinuationCommand($chat->id, $data);
 
         $this->current->actingAs($request->ownerId(), fn (): mixed => $this->commands->dispatch($command));
+
         $this->restartCodes->forget($chat->id);
 
         return new JsonResponse([

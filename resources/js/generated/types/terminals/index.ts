@@ -38,6 +38,7 @@ readonly parentActorId: string | null,
 readonly copyBranch: string | null,
 readonly isInCopy: boolean,
 };
+export type FinishedChatType = 'cleaned-up-subagent' | 'deleted-agent' | 'deleted-chat';
 export type OpenedLocalRun = {
 readonly run: undefined,
 readonly token: string,

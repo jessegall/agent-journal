@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use Domain\Chat\Listeners\MarkStoppedRun;
 use Domain\Chat\Support\MarkRegistry;
@@ -72,6 +73,33 @@ final class MarkStoppedRunTest extends EngineTestCase
             1,
             $actual,
         );
+    }
+
+    public function test_each_turn_of_a_terminal_that_is_stopped_draws_a_mark_of_its_own(): void
+    {
+        $this->app->instance(DockerService::class, new SeenDocker());
+        $runId = $this->startChatRun($this->user, $this->chatId);
+        $events = $this->app->make(Dispatcher::class);
+
+        foreach (['turn-1', 'turn-1', 'turn-2'] as $turnId) {
+            $events->dispatch(
+                new DriverRunStopRequested(
+                    $runId,
+                    $this->user->actorId(),
+                    "inbox:{$this->chatId}",
+                    new Some($turnId),
+                ),
+            );
+        }
+
+        $occurrences = DB::table('chat_marks')
+            ->where('inbox_id', $this->chatId)
+            ->where('mark_key', MarkRegistry::STOPPED)
+            ->orderBy('occurrence')
+            ->pluck('occurrence')
+            ->all();
+
+        $this->assertSame(['stopped/turn-1', 'stopped/turn-2'], $occurrences);
     }
 
     public function test_a_stop_of_a_run_the_journal_does_not_know_draws_no_mark(): void

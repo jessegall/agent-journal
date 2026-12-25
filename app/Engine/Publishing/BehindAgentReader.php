@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing;
 
+use App\Engine\Actors\Contracts\SubagentSource;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Publishing\Dto\BehindAgent;
@@ -15,7 +17,7 @@ use App\Engine\Publishing\Models\AgentPublication;
  */
 final readonly class BehindAgentReader
 {
-    public function __construct(private InternalAgentReader $internalAgents) {}
+    public function __construct(private InternalAgentReader $internalAgents, private Journal $journal) {}
 
     /**
      * The agents that are behind, or whose last delivery failed.
@@ -27,11 +29,25 @@ final readonly class BehindAgentReader
     {
         $internalIds = $this->internalAgents->actorIds();
         $publications = AgentPublication::query()->behind()->amongActors($among)->get();
+        $subagentIds = $this->subagentsAmong($publications->pluck('actor_id')->map(strval(...))->values()->all());
 
-        return $publications->map(static function (AgentPublication $publication) use ($internalIds): BehindAgent {
-            $isInternal = in_array($publication->actor_id, $internalIds, true);
+        return $publications->map(static fn (AgentPublication $publication): BehindAgent => BehindAgent::of(
+            $publication,
+            in_array($publication->actor_id, $internalIds, true),
+            in_array($publication->actor_id, $subagentIds, true),
+        ))->values()->all();
+    }
 
-            return BehindAgent::of($publication, $isInternal);
-        })->values()->all();
+    /**
+     * Which of the actors are agents another agent started.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    private function subagentsAmong(array $actorIds): array
+    {
+        return $this->journal->extensions()
+            ->implementing(SubagentSource::class)
+            ->gather(static fn (SubagentSource $source): array => $source->subagentsAmong($actorIds));
     }
 }

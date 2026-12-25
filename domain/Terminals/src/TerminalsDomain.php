@@ -65,6 +65,7 @@ use Domain\Terminals\Runners\TerminalAgentRunner;
 use Domain\Terminals\States\ClosingWordsState;
 use Domain\Terminals\States\TerminalChatState;
 use Domain\Terminals\Support\MachineCopySource;
+use Domain\Terminals\Support\TemporarySizeGauge;
 use Domain\Terminals\Support\TerminalUpdateOffer;
 use Domain\Terminals\Support\UnsentTextWriter;
 use Override;
@@ -118,6 +119,7 @@ use Override;
         SkipFlagsFile::class,
         EndQuietTerminalRun::class,
         MachineCopySource::class,
+        TemporarySizeGauge::class,
         UnsentTextWriter::class,
         TerminalChatCard::class,
     ],

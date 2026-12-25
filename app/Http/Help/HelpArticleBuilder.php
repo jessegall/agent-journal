@@ -86,16 +86,16 @@ final readonly class HelpArticleBuilder
         $previous = self::linkTo($pages, $at - 1);
         $next = self::linkTo($pages, $at + 1);
 
-        return new ReadingArticleData(
-            $page->title,
-            $text->blocks,
-            $text->outline,
-            $chapter,
-            $text->summary,
-            $related,
-            $previous,
-            $next,
-        );
+        return ReadingArticleData::from([
+            'title' => $page->title,
+            'blocks' => $text->blocks,
+            'outline' => $text->outline,
+            'chapter' => $chapter,
+            'summary' => $text->summary,
+            'related' => $related,
+            'previous' => $previous,
+            'next' => $next,
+        ]);
     }
 
     /**
@@ -135,12 +135,12 @@ final readonly class HelpArticleBuilder
     {
         $count = count($group->tools);
 
-        return new ReadingLinkData(
-            __('core.http.help.article.tools_of', ['subject' => $subject->title]),
-            HelpContentsBuilder::addressOfGroup($group),
-            new Some(Icon::Code),
-            new Some(trans_choice('core.http.help.tool_count', $count)),
-        );
+        return ReadingLinkData::from([
+            'label' => __('core.http.help.article.tools_of', ['subject' => $subject->title]),
+            'href' => HelpContentsBuilder::addressOfGroup($group),
+            'icon' => new Some(Icon::Code),
+            'note' => new Some(trans_choice('core.http.help.tool_count', $count)),
+        ]);
     }
 
     /**
@@ -150,11 +150,11 @@ final readonly class HelpArticleBuilder
     {
         $href = route($page->entryRoute->getOrElse($page->routeName));
 
-        return new ReadingLinkData(
-            __('core.http.help.article.open', ['subject' => $subject->title]),
-            $href,
-            new Some(Icon::Continue),
-        );
+        return ReadingLinkData::from([
+            'label' => __('core.http.help.article.open', ['subject' => $subject->title]),
+            'href' => $href,
+            'icon' => new Some(Icon::Continue),
+        ]);
     }
 
     /**

@@ -19,7 +19,7 @@ CONTAINER_LINE='{{.State}}|{{.ID}}|{{.Names}}|{{.Label "journal.folder"}}|{{.Lab
 sweep_containers() {
     local all run left
     command -v docker > /dev/null 2>&1 || return 0
-    all=$(mktemp) || return 0
+    all=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 0
     print_containers "$all" label=journal.chat
     clear_unused_containers "$1" "$2" "$(print_left_containers "$1" < "$all")"
     if claim_look "$1"; then
@@ -49,7 +49,7 @@ claim_look() {
 #   end_left_in_containers <folder of the chats> <file with the containers>
 end_left_in_containers() {
     local state id name folder chat commands read_at others output
-    output=$(mktemp) || return 0
+    output=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 0
     read_at=$(date +%s)
     commands=$(print_commands_by_container "$1")
     while IFS='|' read -r state id name folder chat; do
@@ -144,7 +144,7 @@ print_unused_containers() {
 clear_containers() {
     local output state id name stopped='' removed=''
     is_part_id "$2" && [ -n "$3" ] || return 0
-    output=$(mktemp) || return 0
+    output=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 0
     while read -r state id name; do
         if [ "$state" = removed ]; then
             remove_container "$output" "$id" && removed="$removed,$name"

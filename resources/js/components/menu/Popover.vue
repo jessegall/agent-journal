@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { openPopovers } from "@components/menu/openPopovers";
 import { nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from "vue";
-import { positionNearAnchor, WINDOW_EDGE, ANCHOR_GAP } from "@/composables/fixedPosition";
+import { positionNearAnchor, WINDOW_EDGE, ANCHOR_GAP } from "@shared/fixedPosition";
 import { hideFromTopLayer, showInTopLayer } from "@shared/overlayLayer";
 import { PHONE_WIDTH } from "@/composables/useSidebar";
 
