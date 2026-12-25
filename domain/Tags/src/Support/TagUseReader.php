@@ -23,7 +23,7 @@ final readonly class TagUseReader
      */
     public function useOf(array $tagIds, Actor $viewer): array
     {
-        $rows = TaggedRecord::queryUnder(Tag::query()->whereKey($tagIds))
+        $counts = TaggedRecord::queryUnder(Tag::query()->whereKey($tagIds))
             ->shownTo($viewer)
             ->toBase()
             ->select(['tag_id', 'record_type'])
@@ -31,12 +31,18 @@ final readonly class TagUseReader
             ->groupBy('tag_id', 'record_type')
             ->get();
 
-        return $rows
-            ->groupBy('tag_id')
-            ->map(static fn ($counts, string $tagId): TagUse => new TagUse(
-                $tagId,
-                $counts->pluck('total', 'record_type')->map(static fn (mixed $total): int => (int) $total)->all(),
-            ))
-            ->all();
+        $countsByTag = [];
+
+        foreach ($counts as $count) {
+            $countsByTag[$count->tag_id][$count->record_type] = (int) $count->total;
+        }
+
+        $uses = [];
+
+        foreach ($countsByTag as $tagId => $countByType) {
+            $uses[$tagId] = new TagUse($tagId, $countByType);
+        }
+
+        return $uses;
     }
 }

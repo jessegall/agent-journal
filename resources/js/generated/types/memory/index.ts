@@ -1,4 +1,4 @@
-import { PanelListData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, RecordReaderData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitlePartData } from '../core';
+import { PanelListData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, RecordReaderData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleAdditionData } from '../core';
 import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatStopData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type ChatMemoriesPage = {
 items: PanelListData,
@@ -192,7 +192,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
-readonly titleParts?: ReaderTitlePartData[],
+readonly titleAdditions?: ReaderTitleAdditionData[],
 };
 export type MemoryResource = {
 readonly id: string,

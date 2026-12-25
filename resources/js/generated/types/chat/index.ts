@@ -1,4 +1,4 @@
-import { DriverMarkData, PageActionData, MenuReferenceData, Icon, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, CreationFormData, ReaderSettingData, TextBlockData, UsageData, AccountLimitsData, CardPlace, MenuItemData, DialogReferenceData, FileChangeEntryData, IconStatus, DialogHeight, PageNoticeData, ProcessListData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageComponentData, PageLinkData, CreationOptionData, StateTone, ProcessProgressData, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderPillData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, ReaderTitlePartData, DriverTextType } from '../core';
+import { DriverMarkData, PageActionData, MenuReferenceData, Icon, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, CreationFormData, ReaderSettingData, TextBlockData, UsageData, AccountLimitsData, CardPlace, MenuItemData, DialogReferenceData, FileChangeEntryData, IconStatus, DialogHeight, PageNoticeData, ProcessListData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageComponentData, PageLinkData, CreationOptionData, StateTone, ProcessProgressData, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderPillData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, ReaderTitleAdditionData, DriverTextType } from '../core';
 import { AgentStartStatus, StartStepStatus, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
 export type AgentAccountChoiceData = {
 readonly id: string,
@@ -1790,7 +1790,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
-readonly titleParts?: ReaderTitlePartData[],
+readonly titleAdditions?: ReaderTitleAdditionData[],
 };
 export type SubagentStateData = {
 readonly agentId: string,

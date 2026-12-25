@@ -27,7 +27,7 @@ const props = defineProps<{
 const LIST_ID = `tags-${useId()}`;
 
 /** What holds the tags of a record: its reader beside a list or beside a chat, or the line under the title of a text. */
-const CHANGED = ["reader", "record", "titleParts"];
+const CHANGED = ["reader", "record", "titleAdditions"];
 
 // ----------[ State ]----------
 

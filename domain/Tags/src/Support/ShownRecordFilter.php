@@ -58,14 +58,24 @@ final readonly class ShownRecordFilter
             $tagged->whereRaw('false');
         }
 
-        $tagged->where(static function (Builder $any) use ($types, $recordsOf): void {
-            foreach ($types as $type) {
-                $recordIds = $recordsOf($type)->select('id');
+        $tagged->where(self::limitToAny(?, $types, $recordsOf));
+    }
 
-                $any->orWhere(static fn (Builder $ofType): Builder => $ofType
-                    ->where('record_type', $type->type)
-                    ->whereIn('record_id', $recordIds));
-            }
-        });
+    /**
+     * Keeps the tagged records one of the sorts finds.
+     *
+     * @param  Builder<TaggedRecord>  $any
+     * @param  list<TaggableType>  $types
+     * @param  Closure(TaggableType): ModelQuery<covariant RootModel>  $recordsOf
+     */
+    private static function limitToAny(Builder $any, array $types, Closure $recordsOf): void
+    {
+        foreach ($types as $type) {
+            $recordIds = $recordsOf($type)->select('id');
+
+            $any->orWhere(static fn (Builder $ofType): Builder => $ofType
+                ->where('record_type', $type->type)
+                ->whereIn('record_id', $recordIds));
+        }
     }
 }

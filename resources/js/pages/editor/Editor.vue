@@ -16,7 +16,7 @@ import { dayTime } from "@shared/format";
 import { addressedWordsKey, type QuotedWords } from "@shared/quotedWords";
 import { translate } from "@shared/translate";
 import { useViewer } from "@/composables/useViewer";
-import type { ChildScreenTabData, EditorTextData, PagePanelData, ReaderTitlePartData, TextWordsOfferData } from "@generated/types/core";
+import type { ChildScreenTabData, EditorTextData, PagePanelData, ReaderTitleAdditionData, TextWordsOfferData } from "@generated/types/core";
 
 /**
  * The page a document, a skill or an instruction is read and written on.
@@ -26,7 +26,7 @@ import type { ChildScreenTabData, EditorTextData, PagePanelData, ReaderTitlePart
 
 const props = defineProps<{
     text: EditorTextData;
-    titleParts: ReaderTitlePartData[];
+    titleAdditions: ReaderTitleAdditionData[];
     panels: ChildScreenTabData[];
     quotePanel: ChildScreenTabData | null;
     wordsOffers: TextWordsOfferData[];
@@ -159,7 +159,7 @@ function loadSavedText(): void {
                 <template #author>
                     <ActorAvatar :name="text.authorName" />
                     <span role="status">{{ authorLine }}</span>
-                    <template v-for="part in titleParts" :key="part.component.path">
+                    <template v-for="part in titleAdditions" :key="part.component.path">
                         <PageComponent :named="part.component" :part="part" />
                     </template>
                 </template>

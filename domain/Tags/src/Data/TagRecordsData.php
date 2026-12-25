@@ -20,8 +20,7 @@ final class TagRecordsData extends CommandData
      * @param  string  $name
      */
     public function __construct(
-        #[Min(1)]
-        #[Max(Tag::RECORDS_AT_ONCE)]
+        #[Min(1), Max(Tag::RECORDS_AT_ONCE)]
         public readonly array $records,
         #[Trimmed]
         #[Max(Tag::NAME_LIMIT)]

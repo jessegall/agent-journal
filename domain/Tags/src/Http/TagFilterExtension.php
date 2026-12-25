@@ -55,12 +55,17 @@ final readonly class TagFilterExtension implements ListFilterExtension
             return [];
         }
 
+        $choices = [
+            self::ALL => __('tags.filter.all'),
+            ...array_column($tags, 'name', 'id'),
+        ];
+
         return [
             new ListFilterGroup(
                 self::NAME,
                 __('tags.filter.title'),
-                [self::ALL => __('tags.filter.all'), ...array_column($tags, 'name', 'id')],
-                static fn (Builder $query, string $tagId) => self::narrowTo($query, $taggable, $tagId),
+                $choices,
+                static fn (Builder $query, string $tagId) => self::restrictTo($query, $taggable, $tagId),
                 counts: array_column($tags, 'tagged_records_count', 'id'),
                 searchHint: new Some(__('tags.filter.search')),
             ),
@@ -90,7 +95,7 @@ final readonly class TagFilterExtension implements ListFilterExtension
      * @param  TaggableType  $taggable
      * @param  string  $tagId
      */
-    private static function narrowTo(Builder $query, TaggableType $taggable, string $tagId): void
+    private static function restrictTo(Builder $query, TaggableType $taggable, string $tagId): void
     {
         if ($tagId === self::ALL) {
             return;

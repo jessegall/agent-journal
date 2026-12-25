@@ -18,8 +18,7 @@ final class UntagRecordsData extends CommandData
      * @param  list<string>  $records  each written type:id
      */
     public function __construct(
-        #[Min(1)]
-        #[Max(Tag::RECORDS_AT_ONCE)]
+        #[Min(1), Max(Tag::RECORDS_AT_ONCE)]
         public readonly array $records,
     ) {}
 

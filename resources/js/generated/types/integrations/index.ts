@@ -1,4 +1,4 @@
-import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitlePartData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, SavedKeyLinkData, ReaderChoiceData, ReaderLineData, SignInFieldData } from '../core';
+import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleAdditionData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, SavedKeyLinkData, ReaderChoiceData, ReaderLineData, SignInFieldData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type AccountTokenDialog = {
 tokenForm: IntegrationTokenFormData,
@@ -455,7 +455,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
-readonly titleParts?: ReaderTitlePartData[],
+readonly titleAdditions?: ReaderTitleAdditionData[],
 };
 export type IntegrationAccountRequest = {
 readonly id: string,
@@ -621,7 +621,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
-readonly titleParts?: ReaderTitlePartData[],
+readonly titleAdditions?: ReaderTitleAdditionData[],
 };
 export type IntegrationChangeResource = {
 readonly id: string,
@@ -779,7 +779,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
-readonly titleParts?: ReaderTitlePartData[],
+readonly titleAdditions?: ReaderTitleAdditionData[],
 };
 export type IntegrationProposalResource = {
 readonly id: string,

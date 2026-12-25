@@ -6,7 +6,9 @@ namespace Domain\Tags\Http;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Engine\Search\Contracts\SearchableRecord;
@@ -86,13 +88,35 @@ final readonly class TagGroupReader
             ->get();
 
         $lines = array_values($newest->map(self::lineOf(...))->all());
-        $words = __('tags.reader.all', ['count' => $count, 'list' => $type->title()]);
+
+        return TagGroupData::from([
+            'section' => ReaderSectionData::withTotal($type->title(), $lines, $count),
+            'all' => self::linkToAll($tag, $type, $count),
+        ]);
+    }
+
+    /**
+     * The way to every record of the sort with the tag; none when the page shows them all.
+     *
+     * @param  Tag  $tag
+     * @param  TaggableType  $type
+     * @param  int  $count
+     * @return Option<PageLinkData>
+     */
+    private static function linkToAll(Tag $tag, TaggableType $type, int $count): Option
+    {
+        if ($count <= self::SHOWN_LIMIT) {
+            return new None();
+        }
+
+        $words = __('tags.reader.all', [
+            'count' => $count,
+            'list' => $type->title(),
+        ]);
+
         $href = route($type->tags->list, [TagFilterExtension::NAME => $tag->id]);
 
-        return new TagGroupData(
-            ReaderSectionData::withTotal($type->title(), $lines, $count),
-            Option::when($count > self::SHOWN_LIMIT, static fn (): PageLinkData => PageLinkData::of($words, $href, isCurrent: false)),
-        );
+        return new Some(PageLinkData::of($words, $href, isCurrent: false));
     }
 
     /**

@@ -6,7 +6,6 @@ namespace Domain\Tags\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
@@ -24,10 +23,9 @@ use Domain\Tags\Dto\TaggableType;
 use Domain\Tags\Events\RecordsTagged;
 use Domain\Tags\Events\RecordsUntagged;
 use Domain\Tags\Events\TagEvent;
-use Domain\Tags\Exceptions\TagRefused;
 use Domain\Tags\Models\Concerns\Api\TagRelationApi;
 use Domain\Tags\Resources\TagResource;
-use Illuminate\Container\Container;
+use Domain\Tags\Support\TagKey;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -55,19 +53,21 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> mostUsedFirst(\App\Engine\Actors\Contracts\Actor $viewer)
+ * @method static \App\Engine\Domains\ModelQuery<static> named(string $name)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> openTo(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> usedIn(\Domain\Tags\Dto\TaggableType $taggable, \Illuminate\Database\Eloquent\Builder<covariant \Illuminate\Database\Eloquent\Model> $recordIds, string $chosenId)
  * @method static \App\Engine\Domains\ModelQuery<static> usedLastFirst(\App\Engine\Actors\Contracts\Actor $viewer)
  *
  * @mixin \Eloquent
  */
-#[Table('tags')]
 #[FoundFirst]
+#[Table('tags')]
 #[Searchable('name')]
 #[ReloadSignal(TagEvent::class)]
 final class Tag extends RootModel implements PrivateRecord, ReadableRecord, SearchableRecord
@@ -96,27 +96,16 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
     // ----------[ Constructors ]----------
 
     /**
-     * The tag that goes by the name, however it is spelled; a new one when there is none yet.
-     */
-    public static function named(Actor $actor, string $name): self
-    {
-        $key = self::keyOf($name);
-
-        return self::query()->where('key', $key)->option()
-            ->getOrCall(static fn (): self => self::create($actor, $name, $key));
-    }
-
-    /**
      * A new tag with the name as the actor wrote it.
      */
-    private static function create(Actor $actor, string $name, string $key): self
+    public static function create(Actor $actor, string $name): self
     {
         $tag = new self();
 
         $tag->setActor($actor);
 
         $tag->name = $name;
-        $tag->key = $key;
+        $tag->key = TagKey::of($name);
 
         $tag->save();
 
@@ -126,19 +115,14 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
     // ----------[ Mutations ]----------
 
     /**
-     * Puts the tag on the records that do not have it yet.
+     * Puts the tag on the records, which do not have it yet.
      *
      * @param  list<RecordReference>  $records
      * @param  Actor  $actor
      */
     public function putOn(array $records, Actor $actor): void
     {
-        $has = $this->taggedRecords()->ofRecords($records)->get()->map->record();
-        $new = array_filter($records, static fn (RecordReference $record): bool => ! $has->contains($record));
-
-        self::assertRoomOn($new);
-
-        foreach ($new as $record) {
+        foreach ($records as $record) {
             $this->createTaggedRecord($actor, $record);
         }
 
@@ -146,15 +130,24 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
     }
 
     /**
-     * Takes the tag off the records.
+     * Removes the tag from the records.
      *
      * @param  list<RecordReference>  $records
      */
-    public function takeOff(array $records): void
+    public function removeFrom(array $records): void
     {
         $this->taggedRecords()->ofRecords($records)->delete();
 
         $this->raise(new RecordsUntagged($this->id));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
+    {
+        $query->scopes(['shownTo' => [$viewer]]);
     }
 
     // ----------[ Relations ]----------
@@ -170,16 +163,6 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * How many records the actor who acts now finds with the tag, in words.
-     */
-    public function countLine(): string
-    {
-        $viewer = Container::getInstance()->make(CurrentActor::class)->actor();
-
-        return trans_choice('tags.landing.records', $this->taggedRecords()->shownTo($viewer)->count());
-    }
 
     /**
      * {@inheritDoc}
@@ -208,43 +191,19 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
         return TagResource::from($this);
     }
 
-    /**
-     * What two spellings of one name share: its letters and digits without capitals, spaces, hyphens and underscores.
-     */
-    private static function keyOf(string $name): string
-    {
-        $key = mb_strtolower((string) preg_replace('/[\s\-_]+/u', '', $name));
-
-        if (preg_match('/[\p{L}\p{N}]/u', $key) !== 1) {
-            throw TagRefused::withoutWord();
-        }
-
-        return $key;
-    }
+    // ----------[ Scopes ]----------
 
     /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
-    {
-        self::keepShown($query, $viewer);
-    }
-
-    /**
-     * Keeps the tags with a record the viewer sees.
+     * Keeps the tag that goes by the name, however it is spelled.
      *
      * @param  Builder<self>  $query
-     * @param  Actor  $viewer
+     * @param  string  $name
      */
-    private static function keepShown(Builder $query, Actor $viewer): void
+    #[Scope]
+    protected function named(Builder $query, string $name): void
     {
-        $query->whereHas('taggedRecords', static fn (Builder $tagged): Builder => $tagged->scopes([
-            'shownTo' => [$viewer],
-        ]));
+        $query->where('key', TagKey::of($name));
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * Keeps the tags of one record, the one it got first in front.
@@ -263,6 +222,20 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
     }
 
     /**
+     * Keeps the tags with a record the viewer sees.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $viewer
+     */
+    #[Scope]
+    protected function shownTo(Builder $query, Actor $viewer): void
+    {
+        $tagged = TaggedRecord::queryUnder(self::query())->shownTo($viewer);
+
+        $query->whereIn('tags.id', $tagged->select('tag_id'));
+    }
+
+    /**
      * Keeps the tags the viewer may open: those with a record the viewer sees, and those nothing has any more.
      *
      * @param  Builder<self>  $query
@@ -271,17 +244,15 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
     #[Scope]
     protected function openTo(Builder $query, Actor $viewer): void
     {
-        $query->where(static function (Builder $open) use ($viewer): void {
-            self::keepShown($open, $viewer);
+        $existing = TaggedRecord::queryUnder(self::query())->ofExistingRecords()->select('tag_id');
 
-            $open->orWhereDoesntHave('taggedRecords', static fn (Builder $tagged): Builder => $tagged->scopes([
-                'ofExistingRecords',
-            ]));
-        });
+        $query->where(static fn (Builder $open): Builder => $open
+            ->scopes(['shownTo' => [$viewer]])
+            ->orWhereNotIn('tags.id', $existing));
     }
 
     /**
-     * Keeps the tags with a record the viewer sees, the one with most of them first.
+     * Keeps the tags with a record the viewer sees, with how many of them each has, the one with the most first.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $viewer
@@ -289,14 +260,28 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
     #[Scope]
     protected function mostUsedFirst(Builder $query, Actor $viewer): void
     {
-        self::keepShown($query, $viewer);
+        $uses = TaggedRecord::queryUnder(self::query())->shownTo($viewer)->countedByTag();
 
-        $query
-            ->withCount(['taggedRecords' => static fn (Builder $tagged): Builder => $tagged->scopes([
-                'shownTo' => [$viewer],
-            ])])
-            ->orderByDesc('tagged_records_count')
-            ->orderBy('name');
+        $query->joinSub($uses, 'uses', 'uses.tag_id', '=', 'tags.id')
+            ->select(['tags.*', 'uses.tagged_records_count'])
+            ->orderByDesc('uses.tagged_records_count')
+            ->orderBy('tags.name');
+    }
+
+    /**
+     * Keeps the tags with a record the viewer sees, the one that was put on a record last in front.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $viewer
+     */
+    #[Scope]
+    protected function usedLastFirst(Builder $query, Actor $viewer): void
+    {
+        $uses = TaggedRecord::queryUnder(self::query())->shownTo($viewer)->countedByTag();
+
+        $query->joinSub($uses, 'uses', 'uses.tag_id', '=', 'tags.id')
+            ->select(['tags.*', 'uses.last_tagged_id'])
+            ->orderByDesc('uses.last_tagged_id');
     }
 
     /**
@@ -311,60 +296,18 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
     #[Scope]
     protected function usedIn(Builder $query, TaggableType $taggable, Builder $recordIds, string $chosenId): void
     {
-        $inList = static fn (Builder $tagged): Builder => $tagged
-            ->where('record_type', $taggable->type)
-            ->whereIn('record_id', $recordIds);
+        $uses = TaggedRecord::queryUnder(self::query())
+            ->ofType($taggable->type)
+            ->whereIn('record_id', $recordIds)
+            ->countedByTag();
 
-        $query
+        $query->leftJoinSub($uses, 'uses', 'uses.tag_id', '=', 'tags.id')
+            ->select('tags.*')
+            ->selectRaw('coalesce(uses.tagged_records_count, 0) as tagged_records_count')
             ->where(static fn (Builder $any): Builder => $any
-                ->whereHas('taggedRecords', $inList)
-                ->orWhere('id', $chosenId))
-            ->withCount(['taggedRecords' => $inList])
+                ->whereNotNull('uses.tag_id')
+                ->orWhere('tags.id', $chosenId))
             ->orderByDesc('tagged_records_count')
-            ->orderBy('name');
-    }
-
-    /**
-     * Keeps the tags the viewer finds something with, the one that was put on a record last in front.
-     *
-     * @param  Builder<self>  $query
-     * @param  Actor  $viewer
-     */
-    #[Scope]
-    protected function usedLastFirst(Builder $query, Actor $viewer): void
-    {
-        self::keepShown($query, $viewer);
-
-        $query
-            ->withMax(['taggedRecords as last_tagged_id' => static fn (Builder $tagged): Builder => $tagged->scopes([
-                'shownTo' => [$viewer],
-            ])], 'id')
-            ->orderByDesc('last_tagged_id');
-    }
-
-    // ----------[ Asserts ]----------
-
-    /**
-     * Refuses one more tag on a record that has the most there can be.
-     *
-     * @param  array<array-key, RecordReference>  $records
-     */
-    private static function assertRoomOn(array $records): void
-    {
-        if ($records === []) {
-            return;
-        }
-
-        $isAnyFull = TaggedRecord::queryUnder(self::query())
-            ->ofRecords(array_values($records))
-            ->groupBy('record_type', 'record_id')
-            ->havingRaw('count(*) >= ?', [self::TAGS_PER_RECORD])
-            ->toBase()
-            ->select(['record_type', 'record_id'])
-            ->exists();
-
-        if ($isAnyFull) {
-            throw TagRefused::full(self::TAGS_PER_RECORD);
-        }
+            ->orderBy('tags.name');
     }
 }

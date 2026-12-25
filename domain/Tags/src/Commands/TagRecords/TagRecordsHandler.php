@@ -10,11 +10,12 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Tags\Data\TagRecordsData;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Support\TaggableRecordReader;
+use Domain\Tags\Support\UntaggedRecordReader;
 
 #[Handles(TagRecordsCommand::class)]
 final readonly class TagRecordsHandler extends CommandHandler
 {
-    public function __construct(private TaggableRecordReader $records) {}
+    public function __construct(private TaggableRecordReader $records, private UntaggedRecordReader $untagged) {}
 
     /**
      * Puts the tag on the records the actor finds.
@@ -22,9 +23,10 @@ final readonly class TagRecordsHandler extends CommandHandler
     public function handle(Actor $actor, TagRecordsData $data): Tag
     {
         $records = $this->records->recordsOf($data->records, $actor);
-        $tag = Tag::named($actor, $data->name);
+        $tag = Tag::query()->named($data->name)->option()
+            ->getOrCall(static fn (): Tag => Tag::create($actor, $data->name));
 
-        $tag->putOn($records, $actor);
+        $tag->putOn($this->untagged->recordsWithout($tag, $records), $actor);
 
         return $tag;
     }

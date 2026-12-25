@@ -1,4 +1,4 @@
-import { ReaderSectionData, PageLinkData, PageComponentData, Icon, IconStatus, MenuReferenceData, PageActionData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitlePartData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
+import { ReaderSectionData, PageLinkData, PageComponentData, Icon, IconStatus, MenuReferenceData, PageActionData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleAdditionData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
 export type TagChoiceData = {
 readonly id: string,
 readonly name: string,
@@ -69,7 +69,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
-readonly titleParts?: ReaderTitlePartData[],
+readonly titleAdditions?: ReaderTitleAdditionData[],
 };
 export type TagRecordsData = {
 readonly records: string[],

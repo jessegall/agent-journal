@@ -30,6 +30,7 @@ use Override;
  * @property Carbon $created_at
  * @property-read Tag $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> countedByTag()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -39,6 +40,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> ofType(string $type)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $viewer)
+ * @method static \App\Engine\Domains\ModelQuery<static> withTagsPerRecord(int $count)
  *
  * @mixin \Eloquent
  */
@@ -148,10 +150,38 @@ final class TaggedRecord extends ChildModel
     {
         $query->where(static function (Builder $any) use ($records): void {
             foreach ($records as $record) {
-                $any->orWhere(static fn (Builder $one): Builder => $one
-                    ->where('record_type', $record->type)
-                    ->where('record_id', $record->id));
+                $any->orWhere([
+                    'record_type' => $record->type,
+                    'record_id' => $record->id,
+                ]);
             }
         });
+    }
+
+    /**
+     * Counts the rows of each tag, with the newest of them.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function countedByTag(Builder $query): void
+    {
+        $query->select('tag_id')
+            ->selectRaw('count(*) as tagged_records_count, max(id) as last_tagged_id')
+            ->groupBy('tag_id');
+    }
+
+    /**
+     * Keeps the records with this many tags or more, each once.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $count
+     */
+    #[Scope]
+    protected function withTagsPerRecord(Builder $query, int $count): void
+    {
+        $query->select(['record_type', 'record_id'])
+            ->groupBy('record_type', 'record_id')
+            ->havingRaw('count(*) >= ?', [$count]);
     }
 }

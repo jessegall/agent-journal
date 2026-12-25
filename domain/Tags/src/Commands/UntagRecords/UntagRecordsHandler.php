@@ -23,7 +23,7 @@ final readonly class UntagRecordsHandler extends CommandHandler
     {
         $records = $this->records->recordsOf($data->records, $actor);
 
-        $tag->takeOff($records);
+        $tag->removeFrom($records);
 
         return $tag;
     }

@@ -48,7 +48,7 @@ const hasLine = computed(
         Boolean(props.reader.state ?? partLink.value) ||
         factLine.value !== "" ||
         titleLine.value !== "" ||
-        Boolean(props.reader.titleParts),
+        Boolean(props.reader.titleAdditions),
 );
 
 // ----------[ Lifecycle ]----------
@@ -89,7 +89,7 @@ onBeforeUnmount(() => observer?.disconnect());
                         {{ partLink }}
                     </BaseButton>
                 </template>
-                <template v-for="part in reader.titleParts" :key="part.component.path">
+                <template v-for="part in reader.titleAdditions" :key="part.component.path">
                     <PageComponent :named="part.component" :part="part" />
                 </template>
             </div>

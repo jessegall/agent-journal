@@ -8,7 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
-use App\Http\Pages\Contracts\TitlePartExtension;
+use App\Http\Pages\Contracts\TitleAdditionExtension;
 use Domain\Tags\Data\TagLineData;
 use Domain\Tags\Events\TagEvent;
 use Domain\Tags\Models\Tag;
@@ -18,7 +18,7 @@ use Override;
 /**
  * Puts the tags of a record in the line under its title.
  */
-final readonly class TagLineExtension implements TitlePartExtension
+final readonly class TagLineExtension implements TitleAdditionExtension
 {
     public function __construct(private TaggableTypeReader $types) {}
 
@@ -26,7 +26,7 @@ final readonly class TagLineExtension implements TitlePartExtension
      * {@inheritDoc}
      */
     #[Override]
-    public function partFor(RecordReference $record): Option
+    public function additionFor(RecordReference $record): Option
     {
         if ($this->types->find($record->type)->isEmpty()) {
             return new None();

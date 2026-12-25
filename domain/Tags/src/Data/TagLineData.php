@@ -7,7 +7,7 @@ namespace Domain\Tags\Data;
 use App\Engine\Records\RecordReference;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageComponentData;
-use App\Http\Data\ReaderTitlePartData;
+use App\Http\Data\ReaderTitleAdditionData;
 use Domain\Tags\Commands\TagRecords\TagRecordsCommand;
 use Domain\Tags\Models\Tag;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -17,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The tags of a record in the line under its title, with where one more is put on it.
  */
 #[TypeScript]
-final class TagLineData extends ReaderTitlePartData
+final class TagLineData extends ReaderTitleAdditionData
 {
     /**
      * @param  PageComponentData  $component
@@ -44,11 +44,10 @@ final class TagLineData extends ReaderTitlePartData
      */
     public static function on(RecordReference $record, array $tags): self
     {
-        return new self(
-            PageComponentData::ofPage(self::class, 'components/TagLine'),
-            $record->toText(),
-            array_map(static fn (Tag $tag): TagLinkData => TagLinkData::on($tag, $record), $tags),
-            ReaderActionAddress::withoutRecord(TagRecordsCommand::class, ReaderActionAddress::QUIET),
-        );
+        $component = PageComponentData::ofPage(self::class, 'components/TagLine');
+        $links = array_map(TagLinkData::on(?, $record), $tags);
+        $addHref = ReaderActionAddress::withoutRecord(TagRecordsCommand::class, ReaderActionAddress::QUIET);
+
+        return new self($component, $record->toText(), $links, $addHref);
     }
 }
