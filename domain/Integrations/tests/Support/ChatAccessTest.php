@@ -60,8 +60,8 @@ final class ChatAccessTest extends EngineTestCase
         $caller = new ContainerCaller($agent->actorId(), array_map(InboxSubject::of(...), $chatIds));
 
         return [
-            static fn (): KeyPermit => $access->permitForGithub($caller, $account),
-            static fn (): KeyPermit => $access->permitForRepository($caller, 'octo-test/hello', $account),
+            static fn (): KeyPermit => $access->permitForGithub($caller, $account->id),
+            static fn (): KeyPermit => $access->permitForRepository($caller, 'octo-test/hello', $account->id),
         ];
     }
 }

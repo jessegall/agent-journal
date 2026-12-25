@@ -127,6 +127,22 @@ final class IntegrationAccountRefused extends DomainRefusal
     }
 
     /**
+     * Refuses Git an account nobody chose, in a chat with more than one user.
+     */
+    public static function notChosen(): self
+    {
+        return new self('integration.not_chosen', __('integrations.account_refused.not_chosen'));
+    }
+
+    /**
+     * Refuses Git an account that another chat whose message reached the turn does not allow.
+     */
+    public static function heldBack(): self
+    {
+        return new self('integration.held_back', __('integrations.prompts.github_api.held_back'));
+    }
+
+    /**
      * No GitHub account an agent may use reaches the repository.
      */
     public static function noneReaches(string $repository): self

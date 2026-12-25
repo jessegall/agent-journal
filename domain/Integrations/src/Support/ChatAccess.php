@@ -34,7 +34,7 @@ final readonly class ChatAccess
      *
      * @param  ContainerCaller  $caller
      * @param  string  $repository
-     * @param  IntegrationAccount  $account
+     * @param  string  $accountId
      * @return KeyPermit
      *
      * @throws IntegrationAccountRefused when the turn may not use the account for it
@@ -42,9 +42,9 @@ final readonly class ChatAccess
     public function permitForRepository(
         ContainerCaller $caller,
         string $repository,
-        IntegrationAccount $account,
+        string $accountId,
     ): KeyPermit {
-        $allowed = $this->gitAccounts->accountsFor($caller, $repository)->find($account->id);
+        $allowed = $this->gitAccounts->accountsFor($caller, $repository)->find($accountId);
 
         return KeyPermit::of($allowed->getOrThrow(IntegrationAccountRefused::unavailable()));
     }
@@ -53,15 +53,15 @@ final readonly class ChatAccess
      * The permit to call GitHub with the account of the chat.
      *
      * @param  ContainerCaller  $caller
-     * @param  IntegrationAccount  $account
+     * @param  string  $accountId
      * @return KeyPermit
      *
      * @throws IntegrationAccountRefused when the turn may not use the account
      */
-    public function permitForGithub(ContainerCaller $caller, IntegrationAccount $account): KeyPermit
+    public function permitForGithub(ContainerCaller $caller, string $accountId): KeyPermit
     {
         $allowed = $this->chatAccounts->accountOf($caller)
-            ->filter(static fn (IntegrationAccount $found): bool => $found->is($account));
+            ->filter(static fn (IntegrationAccount $found): bool => $found->id === $accountId);
 
         return KeyPermit::of($allowed->getOrThrow(IntegrationAccountRefused::unavailable()));
     }

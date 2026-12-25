@@ -55,7 +55,7 @@ final readonly class RelayGithubApiController
     private function relayWith(IntegrationAccount $account, RelayGithubApiRequest $request): Response
     {
         try {
-            $permit = $this->access->permitForGithub($request->caller(), $account);
+            $permit = $this->access->permitForGithub($request->caller(), $account->id);
             $token = $this->credentials->open($permit, RelayGithubApiRequest::API_HOST);
         } catch (IntegrationAccountRefused $refused) {
             return self::refused($refused->getMessage());

@@ -143,7 +143,7 @@ final readonly class RelayGitController
      */
     private function tokenOf(IntegrationAccount $account, RelayGitRequest $request): string
     {
-        $permit = $this->access->permitForRepository($request->caller(), $request->repository(), $account);
+        $permit = $this->access->permitForRepository($request->caller(), $request->repository(), $account->id);
 
         return $this->credentials->open($permit, IntegrationManifestData::GIT_HOST);
     }
@@ -190,6 +190,7 @@ final readonly class RelayGitController
     ): Response {
         $refusal = $accounts->ofProject
             ->map(self::refusalFor(?, $request->repository(), $service))
+            ->orElse($accounts->refusal)
             ->getOrCall(static fn (): IntegrationAccountRefused => IntegrationAccountRefused::noneReaches(
                 $request->repository(),
             ));

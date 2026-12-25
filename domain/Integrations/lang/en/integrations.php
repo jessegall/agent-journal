@@ -33,6 +33,7 @@ return [
     'account_refused.none_reaches' => 'No GitHub connection reaches :repository. Connect a GitHub account that does.',
     'account_refused.not_own_chat' => 'Only the owner of this chat chooses its GitHub account.',
     'account_refused.not_answering' => ':provider is not answering right now. Try again in a moment.',
+    'account_refused.not_chosen' => 'No GitHub account is chosen in this chat with more than one user: its owner presses Use here beside their account, under Integrations in the chat.',
     'account_refused.not_connected' => 'Integration :number is not connected.',
     'account_refused.not_public' => 'The journal only talks to :provider at a public address, and its host leads elsewhere.',
     'account_refused.other_identity' => 'This token belongs to another :provider account. Paste a token of :login.',

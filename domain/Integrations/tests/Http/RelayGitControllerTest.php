@@ -370,6 +370,27 @@ final class RelayGitControllerTest extends EngineTestCase
         $this->assertSame([self::EXPIRED_TOKEN, self::FAKE_TOKEN, self::FAKE_TOKEN], $this->tokensGithubGot());
     }
 
+    public function test_in_a_chat_with_somebody_else_git_says_that_its_owner_chooses_an_account(): void
+    {
+        $this->withExceptionHandling();
+
+        $agent = $this->agentOfConnectedOwner();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->findMany(InboxFilters::forActor($agent))->sole();
+
+        $inboxes->addMember($chat->id, $this->newActor()->actorId());
+
+        $refusal = $this->gitRequest(
+            $agent,
+            'GET',
+            self::DISCOVERY.'?service=git-upload-pack',
+            repository: 'private.git',
+        )->assertNotFound();
+
+        $this->assertSame(__('integrations.account_refused.not_chosen')."\n", $refusal->getContent());
+        $this->assertSame([''], $this->tokensGithubGot());
+    }
+
     public function test_a_request_without_the_token_of_an_open_run_is_refused(): void
     {
         $this->agentOfConnectedOwner();
@@ -414,9 +435,9 @@ final class RelayGitControllerTest extends EngineTestCase
 
         $this->accountId = $this->connectedAccount($owner)->id;
 
-        $this->inboxWith($owner, $agent);
+        $chat = $this->inboxWith($owner, $agent);
 
-        $this->startRun($agent);
+        $this->startRun($agent, $chat->id);
 
         return $agent;
     }
@@ -465,16 +486,16 @@ final class RelayGitControllerTest extends EngineTestCase
     }
 
     /**
-     * Opens a run of the agent whose token is its own.
+     * Opens a run of the agent in the chat, whose token is its own.
      */
-    private function startRun(Actor $agent): void
+    private function startRun(Actor $agent, string $chatId = 'none'): void
     {
         $tokenHash = DriverRun::hashOf($this->tokenOf($agent));
 
         $this->dispatch(
             new CreateDriverRunCommand(
                 $agent->actorId(),
-                'none',
+                $chatId,
                 $tokenHash,
                 driver: StreamJsonDriver::class,
                 workingFolder: None::create(),
