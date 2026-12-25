@@ -9,6 +9,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Records\AudienceReader;
 use App\Engine\Records\Commands\ShareRecord\ShareRecordCommand;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -17,6 +18,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('records_share')]
+#[UseWords('core.mcp.tools.share_record.done')]
 #[Description('core.mcp.tools.share_record.description')]
 final class ShareRecordTool extends CommandTool
 {

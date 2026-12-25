@@ -18,9 +18,10 @@ final class RefreshDashboardControllerTest extends PluginPageTestCase
 
     public function test_an_owner_has_the_dashboard_made_again_and_stays_on_the_page(): void
     {
+        $choice = $this->choiceWithDashboard();
+
         Queue::fake();
 
-        $choice = $this->choiceWithDashboard();
         $page = route('plugins.dashboards.show', [$choice->projectId, $choice->pluginId]);
 
         $this->from($page)
@@ -32,9 +33,9 @@ final class RefreshDashboardControllerTest extends PluginPageTestCase
 
     public function test_someone_who_does_not_own_the_journal_makes_nothing(): void
     {
-        Queue::fake();
-
         $choice = $this->choiceWithDashboard();
+
+        Queue::fake();
 
         $this->assertHiddenFromOthers([], [
             route('plugins.dashboards.store', [$choice->pluginId, $choice->projectId]),

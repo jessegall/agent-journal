@@ -108,8 +108,22 @@ final class ChatsIndexPageTest extends EngineTestCase
             ->where('results.items.1.favoriteHref', route('chats.favorite', $newest->id))
             ->where('results.items.2.key', $chat->id)
             ->where('results.sections', [
-                ['key' => 'favorites', 'label' => __('chat.chat_section.favorites'), 'total' => 1, 'isRest' => false],
-                ['key' => 'others', 'label' => __('chat.chat_section.others'), 'total' => 2, 'isRest' => true],
+                [
+                    'key' => 'favorites',
+                    'label' => __('chat.chat_section.favorites'),
+                    'total' => 1,
+                    'isRest' => false,
+                    'isFolding' => false,
+                    'isFolded' => false,
+                ],
+                [
+                    'key' => 'others',
+                    'label' => __('chat.chat_section.others'),
+                    'total' => 2,
+                    'isRest' => true,
+                    'isFolding' => false,
+                    'isFolded' => false,
+                ],
             ]));
 
         $this->get('/chats?search=release')->assertInertia(fn (AssertableInertia $page) => $page

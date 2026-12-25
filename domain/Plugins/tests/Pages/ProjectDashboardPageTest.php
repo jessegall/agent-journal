@@ -108,13 +108,18 @@ final class ProjectDashboardPageTest extends PluginPageTestCase
             ->etc());
     }
 
-    public function test_a_plugin_without_a_dashboard_and_a_page_it_does_not_have_are_not_found(): void
+    public function test_a_plugin_without_a_dashboard_is_not_found(): void
     {
         $this->withExceptionHandling();
 
         $release = $this->approvedImport($this->owner, '1.0.0', ['project.read'], self::CHECKS);
 
         $this->get($this->addressOf($this->switchedOnFor($this->projectWithCheckout(), $release)))->assertNotFound();
+    }
+
+    public function test_a_page_the_dashboard_does_not_have_is_not_found(): void
+    {
+        $this->withExceptionHandling();
 
         $choice = $this->choiceWithDashboard();
 

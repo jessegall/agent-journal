@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
 use App\Http\Pages\Settings\ProcessOutputPage;
@@ -56,6 +57,8 @@ final class ProcessOutputPageTest extends EngineTestCase
     public function test_a_process_that_no_chat_holds_has_this_page_as_its_address(): void
     {
         $processId = $this->backgroundProcessOf($this->agentActor(), 'chat', 'tests', 'make test');
+
+        DriverRun::query()->update(['subject' => 'project:none']);
 
         $address = Process::query()->findOrFail($processId)->address();
 

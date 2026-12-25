@@ -361,6 +361,7 @@ readonly messageId: string,
 readonly messageText: string,
 readonly version: number,
 };
+export type MainAgentStatus = 'working' | 'idle' | 'offline';
 export type MessageBatch = {
 readonly text: string,
 readonly versions: Record<string, number>,

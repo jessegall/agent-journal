@@ -15,7 +15,7 @@ main() {
         *files*-F* | *-F*files*) touch "$CALLS.sent"; printf 'status=sending\n' ;;
         */files*) cp "$ARCHIVE_FIXTURE" "$output" ;;
         *projects/transfers/*) answer_read ;;
-        *) cat > "$LIST"; printf 'transfer=01JTRANSFERAAAAAAAAAAAAAAA\n' ;;
+        *) keep_list "$@"; printf 'transfer=01JTRANSFERAAAAAAAAAAAAAAA\n' ;;
     esac
 }
 
@@ -23,6 +23,14 @@ record_arguments() {
     local argument
     for argument do
         printf '%s\n' "$argument" >> "$CALLS"
+    done
+}
+
+# Keeps the file sent as the list, as list@<file>.
+keep_list() {
+    local argument
+    for argument do
+        case "$argument" in list@*) cat "${argument#list@}" > "$LIST" ;; esac
     done
 }
 

@@ -12,6 +12,7 @@ use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Contracts\PluginChecker;
 use Domain\Plugins\Dashboards\DashboardCommandRunner;
+use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Models\PluginDashboard;

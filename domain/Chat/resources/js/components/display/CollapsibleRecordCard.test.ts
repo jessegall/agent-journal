@@ -21,6 +21,7 @@ const card: RecordCardData = {
     contextMenu: null,
     iconStatus: "working",
     action: null,
+    isActionForWriters: false,
 };
 
 describe("CollapsibleRecordCard", () => {

@@ -16,6 +16,7 @@ describe("MemoryCardBody", () => {
             contextMenu: null,
             iconStatus: null,
             action: null,
+            isActionForWriters: false,
             text: "Run only the domain tests.\nThen the engine.",
         };
 
