@@ -41,8 +41,9 @@ final class UnpressedActionRegistry
             'mcp', 'hooks', 'file-changes', 'folder-work.next', 'folder-work.end', 'folder-work.output', 'shell-lines',
             'shell-segments', 'shell-segments.line', 'shell-segments.output', 'integrations.git.transfer',
             'terminal-processes', 'terminal-wake', 'terminals.chats.continue', 'terminals.chats.reconnect',
-            'terminals.commands', 'terminals.end', 'terminals.login', 'terminals.menus.choose',
-            'terminals.menus.settings-choose', 'terminals.menus.transfer-choose', 'terminals.processes',
+            'terminals.commands', 'terminals.context_window', 'terminals.end', 'terminals.login',
+            'terminals.menus.choose', 'terminals.menus.settings-choose', 'terminals.menus.transfer-choose',
+            'terminals.processes',
             'terminals.sessions', 'terminals.sign', 'terminals.subagents', 'terminals.wake',
         ],
         'It needs a service, a sign-in at one or a change that waits for it.' => [
