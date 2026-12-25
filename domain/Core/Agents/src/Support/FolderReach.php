@@ -50,9 +50,9 @@ final readonly class FolderReach
     ];
 
     /**
-     * Folders in the user's home a subagent's tools keep their caches and settings in.
+     * Folders in the user's home a subagent's tools keep their caches, settings and temporary files in.
      */
-    private const array HOME_CACHES = ['.cache', '.npm', '.composer', '.config'];
+    private const array HOME_CACHES = ['.cache', '.npm', '.composer', '.config', '.local/share/journal/tmp'];
 
     /**
      * The folder in the user's home that holds the copies of a project, each at <branch>/<project>.

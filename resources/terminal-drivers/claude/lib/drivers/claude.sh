@@ -26,10 +26,11 @@ prepare_driver() {
 }
 
 # Claude fetches its marketplaces and plugins into a folder; all chats of this server share one, in place of one each. What
-# a chat has on stays in its own settings.
-share_plugins() {
+# a chat has on stays in its own settings. Its own temporary files go where the chat keeps the others.
+set_claude_folders() {
     CLAUDE_CODE_PLUGIN_CACHE_DIR="$JOURNAL_SERVER_FOLDER/claude-plugins"
-    export CLAUDE_CODE_PLUGIN_CACHE_DIR
+    CLAUDE_CODE_TMPDIR=${TMPDIR:-/tmp}
+    export CLAUDE_CODE_PLUGIN_CACHE_DIR CLAUDE_CODE_TMPDIR
 }
 
 # Claude keeps a login of its own for each folder it runs in, and renewing one ends the others. Its login folder is left
@@ -37,7 +38,7 @@ share_plugins() {
 run_provider() {
     local config=$1 model=$2 effort=$3
     shift 3
-    share_plugins
+    set_claude_folders
     if is_channel_chosen "$config"; then
         write_channel_config "$config" || return 1
         # Claude asks the user to confirm the development channel at each start.
@@ -61,7 +62,7 @@ run_provider() {
 run_turn() {
     local config=$1 model=$2 effort=$3 session=$4
     shift 4
-    share_plugins
+    set_claude_folders
     [ "$#" -gt 0 ] || set -- --allowedTools 'mcp__journal Read Glob Grep'
     [ -z "$session" ] || set -- --resume "$session" "$@"
     # A chat folder of an older client has none yet.

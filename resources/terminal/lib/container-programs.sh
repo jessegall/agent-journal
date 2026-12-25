@@ -86,7 +86,7 @@ in_record() (
     } < "$record"
     [ "$#" -gt 0 ] || return 0
     cd "$folder" 2> /dev/null || cd /
-    output=$(mktemp) || return 2
+    output=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 2
     trap 'rm -f "$output"' EXIT
     case "$way" in
         shell) "$through_shell" "$output" "$command_id" "$@" ;;

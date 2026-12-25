@@ -7,7 +7,7 @@ set -eu
 main() {
     local archive=${ARCHIVE:?} target=${TARGET:?}
     mkdir -p "$target"
-    WORK=$(mktemp -d)
+    WORK=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
     trap 'rm -rf "$WORK"' EXIT
     mkdir "$WORK/sent"
     if ! unpack "$archive" "$WORK" || ! verify_report "$WORK/sent"; then

@@ -13,16 +13,13 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 . "$JOURNAL_BUNDLE/lib/end-programs.sh"
 . "$JOURNAL_BUNDLE/lib/container-programs.sh"
 . "$JOURNAL_BUNDLE/lib/sweep-containers.sh"
-. "$JOURNAL_BUNDLE/lib/copy-state.sh"
-. "$JOURNAL_BUNDLE/lib/sweep-copies.sh"
-. "$JOURNAL_BUNDLE/lib/sweep-chats.sh"
 . "$JOURNAL_BUNDLE/lib/signed-request.sh"
-. "$JOURNAL_BUNDLE/lib/left-ends.sh"
 
 main() {
     local folder files left=0
     if [ "$1" = --check ]; then
         claim_check "$2" || return 0
+        load_sweepers
         files=$(ls -d "$2"/*/commands/* 2> /dev/null)
     else
         files=$(ls -d "$2"/commands/* 2> /dev/null)
@@ -49,12 +46,24 @@ main() {
                     remove_left_sign_ins "$2"
                     sweep_chats "$2" "$3"
                     sweep_dated_copies "$2" "$3"
+                    sweep_temporary_folders
+                    report_temporary_size "$2" "$3"
                 fi
             fi
             rmdir "$2/.commands-check"
             return "$left"
             ;;
     esac
+}
+
+# What only a user's machine has to look after; the image of an agent holds none of these files.
+load_sweepers() {
+    . "$JOURNAL_BUNDLE/lib/copy-state.sh"
+    . "$JOURNAL_BUNDLE/lib/sweep-copies.sh"
+    . "$JOURNAL_BUNDLE/lib/left-ends.sh"
+    . "$JOURNAL_BUNDLE/lib/temporary-folder.sh"
+    . "$JOURNAL_BUNDLE/lib/sweep-temporary.sh"
+    . "$JOURNAL_BUNDLE/lib/sweep-chats.sh"
 }
 
 # One terminal looks for all of them, once a minute. A look that broke off long ago holds back no other.

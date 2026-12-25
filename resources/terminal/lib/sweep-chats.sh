@@ -1,6 +1,6 @@
 # Removes the folders of chats that are done, for the check in end-commands.sh: those of subagents that were cleaned up
 # and of chats that were deleted, the sign-ins a run left, and the copies users started a chat in. It uses copy-state.sh,
-# sweep-copies.sh and left-ends.sh.
+# sweep-copies.sh, sweep-temporary.sh and left-ends.sh.
 
 # The minutes a copy a user started a chat in stands without a change before it goes.
 QUIET_COPY_MINUTES=1440
@@ -27,7 +27,7 @@ sweep_chats() {
     done
 }
 
-# Removes the folder once the journal has the end and the output of every process of the chat. One something still runs
+# Removes the folder, with the temporary one, once the journal has the end and the output of every process of the chat. One something still runs
 # in stays until a later look, as does a link; it fails for one that stays: remove_chat <chat folder> <origin>
 remove_chat() {
     local file
@@ -37,6 +37,7 @@ remove_chat() {
     for file in "$1"/processes/*.log.exit; do
         [ ! -f "$file" ] || return 1
     done
+    remove_temporary_folder "$1"
     rm -rf -- "$1"
 }
 

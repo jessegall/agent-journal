@@ -11,7 +11,7 @@ SIZE_MINUTES=1440
 #   read_copy <copy> <branch, or nothing for a copy on no branch of its own>
 read_copy() {
     local output status=0
-    output=$(mktemp) || return 1
+    output=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     COPY_HEAD=$(run_git_in "$1" rev-parse --verify --quiet HEAD) &&
         run_git_in "$1" status --porcelain --no-renames --untracked-files=all -z > "$output" &&
         COPY_COMMITS=$(print_unmerged "$1" "$2") || status=1
@@ -87,7 +87,7 @@ keep_changes() {
     local file index status=0
     [ -n "$COPY_FILES" ] || return 0
     file="$3/$(printf '%s' "$2" | tr / -)-$(printf '%s' "$COPY_HEAD" | cut -c 1-12).patch"
-    mkdir -p "$3" && chmod 700 "$3" && index=$(mktemp -d) || return 1
+    mkdir -p "$3" && chmod 700 "$3" && index=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     {
         printf 'The loose files of %s, on commit %s\n\n' "$2" "$COPY_HEAD"
         GIT_INDEX_FILE="$index/index" run_git_in "$1" read-tree HEAD &&

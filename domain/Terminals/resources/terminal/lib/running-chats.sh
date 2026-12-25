@@ -47,7 +47,7 @@ list_running_chats() {
 # A list of the conversations running here, by when each started; prints the chat folder of the one chosen.
 choose_running_chat() {
     local folder choice=
-    folder=$(mktemp -d) || return 1
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     if write_running_chats "$1" "$folder"; then
         choice=$(run_one_screen "$folder/screen.json" "$folder/values.json" < /dev/tty 2> /dev/tty) || choice=
     fi

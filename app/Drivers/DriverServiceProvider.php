@@ -119,7 +119,7 @@ final class DriverServiceProvider extends ServiceProvider
 
     /**
      * Schedules the end of what commands left in containers and of containers nobody uses, the removal of image builds'
-     * scratch, and the look for newer drivers.
+     * scratch and of agents' temporary files, and the look for newer drivers.
      */
     private static function scheduleCleaning(Schedule $schedule): void
     {
@@ -134,6 +134,11 @@ final class DriverServiceProvider extends ServiceProvider
             ->withoutOverlapping();
 
         $schedule->call(ImageScratchCleaner::class)->hourly()->name('remove-image-scratch');
+
+        $schedule->call(TemporaryVolumeCleaner::class)
+            ->hourly()
+            ->name('remove-temporary-files')
+            ->withoutOverlapping();
 
         $schedule->call(static fn (QueueingDispatcher $jobs) => $jobs->dispatch(new RunDriverUpdate()))
             ->everySixHours()

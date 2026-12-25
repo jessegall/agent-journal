@@ -8,7 +8,8 @@ root=$2
 JOURNAL_BUNDLE="$folder/bundle"
 JOURNAL_SERVER_FOLDER="$folder/server"
 JOURNAL_PROJECT_ROOT="$folder/my project"
-export JOURNAL_BUNDLE JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT
+HOME="$folder/home"
+export JOURNAL_BUNDLE JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT HOME
 chats="$JOURNAL_SERVER_FOLDER/chats"
 
 is_one_file() { [ "$(print_file_id "$1")" = "$(print_file_id "$2")" ]; }
@@ -46,12 +47,28 @@ link_chat() {
     find_session_run "$JOURNAL_PROJECT_ROOT" session-3
 }
 
+# A run that goes on finds the temporary files of the last one; afterwards the folder from before counts again.
+use_temporary_folders() {
+    mkdir -p "$chats/01man2y684293d1728s25ysnqt" "$chats/01man2y684293d1728s25ysnqv"
+    TMPDIR=/before
+    name_temporary_folder "$chats/01man2y684293d1728s25ysnqt" "$chats" ''
+    enter_temporary_folder "$chats/01man2y684293d1728s25ysnqt"
+    printf 'kept\n' > "$TMPDIR/left"
+    [ "$(cat "$TMPDIR.run")" = "$$" ] && echo 'in use'
+    leave_temporary_folder /before
+    printf '%s\n' "$TMPDIR"
+    name_temporary_folder "$chats/01man2y684293d1728s25ysnqv" "$chats" 01man2y684293d1728s25ysnqt
+    enter_temporary_folder "$chats/01man2y684293d1728s25ysnqv"
+    cat "$TMPDIR/left"
+}
+
 main() {
     # The scripts of the drivers read the shared ones from the bundle; those of the project are not needed here.
     prepare_folder
     . "$root/domain/Terminals/resources/terminal/lib/headless.sh"
     . "$root/domain/Terminals/resources/terminal/lib/link-files.sh"
     . "$root/domain/Terminals/resources/terminal/lib/running-chats.sh"
+    . "$root/resources/terminal/lib/temporary-folder.sh"
     . "$root/domain/Terminals/resources/terminal/lib/project-skills.sh"
     print_chats_folder() { printf '%s\n' "$chats"; }
     sed '/^\. /d' "$root/resources/terminal-drivers/claude/lib/drivers/claude.sh" > "$folder/claude.sh"
@@ -59,7 +76,9 @@ main() {
     . "$folder/claude.sh"
     link_subagent
     link_chat
-    share_plugins
+    use_temporary_folders
+    set_claude_folders
+    printf '%s\n' "${CLAUDE_CODE_TMPDIR#"$HOME"/}"
     printf '%s\n' "${CLAUDE_CODE_PLUGIN_CACHE_DIR#"$folder"/}"
     link_project_skills "$JOURNAL_PROJECT_ROOT/.claude/skills" "$chats/run2/skills"
     cat "$chats/run2/skills/tidy/SKILL.md"

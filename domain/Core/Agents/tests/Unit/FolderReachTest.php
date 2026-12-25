@@ -58,6 +58,7 @@ final class FolderReachTest extends EngineTestCase
     public static function allowedLines(): array
     {
         return [
+            'a temporary file of its chat' => ['cat /Users/ada/.local/share/journal/tmp/28s25ysnqt/found.txt'],
             'a search inside the folder' => ['rg -n "foo" app domain'],
             'a full path inside the folder' => ['cat '.self::FOLDER.'/AGENTS.md'],
             'a pattern that looks like a path' => ['rg -n "/hooks/journal/terminal-wake" domain'],

@@ -19,7 +19,7 @@ main() {
         is_lockable_folder "$folder" || exit 1
     fi
     umask 077
-    work=$(mktemp -d) || exit 1
+    work=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || exit 1
     # shellcheck disable=SC2064
     trap "end_locked_commands '$(quote_text "$folder")'; rm -rf -- '$work'" EXIT
     trap 'exit 143' TERM INT

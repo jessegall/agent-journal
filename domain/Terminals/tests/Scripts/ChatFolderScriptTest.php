@@ -11,8 +11,8 @@ use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 
 /**
- * What a new run finds in the folder of its chat: the session it goes on in, the skills of the project and no sign-in once
- * it ended.
+ * What a new run finds in the folder of its chat: the session it goes on in, its temporary files, the skills of the project
+ * and no sign-in once it ended.
  */
 #[ScriptTest('domain/Terminals/resources/terminal/lib/link-files.sh')]
 final class ChatFolderScriptTest extends EngineTestCase
@@ -34,6 +34,10 @@ final class ChatFolderScriptTest extends EngineTestCase
                 'session-3',
                 'run4',
                 'run4',
+                'in use',
+                '/before',
+                'kept',
+                '.local/share/journal/tmp/28s25ysnqt',
                 'server/claude-plugins',
                 'Tidy up',
                 'Of the project',

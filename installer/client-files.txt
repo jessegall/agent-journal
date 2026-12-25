@@ -77,7 +77,9 @@ lib/staying/codex.txt	resources/terminal-drivers/codex/lib/staying/codex.txt
 lib/sweep-chats.sh	resources/terminal/lib/sweep-chats.sh
 lib/sweep-containers.sh	resources/terminal/lib/sweep-containers.sh
 lib/sweep-copies.sh	resources/terminal/lib/sweep-copies.sh
+lib/sweep-temporary.sh	resources/terminal/lib/sweep-temporary.sh
 lib/switch-key.sh	domain/Terminals/resources/terminal/lib/switch-key.sh
+lib/temporary-folder.sh	resources/terminal/lib/temporary-folder.sh
 lib/terminal-display.sh	domain/Terminals/resources/terminal/lib/terminal-display.sh
 lib/texts.sh	resources/terminal/lib/texts.sh
 lib/transfer-files.sh	domain/Projects/resources/terminal/lib/transfer-files.sh

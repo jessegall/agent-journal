@@ -10,11 +10,8 @@ use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\CleanUp\Contracts;
 use App\Engine\Drivers\Contracts\DriverLauncher;
-use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Sessions\Commands\ForgetAgentSessions\ForgetAgentSessionsCommand;
 use App\Engine\Sessions\Models\AgentSession;
-use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Sessions\TurnLock;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Override;
@@ -30,8 +27,7 @@ final readonly class AgentFileStore implements Contracts\AgentFileStore
         private LoginFileWriter $logins,
         private AccountProviderRegistry $providers,
         private DriverLauncher $launcher,
-        private PresenceReader $presences,
-        private TurnLock $lock,
+        private IdleAgentWork $idleAgents,
         private CommandBus $commands,
         #[Config('journal.accounts.driver_stdio_root')]
         private string $sharedRoot,
@@ -52,31 +48,11 @@ final readonly class AgentFileStore implements Contracts\AgentFileStore
 
     /**
      * {@inheritDoc}
-     *
-     * The lock of its turn is held meanwhile, so no new one can start in between.
      */
     #[Override]
     public function removeUnused(string $actorId): void
     {
-        if (! $this->lock->hasTaken($actorId)) {
-            return;
-        }
-
-        try {
-            if (! $this->isWorking($actorId)) {
-                $this->remove($actorId);
-            }
-        } finally {
-            $this->lock->release($actorId);
-        }
-    }
-
-    /**
-     * Whether the agent is online or has a run open.
-     */
-    private function isWorking(string $actorId): bool
-    {
-        return $this->presences->isOnline($actorId) || DriverRun::query()->openOfActor($actorId)->exists();
+        $this->idleAgents->run($actorId, fn () => $this->remove($actorId));
     }
 
     /**
