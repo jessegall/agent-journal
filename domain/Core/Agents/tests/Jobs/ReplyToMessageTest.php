@@ -82,9 +82,9 @@ final class ReplyToMessageTest extends AgentContainerTestCase
 
         Queue::fake();
 
-        $question = $this->asActor($this->agent, static fn () => $inboxes->send($sharedId, 'Which fruit?'));
+        $question = $this->asActor($this->agent, static fn () => $this->domain(InboxesApi::class)->send($sharedId, 'Which fruit?'));
         $questionId = new Some($question->id);
-        $reply = $this->asActor($other, static fn () => $inboxes->send($sharedId, 'An apple.', $questionId));
+        $reply = $this->asActor($other, static fn () => $this->domain(InboxesApi::class)->send($sharedId, 'An apple.', $questionId));
         $job = Queue::pushed(ReplyToMessage::class)->last();
 
         Queue::swap($queue);
@@ -231,7 +231,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
 
         Queue::fake();
 
-        $this->asActor($other, static fn () => $inboxes->send($sharedId, 'Which fruit?'));
+        $this->asActor($other, static fn () => $this->domain(InboxesApi::class)->send($sharedId, 'Which fruit?'));
 
         $this->app->call([Queue::pushed(ReplyToMessage::class)->last(), 'handle']);
 
