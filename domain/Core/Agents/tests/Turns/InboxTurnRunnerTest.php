@@ -27,6 +27,7 @@ use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Facades\Queue;
+use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -142,7 +143,7 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $settings = $runner->settingsOf($agent->actorId(), $inboxId);
 
         foreach ($shownAtStop as $words) {
-            $this->app->instance(DockerService::class, $this->createStub(DockerService::class));
+            $this->app->instance(DockerService::class, new SeenDocker());
 
             $this->app->make(RunTextLog::class)->add($origin, RunTextPieceData::new('text', 0, $words));
 
