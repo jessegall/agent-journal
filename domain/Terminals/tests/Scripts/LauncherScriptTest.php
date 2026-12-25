@@ -240,14 +240,13 @@ final class LauncherScriptTest extends EngineTestCase
         ], array_slice($arguments, -5));
     }
 
-    #[DataProvider('driverNames')]
-    public function test_an_agent_kept_from_the_web_starts_without_the_web_tools_of_its_driver(string $driver): void
+    public function test_claude_kept_from_the_web_starts_without_its_web_tools(): void
     {
-        $webFlag = $this->app->make(AccountProviderRegistry::class)->of($driver)->withoutWebFlag();
+        $webFlag = $this->app->make(AccountProviderRegistry::class)->of('claude')->withoutWebFlag();
 
-        $kept = $this->argumentsOf($driver, '', $webFlag);
+        $kept = $this->argumentsOf('claude', '', $webFlag);
         $keptHome = $this->docker->home;
-        $free = $this->argumentsOf($driver, '');
+        $free = $this->argumentsOf('claude', '');
 
         $this->assertCount(1, array_keys($kept, $webFlag, true));
 
@@ -255,6 +254,27 @@ final class LauncherScriptTest extends EngineTestCase
             str_replace($this->docker->home, $keptHome, $free),
             array_values(array_diff($kept, [$webFlag])),
         );
+    }
+
+    public function test_codex_reads_the_effort_and_whether_it_may_search_the_web_from_the_settings_of_its_chat(): void
+    {
+        $webFlag = $this->app->make(AccountProviderRegistry::class)->of('codex')->withoutWebFlag();
+
+        $kept = $this->argumentsOf('codex', '', $webFlag);
+        $keptSettings = file_get_contents("{$this->docker->home}/config/config.toml");
+
+        $this->argumentsOf('codex', '');
+
+        $freeSettings = (string) file_get_contents("{$this->docker->home}/config/config.toml");
+
+        $this->assertSame([], preg_grep('/^(-c|--config)(=|$)/', $kept));
+
+        $this->assertSame(
+            "model_reasoning_effort = \"high\"\nsandbox_mode = \"workspace-write\"\n[features]\nhooks = true\n",
+            $freeSettings,
+        );
+
+        $this->assertSame(str_replace('[features]', "web_search = \"disabled\"\n[features]", $freeSettings), $keptSettings);
     }
 
     #[DataProvider('drivers')]

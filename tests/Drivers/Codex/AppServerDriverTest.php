@@ -7,7 +7,6 @@ namespace Tests\Drivers\Codex;
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\AppServerRequest;
 use App\Drivers\Codex\Effort;
-use App\Drivers\Codex\HookProtocol;
 use App\Drivers\Codex\Model;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\ContextUsage;
@@ -228,7 +227,7 @@ final class AppServerDriverTest extends EngineTestCase
             PromptDelivery::unfollowed(),
         );
 
-        $this->assertSame(['app-server', '--stdio', ...HookProtocol::REASONING_SUMMARY_ARGUMENTS], $launcher->starts[1]->arguments);
+        $this->assertSame(['app-server', '--stdio'], $launcher->starts[1]->arguments);
         $this->assertSame(['apple', 'apple'], $events->texts);
     }
 
@@ -362,24 +361,7 @@ final class AppServerDriverTest extends EngineTestCase
         return RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/codex-app-server.jsonl'));
     }
 
-    public function test_an_agent_whose_folder_is_on_another_machine_gets_no_shell(): void
-    {
-        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused', hasDriverTools: false);
-
-        $arguments = HookProtocol::toolArguments($start);
-
-        $this->assertContains('features.shell_tool=false', $arguments);
-        $this->assertContains('features.unified_exec=false', $arguments);
-    }
-
-    public function test_an_agent_kept_from_the_web_starts_without_the_search_of_codex(): void
-    {
-        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused', hasWebTools: false);
-
-        $this->assertSame(['--config', 'web_search="disabled"'], HookProtocol::webArguments($start));
-    }
-
-    public function test_an_effort_is_passed_to_the_app_server_as_its_reasoning_effort(): void
+    public function test_the_thread_opens_with_the_effort_and_another_effort_starts_the_driver_anew(): void
     {
         $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/codex-app-server-effort.jsonl'));
 
@@ -395,7 +377,10 @@ final class AppServerDriverTest extends EngineTestCase
 
         new AppServerDriver($launcher)->start($start, new EventRecorder());
 
-        $this->assertContains('model_reasoning_effort="high"', $launcher->starts[0]->arguments);
+        $lasting = $launcher->starts[0]->lastingArguments->get();
+
+        $this->assertSame('high', AppServerRequest::startThread($start)['params']['config']['model_reasoning_effort']);
+        $this->assertStringContainsString('model_reasoning_effort = "high"', implode(' ', $lasting));
     }
 
     public function test_its_agent_moves_to_the_journals_own_driver_of_any_account(): void
@@ -436,7 +421,10 @@ final class AppServerDriverTest extends EngineTestCase
         );
 
         $this->assertGreaterThan(100_000, $window);
-        $this->assertStringNotContainsString('compact', implode(' ', $launcher->starts[0]->arguments));
-        $this->assertSame(['--config', 'model_auto_compact_token_limit=120000'], HookProtocol::compactionArguments($sized));
+        $this->assertStringNotContainsString('compact', implode(' ', $launcher->starts[0]->lastingArguments->get()));
+
+        $settings = AppServerRequest::resumeThread(self::THREAD, $sized)['params']['config'];
+
+        $this->assertSame(120_000, $settings['model_auto_compact_token_limit']);
     }
 }

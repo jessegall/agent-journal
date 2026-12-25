@@ -39,19 +39,6 @@ final readonly class DisposableDriver implements Contracts\DisposableDriver
     ];
 
     /**
-     * The texts Codex adds to a prompt by itself, each left out.
-     */
-    private const array SETTINGS = [
-        'web_search="disabled"',
-        'skills.include_instructions=false',
-        'include_permissions_instructions=false',
-        'include_environment_context=false',
-        'include_apps_instructions=false',
-        'project_doc_max_bytes=0',
-        'approval_policy="never"',
-    ];
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -73,14 +60,17 @@ final readonly class DisposableDriver implements Contracts\DisposableDriver
      * {@inheritDoc}
      */
     #[Override]
+    public function settingsFiles(DriverEffort $effort): array
+    {
+        return ['config.toml' => RunSettings::ofReply($effort)->toToml()];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function command(DriverModel $model, DriverEffort $effort, string $instruction, string $schema): array
     {
-        $settings = [
-            ...self::SETTINGS,
-            'model_reasoning_effort="'.$effort->key().'"',
-            'model_instructions_file="'.Mount::PROMPT_FOLDER.'/instruction.md"',
-        ];
-
         return [
             'codex',
             'exec',
@@ -92,7 +82,6 @@ final readonly class DisposableDriver implements Contracts\DisposableDriver
             '--ignore-user-config',
             '--skip-git-repo-check',
             ...self::repeated('--disable', self::DISABLED),
-            ...self::repeated('-c', $settings),
             '--output-schema',
             Mount::PROMPT_FOLDER.'/schema.json',
             '--json',

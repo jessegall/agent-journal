@@ -117,7 +117,6 @@ final class DisposableAgentTest extends AgentContainerTestCase
 
         $this->assertStringContainsString($reply->name, $this->recorded('codex-disposable.jsonl'));
         $this->assertSame('gpt-6.1-terra', $this->valueAfter('--model', $start));
-        $this->assertContains('model_reasoning_effort="high"', $start->command);
         $this->assertContains('shell_tool', $start->command);
     }
 

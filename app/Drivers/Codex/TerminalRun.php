@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Drivers\Codex;
 
 use App\Drivers\InteractiveRun;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Override;
 
 /**
@@ -30,16 +32,22 @@ final class TerminalRun extends InteractiveRun
         $options = [
             '--model',
             $this->start->model->key(),
-            ...HookProtocol::effortArguments($this->start),
-            ...HookProtocol::instructionArguments($this->start),
-            ...HookProtocol::webArguments($this->start),
             ...self::OPTIONS,
         ];
 
         if ($this->sessionId->isEmpty()) {
-            return [...$options, $prompt];
+            return [...RunSettings::PROFILE_ARGUMENTS, ...$options, $prompt];
         }
 
-        return ['resume', ...$options, $this->sessionId(), $prompt];
+        return [...RunSettings::PROFILE_ARGUMENTS, 'resume', ...$options, $this->sessionId(), $prompt];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function settings(): Option
+    {
+        return new Some(RunSettings::ofStart($this->start)->toToml());
     }
 }

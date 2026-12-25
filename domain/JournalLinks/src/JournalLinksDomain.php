@@ -8,7 +8,6 @@ use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
-use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -48,7 +47,6 @@ use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\States\JournalLinksRootState;
 use Domain\JournalLinks\States\OutsiderTurnState;
 use Domain\JournalLinks\Support\InviteLifetime;
-use Domain\JournalLinks\Support\JournalName;
 use Domain\JournalLinks\Support\LinkedMessageListener;
 use Domain\JournalLinks\Support\RemoteActorReader;
 use Domain\JournalLinks\Tunnels\Ngrok;
@@ -158,14 +156,6 @@ final readonly class JournalLinksDomain implements Domain
                 __('journal-links.settings.invite_hours.description'),
                 InviteLifetime::DEFAULT_HOURS,
                 __('journal-links.settings.invite_hours.unit'),
-            ),
-            SettingDeclaration::text(
-                JournalName::SETTING,
-                __('journal-links.settings.name.label'),
-                __('journal-links.settings.name.description'),
-                SettingGroup::Domain,
-                '',
-                '',
             ),
         ];
     }

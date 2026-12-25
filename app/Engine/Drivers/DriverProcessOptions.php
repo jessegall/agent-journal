@@ -40,6 +40,13 @@ final readonly class DriverProcessOptions
     public Option $lastingArguments;
 
     /**
+     * The text of the settings the driver reads from a file of its run; none for one that takes them all as arguments.
+     *
+     * @var Option<string>
+     */
+    public Option $settings;
+
+    /**
      * @param  string  $actorId
      * @param  string  $driver
      * @param  list<string>  $arguments
@@ -60,6 +67,7 @@ final readonly class DriverProcessOptions
         $this->instructionsFolder = None::create();
         $this->driverImage = None::create();
         $this->lastingArguments = None::create();
+        $this->settings = None::create();
     }
 
     /**
@@ -89,6 +97,17 @@ final readonly class DriverProcessOptions
     public function stayingOpen(array $arguments): self
     {
         return clone ($this, ['lastingArguments' => new Some($arguments)]);
+    }
+
+    /**
+     * The same start with the settings for the file of its run.
+     *
+     * @param  Option<string>  $settings
+     * @return self
+     */
+    public function withSettings(Option $settings): self
+    {
+        return clone ($this, ['settings' => $settings]);
     }
 
     /**

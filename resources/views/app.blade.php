@@ -12,7 +12,7 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.ts'])
         <x-inertia::head>
-            <title>{{ config('app.name', 'Laravel') }}</title>
+            <title>{{ app(\App\Engine\Settings\InstallationName::class)->value() }}</title>
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">

@@ -83,7 +83,7 @@
                     {
                         "type": "command",
                         "command": "journal-hook codex SessionEnd",
-                        "timeout": 600
+                        "timeout": 3
                     }
                 ]
             }
