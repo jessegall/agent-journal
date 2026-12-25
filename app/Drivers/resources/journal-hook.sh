@@ -305,26 +305,56 @@ read_branch() {
 # How far the agent's own copy lies behind the branch it was made from, at the start of a turn: the commits it misses, and
 # the files both sides changed since. Only a copy the journal made names that branch.
 add_lag() {
-    local folder=$HOOK_FOLDER base commits both
+    local folder=$HOOK_FOLDER base commits both=''
     [ "$HOOK_MOMENT" = UserPromptSubmit ] && [ -z "$HOOK_AGENT" ] || return 0
     [ -n "$folder" ] && command -v git > /dev/null 2>&1 || return 0
     base=$(git_in "$folder" config --get "branch.$(git_in "$folder" symbolic-ref --quiet --short HEAD).journalBase") ||
         return 0
     commits=$(git_in "$folder" rev-list --count "HEAD..$base") || return 0
-    { git_in "$folder" diff --name-only "$base...HEAD" && git_in "$folder" diff --name-only HEAD; } |
-        sort -u > "$1.changed" || return 0
-    both=$(git_in "$folder" diff --name-only "HEAD...$base" | sort -u | comm -12 "$1.changed" - | head -n "$LAG_FILES")
+    if [ "$commits" -gt 0 ]; then
+        { git_in "$folder" diff --name-only "$base...HEAD" && print_loose_files "$folder" "$1.git"; } |
+            sort -u > "$1.changed" || return 0
+        both=$(git_in "$folder" diff --name-only "HEAD...$base" | sort -u | comm -12 "$1.changed" - |
+            head -n "$LAG_FILES")
+    fi
     jq -n --arg base "$base" --arg commit "$(git_in "$folder" rev-parse --short "$base")" --argjson commits "$commits" \
         --arg files "$both" '{journal_lag: {
             base: $base, commit: $commit, commits: $commits, files: ($files | split("\n") | map(select(. != "")))
         }}' > "$1.with-lag" || rm -f "$1.with-lag"
 }
 
-# Runs Git in a folder that may belong to another user, such as in a container, without what it says on an error.
+# The files on disk that differ from the last commit. Another agent may have written the Git settings of the folder, and a
+# filter or a watcher in them is a program that would start here, beside the token of this agent. So Git compares with
+# settings of its own, in a folder of its own: print_loose_files <folder> <folder of its own>
+print_loose_files() {
+    local entry common head
+    entry=$(git_in "$1" rev-parse --absolute-git-dir) && [ -f "$entry/index" ] || return 0
+    common=$(git_in "$1" rev-parse --path-format=absolute --git-common-dir) || return 0
+    head=$(git_in "$1" rev-parse --verify HEAD) || return 0
+    if mkdir -p "$2/objects/info" "$2/refs" && cp "$entry/index" "$2/index"; then
+        printf 'ref: refs/heads/none\n' > "$2/HEAD"
+        printf '%s\n' "$common/objects" > "$2/objects/info/alternates"
+        print_file_settings "$1" > "$2/config"
+        git -c core.quotePath=false --git-dir="$2" --work-tree="$1" diff --name-only --ignore-submodules=all "$head" \
+            2> /dev/null || :
+    fi
+    rm -rf "$2"
+}
+
+# The settings of a folder that say how its files stand on disk, and nothing that names a program.
+print_file_settings() {
+    printf '[core]\n\trepositoryFormatVersion = 1\n[extensions]\n\tobjectFormat = %s\n[core]\n' \
+        "$(git_in "$1" rev-parse --show-object-format)"
+    git_in "$1" config --get-regexp '^core\.(filemode|symlinks|ignorecase|precomposeunicode|autocrlf|eol)$' |
+        sed -nE 's/^core\.([a-z]+) (true|false|input|lf|crlf|native)$/\1 = \2/p'
+}
+
+# Runs Git in a folder that may belong to another user, such as in a container, without what it says on an error. Never
+# for what looks at the files on disk: that is print_loose_files.
 git_in() {
     local folder=$1
     shift
-    git -c safe.directory='*' -c core.quotePath=false -C "$folder" "$@" 2> /dev/null
+    git -c safe.directory='*' -c core.quotePath=false -c core.fsmonitor=false -C "$folder" "$@" 2> /dev/null
 }
 
 # Send manifests from the working folder or Git root at session start. Leave out oversized files.
