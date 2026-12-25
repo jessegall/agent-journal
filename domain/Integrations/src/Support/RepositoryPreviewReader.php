@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use Domain\Integrations\Data\RepositoryBranchData;
 use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Dto\KeyPermit;
+use Domain\Integrations\Enums\RepositoryRights;
 
 /**
  * Reads what a repository holds now with the token an account keeps sealed.
@@ -40,11 +41,11 @@ final readonly class RepositoryPreviewReader
     }
 
     /**
-     * Whether the account of the permit may write to the repository; none when GitHub does not show it to that account.
+     * What the account of the permit may do with the repository; none when GitHub does not show it to that account.
      *
      * @param  KeyPermit  $permit
      * @param  string  $repository
-     * @return Option<bool>
+     * @return Option<RepositoryRights>
      */
     public function rightsOf(KeyPermit $permit, string $repository): Option
     {

@@ -15,7 +15,9 @@ use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\RequestedRepositoryData;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\ChatAccountAccess;
+use Domain\Integrations\Enums\RepositoryRights;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Support\ChatAccess;
 use Domain\Integrations\Support\ChatAccountReader;
 use Domain\Integrations\Support\RepositoryPreviewReader;
@@ -58,8 +60,8 @@ final class RequestRefusedRepository implements Job, ShouldQueue
         foreach (RepositoryAddress::on(IntegrationManifestData::GIT_HOST, $this->repository) as $address) {
             foreach ($this->inboxIds as $inboxId) {
                 foreach ($this->closedAccounts($chatAccounts, $inboxId, $address) as $account) {
-                    foreach ($this->rightsOf($account, $access, $previews) as $canWrite) {
-                        $repository = RequestedRepositoryData::waiting($address, $canWrite);
+                    foreach ($this->rightsOf($account, $access, $previews) as $rights) {
+                        $repository = RequestedRepositoryData::waiting($address, $rights->is(RepositoryRights::Write));
                         $command = new CreateRepositoryRequestCommand($account->id, $inboxId, $repository);
 
                         $current->actingAs($this->agentId, static fn (): mixed => $commands->dispatch($command));
@@ -70,7 +72,8 @@ final class RequestRefusedRepository implements Job, ShouldQueue
     }
 
     /**
-     * The accounts of GitHub that are on in the chat for chosen repositories, and not for this one.
+     * The accounts of GitHub that are on in the chat for chosen repositories and not for this one, and whose user got no
+     * request for it there yet.
      *
      * @param  ChatAccountReader  $chatAccounts
      * @param  string  $inboxId
@@ -87,18 +90,19 @@ final class RequestRefusedRepository implements Job, ShouldQueue
             ->get()
             ->filter(static fn (IntegrationAccount $account): bool => $account->canClone()
                 && $chatAccounts->accessIn($inboxId, $account)->is(ChatAccountAccess::Chosen)
-                && ! $chatAccounts->opensIn([$inboxId], $account, $address))
+                && ! $chatAccounts->opensIn([$inboxId], $account, $address)
+                && ! RepositoryRequest::wasMade($account, $inboxId, $address))
             ->values()
             ->all();
     }
 
     /**
-     * Whether the account may write to the repository; none when it does not reach it, or GitHub does not answer.
+     * What the account may do with the repository; none when it does not reach it, or GitHub does not answer.
      *
      * @param  IntegrationAccount  $account
      * @param  ChatAccess  $access
      * @param  RepositoryPreviewReader  $previews
-     * @return Option<bool>
+     * @return Option<RepositoryRights>
      */
     private function rightsOf(
         IntegrationAccount $account,
@@ -106,7 +110,7 @@ final class RequestRefusedRepository implements Job, ShouldQueue
         RepositoryPreviewReader $previews,
     ): Option {
         try {
-            return $previews->rightsOf($access->permitToAsk($account), $this->repository);
+            return $previews->rightsOf($access->permitToCheck($account), $this->repository);
         } catch (DomainRefusal) {
             return new None();
         }

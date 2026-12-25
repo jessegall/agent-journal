@@ -60,7 +60,7 @@ const showsNotLimited = ref(false);
             <template v-else>
                 <div class="flex flex-1 flex-col gap-4 p-4">
                     <ul class="m-0 list-none divide-y divide-line rounded-card border border-border p-0">
-                        <template v-if="integrations.isOnComputer">
+                        <template v-if="integrations.isOnMachine">
                             <li class="flex items-center gap-3 px-3 py-2.5" data-own-computer>
                                 <span
                                     class="grid size-8 flex-none place-items-center rounded-control bg-bg-2 text-text-2"

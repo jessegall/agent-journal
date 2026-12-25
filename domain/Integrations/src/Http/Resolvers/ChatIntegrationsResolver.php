@@ -18,7 +18,7 @@ use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Integrations\Data\ChatIntegrationsData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
-use Domain\Integrations\Http\Support\ChatAccountRowReader;
+use Domain\Integrations\Http\Support\ChatAccountLineReader;
 use Domain\Integrations\Http\Support\ChatRepositoryLineReader;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryRequest;
@@ -37,7 +37,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
         private CurrentActor $current,
         private AgentsApi $agents,
         private InboxesApi $inboxes,
-        private ChatAccountRowReader $rows,
+        private ChatAccountLineReader $accounts,
         private ChatRepositoryLineReader $lines,
     ) {}
 
@@ -49,7 +49,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
     {
         $chatId = $this->request->recordId();
         $viewer = $this->current->actor();
-        $accounts = $this->rows->accountsIn($chatId, $viewer);
+        $accounts = $this->accounts->accountsIn($chatId, $viewer);
 
         $github = array_filter($accounts, static fn (IntegrationAccount $account): bool => $account->isOfGithub());
         $whole = $this->withAccess($github, $chatId, ChatAccountAccess::All);
@@ -64,12 +64,12 @@ final readonly class ChatIntegrationsResolver implements PageResolver
         $lines = [...$lines, ...$listed];
 
         return new ChatIntegrationsData(
-            accounts: array_map($this->rows->rowOf(?, $chatId, $viewer), $accounts),
+            accounts: array_map($this->accounts->accountLineOf(?, $chatId, $viewer), $accounts),
             hasRepositories: $github !== [] || $lines !== [],
             repositories: $lines,
             emptyNote: $this->lines->keptNote($chatId),
             canAdd: array_any($limited, static fn (IntegrationAccount $account): bool => $account->isOwnedBy($viewer)),
-            isOnComputer: $this->isOnComputer($chatId),
+            isOnMachine: $this->isOnMachine($chatId),
             manageHref: route('integrations.index'),
         );
     }
@@ -84,7 +84,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
      */
     private function withAccess(array $accounts, string $chatId, ChatAccountAccess $access): array
     {
-        return array_values(array_filter($accounts, fn (IntegrationAccount $account): bool => $this->rows
+        return array_values(array_filter($accounts, fn (IntegrationAccount $account): bool => $this->accounts
             ->accessOf($account, $chatId)
             ->is($access)));
     }
@@ -97,7 +97,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
     {
         $viewerId = $this->current->actor()->actorId();
 
-        return $this->isAsked($viewerId)
+        return $this->hasRequestFor($viewerId)
             || $this->request->record()->ownerActorId->select($viewerId)->isDefined()
             && IntegrationAccount::query()
                 ->forOwners([$viewerId])
@@ -108,7 +108,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
     /**
      * Whether the user is asked to allow a repository in the chat.
      */
-    private function isAsked(string $userId): bool
+    private function hasRequestFor(string $userId): bool
     {
         return RepositoryRequest::query()
             ->forChat($this->request->recordId())
@@ -120,7 +120,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
     /**
      * Whether an agent of the chat works in a terminal on the computer of its user.
      */
-    private function isOnComputer(string $chatId): bool
+    private function isOnMachine(string $chatId): bool
     {
         $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($chatId), new ActorIds());
 

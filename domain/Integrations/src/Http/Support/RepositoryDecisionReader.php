@@ -103,8 +103,8 @@ final readonly class RepositoryDecisionReader
     private static function answersOf(RepositoryRequest $request, string $repository, string $ending): array
     {
         $answers = $request->is_for_others
-            ? [RepositoryAnswer::Denied, RepositoryAnswer::EveryChat, RepositoryAnswer::ThisChat]
-            : [RepositoryAnswer::Denied, RepositoryAnswer::ThisChat];
+            ? [RepositoryAnswer::Denied, RepositoryAnswer::EveryChat, RepositoryAnswer::OneChat]
+            : [RepositoryAnswer::Denied, RepositoryAnswer::OneChat];
 
         $words = $request->is_for_others ? 'answer_for_others' : 'answer';
 

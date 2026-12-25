@@ -33,7 +33,7 @@ use Domain\Integrations\Support\ChatAccountReader;
  * Reads the accounts of a chat as rows: each of the viewer with what they can set, and those of others that are on.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class ChatAccountRowReader
+final readonly class ChatAccountLineReader
 {
     public function __construct(
         private InboxesApi $inboxes,
@@ -77,7 +77,7 @@ final readonly class ChatAccountRowReader
     /**
      * The account as a row for the viewer.
      */
-    public function rowOf(IntegrationAccount $account, string $chatId, Actor $viewer): ChatIntegrationData
+    public function accountLineOf(IntegrationAccount $account, string $chatId, Actor $viewer): ChatIntegrationData
     {
         $access = $this->accessOf($account, $chatId);
         $isViewers = $account->isOwnedBy($viewer);

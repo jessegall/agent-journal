@@ -546,7 +546,7 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Tells who shows the account that what it is in a chat changed.
+     * Notifies every page that shows the account that what it is in a chat changed.
      */
     public function noteChatChange(): void
     {

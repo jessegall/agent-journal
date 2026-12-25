@@ -60,7 +60,7 @@ final readonly class AnswerRepositoryRequestHandler extends CommandHandler
         RepositoryAddress $address,
         RepositoryAnswer $answer,
     ): void {
-        if ($answer->isNotOneOf(RepositoryAnswer::ThisChat, RepositoryAnswer::EveryChat)) {
+        if ($answer->isNotOneOf(RepositoryAnswer::OneChat, RepositoryAnswer::EveryChat)) {
             return;
         }
 

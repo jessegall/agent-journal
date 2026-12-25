@@ -208,7 +208,7 @@ final readonly class AccountServiceSource implements ServiceSource
      * @param  Option<DescribedService>  $service
      * @return Option<PageActionData>
      */
-    private static function actionOn(ServiceState $state, string $href, string $chatId, Option $service): Option
+    private static function actionOn(ServiceState $state, string $href, string $chatId, Option $service = new None()): Option
     {
         if ($state->is(ServiceState::SignInNeeded)) {
             return new Some(PageActionData::visit(__('integrations.automation.sign_in'), $href));

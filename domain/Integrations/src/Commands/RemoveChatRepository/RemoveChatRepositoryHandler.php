@@ -17,7 +17,7 @@ final readonly class RemoveChatRepositoryHandler extends CommandHandler
      */
     public function handle(ChatRepository $repository, Actor $actor): ChatRepository
     {
-        $repository->takeOff($actor);
+        $repository->remove($actor);
 
         return $repository;
     }

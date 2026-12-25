@@ -66,7 +66,7 @@ function draw(values: Partial<ChatIntegrationsData>, picker?: ChatRepositoryPick
         repositories: [lineOf("shop"), lineOf("tools")],
         emptyNote: "",
         canAdd: true,
-        isOnComputer: false,
+        isOnMachine: false,
         manageHref: "/integrations",
         ...values,
     };

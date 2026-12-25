@@ -9,6 +9,7 @@ use App\Engine\Actors\UserActorType;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -123,7 +124,7 @@ final class RepositoryRequest extends RootModel
      * @param  Option<RepositoryAddress>  $only
      * @return list<RepositoryAddress>
      */
-    public function answer(RepositoryAnswer $answer, Option $only): array
+    public function answer(RepositoryAnswer $answer, Option $only = new None()): array
     {
         $addresses = [];
         $repositories = [];
@@ -174,6 +175,14 @@ final class RepositoryRequest extends RootModel
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the user of the account got a request for the repository in the chat before, whatever the answer was.
+     */
+    public static function wasMade(IntegrationAccount $account, string $inboxId, RepositoryAddress $address): bool
+    {
+        return self::query()->forAccount($account->id)->forChat($inboxId)->get()->contains->includes($address);
+    }
+
+    /**
      * Whether a repository in it still waits for an answer.
      */
     public function isWaiting(): bool
@@ -208,7 +217,7 @@ final class RepositoryRequest extends RootModel
     }
 
     /**
-     * What was said to the repository at the address; that it waits when it is not in it.
+     * The answer for the repository at the address; that it waits when it is not in it.
      */
     public function answerTo(RepositoryAddress $address): RepositoryAnswer
     {
@@ -240,7 +249,7 @@ final class RepositoryRequest extends RootModel
     public function answerText(): string
     {
         $allowed = [
-            ...$this->repositoriesWith(RepositoryAnswer::ThisChat),
+            ...$this->repositoriesWith(RepositoryAnswer::OneChat),
             ...$this->repositoriesWith(RepositoryAnswer::EveryChat),
         ];
 

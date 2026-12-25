@@ -156,7 +156,7 @@ final readonly class ChatAccess
      * The permit to see whether an account reaches a repository an agent was refused, before its user is asked to allow
      * it. The agent gets nothing of what GitHub answers.
      */
-    public function permitToAsk(IntegrationAccount $account): KeyPermit
+    public function permitToCheck(IntegrationAccount $account): KeyPermit
     {
         return KeyPermit::of($account);
     }

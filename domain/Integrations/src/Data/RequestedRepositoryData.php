@@ -10,7 +10,7 @@ use Domain\Integrations\Enums\RepositoryAnswer;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 
 /**
- * One repository somebody wants to reach with an account, and what the user of that account said.
+ * One repository somebody wants to reach with an account, and the answer of the user of that account.
  */
 final class RequestedRepositoryData extends JournalData
 {

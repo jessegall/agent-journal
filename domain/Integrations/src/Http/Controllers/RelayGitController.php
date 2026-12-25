@@ -62,7 +62,7 @@ final readonly class RelayGitController
         $response = $this->relay->relay($request, $service);
 
         if (self::isRefusal($response)) {
-            $this->askFor($accounts, $request);
+            $this->requestAccess($accounts, $request);
 
             return self::refusalOf($accounts, $request, $service);
         }
@@ -137,7 +137,7 @@ final readonly class RelayGitController
     /**
      * Has the users of the chats that do not open the repository asked to allow it.
      */
-    private function askFor(GitAccountChoice $accounts, RelayGitRequest $request): void
+    private function requestAccess(GitAccountChoice $accounts, RelayGitRequest $request): void
     {
         if ($accounts->closedInboxIds === []) {
             return;

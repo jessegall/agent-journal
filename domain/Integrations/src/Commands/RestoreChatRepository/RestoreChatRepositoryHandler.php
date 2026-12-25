@@ -16,7 +16,7 @@ final readonly class RestoreChatRepositoryHandler extends CommandHandler
      */
     public function handle(ChatRepository $repository): ChatRepository
     {
-        $repository->putBack();
+        $repository->restore();
 
         return $repository;
     }

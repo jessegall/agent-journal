@@ -23,7 +23,7 @@ use Domain\Integrations\Data\RepositoryOptionData;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Http\Requests\ChatIntegrationsRequest;
-use Domain\Integrations\Http\Support\ChatAccountRowReader;
+use Domain\Integrations\Http\Support\ChatAccountLineReader;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ProjectGithubAccount;
@@ -47,7 +47,7 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
     public function __construct(
         private ChatIntegrationsRequest $request,
         private CurrentActor $current,
-        private ChatAccountRowReader $rows,
+        private ChatAccountLineReader $accounts,
         private ChatRepositoryPolicy $policy,
         private UserAccess $access,
         private GithubRepositoryReader $repositories,
@@ -255,10 +255,10 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
         $viewer = $this->current->actor();
 
         return array_values(array_filter(
-            $this->rows->accountsIn($chatId, $viewer),
+            $this->accounts->accountsIn($chatId, $viewer),
             fn (IntegrationAccount $account): bool => $account->isOwnedBy($viewer)
                 && $account->canClone()
-                && $this->rows->accessOf($account, $chatId)->is(ChatAccountAccess::Chosen),
+                && $this->accounts->accessOf($account, $chatId)->is(ChatAccountAccess::Chosen),
         ));
     }
 

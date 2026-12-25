@@ -1321,6 +1321,25 @@ readonly body: undefined,
 };
 export type HoldStatus = 'open' | 'held' | 'without_redis';
 export type HookDecision = 'allow' | 'deny' | 'neutral' | 'stop';
+export type HookGap = {
+readonly milliseconds: number,
+readonly isBeside: boolean,
+readonly isShorterThanWork: boolean,
+};
+export type HookTiming = {
+readonly actorId: string,
+readonly driver: string,
+readonly hookType: string,
+readonly toolType: string,
+readonly isRefused: boolean,
+readonly isSpoken: boolean,
+readonly cameAt: number,
+readonly repliedAt: number,
+readonly walkedMs: number,
+readonly recordedMs: number,
+readonly afterMs: number,
+readonly lineMs: number | null,
+};
 export type HookToolUse = {
 readonly toolUseId: string | null,
 readonly input: string,

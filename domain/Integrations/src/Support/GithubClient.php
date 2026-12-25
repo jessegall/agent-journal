@@ -7,10 +7,12 @@ namespace Domain\Integrations\Support;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\RepositoryBranchData;
 use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Dto\ServiceRequest;
+use Domain\Integrations\Enums\RepositoryRights;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
@@ -89,20 +91,24 @@ final readonly class GithubClient
     }
 
     /**
-     * Whether the token may write to the repository; none when GitHub does not show it.
+     * What the token may do with the repository; none when GitHub does not show it.
      *
      * @param  string  $token
      * @param  string  $repository
-     * @return Option<bool>
+     * @return Option<RepositoryRights>
      */
     public function rightsOf(#[SensitiveParameter] string $token, string $repository): Option
     {
         $github = $this->github();
         $response = $this->client->get($github, ServiceRequest::record("repos/{$repository}"), $token);
 
-        return Option::when($response->successful(), fn (): bool => (
-            ($this->client->objectOf($github, $response)['permissions']['push'] ?? true) === true
-        ));
+        if (! $response->successful()) {
+            return new None();
+        }
+
+        $canWrite = $this->client->objectOf($github, $response)['permissions']['push'] ?? true;
+
+        return new Some($canWrite === true ? RepositoryRights::Write : RepositoryRights::Read);
     }
 
     /**

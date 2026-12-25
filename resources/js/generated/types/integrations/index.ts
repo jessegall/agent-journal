@@ -164,7 +164,7 @@ readonly hasRepositories: boolean,
 readonly repositories: ChatRepositoryLineData[],
 readonly emptyNote: string,
 readonly canAdd: boolean,
-readonly isOnComputer: boolean,
+readonly isOnMachine: boolean,
 readonly manageHref: string,
 };
 export type ChatProjectResource = {
@@ -1157,7 +1157,7 @@ readonly host: string,
 readonly owner: string,
 readonly name: string,
 };
-export type RepositoryAnswer = 'waiting' | 'this_chat' | 'every_chat' | 'denied';
+export type RepositoryAnswer = 'waiting' | 'one_chat' | 'every_chat' | 'denied';
 export type RepositoryBranchData = {
 line: string,
 readonly name: string,

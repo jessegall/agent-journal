@@ -131,8 +131,8 @@ final class RepositoryGrant extends RootModel
         IntegrationAccount $account,
         string $host,
         string $owner,
-        Option $name,
-        Option $inboxId,
+        Option $name = new None(),
+        Option $inboxId = new None(),
     ): self {
         $grant = new self();
 

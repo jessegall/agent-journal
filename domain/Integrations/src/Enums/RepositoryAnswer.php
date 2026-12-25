@@ -7,14 +7,14 @@ namespace Domain\Integrations\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * What the user of an account said to a repository somebody wants to reach with it.
+ * The answer of the user of an account to a repository somebody wants to reach with it.
  */
 enum RepositoryAnswer: string
 {
     use ComparesSelf;
 
     case Waiting = 'waiting';
-    case ThisChat = 'this_chat';
+    case OneChat = 'one_chat';
     case EveryChat = 'every_chat';
     case Denied = 'denied';
 }

@@ -23,7 +23,7 @@ final class ChatIntegrationsData extends JournalData
      * @param  list<ChatRepositoryLineData>  $repositories
      * @param  string  $emptyNote  what is kept for later while no account uses the list
      * @param  bool  $canAdd  whether the viewer can put a repository on the list
-     * @param  bool  $isOnComputer  whether an agent works in a terminal on the computer of its user, with the sign-in there
+     * @param  bool  $isOnMachine  whether an agent works in a terminal on the computer of its user, with the sign-in there
      * @param  string  $manageHref  the Integrations page
      */
     public function __construct(
@@ -34,7 +34,7 @@ final class ChatIntegrationsData extends JournalData
         public readonly array $repositories,
         public readonly string $emptyNote,
         public readonly bool $canAdd,
-        public readonly bool $isOnComputer,
+        public readonly bool $isOnMachine,
         public readonly string $manageHref,
     ) {}
 }

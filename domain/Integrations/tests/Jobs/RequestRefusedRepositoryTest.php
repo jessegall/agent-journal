@@ -10,8 +10,10 @@ use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
 use Illuminate\Contracts\Bus\Dispatcher;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
+#[Tests(RequestRefusedRepository::class)]
 final class RequestRefusedRepositoryTest extends EngineTestCase
 {
     use SeedsChatAccounts;
@@ -53,7 +55,7 @@ final class RequestRefusedRepositoryTest extends EngineTestCase
 
         $this->setIn($chatId, ChatAccountAccess::Chosen);
         $this->listIn($chatId, self::READABLE_REPOSITORY);
-        $this->seedAsCommand(fn () => ChatRepository::query()->sole()->takeOff($this->ada));
+        $this->seedAsCommand(fn () => ChatRepository::query()->sole()->remove($this->ada));
         $this->refuse($chatId, self::READABLE_REPOSITORY);
 
         $this->assertSame(0, RepositoryRequest::query()->count());

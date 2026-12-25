@@ -39,7 +39,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> covering(\Domain\Integrations\Dto\RepositoryAddress $address)
  * @method static \App\Engine\Domains\ModelQuery<static> forChat(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> listedIn(string $inboxId)
- * @method static \App\Engine\Domains\ModelQuery<static> takenOffIn(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> removedIn(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> addedBy(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> addedByOthers(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> named(\Domain\Integrations\Dto\RepositoryAddress $address)
@@ -124,7 +124,7 @@ final class ChatRepository extends RootModel
     /**
      * Takes the repository off the list; the line stays, so it can be put back.
      */
-    public function takeOff(Actor $actor): void
+    public function remove(Actor $actor): void
     {
         $this->removed_at = now();
         $this->removed_by_actor_id = $actor->actorId();
@@ -137,7 +137,7 @@ final class ChatRepository extends RootModel
     /**
      * Puts the repository back on the list as it was.
      */
-    public function putBack(): void
+    public function restore(): void
     {
         $this->removed_at->clear();
         $this->removed_by_actor_id->clear();
@@ -219,7 +219,7 @@ final class ChatRepository extends RootModel
     private static function listedAgain(self $line): self
     {
         if ($line->removed_at->isDefined()) {
-            $line->putBack();
+            $line->restore();
         }
 
         return $line;
@@ -273,7 +273,7 @@ final class ChatRepository extends RootModel
      * @param  string  $inboxId
      */
     #[Scope]
-    protected function takenOffIn(Builder $query, string $inboxId): void
+    protected function removedIn(Builder $query, string $inboxId): void
     {
         $query->where('inbox_id', $inboxId)->whereNotNull('removed_at');
     }

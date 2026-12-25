@@ -42,7 +42,7 @@ final class AnswerRepositoryRequestTest extends EngineTestCase
 
         $request = $this->askedFor($this->agent, $chatId, 'acme/shop', 'acme/tools');
 
-        $this->answer($this->ada, $request, RepositoryAnswer::ThisChat, 'acme/shop')->assertRedirect();
+        $this->answer($this->ada, $request, RepositoryAnswer::OneChat, 'acme/shop')->assertRedirect();
 
         $this->assertTrue($this->opens($chatId, 'acme/shop'));
         $this->assertFalse($this->opens($chatId, 'acme/tools'));
@@ -64,7 +64,7 @@ final class AnswerRepositoryRequestTest extends EngineTestCase
         $chatId = $this->chatOf($this->bob, $this->ada);
         $request = $this->askedFor($this->agent, $chatId, 'acme/shop');
 
-        $this->answer($this->bob, $request, RepositoryAnswer::ThisChat)->assertNotFound();
+        $this->answer($this->bob, $request, RepositoryAnswer::OneChat)->assertNotFound();
 
         $this->assertFalse($this->opens($chatId, 'acme/shop'));
     }
@@ -79,7 +79,7 @@ final class AnswerRepositoryRequestTest extends EngineTestCase
             $this->seedAsCommand(fn () => ChatRepository::create($chatId, $this->bob->actorId(), $address));
         }
 
-        $this->answer($this->ada, $this->askedFor($this->bob, $first, 'acme/shop'), RepositoryAnswer::ThisChat);
+        $this->answer($this->ada, $this->askedFor($this->bob, $first, 'acme/shop'), RepositoryAnswer::OneChat);
 
         $this->assertTrue($this->opens($first, 'acme/shop'));
         $this->assertFalse($this->opens($second, 'acme/shop'));
