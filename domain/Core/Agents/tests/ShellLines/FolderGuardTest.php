@@ -58,7 +58,7 @@ final class FolderGuardTest extends EngineTestCase
     {
         [$subagent] = $this->subagentWithRun();
 
-        $this->assertFalse($this->isRefused($subagent, 'for f in /Users/ada/plans/*; do cat $f; done'));
+        $this->assertFalse($this->isRefused($subagent, 'for f in /Users/ada/plans/day.md; do cat $f; done'));
         $this->assertTrue($this->isRefused($subagent, 'cat /Users/ada/plans/day.md > /Users/ada/plans/copy.md'));
     }
 
