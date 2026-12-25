@@ -124,14 +124,14 @@ final class HoldRequestsDuringUpdateTest extends EngineTestCase
         Sleep::assertSleptTimes(20);
     }
 
-    public function test_a_request_waits_while_redis_restarts_and_is_served_once_it_answers(): void
+    public function test_a_request_waits_while_redis_restarts_and_is_served_after_that(): void
     {
         $served = $this->get('/login')->status();
         $redis = new RestartingRedis();
 
         $this->app->instance(RedisProbe::class, new RedisProbe($redis, 'redis', 'array'));
 
-        Sleep::whenFakingSleep(fn () => $redis->isAnswering = true);
+        Sleep::whenFakingSleep(fn () => $redis->isRunning = true);
 
         $this->get('/login')->assertStatus($served);
 
@@ -156,7 +156,7 @@ final class HoldRequestsDuringUpdateTest extends EngineTestCase
         Sleep::assertNeverSlept();
     }
 
-    public function test_a_hook_without_redis_hears_that_it_can_try_again_and_a_tool_goes_back(): void
+    public function test_a_hook_without_redis_is_refused_for_now_and_a_tool_goes_back(): void
     {
         $this->withExceptionHandling();
         $this->withoutRedis();
@@ -165,7 +165,7 @@ final class HoldRequestsDuringUpdateTest extends EngineTestCase
         $this->postJson('/agent/mcp/v1')->assertStatus(307)->assertRedirect(url('/agent/mcp/v1'));
     }
 
-    public function test_only_so_many_requests_wait_for_redis_and_the_others_hear_at_once(): void
+    public function test_only_so_many_requests_wait_for_redis_and_the_others_are_refused_at_once(): void
     {
         $this->withExceptionHandling();
         $this->withoutRedis();

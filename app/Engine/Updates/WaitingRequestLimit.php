@@ -12,7 +12,7 @@ use Illuminate\Contracts\Filesystem\LockTimeoutException;
 use Illuminate\Filesystem\LockableFile;
 
 /**
- * Lets only so many requests of this app wait for Redis at a time, so it goes on answering the others. Each holds the
+ * Lets only so many requests of this app wait for Redis at a time, so it goes on serving the others. Each holds the
  * lock of a file, which ends with its process too.
  */
 final readonly class WaitingRequestLimit

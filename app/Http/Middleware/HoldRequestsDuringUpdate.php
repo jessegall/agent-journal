@@ -80,7 +80,7 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
 
         return match ($status) {
             HoldStatus::Open => parent::handle($request, $next),
-            HoldStatus::Held => $this->goesBack($request) ? $this->sendBack($request) : parent::handle($request, $next),
+            HoldStatus::Held => $this->endHold($request, $next),
             HoldStatus::WithoutRedis => $this->refuseForNow($request),
         };
     }
@@ -111,16 +111,34 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
     }
 
     /**
+     * Ends the wait of a request that an update still holds: it goes back, or is refused as Laravel refuses one.
+     *
+     * @param  Request  $request
+     * @param  Closure  $next
+     * @return mixed
+     */
+    private function endHold(Request $request, Closure $next): mixed
+    {
+        if ($this->goesBack($request)) {
+            return $this->sendBack($request);
+        }
+
+        return parent::handle($request, $next);
+    }
+
+    /**
      * Whether the journal can serve a request now.
      */
     private function look(): HoldStatus
     {
-        // Redis first: on some servers it is what knows whether an update holds the journal.
-        return match (true) {
-            ! $this->redis->isReady() => HoldStatus::WithoutRedis,
-            $this->app->maintenanceMode()->active() => HoldStatus::Held,
-            default => HoldStatus::Open,
-        };
+        $status = $this->redis->status();
+
+        // Without Redis some servers cannot tell whether an update holds the journal.
+        if ($status->is(HoldStatus::Open) && $this->app->maintenanceMode()->active()) {
+            return HoldStatus::Held;
+        }
+
+        return $status;
     }
 
     /**
@@ -151,7 +169,7 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
     {
         $waited = 0;
 
-        while ($status->isNot(HoldStatus::Open) && $this->mayWait($waited)) {
+        while ($status->isNot(HoldStatus::Open) && $this->canWaitOn($waited)) {
             Sleep::for(self::LOOK_INTERVAL)->milliseconds();
 
             [$status, $lookTime] = Benchmark::value($this->look(...));
@@ -163,16 +181,16 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
     }
 
     /**
-     * Whether a request that waited so many milliseconds may wait on.
+     * Whether a request that waited so many milliseconds waits on.
      */
-    private function mayWait(int $waited): bool
+    private function canWaitOn(int $waited): bool
     {
         return $waited < $this->waitLimit() && ! $this->hold->isHandedOver();
     }
 
     /**
      * Has the caller come back in a moment: a tool of an agent, and a request on an app the update stops, goes to the
-     * same address again, and anyone else hears that the journal is unavailable.
+     * same address again, and anyone else gets that the journal is unavailable.
      */
     private function refuseForNow(Request $request): Response
     {

@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Updates;
 
+use App\Engine\Updates\Enums\HoldStatus;
 use ErrorException;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Redis\Factory;
 use RedisException;
 
 /**
- * Whether the Redis with the sessions and the cache answers, over a connection of its own that gives up soon.
+ * Looks whether the Redis with the sessions and the cache replies, over a connection of its own that gives up soon.
  */
 final readonly class RedisProbe
 {
@@ -33,11 +34,22 @@ final readonly class RedisProbe
     ) {}
 
     /**
-     * Whether a request finds what it needs in Redis; also when the journal keeps nothing there.
+     * Whether requests can be served as far as Redis goes, also when the journal keeps nothing there. A Redis that is
+     * still reading its data in does not count yet.
      */
-    public function isReady(): bool
+    public function status(): HoldStatus
     {
-        return ! $this->isNeeded() || $this->isAnswering();
+        if (! $this->isNeeded()) {
+            return HoldStatus::Open;
+        }
+
+        try {
+            $this->redis->connection(self::CONNECTION)->command('ping');
+
+            return HoldStatus::Open;
+        } catch (RedisException|ErrorException) {
+            return HoldStatus::WithoutRedis;
+        }
     }
 
     /**
@@ -46,19 +58,5 @@ final readonly class RedisProbe
     private function isNeeded(): bool
     {
         return in_array(self::DRIVER, [$this->sessionDriver, $this->cacheStore], true);
-    }
-
-    /**
-     * Whether Redis answers. One that still reads its data in refuses the question, and so is not there yet.
-     */
-    private function isAnswering(): bool
-    {
-        try {
-            $this->redis->connection(self::CONNECTION)->command('ping');
-
-            return true;
-        } catch (RedisException|ErrorException) {
-            return false;
-        }
     }
 }
