@@ -4,25 +4,29 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Shell;
 
+use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Options\None;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessRound;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\EngineTestCase;
 use Tests\Support\MovesCommandsToBackground;
 
 #[EngineTest(ProcessRound::class)]
-final class ProcessRoundTest extends AgentContainerTestCase
+final class ProcessRoundTest extends EngineTestCase
 {
     use MovesCommandsToBackground;
 
     #[WritesRecords('more processes than one round looks at, which would take minutes to start')]
     public function test_every_process_is_seen_within_two_rounds_and_then_it_starts_over(): void
     {
-        $first = $this->moveCommandToBackground($this->containerRun());
+        $first = $this->moveCommandToBackground($this->terminalRun());
 
         $row = [...(array) DB::table('processes')->where('id', $first->id)->first(), 'number' => null];
 
@@ -43,12 +47,17 @@ final class ProcessRoundTest extends AgentContainerTestCase
     }
 
     /**
-     * Signs in an agent that works in its container, and gives the id of its run.
+     * Starts the run of a terminal chat, and gives its id.
      */
-    private function containerRun(): string
+    private function terminalRun(): string
     {
-        $this->workingAgent();
-
-        return DriverRun::query()->issuedToken('run-token')->firstOrFail()->id;
+        return $this->dispatch(new CreateDriverRunCommand(
+            $this->actor()->actorId(),
+            'chat',
+            DriverRun::hashOf('terminal-token'),
+            TerminalDriver::class,
+            DriverRunType::Terminal,
+            workingFolder: None::create(),
+        ))->id;
     }
 }
