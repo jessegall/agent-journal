@@ -30,4 +30,14 @@ interface RemoteSettingsSource
      * @return Option<string>
      */
     public function addressOf(string $remote, string $actorId): Option;
+
+    /**
+     * The names of the accounts Git may sign in with to read the remote for the actor, in the order they are tried; empty
+     * for one that is read without a login.
+     *
+     * @param  string  $remote  its address on the web
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function accountNamesFor(string $remote, string $actorId): array;
 }

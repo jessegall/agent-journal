@@ -76,6 +76,7 @@ describe("RecordReader", () => {
             cancel: "Cancel",
             url: "/notes/t1/start",
             draftUrl: null,
+            description: null,
         };
         const start = {
             label: "Start",

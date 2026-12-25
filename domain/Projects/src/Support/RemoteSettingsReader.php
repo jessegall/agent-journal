@@ -54,6 +54,24 @@ final readonly class RemoteSettingsReader
     }
 
     /**
+     * The names of the accounts the remote is read with for the actor; empty for one that anybody reads.
+     *
+     * @param  string  $remote
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function accountNamesFor(string $remote, string $actorId): array
+    {
+        $names = [];
+
+        foreach ($this->sources() as $source) {
+            $names = [...$names, ...$source->accountNamesFor($remote, $actorId)];
+        }
+
+        return $names;
+    }
+
+    /**
      * Where a new project is cloned from: the address on the web of a remote on a connected server or written for SSH, and
      * any other as it is written.
      */

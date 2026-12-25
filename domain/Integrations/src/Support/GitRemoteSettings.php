@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
+use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Projects\Contracts\RemoteSettingsSource;
@@ -44,6 +45,7 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
         private WorkingRunReader $runs,
         private ConnectedServerSource $servers,
         private ActorResolver $actors,
+        private GitAccountReader $accounts,
         #[Config('journal.docker.journal_origin')]
         private string $journalOrigin,
     ) {}
@@ -76,6 +78,24 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
         return RepositoryAddress::read($remote)
             ->flatMap(self::atServerAmong($servers, ?, $remote))
             ->map(self::writtenAs($remote, ?));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function accountNamesFor(string $remote, string $actorId): array
+    {
+        $actor = $this->actors->actorOf($actorId);
+
+        foreach (RepositoryAddress::read($remote)->filter($this->isReachedBy($actor, ?)) as $address) {
+            $subjects = $this->runFor($actor)->map(self::subjectsOf(...))->getOrElse([]);
+            $caller = new ContainerCaller($actorId, $subjects, onlyRepository: new Some($address));
+
+            return array_map(self::nameOf(...), $this->accounts->accountsFor($caller, $address)->accounts);
+        }
+
+        return [];
     }
 
     /**
@@ -137,7 +157,7 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
      */
     private function serversOfAgent(string $actorId, Option $run = new None()): array
     {
-        $subjects = $run->map(static fn (DriverRunContract $found): array => $found->subjects())->getOrElse([]);
+        $subjects = $run->map(self::subjectsOf(...))->getOrElse([]);
 
         return $this->servers->serversFor($actorId, $subjects);
     }
@@ -198,6 +218,25 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
         }
 
         return RepositoryAddress::on($named[0], $address->fullName());
+    }
+
+    /**
+     * What the run works on.
+     *
+     * @param  DriverRunContract  $run
+     * @return list<string>
+     */
+    private static function subjectsOf(DriverRunContract $run): array
+    {
+        return $run->subjects();
+    }
+
+    /**
+     * What its user calls the account.
+     */
+    private static function nameOf(IntegrationAccount $account): string
+    {
+        return $account->shortName();
     }
 
     /**

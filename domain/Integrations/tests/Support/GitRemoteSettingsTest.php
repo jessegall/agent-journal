@@ -90,7 +90,7 @@ final class GitRemoteSettingsTest extends EngineTestCase
     {
         $user = $this->actor();
 
-        $this->accountOnServer($user);
+        $account = $this->accountOnServer($user);
 
         $settings = $this->settings()->settingsForRemote(self::SITE, $user->actorId());
         $caller = $this->callerOf($settings);
@@ -98,6 +98,8 @@ final class GitRemoteSettingsTest extends EngineTestCase
         $this->assertSame('https://git.example.com:3000/', $settings[self::SERVER_RELAY]);
         $this->assertSame($user->actorId(), $caller->actorId);
         $this->assertSame('git.example.com:3000/Team/sub/Site', $caller->onlyRepository->get()->displayName());
+        $this->assertSame([$account->shortName()], $this->settings()->accountNamesFor(self::SITE, $user->actorId()));
+        $this->assertSame([], $this->settings()->accountNamesFor(self::SITE, $this->newActor()->actorId()));
     }
 
     #[TestWith(['https://git.example.com/Team/sub/Site.git'])]
@@ -111,6 +113,7 @@ final class GitRemoteSettingsTest extends EngineTestCase
         $this->accountOnServer($user);
 
         $this->assertSame([], $this->settings()->settingsForRemote($remote, $user->actorId()));
+        $this->assertSame([], $this->settings()->accountNamesFor($remote, $user->actorId()));
         $this->assertTrue($this->settings()->addressOf($remote, $user->actorId())->isEmpty());
     }
 

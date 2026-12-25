@@ -528,6 +528,7 @@ readonly submit: string,
 readonly cancel: string,
 readonly url: string,
 readonly draftUrl: string | null,
+readonly description: string | null,
 };
 export type CreationOptionData = {
 readonly value: string,

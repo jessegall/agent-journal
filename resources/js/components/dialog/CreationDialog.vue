@@ -36,7 +36,6 @@ const emit = defineEmits<{
     close: [];
 }>();
 
-const FORM_ID = useId();
 const FIELD_NAMES = props.form.fields.map((field) => field.name);
 const DRAFTED = translate("core.frontend.dialog.creation.drafted");
 const LABELS = Object.fromEntries(props.form.fields.map((field) => [field.name, field.label]));
@@ -51,6 +50,10 @@ const conflicts = ref<Record<string, string>>({});
 let requestedDraftId: string | null = null;
 let submittedValues: Record<string, unknown> = {};
 const values = useForm(Object.fromEntries(props.form.fields.map((field) => [field.name, startValueOf(field)])));
+
+// ----------[ Composables ]----------
+
+const FORM_ID = useId();
 
 // ----------[ Computed ]----------
 
@@ -186,6 +189,7 @@ function stopDraftingWithoutModal(): false {
 
 <template>
     <Dialog v-bind="{ open, title: form.title }" @close="emit('close')">
+        <template v-if="form.description" #description>{{ form.description }}</template>
         <template v-if="isDraftOffered">
             <DraftBar
                 v-model="sentence"

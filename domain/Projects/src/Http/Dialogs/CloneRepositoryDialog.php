@@ -8,6 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
@@ -16,6 +17,7 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Dialogs\FormDialog;
 use App\Http\Requests\DialogRequest;
 use Domain\Projects\Commands\CloneProjectRepository\CloneProjectRepositoryCommand;
+use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\RemoteSettingsReader;
@@ -50,8 +52,16 @@ final readonly class CloneRepositoryDialog extends FormDialog
         $branch = $this->branchFieldOf($project, $address);
         $submit = __('projects.clone_repository_dialog.submit');
         $cloning = self::cloningOf($project);
+        $notice = new Some($this->noticeOf($address));
 
-        return CreationFormData::of($dialog, $title, [$branch], $submit, $cloning);
+        return CreationFormData::of(
+            $dialog,
+            $title,
+            [$branch],
+            $submit,
+            $cloning,
+            $notice,
+        );
     }
 
     /**
@@ -67,6 +77,19 @@ final readonly class CloneRepositoryDialog extends FormDialog
         return $project->remoteAddress()
             ->flatMap($this->remotes->connectedAddressOf(?, $userId))
             ->orElse($project->cloneAddress());
+    }
+
+    /**
+     * Which repository is cloned, with whose account, and who can open its files.
+     */
+    private function noticeOf(string $address): string
+    {
+        $accounts = $this->remotes->accountNamesFor($address, $this->current->actor()->actorId());
+
+        return trans_choice('projects.clone_repository_dialog.notice', $accounts, [
+            'repository' => ProjectSource::repositoryOf($address),
+            'accounts' => implode(', ', $accounts),
+        ]);
     }
 
     /**

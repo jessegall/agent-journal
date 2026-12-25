@@ -75,6 +75,7 @@ const form: CreationFormData = {
     cancel: "Cancel",
     url: "/notes",
     draftUrl: "/drafts",
+    description: null,
 };
 
 afterEach(() => {
@@ -111,6 +112,14 @@ describe("CreationDialog", () => {
         );
         expect(buttonLabelled("Create note")).toBeDefined();
         expect(buttonLabelled("Cancel")).toBeDefined();
+    });
+
+    it("says what to know before it is sent", () => {
+        const description = "Every agent can open the files.";
+
+        mount(CreationDialog, { attachTo: document.body, props: { open: true, form: { ...form, description } } });
+
+        expect(document.body.querySelector('[role="dialog"]')?.textContent).toContain(description);
     });
 
     it("posts what was typed to the form's address and closes when accepted", async () => {

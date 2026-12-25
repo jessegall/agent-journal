@@ -132,6 +132,14 @@ final class PageActionData extends JournalData
     }
 
     /**
+     * What sending the form does.
+     */
+    public static function ofForm(CreationFormData $form): self
+    {
+        return self::post($form->submit, $form->url);
+    }
+
+    /**
      * The action under another name, where the words around it say what it is about.
      */
     public function named(string $label): self

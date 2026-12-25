@@ -27,6 +27,7 @@ final class CreationFormData extends JournalData
      * @param  string  $cancel
      * @param  string  $url
      * @param  Option<string>  $draftUrl  where an agent drafts the form from a sentence; null when nobody does
+     * @param  Option<string>  $description  what to know before it is sent, above the fields
      */
     public function __construct(
         public readonly DialogReferenceData $dialog,
@@ -37,15 +38,8 @@ final class CreationFormData extends JournalData
         public readonly string $cancel,
         public readonly string $url,
         public readonly Option $draftUrl,
+        public readonly Option $description,
     ) {}
-
-    /**
-     * What sending the form does.
-     */
-    public function submission(): PageActionData
-    {
-        return PageActionData::post($this->submit, $this->url);
-    }
 
     /**
      * The form with where an agent drafts it; none for a form nobody can draft now.
@@ -66,6 +60,7 @@ final class CreationFormData extends JournalData
      * @param  list<CreationFieldData>  $fields
      * @param  string  $submit
      * @param  string  $url
+     * @param  Option<string>  $description
      * @return self
      */
     public static function of(
@@ -74,6 +69,7 @@ final class CreationFormData extends JournalData
         array $fields,
         string $submit,
         string $url,
+        Option $description = new None(),
     ): self {
         return self::from([
             'dialog' => $dialog,
@@ -82,6 +78,7 @@ final class CreationFormData extends JournalData
             'submit' => $submit,
             'cancel' => __('core.frontend.words.cancel'),
             'url' => $url,
+            'description' => $description,
         ]);
     }
 

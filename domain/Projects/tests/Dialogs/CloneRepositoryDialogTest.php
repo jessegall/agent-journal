@@ -24,8 +24,13 @@ final class CloneRepositoryDialogTest extends EngineTestCase
         $docker = $this->agentsDocker();
         $docker->output = "main\nversion-6\n";
 
+        $notice = trans_choice('projects.clone_repository_dialog.notice', 0, [
+            'repository' => 'example.com/someone/journal',
+        ]);
+
         $this->assertDialogOf($this->linkedProject(), fn (AssertableInertia $page) => $page
             ->where('dialog.title', __('projects.actions.clone'))
+            ->where('dialog.description', $notice)
             ->where('dialog.fields.0.name', 'branch')
             ->where('dialog.fields.0.value', 'main')
             ->where('dialog.fields.0.hint', null)
