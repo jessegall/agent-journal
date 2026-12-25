@@ -1049,7 +1049,7 @@ export type HealthFactData = {
 readonly label: string,
 readonly value: string,
 };
-export type HealthMeasure = 'rounds' | 'memory' | 'blocked' | 'queue' | 'failed-jobs' | 'left-commands' | 'processor' | 'second-journal' | 'copies' | 'pages' | 'agent-steps' | 'terminal-hooks' | 'terminal-requests' | 'command-wait';
+export type HealthMeasure = 'rounds' | 'memory' | 'blocked' | 'queue' | 'failed-jobs' | 'left-commands' | 'processor' | 'second-journal' | 'copies' | 'temporary-files' | 'pages' | 'agent-steps' | 'terminal-hooks' | 'terminal-requests' | 'command-wait';
 export type HealthMeasureData = {
 readonly measure: HealthMeasure,
 readonly name: string,
@@ -3409,6 +3409,12 @@ emptyText: string,
 panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type TemporaryFolder = {
+readonly parent: string,
+readonly namePrefix: string | null,
+readonly keptSeconds: number,
+readonly writtenFile: string | null,
 };
 export type TerminalMenuItemData = {
 readonly key: string,
