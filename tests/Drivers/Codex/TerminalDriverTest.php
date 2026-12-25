@@ -193,10 +193,12 @@ final class TerminalDriverTest extends EngineTestCase
         $timed = $line('m1', ['timestamp' => now()->subSeconds(90)->utc()->format('Y-m-d\TH:i:s.v\Z')]);
         $reader = base_path('app/Drivers/Codex/resources/context-usage.jq');
 
-        $texts = Process::input("{$timed}\n{$line('m2', [])}")
+        $usage = Process::input("{$timed}\n{$line('m2', [])}")
             ->run(['jq', '-s', '-c', '-f', $reader])
             ->throw()
-            ->json('texts');
+            ->output();
+
+        $texts = json_decode($usage, associative: true, flags: JSON_THROW_ON_ERROR)['texts'];
 
         $this->assertEqualsWithDelta(90, $texts[0]['secondsAgo'], 5);
         $this->assertSame(['id' => 'm2', 'text' => 'I look.'], $texts[1]);
