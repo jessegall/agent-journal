@@ -46,20 +46,36 @@ final readonly class BookFactsReader
         $writers = $this->writersOf($books);
 
         return $books
-            ->map(static fn (Book $book): BookFactsData => BookFactsData::from([
-                'id' => $book->id,
-                'href' => self::startOf($book),
-                'title' => $book->title,
-                'summary' => $book->summary,
-                'pageCount' => $book->pages_count,
-                'writtenCount' => $book->written_pages_count,
-                'project' => $book->project_id->flatMap(Option::fromArraysValue($projects, ?)),
-                'writer' => $writers[$book->id],
-                'menu' => RecordMenu::referenceTo(RecordReference::of($book)),
-                'changedAt' => Carbon::parse($book->getAttribute('pages_max_updated_at') ?? $book->updated_at),
-            ]))
+            ->map(static fn (Book $book): BookFactsData => self::factsFrom($book, $projects, $writers[$book->id]))
             ->values()
             ->all();
+    }
+
+    /**
+     * The facts of the book, which comes with those of its pages.
+     *
+     * @param  Book  $book
+     * @param  array<string, string>  $projects  the name of each project by its id
+     * @param  BookWriterData  $writer
+     * @return BookFactsData
+     */
+    private static function factsFrom(Book $book, array $projects, BookWriterData $writer): BookFactsData
+    {
+        $project = $book->project_id->flatMap(Option::fromArraysValue($projects, ?));
+        $changedAt = Carbon::parse($book->getAttribute('pages_max_updated_at') ?? $book->updated_at);
+
+        return BookFactsData::builder()
+            ->id($book->id)
+            ->href(self::startOf($book))
+            ->title($book->title)
+            ->summary($book->summary)
+            ->pageCount($book->pages_count)
+            ->writtenCount($book->written_pages_count)
+            ->project($project)
+            ->writer($writer)
+            ->menu(RecordMenu::referenceTo(RecordReference::of($book)))
+            ->changedAt($changedAt)
+            ->build();
     }
 
     /**
@@ -67,9 +83,11 @@ final readonly class BookFactsReader
      */
     private static function startOf(Book $book): string
     {
-        return $book->pages_count === 1
-            ? route('books.pages.show', [$book->id, $book->getAttribute('pages_max_id')])
-            : $book->address();
+        if ($book->pages_count !== 1) {
+            return $book->address();
+        }
+
+        return route('books.pages.show', [$book->id, $book->getAttribute('pages_max_id')]);
     }
 
     /**

@@ -69,7 +69,7 @@ final readonly class HelpMenuExtension implements MenuExtension
      * The page at the address with the domain it belongs to.
      *
      * @param  PageAddress  $address
-     * @return Option<JournalClass>
+     * @return Option<JournalClass<object>>
      */
     private function classOf(PageAddress $address): Option
     {

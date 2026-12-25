@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\ReadingPages;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\Reading\ReadingArticleData;
@@ -54,7 +53,7 @@ final class BookPage extends ReadingPageLayout
     #[Override]
     protected function wayBack(): Option
     {
-        return new Some(new ReadingLinkData('Books', '/test-books'));
+        return new Some(ReadingLinkData::from(['label' => 'Books', 'href' => '/test-books']));
     }
 
     #[Override]
@@ -93,7 +92,11 @@ final class BookPage extends ReadingPageLayout
     protected function hitGroups(): array
     {
         $words = $this->request->string('words')->toString();
-        $hit = new ReadingHitData(self::hitTitleOf($words), self::ADDRESS.'/2', new None(), new Some(self::nameOf(2)));
+        $hit = ReadingHitData::from([
+            'title' => self::hitTitleOf($words),
+            'href' => self::ADDRESS.'/2',
+            'owner' => self::nameOf(2),
+        ]);
 
         return [new ReadingHitGroupData('', [$hit])];
     }
@@ -115,11 +118,11 @@ final class BookPage extends ReadingPageLayout
     {
         $last = $chapter * self::PAGES;
         $pages = array_map(
-            static fn (int $page): ReadingLinkData => new ReadingLinkData(self::nameOf($page), self::ADDRESS."/{$page}"),
+            self::linkOf(...),
             range($last - self::PAGES + 1, $last),
         );
 
-        return new ReadingChapterData(self::chapterNameOf($chapter), $pages);
+        return ReadingChapterData::from(['label' => self::chapterNameOf($chapter), 'pages' => $pages]);
     }
 
     /**
@@ -130,7 +133,7 @@ final class BookPage extends ReadingPageLayout
     {
         $isThere = $page >= 1 && $page <= self::CHAPTERS * self::PAGES;
 
-        return Option::when($isThere, new ReadingLinkData(self::nameOf($page), self::ADDRESS."/{$page}"));
+        return Option::when($isThere, self::linkOf($page));
     }
 
     private static function chapterNameOf(int $chapter): string
@@ -173,5 +176,16 @@ final class BookPage extends ReadingPageLayout
 
             A repair that needs a part gets a day only when the part is there.
             MARKDOWN;
+    }
+
+    /**
+     * The link to the page.
+     */
+    private static function linkOf(int $page): ReadingLinkData
+    {
+        return ReadingLinkData::from([
+            'label' => self::nameOf($page),
+            'href' => self::ADDRESS."/{$page}",
+        ]);
     }
 }

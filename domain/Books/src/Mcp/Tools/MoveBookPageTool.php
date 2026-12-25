@@ -16,8 +16,8 @@ use Override;
  * Puts a page at another place in its book.
  */
 #[Name('book_pages_move')]
-#[Description('books.mcp.tools.book_pages_move.description')]
 #[UseWords('books.mcp.tools.book_pages_move.done')]
+#[Description('books.mcp.tools.book_pages_move.description')]
 final class MoveBookPageTool extends CommandTool
 {
     protected string $command = MoveBookPageCommand::class;

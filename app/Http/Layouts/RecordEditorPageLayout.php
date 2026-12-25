@@ -105,6 +105,14 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
     }
 
     /**
+     * Whether the user can write in the text: it is not locked, and does not show a change of another one.
+     */
+    private function isWritable(): bool
+    {
+        return ! $this->isLocked() && $this->changedText()->isEmpty();
+    }
+
+    /**
      * The text this one is a change of, which is then only read with what changed marked in it; none for any other.
      *
      * @return Option<string>
@@ -127,11 +135,10 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
         }
 
         $changedText = $this->changedText();
-        $isWritable = ! $this->isLocked() && $changedText->isEmpty();
-        $saveCommand = Option::when($isWritable, $this->commands()->update);
+        $saveCommand = Option::when($this->isWritable(), $this->commands()->update);
         $action = $this->primaryAction($text->id);
 
-        return $this->texts->newestOf($text, $saveCommand, $this->placeholders(), $action, $changedText);
+        return $this->texts->newestOf($text, $this->placeholders(), $saveCommand, $action, $changedText);
     }
 
     /**

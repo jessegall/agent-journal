@@ -20,7 +20,7 @@ return new class extends Migration
     private const array TABLES = ['project_github_accounts', 'repository_imports', 'repository_publications'];
 
     /**
-     * Deletes the rows of projects that are gone, and ties each other row to its project.
+     * Deletes the rows of projects that are gone, and ties the others to theirs.
      */
     public function up(): void
     {

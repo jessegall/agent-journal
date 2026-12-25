@@ -20,7 +20,7 @@ final readonly class MoveBooksOfProjectHandler extends CommandHandler
         $books = Book::query()->forProject($command->projectId)->newestNumberFirst()->lockForUpdate()->get();
 
         foreach ($books as $book) {
-            $book->moveTo($destination);
+            $book->assignProject($destination);
         }
     }
 }

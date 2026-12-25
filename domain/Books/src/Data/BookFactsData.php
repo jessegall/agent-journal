@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Books\Data;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Menus\Data\MenuReferenceData;
+use Domain\Books\Data\Builders\BookFactsDataBuilder;
 use Illuminate\Support\Carbon;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -14,9 +16,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * What a list and the cover say of a book beside its text: how many of its pages are written, its project, who writes it
  * and when it changed last.
  */
+#[Buildable]
 #[TypeScript]
 final class BookFactsData extends JournalData
 {
+    use BookFactsDataBuilder;
+
     /**
      * @param  string  $id
      * @param  string  $href
