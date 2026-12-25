@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Docker\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ExternalId;
@@ -92,6 +93,17 @@ final class ContainerSummary extends JournalDto
     public function actorId(): Option
     {
         return Option::fromValue($this->labels[ContainerStart::ACTOR_LABEL] ?? null);
+    }
+
+    /**
+     * What the container is for; none for one that is not of the journal, or that was made without the label.
+     *
+     * @return Option<ContainerPurpose>
+     */
+    public function purpose(): Option
+    {
+        return Option::fromArraysValue($this->labels, ContainerStart::PURPOSE_LABEL)
+            ->flatMap(static fn (string $label): Option => Option::fromValue(ContainerPurpose::tryFrom($label)));
     }
 
     /**

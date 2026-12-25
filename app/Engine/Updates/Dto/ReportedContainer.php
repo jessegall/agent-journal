@@ -21,6 +21,11 @@ final class ReportedContainer extends JournalDto
     private const string RUNNING = 'running';
 
     /**
+     * The service whose container holds those of the agents.
+     */
+    private const string AGENT_SERVICE = 'agent-docker';
+
+    /**
      * The fields of one line of the report.
      */
     private const int FIELD_COUNT = 7;
@@ -42,7 +47,7 @@ final class ReportedContainer extends JournalDto
         'credentials' => 'core.pages.settings.services.roles.credentials',
         'postgres' => 'core.pages.settings.services.roles.postgres',
         'redis' => 'core.pages.settings.services.roles.redis',
-        'agent-docker' => 'core.pages.settings.services.roles.agent_docker',
+        self::AGENT_SERVICE => 'core.pages.settings.services.roles.agent_docker',
     ];
 
     /**
@@ -109,6 +114,14 @@ final class ReportedContainer extends JournalDto
     public function runs(string $service): bool
     {
         return $this->isRunning() && $this->service === $service;
+    }
+
+    /**
+     * Whether the containers of the agents run inside it.
+     */
+    public function holdsAgents(): bool
+    {
+        return $this->service === self::AGENT_SERVICE;
     }
 
     /**

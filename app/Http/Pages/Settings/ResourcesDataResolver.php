@@ -17,6 +17,7 @@ use App\Engine\Shell\ProcessQueue;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use App\Engine\Updates\DockerMemoryFolder;
 use App\Engine\Updates\Dto\ContainerUsage;
+use App\Engine\Updates\Dto\ReportedContainer;
 use App\Http\Data\ResourceChoiceData;
 use App\Http\Data\ResourceCountsData;
 use App\Http\Data\ResourceDivisionData;
@@ -40,11 +41,6 @@ final readonly class ResourcesDataResolver implements PageResolver
      * The least memory agents can be given, in megabytes: that of one heavy command.
      */
     private const int AGENT_MEMORY_LEAST = 1536;
-
-    /**
-     * The name in a container of the agents' own Docker.
-     */
-    private const string AGENTS_CONTAINER = 'agent-docker';
 
     public function __construct(
         private MachineReader $machine,
@@ -179,15 +175,31 @@ final readonly class ResourcesDataResolver implements PageResolver
      */
     private function inUse(bool $isOfAgents): Option
     {
+        $holders = $this->agentHolders();
         $usages = array_filter(
             $this->updates->usages(),
-            static fn (string $name): bool => str_contains($name, self::AGENTS_CONTAINER) === $isOfAgents,
+            static fn (string $name): bool => in_array($name, $holders, true) === $isOfAgents,
             ARRAY_FILTER_USE_KEY,
         );
 
         $bytes = array_sum(array_map(static fn (ContainerUsage $usage): int => $usage->memoryBytes(), $usages));
 
         return Option::when($usages !== [] && $this->updates->isReporting(), self::megabytes((int) $bytes));
+    }
+
+    /**
+     * The names of the containers that hold those of the agents.
+     *
+     * @return list<string>
+     */
+    private function agentHolders(): array
+    {
+        $holders = array_filter(
+            $this->updates->containers(),
+            static fn (ReportedContainer $container): bool => $container->holdsAgents(),
+        );
+
+        return array_column($holders, 'name');
     }
 
     /**

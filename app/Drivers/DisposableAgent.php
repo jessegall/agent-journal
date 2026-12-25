@@ -7,6 +7,7 @@ namespace App\Drivers;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -277,7 +278,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
         $effort = $this->settings->effortFor($provider);
         $command = $driver->command($model, $effort, self::replyPrompt(), self::jsonOf($schema));
 
-        return new ContainerStart(
+        $start = new ContainerStart(
             image: $image->digest,
             name: $name,
             command: ['sh', '-c', self::RUN_COMMAND, $promptPath, ...$command],
@@ -288,6 +289,8 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent, Tempo
             ],
             workingFolder: new Some('/tmp'),
         );
+
+        return $start->withPurpose(ContainerPurpose::Driver);
     }
 
     /**

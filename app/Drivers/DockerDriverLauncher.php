@@ -10,6 +10,7 @@ use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
@@ -248,7 +249,8 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         ];
 
         $name = self::CONTAINER_PREFIX.$startId;
-        $containerStart = $this->journalContainerOf($image, $name, self::TERMINAL_COMMAND, $mounts, $start);
+        $containerStart = $this->journalContainerOf($image, $name, self::TERMINAL_COMMAND, $mounts, $start)
+            ->withPurpose(ContainerPurpose::Driver);
 
         $containerStart = $containerStart->withEnvironment($start->environment);
 
@@ -409,6 +411,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         $labels = [self::IMAGE_LABEL => $imageId];
 
         $container = $this->journalContainerOf($imageId, $name, self::IDLE_COMMAND, $mounts, $start)
+            ->withPurpose(ContainerPurpose::Agent)
             ->limitedTo($this->shares->limitPerContainer());
 
         return $this->extended($container, $start)->withLabels($labels)->withDigestLabel();
