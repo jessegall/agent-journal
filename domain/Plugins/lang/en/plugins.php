@@ -202,7 +202,7 @@ return [
 
     'sources.folder' => 'Folder',
     'sources.git' => 'Git',
-    'sources.included' => 'Included',
+    'sources.included' => 'Built-in',
     'sources.list' => 'List',
 
     // ----------[ Runs ]----------
@@ -321,7 +321,7 @@ return [
     'frontend.add_git.review' => 'Review',
     'frontend.add_git.revision' => 'Tag or branch',
     'frontend.add_git.title' => 'Repository',
-    'frontend.add_included.title' => 'Included',
+    'frontend.add_included.title' => 'Built-in',
     'frontend.add_list.address' => 'Address of the list',
     'frontend.add_list.read' => 'Read',
     'frontend.add_list.title' => 'List',

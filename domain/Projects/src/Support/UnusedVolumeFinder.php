@@ -81,7 +81,7 @@ final readonly class UnusedVolumeFinder
     private function dockersWithoutFolder(): array
     {
         $volumes = $this->docker->volumesNamed(ProjectDockerFolder::NAME_PREFIX);
-        $names = ProjectStorage::query()->get()->map(self::dockerVolumeOf(...))->all();
+        $names = array_map(self::dockerVolumeOf(...), $this->storagesByLocation());
         $isUnknown = static fn (VolumeInspection $volume): bool => ! in_array($volume->name, $names, strict: true);
 
         return array_map(self::ofOtherJournal(...), array_values(array_filter($volumes, $isUnknown)));

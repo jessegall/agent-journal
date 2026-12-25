@@ -15,6 +15,7 @@ use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Http\Pages\PlanShowPage;
 use Domain\Plans\Resources\PhaseResource;
 use Domain\Plans\Resources\PlanResource;
+use Domain\Plans\Tests\Support\StartsPlans;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -30,6 +31,8 @@ use Tests\Support\EngineTestCase;
 #[PageTest(PlanShowPage::class)]
 final class PlanShowPageTest extends EngineTestCase
 {
+    use StartsPlans;
+
     public function test_the_plan_shows_with_its_phases_and_their_tasks(): void
     {
         $plan = $this->plan();
@@ -44,13 +47,13 @@ final class PlanShowPageTest extends EngineTestCase
             ->where('reader.meta', __('plans.from_plan.with_meta', ['number' => $plan->number]))
             ->where('reader.title', 'Ship it')
             ->missing('reader.state')
-            ->where('reader.facts.0', '0 of 1 tasks done')
+            ->where('reader.facts.0', 'Draft · 0 of 1 tasks done')
             ->where('reader.icon', 'flag')
             ->where('reader.bodyHtml', SafeMarkdown::htmlOf('Release 6.'))
             ->where('detail.component.path', 'components/reader/PlanReader')
             ->where('phases.phases.0.title', 'Build')
             ->where('phases.phases.0.goal', 'It runs.')
-            ->where('phases.phases.0.isCurrent', true)
+            ->where('phases.phases.0.isCurrent', false)
             ->where('phases.phases.0.progress.total', 1)
             ->where('phases.phases.0.tasks.0.text', "Task {$task->number} · Fix the socket")
             ->where(
@@ -111,6 +114,19 @@ final class PlanShowPageTest extends EngineTestCase
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('phases.forms.0.fields.0.options', 1)
             ->where('phases.forms.0.fields.0.options.0.value', $free->id));
+    }
+
+    public function test_a_plan_says_how_it_stands_and_marks_the_phase_now_once_it_is_approved(): void
+    {
+        $plan = $this->plan();
+        $phase = $this->phaseOf($plan);
+
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $this->task()->id));
+        $this->approvePlan($plan->id);
+
+        $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.facts.0', 'Approved · 0 of 1 tasks done')
+            ->where('phases.phases.0.isCurrent', true));
     }
 
     public function test_the_phases_count_only_the_tasks_that_are_still_there_as_they_are_now(): void
