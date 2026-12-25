@@ -16,8 +16,9 @@ final class TypeChecks
     private const array COMMANDS = [
         'the types of PHP' => ['php', 'vendor/bin/phpstan', 'analyse', '--memory-limit=2G'],
         'the types of the screens' => [
-            'npx',
-            'vue-tsc',
+            'node',
+            '--max-old-space-size=4096',
+            'node_modules/vue-tsc/bin/vue-tsc.js',
             '--noEmit',
             '--incremental',
             '--tsBuildInfoFile',
