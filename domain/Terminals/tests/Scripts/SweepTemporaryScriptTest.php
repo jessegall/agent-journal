@@ -44,7 +44,7 @@ final class SweepTemporaryScriptTest extends EngineTestCase
 
         clearstatcache();
         $this->assertGreaterThan(time() - 60, filemtime($used));
-        $this->assertCount(1, preg_grep('/^temporaryKilobytes=[1-9]/', $this->requests()));
+        $this->assertCount(1, preg_grep('/^chatProject=.+&chatKilobytes=\d+&temporaryKilobytes=[1-9]/', $this->requests()));
 
         $launcher->stop(0);
     }

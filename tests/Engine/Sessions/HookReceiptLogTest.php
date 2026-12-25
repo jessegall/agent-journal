@@ -43,7 +43,7 @@ final class HookReceiptLogTest extends EngineTestCase
         $database->rollBack();
     }
 
-    public function test_the_answers_of_a_run_that_is_gone_are_deleted_after_a_day(): void
+    public function test_the_answers_of_a_run_that_is_gone_are_deleted_after_an_hour(): void
     {
         $receipts = $this->app->make(HookReceiptLog::class);
 
@@ -53,7 +53,7 @@ final class HookReceiptLogTest extends EngineTestCase
 
         $this->assertSame(1, DB::table('hook_receipts')->count());
 
-        $this->travel(25)->hours();
+        $this->travel(61)->minutes();
         $receipts->deleteOld();
 
         $this->assertSame(0, DB::table('hook_receipts')->count());

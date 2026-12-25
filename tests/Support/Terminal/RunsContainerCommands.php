@@ -26,6 +26,7 @@ trait RunsContainerCommands
         'bundle/lib/copy-state.sh' => 'domain/Projects/resources/checkout/lib/copy-state.sh',
         'bundle/lib/sweep-copies.sh' => 'resources/terminal/lib/sweep-copies.sh',
         'bundle/lib/sweep-chats.sh' => 'resources/terminal/lib/sweep-chats.sh',
+        'bundle/lib/share-sessions.sh' => 'resources/terminal/lib/share-sessions.sh',
         'bundle/lib/mark-line.sh' => 'resources/terminal/lib/mark-line.sh',
         'bundle/lib/command-times.sh' => 'resources/terminal/lib/command-times.sh',
         'bundle/lib/journal-programs.sh' => 'resources/terminal/lib/journal-programs.sh',

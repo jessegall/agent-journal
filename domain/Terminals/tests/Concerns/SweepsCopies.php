@@ -150,7 +150,7 @@ trait SweepsCopies
             for word; do
                 case "\$word" in
                     chats=* | kept=* | copy=* | copies=* | head=* | *Count=* | files* | commits* | removedCopy=* | \
-                        changes=* | removedFolder=* | temporaryKilobytes=*)
+                        changes=* | removedFolder=* | temporaryKilobytes=* | chatProject=*)
                         line="\$line \$word"
                         ;;
                 esac

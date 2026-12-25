@@ -13,6 +13,7 @@ use App\Engine\Options\Option;
 use App\Engine\States\Dto\FramePosition;
 use App\Engine\States\Models\Concerns\Api\ActorFrameRelationApi;
 use App\Engine\States\Resources\ActorFrameResource;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -205,6 +206,20 @@ final class ActorFrame extends RootModel
     protected function forTypes(Builder $query, array $types): void
     {
         $query->whereIn('type', $types);
+    }
+
+    /**
+     * Limits the frames to the stacks of which none changed since the time.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function unchangedSince(Builder $query, CarbonInterface $time): void
+    {
+        $changed = self::query()->where('updated_at', '>', $time)->select('actor_id');
+
+        $query->whereNotIn('actor_id', $changed);
     }
 
     /**

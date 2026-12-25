@@ -146,6 +146,24 @@ final class TerminalCommandsRequest extends HookRequest
     }
 
     /**
+     * How many bytes the folders of the chats of a project on the machine take; none when it did not measure them.
+     *
+     * @return Option<int>
+     */
+    public function chatFolderBytes(): Option
+    {
+        return Option::when($this->has('chatProject'), max(0, $this->integer('chatKilobytes')) * 1024);
+    }
+
+    /**
+     * The folder of the project whose chats were measured.
+     */
+    public function measuredProject(): string
+    {
+        return $this->string('chatProject')->toString();
+    }
+
+    /**
      * Whether the machine was to remove the copy, and kept it for what it holds now.
      */
     public function hasKeptCopy(): bool
