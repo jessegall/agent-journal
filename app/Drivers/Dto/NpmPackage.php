@@ -18,6 +18,11 @@ final readonly class NpmPackage
     private const array LOCKED_FIELDS = ['cpu', 'license', 'bin', 'engines', 'optionalDependencies', 'os'];
 
     /**
+     * The scripts npm runs when it installs a package.
+     */
+    private const array INSTALL_SCRIPTS = ['preinstall', 'install', 'postinstall'];
+
+    /**
      * @param  string  $name
      * @param  string  $version
      * @param  array<string, mixed>  $fields
@@ -74,16 +79,19 @@ final readonly class NpmPackage
     }
 
     /**
-     * The package as a lock keeps it.
+     * The package as a lock keeps it. npm runs the install scripts of a package only when its lock says it has any.
      *
      * @return array<string, mixed>
      */
     public function lockFields(): array
     {
+        $scripts = array_intersect_key($this->fields['scripts'] ?? [], array_flip(self::INSTALL_SCRIPTS));
+
         return [
             'version' => $this->version,
             'resolved' => $this->file(),
             'integrity' => $this->digest(),
+            ...($scripts === [] ? [] : ['hasInstallScript' => true]),
             ...array_intersect_key($this->fields, array_flip(self::LOCKED_FIELDS)),
         ];
     }
