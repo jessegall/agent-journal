@@ -7,7 +7,7 @@ namespace Domain\Terminals\Http\Controllers;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Sessions\CompactionWindowReader;
 use App\Http\Middleware\ActAsDriverRun;
-use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\ContextSizeReader;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -17,7 +17,7 @@ use Illuminate\Http\Response;
 final readonly class ShowContextWindowController
 {
     public function __construct(
-        private AgentsApi $agents,
+        private ContextSizeReader $sizes,
         private AccountProviderRegistry $providers,
         private CompactionWindowReader $windows,
     ) {}
@@ -29,7 +29,7 @@ final readonly class ShowContextWindowController
     {
         $run = ActAsDriverRun::runOf($request);
         $provider = $this->providers->ofDriver($run->driver);
-        $window = $this->windows->windowFor($provider, $this->agents->contextSizeOf($run->actor_id));
+        $window = $this->windows->windowFor($provider, $this->sizes->sizeOfActor($run->actor_id));
 
         if ($window === 0) {
             return new Response(status: Response::HTTP_NO_CONTENT);
