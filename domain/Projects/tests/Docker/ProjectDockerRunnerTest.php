@@ -176,6 +176,19 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertEquals($firstDaemon->mounts, $nextDaemon->mounts);
     }
 
+    public function test_a_started_docker_clears_nameless_images_and_old_build_cache_but_never_a_volume(): void
+    {
+        $docker = $this->startAgent($this->dockerWriter());
+        $daemonId = $this->idOf($docker, $this->startedNamed($docker, 'journal-project-docker-'));
+
+        $inDaemon = array_filter($docker->execs, static fn (array $exec): bool => $exec['containerId'] === $daemonId);
+        $script = array_last($inDaemon)['start']->command[2] ?? '';
+
+        $this->assertStringContainsString('docker image prune --force', $script);
+        $this->assertStringContainsString('docker builder prune --force --max-used-space', $script);
+        $this->assertStringNotContainsString('volume', $script);
+    }
+
     public function test_two_folders_each_run_their_docker_on_a_separate_writers_network_so_one_port_fits_both(): void
     {
         $atlas = $this->dockerWriter();

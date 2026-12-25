@@ -9,6 +9,8 @@ use App\Engine\Docker\Data\VolumeInspectionData;
 use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\DockerImage;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
+use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Machine\MachineShares;
@@ -34,6 +36,13 @@ final readonly class ProjectDockerDaemonLauncher
     private const string ROOTFUL_DATA_FOLDER = '/var/lib/docker';
 
     private const int STOP_GRACE_SECONDS = 10;
+
+    /**
+     * What the daemon clears once it answers: images without a name, and the oldest build cache above the limit. Never a
+     * volume, as that can hold a database.
+     */
+    private const string CLEARING = 'until docker version > /dev/null 2>&1; do sleep 1; done; '
+        .'docker image prune --force; docker builder prune --force --max-used-space 5GB';
 
     /**
      * The label that names the container whose network the daemon shares.
@@ -79,7 +88,18 @@ final readonly class ProjectDockerDaemonLauncher
 
         $daemonStart = $start->asDockerDaemonOn($writerId)->limitedTo($this->shares->limitPerContainer());
 
-        $this->docker->startContainer($daemonStart);
+        $this->clear($this->docker->startContainer($daemonStart)->id);
+    }
+
+    /**
+     * Has the daemon clear what earlier work left in the folder's volume, beside the work that starts now.
+     */
+    private function clear(string $daemonId): void
+    {
+        $environment = new EnvironmentVariableBag()->with('DOCKER_HOST', 'unix://'.self::SOCKET_FOLDER.'/docker.sock');
+        $clearing = new ExecStart(['sh', '-c', self::CLEARING], $environment);
+
+        $this->docker->runDetachedExec($this->docker->createExec($daemonId, $clearing));
     }
 
     /**
