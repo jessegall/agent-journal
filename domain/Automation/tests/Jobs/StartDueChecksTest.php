@@ -12,6 +12,7 @@ use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Data\CheckResultData;
 use Domain\Automation\Data\CheckTriggerData;
 use Domain\Automation\Data\SwitchAutomationData;
+use Domain\Automation\Dto\BoundedCheck;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\CheckStatus;
 use Domain\Automation\Enums\Limit;
@@ -222,6 +223,7 @@ final class StartDueChecksTest extends EngineTestCase
         $this->assertGreaterThan(self::BUILD_SECONDS, $job->timeout);
         $this->assertGreaterThan($job->timeout, $lock->expiresAfter);
         $this->assertGreaterThan($job->timeout, $job->uniqueFor);
+        $this->assertGreaterThan($lock->expiresAfter, BoundedCheck::RESERVATION_SECONDS_LIMIT);
         $this->assertGreaterThan($job->timeout, config('queue.connections.long.retry_after'));
     }
 
