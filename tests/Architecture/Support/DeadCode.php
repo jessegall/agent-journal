@@ -76,7 +76,6 @@ final class DeadCode
         'routes' => 'Unused named routes',
         'config' => 'Unread configuration keys',
         'settings' => 'Unread settings',
-        'api' => 'Methods of an Api no other domain calls',
         'singleUser' => 'Classes one other class names, to look at',
     ];
 
@@ -106,7 +105,7 @@ final class DeadCode
      * @param  string  $root
      * @return array{classes: array<string, string>, commands: array<string, string>, artisan: array<string, string>,
      *     testOnly: list<string>, frontend: list<string>, routes: array<string, string>, config: array<string, string>,
-     *     settings: array<string, string>, api: list<string>, singleUser: array<string, string>}
+     *     settings: array<string, string>, singleUser: array<string, string>}
      */
     public static function of(string $root): array
     {
@@ -190,7 +189,6 @@ final class DeadCode
             'routes' => self::unusedRouteNames($scanned, $rootFiles, $wordsByFile),
             'config' => self::unreadConfigKeys($root, $scanned, $rootFiles, $wordsByFile),
             'settings' => self::unreadSettings($scanned, [...$files, ...$rootFiles]),
-            'api' => self::unusedApiMethods($scanned, $files),
             'singleUser' => self::singleUserTypes(array_intersect_key($declared, $production), $names, $roots),
         ];
     }
@@ -343,12 +341,13 @@ final class DeadCode
      * Each method of a domain's Api that no other domain calls. A file calls one when it names the contract and calls a
      * method of that name on an object.
      *
-     * @param  array<string, list<DeadCodeFacts>>  $scanned
-     * @param  list<string>  $files
+     * @param  string  $root
      * @return list<string>
      */
-    private static function unusedApiMethods(array $scanned, array $files): array
+    public static function unusedApiMethodsIn(string $root): array
     {
+        $files = self::codeFiles($root);
+        $scanned = CodeValidatorRegistry::findingsByFile(new DeadCodeValidator(), $files);
         $callsByName = [];
         $findings = [];
 
@@ -360,7 +359,8 @@ final class DeadCode
             }
         }
 
-        foreach ($files as $file) {
+        // The engine's own contract holds the finds every Api inherits, which is no Api of a domain.
+        foreach (array_filter($files, str_starts_with(?, "{$root}/domain/")) as $file) {
             foreach ($scanned[$file] as $facts) {
                 foreach ($facts['declarations'] as [$line, $owner, $method]) {
                     $isApi = in_array($owner, $facts['apis'], true);

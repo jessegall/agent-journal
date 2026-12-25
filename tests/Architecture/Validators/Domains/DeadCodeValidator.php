@@ -466,16 +466,24 @@ final readonly class DeadCodeValidator extends CodeValidator
                 $this->assertNoResults(array_keys($findings['classes']), 'Delete it: ');
                 $this->assertNoResults(array_keys($findings['commands']), 'Give it a way in, or delete it: ');
                 $this->assertNoResults($findings['frontend'], 'Delete it, or use it: ');
-                $this->assertNoResults($findings['api'], 'No other domain calls it, so delete it: ');
+            }
+
+            #[TimeLimit(seconds: 60, reason: 'It reads every file of the project.')]
+            public function test_another_domain_calls_every_method_of_an_api(): void
+            {
+                $unused = DeadCode::unusedApiMethodsIn(base_path());
+
+                $this->assertNoResults($unused, 'No other domain calls it, so delete it: ');
             }
 
             public function test_a_method_of_an_api_is_dead_when_only_its_own_domain_and_tests_call_it(): void
             {
-                $findings = DeadCode::of(base_path('tests/Fixtures/DeadCode'));
-
                 $contract = base_path('tests/Fixtures/DeadCode/domain/Lamps/src/Contracts/LampsApi.php');
 
-                $this->assertSame(["{$contract}:16:LampsApi::create"], $findings['api']);
+                $this->assertSame(
+                    ["{$contract}:16:LampsApi::create"],
+                    DeadCode::unusedApiMethodsIn(base_path('tests/Fixtures/DeadCode')),
+                );
             }
 
             public function test_a_method_of_a_domain_api_is_never_declared_as_dead_and_other_methods_are(): void
