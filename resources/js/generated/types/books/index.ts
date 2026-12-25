@@ -254,6 +254,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
+readonly titleExtensions?: ReaderTitleExtensionData[],
 };
 export type BookPageReadingData = {
 readonly id: string,

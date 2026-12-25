@@ -78,6 +78,26 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
      * {@inheritDoc}
      */
     #[Override]
+    public function queryShownTo(string $class, Actor $viewer): ModelQuery
+    {
+        $query = $class::offeredQuery();
+
+        if (self::isPrivate($class)) {
+            /**
+             * @var ModelQuery<PrivateRecord&TRecord> $private
+             */
+            $private = $query;
+
+            $class::limitToViewer($private, $viewer);
+        }
+
+        return $query;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function withoutHidden(string $class, array $references): array
     {
         if (! Reflector::isStrictSubtype($class, PrivateRecord::class)) {
@@ -170,7 +190,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
 
         if (self::isPrivate($class)) {
             /**
-             * @var ModelQuery<PrivateRecord&RootModel> $private
+             * @var ModelQuery<PrivateRecord&TRecord> $private
              */
             $private = $query;
 

@@ -79,7 +79,10 @@ final class ReadOverviewToolTest extends EngineTestCase
 
         $this->writeTasks($agent, TaskStatus::Open, 52);
 
-        $leftOut = __('tasks.overview.left_out', ['count' => 2, 'status' => TaskStatus::Open->label()]);
+        $leftOut = __('tasks.overview.left_out', [
+            'count' => 2,
+            'status' => TaskStatus::Open->label(),
+        ]);
 
         $this->asActor(
             $agent,
@@ -95,6 +98,7 @@ final class ReadOverviewToolTest extends EngineTestCase
         $instructions = $this->app->make(InstructionComposer::class)->textFor($agent);
 
         $this->dispatch(new UpdateSettingCommand(MemoryRootState::OVERVIEW_MEMORY_LIMIT, 60));
+
         $this->writeTasks($agent, TaskStatus::Testing, 50);
         $this->writeTasks($agent, TaskStatus::Open, 97);
         $this->writeTasks($agent, TaskStatus::Started, 3);
@@ -179,6 +183,7 @@ final class ReadOverviewToolTest extends EngineTestCase
 
         foreach (range(1, $count) as $offset) {
             $number = $lastNumber + $offset;
+
             $tasks[] = [
                 'id' => (string) Str::ulid(),
                 'actor_id' => $agent->actorId(),

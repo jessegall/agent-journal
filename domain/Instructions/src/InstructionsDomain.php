@@ -62,7 +62,12 @@ use Override;
         UpdateUserInstructionCommand::class,
         DeleteUserInstructionCommand::class,
     ],
-    tools: [IndexInstructionsTool::class, CreateUserInstructionTool::class, UpdateUserInstructionTool::class, DeleteUserInstructionTool::class],
+    tools: [
+        IndexInstructionsTool::class,
+        CreateUserInstructionTool::class,
+        UpdateUserInstructionTool::class,
+        DeleteUserInstructionTool::class,
+    ],
     pages: [
         InstructionsIndexPage::class,
         InstructionShowPage::class,

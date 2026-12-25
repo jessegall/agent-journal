@@ -115,3 +115,29 @@ it("finds a chat by its own name or that of its agent, and names the chosen one"
 
     expect(visit.mock.calls.at(-1)?.[0]).toBe("?chat=2");
 });
+
+it("keeps many choices in a menu of their own, the first dozen shown and every other found by its words", async () => {
+    const visit = vi.spyOn(router, "get").mockImplementation(() => undefined as never);
+    const tags = Array.from({ length: 14 }, (_, at) => ({ label: `tag ${at}`, href: `?tag=${at}`, isCurrent: false }));
+    const view = menu([{ title: "Tag", searchHint: "Find a tag", choices: [{ ...ALL, label: "All tags" }, ...tags] }]);
+
+    await view.get("button").trigger("click");
+    (document.querySelector("[data-menu-submenu]") as HTMLElement).click();
+    await nextTick();
+    await nextTick();
+
+    const field = document.querySelector("[data-menu-search] input") as HTMLInputElement;
+    const shown = () =>
+        [...document.querySelectorAll<HTMLElement>("[role=menuitemradio]")].filter((item) =>
+            item.textContent?.includes("tag"),
+        );
+
+    expect(shown()).toHaveLength(13);
+
+    field.value = "tag 13";
+    field.dispatchEvent(new Event("input"));
+    await nextTick();
+    shown()[0]?.click();
+
+    expect(visit.mock.calls.at(-1)?.[0]).toBe("?tag=13");
+});

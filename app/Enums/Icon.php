@@ -88,6 +88,7 @@ enum Icon: string
     case Link = 'link';
     case Invite = 'userplus';
     case Note = 'note';
+    case Tag = 'tag';
     case Edit = 'pencil';
     case Delete = 'trash';
 }

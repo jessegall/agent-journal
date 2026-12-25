@@ -15,29 +15,31 @@ use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(UserInstruction::class)]
-final class RulesTurnedIntoInstructionsTest extends EngineTestCase
+final class UserInstructionMigrationTest extends EngineTestCase
 {
     use SeedsInstructions;
 
     #[WritesRecords('Rules of an older version, from before they were instructions.')]
     public function test_each_rule_goes_on_as_an_instruction_and_all_that_names_it_follows(): void
     {
-        $maker = $this->actor()->actorId();
+        $writer = $this->actor()->actorId();
         $before = $this->instruction();
 
         $this->migration()->down();
 
-        $active = $this->rule($maker, 2, 'active');
-        $proposed = $this->rule($maker, 3, 'proposed');
-        $refused = $this->rule($maker, 5, 'refused');
+        $active = $this->rule($writer, 2, 'active');
+        $proposed = $this->rule($writer, 3, 'proposed');
+        $refused = $this->rule($writer, 5, 'refused');
+
+        $body = "As rule:{$active} says.";
 
         DB::statement("select setval('rules_number_seq', 6, true)");
 
-        DB::table('user_instructions')->where('id', $before->id)->update(['body' => "As rule:{$active} says."]);
+        DB::table('user_instructions')->where('id', $before->id)->update(['body' => $body]);
 
         DB::table('record_links')->insert([
             'id' => self::newId(),
-            'actor_id' => $maker,
+            'actor_id' => $writer,
             'source_type' => 'rule',
             'source_id' => $active,
             'target_type' => 'task',
@@ -53,14 +55,14 @@ final class RulesTurnedIntoInstructionsTest extends EngineTestCase
         $this->assertSame([$active, $proposed, $refused], $moved->pluck('id')->all());
         $this->assertSame([2, 3, 5], $moved->pluck('number')->all());
         $this->assertSame(['active', 'proposed', 'refused'], $moved->pluck('status')->all());
-        $this->assertSame([$maker], $moved->pluck('text_actor_id')->unique()->values()->all());
+        $this->assertSame([$writer], $moved->pluck('text_actor_id')->unique()->values()->all());
         $this->assertStringStartsWith('2026-12-20', $moved[0]->created_at);
         $this->assertSame(3, DB::table('user_instruction_revisions')->whereIn('user_instruction_id', $moved->pluck('id'))->count());
 
         $kept = DB::table('user_instructions')->find($before->id);
 
         $this->assertSame([7, 'active'], [$kept->number, $kept->status]);
-        $this->assertSame("As instruction:{$active} says.", $kept->body);
+        $this->assertSame(str_replace('rule:', 'instruction:', $body), $kept->body);
         $this->assertSame('instruction', DB::table('record_links')->where('source_id', $active)->value('source_type'));
         $this->assertSame(8, DB::selectOne("select nextval('user_instructions_number_seq') as number")->number);
         $this->assertFalse(Schema::hasTable('rules'));
@@ -69,13 +71,14 @@ final class RulesTurnedIntoInstructionsTest extends EngineTestCase
     /**
      * A rule as the older version stored it; gives its id.
      */
-    private function rule(string $maker, int $number, string $status): string
+    #[WritesRecords('Rules of an older version, from before they were instructions.')]
+    private function rule(string $writer, int $number, string $status): string
     {
         $id = self::newId();
 
         DB::table('rules')->insert([
             'id' => $id,
-            'actor_id' => $maker,
+            'actor_id' => $writer,
             'number' => $number,
             'text' => "Rule {$number} holds.",
             'status' => $status,
