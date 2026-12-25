@@ -55,8 +55,7 @@ return [
     'actions.unlink_question' => 'Unlink this folder? Your files stay where they are; agents stop using it.',
     'actions.unlinking' => 'Unlinking folder · Files stay in place',
     'actions.use_files' => 'Use “:files”',
-    'actions.use_files_question' => 'Use these files from now on? New agents start in them. The current files are '
-        .'kept.',
+    'actions.use_files_question' => 'Use these files from now on? New agents start in them. The current files are kept.',
 
     // ----------[ Add Project Dialog ]----------
 

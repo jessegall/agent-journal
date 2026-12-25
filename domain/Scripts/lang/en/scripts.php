@@ -52,8 +52,7 @@ return [
 
     // ----------[ Data ]----------
 
-    'data.script_compilation.scope_notice' => 'Runs for no agent yet · Add GLOBAL SCOPE Journal.Actors.Scope.Agent '
-        .'for every agent',
+    'data.script_compilation.scope_notice' => 'Runs for no agent yet · Add GLOBAL SCOPE Journal.Actors.Scope.Agent for every agent',
 
     // ----------[ Domain ]----------
 

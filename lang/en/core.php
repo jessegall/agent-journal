@@ -212,8 +212,7 @@ return [
     'engine.drivers.disposable_agents.settings.model_line' => 'Automatic takes the cheapest model.',
     'engine.drivers.driver_image_preparing.refusal' => 'The agent\'s image is being prepared. The message is sent once it is ready.',
     'engine.drivers.commands_still_running' => 'The agent has to restart first, which it does once this has ended: :commands. Stop it to restart now.',
-    'engine.drivers.driver_start_refused.ambiguous_image' => 'Two features provide toolkits for this agent. Turn one '
-        .'off.',
+    'engine.drivers.driver_start_refused.ambiguous_image' => 'Two features provide toolkits for this agent. Turn one off.',
     'engine.drivers.driver_start_refused.image_unavailable' => 'The image this agent ran on is gone. Start a new session to run on the current one.',
     'engine.drivers.driver_start_refused.not_launchable' => 'This agent works in a terminal. Start it again from there.',
     'engine.drivers.driver_start_refused.session_busy' => 'The agent is still working in this session. Start a new session once it is done.',
@@ -444,8 +443,7 @@ return [
     'engine.shell.queue_slot_holder.label' => ':agent · :name · process :process · :minutes min',
     'engine.shell.queue_slot_holder.short_label' => ':agent (:minutes min)',
     'engine.system_bridge.folder_refused.for_path' => 'Cannot show this folder. :path is outside the folders the journal can see.',
-    'engine.system_bridge.unreachable.create' => 'Couldn\'t reach your folders · Turn on folder access in the '
-        .'installer',
+    'engine.system_bridge.unreachable.create' => 'Couldn\'t reach your folders · Turn on folder access in the installer',
     'engine.updates.commit_formatter.unknown_commit' => 'Not known yet',
     'engine.updates.console.build_cache_choice_writer.description' => 'Store whether updates clear the build cache: keep or clear.',
     'engine.updates.console.github_key_printer.description' => 'Print the GitHub key of an owner of the journal, for the download of private code.',
@@ -862,8 +860,7 @@ return [
     'pages.settings.services.labels.since' => 'Since',
     'pages.settings.services.labels.status' => 'Status',
     'pages.settings.services.log_label' => 'Log',
-    'pages.settings.services.never_reported' => 'Updater not running · Start it with: docker compose --profile '
-        .'updater up -d updater',
+    'pages.settings.services.never_reported' => 'Updater not running · Start it with: docker compose --profile updater up -d updater',
     'pages.settings.services.purposes.agent' => 'Agent',
     'pages.settings.services.purposes.driver' => 'Driver',
     'pages.settings.services.purposes.sign_in' => 'Account sign-in',
@@ -985,8 +982,7 @@ return [
     'pages.users.actions.make_owner' => 'Make owner',
     'pages.users.delete.confirm' => 'Delete :name?',
     'pages.users.delete.line' => 'They can no longer sign in. What they wrote stays under their name.',
-    'pages.users.delete.line_with' => 'They can no longer sign in. Their own records move to you: :has. What they '
-        .'wrote stays under their name.',
+    'pages.users.delete.line_with' => 'They can no longer sign in. Their own records move to you: :has. What they wrote stays under their name.',
     'pages.users.role.member' => 'Member',
     'pages.users.role.owner' => 'Owner',
     'pages.users.title' => 'Users',

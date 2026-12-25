@@ -75,7 +75,7 @@ describe("inviting a journal", () => {
         const link = document.body.querySelector<HTMLInputElement>("input")!;
 
         expect(link.value).toBe(made.link);
-        expect(document.body.textContent).toContain("Shown once · Works once · Until tomorrow");
+        expect(document.body.textContent).toContain("Shown once · Single use · Until tomorrow");
     });
 
     it("takes back an invite that is still open", async () => {

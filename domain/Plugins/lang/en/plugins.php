@@ -34,10 +34,13 @@ return [
     'reach.changes' => 'Changes',
     'reach.project' => 'Whole project',
 
-    // ----------[ Reasons ]----------
+    // ----------[ Languages ]----------
 
     'languages.partly' => ':language :files files, :unread not read',
     'languages.read' => ':language :files files',
+
+    // ----------[ Reasons ]----------
+
     'reasons.changing' => 'Files changed while they were copied',
     'reasons.checker-failed' => 'Checker stopped',
     'reasons.checker-out-of-memory' => 'Checker ran out of memory',
@@ -83,8 +86,7 @@ return [
     'refused.grant_moved' => 'The project\'s access changed meanwhile (now :revision). Look again.',
     'refused.incompatible' => '{0} The journal cannot run these checks.|[1,*] Settings that do not fit: :keys.',
     'refused.invalid_check' => 'The plugin file has a check without an id, or with a path outside the project.',
-    'refused.invalid_checker' => 'The plugin file has a checker without a key or files, or with a path outside the '
-        .'project.',
+    'refused.invalid_checker' => 'The plugin file has a checker without a key or files, or with a path outside the project.',
     'refused.invalid_dashboard' => 'The plugin file has an invalid dashboard.',
     'refused.invalid_list' => 'This list is not a list of plugins.',
     'refused.invalid_manifest' => 'The plugin file needs a key and a version.',
@@ -468,8 +470,7 @@ return [
     'frontend.plugin_releases.revoke' => 'Revoke',
     'frontend.plugin_releases.revoked' => 'Revoked :day',
     'frontend.plugin_releases.title' => 'Releases',
-    'frontend.plugin_releases.turns_off' => '{1} Off for :count project, permanently|[2,*] Off for :count projects, '
-        .'permanently',
+    'frontend.plugin_releases.turns_off' => '{1} Off for :count project, permanently|[2,*] Off for :count projects, permanently',
     'frontend.plugin_review.account' => 'Account',
     'frontend.plugin_review.effort' => 'Effort',
     'frontend.plugin_review.model' => 'Model',

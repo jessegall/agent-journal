@@ -290,8 +290,7 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.agents_choose.description' => 'On: agents pick their next task. Off: the journal starts the one with '
-        .'the highest priority.',
+    'settings.agents_choose.description' => 'On: agents pick their next task. Off: the journal starts the one with the highest priority.',
     'settings.agents_choose.label' => 'Let agents choose tasks',
     'settings.edits_before_log.description' => 'An agent that edited this often without a log line on its task is asked for one, and held a little later.',
     'settings.edits_before_log.label' => 'Ask for a log line after',

@@ -7,6 +7,7 @@ readonly isComplete: boolean,
 readonly checker: string | null,
 readonly revision: string | null,
 readonly reason: string | null,
+readonly languages: CheckedLanguageData[],
 };
 export type CheckProgressData = {
 readonly checked: number,
@@ -15,6 +16,12 @@ readonly total: number,
 export type CheckRunState = 'queued' | 'running' | 'passed' | 'findings' | 'incomplete' | 'failed' | 'cancelled';
 export type CheckRuns = 'manual' | 'after_edits';
 export type CheckTrigger = 'manual' | 'edits' | 'schedule';
+export type CheckedLanguageData = {
+readonly language: string,
+readonly files: number,
+readonly unread: number,
+readonly reason: string | null,
+};
 export type CheckoutScope = 'own' | 'shared';
 export type DashboardBarData = {
 readonly label: string,

@@ -63,7 +63,7 @@ docker.engine_text	Installing Docker Engine and Docker Compose from Docker's pac
 docker.engine_title	Installing Docker
 docker.guide_linux	Install Docker Engine with the Compose plugin for your system.
 docker.guide_mac	Download Docker Desktop for Mac and open it once.
-docker.guide_then	When Docker is running, choose Go on.
+docker.guide_then	When Docker is running, choose Continue.
 docker.guide_title	Install Docker yourself
 docker.guide_wsl	Install Docker Desktop on Windows, then switch this Linux on under Settings, Resources, WSL integration.
 docker.installing	Installing
@@ -219,7 +219,7 @@ menu.port_in_use	Port :port is in use: type another.
 menu.port_number	Type a port number from 1 to 65535.
 menu.preparing_hint	Check that you may write in the folder, then try again.
 menu.preparing_stopped	Preparing stopped
-menu.press_enter	Press Enter to go on.
+menu.press_enter	Press Enter to continue.
 menu.proxy_to_port	Send your proxy to port :port on this server.
 menu.quit	Nothing was installed. What you typed is kept for the next time you run the line.
 menu.reach_note_proxy	Point your proxy for :domain at {field.address}.

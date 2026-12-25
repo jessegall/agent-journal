@@ -26,7 +26,7 @@ describe("the other journal in the bar of a chat", () => {
     it("says since when it is away, and that the chat ended", () => {
         const away = lineOf({ ...connected, state: "away", since: new Date().toISOString() });
 
-        expect(away).toMatch(/Away · since \d/);
+        expect(away).toMatch(/Offline · since \d/);
         expect(lineOf({ ...connected, state: "ended" })).toContain("Ended");
     });
 });

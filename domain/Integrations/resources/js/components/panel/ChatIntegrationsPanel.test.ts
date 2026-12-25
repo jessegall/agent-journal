@@ -25,7 +25,7 @@ function itemOf(values: Partial<ChatIntegrationData>): ChatIntegrationData {
         changes: 74,
         isOn: false,
         href: "/integrations/sentry",
-        switch: { label: "Allow all", disabledReason: null } as never,
+        switch: { label: "Allow without asking", disabledReason: null } as never,
         ...values,
     };
 }
@@ -58,7 +58,7 @@ it("lets the owner flip Allow all, and shows what reads and what asks when a row
 
 it("holds the switch back for anyone else, with the reason", async () => {
     choose.mockClear();
-    const held = itemOf({ switch: { label: "Allow all", disabledReason: "Owner only" } as never });
+    const held = itemOf({ switch: { label: "Allow without asking", disabledReason: "Owner only" } as never });
     const shown = draw({ isOwner: false, items: [held] });
 
     expect(shown.get("[data-chat-integrations-owner]").text()).toContain("Read only");
@@ -70,7 +70,11 @@ it("holds the switch back for anyone else, with the reason", async () => {
 
 it("lets the owner choose the GitHub account the agents of the chat work with", async () => {
     choose.mockClear();
-    const github = { isBuiltIn: true, name: "GitHub · octocat", switch: { label: "Use here", disabledReason: null } as never };
+    const github = {
+        isBuiltIn: true,
+        name: "GitHub · octocat",
+        switch: { label: "Use here", disabledReason: null } as never,
+    };
     const shown = draw({ items: [itemOf(github)] });
 
     expect(shown.get("[data-chat-integration-switch]").text()).toContain("Use here");
@@ -84,7 +88,7 @@ it("lets the owner choose the GitHub account the agents of the chat work with", 
 it("shows a built-in service without a switch, and the empty state with the way to connect one", () => {
     const builtIn = draw({ items: [itemOf({ isBuiltIn: true, switch: null, name: "GitHub" })] });
 
-    expect(builtIn.text()).toContain("Built in");
+    expect(builtIn.text()).toContain("Built-in");
     expect(builtIn.find("[data-chat-integration-switch]").exists()).toBe(false);
 
     const empty = draw({ items: [] });
