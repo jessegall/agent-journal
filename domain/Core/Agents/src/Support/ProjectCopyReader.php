@@ -10,14 +10,17 @@ use App\Engine\Options\Some;
 use Illuminate\Container\Attributes\Config;
 
 /**
- * Reads which copy of a project a folder on a computer lies in, each at <branch>/<project> in the folder of the copies.
+ * Reads which copy of a project a folder on a machine lies in, each at <branch>/<project> in the folder of the copies.
  */
 final readonly class ProjectCopyReader
 {
     /**
-     * @param  string  $copiesFolder  from the home folder of the computer
+     * @param  string  $copiesFolder  from the home folder of the machine
      */
-    public function __construct(#[Config('journal.copies_folder')] private string $copiesFolder) {}
+    public function __construct(
+        #[Config('journal.copies_folder')]
+        private string $copiesFolder,
+    ) {}
 
     /**
      * The copy the folder is or lies in; none outside the copies.
@@ -35,13 +38,13 @@ final readonly class ProjectCopyReader
 
         [$home, $rest] = explode($copies, $folder, 2);
         $folders = explode('/', $rest);
-        $parts = array_slice($folders, 0, 2);
+        $branchAndProject = array_slice($folders, 0, 2);
 
-        if (count($parts) !== 2) {
+        if (count($branchAndProject) !== 2) {
             return new None();
         }
 
-        $copy = $home.$copies.implode('/', $parts);
+        $copy = $home.$copies.implode('/', $branchAndProject);
 
         return new Some($copy);
     }

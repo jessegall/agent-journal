@@ -9,11 +9,14 @@ use Illuminate\Container\Attributes\Config;
 use Override;
 
 /**
- * The folder with the copies of projects on a computer, as the terminal's scripts use it.
+ * The folder with the copies of projects on a machine, as the terminal's scripts use it.
  */
 final readonly class CopiesFolderFile implements PregeneratedFile
 {
-    public function __construct(#[Config('journal.copies_folder')] private string $folder) {}
+    public function __construct(
+        #[Config('journal.copies_folder')]
+        private string $folder,
+    ) {}
 
     /**
      * {@inheritDoc}
