@@ -20,6 +20,7 @@ enum ServiceState: string
     case SigningIn = 'signing_in';
     case Elsewhere = 'elsewhere';
     case NoAnswer = 'no_answer';
+    case NotConnected = 'not_connected';
     case Gone = 'gone';
 
     /**

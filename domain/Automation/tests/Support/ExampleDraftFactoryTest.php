@@ -58,7 +58,7 @@ final class ExampleDraftFactoryTest extends EngineTestCase
     public static function examples(): array
     {
         return [
-            'errors' => ['errors', 'time', 'chat.send_message'],
+            'errors' => ['errors', 'time', 'chat.send_message', ['integrations.name:Sentry', 'integrations.name:GitHub']],
             'tests' => ['tests', 'check', 'chat.send_message'],
             'plan' => ['plan', 'time', 'chat.send_message'],
             'review' => ['review', 'event', 'delegation.start_child', ['action.input.profile']],

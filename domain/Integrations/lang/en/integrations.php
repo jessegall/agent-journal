@@ -77,6 +77,7 @@ return [
 
     // ----------[ Automation ]----------
 
+    'automation.connect' => 'Connect',
     'automation.sign_in' => 'Sign in',
     'automation.try_again' => 'Try again',
     'automation.use_here' => 'Use here',
