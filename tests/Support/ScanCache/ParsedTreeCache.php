@@ -17,7 +17,8 @@ use Tests\Support\ScanCache\Exceptions\ParseFailed;
 /**
  * The one place a PHP file of this project is parsed: each file's tree is kept on Redis, in the store the scan facts
  * share, keyed by its path in its checkout and its code, so every scan, test, refactor tool, parallel worker, checkout and container reads the
- * tree made once; parsing code any process parsed before, while its tree is kept, throws ParsedTwice.
+ * tree made once; parsing code this process parsed before throws ParsedTwice. A full store lets go of old trees, so a
+ * later process may parse such a file again.
  */
 final class ParsedTreeCache
 {
@@ -26,12 +27,6 @@ final class ParsedTreeCache
      * keep their own tree.
      */
     private const string KEY_PREFIX = 'tree:';
-
-    /**
-     * The start of the mark a parse leaves in the shared store, by the file's fingerprint, so no process parses the same
-     * version of the file again.
-     */
-    private const string PARSED_PREFIX = 'parsed:';
 
     /**
      * How long a tree is kept: a tree of code that no longer exists drops out by itself.
@@ -125,11 +120,8 @@ final class ParsedTreeCache
             return $cached;
         }
 
-        $parsedMark = self::PARSED_PREFIX.$digest;
-        $isParsedBefore = isset(self::$parsed[$digest]) || FactCache::repository()->has($parsedMark);
-
-        if ($isParsedBefore) {
-            return self::treeStoredSince($key) ?? throw ParsedTwice::for($path);
+        if (isset(self::$parsed[$digest])) {
+            throw ParsedTwice::for($path);
         }
 
         self::$parseCount++;
@@ -145,9 +137,6 @@ final class ParsedTreeCache
         $treeWrite = microtime(true);
 
         FactCache::repository()->put($key, $statements, self::TREE_SECONDS);
-
-        // The mark follows the tree, so another process that sees the mark finds the tree.
-        FactCache::repository()->put($parsedMark, true, self::TREE_SECONDS);
         FactCache::useFileVersion($digest);
 
         WalkTimer::add('cached tree writes', $treeWrite);
@@ -156,32 +145,11 @@ final class ParsedTreeCache
     }
 
     /**
-     * The keys of what is kept of a version of a file: its tree and the mark of its parse.
-     *
-     * @return list<string>
+     * The key of the tree of a version of a file.
      */
-    public static function keysOf(string $digest): array
+    public static function keyOf(string $digest): string
     {
-        return [self::KEY_PREFIX.$digest, self::PARSED_PREFIX.$digest];
-    }
-
-    /**
-     * The tree another process, such as a run of another checkout, stored after this one looked for it.
-     *
-     * @return list<Stmt>|null
-     */
-    private static function treeStoredSince(string $key): array|null
-    {
-        $tree = FactCache::repository()->get($key);
-
-        if (! is_array($tree)) {
-            return null;
-        }
-
-        /**
-         * @var list<Stmt> $tree
-         */
-        return $tree;
+        return self::KEY_PREFIX.$digest;
     }
 
     /**

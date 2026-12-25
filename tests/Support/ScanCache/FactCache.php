@@ -298,8 +298,10 @@ final class FactCache
      */
     private static function forgetFiles(PhpRedisConnection $redis, array $identities, array $fingerprints): void
     {
-        $treeKeys = array_merge(...array_map(ParsedTreeCache::keysOf(...), $fingerprints));
-        $keys = array_map(static fn (string $key): string => self::PREFIX.$key, $treeKeys);
+        $keys = array_map(
+            static fn (string $fingerprint): string => self::PREFIX.ParsedTreeCache::keyOf($fingerprint),
+            $fingerprints,
+        );
 
         $redis->pipeline(static function ($pipe) use ($identities, $fingerprints, $keys): void {
             $pipe->unlink($keys);
