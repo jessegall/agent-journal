@@ -346,7 +346,7 @@ final class DriverRun extends RootModel
             // What a native child reports is about its own context, never about that of the agent.
             if ($nativeSubagentKey->isEmpty()) {
                 $this->context_percent = $this->contextPercentAfter($call);
-                $this->context_window = $call->reportedWindow()->orElse($this->context_window);
+                $this->context_window = $this->contextWindowAfter($call);
                 $this->working_folder = $this->working_folder->orElse($this->reportedFolderOf($call));
             }
 
@@ -703,6 +703,17 @@ final class DriverRun extends RootModel
     public function hasSubagentAtWork(): bool
     {
         return $this->observedRuns()->notEnded()->exists() || RunSubagents::of($this)->runningIds() !== [];
+    }
+
+    /**
+     * Whether something the run's driver started itself, such as a monitor, went on when its last turn stopped. What ends
+     * meanwhile starts a new turn, so this holds for as long as the agent rests.
+     */
+    public function hasTaskAtWork(): bool
+    {
+        return $this->hookCalls()->turnBounds()->newestFirst()->option()
+            ->filter(fn (DriverRunHookCall $call): bool => $this->hooks()->runsBesideTurn($call->payload))
+            ->isDefined();
     }
 
     /**
@@ -1263,6 +1274,22 @@ final class DriverRun extends RootModel
         }
 
         return $call->contextPercent()->orElse($this->context_percent);
+    }
+
+    /**
+     * At how many tokens the context is full once the call came in: what the call says, and none for a call that tells how
+     * full it is without a size, as of a terminal whose user leaves that to the driver again.
+     *
+     * @param  HookCall  $call
+     * @return Option<int>
+     */
+    private function contextWindowAfter(HookCall $call): Option
+    {
+        if ($call->contextPercent()->isDefined()) {
+            return $call->reportedWindow();
+        }
+
+        return $call->reportedWindow()->orElse($this->context_window);
     }
 
     /**

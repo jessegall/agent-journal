@@ -110,7 +110,7 @@ return [
     // ----------[ Mark ]----------
 
     'mark.label' => 'Asked a question',
-    'mark.request' => 'Question request',
+    'mark.request' => 'Asked a question',
 
     // ----------[ Filters ]----------
 

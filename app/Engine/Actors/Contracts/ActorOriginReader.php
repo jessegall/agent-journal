@@ -7,10 +7,12 @@ namespace App\Engine\Actors\Contracts;
 use App\Engine\Actors;
 use App\Engine\Actors\Dto\ActorOrigin;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads which actors come from another journal, from the enabled domains that let them in.
  */
+#[Scoped]
 #[Bind(Actors\ActorOriginReader::class)]
 interface ActorOriginReader
 {

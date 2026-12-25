@@ -49,7 +49,8 @@ final readonly class IdleAgentReader
     public function isIdle(TerminalChat $chat, int $minutes): bool
     {
         $run = $chat->driverRun;
-        $isAtWork = $run->isActive() && ($run->isTurnOpen() || $run->hasSubagentAtWork());
+        $isAtWork = $run->isActive()
+            && ($run->isTurnOpen() || $run->hasSubagentAtWork() || $run->hasTaskAtWork());
 
         if ($isAtWork || $run->lastActiveAt()->isAfter(now()->subMinutes($minutes))) {
             return false;

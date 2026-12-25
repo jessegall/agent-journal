@@ -6,13 +6,17 @@ namespace Domain\Projects\Jobs;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\VolumeRemoval;
+use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
+use App\Engine\Options\None;
 use Domain\Projects\Data\StorageStepResultData;
 use Domain\Projects\Enums\StoragePurpose;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\CheckoutGitRunner;
 use Domain\Projects\Support\FolderSourceResolver;
+use Illuminate\Contracts\Events\Dispatcher;
 use Override;
 
 /**
@@ -39,6 +43,7 @@ final class DeleteProjectVolume extends StorageJob
         FolderSourceResolver $folders,
         CheckoutGitRunner $git,
         DockerService $docker,
+        Dispatcher $events,
     ): StorageStepResultData {
         $storage = $project->getStorage($operation->storage_id);
         $agreed = $operation->agreed_files->getOrThrow(ProjectRefused::filesChangedSinceLooked());
@@ -53,6 +58,12 @@ final class DeleteProjectVolume extends StorageJob
 
         foreach ($storage->volume as $volume) {
             $docker->removeVolume(new VolumeRemoval($volume));
+        }
+
+        if ($storage->purpose->is(StoragePurpose::Worktree)) {
+            foreach (ProjectCheckout::query()->forStorage($storage->id)->textsOf('actor_id') as $actorId) {
+                $events->dispatch(new AgentCopyMeasured($actorId, new None()));
+            }
         }
 
         return StorageStepResultData::nothing();

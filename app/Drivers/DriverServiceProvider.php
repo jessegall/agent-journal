@@ -89,7 +89,7 @@ final class DriverServiceProvider extends ServiceProvider
         $this->app->bind(FilePublisher::class, DockerFilePublisher::class);
         $this->app->bind(LoginLauncher::class, DockerLoginLauncher::class);
         $this->app->bind(DisposableAgent::class, Drivers\DisposableAgent::class);
-        $this->app->bind(Contracts\DockerService::class, LoggingDockerService::class);
+        $this->app->scoped(Contracts\DockerService::class, LoggingDockerService::class);
         $this->app->bind(Contracts\ShortLivedContainerRunner::class, ShortLivedContainerRunner::class);
     }
 

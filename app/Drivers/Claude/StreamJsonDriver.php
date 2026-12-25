@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
+use App\Drivers\Concerns\CleansUpContainer;
 use App\Drivers\FolderScanWatcher;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Contracts\DriverLauncher;
@@ -28,6 +29,8 @@ use Override;
  */
 final readonly class StreamJsonDriver implements LaunchableDriver
 {
+    use CleansUpContainer;
+
     private const array ARGUMENTS = [
         '--print',
         '--verbose',

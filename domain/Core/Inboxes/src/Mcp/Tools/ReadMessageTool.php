@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Mcp\Attributes\AlwaysAvailable;
+use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\CommandTool;
 use App\Mcp\ToolReceipt;
 use Domain\Core\Inboxes\Commands\ReadMessage\ReadMessageCommand;
@@ -19,6 +20,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[AlwaysAvailable]
+#[SafeWithOutsiders(onlyOnThatChat: true)]
 #[Name('messages_read')]
 #[Description('inboxes.mcp.tools.read_message.description.opens_a_message')]
 #[Policy(Inbox::class, Authorize::Read)]

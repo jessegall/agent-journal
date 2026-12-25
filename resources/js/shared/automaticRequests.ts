@@ -32,6 +32,13 @@ export function noteStaleNames(names: string[]): void {
 }
 
 /**
+ * Forgets that a live update made the props stale, as they came another way.
+ */
+export function forgetStaleNames(names: string[]): void {
+    names.forEach((name) => STALE_NAMES.delete(name));
+}
+
+/**
  * Whether a live update made the prop stale and no reload read it yet.
  */
 export function isStaleName(name: string): boolean {

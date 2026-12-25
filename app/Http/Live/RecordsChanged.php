@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Http\Live;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Contracts\Broadcasting\ShouldRescue;
 use Override;
 
 /**
- * The broadcast that records of one event group changed, such as NoteEvent, sent to the channels of its users without data. A
+ * The broadcast that records of one event group changed, such as NoteEvent, sent to the channels of its users. A
  * broadcast that cannot be sent is reported and stops no work.
  */
 final readonly class RecordsChanged implements ShouldBroadcastNow, ShouldRescue
@@ -18,8 +20,13 @@ final readonly class RecordsChanged implements ShouldBroadcastNow, ShouldRescue
     /**
      * @param  list<string>  $userIds
      * @param  string  $group
+     * @param  Option<string>  $actionId  the action of a page that made the change, by the id its browser gave it
      */
-    public function __construct(public array $userIds, public string $group) {}
+    public function __construct(
+        public array $userIds,
+        public string $group,
+        public Option $actionId = new None(),
+    ) {}
 
     /**
      * The channels of the users the change is sent to, in one request to the socket server.
@@ -41,12 +48,12 @@ final readonly class RecordsChanged implements ShouldBroadcastNow, ShouldRescue
     }
 
     /**
-     * No data: the change is the message.
+     * No data: the change is the message. Only the action that caused it is named, whose browser has the change already.
      *
-     * @return array<string, never>
+     * @return array<string, string>
      */
     public function broadcastWith(): array
     {
-        return [];
+        return $this->actionId->map(static fn (string $id): array => ['cause' => $id])->getOrElse([]);
     }
 }

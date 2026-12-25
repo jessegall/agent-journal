@@ -91,6 +91,8 @@ use Domain\Plugins\Support\CheckWork;
 use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Support\JournalReviewChatStarter;
 use Domain\Plugins\Support\JournalTaskWriter;
+use Domain\Plugins\Support\PluginHelpSource;
+use Domain\Plugins\Support\PluginToolGroupSource;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\ProjectsDomain;
@@ -154,6 +156,8 @@ use Override;
     ],
     extensions: [
         PluginToolExtension::class,
+        PluginToolGroupSource::class,
+        PluginHelpSource::class,
         PluginCheckRun::class,
         PluginSkillSource::class,
         RecoverPluginCheckRuns::class,

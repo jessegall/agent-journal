@@ -7,6 +7,7 @@ namespace App\Engine\Records\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\Concerns\NamesRecords;
 use App\Engine\Records\Dto\Audience;
 use App\Engine\Records\Enums\AudienceType;
 use App\Engine\Records\Events\RecordShared;
@@ -35,6 +36,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRecords(string $type, list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> havingAudience(\App\Engine\Records\Dto\Audience $audience)
+ * @method static \App\Engine\Domains\ModelQuery<static> namingGone(string $end, string $type, \App\Engine\Domains\RootModel $named)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofRecord(\App\Engine\Records\RecordReference $record)
@@ -48,6 +50,7 @@ use Override;
 final class RecordShare extends RootModel
 {
     use BelongsToOneActor;
+    use NamesRecords;
 
     // ----------[ Constructors ]----------
 
@@ -109,6 +112,15 @@ final class RecordShare extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function recordEnds(): array
+    {
+        return ['record'];
+    }
 
     /**
      * {@inheritDoc}

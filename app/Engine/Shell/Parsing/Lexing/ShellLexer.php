@@ -16,11 +16,13 @@ use App\Engine\Shell\Parsing\Lexing\TokenReaders\OperatorReader;
 use App\Engine\Shell\Parsing\Lexing\TokenReaders\RedirectReader;
 use App\Engine\Shell\Parsing\Lexing\TokenReaders\TokenReader;
 use App\Engine\Shell\Parsing\Lexing\Tokens\HereDocumentBodyToken;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Reads a shell line into its tokens. It holds the token readers; the lexing cursor it hands each line to travels
  * through the line and takes one token from it at a time.
  */
+#[Scoped]
 final readonly class ShellLexer
 {
     public function __construct(

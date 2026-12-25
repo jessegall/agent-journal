@@ -4,20 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
-use App\Engine\Options\Option;
-use Domain\Chat\Dto\ChatNotice;
+use App\Drivers\Claude\HookProtocol;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunResource;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Terminals\Files\TerminalBundle;
 use Domain\Terminals\Http\Controllers\SignTerminalChatController;
-use Domain\Terminals\Http\Extensions\TerminalChatNotice;
 use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\TerminalUpdateOffer;
+use Domain\Terminals\Tests\Concerns\SignsTerminals;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(SignTerminalChatController::class)]
 final class SignTerminalChatControllerTest extends EngineTestCase
 {
+    use SignsTerminals;
     use StartsTerminalChats;
 
     private const string TOKEN = 'a-token-of-the-driver-in-the-terminal';
@@ -40,36 +47,86 @@ final class SignTerminalChatControllerTest extends EngineTestCase
         $this->withToken('no-such-run')->post(route('terminals.sign'))->assertUnauthorized();
     }
 
-    public function test_the_chat_says_so_while_its_terminal_works_with_older_files(): void
+    public function test_the_answer_names_the_files_of_the_journal_until_the_setting_is_off(): void
     {
-        $run = $this->startedChat(self::TOKEN);
-        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $this->startedChat(self::TOKEN);
 
-        $this->sign('older');
-        $this->assertSame(__('terminals.chat_notice.older_files'), $this->noticeOf($chat)->get()->text);
+        $digest = $this->app->make(TerminalBundle::class)->digest();
 
-        $this->sign($this->app->make(TerminalBundle::class)->digest());
-        $this->assertTrue($this->noticeOf($chat)->isEmpty());
+        $this->signWith(self::TOKEN, self::olderFiles('always'))
+            ->assertHeader(TerminalSignRequest::DIGEST_HEADER, $digest)
+            ->assertHeaderMissing(TerminalUpdateOffer::RESTART_HEADER);
+
+        $this->dispatch(new UpdateSettingCommand(TerminalUpdateOffer::SETTING, false));
+
+        $this->signWith(self::TOKEN, self::olderFiles('always'))->assertHeaderMissing(TerminalSignRequest::DIGEST_HEADER);
+
+        $this->signWith(self::TOKEN, self::waitsForRestart())->assertHeaderMissing(TerminalUpdateOffer::RESTART_HEADER);
+    }
+
+    public function test_a_terminal_whose_agent_rests_gets_the_code_to_start_again_with(): void
+    {
+        $chat = $this->chatOf($this->startedChat(self::TOKEN));
+
+        $answer = $this->signWith(self::TOKEN, self::waitsForRestart())->headers->get(TerminalUpdateOffer::RESTART_HEADER);
+
+        [$inboxId, $code] = explode(':', (string) $answer);
+
+        $this->assertSame($chat->inbox_id, $inboxId);
+        $this->assertSame(64, strlen($code));
+
+        $this->signWith(self::TOKEN, self::waitsForRestart('ask'))
+            ->assertHeaderMissing(TerminalUpdateOffer::RESTART_HEADER);
+    }
+
+    public function test_a_terminal_does_not_start_again_while_its_agent_works(): void
+    {
+        $chat = $this->chatOf($this->startedChat(self::TOKEN));
+
+        DriverRun::query()->whereKey($chat->driver_run_id)->update(['is_in_turn' => true]);
+
+        $this->signWith(self::TOKEN, self::waitsForRestart())->assertHeaderMissing(TerminalUpdateOffer::RESTART_HEADER);
+    }
+
+    public function test_a_monitor_of_the_driver_itself_holds_up_the_restart_until_it_ended(): void
+    {
+        $run = $this->startedClaudeChat();
+        $monitor = ['id' => 'm1', 'type' => 'monitor', 'status' => 'running'];
+
+        $this->stopTurn($run, [$monitor]);
+        $this->signWith('a-terminal-token', self::waitsForRestart())
+            ->assertHeaderMissing(TerminalUpdateOffer::RESTART_HEADER);
+
+        $this->stopTurn($run, []);
+        $this->signWith('a-terminal-token', self::waitsForRestart())->assertHeader(TerminalUpdateOffer::RESTART_HEADER);
     }
 
     /**
-     * A sign of the terminal that works with the files of the digest.
-     */
-    private function sign(string $digest): void
-    {
-        $this->withToken(self::TOKEN)
-            ->post(route('terminals.sign'), headers: [TerminalSignRequest::DIGEST_HEADER => $digest])
-            ->assertNoContent();
-    }
-
-    /**
-     * What the chat says of its terminal.
+     * Has the driver of the run say that its turn stopped, with what still runs beside it.
      *
-     * @param  TerminalChat  $chat
-     * @return Option<ChatNotice>
+     * @param  DriverRunResource  $run
+     * @param  list<array<string, string>>  $tasks
      */
-    private function noticeOf(TerminalChat $chat): Option
+    private function stopTurn(DriverRunResource $run, array $tasks): void
     {
-        return $this->app->make(TerminalChatNotice::class)->noticeOf($chat->inbox_id, $chat->agent_actor_id);
+        $stop = new HookProtocol()->callOf([
+            'hook_event_name' => 'Stop',
+            'session_id' => 'one',
+            'background_tasks' => $tasks,
+        ]);
+
+        $this->dispatch(new RecordHookCallCommand(
+            $run->id,
+            $stop->withHookId((string) Str::ulid()),
+            HookResponse::neutral(),
+        ));
+    }
+
+    /**
+     * The chat of the run.
+     */
+    private function chatOf(DriverRunResource $run): TerminalChat
+    {
+        return TerminalChat::query()->forRun($run->id)->sole();
     }
 }

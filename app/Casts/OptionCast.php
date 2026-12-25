@@ -101,9 +101,7 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
             return $option;
         }
 
-        $isEnum = Reflector::matchesType($this->dataClass->get(), BackedEnum::class);
-
-        if ($isEnum) {
+        if ($this->holdsEnum()) {
             return $option->map($this->dataClass->get()::from(...));
         }
 
@@ -149,15 +147,27 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
     }
 
     /**
-     * The value as its Data when it was stored as plain values, and anything else as it is.
+     * The value as its Data or enum case when it was stored as plain values, and anything else as it is.
      */
     private function readValueOf(mixed $value): mixed
     {
-        if (! is_array($value) || $this->dataClass->isEmpty()) {
+        $isStored = $this->holdsEnum() ? is_string($value) || is_int($value) : is_array($value);
+
+        if (! $isStored || $this->dataClass->isEmpty()) {
             return $value;
         }
 
         return $this->dataClass->get()::from($value);
+    }
+
+    /**
+     * Whether the value is a case of an enum.
+     */
+    private function holdsEnum(): bool
+    {
+        return $this->dataClass
+            ->filter(static fn (string $class): bool => Reflector::matchesType($class, BackedEnum::class))
+            ->isDefined();
     }
 
     /**

@@ -4,7 +4,8 @@
 start_driver() {
     local origin=$1 values=$2 token=$3 driver config JOURNAL_PROJECT_ROOT=$JOURNAL_PROJECT_ROOT
     shift 3
-    if [ "${JOURNAL_HEADLESS:-}" != yes ]; then
+    # A terminal that starts again goes on in the folder it worked in, also when that is a copy.
+    if [ "${JOURNAL_HEADLESS:-}" != yes ] && [ "${STARTS_AGAIN:-}" != yes ]; then
         JOURNAL_PROJECT_ROOT=$(prepare_chat_folder "$values") || stop_copy_failed
     fi
     export JOURNAL_PROJECT_ROOT
@@ -166,6 +167,8 @@ run_driver() {
         esac
     done
 
+    # Words of the user can hold a prompt, which would be sent twice, so a driver started with some is not started again.
+    [ "$#" -gt 0 ] || [ "${JOURNAL_HEADLESS:-}" = yes ] || printf '%s\n' "$JOURNAL_BUNDLE" > "$config/started-with"
     # The start screen's switch decides, and the driver gets its own spelling of the flag once.
     [ -z "$skip_flag" ] || set -- "$skip_flag" "$@"
     cd "$JOURNAL_PROJECT_ROOT" || stop_unconfigured
@@ -188,6 +191,7 @@ run_driver() {
     forget_run "$config"
     end_commands_beside "$config"
     end_chat_run
+    [ ! -s "$config/restart" ] || start_again "$config"
     if [ -e "$config/disconnected" ]; then
         rm -f -- "$config/disconnected"
         offer_reconnect "$driver"

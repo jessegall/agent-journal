@@ -4,33 +4,64 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Support;
 
-use Domain\Terminals\Files\TerminalBundle;
+use App\Engine\Options\Option;
+use Domain\Terminals\Data\TerminalUpdateData;
+use Domain\Terminals\Enums\UpdateFailure;
 use Domain\Terminals\Models\TerminalChat;
-use Illuminate\Cache\CacheManager;
+use Illuminate\Contracts\Cache\Repository;
 
 /**
- * Keeps which runs have a terminal that works with other files than the journal has now, for as long as it gives signs.
+ * Keeps how the terminal of each run stands with the files of the journal, for as long as it gives signs, and why one did
+ * not start again.
  */
 final readonly class TerminalUpdateLog
 {
-    public function __construct(private CacheManager $cache, private TerminalBundle $bundle) {}
+    public function __construct(private Repository $cache) {}
 
     /**
-     * Notes the digest of the files the terminal of the run works with.
+     * Notes how the terminal of the run stands.
      */
-    public function note(string $runId, string $digest): void
+    public function note(string $runId, TerminalUpdateData $state): void
     {
-        $needsUpdate = $digest !== $this->bundle->digest();
-
-        $this->cache->put(self::keyOf($runId), $needsUpdate, now()->addMinutes(TerminalChat::QUIET_MINUTES));
+        $this->cache->put(self::keyOf($runId), $state->toJson(), now()->addMinutes(TerminalChat::QUIET_MINUTES));
     }
 
     /**
-     * Whether the terminal of the run works with other files than the journal has.
+     * How the terminal of the run stands, as its last sign said; none for a quiet one.
+     *
+     * @param  string  $runId
+     * @return Option<TerminalUpdateData>
      */
-    public function needsUpdate(string $runId): bool
+    public function stateOf(string $runId): Option
     {
-        return $this->cache->get(self::keyOf($runId), false);
+        return Option::fromValue($this->cache->get(self::keyOf($runId)))->map(TerminalUpdateData::from(?));
+    }
+
+    /**
+     * Whether the terminal of the run stood the same at its last sign.
+     */
+    public function holds(string $runId, TerminalUpdateData $state): bool
+    {
+        return $this->cache->get(self::keyOf($runId)) === $state->toJson();
+    }
+
+    /**
+     * Notes why the terminal of the run did not start again.
+     */
+    public function noteFailedRestart(string $runId, UpdateFailure $failure): void
+    {
+        $this->cache->put(self::restartKeyOf($runId), $failure->value, now()->addDay());
+    }
+
+    /**
+     * Why the terminal of the run did not start again; none when it did, or was not to.
+     *
+     * @param  string  $runId
+     * @return Option<UpdateFailure>
+     */
+    public function failedRestartOf(string $runId): Option
+    {
+        return Option::fromValue($this->cache->get(self::restartKeyOf($runId)))->map(UpdateFailure::from(...));
     }
 
     /**
@@ -38,6 +69,14 @@ final readonly class TerminalUpdateLog
      */
     private static function keyOf(string $runId): string
     {
-        return "terminal-needs-update:{$runId}";
+        return "terminal-update:{$runId}";
+    }
+
+    /**
+     * The cache key of the restart of the run's terminal that failed.
+     */
+    private static function restartKeyOf(string $runId): string
+    {
+        return "terminal-restart-failure:{$runId}";
     }
 }

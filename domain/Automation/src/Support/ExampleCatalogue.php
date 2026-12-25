@@ -42,7 +42,10 @@ final readonly class ExampleCatalogue
      */
     public function all(): array
     {
-        return array_values(array_filter(self::shipped(), $this->isAvailable(...)));
+        $actions = $this->actions->keys();
+        $events = $this->triggers->keys();
+
+        return array_values(array_filter(self::shipped(), self::isAvailable(?, $actions, $events)));
     }
 
     /**
@@ -81,10 +84,14 @@ final readonly class ExampleCatalogue
 
     /**
      * Whether what it waits for and what it does are both installed.
+     *
+     * @param  AutomationExample  $example
+     * @param  list<string>  $actions  the keys of the installed actions
+     * @param  list<string>  $events  the keys of the installed events
      */
-    private function isAvailable(AutomationExample $example): bool
+    private static function isAvailable(AutomationExample $example, array $actions, array $events): bool
     {
-        if ($this->actions->available($example->actionKey)->isEmpty()) {
+        if (! in_array($example->actionKey, $actions, strict: true)) {
             return false;
         }
 
@@ -92,7 +99,7 @@ final readonly class ExampleCatalogue
             return true;
         }
 
-        return $this->triggers->find($example->trigger['key'])->isDefined();
+        return in_array($example->trigger['key'], $events, strict: true);
     }
 
     /**

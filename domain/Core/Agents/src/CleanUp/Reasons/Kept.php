@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\CleanUp\Reasons;
+
+use App\Engine\Drivers\CleanUp\Contracts\CleanUpReason;
+use Override;
+
+/**
+ * The agent above the subagent or a user said that it stays.
+ */
+final readonly class Kept implements CleanUpReason
+{
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function text(): string
+    {
+        return __('agents.clean_up.kept');
+    }
+}

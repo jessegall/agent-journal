@@ -10,24 +10,24 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Share a chat with someone in another journal.',
-    'domain.title' => 'Other journals',
+    'domain.description' => 'Public address and shared chats',
+    'domain.title' => 'Tunnels',
 
     // ----------[ Ending ]----------
 
-    'ending.again' => 'Invite again',
+    'ending.again' => 'New invite',
     'ending.here' => 'You left',
-    'ending.quiet' => 'Away for 30 days',
+    'ending.quiet' => 'Inactive for 30 days',
     'ending.there' => ':name left',
 
     // ----------[ Frontend ]----------
 
     'frontend.address.again' => 'Try again',
-    'frontend.address.changes' => 'New address at each start',
+    'frontend.address.changes' => 'New address after every restart',
     'frontend.address.key' => 'Key',
     'frontend.address.key_refused' => 'Refused by :service',
     'frontend.address.key_saved' => 'Saved',
-    'frontend.address.reached' => 'Reached at',
+    'frontend.address.reached' => 'Public address',
     'frontend.address.server' => 'Server',
     'frontend.address.server_hint' => 'Runs :service',
     'frontend.address.since' => 'since :time',
@@ -35,22 +35,22 @@ return [
     'frontend.address.states.not_public' => 'Not public',
     'frontend.address.states.open' => 'Open',
     'frontend.address.states.public' => 'Public',
-    'frontend.address.states.refused' => 'Closed',
+    'frontend.address.states.refused' => 'Refused',
     'frontend.address.states.server_needed' => 'Server needed',
     'frontend.address.states.starting' => 'Starting',
     'frontend.address.states.stopped' => 'Stopped',
     'frontend.address.title' => 'Address',
     'frontend.address.tunnel' => 'Tunnel',
     'frontend.address.tunnel_changed' => 'Changed',
-    'frontend.address.tunnel_hint' => 'Opens only invites and shared chats',
+    'frontend.address.tunnel_hint' => 'Only invites and shared chats are public',
     'frontend.invite.breaks' => 'Breaks when the tunnel restarts',
     'frontend.invite.copy' => 'Copy link',
     'frontend.invite.done' => 'Done',
     'frontend.invite.kind' => 'Invite',
-    'frontend.invite.label' => 'Name of the chat',
+    'frontend.invite.label' => 'Chat name',
     'frontend.invite.link' => 'Link',
     'frontend.invite.open' => 'Open invites',
-    'frontend.invite.rules' => 'Shown once · Works once',
+    'frontend.invite.rules' => 'Shown once · Single use',
     'frontend.invite.send' => 'Invite',
     'frontend.invite.tunnel' => 'Set up a tunnel',
     'frontend.invite.unreachable' => 'Needs a public address',
@@ -59,7 +59,7 @@ return [
     'frontend.join.journal' => 'Journal',
     'frontend.join.paste' => 'Paste link',
     'frontend.join.send' => 'Join',
-    'frontend.join.title' => 'Join a journal',
+    'frontend.join.title' => 'Join a shared chat',
     'frontend.until.later' => 'Until :time',
     'frontend.until.today' => 'Until today :time',
     'frontend.until.tomorrow' => 'Until tomorrow :time',
@@ -67,7 +67,7 @@ return [
     // ----------[ Invite ]----------
 
     'invite.created' => 'Invite made',
-    'invite.title' => 'Invite a journal',
+    'invite.title' => 'Invite someone',
     'invite.withdrawn' => 'Invite withdrawn',
 
     // ----------[ Invite Filter ]----------
@@ -77,7 +77,7 @@ return [
 
     // ----------[ Invite Page ]----------
 
-    'invite_page.text' => 'Open your own journal · New chat · Join another journal · Paste this link',
+    'invite_page.text' => 'Open your own journal, choose Join a shared chat and paste this link',
     'invite_page.title' => 'Invite to a chat',
 
     // ----------[ Invite Refused ]----------
@@ -103,7 +103,7 @@ return [
     'join_refused.expired' => 'Expired',
     'join_refused.newer_version' => 'Needs a newer version',
     'join_refused.no_invite' => 'Not an invite link',
-    'join_refused.nobody' => 'This agent works for nobody.',
+    'join_refused.nobody' => 'This agent has no user, so it can\'t join.',
     'join_refused.not_accepted' => 'Not accepted',
     'join_refused.not_found' => 'Not found',
     'join_refused.not_public' => 'Not a public address',
@@ -113,7 +113,7 @@ return [
 
     // ----------[ Journal Name ]----------
 
-    'journal_name.owned' => 'Journal of :name',
+    'journal_name.owned' => ':name\'s journal',
 
     // ----------[ Link ]----------
 
@@ -149,16 +149,16 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.invite_hours.description' => 'How long an invite for another journal works, 168 hours at most.',
-    'settings.invite_hours.label' => 'An invite works',
+    'settings.invite_hours.description' => '168 hours at most',
+    'settings.invite_hours.label' => 'Invites expire after',
     'settings.invite_hours.unit' => 'hours',
-    'settings.name.description' => 'Shown to other journals',
+    'settings.name.description' => 'Name others see in shared chats',
     'settings.name.label' => 'Name of this journal',
 
     // ----------[ Tunnel ]----------
 
     'tunnel.key_hints.ngrok' => 'Authtoken',
-    'tunnel.key_hints.tunler' => 'Secret of your account',
+    'tunnel.key_hints.tunler' => 'Account key',
     'tunnel.providers.ngrok' => 'ngrok',
     'tunnel.providers.tunler' => 'Tunler',
 
@@ -168,8 +168,8 @@ return [
 
     // ----------[ Work ]----------
 
-    'work.is_work_allowed' => 'May work',
-    'work.only_talk' => 'Only talk',
+    'work.is_work_allowed' => 'Can work',
+    'work.only_talk' => 'Chat only',
     'work.uses' => 'Uses :names',
     'work.uses_nothing' => 'No integrations',
 ];

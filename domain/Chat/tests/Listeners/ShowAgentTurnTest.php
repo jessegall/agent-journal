@@ -11,6 +11,7 @@ use Domain\Chat\Support\ChatMemberCache;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\URL;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
@@ -42,5 +43,23 @@ final class ShowAgentTurnTest extends EngineTestCase
         $this->dispatch(new EndDriverRunCommand($runId));
 
         $this->assertCount(1, $this->queriesOn('inbox_members', static fn () => $members->idsOf($chatId)));
+    }
+
+    public function test_the_stop_button_works_in_the_browser_when_the_agent_reaches_the_journal_by_another_name(): void
+    {
+        $owner = $this->actor();
+        $agent = $this->newActor();
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$owner, $agent])->id;
+
+        URL::useOrigin(config('journal.docker.journal_origin'));
+
+        Event::fake([ChatAgentTurnShown::class]);
+
+        $this->startChatRun($agent, $chatId);
+
+        Event::assertDispatched(
+            ChatAgentTurnShown::class,
+            static fn (ChatAgentTurnShown $shown): bool => str_starts_with($shown->stop->get()->url, '/actions/'),
+        );
     }
 }

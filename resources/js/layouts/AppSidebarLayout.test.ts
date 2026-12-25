@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { defineComponent, h, reactive } from "vue";
 
+import { pageBefore } from "@shared/pageBefore";
 import { shell } from "@shared/testing/shellTesting";
 
 const props = reactive<Record<string, unknown>>({
@@ -17,9 +18,11 @@ const props = reactive<Record<string, unknown>>({
     },
 });
 
+const openPage = reactive({ props, component: "Home" });
+
 vi.mock("@inertiajs/vue3", async () => ({
     useHttp: (await import("@shared/testing/inertiaForms")).standInHttp(),
-    usePage: () => ({ props, component: "Home" }),
+    usePage: () => openPage,
     useProp: () => ({ value: { value: null } }),
     usePoll: () => ({ start: () => undefined, stop: () => undefined }),
     router: { on: () => () => undefined },
@@ -75,6 +78,18 @@ describe("the shell layout", () => {
         expect(view.find('[role="alert"]').exists()).toBe(false);
     });
 
+    it("shows the chosen dark scheme on a page without the sidebar too", () => {
+        Object.assign(props, { isFullScreen: true });
+        localStorage.setItem("appearance", "dark");
+
+        mount(AppSidebarLayout);
+
+        expect(document.documentElement.classList.contains("dark")).toBe(true);
+
+        localStorage.removeItem("appearance");
+        Object.assign(props, { isFullScreen: false });
+    });
+
     it("gives the browser tab the registered page title, and follows it to the next page", async () => {
         Object.assign(props, { viewer: { type: "owner", id: "owner" }, title: "Accounts" });
         const view = mount(AppSidebarLayout);
@@ -90,5 +105,33 @@ describe("the shell layout", () => {
         Object.assign(props, { viewer: { type: "owner", id: "owner" }, title: undefined });
 
         expect(mount(AppSidebarLayout).find("[data-head]").exists()).toBe(false);
+    });
+
+    it("leaves the whole screen to a page that asks for it, and keeps the page before as the way back", async () => {
+        Object.assign(props, { title: "Automations", isFullScreen: false });
+        const view = mount(AppSidebarLayout);
+
+        expect(view.find('[data-stub="AppSidebar"]').exists()).toBe(true);
+
+        Object.assign(props, { title: "Checks", isFullScreen: true });
+        await view.vm.$nextTick();
+
+        expect(view.find('[data-stub="AppSidebar"]').exists()).toBe(false);
+        expect(pageBefore()?.label).toBe("Automations");
+
+        Object.assign(props, { isFullScreen: false });
+    });
+
+    it("never leads back to a page that was not there", async () => {
+        Object.assign(props, { title: "Automations" });
+        const view = mount(AppSidebarLayout);
+
+        Object.assign(props, { title: "Not found" });
+        openPage.component = "errors/NotFound";
+        await view.vm.$nextTick();
+
+        expect(pageBefore()?.label).toBe("Automations");
+
+        openPage.component = "Home";
     });
 });

@@ -6,6 +6,7 @@ readonly continueCode: string,
 };
 export type ClientCommitData = {
 readonly commit: string | null,
+readonly digest: string | null,
 };
 export type ComposeProject = {
 readonly branch: string,
@@ -14,6 +15,19 @@ readonly name: string,
 export type ContinuationProofData = {
 readonly secretDigest: string,
 readonly version: number,
+};
+export type CopyRemovalData = {
+readonly branch: string,
+readonly head: string,
+readonly files: string[],
+readonly isForced: boolean,
+};
+export type CopyStateData = {
+readonly head: string,
+readonly files: string[],
+readonly fileCount: number,
+readonly commits: string[],
+readonly commitCount: number,
 };
 export type CreateTerminalChatData = {
 readonly startCode: string,
@@ -33,6 +47,7 @@ export type RequestTerminalChatContinuationData = {
 readonly continueCode: string,
 readonly continueSecretDigest: string,
 readonly continueMachine: string,
+readonly isContinueAllowed: boolean,
 };
 export type StartChatActionData = {
 readonly action: string,
@@ -131,6 +146,14 @@ readonly previousRun: string,
 readonly loginKey: string | null,
 readonly webFlag: string | null,
 };
+export type TerminalUpdateData = {
+readonly needsUpdate: boolean,
+readonly needsRestart: boolean,
+readonly canAsk: boolean,
+readonly answer: UpdateAnswer | null,
+readonly failure: UpdateFailure | null,
+readonly isAsked: boolean,
+};
 export type TransferChoice = {
 readonly change: TransferChangeData,
 readonly isChosen: boolean,
@@ -142,3 +165,5 @@ readonly step: TransferStep,
 readonly choices: TransferChoice[],
 readonly unsupported: string[],
 };
+export type UpdateAnswer = 'always' | 'ask';
+export type UpdateFailure = 'unreached' | 'damaged' | 'unwritten' | 'refused' | 'unstarted';

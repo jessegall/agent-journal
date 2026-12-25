@@ -17,6 +17,7 @@ use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Resources\AutomationResource;
+use Domain\Automation\Support\AutomationAccess;
 use Override;
 use Tests\Fixtures\DockCards\Bookmark;
 
@@ -78,6 +79,16 @@ trait MakesAutomations
     }
 
     /**
+     * Starts the domains again, with what a request keeps of them.
+     */
+    private function startDomainsAgain(): void
+    {
+        $this->restartDomains();
+
+        $this->app->forgetInstance(AutomationAccess::class);
+    }
+
+    /**
      * Switches off the domain of the desks, with the action it supplies.
      */
     private function withoutDesks(): void
@@ -86,7 +97,7 @@ trait MakesAutomations
 
         config(['journal.domains' => array_values($domains)]);
 
-        $this->restartDomains();
+        $this->startDomainsAgain();
     }
 
     /**
@@ -96,7 +107,7 @@ trait MakesAutomations
     {
         config(['journal.domains' => [...config('journal.domains'), DesksDomain::class]]);
 
-        $this->restartDomains();
+        $this->startDomainsAgain();
     }
 
     /**

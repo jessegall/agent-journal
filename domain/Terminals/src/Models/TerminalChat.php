@@ -89,6 +89,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $id)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofOwnerOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofRunInTerminal(\App\Engine\Sessions\Models\DriverRun $run)
  * @method static \App\Engine\Domains\ModelQuery<static> ofSubagentsOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> offlineAfter(\Carbon\CarbonInterface $time)
@@ -249,7 +250,8 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Waits for the owner to allow a terminal to take up the chat, which is offline. Raises the event for it.
+     * Waits for the owner to allow a terminal to take up the chat, which is offline, unless it is the one that had it and
+     * starts again. Raises the event for it.
      */
     public function requestToContinue(RequestTerminalChatContinuationData $data): void
     {
@@ -258,7 +260,6 @@ final class TerminalChat extends RootModel
         $this->fillFromData($data);
 
         $this->continue_until = now()->addMinutes(self::CONTINUE_MINUTES)->toIso8601String();
-        $this->is_continue_allowed = false;
 
         $this->save();
 
@@ -427,6 +428,15 @@ final class TerminalChat extends RootModel
     public function isGoneAt(CarbonInterface $time): bool
     {
         return $this->is_connected && $this->connected_until->lessThan(self::latestReturnAt($time));
+    }
+
+    /**
+     * Whether the program of the chat is gone since the time or longer.
+     */
+    public function isOfflineSince(CarbonInterface $time): bool
+    {
+        return ! $this->is_connected
+            && $this->offline_since->filter(static fn (string $since): bool => $time->gte($since))->isDefined();
     }
 
     /**
@@ -663,6 +673,18 @@ final class TerminalChat extends RootModel
     protected function forAgent(Builder $query, string $actorId): void
     {
         $query->where('agent_actor_id', $actorId);
+    }
+
+    /**
+     * Limits the chats to those of the owner of the agent.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function ofOwnerOf(Builder $query, string $actorId): void
+    {
+        $query->whereIn('owner_id', self::query()->forAgent($actorId)->select('owner_id'));
     }
 
     /**

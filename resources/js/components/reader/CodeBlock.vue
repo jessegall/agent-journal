@@ -3,6 +3,7 @@ import { computed, useTemplateRef } from "vue";
 import CopyButton from "@components/button/CopyButton.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import Select from "@components/form/Select.vue";
+import ColoredCode from "@components/text/ColoredCode.vue";
 import type { CodeBlockData } from "@/generated/types/core";
 import { translate } from "@shared/translate";
 import { COLOR_SCHEME_CHOICES, useCodeColoring, useCodeScheme } from "@shared/useCodeColors";
@@ -19,14 +20,11 @@ const props = defineProps<{
     block: CodeBlockData;
 }>();
 
+// ----------[ State ]----------
+
 const element = useTemplateRef<HTMLElement>("element");
 
 // ----------[ Composables ]----------
-
-useCodeColoring(
-    () => element.value,
-    () => props.block.code,
-);
 
 const schemeKey = useCodeScheme(() => element.value);
 
@@ -39,6 +37,13 @@ const blockTarget = useMenuTarget(() => ({
 // ----------[ Computed ]----------
 
 const hasMoreActions = computed(() => props.block.menu.groups.flatMap((group) => group.items).length > 1);
+
+// ----------[ Lifecycle ]----------
+
+useCodeColoring(
+    () => element.value,
+    () => props.block.code,
+);
 </script>
 
 <template>
@@ -71,11 +76,6 @@ const hasMoreActions = computed(() => props.block.menu.groups.flatMap((group) =>
                 </template>
             </span>
         </div>
-        <pre
-            class="overflow-x-auto border-0 bg-transparent px-3 py-2 font-mono text-[12px] leading-[1.6] text-inherit"
-        ><code
-            :class="block.language ? `language-${block.language}` : undefined"
-            v-text="block.code"
-        /></pre>
+        <ColoredCode class="px-3 py-2 text-[12px] leading-[1.6]" :code="block.code" :language="block.language" />
     </div>
 </template>

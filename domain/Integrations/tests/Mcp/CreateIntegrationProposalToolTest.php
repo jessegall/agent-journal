@@ -34,8 +34,8 @@ final class CreateIntegrationProposalToolTest extends EngineTestCase
             ->assertHasNoErrors()
             ->assertSee('"state":"waiting"')
             ->assertSee('"signIn":"a token, filled in by the user"')
-            ->assertSee('"request":"GET /forecast/{city}","runs":"at once"')
-            ->assertSee('"request":"POST /alerts","runs":"asks the owner first"')
+            ->assertSee('"request":"GET /forecast/{city}","runs":"without asking"')
+            ->assertSee('"request":"POST /alerts","runs":"needs the owner\'s approval"')
             ->assertSee('"key":"upload","reason"');
 
         $proposal = IntegrationProposal::query()->sole();

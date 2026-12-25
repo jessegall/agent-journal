@@ -13,24 +13,29 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 . "$(dirname "$0")/lib/machine-memory.sh"
 . "$(dirname "$0")/lib/digest.sh"
 . "$(dirname "$0")/lib/signed-request.sh"
+. "$(dirname "$0")/lib/journal-updates.sh"
 
 STOPPED_CODE=143
 # The most the journal keeps of what a command printed, as in run-process.sh.
 OUTPUT_BYTES_LIMIT=262144
 # The seconds between two readings of the processor time that the agent's programs use.
 TIMES_SECONDS=60
+# The seconds between two signs that keep the chat connected.
+SIGN_SECONDS=30
 # The seconds between two readings of the memory of this computer.
 MEMORY_SECONDS=20
 # The most ids of commands one request holds, as they go in a header.
 COMMANDS_LIMIT=100
 # A missed file change is picked up by the next full check.
 FULL_POLL_SECONDS=30
+# The seconds without a key after which a terminal may start again.
+RESTART_QUIET_SECONDS=10
 # The journal can retry a line that did not start a turn after sixty seconds.
 WAKE_RETRY_SECONDS=61
 
 main() {
     local driver folder root driver_pid origin response status delay takes_wake last_sign last_times times now
-    local client_digest signal revision next_probe poll_fast last_poll wake_retry live interval times_reader
+    local client_digest needs_restart signal revision next_probe poll_fast last_poll wake_retry live interval times_reader
     local memory last_memory
     driver=$1
     folder=$2
@@ -42,6 +47,8 @@ main() {
     # shellcheck disable=SC2064
     trap "release_lock '$folder'" EXIT
     client_digest=$(print_client_digest "$JOURNAL_BUNDLE")
+    needs_restart=no
+    ! can_start_again "$folder" || ! needs_new_start "$(cat "$folder/started-with")" "$JOURNAL_BUNDLE" || needs_restart=yes
     response="$folder/wake.response"
     delay=2
     last_sign=0
@@ -54,10 +61,15 @@ main() {
     next_probe=0
     poll_fast=no
     while is_driver_running "$driver_pid" && [ -d "$folder" ]; do
-        last_sign=$(sign_when_due "$origin" "$last_sign")
         now=$(date +%s)
+        if [ $(( now - last_sign )) -ge "$SIGN_SECONDS" ]; then
+            sign_connection "$origin" "$folder"
+            last_sign=$now
+            take_sign_reply "$origin" "$folder/sign.headers"
+            ! restart_terminal "$folder/sign.headers" "$folder" "$driver_pid" || exit 0
+        fi
 
-        [ "$wake_retry" -ne 0 ] || take_newer_files "$times_reader" "$@"
+        [ "$wake_retry" -ne 0 ] || take_newer_files "$times_reader" "$origin" "$@"
 
         # A waiting line leaves room only for process work and interrupts.
         takes_wake=yes
@@ -127,20 +139,72 @@ main() {
     done
 }
 
-# Goes on as the waiter of the newest client on this machine when that is another than this one's, so a terminal that
+# Goes on as the waiter of the newest client for this journal when that is another than this one's, so a terminal that
 # stays open works with the files of the journal after an update, without a restart:
-#   take_newer_files <times reader> <driver> <chat folder> <project folder>
+#   take_newer_files <times reader> <origin> <driver> <chat folder> <project folder>
 take_newer_files() {
-    local clients newest
-    clients=${JOURNAL_BUNDLE%/*}
-    newest=
-    [ ! -f "$clients/current" ] || read -r newest < "$clients/current"
-    case "$newest" in '' | *[!0-9a-f]* | "${JOURNAL_BUNDLE##*/}") return 0 ;; esac
-    [ -f "$clients/$newest/wait-for-work.sh" ] || return 0
+    local newest
+    newest=$(print_newest_client "$2" "$JOURNAL_BUNDLE") || return 0
+    [ "$newest" != "$JOURNAL_BUNDLE" ] && [ -f "$newest/wait-for-work.sh" ] || return 0
     [ -z "$1" ] || kill "$1" 2> /dev/null
-    shift
+    shift 2
     release_lock "$2"
-    exec sh "$clients/$newest/wait-for-work.sh" "$@"
+    exec sh "$newest/wait-for-work.sh" "$@"
+}
+
+# Does what the answer to a sign asks: fetches the files the journal has now, beside this waiter, and has the display ask
+# the user whether this terminal may do that by itself: take_sign_reply <origin> <headers>
+take_sign_reply() {
+    local digest
+    digest=$(read_header "$2" Journal-Client-Digest)
+    if [ -n "$client_digest" ] && [ -n "$digest" ] && [ "$digest" != "$client_digest" ] && updates_by_itself "$1"; then
+        fetch_client "$1" "${JOURNAL_TOKEN:-}" "$1/hooks/journal/client-files" "$digest" "$JOURNAL_BUNDLE" \
+            > /dev/null 2>&1 &
+    fi
+    if [ "$(read_header "$2" Journal-Asks-Updates)" = yes ] && asks_updates; then
+        : > "$JOURNAL_DISPLAY_FOLDER/ask-updates"
+    fi
+}
+
+# Ends the driver when the journal lets this terminal start again on the newer files; the journal command around it then
+# goes on in the same chat with the code of the answer. Fails while there is no such answer or somebody types:
+#   restart_terminal <headers> <chat folder> <driver id>
+restart_terminal() {
+    local answer
+    answer=$(read_header "$1" Journal-Restart)
+    case "$answer" in '' | *[!0-9A-Za-z:]* | :* | *: | *:*:*) return 1 ;; *:*) ;; *) return 1 ;; esac
+    can_start_again "$2" && ! is_typed_in || return 1
+    (umask 077 && printf '%s\n' "$answer" > "$2/restart") || return 1
+    if is_behind_display; then
+        : > "$JOURNAL_DISPLAY_FOLDER/disconnected"
+    else
+        kill -TERM "$3" 2> /dev/null
+    fi
+}
+
+# Whether the journal command around the driver starts it again: the chat folder then names the client it started with.
+can_start_again() {
+    [ "${JOURNAL_HEADLESS:-}" != yes ] && [ -s "$1/started-with" ]
+}
+
+# Whether the user typed something lately, or left a text that was not sent.
+is_typed_in() {
+    local last
+    is_behind_display || return 1
+    [ ! -s "$JOURNAL_DISPLAY_FOLDER/unsent" ] || return 0
+    last=$(cat "$JOURNAL_DISPLAY_FOLDER/last-key" 2> /dev/null) || last=0
+    [ $(( $(date +%s) - ${last:-0} )) -lt "$RESTART_QUIET_SECONDS" ]
+}
+
+# Whether the display around the driver can show the question about updates.
+asks_updates() {
+    is_behind_display && [ "${JOURNAL_DISPLAY_ASKS_UPDATES:-}" = yes ] && [ "${JOURNAL_HEADLESS:-}" != yes ]
+}
+
+# The value of a header of the journal, which names its headers with a capital or without: read_header <headers> <name>
+read_header() {
+    tr -d '\r' < "$1" 2> /dev/null | jq -Rrn --arg name "$2" \
+        '[inputs | capture("^(?<name>[^:]+): *(?<value>.*)$") | select((.name | ascii_downcase) == ($name | ascii_downcase))][0].value // empty'
 }
 
 # Reads the file without sending the run's bearer.
@@ -195,7 +259,7 @@ acquire_wake_lock() {
 }
 
 release_lock() {
-    rm -rf "$1/wake.lock" "$1/wake.response" "$1/wake.response.headers" "$1/wake.response.line" \
+    rm -rf "$1/wake.lock" "$1/sign.headers" "$1/wake.response" "$1/wake.response.headers" "$1/wake.response.line" \
         "$1/processor-times" "$1/processor-times.next"
 }
 
@@ -405,16 +469,21 @@ post_with_token() {
         --dump-header "${3:-/dev/null}" --output "$2" --write-out '%{http_code}' "$1"
 }
 
-# Renews the terminal chat's connection every thirty seconds.
-sign_when_due() {
-    local now last
-    now=$(date +%s)
-    last=$2
-    if [ $(( now - last )) -ge 30 ]; then
-        post_with_token "$1/terminal/sessions/sign" /dev/null > /dev/null
-        last=$now
-    fi
-    printf '%s\n' "$last"
+# Renews the terminal chat's connection and says how this terminal takes newer files; the headers of the answer stay in
+# the chat folder: sign_connection <origin> <chat folder>
+sign_connection() {
+    local updates=ask failure
+    ! updates_by_itself "$1" || updates=always
+    failure=$(print_update_failure "$1")
+    : > "$2/sign.headers"
+    {
+        printf 'header = "Journal-Updates: %s"\n' "$updates"
+        [ -z "$failure" ] || printf 'header = "Journal-Update-Failure: %s"\n' "$failure"
+        [ "$needs_restart" != yes ] || printf 'header = "Journal-Needs-Restart: yes"\n'
+        ! asks_updates || printf 'header = "Journal-Shows-Updates: yes"\n'
+        [ -z "${client_digest:-}" ] || printf 'header = "Journal-Client-Digest: %s"\n' "$client_digest"
+    } | send_signed_lines "${JOURNAL_TOKEN:-}" --max-time 30 --connect-timeout 10 --request POST \
+        --dump-header "$2/sign.headers" --output /dev/null "$1/terminal/sessions/sign"
 }
 
 # The way the journal's answer names; the driver's own way when it names none or one the driver cannot take yet.

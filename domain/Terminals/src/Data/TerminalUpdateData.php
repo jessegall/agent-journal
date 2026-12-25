@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Data;
+
+use App\Casts\OptionCast;
+use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Domain\Terminals\Enums\UpdateAnswer;
+use Domain\Terminals\Enums\UpdateFailure;
+use Spatie\LaravelData\Attributes\WithCastAndTransformer;
+
+/**
+ * How a terminal stands with the files of the journal, as it said with its last sign.
+ */
+final class TerminalUpdateData extends JournalData
+{
+    /**
+     * @param  bool  $needsUpdate  whether it works with other files than the journal has
+     * @param  bool  $needsRestart  whether it has newer files that only a new start takes over
+     * @param  bool  $canAsk  whether it can put a question to its user while its driver runs
+     * @param  Option<UpdateAnswer>  $answer  none from a terminal of before the question
+     * @param  Option<UpdateFailure>  $failure  why the newer files did not come
+     * @param  bool  $isAsked  whether somebody requested the question in the chat and the terminal did not show it yet
+     */
+    public function __construct(
+        public readonly bool $needsUpdate,
+        public readonly bool $needsRestart,
+        public readonly bool $canAsk,
+        #[WithCastAndTransformer(OptionCast::class, UpdateAnswer::class)]
+        public readonly Option $answer = new None(),
+        #[WithCastAndTransformer(OptionCast::class, UpdateFailure::class)]
+        public readonly Option $failure = new None(),
+        public readonly bool $isAsked = false,
+    ) {}
+
+    /**
+     * Whether the terminal has something to take over from the journal.
+     */
+    public function isBehind(): bool
+    {
+        return $this->needsUpdate || $this->needsRestart;
+    }
+
+    /**
+     * Whether its user said that it takes the files by itself.
+     */
+    public function updatesByItself(): bool
+    {
+        return $this->answer->select(UpdateAnswer::Always)->isDefined();
+    }
+
+    /**
+     * The same, with the question on its way to the terminal.
+     */
+    public function asked(): self
+    {
+        return clone ($this, ['isAsked' => true]);
+    }
+}

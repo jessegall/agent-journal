@@ -32,7 +32,7 @@ return [
 
     // ----------[ Controllers ]----------
 
-    'controllers.update_unread.invoke.back_with_notice' => ':count notifications marked read',
+    'controllers.update_unread.invoke.back_with_notice' => '{1} 1 notification marked read|[0,*] :count notifications marked read',
 
     // ----------[ Empty Notice ]----------
 

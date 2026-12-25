@@ -18,6 +18,8 @@ main() {
     export JOURNAL_DISPLAY_FOLDER="$folder"
     # Says that this display types the settings chosen in the journal, as one of an older client does not.
     export JOURNAL_DISPLAY_TYPES_SETTINGS=yes
+    # Says that this display can ask the user whether the terminal updates by itself.
+    export JOURNAL_DISPLAY_ASKS_UPDATES=yes
     saved_mode=$(stty -g < /dev/tty)
     trap 'stop_driver "$folder"; restore_terminal "$saved_mode" "$folder"; exit 130' INT HUP TERM
     make_pipes "$folder"
@@ -177,6 +179,7 @@ read_keys() {
         type_waiting_line "$folder"
         type_settings_line "$folder"
         open_requested_settings "$folder"
+        ask_about_updates "$folder"
         stop_disconnected_driver "$folder" "$driver_pid"
     done
 }
@@ -224,6 +227,13 @@ open_requested_settings() {
     [ -e "$1/open-settings" ] || return 0
     rm -f "$1/open-settings"
     show_settings "$1"
+}
+
+# Asks whether this terminal updates by itself, once the waiter left the request of the chat and nobody types.
+ask_about_updates() {
+    [ -e "$1/ask-updates" ] && is_quiet "$1" || return 0
+    rm -f "$1/ask-updates"
+    show_in_place "$1" updates-screen.sh "$(head -n 1 "$JOURNAL_ORIGIN_FILE")"
 }
 
 # Presses Escape in the driver once the waiter asks for it, as the user stopped its turn from the chat.
@@ -322,10 +332,18 @@ pass_to_driver() {
 
 # Shows the settings in the driver's place until they are left; the driver keeps working behind them.
 show_settings() {
-    hide_driver "$1"
-    sh "$(dirname "$0")/../settings-screen.sh" < /dev/tty
+    show_in_place "$1" settings-screen.sh
+}
+
+# Runs a script of the client on the terminal until it ends, while the driver keeps working behind it:
+# show_in_place <folder> <script> [argument]
+show_in_place() {
+    local folder=$1 script=$2
+    shift 2
+    hide_driver "$folder"
+    sh "$(dirname "$0")/../$script" "$@" < /dev/tty
     use_raw_keys
-    show_driver "$1"
+    show_driver "$folder"
 }
 
 # The driver's exit status, as the wrapper kept it.

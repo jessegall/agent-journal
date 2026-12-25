@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Tests\Pages;
+
+use App\Http\Actions\ReaderActionAddress;
+use Domain\Core\Agents\Commands\CleanUpFreeSubagents\CleanUpFreeSubagentsCommand;
+use Domain\Core\Agents\Http\Menus\SubagentMenu;
+use Domain\Core\Agents\Http\Pages\AgentCopiesPage;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
+
+#[PageTest(AgentCopiesPage::class)]
+final class AgentCopiesPageTest extends EngineTestCase
+{
+    use SeedsAccounts;
+
+    public function test_the_copies_show_with_their_room_the_largest_first_and_go_with_one_press(): void
+    {
+        $this->actingOwner();
+
+        $accountId = $this->codexAccount('Agents');
+        $small = $this->agentOn($accountId);
+        $large = $this->agentOn($accountId);
+
+        $this->agentOn($accountId);
+
+        Agent::query()->whereKey($small->id)->update(['copy_bytes' => 1024 ** 3]);
+        Agent::query()->whereKey($large->id)->update(['copy_bytes' => 2 * 1024 ** 3]);
+
+        $address = ReaderActionAddress::withoutRecord(CleanUpFreeSubagentsCommand::class, [
+            'notice' => __('agents.pages.copies.cleaning_up'),
+        ]);
+
+        $this->get(route('agents.copies'))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->component('list/Index')
+            ->has('results.items', 2)
+            ->where('results.items.0.key', $large->id)
+            ->where('results.items.0.line', static fn (string $line): bool => str_starts_with($line, '2 GB · '))
+            ->where('results.items.0.contextMenu.mark', SubagentMenu::KEY.'/'.$large->id)
+            ->where('frame.note', __('agents.pages.copies.total', ['size' => '3 GB']))
+            ->where('pendingAction.href', $address));
+    }
+
+    public function test_without_copies_there_is_nothing_to_clean_up(): void
+    {
+        $this->actor();
+
+        $this->get(route('agents.copies'))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->has('results.items', 0)
+            ->where('frame.note', null)
+            ->where('pendingAction', null));
+    }
+}

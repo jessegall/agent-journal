@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref, useId } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
+import { useFold } from "@/composables/useFold";
 
 /**
  * A titled part at the end of a page that stays shut until a user opens it, such as the details of a record.
@@ -13,13 +13,9 @@ defineProps<{
     title: string;
 }>();
 
-// ----------[ State ]----------
-
-const isOpen = ref(false);
-
 // ----------[ Composables ]----------
 
-const contentId = useId();
+const { isOpen, contentId, toggle } = useFold();
 </script>
 
 <template>
@@ -29,7 +25,7 @@ const contentId = useId();
             :aria-expanded="isOpen"
             :aria-controls="contentId"
             data-folded-section
-            @click="isOpen = !isOpen"
+            @click="toggle"
         >
             {{ title }}
             <Icon

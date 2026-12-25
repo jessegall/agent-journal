@@ -9,12 +9,14 @@ use Domain\Tasks;
 use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\TaskFilters;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The tasks as other domains look them up.
  *
  * @extends ResourceApi<TaskContract, TaskFilters>
  */
+#[Scoped]
 #[Bind(Tasks\TasksApi::class)]
 interface TasksApi extends ResourceApi
 {

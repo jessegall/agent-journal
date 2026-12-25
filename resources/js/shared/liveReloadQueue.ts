@@ -1,5 +1,5 @@
 import { router } from "@inertiajs/vue3";
-import { reloadAutomatically } from "./automaticRequests";
+import { forgetStaleNames, reloadAutomatically } from "./automaticRequests";
 import { belongsToTab } from "./tabProps";
 
 /** How long the queue gathers the updates that come close together before it reads them, in milliseconds. */
@@ -7,6 +7,9 @@ const GATHER_MS = 250;
 
 /** The least time between two gathered reads, in milliseconds. */
 const SPACING_MS = 1000;
+
+/** How many ended actions the queue knows, as the live update of one may come after its response. */
+const SETTLED_LIMIT = 20;
 
 /**
  * Keeps one reload per prop on its way and at most one waiting: a live update for a prop that is still loading only
@@ -20,6 +23,12 @@ export class LiveReloadQueue {
 
     /** The props live updates made stale, read together at the next gathered read. */
     private readonly gathered = new Set<string>();
+
+    /** The actions of this tab on their way, each with the props its live updates made stale. */
+    private readonly actions = new Map<string, Set<string>>();
+
+    /** The last actions that ended, each with the props its response brought. */
+    private readonly settled = new Map<string, readonly string[]>();
 
     private gatherTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -77,8 +86,33 @@ export class LiveReloadQueue {
             return false;
         }
 
-        this.gather(props);
+        this.gather(this.unsettledOf(props, causeOf(payload)));
         return true;
+    }
+
+    /**
+     * Notes that an action of this tab is on its way: its response brings what it changed of the page, so a live update
+     * it causes reads that no second time.
+     */
+    begin(id: string): void {
+        this.actions.set(id, new Set());
+    }
+
+    /**
+     * Notes that the action ended, with the props its response brought. What its live updates made stale beside those is
+     * read at once.
+     */
+    end(id: string, brought: string[]): void {
+        const stale = [...(this.actions.get(id) ?? [])];
+
+        this.actions.delete(id);
+        this.settled.set(id, brought);
+        [...this.settled.keys()].slice(0, -SETTLED_LIMIT).forEach((old) => this.settled.delete(old));
+
+        forgetStaleNames(brought);
+        this.gather(stale.filter((name) => !brought.includes(name)));
+
+        if (this.gathered.size > 0) this.readGathered();
     }
 
     /**
@@ -141,6 +175,28 @@ export class LiveReloadQueue {
         this.scheduleRead();
     }
 
+    /**
+     * The props of the update to read: none while the action of this tab that caused it is on its way, as its response
+     * may bring them, and those the response did not bring once it came.
+     */
+    private unsettledOf(props: string[], cause: string | undefined): string[] {
+        if (cause === undefined) return props;
+
+        const held = this.actions.get(cause);
+
+        if (held !== undefined) {
+            props.forEach((name) => held.add(name));
+
+            return [];
+        }
+
+        const brought = props.filter((name) => this.settled.get(cause)?.includes(name));
+
+        forgetStaleNames(brought);
+
+        return props.filter((name) => !brought.includes(name));
+    }
+
     private hasReloadInFlight(props: string[]): boolean {
         return props.some((prop) => this.loading.has(prop));
     }
@@ -162,6 +218,11 @@ export class LiveReloadQueue {
 
 /** The queue of this tab. */
 export const liveReloads = new LiveReloadQueue();
+
+/** The id of the action that caused the update; none for one that came another way. */
+function causeOf(payload: unknown): string | undefined {
+    return (payload as { cause?: string } | null)?.cause;
+}
 
 function bringsValues(payload: unknown): boolean {
     const values = (payload as { __inertia?: { props?: unknown } } | null)?.__inertia?.props;

@@ -1,5 +1,5 @@
-# Adds, checks and unregisters the worktree SOURCE of the repository at COMMON on BRANCH. Sourced by prepare.sh, whose
-# copy_checkout_guides it uses.
+# Adds, reads, checks and unregisters the worktree SOURCE of the repository at COMMON on BRANCH. Sourced by prepare.sh,
+# whose copy_checkout_guides it uses, with copy-state.sh.
 
 # A worktree of the repository in the empty SOURCE on BRANCH at BASE, locked so no prune removes it; one added before
 # is only checked.
@@ -45,7 +45,15 @@ verify_worktree() {
     [ -z "${BASE:-}" ] || git -C "$SOURCE" merge-base --is-ancestor "$BASE" HEAD || exit 5
 }
 
-# Takes the worktree's folder entry out of the repository once it is proved to be this worktree; its branch stays. An entry
+# What only the worktree holds: a line for each loose file and for each commit that is merged nowhere.
+print_worktree_state() {
+    read_copy "$SOURCE" "$BRANCH" || exit 5
+    [ -z "$COPY_FILES" ] || printf '%s\n' "$COPY_FILES" | sed 's/^/loose /'
+    [ -z "$COPY_COMMITS" ] || printf '%s\n' "$COPY_COMMITS" | sed 's/^/unmerged /'
+}
+
+# Takes the worktree's folder entry out of the repository once it is proved to be this worktree. Its loose files stay in
+# the repository's folder as a patch for a while, and its branch while it has commits that are merged nowhere. An entry
 # already gone, after an earlier try, is done.
 unregister_worktree() {
     local entry
@@ -53,6 +61,9 @@ unregister_worktree() {
     entry=$(sed -n 's/^gitdir: //p' "$SOURCE/.git")
     [ -d "$entry" ] || return 0
     verify_worktree
+    read_copy "$SOURCE" "$BRANCH" && keep_changes "$SOURCE" "$BRANCH" "$COMMON/journal-changes" > /dev/null || exit 5
     entry=$(git -C "$SOURCE" rev-parse --absolute-git-dir)
     rm -r "$entry"
+    [ -n "$COPY_COMMITS" ] || git --git-dir="$COMMON" branch --quiet -D "$BRANCH" || true
+    remove_old_changes "$COMMON/journal-changes"
 }

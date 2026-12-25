@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Mcp\Tools;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Overview\OverviewReader;
+use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
 use Domain\Core\Agents\Contracts\CurrentInbox;
@@ -22,6 +23,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 /**
  * Gives an agent everything it needs to go on: what waits for it, what it holds, and what to do next.
  */
+#[SafeWithOutsiders]
 #[Name(self::NAME)]
 #[UseWords('agents.mcp.tools.read_overview.done')]
 #[Description('agents.mcp.tools.read_overview.description')]

@@ -58,6 +58,16 @@ final readonly class TriggerRegistry
     }
 
     /**
+     * The installed keys.
+     *
+     * @return list<string>
+     */
+    public function keys(): array
+    {
+        return array_keys($this->classes());
+    }
+
+    /**
      * @return array<string, string> The labels of the installed keys.
      */
     public function labels(): array

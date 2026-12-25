@@ -161,7 +161,7 @@ final class TasksIndexPageTest extends EngineTestCase
         $this->get('/tasks?filter=done')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
             ->where('results.items.0.key', $written->id)
-            ->where('results.items.0.line', 'You · Completed')
+            ->where('results.items.0.line', 'You · Done')
             ->has('filters.choices', 3)
             ->where('filters.choices.2.isCurrent', true));
     }

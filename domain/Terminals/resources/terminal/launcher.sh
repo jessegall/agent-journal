@@ -7,6 +7,7 @@ set -u
 . "$JOURNAL_BUNDLE/lib/menu.sh"
 . "$JOURNAL_BUNDLE/lib/digest.sh"
 . "$JOURNAL_BUNDLE/lib/signed-request.sh"
+. "$JOURNAL_BUNDLE/lib/journal-updates.sh"
 . "$JOURNAL_BUNDLE/lib/client-update.sh"
 . "$JOURNAL_BUNDLE/lib/connection-check.sh"
 . "$JOURNAL_BUNDLE/lib/screen-requests.sh"
@@ -17,6 +18,7 @@ set -u
 . "$JOURNAL_BUNDLE/lib/live-screen.sh"
 . "$JOURNAL_BUNDLE/lib/start-screen.sh"
 . "$JOURNAL_BUNDLE/lib/continue-chat.sh"
+. "$JOURNAL_BUNDLE/lib/start-again.sh"
 . "$JOURNAL_BUNDLE/lib/running-chats.sh"
 . "$JOURNAL_BUNDLE/lib/run-driver.sh"
 
@@ -72,6 +74,10 @@ run_named_command() {
             sh "$JOURNAL_BUNDLE/switch-key.sh"
             exit $?
             ;;
+        updates)
+            sh "$JOURNAL_BUNDLE/updates-screen.sh" "$origin"
+            exit $?
+            ;;
     esac
 }
 
@@ -82,6 +88,7 @@ start_chat() {
     key=$2
     shift 2
     print_old_link_notice
+    [ -z "${JOURNAL_RESTART_CODE:-}" ] || go_on_after_restart "$origin" "$key" "$@"
     wait_for_journal "$origin"
     renew_client "$origin" "$key" "$@"
     if [ "${1:-}" = chat ]; then

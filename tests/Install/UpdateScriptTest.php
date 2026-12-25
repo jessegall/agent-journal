@@ -245,10 +245,36 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertSame(1, count(array_keys($calls, self::SAMPLE_COMPOSE_RUN_RM, true)));
         $this->assertSame($tip, $this->commitFile());
 
-        $backups = glob($this->folder().'/backups/*.sql');
+        $backups = glob($this->folder().'/backups/*.sql.gz');
+        $text = (string) gzdecode((string) file_get_contents($backups[0] ?? ''));
 
         $this->assertCount(1, $backups);
-        $this->assertStringContainsString(self::SAMPLE_POSTGRESQL_DATABASE_DUMP, (string) file_get_contents($backups[0]));
+        $this->assertStringContainsString(self::SAMPLE_POSTGRESQL_DATABASE_DUMP, $text);
+    }
+
+    public function test_an_update_that_holds_keeps_the_newest_five_dumps_and_what_else_lies_beside_them(): void
+    {
+        $this->installation();
+
+        File::ensureDirectoryExists($this->folder().'/backups/projects');
+
+        foreach (range(1, 6) as $day) {
+            $dump = "{$this->folder()}/backups/2026010{$day}-100000-old.sql";
+
+            file_put_contents($dump, 'dump');
+            touch($dump, strtotime("2026-01-0{$day}"));
+        }
+
+        $this->publishWebChange();
+
+        $this->assertTrue($this->update()->hasSucceeded());
+
+        $kept = array_map(basename(...), glob($this->folder().'/backups/*.sql*'));
+
+        $this->assertCount(5, $kept);
+        $this->assertSame(range(3, 6), array_map(static fn (string $name): int => (int) $name[7], array_slice($kept, 0, 4)));
+        $this->assertStringEndsWith('.sql.gz', $kept[4]);
+        $this->assertDirectoryExists($this->folder().'/backups/projects');
     }
 
     public function test_an_update_while_work_runs_waits_and_then_changes_nothing_and_says_what_runs(): void
@@ -434,7 +460,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertStringContainsString($this->folder().'/backups', $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
         $this->assertFileDoesNotExist($this->folder().'/database/migrations/2026_12_11_000000_create_widgets_table.php');
-        $this->assertCount(1, glob($this->folder().'/backups/*.sql'));
+        $this->assertCount(1, glob($this->folder().'/backups/*.sql.gz'));
         $this->assertNotContains(self::SAMPLE_COMPOSE_UP_D, array_slice($this->docker()->calls(), 3));
     }
 

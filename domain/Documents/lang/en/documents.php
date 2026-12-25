@@ -34,7 +34,7 @@ return [
     // ----------[ Card ]----------
 
     'card.from_document.label' => 'Document :number',
-    'card.from_document.revision' => 'Revision :number',
+    'card.from_document.revision' => 'Version :number',
 
     // ----------[ Empty Notice ]----------
 
@@ -99,7 +99,7 @@ return [
 
     // ----------[ Revision ]----------
 
-    'revision.to_reader_line.text' => 'Revision :number',
+    'revision.to_reader_line.text' => 'Version :number',
 
     // ----------[ Status ]----------
 
@@ -123,7 +123,7 @@ return [
 
     'filters.list.label.all' => 'All',
     'filters.list.label.open' => 'Open',
-    'filters.list.label.settled' => 'Settled',
+    'filters.list.label.settled' => 'Final',
 
     // ----------[ Chat Panel ]----------
 

@@ -49,7 +49,7 @@ final class JournalLinksRootState extends ActorState
     public function onToolRequested(HookCall $call): iterable
     {
         foreach ($this->inboxOfTurn() as $inboxId) {
-            if ($this->onlyTalk->holdsIn($inboxId) && OnlyTalk::refuses($call, $inboxId)) {
+            if ($this->onlyTalk->holdsIn($inboxId) && $this->onlyTalk->refuses($call, $inboxId)) {
                 return [StateResponse::deny(OnlyTalk::refusalIn($inboxId))];
             }
         }

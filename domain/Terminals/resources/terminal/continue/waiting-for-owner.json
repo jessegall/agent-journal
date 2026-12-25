@@ -20,7 +20,7 @@
         {
             "type": "progress",
             "key": "waiting",
-            "label": "Waiting for you",
+            "label": "Needs you",
             "done": 0,
             "total": null,
             "showsPercent": true,

@@ -11,6 +11,7 @@ use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use Domain\Secrets;
 use Domain\Secrets\SecretFilters;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The saved secrets as other domains use them. A find gives them closed; ask only for those of the user the work is
@@ -18,6 +19,7 @@ use Illuminate\Container\Attributes\Bind;
  *
  * @extends ResourceApi<SecretContract, SecretFilters>
  */
+#[Scoped]
 #[Bind(Secrets\SecretsApi::class)]
 interface SecretsApi extends ResourceApi
 {

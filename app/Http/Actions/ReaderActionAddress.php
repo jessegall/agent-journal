@@ -9,6 +9,7 @@ use BackedEnum;
 
 /**
  * The address a page's action form posts to: the command it runs, the record it is on, and the values the action fixes.
+ * It names no host, as a live message is made in the request of an agent, which reaches the journal by another name.
  */
 final readonly class ReaderActionAddress
 {
@@ -43,7 +44,7 @@ final readonly class ReaderActionAddress
             'command' => $name,
             'target' => $record,
             ...$values,
-        ]);
+        ], absolute: false);
     }
 
     /**
@@ -60,6 +61,6 @@ final readonly class ReaderActionAddress
         return route(self::ROUTE, [
             'command' => $name,
             ...$values,
-        ]);
+        ], absolute: false);
     }
 }
