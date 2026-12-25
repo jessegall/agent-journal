@@ -1,7 +1,8 @@
 import { http, router } from "@inertiajs/vue3";
-import { onScopeDispose, ref, shallowRef, toRaw, watch, type Ref, type ShallowRef } from "vue";
+import { computed, onScopeDispose, ref, shallowRef, toRaw, watch, type ComputedRef, type Ref, type ShallowRef } from "vue";
 import type { HttpRequestConfig } from "@inertiajs/core";
 import { CHANGES } from "@shared/actionChanges";
+import { isBeingDeleted } from "@shared/askedActions";
 import { requestedNames } from "@shared/automaticRequests";
 import { liveReloads } from "@shared/liveReloadQueue";
 import { useViewerEvent } from "@shared/useViewerEvent";
@@ -32,10 +33,10 @@ type StepShown = { inboxId: string; entry?: ChatEntry };
  * the page holds the chat, so only the entries changed since come back. A step of an agent comes with its line in its
  * broadcast, so nothing is asked for. The generation goes up when a page replaced the others; the arrived ids are the
  * entries others added since the chat was opened. A change of the viewer shows at once through changeMessage, until the
- * entry is read again.
+ * entry is read again; the shown entries leave out what the viewer is deleting.
  */
 export function useChatEntries(props: ChatEntryProps): {
-    entries: ShallowRef<ChatEntry[]>;
+    shownEntries: ComputedRef<ChatEntry[]>;
     generation: Ref<number>;
     arrivedIds: ShallowRef<ReadonlySet<string>>;
     isAtEnd: Ref<boolean>;
@@ -44,6 +45,7 @@ export function useChatEntries(props: ChatEntryProps): {
     const { isWindow, nameOf } = useConversationHost();
     const newestName = nameOf("newestEntries");
     const entries = shallowRef<ChatEntry[]>([]);
+    const shownEntries = computed(() => entries.value.filter((entry) => !isBeingDeleted(entry.id)));
     const generation = ref(0);
     const arrivedIds = shallowRef<ReadonlySet<string>>(new Set());
     let isOpen = false;
@@ -191,5 +193,5 @@ export function useChatEntries(props: ChatEntryProps): {
 
     isOpen = true;
 
-    return { entries, generation, arrivedIds, isAtEnd, changeMessage };
+    return { shownEntries, generation, arrivedIds, isAtEnd, changeMessage };
 }

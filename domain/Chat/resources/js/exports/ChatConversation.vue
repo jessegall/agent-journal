@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { router, useForm, useHttp } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, provide, ref, useTemplateRef, watch } from "vue";
-import { isBeingDeleted } from "@shared/askedActions";
 import { translate } from "@shared/translate";
 import PageScroll from "@components/list/PageScroll.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
@@ -100,8 +99,7 @@ const stopping = useForm({});
 
 const opening = useHttp({});
 const { isWindow, nameOf } = useConversationHost();
-const { entries, generation, arrivedIds, isAtEnd, changeMessage } = useChatEntries(props);
-const shownEntries = computed(() => entries.value.filter((entry) => !isBeingDeleted(entry.id)));
+const { shownEntries, generation, arrivedIds, isAtEnd, changeMessage } = useChatEntries(props);
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
 const activity = useAgentActivity(props);
 

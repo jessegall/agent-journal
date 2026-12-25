@@ -92,8 +92,19 @@ final readonly class ScriptStatement
      */
     public function uses(string $name): bool
     {
-        $atOnce = (string) preg_replace([self::TEXT, self::WRITTEN_FUNCTION], ['""', ''], $this->code);
+        return self::names((string) preg_replace([self::TEXT, self::WRITTEN_FUNCTION], ['""', ''], $this->code), $name);
+    }
 
-        return preg_match('/(?<![\w$.])'.preg_quote($name, '/').'(?![\w$]|\s*\??:(?!:))/', $atOnce) === 1;
+    /**
+     * Whether the code names it anywhere, also inside a function it writes down.
+     */
+    public function mentions(string $name): bool
+    {
+        return self::names((string) preg_replace(self::TEXT, '""', $this->code), $name);
+    }
+
+    private static function names(string $code, string $name): bool
+    {
+        return preg_match('/(?<![\w$.])'.preg_quote($name, '/').'(?![\w$]|\s*\??:(?!:))/', $code) === 1;
     }
 }
