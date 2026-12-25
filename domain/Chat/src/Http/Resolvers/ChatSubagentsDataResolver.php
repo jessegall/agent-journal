@@ -56,12 +56,12 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
      */
     private static function entryOf(SubagentStanding $standing): PanelListEntry
     {
-        return new PanelListEntry($standing->agentId, $standing->facts, new Some($standing->status->group()));
+        return new PanelListEntry($standing->agentId, [$standing->digest], new Some($standing->status->group()));
     }
 
     /**
-     * The subagents with these ids as the items of the list, each opening beside the chat. How far one is whose work may
-     * go on was read with its standing.
+     * The subagents with these ids as the items of the list, each opening beside the chat. How far one is whose work
+     * may go on was read with its standing.
      *
      * @param  list<SubagentStanding>  $standings
      * @param  list<string>  $agentIds
