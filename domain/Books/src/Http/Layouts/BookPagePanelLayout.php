@@ -6,6 +6,8 @@ namespace Domain\Books\Http\Layouts;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
 use App\Http\Requests\WrittenTextRequest;
 use App\Http\Screens\Attributes\ParentPage;
 use Domain\Books\Enums\BookPagePanel;
@@ -42,6 +44,16 @@ abstract class BookPagePanelLayout extends BookPageLayout
     }
 
     /**
+     * The names of the events that change the text of this page.
+     *
+     * @return list<string>
+     */
+    final protected function textEvents(): array
+    {
+        return DataResolver::broadcastNamesAt([BookPageEvent::class], [RecordReference::of($this->request->record())]);
+    }
+
+    /**
      * The name the routes of a page begin with.
      */
     final protected function routeName(): string
@@ -60,15 +72,5 @@ abstract class BookPagePanelLayout extends BookPageLayout
             'book' => $this->book()->id,
             'page' => $this->request->record()->id,
         ];
-    }
-
-    /**
-     * The event groups that change the page.
-     *
-     * @return list<class-string>
-     */
-    final protected function reloadSignals(): array
-    {
-        return [BookPageEvent::class];
     }
 }
