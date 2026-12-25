@@ -51,7 +51,7 @@ final readonly class ExampleDraftFactory
     }
 
     /**
-     * When it runs; a command runs in the folder of the place.
+     * When it runs; a command runs in the folder of the place, which stays open when the place has none.
      *
      * @param  AutomationExample  $example
      * @param  Actor  $actor
@@ -64,7 +64,7 @@ final readonly class ExampleDraftFactory
             return $example->trigger;
         }
 
-        foreach ($this->runners->choices($actor, $place) as $folder) {
+        foreach ($this->runners->ownChoice($actor, $place) as $folder) {
             return [
                 ...$example->trigger,
                 'target' => $folder->value,

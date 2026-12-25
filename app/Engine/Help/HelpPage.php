@@ -7,8 +7,8 @@ namespace App\Engine\Help;
 use App\Engine\Domains\Concerns\ComparesInstances;
 use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Options\Option;
-use App\Engine\Texts\TextSection;
 use App\Engine\Parsing\MatchRemover;
+use App\Engine\Texts\TextSection;
 use Illuminate\Support\Str;
 use Override;
 

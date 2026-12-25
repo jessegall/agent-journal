@@ -17,7 +17,6 @@ use Domain\Integrations\Data\IntegrationOverviewData;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Domain\Integrations\Http\Support\IntegrationCallReader;
 use Domain\Integrations\Http\Support\IntegrationHistoryReader;
-use Domain\Integrations\Http\Support\IntegrationReachReader;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationCall;
@@ -41,7 +40,6 @@ final readonly class IntegrationOverviewResolver implements PageResolver
         private IntegrationRequest $request,
         private IntegrationHistoryReader $history,
         private IntegrationCallReader $calls,
-        private IntegrationReachReader $reaches,
         private SavedKeyReader $keys,
         private IntegrationAccountPolicy $policy,
         private CurrentActor $current,
@@ -84,8 +82,6 @@ final readonly class IntegrationOverviewResolver implements PageResolver
             address: $definition->destination,
             signIn: self::signInOf($account, $definition),
             signInKey: $this->keyOf($account),
-            usedIn: $this->reaches->usedIn($service),
-            reaches: $this->reaches->choicesOf($service),
             actions: array_values(IntegrationActionLineData::collect($definition->actions)),
             versions: $this->history->linesOf($service),
             versionCount: $service->countVersions(),

@@ -47,9 +47,7 @@ function runningTransitions(card: Element): Animation[] {
 }
 
 function isStaying(line: HTMLElement, leaving: Element): boolean {
-    return (
-        !leaving.contains(line) && line.closest(".dock-fold-leave-active, [inert]") === null
-    );
+    return !leaving.contains(line) && line.closest(".dock-fold-leave-active, [inert]") === null;
 }
 
 function isAfter(line: HTMLElement, leaving: Element): boolean {

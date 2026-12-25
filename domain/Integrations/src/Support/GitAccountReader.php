@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -21,10 +19,11 @@ use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Projects\Contracts\WorkingProjectReader;
+use Illuminate\Support\Collection;
 
 /**
- * Finds the GitHub accounts Git may use for an agent and a repository: the one its project was given for it and no
- * other, or else those of the users it shares a chat with, the ones they chose for the repository first.
+ * Finds the GitHub accounts Git may use for an agent and a repository, of those that every chat of the turn opens it to:
+ * the one its project was connected with and no other, or else those projects use for it, then the newest.
  */
 final readonly class GitAccountReader
 {
@@ -33,162 +32,160 @@ final readonly class GitAccountReader
         private WorkingProjectReader $projects,
         private ActorResolver $actors,
         private InboxesApi $inboxes,
-        private ChatGithubAccountReader $chatAccounts,
         private TurnChatReader $turns,
-        private ChatAccountReader $onInChats,
+        private ChatAccountReader $chatAccounts,
     ) {}
 
     /**
-     * The accounts for the repository, written owner/name; none while GitHub is not offered or nobody near connected it.
+     * The accounts for the repository, written owner/name, and why none may be used when there is one that could.
      */
     public function accountsFor(ContainerCaller $caller, string $repository): GitAccountChoice
     {
-        $agent = $this->actors->actorOf($caller->actorId);
         $chats = $this->turns->chatsOfCaller($caller);
+        $addresses = RepositoryAddress::on(IntegrationManifestData::GIT_HOST, $repository);
 
-        foreach (RepositoryAddress::on(IntegrationManifestData::GIT_HOST, $repository) as $address) {
-            return $this->choiceFor($agent, $chats, $caller, $address);
+        if ($chats->offeringIds === []) {
+            return new GitAccountChoice([]);
+        }
+
+        foreach ($addresses as $address) {
+            foreach ($this->openAccountOfProject($caller->actorId, $chats, $address) as $account) {
+                return new GitAccountChoice($this->approvedOnly($account), ofProject: new Some($account));
+            }
+
+            return $this->choiceAmong($this->accountsInOrder($address), $chats, $address);
         }
 
         return new GitAccountChoice([]);
     }
 
     /**
-     * The accounts for the repository at the address, for an agent whose turn counts for the chats.
-     */
-    private function choiceFor(
-        Actor $agent,
-        TurnChats $chats,
-        ContainerCaller $caller,
-        RepositoryAddress $address,
-    ): GitAccountChoice {
-        $repository = $address->fullName();
-
-        foreach ($this->services->find(IntegrationManifestData::GITHUB) as $service) {
-            foreach ($this->chatAccounts->chosenOf($caller) as $account) {
-                return $this->choiceAmong(self::approvedOnly($account, $service), $chats, $address, new Some($account));
-            }
-
-            foreach ($this->accountOfProject($agent, $repository) as $account) {
-                return $this->choiceOfProject($account, $service, $chats, $address);
-            }
-
-            return $this->choiceAmong($this->accountsNear($agent, $repository, $service), $chats, $address);
-        }
-
-        return new GitAccountChoice([]);
-    }
-
-    /**
-     * The account the project the agent works in was given for the repository.
+     * The account the project of the agent was connected with, while every chat of the turn opens the repository to it.
      *
-     * @param  Actor  $agent
-     * @param  string  $repository
-     * @return Option<IntegrationAccount>
-     */
-    private function accountOfProject(Actor $agent, string $repository): Option
-    {
-        foreach ($this->projects->projectOf($agent->actorId()) as $projectId) {
-            $chosen = ProjectGithubAccount::query()->forRepository($repository)->forProject($projectId)->option();
-
-            return $chosen->flatMap(static fn (ProjectGithubAccount $kept): Option => $kept->findAccount());
-        }
-
-        return new None();
-    }
-
-    /**
-     * Those of the accounts that every chat of the turn opens the repository to, and why none may when there is one.
-     *
-     * @param  list<IntegrationAccount>  $accounts
+     * @param  string  $agentId
      * @param  TurnChats  $chats
      * @param  RepositoryAddress  $address
-     * @param  Option<IntegrationAccount>  $chosen  the account a user chose in the chat
-     * @return GitAccountChoice
+     * @return Option<IntegrationAccount>
      */
-    private function choiceAmong(
-        array $accounts,
-        TurnChats $chats,
-        RepositoryAddress $address,
-        Option $chosen = new None(),
-    ): GitAccountChoice {
-        if ($accounts === [] || $chats->offeringIds === []) {
-            return new GitAccountChoice([], $chosen);
-        }
+    private function openAccountOfProject(string $agentId, TurnChats $chats, RepositoryAddress $address): Option
+    {
+        $chatIds = [...$chats->offeringIds, ...$chats->limitingIds];
 
-        $on = array_values(array_filter($accounts, $this->onInChats->isOnIn($chats->offeringIds, ?)));
-        $open = array_values(array_filter($on, $this->onInChats->opensIn($chats->offeringIds, ?, $address)));
-        $allowed = array_values(array_filter($open, $this->onInChats->opensIn($chats->limitingIds, ?, $address)));
-
-        return match (true) {
-            $allowed !== [] => new GitAccountChoice($allowed, $chosen),
-            $open !== [] => GitAccountChoice::refused(IntegrationAccountRefused::heldBack()),
-            $on !== [] => GitAccountChoice::refused(IntegrationAccountRefused::notListed($address->fullName())),
-            default => GitAccountChoice::refused(IntegrationAccountRefused::notChosen()),
-        };
-    }
-
-    /**
-     * The account the project was given, unless a chat of the turn closes the repository to it: by what a user set there,
-     * or as a chat that reached the turn later.
-     */
-    private function choiceOfProject(
-        IntegrationAccount $account,
-        IntegrationManifestData $service,
-        TurnChats $chats,
-        RepositoryAddress $address,
-    ): GitAccountChoice {
-        if ($this->onInChats->isClosedByChoice($chats->offeringIds, $account, $address)) {
-            return GitAccountChoice::refused(IntegrationAccountRefused::notListed($address->fullName()));
-        }
-
-        if (! $this->onInChats->opensIn($chats->limitingIds, $account, $address)) {
-            return GitAccountChoice::refused(IntegrationAccountRefused::heldBack());
-        }
-
-        return new GitAccountChoice(self::approvedOnly($account, $service), new Some($account));
+        return $this->projects->projectOf($agentId)
+            ->flatMap(static fn (string $projectId): Option => ProjectGithubAccount::query()
+                ->forRepository($address->fullName())
+                ->forProject($projectId)
+                ->option())
+            ->flatMap(static fn (ProjectGithubAccount $use): Option => $use->findAccount())
+            ->filter($this->chatAccounts->opensIn($chatIds, ?, $address));
     }
 
     /**
      * The account alone while its user approved it for the service, and nothing otherwise.
      *
      * @param  IntegrationAccount  $account
-     * @param  IntegrationManifestData  $service
      * @return list<IntegrationAccount>
      */
-    private static function approvedOnly(IntegrationAccount $account, IntegrationManifestData $service): array
+    private function approvedOnly(IntegrationAccount $account): array
     {
-        return IntegrationAccount::query()->approvedFor($service)->whereKey($account->id)->get()->values()->all();
+        return $this->services->find(IntegrationManifestData::GITHUB)
+            ->map(static fn (IntegrationManifestData $service): array => IntegrationAccount::query()
+                ->approvedFor($service)
+                ->whereKey($account->id)
+                ->get()
+                ->values()
+                ->all())
+            ->getOrElse([]);
     }
 
     /**
-     * The accounts of the users who write in a chat with the agent, the newest first after those a project uses for the
-     * repository.
+     * Those of the accounts that every chat of the turn opens the repository to, and else why none may.
      *
-     * @param  Actor  $agent
-     * @param  string  $repository
-     * @param  IntegrationManifestData  $service
-     * @return list<IntegrationAccount>
+     * @param  Collection<int, IntegrationAccount>  $accounts
+     * @param  TurnChats  $chats
+     * @param  RepositoryAddress  $address
+     * @return GitAccountChoice
      */
-    private function accountsNear(Actor $agent, string $repository, IntegrationManifestData $service): array
+    private function choiceAmong(Collection $accounts, TurnChats $chats, RepositoryAddress $address): GitAccountChoice
     {
-        $accounts = IntegrationAccount::query()->approvedFor($service)->newestNumberFirst()->get();
-        $userIds = $accounts->pluck('owner_actor_id')->unique()->filter($this->sharesChat($agent, ?))->all();
-        $chosen = ProjectGithubAccount::query()->forRepository($repository)->get();
+        $open = $accounts->filter($this->chatAccounts->opensIn($chats->offeringIds, ?, $address));
+        $allowed = $open->filter($this->chatAccounts->opensIn($chats->limitingIds, ?, $address));
 
-        return $accounts->whereIn('owner_actor_id', $userIds)
-            ->sortByDesc($chosen->contains->isOf(?))
-            ->values()
-            ->all();
+        if ($allowed->isNotEmpty()) {
+            return new GitAccountChoice($allowed->values()->all());
+        }
+
+        if ($open->isNotEmpty()) {
+            $refusal = IntegrationAccountRefused::heldBack($address->fullName());
+
+            return GitAccountChoice::refused($refusal, $chats->limitingIds);
+        }
+
+        if ($accounts->contains($this->chatAccounts->isOnIn($chats->offeringIds, ?))) {
+            $refusal = IntegrationAccountRefused::notListed($address->fullName());
+
+            return GitAccountChoice::refused($refusal, [...$chats->offeringIds, ...$chats->limitingIds]);
+        }
+
+        return new GitAccountChoice([], $this->refusalAmong($accounts, $chats, $address));
     }
 
     /**
-     * Whether the agent is in a chat the user may write in; one who only reads along lends no account.
+     * Why no account is on in the chats the work began in; none when nobody there has one.
+     *
+     * @param  Collection<int, IntegrationAccount>  $accounts
+     * @param  TurnChats  $chats
+     * @param  RepositoryAddress  $address
+     * @return Option<IntegrationAccountRefused>
      */
-    private function sharesChat(Actor $agent, string $userId): bool
+    private function refusalAmong(Collection $accounts, TurnChats $chats, RepositoryAddress $address): Option
     {
-        $filters = InboxFilters::writableBy($this->actors->actorOf($userId))->alsoWith($agent)->limit(1);
+        $near = $accounts->filter($this->isOfWriterIn($chats, ?));
 
-        return $this->inboxes->exists($filters);
+        foreach ($accounts->diff($near)->filter(self::isOfProject($address, ?)) as $account) {
+            $owner = $this->actors->actorOf($account->owner_actor_id);
+
+            return new Some(IntegrationAccountRefused::needsAccountOf($owner->name(), $address->fullName()));
+        }
+
+        return Option::when($near->isNotEmpty(), IntegrationAccountRefused::notChosen());
+    }
+
+    /**
+     * Every connected account of GitHub in the order they are tried.
+     *
+     * @param  RepositoryAddress  $address
+     * @return Collection<int, IntegrationAccount>
+     */
+    private function accountsInOrder(RepositoryAddress $address): Collection
+    {
+        foreach ($this->services->find(IntegrationManifestData::GITHUB) as $service) {
+            $uses = ProjectGithubAccount::query()->forRepository($address->fullName())->get();
+
+            return IntegrationAccount::query()->approvedFor($service)->newestNumberFirst()->get()
+                ->sortByDesc($uses->contains->isOf(?))
+                ->values()
+                ->toBase();
+        }
+
+        return new Collection();
+    }
+
+    /**
+     * Whether a project uses the account for the repository.
+     */
+    private static function isOfProject(RepositoryAddress $address, IntegrationAccount $account): bool
+    {
+        return ProjectGithubAccount::query()->forRepository($address->fullName())->get()->contains->isOf($account);
+    }
+
+    /**
+     * Whether the user of the account may write in a chat the work began in.
+     */
+    private function isOfWriterIn(TurnChats $chats, IntegrationAccount $account): bool
+    {
+        $user = $this->actors->actorOf($account->owner_actor_id);
+
+        return $this->inboxes->exists(InboxFilters::writableBy($user)->only($chats->offeringIds));
     }
 }

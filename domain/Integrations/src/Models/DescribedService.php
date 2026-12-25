@@ -18,13 +18,10 @@ use Domain\Integrations\Data\DescribedServiceData;
 use Domain\Integrations\Data\IntegrationActionData;
 use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\Dto\SealedIntegration;
-use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Dto\WorkAllowance;
 use Domain\Integrations\Enums\ChatAccountAccess;
-use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Events\IntegrationAccountEvent;
-use Domain\Integrations\Events\IntegrationAccountUpdated;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use Domain\Integrations\Models\Concerns\Api\DescribedServiceRelationApi;
@@ -120,7 +117,7 @@ final class DescribedService extends RootModel implements ConnectedService
         $described->save();
 
         foreach ($sealed->service->inboxId as $inboxId) {
-            $described->account->useOnlyIn($inboxId);
+            $described->account->startIn($inboxId);
         }
 
         $described->createVersion($actor, $sealed->service);
@@ -166,47 +163,6 @@ final class DescribedService extends RootModel implements ConnectedService
         return $this->lockedAccount()->signInTo($sealed);
     }
 
-    /**
-     * Lets the agents of the chat do everything with the service without asking each time; only its owner may.
-     */
-    public function allowAllIn(string $inboxId, Actor $actor): void
-    {
-        $this->assertOwnedBy($actor);
-
-        ChatAccount::create($this->account, $inboxId, ChatAccountAccess::AtOnce);
-
-        $this->saveChange();
-    }
-
-    /**
-     * Makes the agents of the chat request the owner's approval again before anything that does more than read; only
-     * the owner may.
-     */
-    public function stopAllowingAllIn(string $inboxId, Actor $actor): void
-    {
-        $this->assertOwnedBy($actor);
-
-        ChatAccount::create($this->account, $inboxId, ChatAccountAccess::NeedsApproval);
-
-        $this->saveChange();
-    }
-
-    /**
-     * Has the agents of its own chat use the service, or those of every chat of its owner; nobody but the owner may.
-     */
-    public function useIn(Actor $actor, IntegrationReach $reach): void
-    {
-        $this->assertOwnedBy($actor);
-
-        if ($reach->is(IntegrationReach::OneChat)) {
-            $this->account->useOnlyIn($this->firstInboxId()->getOrThrow(IntegrationAccountRefused::withoutChat()));
-        } else {
-            $this->account->useInNewChats();
-        }
-
-        $this->saveChange();
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -242,28 +198,12 @@ final class DescribedService extends RootModel implements ConnectedService
     // ----------[ Predicates ]----------
 
     /**
-     * Whether agents may do everything with the service without asking in a turn that counts for the chats: one of the
-     * chats that offer it allows that, and so does every other one that reached the turn.
-     */
-    public function allowsAllIn(TurnChats $chats): bool
-    {
-        $chatIds = [...$chats->offeringIds, ...$chats->limitingIds];
-
-        $allowing = ChatAccount::query()
-            ->forAccount($this->account_id)
-            ->forChats($chatIds)
-            ->setTo(ChatAccountAccess::AtOnce)
-            ->count();
-
-        return $chats->offeringIds !== [] && $allowing === count($chatIds);
-    }
-
-    /**
      * Whether agents may do everything with the service without asking in at least one chat.
      */
     public function isAllowedAnywhere(): bool
     {
-        return ChatAccount::query()->forAccount($this->account_id)->setTo(ChatAccountAccess::AtOnce)->exists();
+        return $this->account->new_chats->is(ChatAccountAccess::AtOnce)
+            || ChatAccount::query()->forAccount($this->account_id)->setTo(ChatAccountAccess::AtOnce)->exists();
     }
 
     /**
@@ -311,26 +251,6 @@ final class DescribedService extends RootModel implements ConnectedService
     public function readinessOf(IntegrationAccount $account): IntegrationReadiness
     {
         return IntegrationReadiness::Connected;
-    }
-
-    /**
-     * The one chat the service belongs to: where it is used, or else where an agent first proposed it; none for one its
-     * owner added alone.
-     *
-     * @return Option<string>
-     */
-    public function firstInboxId(): Option
-    {
-        if ($this->account->isOffInNewChats()) {
-            return ChatAccount::query()->forAccount($this->account_id)->turnedOn()->oldest('id')->option()
-                ->map(static fn (ChatAccount $set): string => $set->inbox_id);
-        }
-
-        return $this->proposals()
-            ->approved()
-            ->oldest('id')
-            ->option()
-            ->map(static fn (IntegrationProposal $proposal): string => $proposal->inbox_id);
     }
 
     /**
@@ -521,20 +441,6 @@ final class DescribedService extends RootModel implements ConnectedService
     private function lockedAccount(): IntegrationAccount
     {
         return $this->account()->lockForUpdate()->firstOrFail();
-    }
-
-    /**
-     * Saves where the service may be used and says so.
-     */
-    private function saveChange(): void
-    {
-        $this->save();
-
-        $this->raise(new IntegrationAccountUpdated(
-            $this->account->id,
-            $this->account->number,
-            $this->account->actor_id,
-        ));
     }
 
     /**

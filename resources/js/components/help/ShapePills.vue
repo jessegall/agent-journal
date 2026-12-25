@@ -17,7 +17,11 @@ const chosen = defineModel<string>({ required: true });
 </script>
 
 <template>
-    <div role="tablist" :aria-label="label" class="-ml-0.5 flex flex-wrap gap-0.75 pt-1.25 max-[760px]:gap-y-3.5 max-[760px]:pt-3.25">
+    <div
+        role="tablist"
+        :aria-label="label"
+        class="-ml-0.5 flex flex-wrap gap-0.75 pt-1.25 max-[760px]:gap-y-3.5 max-[760px]:pt-3.25"
+    >
         <template v-for="shape in shapes" :key="shape.label">
             <BaseButton
                 role="tab"

@@ -46,7 +46,9 @@ describe("PlanCardBody", () => {
 
         expect(shown.find("[data-plan-progress-testing-count]").exists()).toBe(false);
 
-        await shown.setProps({ card: { ...card, progress: { ...card.progress, testing: 1, testingLine: "1 in testing" } } });
+        await shown.setProps({
+            card: { ...card, progress: { ...card.progress, testing: 1, testingLine: "1 in testing" } },
+        });
         expect(meter.attributes("aria-valuenow")).toBe("6");
         expect(done.attributes("style")).toContain("63%");
         expect(testing.attributes("style")).toContain("12%");

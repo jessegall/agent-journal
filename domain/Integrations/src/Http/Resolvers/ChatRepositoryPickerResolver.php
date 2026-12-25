@@ -1,0 +1,277 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Http\Resolvers;
+
+use App\Engine\Actors\CurrentActor;
+use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Http\Actions\ReaderActionAddress;
+use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\ChatDomain;
+use Domain\Integrations\Commands\AddChatRepository\AddChatRepositoryCommand;
+use Domain\Integrations\Commands\RemoveChatRepository\RemoveChatRepositoryCommand;
+use Domain\Integrations\Data\ChatRepositoryPickerData;
+use Domain\Integrations\Data\GithubRepositoryData;
+use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Data\RepositoryGroupData;
+use Domain\Integrations\Data\RepositoryOptionData;
+use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Enums\ChatAccountAccess;
+use Domain\Integrations\Http\Requests\ChatIntegrationsRequest;
+use Domain\Integrations\Http\Support\ChatAccountLineReader;
+use Domain\Integrations\Models\ChatRepository;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\ProjectGithubAccount;
+use Domain\Integrations\Policies\ChatRepositoryPolicy;
+use Domain\Integrations\Support\GithubRepositoryReader;
+use Domain\Integrations\Support\RepositoryPreviewReader;
+use Domain\Integrations\Support\UserAccess;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+use Override;
+
+/**
+ * The repositories the viewer can put on the list of the chat: those of projects first, then what their accounts read by
+ * owner, or the one at an address they pasted.
+ *
+ * @implements PageResolver<ChatRepositoryPickerData>
+ */
+#[RequiresOptionalDomain(ChatDomain::class)]
+final readonly class ChatRepositoryPickerResolver implements PageResolver
+{
+    public function __construct(
+        private ChatIntegrationsRequest $request,
+        private CurrentActor $current,
+        private ChatAccountLineReader $accounts,
+        private ChatRepositoryPolicy $policy,
+        private UserAccess $access,
+        private GithubRepositoryReader $repositories,
+        private RepositoryPreviewReader $previews,
+    ) {}
+
+    /**
+     * The groups, with why one could not be read.
+     */
+    #[Override]
+    public function resolve(): ChatRepositoryPickerData
+    {
+        $accounts = $this->accounts();
+
+        foreach ($this->request->address() as $address) {
+            return $this->foundAt($address, $accounts);
+        }
+
+        $groups = $this->projectGroup($accounts);
+        $isCutOff = false;
+
+        try {
+            foreach ($accounts as $account) {
+                $permit = $this->access->permitFor($this->current->actor(), $account);
+                $groups = [...$groups, ...$this->groupsOf($account, $this->repositories->repositoriesOf($permit))];
+                $isCutOff = $isCutOff || $this->repositories->isCutOff($permit);
+            }
+        } catch (DomainRefusal $refusal) {
+            return new ChatRepositoryPickerData($groups, false, new Some($refusal->getMessage()), new None());
+        }
+
+        return new ChatRepositoryPickerData($groups, $isCutOff, new None(), new None());
+    }
+
+    /**
+     * The one repository at the address, when an account of the viewer reaches it.
+     *
+     * @param  RepositoryAddress  $address
+     * @param  list<IntegrationAccount>  $accounts
+     * @return ChatRepositoryPickerData
+     */
+    private function foundAt(RepositoryAddress $address, array $accounts): ChatRepositoryPickerData
+    {
+        $repository = $address->fullName();
+
+        foreach ($accounts as $account) {
+            if ($this->reaches($account, $repository)) {
+                $option = $this->optionOf($repository, $repository);
+                $group = new RepositoryGroupData('found', '', $this->addHrefOf($account), [$option]);
+
+                return new ChatRepositoryPickerData([$group], false, new None(), new None());
+            }
+        }
+
+        return new ChatRepositoryPickerData([], false, new None(), new Some($repository));
+    }
+
+    /**
+     * Whether GitHub shows the repository to the account.
+     */
+    private function reaches(IntegrationAccount $account, string $repository): bool
+    {
+        try {
+            $permit = $this->access->permitFor($this->current->actor(), $account);
+
+            return $this->previews->rightsOf($permit, $repository)->isDefined();
+        } catch (DomainRefusal) {
+            return false;
+        }
+    }
+
+    /**
+     * The repositories projects use an account of the viewer for; none without one.
+     *
+     * @param  list<IntegrationAccount>  $accounts
+     * @return list<RepositoryGroupData>
+     */
+    private function projectGroup(array $accounts): array
+    {
+        $repositories = ProjectGithubAccount::query()
+            ->forAccounts(array_map(static fn (IntegrationAccount $account): string => $account->id, $accounts))
+            ->oldest('id')
+            ->pluck('repository')
+            ->map(mb_strtolower(...))
+            ->unique()
+            ->values()
+            ->all();
+
+        if ($repositories === []) {
+            return [];
+        }
+
+        $options = array_map(fn (string $name): RepositoryOptionData => $this->optionOf($name, $name), $repositories);
+
+        return [new RepositoryGroupData(
+            'projects',
+            __('integrations.chat_panel.projects'),
+            $this->addHrefOf($accounts[0]),
+            $options,
+        )];
+    }
+
+    /**
+     * What the account reads by owner, each group beginning with everything of that owner.
+     *
+     * @param  IntegrationAccount  $account
+     * @param  list<GithubRepositoryData>  $repositories
+     * @return list<RepositoryGroupData>
+     */
+    private function groupsOf(IntegrationAccount $account, array $repositories): array
+    {
+        $byOwner = new Collection($repositories)->groupBy(
+            static fn (GithubRepositoryData $repository): string => Str::before($repository->fullName, '/'),
+        );
+
+        return $byOwner->map(fn (Collection $found, string $owner): RepositoryGroupData => new RepositoryGroupData(
+            "{$account->id}/{$owner}",
+            $owner,
+            $this->addHrefOf($account),
+            [$this->wholeOwnerOf($owner), ...$found->map($this->optionIn(...))],
+        ))->values()->all();
+    }
+
+    /**
+     * One repository of an owner, by its name alone.
+     */
+    private function optionIn(GithubRepositoryData $repository): RepositoryOptionData
+    {
+        return $this->optionOf(
+            $repository->fullName,
+            Str::after($repository->fullName, '/'),
+            $repository->line,
+            $repository->isReadOnly ? __('integrations.chat_panel.read_only') : '',
+        );
+    }
+
+    /**
+     * A repository to tick.
+     */
+    private function optionOf(
+        string $repository,
+        string $label,
+        string $line = '',
+        string $note = '',
+    ): RepositoryOptionData {
+        $listed = RepositoryAddress::on(IntegrationManifestData::GIT_HOST, $repository)
+            ->flatMap(fn (RepositoryAddress $address): Option => Option::fromValue($this->listed()->first(
+                static fn (ChatRepository $line): bool => $line->isFor($address),
+            )));
+
+        $removeHref = $listed->flatMap($this->removeHrefOf(...));
+
+        return new RepositoryOptionData($repository, $label, false, $line, $note, $removeHref, $listed->isDefined());
+    }
+
+    /**
+     * Every repository of the owner to tick.
+     */
+    private function wholeOwnerOf(string $owner): RepositoryOptionData
+    {
+        $listed = $this->listed()->first(static fn (ChatRepository $line): bool => $line->isForAllOf($owner));
+
+        return new RepositoryOptionData(
+            $owner,
+            __('integrations.chat_panel.of_owner', ['owner' => $owner]),
+            true,
+            __('integrations.chat_panel.new_ones_too'),
+            '',
+            Option::fromValue($listed)->flatMap($this->removeHrefOf(...)),
+            $listed !== null,
+        );
+    }
+
+    /**
+     * The address that takes the line off the list; none for who may not.
+     *
+     * @param  ChatRepository  $line
+     * @return Option<string>
+     */
+    private function removeHrefOf(ChatRepository $line): Option
+    {
+        $href = ReaderActionAddress::of(RemoveChatRepositoryCommand::class, $line->id);
+
+        return Option::when($this->policy->delete($this->current->actor(), $line), $href);
+    }
+
+    /**
+     * The address that puts a repository on the list for the account.
+     */
+    private function addHrefOf(IntegrationAccount $account): string
+    {
+        $values = ['inboxId' => $this->request->recordId()];
+
+        return ReaderActionAddress::of(AddChatRepositoryCommand::class, $account->id, $values);
+    }
+
+    /**
+     * The accounts of the viewer that open the list of the chat.
+     *
+     * @return list<IntegrationAccount>
+     */
+    private function accounts(): array
+    {
+        $chatId = $this->request->recordId();
+        $viewer = $this->current->actor();
+
+        return array_values(array_filter(
+            $this->accounts->accountsIn($chatId, $viewer),
+            fn (IntegrationAccount $account): bool => $account->isOwnedBy($viewer)
+                && $account->canClone()
+                && $this->accounts->accessOf($account, $chatId)->is(ChatAccountAccess::Chosen),
+        ));
+    }
+
+    /**
+     * The list of the chat.
+     *
+     * @return Collection<int, ChatRepository>
+     */
+    private function listed(): Collection
+    {
+        return once(fn (): Collection => ChatRepository::query()
+            ->listedIn($this->request->recordId())
+            ->get()
+            ->toBase());
+    }
+}

@@ -10,13 +10,24 @@ function message(id: string, actorId: string, isByViewer = false): ChatEntry {
 }
 
 function step(id: string): ChatEntry {
-    return { id, type: "mark", actorId: "agent", at: AT, isBoundary: false, isInline: false, groupLine: null } as ChatEntry;
+    return {
+        id,
+        type: "mark",
+        actorId: "agent",
+        at: AT,
+        isBoundary: false,
+        isInline: false,
+        groupLine: null,
+    } as ChatEntry;
 }
 
 describe("turnsOf", () => {
     it("names a speaker only where another one spoke before, and only with several of them", () => {
         const alone = turnsOf([message("1", "me", true), message("2", "ada"), message("3", "ada")], NOW);
-        const several = turnsOf([message("1", "ada"), message("2", "ada"), message("3", "ben"), message("4", "ada")], NOW);
+        const several = turnsOf(
+            [message("1", "ada"), message("2", "ada"), message("3", "ben"), message("4", "ada")],
+            NOW,
+        );
 
         expect(alone.map(({ showsName }) => showsName)).toEqual([false, false, false]);
         expect(several.map(({ showsName }) => showsName)).toEqual([true, false, true, true]);

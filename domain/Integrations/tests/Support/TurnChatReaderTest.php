@@ -7,7 +7,9 @@ namespace Domain\Integrations\Tests\Support;
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
+use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
+use Domain\Integrations\Data\SetChatAccountData;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Support\TurnChatReader;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -70,7 +72,7 @@ final class TurnChatReaderTest extends EngineTestCase
     {
         $account = $this->connectedAccount($this->user);
 
-        $this->dispatch(new ChooseChatGithubAccountCommand($account->id, $this->madeId));
+        $this->dispatch(new SetChatAccountCommand($account->id, SetChatAccountData::new($this->madeId, ChatAccountAccess::All)));
 
         $this->assertChats($this->madeId, [$this->madeId], []);
     }

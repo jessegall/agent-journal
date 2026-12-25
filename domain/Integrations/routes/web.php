@@ -3,11 +3,8 @@
 declare(strict_types=1);
 use App\Http\Middleware\MachineRoute;
 use App\Http\Middleware\SensitiveRoute;
-use Domain\Chat\Http\Middleware\GuardChat;
-use Domain\Integrations\Http\Controllers\AllowAllActionsInChatController;
 use Domain\Integrations\Http\Controllers\ApproveChangeController;
 use Domain\Integrations\Http\Controllers\ApproveServiceController;
-use Domain\Integrations\Http\Controllers\ChooseChatGithubAccountController;
 use Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController;
 use Domain\Integrations\Http\Controllers\ChooseGithubRepositorySetupController;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
@@ -27,8 +24,6 @@ use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
 use Domain\Integrations\Http\Controllers\ShowPushCredentialsController;
 use Domain\Integrations\Http\Controllers\StartRemoteSignInController;
 use Domain\Integrations\Http\Controllers\StartSignInAgainController;
-use Domain\Integrations\Http\Controllers\StopAllowingAllActionsInChatController;
-use Domain\Integrations\Http\Controllers\StopUsingChatGithubAccountController;
 use Domain\Integrations\Http\Controllers\StoreIntegrationTokenController;
 use Domain\Integrations\Http\Controllers\StoreServiceSignInController;
 use Domain\Integrations\Http\Controllers\UndoIntegrationVersionController;
@@ -159,19 +154,3 @@ Route::post('/actions/RenewConnectCodeCommand/{target}', RenewConnectCodeControl
     ->missing(static fn () => throw new NotFoundHttpException());
 Route::post('/actions/DeleteIntegrationAccountCommand/{target}', DeleteIntegrationAccountController::class)
     ->missing(static fn () => throw new NotFoundHttpException());
-
-// The owner of a chat lets its agents do everything with one of their integrations, or makes them ask again.
-Route::post('/chats/{inbox}/integrations/{integration}/allow-all', AllowAllActionsInChatController::class)
-    ->middleware(GuardChat::class.':'.GuardChat::WRITE)
-    ->name('chats.integrations.allow');
-Route::post('/chats/{inbox}/integrations/{integration}/ask-owner', StopAllowingAllActionsInChatController::class)
-    ->middleware(GuardChat::class.':'.GuardChat::WRITE)
-    ->name('chats.integrations.stop');
-
-// The owner of a GitHub account lets the agents of a chat work with it, or takes it from them.
-Route::post('/chats/{inbox}/integrations/{integration}/use-github', ChooseChatGithubAccountController::class)
-    ->middleware(GuardChat::class.':'.GuardChat::WRITE)
-    ->name('chats.integrations.github.use');
-Route::post('/chats/{inbox}/integrations/{integration}/leave-github', StopUsingChatGithubAccountController::class)
-    ->middleware(GuardChat::class.':'.GuardChat::WRITE)
-    ->name('chats.integrations.github.leave');

@@ -12,6 +12,7 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Support\Collection;
@@ -106,7 +107,15 @@ final readonly class ChatOwnerAccounts
     }
 
     /**
-     * The accounts of the people the offering chats are for.
+     * Whether the agents may do everything with the service without asking, in every chat of the turn.
+     */
+    public function allowsAllIn(TurnChats $chats, DescribedService $service): bool
+    {
+        return $chats->offeringIds !== [] && $this->leastIn($chats, $service->account)->is(ChatAccountAccess::AtOnce);
+    }
+
+    /**
+     * The accounts of the people the offering chats are for, and those somebody else in such a chat turned on there.
      *
      * @param  TurnChats  $chats
      * @return ModelQuery<IntegrationAccount>
@@ -119,7 +128,9 @@ final readonly class ChatOwnerAccounts
             ->values()
             ->all();
 
-        return IntegrationAccount::query()->forOwners($ownerIds);
+        $chosenIds = ChatAccount::query()->forChats($chats->offeringIds)->turnedOn()->pluck('account_id')->map(strval(...))->values()->all();
+
+        return IntegrationAccount::query()->forOwnersOrIds($ownerIds, $chosenIds);
     }
 
     /**
@@ -128,9 +139,15 @@ final readonly class ChatOwnerAccounts
      */
     private function isWholeIn(TurnChats $chats, IntegrationAccount $account): bool
     {
-        $least = $this->chatAccounts->leastIn([...$chats->offeringIds, ...$chats->limitingIds], $account);
+        return $this->leastIn($chats, $account)->isNotOneOf(ChatAccountAccess::Off, ChatAccountAccess::Chosen);
+    }
 
-        return $least->isNotOneOf(ChatAccountAccess::Off, ChatAccountAccess::Chosen);
+    /**
+     * The least that one of the chats of the turn lets its agents do with the account.
+     */
+    private function leastIn(TurnChats $chats, IntegrationAccount $account): ChatAccountAccess
+    {
+        return $this->chatAccounts->leastIn([...$chats->offeringIds, ...$chats->limitingIds], $account);
     }
 
     /**

@@ -1691,7 +1691,6 @@ const chats = {
     agent: Object.assign(agent, agent),
     archive: Object.assign(archive, archive),
     unarchive: Object.assign(unarchive, unarchive),
-    integrations: Object.assign(integrations, integrations),
     index: Object.assign(index, index),
     new: Object.assign(newMethod, newMethod),
     show: Object.assign(show, show),
@@ -1707,6 +1706,7 @@ const chats = {
     documents: Object.assign(documents, documentsC2fd24),
     questions: Object.assign(questions, questions21d3d2),
     memories: Object.assign(memories, memoriesA341ad),
+    integrations: Object.assign(integrations, integrations),
     automations: Object.assign(automations, automations),
 }
 

@@ -66,7 +66,7 @@ final class ApproveServiceControllerTest extends EngineTestCase
             'chosen' => ['isAll' => true],
         ]);
 
-        $this->assertFalse(DescribedService::query()->sole()->account->isUsedElsewhere('another chat'));
+        $this->assertFalse(DescribedService::query()->sole()->account->isOffIn('another chat'));
     }
 
     /**

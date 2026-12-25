@@ -21,6 +21,11 @@ use Illuminate\Validation\ValidationException;
  */
 final readonly class DraftGapFinder
 {
+    /**
+     * An address that ends in .example, which no site can ever have, so it only shows what to fill in.
+     */
+    private const string EXAMPLE_ADDRESS = '~//[^/\s\'"]*\.example(?![\w.-])~i';
+
     public function __construct(
         private ActionRegistry $actions,
         private TriggerRegistry $triggers,
@@ -88,11 +93,28 @@ final readonly class DraftGapFinder
                 TriggerType::Time => self::timeGaps($definition),
                 TriggerType::Said => self::phraseGaps($definition),
                 TriggerType::Event => $this->eventGaps($definition),
-                TriggerType::Check => self::emptyAmong($definition, ['trigger.target', 'trigger.command']),
+                TriggerType::Check => self::checkGaps($definition),
             };
         }
 
         return ['trigger.type'];
+    }
+
+    /**
+     * What is left of a check: its folder and its command, also one that still names the address of an example.
+     *
+     * @param  DraftDefinition  $definition
+     * @return list<string>
+     */
+    private static function checkGaps(DraftDefinition $definition): array
+    {
+        $left = self::emptyAmong($definition, ['trigger.target', 'trigger.command']);
+
+        if (preg_match(self::EXAMPLE_ADDRESS, $definition->textOf('trigger.command')) === 1) {
+            $left[] = 'trigger.command';
+        }
+
+        return $left;
     }
 
     /**

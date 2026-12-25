@@ -27,11 +27,13 @@ use Domain\Integrations\Actions\ReadActionsGrant;
 use Domain\Integrations\Automation\AccountServiceSource;
 use Domain\Integrations\Automation\AutomationAllowanceSource;
 use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
-use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
+use Domain\Integrations\Commands\AddChatRepository\AddChatRepositoryCommand;
+use Domain\Integrations\Commands\AskForChatRepository\AskForChatRepositoryCommand;
+use Domain\Integrations\Commands\DeleteRepositoryGrant\DeleteRepositoryGrantCommand;
+use Domain\Integrations\Commands\AnswerRepositoryRequest\AnswerRepositoryRequestCommand;
+use Domain\Integrations\Commands\CreateRepositoryRequest\CreateRepositoryRequestCommand;
 use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
 use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
-use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
-use Domain\Integrations\Commands\ChooseIntegrationReach\ChooseIntegrationReachCommand;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
 use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
@@ -47,25 +49,30 @@ use Domain\Integrations\Commands\ListProjectOfChat\ListProjectOfChatCommand;
 use Domain\Integrations\Commands\RefuseIntegrationChange\RefuseIntegrationChangeCommand;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
 use Domain\Integrations\Commands\RemoveChatGithubAccounts\RemoveChatGithubAccountsCommand;
+use Domain\Integrations\Commands\RemoveChatRepository\RemoveChatRepositoryCommand;
 use Domain\Integrations\Commands\RenameIntegrationAccount\RenameIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewSignIn\RenewSignInCommand;
+use Domain\Integrations\Commands\RestoreChatRepository\RestoreChatRepositoryCommand;
 use Domain\Integrations\Commands\RestoreIntegrationDefinition\RestoreIntegrationDefinitionCommand;
+use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
+use Domain\Integrations\Commands\SetNewChatAccess\SetNewChatAccessCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\StartPushAttempt\StartPushAttemptCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
-use Domain\Integrations\Commands\StopAllowingAllActionsInChat\StopAllowingAllActionsInChatCommand;
-use Domain\Integrations\Commands\StopUsingChatGithubAccount\StopUsingChatGithubAccountCommand;
 use Domain\Integrations\Commands\TryServiceAgain\TryServiceAgainCommand;
+use Domain\Integrations\Commands\TurnOffChatAccount\TurnOffChatAccountCommand;
 use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Commands\UpdateRepositoryPublication\UpdateRepositoryPublicationCommand;
 use Domain\Integrations\Http\AccountRecipientReaderExtension;
 use Domain\Integrations\Http\Cards\IntegrationsCard;
+use Domain\Integrations\Http\ChatPageAddress;
 use Domain\Integrations\Http\IntegrationChangeCard;
 use Domain\Integrations\Http\IntegrationProposalCard;
+use Domain\Integrations\Http\RepositoryRequestCard;
 use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
 use Domain\Integrations\Http\Menus\ProjectGithubAccountMenuExtension;
 use Domain\Integrations\Http\Menus\PublishProjectMenuExtension;
@@ -106,11 +113,13 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationCall;
 use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Models\IntegrationProposal;
+use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Support\GithubRemoteSettings;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\RunningCloneWork;
 use Domain\Integrations\Support\ServiceFileValidator;
 use Domain\JournalLinks\JournalLinksDomain;
+use Domain\Notifications\NotificationsDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\Events\ProjectGivenToChat;
 use Domain\Projects\ProjectsDomain;
@@ -127,10 +136,19 @@ use Override;
         'integration_call' => IntegrationCall::class,
         'integration_change' => IntegrationChange::class,
         'integration_proposal' => IntegrationProposal::class,
+        'repository_request' => RepositoryRequest::class,
     ],
     commands: [
-        AllowAllActionsInChatCommand::class,
-        StopAllowingAllActionsInChatCommand::class,
+        AddChatRepositoryCommand::class,
+        AskForChatRepositoryCommand::class,
+        DeleteRepositoryGrantCommand::class,
+        AnswerRepositoryRequestCommand::class,
+        CreateRepositoryRequestCommand::class,
+        RemoveChatRepositoryCommand::class,
+        RestoreChatRepositoryCommand::class,
+        SetChatAccountCommand::class,
+        SetNewChatAccessCommand::class,
+        TurnOffChatAccountCommand::class,
         CreateIntegrationAccountCommand::class,
         UpdateIntegrationAccountCommand::class,
         RenameIntegrationAccountCommand::class,
@@ -140,7 +158,6 @@ use Override;
         CreateDescribedServiceCommand::class,
         UpdateDescribedServiceCommand::class,
         RestoreIntegrationDefinitionCommand::class,
-        ChooseIntegrationReachCommand::class,
         TryServiceAgainCommand::class,
         RenewSignInCommand::class,
         CreateIntegrationCallCommand::class,
@@ -161,9 +178,7 @@ use Override;
         UpdateRepositoryPublicationCommand::class,
         StartPushAttemptCommand::class,
         ChooseProjectGithubAccountCommand::class,
-        ChooseChatGithubAccountCommand::class,
         RemoveChatGithubAccountsCommand::class,
-        StopUsingChatGithubAccountCommand::class,
         ListProjectOfChatCommand::class,
     ],
     tools: [
@@ -207,6 +222,7 @@ use Override;
         ProjectGithubAccountMenuExtension::class,
         ProjectRepositoryPart::class,
         AccountRecipientReaderExtension::class,
+        ChatPageAddress::class,
         ResumeCloneWork::class,
         ReadActionsGrant::class,
         ActionApprovalGrant::class,
@@ -217,6 +233,7 @@ use Override;
         SharedChatIntegrations::class,
         IntegrationChangeCard::class,
         IntegrationProposalCard::class,
+        RepositoryRequestCard::class,
         DeleteOldIntegrationChange::class,
         IntegrationProposal::class,
         IntegrationCall::class,
@@ -246,6 +263,7 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
                 ProfilesDomain::class,
                 ChatDomain::class,
                 JournalLinksDomain::class,
+                NotificationsDomain::class,
             ],
         );
     }

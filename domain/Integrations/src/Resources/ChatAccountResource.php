@@ -23,6 +23,7 @@ final class ChatAccountResource extends JournalResource
         public readonly string $inboxId,
         public readonly string $accountId,
         public readonly ChatAccountAccess $access,
+        public readonly bool $isChosen,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
     ) {}

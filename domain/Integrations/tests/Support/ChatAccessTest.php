@@ -8,9 +8,11 @@ use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
+use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
+use Domain\Integrations\Data\SetChatAccountData;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\KeyPermit;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatAccess;
@@ -35,7 +37,7 @@ final class ChatAccessTest extends EngineTestCase
         $shared = $inboxes->createFor($user, 'Shared', [$user, $this->newActor(), $agent]);
         $account = IntegrationAccount::query()->findOrFail($this->connectedAccount($user)->id);
 
-        $this->dispatch(new ChooseChatGithubAccountCommand($account->id, $work->id));
+        $this->dispatch(new SetChatAccountCommand($account->id, SetChatAccountData::new($work->id, ChatAccountAccess::All)));
 
         foreach ($this->permitsOf($agent, $account, [$work->id]) as $permit) {
             $this->assertSame($account->id, $permit()->accountId);
