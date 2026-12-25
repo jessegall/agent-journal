@@ -94,8 +94,8 @@ final class DriverServiceProvider extends ServiceProvider
     }
 
     /**
-     * Has a driver stopped once its agent is offline or its turn must end, and what is left of commands and of image
-     * builds removed by the clock.
+     * Has a driver stopped once its agent is offline or its turn must end, and what is left of commands removed by the
+     * clock.
      */
     public function boot(Dispatcher $events): void
     {
@@ -116,8 +116,8 @@ final class DriverServiceProvider extends ServiceProvider
     }
 
     /**
-     * Schedules the end of what commands left in containers and of containers nobody uses, the removal of image builds'
-     * scratch, and the look for newer drivers.
+     * Schedules the end of what commands left in containers and of containers nobody uses, and the look for newer
+     * drivers.
      */
     private static function scheduleCleaning(Schedule $schedule): void
     {
@@ -130,8 +130,6 @@ final class DriverServiceProvider extends ServiceProvider
             ->everyMinute()
             ->name('stop-unused-agent-containers')
             ->withoutOverlapping();
-
-        $schedule->call(ImageScratchCleaner::class)->hourly()->name('remove-image-scratch');
 
         $schedule->call(static fn (QueueingDispatcher $jobs) => $jobs->dispatch(new RunDriverUpdate()))
             ->everySixHours()

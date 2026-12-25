@@ -91,6 +91,7 @@ use Domain\Plugins\Support\CheckWork;
 use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Plugins\Support\JournalReviewChatStarter;
 use Domain\Plugins\Support\JournalTaskWriter;
+use Domain\Plugins\Support\PluginReleaseDisk;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\ProjectsDomain;
@@ -165,6 +166,7 @@ use Override;
         StartDueDashboards::class,
         ProjectDashboardsPart::class,
         CheckWork::class,
+        PluginReleaseDisk::class,
     ],
     states: [PluginRootState::class, PluginCheckState::class],
     tools: [
