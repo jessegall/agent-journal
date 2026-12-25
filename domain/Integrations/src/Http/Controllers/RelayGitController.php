@@ -158,11 +158,11 @@ final readonly class RelayGitController
     }
 
     /**
-     * Refuses a server nobody connected, as if there is no such address: Git reaches it by itself.
+     * Refuses a server the chats of the turn may not know of, as if there is no such address: Git reaches it by itself.
      */
     private function assertServed(RelayGitRequest $request): void
     {
-        abort_unless($this->accounts->serves($request->address()), 404);
+        abort_unless($this->accounts->serves($request->caller(), $request->address()), 404);
     }
 
     /**

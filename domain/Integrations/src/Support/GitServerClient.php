@@ -6,16 +6,19 @@ namespace Domain\Integrations\Support;
 
 use App\Engine\Http\Contracts\PrivateHttpClient;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
+use App\Engine\Http\PausedTransfer;
 use App\Engine\Http\ResponseSizeLimit;
 use Domain\Integrations\Dto\GitLogin;
 use Domain\Integrations\Dto\RepositoryAddress;
-use Domain\Integrations\Enums\GitServerAnswer;
+use Domain\Integrations\Enums\GitServerReply;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\RelayGitRequest;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use SensitiveParameter;
+use Symfony\Component\HttpFoundation;
 
 /**
  * Has a Git server say what an account may do with a repository, by the list of branches Git reads before it fetches or
@@ -23,12 +26,15 @@ use SensitiveParameter;
  */
 final readonly class GitServerClient
 {
-    private const int SECONDS_LIMIT = 20;
+    /**
+     * How long a server gets, as a user waits for it.
+     */
+    private const int SECONDS_LIMIT = 5;
 
     /**
-     * The most bytes of a list of branches.
+     * The most bytes that are read; nothing of the body is used.
      */
-    private const int BYTE_LIMIT = 64 * 1024 ** 2;
+    private const int BYTE_LIMIT = 1024 ** 2;
 
     /**
      * How a server may end the name of a repository.
@@ -45,65 +51,74 @@ final readonly class GitServerClient
     /**
      * Whether the server lets the login fetch from the repository or push to it.
      *
+     * @param  RepositoryAddress  $address
+     * @param  GitService  $service
+     * @param  GitLogin  $login
+     * @return GitServerReply
+     *
      * @throws PublicAddressRefused for a server that is not on the internet
-     * @throws IntegrationAccountRefused when the server does not answer
+     * @throws IntegrationAccountRefused when the server does not reply in time
      */
-    public function answerFor(
+    public function replyFor(
         RepositoryAddress $address,
         GitService $service,
         #[SensitiveParameter] GitLogin $login,
-    ): GitServerAnswer {
-        $answers = [];
+    ): GitServerReply {
+        $isLoginRefused = false;
 
         foreach (self::ENDINGS as $ending) {
-            $answer = $this->answerAt("https://{$address->host}/{$address->fullName()}{$ending}", $service, $login);
+            $reply = $this->replyAt("https://{$address->host}/{$address->fullName()}{$ending}", $service, $login);
 
-            if ($answer->is(GitServerAnswer::Open)) {
-                return $answer;
+            if ($reply->is(GitServerReply::Open)) {
+                return $reply;
             }
 
-            $answers[] = $answer;
+            $isLoginRefused = $isLoginRefused || $reply->is(GitServerReply::LoginRefused);
         }
 
-        return in_array(GitServerAnswer::LoginRefused, $answers, true)
-            ? GitServerAnswer::LoginRefused
-            : GitServerAnswer::NotFound;
+        if ($isLoginRefused) {
+            return GitServerReply::LoginRefused;
+        }
+
+        return GitServerReply::NotFound;
     }
 
     /**
-     * What the server says at the one address.
+     * What the server says at the one address, by the headers of its response: the body is never read, so it cannot be
+     * made larger than it looks.
      */
-    private function answerAt(
+    private function replyAt(
         string $repository,
         GitService $service,
         #[SensitiveParameter] GitLogin $login,
-    ): GitServerAnswer {
-        $limit = new ResponseSizeLimit(self::BYTE_LIMIT);
-
+    ): GitServerReply {
         try {
-            $response = $this->http->toPublicServer($repository, $limit, self::SECONDS_LIMIT)
-                ->withBasicAuth($login->username, $login->password)
-                ->get("{$repository}/".RelayGitRequest::DISCOVERY, ['service' => $service->value]);
+            $client = $this->http
+                ->toPublicServer($repository, new ResponseSizeLimit(self::BYTE_LIMIT), self::SECONDS_LIMIT)
+                ->withHeaders(['Accept-Encoding' => 'identity'])
+                ->withOptions(['decode_content' => false])
+                ->withBasicAuth($login->username, $login->password);
+
+            $transfer = PausedTransfer::start(
+                $client,
+                static fn (PendingRequest $waiting): Response => $waiting->get(
+                    "{$repository}/".RelayGitRequest::DISCOVERY,
+                    ['service' => $service->value],
+                ),
+                self::BYTE_LIMIT,
+            );
         } catch (ConnectionException) {
             throw IntegrationAccountRefused::unreachable((string) parse_url($repository, PHP_URL_HOST));
         }
 
-        return self::answerOf($response, $service);
-    }
-
-    /**
-     * What the response says.
-     */
-    private static function answerOf(Response $response, GitService $service): GitServerAnswer
-    {
-        if (in_array($response->status(), self::LOGIN_REFUSALS, true)) {
-            return GitServerAnswer::LoginRefused;
+        if (in_array($transfer->status(), self::LOGIN_REFUSALS, true)) {
+            return GitServerReply::LoginRefused;
         }
 
-        if ($response->ok() && $response->header('Content-Type') === $service->listType()) {
-            return GitServerAnswer::Open;
+        if ($transfer->status() === HttpFoundation\Response::HTTP_OK && $transfer->contentType() === $service->listType()) {
+            return GitServerReply::Open;
         }
 
-        return GitServerAnswer::NotFound;
+        return GitServerReply::NotFound;
     }
 }

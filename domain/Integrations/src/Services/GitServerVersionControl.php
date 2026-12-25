@@ -19,7 +19,7 @@ use Domain\Integrations\Contracts\VersionControl;
 use Domain\Integrations\Dto\GitLogin;
 use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Dto\RepositoryAddress;
-use Domain\Integrations\Enums\GitServerAnswer;
+use Domain\Integrations\Enums\GitServerReply;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Enums\RepositoryRights;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
@@ -97,10 +97,10 @@ final readonly class GitServerVersionControl implements OutsideService, VersionC
         $address = self::addressIn($answers->valueOf(self::REPOSITORY));
         $login = new GitLogin($answers->valueOf(self::USERNAME), $answers->keyOf(self::PASSWORD));
 
-        $answer = $this->answerFor($address, $login);
+        $reply = $this->replyFor($address, $login);
 
-        throw_if($answer->is(GitServerAnswer::LoginRefused), self::refusedAt(self::PASSWORD, 'login'));
-        throw_if($answer->is(GitServerAnswer::NotFound), self::refusedAt(self::REPOSITORY, 'not_found'));
+        throw_if($reply->is(GitServerReply::LoginRefused), self::refusedAt(self::PASSWORD, 'login'));
+        throw_if($reply->is(GitServerReply::NotFound), self::refusedAt(self::REPOSITORY, 'not_found'));
 
         return new SignIn($login->password, new SignInDetails(new Some($login->username), new Some($address->host)));
     }
@@ -122,11 +122,11 @@ final readonly class GitServerVersionControl implements OutsideService, VersionC
     {
         $login = $this->loginWith($permit, $this->credentials->open($permit, $address->host));
 
-        if ($this->server->answerFor($address, GitService::ReceivePack, $login)->is(GitServerAnswer::Open)) {
+        if ($this->server->replyFor($address, GitService::ReceivePack, $login)->is(GitServerReply::Open)) {
             return new Some(RepositoryRights::Write);
         }
 
-        if ($this->server->answerFor($address, GitService::UploadPack, $login)->is(GitServerAnswer::Open)) {
+        if ($this->server->replyFor($address, GitService::UploadPack, $login)->is(GitServerReply::Open)) {
             return new Some(RepositoryRights::Read);
         }
 
@@ -134,12 +134,12 @@ final readonly class GitServerVersionControl implements OutsideService, VersionC
     }
 
     /**
-     * What the server says of the repository to the login; refused at the address when the server cannot be asked.
+     * What the server says of the repository to the login; refused at the address when the server cannot be reached.
      */
-    private function answerFor(RepositoryAddress $address, #[SensitiveParameter] GitLogin $login): GitServerAnswer
+    private function replyFor(RepositoryAddress $address, #[SensitiveParameter] GitLogin $login): GitServerReply
     {
         try {
-            return $this->server->answerFor($address, GitService::UploadPack, $login);
+            return $this->server->replyFor($address, GitService::UploadPack, $login);
         } catch (PublicAddressRefused) {
             throw self::refusedAt(self::REPOSITORY, 'home_network');
         } catch (IntegrationAccountRefused $refused) {

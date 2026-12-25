@@ -123,7 +123,9 @@ class RelayGitRequest extends GitRequest
     public function service(): Option
     {
         if ($this->isDiscovery()) {
-            return $this->serviceNamed($this->string('service')->toString(), Request::METHOD_GET);
+            $service = $this->query('service');
+
+            return $this->serviceNamed(is_string($service) ? $service : 'none', Request::METHOD_GET);
         }
 
         return $this->serviceNamed($this->operation(), Request::METHOD_POST);

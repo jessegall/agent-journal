@@ -35,14 +35,18 @@ final readonly class GitAccountReader
         private InboxesApi $inboxes,
         private TurnChatReader $turns,
         private ChatAccountReader $chatAccounts,
+        private ConnectedServerSource $servers,
     ) {}
 
     /**
-     * Whether the journal relays Git for the server of the repository: GitHub, and a server somebody connected.
+     * Whether the journal relays Git of the caller to the server of the repository: GitHub, and a server the chats of its
+     * turn may know of.
      */
-    public function serves(RepositoryAddress $address): bool
+    public function serves(ContainerCaller $caller, RepositoryAddress $address): bool
     {
-        return $address->isAtGithub() || $this->connectedAt($address)->exists();
+        $chats = $this->turns->chatsOfCaller($caller);
+
+        return $address->isAtGithub() || in_array($address->host, $this->servers->serversIn($chats), true);
     }
 
     /**

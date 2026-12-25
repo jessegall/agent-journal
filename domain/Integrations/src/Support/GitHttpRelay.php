@@ -8,13 +8,16 @@ use App\Engine\Http\BoundedStream;
 use App\Engine\Http\Contracts\PrivateHttpClient;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Http\Exceptions\StreamLimitExceeded;
+use App\Engine\Http\PausedTransfer;
 use App\Engine\Http\ResponseSizeLimit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Integrations\Dto\GitLogin;
+use Domain\Integrations\Dto\TransferPlace;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Http\Requests\RelayGitRequest;
-use GuzzleHttp\Psr7\Utils;
+use GuzzleHttp\Psr7\Stream;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -40,10 +43,12 @@ final readonly class GitHttpRelay
     public function __construct(
         private PrivateHttpClient $http,
         private GithubResponseStream $stream,
+        private TransferPlaceKeeper $places,
     ) {}
 
     /**
-     * The answer of the repository's server to the request of Git, with the login, or as anyone without one.
+     * The response of the repository's server to the request of Git, with the login, or as anyone without one. Git is sent
+     * back while its agent, or all of them together, have as many transfers as they may.
      *
      * @param  RelayGitRequest  $request
      * @param  GitService  $service
@@ -59,9 +64,47 @@ final readonly class GitHttpRelay
             return self::tooLarge();
         }
 
+        foreach ($this->places->placeFor($request->caller()->actorId) as $place) {
+            return $place->during(
+                fn (): HttpFoundation\Response => $this->relayIn($place, $request, $service, $login),
+            );
+        }
+
+        return self::busy();
+    }
+
+    /**
+     * The response while the transfer holds the place.
+     *
+     * @param  TransferPlace  $place
+     * @param  RelayGitRequest  $request
+     * @param  GitService  $service
+     * @param  Option<GitLogin>  $login
+     * @return HttpFoundation\Response
+     */
+    private function relayIn(
+        TransferPlace $place,
+        RelayGitRequest $request,
+        GitService $service,
+        #[SensitiveParameter] Option $login = new None(),
+    ): HttpFoundation\Response {
         try {
-            $client = $this->clientFor($request, $service, $login);
-            $response = $this->stream->withinLimit(fn (): Response => $this->send($client, $request, $service));
+            $client = $this->clientFor($request, $service, $login)->withOptions([
+                'progress' => static fn () => $place->keep(),
+            ]);
+            $send = fn (PendingRequest $client): Response => $this->send($client, $request, $service);
+
+            if ($request->address()->isAtGithub()) {
+                $response = $this->stream->withinLimit(static fn (): Response => $send($client));
+
+                return $this->passedOn($response, $place);
+            }
+
+            $transfer = $this->stream->withinLimit(static fn (): PausedTransfer => PausedTransfer::start(
+                $client,
+                $send,
+                GithubResponseStream::RESPONSE_LIMIT,
+            ));
         } catch (ConnectionException) {
             return new HttpFoundation\Response(status: HttpFoundation\Response::HTTP_BAD_GATEWAY);
         } catch (StreamLimitExceeded) {
@@ -72,29 +115,30 @@ final readonly class GitHttpRelay
             return new HttpFoundation\Response(status: HttpFoundation\Response::HTTP_NOT_FOUND);
         }
 
-        if ($request->isDiscovery() && ! self::isListOf($response, $request, $service)) {
-            return new HttpFoundation\Response(status: HttpFoundation\Response::HTTP_NOT_FOUND);
+        $isList = ! $request->isDiscovery() || $transfer->contentType() === $service->listType();
+
+        if ($transfer->status() === HttpFoundation\Response::HTTP_OK && $isList) {
+            return $this->stream->passOnTransfer($transfer, $place);
         }
 
-        return $this->passedOn($response);
+        return new HttpFoundation\Response(status: self::refusalStatusOf($transfer->status()));
     }
 
     /**
-     * What Git gets back: the response of the server, or only the status of its refusal.
+     * What Git gets back of GitHub: its response, or only the status of its refusal.
      */
-    private function passedOn(Response $response): HttpFoundation\Response
+    private function passedOn(Response $response, TransferPlace $place): HttpFoundation\Response
     {
         if ($response->successful()) {
-            return $this->stream->passOn($response);
+            return $this->stream->passOn($response, place: new Some($place));
         }
 
-        return new HttpFoundation\Response(status: self::refusalStatusOf($response));
+        return new HttpFoundation\Response(status: self::refusalStatusOf($response->status()));
     }
 
     /**
-     * A request to the server with Git's own headers and the login. What a fetch of GitHub gives back is read as it
-     * arrives, and that of another server once it is there whole, as it is tied to the address that was checked. A push
-     * sends its bytes as they are read.
+     * A request to the server with Git's own headers and the login. What a fetch gives back is read as it
+     * arrives; a push sends its bytes as they are read.
      *
      * @param  RelayGitRequest  $request
      * @param  GitService  $service
@@ -147,17 +191,6 @@ final readonly class GitHttpRelay
     }
 
     /**
-     * Whether a server that was reached for its list of branches gave one, and no page of a website. GitHub gives no such
-     * page, and a refusal passes as what it is.
-     */
-    private static function isListOf(Response $response, RelayGitRequest $request, GitService $service): bool
-    {
-        return ! $response->successful()
-            || $request->address()->isAtGithub()
-            || $response->header('Content-Type') === $service->listType();
-    }
-
-    /**
      * Sends the list request or the pack to the repository.
      */
     private function send(PendingRequest $client, RelayGitRequest $request, GitService $service): Response
@@ -180,11 +213,11 @@ final readonly class GitHttpRelay
     }
 
     /**
-     * Sends what Git fetches or pushes.
+     * Sends what Git fetches or pushes. Its bytes go on as they are read, and stop at the limit.
      */
     private static function exchange(PendingRequest $client, string $address, RelayGitRequest $request): Response
     {
-        $body = new BoundedStream(Utils::streamFor($request->getContent(true)), self::UPLOAD_LIMIT);
+        $body = new BoundedStream(new Stream($request->getContent(true)), self::UPLOAD_LIMIT);
 
         $contentType = (string) $request->header('Content-Type');
 
@@ -192,18 +225,29 @@ final readonly class GitHttpRelay
     }
 
     /**
-     * The status Git gets when the server refuses: a request for a login or for another address becomes a repository
-     * not found, so Git requests no password and follows nothing.
+     * The status Git gets when the server refuses: a request for a login, one for another address and a page of a website
+     * become a repository not found, so Git requests no password and follows nothing.
      */
-    private static function refusalStatusOf(Response $response): int
+    private static function refusalStatusOf(int $status): int
     {
-        $isHidden = $response->unauthorized() || $response->redirect();
-
-        if ($isHidden) {
+        if ($status < HttpFoundation\Response::HTTP_BAD_REQUEST || $status === HttpFoundation\Response::HTTP_UNAUTHORIZED) {
             return HttpFoundation\Response::HTTP_NOT_FOUND;
         }
 
-        return $response->status();
+        return $status;
+    }
+
+    /**
+     * What Git gets, and prints, while there is no place for its transfer.
+     */
+    private static function busy(): HttpFoundation\Response
+    {
+        $line = __('integrations.prompts.git_relay.busy');
+
+        return new HttpFoundation\Response("{$line}\n", HttpFoundation\Response::HTTP_SERVICE_UNAVAILABLE, [
+            'Content-Type' => 'text/plain',
+            'Cache-Control' => 'no-store',
+        ]);
     }
 
     /**

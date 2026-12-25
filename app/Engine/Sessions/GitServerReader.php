@@ -23,12 +23,12 @@ final readonly class GitServerReader
     /**
      * The servers as a variable of the driver, empty when there is none, so a server that is gone is forgotten too.
      */
-    public function variables(): EnvironmentVariableBag
+    public function variablesFor(string $actorId): EnvironmentVariableBag
     {
         $servers = [];
 
         foreach ($this->journal->extensions()->implementing(GitServerSource::class)->make() as $source) {
-            array_push($servers, ...$source->servers());
+            array_push($servers, ...$source->serversFor($actorId));
         }
 
         return new EnvironmentVariableBag()->with(self::SERVERS_VARIABLE, implode(' ', array_unique($servers)));

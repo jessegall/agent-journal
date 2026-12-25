@@ -18,6 +18,7 @@ use Domain\Integrations\Jobs\RequestRefusedRepository;
 use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\TransferPlaceKeeper;
 use Domain\Integrations\Tests\Support\PlaysGitServer;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Bus;
@@ -146,6 +147,54 @@ final class RelayGitServerTest extends EngineTestCase
         Http::assertNothingSent();
     }
 
+    public function test_a_server_of_a_user_outside_the_chat_is_not_relayed_either(): void
+    {
+        $bob = $this->newActor();
+
+        $this->chatId = $this->domain(InboxesApi::class)->createFor($bob, 'Other work', [$bob, $this->agent])->id;
+        $this->startRun('another-run-token-of-forty-characters-here');
+
+        $this->git('GET', self::PUBLIC.'.git/'.self::FETCH, token: 'another-run-token-of-forty-characters-here')
+            ->assertNotFound();
+
+        Http::assertNothingSent();
+    }
+
+    public function test_a_fifth_transfer_of_an_agent_is_sent_back_with_a_line_git_prints(): void
+    {
+        $keeper = $this->app->make(TransferPlaceKeeper::class);
+
+        foreach (range(1, 4) as $number) {
+            $keeper->placeFor($this->agent->actorId());
+        }
+
+        $busy = $this->git('GET', self::WRITABLE.'.git/'.self::FETCH);
+
+        $busy->assertServiceUnavailable();
+
+        $this->assertStringStartsWith('text/plain', (string) $busy->headers->get('Content-Type'));
+        $this->assertSame(__('integrations.prompts.git_relay.busy')."\n", $busy->getContent());
+
+        Http::assertNothingSent();
+    }
+
+    public function test_the_service_is_read_from_the_address_alone(): void
+    {
+        $this->call('GET', '/git/server/'.self::SERVER.'/'.self::WRITABLE.'.git/info/refs', [
+            'service' => ['git-upload-pack'],
+        ], server: ['HTTP_AUTHORIZATION' => 'Basic '.base64_encode('journal:'.self::TOKEN)])->assertNotFound();
+
+        $this->call('GET', '/git/server/'.self::SERVER.'/'.self::WRITABLE.'.git/'.self::FETCH, server: [
+            'HTTP_AUTHORIZATION' => 'Basic '.base64_encode('journal:'.self::TOKEN),
+            'CONTENT_TYPE' => 'application/json',
+        ], content: '{"service":"git-receive-pack"}')->assertOk();
+
+        $this->assertSame(
+            ['https://git.example.com:3000/Team/sub/Site.git/info/refs?service=git-upload-pack'],
+            $this->sentWithKey(),
+        );
+    }
+
     public function test_with_every_repository_open_the_server_still_decides(): void
     {
         $this->setIn(ChatAccountAccess::All);
@@ -182,10 +231,14 @@ final class RelayGitServerTest extends EngineTestCase
     /**
      * What Git gets when it sends the request to the journal as the agent's run.
      */
-    private function git(string $method, string $path, string $server = self::SERVER): TestResponse
-    {
+    private function git(
+        string $method,
+        string $path,
+        string $server = self::SERVER,
+        string $token = self::TOKEN,
+    ): TestResponse {
         return $this->call($method, "/git/server/{$server}/{$path}", server: [
-            'HTTP_AUTHORIZATION' => 'Basic '.base64_encode('journal:'.self::TOKEN),
+            'HTTP_AUTHORIZATION' => 'Basic '.base64_encode("journal:{$token}"),
             'CONTENT_TYPE' => 'application/x-git-request',
         ]);
     }
@@ -211,12 +264,12 @@ final class RelayGitServerTest extends EngineTestCase
     /**
      * Opens a run of the agent in the chat.
      */
-    private function startRun(): void
+    private function startRun(string $token = self::TOKEN): void
     {
         $this->dispatch(new CreateDriverRunCommand(
             $this->agent->actorId(),
             $this->chatId,
-            DriverRun::hashOf(self::TOKEN),
+            DriverRun::hashOf($token),
             driver: StreamJsonDriver::class,
             workingFolder: None::create(),
         ));

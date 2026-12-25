@@ -27,6 +27,7 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Policies\ChatRepositoryPolicy;
 use Domain\Integrations\Support\GithubRepositoryReader;
+use Domain\Integrations\Support\LookUpLimiter;
 use Domain\Integrations\Support\UserAccess;
 use Domain\Integrations\Support\VersionControlFinder;
 use Illuminate\Support\Collection;
@@ -50,6 +51,7 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
         private UserAccess $access,
         private GithubRepositoryReader $repositories,
         private VersionControlFinder $services,
+        private LookUpLimiter $limiter,
     ) {}
 
     /**
@@ -61,7 +63,10 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
         $accounts = $this->accounts();
 
         foreach ($this->request->address() as $address) {
-            return $this->foundAt($address, $accounts);
+            return $this->limiter->during(
+                $this->current->actor()->actorId(),
+                fn (): ChatRepositoryPickerData => $this->foundAt($address, $accounts),
+            )->getOrElse(ChatRepositoryPickerData::failed([], __('integrations.chat_panel.look_up_busy')));
         }
 
         $listing = array_values(array_filter(

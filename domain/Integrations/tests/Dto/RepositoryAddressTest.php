@@ -64,6 +64,8 @@ final class RepositoryAddressTest extends EngineTestCase
 
     #[TestWith(['acme/site'])]
     #[TestWith(['https://git.example.com/site'])]
+    #[TestWith(['https://github.com/acme/.git'])]
+    #[TestWith(['https://git.example.com/acme/.git/site'])]
     #[TestWith(['https://git.example.com/group/../site'])]
     #[TestWith(['https://git.example.com/group//site'])]
     #[TestWith(['https://git.example.com/group/sub%2Fsite'])]

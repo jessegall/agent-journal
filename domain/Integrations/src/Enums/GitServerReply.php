@@ -9,7 +9,7 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 /**
  * What a Git server says of a repository to an account.
  */
-enum GitServerAnswer: string
+enum GitServerReply: string
 {
     use ComparesSelf;
 

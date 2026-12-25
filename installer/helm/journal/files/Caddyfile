@@ -53,6 +53,16 @@
 	@terminal_work path /hooks/journal/terminal-work /hooks/journal/terminal-work/*
 	log_skip @terminal_work
 
+	# Only a push of Git is larger than the rest, and it has a limit too, also when it does not say its length.
+	@small not path /git/github/* /git/server/*
+	request_body @small {
+		max_size 8MiB
+	}
+	@git path /git/github/* /git/server/*
+	request_body @git {
+		max_size 1GiB
+	}
+
 	@callback path /hooks/* /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /git/server/* /up
 	# When a hook came in, for the times of hooks: waiting for a free place in the app counts too.
 	request_header /hooks/* Journal-Came-At {time.now.unix_ms}

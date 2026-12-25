@@ -31,7 +31,7 @@ final readonly class CreateRepositoryRequestHandler extends CommandHandler
         IntegrationAccount $account,
     ): Generator {
         $address = $command->repository->address();
-        $isTakenOff = ChatRepository::query()->removedIn($command->inboxId)->named($address)->exists();
+        $isTakenOff = ChatRepository::query()->removedIn($command->inboxId)->namedLike($address)->exists();
 
         if ($isTakenOff || RepositoryRequest::wasMade($account, $command->inboxId, $address)) {
             return;

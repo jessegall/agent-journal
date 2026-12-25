@@ -17,7 +17,7 @@ enum GitService: string
     case ReceivePack = 'git-receive-pack';
 
     /**
-     * What a server calls the list of branches it answers with, by which it is told from a page of a website.
+     * What a server calls the list of branches it answers with, so it is not taken for a page of a website.
      */
     public function listType(): string
     {

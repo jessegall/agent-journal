@@ -7,7 +7,14 @@ namespace Domain\Integrations\Support;
 use App\Engine\Http\BoundedStream;
 use App\Engine\Http\Exceptions\StreamLimitExceeded;
 use App\Engine\Http\ExecutionLimit;
+use App\Engine\Http\PausedTransfer;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Closure;
+use Domain\Integrations\Dto\TransferPlace;
+use Generator;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Psr\Http\Message\StreamInterface;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -37,22 +44,55 @@ final readonly class GithubResponseStream
      *
      * @param  Response  $response
      * @param  array<string, string>  $headers
+     * @param  Option<TransferPlace>  $place  the place it keeps while it goes on
      * @return StreamedResponse
      */
-    public function passOn(Response $response, array $headers = []): StreamedResponse
+    public function passOn(Response $response, array $headers = [], Option $place = new None()): StreamedResponse
     {
         $body = new BoundedStream($response->toPsrResponse()->getBody(), self::RESPONSE_LIMIT);
 
-        return new StreamedResponse(fn () => $this->withinLimit(static fn () => self::send($body)), $response->status(), [
+        return $this->responseOf(self::piecesOf($body), $response->status(), [
             ...$headers,
             'Content-Type' => $response->header('Content-Type'),
+        ], $place);
+    }
+
+    /**
+     * The response of a server whose transfer waits at its headers, passed on as it comes, with its type alone.
+     */
+    public function passOnTransfer(PausedTransfer $transfer, TransferPlace $place): StreamedResponse
+    {
+        $headers = ['Content-Type' => $transfer->contentType()];
+
+        return $this->responseOf($transfer->pieces(), $transfer->status(), $headers, new Some($place));
+    }
+
+    /**
+     * A response that sends each piece on as it comes.
+     *
+     * @param  Generator<int, string>  $pieces
+     * @param  int  $status
+     * @param  array<string, string>  $headers
+     * @param  Option<TransferPlace>  $place
+     * @return StreamedResponse
+     */
+    private function responseOf(
+        Generator $pieces,
+        int $status,
+        array $headers,
+        Option $place = new None(),
+    ): StreamedResponse {
+        $send = static fn () => self::send($pieces, $place);
+
+        return new StreamedResponse(fn () => $this->withinLimit($send), $status, [
+            ...$headers,
             'Cache-Control' => 'no-store',
             'X-Accel-Buffering' => 'no',
         ]);
     }
 
     /**
-     * Does the work with the time one answer of GitHub may take.
+     * Does the work with the time one transfer may take.
      *
      * @template TResult
      *
@@ -65,20 +105,50 @@ final readonly class GithubResponseStream
     }
 
     /**
-     * Sends GitHub's bytes on as they arrive. A response over the limit ends there, which the caller takes for a broken one.
+     * The bytes of the body in pieces, as they arrive; the body is closed with the last, or when nobody reads on.
+     *
+     * @return Generator<int, string>
      */
-    private static function send(StreamInterface $body): void
+    private static function piecesOf(StreamInterface $body): Generator
     {
         try {
             while (! $body->eof()) {
-                echo $body->read(self::CHUNK_LENGTH);
-
-                flush();
+                yield $body->read(self::CHUNK_LENGTH);
             }
-        } catch (StreamLimitExceeded $exceeded) {
-            report($exceeded);
         } finally {
             $body->close();
+        }
+    }
+
+    /**
+     * Sends the pieces on. A response over the limit, or one its server broke off, ends there, which the caller takes for
+     * a broken one. When the caller is gone nothing more is read.
+     *
+     * @param  Generator<int, string>  $pieces
+     * @param  Option<TransferPlace>  $place
+     */
+    private static function send(Generator $pieces, Option $place = new None()): void
+    {
+        $stops = ignore_user_abort(true);
+
+        try {
+            foreach ($pieces as $piece) {
+                echo $piece;
+
+                flush();
+
+                if (connection_aborted() === 1) {
+                    return;
+                }
+
+                foreach ($place as $held) {
+                    $held->keep();
+                }
+            }
+        } catch (StreamLimitExceeded|ConnectionException $broken) {
+            report($broken);
+        } finally {
+            ignore_user_abort($stops === 1);
         }
     }
 }

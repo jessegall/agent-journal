@@ -19,7 +19,7 @@ use Tests\Support\NamedHostResolver;
 
 /**
  * Plays a Git server of a user's own, on a port of its own: one user name with a key, a repository it pushes to, one it
- * only reads, and one that anyone reads.
+ * only reads, and one that anyone reads. It makes no difference between capitals and small letters, as most do.
  */
 trait PlaysGitServer
 {
@@ -73,13 +73,13 @@ trait PlaysGitServer
     private static function answerTo(Request $request): PromiseInterface
     {
         $path = Str::before(Str::after($request->url(), self::SERVER.'/'), '?');
-        $repository = Str::before(Str::before($path, '/info/refs'), '/git-');
+        $repository = mb_strtolower(Str::before(Str::before($path, '/info/refs'), '/git-'));
         $isPush = str_contains($request->url(), 'git-receive-pack');
         $isUser = $request->hasHeader('Authorization', 'Basic '.base64_encode(self::SERVER_USER.':'.self::SERVER_KEY));
 
         $isOpen = match ($repository) {
-            self::WRITABLE.'.git', self::WRITABLE => $isUser,
-            self::READABLE.'.git' => $isUser && ! $isPush,
+            'team/sub/site.git', 'team/sub/site' => $isUser,
+            'team/tools.git' => $isUser && ! $isPush,
             self::PUBLIC.'.git' => ! $isPush,
             default => false,
         };

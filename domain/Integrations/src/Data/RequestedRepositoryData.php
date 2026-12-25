@@ -46,11 +46,11 @@ final class RequestedRepositoryData extends JournalData
     }
 
     /**
-     * Whether it is the repository at the address.
+     * Whether it is the repository at the address, however its capitals are written: an answer for one counts for all.
      */
     public function isAt(RepositoryAddress $address): bool
     {
-        return $this->host === $address->host && $this->repository === $address->fullName();
+        return $this->address()->isLike($address);
     }
 
     /**

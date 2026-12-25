@@ -335,7 +335,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
         $tokenedStart = self::sizedStartOf($start)
             ->withEnvironment($this->gitIdentity->variablesFor($settings->accountId))
-            ->withEnvironment($this->gitServers->variables())
+            ->withEnvironment($this->gitServers->variablesFor($agent->actorId()))
             ->withEnvironment($tokenEnvironment);
 
         $origin = new RunOrigin($driverRun->id, $driverRun->actorId, $driverRun->subject);
