@@ -21,6 +21,7 @@ use App\Http\Data\TextWordsOfferData;
 use App\Http\Dto\EditorCommandSet;
 use App\Http\Menus\RecordMenu;
 use App\Http\Requests\WrittenTextRequest;
+use App\Http\Support\RecordNumberWriter;
 use App\Http\Support\TextWordsOfferReader;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -36,6 +37,9 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
+
+    #[Hidden, FromContainer(RecordNumberWriter::class)]
+    public RecordNumberWriter $numbers;
 
     #[Hidden, FromContainer(TextWordsOfferReader::class)]
     public TextWordsOfferReader $wordsOfferReader;
@@ -133,6 +137,7 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
             ->filesHref(route('texts.files.add', [$reference->type, $reference->id]))
             ->contextMenu(RecordMenu::referenceOf($text))
             ->placeholders($this->placeholders())
+            ->recordNames($this->numbers->namesIn($text->writtenBody()))
             ->primaryAction($this->primaryAction($text->id))
             ->build();
     }
@@ -217,6 +222,7 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
             ->authorLine($writer)
             ->authorTime($revision->created_at->toIso8601String())
             ->primaryAction($restore)
+            ->recordNames($this->numbers->namesIn($revision->writtenBody()))
             ->previousBody($previousBody)
             ->build();
     }

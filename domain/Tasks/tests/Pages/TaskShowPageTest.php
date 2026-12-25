@@ -86,6 +86,18 @@ final class TaskShowPageTest extends EngineTestCase
             ->where('reader.fields.1.label', __('tasks.reader.changed')));
     }
 
+    public function test_a_record_a_line_of_the_log_names_by_its_id_is_a_link_with_its_number(): void
+    {
+        $task = $this->task();
+
+        $this->actor();
+
+        $this->dispatch(new CreateTaskLogCommand($task->id, CreateTaskLogData::new(text: "As task:{$task->id}.")));
+
+        $this->get("/tasks/{$task->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('timeline.entries.0.text', "As [task {$task->number}](".route('tasks.show', $task->id).').'));
+    }
+
     public function test_a_long_log_shows_its_newest_lines_and_says_how_many_more_to_ask_for(): void
     {
         $task = $this->task();

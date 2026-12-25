@@ -3,6 +3,7 @@ import { dateTime } from "@shared/format";
 import { Link } from "@inertiajs/vue3";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import UsageBar from "@components/feedback/UsageBar.vue";
+import LinkedText from "@components/text/LinkedText.vue";
 import type { ReaderLineData } from "@/generated/types/core";
 import { useShownPaths } from "@shared/shownPath";
 
@@ -40,7 +41,7 @@ const { shown } = useShownPaths();
                         />
                     </template>
                     <template v-else>
-                        <p class="whitespace-pre-wrap text-text" v-text="shown(line.text)" />
+                        <p class="whitespace-pre-wrap text-text"><LinkedText :text="shown(line.text)" /></p>
                     </template>
                     <template v-if="line.line">
                         <p class="text-small text-text-3" data-line-under v-text="shown(line.line)" />

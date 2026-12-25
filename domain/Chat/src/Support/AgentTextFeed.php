@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\TurnTextReceiver;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
+use App\Http\Support\RecordNumberWriter;
 use Domain\Chat\Broadcasts\ChatAgentWordsWritten;
 use Domain\Chat\Data\ChatAgentTextData;
 use Domain\Chat\Data\WrittenTextData;

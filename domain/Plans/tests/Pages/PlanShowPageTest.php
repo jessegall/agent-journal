@@ -6,6 +6,7 @@ namespace Domain\Plans\Tests\Pages;
 
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Support\SafeMarkdown;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -45,7 +46,7 @@ final class PlanShowPageTest extends EngineTestCase
             ->missing('reader.state')
             ->where('reader.facts.0', '0 of 1 tasks done')
             ->where('reader.icon', 'flag')
-            ->where('reader.body', 'Release 6.')
+            ->where('reader.bodyHtml', SafeMarkdown::htmlOf('Release 6.'))
             ->where('detail.component.path', 'components/reader/PlanReader')
             ->where('phases.phases.0.title', 'Build')
             ->where('phases.phases.0.goal', 'It runs.')
@@ -56,6 +57,20 @@ final class PlanShowPageTest extends EngineTestCase
                 'reader.menu',
                 static fn (mixed $menu): bool => ! str_contains((string) json_encode($menu), 'Approve'),
             ));
+    }
+
+    public function test_a_record_the_brief_or_a_goal_names_by_its_id_is_a_link_with_its_number(): void
+    {
+        $task = $this->task();
+        $written = "First **task:{$task->id}**.";
+        $shown = "First **[task {$task->number}](".route('tasks.show', $task->id).')**.';
+        $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Ship it', brief: $written)));
+
+        $this->dispatch(new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: $written)));
+
+        $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.bodyHtml', SafeMarkdown::htmlOf($shown))
+            ->where('phases.phases.0.goal', $shown));
     }
 
     public function test_a_phase_offers_add_task_and_its_form_adds_an_open_task(): void

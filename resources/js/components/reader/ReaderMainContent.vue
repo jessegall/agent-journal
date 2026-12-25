@@ -7,6 +7,7 @@ import { computed, useTemplateRef } from "vue";
 import PageComponent from "@components/layout/PageComponent.vue";
 import TextBlocks from "@components/reader/TextBlocks.vue";
 import FoldedRichText from "@components/text/FoldedRichText.vue";
+import LinkedText from "@components/text/LinkedText.vue";
 import RichText from "@components/text/RichText.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
@@ -74,7 +75,9 @@ const isEmpty = computed(
                             <template #folded><FoldedRichText :html="reader.bodyHtml!" /></template>
                             <template #html><RichText class="text-body" :html="reader.bodyHtml!" /></template>
                             <template #text>
-                                <p class="whitespace-pre-wrap text-body text-text" v-text="reader.body" />
+                                <p class="whitespace-pre-wrap text-body text-text">
+                                    <LinkedText :text="reader.body!" />
+                                </p>
                             </template>
                         </SwitchCase>
                     </div>

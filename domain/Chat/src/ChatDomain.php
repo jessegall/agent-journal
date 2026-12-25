@@ -64,6 +64,7 @@ use Domain\Chat\Data\OpenChatsPropsData;
 use Domain\Chat\Http\AgentCompactionSetting;
 use Domain\Chat\Http\Cards\ChatSettingsCard;
 use Domain\Chat\Http\Cards\SubagentsCard;
+use Domain\Chat\Http\ChatNameSource;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
@@ -239,6 +240,7 @@ use Override;
         ChatCopyLagRule::class,
         CommandCard::class,
         Http\ChatProcessAddress::class,
+        ChatNameSource::class,
         ChatMenu::class,
         MessageMenu::class,
         MarkMenu::class,

@@ -29,10 +29,10 @@ final class CommentExcerptData extends JournalData
     ) {}
 
     /**
-     * The comment with the name its writer shows.
+     * The comment with the name its writer shows and its text as users read it.
      */
-    public static function of(Comment $comment, string $writerName): self
+    public static function of(Comment $comment, string $writerName, string $text): self
     {
-        return new self($comment->id, $writerName, $comment->text, $comment->quote);
+        return new self($comment->id, $writerName, $text, $comment->quote);
     }
 }

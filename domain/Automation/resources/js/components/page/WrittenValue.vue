@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
+import LinkedText from "@components/text/LinkedText.vue";
 
 /**
- * Words of an automation that are changed where they stand, and saved once you leave them; Escape puts them back.
+ * Words of an automation that are changed where they stand, and saved once you leave them; Escape puts them back. Until
+ * then the records they name are links.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     value: string;
+    shownText?: string | null;
     label: string;
     isRequired?: boolean;
     maxlength?: number;
@@ -21,6 +24,14 @@ const emit = defineEmits<{
 // ----------[ State ]----------
 
 const words = ref(props.value);
+const isWriting = ref(false);
+const field = useTemplateRef<HTMLTextAreaElement>("field");
+
+// ----------[ Computed ]----------
+
+const isShown = computed(
+    () => !isWriting.value && typeof props.shownText === "string" && props.shownText !== props.value,
+);
 
 // ----------[ Watchers ]----------
 
@@ -31,7 +42,17 @@ watch(
 
 // ----------[ Methods ]----------
 
+async function write(event: Event): Promise<void> {
+    if (event.target instanceof HTMLElement && event.target.closest("a")) return;
+
+    isWriting.value = true;
+    await nextTick();
+    field.value?.focus();
+}
+
 function save(): void {
+    isWriting.value = false;
+
     const isEmptied = props.isRequired && words.value.trim() === "";
 
     if (isEmptied) words.value = props.value;
@@ -45,13 +66,28 @@ function putBack(event: KeyboardEvent): void {
 </script>
 
 <template>
-    <textarea
-        v-model="words"
-        rows="1"
-        :aria-label="label"
-        :maxlength="maxlength"
-        class="block field-sizing-content w-full resize-none bg-transparent outline-none"
-        @blur="save"
-        @keydown.esc.stop="putBack"
-    />
+    <template v-if="isShown">
+        <div
+            role="textbox"
+            tabindex="0"
+            :aria-label="label"
+            class="w-full cursor-text wrap-anywhere whitespace-pre-wrap outline-none"
+            @click="write"
+            @keydown.enter="write"
+        >
+            <LinkedText :text="shownText!" />
+        </div>
+    </template>
+    <template v-else>
+        <textarea
+            ref="field"
+            v-model="words"
+            rows="1"
+            :aria-label="label"
+            :maxlength="maxlength"
+            class="block field-sizing-content w-full resize-none bg-transparent outline-none"
+            @blur="save"
+            @keydown.esc.stop="putBack"
+        />
+    </template>
 </template>
