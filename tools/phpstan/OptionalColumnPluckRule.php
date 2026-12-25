@@ -60,10 +60,13 @@ final readonly class OptionalColumnPluckRule implements Rule
     #[Override]
     public function processNode(Node $node, Scope $scope): array
     {
-        $method = $node->name instanceof Identifier ? $node->name->toLowerString() : '';
         $argument = $node->args[0] ?? null;
 
-        if (! in_array($method, self::PLUCKING_METHODS, true) || ! $argument instanceof Arg) {
+        if (! $node->name instanceof Identifier || ! $argument instanceof Arg) {
+            return [];
+        }
+
+        if (! in_array($node->name->toLowerString(), self::PLUCKING_METHODS, true)) {
             return [];
         }
 
