@@ -23,6 +23,11 @@ final class AgentsNetworkScriptTest extends EngineTestCase
      */
     private const string MACHINE_SIGN_IN = '/terminal/sessions/login';
 
+    /**
+     * What only the launcher of a subagent on the user's own machine asks for.
+     */
+    private const array MACHINE_ADDRESSES = [self::MACHINE_SIGN_IN, '/terminal/sessions/context-window'];
+
     private const string SCRIPT = 'installer/helm/journal/files/lib/agents-network.sh';
 
     public function test_the_journal_and_the_agents_own_networks_stay_open_and_every_other_private_address_closes(): void
@@ -113,7 +118,7 @@ final class AgentsNetworkScriptTest extends EngineTestCase
         $called = collect(Facades\Route::getRoutes()->getRoutes())
             ->filter(static fn (Route $route): bool => in_array(ActAsDriverRun::class, $route->gatherMiddleware(), true))
             ->map(static fn (Route $route): string => "/{$route->uri()}")
-            ->reject(static fn (string $address): bool => $address === self::MACHINE_SIGN_IN);
+            ->reject(static fn (string $address): bool => in_array($address, self::MACHINE_ADDRESSES, true));
 
         $this->assertNotEmpty($called);
 

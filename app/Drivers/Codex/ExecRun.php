@@ -52,6 +52,7 @@ final class ExecRun extends OneShotRun
             '--model',
             $this->start->model->key(),
             ...HookProtocol::effortArguments($this->start),
+            ...HookProtocol::compactionArguments($this->start),
             ...HookProtocol::instructionArguments($this->start),
             ...HookProtocol::webArguments($this->start),
             ...self::OPTIONS,

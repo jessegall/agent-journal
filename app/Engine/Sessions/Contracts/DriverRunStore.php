@@ -182,6 +182,14 @@ interface DriverRunStore
     public function contextPercentOf(array $actorIds): Option;
 
     /**
+     * At how many tokens the context of the actor is full, as its newest run that said so told; none when none did.
+     *
+     * @param  string  $actorId
+     * @return Option<int>
+     */
+    public function contextWindowOf(string $actorId): Option;
+
+    /**
      * The newest run of the actor, ended or not, in the subject when given.
      *
      * @param  string  $actorId

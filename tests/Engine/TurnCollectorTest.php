@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Drivers\ContextUsage;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\TurnCollector;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
@@ -23,6 +25,18 @@ final class TurnCollectorTest extends EngineTestCase
         $collector->output(new DriverOutput(DriverOutputType::TurnCompleted, new Some(' ')));
 
         $this->assertTrue($collector->reply()->isEmpty());
+    }
+
+    #[TestWith([0, 20])]
+    #[TestWith([400_000, 50])]
+    #[TestWith([2_000_000, 20])]
+    public function test_the_context_fills_up_to_the_size_at_which_it_is_compacted(int $compactWindow, int $percent): void
+    {
+        $collector = new TurnCollector($compactWindow);
+
+        $collector->fillContext(new ContextUsage(200_000, 1_000_000));
+
+        $this->assertSame($percent, $collector->contextPercent->get());
     }
 
     public function test_the_tokens_of_a_turn_add_up(): void

@@ -31,6 +31,8 @@ final class MemoryRootState extends ActorState
 
     public const string WEIGH_AT_CONTEXT_PERCENTS = 'memory.review_marks';
 
+    public const string TOKENS_BETWEEN_MARKS = 'memory.mark_gap_tokens';
+
     /**
      * The topic of the reminders an agent gets when it wants to stop.
      */

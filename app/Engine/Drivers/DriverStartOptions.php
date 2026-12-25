@@ -58,7 +58,6 @@ final readonly class DriverStartOptions
      * @param  DriverModel  $model
      * @param  list<Mount>  $mounts  folders the driver's container holds besides its own
      * @param  int  $compactWindow  how many tokens its context holds before it is compacted; 0 leaves it to the driver
-     * @param  Option<int>  $contextWindow  the tokens the context of the model holds; none while no turn reported it
      * @param  bool  $hasDriverTools  whether the driver has its own tools that change files and run commands
      * @param  bool  $hasWebTools  whether the driver has its own tools that open web pages
      */
@@ -74,7 +73,6 @@ final readonly class DriverStartOptions
         public Option $accountId = new None(),
         public Option $effort = new None(),
         public Option $resumedSessionId = new None(),
-        public Option $contextWindow = new None(),
         public bool $hasWebTools = true,
     ) {
         $this->instructionsFolder = None::create();

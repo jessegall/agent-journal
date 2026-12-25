@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Drivers;
 
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
+use App\Engine\Drivers\ContextUsage;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
@@ -35,18 +36,11 @@ class EventRecorder implements DriverListener
     public array $tokens = [];
 
     /**
-     * How full the context was at each report, in percent.
+     * What the context held at each report.
      *
-     * @var list<int>
+     * @var list<ContextUsage>
      */
-    public array $contextPercents = [];
-
-    /**
-     * How many tokens the context holds at each report.
-     *
-     * @var list<int>
-     */
-    public array $contextWindows = [];
+    public array $contextUsages = [];
 
     /**
      * The name of the subscription each report gave, in order.
@@ -105,15 +99,9 @@ class EventRecorder implements DriverListener
     }
 
     #[Override]
-    public function fillContext(int $percent): void
+    public function fillContext(ContextUsage $usage): void
     {
-        $this->contextPercents[] = $percent;
-    }
-
-    #[Override]
-    public function sizeContext(int $window): void
-    {
-        $this->contextWindows[] = $window;
+        $this->contextUsages[] = $usage;
     }
 
     #[Override]
