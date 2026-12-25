@@ -20,8 +20,8 @@ final class TunnelDoorTest extends EngineTestCase
 
     private const string CLUSTER = 'installer/helm/journal/files/Caddyfile';
 
-    #[TestWith([self::CUSTOM_SERVER])]
     #[TestWith([self::CLUSTER])]
+    #[TestWith([self::CUSTOM_SERVER])]
     public function test_the_door_offers_the_addresses_another_journal_calls_and_no_other(string $file): void
     {
         $door = self::doorIn($file);
@@ -31,8 +31,8 @@ final class TunnelDoorTest extends EngineTestCase
         $this->assertMatchesRegularExpression('/^\s*respond (@other )?404$/m', $door);
     }
 
-    #[TestWith([self::CUSTOM_SERVER])]
     #[TestWith([self::CLUSTER])]
+    #[TestWith([self::CUSTOM_SERVER])]
     public function test_nobody_is_signed_in_behind_the_door(string $file): void
     {
         $this->assertStringContainsString('request_header -Cookie', self::doorIn($file));

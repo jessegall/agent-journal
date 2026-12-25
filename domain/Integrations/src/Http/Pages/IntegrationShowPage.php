@@ -34,8 +34,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[PageRequest(IntegrationShowRequest::class)]
-#[Route('/integrations/{integration}', 'integrations.show')]
 #[Policy(IntegrationAccount::class, Authorize::Read)]
+#[Route('/integrations/{integration}', 'integrations.show')]
 final class IntegrationShowPage extends IntegrationsPageLayout
 {
     use HasRecordReader;

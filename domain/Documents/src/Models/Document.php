@@ -49,6 +49,7 @@ use Domain\Documents\Events\DocumentUpdated;
 use Domain\Documents\Exceptions\DocumentRefused;
 use Domain\Documents\Models\Concerns\Api\DocumentRelationApi;
 use Domain\Documents\Resources\DocumentResource;
+use Domain\Tags\Attributes\TakesTags;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -106,6 +107,7 @@ use Override;
 #[ReloadSignal(DocumentEvent::class)]
 #[Searchable('title', 'abstract', 'body')]
 #[TextColumns('title', 'body', 'abstract')]
+#[TakesTags('documents.index', 'documents.title', 'documents.landing.count')]
 #[Mentionable(['document', 'doc'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
@@ -307,7 +309,7 @@ final class Document extends RootModel implements
             $this,
             'documents.show',
             "#{$this->number} {$this->title}",
-        )->withLine($this->status->value);
+        )->withLine($this->status->label());
     }
 
     /**

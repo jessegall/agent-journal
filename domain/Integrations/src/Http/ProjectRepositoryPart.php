@@ -63,11 +63,7 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
     #[Override]
     public function reloadSignals(): array
     {
-        return [
-            RepositoryImportEvent::class,
-            RepositoryPublicationEvent::class,
-            IntegrationAccountEvent::class,
-        ];
+        return [RepositoryImportEvent::class, RepositoryPublicationEvent::class, IntegrationAccountEvent::class];
     }
 
     /**

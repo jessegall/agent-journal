@@ -9,7 +9,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\JournalLinks\Data\AddressedChatData;
-use Domain\JournalLinks\Dto\AddressedChats;
+use Domain\JournalLinks\Dto\AddressUsage;
 use Domain\JournalLinks\Enums\JournalLinkRole;
 use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Models\JournalLink;
@@ -29,7 +29,7 @@ final readonly class AddressedChatReader
     /**
      * Those of the whole journal, as the current actor may see them.
      */
-    public function read(): AddressedChats
+    public function read(): AddressUsage
     {
         $visibleIds = $this->users->idsUnder($this->current->actor()->actorId());
         $hosted = JournalLink::query()->openAs(JournalLinkRole::Host)->get()->toBase();
@@ -38,7 +38,7 @@ final readonly class AddressedChatReader
 
         $endings = $hosted->flatMap(static fn (JournalLink $link): array => [...$link->quietEndAt()]);
 
-        return new AddressedChats(
+        return new AddressUsage(
             $this->chatsOf($hosted, $visibleIds),
             self::invitesOf($invites, $visibleIds),
             $this->chatsOf($joined, $visibleIds),
@@ -61,12 +61,28 @@ final readonly class AddressedChatReader
         $inboxIds = $own->flatMap(static fn (JournalLink $link): array => [...$link->inbox_id])->values()->all();
         $labels = $this->inboxes->findManyById($inboxIds)->pluck('label', 'id');
 
-        $chats = $own->map(static fn (JournalLink $link): AddressedChatData => new AddressedChatData(
-            $labels->get($link->inbox_id->getOrElse(''), $link->journal_name),
-            $link->journal_name,
-        ));
+        $chats = $own->map(static fn (JournalLink $link): AddressedChatData => AddressedChatData::from([
+            'name' => self::nameOf($link, $labels),
+            'journal' => $link->journal_name,
+        ]));
 
         return [...$chats->values(), ...self::countOf($others)];
+    }
+
+    /**
+     * The name of the chat here; that of the other journal for a chat without one.
+     *
+     * @param  JournalLink  $link
+     * @param  Collection<string, string>  $labels  of the chats, by their id
+     * @return string
+     */
+    private static function nameOf(JournalLink $link, Collection $labels): string
+    {
+        foreach ($link->inbox_id as $inboxId) {
+            return $labels->get($inboxId, $link->journal_name);
+        }
+
+        return $link->journal_name;
     }
 
     /**
@@ -80,12 +96,10 @@ final readonly class AddressedChatReader
     {
         [$own, $others] = self::splitByReach($invites, $visibleIds);
 
-        $kind = __('journal-links.tunnels.question.invite');
-
-        $open = $own->map(static fn (JournalInvite $invite): AddressedChatData => new AddressedChatData(
-            $invite->label,
-            $kind,
-        ));
+        $open = $own->map(static fn (JournalInvite $invite): AddressedChatData => AddressedChatData::from([
+            'name' => $invite->label,
+            'journal' => __('journal-links.tunnels.question.invite'),
+        ]));
 
         return [...$open->values(), ...self::countOf($others)];
     }
@@ -120,6 +134,8 @@ final readonly class AddressedChatReader
             return [];
         }
 
-        return [new AddressedChatData(trans_choice('journal-links.tunnels.uses.others', $others->count()))];
+        $name = trans_choice('journal-links.tunnels.uses.others', $others->count());
+
+        return [AddressedChatData::from(['name' => $name])];
     }
 }

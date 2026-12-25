@@ -168,7 +168,7 @@ defineExpose({
             @keydown.enter.prevent="startText"
         />
         <template v-if="$slots.author">
-            <div class="mt-2 mb-7 flex items-center gap-2 text-field text-text-3" data-text-author>
+            <div class="mt-2 mb-7 flex flex-wrap items-center gap-2 text-field text-text-3" data-text-author>
                 <slot name="author" />
             </div>
         </template>

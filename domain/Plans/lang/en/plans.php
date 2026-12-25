@@ -42,6 +42,7 @@ return [
     // ----------[ Landing ]----------
 
     'landing.awaiting_approval' => 'Awaiting approval',
+    'landing.count' => '{1} :count plan|[2,*] :count plans',
     'landing.drafts' => 'Drafts',
     'landing.ended' => 'Done',
     'landing.line' => '{0} :started started|{1} :started started · 1 draft|[2,*] :started started · :count drafts',

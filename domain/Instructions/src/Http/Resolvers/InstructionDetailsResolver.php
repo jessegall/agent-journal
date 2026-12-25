@@ -54,16 +54,16 @@ final readonly class InstructionDetailsResolver implements PageResolver
     /**
      * Where a proposal stands, and which instruction it changes when it changes one.
      *
+     * @param  UserInstruction  $instruction
      * @return list<EditorDetailData>
      */
     private static function proposalOf(UserInstruction $instruction): array
     {
-        $details = [
-            EditorDetailData::fact('status', __('instructions.editor.status'), $instruction->status->label()),
-        ];
+        $details = [EditorDetailData::fact('status', __('instructions.editor.status'), $instruction->status->label())];
 
         foreach (Option::fromValue($instruction->changedInstruction) as $changed) {
             $line = __('instructions.list_item.number', ['number' => $changed->number]);
+
             $details[] = EditorDetailData::fact('change', __('instructions.editor.change'), $line);
         }
 

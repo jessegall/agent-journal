@@ -43,6 +43,9 @@ final readonly class TunnelFinder
     /**
      * The service with the short name, which has to be there.
      *
+     * @param  string  $provider
+     * @return Tunnel
+     *
      * @throws TunnelUnknown
      */
     public function get(string $provider): Tunnel

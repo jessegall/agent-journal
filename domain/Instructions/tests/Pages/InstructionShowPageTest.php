@@ -78,7 +78,7 @@ final class InstructionShowPageTest extends EngineTestCase
         $this->get("/rules/{$proposal->id}")->assertRedirect("/instructions/{$proposal->id}");
 
         $this->get($href)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('text.shownTitle', 'Write in English.')
+            ->where('text.shownTitle', $proposal->body)
             ->where('text.primaryAction.label', __('instructions.actions.approve')));
     }
 

@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
+use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\RunTextLog;
+use App\Engine\Sessions\Data\StoppedTextData;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Carbon\CarbonImmutable;
 
@@ -33,7 +35,53 @@ final readonly class ShownTextKeeper
      */
     public function keep(RunOrigin $origin, Option $stoppedAt = new None()): void
     {
-        foreach ($this->texts->batchesOfStopped($origin, $stoppedAt) as $batch) {
+        $this->write($this->texts->batchesOfStopped($origin, $stoppedAt));
+    }
+
+    /**
+     * Writes the last lines of the stopped turn into its message, unless a later stop took its place.
+     *
+     * @param  RunOrigin  $origin
+     * @param  CarbonImmutable  $stoppedAt
+     * @return bool whether no line of this stop is awaited any more; not while another process holds the texts
+     */
+    public function keepLastLines(RunOrigin $origin, CarbonImmutable $stoppedAt): bool
+    {
+        if (! $this->awaitsLinesOf($origin, $stoppedAt)) {
+            return true;
+        }
+
+        $batches = $this->texts->batchesOfLastLines($origin);
+
+        // A run outside a chat has no message its lines could go into.
+        if ($batches === []) {
+            $this->log->settleStoppedText($origin, isWritten: false);
+        }
+
+        $this->write($batches);
+
+        return ! $this->awaitsLinesOf($origin, $stoppedAt);
+    }
+
+    /**
+     * Whether lines of the turn stopped at that moment still go into its message.
+     */
+    private function awaitsLinesOf(RunOrigin $origin, CarbonImmutable $stoppedAt): bool
+    {
+        return $this->log->stoppedTextOf($origin)
+            ->filterNot(static fn (StoppedTextData $stopped): bool => $stopped->isSettled)
+            ->filter(static fn (StoppedTextData $stopped): bool => $stoppedAt->equalTo($stopped->stoppedAt))
+            ->isDefined();
+    }
+
+    /**
+     * Runs the commands of the batches at once.
+     *
+     * @param  list<AtomicCommandBatch>  $batches
+     */
+    private function write(array $batches): void
+    {
+        foreach ($batches as $batch) {
             foreach ($batch->steps as $message) {
                 if ($message instanceof Command) {
                     $this->commands->dispatch($message);
@@ -43,10 +91,15 @@ final readonly class ShownTextKeeper
     }
 
     /**
-     * Has the text of the run so far wait to be written, with the moment its turn was stopped.
+     * Has the text of the run so far wait to be written, with the moment its turn was stopped. What an earlier stop still
+     * awaited is written first.
      */
     public function hold(RunOrigin $origin, CarbonImmutable $stoppedAt): void
     {
+        $this->write($this->texts->batchesOfLastLines($origin));
+
+        $this->log->awaitLastLines($origin, $stoppedAt);
+
         $this->log->noteTool($origin, [], isWork: true, reportedAt: new Some($stoppedAt));
     }
 

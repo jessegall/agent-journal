@@ -10,8 +10,8 @@ use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
-use App\Http\Pages\Contracts\ListedServiceSource;
 use App\Http\Layouts\Concerns\SelectsRecord;
+use App\Http\Pages\Contracts\ListedServiceSource;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Enums\IntegrationSection;
@@ -66,9 +66,7 @@ final class ListedServicePage extends IntegrationsPageLayout
     #[Override]
     protected function stepsAbove(): array
     {
-        return [
-            BreadcrumbData::to(__('integrations.title'), route('integrations.index')),
-        ];
+        return [BreadcrumbData::to(__('integrations.title'), route('integrations.index'))];
     }
 
     /**
@@ -103,7 +101,8 @@ final class ListedServicePage extends IntegrationsPageLayout
      */
     private function titledReader(): RecordReaderData
     {
-        $service = $this->request->service($this->listedServices);
+        $service = $this->listedServices->find($this->request->recordId())
+            ->getOrCall(static fn (): never => abort(404));
 
         return RecordReaderData::titled($service->name)
             ->withIcon($service->icon)

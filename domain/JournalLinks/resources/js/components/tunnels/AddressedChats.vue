@@ -25,7 +25,9 @@ defineProps<{
                     class="flex min-h-8.5 items-center gap-2.5 border-b border-line py-1 text-body pointer-coarse:min-h-11"
                 >
                     <span class="min-w-0 flex-1 text-text">{{ chat.name }}</span>
-                    <span class="text-field text-text-3">{{ chat.journal }}</span>
+                    <template v-if="chat.journal">
+                        <span class="text-field text-text-3">{{ chat.journal }}</span>
+                    </template>
                 </li>
             </template>
         </ul>

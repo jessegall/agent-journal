@@ -33,6 +33,7 @@ use Domain\Comments\Attributes\TakesComments;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Projects\Dto\ProjectName;
+use Domain\Tags\Attributes\TakesTags;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\TaskActionsData;
@@ -151,14 +152,15 @@ use ValueError;
 #[TakesComments]
 #[Table('tasks')]
 #[SequenceNumber('number')]
-#[ListedByOwner('holder_actor_id', withUsers: false)]
 #[ReloadSignal(TaskEvent::class)]
+#[ListedByOwner('holder_actor_id', withUsers: false)]
 #[Searchable('title', 'brief', 'outcome', 'logs.text')]
-#[Dialog(NewTaskDialog::class, GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class)]
+#[TakesTags('tasks.index', 'tasks.title', 'tasks.landing.count')]
 #[Mentionable(['task'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
+#[Dialog(NewTaskDialog::class, GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class)]
 final class Task extends RootModel implements
     ActionableRecord,
     AddressedRecord,
@@ -655,7 +657,7 @@ final class Task extends RootModel implements
     #[Override]
     public function searchHit(): SearchHit
     {
-        return SearchHit::of($this, 'tasks.show', "{$this->label()} {$this->title}")->withLine($this->status->value);
+        return SearchHit::of($this, 'tasks.show', "{$this->label()} {$this->title}")->withLine($this->status->label());
     }
 
     /**

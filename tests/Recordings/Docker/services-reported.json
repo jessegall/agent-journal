@@ -27,11 +27,9 @@
             "stats",
             "--no-stream",
             "--format",
-            "{{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}",
-            "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b",
-            "2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c"
+            "{{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}"
         ],
-        "output": "journal-fake-app-1\t13.02%\t356MiB / 13.7GiB\njournal-fake-web-1\t0.03%\t64.68MiB / 13.7GiB\n",
+        "output": "journal-fake-app-1\t13.02%\t356MiB / 13.7GiB\njournal-fake-web-1\t0.03%\t64.68MiB / 13.7GiB\nwebshop-tests-1\t268.40%\t1.2GiB / 13.7GiB\n",
         "error": "",
         "exit": 0
     },

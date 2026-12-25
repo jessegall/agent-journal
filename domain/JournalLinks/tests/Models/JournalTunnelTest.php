@@ -21,6 +21,7 @@ final class JournalTunnelTest extends EngineTestCase
     public function test_a_tunnel_that_was_open_before_the_update_opens_after_it(): void
     {
         $this->actingOwner();
+
         $this->fakeSecrets();
 
         $open = $this->chosenTunnel('tunler', 'key-of-before');

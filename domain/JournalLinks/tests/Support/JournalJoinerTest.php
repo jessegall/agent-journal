@@ -107,12 +107,12 @@ final class JournalJoinerTest extends EngineTestCase
         $this->assertSame(0, $this->app->make(SecretStorage::class)->count());
     }
 
-    #[TestWith([426, 'newer_version'])]
-    #[TestWith([422, 'not_accepted'])]
-    #[TestWith([413, 'not_accepted'])]
     #[TestWith([503, 'not_reached'])]
     #[TestWith([302, 'not_reached'])]
     #[TestWith([200, 'not_reached'])]
+    #[TestWith([422, 'not_accepted'])]
+    #[TestWith([413, 'not_accepted'])]
+    #[TestWith([426, 'newer_version'])]
     public function test_every_other_answer_has_its_words(int $status, string $why): void
     {
         $this->actor();
@@ -135,11 +135,11 @@ final class JournalJoinerTest extends EngineTestCase
         $this->assertSame(0, JournalLink::query()->count());
     }
 
+    #[TestWith(['https://host.example/elsewhere/%s'])]
     #[TestWith(['http://host.example/journal-invites/%s'])]
+    #[TestWith(['https://host.example/journal-invites/short'])]
     #[TestWith(['https://user@host.example/journal-invites/%s'])]
     #[TestWith(['https://host.example/journal-invites/%s?next=1'])]
-    #[TestWith(['https://host.example/elsewhere/%s'])]
-    #[TestWith(['https://host.example/journal-invites/short'])]
     public function test_a_text_that_is_no_invite_link_is_refused(string $text): void
     {
         $this->actor();

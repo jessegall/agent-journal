@@ -10,13 +10,16 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\Reflector;
 use App\Http\AppContext\BreadcrumbData;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\EditorTextData;
 use App\Http\Data\PageActionData;
+use App\Http\Data\ReaderTitleExtensionData;
 use App\Http\Data\TextWordsOfferData;
 use App\Http\Dto\EditorCommandSet;
 use App\Http\Requests\WrittenTextRequest;
 use App\Http\Support\EditorTextReader;
 use App\Http\Support\TextWordsOfferReader;
+use App\Http\Support\TitleExtensionReader;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -31,6 +34,9 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
 
     #[Hidden, FromContainer(TextWordsOfferReader::class)]
     public TextWordsOfferReader $wordsOfferReader;
+
+    #[Hidden, FromContainer(TitleExtensionReader::class)]
+    public TitleExtensionReader $titleExtensionReader;
 
     /**
      * {@inheritDoc}
@@ -126,6 +132,32 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
         $action = $this->primaryAction($text->id);
 
         return $this->texts->newestOf($text, $saveCommand, $this->placeholders(), $action, $changedText);
+    }
+
+    /**
+     * What the domains add to the line under the title; nothing until others may open the text.
+     *
+     * @return list<ReaderTitleExtensionData>
+     */
+    #[Override]
+    final protected function readTitleExtensions(): array
+    {
+        if (! $this->isShared()) {
+            return [];
+        }
+
+        return $this->titleExtensionReader->extensionsFor(RecordReference::of($this->textRequest()->record()));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function titleExtensionEvents(): array
+    {
+        $text = RecordReference::of($this->textRequest()->record());
+
+        return DataResolver::broadcastNamesAt($this->titleExtensionReader->reloadSignals($text), [$text]);
     }
 
     /**

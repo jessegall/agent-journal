@@ -64,8 +64,7 @@ write_settings() {
 # print_trust_flag <chat folder>
 print_trust_flag() {
     local config=$1 answer="$1/hook-hashes.json" trusted
-    : > "$answer"
-    { print_hook_question; wait_for_hashes "$answer"; } | answer_with_hashes "$config" > "$answer"
+    ask_for_hashes "$config" "$answer"
     trusted=$(jq -r '
         select(.id == 2) | .result.data[0].hooks[] | select(.source == "user")
             | "\n[hooks.state.\(.key | @json)]\ntrusted_hash = \(.currentHash | @json)"
@@ -82,10 +81,20 @@ count_own_hooks() {
     jq '[.hooks[][].hooks[]] | length' "$1/hooks.json" 2> /dev/null || printf '%s\n' -1
 }
 
-# The app server of Codex on the settings of the chat folder, with a last line of its own once it ended.
-answer_with_hashes() {
-    CODEX_HOME="$1" codex app-server 2> /dev/null || :
-    printf '{"ended":true}\n'
+# Has the app server of Codex write its answer in the file, on the settings of the chat folder. It answers within a second
+# and ends with its input. One that does not is stopped, so a terminal always opens: ask_for_hashes <chat folder> <file>
+ask_for_hashes() {
+    local asked round=0
+    : > "$2"
+    { print_hook_question; wait_for_hashes "$2"; } | CODEX_HOME="$1" codex app-server > "$2" 2> /dev/null &
+    asked=$!
+    wait_for_hashes "$2" "$asked"
+    while [ "$round" -lt 20 ] && kill -0 "$asked" 2> /dev/null; do
+        sleep 0.1
+        round=$((round + 1))
+    done
+    kill "$asked" 2> /dev/null || :
+    wait "$asked" 2> /dev/null || :
 }
 
 # Asks the app server of Codex for every hook it finds in the project, with its hash.
@@ -99,11 +108,12 @@ print_hook_question() {
     '
 }
 
-# Keeps the question open until the answer stands in the file or Codex ended, for at most five seconds, as Codex ends with
-# its input.
+# Waits until the answer stands in the file or the process ended, for at most five seconds:
+# wait_for_hashes <file> [process]
 wait_for_hashes() {
     local round=0
-    while [ "$round" -lt 50 ] && ! grep -q '"id":2\|"ended"' "$1"; do
+    while [ "$round" -lt "${JOURNAL_HASH_ROUNDS:-50}" ] && ! grep -q '"id":2' "$1" &&
+        kill -0 "${2:-$$}" 2> /dev/null; do
         sleep 0.1
         round=$((round + 1))
     done

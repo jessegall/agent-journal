@@ -13,7 +13,7 @@ use App\Engine\SignIns\Dto\SignIn;
 use App\Engine\SignIns\Dto\SignInDetails;
 use App\Engine\SignIns\Exceptions\SignInRefused;
 use Domain\JournalLinks\Contracts\SignInEnder;
-use Domain\JournalLinks\Models\JournalTunnel;
+use Domain\JournalLinks\Resources\JournalTunnelResource;
 use Domain\JournalLinks\Tunnels\TunnelFinder;
 use Domain\JournalLinks\Tunnels\TunnelKeySafe;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -36,17 +36,17 @@ final readonly class EndTunnelSignIn implements BusMessage, ShouldQueue
     /**
      * Ends the sign-in the tunnel has now; none for one nobody signed in to.
      *
-     * @param  JournalTunnel  $tunnel
+     * @param  JournalTunnelResource  $tunnel
      * @return Option<self>
      */
-    public static function of(JournalTunnel $tunnel): Option
+    public static function of(JournalTunnelResource $tunnel): Option
     {
-        return $tunnel->key_reference->map(static fn (string $reference): self => new self(
+        return $tunnel->keyReference->map(static fn (string $reference): self => new self(
             $tunnel->id,
             $tunnel->provider,
             $reference,
-            $tunnel->signInDetails(),
-            $tunnel->is_key_shared,
+            new SignInDetails($tunnel->username, $tunnel->server, $tunnel->ownAddress),
+            $tunnel->isKeyShared,
         ));
     }
 

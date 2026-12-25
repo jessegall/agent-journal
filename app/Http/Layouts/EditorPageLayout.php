@@ -10,6 +10,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\EditorTextData;
+use App\Http\Data\ReaderTitleExtensionData;
 use App\Http\Data\TextWordsOfferData;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Attributes\ChildScreen;
@@ -50,6 +51,17 @@ abstract class EditorPageLayout extends PageObject implements Screen
 
             return DataResolver::liveReadOfNamedEvents($this->textOf(...), $this->textEvents(...));
         }
+    }
+
+    /**
+     * What the domains add to the line under the title, read again after each event that changes it.
+     *
+     * @var LiveProp|list<ReaderTitleExtensionData>
+     */
+    #[Computed]
+    #[DataCollectionOf(ReaderTitleExtensionData::class)]
+    public LiveProp|array $titleExtensions {
+        get => DataResolver::liveReadOfNamedEvents($this->readTitleExtensions(...), $this->titleExtensionEvents(...));
     }
 
     /**
@@ -177,6 +189,26 @@ abstract class EditorPageLayout extends PageObject implements Screen
     protected function openPanelPage(): Option
     {
         return new None();
+    }
+
+    /**
+     * What the domains add to the line under the title; nothing for a text that is no record.
+     *
+     * @return list<ReaderTitleExtensionData>
+     */
+    protected function readTitleExtensions(): array
+    {
+        return [];
+    }
+
+    /**
+     * The broadcasts that change what the domains add under the title.
+     *
+     * @return list<string>
+     */
+    protected function titleExtensionEvents(): array
+    {
+        return [];
     }
 
     /**

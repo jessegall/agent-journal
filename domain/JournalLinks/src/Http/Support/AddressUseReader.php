@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 use App\Http\Enums\StateTone;
 use Domain\JournalLinks\Data\AddressedChatData;
 use Domain\JournalLinks\Data\AddressUseData;
-use Domain\JournalLinks\Dto\AddressedChats;
+use Domain\JournalLinks\Dto\AddressUsage;
 use Domain\JournalLinks\Enums\AddressStatus;
 
 /**
@@ -20,11 +20,11 @@ final readonly class AddressUseReader
     /**
      * The shared chats and invites that need the address, and the shared chats that go on without it.
      *
-     * @param  AddressedChats  $chats
+     * @param  AddressUsage  $chats
      * @param  AddressStatus  $status
      * @return list<AddressUseData>
      */
-    public function usesOf(AddressedChats $chats, AddressStatus $status): array
+    public function usesOf(AddressUsage $chats, AddressStatus $status): array
     {
         $uses = [
             ...self::useOf('hosted', $chats->hosted, $status, $chats->endsAt),
@@ -50,13 +50,13 @@ final readonly class AddressUseReader
      * @param  Option<string>  $endsAt
      * @return list<AddressUseData>
      */
-    private static function useOf(
-        string $type,
-        array $chats,
-        AddressStatus $status,
-        Option $endsAt = new None(),
-    ): array {
-        return $chats === [] ? [] : [self::dependent($type, self::namesOf($chats), $status, $endsAt)];
+    private static function useOf(string $type, array $chats, AddressStatus $status, Option $endsAt = new None()): array
+    {
+        if ($chats === []) {
+            return [];
+        }
+
+        return [self::dependent($type, self::namesOf($chats), $status, $endsAt)];
     }
 
     /**
@@ -81,12 +81,23 @@ final readonly class AddressUseReader
         $name = __("journal-links.tunnels.uses.{$type}.name");
 
         if ($status->is(AddressStatus::Starting)) {
-            return new AddressUseData($name, $line, __('journal-links.tunnels.uses.waiting'), StateTone::Waiting);
+            return AddressUseData::from([
+                'name' => $name,
+                'line' => $line,
+                'state' => __('journal-links.tunnels.uses.waiting'),
+                'tone' => StateTone::Waiting,
+            ]);
         }
 
         $state = __("journal-links.tunnels.uses.{$type}.stopped");
 
-        return new AddressUseData($name, $line, $state, StateTone::Warn, $endsAt);
+        return AddressUseData::from([
+            'name' => $name,
+            'line' => $line,
+            'state' => $state,
+            'tone' => StateTone::Warn,
+            'endsAt' => $endsAt,
+        ]);
     }
 
     /**
@@ -96,7 +107,12 @@ final readonly class AddressUseReader
     {
         $name = __("journal-links.tunnels.uses.{$type}.name");
 
-        return new AddressUseData($name, $line, __('journal-links.tunnels.uses.works'), StateTone::Good);
+        return AddressUseData::from([
+            'name' => $name,
+            'line' => $line,
+            'state' => __('journal-links.tunnels.uses.works'),
+            'tone' => StateTone::Good,
+        ]);
     }
 
     /**

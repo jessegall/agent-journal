@@ -53,6 +53,7 @@ final class TerminalUpdateTest extends EngineTestCase
      */
     private const string DRIVER = <<<'SHELL'
         #!/bin/sh
+        [ "$1" != app-server ] || exit 0
         printf '%s\n' "$JOURNAL_BUNDLE" >> "$HOME/starts"
         exec tail -f /dev/null
         SHELL;

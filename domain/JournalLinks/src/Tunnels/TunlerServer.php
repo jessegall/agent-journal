@@ -46,6 +46,8 @@ final readonly class TunlerServer
     /**
      * Refuses an address where no Tunler server answers, before a password goes there.
      *
+     * @param  string  $server
+     *
      * @throws SignInRefused
      */
     public function assertAnswersAt(string $server): void
@@ -60,6 +62,9 @@ final readonly class TunlerServer
     /**
      * Signs in and gives the secret the server made for this journal. An account nobody has yet is made with the
      * password of the server.
+     *
+     * @param  TunlerLogin  $login
+     * @return string
      *
      * @throws SignInRefused
      */
@@ -88,6 +93,9 @@ final readonly class TunlerServer
     /**
      * Refuses a secret the server does not know.
      *
+     * @param  string  $server
+     * @param  string  $secret
+     *
      * @throws SignInRefused
      */
     public function assertTakes(string $server, #[SensitiveParameter] string $secret): void
@@ -106,6 +114,9 @@ final readonly class TunlerServer
 
     /**
      * Has the server forget the secret. One it does not know any more is ended already.
+     *
+     * @param  string  $server
+     * @param  string  $secret
      *
      * @throws SignInRefused when the server is not reached
      */

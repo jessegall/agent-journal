@@ -29,8 +29,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * moving on by itself.
  */
 #[TypeScript]
-#[Route('/setup/github/command', 'setup.connect.github.command')]
 #[PageRequest(SetupConnectGithubCommandRequest::class)]
+#[Route('/setup/github/command', 'setup.connect.github.command')]
 final class GithubCommandSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]

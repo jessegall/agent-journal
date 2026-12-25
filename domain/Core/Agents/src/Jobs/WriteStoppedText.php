@@ -9,6 +9,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Support\ShownTextKeeper;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\Attributes\Delay;
 
@@ -26,13 +27,18 @@ final readonly class WriteStoppedText implements Job, ShouldQueue
     public function __construct(public string $runId, public CarbonImmutable $stoppedAt) {}
 
     /**
-     * Writes the text, unless the next turn began meanwhile, which had it written then.
+     * Writes the text, unless the next turn began meanwhile, which had it written then. The lines that came in since go
+     * into the same message, a while later when another process holds the texts now.
      */
-    public function handle(ShownTextKeeper $texts): void
+    public function handle(ShownTextKeeper $texts, Dispatcher $jobs): void
     {
-        foreach (DriverRun::query()->whereKey($this->runId)->option() as $run) {
+        foreach (DriverRun::findById($this->runId) as $run) {
             if ($run->is_stop_requested) {
                 $texts->keep($run->origin(), new Some($this->stoppedAt));
+            }
+
+            if (! $texts->keepLastLines($run->origin(), $this->stoppedAt)) {
+                $jobs->dispatch(new self($this->runId, $this->stoppedAt));
             }
         }
     }

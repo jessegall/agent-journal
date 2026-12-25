@@ -211,6 +211,7 @@ describe("TextComments", () => {
         await view.get("form").trigger("submit");
 
         expect(submitted[0].url).toBe("/comments");
+        expect(submitted[0].options.async).toBe(true);
         expect(submitted[0].data).toEqual({
             text: "Which files?",
             quote: "the files",

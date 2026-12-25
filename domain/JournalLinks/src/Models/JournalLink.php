@@ -420,6 +420,18 @@ final class JournalLink extends RootModel
         $this->save();
     }
 
+    /**
+     * When it ends for good while nothing comes from the other journal; none while it does.
+     *
+     * @return Option<string>
+     */
+    public function quietEndAt(): Option
+    {
+        return $this->last_contact_at
+            ->filter(fn (): bool => $this->state->is(JournalLinkStatus::Away))
+            ->map(static fn (string $at): string => Carbon::parse($at)->addDays(self::QUIET_DAYS)->toJSON());
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -500,18 +512,6 @@ final class JournalLink extends RootModel
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * When it ends for good while nothing comes from the other journal; none while it does.
-     *
-     * @return Option<string>
-     */
-    public function quietEndAt(): Option
-    {
-        return $this->last_contact_at
-            ->filter(fn (): bool => $this->state->is(JournalLinkStatus::Away))
-            ->map(static fn (string $at): string => Carbon::parse($at)->addDays(self::QUIET_DAYS)->toJSON());
-    }
 
     /**
      * The first changes that wait for the other journal, the first one first.

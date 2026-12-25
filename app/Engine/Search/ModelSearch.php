@@ -23,12 +23,22 @@ final readonly class ModelSearch
      * @param  class-string<TModel>  $model
      * @param  non-empty-list<string>  $attributes  the attributes that are searched, the one that names the record first
      * @param  RecordOwnerFilter  $owners
+     * @param  bool  $isLeading  whether its records are found before all else when their name holds the words
      */
     public function __construct(
         private string $model,
         public array $attributes,
         private RecordOwnerFilter $owners,
+        private bool $isLeading = false,
     ) {}
+
+    /**
+     * Whether the hit stands before all else a search finds.
+     */
+    public function isFoundFirst(SearchHit $hit): bool
+    {
+        return $this->isLeading && $hit->isNamed;
+    }
 
     /**
      * The records that hold the words where the query looks, as hits.

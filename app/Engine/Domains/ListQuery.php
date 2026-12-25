@@ -54,6 +54,15 @@ final readonly class ListQuery implements ListSource
      * {@inheritDoc}
      */
     #[Override]
+    public function records(): Option
+    {
+        return new Some(clone $this->query);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function ownerColumn(): Option
     {
         return Reflector::of($this->query->getModel()::class)
