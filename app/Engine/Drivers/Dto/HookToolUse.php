@@ -7,6 +7,7 @@ namespace App\Engine\Drivers\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
  * What a driver's hook says about a tool it used: the id of the call, everything the tool was given and answered as JSON
@@ -37,4 +38,18 @@ final class HookToolUse extends JournalDto
         public readonly bool $isAboutFile = false,
         public readonly bool $hasFailed = false,
     ) {}
+
+    /**
+     * The end of a tool that failed for this reason, of which the driver itself said nothing.
+     */
+    public static function failedFor(string $reason): self
+    {
+        return new self(
+            new None(),
+            input: 'null',
+            output: json_encode($reason, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            printed: new Some($reason),
+            hasFailed: true,
+        );
+    }
 }

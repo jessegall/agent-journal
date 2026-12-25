@@ -1538,13 +1538,16 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * The tool the request named, with what it answered once its one finish came.
+     * The tool the request named, with what it answered once its one finish came. A tool of the journal that refused has
+     * ended with its reason, also when the driver sends no finish.
      */
     private function toolCallOf(DriverRunHookCall $request, ToolCallMatcher $matcher): DriverRunToolCall
     {
         $toolUse = $this->toolUseOf($request->payload);
         $finishCall = $matcher->finishOf($request->asResource());
-        $finish = $finishCall->map($this->toolUseOfCall(...));
+        $refusal = $request->refusal->filter(static fn (): bool => $request->isAllowedRequest());
+        $finish = $finishCall->map($this->toolUseOfCall(...))->orElse($refusal->map(HookToolUse::failedFor(...)));
+        $lastCall = $finishCall->orElse($refusal->map(static fn (): DriverRunHookCall => $request));
 
         $output = $finish->map(static fn (HookToolUse $finished): string => $finished->output);
         $printed = $finish->flatMap(static fn (HookToolUse $finished): Option => $finished->printed);
@@ -1558,7 +1561,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             printed: $printed,
             workingFolder: $this->working_folder,
             webPages: $webPages,
-            finishedAt: $finishCall->flatMap(
+            finishedAt: $lastCall->flatMap(
                 static fn (DriverRunHookCall $call): Option => Option::fromValue($call->created_at),
             ),
             purpose: $toolUse->purpose,

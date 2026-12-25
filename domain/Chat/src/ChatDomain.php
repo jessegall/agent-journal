@@ -18,6 +18,7 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
+use App\Engine\Sessions\Events\ToolRefusalRecorded;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\BackgroundProcessCreated;
 use App\Engine\Shell\Events\ProcessCreated;
@@ -108,6 +109,7 @@ use Domain\Chat\Listeners\GiveChatsToHeir;
 use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Listeners\LogAgentToolCall;
 use Domain\Chat\Listeners\MarkCutOffRun;
+use Domain\Chat\Listeners\MarkFailedRequest;
 use Domain\Chat\Listeners\MarkPanic;
 use Domain\Chat\Listeners\MarkProcessOfChat;
 use Domain\Chat\Listeners\MarkSessionCompaction;
@@ -322,6 +324,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             AgentWaitChangeEvent::class => [ShowSubagentWork::class],
             SessionReplyPrepared::class => [MarkSessionCompaction::class, MarkSessionStart::class],
             ToolRefused::class => [MarkToolRefusal::class],
+            ToolRefusalRecorded::class => [MarkFailedRequest::class],
             DriverRunStopRequested::class => [MarkStoppedRun::class],
             DriverRunCutOff::class => [MarkCutOffRun::class],
             TurnReplyWritten::class => [MarkTurnDone::class],
