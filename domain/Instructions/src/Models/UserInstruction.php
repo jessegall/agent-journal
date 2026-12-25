@@ -88,7 +88,6 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> draftedBy(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> enabled()
  * @method static \App\Engine\Domains\ModelQuery<static> followed()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inReadingOrder()
@@ -650,16 +649,5 @@ final class UserInstruction extends RootModel implements
     protected function placedAfter(Builder $query, float $position): void
     {
         $query->where('position', '>', $position);
-    }
-
-    /**
-     * The pieces that are switched on.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function enabled(Builder $query): void
-    {
-        $query->where('is_enabled', true);
     }
 }
