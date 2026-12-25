@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Dto\ContainerCaller;
@@ -22,6 +23,7 @@ use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\FetchKeyKeeper;
+use Domain\Integrations\Support\ServiceSwitchReader;
 use Domain\Integrations\Support\TransferSlotKeeper;
 use Domain\Integrations\Tests\Support\PlaysGitServer;
 use Illuminate\Http\Client\Request;
@@ -252,6 +254,24 @@ final class RelayGitServerControllerTest extends EngineTestCase
         $this->git('GET', self::WRITABLE.'.git/'.self::FETCH)->assertNotFound();
 
         $this->assertSame([], $this->sentWithKey());
+    }
+
+    public function test_while_git_servers_are_off_no_key_goes_out_and_public_repositories_stay_readable(): void
+    {
+        $this->git('GET', self::WRITABLE.'.git/'.self::FETCH)->assertOk();
+        $this->dispatch(new UpdateSettingCommand(ServiceSwitchReader::GIT_SERVER, false));
+
+        // What was listed before the switch is not fetched after it either.
+        $this->git('POST', self::WRITABLE.'.git/git-upload-pack')->assertNotFound();
+
+        $refused = $this->git('GET', self::WRITABLE.'.git/'.self::PUSH)->assertNotFound();
+        $line = __('integrations.account_refused.service_off', ['service' => __('integrations.git_server.name')]);
+
+        $this->assertSame("{$line}\n", $refused->getContent());
+        $this->git('GET', self::PUBLIC.'.git/'.self::FETCH)->assertOk();
+        $this->assertCount(1, $this->sentWithKey());
+
+        Bus::assertNotDispatched(RequestRefusedRepository::class);
     }
 
     public function test_a_user_reads_the_one_repository_of_their_key_and_pushes_nowhere(): void

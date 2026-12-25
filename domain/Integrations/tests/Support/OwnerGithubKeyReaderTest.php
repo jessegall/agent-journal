@@ -7,11 +7,12 @@ namespace Domain\Integrations\Tests\Support;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
 use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Models\User;
+use Domain\Integrations\Enums\UpdateUse;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
-use Illuminate\Http\Client\Request;
-use Illuminate\Support\Facades\Http;
+use Domain\Integrations\Support\ServiceSwitchReader;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -21,51 +22,82 @@ use Tests\Support\EngineTestCase;
 #[Tests(OwnerGithubKeyReader::class)]
 final class OwnerGithubKeyReaderTest extends EngineTestCase
 {
-    use SeedsIntegrations;
+    use PlaysPrivateJournal;
 
-    public function test_the_command_prints_the_key_of_the_account_an_owner_connected(): void
+    private const string SECOND_TOKEN = 'a-second-fake-token';
+
+    public function test_the_command_prints_the_key_of_the_account_whose_owner_allowed_it(): void
     {
+        $this->playJournalRepository(true, self::FAKE_TOKEN);
+
+        $owner = $this->makeOwner($this->actor());
+        $account = $this->connectedAccount($owner);
+
         $this->artisan('journal:github-key')->assertFailed();
 
-        $this->connectOwner();
+        $this->chooseUpdateUse($owner, $account);
 
         $this->artisan('journal:github-key')->expectsOutput(self::FAKE_TOKEN)->assertSuccessful();
+
+        $this->chooseUpdateUse($owner, $account, UpdateUse::Refused);
+
+        $this->artisan('journal:github-key')->assertFailed();
     }
 
-    public function test_the_key_of_a_user_who_owns_no_journal_is_never_given(): void
+    public function test_of_two_owners_only_the_one_who_allowed_it_gives_a_key(): void
     {
-        $this->connectOwner();
+        $this->playJournalRepository(true, self::FAKE_TOKEN, self::SECOND_TOKEN);
+
+        $first = $this->makeOwner($this->actor());
+        $refused = $this->connectedAccount($first);
+        $second = $this->makeOwner($this->newActor());
+        $allowed = $this->namedAccount($second, 'Journal', self::SECOND_TOKEN);
+
+        $this->chooseUpdateUse($first, $refused, UpdateUse::Refused);
+        $this->chooseUpdateUse($second, $allowed);
+
+        $this->artisan('journal:github-key')->expectsOutput(self::SECOND_TOKEN)->assertSuccessful();
+    }
+
+    public function test_the_key_of_a_user_who_owns_no_journal_any_more_is_never_given(): void
+    {
+        $this->allowedOwner();
 
         User::query()->update(['is_owner' => false]);
 
         $this->artisan('journal:github-key')->assertFailed();
     }
 
-    public function test_of_several_accounts_it_takes_the_one_that_reads_the_journals_repository(): void
+    public function test_an_account_that_no_longer_reads_the_repository_gives_no_key(): void
     {
-        $this->connectOwner(reader: 'a-second-fake-token');
-        $this->namedAccount($this->current()->actor(), 'Journal', 'a-second-fake-token');
-
-        $this->artisan('journal:github-key')->expectsOutput('a-second-fake-token')->assertSuccessful();
-    }
-
-    public function test_without_an_account_that_reads_a_private_repository_no_key_is_given(): void
-    {
-        $this->connectOwner(reader: 'the-token-of-somebody-else');
+        $this->allowedOwner('the-token-of-somebody-else');
 
         $this->artisan('journal:github-key')->assertFailed();
     }
 
     public function test_a_public_repository_needs_no_key_so_none_is_given(): void
     {
-        $this->connectOwner(isPrivate: false);
+        $this->playJournalRepository(false);
+
+        $owner = $this->makeOwner($this->actor());
+
+        $this->chooseUpdateUse($owner, $this->connectedAccount($owner));
+
+        $this->artisan('journal:github-key')->assertFailed();
+    }
+
+    public function test_no_key_is_given_while_github_is_off_for_the_whole_journal(): void
+    {
+        $this->allowedOwner();
+
+        $this->dispatch(new UpdateSettingCommand(ServiceSwitchReader::GITHUB, false));
 
         $this->artisan('journal:github-key')->assertFailed();
     }
 
     public function test_the_key_is_there_while_integrations_is_off(): void
     {
-        $this->connectOwner();
+        $this->allowedOwner();
 
         $this->dispatch(new UpdateDomainSwitchCommand('integrations', UpdateDomainSwitchData::new(false)));
         $this->restartDomains();
@@ -75,25 +107,15 @@ final class OwnerGithubKeyReaderTest extends EngineTestCase
     }
 
     /**
-     * Connects GitHub as an owner of the journal, with the fake token; the reader is the token that reads the repository
+     * An owner of the journal who lets updates use their account, where the reader is the token that reads the repository
      * the journal comes from.
      */
-    private function connectOwner(string $reader = self::FAKE_TOKEN, bool $isPrivate = true): void
+    private function allowedOwner(string $reader = self::FAKE_TOKEN): void
     {
-        config(['journal.release.repository' => 'https://github.com/octo-test/journal']);
+        $this->playJournalRepository(true, $reader);
 
-        Http::fake(['api.github.com/repos/octo-test/journal' => static fn (Request $request) => Http::response(
-            ['private' => $isPrivate],
-            $request->hasHeader('Authorization', "Bearer {$reader}") ? 200 : 404,
-        )]);
+        $owner = $this->makeOwner($this->actor());
 
-        $this->fakeGithub();
-        $this->fakeSecrets();
-
-        $owner = $this->actor();
-
-        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
-
-        $this->connectedAccount($owner);
+        $this->chooseUpdateUse($owner, $this->connectedAccount($owner));
     }
 }

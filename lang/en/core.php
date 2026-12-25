@@ -1300,7 +1300,7 @@ return [
     'terminal_texts.update.download_failed' => 'The branch could not be downloaded, so nothing changed. Try again when the network is back.',
     'terminal_texts.update.earlier_stopped' => 'An earlier update stopped at: :phase. The installed commit is :commit.',
     'terminal_texts.update.failed' => 'Update failed: :reason',
-    'terminal_texts.update.github_needed' => 'The repository of the journal is private, so nothing changed. Connect GitHub under Integrations, with an account that can read it, then update again.',
+    'terminal_texts.update.github_needed' => 'The repository of the journal is private, so nothing changed. Connect GitHub under Integrations with an account that can read it, turn on Updates use this on its page, then update again.',
     'terminal_texts.update.image_not_built' => 'The new version could not be built.',
     'terminal_texts.update.journal_silent' => 'The journal does not answer at port :port after the update.',
     'terminal_texts.update.migration_failed' => 'The migration failed. The database backup is in :folder.',

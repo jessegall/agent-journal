@@ -38,6 +38,14 @@ It is refused and goes on with other work. A card in the chat names the reposito
 - Is your key replaced? Connect the same server with the same user name again.
 - Issues and merge requests stay on the website of the server: only GitHub has a command line here.
 
+## Off for the whole journal
+
+An owner turns off **Use GitHub** or **Use Git servers** in the settings of Integrations. From then on no key goes out to that service, also not for work that already waits. The page of each account says so. Public repositories stay readable. The journal still updates itself, unless its own repository is private.
+
+## Updates of the journal
+
+Is the repository of your journal private? Then an update needs a GitHub account that can read it. An owner is asked once on the page of their account: **Let updates use this?** Without a yes no update uses it. Change it there with **Updates use this**.
+
 ## What the list does not limit
 
 - **Public repositories.** Anyone can read them, so agents can too, without your account.

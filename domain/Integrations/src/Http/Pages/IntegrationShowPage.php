@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Pages;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Options\Option;
+use App\Engine\Settings\Events\SettingEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\PageComponentData;
@@ -67,7 +68,7 @@ final class IntegrationShowPage extends IntegrationsPageLayout
      */
     #[DataResolver(
         AccountChatsResolver::class,
-        reloadSignals: [IntegrationAccountEvent::class, RepositoryRequestEvent::class],
+        reloadSignals: [IntegrationAccountEvent::class, RepositoryRequestEvent::class, SettingEvent::class],
     )]
     public LiveProp|Option $chats;
 

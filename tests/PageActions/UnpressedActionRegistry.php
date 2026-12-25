@@ -61,6 +61,7 @@ final class UnpressedActionRegistry
             'integrations.versions.undo', 'journal-tunnels.sign-in', 'journal-tunnels.line.sign-in',
             'SignOutOfTunnelCommand', 'SwitchTunnelServiceCommand', 'CreateTunnelLineCommand',
             'CancelTunnelLineCommand', 'SetChatAccountCommand', 'SetNewChatAccessCommand', 'publications.store',
+            'SetUpdateUseCommand',
             'TurnOffChatAccountCommand', 'AddChatRepositoryCommand', 'RemoveChatRepositoryCommand',
             'RestoreChatRepositoryCommand', 'AskForChatRepositoryCommand', 'AnswerRepositoryRequestCommand',
             'DeleteRepositoryGrantCommand', 'LimitChatsCommand',

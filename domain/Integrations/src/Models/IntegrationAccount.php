@@ -44,6 +44,7 @@ use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\RenameIntegrationAccountData;
 use Domain\Integrations\Data\RenewIntegrationAccountData;
 use Domain\Integrations\Data\RenewSignInData;
+use Domain\Integrations\Data\SetUpdateUseData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Dto\IntegrationIdentity;
 use Domain\Integrations\Dto\RepositoryAddress;
@@ -53,6 +54,7 @@ use Domain\Integrations\Dto\SealedIntegrationToken;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationReadiness;
+use Domain\Integrations\Enums\UpdateUse;
 use Domain\Integrations\Events\ConnectCodeRenewed;
 use Domain\Integrations\Events\IntegrationAccountCreated;
 use Domain\Integrations\Events\IntegrationAccountDeleted;
@@ -61,6 +63,8 @@ use Domain\Integrations\Events\IntegrationAccountRenamed;
 use Domain\Integrations\Events\IntegrationAccountRenewed;
 use Domain\Integrations\Events\IntegrationAccountReviewed;
 use Domain\Integrations\Events\IntegrationAccountUpdated;
+use Domain\Integrations\Events\UpdateUseChosen;
+use Domain\Integrations\Events\UpdateUseRequested;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\Concerns\Api\IntegrationAccountRelationApi;
@@ -105,6 +109,7 @@ use Override;
  * @property ClearableOption<string> $sign_in_refused_at
  * @property ClearableOption<string> $key_token
  * @property ChatAccountAccess $new_chats
+ * @property UpdateUse $update_use
  * @property ClearableOption<string> $server
  * @property-read Option<string> $connect_command
  * @property-read DescribedService|null $describedService
@@ -140,6 +145,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> loadingDescribedService()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Integrations\Enums\IntegrationAccountStatus $status)
+ * @method static \App\Engine\Domains\ModelQuery<static> whereUpdateUse(UpdateUse $use)
  *
  * @mixin \Eloquent
  */
@@ -188,6 +194,7 @@ final class IntegrationAccount extends RootModel implements
     protected $attributes = [
         'status' => IntegrationAccountStatus::Waiting,
         'new_chats' => ChatAccountAccess::NeedsApproval,
+        'update_use' => UpdateUse::NotRequested,
     ];
 
     /**
@@ -199,6 +206,7 @@ final class IntegrationAccount extends RootModel implements
         return [
             'status' => IntegrationAccountStatus::class,
             'new_chats' => ChatAccountAccess::class,
+            'update_use' => UpdateUse::class,
             'code_expires_at' => 'datetime',
             'code_digest' => ClearableOption::class,
             'login' => ClearableOption::class,
@@ -480,6 +488,7 @@ final class IntegrationAccount extends RootModel implements
         $this->login = $sealed->identity->login;
         $this->remote_id = $sealed->identity->remoteId;
         $this->secret_reference = $sealed->reference;
+        $this->update_use = UpdateUse::NotRequested;
 
         $this->code_digest->clear();
 
@@ -607,6 +616,38 @@ final class IntegrationAccount extends RootModel implements
         $this->save();
 
         $this->noteChatChange();
+    }
+
+    /**
+     * Has its user choose whether updates of the journal may use it; an earlier choice stays.
+     */
+    public function requestUpdateUse(): void
+    {
+        if ($this->update_use->isNot(UpdateUse::NotRequested)) {
+            return;
+        }
+
+        $this->update_use = UpdateUse::Requested;
+
+        $this->save();
+
+        $this->raise(new UpdateUseRequested($this->id, $this->number, $this->actor_id));
+    }
+
+    /**
+     * Sets whether updates of the journal may use it; refused while its user has nothing to choose.
+     */
+    public function setUpdateUse(Actor $actor, SetUpdateUseData $data): void
+    {
+        $this->assertUsedBy($actor);
+
+        throw_if($this->update_use->is(UpdateUse::NotRequested), IntegrationAccountRefused::unavailable());
+
+        $this->update_use = $data->use;
+
+        $this->save();
+
+        $this->raise(new UpdateUseChosen($this->id, $this->number, $this->actor_id));
     }
 
     /**
@@ -1564,6 +1605,18 @@ final class IntegrationAccount extends RootModel implements
     protected function forOwners(Builder $query, array $ownerIds): void
     {
         $query->whereIn('owner_actor_id', $ownerIds);
+    }
+
+    /**
+     * Limits the query to the accounts with this choice on updates of the journal.
+     *
+     * @param  Builder<self>  $query
+     * @param  UpdateUse  $use
+     */
+    #[Scope]
+    protected function whereUpdateUse(Builder $query, UpdateUse $use): void
+    {
+        $query->where('update_use', $use);
     }
 
     /**

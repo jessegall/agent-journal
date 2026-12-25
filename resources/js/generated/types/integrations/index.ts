@@ -15,6 +15,8 @@ readonly lines: AccountChatLineData[],
 readonly count: number,
 readonly requests: AccountRequestLineData[],
 readonly grants: AccountGrantLineData[],
+readonly updates: AccountUpdatesData | null,
+readonly notice: string | null,
 };
 export type AccountGrantLineData = {
 readonly key: string,
@@ -26,6 +28,13 @@ export type AccountRequestLineData = {
 readonly key: string,
 readonly line: string,
 readonly repository: RequestedRepositoryLineData,
+};
+export type AccountUpdatesData = {
+readonly isRequested: boolean,
+readonly isOn: boolean,
+readonly word: string,
+readonly choices: PageActionData[],
+readonly turn: PageActionData,
 };
 export type AccountTokenDialog = {
 tokenForm: IntegrationTokenFormData,
@@ -627,6 +636,8 @@ readonly name: string | null,
 readonly signInRefusedAt: string | null,
 readonly keyToken: string | null,
 readonly newChats: ChatAccountAccess,
+readonly server: string | null,
+readonly updateUse: UpdateUse,
 readonly connectCommand: string | null,
 readonly recipientName: string,
 readonly serviceName: string,
@@ -1531,6 +1542,9 @@ readonly access: ChatAccountAccess,
 export type SetNewChatAccessData = {
 readonly access: ChatAccountAccess,
 };
+export type SetUpdateUseData = {
+readonly use: UpdateUse,
+};
 export type SetupGithubData = {
 readonly accountId: string,
 readonly importId: string | null,
@@ -1575,6 +1589,7 @@ readonly status: RepositoryPublicationStatus,
 readonly repository?: string,
 readonly note: string | null,
 };
+export type UpdateUse = 'not_requested' | 'requested' | 'allowed' | 'refused';
 export type WorkAllowance = {
 readonly accountId: string,
 readonly version: number,

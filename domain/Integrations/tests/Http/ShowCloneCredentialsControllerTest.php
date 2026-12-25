@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Http;
 
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
@@ -12,6 +13,7 @@ use Domain\Integrations\Data\UpdateRepositoryImportData;
 use Domain\Integrations\Enums\RepositoryImportStatus;
 use Domain\Integrations\Http\Controllers\ShowCloneCredentialsController;
 use Domain\Integrations\Resources\RepositoryImportResource;
+use Domain\Integrations\Support\ServiceSwitchReader;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Testing\TestResponse;
@@ -55,6 +57,18 @@ final class ShowCloneCredentialsControllerTest extends EngineTestCase
         );
 
         $this->loginResponseFor(self::CLONE_TOKEN, self::READABLE_REPOSITORY)->assertNotFound();
+    }
+
+    public function test_a_clone_that_already_waits_gets_no_login_once_github_is_off(): void
+    {
+        $this->withExceptionHandling();
+        $this->cloningImport();
+
+        $this->dispatch(new UpdateSettingCommand(ServiceSwitchReader::GITHUB, false));
+
+        $this->loginResponseFor(self::CLONE_TOKEN, self::READABLE_REPOSITORY)
+            ->assertClientError()
+            ->assertDontSeeText(self::FAKE_TOKEN);
     }
 
     /**

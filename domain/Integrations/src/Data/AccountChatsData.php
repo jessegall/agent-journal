@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use App\Http\Data\ReaderChoiceData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -22,6 +23,8 @@ final class AccountChatsData extends JournalData
      * @param  int  $count  how many chats use it
      * @param  list<AccountRequestLineData>  $requests  what waits for an answer of its user
      * @param  list<AccountGrantLineData>  $grants  what others reach with it
+     * @param  Option<AccountUpdatesData>  $updates  whether updates of the journal use it; none while its user has nothing to choose
+     * @param  Option<string>  $notice  that its service is off for the whole journal; none while it is on
      */
     public function __construct(
         public readonly string $newChats,
@@ -34,5 +37,7 @@ final class AccountChatsData extends JournalData
         public readonly array $requests,
         #[DataCollectionOf(AccountGrantLineData::class)]
         public readonly array $grants,
+        public readonly Option $updates,
+        public readonly Option $notice,
     ) {}
 }

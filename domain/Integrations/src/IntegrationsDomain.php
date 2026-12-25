@@ -60,10 +60,12 @@ use Domain\Integrations\Commands\RenameIntegrationAccount\RenameIntegrationAccou
 use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewSignIn\RenewSignInCommand;
+use Domain\Integrations\Commands\RequestUpdateUse\RequestUpdateUseCommand;
 use Domain\Integrations\Commands\RestoreChatRepository\RestoreChatRepositoryCommand;
 use Domain\Integrations\Commands\RestoreIntegrationDefinition\RestoreIntegrationDefinitionCommand;
 use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
 use Domain\Integrations\Commands\SetNewChatAccess\SetNewChatAccessCommand;
+use Domain\Integrations\Commands\SetUpdateUse\SetUpdateUseCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\StartPushAttempt\StartPushAttemptCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
@@ -102,6 +104,7 @@ use Domain\Integrations\Http\RepositoryRequestCard;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
 use Domain\Integrations\Jobs\ResumeCloneWork;
+use Domain\Integrations\Jobs\UpdateUseRequester;
 use Domain\Integrations\JournalLinks\SharedChatWorkSource;
 use Domain\Integrations\Listeners\DeleteAccountsOfDeletedUser;
 use Domain\Integrations\Listeners\FreeSlotsAtStart;
@@ -132,6 +135,7 @@ use Domain\Integrations\Support\GitRemoteSettings;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\RunningCloneWork;
 use Domain\Integrations\Support\ServiceFileValidator;
+use Domain\Integrations\Support\ServiceSwitchReader;
 use Domain\Integrations\Support\TransferSlotKeeper;
 use Domain\JournalLinks\JournalLinksDomain;
 use Domain\Notifications\NotificationsDomain;
@@ -166,6 +170,8 @@ use Override;
         RestoreChatRepositoryCommand::class,
         SetChatAccountCommand::class,
         SetNewChatAccessCommand::class,
+        SetUpdateUseCommand::class,
+        RequestUpdateUseCommand::class,
         TurnOffChatAccountCommand::class,
         CreateIntegrationAccountCommand::class,
         ConnectGitServerCommand::class,
@@ -251,6 +257,7 @@ use Override;
         AccountAccessSource::class,
         ProjectRepositorySource::class,
         ResumeCloneWork::class,
+        UpdateUseRequester::class,
         ReadActionsGrant::class,
         ActionApprovalGrant::class,
         ProfileActionLimit::class,
@@ -325,6 +332,20 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
     public function settings(): array
     {
         return [
+            SettingDeclaration::switch(
+                ServiceSwitchReader::GITHUB,
+                __('integrations.settings.uses_github.label'),
+                __('integrations.settings.uses_github.description'),
+                SettingGroup::Domain,
+                isOnByDefault: true,
+            ),
+            SettingDeclaration::switch(
+                ServiceSwitchReader::GIT_SERVER,
+                __('integrations.settings.uses_git_servers.label'),
+                __('integrations.settings.uses_git_servers.description'),
+                SettingGroup::Domain,
+                isOnByDefault: true,
+            ),
             SettingDeclaration::switch(
                 IntegrationProposal::ENABLED,
                 __('integrations.settings.agents_propose.label'),
