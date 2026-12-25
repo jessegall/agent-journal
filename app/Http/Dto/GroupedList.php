@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Model;
 
 /**
  * The records of a list page in groups by whose they are, within a section when the page has those.
+ *
+ * @template TRecord of Model
  */
 final readonly class GroupedList
 {
@@ -18,7 +20,7 @@ final readonly class GroupedList
      * @param  int  $total
      * @param  list<ListSectionData>  $sections
      * @param  list<ListGroupData>  $groups  in the order they stand
-     * @param  list<list<Model>>  $records  those of each group, in the order of the groups
+     * @param  list<list<TRecord>>  $records  those of each group, in the order of the groups
      * @param  array<string, string>  $ownerNames  whose each record is, by its id; not there where the group says so
      * @param  array<string, string>  $sharings  the words on who finds each record as well, by its id
      */
@@ -34,7 +36,7 @@ final readonly class GroupedList
     /**
      * Every record it shows, group by group.
      *
-     * @return list<Model>
+     * @return list<TRecord>
      */
     public function records(): array
     {

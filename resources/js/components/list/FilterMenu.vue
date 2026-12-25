@@ -7,7 +7,7 @@ import MenuGroup from "@components/menu/MenuGroup.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
 import OwnerFilterItems from "@components/list/OwnerFilterItems.vue";
-import type { ListFiltersData } from "@/generated/types/core";
+import type { ListFiltersData, PageLinkData } from "@/generated/types/core";
 import { readPropsAt } from "@shared/partialReloads";
 
 /**
@@ -26,7 +26,7 @@ const props = defineProps<{
 // ----------[ Computed ]----------
 
 const chosen = computed(() =>
-    [props.filters.choices, ...props.filters.groups.map((group) => group.choices), props.filters.owners?.choices ?? []]
+    everyChoice()
         .flatMap((choices) => choices.slice(1))
         .filter((filter) => filter.isCurrent)
         .map((filter) => filter.label)
@@ -40,6 +40,13 @@ const triggerLook = computed(() =>
 );
 
 // ----------[ Methods ]----------
+
+/** The choices of each filter, of which the first is the one that filters nothing. */
+function everyChoice(): Pick<PageLinkData, "label" | "isCurrent">[][] {
+    const { choices, groups, owners } = props.filters;
+
+    return [choices, ...groups.map((group) => group.choices), owners?.choices ?? []];
+}
 
 function choose(href: string): void {
     readPropsAt(href, {}, { preserveScroll: true, only: props.only });

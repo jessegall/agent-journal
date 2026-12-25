@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Engine\Domains\RootModel;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\ListedRecord;
-use Illuminate\Database\Eloquent\Model;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -38,7 +38,7 @@ final readonly class ShownRecordReader
     /**
      * The record of the text.
      */
-    private function recordOf(string $text): Model
+    private function recordOf(string $text): RootModel
     {
         return RecordReference::findInText($text)
             ->flatMap($this->records->findShownRecord(...))

@@ -44,6 +44,7 @@ final readonly class ProjectAudience implements AudienceSource
             ->sortBy(static fn (ProjectName $project): string => $project->name)
             ->keys()
             ->map(Audience::ofProject(...))
+            ->values()
             ->all();
     }
 

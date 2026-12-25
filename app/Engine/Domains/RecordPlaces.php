@@ -75,8 +75,8 @@ final readonly class RecordPlaces
         $base->addBinding($this->toJson(), 'join');
 
         return $base->join($table, function (JoinClause $join) use ($query): void {
-            foreach ($this->columns as $position => $column) {
-                $value = self::TABLE.'.'.self::VALUE.$position;
+            foreach ($this->columns as $column) {
+                $value = self::TABLE.'.'.self::VALUE.$column;
 
                 $join->on($query->qualifyColumn($column), 'is not distinct from', $value);
             }
@@ -92,8 +92,8 @@ final readonly class RecordPlaces
     {
         $columns = [self::PLACE.' int', self::SIZE.' int'];
 
-        foreach (array_keys($this->columns) as $position) {
-            $columns[] = self::VALUE.$position.' text';
+        foreach ($this->columns as $column) {
+            $columns[] = self::VALUE.$column.' text';
         }
 
         return 'jsonb_to_recordset(?::jsonb) as '.self::TABLE.'('.implode(', ', $columns).')';
@@ -104,11 +104,11 @@ final readonly class RecordPlaces
      */
     private function toJson(): string
     {
-        $rows = array_map(static function (RecordPlace $place): array {
+        $rows = array_map(function (RecordPlace $place): array {
             $row = [self::PLACE => $place->place, self::SIZE => $place->size];
 
             foreach ($place->values as $position => $value) {
-                $row[self::VALUE.$position] = $value;
+                $row[self::VALUE.$this->columns[$position]] = $value;
             }
 
             return $row;

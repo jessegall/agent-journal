@@ -72,12 +72,14 @@ final readonly class GroupedListReader
     /**
      * The records the filter leaves, in their groups.
      *
-     * @param  ListSource<covariant object>  $source
+     * @template TRecord of object
+     *
+     * @param  ListSource<TRecord>  $source
      * @param  literal-string  $ownerColumn
      * @param  Option<StatusSections>  $sections  none for a page without sections
      * @param  Closure(Builder<covariant Model>): void  $filter
      * @param  Option<ChosenOwners>  $chosen  the group of owners the filter leaves, when one is chosen
-     * @return GroupedList
+     * @return GroupedList<TRecord&Model>
      */
     public function read(
         ListSource $source,
@@ -86,8 +88,7 @@ final readonly class GroupedListReader
         Closure $filter,
         Option $chosen,
     ): GroupedList {
-        $statusColumn = $sections->map(static fn (): string => StatusSections::COLUMN);
-        $columns = [...$statusColumn, $ownerColumn];
+        $columns = $sections->isDefined() ? [StatusSections::COLUMN, $ownerColumn] : [$ownerColumn];
         $tallies = $source->tallies($columns, $filter);
         $total = array_sum(array_column($tallies, 'total'));
         $isLong = $total > self::SHORT_LIST;

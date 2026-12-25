@@ -84,7 +84,11 @@ final readonly class OwnerLandingReader
             $query->reorder()->latest('updated_at')->latest('id');
         });
 
-        $records = array_values($page->items());
+        $records = array_values(array_filter(
+            $page->items(),
+            static fn (object $record): bool => $record instanceof Model,
+        ));
+
         $chatNames = $this->chatNamesOf($records, $ownerColumn);
 
         $lines = array_map(

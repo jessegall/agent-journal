@@ -58,7 +58,7 @@ interface ListSource
      *
      * @param  RecordPlaces  $places
      * @param  callable(Builder<covariant Model>): void  $filter
-     * @return array<int, list<TRecord>>
+     * @return array<int, list<TRecord&Model>>
      */
     public function firstOfEach(RecordPlaces $places, callable $filter): array;
 

@@ -163,6 +163,7 @@ final readonly class RecordOwnerFilter
                 ->orderBy('id')
                 ->pluck('id')
                 ->map(static fn (string $id): RecordReference => new RecordReference($type, $id))
+                ->values()
                 ->all())
             ->getOrElse([]);
 

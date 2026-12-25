@@ -51,12 +51,18 @@ final readonly class ChosenOwners
         $hasUnowned = count($ownerIds) < count($this->ownerIds);
         $type = $query->getModel()->getMorphClass();
 
-        $query->where(fn (Builder $found): Builder => $found
-            ->whereIn($column, $ownerIds)
-            ->when($hasUnowned, static fn (Builder $all): Builder => $all->orWhereNull($column))
-            ->when($this->audiences !== [], fn (Builder $all): Builder => $all->orWhereIn(
-                $query->qualifyColumn('id'),
-                RecordShare::query()->ofTypeWithAny($type, $this->audiences)->select('record_id'),
-            )));
+        $query->where(function (Builder $found) use ($query, $column, $ownerIds, $hasUnowned, $type): void {
+            $found->whereIn($column, $ownerIds);
+
+            if ($hasUnowned) {
+                $found->orWhereNull($column);
+            }
+
+            if ($this->audiences !== []) {
+                $shared = RecordShare::query()->ofTypeWithAny($type, $this->audiences)->select('record_id');
+
+                $found->orWhereIn($query->qualifyColumn('id'), $shared);
+            }
+        });
     }
 }

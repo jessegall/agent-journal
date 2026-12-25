@@ -285,7 +285,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     protected function resultReloadSignals(): array
     {
         $query = $this->listQuery();
-        $sharing = $query->ownerColumn()->map(static fn (): string => RecordShareEvent::class);
+        $sharing = $query->ownerColumn()->isDefined() ? [RecordShareEvent::class] : [];
 
         return [...$query->reloadSignals($this->reloadSignals), ...$sharing];
     }
