@@ -22,8 +22,9 @@ return [
 
     // ----------[ Github Api ]----------
 
-    'github_api.no_account' => 'No GitHub account is chosen in this chat. Your user chooses one in the chat: Integrations, then Use here beside the account.',
-    'github_api.held_back' => 'A message from another chat reached this turn, and somebody in that chat may not use this GitHub account. It works again in your next turn, or once your user chooses the account in that chat too.',
+    'github_api.no_account' => 'GitHub is off in this chat. Your user turns it on under Integrations in the chat.',
+    'github_api.limited' => 'This chat uses only the repositories your user chose, and gh works only where all of them are allowed. git works for the chosen ones. For gh your user chooses All under Integrations in the chat.',
+    'github_api.held_back' => 'A message from another chat reached this turn, and somebody in that chat may not use this GitHub account. It works again in your next turn, or once your user turns the account on in that chat too.',
     'github_api.sign_in' => 'GitHub no longer takes the login of :name. Your user connects that account again under Integrations.',
     'github_api.refused' => 'The journal does not pass this on to GitHub: :method :path. An agent works on issues, pull requests, releases and workflows there. Ask your user to do this.',
     'github_api.mutation_refused' => 'The journal does not pass this on to GitHub: :names. An agent works on issues and pull requests there. Ask your user to do this.',

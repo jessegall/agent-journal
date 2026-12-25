@@ -1,0 +1,114 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Jobs;
+
+use App\Engine\Actors\CurrentActor;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Contracts\Job;
+use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Domain\Integrations\Commands\CreateRepositoryRequest\CreateRepositoryRequestCommand;
+use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Data\RequestedRepositoryData;
+use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Enums\ChatAccountAccess;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\ChatAccess;
+use Domain\Integrations\Support\ChatAccountReader;
+use Domain\Integrations\Support\RepositoryPreviewReader;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+
+/**
+ * Asks the users of the chats to allow a repository an agent was refused. Only what their account really reaches is asked
+ * for, so no name an agent made up comes on their screen.
+ */
+final class RequestRefusedRepository implements Job, ShouldQueue
+{
+    use Queueable;
+
+    /**
+     * It goes on the queue at once, as the work that was refused is undone with everything it kept.
+     *
+     * @param  string  $agentId
+     * @param  list<string>  $inboxIds
+     * @param  string  $repository  written owner/name
+     */
+    public function __construct(
+        public readonly string $agentId,
+        public readonly array $inboxIds,
+        public readonly string $repository,
+    ) {
+        $this->beforeCommit();
+    }
+
+    /**
+     * Asks once in each chat that does not open it, for each account that is on there for chosen repositories alone.
+     */
+    public function handle(
+        CommandBus $commands,
+        CurrentActor $current,
+        ChatAccountReader $chatAccounts,
+        ChatAccess $access,
+        RepositoryPreviewReader $previews,
+    ): void {
+        foreach (RepositoryAddress::on(IntegrationManifestData::GIT_HOST, $this->repository) as $address) {
+            foreach ($this->inboxIds as $inboxId) {
+                foreach ($this->closedAccounts($chatAccounts, $inboxId, $address) as $account) {
+                    foreach ($this->rightsOf($account, $access, $previews) as $canWrite) {
+                        $repository = RequestedRepositoryData::waiting($address, $canWrite);
+                        $command = new CreateRepositoryRequestCommand($account->id, $inboxId, $repository);
+
+                        $current->actingAs($this->agentId, static fn (): mixed => $commands->dispatch($command));
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * The accounts of GitHub that are on in the chat for chosen repositories, and not for this one.
+     *
+     * @param  ChatAccountReader  $chatAccounts
+     * @param  string  $inboxId
+     * @param  RepositoryAddress  $address
+     * @return list<IntegrationAccount>
+     */
+    private function closedAccounts(
+        ChatAccountReader $chatAccounts,
+        string $inboxId,
+        RepositoryAddress $address,
+    ): array {
+        return IntegrationAccount::query()
+            ->forProvider(IntegrationManifestData::GITHUB)
+            ->get()
+            ->filter(static fn (IntegrationAccount $account): bool => $account->canClone()
+                && $chatAccounts->accessIn($inboxId, $account)->is(ChatAccountAccess::Chosen)
+                && ! $chatAccounts->opensIn([$inboxId], $account, $address))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Whether the account may write to the repository; none when it does not reach it, or GitHub does not answer.
+     *
+     * @param  IntegrationAccount  $account
+     * @param  ChatAccess  $access
+     * @param  RepositoryPreviewReader  $previews
+     * @return Option<bool>
+     */
+    private function rightsOf(
+        IntegrationAccount $account,
+        ChatAccess $access,
+        RepositoryPreviewReader $previews,
+    ): Option {
+        try {
+            return $previews->rightsOf($access->permitToAsk($account), $this->repository);
+        } catch (DomainRefusal) {
+            return new None();
+        }
+    }
+}

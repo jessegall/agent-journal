@@ -6,17 +6,18 @@ import FactList from "@components/list/FactList.vue";
 import { messageTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
-import ReachMenu from "./ReachMenu.vue";
-import type { IntegrationOverviewData } from "@generated/types/integrations";
+import NewChatsFact from "./NewChatsFact.vue";
+import type { AccountChatsData, IntegrationOverviewData } from "@generated/types/integrations";
 
 /**
- * Whether an integration works, where its requests go, what it signs in with and where it is used.
+ * Whether an integration works, where its requests go, what it signs in with and what it is in new chats.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     overview: IntegrationOverviewData;
+    chats: AccountChatsData | null;
 }>();
 
 // ----------[ Composables ]----------
@@ -56,11 +57,8 @@ const refusal = computed(() => {
                 </Link>
             </template>
         </FactItem>
-        <FactItem :term="translate('integrations.frontend.overview.used_in')">
-            <template v-if="overview.reaches.length > 0">
-                <ReachMenu :used-in="overview.usedIn" :reaches="overview.reaches" />
-            </template>
-            <template v-else>{{ overview.usedIn }}</template>
-        </FactItem>
+        <template v-if="chats">
+            <NewChatsFact :chats="chats" />
+        </template>
     </FactList>
 </template>

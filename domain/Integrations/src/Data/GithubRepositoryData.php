@@ -19,12 +19,14 @@ final class GithubRepositoryData extends JournalData
         public readonly string $fullName,
         public readonly string $line,
         public readonly Icon $icon,
+        public readonly bool $isReadOnly = false,
     ) {}
 
     /**
-     * A repository as GitHub lists it: its full name, whether it is private and when it was updated.
+     * A repository as GitHub lists it: its full name, whether it is private, when it was updated and whether the account
+     * may write to it.
      *
-     * @param  array{full_name: string, private: bool, updated_at: string}  $repository
+     * @param  array{full_name: string, private: bool, updated_at: string, can_push?: bool}  $repository
      * @return self
      */
     public static function fromArray(array $repository): self
@@ -36,7 +38,7 @@ final class GithubRepositoryData extends JournalData
         $line = self::lineOf($repository['private'], $updated);
         $icon = self::iconOf($repository['private']);
 
-        return new self($repository['full_name'], $line, $icon);
+        return new self($repository['full_name'], $line, $icon, ! ($repository['can_push'] ?? true));
     }
 
     /**

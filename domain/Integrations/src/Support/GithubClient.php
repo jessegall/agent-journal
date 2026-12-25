@@ -89,6 +89,23 @@ final readonly class GithubClient
     }
 
     /**
+     * Whether the token may write to the repository; none when GitHub does not show it.
+     *
+     * @param  string  $token
+     * @param  string  $repository
+     * @return Option<bool>
+     */
+    public function rightsOf(#[SensitiveParameter] string $token, string $repository): Option
+    {
+        $github = $this->github();
+        $response = $this->client->get($github, ServiceRequest::record("repos/{$repository}"), $token);
+
+        return Option::when($response->successful(), fn (): bool => (
+            ($this->client->objectOf($github, $response)['permissions']['push'] ?? true) === true
+        ));
+    }
+
+    /**
      * The branch of the repository, its default one when none is given, and the commit at its tip; refused when the token
      * cannot read the repository, it has no commit or the branch is not there.
      *
@@ -177,7 +194,7 @@ final readonly class GithubClient
      * them.
      *
      * @param  string  $token
-     * @return list<array{full_name: string, private: bool, updated_at: string}>
+     * @return list<array{full_name: string, private: bool, updated_at: string, can_push: bool}>
      */
     public function repositoriesOf(#[SensitiveParameter] string $token): array
     {
@@ -192,6 +209,7 @@ final readonly class GithubClient
                 'full_name' => $repository['full_name'],
                 'private' => $repository['private'],
                 'updated_at' => $repository['updated_at'],
+                'can_push' => $repository['permissions']['push'] ?? true,
             ];
         }
 
@@ -336,7 +354,7 @@ final readonly class GithubClient
     /**
      * Refuses a listed repository without a full name, a private flag and the time it was updated.
      *
-     * @phpstan-assert array{full_name: string, private: bool, updated_at: string} $repository
+     * @phpstan-assert array{full_name: string, private: bool, updated_at: string, permissions?: array{push?: bool}} $repository
      *
      * @param  IntegrationManifestData  $github
      * @param  mixed  $repository

@@ -13,8 +13,10 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
-use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
+use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
 use Domain\Integrations\Data\ActionChoiceData;
+use Domain\Integrations\Data\SetChatAccountData;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationProposalTool;
@@ -184,9 +186,7 @@ final class DescribedServiceTest extends EngineTestCase
 
         $this->dispatch(new AcceptIntegrationProposalCommand($change->id, $service));
 
-        $serviceId = $this->serviceOf($this->account)->id;
-
-        $this->dispatch(new AllowAllActionsInChatCommand($serviceId, $this->chatId));
+        $this->dispatch(new SetChatAccountCommand($this->account->id, SetChatAccountData::new($this->chatId, ChatAccountAccess::AtOnce)));
 
         return $change->fresh();
     }

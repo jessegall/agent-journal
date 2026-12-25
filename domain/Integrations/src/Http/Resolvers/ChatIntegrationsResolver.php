@@ -4,30 +4,28 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
-use App\Engine\Actors\Contracts\ActorResolver;
-use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\CurrentActor;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
-use App\Engine\Options\Some;
-use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Integrations\Data\ChatIntegrationData;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Integrations\Data\ChatIntegrationsData;
-use Domain\Integrations\Dto\TurnChats;
-use Domain\Integrations\Enums\ChatIntegrationSwitch;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
-use Domain\Integrations\Http\Cards\IntegrationsCard;
-use Domain\Integrations\Models\DescribedService;
+use Domain\Integrations\Http\Support\ChatAccountRowReader;
+use Domain\Integrations\Http\Support\ChatRepositoryLineReader;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\ChatAccountReader;
+use Domain\Integrations\Models\RepositoryRequest;
 use Override;
 
 /**
- * The integrations of the chat's owner, as the chat's Integrations card lists them.
+ * What the agents of the chat may use, as the chat's Integrations card shows it.
  *
  * @implements PageResolver<ChatIntegrationsData>
  */
@@ -36,133 +34,97 @@ final readonly class ChatIntegrationsResolver implements PageResolver
 {
     public function __construct(
         private ChatRequest $request,
-        private InboxesApi $inboxes,
-        private ActorResolver $actors,
         private CurrentActor $current,
-        private ChatAccountReader $chatAccounts,
+        private AgentsApi $agents,
+        private InboxesApi $inboxes,
+        private ChatAccountRowReader $rows,
+        private ChatRepositoryLineReader $lines,
     ) {}
 
     /**
-     * The owner's accounts, the described ones with their switch; nothing for a chat nobody owns.
+     * The accounts of the viewer, those of others that are on, and the repositories they reach.
      */
     #[Override]
     public function resolve(): ChatIntegrationsData
     {
         $chatId = $this->request->recordId();
-        $owner = $this->inboxes->findOrFailById($chatId)->ownerActorId;
-        $isOwner = $owner->select($this->current->actor()->actorId())->isDefined();
+        $viewer = $this->current->actor();
+        $accounts = $this->rows->accountsIn($chatId, $viewer);
 
-        $accounts = IntegrationAccount::query()
-            ->forOwners([...$owner])
-            ->withDescribedService()
-            ->orderBy('number')
-            ->get()
-            ->reject(static fn (IntegrationAccount $account): bool => $account->isUsedElsewhere($chatId));
+        $github = array_filter($accounts, static fn (IntegrationAccount $account): bool => $account->isOfGithub());
+        $whole = $this->withAccess($github, $chatId, ChatAccountAccess::All);
+        $limited = $this->withAccess($github, $chatId, ChatAccountAccess::Chosen);
 
-        return ChatIntegrationsData::from([
-            'ownerName' => $owner->map(
-                fn (string $ownerId): string => $this->actors->actorOf($ownerId)->name(),
-            )->getOrElse(''),
-            'isOwner' => $isOwner,
-            'items' => $accounts
-                ->map($this->itemOf(?, $chatId, $isOwner))
-                ->values()
-                ->all(),
-            'manageHref' => route('integrations.index'),
-        ]);
+        $lines = $this->lines->linesOfAll($whole, count($github) > 1);
+
+        $listed = $limited === []
+            ? $this->lines->linesOfLenders($chatId, $viewer)
+            : $this->lines->linesOfList($chatId, $viewer);
+
+        $lines = [...$lines, ...$listed];
+
+        return new ChatIntegrationsData(
+            accounts: array_map($this->rows->rowOf(?, $chatId, $viewer), $accounts),
+            hasRepositories: $github !== [] || $lines !== [],
+            repositories: $lines,
+            emptyNote: $this->lines->keptNote($chatId),
+            canAdd: array_any($limited, static fn (IntegrationAccount $account): bool => $account->isOwnedBy($viewer)),
+            isOnComputer: $this->isOnComputer($chatId),
+            manageHref: route('integrations.index'),
+        );
     }
 
     /**
-     * Whether the viewer owns the chat and has to sign in to one of the integrations.
+     * Those of the accounts that have the access in the chat.
+     *
+     * @param  array<int, IntegrationAccount>  $accounts
+     * @param  string  $chatId
+     * @param  ChatAccountAccess  $access
+     * @return list<IntegrationAccount>
      */
-    public function needsSignIn(): bool
+    private function withAccess(array $accounts, string $chatId, ChatAccountAccess $access): array
+    {
+        return array_values(array_filter($accounts, fn (IntegrationAccount $account): bool => $this->rows
+            ->accessOf($account, $chatId)
+            ->is($access)));
+    }
+
+    /**
+     * Whether something here waits for the viewer: a repository to allow in the chat, or an integration of the owner of the
+     * chat to sign in to.
+     */
+    public function needsViewer(): bool
     {
         $viewerId = $this->current->actor()->actorId();
 
-        return $this->request->record()->ownerActorId->select($viewerId)->isDefined()
+        return $this->isAsked($viewerId)
+            || $this->request->record()->ownerActorId->select($viewerId)->isDefined()
             && IntegrationAccount::query()
-                ->where('owner_actor_id', $viewerId)
+                ->forOwners([$viewerId])
                 ->withStatus(IntegrationAccountStatus::Waiting)
                 ->exists();
     }
 
     /**
-     * The account as a row, with how many of its actions read and how many do more.
-     *
-     * @param  IntegrationAccount  $account
-     * @param  string  $chatId
-     * @param  bool  $isOwner
-     * @return ChatIntegrationData
+     * Whether the user is asked to allow a repository in the chat.
      */
-    private function itemOf(IntegrationAccount $account, string $chatId, bool $isOwner): ChatIntegrationData
+    private function isAsked(string $userId): bool
     {
-        $service = Option::fromValue($account->describedService);
-        $actions = $service->map(static fn (DescribedService $found): array => $found->definition->actions)->getOrElse([]);
-
-        $isBuiltIn = $service->isEmpty();
-        $title = $account->service_name;
-
-        if ($isBuiltIn) {
-            $title = $account->title();
-        }
-
-        $chats = new TurnChats([$chatId]);
-
-        $isOn = $service->map(static fn (DescribedService $found): bool => $found->allowsAllIn($chats))
-            ->getOrCall(fn (): bool => $isBuiltIn && $this->chatAccounts->isOnIn([$chatId], $account));
-
-        $reads = count(array_filter($actions, static fn ($action): bool => $action->isRead));
-
-        return ChatIntegrationData::from([
-            'key' => $account->id,
-            'name' => $title,
-            'state' => $account->readiness()->label(),
-            'needsSignIn' => $account->status->isNot(IntegrationAccountStatus::Connected),
-            'isBuiltIn' => $isBuiltIn,
-            'reads' => $reads,
-            'changes' => count($actions) - $reads,
-            'isOn' => $isOn,
-            'href' => route('integrations.show', ['integration' => $account->id]),
-            'switch' => self::switchOf($account, $isBuiltIn)->map(
-                static fn (ChatIntegrationSwitch $switch): PageActionData => self::actionOf(
-                    $switch,
-                    route($switch->routeFrom($isOn), [
-                        'inbox' => $chatId,
-                        'integration' => $account->id,
-                    ]),
-                    $isOwner,
-                ),
-            ),
-        ]);
+        return RepositoryRequest::query()
+            ->forChat($this->request->recordId())
+            ->ofAccountOwner($userId)
+            ->waiting()
+            ->exists();
     }
 
     /**
-     * What the switch of the account does; none for a built-in one the agents of a chat cannot work with.
-     *
-     * @param  IntegrationAccount  $account
-     * @param  bool  $isBuiltIn
-     * @return Option<ChatIntegrationSwitch>
+     * Whether an agent of the chat works in a terminal on the computer of its user.
      */
-    private static function switchOf(IntegrationAccount $account, bool $isBuiltIn): Option
+    private function isOnComputer(string $chatId): bool
     {
-        if (! $isBuiltIn) {
-            return new Some(ChatIntegrationSwitch::AllowAll);
-        }
+        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($chatId), new ActorIds());
 
-        return Option::when($account->canClone(), ChatIntegrationSwitch::UseGithub);
-    }
-
-    /**
-     * The action the switch takes; for anyone but the owner it stays, held back with the reason.
-     */
-    private static function actionOf(ChatIntegrationSwitch $switch, string $href, bool $isOwner): PageActionData
-    {
-        $action = PageActionData::post($switch->label(), $href, [IntegrationsCard::valueName('integrations')]);
-
-        if ($isOwner) {
-            return $action;
-        }
-
-        return $action->withDisabledReason(__('integrations.frontend.chat_panel.owner_only'));
+        return $this->agents->findMany(AgentFilters::forActors($memberIds))
+            ->contains(static fn (AgentContract $agent): bool => ! $agent->worksInAgentContainer);
     }
 }

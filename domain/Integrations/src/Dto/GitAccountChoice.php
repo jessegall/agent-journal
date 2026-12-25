@@ -18,21 +18,27 @@ final class GitAccountChoice extends JournalDto
 {
     /**
      * @param  list<IntegrationAccount>  $accounts
-     * @param  Option<IntegrationAccount>  $ofProject  the account the agent's project was given for the repository
      * @param  Option<IntegrationAccountRefused>  $refusal  why an account close by may not be used
+     * @param  list<string>  $closedInboxIds  the chats that do not open the repository, though an account is on there
+     * @param  Option<IntegrationAccount>  $ofProject  the account the project was connected with, the only one that is tried
      */
     public function __construct(
         public readonly array $accounts,
-        public readonly Option $ofProject = new None(),
         public readonly Option $refusal = new None(),
+        public readonly array $closedInboxIds = [],
+        public readonly Option $ofProject = new None(),
     ) {}
 
     /**
-     * No account, and why.
+     * No account, and why; the chats are those whose users can allow it.
+     *
+     * @param  IntegrationAccountRefused  $refusal
+     * @param  list<string>  $closedInboxIds
+     * @return self
      */
-    public static function refused(IntegrationAccountRefused $refusal): self
+    public static function refused(IntegrationAccountRefused $refusal, array $closedInboxIds = []): self
     {
-        return new self([], refusal: new Some($refusal));
+        return new self([], new Some($refusal), $closedInboxIds);
     }
 
     /**

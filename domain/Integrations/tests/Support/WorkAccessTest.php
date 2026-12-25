@@ -9,9 +9,9 @@ use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
-use Domain\Integrations\Commands\StopUsingChatGithubAccount\StopUsingChatGithubAccountCommand;
+use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
+use Domain\Integrations\Data\SetChatAccountData;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
@@ -63,7 +63,7 @@ final class WorkAccessTest extends EngineTestCase
         $work = $inboxes->createFor($this->user, 'Work', [$this->user, $agent]);
         $shared = $inboxes->createFor($this->user, 'Shared', [$this->user, $this->newActor(), $agent]);
 
-        $this->dispatch(new ChooseChatGithubAccountCommand($this->accountId, $shared->id));
+        $this->dispatch(new SetChatAccountCommand($this->accountId, SetChatAccountData::new($shared->id, ChatAccountAccess::All)));
 
         $run = $this->workInRun($agent, $work->id);
         $this->dispatch(new AddRunSubjectCommand($run->id, InboxSubject::of($shared->id)));
@@ -72,7 +72,7 @@ final class WorkAccessTest extends EngineTestCase
 
         $this->assertSame($this->accountId, $this->permittedAccountOf($import));
 
-        $this->dispatch(new StopUsingChatGithubAccountCommand($this->accountId, $shared->id));
+        $this->dispatch(new SetChatAccountCommand($this->accountId, SetChatAccountData::new($shared->id, ChatAccountAccess::Off)));
 
         $this->assertThrows(fn () => $this->permittedAccountOf($import), IntegrationAccountRefused::class);
     }

@@ -15,18 +15,19 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\IntegrationGitRelayRequest;
 use Domain\Integrations\Http\Requests\IntegrationGitTransferRequest;
 use Domain\Integrations\Http\Requests\RelayGitRequest;
+use Domain\Integrations\Jobs\RequestRefusedRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatAccess;
 use Domain\Integrations\Support\GitAccountReader;
 use Domain\Integrations\Support\GitHttpRelay;
 use Domain\Integrations\Support\IntegrationSecretReader;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Cache\Repository;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Lets Git in an agent's container reach GitHub through the journal: with the GitHub account its project was given for
- * the repository, or with that of someone the agent shares a chat with. The login is added here, so the container never
- * holds it.
+ * Lets Git in an agent's container reach GitHub through the journal, with the accounts its chat opens the repository to.
+ * The login is added here, so the container never holds it.
  */
 final readonly class RelayGitController
 {
@@ -42,6 +43,7 @@ final readonly class RelayGitController
         private ChatAccess $access,
         private CurrentActor $current,
         private Repository $cache,
+        private Dispatcher $jobs,
     ) {}
 
     /**
@@ -60,6 +62,8 @@ final readonly class RelayGitController
         $response = $this->relay->relay($request, $service);
 
         if (self::isRefusal($response)) {
+            $this->askFor($accounts, $request);
+
             return self::refusalOf($accounts, $request, $service);
         }
 
@@ -128,6 +132,22 @@ final readonly class RelayGitController
         }
 
         return new Some($response)->filterNot(self::isRefusal(...));
+    }
+
+    /**
+     * Has the users of the chats that do not open the repository asked to allow it.
+     */
+    private function askFor(GitAccountChoice $accounts, RelayGitRequest $request): void
+    {
+        if ($accounts->closedInboxIds === []) {
+            return;
+        }
+
+        $agentId = $request->caller()->actorId;
+
+        $this->jobs->dispatch(
+            new RequestRefusedRepository($agentId, $accounts->closedInboxIds, $request->repository()),
+        );
     }
 
     /**

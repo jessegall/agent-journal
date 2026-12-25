@@ -28,7 +28,7 @@ final class IntegrationShowPageTest extends EngineTestCase
         $this->get("/integrations/{$account->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('selectedKey', $account->id)
-            ->where('detail.component.path', 'components/reader/RecordReader')
+            ->where('detail.component.path', 'components/reader/AccountReader')
             ->missing('reader.state')
             ->where('reader.fields.0.value', static fn (string $value): bool => str_contains($value, $code))
             ->where('reader.menu.groups.2.items.0.label', __('integrations.form.disconnect')));

@@ -119,6 +119,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forOwners(list<string> $ownerIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> forOwnersOrIds(list<string> $ownerIds, list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> forProvider(string $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
@@ -496,29 +497,60 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Has only the agents of the chat use the account, and nobody in the other chats of its owner.
+     * Has only the agents of the chat use a new account, each change after its user allowed it.
      */
-    public function useOnlyIn(string $inboxId): void
+    public function startIn(string $inboxId): void
     {
         $this->new_chats = ChatAccountAccess::Off;
 
         $this->save();
 
-        ChatAccount::query()->forAccount($this->id)->whereNot('inbox_id', $inboxId)->delete();
-
-        if (ChatAccount::query()->forAccount($this->id)->turnedOn()->doesntExist()) {
-            ChatAccount::create($this, $inboxId, ChatAccountAccess::NeedsApproval);
-        }
+        ChatAccount::create($this, $inboxId, ChatAccountAccess::NeedsApproval);
     }
 
     /**
-     * Has the agents of every chat of its owner use the account, each after its owner allowed it.
+     * Sets what the agents of the chat may do with the account, as its user chose.
      */
-    public function useInNewChats(): void
+    public function setIn(string $inboxId, ChatAccountAccess $access): ChatAccount
     {
-        $this->new_chats = ChatAccountAccess::NeedsApproval;
+        $set = ChatAccount::create($this, $inboxId, $access);
+
+        $this->noteChatChange();
+
+        return $set;
+    }
+
+    /**
+     * Sets what the account is in a chat that starts from now on. In the chats that follow it until now, and that have
+     * nothing of their own, it stays what it is.
+     *
+     * @param  Actor  $actor
+     * @param  ChatAccountAccess  $access
+     * @param  list<string>  $followingIds
+     */
+    public function setInNewChats(Actor $actor, ChatAccountAccess $access, array $followingIds): void
+    {
+        $this->assertUsedBy($actor);
+
+        throw_unless(in_array($access, $this->chatAccesses(), true), IntegrationAccountRefused::unavailable());
+
+        foreach ($followingIds as $inboxId) {
+            ChatAccount::createUnchosen($this, $inboxId);
+        }
+
+        $this->new_chats = $access;
 
         $this->save();
+
+        $this->noteChatChange();
+    }
+
+    /**
+     * Tells who shows the account that what it is in a chat changed.
+     */
+    public function noteChatChange(): void
+    {
+        $this->raise(new IntegrationAccountUpdated($this->id, $this->number, $this->actor_id));
     }
 
     /**
@@ -529,6 +561,12 @@ final class IntegrationAccount extends RootModel implements
         ChatAccount::query()->forAccount($this->id)->setTo(ChatAccountAccess::AtOnce)->update([
             'access' => ChatAccountAccess::NeedsApproval,
         ]);
+
+        if ($this->new_chats->is(ChatAccountAccess::AtOnce)) {
+            $this->new_chats = ChatAccountAccess::NeedsApproval;
+
+            $this->save();
+        }
     }
 
     // ----------[ Relations ]----------
@@ -597,20 +635,14 @@ final class IntegrationAccount extends RootModel implements
     // ----------[ Predicates ]----------
 
     /**
-     * Whether nobody uses the account in a chat of its owner where nothing is set for it.
+     * Whether the account is off in a chat of its owner: by what is set there, or by what it is in new chats.
      */
-    public function isOffInNewChats(): bool
+    public function isOffIn(string $inboxId): bool
     {
-        return $this->new_chats->is(ChatAccountAccess::Off);
-    }
-
-    /**
-     * Whether the account is used in another chat alone, and not in this one.
-     */
-    public function isUsedElsewhere(string $inboxId): bool
-    {
-        return $this->isOffInNewChats()
-            && ChatAccount::query()->forAccount($this->id)->forChat($inboxId)->turnedOn()->doesntExist();
+        return ChatAccount::query()->forAccount($this->id)->forChat($inboxId)->option()
+            ->map(static fn (ChatAccount $set): ChatAccountAccess => $set->access)
+            ->getOrElse($this->new_chats)
+            ->is(ChatAccountAccess::Off);
     }
 
     /**
@@ -653,6 +685,22 @@ final class IntegrationAccount extends RootModel implements
     public function allowsCommandLine(): bool
     {
         return $this->approvedService()->filter(self::hasCommandLine(...))->isDefined();
+    }
+
+    /**
+     * Whether it is an account of GitHub.
+     */
+    public function isOfGithub(): bool
+    {
+        return $this->provider === IntegrationManifestData::GITHUB;
+    }
+
+    /**
+     * Whether agents can work with the account in a chat: one of GitHub, or one of a described service.
+     */
+    public function isForAgents(): bool
+    {
+        return $this->isOfGithub() || $this->describedService !== null;
     }
 
     /**
@@ -895,7 +943,7 @@ final class IntegrationAccount extends RootModel implements
      */
     public function chatAccesses(): array
     {
-        if ($this->provider === IntegrationManifestData::GITHUB) {
+        if ($this->isOfGithub()) {
             return ChatAccountAccess::forRepositories();
         }
 
@@ -1337,6 +1385,21 @@ final class IntegrationAccount extends RootModel implements
     protected function forOwners(Builder $query, array $ownerIds): void
     {
         $query->whereIn('owner_actor_id', $ownerIds);
+    }
+
+    /**
+     * Limits the query to the accounts these actors manage, and those with one of the ids.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ownerIds
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function forOwnersOrIds(Builder $query, array $ownerIds, array $ids): void
+    {
+        $query->where(static fn (Builder $either) => $either
+            ->whereIn('owner_actor_id', $ownerIds)
+            ->orWhereIn('id', $ids));
     }
 
     /**

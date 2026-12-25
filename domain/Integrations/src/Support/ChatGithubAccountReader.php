@@ -11,6 +11,7 @@ use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\TurnChats;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Models\IntegrationAccount;
 
 /**
@@ -25,36 +26,30 @@ final readonly class ChatGithubAccountReader
     ) {}
 
     /**
-     * The account the agent may work with in the chat its run or process began in; none when none is on there, none once
-     * its owner left the chat, and none once a chat that does not allow it reached the turn.
+     * The account `gh` works with: the newest that every chat of the turn opens every repository to; none when there is
+     * none, or its owner left the chat.
      *
      * @param  ContainerCaller  $caller
      * @return Option<IntegrationAccount>
      */
     public function accountOf(ContainerCaller $caller): Option
     {
-        return Option::fromValue($this->accountsIn($this->turns->chatsOfCaller($caller))[0] ?? null);
+        $chats = $this->turns->chatsOfCaller($caller);
+
+        $whole = array_find($this->accountsIn($chats), fn (IntegrationAccount $account): bool => $this->chatAccounts
+            ->leastIn([...$chats->offeringIds, ...$chats->limitingIds], $account)
+            ->is(ChatAccountAccess::All));
+
+        return Option::fromValue($whole);
     }
 
     /**
-     * The account a user chose in the chat the work began in, while every chat of the turn allows it.
-     *
-     * @param  ContainerCaller  $caller
-     * @return Option<IntegrationAccount>
+     * Whether the turn has an account, but only for the repositories on the list of a chat.
      */
-    public function chosenOf(ContainerCaller $caller): Option
+    public function isLimited(ContainerCaller $caller): bool
     {
-        $chats = $this->turns->chatsOfCaller($caller);
-
-        $chosen = array_find(
-            $this->accountsIn($chats),
-            fn (IntegrationAccount $account): bool => array_any(
-                $chats->offeringIds,
-                $this->chatAccounts->isChosenIn(?, $account),
-            ),
-        );
-
-        return Option::fromValue($chosen);
+        return $this->accountOf($caller)->isEmpty()
+            && $this->accountsIn($this->turns->chatsOfCaller($caller)) !== [];
     }
 
     /**

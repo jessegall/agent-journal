@@ -127,11 +127,22 @@ final class IntegrationAccountRefused extends DomainRefusal
     }
 
     /**
-     * Refuses Git an account that is off in the chat, as in one with more than one user where nobody chose it.
+     * Refuses Git an account that is off in the chat, as in one with more than one user where nobody turned it on.
      */
     public static function notChosen(): self
     {
         return new self('integration.not_chosen', __('integrations.account_refused.not_chosen'));
+    }
+
+    /**
+     * Refuses a repository that a project reaches with the account of somebody who did not give it for this chat.
+     */
+    public static function needsAccountOf(string $name, string $repository): self
+    {
+        return new self('integration.needs_account', __('integrations.account_refused.needs_account', [
+            'name' => $name,
+            'repository' => $repository,
+        ]));
     }
 
     /**
@@ -145,11 +156,13 @@ final class IntegrationAccountRefused extends DomainRefusal
     }
 
     /**
-     * Refuses Git an account that another chat whose message reached the turn does not allow.
+     * Refuses Git a repository that another chat whose message reached the turn does not open.
      */
-    public static function heldBack(): self
+    public static function heldBack(string $repository): self
     {
-        return new self('integration.held_back', __('integrations.account_refused.held_back'));
+        return new self('integration.held_back', __('integrations.account_refused.held_back', [
+            'repository' => $repository,
+        ]));
     }
 
     /**
@@ -203,19 +216,19 @@ final class IntegrationAccountRefused extends DomainRefusal
     }
 
     /**
-     * Somebody who does not own the chat chooses the account its agents work with.
+     * Refuses to set an account in a chat its user may not write in.
      */
-    public static function notChatOwner(): self
+    public static function notInChat(): self
     {
-        return new self('integration.not_own_chat', __('integrations.account_refused.not_own_chat'));
+        return new self('integration.not_in_chat', __('integrations.account_refused.not_in_chat'));
     }
 
     /**
-     * Refuses to use an integration in one chat when it never belonged to one.
+     * Refuses a text that is no address of a repository.
      */
-    public static function withoutChat(): self
+    public static function noAddress(): self
     {
-        return new self('integration.without_chat', __('integrations.account_refused.without_chat'));
+        return new self('integration.no_address', __('integrations.account_refused.no_address'), 'repository');
     }
 
     /**

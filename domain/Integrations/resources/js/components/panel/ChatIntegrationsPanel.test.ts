@@ -1,12 +1,19 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { expect, it, vi } from "vitest";
-import type { ChatIntegrationData, ChatIntegrationsData } from "@generated/types/integrations";
+import { beforeEach, expect, it, vi } from "vitest";
+import type {
+    ChatIntegrationData,
+    ChatIntegrationsData,
+    ChatRepositoryLineData,
+    ChatRepositoryPickerData,
+} from "@generated/types/integrations";
 
 const choose = vi.fn();
+const router = vi.hoisted(() => ({ reload: vi.fn(), post: vi.fn() }));
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
+    router,
     usePage: () => ({ props: {}, url: "/chats/1/integrations" }),
 }));
 
@@ -14,85 +21,128 @@ vi.mock("@shared/usePageActions", () => ({ useHostedActions: () => ({ choose }) 
 
 const { default: ChatIntegrationsPanel } = await import("./ChatIntegrationsPanel.vue");
 
-function itemOf(values: Partial<ChatIntegrationData>): ChatIntegrationData {
+beforeEach(() => vi.clearAllMocks());
+
+const actionOf = (label: string) => ({ label }) as never;
+
+function accountOf(values: Partial<ChatIntegrationData>): ChatIntegrationData {
     return {
-        key: "sentry",
-        name: "Sentry",
-        state: "Ready",
-        needsSignIn: false,
-        isBuiltIn: false,
-        reads: 12,
-        changes: 74,
-        isOn: false,
-        href: "/integrations/sentry",
-        switch: { label: "Allow without asking", disabledReason: null } as never,
+        key: "github",
+        icon: "github",
+        name: "GitHub",
+        line: "ada",
+        needsViewer: false,
+        isOff: false,
+        access: "Chosen",
+        choices: ["Off", "Chosen", "All"].map((label) => ({
+            label,
+            action: actionOf(label),
+            isCurrent: label === "Chosen",
+            level: null,
+            line: null,
+        })),
+        action: null,
         ...values,
     };
 }
 
-function draw(values: Partial<ChatIntegrationsData>) {
+function lineOf(name: string): ChatRepositoryLineData {
+    return {
+        key: name,
+        owner: "acme/",
+        name,
+        line: null,
+        note: null,
+        remove: actionOf(`remove ${name}`),
+        undo: actionOf(`undo ${name}`),
+        ask: null,
+    };
+}
+
+function draw(values: Partial<ChatIntegrationsData>, picker?: ChatRepositoryPickerData) {
     const integrations: ChatIntegrationsData = {
-        ownerName: "Redmar",
-        isOwner: true,
-        items: [itemOf({})],
+        accounts: [accountOf({})],
+        hasRepositories: true,
+        repositories: [lineOf("shop"), lineOf("tools")],
+        emptyNote: "",
+        canAdd: true,
+        isOnComputer: false,
         manageHref: "/integrations",
         ...values,
     };
 
-    return mount(ChatIntegrationsPanel, { props: { integrations } });
+    return mount(ChatIntegrationsPanel, { props: { integrations, picker } });
 }
 
-it("lets the owner flip Allow all, and shows what reads and what asks when a row opens", async () => {
-    const shown = draw({});
+it("saves another access with one press, and nothing for the one it has", async () => {
+    const panel = draw({});
 
-    expect(shown.get("[data-chat-integrations-owner]").text()).toContain("Redmar");
-    expect(shown.get("[data-chat-integrations-owner]").text()).toContain("You");
-
-    await shown.get("[data-chat-integration-switch]").trigger("click");
-    expect(choose).toHaveBeenCalledTimes(1);
-
-    await shown.get("[aria-expanded]").trigger("click");
-    expect(shown.get("[data-chat-integration-details]").text()).toContain("Reads 12");
-    expect(shown.get("[data-chat-integration-details]").text()).toContain("Ask owner");
-});
-
-it("holds the switch back for anyone else, with the reason", async () => {
-    choose.mockClear();
-    const held = itemOf({ switch: { label: "Allow without asking", disabledReason: "Owner only" } as never });
-    const shown = draw({ isOwner: false, items: [held] });
-
-    expect(shown.get("[data-chat-integrations-owner]").text()).toContain("Read only");
-    expect(shown.get("[data-chat-integration-switch]").text()).toContain("Owner only");
-    await shown.get("[data-chat-integration-switch]").trigger("click");
+    await panel.find("[data-segment='Chosen']").trigger("click");
     expect(choose).not.toHaveBeenCalled();
-    expect(shown.find("[data-chat-integrations-manage]").exists()).toBe(false);
+
+    await panel.find("[data-segment='All']").trigger("click");
+    expect(choose).toHaveBeenCalledWith(expect.objectContaining({ label: "All" }));
 });
 
-it("lets the owner choose the GitHub account the agents of the chat work with", async () => {
-    choose.mockClear();
-    const github = {
-        isBuiltIn: true,
-        name: "GitHub · octocat",
-        switch: { label: "Use here", disabledReason: null } as never,
+it("keeps a removed repository in its place with Undo", async () => {
+    const panel = draw({});
+
+    await panel.find("[data-chat-repository='shop'] [data-remove-repository]").trigger("click");
+    await panel.setProps({ integrations: { ...panel.props("integrations")!, repositories: [lineOf("tools")] } });
+
+    const rows = panel.findAll("[data-chat-repository]").map((row) => row.attributes("data-chat-repository"));
+    expect(rows).toEqual(["shop", "tools"]);
+
+    await panel.find("[data-undo-remove]").trigger("click");
+    expect(choose).toHaveBeenLastCalledWith(expect.objectContaining({ label: "undo shop" }));
+});
+
+it("shows the account of somebody else in words, with the one action there is", () => {
+    const panel = draw({ accounts: [accountOf({ choices: [], action: actionOf("Turn off") })] });
+
+    expect(panel.find("[data-access-control]").exists()).toBe(false);
+    expect(panel.find("[data-account-action]").text()).toBe("Turn off");
+});
+
+it("reads the repositories once Add opens them, and a tick saves at once", async () => {
+    const picker: ChatRepositoryPickerData = {
+        groups: [
+            {
+                key: "acme",
+                name: "acme",
+                addHref: "/add",
+                options: ["shop", "tools"].map((name) => ({
+                    repository: `acme/${name}`,
+                    label: name,
+                    isWholeOwner: false,
+                    line: "",
+                    note: "",
+                    removeHref: name === "tools" ? "/remove" : null,
+                    isListed: name === "tools",
+                })),
+            },
+        ],
+        isCutOff: false,
+        failure: null,
+        notReached: null,
     };
-    const shown = draw({ items: [itemOf(github)] });
+    const panel = draw({}, picker);
 
-    expect(shown.get("[data-chat-integration-switch]").text()).toContain("Use here");
-    await shown.get("[data-chat-integration-switch]").trigger("click");
-    expect(choose).toHaveBeenCalledTimes(1);
+    expect(router.reload).not.toHaveBeenCalled();
 
-    await shown.get("[aria-expanded]").trigger("click");
-    expect(shown.get("[data-chat-integration-details]").text()).toBe("Issues, pull requests, releasesOff");
-});
+    await panel.find("[data-add-repository]").trigger("click");
+    expect(router.reload).toHaveBeenCalledOnce();
 
-it("shows a built-in service without a switch, and the empty state with the way to connect one", () => {
-    const builtIn = draw({ items: [itemOf({ isBuiltIn: true, switch: null, name: "GitHub" })] });
+    await panel.find("[data-repository-option='acme/shop']").trigger("click");
+    expect(router.post).toHaveBeenLastCalledWith(
+        "/add",
+        { repository: "acme/shop", isWholeOwner: false },
+        expect.anything(),
+    );
 
-    expect(builtIn.text()).toContain("Built-in");
-    expect(builtIn.find("[data-chat-integration-switch]").exists()).toBe(false);
+    await panel.find("[data-repository-option='acme/tools']").trigger("click");
+    expect(router.post).toHaveBeenLastCalledWith("/remove", {}, expect.anything());
 
-    const empty = draw({ items: [] });
-
-    expect(empty.text()).toContain("No integrations");
-    expect(empty.get("[data-chat-integrations-manage]").attributes("href")).toBe("/integrations");
+    await panel.find("input").setValue("tool");
+    expect(panel.findAll("[data-repository-option]")).toHaveLength(1);
 });

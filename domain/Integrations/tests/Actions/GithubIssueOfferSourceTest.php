@@ -14,7 +14,8 @@ use Domain\Integrations\Actions\ActionSender;
 use Domain\Integrations\Actions\GithubIssueOfferSource;
 use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Actions\OfferedActionReader;
-use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
+use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
+use Domain\Integrations\Data\SetChatAccountData;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Exceptions\ActionRefused;
@@ -192,7 +193,7 @@ final class GithubIssueOfferSourceTest extends EngineTestCase
     {
         $account = $this->connectedAccount($this->owner);
 
-        $this->dispatch(new ChooseChatGithubAccountCommand($account->id, $this->chatId));
+        $this->dispatch(new SetChatAccountCommand($account->id, SetChatAccountData::new($this->chatId, ChatAccountAccess::All)));
     }
 
     /**

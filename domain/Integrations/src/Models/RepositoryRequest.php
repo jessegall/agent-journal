@@ -1,0 +1,340 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Models;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserActorType;
+use App\Engine\Data\DataCollection;
+use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
+use App\Engine\Records\Attributes\ReloadSignal;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Integrations\Data\RequestedRepositoryData;
+use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Enums\RepositoryAnswer;
+use Domain\Integrations\Events\RepositoryRequestEvent;
+use Domain\Integrations\Events\RepositoryRequestUpdated;
+use Domain\Integrations\Resources\RepositoryRequestResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+use Override;
+
+/**
+ * What the user of an account is asked for a chat: to allow repositories an agent was refused there, or to let the agents
+ * of somebody else reach some with that account.
+ *
+ * @property string $id
+ * @property string $inbox_id
+ * @property string $account_id
+ * @property string $actor_id
+ * @property bool $is_for_others
+ * @property DataCollection<int, RequestedRepositoryData> $repositories
+ * @property ClearableOption<Carbon> $ended_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read IntegrationAccount $account
+ * @property-read Inbox $inbox
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> forAccount(string $accountId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forChat(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofAccountOwner(string $ownerActorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> waiting()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('repository_requests')]
+#[ReloadSignal(RepositoryRequestEvent::class)]
+final class RepositoryRequest extends RootModel
+{
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['repositories' => '[]'];
+
+    /**
+     * @return array<string, mixed>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'is_for_others' => 'boolean',
+            'repositories' => DataCollection::asCast(RequestedRepositoryData::class),
+            'ended_at' => ClearableOption::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Asks the user of the account for the repository in the chat, together with what still waits there.
+     *
+     * @param  Actor  $actor  who wants to reach it
+     * @param  IntegrationAccount  $account
+     * @param  string  $inboxId
+     * @param  RequestedRepositoryData  $repository
+     * @return self
+     */
+    public static function create(
+        Actor $actor,
+        IntegrationAccount $account,
+        string $inboxId,
+        RequestedRepositoryData $repository,
+    ): self {
+        $isForOthers = ! $account->isOwnedBy($actor) && new UserActorType()->includes($actor);
+
+        $request = self::query()
+            ->forAccount($account->id)
+            ->forChat($inboxId)
+            ->where('is_for_others', $isForOthers)
+            ->waiting()
+            ->option()
+            ->getOrCall(static fn (): self => new self());
+
+        $request->account_id = $account->id;
+        $request->inbox_id = $inboxId;
+        $request->actor_id = $actor->actorId();
+        $request->is_for_others = $isForOthers;
+        $request->repositories = DataCollection::of(RequestedRepositoryData::class, [
+            ...$request->repositories,
+            $repository,
+        ]);
+
+        $request->saveChange();
+
+        return $request;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Gives the answer to the repository at the address, or to each that waits when there is none, and gives those back.
+     *
+     * @param  RepositoryAnswer  $answer
+     * @param  Option<RepositoryAddress>  $only
+     * @return list<RepositoryAddress>
+     */
+    public function answer(RepositoryAnswer $answer, Option $only): array
+    {
+        $addresses = [];
+        $repositories = [];
+
+        foreach ($this->repositories as $repository) {
+            $isMeant = $repository->isWaiting() && $only->map($repository->isAt(...))->getOrElse(true);
+
+            if ($isMeant) {
+                $addresses[] = $repository->address();
+            }
+
+            $repositories[] = $isMeant ? $repository->answered($answer) : $repository;
+        }
+
+        $this->repositories = DataCollection::of(RequestedRepositoryData::class, $repositories);
+
+        if ($this->waitingRepositories() === []) {
+            $this->ended_at = now();
+        }
+
+        $this->saveChange();
+
+        return $addresses;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The inbox of the chat.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
+    }
+
+    /**
+     * The account the repositories are reached with.
+     *
+     * @return BelongsTo<IntegrationAccount, $this>
+     */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(IntegrationAccount::class, 'account_id');
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether a repository in it still waits for an answer.
+     */
+    public function isWaiting(): bool
+    {
+        return $this->ended_at->isEmpty();
+    }
+
+    /**
+     * Whether the repository at the address is in it.
+     */
+    public function includes(RepositoryAddress $address): bool
+    {
+        return array_any(
+            iterator_to_array($this->repositories),
+            static fn (RequestedRepositoryData $repository): bool => $repository->isAt($address),
+        );
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * The repositories that wait for an answer.
+     *
+     * @return list<RequestedRepositoryData>
+     */
+    public function waitingRepositories(): array
+    {
+        return array_values(array_filter(
+            iterator_to_array($this->repositories),
+            static fn (RequestedRepositoryData $repository): bool => $repository->isWaiting(),
+        ));
+    }
+
+    /**
+     * What was said to the repository at the address; that it waits when it is not in it.
+     */
+    public function answerTo(RepositoryAddress $address): RepositoryAnswer
+    {
+        $found = array_find(
+            iterator_to_array($this->repositories),
+            static fn (RequestedRepositoryData $repository): bool => $repository->isAt($address),
+        );
+
+        return $found->answer ?? RepositoryAnswer::Waiting;
+    }
+
+    /**
+     * The repositories with the answer.
+     *
+     * @param  RepositoryAnswer  $answer
+     * @return list<RequestedRepositoryData>
+     */
+    public function repositoriesWith(RepositoryAnswer $answer): array
+    {
+        return array_values(array_filter(
+            iterator_to_array($this->repositories),
+            static fn (RequestedRepositoryData $repository): bool => $repository->answer->is($answer),
+        ));
+    }
+
+    /**
+     * What was allowed and what was not, a line for each that there is, in the words of the user who answered.
+     */
+    public function answerText(): string
+    {
+        $allowed = [
+            ...$this->repositoriesWith(RepositoryAnswer::ThisChat),
+            ...$this->repositoriesWith(RepositoryAnswer::EveryChat),
+        ];
+
+        return implode("\n", [
+            ...self::answerLineOf('allowed', $allowed),
+            ...self::answerLineOf('denied', $this->repositoriesWith(RepositoryAnswer::Denied)),
+        ]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): RepositoryRequestResource
+    {
+        return RepositoryRequestResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The line that names the repositories with one answer; none without any.
+     *
+     * @param  string  $answer
+     * @param  list<RequestedRepositoryData>  $repositories
+     * @return list<string>
+     */
+    private static function answerLineOf(string $answer, array $repositories): array
+    {
+        if ($repositories === []) {
+            return [];
+        }
+
+        $names = implode(', ', array_column($repositories, 'repository'));
+
+        return [__("integrations.repository_request.{$answer}", ['repositories' => $names])];
+    }
+
+    /**
+     * Saves the request and says that it changed.
+     */
+    private function saveChange(): void
+    {
+        $this->save();
+
+        $this->raise(new RepositoryRequestUpdated($this->id, $this->inbox_id));
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps what is asked for the chat.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $inboxId
+     */
+    #[Scope]
+    protected function forChat(Builder $query, string $inboxId): void
+    {
+        $query->where('inbox_id', $inboxId);
+    }
+
+    /**
+     * Keeps what is asked of the account.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $accountId
+     */
+    #[Scope]
+    protected function forAccount(Builder $query, string $accountId): void
+    {
+        $query->where('account_id', $accountId);
+    }
+
+    /**
+     * Keeps what is asked of the accounts of the user.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $ownerActorId
+     */
+    #[Scope]
+    protected function ofAccountOwner(Builder $query, string $ownerActorId): void
+    {
+        $query->whereHas('account', static fn (Builder $accounts) => $accounts->forOwners([$ownerActorId]));
+    }
+
+    /**
+     * Keeps what still waits for an answer.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function waiting(Builder $query): void
+    {
+        $query->whereNull('ended_at');
+    }
+}

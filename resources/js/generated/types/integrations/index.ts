@@ -1,5 +1,31 @@
-import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, SavedKeyLinkData, ReaderChoiceData, ReaderLineData, SignInFieldData } from '../core';
+import { ReaderChoiceData, PageActionData, PageComponentData, StepProgressData, DialogChoiceData, Icon, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, SavedKeyLinkData, ReaderLineData, SignInFieldData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
+export type AccountChatLineData = {
+readonly key: string,
+readonly name: string,
+readonly line: string,
+readonly access: string,
+readonly href: string | null,
+};
+export type AccountChatsData = {
+readonly newChats: string,
+readonly choices: ReaderChoiceData[],
+readonly lines: AccountChatLineData[],
+readonly count: number,
+readonly requests: AccountRequestLineData[],
+readonly grants: AccountGrantLineData[],
+};
+export type AccountGrantLineData = {
+readonly key: string,
+readonly name: string,
+readonly line: string,
+readonly stop: PageActionData,
+};
+export type AccountRequestLineData = {
+readonly key: string,
+readonly line: string,
+readonly repository: RequestedRepositoryLineData,
+};
 export type AccountTokenDialog = {
 tokenForm: IntegrationTokenFormData,
 dialogTitle: string,
@@ -44,12 +70,21 @@ readonly accountId: string,
 readonly version: number,
 readonly key: string,
 };
+export type AddChatRepositoryData = {
+readonly inboxId: string,
+readonly repository: string,
+readonly isWholeOwner: boolean,
+};
 export type AddIntegrationDialog = {
 choice: DialogChoiceData,
 dialogTitle: string,
 step: PageComponentData,
 shownStep: StepProgressData | null,
 closeValues: Record<string, string>,
+};
+export type AnswerRepositoryRequestData = {
+readonly answer: RepositoryAnswer,
+readonly repository: string,
 };
 export type BodyFormat = 'none' | 'json' | 'form';
 export type BranchPickerData = {
@@ -102,34 +137,72 @@ readonly text: string,
 readonly change: LineChange,
 readonly name: string | null,
 };
-export type ChatGithubAccountResource = {
+export type ChatAccountAccess = 'off' | 'chosen' | 'all' | 'needs_approval' | 'at_once';
+export type ChatAccountResource = {
 readonly id: string,
 readonly inboxId: string,
 readonly accountId: string,
+readonly access: ChatAccountAccess,
+readonly isChosen: boolean,
 readonly createdAt: string,
 readonly updatedAt: string,
-readonly account: IntegrationAccountResource | null,
 };
 export type ChatIntegrationData = {
 readonly key: string,
+readonly icon: Icon,
 readonly name: string,
-readonly state: string,
-readonly needsSignIn: boolean,
-readonly isBuiltIn: boolean,
-readonly reads: number,
-readonly changes: number,
-readonly isOn: boolean,
-readonly href: string,
-readonly switch: PageActionData | null,
+readonly line: string,
+readonly needsViewer: boolean,
+readonly isOff: boolean,
+readonly access: string,
+readonly choices: ReaderChoiceData[],
+readonly action: PageActionData | null,
 };
 export type ChatIntegrationsData = {
-readonly ownerName: string,
-readonly isOwner: boolean,
-readonly items: ChatIntegrationData[],
+readonly accounts: ChatIntegrationData[],
+readonly hasRepositories: boolean,
+readonly repositories: ChatRepositoryLineData[],
+readonly emptyNote: string,
+readonly canAdd: boolean,
+readonly isOnComputer: boolean,
 readonly manageHref: string,
 };
-export type ChooseIntegrationReachData = {
-readonly reach: IntegrationReach,
+export type ChatProjectResource = {
+readonly id: string,
+readonly inboxId: string,
+readonly projectId: string,
+readonly actorId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
+export type ChatRepositoryLineData = {
+readonly key: string,
+readonly owner: string,
+readonly name: string,
+readonly line: string | null,
+readonly note: string | null,
+readonly remove: PageActionData | null,
+readonly undo: PageActionData | null,
+readonly ask: PageActionData | null,
+};
+export type ChatRepositoryPickerData = {
+readonly groups: RepositoryGroupData[],
+readonly isCutOff: boolean,
+readonly failure: string | null,
+readonly notReached: string | null,
+};
+export type ChatRepositoryResource = {
+readonly id: string,
+readonly inboxId: string,
+readonly host: string,
+readonly owner: string,
+readonly name: string | null,
+readonly projectId: string | null,
+readonly actorId: string,
+readonly removedAt: undefined | null,
+readonly removedByActorId: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
 };
 export type CloneAttempt = {
 readonly containerName: string,
@@ -211,8 +284,9 @@ readonly isSignInRefused: boolean,
 };
 export type GitAccountChoice = {
 readonly accounts: undefined[],
-readonly ofProject: undefined | null,
 readonly refusal: undefined | null,
+readonly closedInboxIds: string[],
+readonly ofProject: undefined | null,
 };
 export type GitService = 'git-upload-pack' | 'git-receive-pack';
 export type GithubAccountsDialog = {
@@ -316,6 +390,7 @@ export type GithubRepositoryData = {
 readonly fullName: string,
 readonly line: string,
 readonly icon: Icon,
+readonly isReadOnly: boolean,
 };
 export type GithubRepositoryPreviewDialog = {
 preview: RepositoryPreviewData,
@@ -482,8 +557,9 @@ readonly updatedAt: string,
 readonly connectionHash: string | null,
 readonly readsHash: string | null,
 readonly name: string | null,
-readonly keyToken: string | null,
 readonly signInRefusedAt: string | null,
+readonly keyToken: string | null,
+readonly newChats: ChatAccountAccess,
 readonly connectCommand: string | null,
 readonly recipientName: string,
 readonly serviceName: string,
@@ -694,8 +770,6 @@ readonly refusedAt: string | null,
 readonly address: string,
 readonly signIn: string,
 readonly signInKey: SavedKeyLinkData | null,
-readonly usedIn: string,
-readonly reaches: ReaderChoiceData[],
 readonly actions: IntegrationActionLineData[],
 readonly versions: IntegrationVersionLineData[],
 readonly versionCount: number,
@@ -814,6 +888,7 @@ export type IntegrationSection = 'built-in' | 'added';
 export type IntegrationShowPage = {
 reader: RecordReaderData,
 overview: IntegrationOverviewData | null,
+chats: AccountChatsData | null,
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
@@ -873,6 +948,7 @@ readonly root: DescribedServiceResource | null,
 };
 export type IntegrationsCard = {
 integrations: ChatIntegrationsData,
+picker?: ChatRepositoryPickerData,
 panel: ChatPanelData,
 };
 export type IntegrationsIndexPage = {
@@ -1076,10 +1152,37 @@ export type ReplacedTextData = {
 readonly text: string,
 readonly previous: string | null,
 };
+export type RepositoryAddress = {
+readonly host: string,
+readonly owner: string,
+readonly name: string,
+};
+export type RepositoryAnswer = 'waiting' | 'this_chat' | 'every_chat' | 'denied';
 export type RepositoryBranchData = {
 line: string,
 readonly name: string,
 readonly commit: string,
+};
+export type RepositoryDecisionData = {
+readonly repositories: RequestedRepositoryLineData[],
+readonly consequence: string,
+readonly answersForAll: PageActionData[],
+};
+export type RepositoryGrantResource = {
+readonly id: string,
+readonly accountId: string,
+readonly inboxId: string | null,
+readonly host: string,
+readonly owner: string,
+readonly name: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
+export type RepositoryGroupData = {
+readonly key: string,
+readonly name: string,
+readonly addHref: string,
+readonly options: RepositoryOptionData[],
 };
 export type RepositoryImportResource = {
 readonly id: string,
@@ -1100,6 +1203,15 @@ readonly note: string | null,
 readonly account: IntegrationAccountResource | null,
 };
 export type RepositoryImportStatus = 'waiting' | 'cloned' | 'failed';
+export type RepositoryOptionData = {
+readonly repository: string,
+readonly label: string,
+readonly isWholeOwner: boolean,
+readonly line: string,
+readonly note: string,
+readonly removeHref: string | null,
+readonly isListed: boolean,
+};
 export type RepositoryPickerData = {
 searchLabel: string,
 loadingText: string,
@@ -1128,7 +1240,46 @@ readonly updatedAt: string,
 readonly account: IntegrationAccountResource | null,
 };
 export type RepositoryPublicationStatus = 'creating' | 'pushing' | 'published' | 'failed';
+export type RepositoryRequestCardData = {
+readonly decision: RepositoryDecisionData,
+readonly label: string,
+readonly title: string,
+readonly icon: Icon,
+readonly badge: ReaderStateData,
+readonly status: RecordCardStatus,
+readonly href: string,
+readonly body?: PageComponentData,
+readonly contextMenu: MenuReferenceData | null,
+readonly value?: RecordCardValueData,
+readonly iconStatus: IconStatus | null,
+readonly action: PageActionData | null,
+readonly standsInChat?: boolean,
+readonly isActionForWriters: boolean,
+readonly author?: PageLinkData,
+};
+export type RepositoryRequestResource = {
+readonly id: string,
+readonly inboxId: string,
+readonly accountId: string,
+readonly actorId: string,
+readonly isForOthers: boolean,
+readonly repositories: RequestedRepositoryData[],
+readonly endedAt: undefined | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
 export type RepositoryVisibility = 'private' | 'public';
+export type RequestedRepositoryData = {
+readonly host: string,
+readonly repository: string,
+readonly canWrite: boolean,
+readonly answer: RepositoryAnswer,
+};
+export type RequestedRepositoryLineData = {
+readonly repository: string,
+readonly line: string,
+readonly answers: PageActionData[],
+};
 export type RestoreIntegrationDefinitionData = {
 readonly version: number,
 };
@@ -1259,6 +1410,13 @@ dialogTitle: string,
 step: PageComponentData,
 shownStep: StepProgressData | null,
 closeValues: Record<string, string>,
+};
+export type SetChatAccountData = {
+readonly inboxId: string,
+readonly access: ChatAccountAccess,
+};
+export type SetNewChatAccessData = {
+readonly access: ChatAccountAccess,
 };
 export type SetupGithubData = {
 readonly accountId: string,

@@ -26,6 +26,8 @@ final class ChatRepositoryResource extends JournalResource
      * @param  Option<string>  $name
      * @param  Option<string>  $projectId
      * @param  string  $actorId
+     * @param  Option<Carbon>  $removedAt
+     * @param  Option<string>  $removedByActorId
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      */
@@ -37,6 +39,8 @@ final class ChatRepositoryResource extends JournalResource
         public readonly Option $name,
         public readonly Option $projectId,
         public readonly string $actorId,
+        public readonly Option $removedAt,
+        public readonly Option $removedByActorId,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
     ) {}

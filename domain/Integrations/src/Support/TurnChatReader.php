@@ -54,7 +54,7 @@ final readonly class TurnChatReader
     /**
      * The chats of users behind the subjects, the first of which offers its accounts while each other one limits them.
      * Agents that work for no chat a user is in, such as a subagent whose message named none, count for the chat their
-     * work began in.
+     * work began in. One that was taken out of the chat its turn began in gets nothing of it any more.
      *
      * @param  string  $actorId
      * @param  list<string>  $subjects
@@ -71,9 +71,17 @@ final readonly class TurnChatReader
         if ($workingIds === []) {
             $began = Option::fromValue($subjects[0] ?? null)->flatMap(InboxSubject::inboxIdOf(...));
             $workingIds = iterator_to_array($this->chats->shownFor($actorId, $began), preserve_keys: false);
+
+            return $this->chatsBehind($workingIds);
         }
 
-        return $this->chatsBehind($workingIds);
+        $chats = $this->chatsBehind($workingIds);
+
+        if ($this->origins->includesActor($workingIds[0], $actorId)) {
+            return $chats;
+        }
+
+        return new TurnChats([], [...$chats->offeringIds, ...$chats->limitingIds]);
     }
 
     /**

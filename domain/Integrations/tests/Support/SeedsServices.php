@@ -188,8 +188,8 @@ trait SeedsServices
     {
         $account->refresh();
 
-        $this->assertFalse($account->isUsedElsewhere($chatId));
-        $this->assertTrue($account->isUsedElsewhere('another chat'));
+        $this->assertFalse($account->isOffIn($chatId));
+        $this->assertTrue($account->isOffIn('another chat'));
     }
 
     /**

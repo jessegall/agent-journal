@@ -1,30 +1,26 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import { ref } from "vue";
-import BaseButton from "@components/button/BaseButton.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
-import SwitchMark from "@components/form/SwitchMark.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
-import { translate, type TextKey } from "@shared/translate";
-import { useHostedActions } from "@shared/usePageActions";
-import type { ChatIntegrationData, ChatIntegrationsData } from "@generated/types/integrations";
-
-type PanelText = TextKey extends infer Key
-    ? Key extends `integrations.frontend.chat_panel.${infer Name}`
-        ? Name
-        : never
-    : never;
+import { translate } from "@shared/translate";
+import type { ChatIntegrationsData, ChatRepositoryPickerData } from "@generated/types/integrations";
+import ChatAccountRow from "./ChatAccountRow.vue";
+import ChatRepositories from "./ChatRepositories.vue";
+import ChatRepositoryPicker from "./ChatRepositoryPicker.vue";
+import NotLimitedDialog from "./NotLimitedDialog.vue";
 
 /**
- * The integrations of the chat's owner, which its agents may use: the owner flips "Allow all" on one to let the agents
- * do everything with it without asking, or "Use here" on the GitHub account they work with; anyone else sees the same
- * list read only.
+ * What the agents of a chat may use: each account with its control, and below them the one list of repositories the chat
+ * has. Add opens the repositories to pick from in the place of the card.
  */
 
 // ----------[ Setup ]----------
 
 defineProps<{
     integrations?: ChatIntegrationsData;
+    picker?: ChatRepositoryPickerData;
 }>();
 
 defineOptions({
@@ -33,146 +29,92 @@ defineOptions({
 
 // ----------[ State ]----------
 
-const opened = ref<string | null>(null);
-
-// ----------[ Composables ]----------
-
-const { choose } = useHostedActions();
-
-// ----------[ Methods ]----------
-
-function flip(item: ChatIntegrationData): void {
-    if (item.switch === null || item.switch.disabledReason !== null) return;
-
-    choose(item.switch);
-}
-
-function toggle(item: ChatIntegrationData): void {
-    opened.value = opened.value === item.key ? null : item.key;
-}
-
-function t(key: PanelText, replace: Record<string, string | number> = {}): string {
-    return translate(`integrations.frontend.chat_panel.${key}`, replace);
-}
+const isPicking = ref(false);
+const showsNotLimited = ref(false);
 </script>
 
 <template>
-    <template v-if="integrations">
-        <template v-if="integrations.ownerName !== ''">
-            <div class="flex min-h-9 items-center gap-2 px-4 text-small text-text-3" data-chat-integrations-owner>
-                <span class="min-w-0 flex-1 truncate">
-                    {{ t("owner") }} ·
-                    <span class="font-medium text-text">{{ integrations.ownerName }}</span>
-                </span>
-                <span class="flex-none rounded-full bg-bg-2 px-2 py-0.5 text-meta">
-                    {{ integrations.isOwner ? t("you") : t("read_only") }}
-                </span>
-            </div>
-        </template>
-        <template v-if="integrations.items.length === 0">
-            <EmptyState density="panel" icon="connections" :title="t('empty.title')" :text="t('empty.text')" />
-            <div class="flex justify-center pb-4">
-                <Link
-                    :href="integrations.manageHref"
-                    class="text-small text-brand-text hover:underline"
-                    data-chat-integrations-manage
-                >
-                    {{ t("empty.action") }}
-                </Link>
-            </div>
-        </template>
-        <template v-else>
-            <ul data-chat-integrations>
-                <template v-for="item in integrations.items" :key="item.key">
-                    <li :data-chat-integration="item.key">
-                        <div class="flex min-h-12 items-center gap-3 px-4 hover:bg-hover pointer-coarse:min-h-14">
-                            <BaseButton
-                                class="flex min-w-0 flex-1 items-center gap-3 text-left outline-none focus-visible:outline-2 focus-visible:outline-focus"
-                                :aria-expanded="opened === item.key"
-                                @click="toggle(item)"
-                            >
-                                <span
-                                    class="grid size-8 flex-none place-items-center rounded-control bg-bg-2 text-text-2"
-                                >
-                                    <Icon name="connections" />
-                                </span>
-                                <span class="min-w-0 flex-1">
-                                    <span class="flex min-w-0 items-center gap-1.5">
-                                        <span class="truncate text-field font-medium text-text">{{ item.name }}</span>
-                                        <template v-if="item.isBuiltIn">
-                                            <span class="flex-none rounded-full bg-bg-2 px-1.5 text-meta text-text-3">
-                                                {{ t("built_in") }}
-                                            </span>
-                                        </template>
-                                    </span>
-                                    <span
-                                        class="block truncate text-meta"
-                                        :class="item.needsSignIn ? 'text-tone-warn' : 'text-text-3'"
-                                        data-chat-integration-state
-                                    >
-                                        {{ item.state }}
-                                    </span>
-                                </span>
-                            </BaseButton>
-                            <template v-if="item.switch">
-                                <BaseButton
-                                    class="flex flex-none items-center gap-2 rounded-control px-1 py-2 text-meta text-text-3 outline-none focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-60 pointer-coarse:min-h-11"
-                                    role="switch"
-                                    :aria-checked="item.isOn"
-                                    :aria-label="item.switch.label"
-                                    :disabled="item.switch.disabledReason !== null"
-                                    :title="item.switch.disabledReason ?? undefined"
-                                    data-chat-integration-switch
-                                    @click="flip(item)"
-                                >
-                                    <template v-if="item.switch.disabledReason">
-                                        <span>{{ item.switch.disabledReason }}</span>
-                                    </template>
-                                    <template v-else>
-                                        <span>{{ item.switch.label }}</span>
-                                    </template>
-                                    <SwitchMark :checked="item.isOn" />
-                                </BaseButton>
-                            </template>
-                        </div>
-                        <template v-if="opened === item.key">
-                            <dl
-                                class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 px-4 pb-3 pl-15 text-small"
-                                data-chat-integration-details
-                            >
-                                <template v-if="item.isBuiltIn">
-                                    <dt class="text-text-3">{{ t("github_work") }}</dt>
-                                    <dd class="text-text-2">{{ item.isOn ? t("allowed") : t("off") }}</dd>
-                                </template>
-                                <template v-else>
-                                    <dt class="text-text-3">{{ t("reads", { count: item.reads }) }}</dt>
-                                    <dd class="text-text-2">{{ t("at_once") }}</dd>
-                                    <dt class="text-text-3">{{ t("changes", { count: item.changes }) }}</dt>
-                                    <dd class="text-text-2">{{ item.isOn ? t("allowed") : t("ask_owner") }}</dd>
-                                </template>
-                            </dl>
-                            <template v-if="item.needsSignIn && integrations.isOwner">
-                                <div class="px-4 pb-3 pl-15">
-                                    <Link :href="item.href" class="text-small text-brand-text hover:underline">
-                                        {{ t("sign_in") }}
-                                    </Link>
-                                </div>
-                            </template>
-                        </template>
-                    </li>
-                </template>
-            </ul>
-            <template v-if="integrations.isOwner">
-                <div class="px-4 py-3">
-                    <Link
-                        :href="integrations.manageHref"
-                        class="text-small text-brand-text hover:underline"
-                        data-chat-integrations-manage
-                    >
-                        {{ t("manage") }}
+    <template v-if="integrations && isPicking">
+        <ChatRepositoryPicker
+            :picker="picker"
+            :count="integrations.repositories.length"
+            :manage-href="integrations.manageHref"
+            @close="isPicking = false"
+        />
+    </template>
+    <template v-else-if="integrations">
+        <div class="flex min-h-full flex-col @container" data-chat-integrations>
+            <template v-if="integrations.accounts.length === 0">
+                <EmptyState
+                    density="panel"
+                    icon="connections"
+                    :title="translate('integrations.frontend.chat_panel.empty.title')"
+                    :text="translate('integrations.frontend.chat_panel.empty.text')"
+                />
+                <div class="flex justify-center pb-4">
+                    <Link :href="integrations.manageHref" class="text-small text-brand-text hover:underline">
+                        {{ translate("integrations.frontend.chat_panel.empty.action") }}
                     </Link>
                 </div>
             </template>
-        </template>
+            <template v-else>
+                <div class="flex flex-1 flex-col gap-4 p-4">
+                    <ul class="m-0 list-none divide-y divide-line rounded-card border border-border p-0">
+                        <template v-if="integrations.isOnComputer">
+                            <li class="flex items-center gap-3 px-3 py-2.5" data-own-computer>
+                                <span
+                                    class="grid size-8 flex-none place-items-center rounded-control bg-bg-2 text-text-2"
+                                >
+                                    <Icon name="laptop" />
+                                </span>
+                                <span class="min-w-0 flex-1">
+                                    <span class="block truncate text-field font-medium text-text">
+                                        {{ translate("integrations.frontend.chat_panel.own_computer") }}
+                                    </span>
+                                    <span class="block truncate text-small text-text-3">
+                                        {{ translate("integrations.frontend.chat_panel.own_computer_line") }}
+                                    </span>
+                                </span>
+                                <span class="flex-none text-small text-text-2">
+                                    {{ translate("integrations.frontend.chat_panel.no_limit") }}
+                                </span>
+                            </li>
+                        </template>
+                        <template v-for="account in integrations.accounts" :key="account.key">
+                            <ChatAccountRow :account="account" />
+                        </template>
+                    </ul>
+                    <template v-if="integrations.hasRepositories">
+                        <ChatRepositories
+                            :repositories="integrations.repositories"
+                            :empty-note="integrations.emptyNote"
+                            :can-add="integrations.canAdd"
+                            @add="isPicking = true"
+                        />
+                    </template>
+                    <Link
+                        :href="integrations.manageHref"
+                        class="self-start text-small text-brand-text hover:underline"
+                        data-chat-integrations-manage
+                    >
+                        {{ translate("integrations.frontend.chat_panel.manage") }}
+                    </Link>
+                </div>
+                <template v-if="integrations.hasRepositories">
+                    <footer class="flex items-center gap-2 border-t border-line px-4 py-2.5 text-small text-text-3">
+                        <span class="min-w-0 flex-1 truncate">
+                            <b class="font-medium text-text">
+                                {{ translate("integrations.frontend.chat_panel.not_limited.title") }}
+                            </b>
+                            · {{ translate("integrations.frontend.chat_panel.not_limited.line") }}
+                        </span>
+                        <SecondaryButton size="small" data-not-limited @click="showsNotLimited = true">
+                            {{ translate("integrations.frontend.chat_panel.more") }}
+                        </SecondaryButton>
+                    </footer>
+                </template>
+            </template>
+        </div>
+        <NotLimitedDialog :open="showsNotLimited" @close="showsNotLimited = false" />
     </template>
 </template>

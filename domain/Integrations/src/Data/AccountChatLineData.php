@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Data;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A chat that uses an account, on the page of that account.
+ */
+#[TypeScript]
+final class AccountChatLineData extends JournalData
+{
+    /**
+     * @param  string  $key
+     * @param  string  $name
+     * @param  string  $line  the repositories it reaches; empty when that says nothing
+     * @param  string  $access  what its agents may do with the account
+     * @param  Option<string>  $href  opens the chat; none for a line that stands for several
+     */
+    public function __construct(
+        public readonly string $key,
+        public readonly string $name,
+        public readonly string $line,
+        public readonly string $access,
+        public readonly Option $href,
+    ) {}
+}

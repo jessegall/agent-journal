@@ -40,6 +40,18 @@ final readonly class RepositoryPreviewReader
     }
 
     /**
+     * Whether the account of the permit may write to the repository; none when GitHub does not show it to that account.
+     *
+     * @param  KeyPermit  $permit
+     * @param  string  $repository
+     * @return Option<bool>
+     */
+    public function rightsOf(KeyPermit $permit, string $repository): Option
+    {
+        return $this->github->rightsOf($this->credentials->open($permit, $this->github->host()), $repository);
+    }
+
+    /**
      * Every branch of the repository with the commit at its tip, as GitHub gives them to the account of the permit.
      *
      * @param  KeyPermit  $permit

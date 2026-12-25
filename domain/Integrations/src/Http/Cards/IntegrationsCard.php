@@ -15,19 +15,23 @@ use Domain\Chat\Attributes\EmptyNotice;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Layouts\ChatCard;
 use Domain\Integrations\Data\ChatIntegrationsData;
+use Domain\Integrations\Data\ChatRepositoryPickerData;
+use Domain\Integrations\Events\ChatRepositoryEvent;
 use Domain\Integrations\Events\IntegrationAccountEvent;
+use Domain\Integrations\Events\RepositoryRequestEvent;
 use Domain\Integrations\Http\Requests\ChatIntegrationsRequest;
 use Domain\Integrations\Http\Resolvers\ChatIntegrationsResolver;
+use Domain\Integrations\Http\Resolvers\ChatRepositoryPickerResolver;
 use Inertia\LiveProp;
+use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The integrations of a chat's owner, which its agents may use, and for the owner a switch on each to let them do
- * everything without asking. Its button has no number, as how many there are asks nothing of anyone; it is marked while
- * the owner has to sign in to one.
+ * What the agents of a chat may use: the accounts with a control for each, and the repositories they reach. Its button has
+ * no number, as how many there are asks nothing of anyone; it is marked while the viewer has to do something there.
  */
 #[TypeScript]
 #[RequiresOptionalDomain(ChatDomain::class)]
@@ -48,10 +52,19 @@ final class IntegrationsCard extends ChatCard
     public ChatIntegrationsResolver $ownIntegrations;
 
     /**
-     * The owner's integrations, and whether the viewer may change what the agents may do with them.
+     * The accounts with what the agents may do with each, and the repositories they reach.
      */
-    #[DataResolver(ChatIntegrationsResolver::class, reloadSignals: [IntegrationAccountEvent::class])]
+    #[DataResolver(
+        ChatIntegrationsResolver::class,
+        reloadSignals: [IntegrationAccountEvent::class, ChatRepositoryEvent::class, RepositoryRequestEvent::class],
+    )]
     public LiveProp|ChatIntegrationsData $integrations;
+
+    /**
+     * The repositories to put on the list, read once a user asks for them.
+     */
+    #[DataResolver(ChatRepositoryPickerResolver::class)]
+    public OptionalProp|ChatRepositoryPickerData $picker;
 
     /**
      * {@inheritDoc}
@@ -59,7 +72,7 @@ final class IntegrationsCard extends ChatCard
     #[Override]
     public function badge(): ChildCardBadgeData
     {
-        return ChildCardBadgeData::from(['needsViewer' => $this->ownIntegrations->needsSignIn()]);
+        return ChildCardBadgeData::from(['needsViewer' => $this->ownIntegrations->needsViewer()]);
     }
 
     /**
@@ -68,6 +81,6 @@ final class IntegrationsCard extends ChatCard
     #[Override]
     public static function badgeSignals(): array
     {
-        return [IntegrationAccountEvent::class];
+        return [IntegrationAccountEvent::class, RepositoryRequestEvent::class];
     }
 }
