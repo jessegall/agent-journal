@@ -58,4 +58,11 @@ final class CodexAccountProviderTest extends EngineTestCase
         $this->assertSame('--config=web_search="disabled"', new CodexAccountProvider()->webFlagWhen(false)->get());
         $this->assertTrue(new CodexAccountProvider()->webFlagWhen(true)->isEmpty());
     }
+
+    public function test_the_hook_at_the_end_of_a_session_takes_no_longer_than_codex_lets_it(): void
+    {
+        $hooks = json_decode(File::get(app_path('Drivers/Codex/resources/hooks.json')), true);
+
+        $this->assertSame(3, data_get($hooks, 'hooks.SessionEnd.0.hooks.0.timeout'));
+    }
 }

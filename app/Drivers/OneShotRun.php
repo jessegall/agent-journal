@@ -40,7 +40,8 @@ abstract class OneShotRun implements RunningDriver
     #[Override]
     final public function send(string $prompt, PromptDelivery $delivery): void
     {
-        $executable = $this->start->processStart($this->executable(), $this->argumentsFor());
+        $executable = $this->start->processStart($this->executable(), $this->argumentsFor())
+            ->withSettings($this->settings());
 
         $connection = $this->launcher->start($executable);
 
@@ -70,6 +71,16 @@ abstract class OneShotRun implements RunningDriver
      * @return list<string>
      */
     abstract protected function argumentsFor(): array;
+
+    /**
+     * The settings the driver reads from a file of its run; none for one that takes them all as arguments.
+     *
+     * @return Option<string>
+     */
+    protected function settings(): Option
+    {
+        return new None();
+    }
 
     /**
      * Reads what the call printed and delivers its answer and the turn's end.

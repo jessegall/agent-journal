@@ -40,6 +40,15 @@ final readonly class DisposableDriver implements Contracts\DisposableDriver
      * {@inheritDoc}
      */
     #[Override]
+    public function settingsFiles(DriverEffort $effort): array
+    {
+        return [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function command(DriverModel $model, DriverEffort $effort, string $instruction, string $schema): array
     {
         return [

@@ -14,6 +14,7 @@ export JOURNAL_BUNDLE JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT
 mkdir -p "$JOURNAL_BUNDLE/lib" "$JOURNAL_BUNDLE/bin" "$folder/tools" "$config" "$JOURNAL_PROJECT_ROOT"
 : > "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
 : > "$JOURNAL_BUNDLE/lib/project-skills.sh"
+cp "$root/resources/terminal-drivers/codex/codex-config.toml" "$config/journal.toml"
 cp "$root/domain/Terminals/resources/terminal/lib/newest-script.sh" "$JOURNAL_BUNDLE/lib/"
 
 cat > "$JOURNAL_BUNDLE/wait-for-work.sh" <<'MOCK'
@@ -37,7 +38,8 @@ MOCK
 cat > "$folder/tools/codex" <<'MOCK'
 #!/bin/sh
 prompt=$(cat)
-printf '%s < %s\n' "$*" "$prompt" >> "$CODEX_HOME/turns"
+settings=$(sed -e '/^\[/,$d' -e '/^$/d' "$CODEX_HOME/config.toml" | paste -sd ' ' -)
+printf '%s [%s] < %s\n' "$*" "$settings" "$prompt" >> "$CODEX_HOME/turns"
 printf '{"type":"thread.started","thread_id":"thread-1"}\n'
 case "$prompt" in
     'a long turn') : > "$CODEX_HOME/long" && sleep 60 ;;
@@ -60,7 +62,8 @@ sleep() { command sleep 0.1; }
 . "$root/domain/Terminals/resources/terminal/lib/headless.sh"
 . "$root/resources/terminal-drivers/codex/lib/drivers/codex.sh"
 
-run_headless codex "$config" gpt-6-luna low --skip
+# shellcheck disable=SC2086
+run_headless codex "$config" gpt-6-luna low ${SKIP_FLAG---skip}
 [ ! -e "$config/waiter-in-project" ] || echo 'waiter works in the project' >> "$config/turns"
 printf 'failure=%s\n' "$HEADLESS_FAILURE" >> "$config/turns"
 cat "$config/turns"

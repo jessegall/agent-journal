@@ -14,6 +14,7 @@ start_with_flags() {
     printf '#!/bin/sh\nfor argument in "$@"; do printf "%%s\\n" "$argument"; done > "$HOME/args"\nprintf "%%s\\n" "$JOURNAL_CONTEXT_USAGE_READER" > "$HOME/reader"\n' > "$HOME/tools/$driver"
     chmod +x "$HOME/tools/$driver"
     printf 'http://127.0.0.1:1\n' > "$HOME/server/origin"
+    printf '[features]\nhooks = true\n' > "$HOME/config/journal.toml"
     PATH="$HOME/tools:$PATH"
     JOURNAL_BUNDLE=$bundle
     JOURNAL_SERVER_FOLDER=$HOME/server

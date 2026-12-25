@@ -9,7 +9,7 @@ main() {
     [ "$#" -eq 0 ] || prepare_commands "$(dirname "$1")/processes"
     argv=$(read_argv "$argv_file")
     eval "set -- $argv"
-    journal-trust-folder "$PWD"
+    journal-trust-folder "$PWD" "$(dirname "$argv_file")/settings"
     write_git_identity
     exec "$@"
 }

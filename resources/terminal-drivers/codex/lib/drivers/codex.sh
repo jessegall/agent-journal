@@ -34,7 +34,7 @@ prepare_driver() {
     mcp_url="$origin/agent/mcp/v1"
     jq -Rr --arg url "$mcp_url" --arg project "$JOURNAL_PROJECT_ROOT" '
         sub("__MCP_URL__"; ($url | @json)) | sub("__PROJECT_ROOT__"; ($project | @json))
-    ' "$JOURNAL_BUNDLE/codex-config.toml" > "$config/config.toml" || return 1
+    ' "$JOURNAL_BUNDLE/codex-config.toml" > "$config/journal.toml" || return 1
     jq --arg hook "$(print_script_command journal-hook.sh)" '
         walk(if type == "object" and has("command")
             then .command |= sub("^journal-hook "; ("sh " + $hook + " ")) else . end)
@@ -46,12 +46,24 @@ prepare_driver() {
     fi
 }
 
+# Writes the settings Codex starts with in the chat folder: those of this run, then those of every chat, as a setting
+# without a table stands above the tables: write_settings <chat folder> <effort> <sandbox mode> [tokens to compact after]
+write_settings() {
+    {
+        printf 'model_reasoning_effort = "%s"\nsandbox_mode = "%s"\n' "$2" "$3"
+        [ -z "${JOURNAL_WEB_FLAG:-}" ] || printf 'web_search = "disabled"\n'
+        [ -z "${4:-}" ] || printf 'model_auto_compact_token_limit = %s\n' "$4"
+        cat "$1/journal.toml"
+    } > "$1/config.toml"
+}
+
 run_provider() {
     local config=$1 model=$2 effort=$3
     shift 3
+    write_settings "$config" "$effort" workspace-write || return 1
     # The bundle supplies the hooks; the driver runs in the project, so its AGENTS.md loads; its skills were copied into the chat folder.
     set -- codex --no-daemon --dangerously-bypass-hook-trust --cd "$JOURNAL_PROJECT_ROOT" \
-        --model "$model" --config "model_reasoning_effort=\"$effort\"" ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} "$@"
+        --model "$model" "$@"
     # The waiter beside the driver hands it a line when work waits.
     run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CODEX_HOME="$config" JOURNAL_SESSION_FILE="$config/session" \
         sh "$JOURNAL_BUNDLE/run-with-waiter.sh" codex "$config" "$@"
@@ -61,12 +73,11 @@ run_provider() {
 # may not skip its permission questions has nobody to ask, so it only reads:
 # run_turn <chat folder> <model> <effort> <session or nothing> [the driver's flags...]
 run_turn() {
-    local config=$1 model=$2 effort=$3 session=$4
+    local config=$1 model=$2 effort=$3 session=$4 sandbox=workspace-write
     shift 4
-    [ "$#" -gt 0 ] || set -- --config 'sandbox_mode="read-only"'
-    [ -z "${JOURNAL_CONTEXT_WINDOW:-}" ] || set -- --config "model_auto_compact_token_limit=$JOURNAL_CONTEXT_WINDOW" "$@"
-    set -- --json --skip-git-repo-check --dangerously-bypass-hook-trust --model "$model" \
-        --config "model_reasoning_effort=\"$effort\"" ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} "$@" -
+    [ "$#" -gt 0 ] || sandbox=read-only
+    write_settings "$config" "$effort" "$sandbox" "${JOURNAL_CONTEXT_WINDOW:-}" || return 1
+    set -- --json --skip-git-repo-check --dangerously-bypass-hook-trust --model "$model" "$@" -
     [ -z "$session" ] || set -- resume "$session" "$@"
     cd "$JOURNAL_PROJECT_ROOT" || return 1
     run_in_own_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CODEX_HOME="$config" \

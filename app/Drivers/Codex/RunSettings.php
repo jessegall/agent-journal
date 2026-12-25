@@ -1,0 +1,147 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Drivers\Codex;
+
+use App\Engine\Docker\Dto\Mount;
+use App\Engine\Drivers\Contracts\DriverEffort;
+use App\Engine\Drivers\DriverStartOptions;
+
+/**
+ * The settings of one run of Codex, each under its name in Codex's own config.toml. Every driver of Codex starts with
+ * them, as a file or in the request that opens its thread: Codex drops the option that set them one by one.
+ */
+final readonly class RunSettings
+{
+    /**
+     * Has Codex read them from the profile journal-trust-folder writes. It stands before the command of Codex, as not
+     * every command has the option.
+     */
+    public const array PROFILE_ARGUMENTS = ['--profile', 'journal'];
+
+    /**
+     * What leaves out every text and tool of Codex's own for one reply.
+     */
+    private const array ONLY_REPLY = [
+        'web_search' => 'disabled',
+        'skills.include_instructions' => false,
+        'include_permissions_instructions' => false,
+        'include_environment_context' => false,
+        'include_apps_instructions' => false,
+        'project_doc_max_bytes' => 0,
+        'approval_policy' => 'never',
+        'model_instructions_file' => Mount::PROMPT_FOLDER.'/instruction.md',
+    ];
+
+    /**
+     * @param  array<string, string|int|bool>  $values
+     */
+    private function __construct(public array $values) {}
+
+    /**
+     * Those of an agent: a summary of its reasoning, which the chat shows as its thinking, and what its start asks for.
+     */
+    public static function ofStart(DriverStartOptions $start): self
+    {
+        return new self([
+            'model_reasoning_summary' => 'auto',
+            ...self::effortOf($start),
+            ...self::compactionOf($start),
+            ...self::instructionsOf($start),
+            ...self::toolsOf($start),
+            ...self::webOf($start),
+        ]);
+    }
+
+    /**
+     * Those of a reply without tools or texts of its own.
+     */
+    public static function ofReply(DriverEffort $effort): self
+    {
+        return new self([
+            ...self::ONLY_REPLY,
+            'model_reasoning_effort' => $effort->key(),
+        ]);
+    }
+
+    /**
+     * The settings as the text of a config.toml.
+     */
+    public function toToml(): string
+    {
+        $lines = '';
+
+        foreach ($this->values as $name => $value) {
+            $written = json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            $lines .= "{$name} = {$written}\n";
+        }
+
+        return $lines;
+    }
+
+    /**
+     * How hard Codex reasons; none when the start leaves it to Codex.
+     *
+     * @param  DriverStartOptions  $start
+     * @return array<string, string>
+     */
+    private static function effortOf(DriverStartOptions $start): array
+    {
+        return $start->effort
+            ->map(static fn (DriverEffort $effort): array => ['model_reasoning_effort' => $effort->key()])
+            ->getOrElse([]);
+    }
+
+    /**
+     * After how many tokens Codex compacts its context; none when the start leaves it to Codex.
+     *
+     * @param  DriverStartOptions  $start
+     * @return array<string, int>
+     */
+    private static function compactionOf(DriverStartOptions $start): array
+    {
+        return $start->compactWindow === 0 ? [] : ['model_auto_compact_token_limit' => $start->compactWindow];
+    }
+
+    /**
+     * What leaves the project's own instruction files unread when the journal brings its instructions; none when it
+     * brings none.
+     *
+     * @param  DriverStartOptions  $start
+     * @return array<string, int>
+     */
+    private static function instructionsOf(DriverStartOptions $start): array
+    {
+        return $start->instructionsFolder->isDefined() ? ['project_doc_max_bytes' => 0] : [];
+    }
+
+    /**
+     * What switches both shells off for an agent whose folder is on another machine; none for any other.
+     *
+     * @param  DriverStartOptions  $start
+     * @return array<string, bool>
+     */
+    private static function toolsOf(DriverStartOptions $start): array
+    {
+        if ($start->hasDriverTools) {
+            return [];
+        }
+
+        return [
+            'features.shell_tool' => false,
+            'features.unified_exec' => false,
+        ];
+    }
+
+    /**
+     * What switches off the search with which Codex opens web pages; none for an agent that opens them.
+     *
+     * @param  DriverStartOptions  $start
+     * @return array<string, string>
+     */
+    private static function webOf(DriverStartOptions $start): array
+    {
+        return $start->hasWebTools ? [] : ['web_search' => 'disabled'];
+    }
+}
