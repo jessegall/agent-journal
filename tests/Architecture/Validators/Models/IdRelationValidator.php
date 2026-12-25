@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Override;
@@ -75,7 +76,7 @@ final readonly class IdRelationValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'id-relations:1';
+        return 'id-relations:2';
     }
 
     /**
@@ -293,7 +294,8 @@ final readonly class IdRelationValidator extends CodeValidator
     }
 
     /**
-     * Whether the class uses BelongsToOneActor, by the name its import resolves to where the tree keeps one.
+     * Whether the class uses BelongsToOneActor, itself or through another trait, by the name its import resolves to
+     * where the tree keeps one.
      */
     public static function usesActorTrait(Class_ $class): bool
     {
@@ -302,13 +304,21 @@ final readonly class IdRelationValidator extends CodeValidator
                 $resolved = $trait->getAttribute('resolvedName');
                 $name = $resolved instanceof Name ? $resolved->toString() : $trait->toString();
 
-                if ($name === BelongsToOneActor::class) {
+                if ($name === BelongsToOneActor::class || self::holdsActorTrait($name)) {
                     return true;
                 }
             }
         }
 
         return false;
+    }
+
+    /**
+     * Whether the trait uses BelongsToOneActor, as one that hands a record to another actor does.
+     */
+    private static function holdsActorTrait(string $trait): bool
+    {
+        return trait_exists($trait) && Reflector::of($trait)->uses(BelongsToOneActor::class);
     }
 
     /**
@@ -481,7 +491,7 @@ final readonly class IdRelationValidator extends CodeValidator
 
                 return [
                     new FixtureCase(
-                        'an id column without its relation is found, by its constraint or by the model its last words name',
+                        'an id column without its relation is found, by its constraint or by the model its last words name; an actor held through a trait is not',
                         ['tests/Fixtures/IdRelationValidator'],
                         [
                             "tests/Fixtures/IdRelationValidator/Models/Bulb.php:20\t{$bulb} holds actor_id, the id of Actor, without its relation",

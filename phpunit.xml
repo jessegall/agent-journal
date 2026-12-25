@@ -68,6 +68,9 @@
         <testsuite name="Automation">
             <directory>domain/Automation/tests</directory>
         </testsuite>
+        <testsuite name="Books">
+            <directory>domain/Books/tests</directory>
+        </testsuite>
         <testsuite name="Notes">
             <directory>domain/Notes/tests</directory>
         </testsuite>

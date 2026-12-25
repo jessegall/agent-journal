@@ -38,9 +38,9 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 final readonly class ClassTermValidator extends CodeValidator
 {
     /**
-     * The endings that hide what kind of class a class is.
+     * The endings that hide what kind of class a class is. A class named Book alone is a book.
      */
-    private const string HIDDEN_TYPE = '/(List|Map|Catalogue|Catalog|Directory|Book|Lookup)$/';
+    private const string HIDDEN_TYPE = '/(List|Map|Catalogue|Catalog|Directory|(?<=[a-z])Book|Lookup)$/';
 
     /**
      * The kinds a class may be, by the class or contract that makes it so.
@@ -100,7 +100,7 @@ final readonly class ClassTermValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'class-term:6';
+        return 'class-term:7';
     }
 
     /**
@@ -304,6 +304,7 @@ final readonly class ClassTermValidator extends CodeValidator
                         'a class whose name hides or misnames its kind, or a working class named as a plural, is found',
                         ['tests/Fixtures/ClassTerm'],
                         [
+                            "tests/Fixtures/ClassTerm/HandlerBook.php\tHandlerBook\thides its kind",
                             "tests/Fixtures/ClassTerm/HandlerMap.php\tHandlerMap\thides its kind",
                             "tests/Fixtures/ClassTerm/InboxService.php\tInboxService\ta Data class is named Data",
                             "tests/Fixtures/ClassTerm/InboxService.php\tInboxService\ta model or a value is never a Service",

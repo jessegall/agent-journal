@@ -35,6 +35,10 @@ final readonly class GrowingTableValidator extends CodeValidator
         'what a user or an agent wrote, or what came of it' => [
             'AddressRequest',
             'AutomationDraft',
+            'Book',
+            'BookChapter',
+            'BookPage',
+            'BookPageRevision',
             'Comment',
             'CommentReceipt',
             'DescribedService',
