@@ -18,6 +18,10 @@ You choose where it works: in a container of the journal, or in a terminal on yo
 - **Stop** ends what it does now. What it wrote so far stays, and it goes on with your next message.
 - **What it does** stands in the chat: the files it changes, the commands it runs and the subagents it starts.
 
+## Files
+
+Drop a file on the chat, or paste a picture in the message box. The agent can open it, and it can send you one as well. Everything that was shared stands together under [Files](page:files.index), with the messages it was used in.
+
 ## Above the message box
 
 - **The dock** holds cards that stay up to date, such as a task or a document you have to read.

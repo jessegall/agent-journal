@@ -362,7 +362,7 @@ final class UserInstruction extends RootModel implements
 
         $this->trackText();
 
-        $this->text_actor_id = $writer->actorId();
+        $this->setTextActor($writer);
 
         $this->saveText($writer, isNewRevision: true);
 

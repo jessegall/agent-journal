@@ -6,6 +6,7 @@ namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Projects\Dto\FolderEntry;
+use App\Engine\Search\SearchHit;
 use App\Http\Data\Concerns\HasOfferedAction;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Number;
@@ -65,6 +66,18 @@ final class ReaderLineData extends JournalData
             'text' => $text,
             'line' => $line,
             'href' => $href,
+        ]);
+    }
+
+    /**
+     * A line about a record as search shows it, the whole of it a link to the record.
+     */
+    public static function ofSearchHit(SearchHit $hit): self
+    {
+        return self::from([
+            'text' => $hit->title,
+            'href' => $hit->address,
+            ...$hit->line->map(static fn (string $line): array => ['line' => $line])->getOrElse([]),
         ]);
     }
 

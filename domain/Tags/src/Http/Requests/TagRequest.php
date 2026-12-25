@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Requests\RecordRequest;
 use Domain\Tags\Models\Tag;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Container\Container;
 use Override;
 
 /**
@@ -23,7 +22,7 @@ class TagRequest extends RecordRequest
     #[Override]
     public function record(): Tag
     {
-        $viewer = Container::getInstance()->make(CurrentActor::class)->actor();
+        $viewer = $this->container->make(CurrentActor::class)->actor();
 
         return once(fn (): Tag => Tag::query()->openTo($viewer)->findOrFail($this->recordId()));
     }

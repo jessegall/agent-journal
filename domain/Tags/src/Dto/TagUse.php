@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tags\Dto;
 
+use App\Engine\Options\Option;
+
 /**
  * How many records a viewer finds with one tag, by the type of the record.
  */
@@ -28,6 +30,6 @@ final readonly class TagUse
      */
     public function countOf(TaggableType $type): int
     {
-        return $this->countByType[$type->type] ?? 0;
+        return Option::fromArraysValue($this->countByType, $type->type)->getOrElse(0);
     }
 }

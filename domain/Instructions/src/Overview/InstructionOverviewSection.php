@@ -59,12 +59,13 @@ final readonly class InstructionOverviewSection implements OverviewSection
      *
      * @param  Option<string>  $given
      * @param  Instruction  $piece
+     * @return bool
      */
     private static function holds(Option $given, Instruction $piece): bool
     {
         $text = trim($piece->text);
 
-        return $given->filter(static fn (string $words): bool => Str::contains($words, $text))->isDefined();
+        return $given->filter(Str::contains(?, $text))->isDefined();
     }
 
     /**
