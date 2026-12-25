@@ -74,7 +74,9 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> beingWritten()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> deletedSince(string $time)
  * @method static \App\Engine\Domains\ModelQuery<static> finished()
+ * @method static \App\Engine\Domains\ModelQuery<static> forBook(Book $book)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> lastFirst()
@@ -83,6 +85,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> started()
  * @method static \App\Engine\Domains\ModelQuery<static> withBodyStart()
  * @method static \App\Engine\Domains\ModelQuery<static> withDeleted()
  * @method static \App\Engine\Domains\ModelQuery<static> withReadingsOf(\App\Engine\Actors\Contracts\Actor $actor)
