@@ -12,6 +12,6 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait PluginDashboardRelationApi
 {
-    use PluginDashboardProjectPluginApi;
     use PluginDashboardRootApi;
+    use PluginDashboardProjectPluginApi;
 }
