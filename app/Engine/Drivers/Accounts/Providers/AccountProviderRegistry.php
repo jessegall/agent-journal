@@ -86,10 +86,10 @@ final readonly class AccountProviderRegistry extends KeyedClassRegistry implemen
      * {@inheritDoc}
      */
     #[Override]
-    public function runOutputFolders(): array
+    public function openRunFolders(): array
     {
         $folders = array_map(
-            static fn (AccountProvider $provider): array => $provider->runOutputFolders(),
+            static fn (AccountProvider $provider): array => $provider->openRunFolders(),
             $this->all(),
         );
 

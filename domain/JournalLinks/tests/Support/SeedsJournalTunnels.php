@@ -4,12 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Tests\Support;
 
-use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\SignIns\Dto\SignIn;
+use App\Engine\SignIns\Dto\SignInDetails;
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
-use Domain\JournalLinks\Commands\UpdateTunnelAccess\UpdateTunnelAccessCommand;
-use Domain\JournalLinks\Data\UpdateTunnelAccessData;
-use Domain\JournalLinks\Enums\TunnelProvider;
+use Domain\JournalLinks\Commands\SignInToTunnel\SignInToTunnelCommand;
 use Domain\JournalLinks\Models\JournalTunnel;
 
 /**
@@ -18,14 +17,13 @@ use Domain\JournalLinks\Models\JournalTunnel;
 trait SeedsJournalTunnels
 {
     /**
-     * A chosen tunnel of the service that has everything it is opened with.
+     * A chosen tunnel of the service, signed in to with the key.
      */
-    protected function chosenTunnel(TunnelProvider $provider, string $key = 'key-of-the-test'): JournalTunnel
+    protected function chosenTunnel(string $provider, string $key = 'key-of-the-test'): JournalTunnel
     {
-        $server = Option::when($provider->needsServer(), 'tunler.example');
-        $access = UpdateTunnelAccessData::new($server, new Some($key));
+        $signIn = new SignIn($key, new SignInDetails(server: new Some('tunler.example')));
 
-        $this->dispatch(new UpdateTunnelAccessCommand($provider, $access));
+        $this->dispatch(new SignInToTunnelCommand($provider, $signIn));
         $this->dispatch(new ChooseTunnelCommand($provider));
 
         return JournalTunnel::of($provider);

@@ -7,11 +7,11 @@ namespace Domain\Integrations\Data;
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use App\Engine\SignIns\SavedKeyReader;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageComponentData;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
 use Domain\Integrations\Models\DescribedService;
-use Domain\Integrations\Support\LinkedKeyReader;
 use Illuminate\Container\Container;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
@@ -85,7 +85,7 @@ final class ServiceSignInFormData extends JournalData
             'pageHref' => route('integrations.services.remote-sign-in', $draft->id),
             ...self::skipOf($draft),
             ...self::pageOf($draft, $host),
-            'keyPicker' => Container::getInstance()->make(LinkedKeyReader::class)->picker(),
+            'keyPicker' => Container::getInstance()->make(SavedKeyReader::class)->picker(),
             'givenClient' => Option::when(
                 $draft->reading->needsGivenClient,
                 static fn (): GivenClientFormData => GivenClientFormData::returningTo($returnAddress),

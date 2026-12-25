@@ -7,6 +7,7 @@ namespace Domain\JournalLinks\Data;
 use App\Engine\Data\JournalData;
 use Illuminate\Support\Carbon;
 use SensitiveParameter;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -23,6 +24,7 @@ final class MadeInviteData extends JournalData
      * @param  bool  $isTemporary  whether the link stops working once the tunnel starts again
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $label,
         #[SensitiveParameter]

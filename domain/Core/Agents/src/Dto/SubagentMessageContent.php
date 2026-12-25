@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Enums\SubagentMessageType;
 use Domain\Core\Agents\Models\SubagentMessage;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * What an agent and its subagent wrote each other, with its text as it is now.
@@ -26,6 +27,7 @@ final class SubagentMessageContent extends JournalDto
      * @param  bool  $requestsAnswer
      */
     public function __construct(
+        #[Ulid]
         public readonly string $agentId,
         public readonly SubagentMessageType $type,
         public readonly bool $isBySubagent,

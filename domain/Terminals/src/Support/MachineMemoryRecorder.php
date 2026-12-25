@@ -11,12 +11,12 @@ use App\Engine\Options\Option;
 use Illuminate\Http\Request;
 
 /**
- * Records the memory of the computer a terminal is on, which its waiter sends with a request now and then.
+ * Records the memory of the machine a terminal is on, which its waiter sends with a request now and then.
  */
 final readonly class MachineMemoryRecorder
 {
     /**
-     * The header with all the memory in bytes and whether the computer is short of it, as total=<bytes>,short=<yes or no>.
+     * The header with all the memory in bytes and whether the machine is short of it, as total=<bytes>,short=<yes or no>.
      */
     public const string MEMORY_HEADER = 'Journal-Machine-Memory';
 

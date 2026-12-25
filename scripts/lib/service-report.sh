@@ -12,7 +12,7 @@ write_service_report() {
     # shellcheck disable=SC2086
     docker inspect --format "$(print_container_format)" $containers > "$updates/services.new" 2> /dev/null || return 0
     mv -f "$updates/services.new" "$updates/services"
-    write_usage "$updates" "$containers"
+    write_usage "$updates"
     write_second_journals "$folder" "$updates"
     write_logs "$updates"
     date +%s > "$updates/reported"
@@ -27,13 +27,21 @@ print_container_format() {
     printf '%s' "{{if .State.Health}}{{.State.Health.Status}}{{end}}${tab}{{.State.StartedAt}}${tab}{{.RestartCount}}"
 }
 
-# What each container uses now, one tab-separated line each: its name, its CPU and its memory; the last report stays
-# when Docker does not answer.
+# What each container on the machine uses now, one tab-separated line each: its name, its CPU and its memory. Those of the
+# journal go in a file of their own; the last report stays when Docker does not answer.
 write_usage() {
-    # The container ids are words of their digest.
-    # shellcheck disable=SC2086
-    docker stats --no-stream --format "{{.Name}}	{{.CPUPerc}}	{{.MemUsage}}" $2 > "$1/usage.new" 2> /dev/null || return 0
-    mv -f "$1/usage.new" "$1/usage"
+    local updates=$1 line report
+    docker stats --no-stream --format "{{.Name}}	{{.CPUPerc}}	{{.MemUsage}}" > "$updates/stats.new" 2> /dev/null || return 0
+    : > "$updates/usage.new"
+    : > "$updates/outside-usage.new"
+    while IFS= read -r line; do
+        report=outside-usage
+        ! grep -qF "/${line%%	*}	" "$updates/services" || report=usage
+        printf '%s\n' "$line" >> "$updates/$report.new"
+    done < "$updates/stats.new"
+    mv -f "$updates/usage.new" "$updates/usage"
+    mv -f "$updates/outside-usage.new" "$updates/outside-usage"
+    rm -f -- "$updates/stats.new"
 }
 
 # Every other complete journal that runs on this machine, one tab-separated line each: its name in Docker, its folder and

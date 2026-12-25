@@ -20,6 +20,11 @@ use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Data\CreateAutomationDraftData;
 use Domain\Automation\Data\SaidTriggerData;
+use Domain\Books\Commands\CreateBook\CreateBookCommand;
+use Domain\Books\Commands\CreateBookPage\CreateBookPageCommand;
+use Domain\Books\Data\CreateBookData;
+use Domain\Books\Data\CreateBookPageData;
+use Domain\Books\Models\Book;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
@@ -120,7 +125,8 @@ trait MakesPageRecords
 
         $this->fakeSecrets();
 
-        $this->app->instance(DockerService::class, new SeenDocker());
+        // Bound and not given as one object, as each visit forgets what the visit before it made.
+        $this->app->bind(DockerService::class, SeenDocker::class);
 
         $user = $this->actor();
 
@@ -143,6 +149,8 @@ trait MakesPageRecords
             'agents/{agent}' => $this->agentOn($this->codexAccount("Agent {$this->made}"))->id,
             'automations/{automation}' => $this->automation(),
             'automations/{draft}' => $this->automationDraft(),
+            'books/{book}' => $this->book(),
+            'books/{book}/pages/{page}' => $this->bookPageIn($records['books/{book}']),
             'chats/{inbox}', 'inboxes/{inbox}' => $this->chat(),
             'chats/{inbox}/agent-messages/{record}' => $this->conversationOfAgents($records['chats/{inbox}']),
             'chats/{inbox}/subagents/{record}' => $this->subagentIn($records['chats/{inbox}']),
@@ -355,6 +363,21 @@ trait MakesPageRecords
         $this->measure($measure, 50);
 
         return $measure->value;
+    }
+
+    private function book(): string
+    {
+        $data = CreateBookData::new("Planner {$this->made}", chapters: ['Bookings']);
+
+        return $this->dispatch(new CreateBookCommand($data))->id;
+    }
+
+    private function bookPageIn(string $bookId): string
+    {
+        $chapterId = Book::query()->findOrFail($bookId)->chapters()->sole()->id;
+        $data = CreateBookPageData::new("Repairs {$this->made}", 'It fits, or not.');
+
+        return $this->dispatch(new CreateBookPageCommand($bookId, $chapterId, $data))->id;
     }
 
     private function plan(): string

@@ -10,6 +10,7 @@ use Domain\Automation\Data\ActionData;
 use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * What an action gets to do its work with: the run it is done for, whose id is the same however often the work is
@@ -25,8 +26,10 @@ final class Execution extends JournalDto
      * @param  ActionData  $action  with its values and the person it is for
      */
     public function __construct(
+        #[Ulid]
         public readonly string $runId,
         public readonly string $title,
+        #[Ulid]
         public readonly string $makerId,
         public readonly RecordReference $home,
         public readonly ActionData $action,

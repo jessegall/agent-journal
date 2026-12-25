@@ -6,7 +6,6 @@ namespace Domain\Secrets\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Secrets\Contracts\SecretStorage;
@@ -35,8 +34,6 @@ use Override;
 /**
  * A key or password a user saved under a name. Only its sealed reference is kept here, and nothing gives the value back.
  *
- * @implements ApiRecordProvider<SecretResource>
- *
  * @property string $id
  * @property string $actor_id
  * @property string $name
@@ -57,7 +54,7 @@ use Override;
  */
 #[Table('secrets')]
 #[ReloadSignal(SecretEvent::class)]
-final class Secret extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord, ReadableRecord
+final class Secret extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord
 {
     use BelongsToOneActor;
 

@@ -8,7 +8,6 @@ use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Enums\PageAccess;
 use Domain\JournalLinks\Commands\JournalTunnelCommand;
-use Domain\JournalLinks\Enums\TunnelProvider;
 use Domain\JournalLinks\Resources\JournalTunnelResource;
 
 /**
@@ -21,5 +20,5 @@ use Domain\JournalLinks\Resources\JournalTunnelResource;
 #[PageCommand(PageAccess::Owners)]
 final readonly class ChooseTunnelCommand extends JournalTunnelCommand
 {
-    public function __construct(public TunnelProvider $provider) {}
+    public function __construct(public string $provider) {}
 }

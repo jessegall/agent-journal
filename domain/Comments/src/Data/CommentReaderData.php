@@ -15,16 +15,14 @@ use Domain\Comments\Models\Comment;
 final class CommentReaderData extends RecordReaderData
 {
     /**
-     * The comment with the record it is on, its author and its text.
+     * The comment by its number, with the one it answers.
      */
     public static function fromComment(Comment $comment): RecordReaderData
     {
         $replied = self::repliedNumber($comment)->map(self::commentLabel(...));
 
-        return self::titled($comment->text)
+        return self::titled(self::commentLabel($comment->number))
             ->withIcon(Icon::Speech)
-            ->withMeta(__('comments.from_comment.with_meta', ['number' => $comment->number]))
-            ->withField(__('comments.reader_record'), $comment->record)
             ->withFieldWhenSet(__('comments.reader_replies_to'), $replied);
     }
 

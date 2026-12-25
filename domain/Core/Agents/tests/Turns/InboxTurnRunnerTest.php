@@ -94,10 +94,10 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $inboxId = $this->sharedInbox($other, $agent)->id;
         $origin = $this->runOf($agent, $inboxId);
 
-        $asked = [];
+        $requestIds = [];
 
         foreach ($question as $words) {
-            $asked[$this->asActor($other, static fn (): string => $inboxes->send($inboxId, $words)->id)] = 1;
+            $requestIds[$this->asActor($other, static fn (): string => $inboxes->send($inboxId, $words)->id)] = 1;
         }
 
         $text = implode("\n\n", [...$onTheWay, ...$closingWords]);
@@ -110,7 +110,7 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $runner = $this->app->make(InboxTurnRunner::class);
         $settings = $runner->settingsOf($agent->actorId(), $inboxId);
 
-        $this->asActor($agent, static fn () => $runner->run($agent->actorId(), $inboxId, $settings, 'Which port?', $asked));
+        $this->asActor($agent, static fn () => $runner->run($agent->actorId(), $inboxId, $settings, 'Which port?', $requestIds));
 
         return $inboxes->findMessages(MessageFilters::inInbox($inboxId)->first(20))->pluck('body')->values()->all();
     }

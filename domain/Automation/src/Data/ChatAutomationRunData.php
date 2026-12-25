@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Domain\Automation\Contracts\AutomationRunContract;
 use Domain\Automation\Enums\RunStatus;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -24,6 +25,7 @@ final class ChatAutomationRunData extends JournalData
      * @param  Option<string>  $reason  why it failed
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $at,
         public readonly string $outcome,

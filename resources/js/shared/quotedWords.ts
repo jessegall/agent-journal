@@ -132,3 +132,8 @@ function sharedStart(one: string[], other: string[]): number {
 function nearestTo(place: number, starts: number[]): number {
     return starts.reduce((nearest, start) => (Math.abs(start - place) < Math.abs(nearest - place) ? start : nearest));
 }
+
+/** The key of the words the address names, such as those of a comment with `#words-01J…`; none without one. */
+export function addressedWordsKey(): string | null {
+    return /^#words-(\w+)$/.exec(window.location.hash)?.[1] ?? null;
+}

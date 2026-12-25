@@ -31,6 +31,11 @@ interface ServiceSource
     public function standingsOf(array $references, RecordReference $home): array;
 
     /**
+     * An integration the owner of the record has not connected yet, by its name, with where to do that.
+     */
+    public function missingNamed(string $name, RecordReference $home): ServiceStanding;
+
+    /**
      * The address where a user connects another integration.
      */
     public function connectAddress(): string;

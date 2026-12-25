@@ -106,12 +106,10 @@ use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Support\GithubRemoteSettings;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\RunningCloneWork;
-use Domain\Integrations\Support\SecretKeySource;
 use Domain\Integrations\Support\ServiceFileValidator;
 use Domain\JournalLinks\JournalLinksDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
-use Domain\Secrets\SecretsDomain;
 use Illuminate\Container\Container;
 use Override;
 
@@ -211,7 +209,6 @@ use Override;
         AccountServiceSource::class,
         GithubIssueOfferSource::class,
         SharedChatIntegrations::class,
-        SecretKeySource::class,
         IntegrationChangeCard::class,
         IntegrationProposalCard::class,
         DeleteOldIntegrationChange::class,
@@ -242,7 +239,6 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
                 AutomationDomain::class,
                 ProfilesDomain::class,
                 ChatDomain::class,
-                SecretsDomain::class,
                 JournalLinksDomain::class,
             ],
         );

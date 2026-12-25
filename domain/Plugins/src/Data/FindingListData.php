@@ -7,6 +7,7 @@ namespace Domain\Plugins\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -30,7 +31,9 @@ final class FindingListData extends JournalData
      * @param  Option<OpenFindingData>  $open
      */
     public function __construct(
+        #[Ulid]
         public readonly string $pluginId,
+        #[Ulid]
         public readonly string $runId,
         public readonly string $title,
         public readonly int $count,

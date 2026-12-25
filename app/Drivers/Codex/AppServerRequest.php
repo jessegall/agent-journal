@@ -50,7 +50,7 @@ final class AppServerRequest
     }
 
     /**
-     * The request that opens a new thread for the start.
+     * The request that opens a new thread for the start, with its settings.
      *
      * @param  DriverStartOptions  $start
      * @return array<string, mixed>
@@ -61,12 +61,13 @@ final class AppServerRequest
             'model' => $start->model->key(),
             'cwd' => $start->workingFolder,
             ...self::POLICY,
+            'config' => RunSettings::ofStart($start)->values,
         ]);
     }
 
     /**
-     * The request that resumes a thread on the model and in the folder of the start: Codex keeps those of the thread's
-     * last turn otherwise, also after its agent got another project.
+     * The request that resumes a thread on the model, with the settings and in the folder of the start. Codex keeps
+     * those of the thread's last turn otherwise, also after its agent got another project.
      *
      * @param  string  $threadId
      * @param  DriverStartOptions  $start
@@ -79,6 +80,7 @@ final class AppServerRequest
             'model' => $start->model->key(),
             'cwd' => $start->workingFolder,
             ...self::POLICY,
+            'config' => RunSettings::ofStart($start)->values,
         ]);
     }
 

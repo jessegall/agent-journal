@@ -9,7 +9,7 @@ use App\Engine\Drivers\DriverProcessOptions;
 use Illuminate\Filesystem\Filesystem;
 
 /**
- * Writes a driver's command line into its stdio folder, where journal-provider reads it.
+ * Writes a driver's command line and the settings of its run into its stdio folder, where journal-provider reads them.
  */
 final readonly class DriverCommandWriter
 {
@@ -21,7 +21,7 @@ final readonly class DriverCommandWriter
     public function __construct(private AccountProviderRegistry $providers, private Filesystem $files) {}
 
     /**
-     * Makes the folder with the command line of the start.
+     * Makes the folder with the command line of the start, and its settings when it has some.
      */
     public function write(string $folder, DriverProcessOptions $start): void
     {
@@ -30,6 +30,11 @@ final readonly class DriverCommandWriter
 
         $this->files->ensureDirectoryExists($folder);
         $this->files->put("{$folder}/argv.json", $argv);
+
+        foreach ($start->settings as $settings) {
+            $this->files->put("{$folder}/settings", $settings);
+        }
+
         // The driver may write there only once the command line is written.
         $this->files->chmod($folder, self::FOLDER_MODE);
     }

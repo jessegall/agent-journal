@@ -115,6 +115,15 @@ describe("TextComments", () => {
         vi.useRealTimers();
     });
 
+    it("opens the talk the address asks for, at its words", async () => {
+        window.location.hash = "#words-second";
+        show([FIRST, SECOND]);
+        await settle();
+        window.location.hash = "";
+
+        expect(view.get("[data-comment-card]").text()).toContain("Text of second");
+    });
+
     it("marks the words of each comment and opens its talk with a press, and the arrows go on in the text's order", async () => {
         show([WHOLE, GONE, SECOND, FIRST]);
 

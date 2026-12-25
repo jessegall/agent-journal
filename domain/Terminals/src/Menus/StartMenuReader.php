@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Settings\InstallationName;
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\MenuAction;
@@ -23,7 +24,6 @@ use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Dto\StartSettings;
 use Domain\Terminals\Enums\StartItem;
 use Domain\Terminals\Enums\StartNotice;
-use Illuminate\Container\Attributes\Config;
 
 /**
  * Reads the start screen of a linked folder's project and the lists its items are chosen from: the drivers the providers
@@ -35,8 +35,7 @@ final readonly class StartMenuReader
     public function __construct(
         private AccountProviderRegistry $providers,
         private StartMenuTabReader $tabs,
-        #[Config('app.name')]
-        private string $journalName,
+        private InstallationName $journalName,
     ) {}
 
     /**
@@ -82,7 +81,7 @@ final readonly class StartMenuReader
         $tabItems = $this->tabs->startItemsOf($project, $options->chosen);
 
         return new StartSettings(
-            journalName: $this->journalName,
+            journalName: $this->journalName->value(),
             projectName: $project->name,
             choiceItems: [
                 ...$choiceItems,
@@ -108,7 +107,7 @@ final readonly class StartMenuReader
         StartItem $item,
         string $address,
     ): StartChoiceMenu {
-        $line = "{$this->journalName} · {$project->name}";
+        $line = "{$this->journalName->value()} · {$project->name}";
         $offered = self::markedOptions($options->optionsOf($item), $options->chosen->values()[$item->value]);
 
         return new StartChoiceMenu(

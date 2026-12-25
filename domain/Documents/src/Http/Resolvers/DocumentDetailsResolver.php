@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\EditorDetailData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use App\Http\Support\RecordOwnerPillReader;
 use Domain\Documents\Enums\DocumentStatus;
 use Domain\Documents\Http\Requests\DocumentRequest;
@@ -20,13 +21,22 @@ use Override;
  *
  * @implements PageResolver<list<EditorDetailData>>
  */
-final readonly class DocumentDetailsResolver implements PageResolver
+final readonly class DocumentDetailsResolver implements PageResolver, PlacedResolver
 {
     public function __construct(
         private DocumentRequest $request,
         private ActorNameReader $names,
         private RecordOwnerPillReader $pills,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return RecordReference::to(Document::class, $this->request->recordId());
+    }
 
     /**
      * {@inheritDoc}

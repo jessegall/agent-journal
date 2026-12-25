@@ -6,6 +6,7 @@ namespace Domain\Plugins\Data;
 
 use App\Engine\Data\JournalData;
 use Domain\Plugins\Enums\ReviewTime;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * What an owner of the journal approved for the reviews of a project's plugin: the account, model and effort of the
@@ -14,6 +15,7 @@ use Domain\Plugins\Enums\ReviewTime;
 final class ReviewConsentData extends JournalData
 {
     public function __construct(
+        #[Ulid]
         public readonly string $accountId,
         public readonly string $model,
         public readonly string $effort,

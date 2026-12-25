@@ -58,6 +58,13 @@ export class VersionReloader implements RouterMiddleware {
         window.location.reload();
     }
 
+    /**
+     * Whether the page holds something that leaving it would lose, such as a comment someone is writing.
+     */
+    holdsUnsaved(): boolean {
+        return this.hasTypedText() || document.querySelector(UNSAVED) !== null;
+    }
+
     private noteTyped({ target }: Event): void {
         if (target instanceof HTMLElement) this.typedFields.add(target);
 
@@ -72,7 +79,7 @@ export class VersionReloader implements RouterMiddleware {
     }
 
     private reloadOnceNothingIsLost(): void {
-        this.isWaiting.value = this.hasTypedText() || document.querySelector(UNSAVED) !== null;
+        this.isWaiting.value = this.holdsUnsaved();
 
         if (this.isWaiting.value || this.isTyping()) {
             window.setTimeout(() => this.reloadOnceNothingIsLost(), RETRY_MILLISECONDS);

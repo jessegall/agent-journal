@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
-use Illuminate\Container\Attributes\Config;
+use App\Engine\Settings\InstallationName;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Validation\Rule;
 use Override;
@@ -16,8 +16,7 @@ use Override;
 final class UninstallJournalRequest extends PasswordConfirmationRequest
 {
     public function __construct(
-        #[Config('app.name')]
-        private readonly string $journalName,
+        private readonly InstallationName $journalName,
     ) {
         parent::__construct();
     }
@@ -32,7 +31,7 @@ final class UninstallJournalRequest extends PasswordConfirmationRequest
     {
         return [
             ...parent::rules(),
-            'name' => ['required', Rule::in([$this->journalName])],
+            'name' => ['required', Rule::in([$this->journalName->value()])],
             'docker' => ['nullable', 'boolean'],
         ];
     }

@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use Domain\JournalLinks\Enums\InviteRefusal;
 use Domain\JournalLinks\Models\JournalInvite;
 use Illuminate\Support\Carbon;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -24,6 +25,7 @@ final class JournalInviteItemData extends JournalData
      * @param  Option<InviteRefusal>  $closed  none for an invite that still works
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $label,
         public readonly Carbon $expiresAt,

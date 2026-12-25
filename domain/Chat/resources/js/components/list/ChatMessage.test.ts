@@ -260,6 +260,25 @@ describe("ChatMessage", () => {
         expect(message.emitted("react")).toEqual([["🎉"]]);
     });
 
+    it("puts its controls back at a press beside its picker and at Escape", async () => {
+        const message = draw({ message: agentMessage, showsName: false });
+        const open = () => message.get("[data-chat-control='react']").trigger("click");
+
+        await open();
+        await message.get("[data-chat-reaction-choice='👍']").trigger("pointerdown");
+        expect(message.find("[data-chat-reaction-choice]").exists()).toBe(true);
+
+        document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        await flushPromises();
+        expect(message.find("[data-chat-reaction-choice]").exists()).toBe(false);
+
+        await open();
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+        await flushPromises();
+        expect(message.find("[data-chat-reaction-choice]").exists()).toBe(false);
+        expect(document.activeElement).toBe(message.get("[data-chat-control='react']").element);
+    });
+
     it("runs the same handlers from its menu as from its toolbar, in the one mounted message the menu opened on", async () => {
         let host: ReturnType<typeof provideMenuHost> | null = null;
         const TwoViews = defineComponent({

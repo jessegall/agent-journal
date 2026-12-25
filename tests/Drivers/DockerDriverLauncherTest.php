@@ -131,6 +131,21 @@ final class DockerDriverLauncherTest extends EngineTestCase
         $this->assertSame('dir', File::type("{$folder}/processes"));
         $this->assertSame('0777', File::chmod($turn));
         $this->assertFileExists("{$turn}/argv.json");
+        $this->assertFileDoesNotExist("{$turn}/settings");
+    }
+
+    public function test_the_settings_of_a_run_lie_beside_its_command_line(): void
+    {
+        $this->dockerMock();
+
+        $folder = $this->sharedFolder();
+        $start = new DriverProcessOptions($this->actorId, 'codex', ['exec'], '/projects/scratch');
+
+        $this->app->make(DockerDriverLauncher::class)->start($start->withSettings(new Some("web_search = \"disabled\"\n")));
+
+        $turn = array_find(File::directories($folder), static fn (string $path): bool => basename($path) !== 'processes');
+
+        $this->assertSame("web_search = \"disabled\"\n", File::get("{$turn}/settings"));
     }
 
     public function test_the_folders_a_turn_names_are_mounted_in_the_agent_container(): void

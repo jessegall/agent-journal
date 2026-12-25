@@ -61,7 +61,7 @@ use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Jobs\StartDueDashboards;
 use Domain\Plugins\Jobs\UnusedSnapshotCleaner;
 use Domain\Plugins\Jobs\WholeRunStarter;
-use Domain\Plugins\Listeners\ForgetDeletedProject;
+use Domain\Plugins\Listeners\ForgetChecksOfDeletedProject;
 use Domain\Plugins\Mcp\PluginToolExtension;
 use Domain\Plugins\Mcp\Tools\ApprovePluginReleaseTool;
 use Domain\Plugins\Mcp\Tools\CompareProjectPluginTool;
@@ -221,7 +221,7 @@ final readonly class PluginsDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [ProjectDeleted::class => [ForgetDeletedProject::class]];
+        return [ProjectDeleted::class => [ForgetChecksOfDeletedProject::class]];
     }
 
     #[Override]

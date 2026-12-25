@@ -83,9 +83,8 @@ final readonly class SubagentMenu implements LazyMenu
     }
 
     /**
-     * What cleans up after the subagent, or keeps it. The clean-up says what keeps the subagent, and a user can have it
-     * done by force. A subagent of the program itself leaves nothing behind. Only who may change a subagent reads what it
-     * left.
+     * What cleans up after the subagent, also by force, or keeps it. None for a subagent of the program itself, which
+     * leaves nothing behind, and for a viewer who may not change it.
      *
      * @param  Agent  $agent
      * @param  Actor  $viewer

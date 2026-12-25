@@ -6,6 +6,8 @@ namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use App\Engine\SignIns\Data\SignInFieldData;
+use App\Engine\SignIns\Enums\SignInFieldType;
 use Domain\Integrations\Enums\SignInType;
 use Domain\Integrations\OpenApi\SpecificationNode;
 use SensitiveParameter;
@@ -15,6 +17,16 @@ use SensitiveParameter;
  */
 final class SignInCredentialData extends JournalData
 {
+    /**
+     * What the field of a user name ends with, after the name of its credential.
+     */
+    public const string USER = ':user';
+
+    /**
+     * What the field of a password ends with, after the name of its credential.
+     */
+    public const string PASSWORD = ':password';
+
     /**
      * @param  string  $name
      * @param  SignInType  $type
@@ -59,6 +71,30 @@ final class SignInCredentialData extends JournalData
         return $this->field->map(strtolower(...))
             ->map(fn (string $field): string => "{$this->type->value}:{$field}")
             ->getOrElse($this->type->value);
+    }
+
+    /**
+     * The fields of it: two for a user name with its password, one for anything else.
+     *
+     * @return list<SignInFieldData>
+     */
+    public function fields(): array
+    {
+        if ($this->type->is(SignInType::Basic)) {
+            $user = __('integrations.sign_in_fields.user');
+            $password = __('integrations.sign_in_fields.password');
+
+            return [
+                new SignInFieldData($this->name.self::USER, $user),
+                new SignInFieldData($this->name.self::PASSWORD, $password, SignInFieldType::Key),
+            ];
+        }
+
+        $label = __("integrations.sign_in_fields.{$this->type->value}", [
+            'name' => $this->field->getOrElse($this->name),
+        ]);
+
+        return [new SignInFieldData($this->name, $label, SignInFieldType::Key)];
     }
 
     /**

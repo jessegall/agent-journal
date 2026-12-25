@@ -16,7 +16,7 @@ use App\Engine\Options\Some;
 use Override;
 
 /**
- * Reads how much the temporary files of agents take on the computers of the users. They go a day after their last use.
+ * Reads how much the temporary files of agents take on the machines of the users. They go a day after their last use.
  */
 final readonly class TemporarySizeGauge implements HealthGauge
 {
@@ -49,7 +49,7 @@ final readonly class TemporarySizeGauge implements HealthGauge
     }
 
     /**
-     * The user with what the files on their computer take.
+     * The user with what the files on their machine take.
      */
     private function causeOf(string $userActorId, int $bytes): HealthCauseData
     {

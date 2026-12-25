@@ -7,7 +7,7 @@ namespace Domain\Terminals\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * What the user of a computer answered to the question whether its terminals take the files of this journal by themselves.
+ * What the user of a machine answered to the question whether its terminals take the files of this journal by themselves.
  */
 enum UpdateAnswer: string
 {

@@ -23,7 +23,7 @@ final readonly class ResumeSubagents implements Job, ShouldQueue
     private const int DELAY_SECONDS = 15;
 
     /**
-     * How long after its end a turn still goes on: the time of an update or a restart of the computer.
+     * How long after its end a turn still goes on: the time of an update or a restart of the machine.
      */
     private const int MOST_MINUTES = 60;
 

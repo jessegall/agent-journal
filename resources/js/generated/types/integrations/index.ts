@@ -1,4 +1,4 @@
-import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, ReaderChoiceData, ReaderLineData } from '../core';
+import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, SavedKeyLinkData, ReaderChoiceData, ReaderLineData, SignInFieldData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type AccountTokenDialog = {
 tokenForm: IntegrationTokenFormData,
@@ -690,7 +690,7 @@ readonly refusal: string | null,
 readonly refusedAt: string | null,
 readonly address: string,
 readonly signIn: string,
-readonly signInKey: KeyLinkData | null,
+readonly signInKey: SavedKeyLinkData | null,
 readonly usedIn: string,
 readonly reaches: ReaderChoiceData[],
 readonly actions: IntegrationActionLineData[],
@@ -894,10 +894,6 @@ detail: ListDetailData | null,
 selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
-};
-export type KeyLinkData = {
-readonly name: string,
-readonly href: string,
 };
 export type LeftOutAction = {
 readonly key: string,
@@ -1254,11 +1250,6 @@ export type SignInCredentialData = {
 readonly name: string,
 readonly type: SignInType,
 readonly field: string | null,
-};
-export type SignInFieldData = {
-readonly name: string,
-readonly label: string,
-readonly isSecret: boolean,
 };
 export type SignInType = 'bearer' | 'basic' | 'header' | 'query';
 export type SignInWayData = {

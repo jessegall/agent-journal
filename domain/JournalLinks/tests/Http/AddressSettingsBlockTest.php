@@ -8,7 +8,6 @@ use App\Engine\Options\Some;
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Dto\TunnelReading;
-use Domain\JournalLinks\Enums\TunnelProvider;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Http\Settings\AddressSettingsBlock;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
@@ -39,7 +38,7 @@ final class AddressSettingsBlockTest extends EngineTestCase
             ->where('settingsBlock.choices.0.label', 'Off')
             ->where('settingsBlock.choices.1.label', 'Tunler')
             ->where('settingsBlock.choices.2.label', 'ngrok')
-            ->where('settingsBlock.access', null)
+            ->where('settingsBlock.signIn', null)
             ->etc());
     }
 
@@ -47,20 +46,20 @@ final class AddressSettingsBlockTest extends EngineTestCase
     {
         $this->actingOwner();
 
-        $this->dispatch(new ChooseTunnelCommand(TunnelProvider::Tunler));
+        $this->dispatch(new ChooseTunnelCommand('tunler'));
 
         $this->settings()->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('settingsBlock.state', 'server-needed')
-            ->where('settingsBlock.access.hasServer', true)
+            ->where('settingsBlock.state', 'sign-in-needed')
+            ->where('settingsBlock.signIn.whose', null)
+            ->where('settingsBlock.signIn.form.fields.0.name', 'server')
             ->etc());
 
-        $this->dispatch(new ChooseTunnelCommand(TunnelProvider::Ngrok));
+        $this->dispatch(new ChooseTunnelCommand('ngrok'));
 
         $this->settings()->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('settingsBlock.state', 'key-needed')
-            ->where('settingsBlock.access.hasServer', false)
-            ->where('settingsBlock.access.hasKey', false)
-            ->where('settingsBlock.access.picker.path', 'exports/SecretPicker')
+            ->where('settingsBlock.state', 'sign-in-needed')
+            ->where('settingsBlock.signIn.form.fields.0.name', 'authtoken')
+            ->where('settingsBlock.signIn.form.keyPicker.path', 'exports/SecretPicker')
             ->etc());
     }
 
@@ -70,7 +69,7 @@ final class AddressSettingsBlockTest extends EngineTestCase
 
         $this->fakeSecrets();
 
-        $tunnel = $this->chosenTunnel(TunnelProvider::Ngrok, 'the-key');
+        $tunnel = $this->chosenTunnel('ngrok', 'the-key');
 
         $reading = new TunnelReading(TunnelStatus::Open, new Some('https://3f9a.ngrok.example'));
 
@@ -83,7 +82,7 @@ final class AddressSettingsBlockTest extends EngineTestCase
                 ->where('settingsBlock.address', 'https://3f9a.ngrok.example')
                 ->where('settingsBlock.state', 'open')
                 ->where('settingsBlock.isTemporary', true)
-                ->where('settingsBlock.access.hasKey', true)
+                ->where('settingsBlock.signIn.whose', 'tunler.example')
                 ->whereNot('settingsBlock.changedAt', null)
                 ->etc());
     }

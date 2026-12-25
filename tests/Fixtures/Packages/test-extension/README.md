@@ -12,11 +12,12 @@ Do you want to make an extension? Start with the guide,
 | make a table, a record and an event | `database/migrations`, `src/Models/Note.php`, `src/Events/NoteCreated.php` |
 | change something with a command | `src/Commands/CreateTestNote` |
 | make a page with a list and a form | `src/Http/Pages/NotesIndexPage.php` |
+| bring a tunnel of your own, with its sign-in | `src/Tunnels/Harbor.php` |
 | draw something of your own above that list | `resources/js/components/NewestNote.vue` |
 | give every page a value | `sharedProps()` in `src/TestExtensionDomain.php` |
 | replace a Vue file of the journal, and draw the journal's own inside it | `replaces/domain/Chat/resources/js/pages/chat/Chat.vue` |
 | change a word of the journal | `lang/en/chat.php` |
 | change a colour | `resources/css/journal.css` |
 
-Its tests are in `tests/Http/Packages/NotesIndexPageTest.php` of the journal. An extension of your own has them in its
+Its tests are in `tests/Http/Packages` of the journal. An extension of your own has them in its
 own folder `tests`.

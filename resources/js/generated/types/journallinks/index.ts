@@ -1,5 +1,5 @@
 import { Reaction, InboxResource } from '../inboxes';
-import { PageComponentData } from '../core';
+import { SignInDetails, SignInFormData } from '../core';
 export type AcceptRequestData = {
 readonly code: string,
 readonly key: string,
@@ -23,9 +23,9 @@ readonly changedAt: string | null,
 readonly isTemporary: boolean,
 readonly chosen: string,
 readonly choices: TunnelChoiceData[],
-readonly access: TunnelAccessData | null,
+readonly signIn: TunnelSignInData | null,
 };
-export type AddressStatus = 'public' | 'not-public' | 'server-needed' | 'key-needed' | 'starting' | 'open' | 'refused' | 'stopped';
+export type AddressStatus = 'public' | 'not-public' | 'sign-in-needed' | 'starting' | 'open' | 'refused' | 'stopped';
 export type ChangeData = {
 readonly number: number,
 readonly kind: string,
@@ -158,7 +158,8 @@ readonly receivedNumber: number,
 };
 export type JournalTunnelResource = {
 readonly id: string,
-readonly provider: TunnelProvider,
+readonly signerActorId: string | null,
+readonly provider: string,
 readonly name: string,
 readonly server: string | null,
 readonly isChosen: boolean,
@@ -166,6 +167,10 @@ readonly state: TunnelStatus,
 readonly address: string | null,
 readonly isAddressKept: boolean,
 readonly changedAt: string | null,
+readonly username: string | null,
+readonly ownAddress: string | null,
+readonly isKeyShared: boolean,
+readonly signedInAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
@@ -273,28 +278,31 @@ readonly updatedAt: string,
 readonly root: JournalLinkResource | null,
 };
 export type RemoteMemberType = 'user' | 'agent';
-export type TunnelAccessData = {
-readonly service: string,
-readonly href: string,
-readonly hasServer: boolean,
-readonly server: string | null,
-readonly hasKey: boolean,
-readonly keyHint: string,
-readonly isRefused: boolean,
-readonly picker: PageComponentData | null,
+export type TunlerLogin = {
+readonly server: string,
+readonly username: string,
+readonly password: string,
+readonly masterPassword: string | null,
 };
 export type TunnelChoiceData = {
 readonly value: string,
 readonly label: string,
 readonly href: string,
 };
-export type TunnelProvider = 'tunler' | 'ngrok';
 export type TunnelReading = {
 readonly state: TunnelStatus,
 readonly address: string | null,
+readonly isAddressKept: boolean,
+};
+export type TunnelRequest = {
+readonly name: string,
+readonly door: string,
+readonly signIn: SignInDetails,
+};
+export type TunnelSignInData = {
+readonly service: string,
+readonly whose: string | null,
+readonly refusal: string | null,
+readonly form: SignInFormData,
 };
 export type TunnelStatus = 'starting' | 'open' | 'refused' | 'stopped';
-export type UpdateTunnelAccessData = {
-readonly server: string | null,
-readonly key: string | null,
-};

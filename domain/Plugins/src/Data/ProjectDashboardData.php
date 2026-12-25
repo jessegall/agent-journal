@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\AppContext\BreadcrumbData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 
@@ -32,7 +33,9 @@ final class ProjectDashboardData extends JournalData
      * @param  Option<string>  $refreshHref  none for who may not start a check
      */
     public function __construct(
+        #[Ulid]
         public readonly string $projectId,
+        #[Ulid]
         public readonly string $pluginId,
         public readonly string $pluginName,
         #[DataCollectionOf(DashboardTabData::class)]

@@ -92,7 +92,13 @@ final readonly class CommentMoments implements RecordMoments
                 ),
             );
 
-            $moments[$shown->id] = CommentMomentData::of($shown, $records[$shown->record], $question, $answer);
+            $moments[$shown->id] = CommentMomentData::of(
+                $shown,
+                $records[$shown->record],
+                $question,
+                $comment->is_resolved,
+                $answer,
+            );
         }
 
         return $moments;

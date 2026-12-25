@@ -8,6 +8,7 @@ use App\Engine\Data\CommandData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Enums\CallOutcome;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * A call of an action as it is kept: who called what, where and what came of it, without anything that was sent or
@@ -23,6 +24,7 @@ final class CreateIntegrationCallData extends CommandData
      * @param  bool  $isSignInRefused  whether the service turned the saved sign-in down
      */
     public function __construct(
+        #[Ulid]
         public readonly string $actorId,
         public readonly string $action,
         public readonly CallOutcome $outcome,

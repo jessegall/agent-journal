@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Models;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
-use Domain\JournalLinks\Data\UpdateTunnelAccessData;
+use App\Engine\SignIns\Dto\SignIn;
+use App\Engine\SignIns\Dto\SignInDetails;
 use Domain\JournalLinks\Dto\TunnelReading;
-use Domain\JournalLinks\Enums\TunnelProvider;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Events\JournalTunnelChanged;
 use Domain\JournalLinks\Events\JournalTunnelEvent;
@@ -24,11 +24,11 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * One service that can lead other journals to this one: what it is opened with, and how it is now. At most one is
+ * One service that can lead other journals to this one: the sign-in it is opened with, and how it is now. At most one is
  * chosen; without one no tunnel is open.
  *
  * @property string $id
- * @property TunnelProvider $provider
+ * @property string $provider
  * @property string $name
  * @property ClearableOption<string> $server
  * @property ClearableOption<string> $key_reference
@@ -37,11 +37,16 @@ use Override;
  * @property ClearableOption<string> $address
  * @property bool $is_address_kept
  * @property ClearableOption<string> $changed_at
+ * @property ClearableOption<string> $signer_actor_id
+ * @property ClearableOption<string> $username
+ * @property ClearableOption<string> $own_address
+ * @property bool $is_key_shared
+ * @property ClearableOption<string> $signed_in_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
  * @method static \App\Engine\Domains\ModelQuery<static> chosen()
- * @method static \App\Engine\Domains\ModelQuery<static> forProvider(\Domain\JournalLinks\Enums\TunnelProvider $provider)
+ * @method static \App\Engine\Domains\ModelQuery<static> forProvider(string $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -66,6 +71,7 @@ final class JournalTunnel extends RootModel
         'is_chosen' => false,
         'state' => TunnelStatus::Starting,
         'is_address_kept' => false,
+        'is_key_shared' => true,
     ];
 
     /**
@@ -75,7 +81,6 @@ final class JournalTunnel extends RootModel
     protected function casts(): array
     {
         return [
-            'provider' => TunnelProvider::class,
             'server' => ClearableOption::class,
             'key_reference' => ClearableOption::class,
             'is_chosen' => 'boolean',
@@ -83,6 +88,11 @@ final class JournalTunnel extends RootModel
             'address' => ClearableOption::class,
             'is_address_kept' => 'boolean',
             'changed_at' => ClearableOption::class,
+            'signer_actor_id' => ClearableOption::class,
+            'username' => ClearableOption::class,
+            'own_address' => ClearableOption::class,
+            'is_key_shared' => 'boolean',
+            'signed_in_at' => ClearableOption::class,
         ];
     }
 
@@ -92,7 +102,7 @@ final class JournalTunnel extends RootModel
      * The tunnel of the service, made when it is used for the first time. It keeps its name, so a service that takes a
      * name gives the same address each time.
      */
-    public static function of(TunnelProvider $provider): self
+    public static function of(string $provider): self
     {
         foreach (self::query()->forProvider($provider)->option() as $known) {
             return $known;
@@ -133,36 +143,28 @@ final class JournalTunnel extends RootModel
     }
 
     /**
-     * Opens the tunnel with the server that was typed and the key that was sealed from now on; what is left out stays.
-     *
-     * @param  UpdateTunnelAccessData  $access
-     * @param  Option<string>  $keyReference
+     * Opens the tunnel with the sign-in of the actor from now on, whose key was sealed under the reference.
      */
-    public function updateAccess(UpdateTunnelAccessData $access, Option $keyReference = new None()): void
+    public function signIn(Actor $signer, string $keyReference, SignIn $signIn): void
     {
-        foreach ($access->serverName() as $server) {
-            $this->server = $server;
-        }
+        $this->signer_actor_id = $signer->actorId();
+        $this->key_reference = $keyReference;
+        $this->is_key_shared = $signIn->isKeyShared;
+        $this->username = $signIn->details->username;
+        $this->server = $signIn->details->server;
+        $this->own_address = $signIn->details->address;
+        $this->signed_in_at = now();
 
-        foreach ($keyReference as $reference) {
-            $this->key_reference = $reference;
-        }
-
-        if ($this->isDirty()) {
-            $this->startAnew();
-        }
+        $this->startAnew();
     }
 
     /**
-     * Keeps how the tunnel is by its program. An address it gives again after a new start
-     * counts as one that stays.
+     * Keeps how the tunnel is by its program. An address it gives again after a new start counts as one that stays.
      */
     public function follow(TunnelReading $reading): void
     {
         foreach ($reading->address as $address) {
-            $isSame = $this->address->select($address)->isDefined();
-
-            $this->is_address_kept = $isSame && ($this->is_address_kept || $this->state->is(TunnelStatus::Starting));
+            $this->is_address_kept = $reading->isAddressKept || $this->isGivenAgain($address);
             $this->address = $address;
         }
 
@@ -172,27 +174,11 @@ final class JournalTunnel extends RootModel
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the tunnel has all it is opened with.
+     * Whether someone signed in to the service.
      */
-    public function isReady(): bool
+    public function isSignedIn(): bool
     {
-        return ! $this->isWithoutServer() && ! $this->isWithoutKey();
-    }
-
-    /**
-     * Whether the user still has to name the server of the service.
-     */
-    public function isWithoutServer(): bool
-    {
-        return $this->provider->needsServer() && $this->server->isEmpty();
-    }
-
-    /**
-     * Whether the user still has to give a key.
-     */
-    public function isWithoutKey(): bool
-    {
-        return $this->key_reference->isEmpty();
+        return $this->signed_in_at->isDefined();
     }
 
     /**
@@ -210,10 +196,28 @@ final class JournalTunnel extends RootModel
      */
     public function isAddressTemporary(): bool
     {
-        return $this->provider->is(TunnelProvider::Ngrok) && ! $this->is_address_kept;
+        return ! $this->is_address_kept;
+    }
+
+    /**
+     * Whether the service gives the address it gave before, after a new start or since it is known to stay.
+     */
+    private function isGivenAgain(string $address): bool
+    {
+        $isSame = $this->address->select($address)->isDefined();
+
+        return $isSame && ($this->is_address_kept || $this->state->is(TunnelStatus::Starting));
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * What may be shown of the sign-in.
+     */
+    public function signInDetails(): SignInDetails
+    {
+        return new SignInDetails($this->username, $this->server, $this->own_address);
+    }
 
     /**
      * The address other journals reach this one at now; none while the tunnel is not open.
@@ -274,10 +278,10 @@ final class JournalTunnel extends RootModel
      * Limits the query to the tunnel of the service.
      *
      * @param  Builder<self>  $query
-     * @param  TunnelProvider  $provider
+     * @param  string  $provider
      */
     #[Scope]
-    protected function forProvider(Builder $query, TunnelProvider $provider): void
+    protected function forProvider(Builder $query, string $provider): void
     {
         $query->where('provider', $provider);
     }

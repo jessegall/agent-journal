@@ -25,7 +25,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 final readonly class BulkMessageSender
 {
     /**
-     * The most agents one call wakes.
+     * The most agents one call sends to.
      */
     public const int RECIPIENTS_LIMIT = 20;
 
@@ -38,7 +38,7 @@ final readonly class BulkMessageSender
 
     /**
      * Sends the message to the agents it names, or to the subagents of the sender that are at work; refused when it
-     * names both or neither, or more agents than one call may wake.
+     * names both or neither, or more agents than one call may send to.
      */
     public function send(SendMessagesData $message): BulkMessageOutcome
     {
@@ -135,7 +135,7 @@ final readonly class BulkMessageSender
     }
 
     /**
-     * Refuses more agents than one call may wake.
+     * Refuses more agents than one call may send to.
      */
     private static function assertFew(int $recipients): void
     {

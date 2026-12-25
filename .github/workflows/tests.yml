@@ -5,6 +5,11 @@ on:
         branches:
             - main
     pull_request:
+    workflow_dispatch:
+
+concurrency:
+    group: tests-${{ github.ref }}
+    cancel-in-progress: true
 
 permissions:
     contents: read
@@ -31,6 +36,7 @@ jobs:
         env:
             DB_HOST: 127.0.0.1
             DB_PORT: 5432
+            DB_DATABASE: journal_hooks_test
             DB_USERNAME: journal
             DB_PASSWORD: secret
 

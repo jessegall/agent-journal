@@ -5,7 +5,6 @@ declare(strict_types=1);
 return [
     // ----------[ Address ]----------
 
-    'address.no_secret' => 'Secret not found',
     'address.off' => 'Off',
 
     // ----------[ Domain ]----------
@@ -24,19 +23,14 @@ return [
 
     'frontend.address.again' => 'Try again',
     'frontend.address.changes' => 'New address after every restart',
-    'frontend.address.key' => 'Key',
-    'frontend.address.key_refused' => 'Refused by :service',
-    'frontend.address.key_saved' => 'Saved',
     'frontend.address.reached' => 'Public address',
-    'frontend.address.server' => 'Server',
-    'frontend.address.server_hint' => 'Runs :service',
+    'frontend.address.sign_in_again' => 'Sign in again',
     'frontend.address.since' => 'since :time',
-    'frontend.address.states.key_needed' => 'Key needed',
     'frontend.address.states.not_public' => 'Not public',
     'frontend.address.states.open' => 'Open',
     'frontend.address.states.public' => 'Public',
     'frontend.address.states.refused' => 'Refused',
-    'frontend.address.states.server_needed' => 'Server needed',
+    'frontend.address.states.sign_in_needed' => 'Not signed in',
     'frontend.address.states.starting' => 'Starting',
     'frontend.address.states.stopped' => 'Stopped',
     'frontend.address.title' => 'Address',
@@ -66,7 +60,6 @@ return [
 
     // ----------[ Invite ]----------
 
-    'invite.created' => 'Invite made',
     'invite.title' => 'Invite someone',
     'invite.withdrawn' => 'Invite withdrawn',
 
@@ -147,20 +140,48 @@ return [
 
     'messages.file' => 'File: :name',
 
+    // ----------[ Ngrok ]----------
+
+    'ngrok.authtoken' => 'Authtoken',
+    'ngrok.authtoken_note' => 'From your ngrok account',
+    'ngrok.name' => 'ngrok',
+
     // ----------[ Settings ]----------
 
     'settings.invite_hours.description' => '168 hours at most',
     'settings.invite_hours.label' => 'Invites expire after',
     'settings.invite_hours.unit' => 'hours',
-    'settings.name.description' => 'Name others see in shared chats',
-    'settings.name.label' => 'Name of this journal',
+
+    // ----------[ Tunler ]----------
+
+    'tunler.create_account' => 'Create account',
+    'tunler.fields.master_password' => 'Password of the server',
+    'tunler.fields.password' => 'Password',
+    'tunler.fields.secret' => 'Secret',
+    'tunler.fields.server' => 'Server',
+    'tunler.fields.username' => 'User name',
+    'tunler.name' => 'Tunler',
+    'tunler.new_account' => 'New account',
+    'tunler.notes.master_password' => 'From whoever runs the server',
+    'tunler.notes.password' => 'Your own choice · At least 8 characters',
+    'tunler.notes.secret' => 'From tunler login on your computer',
+    'tunler.notes.server' => 'From whoever runs it',
+    'tunler.notes.username' => 'Your own choice',
+    'tunler.refused.characters' => 'Letters, digits and . _ @ + -',
+    'tunler.refused.no_server' => 'No Tunler server',
+    'tunler.refused.not_allowed' => 'Not allowed here',
+    'tunler.refused.not_reached' => 'Not reached',
+    'tunler.refused.taken' => 'Taken',
+    'tunler.refused.taken_or_wrong' => 'Taken, or wrong password',
+    'tunler.refused.too_short' => 'At least 8 characters',
+    'tunler.refused.try_later' => 'Try again in :count min',
+    'tunler.refused.wrong' => 'Wrong',
 
     // ----------[ Tunnel ]----------
 
-    'tunnel.key_hints.ngrok' => 'Authtoken',
-    'tunnel.key_hints.tunler' => 'Account key',
-    'tunnel.providers.ngrok' => 'ngrok',
-    'tunnel.providers.tunler' => 'Tunler',
+    'tunnel.refused' => 'Refused by :service',
+    'tunnel.signed_in' => 'Signed in',
+    'tunnel.unknown' => 'There is no tunnel :name.',
 
     // ----------[ Unnamed ]----------
 

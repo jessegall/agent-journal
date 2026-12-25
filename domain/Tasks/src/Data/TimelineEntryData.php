@@ -6,6 +6,7 @@ namespace Domain\Tasks\Data;
 
 use App\Engine\Data\JournalData;
 use Carbon\CarbonInterface;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -16,6 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class TimelineEntryData extends JournalData
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly CarbonInterface $writtenAt,
         public readonly string $writer,

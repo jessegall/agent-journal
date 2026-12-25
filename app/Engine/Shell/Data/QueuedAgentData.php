@@ -6,6 +6,7 @@ namespace App\Engine\Shell\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * An agent that waits in line for a place to run a process, since the oldest process it has there.
@@ -19,6 +20,7 @@ final class QueuedAgentData extends JournalData
      * @param  int  $minutesWaiting
      */
     public function __construct(
+        #[Ulid]
         public readonly string $actorId,
         public readonly Option $nativeSubagentKey,
         public readonly string $subject,

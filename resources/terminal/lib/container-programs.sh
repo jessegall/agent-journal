@@ -149,11 +149,11 @@ print_container() {
     done
     case " $* " in
         *' compose '*)
-            run_for_a_while "$output" "$@" ps -q "$name" < /dev/null || return 0
+            run_within_limit "$output" "$@" ps -q "$name" < /dev/null || return 0
             [ -s "$output" ] || echo gone
             ;;
         *)
-            run_for_a_while "$output" "$@" inspect --format "{{.Id}} {{index .Config.Labels \"$MARK_LABEL\"}}" "$name" \
+            run_within_limit "$output" "$@" inspect --format "{{.Id}} {{index .Config.Labels \"$MARK_LABEL\"}}" "$name" \
                 < /dev/null || ! is_container_gone "$output" || echo gone
             ;;
     esac
@@ -256,7 +256,7 @@ call_in_shell() {
         cat "$JOURNAL_BUNDLE/lib/end-programs.sh" "$JOURNAL_BUNDLE/lib/end-orphans.sh" \
             "$JOURNAL_BUNDLE/lib/command-times.sh"
         printf '%s\n' "$call"
-    } | run_for_a_while "$output" "$@" sh -s
+    } | run_within_limit "$output" "$@" sh -s
 }
 
 # Whether Docker says that nothing can run there any more, as the container ended or is gone.
@@ -270,11 +270,11 @@ end_containers() {
     local output="$1" container label left=0
     label="label=$MARK_LABEL=$2"
     shift 2
-    run_for_a_while "$output" "$@" ps -q --no-trunc --filter "$label" < /dev/null || return 2
+    run_within_limit "$output" "$@" ps -q --no-trunc --filter "$label" < /dev/null || return 2
     for container in $(grep -E '^[0-9a-f]{64}$' "$output"); do
-        run_for_a_while "$output" "$@" inspect --format '{{.Config.AttachStdout}}' "$container" < /dev/null || continue
+        run_within_limit "$output" "$@" inspect --format '{{.Config.AttachStdout}}' "$container" < /dev/null || continue
         grep -qx true "$output" || continue
-        run_for_a_while "$output" "$@" stop --time 3 "$container" < /dev/null || left=1
+        run_within_limit "$output" "$@" stop --time 3 "$container" < /dev/null || left=1
     done
     return "$left"
 }
@@ -285,7 +285,7 @@ used_by_containers() {
     local output="$1" label container used total=
     label="label=$MARK_LABEL=$2"
     shift 2
-    run_for_a_while "$output" "$@" ps -q --no-trunc --filter "$label" < /dev/null || return 0
+    run_within_limit "$output" "$@" ps -q --no-trunc --filter "$label" < /dev/null || return 0
     for container in $(grep -E '^[0-9a-f]{64}$' "$output"); do
         call_in_shell "$output" print_used_time_of_all "$@" exec -i "$container"
         used=$(sed -n 's/^journal-used=//p' "$output")
@@ -297,8 +297,8 @@ used_by_containers() {
 
 # Runs a call to Docker with its input, and ends the call when Docker does not answer in time, which is counted in
 # waits, as a look at the clock costs as much as a wait.
-#   run_for_a_while <file for what it prints> <words...>
-run_for_a_while() {
+#   run_within_limit <file for what it prints> <words...>
+run_within_limit() {
     local output="$1" pid waits=0
     shift
     exec 6<&0

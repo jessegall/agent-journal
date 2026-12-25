@@ -40,6 +40,7 @@ readonly icon: Icon,
 readonly href: string,
 readonly comment: CommentExcerptData,
 readonly isUserComment: boolean,
+readonly isResolved: boolean,
 readonly answer: CommentExcerptData | null,
 readonly component: PageComponentData,
 readonly about: string,
@@ -125,6 +126,13 @@ detail: ListDetailData | null,
 selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type CommentTalkData = {
+readonly comments: CommentPanelData,
+readonly recordHref: string | null,
+readonly component: PageComponentData,
+readonly link: string | null,
+readonly actionKey: string,
 };
 export type CommentsIndexPage = {
 results: ListResultsData,

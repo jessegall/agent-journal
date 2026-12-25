@@ -109,6 +109,7 @@ final readonly class NotifyJournalDeveloper
 
         return __('projects.developers.cause', [
             'cause' => $cause->name,
+            'value' => $cause->value,
             'facts' => implode(', ', $facts),
         ]);
     }

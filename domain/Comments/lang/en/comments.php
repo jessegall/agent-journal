@@ -26,10 +26,6 @@ return [
     'empty_notice.text' => 'Comments on tasks, documents and more',
     'empty_notice.title' => 'No comments yet',
 
-    // ----------[ From Comment ]----------
-
-    'from_comment.with_meta' => 'Comment :number',
-
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.description' => 'Creates a comment with the next comment number.',
@@ -135,4 +131,5 @@ return [
     // ----------[ List Item ]----------
 
     'list_item.line' => 'Comment :number',
+    'list_item.reply_line' => 'Comment :number · Reply',
 ];

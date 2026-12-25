@@ -2881,6 +2881,10 @@ readonly activity: ProcessActivityData,
 readonly lastLine: string | null,
 readonly number: number | null,
 };
+export type SavedKeyLinkData = {
+readonly name: string,
+readonly href: string,
+};
 export type ScanSetupPage = {
 keyLine: string,
 codeLabel: string,
@@ -3282,6 +3286,37 @@ readonly isOfSubagent: boolean,
 export type ShorteningTurn = 1 | 2 | 3 | 4;
 export type SignActorPresenceData = {
 readonly at: string,
+};
+export type SignIn = {
+readonly key: string,
+readonly details: SignInDetails,
+readonly isKeyShared: boolean,
+};
+export type SignInAnswers = {
+readonly values: Record<string, string>,
+};
+export type SignInDetails = {
+readonly username: string | null,
+readonly server: string | null,
+readonly address: string | null,
+};
+export type SignInFieldData = {
+readonly name: string,
+readonly label: string,
+readonly type: SignInFieldType,
+readonly note: string | null,
+readonly laterStep: SignInStepData | null,
+};
+export type SignInFieldType = 'text' | 'password' | 'key';
+export type SignInFormData = {
+readonly fields: SignInFieldData[],
+readonly pastedKeyFields: SignInFieldData[],
+readonly storeHref: string,
+readonly keyPicker: PageComponentData | null,
+};
+export type SignInStepData = {
+readonly title: string,
+readonly submit: string,
 };
 export type SimpleCommandNode = {
 readonly segment: CommandSegment,

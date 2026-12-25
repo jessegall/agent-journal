@@ -32,8 +32,7 @@ final class ContextMenuRegistryTest extends EngineTestCase
             'key',
         );
 
-        $this->assertSame(PinRecordMenuExtension::GROUP, $keys[count($keys) - 2]);
-        $this->assertSame(MenuGroupData::DELETE, array_last($keys));
+        $this->assertSame([PinRecordMenuExtension::GROUP, 'share', MenuGroupData::DELETE], array_slice($keys, -3));
         $this->assertNotContains('message-pins', $keys);
 
         $readerKeys = array_column($this->get("/tasks/{$task->id}")->inertiaProps('reader.menu.groups'), 'key');

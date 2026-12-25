@@ -124,7 +124,7 @@ return [
 
     // ----------[ Reacted ]----------
 
-    'reacted' => ':name reacted :reaction to your message :message. Does it say yes to something you asked or offered? Do that. Otherwise it needs no answer: go on, or end with a few words to :name.',
+    'reacted' => ':name reacted :reaction to your message :message. Does it say yes to something you asked or offered? Do that. Otherwise it needs no answer: go on, or end with just `Done.`, which nobody sees.',
 
     // ----------[ Read Overview ]----------
 

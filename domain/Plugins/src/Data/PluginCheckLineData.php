@@ -6,6 +6,7 @@ namespace Domain\Plugins\Data;
 
 use App\Engine\Data\JournalData;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -15,6 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class PluginCheckLineData extends JournalData
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly CarbonImmutable $at,
         public readonly int $count,

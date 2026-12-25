@@ -175,7 +175,7 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
-     * Refuses a message to more agents than one call may wake.
+     * Refuses a message to more agents than one call may start.
      */
     public static function tooManyRecipients(int $count, int $limit): self
     {

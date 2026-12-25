@@ -598,7 +598,7 @@ readonly ownerActorId: string,
 readonly href: string,
 readonly action: PageActionData | null,
 };
-export type ServiceState = 'connected' | 'sign_in_needed' | 'signing_in' | 'elsewhere' | 'no_answer' | 'gone';
+export type ServiceState = 'connected' | 'sign_in_needed' | 'signing_in' | 'elsewhere' | 'no_answer' | 'not_connected' | 'gone';
 export type SkippedTimesData = {
 readonly times: number,
 readonly scheduledAt: string,

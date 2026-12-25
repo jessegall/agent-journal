@@ -69,7 +69,7 @@ final readonly class HelpMenuExtension implements MenuExtension
     }
 
     /**
-     * The key of the domain that owns a page; none for a page of the journal itself.
+     * The key of the domain a page belongs to; none for a page of the journal itself.
      *
      * @param  string  $owner
      * @return Option<string>

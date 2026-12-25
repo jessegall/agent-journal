@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Domain\Automation\Enums\Limit;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -49,6 +50,7 @@ final class AutomationDraftData extends JournalData
      * @param  list<AutomationApprovalData>  $approvals  what its user approves, as an agent made it
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly int $version,
         public readonly string $title,

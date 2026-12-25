@@ -7,6 +7,7 @@ namespace Domain\Plugins\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Domain\Plugins\Models\PluginFinding;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -23,6 +24,7 @@ final class FindingLineData extends JournalData
      * @param  Option<string>  $name
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly int $line,
         public readonly string $rule,

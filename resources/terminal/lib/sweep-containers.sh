@@ -34,7 +34,7 @@ sweep_containers() {
 
 # Prints the containers with the label in the file: print_containers <file> <filter of docker>
 print_containers() {
-    run_for_a_while "$1" docker ps --all --no-trunc --filter "$2" --format "$CONTAINER_LINE" < /dev/null
+    run_within_limit "$1" docker ps --all --no-trunc --filter "$2" --format "$CONTAINER_LINE" < /dev/null
 }
 
 # Whether the last look at what runs in the containers was long enough ago; the first one after a start always is.
@@ -55,7 +55,7 @@ end_left_in_containers() {
     while IFS='|' read -r state id name folder chat; do
         case "$state:$chat" in "running:$1"/*) ;; *) continue ;; esac
         # The main program of one that runs in the foreground is a command itself.
-        run_for_a_while "$output" docker inspect --format '{{.Config.AttachStdout}}' "$id" < /dev/null || continue
+        run_within_limit "$output" docker inspect --format '{{.Config.AttachStdout}}' "$id" < /dev/null || continue
         grep -qx false "$output" || continue
         # What started after the commands were read stays for the next look.
         others="sweep:$(($(date +%s) - read_at)) $(print_commands_of "$commands" "$id")"
@@ -149,7 +149,7 @@ clear_containers() {
         if [ "$state" = removed ]; then
             remove_container "$output" "$id" && removed="$removed,$name"
         else
-            run_for_a_while "$output" docker stop --time 3 "$id" < /dev/null && stopped="$stopped,$name"
+            run_within_limit "$output" docker stop --time 3 "$id" < /dev/null && stopped="$stopped,$name"
         fi
     done << LINES
 $3
@@ -164,16 +164,16 @@ LINES
 #   remove_container <file for the output> <id>
 remove_container() {
     local image=''
-    ! run_for_a_while "$1" docker inspect --format '{{.Image}}' "$2" < /dev/null || image=$(cat "$1")
-    run_for_a_while "$1" docker rm --force --volumes "$2" < /dev/null || return 1
-    ! has_no_name "$1" "$image" || run_for_a_while "$1" docker image rm "$image" < /dev/null
+    ! run_within_limit "$1" docker inspect --format '{{.Image}}' "$2" < /dev/null || image=$(cat "$1")
+    run_within_limit "$1" docker rm --force --volumes "$2" < /dev/null || return 1
+    ! has_no_name "$1" "$image" || run_within_limit "$1" docker image rm "$image" < /dev/null
     return 0
 }
 
 # has_no_name <file for the output> <id of an image>
 has_no_name() {
     [ -n "$2" ] || return 1
-    run_for_a_while "$1" docker image inspect --format '{{len .RepoTags}} {{len .RepoDigests}}' "$2" < /dev/null &&
+    run_within_limit "$1" docker image inspect --format '{{len .RepoTags}} {{len .RepoDigests}}' "$2" < /dev/null &&
         grep -qx '0 0' "$1"
 }
 
@@ -181,11 +181,11 @@ has_no_name() {
 #   remove_left_networks <file for the output>
 remove_left_networks() {
     local id folder
-    run_for_a_while "$1" docker network ls --no-trunc --filter label=journal.folder \
+    run_within_limit "$1" docker network ls --no-trunc --filter label=journal.folder \
         --format '{{.ID}}|{{.Label "journal.folder"}}' < /dev/null || return 0
     while IFS='|' read -r id folder; do
         case "$folder" in "$COPIES/"*) folder=${folder#"$COPIES/"} ;; *) continue ;; esac
-        [ -d "$COPIES/${folder%%/*}" ] || run_for_a_while /dev/null docker network rm "$id" < /dev/null
+        [ -d "$COPIES/${folder%%/*}" ] || run_within_limit /dev/null docker network rm "$id" < /dev/null
     done << LINES
 $(cat "$1")
 LINES
@@ -196,7 +196,7 @@ LINES
 #   send_compose_projects <origin> <file for the output>
 send_compose_projects() {
     local projects
-    run_for_a_while "$2" docker ps --filter label=com.docker.compose.project --format \
+    run_within_limit "$2" docker ps --filter label=com.docker.compose.project --format \
         '{{.Label "com.docker.compose.project"}}|{{.Label "com.docker.compose.project.working_dir"}}' < /dev/null
     projects=$(print_compose_projects < "$2" | sort -u | paste -sd, -)
     [ -z "$projects" ] || request_journal "$1" "projects=$projects" > /dev/null

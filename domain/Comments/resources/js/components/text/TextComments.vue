@@ -4,7 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, wa
 import ChosenWordsOffer from "@components/text/ChosenWordsOffer.vue";
 import TextWordsOffers from "@components/text/TextWordsOffers.vue";
 import type { TextCommentsData } from "@generated/types/comments";
-import { findQuote, quoteBetween, type QuotedWords } from "@shared/quotedWords";
+import { addressedWordsKey, findQuote, quoteBetween, type QuotedWords } from "@shared/quotedWords";
 import { translate } from "@shared/translate";
 import { useChosenWords } from "@shared/useChosenWords";
 import { useMediaMatch } from "@shared/useMediaMatch";
@@ -95,7 +95,7 @@ const draft = computed({
 watch([talks, written, () => props.text, () => props.source], markText, { flush: "post", immediate: true });
 watch(() => props.text, listenTo, { immediate: true });
 watch(chosen, followChoice, { flush: "post" });
-watch(cardKey, showCard, { flush: "post" });
+watch([cardKey, () => props.text], ([key]) => showCard(key), { flush: "post" });
 watch(card, followSize, { flush: "post" });
 
 watch(openedKey, (key) => {
@@ -106,6 +106,7 @@ watch(openedKey, (key) => {
 // ----------[ Lifecycle ]----------
 
 onMounted(() => {
+    openedKey.value = addressedWordsKey() ?? openedKey.value;
     document.addEventListener("pointerdown", pressOutside, true);
     document.addEventListener("keydown", pressKey, true);
 });
@@ -150,7 +151,6 @@ function markText(): void {
     placeOpened();
 }
 
-/** Follows the card as it grows, such as with a long comment, so that all of it stays in sight. */
 function followSize(element: HTMLElement | null): void {
     growth.disconnect();
     if (element !== null) growth.observe(element);

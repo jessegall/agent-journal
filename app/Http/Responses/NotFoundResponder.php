@@ -6,6 +6,7 @@ namespace App\Http\Responses;
 
 use App\Engine\Records\Exceptions\RecordMissing;
 use App\Http\Requests\NotFoundRequest;
+use App\Http\Screens\PageAboveReader;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
@@ -20,7 +21,11 @@ final readonly class NotFoundResponder
 {
     private const string COMPONENT = 'errors/NotFound';
 
-    public function __construct(private ResponseFactory $inertia, private UrlGenerator $urls) {}
+    public function __construct(
+        private ResponseFactory $inertia,
+        private UrlGenerator $urls,
+        private PageAboveReader $pages,
+    ) {}
 
     /**
      * Shows that the address has no page.
@@ -51,7 +56,7 @@ final readonly class NotFoundResponder
     }
 
     /**
-     * The not-found page with its text, answered with the not-found status.
+     * The not-found page with its text, answered with the not-found status and the list above it.
      */
     private function render(Request $request, string $text): Response
     {
@@ -64,8 +69,10 @@ final readonly class NotFoundResponder
             'homeUrl' => $homeUrl,
         ];
 
-        return $this->inertia->render(self::COMPONENT, $props)
+        $response = $this->inertia->render(self::COMPONENT, $props)
             ->toResponse($request)
             ->setStatusCode(Response::HTTP_NOT_FOUND);
+
+        return $this->pages->withListAbove($response, $request);
     }
 }

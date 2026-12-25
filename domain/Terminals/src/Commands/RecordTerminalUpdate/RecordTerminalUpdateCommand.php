@@ -11,7 +11,7 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Resources\TerminalChatResource;
 
 /**
- * Records how a terminal stands with the files of the journal, as it said with a sign.
+ * Records how a terminal stands with the files of the journal, as it sent with a sign.
  *
  * @extends TerminalCommand<TerminalChatResource>
  */

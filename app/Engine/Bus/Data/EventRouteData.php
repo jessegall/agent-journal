@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * An event in one record, as others may read it: who caused it, when, in which words and what led to it.
@@ -26,6 +27,7 @@ final class EventRouteData extends JournalData
     public function __construct(
         public readonly string $key,
         public readonly string $place,
+        #[Ulid]
         public readonly string $actorId,
         public readonly CarbonImmutable $happenedAt,
         public readonly string $text,

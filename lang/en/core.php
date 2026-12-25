@@ -374,6 +374,8 @@ return [
     'engine.settings.declaration_registry.engine_settings.show_context_description' => 'A Claude Code terminal shows every line the journal adds to the context of its agent. Agents in a container are not affected.',
     'engine.settings.declaration_registry.engine_settings.system_log_kept' => 'Log entries kept',
     'engine.settings.declaration_registry.engine_settings.system_log_kept_description' => 'Only the newest entries are kept. Older ones are deleted.',
+    'engine.settings.declaration_registry.engine_settings.journal_name' => 'Name',
+    'engine.settings.declaration_registry.engine_settings.journal_name_description' => 'Shown in the sidebar, terminals and shared chats',
     'engine.settings.declaration_registry.engine_settings.update_automatically' => 'Update automatically',
     'engine.settings.declaration_registry.engine_settings.update_description' => 'The journal installs the newest version of its branch by itself, at most once an hour, when no agent is working.',
     'engine.settings.group.developer.label' => 'Developer',
@@ -737,6 +739,7 @@ return [
     'frontend.shell.keyboard_help.keyboard_shortcuts' => 'Keyboard shortcuts',
     'frontend.shell.navigation_list.more_pages' => 'More pages',
     'frontend.shell.navigation_list.pages' => 'Pages',
+    'frontend.shell.skip_to_page' => 'Skip to page',
     'frontend.tabs.more' => ':count more',
     'frontend.tabs.close' => 'Close :label',
     'frontend.text.folded_text.show_all' => 'Show all',
@@ -751,6 +754,11 @@ return [
     'frontend.settings.update_log_dialog.title' => 'Log',
     'frontend.shared.format.this_day' => 'Today',
     'frontend.shared.format.day_before' => 'Yesterday',
+    'frontend.sign_in.not_kept' => ':field is not kept',
+    'frontend.sign_in.paste' => 'Paste a secret',
+    'frontend.sign_in.remove_secret' => 'Remove secret',
+    'frontend.sign_in.submit' => 'Sign in',
+    'frontend.missing_pages.deleted' => 'Deleted · Your text is still here',
     'frontend.navigation.path' => 'Path',
     'frontend.navigation.steps_between' => 'Show full path',
     'frontend.words.back' => 'Back',
@@ -1702,6 +1710,12 @@ return [
     'filters.system_log.all' => 'All',
     'filters.system_log.errors' => 'Errors',
     'filters.system_log.warnings' => 'Warnings',
+
+    // ----------[ Sign In ]----------
+
+    'sign_in.key_gone' => 'Secret not found',
+    'sign_in.needed' => 'Needed',
+    'sign_in.not_valid' => 'Not valid',
 
     // ----------[ Search Refused ]----------
 

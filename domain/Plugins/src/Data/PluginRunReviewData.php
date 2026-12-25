@@ -11,6 +11,7 @@ use Carbon\CarbonImmutable;
 use Domain\Plugins\Data\Builders\PluginRunReviewDataBuilder;
 use Domain\Plugins\Enums\ReviewStatus;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -36,6 +37,7 @@ final class PluginRunReviewData extends JournalData
      * @param  Option<string>  $chatHref  none for a viewer who did not start it
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly ReviewStatus $state,
         public readonly StateLabelData $label,

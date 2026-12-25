@@ -372,14 +372,14 @@ final class ClosingWordsStateTest extends EngineTestCase
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
         $texts = $this->app->make(RunTextLog::class);
         $origin = DriverRun::query()->findOrFail($run->id)->origin();
-        $told = ['journal_texts' => [[
+        $shownTexts = ['journal_texts' => [[
             'id' => 'line-1',
             'text' => self::SAMPLE_CLOSING_WORDS,
         ]]];
 
         $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Rename the folder.']);
-        $this->receivedHook($run->id, $chat, 'PreToolUse', $told);
-        $this->receivedHook($run->id, $chat, 'PreToolUse', $told);
+        $this->receivedHook($run->id, $chat, 'PreToolUse', $shownTexts);
+        $this->receivedHook($run->id, $chat, 'PreToolUse', $shownTexts);
 
         $texts->add($origin, RunTextPieceData::new('shown-1', 0, 'The folder is '));
 
@@ -387,7 +387,7 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $texts->add($origin, RunTextPieceData::new('shown-1', 1, 'renamed.'));
 
-        $this->receivedHook($run->id, $chat, 'PreToolUse', $told);
+        $this->receivedHook($run->id, $chat, 'PreToolUse', $shownTexts);
 
         $texts->add($origin, RunTextPieceData::new('shown-2', 0, self::SAMPLE_CLOSING_WORDS));
 
@@ -831,7 +831,7 @@ final class ClosingWordsStateTest extends EngineTestCase
             $chat->inbox_id,
         );
 
-        $told = ['journal_texts' => [[
+        $shownTexts = ['journal_texts' => [[
             'id' => 'line-1',
             'text' => self::SAMPLE_CLOSING_WORDS,
         ]]];
@@ -839,7 +839,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
         $this->receivedHook($run->id, $chat, 'PreToolUse', [
             'tool_name' => 'Read',
-            ...$told,
+            ...$shownTexts,
         ]);
 
         $this->assertSame([self::SAMPLE_CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
@@ -853,13 +853,13 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $this->app->make(RunTextLog::class)->add($origin, RunTextPieceData::new('shown-1', 0, "I look.\n"));
 
-        $told = ['journal_texts' => [[
+        $shownTexts = ['journal_texts' => [[
             'id' => 'line-1',
             'text' => 'I look.',
         ]]];
 
-        $this->receivedHook($run->id, $chat, 'PreToolUse', $told);
-        $this->receivedHook($run->id, $chat, 'PreToolUse', $told);
+        $this->receivedHook($run->id, $chat, 'PreToolUse', $shownTexts);
+        $this->receivedHook($run->id, $chat, 'PreToolUse', $shownTexts);
 
         $this->assertSame(['I look.'], array_column($this->messagesOf($chat), 'body'));
     }

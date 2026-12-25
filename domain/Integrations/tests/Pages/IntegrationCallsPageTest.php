@@ -60,7 +60,7 @@ final class IntegrationCallsPageTest extends EngineTestCase
                 ->where('overview.refusal', 'Token refused')
                 ->where('overview.signIn', 'Token')
                 ->where('overview.actions.0.request', 'GET /forecast/{city}')
-                ->where('overview.actions.1.permission', 'Asks you')
+                ->where('overview.actions.1.permission', 'Needs approval')
                 ->where('overview.versions.0.change', 'Added')
                 ->where('overview.versions.0.undo', null)
                 ->where('reader.facts.0', "Set up by {$this->owner->name()}")

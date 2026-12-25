@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\ShellLines;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
+use App\Engine\Shell\Parsing\Enums\LineOutcome;
+use Closure;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\FolderReach;
 use Domain\Core\Agents\Support\OutsidePathReader;
@@ -18,7 +21,7 @@ use Domain\Core\Agents\Support\SubagentReach;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 
 /**
- * Keeps the shell lines of a subagent on a user's machine inside its own folder.
+ * Keeps the shell lines and the file tools of a subagent on a user's machine inside its own folder.
  */
 final readonly class FolderGuard
 {
@@ -44,14 +47,53 @@ final readonly class FolderGuard
             $outside = $this->outsideOf($actorId, $line, $reach);
 
             if ($outside !== [] && ! $this->isReadAllowedOutside($actorId, $line, $outside)) {
-                return new Some(__('agents.prompts.outside_own_folder', [
-                    'folder' => $reach->folder,
-                    'paths' => implode(', ', $outside),
-                ]));
+                return new Some($this->refusalFor($reach, $outside));
             }
         }
 
         return new None();
+    }
+
+    /**
+     * Why a tool that reads or changes files must be refused, as one of them lies outside the folder; none when it may
+     * run. A tool that only reads also opens what the subagent may read there.
+     *
+     * @param  string  $actorId
+     * @param  HookCall  $call
+     * @return Option<string>
+     */
+    public function fileRefusalOf(string $actorId, HookCall $call): Option
+    {
+        if ($call->filePaths === []) {
+            return new None();
+        }
+
+        foreach ($this->reachOf($actorId, $call) as $reach) {
+            $onlyReads = $call->toolType->is(ToolType::Read);
+            $outside = $reach->filesOutside($call->filePaths, $this->openPathsOf($actorId, $onlyReads, $reach));
+            $isAllowed = $onlyReads && $this->subagentReach->letsRead($actorId, $outside);
+
+            if ($outside !== [] && ! $isAllowed) {
+                return new Some($this->refusalFor($reach, $outside));
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * The words of a refusal, with the paths that lie outside the folder.
+     *
+     * @param  FolderReach  $reach
+     * @param  list<string>  $outside
+     * @return string
+     */
+    private function refusalFor(FolderReach $reach, array $outside): string
+    {
+        return __('agents.prompts.outside_own_folder', [
+            'folder' => $reach->folder,
+            'paths' => implode(', ', $outside),
+        ]);
     }
 
     /**
@@ -97,8 +139,8 @@ final readonly class FolderGuard
     }
 
     /**
-     * The paths of the line the subagent may not reach. A line that only reads also reaches what the subagent may read
-     * outside its folder.
+     * The paths of the line the subagent may not reach. What its own runs saved is always open to it, and a line that
+     * counts as reading also reaches what it may read outside its folder.
      *
      * @param  string  $actorId
      * @param  ShellLine  $line
@@ -107,22 +149,40 @@ final readonly class FolderGuard
      */
     private function outsideOf(string $actorId, ShellLine $line, FolderReach $reach): array
     {
-        if (! $this->readOnlyLines->includes($line)) {
-            return $reach->outsideOf($line, static fn (): bool => false);
-        }
-
-        return $reach->outsideOf(
-            $line,
-            fn (string $path): bool => $this->outsidePaths->isReadableBy(
-                $this->machineActorIdOf($actorId),
-                $path,
-                $reach,
-            ),
-        );
+        return $reach->outsideOf($line, $this->openPathsOf($actorId, $this->countsAsReading($line), $reach));
     }
 
     /**
-     * Whether the line only reads, at paths outside the folder that the subagent may read.
+     * Whether a full path outside the folder is open to the subagent: what its own runs saved always is, and for
+     * reading also what somebody named to it.
+     *
+     * @param  string  $actorId
+     * @param  bool  $onlyReads
+     * @param  FolderReach  $reach
+     * @return Closure(string): bool
+     */
+    private function openPathsOf(string $actorId, bool $onlyReads, FolderReach $reach): Closure
+    {
+        $machineActorId = $this->machineActorIdOf($actorId);
+
+        if ($onlyReads) {
+            return $this->outsidePaths->isReadableBy($machineActorId, ?, $reach);
+        }
+
+        return $this->outsidePaths->isOutputOf($machineActorId, ?);
+    }
+
+    /**
+     * Whether the line counts as one that only reads: it is proven to, or the journal does not take it apart, such as one
+     * with a loop.
+     */
+    private function countsAsReading(ShellLine $line): bool
+    {
+        return $line->outcome->isNot(LineOutcome::Complete) || $this->readOnlyLines->includes($line);
+    }
+
+    /**
+     * Whether the line counts as reading, at paths outside the folder that the subagent may read.
      *
      * @param  string  $actorId
      * @param  ShellLine  $line
@@ -131,6 +191,6 @@ final readonly class FolderGuard
      */
     private function isReadAllowedOutside(string $actorId, ShellLine $line, array $outside): bool
     {
-        return $this->readOnlyLines->includes($line) && $this->subagentReach->letsRead($actorId, $outside);
+        return $this->countsAsReading($line) && $this->subagentReach->letsRead($actorId, $outside);
     }
 }

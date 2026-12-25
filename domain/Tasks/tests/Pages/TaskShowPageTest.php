@@ -7,11 +7,13 @@ namespace Domain\Tasks\Tests\Pages;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Live\LiveGroup;
+use App\Http\Screens\PageAboveReader;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
+use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
@@ -23,6 +25,7 @@ use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\TaskStatusAction;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
+use Inertia\Support\Header;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -31,6 +34,26 @@ use Tests\Support\EngineTestCase;
 final class TaskShowPageTest extends EngineTestCase
 {
     private const string OUTCOME = 'Fixed.';
+
+    public function test_the_open_page_of_a_deleted_task_learns_that_its_list_stands_above_it(): void
+    {
+        $this->actor();
+
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.')));
+        $uri = "/tasks/{$task->id}?search=socket";
+        $page = $this->get($uri)->inertiaPage();
+
+        $this->dispatch(new DeleteTaskCommand($task->id));
+
+        $this->withExceptionHandling()->get($uri)->assertNotFound()->assertHeaderMissing(PageAboveReader::HEADER);
+
+        $this->withHeaders([
+            Header::INERTIA => 'true',
+            Header::VERSION => $page['version'],
+            Header::PARTIAL_COMPONENT => $page['component'],
+            Header::PARTIAL_ONLY => 'reader',
+        ])->get($uri)->assertNotFound()->assertHeader(PageAboveReader::HEADER, '/tasks?search=socket');
+    }
 
     public function test_the_page_of_a_task_follows_only_that_task(): void
     {

@@ -16,8 +16,8 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 
 /**
- * Says to a terminal which copies of subagents on its machine it is to remove and which it is to look at. A machine is
- * asked only about the copies of its own user.
+ * Gives a terminal the copies of subagents on its machine it is to remove and those it is to look at, only those of its
+ * own user.
  */
 final readonly class MachineCopyRound
 {
@@ -56,7 +56,7 @@ final readonly class MachineCopyRound
     }
 
     /**
-     * Tells how many bytes the copy on the branch takes.
+     * Records how many bytes the copy on the branch takes.
      */
     public function recordSize(string $actorId, string $branch, int $bytes): void
     {

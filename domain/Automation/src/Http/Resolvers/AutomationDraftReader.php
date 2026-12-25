@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
 use Domain\Automation\Commands\ChangeAutomationDraft\ChangeAutomationDraftCommand;
@@ -84,11 +85,14 @@ final readonly class AutomationDraftReader
         $definition = $draft->definition();
         $home = $draft->homeReference();
         $left = $this->gaps->in($definition, $home);
+        $mayRead = $this->access->mayReadDefinition($viewer, $definition);
+        $missing = $mayRead ? $this->missingFrom($definition, $home, $left) : self::missingCount($left);
         $lastRun = $draft->lastRun();
         $approvals = $this->approvals->approvalsOf($draft, $viewer);
 
         $frame = [
             ...self::frameOf($draft, $chat, $left, $lastRun),
+            'run' => self::onlyComplete(self::runActionOf($draft, $lastRun), $missing),
             'chatMark' => $this->homes->forType($home->type)->flatMap(
                 static fn (AutomationHomePage $page): Option => $page->agentMarkOf($home),
             ),
@@ -96,10 +100,10 @@ final readonly class AutomationDraftReader
             'ask' => $this->askOf($draft, $viewer),
             'isWriting' => $left !== [] && $this->editors->isWriting($draft),
             'recipient' => $this->actors->nameOf($draft->actor_id),
-            'turnOn' => self::onlyComplete(self::turnOnActionOf($draft, $approvals !== []), $left),
+            'turnOn' => self::onlyComplete(self::turnOnActionOf($draft, $approvals !== []), $missing),
         ];
 
-        if (! $this->access->mayReadDefinition($viewer, $definition)) {
+        if (! $mayRead) {
             return self::restrictedData($frame);
         }
 
@@ -191,7 +195,6 @@ final readonly class AutomationDraftReader
             'leftLabel' => trans_choice('automation.draft.left', count($left)),
             'changeHref' => self::quietly(ChangeAutomationDraftCommand::class, $draft),
             'moveHref' => self::quietly(MoveAutomationDraftCommand::class, $draft),
-            'run' => self::onlyComplete(self::runActionOf($draft, $lastRun), $left),
             'delete' => self::deleteActionOf($draft),
         ];
     }
@@ -216,19 +219,51 @@ final readonly class AutomationDraftReader
     }
 
     /**
-     * The action, which cannot be chosen while something is left.
+     * Why the draft cannot run yet: which integrations it waits for when only those are left, or else how much is left;
+     * empty for a draft that is complete.
      *
-     * @param  PageActionData  $action
+     * @param  DraftDefinition  $definition
+     * @param  RecordReference  $home
      * @param  list<string>  $left
-     * @return PageActionData
+     * @return string
      */
-    private static function onlyComplete(PageActionData $action, array $left): PageActionData
+    private function missingFrom(DraftDefinition $definition, RecordReference $home, array $left): string
+    {
+        $obstacles = $this->services->obstaclesOf($definition->services(), $home);
+        $isOnlyServices = $obstacles !== [] && count($obstacles) === count($left);
+
+        if ($isOnlyServices) {
+            return implode(' · ', $obstacles);
+        }
+
+        return self::missingCount($left);
+    }
+
+    /**
+     * How many fields are left; empty for a draft that is complete.
+     *
+     * @param  list<string>  $left
+     * @return string
+     */
+    private static function missingCount(array $left): string
     {
         if ($left === []) {
+            return '';
+        }
+
+        return trans_choice('automation.draft.left', count($left));
+    }
+
+    /**
+     * The action, which cannot be chosen while something is missing.
+     */
+    private static function onlyComplete(PageActionData $action, string $missing): PageActionData
+    {
+        if ($missing === '') {
             return $action;
         }
 
-        return $action->withDisabledReason(trans_choice('automation.draft.left', count($left)));
+        return $action->withDisabledReason($missing);
     }
 
     /**
