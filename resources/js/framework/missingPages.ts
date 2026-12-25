@@ -1,6 +1,7 @@
 import type { HttpExceptionResponse, PendingVisit } from "@inertiajs/core";
 import { isBackgroundReload, visitAutomatically } from "@shared/automaticRequests";
 import { showToast } from "@shared/toasts";
+import { translate } from "@shared/translate";
 import type { RouterHandlers, RouterMiddleware } from "./routerMiddleware";
 
 const NOT_FOUND = 404;
@@ -46,7 +47,7 @@ export class MissingReloadMiddleware implements RouterMiddleware {
 
         const above = response.headers?.[PAGE_ABOVE_HEADER];
 
-        if (above && this.actions.size === 0) this.leave(String(above), response);
+        if (above && this.actions.size === 0) this.leave(String(above));
 
         return false;
     }
@@ -55,20 +56,13 @@ export class MissingReloadMiddleware implements RouterMiddleware {
         return status === NOT_FOUND && this.reloads.size > 0 && this.navigations.size === 0;
     }
 
-    private leave(above: string, { data }: HttpExceptionResponse): void {
+    private leave(above: string): void {
         if (this.holdsUnsaved()) {
-            showToast(messageOf(data), "info");
+            showToast(translate("core.frontend.missing_pages.deleted"), "info");
 
             return;
         }
 
         visitAutomatically(above, { replace: true, preserveState: true, preserveScroll: true });
     }
-}
-
-/** What the missing page says, such as that the document is gone. */
-function messageOf(data: HttpExceptionResponse["data"]): string {
-    const { props } = data as { props: { text: string } };
-
-    return props.text;
 }

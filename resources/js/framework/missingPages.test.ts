@@ -12,11 +12,7 @@ const userReload = { id: "3", method: "get", only: ["results"], headers: {} };
 const visit = { id: "2", method: "get", only: [], headers: {} };
 const post = { id: "4", method: "post", only: [], headers: {} };
 
-const gone = {
-    status: 404,
-    headers: { "journal-page-above": "/chats/1" },
-    data: { props: { text: "This document was deleted." } },
-};
+const gone = { status: 404, headers: { "journal-page-above": "/chats/1" }, data: "<h1>404</h1>" };
 
 let holdsUnsaved = false;
 
@@ -48,7 +44,7 @@ describe("MissingReloadMiddleware", () => {
         raise("httpException", { response: gone });
 
         expect(goTo).not.toHaveBeenCalled();
-        expect(shownToasts.value.map(({ text }) => text)).toEqual(["This document was deleted."]);
+        expect(shownToasts.value.map(({ text }) => text)).toEqual(["Deleted · Your text is still here"]);
     });
 
     it("leaves the way to an action that runs, such as Delete", () => {

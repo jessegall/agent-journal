@@ -743,6 +743,7 @@ return [
     'frontend.settings.update_log_dialog.title' => 'Log',
     'frontend.shared.format.this_day' => 'Today',
     'frontend.shared.format.day_before' => 'Yesterday',
+    'frontend.missing_pages.deleted' => 'Deleted · Your text is still here',
     'frontend.navigation.path' => 'Path',
     'frontend.navigation.steps_between' => 'Show full path',
     'frontend.words.back' => 'Back',
