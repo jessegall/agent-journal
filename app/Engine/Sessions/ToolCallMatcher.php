@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
+use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -20,8 +21,9 @@ final readonly class ToolCallMatcher
 {
     /**
      * @param  list<DriverRunHookCall>  $calls  the requests and finishes of the tool calls the driver gave these ids
+     * @param  ProviderHookProtocol  $hooks  what reads the calls of that driver
      */
-    public function __construct(private array $calls) {}
+    public function __construct(private array $calls, private ProviderHookProtocol $hooks) {}
 
     /**
      * The request a finish of the tool with the driver's id answers; none when the two are no pair.
@@ -82,7 +84,8 @@ final readonly class ToolCallMatcher
     }
 
     /**
-     * The finishes of the tool with the driver's id.
+     * The finishes of the tool with the driver's id. Claude may tell of one failure twice, as a failed tool and as a
+     * finished one: then only the failed one counts.
      *
      * @param  string  $toolName
      * @param  string  $driverCallId
@@ -91,8 +94,27 @@ final readonly class ToolCallMatcher
     private function finishesOf(string $toolName, string $driverCallId): array
     {
         $calls = $this->callsOf($toolName, $driverCallId);
+        $finishes = array_filter($calls, static fn (DriverRunHookCall $call): bool => $call->isToolFinish());
 
-        return array_values(array_filter($calls, static fn (DriverRunHookCall $call): bool => $call->isToolFinish()));
+        if (count($finishes) < 2) {
+            return array_values($finishes);
+        }
+
+        $failures = array_filter($finishes, $this->isFailure(...));
+
+        if ($failures === []) {
+            return array_values($finishes);
+        }
+
+        return array_values($failures);
+    }
+
+    /**
+     * Whether the finish says the tool failed.
+     */
+    private function isFailure(DriverRunHookCall $finish): bool
+    {
+        return $this->hooks->toolUseOf($finish->payload)->hasFailed;
     }
 
     /**

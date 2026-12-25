@@ -17,6 +17,7 @@ enum MarkDetailType: string
     case Given = 'given';
     case Result = 'result';
     case Refusal = 'refusal';
+    case Failure = 'failure';
 
     /**
      * The words a reader sees before the detail.
@@ -27,6 +28,7 @@ enum MarkDetailType: string
             self::Given => __('chat.mark.detail_label'),
             self::Result => __('chat.listeners.mark_tool_use.result_label'),
             self::Refusal => __('chat.mark.refusal_label'),
+            self::Failure => __('chat.listeners.mark_tool_use.result_label'),
         };
     }
 }

@@ -112,4 +112,12 @@ final readonly class ToolLabelReader
             ->orElse($this->toolMarks->wordsOf($toolName))
             ->getOrElse(__('chat.tool_label.named', ['tool_name' => $name]));
     }
+
+    /**
+     * The word beside a tool that failed.
+     */
+    public function failedWord(): string
+    {
+        return __('chat.pages.subagents.did.failed');
+    }
 }

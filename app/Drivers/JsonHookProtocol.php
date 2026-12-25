@@ -125,7 +125,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
             $this->handedWorkOf($hook),
             $this->purposeOf($hook),
             $this->isAboutFile($hook),
-            $hook->isToolFailure(),
+            $hook->isFailedTool(),
         );
     }
 

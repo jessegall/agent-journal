@@ -1068,7 +1068,9 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         $requests = $this->getRequestsOfDriverCall($toolName, $callId)->all();
         $finishes = $this->getFinishesOfDriverCall($toolName, $callId)->all();
 
-        return new ToolCallMatcher([...$requests, ...$finishes])->requestOf($toolName, $callId)->map(self::idOf(...));
+        $matcher = new ToolCallMatcher([...$requests, ...$finishes], $this->hooks());
+
+        return $matcher->requestOf($toolName, $callId)->map(self::idOf(...));
     }
 
     /**
@@ -1499,7 +1501,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     private function toolCallsOf(Collection $requests): array
     {
         $callIds = $requests->flatMap(self::driverCallIdsOf(...))->unique()->values()->all();
-        $matcher = new ToolCallMatcher($this->getToolCallsWithDriverIds($callIds)->values()->all());
+        $matcher = new ToolCallMatcher($this->getToolCallsWithDriverIds($callIds)->values()->all(), $this->hooks());
         $calls = [];
 
         foreach ($requests as $request) {

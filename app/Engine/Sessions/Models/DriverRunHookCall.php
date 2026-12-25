@@ -191,6 +191,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             backgroundEnds: $call->backgroundEnds,
             refusedCallIds: $call->refusedCallIds,
             stoppedBackgroundId: $call->stoppedBackgroundId,
+            isFailedTool: $call->isFailedTool,
             changesWhatShows: self::changesWhatShows($run, $call),
             changesTurn: $run->wasChanged(['is_in_turn', 'current_turn_id']),
         );
