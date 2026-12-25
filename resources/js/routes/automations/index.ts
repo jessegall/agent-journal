@@ -99,6 +99,46 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations/new'
+*/
+export const newMethod = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: newMethod.url(options),
+    method: 'get',
+})
+
+newMethod.definition = {
+    methods: ["get","head"],
+    url: '/automations/new',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations/new'
+*/
+newMethod.url = (options?: RouteQueryOptions) => {
+    return newMethod.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations/new'
+*/
+newMethod.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: newMethod.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations/new'
+*/
+newMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: newMethod.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/automations/{automation}'
 */
 export const show = (args: { automation: string | number } | [automation: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -158,6 +198,7 @@ show.head = (args: { automation: string | number } | [automation: string | numbe
 const automations = {
     history: Object.assign(history, history),
     index: Object.assign(index, index),
+    new: Object.assign(newMethod, newMethod),
     show: Object.assign(show, show),
 }
 
