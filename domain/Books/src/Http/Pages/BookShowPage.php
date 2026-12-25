@@ -124,6 +124,15 @@ final class BookShowPage extends BookReadingPageLayout
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function bookId(): string
+    {
+        return $this->request->recordId();
+    }
+
+    /**
      * The cover cannot be searched, as its contents stand there whole.
      */
     #[Override]
