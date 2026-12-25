@@ -2,7 +2,6 @@
 import { computed } from "vue";
 import CloseButton from "@components/button/CloseButton.vue";
 import Sheet from "@components/dialog/Sheet.vue";
-import BarFooter from "@components/layout/BarFooter.vue";
 import BackButton from "@components/reading/BackButton.vue";
 import ContentsGroup from "@components/reading/ContentsGroup.vue";
 import ContentsList from "@components/reading/ContentsList.vue";
@@ -58,7 +57,9 @@ function goTo(index: number): void {
                 </template>
                 <ContentsList :contents="contents" :current-path="currentPath" :label="name" />
             </div>
-            <BarFooter class="px-2.5"><BackButton :page="backPage" /></BarFooter>
+            <div class="flex flex-none border-t border-line px-2.5 pt-2.5 pb-2.25">
+                <BackButton :page="backPage" />
+            </div>
         </div>
     </Sheet>
 </template>

@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import StateButton from "@components/button/StateButton.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
 import ReadingArticle from "@components/reading/ReadingArticle.vue";
 import ReadingSkeleton from "@components/reading/ReadingSkeleton.vue";
 import ReadingState from "@components/reading/ReadingState.vue";
-import StateButton from "@components/reading/StateButton.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { translate } from "@shared/translate";
 import type { ReadingArticleData, ReadingPageLayout } from "@/generated/types/core";

@@ -68,7 +68,6 @@ const isSearching = computed(() => words.value.trim() !== "");
 const isCover = computed(() => props.searchLabel !== null && props.contents === null);
 const hasPageSearch = computed(() => isCover.value || isPhoneSearchOpen.value);
 const activeHitId = computed(() => (activeHref.value === undefined ? undefined : `${HITS_ID}-${activeHref.value}`));
-
 const backPage = computed(() => props.back ?? pageBefore() ?? { label: installation.value.name, href: home().url });
 
 const shows = computed(() => {
@@ -92,6 +91,7 @@ watch(words, (typed) => {
 // ----------[ Lifecycle ]----------
 
 provideReadingPage({ counts, searchAll });
+
 useReadingKeys(
     { search: openSearch, previous: goToPrevious, next: goToNext, back: goOneStepBack },
     () => props.searchLabel,

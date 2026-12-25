@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import StateButton from "@components/button/StateButton.vue";
 import HitGroupChips from "@components/reading/HitGroupChips.vue";
 import ReadingState from "@components/reading/ReadingState.vue";
 import SearchHitGroup from "@components/reading/SearchHitGroup.vue";
-import StateButton from "@components/reading/StateButton.vue";
 import type { ShownHitGroup } from "@/composables/useReadingHits";
 import { translate } from "@shared/translate";
 import type { ReadingHitGroupData } from "@/generated/types/core";

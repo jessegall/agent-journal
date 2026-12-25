@@ -3,7 +3,6 @@ import { usePage } from "@inertiajs/vue3";
 import { computed, ref, watch } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import Sheet from "@components/dialog/Sheet.vue";
-import BarFooter from "@components/layout/BarFooter.vue";
 import { useShellOverlays } from "@/composables/useShellOverlays";
 import { useSidebar } from "@/composables/useSidebar";
 import type { ShellData } from "@/generated/types/all";
@@ -144,11 +143,11 @@ function openSearch(): void {
                 </NavigationList>
                 <ConnectionIndicator :shell="shell" />
                 <template v-if="footerSections.length > 0">
-                    <BarFooter class="px-1.5">
+                    <footer class="flex h-13 flex-none items-center border-t border-line px-1.5">
                         <template v-for="(section, index) in footerSections" :key="index">
                             <component :is="section" @opened="closeSheet" />
                         </template>
-                    </BarFooter>
+                    </footer>
                 </template>
             </div>
         </template>

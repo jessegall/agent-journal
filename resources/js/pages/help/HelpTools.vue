@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, useTemplateRef, watch } from "vue";
+import StateButton from "@components/button/StateButton.vue";
 import CountedHeading from "@components/help/CountedHeading.vue";
 import ToolLine from "@components/help/ToolLine.vue";
 import ReadingSearch from "@components/reading/ReadingSearch.vue";
 import ReadingState from "@components/reading/ReadingState.vue";
-import StateButton from "@components/reading/StateButton.vue";
 import { useReadingPage } from "@/composables/readingPage";
 import { translate } from "@shared/translate";
 import { holdsWordStarts } from "@shared/wordStart";

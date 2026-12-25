@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import StateButton from "@components/button/StateButton.vue";
 import ToolLine from "@components/help/ToolLine.vue";
 import ReadingState from "@components/reading/ReadingState.vue";
-import StateButton from "@components/reading/StateButton.vue";
 import { translate } from "@shared/translate";
 import type { HelpToolPage } from "@/generated/types/core";
 
