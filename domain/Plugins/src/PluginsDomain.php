@@ -59,6 +59,7 @@ use Domain\Plugins\Http\ProjectDashboardsPart;
 use Domain\Plugins\Jobs\EndEachFinishedReview;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Jobs\StartDueDashboards;
+use Domain\Plugins\Jobs\UnusedSnapshotCleaner;
 use Domain\Plugins\Jobs\WholeRunStarter;
 use Domain\Plugins\Listeners\ForgetDeletedProject;
 use Domain\Plugins\Mcp\PluginToolExtension;
@@ -160,6 +161,7 @@ use Override;
         PluginCheckRun::class,
         PluginSkillSource::class,
         RecoverPluginCheckRuns::class,
+        UnusedSnapshotCleaner::class,
         WholeRunStarter::class,
         CodeCommandmentsChecker::class,
         JournalTaskWriter::class,
