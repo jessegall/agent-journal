@@ -9,7 +9,7 @@ export type SectionItems<TItem extends ListPageItemData> = {
 
 /**
  * The items of a page under the sections they stand in, without the sections that have none on this page; all of them
- * together for a page that is one list. The rest needs no heading while it is the only section.
+ * together for a page that is one list. The rest needs no heading while it stands first.
  */
 export function itemsBySection<TItem extends ListPageItemData>(
     items: TItem[],
@@ -18,9 +18,9 @@ export function itemsBySection<TItem extends ListPageItemData>(
     if (sections.length === 0) return [{ key: "items", heading: null, items }];
 
     return sections
-        .map((section) => ({
+        .map((section, index) => ({
             key: section.key,
-            heading: section.isRest && sections.length === 1 ? null : section,
+            heading: section.isRest && index === 0 ? null : section,
             items: items.filter((item) => item.section === section.key),
         }))
         .filter((section) => section.items.length > 0);

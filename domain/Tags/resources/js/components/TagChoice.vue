@@ -8,8 +8,8 @@ import type { TagChoiceData } from "@generated/types/tags";
 import { translate } from "@shared/translate";
 
 /**
- * A tag in the list to choose from: a tick when the record has it, its name with the typed words marked, that it is close
- * to a new name, and how many records it has.
+ * A tag in the list to choose from: a tick when the record has it, or a dot for the one that is chosen, its name with the
+ * typed words marked, that it is close to a new name, and how many records it has.
  */
 
 // ----------[ Setup ]----------
@@ -20,6 +20,7 @@ const props = defineProps<{
     words: string;
     isTicked: boolean;
     isClose: boolean;
+    isSingle?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -46,7 +47,7 @@ const isActive = computed(() => activeId.value === props.id);
         data-tag-choice
         @click="emit('choose')"
     >
-        <ChoiceMark :is-chosen="isTicked" takes-several />
+        <ChoiceMark :is-chosen="isTicked" :takes-several="!isSingle" />
         <span class="min-w-0 truncate"><HighlightedText :text="tag.name" :words="words" /></span>
         <template v-if="isClose">
             <span class="min-w-0 truncate text-text-3">

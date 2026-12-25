@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -43,6 +44,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> withTagsPerRecord(int $count)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutTag(string $tagId)
  *
  * @mixin \Eloquent
  */
@@ -164,6 +166,22 @@ final class TaggedRecord extends ChildModel
     protected function forRecord(Builder $query, RecordReference $record): void
     {
         $query->where('record_type', $record->type)->where('record_id', $record->id);
+    }
+
+    /**
+     * Keeps the rows whose record does not have the tag.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $tagId
+     */
+    #[Scope]
+    protected function withoutTag(Builder $query, string $tagId): void
+    {
+        $query->whereNotExists(static fn (Query\Builder $held): Query\Builder => $held
+            ->from('tagged_records', 'held')
+            ->where('held.tag_id', $tagId)
+            ->whereColumn('held.record_type', 'tagged_records.record_type')
+            ->whereColumn('held.record_id', 'tagged_records.record_id'));
     }
 
     /**

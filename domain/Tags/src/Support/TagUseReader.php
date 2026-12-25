@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tags\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use Domain\Tags\Dto\TagUse;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Models\TaggedRecord;
@@ -14,6 +15,16 @@ use Domain\Tags\Models\TaggedRecord;
  */
 final readonly class TagUseReader
 {
+    /**
+     * How many records of all sorts the viewer finds with the tag.
+     */
+    public function totalOf(string $tagId, Actor $viewer): int
+    {
+        return Option::fromArraysValue($this->useOf([$tagId], $viewer), $tagId)
+            ->map(static fn (TagUse $use): int => $use->total())
+            ->getOrElse(0);
+    }
+
     /**
      * The use of each of the tags, by its id; a tag the viewer finds nothing with is left out.
      *

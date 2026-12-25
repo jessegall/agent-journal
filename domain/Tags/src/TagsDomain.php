@@ -12,6 +12,9 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
+use Domain\Tags\Commands\DeleteTag\DeleteTagCommand;
+use Domain\Tags\Commands\JoinTags\JoinTagsCommand;
+use Domain\Tags\Commands\RenameTag\RenameTagCommand;
 use Domain\Tags\Commands\TagRecords\TagRecordsCommand;
 use Domain\Tags\Commands\UntagRecords\UntagRecordsCommand;
 use Domain\Tags\Data\TagChoicesPropsData;
@@ -19,7 +22,13 @@ use Domain\Tags\Http\Pages\TagShowPage;
 use Domain\Tags\Http\Pages\TagsIndexPage;
 use Domain\Tags\Http\TagFilterExtension;
 use Domain\Tags\Http\TagLineExtension;
+use Domain\Tags\Mcp\TagsOverviewExtension;
+use Domain\Tags\Mcp\Tools\AddTagsTool;
+use Domain\Tags\Mcp\Tools\IndexTagsTool;
+use Domain\Tags\Mcp\Tools\ReadTagTool;
+use Domain\Tags\Mcp\Tools\RemoveTagsTool;
 use Domain\Tags\Models\Tag;
+use Domain\Tags\Overview\TagOverviewSection;
 use Override;
 
 /**
@@ -27,9 +36,21 @@ use Override;
  */
 #[Registers(
     models: ['tag' => Tag::class],
-    commands: [TagRecordsCommand::class, UntagRecordsCommand::class],
+    commands: [
+        TagRecordsCommand::class,
+        UntagRecordsCommand::class,
+        RenameTagCommand::class,
+        JoinTagsCommand::class,
+        DeleteTagCommand::class,
+    ],
+    tools: [IndexTagsTool::class, ReadTagTool::class, AddTagsTool::class, RemoveTagsTool::class],
     pages: [TagsIndexPage::class, TagShowPage::class],
-    extensions: [TagFilterExtension::class, TagLineExtension::class],
+    extensions: [
+        TagFilterExtension::class,
+        TagLineExtension::class,
+        TagOverviewSection::class,
+        TagsOverviewExtension::class,
+    ],
 )]
 final readonly class TagsDomain implements Domain, SharedPropsProvider
 {

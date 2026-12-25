@@ -5,7 +5,6 @@ import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import ListBox from "@components/list/ListBox.vue";
 import MenuLoadingItems from "@components/menu/MenuLoadingItems.vue";
-import MenuSearchField from "@components/menu/MenuSearchField.vue";
 import Popover from "@components/menu/Popover.vue";
 import type { TagChoiceData, TagLineData } from "@generated/types/tags";
 import { reloadProps } from "@shared/partialReloads";
@@ -13,11 +12,20 @@ import { translate } from "@shared/translate";
 import { closeNamesOf, foundTags, keyOf } from "../tagNames";
 import NewTagChoice from "./NewTagChoice.vue";
 import TagChoice from "./TagChoice.vue";
+import TagSearchField from "./TagSearchField.vue";
 
 /**
  * The button that opens the tags to put on a record: those it has ticked first, then the most used. The words typed find
  * any other or make a new one. Each choice is saved at once and the list stays open for the next.
  */
+
+// ----------[ Types ]----------
+
+interface TagRequest {
+    records: string[];
+    names: string[];
+    isNew: boolean;
+}
 
 // ----------[ Setup ]----------
 
@@ -75,15 +83,19 @@ function toggle(tag: TagChoiceData): void {
 
     if (link) return save(tag.id, false, link.removeHref, {});
 
-    save(tag.id, true, props.part.addHref, { records: [props.part.record], name: tag.name });
+    save(tag.id, true, props.part.addHref, addressedTo(tag.name));
+}
+
+function addressedTo(name: string): TagRequest {
+    return { records: [props.part.record], names: [name], isNew: true };
 }
 
 function create(): void {
-    save(keyOf(typed.value), true, props.part.addHref, { records: [props.part.record], name: typed.value });
+    save(keyOf(typed.value), true, props.part.addHref, addressedTo(typed.value));
     words.value = "";
 }
 
-function save(id: string, isWanted: boolean, href: string, data: { records?: string[]; name?: string }): void {
+function save(id: string, isWanted: boolean, href: string, data: Partial<TagRequest>): void {
     if (id in waiting.value) return;
 
     refusal.value = "";
@@ -142,17 +154,15 @@ function failed(): false {
         </template>
         <div class="flex flex-col p-1.5" data-tag-picker>
             <h3 class="px-2 pt-1.5 pb-2 text-field font-semibold">{{ translate("tags.frontend.picker.title") }}</h3>
-            <div class="rounded-field border border-border-2">
-                <MenuSearchField
-                    v-model="words"
-                    :label="translate('tags.frontend.picker.search')"
-                    autofocus
-                    maxlength="40"
-                    :aria-controls="LIST_ID"
-                    :aria-activedescendant="activeId ?? undefined"
-                    @keydown="list?.controlKeys($event)"
-                />
-            </div>
+            <TagSearchField
+                v-model="words"
+                :label="translate('tags.frontend.picker.search')"
+                autofocus
+                maxlength="40"
+                :aria-controls="LIST_ID"
+                :aria-activedescendant="activeId ?? undefined"
+                @keydown="list?.controlKeys($event)"
+            />
             <template v-if="refusal">
                 <p class="px-2 pt-2 text-small text-danger" role="alert" data-tag-refusal>{{ refusal }}</p>
             </template>

@@ -7,9 +7,11 @@ namespace Domain\Tags\Resources;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
+use App\Http\Pages\Contracts\CreatedAddress;
 use Domain\Tags\Models\TaggedRecord;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -19,7 +21,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class TagResource extends JournalResource
+final class TagResource extends JournalResource implements CreatedAddress
 {
     /**
      * @param  string  $id
@@ -41,4 +43,13 @@ final class TagResource extends JournalResource
         #[DataCollectionOf(TaggedRecordResource::class)]
         public readonly Collection $taggedRecords,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function createdAddress(): string
+    {
+        return route('tags.show', $this->id);
+    }
 }

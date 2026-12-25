@@ -58,4 +58,26 @@ final class TagsIndexPageTest extends EngineTestCase
                 ->where('tagChoices.0.id', $tag->id)
                 ->where('tagChoices.0.count', 1)));
     }
+
+    public function test_the_tags_one_record_has_stand_in_a_part_of_their_own_which_folds(): void
+    {
+        $this->actor();
+
+        $task = $this->task();
+
+        $this->tag('stock', $task, $this->note());
+        $this->tag('stocking', $task);
+        $this->tag('prices', $task);
+
+        $this->get('/tags')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.sections.0.isRest', true)
+            ->where('results.sections.1.label', __('tags.filter.once'))
+            ->where('results.sections.1.total', 2)
+            ->where('results.sections.1.isFolding', true)
+            ->where('results.items.0.section', 'used')
+            ->where('results.items.2.section', 'once'));
+
+        $this->get('/tags?search=stock')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.sections.1.total', 1));
+    }
 }
