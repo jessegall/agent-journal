@@ -4,15 +4,25 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Events;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+
 /**
  * Someone requested that a run's driver stop its turn.
  */
 
 final readonly class DriverRunStopRequested implements DriverRunEvent, DriverRunShownEvent
 {
+    /**
+     * @param  string  $runId
+     * @param  string  $actorId
+     * @param  string  $subject
+     * @param  Option<string>  $turnId  the turn that stops, as a run in a terminal has many; none when the run names none
+     */
     public function __construct(
         public string $runId,
         public string $actorId,
         public string $subject,
+        public Option $turnId = new None(),
     ) {}
 }

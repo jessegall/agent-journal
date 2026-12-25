@@ -21,6 +21,7 @@ final class BulkMessageOutcome extends JournalDto
      * What came of sending the message to each agent, with those that got it apart from those that did not.
      *
      * @param  list<SentMessage|LeftOutAgent>  $outcomes
+     * @return self
      */
     public static function of(array $outcomes): self
     {

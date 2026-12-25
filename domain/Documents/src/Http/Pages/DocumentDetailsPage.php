@@ -24,9 +24,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The summary, the status and the facts of a document beside its text.
  */
 #[TypeScript]
+#[PageRequest(DocumentDetailsRequest::class)]
 #[PanelComponent('components/editor/EditorDetails', EditorPageLayout::class)]
 #[ChildScreen('details', 'documents.details', 'core.editor.details', Icon::Settings, 30)]
-#[PageRequest(DocumentDetailsRequest::class)]
 final class DocumentDetailsPage extends DocumentPanelPageLayout
 {
     /**

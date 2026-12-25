@@ -21,9 +21,9 @@ use Override;
 
 #[SafeWithOutsiders]
 #[Name('memory_weigh')]
+#[Policy(Memory::class, Authorize::Update)]
 #[UseWords('memory.mcp.tools.weigh_memories.done')]
 #[Description('memory.mcp.tools.weigh_memories.description')]
-#[Policy(Memory::class, Authorize::Update)]
 final class WeighMemoriesTool extends CommandTool
 {
     protected string $command = WeighMemoriesCommand::class;

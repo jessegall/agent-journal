@@ -25,6 +25,7 @@ final readonly class WorkingSubagentReader
     /**
      * Those at work, the oldest first.
      *
+     * @param  Agent  $parent
      * @return Collection<int, Agent>
      */
     public function atWorkFor(Agent $parent): Collection
@@ -58,6 +59,7 @@ final readonly class WorkingSubagentReader
     /**
      * The subagents the agent gave work itself that still stand in the lists.
      *
+     * @param  Agent  $parent
      * @return ModelQuery<Agent>
      */
     private static function childrenOf(Agent $parent): ModelQuery

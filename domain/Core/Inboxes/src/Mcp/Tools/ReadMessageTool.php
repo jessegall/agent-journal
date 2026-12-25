@@ -20,10 +20,10 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[AlwaysAvailable]
-#[SafeWithOutsiders(onlyOnThatChat: true)]
 #[Name('messages_read')]
-#[Description('inboxes.mcp.tools.read_message.description.opens_a_message')]
 #[Policy(Inbox::class, Authorize::Read)]
+#[SafeWithOutsiders(onlyOnThatChat: true)]
+#[Description('inboxes.mcp.tools.read_message.description.opens_a_message')]
 final class ReadMessageTool extends CommandTool
 {
     protected string $command = ReadMessageCommand::class;

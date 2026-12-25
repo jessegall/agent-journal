@@ -170,7 +170,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             workingFolder: $run->working_folder,
             hookId: $hookCall->id,
             decision: $observed->response->decision,
-            wasStopped: $run->is_stop_requested,
+            wasStopped: $observed->wasStopped,
             isAfterCompaction: $call->isAfterCompaction(),
             turnId: new Some($data->turnId),
             nativeSubagent: $subagents->reportOf($hookCall, $call->payload),

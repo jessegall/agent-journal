@@ -166,7 +166,7 @@ final class OptionCast implements Cast, CastsAttributes, Transformer
     private function holdsEnum(): bool
     {
         return $this->dataClass
-            ->filter(static fn (string $class): bool => Reflector::matchesType($class, BackedEnum::class))
+            ->filter(Reflector::matchesType(?, BackedEnum::class))
             ->isDefined();
     }
 

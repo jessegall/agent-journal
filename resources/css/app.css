@@ -957,6 +957,15 @@
         @apply mb-1;
     }
 
+    /* The number of a list hangs to the left of its text, so one of two or three digits needs more room there. */
+    :is(.rich-text, .reading-text) :where(ol[start]:not([start="2"], [start="3"], [start="4"], [start="5"], [start="6"], [start="7"], [start="8"], [start="9"]), ol:has(> li:nth-child(10))) {
+        @apply pl-8;
+    }
+
+    :is(.rich-text, .reading-text) :where(ol:has(> li:nth-child(100))) {
+        @apply pl-10;
+    }
+
     /* Inline text drawn inside a block of its own, such as a document's paragraph, keeps the block's size. */
     :where(.rich-text, .rich-inline) :where(a) {
         @apply underline decoration-border-3 underline-offset-2;

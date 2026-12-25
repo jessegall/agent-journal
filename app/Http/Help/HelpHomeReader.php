@@ -41,18 +41,18 @@ final readonly class HelpHomeReader
         $tools = $this->tools->count();
 
         return [
-            new ReadingLinkData(
-                HelpArea::Guide->label(),
-                route(HelpAddress::GUIDE_ROUTE, HelpGuide::OPENING),
-                new Some(HelpArea::Guide->icon()),
-                new Some(trans_choice('core.http.help.page_count', $pages)),
-            ),
-            new ReadingLinkData(
-                HelpArea::Tools->label(),
-                route('help.tools'),
-                new Some(HelpArea::Tools->icon()),
-                new Some(trans_choice('core.http.help.tool_count', $tools)),
-            ),
+            ReadingLinkData::from([
+                'label' => HelpArea::Guide->label(),
+                'href' => route(HelpAddress::GUIDE_ROUTE, HelpGuide::OPENING),
+                'icon' => new Some(HelpArea::Guide->icon()),
+                'note' => new Some(trans_choice('core.http.help.page_count', $pages)),
+            ]),
+            ReadingLinkData::from([
+                'label' => HelpArea::Tools->label(),
+                'href' => route('help.tools'),
+                'icon' => new Some(HelpArea::Tools->icon()),
+                'note' => new Some(trans_choice('core.http.help.tool_count', $tools)),
+            ]),
         ];
     }
 
@@ -63,6 +63,10 @@ final readonly class HelpHomeReader
     {
         $href = HelpAddress::of($subject->pages[0]);
 
-        return new ReadingLinkData($subject->title, $href, new Some($subject->icon));
+        return ReadingLinkData::from([
+            'label' => $subject->title,
+            'href' => $href,
+            'icon' => new Some($subject->icon),
+        ]);
     }
 }

@@ -97,14 +97,13 @@ final class SearchTool extends JournalTool
         $attribute = Option::fromValue($request->string('attribute')->toString());
         $words = $request->string('words')->trim()->toString();
         $requested = max(1, $request->integer('limit', self::LIMIT));
-        $viewer = $this->current->acting();
 
         $query = new SearchQuery(
             $words,
             min($requested, self::LIMIT_MAXIMUM),
             $type,
             $attribute,
-            viewer: $viewer,
+            viewer: $this->current->acting(),
             whose: $request->enum('whose', Whose::class, Whose::Own),
         );
 

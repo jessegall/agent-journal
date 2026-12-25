@@ -45,10 +45,16 @@ final readonly class HelpContentsBuilder
     public function ofGuide(): ReadingContentsData
     {
         $guide = $this->library->guide();
-        $opening = new ReadingChapterData($guide->opening->title, href: new Some(HelpAddress::of($guide->opening)));
+        $opening = ReadingChapterData::from([
+            'label' => $guide->opening->title,
+            'href' => new Some(HelpAddress::of($guide->opening)),
+        ]);
         $chapters = array_map(self::chapterOfGuide(...), $guide->chapters);
 
-        return new ReadingContentsData([$opening, ...$chapters], $this->sectionsBeside(HelpArea::Guide));
+        return ReadingContentsData::from([
+            'chapters' => [$opening, ...$chapters],
+            'sections' => $this->sectionsBeside(HelpArea::Guide),
+        ]);
     }
 
     /**
@@ -61,17 +67,17 @@ final readonly class HelpContentsBuilder
     {
         $chapters = array_map(self::chapterOfTools(?, $open), $this->tools->groups());
 
-        return new ReadingContentsData(
-            $chapters,
-            $this->sectionsBeside(HelpArea::Tools),
-            new Some(new ReadingChapterData(
-                __('core.http.help.contents.all_tools'),
-                href: new Some(route('help.tools')),
-                count: new Some($this->tools->count()),
-            )),
-            new Some(__('core.http.help.contents.domains')),
-            hasNames: true,
-        );
+        return ReadingContentsData::from([
+            'chapters' => $chapters,
+            'sections' => $this->sectionsBeside(HelpArea::Tools),
+            'overview' => new Some(ReadingChapterData::from([
+                'label' => __('core.http.help.contents.all_tools'),
+                'href' => new Some(route('help.tools')),
+                'count' => new Some($this->tools->count()),
+            ])),
+            'chaptersLabel' => new Some(__('core.http.help.contents.domains')),
+            'hasNames' => true,
+        ]);
     }
 
     /**
@@ -95,7 +101,12 @@ final readonly class HelpContentsBuilder
         foreach (HelpArea::cases() as $area) {
             $href = $this->addressOf($area);
 
-            $sections[] = new ReadingSectionData($area->label(), $href, $area->icon(), $area === $open);
+            $sections[] = ReadingSectionData::from([
+                'label' => $area->label(),
+                'href' => $href,
+                'icon' => $area->icon(),
+                'isCurrent' => $area === $open,
+            ]);
         }
 
         return $sections;
@@ -129,10 +140,16 @@ final readonly class HelpContentsBuilder
     private static function chapterOfSubject(HelpSubject $subject): ReadingChapterData
     {
         if (count($subject->pages) === 1) {
-            return new ReadingChapterData($subject->title, href: new Some(HelpAddress::of($subject->pages[0])));
+            return ReadingChapterData::from([
+                'label' => $subject->title,
+                'href' => new Some(HelpAddress::of($subject->pages[0])),
+            ]);
         }
 
-        return new ReadingChapterData($subject->title, array_map(self::linkTo(...), $subject->pages));
+        return ReadingChapterData::from([
+            'label' => $subject->title,
+            'pages' => array_map(self::linkTo(...), $subject->pages),
+        ]);
     }
 
     /**
@@ -140,7 +157,11 @@ final readonly class HelpContentsBuilder
      */
     private static function chapterOfGuide(HelpChapter $chapter): ReadingChapterData
     {
-        return new ReadingChapterData($chapter->title, array_map(self::linkTo(...), $chapter->pages), isOpen: true);
+        return ReadingChapterData::from([
+            'label' => $chapter->title,
+            'pages' => array_map(self::linkTo(...), $chapter->pages),
+            'isOpen' => true,
+        ]);
     }
 
     /**
@@ -156,12 +177,12 @@ final readonly class HelpContentsBuilder
         $tools = $isOpen ? $group->tools : [];
         $pages = array_map(self::linkToTool(...), $tools);
 
-        return new ReadingChapterData(
-            $group->title,
-            $pages,
-            new Some(self::addressOfGroup($group)),
-            new Some(count($group->tools)),
-        );
+        return ReadingChapterData::from([
+            'label' => $group->title,
+            'pages' => $pages,
+            'href' => new Some(self::addressOfGroup($group)),
+            'count' => new Some(count($group->tools)),
+        ]);
     }
 
     /**
@@ -169,7 +190,10 @@ final readonly class HelpContentsBuilder
      */
     private static function linkToTool(Tool $tool): ReadingLinkData
     {
-        return new ReadingLinkData($tool->name(), route('help.tools.show', $tool->name()));
+        return ReadingLinkData::from([
+            'label' => $tool->name(),
+            'href' => route('help.tools.show', $tool->name()),
+        ]);
     }
 
     /**
@@ -177,6 +201,9 @@ final readonly class HelpContentsBuilder
      */
     public static function linkTo(HelpPage $page): ReadingLinkData
     {
-        return new ReadingLinkData($page->title, HelpAddress::of($page));
+        return ReadingLinkData::from([
+            'label' => $page->title,
+            'href' => HelpAddress::of($page),
+        ]);
     }
 }
