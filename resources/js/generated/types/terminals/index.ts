@@ -16,6 +16,19 @@ export type ContinuationProofData = {
 readonly secretDigest: string,
 readonly version: number,
 };
+export type CopyRemovalData = {
+readonly branch: string,
+readonly head: string,
+readonly files: string[],
+readonly isForced: boolean,
+};
+export type CopyStateData = {
+readonly head: string,
+readonly files: string[],
+readonly fileCount: number,
+readonly commits: string[],
+readonly commitCount: number,
+};
 export type CreateTerminalChatData = {
 readonly startCode: string,
 readonly tabChoices: Record<string, string>,

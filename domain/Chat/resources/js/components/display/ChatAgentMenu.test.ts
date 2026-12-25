@@ -25,6 +25,7 @@ const agent = {
     href: "/agents/a1",
     contextMenu: null,
     settings: [],
+    pills: [],
 };
 
 const choices = {
@@ -51,7 +52,13 @@ const choices = {
     saveHref: "/chats/1/agent",
 };
 
-const coordinator = { icon: "id-card", label: "Profile", name: "Coordinator", line: "Development · Addresses 2", href: "/profiles/p1" };
+const coordinator = {
+    icon: "id-card",
+    label: "Profile",
+    name: "Coordinator",
+    line: "Development · Addresses 2",
+    href: "/profiles/p1",
+};
 
 function openMenu(shown: object, profile: object = coordinator) {
     const menu = { label: "Agent menu", agent: { ...agent, ...shown }, headings: [profile] };

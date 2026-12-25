@@ -44,10 +44,10 @@ const waited = computed(() => {
         <template v-else>
             <IconTile icon="layout" />
             <p class="m-0 text-empty text-text">{{ translate("plugins.frontend.dashboard.none") }}</p>
-            <template v-if="dashboard.failure !== null">
+            <template v-if="dashboard.failure">
                 <p class="m-0 text-small text-danger-text" data-dashboard-failure>{{ dashboard.failure }}</p>
             </template>
-            <template v-if="dashboard.refreshHref !== null">
+            <template v-if="dashboard.refreshHref">
                 <DashboardRefresh :href="dashboard.refreshHref" />
             </template>
         </template>

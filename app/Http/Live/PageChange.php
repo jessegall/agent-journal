@@ -10,7 +10,7 @@ use Inertia\LiveProp;
 /**
  * What an action of a page changed: the event groups it raised, by the names the live props listen for.
  */
-final class ActionChange extends JournalDto
+final class PageChange extends JournalDto
 {
     /**
      * @param  list<string>  $groups

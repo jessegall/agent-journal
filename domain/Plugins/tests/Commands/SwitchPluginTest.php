@@ -191,14 +191,26 @@ final class SwitchPluginTest extends EngineTestCase
         $now = now();
 
         DB::table('plugins')->insert([
-            'id' => $pluginId, 'actor_id' => $owner->actorId(), 'key' => 'code-commandments',
-            'source' => 'built-in', 'status' => 'installed', 'created_at' => $now, 'updated_at' => $now,
+            'id' => $pluginId,
+            'actor_id' => $owner->actorId(),
+            'key' => 'code-commandments',
+            'source' => 'built-in',
+            'status' => 'installed',
+            'created_at' => $now,
+            'updated_at' => $now,
         ]);
 
         DB::table('plugin_releases')->insert([
-            'id' => $releaseId, 'plugin_id' => $pluginId, 'version' => '1.0.0', 'manifest_version' => 1,
-            'protocol_version' => 1, 'digest' => self::DIGEST, 'manifest' => '{}', 'capabilities' => '[]',
-            'created_at' => $now, 'updated_at' => $now,
+            'id' => $releaseId,
+            'plugin_id' => $pluginId,
+            'version' => '1.0.0',
+            'manifest_version' => 1,
+            'protocol_version' => 1,
+            'digest' => self::DIGEST,
+            'manifest' => '{}',
+            'capabilities' => '[]',
+            'created_at' => $now,
+            'updated_at' => $now,
         ]);
 
         $this->dispatch(new ApprovePluginReleaseCommand($pluginId, $releaseId, self::DIGEST));
@@ -209,6 +221,7 @@ final class SwitchPluginTest extends EngineTestCase
     /**
      * Whether a switch made the grant revision given.
      *
+     * @param  int  $revision
      * @return Closure(ProjectPluginSwitched): bool
      */
     private static function hasRevision(int $revision): Closure

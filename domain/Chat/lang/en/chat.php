@@ -566,6 +566,13 @@ return [
     'navigation.label.chats' => 'Chats',
     'navigation.label.files' => 'Files',
 
+    // ----------[ Owner Groups ]----------
+
+    'owner_groups.deleted' => ':name · Deleted',
+    'owner_groups.more' => ':name +:count',
+    'owner_groups.open_agent' => 'Open agent',
+    'owner_groups.open_chat' => 'Open chat',
+
     // ----------[ Pages ]----------
 
     'pages.activity.empty_notice.text' => 'Agent tool activity',

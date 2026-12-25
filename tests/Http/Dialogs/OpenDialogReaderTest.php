@@ -14,7 +14,10 @@ use App\Http\Dialogs\AgentFilesDialog;
 use App\Http\Dialogs\Contracts\PageDialog;
 use App\Http\Dialogs\DialogObject;
 use App\Http\Dialogs\DialogRegistry;
+use App\Http\Dialogs\HandOverRecordDialog;
+use App\Http\Dialogs\HandOverRecordsOfDialog;
 use App\Http\Dialogs\OpenDialogReader;
+use App\Http\Dialogs\ShareRecordDialog;
 use App\Http\Requests\DialogRequest;
 use Domain\Chat\Http\Dialogs\ChatUsersDialog;
 use Domain\Chat\Http\Dialogs\MarkDialog;
@@ -78,6 +81,9 @@ final class OpenDialogReaderTest extends EngineTestCase
             ChatUsersDialog::class,
             AddAccountDialog::class,
             ServiceSourceDialog::class,
+            ShareRecordDialog::class,
+            HandOverRecordDialog::class,
+            HandOverRecordsOfDialog::class,
         ],
         'It goes on with a draft that is kept for one viewer in one browser.' => [
             ChangeReviewDialog::class,

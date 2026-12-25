@@ -7,8 +7,8 @@ namespace App\Http\Middleware;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Controllers\RenderPageController;
-use App\Http\Live\ActionChange;
-use App\Http\Live\ActionChangeCache;
+use App\Http\Live\PageChange;
+use App\Http\Live\PageChangeCache;
 use App\Http\Live\RaisedGroupCollector;
 use App\Http\Screens\Dto\PageAddress;
 use App\Http\Screens\PageAddressReader;
@@ -45,7 +45,7 @@ final readonly class LimitActionResponse
     private const string ACTION_ID = '/^[a-z0-9-]{1,40}$/';
 
     public function __construct(
-        private ActionChangeCache $kept,
+        private PageChangeCache $kept,
         private RaisedGroupCollector $raised,
         private PageAddressReader $addresses,
     ) {}
@@ -75,7 +75,7 @@ final readonly class LimitActionResponse
             $response = $next($request);
 
             if ($requestsChanges) {
-                $this->kept->keep($actionId, new ActionChange($this->raised->all()));
+                $this->kept->keep($actionId, new PageChange($this->raised->all()));
             }
 
             $this->raised->settle();
@@ -106,7 +106,7 @@ final readonly class LimitActionResponse
      * What the action that goes back to the page changed; none for a request that follows no action.
      *
      * @param  Request  $request
-     * @return Option<ActionChange>
+     * @return Option<PageChange>
      */
     public static function changesIn(Request $request): Option
     {
@@ -118,7 +118,7 @@ final readonly class LimitActionResponse
      * of which that is not known.
      *
      * @param  Request  $request
-     * @return Option<ActionChange>
+     * @return Option<PageChange>
      */
     public static function changesLeavingIn(Request $request): Option
     {

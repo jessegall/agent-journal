@@ -45,6 +45,7 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
      * @param  Option<string>  $bodyMarkdown
      * @param  list<ReaderFieldData>  $fields
      * @param  list<ReaderSettingData>  $settings
+     * @param  list<ReaderPillData>  $pills  what stands beside the settings with actions of its own
      * @param  string|Optional  $body
      * @param  string|Optional  $bodyHtml
      * @param  list<TextBlockData>  $textBlocks
@@ -78,6 +79,8 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
         public readonly array $fields = [],
         #[DataCollectionOf(ReaderSettingData::class)]
         public readonly array $settings = [],
+        #[DataCollectionOf(ReaderPillData::class)]
+        public readonly array $pills = [],
         public readonly string|Optional $body = new Optional(),
         public readonly string|Optional $bodyHtml = new Optional(),
         #[DataCollectionOf(TextBlockData::class)]
@@ -259,6 +262,27 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
     public function withSettings(array $settings): static
     {
         return clone ($this, ['settings' => $settings]);
+    }
+
+    /**
+     * The reader with what stands beside its settings with actions of its own.
+     *
+     * @param  list<ReaderPillData>  $pills
+     * @return static
+     */
+    public function withPills(array $pills): static
+    {
+        return clone ($this, ['pills' => [...$this->pills, ...$pills]]);
+    }
+
+    /**
+     * The reader with the action in front of its menu's leading actions, which its header draws as buttons.
+     */
+    public function withLeadingAction(PageActionData $action): static
+    {
+        return clone ($this, [
+            'menu' => $this->menu->map(static fn (MenuData $menu): MenuData => $menu->withLeadingAction($action)),
+        ]);
     }
 
     /**

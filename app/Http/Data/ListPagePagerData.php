@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
@@ -56,6 +57,21 @@ final class ListPagePagerData extends JournalData
             'nextPageUrl' => Option::fromValue($paginator->nextPageUrl())->map(self::queryOf(...)),
             'lastPageUrl' => self::queryOf($paginator->url($lastPage)),
         ]);
+    }
+
+    /**
+     * The pager of a list that stands whole on one page.
+     */
+    public static function ofOnePage(): self
+    {
+        return new self(
+            1,
+            1,
+            new None(),
+            new None(),
+            new None(),
+            new None(),
+        );
     }
 
     /**

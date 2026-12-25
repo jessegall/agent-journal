@@ -117,7 +117,10 @@ class RecordCardData extends JournalData implements Contextual
      */
     public function withWritersAction(Option $action): static
     {
-        return clone ($this, ['action' => $action, 'isActionForWriters' => true]);
+        return clone ($this, [
+            'action' => $action,
+            'isActionForWriters' => true,
+        ]);
     }
 
     /**

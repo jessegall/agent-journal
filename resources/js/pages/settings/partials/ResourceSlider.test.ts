@@ -53,6 +53,17 @@ describe("ResourceSlider", () => {
         expect(slider.emitted("update:modelValue")).toBeUndefined();
     });
 
+    it("stays a field once it is emptied, so another number can be typed", async () => {
+        const slider = sliderAt(3);
+
+        await slider.get("[data-resource-number]").trigger("click");
+        await slider.get("[data-resource-field]").setValue("");
+        await slider.get("[data-resource-field]").setValue("4");
+        await slider.get("[data-resource-field]").trigger("keydown", { key: "Enter" });
+
+        expect(slider.emitted("update:modelValue")).toEqual([[4]]);
+    });
+
     it("leaves the number with Escape", async () => {
         const slider = sliderAt(3);
 

@@ -49,7 +49,10 @@ const field = useTemplateRef<InstanceType<typeof SearchField>>("field");
 // ----------[ Computed ]----------
 
 const hasFilterChoices = computed(
-    () => props.filters.choices.length > 1 || props.filters.groups.some((group) => group.choices.length > 1),
+    () =>
+        props.filters.choices.length > 1 ||
+        props.filters.groups.some((group) => group.choices.length > 1) ||
+        (props.filters.owners?.choices.length ?? 0) > 2,
 );
 
 // ----------[ Methods ]----------

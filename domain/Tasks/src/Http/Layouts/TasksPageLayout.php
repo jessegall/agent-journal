@@ -28,7 +28,7 @@ use Domain\Tasks\Http\NewTaskForm;
 use Domain\Tasks\Http\OldTaskProjects;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLog;
-use Domain\Tasks\Support\TaskChoices;
+use Domain\Tasks\Support\TaskChoiceReader;
 use Domain\Tasks\Support\TaskProjectReader;
 use Domain\Tasks\Support\TaskReceivers;
 use Illuminate\Database\Eloquent\Builder;
@@ -65,8 +65,8 @@ abstract class TasksPageLayout extends ListPageLayout
      */
     private const string ALL = 'all';
 
-    #[Hidden, FromContainer(TaskChoices::class)]
-    public TaskChoices $choices;
+    #[Hidden, FromContainer(TaskChoiceReader::class)]
+    public TaskChoiceReader $choices;
 
     #[Hidden, FromContainer(NewTaskForm::class)]
     public NewTaskForm $newTask;

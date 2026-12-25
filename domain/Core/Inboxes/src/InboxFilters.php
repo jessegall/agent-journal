@@ -134,6 +134,14 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
+     * Orders the inboxes by their newest message, the last written first; one without a message stands last.
+     */
+    public function lastWrittenFirst(): self
+    {
+        return $this->inOrder(static fn (ModelQuery $query): ModelQuery => $query->lastWrittenFirst());
+    }
+
+    /**
      * Keeps the inboxes one of the actors is a member of too.
      *
      * @param  list<string>  $actorIds

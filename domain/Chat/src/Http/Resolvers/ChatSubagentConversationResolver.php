@@ -87,8 +87,9 @@ final readonly class ChatSubagentConversationResolver implements PageResolver
         $agent = $this->subagent->record();
 
         $filters = InboxFilters::forActor($agent)->limit(self::INBOX_LIMIT);
+
         $inboxes = array_map(
-            static fn (string $inboxId): RecordReference => RecordReference::to(Inbox::class, $inboxId),
+            RecordReference::to(Inbox::class, ?),
             $this->inboxes->findMany($filters, new Ids()),
         );
 

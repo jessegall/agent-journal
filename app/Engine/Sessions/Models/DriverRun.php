@@ -367,19 +367,6 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The folder a terminal's driver says it starts in, for a run that began before its copy of the project was there.
-     *
-     * @param  HookCall  $call
-     * @return Option<string>
-     */
-    private function reportedFolderOf(HookCall $call): Option
-    {
-        $isStart = $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionStarted);
-
-        return $call->workingFolder()->filter(static fn (): bool => $isStart);
-    }
-
-    /**
      * Ends the run: its token stops working, and its hook calls stay for what the agent did to be read. A context fill
      * the driver reported replaces the one its hook calls gave.
      *
@@ -771,6 +758,34 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * Whether the run lasts as long as its work, as its driver says, so nothing of the work follows once it ended.
+     */
+    public function spansItsWork(): bool
+    {
+        return $this->driver::lifetime()->is(RunLifetime::Work);
+    }
+
+    /**
+     * Whether the agent answered in what the run works for with its tool, and did no other work since.
+     */
+    public function hasJustAnswered(): bool
+    {
+        return $this->newestReply()
+            ->filter(fn (DriverRunHookCall $reply): bool => $this->firstWorkAfter($reply)->isEmpty())
+            ->isDefined();
+    }
+
+    /**
+     * Whether the driver of the run has reported anything, so it has started.
+     */
+    public function hasReported(): bool
+    {
+        return $this->hookCalls()->exists();
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
      * Everything the turn counts for: what the run works on, first, and what else reached it.
      *
      * @return list<string>
@@ -801,34 +816,6 @@ final class DriverRun extends RootModel
             ->map(static fn (DriverRunHookCall $call): CarbonImmutable => $changedAt->max($call->created_at))
             ->getOrElse($changedAt);
     }
-
-    /**
-     * Whether the run lasts as long as its work, as its driver says, so nothing of the work follows once it ended.
-     */
-    public function spansItsWork(): bool
-    {
-        return $this->driver::lifetime()->is(RunLifetime::Work);
-    }
-
-    /**
-     * Whether the agent answered in what the run works for with its tool, and did no other work since.
-     */
-    public function hasJustAnswered(): bool
-    {
-        return $this->newestReply()
-            ->filter(fn (DriverRunHookCall $reply): bool => $this->firstWorkAfter($reply)->isEmpty())
-            ->isDefined();
-    }
-
-    /**
-     * Whether the driver of the run has reported anything, so it has started.
-     */
-    public function hasReported(): bool
-    {
-        return $this->hookCalls()->exists();
-    }
-
-    // ----------[ Getters ]----------
 
     /**
      * The run's own allowed tool requests in the current turn.
@@ -902,27 +889,6 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * How many turns of the agent on the same subject were cut off in a row just before this one.
-     */
-    private function timesCutOffBefore(): int
-    {
-        return self::query()->forOrigin($this->actor_id, $this->subject)
-            ->whereKeyNot($this->id)
-            ->newestFirst()
-            ->option()
-            ->map(static fn (self $previous): int => $previous->times_cut_off)
-            ->getOrElse(0);
-    }
-
-    /**
-     * Whether the driver ended its turn and the journal let it, so only its last words were lost.
-     */
-    private function hasDriverStopped(): bool
-    {
-        return $this->newestTurnBound()->filterNot(self::opensTurn(...))->isDefined();
-    }
-
-    /**
      * The turn the hook call belongs to: the run itself for a headless run, a new turn for a session start that follows
      * no compaction, a resumed session or a call between turns, and the turn in hand for every other call. The end of a
      * session belongs to the turn before it, also when that is over.
@@ -941,31 +907,6 @@ final class DriverRun extends RootModel
         }
 
         return $this->startedTurnOf($call, $isLate)->getOrCall(static fn (): string => (string) Str::ulid());
-    }
-
-    /**
-     * The turn the run works on now: the run itself when it is one turn, and else the open turn of its terminal; none
-     * between two of those.
-     *
-     * @return Option<string>
-     */
-    private function turnInHand(): Option
-    {
-        if ($this->type->is(DriverRunType::Terminal)) {
-            return $this->current_turn_id;
-        }
-
-        return new Some($this->id);
-    }
-
-    /**
-     * The turn of the newest hook call.
-     *
-     * @return Option<string>
-     */
-    private function lastTurnId(): Option
-    {
-        return $this->newestCallMade()->flatMap(static fn (DriverRunHookCall $last): Option => $last->turn_id);
     }
 
     /**
@@ -1259,6 +1200,74 @@ final class DriverRun extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The folder a terminal's driver says it starts in, for a run that began before its copy of the project was there.
+     *
+     * @param  HookCall  $call
+     * @return Option<string>
+     */
+    private function reportedFolderOf(HookCall $call): Option
+    {
+        return $call->workingFolder()->filter(fn (): bool => $this->isStart($call));
+    }
+
+    /**
+     * Whether it is start.
+     *
+     * @param  HookCall  $call
+     * @return bool
+     */
+    private function isStart(HookCall $call): bool
+    {
+        return $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionStarted);
+    }
+
+    /**
+     * How many turns of the agent on the same subject were cut off in a row just before this one.
+     */
+    private function timesCutOffBefore(): int
+    {
+        return self::query()->forOrigin($this->actor_id, $this->subject)
+            ->whereKeyNot($this->id)
+            ->newestFirst()
+            ->option()
+            ->map(static fn (self $previous): int => $previous->times_cut_off)
+            ->getOrElse(0);
+    }
+
+    /**
+     * Whether the driver ended its turn and the journal let it, so only its last words were lost.
+     */
+    private function hasDriverStopped(): bool
+    {
+        return $this->newestTurnBound()->filterNot(self::opensTurn(...))->isDefined();
+    }
+
+    /**
+     * The turn the run works on now: the run itself when it is one turn, and else the open turn of its terminal; none
+     * between two of those.
+     *
+     * @return Option<string>
+     */
+    private function turnInHand(): Option
+    {
+        if ($this->type->is(DriverRunType::Terminal)) {
+            return $this->current_turn_id;
+        }
+
+        return new Some($this->id);
+    }
+
+    /**
+     * The turn of the newest hook call.
+     *
+     * @return Option<string>
+     */
+    private function lastTurnId(): Option
+    {
+        return $this->newestCallMade()->flatMap(static fn (DriverRunHookCall $last): Option => $last->turn_id);
+    }
 
     /**
      * How full the context is once the call came in; none right after a compaction, when the driver still reports the

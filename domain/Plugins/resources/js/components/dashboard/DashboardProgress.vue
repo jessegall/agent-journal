@@ -57,7 +57,7 @@ const linkTo = useDashboardLink();
                         </span>
                         <span class="text-right text-text tabular-nums">{{ shareText(item.value, item.of) }}</span>
                         <span class="flex text-text-3">
-                            <template v-if="item.open !== null"><Icon name="chevron" :size="14" /></template>
+                            <template v-if="item.open"><Icon name="chevron" :size="14" /></template>
                         </span>
                     </component>
                 </li>

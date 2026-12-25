@@ -88,6 +88,7 @@ final readonly class ExampleCatalogue
      * @param  AutomationExample  $example
      * @param  list<string>  $actions  the keys of the installed actions
      * @param  list<string>  $events  the keys of the installed events
+     * @return bool
      */
     private static function isAvailable(AutomationExample $example, array $actions, array $events): bool
     {

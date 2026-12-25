@@ -35,6 +35,8 @@ function itemIn(group: ListItemGroupData | null, key: string): PanelItemData {
         isUnread: false,
         lineType: null,
         section: null,
+        ownerGroup: null,
+        sharedWith: null,
         contextMenu: null,
         actions: [],
         group,

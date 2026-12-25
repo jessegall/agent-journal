@@ -24,9 +24,11 @@ final class CheckoutOfProjectTest extends EngineTestCase
         $projectId = $checkout->project_id;
 
         $this->assertCount(1, $projects->findMany(ProjectFilters::holdingCheckout($checkout->id)->only($projectId)));
+
         $this->assertEmpty(
             $projects->findMany(ProjectFilters::holdingCheckout($checkout->id)->only('01JOTHERPROJECTAAAAAAAAAAA')),
         );
+
         $this->assertEmpty(
             $projects->findMany(ProjectFilters::holdingCheckout('01JOTHERCHECKOUTAAAAAAAAAA')->only($projectId)),
         );

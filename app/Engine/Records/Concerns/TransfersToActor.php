@@ -20,6 +20,7 @@ trait TransfersToActor
     public function handTo(Actor $receiver): void
     {
         $this->setActor($receiver);
+
         $this->save();
     }
 }
