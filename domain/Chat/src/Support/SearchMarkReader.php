@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Help\HelpSearchSource;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -27,6 +28,11 @@ final readonly class SearchMarkReader
      * The journal tool that gives search marks.
      */
     private const string JOURNAL = 'mcp__journal__search';
+
+    /**
+     * The type of the messages in a chat, which a user knows as chats.
+     */
+    private const string CHATS = 'inbox';
 
     /**
      * The most characters kept of a title: that of a memory is its whole text.
@@ -96,9 +102,11 @@ final readonly class SearchMarkReader
         }
 
         foreach (Option::fromArraysValue($input, 'type')->filter(is_string(...)) as $type) {
-            $name = Str::lower(Str::headline(Str::plural($type)));
-
-            return __('chat.search_mark.type', ['type' => $name]);
+            return match ($type) {
+                HelpSearchSource::TYPE => __('chat.search_mark.help'),
+                self::CHATS => __('chat.search_mark.chats'),
+                default => __('chat.search_mark.type', ['type' => Str::lower(Str::headline(Str::plural($type)))]),
+            };
         }
 
         return __('chat.search_mark.journal');
