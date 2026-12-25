@@ -43,7 +43,9 @@ const SIZE_CLASSES = {
                 </span>
             </template>
             <template v-else>
-                <span class="inline-flex max-w-full min-w-0 items-center gap-1.5" :class="{ invisible: isBusy }"><slot /></span>
+                <span class="inline-flex max-w-full min-w-0 items-center gap-1.5" :class="{ invisible: isBusy }">
+                    <slot />
+                </span>
             </template>
         </template>
     </BaseButton>
