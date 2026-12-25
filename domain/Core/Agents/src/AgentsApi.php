@@ -42,19 +42,19 @@ use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Models\AgentStart;
+use Domain\Core\Agents\Models\SubagentMessage;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Resources\AgentStartResource;
+use Domain\Core\Agents\Resources\SubagentMessageResource;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Support\AgentStartsReader;
-use Domain\Core\Agents\Support\SubagentMessageReader;
 use Domain\Core\Agents\Support\SubagentProgressReader;
-use Domain\Core\Agents\Support\SubagentStandingReader;
 use Domain\Core\Agents\Support\TurnMessageReader;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -77,12 +77,10 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         private KnownFrameReader $frames,
         private AgentRunnerResolver $runners,
         private SubagentProgressReader $subagents,
-        private SubagentStandingReader $standings,
         private AssignmentReader $assignments,
         private AgentAccountAccess $access,
         private PresenceReader $presence,
         private AgentStartsReader $starts,
-        private SubagentMessageReader $subagentMessages,
         private TurnMessageReader $turnMessages,
     ) {}
 
@@ -293,38 +291,15 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function subagentProgressOf(array $agentIds): array
-    {
-        $agents = Agent::query()->findMany($agentIds);
-
-        return $this->subagents->progressOf($agents);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function subagentStandingsUnder(string $subject): array
-    {
-        return $this->standings->standingsUnder($subject);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function subagentsAtWorkUnder(string $subject): array
-    {
-        return $this->subagents->atWorkUnder($subject);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function findSubagentMessages(SubagentMessageFilters $filters): array
-    {
-        return $this->subagentMessages->contentsFound($filters);
+    public function findSubagentMessages(
+        SubagentMessageFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator|array {
+        return $format->read(
+            $filters,
+            SubagentMessage::query(),
+            static fn (SubagentMessage $subagentMessage): SubagentMessageResource => $subagentMessage->asResource(),
+        );
     }
 
     /**

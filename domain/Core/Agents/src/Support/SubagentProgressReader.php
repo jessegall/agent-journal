@@ -64,18 +64,6 @@ final readonly class SubagentProgressReader
     }
 
     /**
-     * How far each subagent is that starts, works or waits among those started in the subject and those they started
-     * themselves, by its id.
-     *
-     * @param  string  $subject
-     * @return array<string, SubagentProgress>
-     */
-    public function atWorkUnder(string $subject): array
-    {
-        return self::withoutOver($this->possiblyAtWorkUnder($subject));
-    }
-
-    /**
      * How far each subagent is that starts, works or waits among those the query keeps, by its id.
      *
      * @param  ModelQuery<Agent>  $agents
@@ -87,24 +75,13 @@ final readonly class SubagentProgressReader
     }
 
     /**
-     * How far each subagent is that is not over for sure among those started in the subject and those they started
-     * themselves, by its id. The others are left out first, as reading how far one is takes a few queries.
-     *
-     * @param  string  $subject
-     * @return array<string, SubagentProgress>
-     */
-    public function possiblyAtWorkUnder(string $subject): array
-    {
-        return $this->possiblyAtWorkAmong(Agent::query()->underSubject($subject)->undismissed());
-    }
-
-    /**
-     * How far each subagent is that is not over for sure among those the query keeps, by its id.
+     * How far each subagent is that is not over for sure among those the query keeps, by its id. The others are left out
+     * first, as reading how far one is takes a few queries.
      *
      * @param  ModelQuery<Agent>  $agents
      * @return array<string, SubagentProgress>
      */
-    private function possiblyAtWorkAmong(ModelQuery $agents): array
+    public function possiblyAtWorkAmong(ModelQuery $agents): array
     {
         $actorIds = $agents->clone()->textsOf('actor_id');
 

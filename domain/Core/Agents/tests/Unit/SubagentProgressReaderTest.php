@@ -24,6 +24,7 @@ use App\Engine\States\Enums\HookType;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
 use Carbon\CarbonImmutable;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
@@ -33,6 +34,8 @@ use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\SubagentProgresses;
+use Domain\Core\Agents\SubagentsAtWork;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -292,7 +295,9 @@ final class SubagentProgressReaderTest extends EngineTestCase
 
         $agents = $this->domain(AgentsApi::class);
 
-        $this->assertSame([], $agents->subagentProgressOf([$parent->id]));
+        $progress = $this->app->make(SubagentProgresses::class);
+
+        $this->assertEmpty($agents->findMany(AgentFilters::all()->only($parent->id), $progress));
         $this->assertSame([], $agents->subagentActivityOf($parent->id)->toolCalls);
     }
 
@@ -332,13 +337,12 @@ final class SubagentProgressReaderTest extends EngineTestCase
     private function progressOf(AgentResource $child): SubagentProgress
     {
         $agents = $this->domain(AgentsApi::class);
-        $progress = $agents->subagentProgressOf([$child->id])[$child->id];
-        $subject = $agents->findOrFailById($child->id)->originSubject->get();
+        $progresses = $this->app->make(SubagentProgresses::class);
+        $progress = $agents->findMany(AgentFilters::all()->only($child->id), $progresses)->sole();
+        $started = AgentFilters::startedUnder($agents->findOrFailById($child->id)->originSubject->get());
+        $atWork = $agents->findMany($started, $this->app->make(SubagentsAtWork::class));
 
-        $this->assertSame(
-            ! $progress->status->isOver(),
-            array_key_exists($child->id, $agents->subagentsAtWorkUnder($subject)),
-        );
+        $this->assertSame(! $progress->status->isOver(), $atWork->has($child->id));
 
         return $progress;
     }

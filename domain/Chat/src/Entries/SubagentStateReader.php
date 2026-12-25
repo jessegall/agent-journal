@@ -10,10 +10,12 @@ use App\Engine\Options\Option;
 use Domain\Chat\Data\SubagentStateData;
 use Domain\Chat\Support\AccountLabelReader;
 use Domain\Chat\Support\SubagentFactWriter;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Http\Menus\SubagentMenu;
+use Domain\Core\Agents\SubagentProgresses;
 use Illuminate\Support\Collection;
 
 /**
@@ -23,6 +25,7 @@ final readonly class SubagentStateReader
 {
     public function __construct(
         private AgentsApi $agents,
+        private SubagentProgresses $progress,
         private DriverRegistry $drivers,
         private AccountLabelReader $accounts,
     ) {}
@@ -37,7 +40,7 @@ final readonly class SubagentStateReader
     {
         $agentsById = $subagents->keyBy('id');
         $agentIds = $subagents->map(static fn (AgentContract $agent): string => $agent->id)->values()->all();
-        $progresses = $this->agents->subagentProgressOf($agentIds);
+        $progresses = $this->agents->findMany(AgentFilters::all()->only($agentIds), $this->progress)->all();
         $accounts = $this->accounts->labelsOf($agentsById->only(array_keys($progresses)));
         $states = [];
 

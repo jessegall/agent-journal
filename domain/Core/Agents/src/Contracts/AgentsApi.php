@@ -23,10 +23,8 @@ use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\Dto\SubagentActivity;
-use Domain\Core\Agents\Dto\SubagentMessageContent;
-use Domain\Core\Agents\Dto\SubagentProgress;
-use Domain\Core\Agents\Dto\SubagentStanding;
 use Domain\Core\Agents\Resources\AgentStartResource;
+use Domain\Core\Agents\Resources\SubagentMessageResource;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
 use Domain\Core\Agents\SubagentMessageFilters;
 use Domain\Core\Agents\TurnDeliveryFilters;
@@ -177,39 +175,18 @@ interface AgentsApi extends ResourceApi
     ): void;
 
     /**
-     * How far each of the subagents is, by its id; an agent that is no subagent is left out.
+     * What agents and their subagents wrote each other that fits the filters, in the format given.
      *
-     * @param  list<string>  $agentIds
-     * @return array<string, SubagentProgress>
-     */
-    public function subagentProgressOf(array $agentIds): array;
-
-    /**
-     * How every subagent started in the subject and those they started themselves stands, the newest first, read in the
-     * same few queries however many there are; one that was dismissed is left out.
-     *
-     * @param  string  $subject
-     * @return list<SubagentStanding>
-     */
-    public function subagentStandingsUnder(string $subject): array;
-
-    /**
-     * What agents and their subagents wrote each other, by its id, in the order of the filters; one whose message was
-     * deleted is left out.
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
      *
      * @param  SubagentMessageFilters  $filters
-     * @return array<string, SubagentMessageContent>
+     * @param  ResultFormat<TResult>  $format
+     * @return ($format is ById ? Collection<string, covariant SubagentMessageResource> : ($format is Paginated ? LengthAwarePaginator<int, covariant SubagentMessageResource> : TResult))
      */
-    public function findSubagentMessages(SubagentMessageFilters $filters): array;
-
-    /**
-     * How far each subagent is that starts, works or waits among those started in the subject and those they started
-     * themselves, by its id.
-     *
-     * @param  string  $subject
-     * @return array<string, SubagentProgress>
-     */
-    public function subagentsAtWorkUnder(string $subject): array;
+    public function findSubagentMessages(
+        SubagentMessageFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator|array;
 
     /**
      * The newest tools the subagent used and files it changed.

@@ -28,7 +28,9 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\SubagentMessageContent;
 use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Enums\SubagentStatus;
+use Domain\Core\Agents\SubagentMessageContents;
 use Domain\Core\Agents\SubagentMessageFilters;
+use Domain\Core\Agents\SubagentProgresses;
 use Illuminate\Support\Collection;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -43,6 +45,8 @@ final readonly class ChatSubagentDataResolver implements PageResolver
     public function __construct(
         private ChatSubagentRequest $request,
         private AgentsApi $agents,
+        private SubagentProgresses $progress,
+        private SubagentMessageContents $contents,
         private DriverRegistry $drivers,
         private DriverRunStore $runs,
         private SubagentActivityReader $activities,
@@ -57,7 +61,8 @@ final readonly class ChatSubagentDataResolver implements PageResolver
     public function resolve(): ChatSubagentData
     {
         $agent = $this->request->record();
-        $progress = $this->agents->subagentProgressOf([$agent->id])[$agent->id] ?? throw new NotFoundHttpException();
+        $progress = $this->agents->findMany(AgentFilters::all()->only($agent->id), $this->progress)->first()
+            ?? throw new NotFoundHttpException();
         $parentName = $this->parentNameOf($agent);
         $run = $this->runOf($agent, $progress);
         $runsOn = $this->runsOn($agent);
@@ -91,9 +96,12 @@ final readonly class ChatSubagentDataResolver implements PageResolver
         }
 
         $activity = $this->agents->subagentActivityOf($agent->id);
-        $messages = $this->agents->findSubagentMessages(SubagentMessageFilters::withSubagent($agent->id));
+        $messages = $this->agents->findSubagentMessages(
+            SubagentMessageFilters::withSubagent($agent->id),
+            $this->contents,
+        );
 
-        $text = Option::fromValue(array_last($messages))
+        $text = Option::fromValue($messages->last())
             ->filter(static fn (SubagentMessageContent $message): bool => $message->isBySubagent)
             ->flatMap(static fn (SubagentMessageContent $message): Option => $message->text);
 

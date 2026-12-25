@@ -15,12 +15,14 @@ use App\Http\Screens\Attributes\ChildPlace;
 use Domain\Chat\Http\Cards\SubagentsCard;
 use Domain\Chat\Tests\Support\OpensCards;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Enums\SubagentStatus;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\SubagentStandings;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\DB;
@@ -216,10 +218,14 @@ final class SubagentsCardTest extends EngineTestCase
      */
     private function countStandingQueries(string $chatId): int
     {
+        $agents = $this->domain(AgentsApi::class);
+        $filters = AgentFilters::startedUnder(InboxSubject::of($chatId))->undismissed();
+        $standings = $this->app->make(SubagentStandings::class);
+
         DB::flushQueryLog();
         DB::enableQueryLog();
 
-        $this->domain(AgentsApi::class)->subagentStandingsUnder(InboxSubject::of($chatId));
+        $agents->findMany($filters, $standings);
 
         DB::disableQueryLog();
 

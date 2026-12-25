@@ -13,7 +13,9 @@ use Domain\Chat\Data\SubagentOverviewData;
 use Domain\Chat\Http\Requests\ChatSubagentRequest;
 use Domain\Chat\Support\SubagentActivityReader;
 use Domain\Chat\Support\SubagentWorkReader;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\SubagentProgresses;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -32,6 +34,7 @@ final readonly class SubagentOverviewDataResolver implements PageResolver
     public function __construct(
         private ChatSubagentRequest $request,
         private AgentsApi $agents,
+        private SubagentProgresses $progress,
         private SubagentActivityReader $activities,
         private SubagentWorkReader $work,
     ) {}
@@ -53,7 +56,8 @@ final readonly class SubagentOverviewDataResolver implements PageResolver
     public function resolve(): SubagentOverviewData
     {
         $agent = $this->request->record();
-        $progress = $this->agents->subagentProgressOf([$agent->id])[$agent->id] ?? throw new NotFoundHttpException();
+        $progress = $this->agents->findMany(AgentFilters::all()->only($agent->id), $this->progress)->first()
+            ?? throw new NotFoundHttpException();
         $inboxId = (string) $this->request->route('inbox');
         $report = $progress->result->map(SafeMarkdown::htmlOf(...));
         $records = $this->work->recordsOf($inboxId, $agent->actorId);

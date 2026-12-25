@@ -43,16 +43,12 @@ final readonly class ApiMethodValidator extends CodeValidator
      * is gone. Never add one.
      */
     private const array LEFT_TO_MOVE = [
-        'AgentsApi::findSubagentMessages',
         'AgentsApi::isAway',
         'AgentsApi::isWorkOver',
         'AgentsApi::messagesOfTurn',
         'AgentsApi::newestUsableAccountId',
         'AgentsApi::statusIn',
         'AgentsApi::subagentActivityOf',
-        'AgentsApi::subagentProgressOf',
-        'AgentsApi::subagentStandingsUnder',
-        'AgentsApi::subagentsAtWorkUnder',
         'AgentsApi::subagentToolCallOf',
         'AutomationApi::allowancesOf',
     ];
