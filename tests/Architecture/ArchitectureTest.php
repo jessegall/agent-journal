@@ -10,6 +10,7 @@ use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Support\ChangedCode;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
 use Tests\Support\ScanCache\WalkTimer;
@@ -27,6 +28,11 @@ final class ArchitectureTest extends TestCase
 {
     // Some rules' own tests read the schema of the rebuilt domains.
     use RefreshDatabase;
+
+    /**
+     * From how many seconds a rule that judges changed files is named as slow.
+     */
+    private const float SLOW_SECONDS = 2;
 
     /**
      * When the running test began, so its progress line can say how long it took.
@@ -93,6 +99,7 @@ final class ArchitectureTest extends TestCase
             $found = self::changedFindingsOf($validator, $changed);
 
             WalkTimer::add('judge '.class_basename($validator), $judged);
+            self::nameWhenSlow($validator, microtime(true) - $judged);
 
             if ($found !== []) {
                 $broken[class_basename($validator)] = [CodeValidatorRegistry::messageOf($validator), ...$found];
@@ -107,23 +114,44 @@ final class ArchitectureTest extends TestCase
     }
 
     /**
-     * What one rule finds about the changed files: what its own tests say, when it has those.
+     * Names a rule that took long at once, so a run that is cut off by its time limit still says which one it was.
+     *
+     * @param  class-string<CodeValidator<mixed>>  $validator
+     */
+    private static function nameWhenSlow(string $validator, float $seconds): void
+    {
+        if ($seconds >= self::SLOW_SECONDS) {
+            CodeValidatorRegistry::notify(sprintf('Architecture slow rule: %s %.1fs', class_basename($validator), $seconds));
+        }
+    }
+
+    /**
+     * What one rule finds about the changed lines: what its own tests say, when it has those.
      *
      * @param  class-string<CodeValidator<mixed>>  $validator
      * @param  list<string>  $changed
-     * @return list<mixed>
+     * @return list<string>
      */
     private static function changedFindingsOf(string $validator, array $changed): array
     {
         $tests = CodeValidatorRegistry::validatorFor($validator)->tests();
 
-        if ($tests->hasTests()) {
-            return $tests->failures();
+        $findings = $tests->hasTests()
+            ? $tests->failures()
+            : self::resultsNaming(CodeValidatorRegistry::findingsIn($validator, self::absolutePaths($changed)), $changed);
+
+        $code = ChangedCode::ofRun($changed);
+        $kept = [];
+
+        foreach ($findings as $finding) {
+            $text = is_string($finding)
+                ? $finding
+                : (string) json_encode($finding, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+            $kept[] = $code->findingIn($text);
         }
 
-        $findings = CodeValidatorRegistry::findingsIn($validator, self::absolutePaths($changed));
-
-        return array_values(self::resultsNaming($findings, $changed));
+        return array_values(array_filter($kept));
     }
 
     /**
