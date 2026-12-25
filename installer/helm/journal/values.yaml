@@ -65,6 +65,8 @@ resources:
   reverb: {requests: {cpu: 25m, memory: 96Mi}}
   postgres: {requests: {cpu: 100m, memory: 256Mi}}
   redis: {requests: {cpu: 25m, memory: 32Mi}}
+# The most the Redis of the cache and the queues holds; once full it lets go of what has an end, never of a waiting job.
+redisMemory: 1gb
 storage:
   postgres: 10Gi
   redis: 1Gi

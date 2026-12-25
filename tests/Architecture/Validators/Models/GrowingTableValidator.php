@@ -34,8 +34,10 @@ final readonly class GrowingTableValidator extends CodeValidator
     private const array KEPT = [
         'what a user or an agent wrote, or what came of it' => [
             'AddressRequest',
+            'AutomationDraft',
             'Comment',
             'CommentReceipt',
+            'DescribedService',
             'Document',
             'DocumentRevision',
             'Draft',
@@ -56,6 +58,8 @@ final readonly class GrowingTableValidator extends CodeValidator
             'PhaseTask',
             'Plan',
             'Question',
+            'RecordShare',
+            'RecordTransfer',
             'RemovedText',
             'Rule',
             'Script',

@@ -15,24 +15,20 @@ use Domain\Plugins\Support\PluginReleaseDisk;
 final readonly class ForgetRetiredReleases implements Job
 {
     /**
-     * The most releases forgotten in one round.
+     * How many releases are read at once.
      */
-    private const int RELEASES_LIMIT = 50;
+    private const int BATCH_SIZE = 50;
 
     public function __construct(public string $pluginId) {}
 
     /**
-     * Deletes the files of each retired release of the plugin.
+     * Deletes the files of each retired release of the plugin; the rows stay, so it passes those without files too.
      */
     public function handle(PluginReleaseDisk $releases): void
     {
         $plugin = Plugin::query()->findOrFail($this->pluginId);
 
-        $retired = $plugin->releases()->retired()
-            ->limit(self::RELEASES_LIMIT)
-            ->get();
-
-        foreach ($retired as $release) {
+        foreach ($plugin->releases()->retired()->lazyById(self::BATCH_SIZE) as $release) {
             $releases->delete($release->digest);
         }
     }

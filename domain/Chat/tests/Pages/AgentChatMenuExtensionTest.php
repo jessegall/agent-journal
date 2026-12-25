@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Actors\Contracts\Actor;
 use App\Http\Menus\ContextMenuRegistry;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
@@ -15,6 +16,7 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -56,6 +58,44 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
             route('chats.processes', $chat->id),
             route('chats.notes', $chat->id),
         ], array_column($panels, 'href'));
+    }
+
+    public function test_the_menu_keeps_to_the_open_chat_and_elsewhere_to_the_newest_with_who_asks(): void
+    {
+        $actor = $this->actor();
+        $agent = $this->agent();
+        $earlier = $this->chatOf($actor, $agent);
+        $newest = $this->chatOf($actor, $agent);
+
+        $this->chatOf($agent, $this->agent());
+
+        $this->assertMenuOpens($earlier, route('chats.show', $earlier, false), $agent->id);
+        $this->assertMenuOpens($newest, route('chats.index', absolute: false), $agent->id);
+    }
+
+    /**
+     * Asserts that the agent's menu, opened on the page at the address, leads with the chat.
+     */
+    private function assertMenuOpens(string $chatId, string $address, string $agentId): void
+    {
+        $mark = RecordMenu::KEY.'/'.rawurlencode("agent:{$agentId}");
+        $href = 'menuReply.menu.groups.0.items.0.action.page.href';
+
+        $this->get("{$address}?menuTarget={$mark}&menuOpening=first")->assertInertia(
+            fn (AssertableInertia $page) => $page->reloadOnly('menuReply', fn (AssertableInertia $reload) => $reload
+                ->where('menuReply.menu.groups.0.key', MenuGroupData::LEADING)
+                ->where($href, route('chats.show', $chatId))),
+        );
+    }
+
+    /**
+     * Starts a chat between the two, a minute after the one before it, and gives its id.
+     */
+    private function chatOf(Actor $actor, Actor $other): string
+    {
+        $this->travel(1)->minutes();
+
+        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $other])->id;
     }
 
     /**

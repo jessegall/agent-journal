@@ -280,7 +280,7 @@ services:
         restart: unless-stopped
         image: redis:8-alpine
         # What was used longest ago goes first when it is full: every check reads it from the code again.
-        command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "1500mb", "--maxmemory-policy", "allkeys-lru"]
+        command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "3000mb", "--maxmemory-policy", "allkeys-lru"]
         healthcheck:
             test: ["CMD", "redis-cli", "ping"]
             interval: 5s

@@ -117,9 +117,9 @@ final class PluginCheckRun extends ChildModel implements Prunable
     public const string KEPT = 'plugins.check_runs_kept';
 
     /**
-     * How many are kept unless a user says otherwise.
+     * How many are kept unless a user says otherwise. One check of a whole project can hold thousands of findings.
      */
-    public const int KEPT_DEFAULT = 1000;
+    public const int KEPT_DEFAULT = 200;
 
     /**
      * How many findings one write holds.

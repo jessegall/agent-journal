@@ -77,7 +77,8 @@ spec:
       containers:
         - name: redis
           image: {{ .Values.images.redis | quote }}
-          args: ["redis-server", "/run/journal-redis/redis.conf"]
+          args: ["redis-server", "/run/journal-redis/redis.conf", "--maxmemory", {{ .Values.redisMemory | quote }},
+                 "--maxmemory-policy", "volatile-ttl"]
           resources: {{ .Values.resources.redis | toJson }}
           env:
             - name: REDISCLI_AUTH

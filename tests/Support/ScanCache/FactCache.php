@@ -67,11 +67,11 @@ final class FactCache
     private const string HASH_PREFIX = 'scan-facts:by-version:';
 
     /**
-     * How many versions of files keep their tree and facts: one checkout uses about 12,500, and the others share all
+     * How many versions of files keep their tree and facts: one checkout uses about 17,000, and the others share all
      * but the files they changed. Keep it well above that: a run that needs more than the limit lets go of files it is
-     * about to read.
+     * about to read, and each rule then collects its facts again.
      */
-    private const int FILE_VERSIONS = 16000;
+    private const int FILE_VERSIONS = 40000;
 
     /**
      * How many versions of scans keep their facts: about two of each scan.

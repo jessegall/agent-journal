@@ -370,6 +370,9 @@ services:
             journal.role: Cache and queues
         restart: unless-stopped
         image: redis:8-alpine
+        # It can never fill the memory of the machine. Once full it only lets go of what has an end, the soonest first:
+        # a waiting job has none, so no job is ever lost.
+        command: ["redis-server", "--maxmemory", "${REDIS_MAXMEMORY:-1gb}", "--maxmemory-policy", "volatile-ttl"]
         volumes:
             - redis-data:/data
         healthcheck:
