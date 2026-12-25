@@ -30,8 +30,6 @@ use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Tests\Support\SeedsStorage;
-use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
-use Domain\Rules\Models\Rule;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
@@ -321,7 +319,6 @@ final class RunReaderActionControllerTest extends EngineTestCase
     public static function creations(): array
     {
         return [
-            'rule' => [CreateRuleCommand::class, Rule::class, ['text' => 'Write plain English.']],
             'task' => [
                 CreateTaskCommand::class,
                 Task::class,

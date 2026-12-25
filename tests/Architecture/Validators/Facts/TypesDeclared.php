@@ -397,7 +397,7 @@ final readonly class TypesDeclared extends CodeValidator
                             'enum' => false,
                         ],
                         [
-                            'name' => 'Tests\Fixtures\Modules\Notes\Middleware\AuditRule',
+                            'name' => 'Tests\Fixtures\Modules\Notes\Middleware\AuditTask',
                             'enum' => false,
                         ],
                         [
@@ -907,7 +907,7 @@ final readonly class TypesDeclared extends CodeValidator
                             'enum' => false,
                         ],
                         [
-                            'name' => 'Tests\Fixtures\Modules\Notes\Middleware\AuditRule',
+                            'name' => 'Tests\Fixtures\Modules\Notes\Middleware\AuditTask',
                             'enum' => false,
                         ],
                         [
@@ -1417,7 +1417,7 @@ final readonly class TypesDeclared extends CodeValidator
                             'enum' => false,
                         ],
                         [
-                            'name' => 'Tests\Fixtures\Modules\Notes\Middleware\AuditRule',
+                            'name' => 'Tests\Fixtures\Modules\Notes\Middleware\AuditTask',
                             'enum' => false,
                         ],
                         [

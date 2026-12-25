@@ -89,6 +89,7 @@ use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\Support\DispatchedTasks;
 use Domain\Tasks\Support\OpenTaskSource;
 use Domain\Tasks\Support\ProjectTasks;
+use Domain\Tasks\Support\TaskBriefSource;
 use Domain\Tasks\Support\TaskEndedSource;
 use Domain\Tasks\Support\TaskWorkers;
 use Override;
@@ -152,6 +153,7 @@ use Override;
         AgentTasksMenuExtension::class,
         DispatchedTasks::class,
         OpenTaskSource::class,
+        TaskBriefSource::class,
         ProjectTasks::class,
         ProjectTasksMenuExtension::class,
         ProjectTasksPart::class,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Commands\DeleteUserInstruction;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
@@ -18,8 +19,10 @@ final readonly class DeleteUserInstructionHandler extends CommandHandler
     /**
      * Deletes a piece of instructions and keeps who removed it.
      */
-    public function handle(UserInstruction $instruction): void
+    public function handle(Actor $actor, UserInstruction $instruction): void
     {
+        $instruction->assertChangeableBy($actor);
+
         $removal = CreateRemovedTextCommand::ofKey($instruction->instructionKey());
 
         $instruction->delete();

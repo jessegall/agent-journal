@@ -86,14 +86,14 @@ describe("the sidebar", () => {
                     ],
                 }),
                 item({
-                    key: "rules.list",
-                    label: "Rules",
-                    url: "/rules",
+                    key: "notes.list",
+                    label: "Notes",
+                    url: "/notes",
                     group: "web.agents",
                 }),
                 item({
                     key: "other.list",
-                    label: "Rules",
+                    label: "Notes",
                     url: "/other",
                     group: "other.agents",
                 }),
@@ -155,9 +155,9 @@ describe("the sidebar", () => {
             items: [
                 item({ key: "web.home", label: "Home", url: "/", icon: "home" }),
                 item({
-                    key: "rules.list",
-                    label: "Rules",
-                    url: "/rules",
+                    key: "notes.list",
+                    label: "Notes",
+                    url: "/notes",
                     isInSidebar: false,
                 }),
             ],
@@ -168,14 +168,14 @@ describe("the sidebar", () => {
         const view = mount(menuHosted(AppSidebar), { props: { shell } });
 
         expect(view.find('a[href="/"]').exists()).toBe(true);
-        expect(view.find('a[href="/rules"]').exists()).toBe(false);
+        expect(view.find('a[href="/notes"]').exists()).toBe(false);
     });
 
     it("is 240 px wide, marks the current page with its colour, and folds to a 48 px rail that holds the search", async () => {
         page.props.navigation = {
             items: [
                 item({ key: "boards.list", label: "Boards", url: "/boards" }),
-                item({ key: "rules.list", label: "Rules", url: "/rules" }),
+                item({ key: "notes.list", label: "Notes", url: "/notes" }),
             ],
             groups: [],
         };
@@ -185,14 +185,14 @@ describe("the sidebar", () => {
 
         expect(view.get("aside").classes()).toContain("w-60");
         expect(view.get('a[aria-current="page"]').classes()).toContain("bg-sel");
-        expect(view.get('a[href="/rules"]').classes()).not.toContain("bg-sel");
+        expect(view.get('a[href="/notes"]').classes()).not.toContain("bg-sel");
         expect(view.find("nav [data-search-button]").exists()).toBe(false);
 
         await view.get('button[aria-label="Collapse sidebar"]').trigger("click");
 
         expect(view.get("aside").classes()).toContain("w-12");
         expect(view.find("nav [data-search-button]").exists()).toBe(true);
-        expect(view.get('a[href="/rules"]').attributes("aria-label")).toBe("Rules");
+        expect(view.get('a[href="/notes"]').attributes("aria-label")).toBe("Notes");
         await view.get('button[aria-label="Expand sidebar"]').trigger("click");
         view.unmount();
     });

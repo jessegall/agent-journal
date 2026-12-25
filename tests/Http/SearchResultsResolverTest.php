@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Http\AppContext\Resolvers\SearchResultsResolver;
+use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
+use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Notifications\Tests\Support\SeedsNotifications;
-use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
-use Domain\Rules\Data\CreateRuleData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Inertia\Testing\AssertableInertia;
@@ -25,7 +25,9 @@ final class SearchResultsResolverTest extends EngineTestCase
 
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
 
-        $this->dispatch(new CreateRuleCommand(CreateRuleData::new(text: 'Close every socket you open.')));
+        $values = CreateUserInstructionData::new('Close every socket', 'Close every socket you open.');
+
+        $this->dispatch(new CreateUserInstructionCommand($values));
         $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Write the docs', brief: '')));
 
         $this->get('/tasks?search=socket')->assertInertia(fn (AssertableInertia $page) => $page
@@ -35,7 +37,7 @@ final class SearchResultsResolverTest extends EngineTestCase
                 ->where('searchResults.0.key', "task:{$task->id}")
                 ->where('searchResults.0.address', route('tasks.show', $task->id))
                 ->where('searchResults.0.contextMenu.mark', "record/task:{$task->id}")
-                ->where('searchResults.1.line', 'proposed')));
+                ->where('searchResults.1.line', __('instructions.status.active'))));
     }
 
     public function test_no_words_find_nothing(): void

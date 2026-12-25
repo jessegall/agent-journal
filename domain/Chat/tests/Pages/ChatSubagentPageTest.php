@@ -86,7 +86,7 @@ final class ChatSubagentPageTest extends EngineTestCase
             )
             ->where('subagent.reader.facts.1', static fn (string $facts): bool => str_contains($facts, $runsOn))
             ->where('subagent.reader.state.label', SubagentStatus::Running->label())
-            ->where('subagent.reader.menu.mark', SubagentMenu::reference($child->id)->mark)
+            ->where('subagent.reader.contextMenu.mark', SubagentMenu::reference($child->id)->mark)
             ->where('subagent.now.status', SubagentStatus::Running->value)
             ->where('subagent.now.label', __('chat.agent_bar.thinking_label'))
             ->where('subagent.now.runningSince', null)

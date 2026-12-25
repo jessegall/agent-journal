@@ -12,6 +12,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDelegation;
@@ -102,7 +103,7 @@ final class HookProtocolTest extends EngineTestCase
     public function test_the_tools_of_the_journal_a_search_loaded_or_the_agent_used_are_reported_once_that_finished(): void
     {
         $hooks = new HookProtocol();
-        $found = ['mcp__journal__tasks_create', 'WebSearch', 'mcp__journal__rules_create'];
+        $found = ['mcp__journal__tasks_create', 'WebSearch', 'mcp__journal__instructions_create'];
         $search = [
             'hook_event_name' => 'PostToolUse',
             'tool_name' => 'ToolSearch',
@@ -110,7 +111,7 @@ final class HookProtocolTest extends EngineTestCase
         ];
         $use = ['hook_event_name' => 'PostToolUse', 'tool_name' => 'mcp__journal__tasks_create'];
 
-        $this->assertSame(['tasks_create', 'rules_create'], $hooks->callOf($search)->loadedTools);
+        $this->assertSame(['tasks_create', 'instructions_create'], $hooks->callOf($search)->loadedTools);
         $this->assertSame(['tasks_create'], $hooks->callOf($use)->loadedTools);
         $this->assertSame([], $hooks->callOf([...$use, 'tool_name' => 'Bash'])->loadedTools);
         $this->assertSame([], $hooks->callOf([...$use, 'hook_event_name' => 'PreToolUse'])->loadedTools);
@@ -665,5 +666,23 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertCount(1, $recording->hooks('PreToolUse', 'Agent'));
         $this->assertSame([], $recording->hooks('SubagentStart'));
         $this->assertSame([], $recording->launches());
+    }
+
+    #[TestWith(['Read', ['file_path' => '/work/notes.md'], ['/work/notes.md']])]
+    #[TestWith(['Grep', ['pattern' => 'path', 'path' => '../docs'], ['../docs']])]
+    #[TestWith(['Glob', ['pattern' => '/work/*.md'], []])]
+    #[TestWith(['Edit', ['file_path' => 'notes.md'], ['notes.md']])]
+    #[TestWith(['ToolSearch', ['query' => 'select:Read'], []])]
+    #[TestWith(['Bash', ['command' => 'cat /work/notes.md'], []])]
+    public function test_a_file_tool_names_the_paths_it_is_given(string $tool, array $input, array $paths): void
+    {
+        $call = new HookProtocol()->callOf([
+            'hook_event_name' => 'PreToolUse',
+            'cwd' => '/work/app',
+            'tool_name' => $tool,
+            'tool_input' => $input,
+        ]);
+
+        $this->assertSame($paths, $call->filePaths);
     }
 }

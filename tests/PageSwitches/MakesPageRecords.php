@@ -20,6 +20,11 @@ use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Data\CreateAutomationDraftData;
 use Domain\Automation\Data\SaidTriggerData;
+use Domain\Books\Commands\CreateBook\CreateBookCommand;
+use Domain\Books\Commands\CreateBookPage\CreateBookPageCommand;
+use Domain\Books\Data\CreateBookData;
+use Domain\Books\Data\CreateBookPageData;
+use Domain\Books\Models\Book;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
@@ -51,8 +56,6 @@ use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
-use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
-use Domain\Rules\Data\CreateRuleData;
 use Domain\Scripts\Tests\Support\SeedsScripts;
 use Domain\Secrets\Commands\CreateSecret\CreateSecretCommand;
 use Domain\Secrets\Data\CreateSecretData;
@@ -120,7 +123,8 @@ trait MakesPageRecords
 
         $this->fakeSecrets();
 
-        $this->app->instance(DockerService::class, new SeenDocker());
+        // Bound and not given as one object, as each visit forgets what the visit before it made.
+        $this->app->bind(DockerService::class, SeenDocker::class);
 
         $user = $this->actor();
 
@@ -143,6 +147,8 @@ trait MakesPageRecords
             'agents/{agent}' => $this->agentOn($this->codexAccount("Agent {$this->made}"))->id,
             'automations/{automation}' => $this->automation(),
             'automations/{draft}' => $this->automationDraft(),
+            'books/{book}' => $this->book(),
+            'books/{book}/pages/{page}' => $this->bookPageIn($records['books/{book}']),
             'chats/{inbox}', 'inboxes/{inbox}' => $this->chat(),
             'chats/{inbox}/agent-messages/{record}' => $this->conversationOfAgents($records['chats/{inbox}']),
             'chats/{inbox}/subagents/{record}' => $this->subagentIn($records['chats/{inbox}']),
@@ -172,7 +178,6 @@ trait MakesPageRecords
             'notifications/{notification}' => $this->notificationFor($this->viewer()->actorId())->id,
             'profiles/{profile}' => $this->profile()->id,
             'projects/{project}', 'tasks/projects/{project}' => $this->project(),
-            'rules/{rule}' => $this->rule(),
             'scripts/{script}' => $this->script()->id,
             'scripts/{script}/chat/{inbox}' => $this->scriptChat($records['scripts/{script}']),
             'secrets/{secret}' => $this->secret(),
@@ -357,6 +362,21 @@ trait MakesPageRecords
         return $measure->value;
     }
 
+    private function book(): string
+    {
+        $data = CreateBookData::new("Planner {$this->made}", chapters: ['Bookings']);
+
+        return $this->dispatch(new CreateBookCommand($data))->id;
+    }
+
+    private function bookPageIn(string $bookId): string
+    {
+        $chapterId = Book::query()->findOrFail($bookId)->chapters()->sole()->id;
+        $data = CreateBookPageData::new("Repairs {$this->made}", 'It fits, or not.');
+
+        return $this->dispatch(new CreateBookPageCommand($bookId, $chapterId, $data))->id;
+    }
+
     private function plan(): string
     {
         $data = CreatePlanData::new(title: "Ship it {$this->made}", brief: 'Release 6.');
@@ -383,13 +403,6 @@ trait MakesPageRecords
         $data = CreateCommentData::new(text: "This needs a test {$this->made}.", record: "task:{$this->task()}");
 
         return $this->dispatch(new CreateCommentCommand($data))->id;
-    }
-
-    private function rule(): string
-    {
-        $data = CreateRuleData::new(text: "Write plain English {$this->made}.");
-
-        return $this->dispatch(new CreateRuleCommand($data))->id;
     }
 
     private function project(): string

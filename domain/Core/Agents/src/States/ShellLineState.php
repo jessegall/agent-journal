@@ -33,7 +33,7 @@ use Generator;
 
 /**
  * Has each shell line an agent wants to run go through the segment wrapper, so every segment's start and stop reach the
- * journal, and pushes the classification state for the segments without a rule.
+ * journal, and pushes the classification state for the segments without a rule. Keeps a subagent's files in its folder.
  */
 #[State(Actor::class, 'agents.shell_line')]
 final class ShellLineState extends ActorState
@@ -65,6 +65,12 @@ final class ShellLineState extends ActorState
     public function onToolRequested(HookCall $call): Generator
     {
         foreach ($this->processRefusalOf($call) as $reason) {
+            yield StateResponse::deny($reason);
+
+            return;
+        }
+
+        foreach ($this->folderGuard->fileRefusalOf($this->actorId, $call) as $reason) {
             yield StateResponse::deny($reason);
 
             return;

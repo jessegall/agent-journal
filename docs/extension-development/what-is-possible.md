@@ -7,20 +7,20 @@ write, and where the journal does it itself, so you can read a real example.
 
 | You want | You write | Example in the journal |
 |---|---|---|
-| A table and its records | a migration and a model | `domain/Rules/src/Models/Rule.php` |
-| An action that changes something | a command with its handler | `domain/Rules/src/Commands/UpdateRule` |
-| A page with a list | a class on `ListPageLayout` | `domain/Rules/src/Http/Pages/RulesIndexPage.php` |
-| A page about one record | a page beside the list | `domain/Rules/src/Http/Pages/RuleShowPage.php` |
-| A place in the menu at the left | a `NavigationItem` in `navigation()` | `domain/Rules/src/RulesDomain.php` |
+| A table and its records | a migration and a model | `domain/Notes/src/Models/Note.php` |
+| An action that changes something | a command with its handler | `domain/Notes/src/Commands/UpdateNote` |
+| A page with a list | a class on `ListPageLayout` | `domain/Notes/src/Http/Pages/NotesIndexPage.php` |
+| A page about one record | a page beside the list | `domain/Notes/src/Http/Pages/NoteShowPage.php` |
+| A place in the menu at the left | a `NavigationItem` in `navigation()` | `domain/Notes/src/NotesDomain.php` |
 | A page drawn by your own Vue file | a page class and a file in `resources/js/pages` | `domain/Chat/src/Http/Pages/ChatNewPage.php` |
 | A tab beside a chat, a project or a profile | a page with `#[ChildScreen]` | `domain/Documents/src/Http/Pages/ChatDocumentsPage.php` |
 | A floating card in a chat | a class with `#[ChildCard]` | `domain/Integrations/src/Http/Cards/IntegrationsCard.php` |
 | An item in the menu of a record | a `MenuExtension` with `#[ExtendsMenu]` | `domain/Comments/src/Http/Menus/CommentMenuExtension.php` |
 | A setting | a `SettingDeclaration` in `settings()` | `domain/Memory/src/MemoryDomain.php` |
-| A tool for agents | a class on `CommandTool`, `IndexTool` or `JournalTool` | `domain/Rules/src/Mcp/Tools` |
+| A tool for agents | a class on `CommandTool`, `IndexTool` or `JournalTool` | `domain/Notes/src/Mcp/Tools` |
 | Instructions every agent reads | a Markdown file in `resources/instructions` | `domain/Tasks/resources/instructions/tasks.md` |
 | A page in Help | a Markdown file in `resources/help` | `domain/Automation/resources/help/checks.md` |
-| Something an agent knows from its start | an `OverviewSection` | `domain/Rules/src/Overview/RuleOverviewSection.php` |
+| Something an agent knows from its start | an `OverviewSection` | `domain/Notes/src/Overview/NoteOverviewSection.php` |
 | Behaviour that steers an agent | a state | `domain/Skills/src/States/ReadSkillsState.php` |
 | Work that runs every so many minutes | a job with `#[RunEvery]` | `domain/Automation/src/Jobs/StartDueAutomations.php` |
 | A reaction to something in another domain | a listener in `listeners()` | `domain/Chat/src/ChatDomain.php` |

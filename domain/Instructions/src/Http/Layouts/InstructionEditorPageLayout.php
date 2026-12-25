@@ -6,7 +6,9 @@ namespace Domain\Instructions\Http\Layouts;
 
 use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Publishing\Events\PublicationEvent;
+use App\Engine\Records\RecordReference;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Dto\EditorCommandSet;
@@ -17,8 +19,11 @@ use App\Http\Requests\WrittenTextRequest;
 use Domain\Instructions\Commands\PublishUserInstruction\PublishUserInstructionCommand;
 use Domain\Instructions\Commands\RestoreUserInstruction\RestoreUserInstructionCommand;
 use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
+use Domain\Instructions\Data\UserInstructionActionsData;
+use Domain\Instructions\Enums\InstructionStatus;
 use Domain\Instructions\Events\UserInstructionEvent;
 use Domain\Instructions\Http\Requests\InstructionRequest;
+use Domain\Instructions\Models\UserInstruction;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -63,7 +68,34 @@ abstract class InstructionEditorPageLayout extends RecordEditorPageLayout
     #[Override]
     final protected function pendingAction(): Option
     {
+        $instruction = $this->request->record();
+
+        if ($instruction->status->is(InstructionStatus::Proposed)) {
+            return new Some(UserInstructionActionsData::approveAction($instruction));
+        }
+
         return $this->publications->pendingAction(DialogReferenceData::to(PublicationReviewDialog::class));
+    }
+
+    #[Override]
+    final protected function changedText(): Option
+    {
+        return Option::fromValue($this->request->record()->changedInstruction)
+            ->map(static fn (UserInstruction $changed): string => $changed->writtenBody());
+    }
+
+    #[Override]
+    final protected function textRecords(): array
+    {
+        $changed = Option::fromValue($this->request->record()->changedInstruction)->map(RecordReference::of(...));
+
+        return [...parent::textRecords(), ...$changed];
+    }
+
+    #[Override]
+    final protected function isLocked(): bool
+    {
+        return $this->request->record()->status->is(InstructionStatus::Refused);
     }
 
     #[Override]

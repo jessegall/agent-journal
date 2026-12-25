@@ -43,6 +43,7 @@ final class EditorTextData extends JournalData implements Contextual
     /**
      * @param  string  $key  the record and the version that are shown
      * @param  string  $title
+     * @param  string  $shownTitle  the title, or what stands for it while there is none
      * @param  string  $titleName  the name the title is saved under, such as name for a skill
      * @param  string  $body
      * @param  int  $textVersion
@@ -60,6 +61,7 @@ final class EditorTextData extends JournalData implements Contextual
     public function __construct(
         public readonly string $key,
         public readonly string $title,
+        public readonly string $shownTitle,
         public readonly string $titleName,
         public readonly string $body,
         public readonly int $textVersion,

@@ -10,16 +10,17 @@ return [
 
     // ----------[ Mcp ]----------
 
-    'mcp.tools.create.description' => 'Creates a piece of instructions every agent reads.',
-    'mcp.tools.create.name' => 'The short name of the piece.',
+    'mcp.tools.create.description' => 'Writes an instruction every agent follows once your user approved it. Look in instructions_index first whether there is one already.',
+    'mcp.tools.create.name' => 'A short title; without one the first words of the text stand for it.',
     'mcp.tools.create.body' => 'The instructions, in Markdown.',
     'mcp.tools.create.enabled' => 'Whether agents read it; on when left out.',
-    'mcp.tools.update.description' => 'Changes a piece of instructions.',
+    'mcp.tools.index.description' => 'Lists the instructions a page at a time, newest first, with their id, number, title, text and status.',
+    'mcp.tools.update.description' => 'Changes an instruction; what is left out stays. A change of an active one waits beside it until your user approves it.',
     'mcp.tools.update.instruction' => 'The id of the piece.',
     'mcp.tools.update.name' => 'The short name of the piece.',
     'mcp.tools.update.body' => 'The instructions, in Markdown.',
     'mcp.tools.update.enabled' => 'Whether agents read it.',
-    'mcp.tools.delete.description' => 'Deletes a piece of instructions.',
+    'mcp.tools.delete.description' => 'Deletes an instruction no agent follows yet; only a user deletes an active one.',
     'mcp.tools.delete.instruction' => 'The id of the piece.',
 
     // ----------[ Title ]----------
@@ -37,7 +38,10 @@ return [
 
     // ----------[ Actions ]----------
 
+    'actions.approve' => 'Approve',
     'actions.label' => 'New instructions',
+    'actions.refuse' => 'Refuse',
+    'actions.refuse_question' => 'Refuse this instruction? It cannot come back.',
     'actions.saved' => 'Saved',
     'actions.enable' => 'Enable',
     'actions.disable' => 'Disable',
@@ -82,4 +86,33 @@ return [
     'editor.audience' => 'Applies to',
     'editor.built_in' => 'Built-in instructions',
     'editor.previous' => 'After',
+    'editor.status' => 'Status',
+    'editor.change' => 'Change of',
+
+    // ----------[ Overview ]----------
+
+    'overview.heading' => 'Instructions that hold',
+
+    // ----------[ Refused ]----------
+
+    'refused.decided' => 'Instruction :number is no open proposal, so there is nothing to approve or refuse.',
+    'refused.only_users_approve' => 'Only a user approves instruction :number. No agent follows it until they do.',
+    'refused.only_users_change' => 'Agents follow instruction :number, so only a user deletes it. Ask your user.',
+
+    // ----------[ Filters ]----------
+
+    'filters.list.active' => 'Active',
+    'filters.list.all' => 'All',
+    'filters.list.proposed' => 'Needs you',
+
+    // ----------[ List Item ]----------
+
+    'list_item.change' => 'Change of :number',
+    'list_item.number' => 'Instruction :number',
+
+    // ----------[ Status ]----------
+
+    'status.active' => 'Active',
+    'status.proposed' => 'Needs you',
+    'status.refused' => 'Refused',
 ];

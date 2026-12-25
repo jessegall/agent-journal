@@ -18,11 +18,13 @@ use App\Enums\Icon;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Instructions\Commands\ApproveUserInstruction\ApproveUserInstructionCommand;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Commands\DeleteUserInstruction\DeleteUserInstructionCommand;
 use Domain\Instructions\Commands\DraftUserInstruction\DraftUserInstructionCommand;
 use Domain\Instructions\Commands\MoveUserInstruction\MoveUserInstructionCommand;
 use Domain\Instructions\Commands\PublishUserInstruction\PublishUserInstructionCommand;
+use Domain\Instructions\Commands\RefuseUserInstruction\RefuseUserInstructionCommand;
 use Domain\Instructions\Commands\RestoreUserInstruction\RestoreUserInstructionCommand;
 use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
 use Domain\Instructions\Events\UserInstructionEvent;
@@ -37,8 +39,10 @@ use Domain\Instructions\Http\Pages\ShippedInstructionShowPage;
 use Domain\Instructions\Instructions\UserInstructionSource;
 use Domain\Instructions\Mcp\Tools\CreateUserInstructionTool;
 use Domain\Instructions\Mcp\Tools\DeleteUserInstructionTool;
+use Domain\Instructions\Mcp\Tools\IndexInstructionsTool;
 use Domain\Instructions\Mcp\Tools\UpdateUserInstructionTool;
 use Domain\Instructions\Models\UserInstruction;
+use Domain\Instructions\Overview\InstructionOverviewSection;
 use Override;
 
 /**
@@ -48,15 +52,17 @@ use Override;
 #[Registers(
     models: ['instruction' => UserInstruction::class],
     commands: [
+        ApproveUserInstructionCommand::class,
         CreateUserInstructionCommand::class,
         DraftUserInstructionCommand::class,
         MoveUserInstructionCommand::class,
         PublishUserInstructionCommand::class,
+        RefuseUserInstructionCommand::class,
         RestoreUserInstructionCommand::class,
         UpdateUserInstructionCommand::class,
         DeleteUserInstructionCommand::class,
     ],
-    tools: [CreateUserInstructionTool::class, UpdateUserInstructionTool::class, DeleteUserInstructionTool::class],
+    tools: [IndexInstructionsTool::class, CreateUserInstructionTool::class, UpdateUserInstructionTool::class, DeleteUserInstructionTool::class],
     pages: [
         InstructionsIndexPage::class,
         InstructionShowPage::class,
@@ -67,7 +73,7 @@ use Override;
         ShippedInstructionShowPage::class,
         ShippedInstructionDetailsPage::class,
     ],
-    extensions: [UserInstructionSource::class],
+    extensions: [UserInstructionSource::class, InstructionOverviewSection::class],
 )]
 final readonly class InstructionsDomain implements Domain
 {

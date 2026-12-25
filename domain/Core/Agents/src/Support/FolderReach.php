@@ -150,6 +150,24 @@ final readonly class FolderReach
     }
 
     /**
+     * The files outside the folder, as they were named, without those the subagent may open there. One without a full
+     * path is read from the folder the subagent stands in.
+     *
+     * @param  list<string>  $files
+     * @param  Closure(string): bool  $isOpen  whether the subagent may open the full path outside
+     * @return list<string>
+     */
+    public function filesOutside(array $files, Closure $isOpen): array
+    {
+        return array_values(array_filter($files, function (string $file) use ($isOpen): bool {
+            $isWhole = str_starts_with($file, '/') || self::isFromHome($file);
+            $path = $this->wholeOf($isWhole ? $file : "{$this->currentFolder}/{$file}");
+
+            return ! $this->mayReach($path) && ! $isOpen($path);
+        }));
+    }
+
+    /**
      * The paths in the user's home that stand in the text of a line the journal does not take apart, such as one with a
      * loop. A path elsewhere often belongs to a container or to the text of a script there.
      *

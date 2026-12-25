@@ -174,7 +174,7 @@ return [
     'mcp.tools.delete.agent.description' => 'The id of the agent.',
     'mcp.tools.delete.description' => 'Deletes an agent; its actor stays.',
     'mcp.tools.index.description' => 'Lists the agents a page at a time, newest first, with their id, number, name and model.',
-    'mcp.tools.read_overview.description' => 'Gives everything you need to go on: how to work with the journal, the rules, your memories, tasks and waiting messages, and what to do next. Read it first when you start or when your context was compacted.',
+    'mcp.tools.read_overview.description' => 'Gives everything you need to go on: how to work with the journal, your memories, tasks and waiting messages, and what to do next. Read it first when you start or when your context was compacted.',
     'mcp.tools.read_overview.done' => 'Read the overview',
     'mcp.tools.send_messages.body.description' => 'The text of the message, the same for each.',
     'mcp.tools.send_messages.description' => 'Sends one message to several agents at once: to those you name, or to every subagent of yours that is at work or still has an open task. It says who got it and who did not. At most 20 at once.',

@@ -17,11 +17,11 @@ use Spatie\LaravelData\Attributes\Validation\Present;
 final class CreateUserInstructionData extends CommandData
 {
     public function __construct(
-        #[Trimmed]
-        #[Max(120)]
-        public readonly string $name,
         #[Present, InstructionText]
         public readonly string $body,
+        #[Trimmed]
+        #[Max(120)]
+        public readonly string $name = '',
         #[MapInputName('enabled')]
         public readonly bool $isEnabled = true,
     ) {}

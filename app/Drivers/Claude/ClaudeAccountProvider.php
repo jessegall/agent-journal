@@ -148,9 +148,9 @@ final readonly class ClaudeAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
-    public function runOutputFolders(): array
+    public function openRunFolders(): array
     {
-        return ['projects'];
+        return ['projects', 'skills', 'plugins', 'plans'];
     }
 
     /**

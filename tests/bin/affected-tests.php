@@ -19,7 +19,7 @@ use Tools\Refactoring\PHP\Support\RefactorToolRegistry;
  *
  *   composer test:affected
  *   composer test:affected -- --since=main
- *   composer test:affected -- domain/Rules/src/Commands/ApproveRule/ApproveRuleCommand.php
+ *   composer test:affected -- domain/Tasks/src/Commands/CreateTask/CreateTaskCommand.php
  */
 
 $root = dirname(__DIR__, 2);

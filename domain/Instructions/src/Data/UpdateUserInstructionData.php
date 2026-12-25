@@ -8,7 +8,6 @@ use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use App\Engine\Instructions\Attributes\InstructionText;
 use Spatie\LaravelData\Attributes\MapInputName;
-use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\LaravelData\Optional;
@@ -26,7 +25,7 @@ final class UpdateUserInstructionData extends CommandData
      */
     public function __construct(
         #[Trimmed]
-        #[Filled, Max(120)]
+        #[Max(120)]
         public readonly string|Optional $name = new Optional(),
         #[Present, InstructionText]
         public readonly string|Optional $body = new Optional(),

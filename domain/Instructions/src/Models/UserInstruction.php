@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace Domain\Instructions\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models;
+use App\Engine\Actors\UserActorType;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Attributes\TextColumns;
 use App\Engine\Domains\Concerns\HasDrafts;
 use App\Engine\Domains\Concerns\KeepsRevisions;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\Contracts\WrittenText;
@@ -37,6 +41,7 @@ use Domain\Instructions\Data\UpdateUserInstructionData;
 use Domain\Instructions\Data\UserInstructionActionsData;
 use Domain\Instructions\Data\UserInstructionListItemData;
 use Domain\Instructions\Data\UserInstructionReaderData;
+use Domain\Instructions\Enums\InstructionStatus;
 use Domain\Instructions\Events\UserInstructionCreated;
 use Domain\Instructions\Events\UserInstructionDeleted;
 use Domain\Instructions\Events\UserInstructionDrafted;
@@ -46,6 +51,7 @@ use Domain\Instructions\Events\UserInstructionPublished;
 use Domain\Instructions\Events\UserInstructionRestored;
 use Domain\Instructions\Events\UserInstructionTextWritten;
 use Domain\Instructions\Events\UserInstructionUpdated;
+use Domain\Instructions\Exceptions\InstructionRefused;
 use Domain\Instructions\Models\Concerns\Api\UserInstructionRelationApi;
 use Domain\Instructions\Resources\UserInstructionResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -72,23 +78,29 @@ use Override;
  * @property ClearableOption<string> $drafter_id
  * @property int $text_version
  * @property float $position
+ * @property int $number
+ * @property InstructionStatus $status
+ * @property ClearableOption<string> $changed_instruction_id
+ * @property-read UserInstruction|null $changedInstruction
  * @property-read Collection<int, UserInstructionRevision> $revisions
  * @property-read int|null $revisions_count
  * @property-read Models\Actor|null $textActor
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> draftedBy(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> enabled()
+ * @method static \App\Engine\Domains\ModelQuery<static> followed()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inReadingOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> openTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> placedAfter(float $position)
  * @method static \App\Engine\Domains\ModelQuery<static> published()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Instructions\Enums\InstructionStatus ...$statuses)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutText()
  * @method static \App\Engine\Domains\ModelQuery<static> written()
  *
@@ -97,9 +109,10 @@ use Override;
 #[TakesComments]
 #[Table('user_instructions')]
 #[Searchable('name', 'body')]
+#[SequenceNumber('number')]
 #[TextColumns('name', 'body')]
 #[ReloadSignal(UserInstructionEvent::class)]
-#[Mentionable(['instruction'], ['name' => ColumnMatch::CloseText])]
+#[Mentionable(['instruction', 'rule'], ['name' => ColumnMatch::CloseText, 'number' => ColumnMatch::Number])]
 final class UserInstruction extends RootModel implements
     ActionableRecord,
     DownloadableRecord,
@@ -113,13 +126,26 @@ final class UserInstruction extends RootModel implements
     /**
      * @use KeepsRevisions<UserInstructionRevision>
      */
-    use KeepsRevisions;
+    use KeepsRevisions {
+        shownTitle as private titleOrPlaceholder;
+    }
 
+    use MatchesNumber;
     use MatchesWords;
     use TracksText;
     use UserInstructionRelationApi;
 
     protected const string WORDS_COLUMN = 'name';
+
+    /**
+     * The most characters of the text that stand for a title.
+     */
+    private const int TITLE_LENGTH = 60;
+
+    /**
+     * What the key of each instruction starts with.
+     */
+    private const string KEY_START = 'user/';
 
     /**
      * The values a new row starts with.
@@ -129,6 +155,7 @@ final class UserInstruction extends RootModel implements
     protected $attributes = [
         'is_enabled' => true,
         'text_version' => 1,
+        'status' => InstructionStatus::Active,
     ];
 
     /**
@@ -140,6 +167,8 @@ final class UserInstruction extends RootModel implements
         return [
             'is_enabled' => 'boolean',
             'position' => 'float',
+            'status' => InstructionStatus::class,
+            'changed_instruction_id' => ClearableOption::class,
             'text_actor_id' => ClearableOption::class,
             'drafter_id' => ClearableOption::class,
         ];
@@ -156,6 +185,7 @@ final class UserInstruction extends RootModel implements
 
         $instruction->fillFromData($data);
 
+        $instruction->status = self::startOf($actor);
         $instruction->position = self::lastPosition() + 1;
 
         $instruction->trackText();
@@ -196,7 +226,9 @@ final class UserInstruction extends RootModel implements
      */
     public function publish(): void
     {
-        $this->assertTitled();
+        if ($this->body === self::EMPTY_TEXT) {
+            $this->assertTitled();
+        }
 
         $this->drafter_id->clear();
 
@@ -269,7 +301,96 @@ final class UserInstruction extends RootModel implements
         return $deleted;
     }
 
+    /**
+     * Makes a proposal of the actor beside the instruction, with these changes; the instruction itself holds as it is.
+     */
+    public function proposeChange(Actor $actor, UpdateUserInstructionData $data): self
+    {
+        $proposal = new self();
+        $proposal->name = $this->name;
+        $proposal->body = $this->body;
+        $proposal->is_enabled = $this->is_enabled;
+        $proposal->fillFromData($data);
+        $proposal->status = InstructionStatus::Proposed;
+        $proposal->changed_instruction_id = $this->id;
+        $proposal->position = $this->position;
+        $proposal->trackText();
+        $proposal->save();
+        $proposal->createRevision($actor);
+
+        $proposal->raise(new UserInstructionCreated($proposal->id));
+
+        return $proposal;
+    }
+
+    /**
+     * Lets agents follow the proposal from now on; one that changes an instruction puts its text there and goes. Gives
+     * back the instruction that holds.
+     */
+    public function approveBy(Actor $actor): self
+    {
+        $this->assertDecidableBy($actor);
+
+        foreach ($this->changedInstruction()->option() as $changed) {
+            $changed->takeOver($this, $actor);
+            $this->delete();
+
+            return $changed;
+        }
+
+        $this->status = InstructionStatus::Active;
+
+        $this->save();
+
+        $this->raise(new UserInstructionUpdated($this->id));
+
+        return $this;
+    }
+
+    /**
+     * Turns the proposal down for good.
+     */
+    public function refuseBy(Actor $actor): void
+    {
+        $this->assertDecidableBy($actor);
+
+        $this->status = InstructionStatus::Refused;
+
+        $this->save();
+
+        $this->raise(new UserInstructionUpdated($this->id));
+    }
+
+    /**
+     * Takes the text and the switch of an approved proposal, as a new version in the name of who wrote it.
+     */
+    private function takeOver(self $proposal, Actor $approver): void
+    {
+        $writer = $proposal->text_actor_id
+            ->map(app(ActorResolver::class)->actorOf(...))
+            ->getOrElse($approver);
+
+        $this->name = $proposal->name;
+        $this->body = $proposal->body;
+        $this->is_enabled = $proposal->is_enabled;
+        $this->trackText();
+        $this->text_actor_id = $writer->actorId();
+        $this->saveText($writer, isNewRevision: true);
+
+        $this->raise(new UserInstructionUpdated($this->id));
+    }
+
     // ----------[ Relations ]----------
+
+    /**
+     * The instruction a proposal changes.
+     *
+     * @return BelongsTo<UserInstruction, $this>
+     */
+    public function changedInstruction(): BelongsTo
+    {
+        return $this->belongsTo(self::class);
+    }
 
     /**
      * Every version of the text.
@@ -294,12 +415,27 @@ final class UserInstruction extends RootModel implements
     // ----------[ Getters ]----------
 
     /**
+     * The title, or else the first words of the text, which stand for it.
+     */
+    #[Override]
+    public function shownTitle(): string
+    {
+        $firstLine = Str::of($this->body)->trim()->before("\n")->ltrim('# ')->limit(self::TITLE_LENGTH)->toString();
+
+        if ($this->name !== self::EMPTY_TEXT || $firstLine === '') {
+            return $this->titleOrPlaceholder();
+        }
+
+        return $firstLine;
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
     public function searchHit(): SearchHit
     {
-        return SearchHit::of($this, 'instructions.index', $this->name);
+        return SearchHit::of($this, 'instructions.show', $this->shownTitle())->withLine($this->status->label());
     }
 
     /**
@@ -344,7 +480,7 @@ final class UserInstruction extends RootModel implements
     #[Override]
     public function downloadName(): string
     {
-        $slug = Str::slug($this->name);
+        $slug = Str::slug($this->shownTitle());
 
         return "{$slug}.md";
     }
@@ -363,6 +499,10 @@ final class UserInstruction extends RootModel implements
      */
     public function stateLabel(): string
     {
+        if ($this->status->isNot(InstructionStatus::Active)) {
+            return $this->status->label();
+        }
+
         if ($this->is_enabled) {
             return __('instructions.state.enabled');
         }
@@ -371,11 +511,13 @@ final class UserInstruction extends RootModel implements
     }
 
     /**
-     * The piece as the composer reads it: in the user part, keyed by its id, so two of one name stay two.
+     * The piece as the composer reads it: in the user part, keyed by its id, so two of one name stay two. A text of one
+     * line that stands for its own title comes once.
      */
     public function asInstruction(): Instruction
     {
-        $text = "# {$this->name}\n\n{$this->body}";
+        $title = $this->shownTitle();
+        $text = trim($this->body) === $title ? "# {$title}" : "# {$title}\n\n{$this->body}";
 
         return Instruction::ofUser($this->instructionKey(), $text, $this->text_actor_id, $this->position);
     }
@@ -385,10 +527,64 @@ final class UserInstruction extends RootModel implements
      */
     public function instructionKey(): string
     {
-        return "user/{$this->id}";
+        return self::KEY_START.$this->id;
+    }
+
+    /**
+     * Whether the key of a piece of instructions is that of one a user or an agent wrote.
+     */
+    public static function isKey(string $key): bool
+    {
+        return str_starts_with($key, self::KEY_START);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses to change or delete an instruction that holds by anyone but a user.
+     */
+    public function assertChangeableBy(Actor $actor): void
+    {
+        if ($this->status->is(InstructionStatus::Active) && ! self::isUser($actor)) {
+            throw InstructionRefused::onlyUsersChange($this->number);
+        }
+    }
+
+    /**
+     * Refuses to approve or refuse what is no open proposal, and by anyone but a user.
+     */
+    private function assertDecidableBy(Actor $actor): void
+    {
+        if (! self::isUser($actor)) {
+            throw InstructionRefused::onlyUsersApprove($this->number);
+        }
+
+        if ($this->status->isNot(InstructionStatus::Proposed)) {
+            throw InstructionRefused::decided($this->number);
+        }
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The status a new instruction of the actor starts in: agents follow that of a user at once, that of an agent waits.
+     */
+    private static function startOf(Actor $actor): InstructionStatus
+    {
+        if (self::isUser($actor)) {
+            return InstructionStatus::Active;
+        }
+
+        return InstructionStatus::Proposed;
+    }
+
+    /**
+     * Whether the actor is a user.
+     */
+    private static function isUser(Actor $actor): bool
+    {
+        return new UserActorType()->includes($actor);
+    }
 
     /**
      * The place of the last instruction; 0 when there is none.
@@ -410,14 +606,26 @@ final class UserInstruction extends RootModel implements
     // ----------[ Scopes ]----------
 
     /**
-     * The pieces in the order the list shows them: the newest first.
+     * Those with one of the statuses.
+     *
+     * @param  Builder<self>  $query
+     * @param  InstructionStatus  ...$statuses
+     */
+    #[Scope]
+    protected function withStatuses(Builder $query, InstructionStatus ...$statuses): void
+    {
+        $query->whereIn('status', $statuses);
+    }
+
+    /**
+     * Those that agents follow: approved and switched on.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function newestFirst(Builder $query): void
+    protected function followed(Builder $query): void
     {
-        $query->orderByDesc('created_at')->orderByDesc('id');
+        $query->where('status', InstructionStatus::Active)->where('is_enabled', true);
     }
 
     /**
@@ -441,16 +649,5 @@ final class UserInstruction extends RootModel implements
     protected function placedAfter(Builder $query, float $position): void
     {
         $query->where('position', '>', $position);
-    }
-
-    /**
-     * The pieces that are switched on.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function enabled(Builder $query): void
-    {
-        $query->where('is_enabled', true);
     }
 }
