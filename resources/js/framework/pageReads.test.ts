@@ -238,7 +238,9 @@ describe("opening another page", () => {
 describe("a visit that is stopped before it leaves", () => {
     /** As a card does that opens over the page in place of its own. */
     async function openCard(): Promise<void> {
-        const stopListening = router.on("before", (event) => event.preventDefault());
+        const stopListening = router.on("before", (event) => {
+            if (event.detail.visit.url.pathname === "/shelves/1/card") event.preventDefault();
+        });
 
         router.visit("/shelves/1/card");
         stopListening();
