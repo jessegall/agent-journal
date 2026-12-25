@@ -49,6 +49,10 @@ IN_PANIC=no
 # How many seconds a hook waits for a journal that is starting, such as after an update.
 START_SECONDS=${JOURNAL_START_SECONDS:-40}
 
+# The most seconds a hook asks the journal, however often it tries. A driver gives a hook 600, and lets the tool run when
+# the hook did not end by then: also a tool the journal would have refused.
+HOOK_SECONDS=${JOURNAL_HOOK_SECONDS:-540}
+
 # The files in which a project declares its commands, and the most bytes read of each.
 MANIFESTS='composer.json package.json Makefile justfile pyproject.toml Cargo.toml'
 MANIFEST_BYTES=65536
@@ -236,11 +240,11 @@ choose_failure_code() {
     esac
 }
 
-# A tool waits on its hook, so it is given a minute; the rest stay under the drivers' own limit of 600 seconds.
+# A tool waits on its hook, so one try is given a minute; the rest may take all the time a hook has.
 choose_reply_limit() {
     case "$1" in
         PreToolUse) printf '60\n' ;;
-        *) printf '590\n' ;;
+        *) printf '%s\n' "$HOOK_SECONDS" ;;
     esac
 }
 
@@ -400,12 +404,15 @@ relay_hook() {
 }
 
 # A journal that starts refuses the connection, or the server before it answers 502, 503 or 504: the hook asks again
-# every second until it is there.
+# every second until it is there, or until the time of the hook is over by the clock. The last try gets what is left of it:
+#   relay_until_answered <origin> <protocol> <folder> <the most seconds of one try>
 relay_until_answered() {
-    local status code attempt=0
-    while :; do
+    local end left limit=$4 status='' code=28 attempt=0
+    end=$(($(date +%s) + HOOK_SECONDS))
+    while left=$((end - $(date +%s))) && [ "$left" -gt 0 ]; do
+        [ "$limit" -le "$left" ] || limit=$left
         code=0
-        status=$(relay_hook "$@") || code=$?
+        status=$(relay_hook "$1" "$2" "$3" "$limit") || code=$?
         case "$code:$status" in
             7:* | 52:* | 0:502 | 0:503 | 0:504) ;;
             *) break ;;

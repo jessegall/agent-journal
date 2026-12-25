@@ -293,6 +293,26 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame([2, 0], [$shell->exitCode(), $tool->exitCode()]);
     }
 
+    public function test_a_hook_gives_up_by_the_clock_however_often_it_may_still_try(): void
+    {
+        $result = $this->callWithoutJournal(self::shellCall('ls'), ['JOURNAL_START_SECONDS' => '40', 'JOURNAL_HOOK_SECONDS' => '1']);
+
+        $this->assertSame(2, $result->exitCode());
+        $this->assertStringContainsString('the journal could not be reached', $result->errorOutput());
+    }
+
+    public function test_the_time_of_a_hook_stays_under_what_each_driver_gives_it(): void
+    {
+        $script = File::get(base_path('app/Drivers/resources/journal-hook.sh'));
+        $settings = File::get(base_path('app/Drivers/Claude/resources/managed-settings.json'))
+            .File::get(base_path('app/Drivers/Codex/resources/hooks.json'));
+
+        preg_match('/JOURNAL_HOOK_SECONDS:-(\d+)/', $script, $ours);
+        preg_match_all('/"timeout": (\d+)/', $settings, $theirs);
+
+        $this->assertLessThanOrEqual(min(array_map(intval(...), $theirs[1])) - 60, (int) $ours[1]);
+    }
+
     public function test_no_panic_starts_outside_the_journals_checkout(): void
     {
         $payload = self::shellCall('journal panic "why"');
@@ -823,8 +843,11 @@ final class JournalHookScriptTest extends EngineTestCase
 
     /**
      * Runs the hook before a tool while no journal answers at its address.
+     *
+     * @param  string  $payload
+     * @param  array<string, string>  $environment  how long it may try
      */
-    private function callWithoutJournal(string $payload): ProcessResult
+    private function callWithoutJournal(string $payload, array $environment = ['JOURNAL_START_SECONDS' => '0']): ProcessResult
     {
         $origin = tempnam(sys_get_temp_dir(), 'origin');
 
@@ -833,7 +856,7 @@ final class JournalHookScriptTest extends EngineTestCase
         $result = Process::env([
             'JOURNAL_ORIGIN_FILE' => $origin,
             'JOURNAL_BUNDLE' => resource_path('terminal'),
-            'JOURNAL_START_SECONDS' => '0',
+            ...$environment,
         ])
             ->input($payload)
             ->run(['sh', base_path('app/Drivers/resources/journal-hook.sh'), 'claude', 'PreToolUse']);
