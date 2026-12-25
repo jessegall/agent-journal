@@ -15,7 +15,8 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 
 /**
- * The menu under the name of the journal: its settings and users, how it looks in this browser, and signing out.
+ * The menu under the name of the journal: its settings and users, how it looks in this browser, the help, and
+ * signing out.
  */
 final readonly class JournalMenu
 {
@@ -27,14 +28,16 @@ final readonly class JournalMenu
     public const string SUBJECT = 'installation';
 
     /**
-     * The menu, with the pages it leads to and the address signing out posts to.
+     * The menu, with the pages it leads to, the address of the help and the one signing out posts to.
      *
      * @param  list<PageActionData>  $pages
+     * @param  string  $helpHref
      * @param  string  $signOutHref
      * @return MenuData
      */
-    public static function of(array $pages, string $signOutHref): MenuData
+    public static function of(array $pages, string $helpHref, string $signOutHref): MenuData
     {
+        $help = PageActionData::visit(__('core.app_context.journal_menu.help'), $helpHref);
         $signOut = PageActionData::post(__('core.app_context.journal_menu.sign_out'), $signOutHref);
 
         return MenuData::forSubject(self::KEY, self::SUBJECT, [
@@ -54,6 +57,12 @@ final readonly class JournalMenu
                     Icon::Keyboard,
                 )
                     ->withShortcut('?'),
+                MenuItemData::action(
+                    'help',
+                    $help->label,
+                    PageMenuActionData::from(['page' => $help]),
+                    Icon::Help,
+                ),
             ]),
             MenuGroupData::items('viewer', [
                 MenuItemData::action(

@@ -1,0 +1,182 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Help;
+
+use App\Engine\Help\HelpAddress;
+use App\Engine\Help\HelpChapter;
+use App\Engine\Help\HelpGuide;
+use App\Engine\Help\HelpLibrary;
+use App\Engine\Help\HelpPage;
+use App\Engine\Help\HelpSubject;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Http\Data\Reading\ReadingChapterData;
+use App\Http\Data\Reading\ReadingContentsData;
+use App\Http\Data\Reading\ReadingLinkData;
+use App\Http\Data\Reading\ReadingSectionData;
+use App\Http\Enums\HelpArea;
+use App\Mcp\ToolGroup;
+use App\Mcp\ToolGroupCollector;
+use Laravel\Mcp\Server\Tool;
+
+/**
+ * Makes the contents beside a page of the help: its three parts, and what the open one holds.
+ */
+final readonly class HelpContentsBuilder
+{
+    public function __construct(private HelpLibrary $library, private ToolGroupCollector $tools) {}
+
+    /**
+     * The subjects, each folding its pages open; one with a single page is a link to it.
+     */
+    public function ofSubjects(): ReadingContentsData
+    {
+        $chapters = array_map(self::chapterOfSubject(...), $this->library->subjects());
+
+        return ReadingContentsData::ofChapters($chapters, $this->sectionsBeside(HelpArea::Subjects));
+    }
+
+    /**
+     * The page that opens the guide, then its chapters, all open.
+     */
+    public function ofGuide(): ReadingContentsData
+    {
+        $guide = $this->library->guide();
+        $opening = new ReadingChapterData($guide->opening->title, href: new Some(HelpAddress::of($guide->opening)));
+        $chapters = array_map(self::chapterOfGuide(...), $guide->chapters);
+
+        return new ReadingContentsData([$opening, ...$chapters], $this->sectionsBeside(HelpArea::Guide));
+    }
+
+    /**
+     * Every group of tools with how many it holds; the open one names its tools.
+     *
+     * @param  Option<ToolGroup>  $open
+     * @return ReadingContentsData
+     */
+    public function ofTools(Option $open = new None()): ReadingContentsData
+    {
+        $chapters = array_map(self::chapterOfTools(?, $open), $this->tools->groups());
+
+        return new ReadingContentsData(
+            $chapters,
+            $this->sectionsBeside(HelpArea::Tools),
+            new Some(new ReadingChapterData(
+                __('core.http.help.contents.all_tools'),
+                href: new Some(route('help.tools')),
+                count: new Some($this->tools->count()),
+            )),
+            new Some(__('core.http.help.contents.domains')),
+            hasNames: true,
+        );
+    }
+
+    /**
+     * The address of the tools of a group in the list of all tools.
+     */
+    public static function addressOfGroup(ToolGroup $group): string
+    {
+        return route('help.tools')."#{$group->key}";
+    }
+
+    /**
+     * The three parts of the help, each with the address of its first page.
+     *
+     * @param  HelpArea  $open
+     * @return list<ReadingSectionData>
+     */
+    private function sectionsBeside(HelpArea $open): array
+    {
+        $sections = [];
+
+        foreach (HelpArea::cases() as $area) {
+            $href = $this->addressOf($area);
+
+            $sections[] = new ReadingSectionData($area->label(), $href, $area->icon(), $area === $open);
+        }
+
+        return $sections;
+    }
+
+    /**
+     * Where a part of the help opens.
+     */
+    private function addressOf(HelpArea $area): string
+    {
+        return match ($area) {
+            HelpArea::Subjects => $this->addressOfSubjects(),
+            HelpArea::Guide => route(HelpAddress::GUIDE_ROUTE, HelpGuide::OPENING),
+            HelpArea::Tools => route('help.tools'),
+        };
+    }
+
+    /**
+     * The first page about the first subject; the help itself while there is no subject.
+     */
+    private function addressOfSubjects(): string
+    {
+        return Option::fromValue(array_first($this->library->subjects()))
+            ->map(static fn (HelpSubject $subject): string => HelpAddress::of($subject->pages[0]))
+            ->getOrElse(route('help'));
+    }
+
+    /**
+     * The subject with its pages, or as a link to its only one.
+     */
+    private static function chapterOfSubject(HelpSubject $subject): ReadingChapterData
+    {
+        if (count($subject->pages) === 1) {
+            return new ReadingChapterData($subject->title, href: new Some(HelpAddress::of($subject->pages[0])));
+        }
+
+        return new ReadingChapterData($subject->title, array_map(self::linkTo(...), $subject->pages));
+    }
+
+    /**
+     * The chapter of the guide with its pages.
+     */
+    private static function chapterOfGuide(HelpChapter $chapter): ReadingChapterData
+    {
+        return new ReadingChapterData($chapter->title, array_map(self::linkTo(...), $chapter->pages), isOpen: true);
+    }
+
+    /**
+     * The group of tools with how many it holds, and its tools when it is the open one.
+     *
+     * @param  ToolGroup  $group
+     * @param  Option<ToolGroup>  $open
+     * @return ReadingChapterData
+     */
+    private static function chapterOfTools(ToolGroup $group, Option $open): ReadingChapterData
+    {
+        $isOpen = $open->map($group->equals(...))->getOrElse(false);
+        $tools = $isOpen ? $group->tools : [];
+        $pages = array_map(self::linkToTool(...), $tools);
+
+        return new ReadingChapterData(
+            $group->title,
+            $pages,
+            new Some(self::addressOfGroup($group)),
+            new Some(count($group->tools)),
+        );
+    }
+
+    /**
+     * The link to the page about the tool, by its name.
+     */
+    private static function linkToTool(Tool $tool): ReadingLinkData
+    {
+        return new ReadingLinkData($tool->name(), route('help.tools.show', $tool->name()));
+    }
+
+    /**
+     * The link to the page, by its title.
+     */
+    public static function linkTo(HelpPage $page): ReadingLinkData
+    {
+        return new ReadingLinkData($page->title, HelpAddress::of($page));
+    }
+}

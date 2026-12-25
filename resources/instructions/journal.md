@@ -17,6 +17,9 @@ documents, notes and the messages of chats.
 - Each result names its record and the lines that hold the words. Look further in that one with `record`, or read it
   whole with its own tool.
 
+Do you or your user want to know how the journal itself works? Search with the type `help`, and read the page it finds
+with `help_read`.
+
 It does not look in the files of a project: use your shell for those.
 
 ## When a piece of work is done

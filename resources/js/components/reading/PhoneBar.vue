@@ -1,0 +1,45 @@
+<script setup lang="ts">
+import IconButton from "@components/button/IconButton.vue";
+import { translate } from "@shared/translate";
+
+/**
+ * On a phone, the bar above the page: the way back, where the page stands, and its contents and search.
+ */
+
+// ----------[ Setup ]----------
+
+defineProps<{
+    title: string;
+    backLabel: string;
+    hasContents: boolean;
+    searchLabel: string | null;
+}>();
+
+const emit = defineEmits<{
+    back: [];
+    contents: [];
+    search: [];
+}>();
+</script>
+
+<template>
+    <header
+        class="hidden h-11 flex-none items-center gap-2.5 border-b border-line px-2 max-[760px]:flex"
+        data-phone-bar
+    >
+        <IconButton icon="chevron-back" size="lg" :label="backLabel" @click="emit('back')" />
+        <p class="m-0 min-w-0 flex-1 truncate text-[15px] font-semibold text-text">{{ title }}</p>
+        <template v-if="hasContents">
+            <IconButton
+                icon="sequence"
+                size="lg"
+                :label="translate('core.frontend.reading.contents')"
+                haspopup="dialog"
+                @click="emit('contents')"
+            />
+        </template>
+        <template v-if="hasContents && searchLabel">
+            <IconButton icon="search" size="lg" class="ml-2" :label="searchLabel" @click="emit('search')" />
+        </template>
+    </header>
+</template>
