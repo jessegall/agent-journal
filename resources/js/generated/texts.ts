@@ -456,6 +456,7 @@ export const texts = {
     "core.frontend.menu.context.menus_and_lists": "Menus and lists",
     "core.frontend.menu.context.open_the_context_menu": "Open context menu",
     "core.frontend.menu.view_popover.view": "View",
+    "core.frontend.missing_pages.deleted": "Deleted · Your text is still here",
     "core.frontend.navigation.path": "Path",
     "core.frontend.navigation.steps_between": "Show full path",
     "core.frontend.page_components.the_page_names_a": "The page names a component that does not exist: :path",

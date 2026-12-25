@@ -750,6 +750,7 @@ return [
     'frontend.sign_in.paste' => 'Paste a secret',
     'frontend.sign_in.remove_secret' => 'Remove secret',
     'frontend.sign_in.submit' => 'Sign in',
+    'frontend.missing_pages.deleted' => 'Deleted · Your text is still here',
     'frontend.navigation.path' => 'Path',
     'frontend.navigation.steps_between' => 'Show full path',
     'frontend.words.back' => 'Back',
