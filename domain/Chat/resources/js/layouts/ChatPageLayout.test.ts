@@ -232,19 +232,19 @@ describe("ChatPageLayout", () => {
         await closeOpenTab(tabsOf(["a", "b", "c"], "b"), "b");
 
         expect(post).toHaveBeenCalledWith("/chats/b/close", {}, expect.anything());
-        expect(visit).toHaveBeenCalledWith("/chats/a");
+        expect(visit).toHaveBeenCalledWith("/chats/a", {});
     });
 
     it("opens the chat to the right when the first tab closes", async () => {
         await closeOpenTab(tabsOf(["a", "b"], "a"), "a");
 
-        expect(visit).toHaveBeenCalledWith("/chats/b");
+        expect(visit).toHaveBeenCalledWith("/chats/b", {});
     });
 
     it("opens the chats page when the last tab closes", async () => {
         await closeOpenTab(tabsOf(["a"], "a"), "a");
 
-        expect(visit).toHaveBeenCalledWith("/chats");
+        expect(visit).toHaveBeenCalledWith("/chats", {});
     });
 
     it("stays on the chat when another tab closes", async () => {

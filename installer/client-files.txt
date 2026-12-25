@@ -71,6 +71,7 @@ lib/start-again.sh	domain/Terminals/resources/terminal/lib/start-again.sh
 lib/start-screen.sh	domain/Terminals/resources/terminal/lib/start-screen.sh
 lib/staying/claude.txt	resources/terminal-drivers/claude/lib/staying/claude.txt
 lib/staying/codex.txt	resources/terminal-drivers/codex/lib/staying/codex.txt
+lib/sweep-chats.sh	resources/terminal/lib/sweep-chats.sh
 lib/sweep-containers.sh	resources/terminal/lib/sweep-containers.sh
 lib/sweep-copies.sh	resources/terminal/lib/sweep-copies.sh
 lib/switch-key.sh	domain/Terminals/resources/terminal/lib/switch-key.sh
