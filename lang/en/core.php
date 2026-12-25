@@ -584,6 +584,7 @@ return [
     'frontend.form.select.nothing_matches' => 'Nothing matches',
     'frontend.form.select.search' => 'Search',
     'frontend.framework.browser_errors.browser_error' => 'Browser error',
+    'frontend.framework.failed_presses.not_reached' => 'No connection with the journal. Try again.',
     'frontend.framework.page_table.the_page_is_drawn' => 'The page :name is drawn by both :first and :second.',
     'frontend.help.all' => 'All',
     'frontend.help.all_tools' => 'All tools',
