@@ -59,6 +59,11 @@ jobs:
               with:
                   node-version: "22"
 
+            - name: Make the folder the journal keeps its files in
+              run: |
+                  sudo mkdir -p /srv/journal
+                  sudo chown "$USER" /srv/journal
+
             - name: Setup Application
               run: composer setup
 
