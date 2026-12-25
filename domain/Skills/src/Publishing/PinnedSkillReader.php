@@ -38,10 +38,14 @@ final readonly class PinnedSkillReader
 
     /**
      * The skill as the agent reads it: with the body its version in use holds, or its body now when the version holds
-     * none.
+     * none. A skill the journal ships always reads as it is now, as it belongs to the tools of this version.
      */
     public function readingOf(string $actorId, SkillResource $skill): SkillReadingData
     {
+        if ($skill->shippedKey->isDefined()) {
+            return SkillReadingData::of($skill, $skill->body);
+        }
+
         $published = $this->files->read($actorId, SkillFileSource::pathForFolder($skill->folderName));
         $body = $published->map(SkillFileSource::bodyIn(...))->getOrElse($skill->body);
 
