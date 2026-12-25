@@ -13,6 +13,8 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
+use App\Http\Data\PageActionData;
+use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
@@ -81,6 +83,17 @@ abstract class AgentsPageLayout extends ListPageLayout
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::of(Icon::Agents, __('agents.empty_notice.title'), __('agents.empty_notice.text'));
+    }
+
+    /**
+     * The copies of projects agents work in.
+     */
+    #[Override]
+    final protected function actions(): PageActionSetData
+    {
+        $copies = PageActionData::visit(__('agents.pages.copies.title'), route('agents.copies'));
+
+        return PageActionSetData::onlyMenu([$copies]);
     }
 
     /**

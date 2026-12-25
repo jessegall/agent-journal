@@ -46,6 +46,10 @@ final class SweepCopiesScriptTest extends EngineTestCase
             ],
             $this->requests(),
         );
+
+        $note = $this->git($busy, 'rev-parse', '--absolute-git-dir').'/journal-size';
+
+        $this->assertGreaterThan(0, (int) File::get($note));
     }
 
     public function test_a_commit_counts_as_merged_when_its_change_is_on_the_branch_it_came_from(): void

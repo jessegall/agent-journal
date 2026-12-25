@@ -89,6 +89,10 @@ final readonly class SweepTerminalCommandsController
             foreach ($request->copyState() as $state) {
                 $this->copies->recordState($actorId, $branch, $state, $request->hasKeptCopy());
             }
+
+            foreach ($request->copyBytes() as $bytes) {
+                $this->copies->recordSize($actorId, $branch, $bytes);
+            }
         }
 
         foreach ($request->removedBranch() as $branch) {

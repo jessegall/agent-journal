@@ -5,13 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
 use App\Engine\Settings\Contracts\Settings;
-use Domain\Core\Agents\CleanUp\DoneSubagentReader;
-use Domain\Core\Agents\CleanUp\SubagentCleaner;
-use Domain\Core\Agents\Commands\RetireSubagent\RetireSubagentCommand;
-use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\CleanUp\SubagentRetirer;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -26,32 +22,19 @@ final class RetireDoneSubagents implements BusMessage, ShouldQueue
     public const string QUIET_MINUTES = 'agents.retire_after_minutes';
 
     /**
-     * Retires each of them that nothing keeps. One that fails holds up none of the others.
+     * How many subagents one round takes, as each can cost a look in its copy of the project.
      */
-    public function handle(
-        DoneSubagentReader $subagents,
-        SubagentCleaner $cleaner,
-        CommandBus $commands,
-        Settings $settings,
-    ): void {
-        $minutes = $settings->numberOf(self::QUIET_MINUTES);
-
-        if ($minutes === 0) {
-            return;
-        }
-
-        foreach ($subagents->quietSince(now()->subMinutes($minutes)) as $subagent) {
-            rescue(static fn () => self::retire($subagent, $cleaner, $commands));
-        }
-    }
+    private const int LIMIT = 10;
 
     /**
-     * Retires the subagent unless something keeps it.
+     * Retires some of them that are quiet for the time of the setting.
      */
-    private static function retire(Agent $subagent, SubagentCleaner $cleaner, CommandBus $commands): void
+    public function handle(SubagentRetirer $subagents, Settings $settings): void
     {
-        if ($cleaner->answerFor($subagent)->isYes()) {
-            $commands->dispatch(new RetireSubagentCommand($subagent->id));
+        $minutes = $settings->numberOf(self::QUIET_MINUTES);
+
+        if ($minutes > 0) {
+            $subagents->retireQuietSince(now()->subMinutes($minutes), self::LIMIT);
         }
     }
 }

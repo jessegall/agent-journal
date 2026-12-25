@@ -1,0 +1,27 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Tests\Commands;
+
+use App\Http\Actions\ReaderActionAddress;
+use Domain\Core\Agents\Commands\CleanUpFreeSubagents\CleanUpFreeSubagentsCommand;
+use Domain\Core\Agents\Jobs\RetireFreeSubagents;
+use Illuminate\Support\Facades\Bus;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
+
+#[CommandTest(CleanUpFreeSubagentsCommand::class)]
+final class CleanUpFreeSubagentsTest extends EngineTestCase
+{
+    public function test_a_press_on_the_page_of_copies_starts_the_clean_up(): void
+    {
+        $this->actor();
+
+        Bus::fake([RetireFreeSubagents::class]);
+
+        $this->post(ReaderActionAddress::withoutRecord(CleanUpFreeSubagentsCommand::class))->assertRedirect();
+
+        Bus::assertDispatched(RetireFreeSubagents::class);
+    }
+}

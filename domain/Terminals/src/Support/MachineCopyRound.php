@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Drivers\CleanUp\AgentCleaner;
+use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Terminals\Data\CopyRemovalData;
 use Domain\Terminals\Data\CopyStateData;
 use Domain\Terminals\Models\TerminalChat;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 
 /**
@@ -32,6 +36,7 @@ final readonly class MachineCopyRound
         private EndedSubagentReader $subagents,
         private AgentCleaner $cleaner,
         private SweptCommandLog $sweptLog,
+        private Dispatcher $events,
     ) {}
 
     /**
@@ -51,6 +56,16 @@ final readonly class MachineCopyRound
     }
 
     /**
+     * Tells how many bytes the copy on the branch takes.
+     */
+    public function recordSize(string $actorId, string $branch, int $bytes): void
+    {
+        foreach ($this->chatsOf($actorId, [$branch]) as $chat) {
+            $this->events->dispatch(new AgentCopyMeasured($chat->agent_actor_id, new Some($bytes)));
+        }
+    }
+
+    /**
      * Notes that the machine removed the copy on the branch, and where its loose files are kept.
      *
      * @param  string  $actorId
@@ -63,6 +78,7 @@ final readonly class MachineCopyRound
         foreach ($this->chatsOf($actorId, [$branch]) as $chat) {
             $this->log->forget($branch);
             $this->sweptLog->recordRemovedCopy($branch, $chat->agent_actor_id, $changesFile);
+            $this->events->dispatch(new AgentCopyMeasured($chat->agent_actor_id, new None()));
         }
     }
 

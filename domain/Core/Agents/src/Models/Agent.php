@@ -64,6 +64,7 @@ use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Events\AgentBranchChanged;
 use Domain\Core\Agents\Events\AgentChoiceTaken;
 use Domain\Core\Agents\Events\AgentCopyLagChanged;
+use Domain\Core\Agents\Events\AgentCopySizeChanged;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentEvent;
@@ -117,6 +118,7 @@ use Override;
  * @property int $compact_window
  * @property ClearableOption<UsedChoiceData> $used_choice
  * @property ClearableOption<CopyLagData> $copy_lag
+ * @property ClearableOption<int> $copy_bytes
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
  * @property-read AgentAssignment|null $assignment
@@ -141,6 +143,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> givenWorkIn(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inSubject(string $subject)
+ * @method static \App\Engine\Domains\ModelQuery<static> largestCopyFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> listed()
  * @method static \App\Engine\Domains\ModelQuery<static> main()
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
@@ -161,6 +164,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> underSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> undismissed()
  * @method static \App\Engine\Domains\ModelQuery<static> withActivity(list<string> $containerDriverKeys)
+ * @method static \App\Engine\Domains\ModelQuery<static> withCopy()
  * @method static \App\Engine\Domains\ModelQuery<static> withNativeKey(string $nativeKey)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutParent()
@@ -230,6 +234,7 @@ final class Agent extends RootModel implements
             'native_key' => ClearableOption::class,
             'branch' => ClearableOption::class,
             'copy_lag' => ClearableOption::asCast(CopyLagData::class),
+            'copy_bytes' => ClearableOption::class,
             'role' => ClearableOption::class,
             'used_choice' => ClearableOption::asCast(UsedChoiceData::class),
             'is_dismissed' => 'boolean',
@@ -452,6 +457,24 @@ final class Agent extends RootModel implements
         $this->save();
 
         $this->raise(new AgentCopyLagChanged($this->id, $this->actor_id, $this->number, $lag));
+    }
+
+    /**
+     * Keeps how many bytes the agent's own copy takes, or that it is gone, and raises it when that changed.
+     *
+     * @param  Option<int>  $bytes
+     */
+    public function takeRoom(Option $bytes): void
+    {
+        $this->copy_bytes = $bytes;
+
+        if (! $this->isDirty('copy_bytes')) {
+            return;
+        }
+
+        $this->save();
+
+        $this->raise(new AgentCopySizeChanged($this->id, $this->actor_id, $this->number, $bytes));
     }
 
     /**
@@ -1204,6 +1227,28 @@ final class Agent extends RootModel implements
     protected function undismissed(Builder $query): void
     {
         $query->where('is_dismissed', false);
+    }
+
+    /**
+     * Limits the query to the agents with a copy of a project that was measured.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withCopy(Builder $query): void
+    {
+        $query->whereNotNull('copy_bytes');
+    }
+
+    /**
+     * Sorts the agents by the room their copy takes, the largest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function largestCopyFirst(Builder $query): void
+    {
+        $query->orderByDesc('copy_bytes')->orderBy('id');
     }
 
     /**

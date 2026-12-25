@@ -33,6 +33,14 @@ final readonly class StorageContentsReader
     }
 
     /**
+     * How many bytes the worktree in the storage takes.
+     */
+    public function worktreeSizeOf(ProjectStorageResource $storage): int
+    {
+        return $this->git->sizeOf($this->folderSources->gitFolderOf($storage));
+    }
+
+    /**
      * What only each of the storages holds, by its id.
      *
      * @param  iterable<ProjectStorage>  $storages

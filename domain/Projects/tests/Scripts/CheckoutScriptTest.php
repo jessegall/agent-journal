@@ -218,6 +218,19 @@ final class CheckoutScriptTest extends EngineTestCase
         $this->assertStringContainsString(self::BRANCH, $this->git(['branch', '--list', self::BRANCH])->output());
     }
 
+    public function test_the_room_a_worktree_takes_counts_what_git_ignores_too(): void
+    {
+        $this->runScript('worktree', self::LOCK_REASON);
+
+        File::put("{$this->root}/tree/library", str_repeat('x', 2 * 1024 ** 2));
+        File::put("{$this->root}/project/.git/info/exclude", "/library\n");
+
+        $result = $this->runScript('size', self::LOCK_REASON);
+
+        $this->assertMatchesRegularExpression('/^size \d+\n$/', $result->output(), $result->errorOutput());
+        $this->assertGreaterThan(2 * 1024 ** 2, (int) substr($result->output(), strlen('size ')));
+    }
+
     public function test_a_worktree_locked_for_something_else_is_not_removed(): void
     {
         $this->runScript('worktree', self::LOCK_REASON);

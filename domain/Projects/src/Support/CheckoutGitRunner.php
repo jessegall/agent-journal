@@ -53,6 +53,8 @@ final readonly class CheckoutGitRunner
 
     private const string UNMERGED = 'unmerged ';
 
+    private const string SIZE = 'size ';
+
     public function __construct(
         private ShortLivedContainerRunner $containers,
         private AccountProviderRegistry $providers,
@@ -209,6 +211,18 @@ final readonly class CheckoutGitRunner
         $result = $this->run('unmerged', $worktree, [], new EnvironmentVariableBag());
 
         return new WorktreeState(self::linesOf($result, self::LOOSE), self::linesOf($result, self::UNMERGED));
+    }
+
+    /**
+     * How many bytes the folder or volume takes, with all that Git ignores in it.
+     *
+     * @throws ProjectRefused when it could not be read
+     */
+    public function sizeOf(GitFolder $folder): int
+    {
+        $result = $this->run('size', $folder, [], new EnvironmentVariableBag());
+
+        return (int) implode('', self::linesOf($result, self::SIZE));
     }
 
     /**

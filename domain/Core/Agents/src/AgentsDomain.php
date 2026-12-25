@@ -12,6 +12,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Drivers\Accounts\Events\AccountEvent;
+use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
 use App\Engine\Drivers\Contracts\StartPreparationEvent;
 use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
 use App\Engine\Drivers\Events\AgentContainerStarted;
@@ -31,6 +32,7 @@ use App\Enums\Icon;
 use Domain\Core\Agents\Commands\AnswerWaitingMessages\AnswerWaitingMessagesCommand;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
+use Domain\Core\Agents\Commands\CleanUpFreeSubagents\CleanUpFreeSubagentsCommand;
 use Domain\Core\Agents\Commands\CleanUpSubagent\CleanUpSubagentCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
@@ -47,6 +49,7 @@ use Domain\Core\Agents\Commands\ReceiveInstruction\ReceiveInstructionCommand;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\RecordCopyLag\RecordCopyLagCommand;
+use Domain\Core\Agents\Commands\RecordCopySize\RecordCopySizeCommand;
 use Domain\Core\Agents\Commands\RecordSubagentMessage\RecordSubagentMessageCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
@@ -67,6 +70,7 @@ use Domain\Core\Agents\Http\Menus\SubagentMenu;
 use Domain\Core\Agents\Http\Pages\AccountShowPage;
 use Domain\Core\Agents\Http\Pages\AccountSignInPage;
 use Domain\Core\Agents\Http\Pages\AccountsIndexPage;
+use Domain\Core\Agents\Http\Pages\AgentCopiesPage;
 use Domain\Core\Agents\Http\Pages\AgentShowPage;
 use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
@@ -93,6 +97,7 @@ use Domain\Core\Agents\Listeners\NoticeSharedRecord;
 use Domain\Core\Agents\Listeners\ObserveNativeSubagent;
 use Domain\Core\Agents\Listeners\ReachStartOfDriver;
 use Domain\Core\Agents\Listeners\RecordAssignmentMessage;
+use Domain\Core\Agents\Listeners\RecordCopySize;
 use Domain\Core\Agents\Listeners\RecordNativeSubagentMessage;
 use Domain\Core\Agents\Listeners\RecordReceivedInstruction;
 use Domain\Core\Agents\Listeners\RecordUsageReport;
@@ -134,6 +139,7 @@ use Domain\Core\Agents\Support\AgentDriverSource;
 use Domain\Core\Agents\Support\AgentRunWork;
 use Domain\Core\Agents\Support\AgentSubagents;
 use Domain\Core\Agents\Support\AgentUsers;
+use Domain\Core\Agents\Support\CopyRoomGauge;
 use Domain\Core\Agents\Support\NativeAgentRunner;
 use Domain\Core\Agents\Support\NativeParticipantSource;
 use Domain\Core\Agents\Turns\FirstWordsReceiver;
@@ -156,6 +162,8 @@ use Override;
         ObserveNativeSubagentCommand::class,
         RecordAgentBranchCommand::class,
         RecordCopyLagCommand::class,
+        RecordCopySizeCommand::class,
+        CleanUpFreeSubagentsCommand::class,
         CreateAgentCommand::class,
         StartConversationCommand::class,
         UpdateAgentCommand::class,
@@ -214,6 +222,7 @@ use Override;
     ],
     pages: [
         AgentsIndexPage::class,
+        AgentCopiesPage::class,
         AgentShowPage::class,
         AccountsIndexPage::class,
         AccountSignInPage::class,
@@ -230,6 +239,7 @@ use Override;
         JournalOverviewSection::class,
         AgentDriverSource::class,
         AgentRunWork::class,
+        CopyRoomGauge::class,
         AgentRequestActor::class,
         AgentNamePlaceholder::class,
         AgentReferencePlaceholder::class,
@@ -286,6 +296,7 @@ final readonly class AgentsDomain implements Domain
             AccountEvent::class => [MoveAgentsWithoutAccount::class],
             BackgroundProcessEnded::class => [ReplyAfterCommandsEnded::class],
             ProcessLineMeasured::class => [NoticeProcessLine::class],
+            AgentCopyMeasured::class => [RecordCopySize::class],
             AgentContainerStarted::class => [ReachStartOfDriver::class],
             StartPreparationEvent::class => [ReplyAfterPreparation::class],
             DriverImageBuildFailed::class => [FailStartsOfUnbuiltImage::class],

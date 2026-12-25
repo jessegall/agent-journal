@@ -54,7 +54,7 @@ print_copies_on() {
 send_copies_on() {
     local copy
     print_copies_on "$2" | while IFS= read -r copy; do
-        read_copy "$copy" "$2" && send_copy "$1" "$2"
+        read_copy "$copy" "$2" && send_copy "$1" "$2" "bytes=$(print_known_copy_size "$copy")"
     done
 }
 

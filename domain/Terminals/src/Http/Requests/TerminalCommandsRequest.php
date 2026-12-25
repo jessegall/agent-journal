@@ -126,6 +126,16 @@ final class TerminalCommandsRequest extends HookRequest
     }
 
     /**
+     * How many bytes the copy the machine looked at takes; none when it does not say it.
+     *
+     * @return Option<int>
+     */
+    public function copyBytes(): Option
+    {
+        return Option::fromValue($this->integer('bytes'))->filter(static fn (int $bytes): bool => $bytes > 0);
+    }
+
+    /**
      * Whether the machine was to remove the copy, and kept it for what it holds now.
      */
     public function hasKeptCopy(): bool

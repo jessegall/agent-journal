@@ -22,11 +22,6 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class DoneSubagentReader
 {
-    /**
-     * How many subagents one look takes, as each can cost a look in its copy of the project.
-     */
-    private const int LIMIT = 10;
-
     public function __construct(
         private Journal $journal,
         private InboxesApi $inboxes,
@@ -34,20 +29,21 @@ final readonly class DoneSubagentReader
     ) {}
 
     /**
-     * Some of the subagents that wrote nothing and got nothing since the time, taken at random, so one that has to stay
-     * never holds up the others.
+     * At most so many of the subagents that wrote nothing and got nothing since the time, taken at random, so one that
+     * has to stay never holds up the others.
      *
      * @param  CarbonInterface  $quietSince
+     * @param  int  $limit
      * @return Collection<int, Agent>
      */
-    public function quietSince(CarbonInterface $quietSince): Collection
+    public function quietSince(CarbonInterface $quietSince, int $limit): Collection
     {
         $assignments = AgentAssignment::query()
             ->forUndismissedChildren()
             ->withoutKeptChildren()
             ->reportedBefore($quietSince)
             ->inRandomOrder()
-            ->limit(self::LIMIT)
+            ->limit($limit)
             ->with('parent')
             ->get()
             ->filter($this->isReportRead(...));

@@ -3,6 +3,8 @@
 
 # The days the loose files of a copy that was removed stay.
 CHANGES_DAYS=7
+# The minutes the measured size of a copy counts, as measuring reads every file.
+SIZE_MINUTES=1440
 
 # Reads what is in no other place than the copy: the commit it stands on in COPY_HEAD, its loose files in COPY_FILES and
 # its commits that are merged nowhere in COPY_COMMITS, one to a line. Fails when git does not say it.
@@ -21,6 +23,22 @@ read_copy() {
 # Git in the copy, which starts no program of its settings and takes no lock the agent may wait for.
 git_copy() {
     git -c core.fsmonitor=false --no-optional-locks -C "$@" 2> /dev/null
+}
+
+# The bytes the copy takes, with all that git ignores in it: print_copy_size <copy>
+print_copy_size() {
+    local kilobytes
+    kilobytes=$(du -sk "$1" 2> /dev/null | cut -f 1)
+    [ -z "$kilobytes" ] || printf '%s\n' "$((kilobytes * 1024))"
+}
+
+# The same, measured again only once it is a day old. Git's own folder of the copy keeps it, and goes with the copy.
+#   print_known_copy_size <copy>
+print_known_copy_size() {
+    local note
+    note=$(git_copy "$1" rev-parse --absolute-git-dir)/journal-size
+    [ -n "$(find "$note" -prune -mmin "-$SIZE_MINUTES" 2> /dev/null)" ] || print_copy_size "$1" > "$note" || return 0
+    cat "$note"
 }
 
 # The commits of the copy with their subjects, the newest first, whose change is on no other branch: not as the same commit,

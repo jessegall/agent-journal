@@ -89,6 +89,22 @@ final class MachineCopyRoundTest extends EngineTestCase
         $this->assertSame([], $this->round()['copyRemovals']);
     }
 
+    public function test_the_room_a_copy_takes_is_told_until_the_copy_is_gone(): void
+    {
+        $subagent = $this->stoppedWriter();
+        $branch = $subagent->copy_branch->get();
+        $agent = Agent::query()->forActorId($subagent->agent_actor_id)->sole();
+
+        $this->sendState($branch, fields: ['bytes' => 4096]);
+        $this->assertSame(4096, $agent->refresh()->copy_bytes->get());
+
+        $this->sendState($branch);
+        $this->assertSame(4096, $agent->refresh()->copy_bytes->get());
+
+        $this->send(['removedCopy' => $branch]);
+        $this->assertTrue($agent->refresh()->copy_bytes->isEmpty());
+    }
+
     public function test_a_copy_that_holds_something_new_is_not_removed_and_only_force_takes_it(): void
     {
         $subagent = $this->stoppedWriter();

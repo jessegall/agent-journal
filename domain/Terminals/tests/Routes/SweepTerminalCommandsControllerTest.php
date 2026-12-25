@@ -191,6 +191,22 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         );
     }
 
+    public function test_a_copy_a_user_started_a_chat_in_that_a_machine_removed_stands_in_the_system_log(): void
+    {
+        $log = Mockery::spy(LoggerInterface::class);
+
+        $this->app->instance(LoggerInterface::class, $log);
+
+        foreach (['20261221-101500/my project', '../project', '20261221-101500/a/b'] as $folder) {
+            $this->withToken(self::TOKEN)
+                ->post(route('terminals.commands'), ['removedFolder' => $folder])
+                ->assertOk();
+        }
+
+        $log->shouldHaveReceived('info')->once()
+            ->with(Mockery::type('string'), ['folder' => '20261221-101500/my project']);
+    }
+
     public function test_a_copy_is_no_longer_needed_once_its_subagent_was_deleted(): void
     {
         $parent = $this->startedParent();
