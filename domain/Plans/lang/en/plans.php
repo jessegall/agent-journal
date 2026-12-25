@@ -155,6 +155,7 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Plans',
+    'landing.count' => '{1} :count plan|[2,*] :count plans',
 
     // ----------[ Scripting ]----------
 

@@ -33,6 +33,7 @@ use Domain\Comments\Attributes\TakesComments;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Projects\Dto\ProjectName;
+use Domain\Tags\Attributes\TakesTags;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\TaskActionsData;
@@ -148,6 +149,7 @@ use ValueError;
  * @mixin \Eloquent
  */
 #[TakesComments]
+#[TakesTags('tasks.index', 'tasks.title', 'tasks.landing.count')]
 #[Table('tasks')]
 #[SequenceNumber('number')]
 #[ListedByOwner('holder_actor_id', withUsers: false)]

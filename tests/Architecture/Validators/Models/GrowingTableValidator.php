@@ -71,6 +71,8 @@ final readonly class GrowingTableValidator extends CodeValidator
             'Skill',
             'SkillRevision',
             'SubagentMessage',
+            'Tag',
+            'TaggedRecord',
             'Task',
             'TaskLog',
             'TaskProjectChoice',

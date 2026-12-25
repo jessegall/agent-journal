@@ -1,0 +1,157 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tags\Models;
+
+use App\Engine\Actors\Concerns\BelongsToOneActor;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ChildModel;
+use App\Engine\Records\RecordReference;
+use Domain\Tags\Models\Concerns\Api\TaggedRecordRelationApi;
+use Domain\Tags\Resources\TaggedRecordResource;
+use Domain\Tags\Support\ShownRecordFilter;
+use Illuminate\Container\Container;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+use Override;
+
+/**
+ * One record that has a tag.
+ *
+ * @property string $id
+ * @property string $tag_id
+ * @property string $actor_id
+ * @property string $record_type
+ * @property string $record_id
+ * @property Carbon $created_at
+ * @property-read Tag $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofExistingRecords()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofRecords(list<\App\Engine\Records\RecordReference> $records)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofType(string $type)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $viewer)
+ *
+ * @mixin \Eloquent
+ */
+#[Table('tagged_records')]
+final class TaggedRecord extends ChildModel
+{
+    use BelongsToOneActor;
+    use TaggedRecordRelationApi;
+
+    public const string|null UPDATED_AT = null;
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Made only by its tag.
+     */
+    public static function create(Tag $tag, Actor $actor, RecordReference $record): self
+    {
+        $tagged = new self();
+
+        $tagged->setActor($actor);
+        $tagged->setTag($tag);
+
+        $tagged->record_type = $record->type;
+        $tagged->record_id = $record->id;
+
+        $tagged->save();
+
+        return $tagged;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Tag, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Tag::class, 'tag_id');
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): TaggedRecordResource
+    {
+        return TaggedRecordResource::from($this);
+    }
+
+    /**
+     * The record that has the tag.
+     */
+    public function record(): RecordReference
+    {
+        return new RecordReference($this->record_type, $this->record_id);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the rows whose record the viewer may see.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $viewer
+     */
+    #[Scope]
+    protected function shownTo(Builder $query, Actor $viewer): void
+    {
+        Container::getInstance()->make(ShownRecordFilter::class)->limitToViewer($query, $viewer);
+    }
+
+    /**
+     * Keeps the rows whose record is still there.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofExistingRecords(Builder $query): void
+    {
+        Container::getInstance()->make(ShownRecordFilter::class)->limitToExisting($query);
+    }
+
+    /**
+     * Keeps the rows of one sort of record.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $type
+     */
+    #[Scope]
+    protected function ofType(Builder $query, string $type): void
+    {
+        $query->where('record_type', $type);
+    }
+
+    /**
+     * Keeps the rows of these records.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<RecordReference>  $records
+     */
+    #[Scope]
+    protected function ofRecords(Builder $query, array $records): void
+    {
+        $query->where(static function (Builder $any) use ($records): void {
+            foreach ($records as $record) {
+                $any->orWhere(static fn (Builder $one): Builder => $one
+                    ->where('record_type', $record->type)
+                    ->where('record_id', $record->id));
+            }
+        });
+    }
+}

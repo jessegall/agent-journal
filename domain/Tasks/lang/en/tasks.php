@@ -333,4 +333,5 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Tasks',
+    'landing.count' => '{1} :count task|[2,*] :count tasks',
 ];

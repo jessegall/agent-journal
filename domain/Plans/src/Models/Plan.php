@@ -47,6 +47,7 @@ use Domain\Plans\Exceptions\PlanRefused;
 use Domain\Plans\Models\Concerns\Api\PlanRelationApi;
 use Domain\Plans\Resources\PlanResource;
 use Domain\Plans\Support\PlanProgressReader;
+use Domain\Tags\Attributes\TakesTags;
 use Domain\Tasks\Contracts\TaskContract;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEvent;
@@ -94,6 +95,7 @@ use Override;
  */
 #[ListedByOwner]
 #[TakesComments]
+#[TakesTags('plans.index', 'plans.title', 'plans.landing.count')]
 #[Table('plans')]
 #[SequenceNumber('number')]
 #[ReloadSignal(PlanEvent::class, TaskEvent::class)]

@@ -49,6 +49,7 @@ use Domain\Documents\Events\DocumentUpdated;
 use Domain\Documents\Exceptions\DocumentRefused;
 use Domain\Documents\Models\Concerns\Api\DocumentRelationApi;
 use Domain\Documents\Resources\DocumentResource;
+use Domain\Tags\Attributes\TakesTags;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -100,6 +101,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[ListedByOwner]
+#[TakesTags('documents.index', 'documents.title', 'documents.landing.count')]
 #[Table('documents')]
 #[SequenceNumber('number')]
 #[TakesComments(isOnText: true)]

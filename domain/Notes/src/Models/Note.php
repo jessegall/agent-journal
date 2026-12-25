@@ -42,6 +42,7 @@ use Domain\Notes\Events\NoteMoved;
 use Domain\Notes\Events\NoteUpdated;
 use Domain\Notes\Resources\NoteResource;
 use Domain\Notes\Support\NoteProjectReader;
+use Domain\Tags\Attributes\TakesTags;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -82,6 +83,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[ListedByOwner]
+#[TakesTags('notes.index', 'notes.title', 'notes.landing.count')]
 #[Table('notes')]
 #[SequenceNumber('number')]
 #[Searchable('title', 'text')]
