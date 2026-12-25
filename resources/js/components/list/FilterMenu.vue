@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
+import FilterChoiceItems from "@components/list/FilterChoiceItems.vue";
 import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuGroup from "@components/menu/MenuGroup.vue";
@@ -13,7 +14,7 @@ import { readPropsAt } from "@shared/partialReloads";
 /**
  * A list's filters behind one button, with how many records each holds. The first choice is no filter; while another is
  * on, the button holds its name and a cross that takes it off. What else a list is narrowed by stands below, each under
- * its title, and the chats in a menu of their own.
+ * its title, or in a menu of its own when its choices can be searched, as the chats do.
  */
 
 // ----------[ Setup ]----------
@@ -73,13 +74,18 @@ function choose(href: string): void {
                 <template v-if="index > 0 || filters.choices.length > 0">
                     <MenuSeparator />
                 </template>
-                <MenuGroup :label="group.title">
-                    <template v-for="filter in group.choices" :key="filter.href">
-                        <MenuItem radio :checked="filter.isCurrent" @click="choose(filter.href)">
-                            {{ filter.label }}
-                        </MenuItem>
-                    </template>
-                </MenuGroup>
+                <template v-if="group.searchHint">
+                    <FilterChoiceItems :group="group" :search-label="group.searchHint" @choose="choose" />
+                </template>
+                <template v-else>
+                    <MenuGroup :label="group.title">
+                        <template v-for="filter in group.choices" :key="filter.href">
+                            <MenuItem radio :checked="filter.isCurrent" @click="choose(filter.href)">
+                                {{ filter.label }}
+                            </MenuItem>
+                        </template>
+                    </MenuGroup>
+                </template>
             </template>
             <template v-if="filters.owners">
                 <template v-if="filters.choices.length > 0 || filters.groups.length > 0"><MenuSeparator /></template>
