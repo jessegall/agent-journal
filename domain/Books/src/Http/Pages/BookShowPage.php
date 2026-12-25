@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\OutlineEntryData;
 use App\Http\Data\PageComponentData;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
@@ -64,6 +65,17 @@ final class BookShowPage extends BookReadingPageLayout
     #[DataCollectionOf(BookCoverChapterData::class)]
     public ClosureLazy|array $chapters {
         get => Lazy::closure(fn (): array => $this->reader->coverOf($this->book()));
+    }
+
+    /**
+     * The chapters beside the cover of a long book; none for a short one.
+     *
+     * @var ClosureLazy|list<OutlineEntryData>
+     */
+    #[Computed]
+    #[DataCollectionOf(OutlineEntryData::class)]
+    public ClosureLazy|array $outline {
+        get => Lazy::closure(fn (): array => $this->reader->outlineOf($this->book()));
     }
 
     /**

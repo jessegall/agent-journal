@@ -17,9 +17,9 @@ defineProps<{
 </script>
 
 <template>
-    <div class="mt-6.5 flex flex-wrap gap-2" data-planned-page>
-        <template v-if="ask"><AskButton :ask="ask" names-writer /></template>
-        <SecondaryButton :href="editHref" preserve-state preserve-scroll>
+    <div class="mt-6 mb-13 flex flex-wrap gap-2 max-[760px]:mb-9" data-planned-page>
+        <template v-if="ask"><AskButton :ask="ask" names-writer class="h-8 px-3.5" /></template>
+        <SecondaryButton class="h-8 px-3.5" :href="editHref" preserve-state preserve-scroll>
             {{ translate("books.frontend.page.write_yourself") }}
         </SecondaryButton>
     </div>

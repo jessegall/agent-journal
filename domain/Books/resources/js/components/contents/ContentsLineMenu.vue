@@ -27,6 +27,9 @@ const emit = defineEmits<{
 
 <template>
     <Menu :label="title" :width="172" :keeps-mounted="false" sheet-on-phone data-contents-menu>
+        <template #header>
+            <b class="hidden truncate px-4.5 pt-4.5 text-[15px] font-semibold max-[760px]:block">{{ title }}</b>
+        </template>
         <MenuItem @click="emit('rename')">
             <template #leading><MenuItemIcon icon="pencil" /></template>
             {{ translate("books.frontend.contents.rename") }}

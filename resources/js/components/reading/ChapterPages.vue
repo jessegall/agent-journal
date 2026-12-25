@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ContentsLink from "@components/reading/ContentsLink.vue";
 import { isPageAt } from "@components/reading/contents";
+import { useReadingPage } from "@/composables/readingPage";
 import type { ReadingLinkData } from "@/generated/types/core";
 
 /**
@@ -14,6 +15,18 @@ defineProps<{
     currentPath: string;
     hasNames: boolean;
 }>();
+
+// ----------[ Composables ]----------
+
+const reading = useReadingPage();
+
+// ----------[ Methods ]----------
+
+function isGone(page: ReadingLinkData): boolean {
+    const path = reading?.gonePath.value;
+
+    return path ? isPageAt(page.href, path) : false;
+}
 </script>
 
 <template>
@@ -25,6 +38,7 @@ defineProps<{
                     :href="page.href"
                     :is-current="isPageAt(page.href, currentPath)"
                     :is-name="hasNames"
+                    :is-gone="isGone(page)"
                     :mark="page.mark"
                 />
             </li>

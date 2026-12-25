@@ -94,7 +94,7 @@ function isNewPart(index: number): boolean {
             <div class="sticky top-0">
                 <slot name="aside" />
                 <template v-if="hasOutline">
-                    <PageOutline :entries="article.outline" />
+                    <PageOutline :entries="article.outline" class="reading-outline" />
                 </template>
             </div>
         </aside>

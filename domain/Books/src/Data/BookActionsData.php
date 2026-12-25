@@ -25,7 +25,7 @@ final class BookActionsData extends RecordActionsData
     /**
      * Deletes the book with every page of it, once its reader said so.
      */
-    public static function deletionOf(Book $book): PageActionData
+    private static function deletionOf(Book $book): PageActionData
     {
         $question = __('books.actions.delete_question', ['title' => $book->title]);
         $line = trans_choice('books.actions.delete_line', $book->pages()->count());

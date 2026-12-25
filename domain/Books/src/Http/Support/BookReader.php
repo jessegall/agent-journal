@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\OutlineEntryData;
 use App\Http\Data\Reading\ReadingArticleData;
 use App\Http\Data\Reading\ReadingChapterData;
 use App\Http\Data\Reading\ReadingContentsData;
@@ -20,7 +21,6 @@ use Domain\Books\Commands\MarkBookPageRead\MarkBookPageReadCommand;
 use Domain\Books\Commands\PutBackBookPage\PutBackBookPageCommand;
 use Domain\Books\Contracts\AskSource;
 use Domain\Books\Data\AskData;
-use Domain\Books\Data\BookActionsData;
 use Domain\Books\Data\BookCoverChapterData;
 use Domain\Books\Data\BookCoverPageData;
 use Domain\Books\Data\BookPageDeletionData;
@@ -79,6 +79,24 @@ final readonly class BookReader
 
         return $book->allChaptersWithPages()->toBase()
             ->map(static fn (BookChapter $chapter): BookCoverChapterData => BookCoverChapterData::ofChapter($chapter, $news))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The chapters beside the cover of a long book; none for one whose cover shows them at a glance.
+     *
+     * @param  Book  $book
+     * @return list<OutlineEntryData>
+     */
+    public function outlineOf(Book $book): array
+    {
+        if (! ReadingContentsData::isLong(count(self::pagesOf($book)))) {
+            return [];
+        }
+
+        return $book->allChaptersWithPages()->toBase()
+            ->map(static fn (BookChapter $chapter): OutlineEntryData => new OutlineEntryData(1, $chapter->title, $chapter->id))
             ->values()
             ->all();
     }
@@ -149,7 +167,6 @@ final readonly class BookReader
             'status' => $page->status,
             'writer' => $facts->writer,
             'menu' => $facts->menu,
-            'deleteAction' => BookActionsData::deletionOf($page->book),
             'bookTitle' => $page->book->title,
             'bookHref' => $page->book->address(),
             'panel' => $panel,
@@ -189,7 +206,7 @@ final readonly class BookReader
             'title' => $page->title,
             'blocks' => $text->blocks,
             'outline' => $text->outline,
-            'chapter' => $page->chapter->title,
+            'chapter' => count($pages) === 1 ? $this->facts->projectNameOf($book) : $page->chapter->title,
             'summary' => $text->summary,
             'previous' => self::linkAt($pages, $at - 1),
             'next' => self::linkAt($pages, $next),
@@ -262,10 +279,21 @@ final readonly class BookReader
             ]);
         }
 
+        $pages = $chapter->pagesInOrder->map($this->entryOfPage(...))->all();
+
         return ReadingChapterData::from([
             'label' => $chapter->title,
-            'pages' => $chapter->pagesInOrder->map($this->entryOfPage(...))->all(),
+            'pages' => $pages,
+            'isOpen' => array_any($pages, self::isChanging(...)),
         ]);
+    }
+
+    /**
+     * Whether the page is being written or new to its viewer, so its chapter stands open.
+     */
+    private static function isChanging(ReadingLinkData $page): bool
+    {
+        return $page->mark->filterNot(static fn (ReadingMark $mark): bool => $mark === ReadingMark::Planned)->isDefined();
     }
 
     /**

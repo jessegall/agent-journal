@@ -95,13 +95,10 @@ function showLarge(): void {
         :aria-label="text"
         data-flow-diagram
     >
-        <IconButton
-            icon="wide"
-            class="absolute! -top-8 right-0 fullscreen:top-4 fullscreen:right-4"
-            :label="translate('core.frontend.reading.whole_screen')"
-            @click="showLarge"
-        />
-        <div class="max-w-full overflow-x-auto pb-0.5">
+        <div class="absolute -top-8 right-0 flex in-[:fullscreen]:top-4 in-[:fullscreen]:right-4" data-diagram-large>
+            <IconButton icon="wide" :label="translate('core.frontend.reading.whole_screen')" @click="showLarge" />
+        </div>
+        <div class="max-w-full overflow-x-auto pb-0.5 max-[760px]:-mr-4 max-[760px]:max-w-none">
             <div class="relative" :style="{ width: `${size.width}px`, height: `${size.height}px` }">
                 <svg class="absolute inset-0 size-full overflow-visible" aria-hidden="true">
                     <defs>

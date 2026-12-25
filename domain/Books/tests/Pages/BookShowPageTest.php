@@ -35,6 +35,24 @@ final class BookShowPageTest extends EngineTestCase
             ->where('chapters.0.pages.0.href', $page->address())
             ->where('chapters.0.pages.0.line', 'It fits, or not.')
             ->where('chapters.1.pages', [])
+            ->where('outline', [])
+            ->etc());
+    }
+
+    public function test_a_long_book_has_its_chapters_beside_the_cover(): void
+    {
+        $this->actor();
+
+        $book = $this->book(['Bookings', 'Workbench']);
+
+        foreach (range(1, 30) as $number) {
+            $this->page($book, 'Bookings', "Page {$number}");
+        }
+
+        $this->get($book->address())->assertInertia(fn (AssertableInertia $shown) => $shown
+            ->has('outline', 2)
+            ->where('outline.1.text', 'Workbench')
+            ->where('outline.1.anchor', $this->chapterId($book, 'Workbench'))
             ->etc());
     }
 

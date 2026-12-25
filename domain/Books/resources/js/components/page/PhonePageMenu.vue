@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, useTemplateRef } from "vue";
+import CloseButton from "@components/button/CloseButton.vue";
+import FetchedMenuItems from "@components/menu/FetchedMenuItems.vue";
 import Menu from "@components/menu/Menu.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import MenuItemIcon from "@components/menu/MenuItemIcon.vue";
@@ -7,7 +9,6 @@ import MenuSeparator from "@components/menu/MenuSeparator.vue";
 import { useReadingPage } from "@/composables/readingPage";
 import { translate } from "@shared/translate";
 import { useCopy } from "@shared/useCopy";
-import { useHostedActions } from "@shared/usePageActions";
 import type { ReaderTextPartData } from "@generated/types/core";
 import type { BookPageStateData } from "@generated/types/books";
 
@@ -22,10 +23,13 @@ const props = defineProps<{
     textPart: ReaderTextPartData | null;
 }>();
 
+// ----------[ State ]----------
+
+const menu = useTemplateRef<InstanceType<typeof Menu>>("menu");
+
 // ----------[ Composables ]----------
 
 const reading = useReadingPage();
-const { choose } = useHostedActions();
 const { copy } = useCopy();
 
 // ----------[ Computed ]----------
@@ -34,7 +38,19 @@ const link = computed(() => new URL(props.pageState.href, window.location.origin
 </script>
 
 <template>
-    <Menu :label="translate('books.frontend.page.menu')" :keeps-mounted="false" sheet-on-phone data-phone-page-menu>
+    <Menu
+        ref="menu"
+        :label="translate('books.frontend.page.menu')"
+        :keeps-mounted="false"
+        sheet-on-phone
+        data-phone-page-menu
+    >
+        <template #header>
+            <header class="flex h-13 items-center justify-between border-b border-line pr-3 pl-2.5">
+                <b class="text-[15px] font-semibold">{{ translate("books.frontend.page.menu") }}</b>
+                <CloseButton :label="translate('core.frontend.words.close')" @click="menu?.close()" />
+            </header>
+        </template>
         <template v-if="textPart">
             <MenuItem :href="pageState.commentsHref">
                 <template #leading><MenuItemIcon icon="speech" /></template>
@@ -64,9 +80,6 @@ const link = computed(() => new URL(props.pageState.href, window.location.origin
             {{ translate("books.frontend.page.copy_link") }}
         </MenuItem>
         <MenuSeparator />
-        <MenuItem danger @click="choose(pageState.deleteAction)">
-            <template #leading><MenuItemIcon icon="trash" /></template>
-            {{ translate("books.frontend.page.delete_book") }}
-        </MenuItem>
+        <FetchedMenuItems :mark="pageState.menu.mark" />
     </Menu>
 </template>

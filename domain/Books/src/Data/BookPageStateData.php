@@ -6,7 +6,6 @@ namespace Domain\Books\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
-use App\Http\Data\PageActionData;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Books\Enums\BookPagePanel;
 use Domain\Books\Enums\BookPageStatus;
@@ -22,7 +21,6 @@ final class BookPageStateData extends JournalData
      * @param  BookPageStatus  $status
      * @param  BookWriterData  $writer
      * @param  MenuReferenceData  $menu  the menu of its book
-     * @param  PageActionData  $deleteAction  deletes the book, once the viewer said so
      * @param  string  $bookTitle
      * @param  string  $bookHref
      * @param  Option<BookPagePanel>  $panel  what is open with it; none for the page alone
@@ -40,7 +38,6 @@ final class BookPageStateData extends JournalData
         public readonly BookPageStatus $status,
         public readonly BookWriterData $writer,
         public readonly MenuReferenceData $menu,
-        public readonly PageActionData $deleteAction,
         public readonly string $bookTitle,
         public readonly string $bookHref,
         public readonly Option $panel,

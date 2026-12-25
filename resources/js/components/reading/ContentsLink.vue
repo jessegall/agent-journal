@@ -24,6 +24,7 @@ const props = defineProps<{
     isStrong?: boolean;
     isQuiet?: boolean;
     isName?: boolean;
+    isGone?: boolean;
 }>();
 
 // ----------[ Computed ]----------
@@ -49,8 +50,10 @@ const color = computed(() => {
         <template v-if="icon">
             <Icon :name="icon" :size="15" />
         </template>
-        <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ label }}</span>
-        <template v-if="mark && mark !== 'planned'"><ContentsMark :mark="mark" /></template>
+        <span class="min-w-0 flex-1 [overflow-wrap:anywhere]" :class="{ 'line-through opacity-70': isGone }">
+            {{ label }}
+        </span>
+        <template v-if="mark && mark !== 'planned' && !isGone"><ContentsMark :mark="mark" /></template>
         <template v-if="typeof count === 'number'">
             <span class="flex-none text-small text-text-3 tabular-nums">{{ count }}</span>
         </template>

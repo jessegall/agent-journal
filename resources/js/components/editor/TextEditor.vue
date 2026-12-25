@@ -10,6 +10,7 @@ import { TextFiles } from "@shared/textFiles";
 import { TEXT_EXTENSIONS } from "@shared/textExtensions";
 import { CodeColors } from "@shared/codeColorsExtension";
 import CodeText from "@components/text/CodeText.vue";
+import { DiagramDrawings } from "./diagramDrawings";
 import EditorToolbar from "./EditorToolbar.vue";
 import InsertMenu from "./InsertMenu.vue";
 import PlaceholderMenu from "./PlaceholderMenu.vue";
@@ -59,6 +60,7 @@ const editor = useEditor({
     extensions: [
         ...TEXT_EXTENSIONS,
         CodeColors,
+        ...(props.isReading ? [DiagramDrawings] : []),
         MarkedWords,
         RecordNames.configure({ names: () => props.recordNames ?? {} }),
         Placeholder.configure({ placeholder: props.bodyPlaceholder }),
@@ -177,7 +179,7 @@ defineExpose({
             </CodeText>
         </template>
         <template v-if="editor && !isReadonly">
-            <InsertMenu :editor="editor" />
+            <InsertMenu :editor="editor" :draws-diagrams="isReading" />
             <RecordLinkMenu :editor="editor" />
             <PlaceholderMenu :editor="editor" :placeholders="placeholders ?? {}" />
             <SelectionToolbar :editor="editor" :quote-label="quoteLabel" @quote="emit('quote', $event)">

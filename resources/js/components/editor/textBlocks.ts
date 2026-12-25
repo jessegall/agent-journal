@@ -1,4 +1,5 @@
 import type { ChainedCommands, Editor } from "@tiptap/core";
+import { DIAGRAM } from "@components/reading/flowDiagram";
 import { translate } from "@shared/translate";
 
 /** A block a text can hold: what you can type in its place, and how it is put in. */
@@ -11,6 +12,19 @@ export interface TextBlock {
 }
 
 const NEW_TABLE = { rows: 3, cols: 3, withHeaderRow: true };
+
+/** A diagram, for a text whose page draws it. */
+export const DIAGRAM_BLOCK: TextBlock = {
+    key: "diagram",
+    label: translate("core.frontend.editor.blocks.diagram"),
+    typed: "",
+    insert: (chain) =>
+        chain.insertContent({
+            type: "codeBlock",
+            attrs: { language: DIAGRAM },
+            content: [{ type: "text", text: translate("core.frontend.editor.blocks.new_diagram") }],
+        }),
+};
 
 export const PLAIN_TEXT: TextBlock = {
     key: "text",

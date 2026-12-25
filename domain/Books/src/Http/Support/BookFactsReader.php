@@ -48,7 +48,7 @@ final readonly class BookFactsReader
         return $books
             ->map(static fn (Book $book): BookFactsData => BookFactsData::from([
                 'id' => $book->id,
-                'href' => $book->address(),
+                'href' => self::startOf($book),
                 'title' => $book->title,
                 'summary' => $book->summary,
                 'pageCount' => $book->pages_count,
@@ -60,6 +60,27 @@ final readonly class BookFactsReader
             ]))
             ->values()
             ->all();
+    }
+
+    /**
+     * Where the book opens: its cover, or its page when it has only one.
+     */
+    private static function startOf(Book $book): string
+    {
+        return $book->pages_count === 1
+            ? route('books.pages.show', [$book->id, $book->getAttribute('pages_max_id')])
+            : $book->address();
+    }
+
+    /**
+     * The name of the project the book is about.
+     *
+     * @param  Book  $book
+     * @return Option<string>
+     */
+    public function projectNameOf(Book $book): Option
+    {
+        return $book->project_id->flatMap(Option::fromArraysValue($this->projectNamesOf(new Collection([$book])), ?));
     }
 
     /**

@@ -7,7 +7,8 @@ import { changesBetween } from "@shared/textChanges";
 import { TEXT_EXTENSIONS } from "@shared/textExtensions";
 
 /**
- * A text that is only read, with what differs from the one before it: added words marked, removed words struck through.
+ * A text that is only read, with what differs from the one before it: added words marked, removed words struck through. It can
+ * have the look of a reading page.
  */
 
 // ----------[ Setup ]----------
@@ -15,6 +16,7 @@ import { TEXT_EXTENSIONS } from "@shared/textExtensions";
 const props = defineProps<{
     before: string;
     after: string;
+    isReading?: boolean;
 }>();
 
 // ----------[ State ]----------
@@ -52,5 +54,5 @@ function editorOf(text: string): Editor {
 </script>
 
 <template>
-    <EditorContent :editor="editor" class="rich-text editor-text" data-text-changes />
+    <EditorContent :editor="editor" :class="{ 'rich-text editor-text': !isReading }" data-text-changes />
 </template>

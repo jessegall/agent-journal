@@ -11,14 +11,14 @@ import { useHostedPageActions } from "@shared/usePageActions";
 import type { MenuItemData } from "@/generated/types/core";
 
 /**
- * The items of a menu the server sends when its place opens, such as a submenu, with a search over them.
+ * The items of a menu the server sends when its place opens, such as a submenu, with a search over them when it has a label.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     mark: string;
-    searchLabel: string;
+    searchLabel?: string;
 }>();
 
 const emit = defineEmits<{
@@ -71,7 +71,7 @@ function choose(item: MenuItemData): void {
 
 <template>
     <div ref="root" class="flex min-w-70 flex-col" data-fetched-menu>
-        <MenuSearch v-model="words" :label="searchLabel" />
+        <template v-if="searchLabel"><MenuSearch v-model="words" :label="searchLabel" /></template>
         <template v-if="status === 'loading'"><MenuLoadingItems :label="texts.loading" /></template>
         <template v-else-if="status === 'failed' || !found">
             <MenuNotice :text="texts.failed" :retry-label="page.props.shell.retry" @retry="read" />

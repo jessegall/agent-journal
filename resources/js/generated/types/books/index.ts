@@ -1,5 +1,21 @@
-import { Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageActionData, PageLinkData, BreadcrumbData, RecordReaderData, ReadingLinkData, ReadingContentsData, ReadingArticleData, ReadingHitGroupData, EditorTextData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, DriverMarkData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, CreationOptionData, ReceiverGroupData } from '../core';
+import { DriverMarkData, PageComponentData, PageActionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, PageLinkData, BreadcrumbData, RecordReaderData, ReadingLinkData, ReadingContentsData, ReadingArticleData, ReadingHitGroupData, EditorTextData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, OutlineEntryData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, CreationOptionData, ReceiverGroupData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
+export type AskData = {
+readonly inboxId: string,
+readonly name: string,
+readonly mark: DriverMarkData | null,
+};
+export type AskOfWordsData = {
+readonly ask: AskData,
+readonly pageTitle: string,
+readonly component: PageComponentData,
+};
+export type BookActionsData = {
+readonly actions: PageActionData[],
+readonly primaryActions: PageActionData[],
+readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
+};
 export type BookCardData = {
 readonly summary: string | null,
 readonly pages: BookCardPageData[],
@@ -59,6 +75,7 @@ readonly status: BookPageStatus,
 readonly line: string | null,
 };
 export type BookCoverChapterData = {
+readonly id: string,
 readonly title: string,
 readonly pages: BookCoverPageData[],
 };
@@ -79,6 +96,7 @@ readonly writtenCount: number,
 readonly project: string | null,
 readonly writer: BookWriterData,
 readonly changedAt: string,
+readonly menu: MenuReferenceData,
 };
 export type BookListFilter = 'all';
 export type BookListItemData = {
@@ -120,6 +138,12 @@ mainComponent: PageComponentData | null,
 hitGroups?: ReadingHitGroupData[],
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type BookPageDeletionData = {
+readonly name: string,
+readonly time: string,
+readonly putBackHref: string,
+readonly nearPages: BookCoverPageData[],
 };
 export type BookPageEditPage = {
 text: EditorTextData,
@@ -322,7 +346,12 @@ hasTopBar: boolean,
 export type BookPageStateData = {
 readonly status: BookPageStatus,
 readonly writer: BookWriterData,
+readonly menu: MenuReferenceData,
+readonly bookTitle: string,
+readonly bookHref: string,
 readonly panel: BookPagePanel | null,
+readonly deletion: BookPageDeletionData | null,
+readonly ask: AskData | null,
 readonly news: BookPageNewsData | null,
 readonly nextNewHref: string | null,
 readonly readHref: string,
@@ -374,7 +403,9 @@ export type BookShowPage = {
 facts: BookFactsData,
 typeLabel: string | null,
 chapters: BookCoverChapterData[],
+outline: OutlineEntryData[],
 progress: BookProgressData,
+ask: AskData | null,
 title: string,
 isFullScreen: boolean,
 name: string,

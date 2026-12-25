@@ -13,8 +13,9 @@ import PhoneContentsEditor from "@components/reading/PhoneContentsEditor.vue";
 import ReadingContent from "@components/reading/ReadingContent.vue";
 import ReadingSearch from "@components/reading/ReadingSearch.vue";
 import SearchHits from "@components/reading/SearchHits.vue";
-import { chapterLabelIn, isInContents, labelIn } from "@components/reading/contents";
+import { chapterLabelIn, hasOnePage, isInContents, labelIn, pagePathOf } from "@components/reading/contents";
 import { provideReadingPage, type ReadingPage } from "@/composables/readingPage";
+import { useGonePage } from "@/composables/useGonePage";
 import { useReadingHits } from "@/composables/useReadingHits";
 import { useReadingKeys } from "@/composables/useReadingKeys";
 import { useReadingVisit } from "@/composables/useReadingVisit";
@@ -50,6 +51,9 @@ const words = ref("");
 const isContentsSheetOpen = ref(false);
 const isPhoneSearchOpen = ref(false);
 const isEditingContents = ref(false);
+/** The contents of one page say nothing: they stay away until the reader asks for them. */
+const isFolded = ref(props.contents !== null && hasOnePage(props.contents));
+const writtenTitle: ReadingPage["writtenTitle"] = ref(null);
 const counts: ReadingPage["counts"] = ref(null);
 const sideSearch = useTemplateRef<InstanceType<typeof ReadingSearch>>("sideSearch");
 const pageSearch = useTemplateRef<InstanceType<typeof ReadingSearch>>("pageSearch");
@@ -64,13 +68,25 @@ const contentsChoice = useStoredChoice("reading-contents", ["shown", "hidden"]);
 const { search, cancel } = useSearchReload("hitGroups");
 const { openGroup, shownGroups, activeHref, move, run } = useReadingHits(() => props.hitGroups ?? []);
 const { loadingPath, isLate, failed } = useReadingVisit((path) => isInContents(props.contents, path));
+const { shownContents, gonePath } = useGonePage(
+    () => props.contents,
+    () => currentPath.value,
+);
 
 // ----------[ Computed ]----------
 
-const currentPath = computed(() => loadingPath.value ?? failed.value ?? pathOf(page.url));
-const chapterLabel = computed(() => chapterLabelIn(props.contents, currentPath.value));
-const hasSidebar = computed(() => props.contents !== null && contentsChoice.value === "shown");
+const currentPath = computed(() => pagePathOf(props.contents, loadingPath.value ?? failed.value ?? pathOf(page.url)));
+const chapterLabel = computed(() => chapterLabelIn(shownContents.value, currentPath.value));
+const hasSidebar = computed(() => props.contents !== null && contentsChoice.value === "shown" && !isFolded.value);
 const isSearching = computed(() => words.value.trim() !== "");
+const isPhoneSearching = computed(() => isPhoneSearchOpen.value && !isCover.value);
+
+const phoneTitle = computed(() => {
+    if (isPhoneSearching.value) return translate("core.frontend.reading.search");
+
+    return writtenTitle.value ?? chapterLabel.value ?? props.name;
+});
+
 const isCover = computed(() => props.searchLabel !== null && props.contents === null);
 const hasPageSearch = computed(() => isCover.value || isPhoneSearchOpen.value);
 const activeHitId = computed(() => (activeHref.value === undefined ? undefined : `${HITS_ID}-${activeHref.value}`));
@@ -85,6 +101,9 @@ const shows = computed(() => {
     return props.mainComponent === null ? "article" : "component";
 });
 
+/** The bar keeps its room while a page loads, so nothing jumps once the page is there. */
+const hasBar = computed(() => props.bar !== null && ["article", "component", "skeleton"].includes(shows.value));
+
 // ----------[ Watchers ]----------
 
 watch(() => page.url, closeSearch);
@@ -96,7 +115,7 @@ watch(words, (typed) => {
 
 // ----------[ Lifecycle ]----------
 
-provideReadingPage({ counts, searchAll, openSearch, editContents });
+provideReadingPage({ counts, gonePath, writtenTitle, searchAll, openSearch, editContents });
 
 useReadingKeys(
     { search: openSearch, previous: goToPrevious, next: goToNext, back: goOneStepBack },
@@ -114,6 +133,11 @@ function openSearch(): void {
         isPhoneSearchOpen.value = true;
         void nextTick(() => pageSearch.value?.focus());
     }
+}
+
+function showContents(): void {
+    isFolded.value = false;
+    contentsChoice.value = "shown";
 }
 
 function editContents(): void {
@@ -180,10 +204,10 @@ function tryAgain(): void {
         >
             {{ translate("core.frontend.reading.go_to_text") }}
         </SecondaryButton>
-        <template v-if="contents && hasSidebar">
+        <template v-if="shownContents && hasSidebar">
             <ContentsSidebar
                 :name="name"
-                :contents="contents"
+                :contents="shownContents"
                 :current-path="currentPath"
                 :back-page="backPage"
                 :counts="counts"
@@ -213,7 +237,8 @@ function tryAgain(): void {
         </template>
         <div class="@container/reading relative flex min-w-0 flex-1 flex-col">
             <PhoneBar
-                :title="chapterLabel ?? name"
+                :title="phoneTitle"
+                :is-writing="writtenTitle !== null"
                 :back-label="backPage.label"
                 :has-contents="contents !== null"
                 :search-label="searchLabel"
@@ -234,24 +259,26 @@ function tryAgain(): void {
                         <IconButton
                             icon="sidebar-expand"
                             :label="translate('core.frontend.reading.show_contents')"
-                            @click="contentsChoice = 'shown'"
+                            @click="showContents"
                         />
                     </template>
                     <BackButton :page="backPage" />
                 </div>
             </template>
-            <template v-if="bar && !isSearching && !isEditingContents">
+            <template v-if="hasBar">
                 <div
-                    class="reading-bar flex h-13 items-center px-3.5 max-[760px]:hidden"
+                    class="reading-bar flex h-13 flex-none items-center px-3.5 max-[760px]:hidden"
                     :class="hasSidebar ? '' : 'pl-28'"
                 >
-                    <PageComponent :named="bar" v-bind="$attrs" :article="article" />
+                    <template v-if="bar && !isEditingContents && shows !== 'skeleton'">
+                        <PageComponent :named="bar" v-bind="$attrs" :article="article" />
+                    </template>
                 </div>
             </template>
             <main
                 :id="TEXT_ID"
                 class="reading-page min-h-0 flex-1 overflow-y-auto outline-none"
-                :class="{ 'reading-cover': isCover, 'reading-under-bar': bar !== null }"
+                :class="{ 'reading-cover': isCover, 'reading-under-bar': hasBar }"
                 tabindex="-1"
                 scroll-region
                 data-reader-scroll
@@ -277,7 +304,7 @@ function tryAgain(): void {
                     :article="article"
                     :main-component="mainComponent"
                     :chapter="chapterLabel"
-                    :page-label="labelIn(contents, currentPath)"
+                    :page-label="labelIn(shownContents, currentPath)"
                     @try-again="tryAgain"
                 >
                     <template #hits>
@@ -295,11 +322,11 @@ function tryAgain(): void {
                 </ReadingContent>
             </main>
         </div>
-        <template v-if="contents">
+        <template v-if="shownContents">
             <ContentsSheet
                 :is-open="isContentsSheetOpen"
                 :name="name"
-                :contents="contents"
+                :contents="shownContents"
                 :outline="article?.outline ?? []"
                 :current-path="currentPath"
                 :back-page="backPage"

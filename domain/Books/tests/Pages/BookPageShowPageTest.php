@@ -37,6 +37,18 @@ final class BookPageShowPageTest extends EngineTestCase
             ->where('article.next.href', $next->address()));
     }
 
+    public function test_the_only_page_of_a_book_stands_under_its_project(): void
+    {
+        $this->actor();
+
+        $page = $this->page($this->book(['Bookings']), 'Bookings', 'Slots');
+
+        $this->get($page->address())->assertInertia(static fn (AssertableInertia $shown) => $shown
+            ->where('article.title', 'Slots')
+            ->where('article.chapter', null)
+            ->etc());
+    }
+
     public function test_a_page_of_another_book_is_not_found(): void
     {
         $this->actor();
@@ -83,6 +95,8 @@ final class BookPageShowPageTest extends EngineTestCase
             ->where('pageState.panel', null)
             ->where('pageState.historyHref', "{$page->address()}/history")
             ->where('contents.chapters.0.pages.0.mark', 'writing')
+            ->where('contents.chapters.0.isOpen', true)
+            ->where('contents.chapters.1.isOpen', false)
             ->etc());
     }
 

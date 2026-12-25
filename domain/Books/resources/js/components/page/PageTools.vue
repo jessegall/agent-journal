@@ -43,7 +43,7 @@ const isWriting = computed(() => props.pageState.status === "writing");
 
 <template>
     <template v-if="phonePlace === 'start'">
-        <template v-if="pageState.ask"><AskIconButton :ask="pageState.ask" /></template>
+        <template v-if="pageState.ask && shows !== 'editing'"><AskIconButton :ask="pageState.ask" /></template>
     </template>
     <template v-else-if="phonePlace === 'end'">
         <template v-if="shows === 'editing'"><EditingTools :href="pageState.href" /></template>

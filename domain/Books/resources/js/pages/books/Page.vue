@@ -74,7 +74,7 @@ function keepAsRead(): void {
                 <PlannedPageActions :edit-href="pageState.editHref" :ask="pageState.ask" />
             </template>
             <template v-if="isOldVersion && text" #text>
-                <TextChanges :before="text.previousBody ?? ''" :after="text.body" class="book-changes" />
+                <TextChanges :before="text.previousBody ?? ''" :after="text.body" is-reading />
             </template>
             <template v-if="textPart" #over-text="{ element }">
                 <PageComponent :named="textPart.textComponent" :part="textPart" :text="element" />

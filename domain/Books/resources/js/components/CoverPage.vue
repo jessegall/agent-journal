@@ -28,10 +28,13 @@ const status = computed(() => {
 <template>
     <Link
         :href="page.href"
-        class="grid min-h-11 grid-cols-[280px_minmax(0,1fr)_auto] items-center gap-x-0 rounded-control outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus max-[760px]:grid-cols-[minmax(0,1fr)_auto]"
+        class="grid min-h-11 grid-cols-[35%_minmax(0,1fr)_auto] items-center gap-x-0 rounded-control outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus max-[760px]:grid-cols-[minmax(0,1fr)_auto]"
         data-cover-page
     >
-        <span class="min-w-0 truncate pr-4 text-[15px] font-medium" :class="isPlanned ? 'text-text-3' : 'text-text'">
+        <span
+            class="min-w-0 py-1.5 pr-4 text-[15px] leading-5.25 font-medium [overflow-wrap:anywhere]"
+            :class="isPlanned ? 'text-text-3' : 'text-text'"
+        >
             {{ page.title }}
         </span>
         <span class="min-w-0 truncate text-body text-text-3 max-[760px]:hidden">{{ page.line }}</span>

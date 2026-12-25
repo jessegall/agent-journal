@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import DriverIcon from "@components/icon/DriverIcon.vue";
 import ChosenWordsButton from "@components/text/ChosenWordsButton.vue";
 import { openFloatingChat } from "@domain/chat/exports/floatingChat";
 import { translate } from "@shared/translate";
@@ -34,5 +35,7 @@ function ask(): void {
 </script>
 
 <template>
-    <ChosenWordsButton icon="speech" :label="translate('books.frontend.ask.ask')" data-ask-of-words @choose="ask" />
+    <ChosenWordsButton icon="speech" :label="translate('books.frontend.ask.ask')" data-ask-of-words @choose="ask">
+        <template v-if="offer.ask.mark" #icon><DriverIcon :mark="offer.ask.mark" :size="14" /></template>
+    </ChosenWordsButton>
 </template>

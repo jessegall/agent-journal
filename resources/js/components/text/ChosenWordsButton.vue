@@ -20,7 +20,7 @@ const emit = defineEmits<{
 
 <template>
     <GhostButton size="small" class="pointer-coarse:h-11" @mousedown.prevent @click="emit('choose')">
-        <Icon :name="icon" :size="14" />
+        <slot name="icon"><Icon :name="icon" :size="14" /></slot>
         {{ label }}
     </GhostButton>
 </template>

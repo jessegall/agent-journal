@@ -63,6 +63,17 @@ final class BooksIndexPageTest extends EngineTestCase
         $this->assertSame([$first->id, $second->id], $this->listedIds('/books'));
     }
 
+    public function test_a_book_of_one_page_opens_at_that_page(): void
+    {
+        $this->actor();
+
+        $page = $this->page($this->book(), 'Bookings', 'Slots');
+
+        $this->get('/books')->assertInertia(static fn (AssertableInertia $shown) => $shown
+            ->where('results.items.0.href', $page->address())
+            ->etc());
+    }
+
     public function test_a_search_and_a_project_keep_the_books_that_fit(): void
     {
         $this->actor();

@@ -18,6 +18,21 @@ export function isInContents(contents: ReadingContentsData | null, path: string)
     return [...contents.chapters, ...overviewOf(contents)].some((chapter) => isInChapter(chapter, path));
 }
 
+/** Whether the contents hold only one page, so there is nothing to choose in them. */
+export function hasOnePage({ chapters }: ReadingContentsData): boolean {
+    return chapters.length === 1 && chapters[0].pages.length === (chapters[0].href === null ? 1 : 0);
+}
+
+/** The address in the contents of the page at the path, also when the path is that of something beside the page. */
+export function pagePathOf(contents: ReadingContentsData | null, path: string): string {
+    if (isInContents(contents, path)) return path;
+
+    const pages = contents?.chapters.flatMap((chapter) => [...chapter.pages, ...chapterPageOf(chapter)]) ?? [];
+    const page = pages.map(({ href }) => pathOf(href ?? "")).find((address) => path.startsWith(`${address}/`));
+
+    return page ?? path;
+}
+
 /** The name of the page at the path, as the contents write it. */
 export function labelIn(contents: ReadingContentsData | null, path: string): string | undefined {
     const pages = contents?.chapters.flatMap((chapter) => [...chapter.pages, ...chapterPageOf(chapter)]) ?? [];

@@ -2,7 +2,7 @@
 import type { Editor } from "@tiptap/core";
 import Popover from "@components/menu/Popover.vue";
 import { translate } from "@shared/translate";
-import { TEXT_BLOCKS, type TextBlock } from "./textBlocks";
+import { DIAGRAM_BLOCK, TEXT_BLOCKS, type TextBlock } from "./textBlocks";
 import SuggestionItem from "./SuggestionItem.vue";
 import { useTypedMenu } from "./useTypedMenu";
 
@@ -14,10 +14,12 @@ import { useTypedMenu } from "./useTypedMenu";
 
 const props = defineProps<{
     editor: Editor;
+    drawsDiagrams?: boolean;
 }>();
 
 const PATTERN = /(?:^|\s)\/([^\s/]*)$/;
 const WIDTH = 264;
+const BLOCKS = props.drawsDiagrams ? [...TEXT_BLOCKS, DIAGRAM_BLOCK] : TEXT_BLOCKS;
 
 // ----------[ Composables ]----------
 
@@ -26,7 +28,7 @@ const { items, isOpen, point, activeIndex, take } = useTypedMenu(() => props.edi
 // ----------[ Methods ]----------
 
 function blocksWith(letters: string): TextBlock[] {
-    return TEXT_BLOCKS.filter((block) => block.label.toLowerCase().includes(letters));
+    return BLOCKS.filter((block) => block.label.toLowerCase().includes(letters));
 }
 
 function insert(block: TextBlock): void {

@@ -521,6 +521,8 @@ return [
     'frontend.editor.blocks.bulleted_list' => 'Bulleted list',
     'frontend.editor.blocks.checklist' => 'Checklist',
     'frontend.editor.blocks.code' => 'Code',
+    'frontend.editor.blocks.diagram' => 'Diagram',
+    'frontend.editor.blocks.new_diagram' => 'First -> Then',
     'frontend.editor.blocks.divider' => 'Divider',
     'frontend.editor.blocks.heading' => 'Heading',
     'frontend.editor.blocks.label' => 'Add a block',

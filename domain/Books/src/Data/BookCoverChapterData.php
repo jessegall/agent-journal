@@ -18,10 +18,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class BookCoverChapterData extends JournalData
 {
     /**
+     * @param  string  $id  the place of the chapter on the cover too
      * @param  string  $title
      * @param  list<BookCoverPageData>  $pages
      */
     public function __construct(
+        public readonly string $id,
         public readonly string $title,
         #[DataCollectionOf(BookCoverPageData::class)]
         public readonly array $pages,
@@ -41,6 +43,7 @@ final class BookCoverChapterData extends JournalData
         ));
 
         return self::from([
+            'id' => $chapter->id,
             'title' => $chapter->title,
             'pages' => $pages->all(),
         ]);

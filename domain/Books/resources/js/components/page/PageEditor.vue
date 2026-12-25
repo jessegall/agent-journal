@@ -7,6 +7,7 @@ import PageOutline from "@components/reading/PageOutline.vue";
 import type { EditorTextData, ReadingArticleData } from "@generated/types/core";
 import { useShortcuts } from "@shared/shortcuts";
 import { translate } from "@shared/translate";
+import { useReadingPage } from "@/composables/readingPage";
 import { useViewer } from "@/composables/useViewer";
 import { pageSaving } from "../../pageSaving";
 
@@ -25,6 +26,7 @@ const props = defineProps<{
 // ----------[ Composables ]----------
 
 const viewer = useViewer();
+const reading = useReadingPage();
 const { title, body, state, save, keepTyped, loadSaved } = useTextSaving(() => props.text);
 
 useShortcuts(translate("core.frontend.shared.shortcuts.this_page"), [
@@ -35,9 +37,20 @@ useShortcuts(translate("core.frontend.shared.shortcuts.this_page"), [
 
 watch(state, (shown) => (pageSaving.value = { state: shown, save }), { immediate: true });
 
+watch(title, nameOnPage, { immediate: true });
+
 // ----------[ Lifecycle ]----------
 
-onBeforeUnmount(() => (pageSaving.value = null));
+onBeforeUnmount(() => {
+    pageSaving.value = null;
+    nameOnPage(null);
+});
+
+// ----------[ Methods ]----------
+
+function nameOnPage(shown: string | null): void {
+    if (reading) reading.writtenTitle.value = shown;
+}
 </script>
 
 <template>
@@ -69,7 +82,7 @@ onBeforeUnmount(() => (pageSaving.value = null));
             </TextEditor>
             <aside class="reading-aside">
                 <template v-if="article.outline.length > 1">
-                    <PageOutline :entries="article.outline" class="sticky top-0" />
+                    <PageOutline :entries="article.outline" class="reading-outline sticky top-0" />
                 </template>
             </aside>
         </div>

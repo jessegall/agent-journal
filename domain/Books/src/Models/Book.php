@@ -470,14 +470,15 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * Gives each book how many pages it has, are written and are being written, and when one changed last.
+     * Gives each book how many pages it has, are written and are being written, when one changed last, and the id of the last one.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function withPageFacts(Builder $query): void
     {
-        $query->withPageCounts()->withCount('pagesInWriting')->withMax('pages', 'updated_at');
+        $query->withPageCounts()->withCount('pagesInWriting')->withMax('pages', 'updated_at')
+            ->withMax('pages', 'id');
     }
 
     /**
