@@ -9,6 +9,7 @@ use App\Engine\Records\Commands\TransferRecord\TransferRecordCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Documents\Enums\DocumentStatus;
 use Domain\Documents\Http\Pages\DocumentDetailsPage;
+use Domain\Documents\Models\Document;
 use Domain\Documents\Tests\Support\SeedsDocuments;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
@@ -49,7 +50,7 @@ final class DocumentDetailsPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $document = $this->document();
+        $document = Document::query()->findOrFail($this->document()->id);
         $maker = $document->actor_id;
 
         foreach ([$this->agentActor(), $this->agentActor()] as $receiver) {
