@@ -1438,7 +1438,7 @@ readonly files: undefined[],
 export type FloatingDockItemsPropsData = {
 floatingDockItems?: DockItemData[],
 };
-export type MarkDetailType = 'given' | 'result' | 'refusal';
+export type MarkDetailType = 'given' | 'result' | 'refusal' | 'failure';
 export type MarkDialogData = {
 readonly id: string,
 readonly facts: ChatMarkDetailData[],
