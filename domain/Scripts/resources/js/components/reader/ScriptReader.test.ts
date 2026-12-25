@@ -94,6 +94,7 @@ async function editor(problems: { line: number; message: string }[] = [], opened
                 textBlocks: [],
                 sections: [],
                 settings: [],
+                pills: [],
                 factSections: [],
                 notices: [],
                 contextMenu: null,

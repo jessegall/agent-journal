@@ -24,6 +24,7 @@ final class EditorDetailData extends JournalData
      * @param  array<string, string>  $choices  the label of each choice by its value
      * @param  Option<string>  $placeholder
      * @param  Option<string>  $saveHref  where it is saved; none for the address of the text
+     * @param  Option<ReaderPillData>  $pill  the button with its actions
      */
     public function __construct(
         public readonly string $name,
@@ -33,6 +34,7 @@ final class EditorDetailData extends JournalData
         public readonly array $choices,
         public readonly Option $placeholder,
         public readonly Option $saveHref,
+        public readonly Option $pill,
     ) {}
 
     /**
@@ -58,6 +60,20 @@ final class EditorDetailData extends JournalData
             'label' => $label,
             'value' => $value,
             'type' => EditorDetailType::Fact,
+        ]);
+    }
+
+    /**
+     * Something with actions of its own, such as the chat of the text.
+     */
+    public static function fromReaderPillData(ReaderPillData $pill): self
+    {
+        return self::from([
+            'name' => $pill->title,
+            'label' => $pill->title,
+            'value' => $pill->value->getOrElse($pill->title),
+            'type' => EditorDetailType::Pill,
+            'pill' => $pill,
         ]);
     }
 

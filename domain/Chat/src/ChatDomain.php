@@ -143,6 +143,7 @@ use Domain\Chat\States\ChatRootState;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Chat\Support\ChatBelongings;
 use Domain\Chat\Support\ChatCopyLagRule;
+use Domain\Chat\Support\ChatOwnerGroupSource;
 use Domain\Chat\Support\ChatReachRule;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
@@ -259,6 +260,7 @@ use Override;
         SearchMark::class,
         StartedChatMark::class,
         ChatBelongings::class,
+        ChatOwnerGroupSource::class,
     ],
 )]
 final readonly class ChatDomain implements Domain, SharedPropsProvider

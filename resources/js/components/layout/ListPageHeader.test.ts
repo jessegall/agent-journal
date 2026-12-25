@@ -31,6 +31,7 @@ function header({
                 filterLabel: "Filter",
                 removeLabel: "Remove filter",
                 clearHref: "?",
+                owners: null,
             },
             filteringOnly: [],
             menuMark: "page",

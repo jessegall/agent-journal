@@ -12,7 +12,7 @@ use App\Http\Dialogs\FormDialog;
 use App\Http\Requests\DialogRequest;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Support\TaskChoices;
+use Domain\Tasks\Support\TaskChoiceReader;
 use Override;
 
 /**
@@ -20,7 +20,7 @@ use Override;
  */
 final readonly class GiveTaskDialog extends FormDialog
 {
-    public function __construct(private DialogRequest $request, private TaskChoices $choices) {}
+    public function __construct(private DialogRequest $request, private TaskChoiceReader $choices) {}
 
     /**
      * {@inheritDoc}

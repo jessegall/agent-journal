@@ -97,6 +97,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> holdingUploads()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> lastOpenedFirst(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> lastWrittenFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -411,24 +412,20 @@ final class Inbox extends RootModel implements
     }
 
     /**
-     * Where a message that arrives late stands: at the moment its writer wrote it, before what they sent since, but never
-     * above a message of someone else, which already stood there without it.
-     */
-    private function placeFor(Actor $writer, CarbonInterface $writtenAt): CarbonInterface
-    {
-        $newest = $this->messages()->writtenByOthersThan($writer)->writtenSince($writtenAt)->max('created_at');
-
-        return Option::fromValue($newest)
-            ->map(Carbon::parse(?))
-            ->getOrElse($writtenAt);
-    }
-
-    /**
      * Adds a file a member uploads, to be attached to a message.
      */
     public function addUpload(Actor $actor, CreateUploadData $data): Upload
     {
         return $this->createUpload($actor, $data);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
+    {
+        $query->visibleTo($viewer);
     }
 
     // ----------[ Relations ]----------
@@ -656,6 +653,19 @@ final class Inbox extends RootModel implements
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Where a message that arrives late stands: at the moment its writer wrote it, before what they sent since, but never
+     * above a message of someone else, which already stood there without it.
+     */
+    private function placeFor(Actor $writer, CarbonInterface $writtenAt): CarbonInterface
+    {
+        $newest = $this->messages()->writtenByOthersThan($writer)->writtenSince($writtenAt)->max('created_at');
+
+        return Option::fromValue($newest)
+            ->map(Carbon::parse(?))
+            ->getOrElse($writtenAt);
+    }
 
     /**
      * The actor's membership of the inbox; refused for an actor who is no member.
@@ -898,6 +908,21 @@ final class Inbox extends RootModel implements
     }
 
     /**
+     * Orders the inboxes by their newest message, the last written first; one without a message stands last.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function lastWrittenFirst(Builder $query): void
+    {
+        $newest = Relation::noConstraints($this->messages(...))->getQuery()
+            ->whereColumn('messages.inbox_id', 'inboxes.id')
+            ->selectRaw("coalesce(max(messages.created_at), '-infinity')");
+
+        $query->orderByDesc($newest)->orderByDesc('id');
+    }
+
+    /**
      * Orders the inboxes with the given ids first.
      *
      * @param  Builder<self>  $query
@@ -924,15 +949,6 @@ final class Inbox extends RootModel implements
         $query->addSelect(['selected_members' => $members])->withCasts([
             'selected_members' => DataCollection::asCast(InboxMemberRow::class),
         ]);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
-    {
-        $query->visibleTo($viewer);
     }
 
     /**

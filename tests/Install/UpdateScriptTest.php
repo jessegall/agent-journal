@@ -72,6 +72,14 @@ final class UpdateScriptTest extends EngineTestCase
 
     private const string ROLL_APP = 'compose up -d --wait --wait-timeout 600 --no-deps --no-recreate --scale app=2 app';
 
+    private const string DATABASE_BACK = 'The database is as it was before the update again.';
+
+    /**
+     * What each statement of the journal to Postgres itself is asked with.
+     */
+    private const string ASK_POSTGRES = 'compose exec -T -e PGOPTIONS=--client-min-messages=warning postgres'
+        .' psql -q -X -v ON_ERROR_STOP=1 -U journal -d postgres -c ';
+
     private const string OLD_APP = '1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b';
 
     private const string NEW_APP_UNHEALTHY = 'The new app did not become healthy.';
@@ -464,6 +472,55 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertNotContains(self::SAMPLE_COMPOSE_UP_D, array_slice($this->docker()->calls(), 3));
     }
 
+    public function test_a_failed_migration_gives_the_old_release_the_database_it_left(): void
+    {
+        $this->installation('migration-failed', 'database-restored');
+
+        $this->publishWebChange();
+
+        $run = $this->update();
+        $calls = $this->docker()->calls();
+
+        $migrated = array_search(self::SAMPLE_COMPOSE_RUN_RM, $calls, true);
+        $kept = array_search(self::ASK_POSTGRES.'ALTER DATABASE "journal" RENAME TO "journal_failed"', $calls, true);
+        $restored = array_search(self::ASK_POSTGRES.'ALTER DATABASE "journal_restored" RENAME TO "journal"', $calls, true);
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertStringContainsString(self::DATABASE_BACK, $run->errorOutput);
+        $this->assertGreaterThan($migrated, $kept);
+        $this->assertGreaterThan($kept, $restored);
+        $this->assertGreaterThan($restored, array_search(self::SAMPLE_COMPOSE_EXEC_UP, $calls, true));
+    }
+
+    public function test_a_database_that_cannot_be_put_back_says_where_its_dump_is(): void
+    {
+        $this->installation('migration-failed');
+
+        $this->publishWebChange();
+
+        $run = $this->update();
+
+        $this->assertSame(1, $run->exitCode);
+        $this->assertStringNotContainsString(self::DATABASE_BACK, $run->errorOutput);
+        $this->assertStringContainsString('Its backup is '.$this->folder().'/backups/', $run->errorOutput);
+    }
+
+    public function test_an_update_cut_off_while_the_database_migrates_puts_it_back_on_the_next_run(): void
+    {
+        $this->installation('database-restored');
+
+        $this->publishWebChange();
+
+        $this->docker()->cutAt(self::SAMPLE_COMPOSE_RUN_RM);
+
+        $this->update();
+
+        $next = $this->update();
+
+        $this->assertTrue($next->hasSucceeded(), $next->errorOutput);
+        $this->assertStringContainsString(self::DATABASE_BACK, $next->errorOutput);
+    }
+
     public function test_an_update_started_while_another_runs_returns_busy_and_does_nothing(): void
     {
         $this->installation();
@@ -558,13 +615,14 @@ final class UpdateScriptTest extends EngineTestCase
 
     public function test_a_journal_that_does_not_response_after_the_update_gets_its_old_release_back(): void
     {
-        $this->installation('update-unhealthy');
+        $this->installation('update-unhealthy', 'database-restored');
 
         $this->publishWebChange();
 
         $run = $this->update(['JOURNAL_UPDATE_WAIT' => '2']);
 
         $this->assertSame(1, $run->exitCode);
+        $this->assertStringNotContainsString(self::DATABASE_BACK, $run->errorOutput, 'Work it took since would be lost.');
         $this->assertStringContainsString(self::SAMPLE_DOES_NOT_RESPONSE, $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
         $this->assertFileExists($this->folder().'/services/web/old.txt');
@@ -598,7 +656,7 @@ final class UpdateScriptTest extends EngineTestCase
 
     public function test_a_new_app_that_does_not_become_healthy_leaves_the_old_app_and_release_running(): void
     {
-        $this->installation('app-unhealthy');
+        $this->installation('app-unhealthy', 'database-restored');
 
         $this->publishWebChange();
 
@@ -610,6 +668,7 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertFileExists($this->folder().'/services/web/old.txt');
         $this->assertContains(self::DROP_NEW_APP, $this->docker()->calls());
         $this->assertNotContains('stop '.self::OLD_APP, $this->docker()->calls());
+        $this->assertStringContainsString(self::DATABASE_BACK, $run->errorOutput);
     }
 
     public function test_a_new_app_that_fails_once_is_started_again_and_its_log_is_kept(): void

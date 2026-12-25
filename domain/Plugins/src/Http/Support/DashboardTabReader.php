@@ -32,7 +32,7 @@ final readonly class DashboardTabReader
             ->with('release')
             ->get()
             ->filter(static fn (ProjectPlugin $choice): bool => $choice->hasDashboard())
-            ->map(static fn (ProjectPlugin $choice): DashboardTabData => self::tabOf($choice, $openPluginId))
+            ->map(self::tabOf(?, $openPluginId))
             ->sortBy('label')
             ->values()
             ->all();

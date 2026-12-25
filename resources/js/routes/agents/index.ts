@@ -41,6 +41,46 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/agents/copies'
+*/
+export const copies = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: copies.url(options),
+    method: 'get',
+})
+
+copies.definition = {
+    methods: ["get","head"],
+    url: '/agents/copies',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/agents/copies'
+*/
+copies.url = (options?: RouteQueryOptions) => {
+    return copies.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/agents/copies'
+*/
+copies.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: copies.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/agents/copies'
+*/
+copies.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: copies.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/agents/{agent}'
 */
 export const show = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -158,6 +198,7 @@ store.head = (args: { agent: string | number } | [agent: string | number ] | str
 const agents = {
     store: Object.assign(store, store),
     index: Object.assign(index, index),
+    copies: Object.assign(copies, copies),
     show: Object.assign(show, show),
 }
 

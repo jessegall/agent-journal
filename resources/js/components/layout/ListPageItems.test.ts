@@ -3,11 +3,14 @@ import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
 import { h } from "vue";
-import type { ListPageItemData, ListResultsData, ListSectionData } from "@/generated/types/core";
+import { menuHosted } from "@shared/testing/pageActionHost";
+import type { ListGroupData, ListPageItemData, ListResultsData, ListSectionData } from "@/generated/types/core";
 import { listPageLayout } from "@shared/testing/listPage";
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
+    http: { onRequest: () => () => undefined },
+    router: { reload: vi.fn() },
     usePage: () => ({ props: { shell } }),
 }));
 
@@ -29,13 +32,47 @@ function row(key: string, section: string | null): ListPageItemData {
         isUnread: false,
         lineType: null,
         section,
+        ownerGroup: null,
+        sharedWith: null,
         contextMenu: null,
         actions: [],
     };
 }
 
 function section(key: string, total: number, isRest: boolean): ListSectionData {
-    return { key, label: key, total, isRest, isFolding: false, isFolded: false };
+    return { key, label: key, total, isRest, isFolding: false, isFolded: false, hiddenGroupCount: 0 };
+}
+
+/** A chat with records in the list, as the server gives it. */
+function group(key: string, total: number, given: Partial<ListGroupData> = {}): ListGroupData {
+    return {
+        key,
+        section: null,
+        label: `Chat ${key}`,
+        detail: "Wren",
+        icon: "speech",
+        mark: null,
+        total,
+        hiddenCount: 0,
+        isFolded: false,
+        isGone: false,
+        hasHead: true,
+        menu: { key: "list-group", subject: key, groups: [], forms: [] },
+        handOver: null,
+        ...given,
+    };
+}
+
+/** The results of a list whose rows stand under chats, each row named after its chat and its place in it. */
+function groupedResults(groups: ListGroupData[], sections: ListSectionData[] = []): ListResultsData {
+    const items = groups.flatMap(({ key, section, total, hiddenCount }) =>
+        Array.from({ length: total - hiddenCount }, (_, index) => ({
+            ...row(`${key}-${index + 1}`, section),
+            ownerGroup: key,
+        })),
+    );
+
+    return listPageLayout({ items, sections, groups }).results;
 }
 
 /** The results of a list whose sections fold, with the done rows folded from the start. */
@@ -74,7 +111,7 @@ function drawn(shown: ListResultsData): VueWrapper {
         },
     };
 
-    return mount(Scroller, { attachTo: document.body, props: { results: shown } });
+    return mount(menuHosted(Scroller), { attachTo: document.body, props: { results: shown } });
 }
 
 function linesOf(view: VueWrapper): string[] {
@@ -94,6 +131,34 @@ describe("ListPageItems", () => {
         const { results } = listPageLayout({ items: [row("first", null), row("second", null)] });
 
         expect(linesOf(drawn(results))).toEqual(["first", "second"]);
+    });
+
+    it("draws the head of each chat with its agent and count above its rows, and folds it", async () => {
+        const view = drawn(groupedResults([group("a", 1), group("b", 1, { isFolded: true })]));
+
+        expect(linesOf(view)).toEqual(["Chat aWren1", "a-1", "Chat bWren1"]);
+
+        await view.get("[data-owner-group='a'] [data-group-fold]").trigger("click");
+
+        expect(linesOf(view)).toEqual(["Chat aWren1", "Chat bWren1"]);
+    });
+
+    it("ends a chat that does not show all of its rows in a line that says how many are left", () => {
+        const view = drawn(groupedResults([group("a", 3, { hiddenCount: 2 })]));
+
+        expect(linesOf(view)).toEqual(["Chat aWren3", "a-1", "2 more"]);
+    });
+
+    it("draws the rows of the chosen chat right under the section, and what is shared with it under a head", () => {
+        const inOpen = { section: "open" };
+        const groups = [
+            group("a", 1, { ...inOpen, hasHead: false }),
+            group("b", 1, { ...inOpen, label: "Shared with Wren", detail: null }),
+        ];
+
+        const view = drawn(groupedResults(groups, [{ ...section("open", 2, false), isFolding: true }]));
+
+        expect(linesOf(view)).toEqual(["open2", "a-1", "Shared with Wren1", "b-1"]);
     });
 
     it("draws the heading of each section with its full count above its items", () => {

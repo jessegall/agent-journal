@@ -71,7 +71,10 @@ final class RecordCardValueData extends JournalData
      */
     public function ofProcess(string $processId, Option $progress): self
     {
-        return clone ($this, ['progress' => $progress, 'processId' => new Some($processId)]);
+        return clone ($this, [
+            'progress' => $progress,
+            'processId' => new Some($processId),
+        ]);
     }
 
     /**

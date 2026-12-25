@@ -69,9 +69,7 @@ final readonly class ContextSizeReader implements Contracts\ContextSizeReader
     {
         $provider = $this->providerOf($agent);
 
-        return $agent->findParent()->filter(
-            fn (Agent $parent): bool => $this->providerOf($parent)->equals($provider),
-        );
+        return $agent->findParent()->filter(fn (Agent $parent): bool => $this->providerOf($parent)->equals($provider));
     }
 
     /**

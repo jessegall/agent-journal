@@ -259,30 +259,11 @@ final class Profile extends RootModel implements
     }
 
     /**
-     * A new profile of the actor with this profile's values, named as its copy; the agents stay on this profile.
+     * The number the next profile gets.
      */
-    public function duplicate(Actor $actor): self
+    public static function upcomingNumber(): int
     {
-        $this->assertOffered();
-
-        $copyName = __('profiles.duplicate.name', ['name' => $this->name]);
-
-        $data = CreateProfileData::new(
-            mb_substr($copyName, 0, self::NAME_MAXIMUM),
-            $this->driver,
-            $this->model,
-            $this->brief,
-            $this->effort,
-            access: $this->access,
-            requirements: $this->asResource()->requirements,
-            excludedInstructions: $this->excluded_instructions,
-        );
-
-        $copy = self::create($actor, $data);
-
-        $copy->requestAddresses($actor, $data);
-
-        return $copy;
+        return SequenceNumber::upcomingOf(new self());
     }
 
     // ----------[ Mutations ]----------
@@ -556,11 +537,30 @@ final class Profile extends RootModel implements
     // ----------[ Getters ]----------
 
     /**
-     * The number the next profile gets.
+     * A new profile of the actor with this profile's values, named as its copy; the agents stay on this profile.
      */
-    public static function upcomingNumber(): int
+    public function duplicate(Actor $actor): self
     {
-        return SequenceNumber::upcomingOf(new self());
+        $this->assertOffered();
+
+        $copyName = __('profiles.duplicate.name', ['name' => $this->name]);
+
+        $data = CreateProfileData::new(
+            mb_substr($copyName, 0, self::NAME_MAXIMUM),
+            $this->driver,
+            $this->model,
+            $this->brief,
+            $this->effort,
+            access: $this->access,
+            requirements: $this->asResource()->requirements,
+            excludedInstructions: $this->excluded_instructions,
+        );
+
+        $copy = self::create($actor, $data);
+
+        $copy->requestAddresses($actor, $data);
+
+        return $copy;
     }
 
     /**

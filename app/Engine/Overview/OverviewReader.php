@@ -45,6 +45,7 @@ final readonly class OverviewReader
         foreach (ShorteningTurn::cases() as $turn) {
             foreach ($texts as $position => $text) {
                 $excess = self::bytesOf([...self::written($texts), ...$otherTexts]) - self::BYTES_LIMIT;
+
                 $texts[$position] = $text->shortenedBy($turn, $excess);
             }
         }
@@ -63,7 +64,11 @@ final readonly class OverviewReader
     {
         $text = OverviewText::of($section, $actor);
 
-        return $text->isEmpty() ? [] : [$text];
+        if ($text->isEmpty()) {
+            return [];
+        }
+
+        return [$text];
     }
 
     /**

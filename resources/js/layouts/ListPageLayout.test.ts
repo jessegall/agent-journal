@@ -17,6 +17,7 @@ vi.mock("@inertiajs/vue3", () => ({
     setLayoutProps: () => undefined,
     useProp: () => ({ value: { value: null } }),
     usePage: () => ({ props: { shell } }),
+    http: { onRequest: () => () => undefined },
     Link: { props: ["href", "only"], template: "<a :href='href' :data-only='(only ?? []).join()'><slot /></a>" },
     router: {
         get: (url: string, _data: unknown, options: { only?: string[] }) => {
@@ -46,6 +47,8 @@ const rows: ListPageItemData[] = [
         isUnread: false,
         lineType: null,
         section: null,
+        ownerGroup: null,
+        sharedWith: null,
         contextMenu: null,
         actions: [],
     },
@@ -60,6 +63,8 @@ const rows: ListPageItemData[] = [
         isUnread: false,
         lineType: null,
         section: null,
+        ownerGroup: null,
+        sharedWith: null,
         contextMenu: null,
         actions: [],
     },
@@ -344,6 +349,7 @@ describe("ListPageLayout", () => {
             fields: [],
             sections: [],
             settings: [],
+            pills: [],
             factSections: [],
             notices: [],
             textBlocks: [],

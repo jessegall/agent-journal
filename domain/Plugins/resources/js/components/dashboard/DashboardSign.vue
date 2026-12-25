@@ -21,7 +21,7 @@ const SIGNS: Record<Exclude<DashboardTone, "neutral">, { icon: IconName; color: 
 </script>
 
 <template>
-    <template v-if="tone !== null && tone !== 'neutral'">
+    <template v-if="tone && tone !== 'neutral'">
         <span
             role="img"
             class="flex flex-none"

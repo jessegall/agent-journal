@@ -10,6 +10,8 @@ SWITCH_KEY=$(switch_key_bytes "${JOURNAL_SWITCH_KEY:-F12}")
 EMPTY_READS_OF_LOST_TERMINAL=6
 PASTE_START=$(printf '\033[200~')
 PASTE_END=$(printf '\033[201~')
+ESCAPE_KEY=$(printf '\033')
+CANCEL_KEY=$(printf '\003')
 
 main() {
     local folder saved_mode driver_pid status
@@ -166,6 +168,7 @@ read_keys() {
             typed=$(find_typed_text "$text" "$is_pasting")
             is_pasting=$(paste_state "$text" "$is_pasting")
             keep_unsent_text "$folder"
+            mark_interruption "$folder" "$text"
             pass_to_driver "$folder" "$typed"
         elif [ "$(date +%s)" = "$empty_second" ]; then
             # A read without a key waits half a second; one of a terminal that is gone comes back at once.
@@ -222,6 +225,14 @@ keep_unsent_text() {
     date +%s > "$1/last-key"
 }
 
+# Marks that the user may have stopped the turn with Escape or Ctrl-C: a driver may hold its queue after that, so the next
+# line is typed: mark_interruption <folder> <typed text>
+mark_interruption() {
+    case "$2" in
+        "$ESCAPE_KEY" | *"$CANCEL_KEY"*) : > "$1/interrupted" ;;
+    esac
+}
+
 # Shows the settings when the hook left a request for them, as the switch key does.
 open_requested_settings() {
     [ -e "$1/open-settings" ] || return 0
@@ -243,9 +254,11 @@ press_requested_escape() {
     printf '\033' >&3
 }
 
-# Types the line the waiter left for the driver.
+# Types the line the waiter left for the driver, which starts a turn and so ends an interruption.
 type_waiting_line() {
+    [ -s "$1/wake-line" ] || return 0
     type_line "$1" "$1/wake-line"
+    [ -s "$1/wake-line" ] || rm -f "$1/interrupted"
 }
 
 # Types the line that sets the model or the effort. The driver may ask whether to switch, with yes chosen; on an empty

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -24,6 +23,6 @@ final class ChatWorkOptionData extends JournalData
     public function __construct(
         public readonly PageActionData $action,
         public readonly bool $isChosen,
-        public readonly Option $line = new None(),
+        public readonly Option $line,
     ) {}
 }

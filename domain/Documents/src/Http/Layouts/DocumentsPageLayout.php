@@ -67,4 +67,10 @@ abstract class DocumentsPageLayout extends ListPageLayout
     {
         return __('documents.landing.way_line');
     }
+
+    #[Override]
+    final protected function countWords(int $count): string
+    {
+        return trans_choice('documents.landing.count', $count);
+    }
 }

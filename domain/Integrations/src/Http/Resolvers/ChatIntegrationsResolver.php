@@ -114,6 +114,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
         }
 
         $chats = new TurnChats([$chatId]);
+
         $isOn = $service->map(static fn (DescribedService $found): bool => $found->allowsAllIn($chats))
             ->getOrElse($chosenId->select($account->id)->isDefined());
 

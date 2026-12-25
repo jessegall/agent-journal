@@ -52,6 +52,10 @@ return [
     'mark.read' => 'Read a note',
     'mark.read_group' => 'Read :count notes',
 
+    // ----------[ Landing ]----------
+
+    'landing.count' => '{1} :count note|[2,*] :count notes',
+
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.description' => 'Keeps a fact with a project, such as the address of its server, where the user and every agent of that project find it. Look with notes_index first: change the note that says it already. Never put a key or a password in it.',

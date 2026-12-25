@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains\Contracts;
 
+use App\Engine\Domains\GroupSliceTable;
+use App\Engine\Domains\RecordTally;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\ReloadSignalReader;
 use Illuminate\Database\Eloquent\Builder;
@@ -35,13 +37,30 @@ interface ListSource
     public function count(callable $filter): Option;
 
     /**
-     * How many records the filter leaves for each value of the column; none where the source cannot say.
+     * The column with the actor each record belongs to; none for records that belong to nobody in particular.
      *
-     * @param  string  $column
-     * @param  callable(Builder<covariant Model>): void  $filter
-     * @return array<string, int>
+     * @return Option<literal-string>
      */
-    public function countByValue(string $column, callable $filter): array;
+    public function ownerColumn(): Option;
+
+    /**
+     * How many records the filter leaves for each combination of values in the columns; none where the source cannot say.
+     *
+     * @param  list<literal-string>  $columns
+     * @param  callable(Builder<covariant Model>): void  $filter
+     * @return list<RecordTally>
+     */
+    public function tallies(array $columns, callable $filter): array;
+
+    /**
+     * The records the filter leaves in each of the slices, by the number of their group; an empty list
+     * for a group without any.
+     *
+     * @param  GroupSliceTable  $slices
+     * @param  callable(Builder<covariant Model>): void  $filter
+     * @return array<int, list<TRecord&Model>>
+     */
+    public function firstOfEach(GroupSliceTable $slices, callable $filter): array;
 
     /**
      * The event groups that change the records; none for records that name none.

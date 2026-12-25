@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import Icon from "@components/icon/Icon.vue";
+import FoldChevron from "@components/list/FoldChevron.vue";
 import GroupLabel from "@components/list/GroupLabel.vue";
-import { translate } from "@shared/translate";
+import WaitingCount from "@components/list/WaitingCount.vue";
 import type { PanelListSize } from "@shared/usePanelListView";
 
 /**
@@ -37,7 +37,6 @@ const HEIGHTS = { compact: "h-7", normal: "h-8", large: "h-9" };
 
 // ----------[ Computed ]----------
 
-// A button names itself, so a heading around it is up to the list.
 const isHeading = computed(() => props.variant !== "panel" && !props.isFolding);
 </script>
 
@@ -83,27 +82,10 @@ const isHeading = computed(() => props.variant !== "panel" && !props.isFolding);
             {{ count }}
         </span>
         <template v-if="!isOpen && waitingCount > 0">
-            <span
-                class="relative ml-auto flex items-center gap-1 text-small text-tone-warn tabular-nums"
-                :title="translate('core.frontend.layout.child_card_button.needs_you')"
-                data-list-group-waiting
-            >
-                <span
-                    class="grid size-3.5 place-items-center rounded-full bg-tone-warn text-[10px] leading-none font-bold text-bg"
-                    aria-hidden="true"
-                >
-                    !
-                </span>
-                {{ waitingCount }}
-            </span>
+            <WaitingCount class="relative ml-auto" :count="waitingCount" />
         </template>
         <template v-if="isFolding">
-            <span
-                class="relative ml-auto text-text-3 [[data-list-group-waiting]+&]:ml-1.5 transition-transform duration-(--duration-hover) motion-reduce:transition-none"
-                :class="{ 'rotate-90': isOpen }"
-            >
-                <Icon name="chevron" :size="12" />
-            </span>
+            <FoldChevron class="ml-auto [[data-list-group-waiting]+&]:ml-1.5" :is-open="isOpen" />
         </template>
     </component>
 </template>

@@ -139,6 +139,7 @@ use Domain\Core\Agents\States\SubagentState;
 use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentDriverSource;
+use Domain\Core\Agents\Support\AgentReceiverSource;
 use Domain\Core\Agents\Support\AgentRunWork;
 use Domain\Core\Agents\Support\AgentSubagents;
 use Domain\Core\Agents\Support\AgentUsers;
@@ -258,6 +259,7 @@ use Override;
         NativeAgentRunner::class,
         AgentUsers::class,
         AgentCommandGuard::class,
+        AgentReceiverSource::class,
     ],
 )]
 final readonly class AgentsDomain implements Domain

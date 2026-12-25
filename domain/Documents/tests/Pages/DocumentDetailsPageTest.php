@@ -28,7 +28,9 @@ final class DocumentDetailsPageTest extends EngineTestCase
             ->where('details.0.value', $document->abstract->get())
             ->where('details.1.name', 'status')
             ->where('details.1.value', DocumentStatus::Open->value)
-            ->has('details.1.choices', count(DocumentStatus::cases())));
+            ->has('details.1.choices', count(DocumentStatus::cases()))
+            ->where('details.2.pill.title', 'Shared')
+            ->where('details.2.pill.actions.0.dialog.recordId', "document:{$document->id}"));
 
         $this->from($href)->post($page->inertiaProps('text.saveHref'), ['status' => DocumentStatus::Settled->value]);
 

@@ -101,6 +101,7 @@ final readonly class OutsidePathReader
             ->values()->all();
 
         $briefFilters = MessageFilters::all()->only($briefIds);
+
         $newestFilters = MessageFilters::all()
             ->forActor($this->actors->actorOf($actorId))
             ->last(self::MESSAGES_READ);

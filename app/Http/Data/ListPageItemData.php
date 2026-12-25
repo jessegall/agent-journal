@@ -38,6 +38,8 @@ class ListPageItemData extends JournalData implements Contextual
      * @param  Option<string>  $href
      * @param  bool  $isUnread
      * @param  Option<string>  $section  the key of the section it stands in; none on a page that is one list
+     * @param  Option<string>  $ownerGroup  the key of the group it stands in; none on a page without groups
+     * @param  Option<string>  $sharedWith  the words on who finds it as well; none for one that is not shared
      */
     public function __construct(
         public readonly string $key,
@@ -53,6 +55,8 @@ class ListPageItemData extends JournalData implements Contextual
         public readonly bool $isUnread = false,
         public readonly Option $lineType = new None(),
         public readonly Option $section = new None(),
+        public readonly Option $ownerGroup = new None(),
+        public readonly Option $sharedWith = new None(),
     ) {}
 
     /**
@@ -127,6 +131,35 @@ class ListPageItemData extends JournalData implements Contextual
     public function inSection(BackedEnum $section): static
     {
         return clone ($this, ['section' => new Some((string) $section->value)]);
+    }
+
+    /**
+     * The item in one of the groups by owner of its page.
+     */
+    public function inOwnerGroup(ListGroupData $group): static
+    {
+        return clone ($this, [
+            'section' => $group->section,
+            'ownerGroup' => new Some($group->key),
+        ]);
+    }
+
+    /**
+     * The item with whose it is before its line.
+     */
+    public function namingOwner(string $name): static
+    {
+        $line = $this->line->map(static fn (string $line): string => "{$name} · {$line}")->getOrElse($name);
+
+        return $this->withLine($line);
+    }
+
+    /**
+     * The item with the words on who finds it as well.
+     */
+    public function withSharing(string $words): static
+    {
+        return clone ($this, ['sharedWith' => new Some($words)]);
     }
 
     /**

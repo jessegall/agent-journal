@@ -25,6 +25,7 @@ const READER = {
     fields: [{ label: "Size", value: "2 KB" }],
     sections: [],
     settings: [],
+    pills: [],
     factSections: [],
     notices: [],
     facts: [],

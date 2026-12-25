@@ -5,6 +5,7 @@ import { journalEcho } from "@shared/echo";
 import { resolvePage } from "@/framework/pages";
 import { ActionResponseMiddleware } from "@/framework/actionResponses";
 import { ChildPageMiddleware } from "@/framework/childPage";
+import { FailedPressMiddleware } from "@/framework/failedPresses";
 import { MissingReloadMiddleware } from "@/framework/missingPages";
 import { OpenCardMiddleware } from "@/framework/openCard";
 import { OpenDialogMiddleware } from "@/framework/openDialog";
@@ -60,6 +61,7 @@ useRouterMiddleware([
     new OpenCardMiddleware(),
     new MissingReloadMiddleware(),
     new MaintenanceWaitMiddleware(),
+    new FailedPressMiddleware(),
     versionReloader,
     pressedControlRegistry,
     ...developmentMiddleware,

@@ -13,14 +13,14 @@ use App\Http\Data\CreationOptionData;
 use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Enums\TaskPriority;
-use Domain\Tasks\Support\TaskChoices;
+use Domain\Tasks\Support\TaskChoiceReader;
 
 /**
  * Builds the form of a new task, for its pages and for the dialog that opens over any other page.
  */
 final readonly class NewTaskForm
 {
-    public function __construct(private TaskChoices $choices) {}
+    public function __construct(private TaskChoiceReader $choices) {}
 
     /**
      * The form with the holder and the project chosen; without them it is for the viewer and for no project.

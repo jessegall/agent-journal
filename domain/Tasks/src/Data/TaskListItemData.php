@@ -25,9 +25,7 @@ final class TaskListItemData extends ListPageItemData
             'title' => $task->title,
         ]);
 
-        $standing = implode(' · ', [$task->standing(), $task->holderName()]);
-
-        $item = self::of($task->id, $label, Icon::Todos, $href)->withLine($standing);
+        $item = self::of($task->id, $label, Icon::Todos, $href)->withLine($task->standing());
 
         return $item->withIconStatus($task->status->iconStatus(), $task->status->label());
     }
