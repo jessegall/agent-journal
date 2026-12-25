@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { beforeEach, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
+import { rememberAsked } from "@shared/askedActions";
 import type {
     ChatIntegrationData,
     ChatIntegrationsData,
@@ -23,7 +25,7 @@ const { default: ChatIntegrationsPanel } = await import("./ChatIntegrationsPanel
 
 beforeEach(() => vi.clearAllMocks());
 
-const actionOf = (label: string) => ({ label }) as never;
+const actionOf = (label: string) => ({ label, method: "post", href: `/actions/${label}` }) as never;
 
 function accountOf(values: Partial<ChatIntegrationData>): ChatIntegrationData {
     return {
@@ -82,6 +84,19 @@ it("saves another access with one press, and nothing for the one it has", async 
 
     await panel.find("[data-segment='All']").trigger("click");
     expect(choose).toHaveBeenCalledWith(expect.objectContaining({ label: "All" }));
+});
+
+it("shows the pressed access at once, until the journal answered", async () => {
+    const panel = draw({});
+    const chosen = () => panel.find("[data-access-control] [aria-checked='true']").text();
+
+    const { onFinish } = rememberAsked(panel.props("integrations")!.accounts[0].choices[2].action);
+    await nextTick();
+    expect(chosen()).toBe("All");
+
+    onFinish!({} as never);
+    await nextTick();
+    expect(chosen()).toBe("Chosen");
 });
 
 it("keeps a removed repository in its place with Undo", async () => {
