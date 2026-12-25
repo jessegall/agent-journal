@@ -23,8 +23,9 @@ final class RemoveFolderOfDeletedAccount implements BusMessage, ShouldQueue
      */
     public function handle(LoginFileWriter $logins): void
     {
-        $accountIds = Account::query()->pluck('id')->concat(Agent::query()->distinct()->pluck('account_id'));
+        $namedByAgents = Agent::query()->distinct()->pluck('account_id');
+        $kept = Account::query()->pluck('id')->concat($namedByAgents)->filter()->unique()->values()->all();
 
-        $logins->removeFoldersExcept($accountIds->filter()->unique()->values()->all());
+        $logins->removeFoldersExcept($kept);
     }
 }

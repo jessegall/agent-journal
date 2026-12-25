@@ -17,7 +17,7 @@ use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Entries\SubagentStateReader;
 use Domain\Chat\Http\Cards\SubagentsCard;
 use Domain\Chat\Http\Pages\ChatSubagentPage;
-use Domain\Chat\Support\SubagentFacts;
+use Domain\Chat\Support\SubagentFactWriter;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
@@ -65,7 +65,7 @@ final class ChatSubagentPageTest extends EngineTestCase
         $this->writeFile($runId, self::RUN_FOLDER.'/routes.php');
 
         $child = $this->newestSubagentIn($chatId);
-        $runsOn = SubagentFacts::ofModel($child);
+        $runsOn = SubagentFactWriter::ofModel($child);
 
         $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', ChildScreen::of(SubagentsCard::class)->key)

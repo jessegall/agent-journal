@@ -29,17 +29,17 @@ use App\Events\ActorLeft;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
-use Domain\Chat\Commands\CreateAgentChangeMark\CreateAgentChangeMarkCommand;
+use Domain\Chat\Commands\BoxMessages\BoxMessagesCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
-use Domain\Chat\Commands\CreateMessageBox\CreateMessageBoxCommand;
-use Domain\Chat\Commands\CreateSubagentMark\CreateSubagentMarkCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\DeleteChatPin\DeleteChatPinCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\LetSubagentsReadOutside\LetSubagentsReadOutsideCommand;
+use Domain\Chat\Commands\MarkAgentChange\MarkAgentChangeCommand;
+use Domain\Chat\Commands\MarkSubagentMessage\MarkSubagentMessageCommand;
 use Domain\Chat\Commands\MoveChatTab\MoveChatTabCommand;
 use Domain\Chat\Commands\NotifyWhenBehind\NotifyWhenBehindCommand;
 use Domain\Chat\Commands\OfferRecord\OfferRecordCommand;
@@ -179,10 +179,10 @@ use Override;
         AddFavoriteChatCommand::class,
         RemoveFavoriteChatCommand::class,
         StartChatCommand::class,
-        CreateMessageBoxCommand::class,
-        CreateSubagentMarkCommand::class,
+        BoxMessagesCommand::class,
+        MarkSubagentMessageCommand::class,
         CreateChatMarkCommand::class,
-        CreateAgentChangeMarkCommand::class,
+        MarkAgentChangeCommand::class,
         RemoveRecordMarksCommand::class,
         DeleteChatMarkCommand::class,
         UpdateChatMarkCommand::class,

@@ -62,11 +62,11 @@ final readonly class DoneSubagentReader
      */
     private function isReportRead(AgentAssignment $work): bool
     {
-        $messages = MessageFilters::inInbox($work->inbox_id);
+        $filters = MessageFilters::inInbox($work->inbox_id);
 
         return Option::fromValue($work->parent)
             ->filterNot(static fn (Agent $parent): bool => $parent->is_dismissed)
-            ->filter(fn (Agent $parent): bool => $this->inboxes->messageExists($messages->unreadBy($parent)))
+            ->filter(fn (Agent $parent): bool => $this->inboxes->messageExists($filters->unreadBy($parent)))
             ->isEmpty();
     }
 }

@@ -83,6 +83,13 @@ final class DescribedService extends RootModel implements ConnectedService
     ];
 
     /**
+     * In which chats each action is allowed is judged by the service itself.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['allowed_chats'];
+
+    /**
      * @return array<string, mixed>
      *
      * @column definition \Domain\Integrations\Data\IntegrationDefinitionData

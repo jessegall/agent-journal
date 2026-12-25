@@ -70,14 +70,15 @@ final readonly class RunSettings
      */
     public function toToml(): string
     {
-        $lines = '';
+        $lines = [];
 
         foreach ($this->values as $name => $value) {
             $written = json_encode($value, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-            $lines .= "{$name} = {$written}\n";
+
+            $lines[] = "{$name} = {$written}\n";
         }
 
-        return $lines;
+        return implode($lines);
     }
 
     /**

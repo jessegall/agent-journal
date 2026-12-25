@@ -13,7 +13,7 @@ use Domain\Automation\Data\CheckStateData;
 use Domain\Automation\Data\NextTimesData;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Mcp\AutomationToolAccess;
-use Domain\Automation\Mcp\AutomationToolFields;
+use Domain\Automation\Mcp\AutomationToolSchema;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -38,8 +38,8 @@ final class ReadAutomationTool extends JournalTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'automation' => AutomationToolFields::target($schema),
-            'chat' => AutomationToolFields::chat($schema),
+            'automation' => AutomationToolSchema::target($schema),
+            'chat' => AutomationToolSchema::chat($schema),
         ];
     }
 

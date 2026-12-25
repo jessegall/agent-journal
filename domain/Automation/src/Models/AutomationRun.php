@@ -93,7 +93,7 @@ final class AutomationRun extends RootModel
     /**
      * @var list<string>
      */
-    protected $hidden = ['source_place', 'destination_place'];
+    protected $hidden = ['source_place', 'destination_place', 'chain', 'event_subject', 'check_output'];
 
     /**
      * {@inheritDoc}

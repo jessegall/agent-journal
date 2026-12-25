@@ -52,6 +52,13 @@ final class ChatSettings extends RootModel
     ];
 
     /**
+     * Whether a chat that is behind gives a notice is internal to the chat.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['notifies_when_behind'];
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

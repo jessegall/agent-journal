@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
+use App\Drivers\Concerns\CleansUpCopy;
 use App\Engine\Drivers\CleanUp\Contracts\AgentCopy;
 use App\Engine\Drivers\CleanUp\Exceptions\CleanUpRefused;
 use App\Engine\Drivers\CleanUp\NoCopy;
@@ -12,11 +13,13 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use Mockery;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 /**
  * The clean-up every driver of the journal does after an agent, whatever place it works in.
  */
+#[Tests(CleansUpCopy::class)]
 final class DriverCleanUpTest extends EngineTestCase
 {
     private const string ACTOR_ID = '01JACTORAAAAAAAAAAAAAAAAAA';

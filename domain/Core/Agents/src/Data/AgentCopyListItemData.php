@@ -9,7 +9,7 @@ use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use Domain\Core\Agents\Http\Menus\SubagentMenu;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Support\AgentFacts;
+use Domain\Core\Agents\Support\AgentFactWriter;
 
 /**
  * An agent in the list of copies, with the room its copy takes and the menu that says what keeps it.
@@ -23,12 +23,12 @@ final class AgentCopyListItemData extends ListPageItemData
     {
         $facts = [
             HealthUnit::Bytes->write($agent->copy_bytes->getOrElse(0)),
-            AgentFacts::placeOf($agent->asResource()),
+            AgentFactWriter::placeOf($agent->asResource()),
             ...$agent->role,
         ];
 
         return self::of($agent->id, $agent->familyLabel(), Icon::Agents, route('agents.show', $agent->id))
-            ->withLine(implode(AgentFacts::SEPARATOR, $facts))
+            ->withLine(implode(AgentFactWriter::SEPARATOR, $facts))
             ->withContextMenu(SubagentMenu::reference($agent->id));
     }
 }

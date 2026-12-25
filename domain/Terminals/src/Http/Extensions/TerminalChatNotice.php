@@ -81,13 +81,17 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
             return self::questionOf($chat, $state);
         }
 
-        return new ChatNotice($state->failure
+        $progress = $state->needsUpdate
+            ? __('terminals.chat_notice.updating')
+            : __('terminals.chat_notice.restarting');
+
+        $text = $state->failure
             ->map(static fn (UpdateFailure $failure): string => __('terminals.chat_notice.update_failed', [
                 'reason' => $failure->label(),
             ]))
-            ->getOrElse($state->needsUpdate
-                ? __('terminals.chat_notice.updating')
-                : __('terminals.chat_notice.restarting')));
+            ->getOrElse($progress);
+
+        return new ChatNotice($text);
     }
 
     /**

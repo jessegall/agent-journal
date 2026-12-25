@@ -140,6 +140,13 @@ final class JournalLink extends RootModel
     ];
 
     /**
+     * How and when the link ended is internal to the domain.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['ending', 'ended_at'];
+
+    /**
      * {@inheritDoc}
      *
      * @column known_types list<string>

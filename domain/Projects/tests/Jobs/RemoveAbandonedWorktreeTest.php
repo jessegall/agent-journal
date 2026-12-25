@@ -23,8 +23,9 @@ final class RemoveAbandonedWorktreeTest extends EngineTestCase
     public function test_a_worktree_goes_when_it_holds_nothing_but_files_that_may_be_lost(): void
     {
         $worktree = $this->worktreeHolding("loose lingering.txt\n");
+        $checkout = $worktree->firstUnsharedCheckout()->get()->asResource();
 
-        $this->runJob(RemoveAbandonedWorktree::of($worktree->firstUnsharedCheckout()->get(), ['lingering.txt']));
+        $this->runJob(RemoveAbandonedWorktree::of($checkout, ['lingering.txt']));
 
         $this->assertSame(ProjectStorageStatus::Deleting, $worktree->fresh()->status);
         Bus::assertDispatchedTimes(DeleteProjectVolume::class);
@@ -35,7 +36,7 @@ final class RemoveAbandonedWorktreeTest extends EngineTestCase
     public function test_a_worktree_with_something_new_stays_unless_it_goes_by_force(string $state): void
     {
         $worktree = $this->worktreeHolding($state);
-        $checkout = $worktree->firstUnsharedCheckout()->get();
+        $checkout = $worktree->firstUnsharedCheckout()->get()->asResource();
 
         $this->runJob(RemoveAbandonedWorktree::of($checkout, ['lingering.txt']));
 

@@ -68,11 +68,24 @@ final class RecordShare extends RootModel
      */
     public static function between(Actor $actor, RecordReference $record, Audience $audience): self
     {
-        return self::query()
-            ->ofRecord($record)
-            ->havingAudience($audience)
-            ->option()
-            ->getOrCall(static fn (): self => self::create($actor, $record, $audience));
+        foreach (self::query()->ofRecord($record)->havingAudience($audience)->option() as $known) {
+            return $known;
+        }
+
+        $share = new self();
+
+        $share->setActor($actor);
+
+        $share->record_type = $record->type;
+        $share->record_id = $record->id;
+        $share->audience_type = $audience->type;
+        $share->audience_id = $audience->id;
+
+        $share->save();
+
+        $share->raise(new RecordShared($share->id, $record->toText(), $actor->actorId(), $audience));
+
+        return $share;
     }
 
     // ----------[ Mutations ]----------
@@ -124,29 +137,6 @@ final class RecordShare extends RootModel
     public function audience(): Audience
     {
         return $this->audience_type->audienceOf($this->audience_id);
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * A new share of the record.
-     */
-    private static function create(Actor $actor, RecordReference $record, Audience $audience): self
-    {
-        $share = new self();
-
-        $share->setActor($actor);
-
-        $share->record_type = $record->type;
-        $share->record_id = $record->id;
-        $share->audience_type = $audience->type;
-        $share->audience_id = $audience->id;
-
-        $share->save();
-
-        $share->raise(new RecordShared($share->id, $record->toText(), $actor->actorId(), $audience));
-
-        return $share;
     }
 
     // ----------[ Scopes ]----------

@@ -21,7 +21,7 @@ use Domain\Chat\Http\Requests\ChatSubagentRequest;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\AccountLabelReader;
 use Domain\Chat\Support\SubagentActivityReader;
-use Domain\Chat\Support\SubagentFacts;
+use Domain\Chat\Support\SubagentFactWriter;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -204,7 +204,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
         $accounts = $this->accounts->labelsOf(new Collection([$agent]));
         $account = Option::fromArraysValue($accounts, $agent->id);
 
-        return SubagentFacts::withPlace($agent, $this->drivers->markOf($agent->driver)->label, $account);
+        return SubagentFactWriter::withPlace($agent, $this->drivers->markOf($agent->driver)->label, $account);
     }
 
     /**

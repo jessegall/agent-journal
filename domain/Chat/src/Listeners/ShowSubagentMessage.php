@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
-use Domain\Chat\Commands\CreateSubagentMark\CreateSubagentMarkCommand;
+use Domain\Chat\Commands\MarkSubagentMessage\MarkSubagentMessageCommand;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\AgentUserChat;
@@ -39,7 +39,7 @@ final readonly class ShowSubagentMessage
             $this->current->actingAs(
                 $created->parentActorId,
                 fn (): mixed => $this->commands->dispatch(
-                    new CreateSubagentMarkCommand($chatId, $created->subagentMessageId),
+                    new MarkSubagentMessageCommand($chatId, $created->subagentMessageId),
                 ),
             );
         }

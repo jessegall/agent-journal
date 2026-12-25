@@ -59,7 +59,6 @@ use Override;
  * @property-read Project $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> completed()
- * @method static \App\Engine\Domains\ModelQuery<static> forOperation(string $operationId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
@@ -455,18 +454,6 @@ final class ProjectTransfer extends ChildModel
     protected function withDirection(Builder $query, TransferDirection $direction): void
     {
         $query->where('direction', $direction);
-    }
-
-    /**
-     * Limits the records to those of the operation.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $operationId
-     */
-    #[Scope]
-    protected function forOperation(Builder $query, string $operationId): void
-    {
-        $query->where('operation_id', $operationId);
     }
 
     /**

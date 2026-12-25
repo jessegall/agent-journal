@@ -65,9 +65,11 @@ final readonly class ReadingText
     public static function of(string $markdown, Closure $addressOf): self
     {
         $nodes = iterator_to_array(SafeMarkdown::documentOf($markdown, $addressOf)->children(), false);
-        $body = array_slice($nodes, self::hasTitle($nodes) ? 1 : 0);
+        $titleCount = self::hasTitle($nodes) ? 1 : 0;
+        $body = array_slice($nodes, $titleCount);
         $summary = self::summaryIn($body);
-        $text = array_slice($body, $summary->isDefined() ? 1 : 0);
+        $summaryCount = $summary->isDefined() ? 1 : 0;
+        $text = array_slice($body, $summaryCount);
 
         return new self(self::blocksOf($text), self::outlineOf($text), $summary);
     }
@@ -225,7 +227,7 @@ final readonly class ReadingText
     }
 
     /**
-     * The name of the language as people write it; the word itself for one the journal does not know, and blank for
+     * The usual name of the language; the word itself for one the journal does not know, and blank for
      * none.
      *
      * @param  Option<string>  $language

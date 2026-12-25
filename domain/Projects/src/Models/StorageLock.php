@@ -41,7 +41,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> heldNear(ProjectStorage $storage)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> onStorage(string $storageId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -176,18 +175,6 @@ final class StorageLock extends ChildModel
     protected function heldByOthersThan(Builder $query, string $actorId): void
     {
         $query->where('actor_id', '!=', $actorId);
-    }
-
-    /**
-     * Keeps the locks on the storage.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $storageId
-     */
-    #[Scope]
-    protected function onStorage(Builder $query, string $storageId): void
-    {
-        $query->where('storage_id', $storageId);
     }
 
     /**

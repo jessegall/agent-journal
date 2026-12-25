@@ -150,11 +150,12 @@ final class ChatMark extends RootModel implements Prunable
     ];
 
     /**
-     * The sealed content a mark's dialog opens never leaves the model.
+     * The sealed content a mark's dialog opens never leaves the model; a change of the agent and the message a mark was
+     * boxed from are for its own row alone.
      *
      * @var list<string>
      */
-    protected $hidden = ['snapshot'];
+    protected $hidden = ['snapshot', 'agent_change', 'boxed_from'];
 
     /**
      * {@inheritDoc}

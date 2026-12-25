@@ -57,6 +57,13 @@ final class PluginDashboard extends ChildModel
     private const int HELD_SECONDS = 900;
 
     /**
+     * The pages of the dashboard and how its making went are for its own page alone.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['start', 'pages', 'made_at', 'requested_at', 'started_at', 'failure', 'failed_at'];
+
+    /**
      * @return array<string, string>
      */
     #[Override]

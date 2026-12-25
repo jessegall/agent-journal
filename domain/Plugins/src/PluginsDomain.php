@@ -20,6 +20,8 @@ use Domain\Plugins\Commands\ApplyPluginRelease\ApplyPluginReleaseCommand;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\CancelPluginReview\CancelPluginReviewCommand;
+use Domain\Plugins\Commands\ChangeProjectPluginAccess\ChangeProjectPluginAccessCommand;
+use Domain\Plugins\Commands\ChangeProjectPluginSettings\ChangeProjectPluginSettingsCommand;
 use Domain\Plugins\Commands\EndPluginReview\EndPluginReviewCommand;
 use Domain\Plugins\Commands\ForgetProject\ForgetProjectCommand;
 use Domain\Plugins\Commands\GiveFindings\GiveFindingsCommand;
@@ -37,9 +39,7 @@ use Domain\Plugins\Commands\StartWholeRun\StartWholeRunCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Commands\UpdateProjectPlugin\UpdateProjectPluginCommand;
-use Domain\Plugins\Commands\UpdateProjectPluginAccess\UpdateProjectPluginAccessCommand;
 use Domain\Plugins\Commands\UpdateProjectPluginReview\UpdateProjectPluginReviewCommand;
-use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSettingsCommand;
 use Domain\Plugins\Events\PluginReleaseRevoked;
 use Domain\Plugins\Events\ProjectPluginSwitched;
 use Domain\Plugins\Events\ProjectPluginUpdated;
@@ -132,10 +132,10 @@ use Override;
         RetryPluginCheckCommand::class,
         UpdateProjectPluginCommand::class,
         ApplyPluginReleaseCommand::class,
-        UpdateProjectPluginAccessCommand::class,
+        ChangeProjectPluginAccessCommand::class,
         RestoreProjectPluginCommand::class,
         ScheduleAdvisoryCheckCommand::class,
-        UpdateProjectPluginSettingsCommand::class,
+        ChangeProjectPluginSettingsCommand::class,
         GiveFindingsCommand::class,
         UpdateProjectPluginReviewCommand::class,
         StartPluginReviewCommand::class,
