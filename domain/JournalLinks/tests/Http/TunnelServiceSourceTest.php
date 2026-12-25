@@ -62,8 +62,8 @@ final class TunnelServiceSourceTest extends EngineTestCase
         });
     }
 
-    #[TestWith([TunnelStatus::Starting, 'Tunnel · Starting', false])]
     #[TestWith([TunnelStatus::Refused, 'Tunnel · Needs you', true])]
+    #[TestWith([TunnelStatus::Starting, 'Tunnel · Starting', false])]
     #[TestWith([TunnelStatus::Stopped, "Tunnel · Couldn't start", false])]
     public function test_the_line_of_the_one_in_use_says_how_its_tunnel_is(
         TunnelStatus $state,
@@ -93,7 +93,7 @@ final class TunnelServiceSourceTest extends EngineTestCase
         $this->assertSame('tunler.example', $shown->server->get());
         $this->assertTrue($shown->keptUntil->isEmpty());
         $this->assertSame('Sign out', $shown->signOut->get()->label);
-        $this->assertSame('Ends at Tunler too', $shown->signOutNote);
+        $this->assertSame('Ends at Tunler too', $shown->signOutNote->get());
         $this->assertTrue($shown->signOutQuestion->isEmpty());
     }
 

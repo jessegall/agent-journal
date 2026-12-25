@@ -2,7 +2,6 @@
 import { computed } from "vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import type { AddressUseData } from "@generated/types/journallinks";
-
 import { dayName } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";

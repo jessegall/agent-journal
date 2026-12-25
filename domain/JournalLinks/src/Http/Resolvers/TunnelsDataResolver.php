@@ -15,10 +15,10 @@ use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Data\PublicAddressData;
 use Domain\JournalLinks\Data\TunnelsData;
 use Domain\JournalLinks\Data\TunnelServiceData;
-use Domain\JournalLinks\Dto\AddressedChats;
+use Domain\JournalLinks\Dto\AddressUsage;
 use Domain\JournalLinks\Enums\AddressStatus;
 use Domain\JournalLinks\Http\Support\AddressedChatReader;
-use Domain\JournalLinks\Http\Support\AddressQuestions;
+use Domain\JournalLinks\Http\Support\AddressQuestionReader;
 use Domain\JournalLinks\Http\Support\AddressUseReader;
 use Domain\JournalLinks\Http\Support\TunnelIntegrationReader;
 use Domain\JournalLinks\Http\Support\TunnelServiceReader;
@@ -41,7 +41,7 @@ final readonly class TunnelsDataResolver implements PageResolver
         private TunnelServiceReader $offers,
         private AddressUseReader $uses,
         private AddressedChatReader $chats,
-        private AddressQuestions $questions,
+        private AddressQuestionReader $questions,
     ) {}
 
     /**
@@ -52,21 +52,30 @@ final readonly class TunnelsDataResolver implements PageResolver
     {
         $tunnels = JournalTunnel::query()->get()->toBase()->keyBy('provider');
         $chosen = Option::fromValue($tunnels->firstWhere('is_chosen', true));
+
         $used = $chosen->filter(static fn (JournalTunnel $tunnel): bool => (
             $tunnel->isSignedIn() && $tunnel->is_service_on
         ));
 
-        $status = AddressStatus::of($used, $this->own);
+        $status = AddressStatus::of($this->own, $used);
         $chats = $this->chats->read();
-        $needsNone = $this->isOwnAddressUsed($used);
-        $services = $needsNone ? [] : $this->servicesOf($tunnels, $chosen, $chats);
 
-        return new TunnelsData(
-            $this->addressOf($used, $status, $chats, $needsNone || $services !== []),
-            $services,
-            $this->uses->usesOf($chats, $status),
-            $needsNone || $services !== [] ? [] : $this->offers(),
-        );
+        if ($this->isOwnAddressUsed($used)) {
+            return TunnelsData::from([
+                'address' => $this->ownAddress($status),
+                'uses' => $this->uses->usesOf($chats, $status),
+            ]);
+        }
+
+        $services = $this->servicesOf($tunnels, $chats, $chosen);
+        $noteKey = $services === [] ? 'none_on' : 'no_service';
+
+        return TunnelsData::from([
+            'address' => $this->addressOf($status, $chats, __("journal-links.tunnels.{$noteKey}"), $used),
+            'services' => $services,
+            'uses' => $this->uses->usesOf($chats, $status),
+            'offers' => $services === [] ? $this->offers() : [],
+        ]);
     }
 
     /**
@@ -76,46 +85,54 @@ final readonly class TunnelsDataResolver implements PageResolver
      */
     private function offers(): array
     {
-        return array_map(static function (Tunnel $service): PageActionData {
-            $label = __('journal-links.tunnels.turn_on_service', ['service' => $service->name()]);
-
-            return TunnelIntegrationReader::switching($service, true, $label);
-        }, $this->services->all());
+        return array_map(self::offerOf(...), $this->services->all());
     }
 
     /**
-     * The address, its state and what can be done about it.
+     * Turning the service on, under its name.
+     */
+    private static function offerOf(Tunnel $service): PageActionData
+    {
+        $label = __('journal-links.tunnels.turn_on_service', ['service' => $service->name()]);
+
+        return TunnelIntegrationReader::switching($service, true, $label);
+    }
+
+    /**
+     * The address of the journal itself, which needs no tunnel.
+     */
+    private function ownAddress(AddressStatus $status): PublicAddressData
+    {
+        return PublicAddressData::from([
+            'state' => $status->label(),
+            'tone' => $status->tone(),
+            'note' => __('journal-links.tunnels.this_server'),
+            'address' => $this->own->written(),
+            'isWorking' => true,
+        ]);
+    }
+
+    /**
+     * The address of the tunnel, its state and what can be done about it.
      *
-     * @param  Option<JournalTunnel>  $used
      * @param  AddressStatus  $status
-     * @param  AddressedChats  $chats
-     * @param  bool  $hasService  whether a service can give one, or none is needed
+     * @param  AddressUsage  $chats
+     * @param  string  $noteWithout  what stands there while no tunnel is used
+     * @param  Option<JournalTunnel>  $used
      * @return PublicAddressData
      */
     private function addressOf(
-        Option $used,
         AddressStatus $status,
-        AddressedChats $chats,
-        bool $hasService,
+        AddressUsage $chats,
+        string $noteWithout,
+        Option $used = new None(),
     ): PublicAddressData {
-        if ($this->isOwnAddressUsed($used)) {
-            return PublicAddressData::from([
-                'state' => $status->label(),
-                'tone' => $status->tone(),
-                'note' => __('journal-links.tunnels.this_server'),
-                'address' => $this->own->written(),
-                'isWorking' => true,
-                'needsSignIn' => false,
-            ]);
-        }
-
         $isWorking = $status->is(AddressStatus::On);
-        $noService = __('journal-links.tunnels.'.($hasService ? 'no_service' : 'none_on'));
 
         return PublicAddressData::from([
             'state' => $status->label(),
             'tone' => $status->tone(),
-            'note' => $used->map($this->noteOf(...))->getOrElse($noService),
+            'note' => $used->map($this->noteOf(...))->getOrElse($noteWithout),
             'since' => $used->flatMap(static fn (JournalTunnel $tunnel): Option => $tunnel->changed_at)
                 ->filter(static fn (): bool => $isWorking),
             'address' => $used->flatMap(static fn (JournalTunnel $tunnel): Option => $tunnel->address),
@@ -123,7 +140,7 @@ final readonly class TunnelsDataResolver implements PageResolver
             'needsSignIn' => $status->is(AddressStatus::NeedsUser),
             'close' => self::closingFrom($status),
             'closeQuestion' => $this->questions->turningOff($chats)->filter(static fn (): bool => $isWorking),
-            'open' => $used->flatMap(static fn (JournalTunnel $tunnel): Option => self::openingFrom($status, $tunnel)),
+            'open' => $used->flatMap(self::openingFrom($status, ?)),
         ]);
     }
 
@@ -133,7 +150,7 @@ final readonly class TunnelsDataResolver implements PageResolver
      * @param  Option<JournalTunnel>  $used
      * @return bool
      */
-    private function isOwnAddressUsed(Option $used): bool
+    private function isOwnAddressUsed(Option $used = new None()): bool
     {
         $isThroughTunnel = $used->filter(static fn (JournalTunnel $tunnel): bool => $tunnel->is_turned_on)->isDefined();
 
@@ -209,26 +226,41 @@ final readonly class TunnelsDataResolver implements PageResolver
     }
 
     /**
-     * The services in the order they are offered.
+     * The services that are on, in the order they are offered.
      *
      * @param  Collection<string, JournalTunnel>  $tunnels
+     * @param  AddressUsage  $chats
      * @param  Option<JournalTunnel>  $chosen
-     * @param  AddressedChats  $chats
      * @return list<TunnelServiceData>
      */
-    private function servicesOf(Collection $tunnels, Option $chosen, AddressedChats $chats): array
+    private function servicesOf(Collection $tunnels, AddressUsage $chats, Option $chosen = new None()): array
     {
-        return array_map(
-            fn (Tunnel $service): TunnelServiceData => $this->offers->read(
-                $service,
-                Option::fromValue($tunnels->get($service->key())),
-                $chosen,
-                $chats,
-            ),
-            array_values(array_filter(
-                $this->services->all(),
-                static fn (Tunnel $service): bool => $tunnels->get($service->key())->is_service_on ?? true,
-            )),
+        $shown = [];
+
+        foreach ($this->servicesOn($tunnels) as $service) {
+            $tunnel = Option::fromValue($tunnels->get($service->key()));
+
+            $shown[] = $this->offers->read($service, $chats, $tunnel, $chosen);
+        }
+
+        return $shown;
+    }
+
+    /**
+     * The services nobody turned off.
+     *
+     * @param  Collection<string, JournalTunnel>  $tunnels
+     * @return list<Tunnel>
+     */
+    private function servicesOn(Collection $tunnels): array
+    {
+        $off = $tunnels->where('is_service_on', false)->keys()->all();
+
+        $on = array_filter(
+            $this->services->all(),
+            static fn (Tunnel $service): bool => ! in_array($service->key(), $off, true),
         );
+
+        return array_values($on);
     }
 }

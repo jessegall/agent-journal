@@ -94,8 +94,8 @@ final class TunnelsPageTest extends EngineTestCase
     }
 
     #[TestWith([TunnelStatus::Starting, 'Starting', 'Cancel', ''])]
-    #[TestWith([TunnelStatus::Stopped, "Couldn't start", 'Turn off', 'Try again'])]
     #[TestWith([TunnelStatus::Refused, 'Needs you', 'Turn off', ''])]
+    #[TestWith([TunnelStatus::Stopped, "Couldn't start", 'Turn off', 'Try again'])]
     public function test_each_state_shows_what_can_be_done_about_it(
         TunnelStatus $status,
         string $state,

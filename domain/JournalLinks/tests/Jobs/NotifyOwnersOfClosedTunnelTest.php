@@ -9,7 +9,7 @@ use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
-use Domain\JournalLinks\Jobs\TellOwnersOfClosedTunnel;
+use Domain\JournalLinks\Jobs\NotifyOwnersOfClosedTunnel;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
@@ -17,8 +17,8 @@ use Domain\Notifications\Contracts\NotificationsApi;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(TellOwnersOfClosedTunnel::class)]
-final class TellOwnersOfClosedTunnelTest extends EngineTestCase
+#[Tests(NotifyOwnersOfClosedTunnel::class)]
+final class NotifyOwnersOfClosedTunnelTest extends EngineTestCase
 {
     use SeedsJournalLinks;
     use SeedsJournalTunnels;
@@ -51,6 +51,7 @@ final class TellOwnersOfClosedTunnelTest extends EngineTestCase
     public function test_a_closed_tunnel_is_told_after_ten_minutes_while_a_chat_is_shared(): void
     {
         $this->fakeSecrets();
+
         $this->hostLink($this->actingOwner());
 
         $tunnel = $this->chosenTunnel('tunler');
@@ -101,7 +102,7 @@ final class TellOwnersOfClosedTunnelTest extends EngineTestCase
         foreach (range(1, $minutes) as $minute) {
             $this->travel(1)->minutes();
 
-            dispatch_sync(new TellOwnersOfClosedTunnel());
+            dispatch_sync(new NotifyOwnersOfClosedTunnel());
         }
     }
 }

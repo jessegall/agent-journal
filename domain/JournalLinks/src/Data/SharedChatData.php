@@ -9,6 +9,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use App\Http\Enums\StateTone;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -32,6 +33,7 @@ final class SharedChatData extends JournalData
      * @param  Option<PageActionData>  $again  invites to it anew once it ended, for the one who invited before
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $name,
         public readonly string $journal,

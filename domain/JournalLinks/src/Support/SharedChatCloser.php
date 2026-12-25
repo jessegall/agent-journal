@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\JournalLinks\Support;
+
+use Domain\JournalLinks\Enums\JournalLinkRole;
+use Domain\JournalLinks\Enums\LinkEnding;
+use Domain\JournalLinks\Jobs\EraseLinkKey;
+use Domain\JournalLinks\Models\JournalInvite;
+use Domain\JournalLinks\Models\JournalLink;
+use Generator;
+
+/**
+ * Ends what only works at an address the journal left: the chats another journal joined here, and the open invites.
+ */
+final readonly class SharedChatCloser
+{
+    /**
+     * Ends them all, with the jobs that erase their keys. A chat somebody here joined goes on.
+     *
+     * @return Generator<int, EraseLinkKey>
+     */
+    public function closeAll(): Generator
+    {
+        foreach (JournalInvite::query()->open()->lockForUpdate()->get() as $invite) {
+            $invite->cancel();
+        }
+
+        foreach (JournalLink::query()->openAs(JournalLinkRole::Host)->lockForUpdate()->get() as $link) {
+            $references = $link->key_reference;
+
+            $link->end(LinkEnding::Moved);
+
+            foreach ($references as $reference) {
+                yield new EraseLinkKey($reference);
+            }
+        }
+    }
+}

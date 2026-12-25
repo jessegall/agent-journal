@@ -16,6 +16,8 @@ interface SignInEnder
     /**
      * Ends the sign-in at the service.
      *
+     * @param  SignIn  $signIn
+     *
      * @throws SignInRefused when the service is not reached
      */
     public function end(#[SensitiveParameter] SignIn $signIn): void;

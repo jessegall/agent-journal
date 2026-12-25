@@ -9,9 +9,9 @@ use App\Engine\Options\Option;
 use Domain\JournalLinks\Data\AddressedChatData;
 
 /**
- * The chats and invites that need the address of the journal, and the chats that go on without it.
+ * What uses the address of the journal: the chats and invites that need the address of the journal, and the chats that go on without it.
  */
-final class AddressedChats extends JournalDto
+final class AddressUsage extends JournalDto
 {
     /**
      * @param  list<AddressedChatData>  $hosted

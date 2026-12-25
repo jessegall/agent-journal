@@ -53,7 +53,7 @@ final class EndJournalLinkTest extends EngineTestCase
 
         $link = JournalLink::query()->sole();
         $members = [new MemberData('01MAHFKM28G9R3SVPBA2RK6HR3', 'Grace')];
-        $name = new JournalNameData('Journal of Grace');
+        $name = JournalNameData::from(['name' => 'Journal of Grace']);
         $response = AcceptResponseData::ofLink('01MAHFKM28G9R3SVPBA2RK6HR9', $name, $members, 'Website');
 
         $this->dispatch(new FinishJoiningCommand($link->id, $response));

@@ -8,10 +8,10 @@ use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\SwitchTunnelService\SwitchTunnelServiceCommand;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
-#[Tests(SwitchTunnelServiceCommand::class)]
+#[CommandTest(SwitchTunnelServiceCommand::class)]
 final class SwitchTunnelServiceTest extends EngineTestCase
 {
     use SeedsJournalTunnels;
@@ -21,6 +21,7 @@ final class SwitchTunnelServiceTest extends EngineTestCase
         parent::setUp();
 
         $this->actingOwner();
+
         $this->fakeSecrets();
     }
 

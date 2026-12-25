@@ -41,12 +41,12 @@ final class CreateJournalInviteTest extends EngineTestCase
         $this->assertRaised(JournalInviteCreated::class);
     }
 
+    #[TestWith(['https://8.8.8.8'])]
     #[TestWith(['http://localhost'])]
     #[TestWith(['https://localhost'])]
-    #[TestWith(['http://journal.example'])]
     #[TestWith(['https://192.168.1.20'])]
-    #[TestWith(['https://8.8.8.8'])]
     #[TestWith(['https://journal.local'])]
+    #[TestWith(['http://journal.example'])]
     #[TestWith(['https://journal.example:8443'])]
     #[TestWith(['https://ada:key@journal.example'])]
     public function test_a_journal_nobody_can_reach_makes_no_invite(string $address): void
@@ -59,9 +59,9 @@ final class CreateJournalInviteTest extends EngineTestCase
         $this->assertSame(0, JournalInvite::query()->count());
     }
 
-    #[TestWith([24, null])]
     #[TestWith([1, 0])]
     #[TestWith([48, 48])]
+    #[TestWith([24, null])]
     #[TestWith([168, 9000])]
     public function test_an_invite_works_as_long_as_the_setting_says_within_an_hour_and_a_week(
         int $hours,

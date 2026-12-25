@@ -30,9 +30,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One prepared change beside the list of integrations, where its owner allows it once or refuses it.
  */
 #[TypeScript]
-#[Route('/integrations/changes/{change}', 'integrations.changes.show')]
 #[PageRequest(IntegrationChangeRequest::class)]
 #[Policy(IntegrationChange::class, Authorize::Read)]
+#[Route('/integrations/changes/{change}', 'integrations.changes.show')]
 final class IntegrationChangePage extends IntegrationsPageLayout
 {
     use HasRecordReader;

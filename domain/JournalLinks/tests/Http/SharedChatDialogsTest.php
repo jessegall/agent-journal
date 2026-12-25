@@ -81,7 +81,7 @@ final class SharedChatDialogsTest extends EngineTestCase
             ->where('dialog.label', 'Website'));
 
         $this->assertDialog('/files', $foreign, fn (AssertableInertia $page) => $page
-            ->where('dialog.label', ''));
+            ->where('dialog.label', null));
     }
 
     public function test_an_owner_is_led_to_the_settings_of_the_tunnel(): void

@@ -38,6 +38,7 @@ final class RemoteMemberTest extends EngineTestCase
         $second = $this->remoteMember($this->hostLink($user), remoteId: '01MAHFKM28G9R3SVPBA2RK6HR3');
 
         $this->assertNotSame($first->actorId(), $second->actorId());
+
         $this->assertThrows(
             fn () => $this->remoteMember($link, remoteId: '01MAHFKM28G9R3SVPBA2RK6HR3'),
             UniqueConstraintViolationException::class,
