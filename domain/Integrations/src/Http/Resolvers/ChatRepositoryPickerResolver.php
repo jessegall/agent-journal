@@ -131,7 +131,7 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
             ->forAccounts(array_map(static fn (IntegrationAccount $account): string => $account->id, $accounts))
             ->oldest('id')
             ->pluck('repository')
-            ->map(mb_strtolower(...))
+            ->map(static fn (string $repository): string => mb_strtolower($repository))
             ->unique()
             ->values()
             ->all();
