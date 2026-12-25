@@ -57,7 +57,7 @@ final readonly class ChatDraftsResolver implements PageResolver, PlacedResolver
                 CreateAutomationDraftCommand::class,
                 ReaderActionAddress::STAYING,
             ),
-            'examples' => array_slice($this->start->examples(), 0, self::SHOWN_EXAMPLES),
+            'examples' => $this->start->firstExamples(self::SHOWN_EXAMPLES),
             'examplesHref' => route('automations.new'),
         ]);
     }

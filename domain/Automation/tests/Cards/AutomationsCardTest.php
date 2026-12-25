@@ -391,7 +391,7 @@ final class AutomationsCardTest extends EngineTestCase
      */
     private function draftsIn(string $home): array
     {
-        return $this->cardIn($home)['drafts'];
+        return $this->reloadedCard($home)['drafts'];
     }
 
     /**
@@ -436,7 +436,7 @@ final class AutomationsCardTest extends EngineTestCase
      */
     private function reachCardIn(string $home): array
     {
-        return $this->cardIn($home)['automations'];
+        return $this->reloadedCard($home)['automations'];
     }
 
     /**
@@ -444,7 +444,7 @@ final class AutomationsCardTest extends EngineTestCase
      *
      * @return array<string, mixed>
      */
-    private function cardIn(string $home): array
+    private function reloadedCard(string $home): array
     {
         $url = route('chats.show', $home);
         $name = AutomationsCard::contentName();

@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
+use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\AutomationExampleData;
 use Domain\Automation\Data\AutomationStartData;
 use Domain\Automation\Data\ExampleTabData;
@@ -39,28 +40,44 @@ final readonly class AutomationStartReader
         return AutomationStartData::from([
             'places' => $this->homes->startPlaces($this->current->actor()),
             'tabs' => ExampleTabData::listed(),
-            'examples' => $this->examples(),
+            'examples' => $this->cardsOf($this->catalogue->all()),
             'createHref' => ReaderActionAddress::withoutRecord(CreateAutomationDraftCommand::class),
             'askHref' => route('automation_wishes.store'),
         ]);
     }
 
     /**
-     * Each example as a card.
+     * The cards of the first examples.
      *
+     * @param  int  $count
      * @return list<AutomationExampleData>
      */
-    public function examples(): array
+    public function firstExamples(int $count): array
     {
-        return array_map($this->cardOf(...), $this->catalogue->all());
+        return $this->cardsOf(array_slice($this->catalogue->all(), 0, $count));
+    }
+
+    /**
+     * Each example as a card. The actions and icons are read once for all of them.
+     *
+     * @param  list<AutomationExample>  $examples
+     * @return list<AutomationExampleData>
+     */
+    private function cardsOf(array $examples): array
+    {
+        return array_map(self::cardOf(?, $this->actions->descriptions(), $this->triggers->icons()), $examples);
     }
 
     /**
      * The card of the example.
+     *
+     * @param  AutomationExample  $example
+     * @param  array<string, ActionDescriptionData>  $actions  what each action says of itself, by its key
+     * @param  array<string, Icon>  $icons  the icon of each event, by its key
      */
-    private function cardOf(AutomationExample $example): AutomationExampleData
+    private static function cardOf(AutomationExample $example, array $actions, array $icons): AutomationExampleData
     {
-        $action = $this->actions->actionOf($example->actionKey)->describe();
+        $action = $actions[$example->actionKey];
 
         return AutomationExampleData::builder()
             ->key($example->key)
@@ -69,7 +86,7 @@ final readonly class AutomationStartReader
             ->tabs($example->tabs)
             ->name($example->text('name'))
             ->line($example->text('line'))
-            ->whenIcon($this->whenIconOf($example))
+            ->whenIcon(self::whenIconOf($example, $icons))
             ->when($example->text('when'))
             ->actionIcon($action->icon)
             ->action($action->label)
@@ -79,11 +96,14 @@ final readonly class AutomationStartReader
 
     /**
      * The icon of what it waits for: that of its event, or of the type of trigger.
+     *
+     * @param  AutomationExample  $example
+     * @param  array<string, Icon>  $icons  the icon of each event, by its key
      */
-    private function whenIconOf(AutomationExample $example): Icon
+    private static function whenIconOf(AutomationExample $example, array $icons): Icon
     {
         return Option::fromValue($example->trigger['key'] ?? null)
-            ->flatMap(fn (string $key): Option => Option::fromArraysValue($this->triggers->icons(), $key))
+            ->flatMap(Option::fromArraysValue($icons, ?))
             ->getOrElse($example->triggerType()->icon());
     }
 }
