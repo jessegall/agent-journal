@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Resolvers;
 
+use App\Engine\Actors\CurrentActor;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Projects\Data\RemoteBranchesData;
 use Domain\Projects\Http\Requests\RemoteBranchesRequest;
+use Domain\Projects\Support\RemoteSettingsReader;
 use Domain\Projects\Support\TransferApplier;
 use Override;
 
@@ -20,7 +22,12 @@ final readonly class RemoteBranchesResolver implements PageResolver
 {
     public const string REMOTE = 'remote';
 
-    public function __construct(private RemoteBranchesRequest $request, private TransferApplier $applier) {}
+    public function __construct(
+        private RemoteBranchesRequest $request,
+        private TransferApplier $applier,
+        private RemoteSettingsReader $remotes,
+        private CurrentActor $current,
+    ) {}
 
     /**
      * The branches of the remote, its default branch first, or why they could not be read.
@@ -29,7 +36,9 @@ final readonly class RemoteBranchesResolver implements PageResolver
     public function resolve(): RemoteBranchesData
     {
         $remote = $this->request->remote();
-        $branches = $this->applier->branchesOf($remote);
+        $readerId = $this->current->actor()->actorId();
+        $address = $this->remotes->addressToClone($remote, $readerId);
+        $branches = $this->applier->branchesOf($address, $readerId);
         $failure = Option::when($branches->isEmpty(), __('projects.pages.setups.new.branches_failure'));
 
         return RemoteBranchesData::from([

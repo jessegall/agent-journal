@@ -40,10 +40,14 @@ final readonly class GitAccountReader
 
     /**
      * Whether the journal relays Git of the caller to the server of the repository: GitHub, and a server the chats of
-     * its turn may know of.
+     * its turn may know of. For a user it relays the one repository they read alone.
      */
     public function serves(ContainerCaller $caller, RepositoryAddress $address): bool
     {
+        foreach ($caller->ownRepository as $own) {
+            return $own->equals($address);
+        }
+
         $chats = $this->turns->chatsOfCaller($caller);
 
         return $address->isAtGithub() || in_array($address->host, $this->servers->serversIn($chats), true);
@@ -54,6 +58,10 @@ final readonly class GitAccountReader
      */
     public function accountsFor(ContainerCaller $caller, RepositoryAddress $address): GitAccountChoice
     {
+        foreach ($caller->ownRepository as $own) {
+            return new GitAccountChoice($this->ownAccountsFor($caller->actorId, $own, $address));
+        }
+
         $chats = $this->turns->chatsOfCaller($caller);
 
         if ($chats->offeringIds === []) {
@@ -65,6 +73,26 @@ final readonly class GitAccountReader
         }
 
         return $this->choiceAmong($this->accountsInOrder($address), $chats, $address);
+    }
+
+    /**
+     * The accounts of the user themselves for the one repository they read; none for any other repository.
+     *
+     * @param  string  $userId
+     * @param  RepositoryAddress  $own
+     * @param  RepositoryAddress  $address
+     * @return list<IntegrationAccount>
+     */
+    private function ownAccountsFor(string $userId, RepositoryAddress $own, RepositoryAddress $address): array
+    {
+        if (! $own->equals($address)) {
+            return [];
+        }
+
+        return $this->accountsInOrder($address)
+            ->filter(static fn (IntegrationAccount $account): bool => $account->actor_id === $userId)
+            ->values()
+            ->all();
     }
 
     /**

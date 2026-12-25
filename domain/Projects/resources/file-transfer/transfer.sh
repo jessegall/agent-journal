@@ -64,8 +64,8 @@ pack_files() {
     rm -f "$existing"
 }
 
-# A public repository over HTTPS only, with no prompt and no stored login, on BRANCH when given, else on its default
-# branch; the commit when the remote has it. WITHOUT_PUSH=yes makes a plain push from the clone go nowhere.
+# A repository over HTTPS, with no prompt and no stored login, on BRANCH when given, else on its default branch; the
+# commit when the remote has it. WITHOUT_PUSH=yes makes a plain push from the clone go nowhere.
 clone_remote() {
     cd "$TARGET"
     if [ -z "${REMOTE:-}" ]; then
@@ -76,7 +76,7 @@ clone_remote() {
     if [ -n "${BRANCH:-}" ]; then
         set -- "$@" --branch "$BRANCH"
     fi
-    git_over https clone "$@" -- "$REMOTE" . || exit 1
+    git_over "$(remote_protocols)" clone "$@" -- "$REMOTE" . || exit 1
     if [ "${WITHOUT_PUSH:-}" = yes ]; then
         git_over https remote set-url --push origin "$NO_PUSH_ADDRESS"
     fi
@@ -85,16 +85,26 @@ clone_remote() {
     fi
 }
 
-# The branch names of a public repository over HTTPS, one a line, its default branch first.
+# The branch names of a repository over HTTPS, one a line, its default branch first.
 list_branches() {
     local symbolic heads default
-    symbolic=$(git_over https ls-remote --symref -- "$REMOTE" HEAD) || exit 1
-    heads=$(git_over https ls-remote --heads -- "$REMOTE") || exit 1
+    symbolic=$(git_over "$(remote_protocols)" ls-remote --symref -- "$REMOTE" HEAD) || exit 1
+    heads=$(git_over "$(remote_protocols)" ls-remote --heads -- "$REMOTE") || exit 1
     default=$(printf '%s\n' "$symbolic" | sed -n 's|^ref: refs/heads/\(.*\)[[:space:]]HEAD$|\1|p')
     if [ -n "$default" ]; then
         printf '%s\n' "$default"
     fi
     printf '%s\n' "$heads" | sed -n 's|^[^[:space:]]*[[:space:]]refs/heads/||p' | grep -vxF -e "$default" || :
+}
+
+# How Git may reach REMOTE: over HTTPS. The settings in GIT_CONFIG_* lead it to the journal over its own network, which
+# signs in itself; without those no address goes over plain HTTP.
+remote_protocols() {
+    case "${GIT_CONFIG_COUNT:-0} $REMOTE" in
+        '0 '*) echo https ;;
+        *' https://'*) echo https:http ;;
+        *) echo https ;;
+    esac
 }
 
 # The machine's commits beside the journal's own branches, and the current branch moved to them when nothing is lost.

@@ -228,6 +228,8 @@ final class ProcessScriptTest extends EngineTestCase
 
         $this->assertStringContainsString('git/server/git.example.com:3000/', $written[0]);
         $this->assertStringContainsString('insteadOf = https://git.example.com:3000/', $written[0]);
+        $this->assertStringContainsString('insteadOf = git@git.example.com:', $written[0]);
+        $this->assertStringContainsString('insteadOf = ssh://git@git.example.com/', $written[0]);
         $this->assertStringNotContainsString('git.example.com', $written[1]);
         $this->assertStringContainsString('insteadOf = https://gitlab.com/', $written[1]);
         $this->assertStringNotContainsString('insteadOf', $written[2]);

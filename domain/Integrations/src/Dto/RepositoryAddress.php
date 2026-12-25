@@ -179,6 +179,14 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
     }
 
     /**
+     * The address of the repository on the web.
+     */
+    public function webAddress(): string
+    {
+        return "https://{$this->host}/{$this->fullName()}";
+    }
+
+    /**
      * The address in a text without https: one that begins with a server, or else the path of one at GitHub.
      *
      * @param  string  $text

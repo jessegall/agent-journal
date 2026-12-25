@@ -71,7 +71,7 @@ class RelayGitRequest extends GitRequest
     public function remote(): string
     {
         $address = $this->address();
-        $remote = "https://{$address->host}/{$address->fullName()}";
+        $remote = $address->webAddress();
 
         if ($address->isAtGithub() || str_ends_with($this->repositoryPath(), self::ENDING)) {
             return $remote.self::ENDING;

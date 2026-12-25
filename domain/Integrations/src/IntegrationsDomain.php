@@ -127,7 +127,7 @@ use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Services\GithubVersionControl;
 use Domain\Integrations\Services\GitServerVersionControl;
 use Domain\Integrations\Support\ConnectedServerSource;
-use Domain\Integrations\Support\GithubRemoteSettings;
+use Domain\Integrations\Support\GitRemoteSettings;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\RunningCloneWork;
 use Domain\Integrations\Support\ServiceFileValidator;
@@ -238,7 +238,7 @@ use Override;
         RunningCloneWork::class,
         GithubSetupOption::class,
         GithubRepositoriesMenu::class,
-        GithubRemoteSettings::class,
+        GitRemoteSettings::class,
         ServiceFileValidator::class,
         RecloneMenuExtension::class,
         PublishProjectMenuExtension::class,

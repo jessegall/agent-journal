@@ -48,6 +48,7 @@ final class PrepareProjectRepository extends PrepareProjectVolume
             ! $project->isLinked(),
             $project->remote,
             branch: $project->branch,
+            readerId: $operation->starter_actor_id,
         );
 
         if (! $isCloned) {
