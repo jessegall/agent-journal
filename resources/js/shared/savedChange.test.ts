@@ -60,7 +60,11 @@ describe("changes that are saved at once", () => {
 
         createChangeQueue()(change);
 
-        expect(posts[0]).toMatchObject({ href: "/names", data: { name: "one" }, visit: { async: true, only: ["name"] } });
+        expect(posts[0]).toMatchObject({
+            href: "/names",
+            data: { name: "one" },
+            visit: { async: true, only: ["name"] },
+        });
         expect(status.value).toBe("saving");
 
         posts[0]!.visit.onSuccess({ flash: {} });

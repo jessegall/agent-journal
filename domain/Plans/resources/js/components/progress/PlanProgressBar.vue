@@ -19,9 +19,8 @@ const reached = computed(() => props.progress.done + props.progress.testing);
 const donePercent = computed(() => percent(props.progress.done));
 const testingPercent = computed(() => percent(reached.value) - donePercent.value);
 
-const spoken = computed(() => props.progress.testing
-    ? [props.progress.doneLine, props.progress.testingLine].join(", ")
-    : props.progress.doneLine,
+const spoken = computed(() =>
+    props.progress.testing ? [props.progress.doneLine, props.progress.testingLine].join(", ") : props.progress.doneLine,
 );
 
 // ----------[ Methods ]----------

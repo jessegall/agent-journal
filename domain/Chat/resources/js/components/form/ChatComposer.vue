@@ -181,7 +181,11 @@ defineExpose({
             :idle-action="idleAction"
             :rows="1"
             key-line-class="mx-1 mt-1 mb-2"
-            :grid-class="isExpanded ? 'grid-cols-[auto_minmax(0,1fr)_auto] gap-x-1.5 gap-y-2' : 'grid-cols-[auto_minmax(0,1fr)_auto] gap-x-1.5'"
+            :grid-class="
+                isExpanded
+                    ? 'grid-cols-[auto_minmax(0,1fr)_auto] gap-x-1.5 gap-y-2'
+                    : 'grid-cols-[auto_minmax(0,1fr)_auto] gap-x-1.5'
+            "
             :controls="[
                 { part: 'attachments', class: isExpanded ? 'col-start-1 row-start-2' : 'col-start-1' },
                 { part: 'field', class: isExpanded ? 'col-span-3 col-start-1 row-start-1 p-0.5' : 'col-start-2 p-0.5' },

@@ -24,7 +24,15 @@ const CARDS = [
 
 function headerOf(path: string, given: Partial<PendingVisit> = {}): unknown {
     const url = new URL(path, "http://localhost:3000");
-    const visit = { url, method: "get", only: [], except: [], reset: [], headers: {}, ...given } as unknown as PendingVisit;
+    const visit = {
+        url,
+        method: "get",
+        only: [],
+        except: [],
+        reset: [],
+        headers: {},
+        ...given,
+    } as unknown as PendingVisit;
 
     askBefore({ detail: { visit } });
 

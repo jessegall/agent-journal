@@ -32,7 +32,12 @@ function stepsOf(starts: AgentStartsData | null): string[] {
 
 it("plays a start that ended early to its end, stays, fades, and only then gives the chat back", async () => {
     const given = shallowRef<AgentStartsData | null>(startsWith("done", "running", "waiting"));
-    const show = scope.run(() => useStartShow(() => given.value, () => "chat"))!;
+    const show = scope.run(() =>
+        useStartShow(
+            () => given.value,
+            () => "chat",
+        ),
+    )!;
 
     expect(show.isShowing.value).toBe(true);
 
@@ -59,7 +64,12 @@ it("plays a start that ended early to its end, stays, fades, and only then gives
 
 it("leaves a failed start to the chat, which shows what can be done about it", async () => {
     const given = shallowRef<AgentStartsData | null>(startsWith("done", "running"));
-    const show = scope.run(() => useStartShow(() => given.value, () => "chat"))!;
+    const show = scope.run(() =>
+        useStartShow(
+            () => given.value,
+            () => "chat",
+        ),
+    )!;
 
     given.value = startsWith("done", "failed");
     await nextTick();
@@ -69,7 +79,12 @@ it("leaves a failed start to the chat, which shows what can be done about it", a
 
 it("stands alone from the first frame and gives the chat back while it fades", async () => {
     const given = shallowRef<AgentStartsData | null>(startsWith("done", "done"));
-    const show = scope.run(() => useStartShow(() => given.value, () => "chat"))!;
+    const show = scope.run(() =>
+        useStartShow(
+            () => given.value,
+            () => "chat",
+        ),
+    )!;
 
     expect(show.isAlone.value).toBe(true);
 
@@ -85,7 +100,12 @@ it("stands alone from the first frame and gives the chat back while it fades", a
 it("plays once per chat, and again for another chat", async () => {
     const given = shallowRef<AgentStartsData | null>(startsWith("done", "done"));
     const chatKey = shallowRef("first");
-    const show = scope.run(() => useStartShow(() => given.value, () => chatKey.value))!;
+    const show = scope.run(() =>
+        useStartShow(
+            () => given.value,
+            () => chatKey.value,
+        ),
+    )!;
 
     given.value = null;
     await nextTick();

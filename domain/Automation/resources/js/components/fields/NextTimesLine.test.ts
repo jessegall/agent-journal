@@ -34,5 +34,9 @@ it("says what comes next once the first day of a repeat is over", () => {
 it("says what comes next for a time that comes once", () => {
     const once = { ...everyMonday, repeat: { ...everyMonday.repeat, type: "once" } } as TimeTriggerData;
 
-    expect(mount(NextTimesLine, { props: { trigger: once } }).get("[data-next-times]").text()).toMatch(/^Next/);
+    expect(
+        mount(NextTimesLine, { props: { trigger: once } })
+            .get("[data-next-times]")
+            .text(),
+    ).toMatch(/^Next/);
 });

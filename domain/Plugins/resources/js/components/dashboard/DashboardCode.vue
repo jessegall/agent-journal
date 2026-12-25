@@ -39,11 +39,7 @@ const isCopied = computed(() => outcome.value === "copied");
                 :icon="isCopied ? 'tick' : 'copy'"
                 size="sm"
                 tooltip
-                :label="
-                    translate(
-                        isCopied ? 'core.frontend.display.copyable_text.copied' : 'core.frontend.words.copy',
-                    )
-                "
+                :label="translate(isCopied ? 'core.frontend.display.copyable_text.copied' : 'core.frontend.words.copy')"
                 @click="copy(block.text)"
             />
         </header>

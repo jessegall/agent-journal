@@ -32,7 +32,11 @@ function growOf(phase: PhaseViewData): string {
                     :progress="phase.progress"
                 />
                 <span class="truncate text-small text-text-3">{{ phase.title }}</span>
-                <PlanProgressLine class="text-small text-text-3" :line="phase.progressLine" :progress="phase.progress" />
+                <PlanProgressLine
+                    class="text-small text-text-3"
+                    :line="phase.progressLine"
+                    :progress="phase.progress"
+                />
             </div>
         </template>
     </div>

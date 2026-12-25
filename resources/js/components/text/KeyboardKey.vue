@@ -25,11 +25,7 @@ const STYLES = {
 </script>
 
 <template>
-    <kbd
-        :aria-hidden="decorative || undefined"
-        class="font-sans text-small"
-        :class="STYLES[variant]"
-    >
+    <kbd :aria-hidden="decorative || undefined" class="font-sans text-small" :class="STYLES[variant]">
         <slot />
     </kbd>
 </template>
