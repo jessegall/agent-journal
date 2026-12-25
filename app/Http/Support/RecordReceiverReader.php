@@ -22,30 +22,47 @@ final readonly class RecordReceiverReader
      */
     public function all(): array
     {
+        $receivers = $this->inChats($this->offered());
+
+        usort(
+            $receivers,
+            static fn (RecordReceiver $a, RecordReceiver $b): int => $a->chat->isEmpty() <=> $b->chat->isEmpty(),
+        );
+
+        return $receivers;
+    }
+
+    /**
+     * The agents the enabled domains offer.
+     *
+     * @return list<RecordReceiver>
+     */
+    private function offered(): array
+    {
         $receivers = [];
 
         foreach ($this->journal->extensions()->implementing(RecordReceiverSource::class)->make() as $source) {
             array_push($receivers, ...$source->receivers());
         }
 
+        return $receivers;
+    }
+
+    /**
+     * The agents, each with the chat it works in when it has one.
+     *
+     * @param  list<RecordReceiver>  $receivers
+     * @return list<RecordReceiver>
+     */
+    private function inChats(array $receivers): array
+    {
         $groups = $this->ownerGroups->groupsOf(array_column($receivers, 'actorId'));
-        $known = [];
+        $named = [];
 
         foreach ($receivers as $receiver) {
-            $group = $groups[$receiver->actorId];
-
-            foreach ($group->chatName() as $chatName) {
-                $receiver = $receiver->inChat($chatName);
-            }
-
-            $known[] = $receiver;
+            $named[] = $groups[$receiver->actorId]->chatName()->map($receiver->inChat(...))->getOrElse($receiver);
         }
 
-        usort(
-            $known,
-            static fn (RecordReceiver $a, RecordReceiver $b): int => $a->chat->isEmpty() <=> $b->chat->isEmpty(),
-        );
-
-        return $known;
+        return $named;
     }
 }

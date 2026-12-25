@@ -1084,6 +1084,7 @@ abstract class ListPageLayout extends PageObject implements Screen
         $unfiltered = [ListPageAddress::PAGE, ListPageAddress::CHAT, ...$this->filterGroupNames()];
         $clearHref = $this->address->linkWith(array_fill_keys($unfiltered, null));
         $noneHere = $this->noneHereNotice(array_values($choices));
+        $owners = $this->ownerFilter()->map($this->ownerFilterData(...));
 
         return ListFiltersData::ofChoices(
             $listHref,
@@ -1092,7 +1093,7 @@ abstract class ListPageLayout extends PageObject implements Screen
             $noneHere,
             $clearHref,
             $groups,
-            $this->ownerFilter()->map($this->ownerFilterData(...)),
+            $owners,
         );
     }
 

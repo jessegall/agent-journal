@@ -20,8 +20,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The records of one chat, or of another owner, on a list page: its name, who works there, its mark, how many records it
  * holds, how many of them it does not show yet, and its menu.
  */
-#[TypeScript]
 #[Buildable]
+#[TypeScript]
 final class ListGroupData extends JournalData
 {
     use ListGroupDataBuilder;

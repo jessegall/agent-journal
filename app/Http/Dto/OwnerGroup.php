@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Enums\OwnerGroupRank;
@@ -43,6 +44,34 @@ final readonly class OwnerGroup implements InstanceComparator
         public Option $mark = new None(),
         public Option $agent = new None(),
     ) {}
+
+    /**
+     * What stands under a chat with an agent in it.
+     *
+     * @param  string  $key
+     * @param  string  $label
+     * @param  string  $detail  who works there, beside its name
+     * @param  OwnerGroupAgent  $agent
+     * @param  list<PageActionData>  $actions  where the chat and its agent open
+     * @return self
+     */
+    public static function ofChat(
+        string $key,
+        string $label,
+        string $detail,
+        OwnerGroupAgent $agent,
+        array $actions,
+    ): self {
+        return new self(
+            key: $key,
+            label: $label,
+            rank: OwnerGroupRank::Chat,
+            icon: Icon::Speech,
+            actions: $actions,
+            detail: new Some($detail),
+            agent: new Some($agent),
+        );
+    }
 
     /**
      * What others shared with the agent, each record naming where it comes from.
@@ -123,6 +152,25 @@ final readonly class OwnerGroup implements InstanceComparator
     public function isNamedOnRecords(string $actorId): bool
     {
         return $this->agent->filter(static fn (OwnerGroupAgent $agent): bool => $agent->actorId === $actorId)->isEmpty();
+    }
+
+    /**
+     * The group with the mark of the driver of its agent.
+     */
+    public function withMark(DriverMarkData $mark): self
+    {
+        return clone ($this, ['mark' => new Some($mark)]);
+    }
+
+    /**
+     * The group as what a deleted agent left.
+     */
+    public function leftBehind(): self
+    {
+        return clone ($this, [
+            'isGone' => true,
+            'icon' => Icon::Agents,
+        ]);
     }
 
     /**

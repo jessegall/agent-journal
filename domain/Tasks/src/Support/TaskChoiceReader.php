@@ -36,12 +36,12 @@ final readonly class TaskChoiceReader
     public function holders(): array
     {
         $options = [
-            self::optionOf($this->viewerId(), __('tasks.holder.me')),
-            self::optionOf(TaskReceivers::ANYONE, __('tasks.holder.anyone')),
+            CreationOptionData::of($this->viewerId(), __('tasks.holder.me')),
+            CreationOptionData::of(TaskReceivers::ANYONE, __('tasks.holder.anyone')),
         ];
 
         foreach ($this->receivers->all() as $agent) {
-            $options[] = self::optionOf($agent->actorId, implode(' · ', [$agent->name, ...$agent->chat]));
+            $options[] = CreationOptionData::of($agent->actorId, implode(' · ', [$agent->name, ...$agent->chat]));
         }
 
         return $options;
@@ -54,10 +54,10 @@ final readonly class TaskChoiceReader
      */
     public function projects(): array
     {
-        $options = [self::optionOf(ProjectRecords::NO_PROJECT, __('tasks.project.none'))];
+        $options = [CreationOptionData::of(ProjectRecords::NO_PROJECT, __('tasks.project.none'))];
 
         foreach ($this->projects->findMany(ProjectFilters::all()->limit(self::PROJECT_MAXIMUM)) as $project) {
-            $options[] = self::optionOf($project->id, $project->name);
+            $options[] = CreationOptionData::of($project->id, $project->name);
         }
 
         return $options;
@@ -69,16 +69,5 @@ final readonly class TaskChoiceReader
     public function viewerId(): string
     {
         return $this->current->actor()->actorId();
-    }
-
-    /**
-     * An option with its value and name.
-     */
-    private static function optionOf(string $value, string $label): CreationOptionData
-    {
-        return CreationOptionData::from([
-            'value' => $value,
-            'label' => $label,
-        ]);
     }
 }

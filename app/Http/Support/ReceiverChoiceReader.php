@@ -64,18 +64,34 @@ final readonly class ReceiverChoiceReader
         $projects = array_map(self::audienceChoice(?, $names), $offered);
 
         $agents = array_map(self::agentChoice(...), $this->agentsBeside($ownerId));
-        $known = array_column([...$projects, ...$agents], 'value');
-
-        foreach ($shared as $audience) {
-            if (! in_array($audience->toText(), $known, true)) {
-                $agents[] = self::audienceChoice($audience, $names);
-            }
-        }
+        $others = self::othersAmong($shared, [...$projects, ...$agents], $names);
 
         return self::groupsWithChoices([
             [__('core.receivers.whole_project'), self::marked($projects, $shared)],
-            [__('core.receivers.agents'), self::marked($agents, $shared)],
+            [__('core.receivers.agents'), self::marked([...$agents, ...$others], $shared)],
         ]);
+    }
+
+    /**
+     * Those it is shared with that are not among the choices, such as a subagent, each as a choice.
+     *
+     * @param  list<Audience>  $shared
+     * @param  list<ReceiverChoiceData>  $choices
+     * @param  array<string, string>  $names  by the id of the project or the actor
+     * @return list<ReceiverChoiceData>
+     */
+    private static function othersAmong(array $shared, array $choices, array $names): array
+    {
+        $offered = array_column($choices, 'value');
+        $others = [];
+
+        foreach ($shared as $audience) {
+            if (! in_array($audience->toText(), $offered, true)) {
+                $others[] = self::audienceChoice($audience, $names);
+            }
+        }
+
+        return $others;
     }
 
     /**

@@ -8,12 +8,10 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Dto\OwnerGroup;
 use App\Http\Dto\OwnerGroupAgent;
-use App\Http\Enums\OwnerGroupRank;
 use App\Http\Pages\Contracts\OwnerGroupSource;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -54,14 +52,26 @@ final readonly class ChatOwnerGroupSource implements OwnerGroupSource
 
         $chats = $this->chatsOf(array_values(array_unique($mainActorIds)));
         $groupByChat = $this->groupsOfChats($chats, array_column($mainAgents, null, 'actorId'), $gone);
+
+        return self::groupOfEach($mainActorIds, $chats, $groupByChat);
+    }
+
+    /**
+     * The group of each actor: that of the chat of its main agent, or the one of all without a chat.
+     *
+     * @param  array<string, string>  $mainActorIds  the main agent above each actor, by the id of the actor
+     * @param  array<string, InboxContract>  $chats  the chat of each main agent, by the id of its actor
+     * @param  array<string, OwnerGroup>  $groupByChat  by the id of the chat
+     * @return array<string, OwnerGroup>
+     */
+    private static function groupOfEach(array $mainActorIds, array $chats, array $groupByChat): array
+    {
         $groups = [];
 
         foreach ($mainActorIds as $actorId => $mainActorId) {
-            $groups[$actorId] = OwnerGroup::withoutChat();
-
-            foreach (Option::fromArraysValue($chats, $mainActorId) as $chat) {
-                $groups[$actorId] = $groupByChat[$chat->id];
-            }
+            $groups[$actorId] = Option::fromArraysValue($chats, $mainActorId)
+                ->map(static fn (InboxContract $chat): OwnerGroup => $groupByChat[$chat->id])
+                ->getOrElse(OwnerGroup::withoutChat());
         }
 
         return $groups;
@@ -219,20 +229,15 @@ final readonly class ChatOwnerGroupSource implements OwnerGroupSource
      */
     private function groupOfAgent(InboxContract $chat, AgentContract $agent, int $moreCount): OwnerGroup
     {
-        return new OwnerGroup(
-            key: $chat->id,
-            label: $chat->label,
-            rank: OwnerGroupRank::Chat,
-            icon: Icon::Speech,
-            detail: new Some(self::agentWords($agent, $moreCount)),
-            mark: new Some($this->drivers->markOf($agent->driver)),
-            agent: new Some(new OwnerGroupAgent($agent->actorId, $agent->name)),
-            actions: [
-                self::openChat($chat),
-                PageActionData::visit(__('chat.owner_groups.open_agent'), route('agents.show', $agent->id))
-                    ->withIcon(Icon::Agents),
-            ],
-        );
+        $openAgent = PageActionData::visit(__('chat.owner_groups.open_agent'), route('agents.show', $agent->id));
+
+        return OwnerGroup::ofChat(
+            $chat->id,
+            $chat->label,
+            self::agentWords($agent, $moreCount),
+            new OwnerGroupAgent($agent->actorId, $agent->name),
+            [self::openChat($chat), $openAgent->withIcon(Icon::Agents)],
+        )->withMark($this->drivers->markOf($agent->driver));
     }
 
     /**
@@ -260,16 +265,10 @@ final readonly class ChatOwnerGroupSource implements OwnerGroupSource
      */
     private static function groupOfGone(InboxContract $chat, string $actorId, array $names): OwnerGroup
     {
-        return new OwnerGroup(
-            key: $chat->id,
-            label: $chat->label,
-            rank: OwnerGroupRank::Chat,
-            icon: Icon::Agents,
-            detail: new Some(__('chat.owner_groups.deleted', ['name' => $names[$actorId]])),
-            agent: new Some(new OwnerGroupAgent($actorId, $names[$actorId])),
-            isGone: true,
-            actions: [self::openChat($chat)],
-        );
+        $words = __('chat.owner_groups.deleted', ['name' => $names[$actorId]]);
+        $agent = new OwnerGroupAgent($actorId, $names[$actorId]);
+
+        return OwnerGroup::ofChat($chat->id, $chat->label, $words, $agent, [self::openChat($chat)])->leftBehind();
     }
 
     /**

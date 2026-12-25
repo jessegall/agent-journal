@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Engine\Domains\Concerns\SortsByValue;
 use App\Engine\Domains\RecordTally;
 use App\Http\Data\ListItemGroupData;
 use App\Http\Data\ListSectionData;
@@ -16,6 +17,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class StatusSectionReader
 {
+    use SortsByValue;
+
     /**
      * The column that holds the status of a record.
      */
@@ -33,23 +36,13 @@ final readonly class StatusSectionReader
      */
     public function sort(Builder $query): void
     {
-        $before = $query->getQuery()->clone();
-        $statuses = $this->type::cases();
-        $places = [];
+        $positions = [];
 
-        foreach ($statuses as $status) {
-            array_push($places, $status->value, $status->group()->position);
+        foreach ($this->type::cases() as $status) {
+            $positions[$status->value] = $status->group()->position;
         }
 
-        $whens = str_repeat(' when ? then ?::int', count($statuses));
-
-        $query->reorder()->orderByRaw("case status{$whens} end", $places);
-
-        $sorted = $query->getQuery();
-
-        $sorted->orders = [...$sorted->orders ?? [], ...$before->orders ?? []];
-
-        $sorted->addBinding($before->getRawBindings()['order'], 'order');
+        self::sortByValue($query, self::COLUMN, $positions);
     }
 
     /**

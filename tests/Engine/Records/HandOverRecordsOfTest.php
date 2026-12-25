@@ -21,8 +21,8 @@ final class HandOverRecordsOfTest extends EngineTestCase
     {
         [$owner, $other, $receiver] = [$this->agentActor(), $this->agentActor(), $this->agentActor()];
 
-        foreach ([$owner, $owner, $other] as $maker) {
-            $this->asActor($maker, fn () => $this->document());
+        foreach ([$owner, $owner, $other] as $agent) {
+            $this->asActor($agent, fn () => $this->document());
         }
 
         $this->dispatch(new HandOverRecordsOfCommand('document', $owner->actorId(), $receiver->actorId()));

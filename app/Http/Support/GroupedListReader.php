@@ -94,7 +94,7 @@ final readonly class GroupedListReader
         Option $sections = new None(),
         Option $chosen = new None(),
     ): GroupedListResult {
-        $columns = $sections->isDefined() ? [StatusSectionReader::COLUMN, $ownerColumn] : [$ownerColumn];
+        $columns = self::columnsOf($ownerColumn, $sections);
         $tallies = $source->tallies($columns, $filter);
         $total = array_sum(array_column($tallies, 'total'));
 
@@ -103,18 +103,33 @@ final readonly class GroupedListReader
         $shown = $this->shownOf($all, $total);
         $sizes = $this->sizesOf($shown, $total);
 
-        $first = $source->firstOfEach(new GroupSliceTable($columns, self::slicesOf($shown, $sizes)), $filter);
-        $records = array_map(static fn (int $group): array => $first[$group], array_keys($shown));
-        $startsFolded = $total > self::SHORT_LIST && $sections->isEmpty();
+        $slices = new GroupSliceTable($columns, self::slicesOf($shown, $sizes));
+        $records = array_values($source->firstOfEach($slices, $filter));
 
         return new GroupedListResult(
             $total,
             self::sectionsOf($tallies, $all, $shown, $sections),
-            $this->groupDataOf($shown, $sizes, $records, $startsFolded, $chosen),
+            $this->groupDataOf($shown, $sizes, $records, $total > self::SHORT_LIST && $sections->isEmpty(), $chosen),
             $records,
             $this->ownerNamesOf($shown, $records, $ownerColumn, $owners),
             $this->sharingsOf($records),
         );
+    }
+
+    /**
+     * The columns the records are counted by: whose they are, and before that the status that gives their section.
+     *
+     * @param  literal-string  $ownerColumn
+     * @param  Option<StatusSectionReader>  $sections
+     * @return non-empty-list<literal-string>
+     */
+    private static function columnsOf(string $ownerColumn, Option $sections = new None()): array
+    {
+        if ($sections->isEmpty()) {
+            return [$ownerColumn];
+        }
+
+        return [StatusSectionReader::COLUMN, $ownerColumn];
     }
 
     /**
@@ -152,6 +167,7 @@ final readonly class GroupedListReader
 
         foreach ($tallies as $tally) {
             $status = (string) $tally->values[0];
+
             $section = $sections->map(static fn (StatusSectionReader $all): string => $all->keyOf($status));
             $group = $owners[OwnerGroupReader::ownerOf($tally)];
             $key = $section->getOrElse(self::WHOLE_LIST);
@@ -163,6 +179,7 @@ final readonly class GroupedListReader
         }
 
         $groups = [];
+
         $order = $sections
             ->map(static fn (StatusSectionReader $all): array => $all->keys())
             ->getOrElse([self::WHOLE_LIST]);
@@ -394,10 +411,12 @@ final readonly class GroupedListReader
      */
     private static function countIn(string $key, array $groups): int
     {
-        return count(array_filter(
+        $inSection = array_filter(
             $groups,
             static fn (OwnerGroupTally $group): bool => self::sectionKeyOf($group) === $key,
-        ));
+        );
+
+        return count($inSection);
     }
 
     /**

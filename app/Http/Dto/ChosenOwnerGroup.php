@@ -50,23 +50,43 @@ final readonly class ChosenOwnerGroup
      */
     public function filter(Builder $query, string $ownerColumn): void
     {
-        $column = $query->qualifyColumn($ownerColumn);
-        $ownerIds = array_values(array_diff($this->ownerIds, [OwnerGroupReader::NOBODY]));
-        $hasUnowned = count($ownerIds) < count($this->ownerIds);
-        $type = $query->getModel()->getMorphClass();
-
-        $query->where(function (Builder $found) use ($query, $column, $ownerIds, $hasUnowned, $type): void {
-            $found->whereIn($column, $ownerIds);
-
-            if ($hasUnowned) {
-                $found->orWhereNull($column);
-            }
-
-            if ($this->audiences !== []) {
-                $shared = RecordShare::query()->recordIdsWithAny($type, $this->audiences);
-
-                $found->orWhereIn($query->qualifyColumn('id'), $shared);
-            }
+        $query->where(function (Builder $found) use ($query, $ownerColumn): void {
+            $this->keepOwned($found, $query->qualifyColumn($ownerColumn));
+            $this->keepShared($found, $query);
         });
+    }
+
+    /**
+     * Keeps the records of its owners.
+     *
+     * @param  Builder<*>  $found
+     * @param  string  $column
+     */
+    private function keepOwned(Builder $found, string $column): void
+    {
+        $ownerIds = array_values(array_diff($this->ownerIds, [OwnerGroupReader::NOBODY]));
+
+        $found->whereIn($column, $ownerIds);
+
+        if (count($ownerIds) < count($this->ownerIds)) {
+            $found->orWhereNull($column);
+        }
+    }
+
+    /**
+     * Keeps the records of the query that are shared with its agent as well.
+     *
+     * @param  Builder<*>  $found
+     * @param  Builder<*>  $query
+     */
+    private function keepShared(Builder $found, Builder $query): void
+    {
+        if ($this->audiences === []) {
+            return;
+        }
+
+        $shared = RecordShare::query()->recordIdsWithAny($query->getModel()->getMorphClass(), $this->audiences);
+
+        $found->orWhereIn($query->qualifyColumn('id'), $shared);
     }
 }

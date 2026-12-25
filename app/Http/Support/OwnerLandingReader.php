@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Engine\Domains\Contracts\ListSource;
+use App\Engine\Domains\RecordTally;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\ListPageItemData;
@@ -43,19 +44,10 @@ final readonly class OwnerLandingReader
         string $ownerColumn,
         Closure $filter,
     ): string {
-        $groupTotal = 0;
-        $sharedTotal = 0;
-
-        foreach ($source->tallies([$ownerColumn], $filter) as $tally) {
-            if ($chosen->groupOf(OwnerGroupReader::ownerOf($tally)) === $chosen->group) {
-                $groupTotal += $tally->total;
-
-                continue;
-            }
-
-            $sharedTotal += $tally->total;
-        }
-
+        $tallies = $source->tallies([$ownerColumn], $filter);
+        $total = array_sum(array_column($tallies, 'total'));
+        $groupTotal = self::totalInGroup($chosen, $tallies);
+        $sharedTotal = $total - $groupTotal;
         $words = [self::countIn($chosen->group, $groupTotal)];
 
         if ($sharedTotal > 0) {
@@ -63,6 +55,25 @@ final readonly class OwnerLandingReader
         }
 
         return implode(' · ', $words);
+    }
+
+    /**
+     * How many of the counted records stand in the chosen group itself.
+     *
+     * @param  ChosenOwnerGroup  $chosen
+     * @param  list<RecordTally>  $tallies
+     * @return int
+     */
+    private static function totalInGroup(ChosenOwnerGroup $chosen, array $tallies): int
+    {
+        $inGroup = array_filter(
+            $tallies,
+            static fn (RecordTally $tally): bool => $chosen
+                ->groupOf(OwnerGroupReader::ownerOf($tally))
+                ->equals($chosen->group),
+        );
+
+        return array_sum(array_column($inGroup, 'total'));
     }
 
     /**
@@ -99,6 +110,28 @@ final readonly class OwnerLandingReader
         Closure $filter,
         Closure $itemsOf,
     ): ReaderSectionData {
+        $records = self::lastChangedOf($source, $filter);
+        $items = $itemsOf($records);
+        $chatNames = $this->chatNamesOf($records, $ownerColumn);
+        $lines = array_map(self::lineOf(...), $items, $chatNames);
+
+        return ReaderSectionData::from([
+            'title' => __('core.list.owner_landing.last_changed'),
+            'lines' => $lines,
+        ]);
+    }
+
+    /**
+     * The records changed last.
+     *
+     * @template TRecord of object
+     *
+     * @param  ListSource<TRecord>  $source
+     * @param  Closure(Builder<covariant Model>): void  $filter
+     * @return list<TRecord&Model>
+     */
+    private static function lastChangedOf(ListSource $source, Closure $filter): array
+    {
         $page = $source->paginate(self::LAST_CHANGED, static function (Builder $query) use ($filter): void {
             $filter($query);
 
@@ -113,14 +146,7 @@ final readonly class OwnerLandingReader
             }
         }
 
-        $items = $itemsOf($records);
-        $chatNames = $this->chatNamesOf($records, $ownerColumn);
-        $lines = array_map(self::lineOf(...), $items, $chatNames);
-
-        return ReaderSectionData::from([
-            'title' => __('core.list.owner_landing.last_changed'),
-            'lines' => $lines,
-        ]);
+        return $records;
     }
 
     /**
