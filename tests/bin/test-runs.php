@@ -117,7 +117,8 @@ function configurationFor(string $root, array $paths): string
 function prepareWorkerDatabases(string $root, array $environment, int $processes): PDO
 {
     $named = (string) getenv('DB_DATABASE');
-    $database = str_starts_with($named, 'journal_hooks_test') ? $named : 'journal_hooks_test';
+    $isTestDatabase = str_starts_with($named, 'journal_hooks_test') || str_ends_with($named, '_test');
+    $database = $isTestDatabase ? $named : 'journal_hooks_test';
     $template = "{$database}_template";
     $server = holdRunDatabases($root, $database);
 
@@ -272,11 +273,15 @@ function testFilesOf(string $root, array $paths): array
 }
 
 /**
- * A connection to the test Postgres server itself, outside any test database.
+ * A connection to the test Postgres server itself, outside any test database. The settings of the container go before those
+ * of the project, as a container made for tests has a server of its own.
  */
 function testServer(string $root): PDO
 {
-    $settings = Dotenv\Dotenv::parse((string) file_get_contents("{$root}/.env"));
+    $settings = [
+        ...Dotenv\Dotenv::parse((string) file_get_contents("{$root}/.env")),
+        ...array_filter(getenv(), static fn (string $name): bool => str_starts_with($name, 'DB_'), ARRAY_FILTER_USE_KEY),
+    ];
 
     $dsn = sprintf('pgsql:host=%s;port=%s;dbname=postgres', $settings['DB_HOST'], $settings['DB_PORT']);
 
