@@ -46,8 +46,8 @@ use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccou
 use Domain\Integrations\Commands\DeleteOutdatedIntegrationChange\DeleteOutdatedIntegrationChangeCommand;
 use Domain\Integrations\Commands\DeleteRepositoryGrant\DeleteRepositoryGrantCommand;
 use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChangeCommand;
-use Domain\Integrations\Commands\ForgetCheckedRepository\ForgetCheckedRepositoryCommand;
-use Domain\Integrations\Commands\KeepCheckedRepository\KeepCheckedRepositoryCommand;
+use Domain\Integrations\Commands\ForgetRepositoryRefusal\ForgetRepositoryRefusalCommand;
+use Domain\Integrations\Commands\KeepRepositoryRefusal\KeepRepositoryRefusalCommand;
 use Domain\Integrations\Commands\ListProjectOfChat\ListProjectOfChatCommand;
 use Domain\Integrations\Commands\RefuseIntegrationChange\RefuseIntegrationChangeCommand;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
@@ -113,11 +113,11 @@ use Domain\Integrations\Mcp\Tools\ReadIntegrationChangeTool;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationDefinitionTool;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationProposalTool;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationTool;
-use Domain\Integrations\Models\CheckedRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationCall;
 use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Models\IntegrationProposal;
+use Domain\Integrations\Models\RepositoryRefusal;
 use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Support\GithubRemoteSettings;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
@@ -144,8 +144,8 @@ use Override;
         'repository_request' => RepositoryRequest::class,
     ],
     commands: [
-        ForgetCheckedRepositoryCommand::class,
-        KeepCheckedRepositoryCommand::class,
+        ForgetRepositoryRefusalCommand::class,
+        KeepRepositoryRefusalCommand::class,
         AddChatRepositoryCommand::class,
         AskForChatRepositoryCommand::class,
         DeleteRepositoryGrantCommand::class,
@@ -245,7 +245,7 @@ use Override;
         DeleteOldIntegrationChange::class,
         IntegrationProposal::class,
         IntegrationCall::class,
-        CheckedRepository::class,
+        RepositoryRefusal::class,
     ],
 )]
 final readonly class IntegrationsDomain implements Domain, GithubKeySource
@@ -327,11 +327,11 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
                 __('integrations.settings.calls_kept.unit'),
             ),
             SettingDeclaration::number(
-                CheckedRepository::KEPT,
-                __('integrations.settings.checked_repositories_kept.label'),
-                __('integrations.settings.checked_repositories_kept.description'),
-                CheckedRepository::KEPT_DEFAULT,
-                __('integrations.settings.checked_repositories_kept.unit'),
+                RepositoryRefusal::KEPT,
+                __('integrations.settings.repository_refusals_kept.label'),
+                __('integrations.settings.repository_refusals_kept.description'),
+                RepositoryRefusal::KEPT_DEFAULT,
+                __('integrations.settings.repository_refusals_kept.unit'),
             ),
         ];
     }

@@ -23,13 +23,7 @@ $fieldsOf = static function (array $schema) use (&$fieldsOf, $found): array {
     return array_values(array_unique($names));
 };
 
-$known = array_flip([
-    'get',
-    'post',
-    'put',
-    'patch',
-    'delete',
-]);
+$known = array_flip(['get', 'post', 'put', 'patch', 'delete']);
 
 foreach ($found['paths'] as $path => $methods) {
     foreach (array_intersect_key($methods, $known) as $method => $request) {

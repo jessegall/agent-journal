@@ -53,19 +53,33 @@ final readonly class ListedAccountReader
             ));
         }
 
-        $found = count($accounts) < 2
-            ? array_first($accounts)
-            : array_find($accounts, $this->reaches($caller, $repositories[0], ?));
+        return $this->firstAmong($accounts, $caller, $repositories[0])
+            ->getOrThrow(IntegrationAccountRefused::notListed($repositories[0]->fullName()));
+    }
 
-        return $found ?? throw IntegrationAccountRefused::notListed($repositories[0]->fullName());
+    /**
+     * The one account there is, or the first that reaches the repository.
+     *
+     * @param  array<int, IntegrationAccount>  $accounts
+     * @param  ContainerCaller  $caller
+     * @param  RepositoryAddress  $repository
+     * @return Option<IntegrationAccount>
+     */
+    private function firstAmong(array $accounts, ContainerCaller $caller, RepositoryAddress $repository): Option
+    {
+        if (count($accounts) === 1) {
+            return Option::fromValue(array_first($accounts));
+        }
+
+        return Option::fromValue(array_find($accounts, $this->reaches($caller, $repository, ?)));
     }
 
     /**
      * Whether every chat of the turn opens the repository to the account.
      */
-    public function opens(ContainerCaller $caller, RepositoryAddress $repository, IntegrationAccount $account): bool
+    public function opens(ContainerCaller $caller, RepositoryAddress $repository, string $accountId): bool
     {
-        return $this->accounts->accountsFor($caller, $repository->fullName())->find($account->id)->isDefined();
+        return $this->accounts->accountsFor($caller, $repository->fullName())->find($accountId)->isDefined();
     }
 
     /**
@@ -119,7 +133,9 @@ final readonly class ListedAccountReader
             $permit = $this->access->permitForRepository($caller, $repository->fullName(), $account->id);
 
             return $this->previews->rightsOf($permit, $repository->fullName());
-        } catch (IntegrationAccountRefused) {
+        } catch (IntegrationAccountRefused $refused) {
+            report($refused);
+
             return new None();
         }
     }

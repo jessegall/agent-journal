@@ -11,6 +11,7 @@ use App\Engine\Http\Exceptions\StreamLimitExceeded;
 use App\Engine\Http\ResponseSizeLimit;
 use App\Engine\Options\Option;
 use Closure;
+use Domain\Integrations\Dto\GithubJson;
 use Domain\Integrations\Dto\GithubRestRequest;
 use Domain\Integrations\Enums\GithubRestForm;
 use Domain\Integrations\Support\GithubResponseStream;
@@ -35,7 +36,7 @@ final readonly class GithubRestExchange
     /**
      * How GitHub names a repository in the address it sends a request on to, as after a rename.
      */
-    private const string NUMBERED = '#^https://api\.github\.com/repositories/(\d+)(?:/([^?]*))?(?:\?.*)?$#D';
+    private const string NUMBERED = '#^https://api\.github\.com/repositories/(\d+)/?([^?]*)(?:\?.*)?$#D';
 
     /**
      * The most bytes of a file, sent or fetched.
@@ -57,7 +58,7 @@ final readonly class GithubRestExchange
     ): HttpFoundation\Response {
         return $this->withinLimits(function () use ($request, $token): HttpFoundation\Response {
             $client = $this->clientFor($request, $token);
-            $response = $request->isUpload() ? self::upload($client, $request) : self::send($client, $request);
+            $response = self::send($client, $request);
 
             if ($response->redirect()) {
                 return $this->followed($request, $response, $client);
@@ -105,7 +106,7 @@ final readonly class GithubRestExchange
     }
 
     /**
-     * Sends the request, with its values written as JSON when it has any.
+     * Sends the request, with its values written as JSON or the file it holds.
      */
     private static function send(PendingRequest $client, GithubRestRequest $request): Response
     {
@@ -113,9 +114,11 @@ final readonly class GithubRestExchange
             return $client->get($request->address);
         }
 
-        $body = json_encode($request->values, JSON_THROW_ON_ERROR);
+        if ($request->isUpload()) {
+            return self::upload($client, $request);
+        }
 
-        return $client->withBody($body, 'application/json')->send($request->method, $request->address);
+        return $client->withBody(new GithubJson($request->values)->text(), 'application/json')->send($request->method, $request->address);
     }
 
     /**
@@ -156,7 +159,11 @@ final readonly class GithubRestExchange
 
         $moved = $client->get($address);
 
-        return $moved->redirect() ? $this->fileAt($request, $moved->header('Location')) : $this->shown($request, $moved);
+        if ($moved->redirect()) {
+            return $this->fileAt($request, $moved->header('Location'));
+        }
+
+        return $this->shown($request, $moved);
     }
 
     /**
@@ -185,7 +192,7 @@ final readonly class GithubRestExchange
         foreach ($request->path as $path) {
             $isNumbered = preg_match(self::NUMBERED, $address, $found) === 1;
 
-            if (! $isNumbered || ! self::isWrittenAs($path->rest, $found[2] ?? '')) {
+            if (! $isNumbered || ! self::isWrittenAs($path->rest, $found[2])) {
                 return false;
             }
 
@@ -206,9 +213,7 @@ final readonly class GithubRestExchange
      */
     private static function isWrittenAs(GithubPath $path, string $written): bool
     {
-        return GithubPath::read($written)
-            ->filter(static fn (GithubPath $found): bool => $found->names === $path->names)
-            ->isDefined();
+        return GithubPath::read($written)->filter($path->equals(...))->isDefined();
     }
 
     /**
@@ -220,16 +225,24 @@ final readonly class GithubRestExchange
             return self::missing();
         }
 
-        $isRecord = str_starts_with($response->header('Content-Type'), 'application/json');
-
-        if ($response->successful() && $request->form()->isDefined() && ! $isRecord) {
+        if (self::isFile($request, $response)) {
             return $this->stream->passOn($response);
         }
 
         $type = $response->successful() ? $request->route->gives : GithubRestRegistry::PROBLEM;
-        $shown = $this->registry->cut($type, json_decode($response->body()));
+        $shown = $this->registry->cut($type, GithubJson::read($response->body())->value);
 
         return self::record($shown, $response->status(), $this->givenHeadersOf($request, $response));
+    }
+
+    /**
+     * Whether the response is the file or the text the request may give in the place of a record.
+     */
+    private static function isFile(GithubRestRequest $request, Response $response): bool
+    {
+        $isRecord = str_starts_with($response->header('Content-Type'), 'application/json');
+
+        return $response->successful() && $request->form()->isDefined() && ! $isRecord;
     }
 
     /**
@@ -237,7 +250,10 @@ final readonly class GithubRestExchange
      */
     private static function missing(): HttpFoundation\Response
     {
-        $problem = (object) ['message' => 'Not Found', 'status' => '404'];
+        $problem = (object) [
+            'message' => __('integrations.github_words.not_found'),
+            'status' => '404',
+        ];
 
         return self::record($problem, HttpFoundation\Response::HTTP_NOT_FOUND);
     }
@@ -252,13 +268,17 @@ final readonly class GithubRestExchange
      */
     private static function record(mixed $record, int $status, array $headers = []): HttpFoundation\Response
     {
-        $flags = JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE;
-
-        return new HttpFoundation\Response($record === null ? '' : json_encode($record, $flags), $status, [
+        $response = new HttpFoundation\Response(status: $status, headers: [
             ...$headers,
             'Content-Type' => 'application/json; charset=utf-8',
             'Cache-Control' => 'no-store',
         ]);
+
+        if ($record !== null) {
+            $response->setContent(new GithubJson($record)->text());
+        }
+
+        return $response;
     }
 
     /**
@@ -274,7 +294,7 @@ final readonly class GithubRestExchange
         $headers = [];
 
         foreach (self::GIVEN_HEADERS as $name) {
-            foreach (Option::fromValue($response->header($name))->reject('') as $value) {
+            foreach (Option::fromValue($response->header($name))->filter(filled(...)) as $value) {
                 $headers[$name] = $value;
             }
         }

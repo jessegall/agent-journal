@@ -29,11 +29,11 @@ final class RepositoryPath extends JournalDto
      */
     public static function in(GithubPath $path): Option
     {
-        [$start, $owner, $name] = [...$path->names, '', '', ''];
-
-        if ($start !== 'repos') {
+        if (count($path->names) < 3 || $path->names[0] !== 'repos') {
             return new None();
         }
+
+        [, $owner, $name] = $path->names;
 
         return RepositoryAddress::on(IntegrationManifestData::GIT_HOST, "{$owner}/{$name}")
             ->map(static fn (RepositoryAddress $address): self => new self($address, $path->after(3)));
@@ -46,6 +46,10 @@ final class RepositoryPath extends JournalDto
     {
         $repository = "https://{$host}/repos/{$this->address->fullName()}";
 
-        return $this->rest->names === [] ? $repository : "{$repository}/{$this->rest->written()}";
+        if ($this->rest->names === []) {
+            return $repository;
+        }
+
+        return "{$repository}/{$this->rest->written()}";
     }
 }

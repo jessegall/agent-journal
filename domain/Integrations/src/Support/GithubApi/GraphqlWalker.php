@@ -139,7 +139,7 @@ final class GraphqlWalker
     private const string UPDATED_BRANCH = 'updatePullRequestBranch';
 
     /**
-     * What the journal has a search say of itself, so its count can be told from others under any name.
+     * What the journal has a search say of itself, so its count is known under any name.
      */
     public const string FOUND = 'journalFound';
 
@@ -199,13 +199,23 @@ final class GraphqlWalker
             $walker->walk($operation->selections, GraphqlTypeRegistry::QUERY);
         }
 
+        return $walker->reach();
+    }
+
+    /**
+     * What was gathered.
+     */
+    private function reach(): GraphqlReach
+    {
+        $headIds = array_unique($this->headIds);
+
         return new GraphqlReach(
-            array_values($walker->repositories),
-            array_values($walker->recordIds),
-            array_values($walker->userIds),
-            array_values($walker->branchOwners),
-            $walker->rewrites,
-            array_values(array_unique($walker->headIds)),
+            array_values($this->repositories),
+            array_values($this->recordIds),
+            array_values($this->userIds),
+            array_values($this->branchOwners),
+            $this->rewrites,
+            array_values($headIds),
         );
     }
 
@@ -219,7 +229,9 @@ final class GraphqlWalker
         foreach ($changes as $change) {
             $input = $change->arguments['input'] ?? null;
 
-            if ($change->isFragment() || ! is_array($input) || count($change->arguments) !== 1) {
+            $isKnown = is_array($input) && count($change->arguments) === 1;
+
+            if ($change->isFragment() || ! $isKnown) {
                 throw IntegrationAccountRefused::unplaced("Mutation.{$change->name}");
             }
 
@@ -242,7 +254,9 @@ final class GraphqlWalker
     private function readInput(array $input, string $change): void
     {
         foreach ($input as $name => $value) {
-            if ($value === null || $value === [] || in_array($name, self::PLAIN_INPUTS, true)) {
+            $isEmpty = $value === null || $value === [];
+
+            if ($isEmpty || in_array($name, self::PLAIN_INPUTS, true)) {
                 continue;
             }
 
@@ -277,9 +291,10 @@ final class GraphqlWalker
     private function walk(array $selections, string $type): void
     {
         foreach ($selections as $selection) {
-            $selection->isFragment()
-                ? $this->walkFragment($selection, $type)
-                : $this->walkField($selection, $type);
+            match ($selection->isFragment()) {
+                true => $this->walkFragment($selection, $type),
+                false => $this->walkField($selection, $type),
+            };
         }
     }
 
@@ -336,8 +351,9 @@ final class GraphqlWalker
 
         foreach ($field->arguments as $name => $value) {
             $isRead = $type === GraphqlTypeRegistry::QUERY && in_array($name, ['owner', 'type'], true);
+            $isPlain = $isRead || in_array($name, self::PLAIN_ARGUMENTS, true);
 
-            if ($isRead || $value === null || in_array($name, self::PLAIN_ARGUMENTS, true)) {
+            if ($isPlain || $value === null) {
                 continue;
             }
 
@@ -371,11 +387,11 @@ final class GraphqlWalker
         );
 
         if ($target === GraphqlTypeRegistry::REPOSITORY) {
-            $texts[] = self::NAME.' : nameWithOwner';
+            $texts[] = implode(':', [self::NAME, 'nameWithOwner']);
         }
 
         if ($target === 'Found*') {
-            $texts[] = self::FOUND.' : __typename';
+            $texts[] = implode(':', [self::FOUND, '__typename']);
         }
 
         if ($texts !== []) {
@@ -388,13 +404,13 @@ final class GraphqlWalker
      */
     private function keepRepository(mixed $owner, mixed $name): void
     {
-        $address = is_string($owner) && is_string($name)
-            ? RepositoryAddress::on(IntegrationManifestData::GIT_HOST, "{$owner}/{$name}")
-            : new None();
+        if (! is_string($owner) || ! is_string($name)) {
+            throw IntegrationAccountRefused::unplaced('Query.repository');
+        }
 
-        $addresses = $address->map(Arr::wrap(...));
+        $address = RepositoryAddress::on(IntegrationManifestData::GIT_HOST, "{$owner}/{$name}");
 
-        $this->keepAddresses('Query.repository', $addresses);
+        $this->keepAddresses('Query.repository', $address->map(Arr::wrap(...)));
     }
 
     /**
@@ -405,10 +421,12 @@ final class GraphqlWalker
     private function readSearch(array $arguments): void
     {
         $words = $arguments['query'] ?? null;
-        $isKnown = is_string($words) && in_array($arguments['type'] ?? null, self::SEARCHED, true);
-        $repositories = $isKnown ? RepositorySearch::repositoriesIn($words) : new None();
 
-        $this->keepAddresses('Query.search', $repositories);
+        if (! is_string($words) || ! in_array($arguments['type'] ?? null, self::SEARCHED, true)) {
+            throw IntegrationAccountRefused::unplaced('Query.search');
+        }
+
+        $this->keepAddresses('Query.search', RepositorySearch::repositoriesIn($words));
     }
 
     /**

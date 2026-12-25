@@ -133,15 +133,17 @@ final class CommandRecorder
      */
     private function respond($connection, MadeUpGithub $github): array
     {
-        $head = '';
+        $lines = [];
 
-        while (($line = fgets($connection)) !== false && trim($line) !== '') {
-            $head .= $line;
+        while (($line = fgets($connection)) !== false && filled(trim($line))) {
+            $lines[] = $line;
         }
 
-        if ($head === '') {
+        if ($lines === []) {
             return [];
         }
+
+        $head = implode($lines);
 
         preg_match('#^(\w+) /(\S*)#', $head, $first);
         preg_match('/^host: *(\S+)/im', $head, $host);
@@ -154,10 +156,10 @@ final class CommandRecorder
             ? $github->graphql(json_decode($text, associative: true))
             : $github->rest($first[1], $path, str_contains($head, 'v3.diff'));
 
-        $type = str_starts_with($response, 'PK') ? 'application/zip' : 'application/json';
+        $type = str_starts_with((string) $response, 'PK') ? 'application/zip' : 'application/json';
 
         fwrite($connection, "HTTP/1.1 {$status} Made up\r\nContent-Type: {$type}\r\nX-Oauth-Scopes: repo, workflow\r\n"
-            .'Content-Length: '.strlen($response)."\r\nConnection: close\r\n\r\n{$response}");
+            .'Content-Length: '.strlen((string) $response)."\r\nConnection: close\r\n\r\n{$response}");
 
         fclose($connection);
 
@@ -165,7 +167,7 @@ final class CommandRecorder
             'host' => $host[1],
             'method' => $first[1],
             'path' => $first[2],
-            ...($text === '' ? [] : ['body' => $body ?? 'file']),
+            ...(blank($text) ? [] : ['body' => $body ?? 'file']),
         ]];
     }
 
@@ -182,16 +184,16 @@ final class CommandRecorder
             return (string) stream_get_contents($connection, (int) $length[1]);
         }
 
-        $body = '';
+        $pieces = [];
 
         if (preg_match('/^transfer-encoding: *chunked/im', $head) === 1) {
             while (($size = (int) hexdec(trim((string) fgets($connection)))) > 0) {
-                $body .= stream_get_contents($connection, $size);
+                $pieces[] = stream_get_contents($connection, $size);
 
                 fgets($connection);
             }
         }
 
-        return $body;
+        return implode($pieces);
     }
 }

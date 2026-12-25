@@ -125,7 +125,11 @@ final readonly class ListedGraphqlRelay
 
         $accounts = $this->chatAccounts->accountsWithLentOf($caller);
 
-        return $accounts !== [] ? $accounts : throw IntegrationAccountRefused::notChosen();
+        if ($accounts === []) {
+            throw IntegrationAccountRefused::notChosen();
+        }
+
+        return $accounts;
     }
 
     /**
@@ -142,10 +146,10 @@ final readonly class ListedGraphqlRelay
         IntegrationAccount $account,
         GraphqlReach $reach,
     ): Option {
-        $opens = $this->accounts->opens($request->caller(), ?, $account);
+        $opens = $this->accounts->opens($request->caller(), ?, $account->id);
 
-        return $this->records->repositoriesOf($request, $account, $reach)
-            ->filter(static fn (array $found): bool => array_all($found, $opens))
+        return $this->records->repositoriesOf($request, $account->id, $reach)
+            ->filter(array_all(?, $opens))
             ->map(static fn (array $found): array => [...$reach->repositories, ...$found]);
     }
 
@@ -165,7 +169,7 @@ final readonly class ListedGraphqlRelay
     ): void {
         foreach ($branchOwners as $owner) {
             foreach ($repositories as $repository) {
-                $this->forks->assertOpens($caller, $account, $repository, $owner);
+                $this->forks->assertOpens($caller, $account->id, $repository, $owner);
             }
         }
     }

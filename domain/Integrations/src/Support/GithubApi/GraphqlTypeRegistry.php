@@ -36,7 +36,7 @@ final class GraphqlTypeRegistry
     /**
      * What a field with a plain value leads to.
      */
-    public const string VALUE = 'Value';
+    public const string VALUE = '(value)';
 
     public const string ISSUE = 'Issue';
 

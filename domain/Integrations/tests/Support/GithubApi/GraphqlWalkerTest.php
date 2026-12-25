@@ -175,7 +175,7 @@ final class GraphqlWalkerTest extends EngineTestCase
      */
     private function reachOf(string $text): GraphqlReach
     {
-        $operation = GraphqlReader::read($text, [])->get();
+        $operation = GraphqlReader::read($text, []);
 
         return GraphqlWalker::reachOf($operation, $this->app->make(GraphqlTypeRegistry::class));
     }

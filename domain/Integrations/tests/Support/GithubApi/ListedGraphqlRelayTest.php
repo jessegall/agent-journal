@@ -12,6 +12,7 @@ use Domain\Integrations\Tests\Support\CallsGithubApi;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -81,7 +82,7 @@ final class ListedGraphqlRelayTest extends EngineTestCase
         $repository = 'journalRepository : repository { nameWithOwner }';
 
         $this->assertSame(
-            'query ( $ name : String ! ) { repository ( owner : "acme" name : $ name ) { journalName : nameWithOwner '
+            'query ( $ name : String ! ) { repository ( owner : "acme" name : $ name ) { journalName:nameWithOwner '
                 ."issue ( number : 7 ) { ... on Issue { {$repository} } title parent { title: url } } } }",
             $this->sentQueries()[0],
         );
@@ -210,9 +211,11 @@ final class ListedGraphqlRelayTest extends EngineTestCase
         $this->graphqlRequest($mutation('P_site'))->assertOk();
     }
 
-    public function test_an_issue_that_moved_to_another_repository_answers_as_one_that_is_not_there(): void
+    #[TestWith(['query ($n: Int!) { repository(owner: "acme", name: "site") { found: issue(number: $n) { title } } }'])]
+    #[TestWith(['query ($n: Int!) { ...F } fragment F on Query { repository(owner: "acme", name: "site") { ...G } } '
+        .'fragment G on Repository { found: issue(number: $n) { title } }'])]
+    public function test_an_issue_that_moved_to_another_repository_answers_as_one_that_is_not_there(string $query): void
     {
-        $query = 'query ($n: Int!) { repository(owner: "acme", name: "site") { found: issue(number: $n) { title } } }';
 
         $this->response = ['data' => ['repository' => [
             'journalName' => 'acme/site',

@@ -8,7 +8,6 @@ use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
-use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatAccess;
 use Domain\Integrations\Support\RepositoryPreviewReader;
 
@@ -28,7 +27,7 @@ final readonly class ForkReader
      * the repository.
      *
      * @param  ContainerCaller  $caller
-     * @param  IntegrationAccount  $account
+     * @param  string  $accountId
      * @param  RepositoryAddress  $repository
      * @param  string  $branchOwner
      *
@@ -36,7 +35,7 @@ final readonly class ForkReader
      */
     public function assertOpens(
         ContainerCaller $caller,
-        IntegrationAccount $account,
+        string $accountId,
         RepositoryAddress $repository,
         string $branchOwner,
     ): void {
@@ -49,11 +48,11 @@ final readonly class ForkReader
         $fork = RepositoryAddress::on(IntegrationManifestData::GIT_HOST, "{$branchOwner}/{$repository->name}")
             ->getOrThrow($refused);
 
-        if (! $this->accounts->opens($caller, $fork, $account)) {
+        if (! $this->accounts->opens($caller, $fork, $accountId)) {
             throw $refused;
         }
 
-        $permit = $this->access->permitForRepository($caller, $fork->fullName(), $account->id);
+        $permit = $this->access->permitForRepository($caller, $fork->fullName(), $accountId);
         $origins = $this->repositories->originsOf($permit, $fork->fullName());
 
         if (! in_array($repository->fullName(), array_map(mb_strtolower(...), $origins), true)) {

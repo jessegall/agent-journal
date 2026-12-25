@@ -13,7 +13,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('checked_repositories', static function (Blueprint $table): void {
+        Schema::create('repository_refusals', static function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('account_id')->constrained('integration_accounts')->cascadeOnDelete();
             $table->foreignUlid('inbox_id')->constrained('inboxes')->cascadeOnDelete();
@@ -29,6 +29,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('checked_repositories');
+        Schema::dropIfExists('repository_refusals');
     }
 };

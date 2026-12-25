@@ -11,7 +11,6 @@ use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\GraphqlReach;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Http\Requests\RelayGithubApiRequest;
-use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatAccess;
 use Domain\Integrations\Support\IntegrationSecretReader;
 use Illuminate\Support\Arr;
@@ -60,17 +59,17 @@ final readonly class RecordRepositoryReader
      * The repositories of the records the request names by their ids, each once; none when one of them cannot be found.
      *
      * @param  RelayGithubApiRequest  $request
-     * @param  IntegrationAccount  $account
+     * @param  string  $accountId
      * @param  GraphqlReach  $reach
      * @return Option<list<RepositoryAddress>>
      */
     public function repositoriesOf(
         RelayGithubApiRequest $request,
-        IntegrationAccount $account,
+        string $accountId,
         GraphqlReach $reach,
     ): Option {
         $ids = [...$reach->recordIds, ...$reach->userIds];
-        $nodes = $this->nodesOf($request, $account, $ids);
+        $nodes = $this->nodesOf($request, $accountId, $ids);
 
         if (count($nodes) !== count($ids)) {
             return new None();
@@ -83,12 +82,10 @@ final readonly class RecordRepositoryReader
             return new None();
         }
 
-        $heads = array_intersect($reach->recordIds, $reach->headIds);
+        $updated = array_intersect_key($records, array_intersect($reach->recordIds, $reach->headIds));
+        $heads = array_map(static fn (mixed $record): mixed => $record['headRepository'] ?? null, $updated);
 
-        return self::addressesOf([...$records, ...array_map(
-            static fn (int $index): mixed => $records[$index]['headRepository'] ?? null,
-            array_keys($heads),
-        )]);
+        return self::addressesOf([...$records, ...array_values($heads)]);
     }
 
     /**
@@ -127,17 +124,17 @@ final readonly class RecordRepositoryReader
      * What GitHub has by each id, in their order; empty for more ids than it looks up at once.
      *
      * @param  RelayGithubApiRequest  $request
-     * @param  IntegrationAccount  $account
+     * @param  string  $accountId
      * @param  list<string>  $ids
      * @return list<mixed>
      */
-    private function nodesOf(RelayGithubApiRequest $request, IntegrationAccount $account, array $ids): array
+    private function nodesOf(RelayGithubApiRequest $request, string $accountId, array $ids): array
     {
         if ($ids === [] || count($ids) > self::MAX_IDS) {
             return [];
         }
 
-        $token = $this->credentials->open($this->access->permitToLookUp($account), RelayGithubApiRequest::API_HOST);
+        $token = $this->credentials->open($this->access->permitToLookUp($accountId), RelayGithubApiRequest::API_HOST);
 
         $body = json_encode([
             'query' => self::question(),

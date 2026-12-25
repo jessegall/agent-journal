@@ -180,13 +180,9 @@ final readonly class ChatAccountReader
     {
         $found = array_map($this->accessIn(?, $account), $chatIds);
 
-        $least = array_find($account->chatAccesses(), in_array(
-            ?,
-            $found,
-            true,
-        ));
+        $isFound = in_array(?, $found, true);
 
-        return $least ?? ChatAccountAccess::Off;
+        return array_find($account->chatAccesses(), $isFound) ?? ChatAccountAccess::Off;
     }
 
     /**

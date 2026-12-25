@@ -4,28 +4,32 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support\GithubApi;
 
+use App\Engine\Options\Option;
+use Domain\Integrations\Dto\GithubJson;
 use Domain\Integrations\Dto\GraphqlOperation;
 use Domain\Integrations\Dto\GraphqlSelection;
+use Illuminate\Support\Arr;
 use stdClass;
 
 /**
  * Gives an issue or a pull request that moved to another repository as one that is not there, in the words GitHub has for
- * that, so the two cannot be told apart.
+ * that, so both give the same.
  */
 final readonly class MovedRecordReader
 {
     /**
-     * What GitHub calls the record a field of a repository looks up by its number.
+     * The fields of a repository that look a record up by its number, with the words for what they look up.
      */
     private const array SUBJECTS = [
-        'issue' => 'an Issue',
-        'issueOrPullRequest' => 'an issue or pull request',
-        'pullRequest' => 'a PullRequest',
+        'issue' => 'integrations.github_words.an_issue',
+        'issueOrPullRequest' => 'integrations.github_words.either',
+        'pullRequest' => 'integrations.github_words.a_pull_request',
     ];
 
     private const string NOT_FOUND = 'NOT_FOUND';
 
     /**
+     * @param  stdClass  $response
      * @param  list<string>  $names  the repositories a record may stand in, in small letters
      */
     private function __construct(private stdClass $response, private array $names) {}
@@ -40,37 +44,48 @@ final readonly class MovedRecordReader
      */
     public static function withoutMoved(string $response, GraphqlOperation $operation, array $names): string
     {
-        $values = json_decode($response, flags: JSON_BIGINT_AS_STRING);
+        $json = GithubJson::read($response);
 
-        if (! $values instanceof stdClass || ! ($values->data ?? null) instanceof stdClass) {
-            return $response;
-        }
+        foreach ($json->record()->filter(self::holdsRecords(...)) as $values) {
+            $reading = new self($values, $names);
 
-        $reading = new self($values, $names);
-
-        foreach ($operation->selections as $repository) {
-            foreach (self::fieldsOf($repository) as $field) {
-                $reading->hide($repository, $field);
+            foreach (self::fieldsIn($operation->selections, ['repository']) as $repository) {
+                foreach (self::fieldsIn($repository->selections, array_keys(self::SUBJECTS)) as $field) {
+                    $reading->hide($repository, $field);
+                }
             }
+
+            return $json->text();
         }
 
-        return json_encode($values, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        return $response;
     }
 
     /**
-     * The fields of a repository that look something up by its number, also those of one type alone.
+     * Whether GitHub gave something in the response.
+     */
+    private static function holdsRecords(stdClass $response): bool
+    {
+        return ($response->data ?? null) instanceof stdClass;
+    }
+
+    /**
+     * The fields with one of the names, also those in a fragment.
      *
-     * @param  GraphqlSelection  $repository
+     * @param  list<GraphqlSelection>  $selections
+     * @param  list<string>  $names
      * @return list<GraphqlSelection>
      */
-    private static function fieldsOf(GraphqlSelection $repository): array
+    private static function fieldsIn(array $selections, array $names): array
     {
         $fields = [];
 
-        foreach ($repository->selections as $selection) {
+        foreach ($selections as $selection) {
             if ($selection->isFragment()) {
-                array_push($fields, ...self::fieldsOf($selection));
-            } elseif (array_key_exists($selection->name, self::SUBJECTS)) {
+                $fields = [...$fields, ...self::fieldsIn($selection->selections, $names)];
+            }
+
+            if (in_array($selection->name, $names, true)) {
                 $fields[] = $selection;
             }
         }
@@ -84,26 +99,52 @@ final readonly class MovedRecordReader
     private function hide(GraphqlSelection $repository, GraphqlSelection $field): void
     {
         $path = [$repository->shownAs, $field->shownAs];
+
         $found = $this->response->data->{$path[0]} ?? null;
         $record = $found->{$path[1]} ?? null;
 
         if ($record instanceof stdClass && $this->isMoved($record, $found)) {
             $found->{$path[1]} = null;
-            $this->response->errors[] = (object) ['type' => self::NOT_FOUND, 'path' => $path];
+
+            $this->response->errors[] = self::missing($field, $path);
         }
 
-        $number = json_encode($field->arguments['number'] ?? null);
-        $subject = self::SUBJECTS[$field->name];
+        $errors = Arr::wrap($this->response->errors ?? null);
 
-        foreach ($this->response->errors ?? [] as $index => $error) {
-            if (($error->type ?? null) === self::NOT_FOUND && ($error->path ?? null) === $path) {
-                $this->response->errors[$index] = (object) [
-                    'type' => self::NOT_FOUND,
-                    'path' => $path,
-                    'message' => "Could not resolve to {$subject} with the number of {$number}.",
-                ];
-            }
+        foreach (array_keys(array_filter($errors, self::isMissingAt(?, $path))) as $index) {
+            $this->response->errors[$index] = self::missing($field, $path);
         }
+    }
+
+    /**
+     * Whether GitHub says that nothing is there for the field at the path.
+     *
+     * @param  mixed  $error
+     * @param  list<string>  $path
+     * @return bool
+     */
+    private static function isMissingAt(mixed $error, array $path): bool
+    {
+        return ($error->type ?? null) === self::NOT_FOUND && ($error->path ?? null) === $path;
+    }
+
+    /**
+     * What GitHub says of a record that is not there, without the place in the request.
+     *
+     * @param  GraphqlSelection  $field
+     * @param  list<string>  $path
+     * @return stdClass
+     */
+    private static function missing(GraphqlSelection $field, array $path): stdClass
+    {
+        return (object) [
+            'type' => self::NOT_FOUND,
+            'path' => $path,
+            'message' => __('integrations.github_words.unresolved', [
+                'subject' => __(self::SUBJECTS[$field->name]),
+                'number' => json_encode($field->arguments['number'] ?? null),
+            ]),
+        ];
     }
 
     /**
@@ -111,9 +152,9 @@ final readonly class MovedRecordReader
      */
     private function isMoved(stdClass $record, stdClass $repository): bool
     {
-        $address = $record->{GraphqlWalker::REPOSITORY}->nameWithOwner ?? null;
-        $names = [...$this->names, mb_strtolower((string) ($repository->{GraphqlWalker::NAME} ?? ''))];
+        $address = Option::fromValue($record->{GraphqlWalker::REPOSITORY}->nameWithOwner ?? null)->map(mb_strtolower(...));
+        $name = Option::fromValue($repository->{GraphqlWalker::NAME} ?? null)->map(mb_strtolower(...));
 
-        return is_string($address) && ! in_array(mb_strtolower($address), $names, true);
+        return $address->filterNot(in_array(?, [...$this->names, ...$name], true))->isDefined();
     }
 }

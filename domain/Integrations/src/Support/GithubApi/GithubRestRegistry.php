@@ -9,7 +9,6 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Integrations\Dto\GithubRestRoute;
 use Domain\Integrations\Dto\GraphqlType;
-use Domain\Integrations\Enums\GithubRestForm;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Filesystem\Filesystem;
 use stdClass;
@@ -80,21 +79,8 @@ final class GithubRestRegistry
         $list = $files->json(self::FILE);
 
         $this->queries = $list['queries'];
-        $this->routes = array_map(self::routeFrom(...), $list['routes']);
+        $this->routes = array_map(GithubRestRoute::listed(...), $list['routes']);
         $this->types = array_map(GraphqlType::from(...), $list['types']);
-    }
-
-    /**
-     * The route as the file writes it.
-     *
-     * @param  array{gives: string, takes?: list<string>, form?: string}  $written
-     * @return GithubRestRoute
-     */
-    private static function routeFrom(array $written): GithubRestRoute
-    {
-        $form = Option::fromValue($written['form'] ?? null)->map(GithubRestForm::from(...));
-
-        return new GithubRestRoute($written['gives'], $written['takes'] ?? [], $form);
     }
 
     /**
@@ -106,10 +92,10 @@ final class GithubRestRegistry
      */
     public function routeOf(string $method, GithubPath $path): Option
     {
-        foreach ($this->routes as $written => $route) {
-            [$listedMethod, $listed] = [...explode(' ', $written), ''];
+        $names = [$method, ...$path->names];
 
-            if ($listedMethod === $method && self::isAt($listed, $path)) {
+        foreach ($this->routes as $listed => $route) {
+            if (self::isListedAs(explode(' ', strtr($listed, '/', ' ')), $names)) {
                 return new Some($route);
             }
         }
@@ -118,29 +104,35 @@ final class GithubRestRegistry
     }
 
     /**
-     * Whether the path is the one that is listed, name by name.
+     * Whether the method and the names of a path are the listed ones, name by name.
+     *
+     * @param  list<string>  $listed
+     * @param  list<string>  $names
+     * @return bool
      */
-    private static function isAt(string $listed, GithubPath $path): bool
+    private static function isListedAs(array $listed, array $names): bool
     {
-        $listedNames = $listed === '' ? [] : explode('/', $listed);
+        foreach ($listed as $index => $open) {
+            $rest = array_slice($names, $index);
 
-        foreach ($listedNames as $index => $name) {
-            $rest = $path->after($index)->decoded();
-
-            if ($name === self::ANY_PATH) {
-                return $rest !== '';
+            if ($rest === []) {
+                return false;
             }
 
-            if ($name === self::BRANCH) {
-                return str_starts_with($rest, 'heads/');
+            if ($open === self::ANY_PATH) {
+                return true;
             }
 
-            if (! self::isNamed($name, $path->names[$index] ?? '')) {
+            if ($open === self::BRANCH) {
+                return str_starts_with(implode('/', $rest), 'heads/');
+            }
+
+            if (! self::isNamed($open, $rest[0])) {
                 return false;
             }
         }
 
-        return count($listedNames) === count($path->names);
+        return count($listed) === count($names);
     }
 
     /**
@@ -173,10 +165,14 @@ final class GithubRestRegistry
     public function cut(string $type, mixed $value): mixed
     {
         if (is_array($value)) {
-            return array_map(fn (mixed $one): mixed => $this->cut($type, $one), $value);
+            return array_map($this->cut($type, ?), $value);
         }
 
-        return $value instanceof stdClass ? $this->cutRecord($this->types[$type], $value) : null;
+        if ($value instanceof stdClass) {
+            return $this->cutRecord($this->types[$type], $value);
+        }
+
+        return null;
     }
 
     /**
@@ -203,7 +199,7 @@ final class GithubRestRegistry
     private static function isPlain(mixed $value): bool
     {
         if (is_array($value)) {
-            return array_all($value, static fn (mixed $one): bool => is_scalar($one));
+            return array_all($value, is_scalar(?));
         }
 
         return $value === null || is_scalar($value);

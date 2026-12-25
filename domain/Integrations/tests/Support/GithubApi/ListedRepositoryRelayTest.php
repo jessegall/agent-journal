@@ -166,7 +166,7 @@ final class ListedRepositoryRelayTest extends EngineTestCase
             'HTTP_CONTENT_ENCODING' => 'gzip',
         ])->assertCreated();
 
-        Http::assertSent(static fn (Request $sent): bool => $sent->body() === json_encode(['body' => 'b/c'])
+        Http::assertSent(static fn (Request $sent): bool => $sent->body() === '{"body":"b/c"}'
             && $sent->header('Accept') === ['application/vnd.github+json']
             && $sent->header('Content-Type') === ['application/json']
             && ! $sent->hasHeader('Content-Encoding'));
@@ -215,6 +215,15 @@ final class ListedRepositoryRelayTest extends EngineTestCase
         $this->githubRequest($method, self::API."/{$address}", $method === 'GET' ? '' : '{}')->assertForbidden();
 
         $this->assertSame([], $this->requestsWithKey());
+    }
+
+    public function test_a_name_that_is_a_number_is_refused_as_any_other(): void
+    {
+        $this->githubRequest('GET', self::SITE.'/issues?0=x')->assertForbidden();
+        $this->githubRequest('GET', self::API.'/search/issues?q=repo:acme/site&0=x')->assertForbidden();
+        $this->githubRequest('POST', self::SITE.'/issues/7/comments', '{"0":1}')->assertForbidden();
+
+        $this->assertNotContains('GET https://'.self::SITE.'/issues?0=x', $this->requestsWithKey());
     }
 
     #[TestWith(['PATCH', 'labels/kind%2Fbug'])]

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support\GithubApi;
 
+use App\Engine\Options\Option;
+use Domain\Integrations\Dto\GithubJson;
 use Domain\Integrations\Dto\GraphqlOperation;
 use Domain\Integrations\Dto\GraphqlReach;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
@@ -50,25 +52,31 @@ final readonly class ListedGraphqlRequest
     public static function read(RelayGithubApiRequest $request, GraphqlTypeRegistry $types): self
     {
         $refused = IntegrationAccountRefused::unreadable();
-        $body = json_decode($request->getContent());
+        $body = GithubJson::read($request->getContent())->value;
         $text = $body->query ?? null;
-        $variables = $body->variables ?? new stdClass();
+        $variables = Option::fromValue($body->variables ?? null)->getOrElse(new stdClass());
 
-        $isKnown = $body instanceof stdClass
-            && array_diff(array_keys(get_object_vars($body)), self::KEYS) === []
-            && is_string($text)
-            && $variables instanceof stdClass;
+        $isKnown = $body instanceof stdClass && self::holdsOnlyKnown($body);
 
-        throw_unless($isKnown, $refused);
+        throw_unless($isKnown && is_string($text) && $variables instanceof stdClass, $refused);
 
         $tokens = GraphqlTokenizer::tokensOf($text)->getOrThrow($refused);
 
         throw_if(array_intersect(self::KEPT_NAMES, $tokens) !== [], $refused);
 
-        $values = json_decode((string) json_encode($variables), associative: true);
-        $operation = GraphqlReader::read($text, $values)->getOrThrow($refused);
+        $operation = GraphqlReader::read($text, new GithubJson($variables)->asArrays());
 
         return new self($tokens, $variables, GraphqlWalker::reachOf($operation, $types), $operation);
+    }
+
+    /**
+     * Whether the body says nothing the journal does not read.
+     */
+    private static function holdsOnlyKnown(stdClass $body): bool
+    {
+        $names = array_keys(get_object_vars($body));
+
+        return array_diff($names, self::KEYS) === [];
     }
 
     /**

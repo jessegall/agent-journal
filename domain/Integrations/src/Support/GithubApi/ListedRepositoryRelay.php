@@ -6,6 +6,7 @@ namespace Domain\Integrations\Support\GithubApi;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Integrations\Dto\GithubJson;
 use Domain\Integrations\Dto\GithubRestRequest;
 use Domain\Integrations\Dto\GithubRestRoute;
 use Domain\Integrations\Dto\KeyPermit;
@@ -97,12 +98,13 @@ final readonly class ListedRepositoryRelay
         $refused = IntegrationAccountRefused::unplaced($request->shownPath());
 
         $values = self::onlyWith(self::SEARCH_VALUES, $request->addressValues());
+
         $repositories = Option::fromArraysValue($values, 'q')
             ->flatMap(RepositorySearch::repositoriesIn(...))
             ->getOrThrow($refused);
 
         $account = $this->accounts->accountFor($request->caller(), $repositories);
-        $address = self::API.'/search/issues?'.http_build_query($values, encoding_type: PHP_QUERY_RFC3986);
+        $address = self::withValues(self::API.'/search/issues', $values);
         $route = new GithubRestRoute(GithubRestRegistry::ISSUES);
         $permit = $this->access->permitForRepository($request->caller(), $repositories[0]->fullName(), $account->id);
         $response = $this->send(new GithubRestRequest($route, 'GET', $address), $account, $permit);
@@ -111,15 +113,15 @@ final readonly class ListedRepositoryRelay
             return $response;
         }
 
-        $found = json_decode((string) $response->getContent());
-
-        throw_unless($found instanceof stdClass, IntegrationAccountRefused::recordsNotListed());
+        $found = GithubJson::read((string) $response->getContent())
+            ->record()
+            ->getOrThrow(IntegrationAccountRefused::recordsNotListed());
 
         RepositorySearch::assertStandIn($repositories, $found);
 
-        $shown = json_encode(RepositorySearch::withoutUncheckedCount($found), JSON_THROW_ON_ERROR);
+        $shown = new GithubJson(RepositorySearch::withoutUncheckedCount($found));
 
-        return $response->setContent($shown);
+        return $response->setContent($shown->text());
     }
 
     /**
@@ -135,20 +137,17 @@ final readonly class ListedRepositoryRelay
 
         $values = self::onlyWith(self::FILE_VALUES, $request->addressValues());
         $address = $path->addressAt(RelayGithubApiRequest::UPLOAD_HOST);
-        $query = http_build_query($values, encoding_type: PHP_QUERY_RFC3986);
         $account = $this->accounts->accountFor($request->caller(), [$path->address]);
 
-        return $this->send(
-            new GithubRestRequest(
-                new GithubRestRoute(GithubRestRegistry::ASSET),
-                'POST',
-                "{$address}?{$query}",
-                new Some($path),
-                file: new Some($request->sentFile()),
-            ),
-            $account,
-            $this->access->permitForRepository($request->caller(), $path->address->fullName(), $account->id),
+        $upload = new GithubRestRequest(
+            new GithubRestRoute(GithubRestRegistry::ASSET),
+            'POST',
+            self::withValues($address, $values),
+            new Some($path),
+            file: new Some($request->sentFile()),
         );
+
+        return $this->send($upload, $account, $this->permitFor($request, $path, $account));
     }
 
     /**
@@ -165,23 +164,60 @@ final readonly class ListedRepositoryRelay
             throw_unless($this->registry->takesQuery($name), IntegrationAccountRefused::unplaced($name));
         }
 
-        $body = $request->isMethod('GET') ? new stdClass() : self::judged($route, $request->bodyValues());
+        $body = self::bodyOf($request, $route);
         $account = $this->accounts->accountFor($request->caller(), [$path->address]);
         $address = $path->addressAt(RelayGithubApiRequest::API_HOST);
-        $query = $values === [] ? '' : '?'.http_build_query($values, encoding_type: PHP_QUERY_RFC3986);
+        $accept = self::acceptOf($route, (string) $request->header('Accept'));
 
-        return $this->send(
-            new GithubRestRequest(
-                $route,
-                $request->method(),
-                "{$address}{$query}",
-                new Some($path),
-                self::acceptOf($route, (string) $request->header('Accept')),
-                $body,
-            ),
-            $account,
-            $this->access->permitForRepository($request->caller(), $path->address->fullName(), $account->id),
+        $named = new GithubRestRequest(
+            $route,
+            $request->method(),
+            self::withValues($address, $values),
+            new Some($path),
+            $accept,
+            $body,
         );
+
+        return $this->send($named, $account, $this->permitFor($request, $path, $account));
+    }
+
+    /**
+     * The permit for the account and the repository of the path.
+     */
+    private function permitFor(
+        RelayGithubApiRequest $request,
+        RepositoryPath $path,
+        IntegrationAccount $account,
+    ): KeyPermit {
+        return $this->access->permitForRepository($request->caller(), $path->address->fullName(), $account->id);
+    }
+
+    /**
+     * The address with the values behind it, when there are any.
+     *
+     * @param  string  $address
+     * @param  array<string, string>  $values
+     * @return string
+     */
+    private static function withValues(string $address, array $values): string
+    {
+        if ($values === []) {
+            return $address;
+        }
+
+        return $address.'?'.http_build_query($values, encoding_type: PHP_QUERY_RFC3986);
+    }
+
+    /**
+     * What the request changes; nothing for one that only reads.
+     */
+    private static function bodyOf(RelayGithubApiRequest $request, GithubRestRoute $route): stdClass
+    {
+        if ($request->isMethod('GET')) {
+            return new stdClass();
+        }
+
+        return self::judged($route, $request->bodyValues());
     }
 
     /**
@@ -190,7 +226,10 @@ final readonly class ListedRepositoryRelay
     private static function judged(GithubRestRoute $route, stdClass $values): stdClass
     {
         foreach (get_object_vars($values) as $name => $value) {
-            throw_unless($route->holds($name, $value), IntegrationAccountRefused::unplaced($name));
+            // PHP makes a number of a name such as "0".
+            $field = (string) $name;
+
+            throw_unless($route->holds($field, $value), IntegrationAccountRefused::unplaced($field));
         }
 
         return $values;

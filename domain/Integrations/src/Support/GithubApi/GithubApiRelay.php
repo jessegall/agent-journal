@@ -34,6 +34,13 @@ final readonly class GithubApiRelay
         'X-Accepted-OAuth-Scopes',
         'X-GitHub-Request-Id',
         'X-OAuth-Scopes',
+        ...self::COUNTS,
+    ];
+
+    /**
+     * The headers that count what was requested with the login.
+     */
+    private const array COUNTS = [
         'X-RateLimit-Limit',
         'X-RateLimit-Remaining',
         'X-RateLimit-Reset',
@@ -220,10 +227,6 @@ final readonly class GithubApiRelay
      */
     private static function givenHeadersWithoutCounts(Response $response): array
     {
-        return array_filter(
-            self::givenHeadersOf($response),
-            static fn (string $name): bool => ! str_starts_with($name, 'X-RateLimit-'),
-            ARRAY_FILTER_USE_KEY,
-        );
+        return array_diff_key(self::givenHeadersOf($response), array_flip(self::COUNTS));
     }
 }

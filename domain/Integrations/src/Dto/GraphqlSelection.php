@@ -14,7 +14,12 @@ use App\Engine\Options\Option;
 final class GraphqlSelection extends JournalDto
 {
     /**
-     * @param  string  $name  the field, and empty for the fields of one type
+     * What stands in the place of a name for the fields of one type.
+     */
+    public const string OF_TYPE = '...';
+
+    /**
+     * @param  string  $name  the field, or OF_TYPE for the fields of one type
      * @param  Option<string>  $onType
      * @param  array<string, mixed>  $arguments
      * @param  list<GraphqlSelection>  $selections
@@ -31,7 +36,7 @@ final class GraphqlSelection extends JournalDto
         public readonly int $position = 0,
         public readonly int $opening = 0,
         public readonly bool $isRenamed = false,
-        public readonly string $shownAs = '',
+        public readonly string $shownAs = self::OF_TYPE,
     ) {}
 
     /**
@@ -39,6 +44,6 @@ final class GraphqlSelection extends JournalDto
      */
     public function isFragment(): bool
     {
-        return $this->name === '';
+        return $this->name === self::OF_TYPE;
     }
 }

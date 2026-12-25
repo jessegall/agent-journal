@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
-use Domain\Integrations\Commands\KeepCheckedRepository\KeepCheckedRepositoryCommand;
+use Domain\Integrations\Commands\KeepRepositoryRefusal\KeepRepositoryRefusalCommand;
 use Domain\Integrations\Dto\RepositoryAddress;
-use Domain\Integrations\Models\CheckedRepository;
+use Domain\Integrations\Models\RepositoryRefusal;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(KeepCheckedRepositoryCommand::class)]
-final class KeepCheckedRepositoryTest extends EngineTestCase
+#[CommandTest(KeepRepositoryRefusalCommand::class)]
+final class KeepRepositoryRefusalTest extends EngineTestCase
 {
     use SeedsChatAccounts;
 
@@ -26,7 +26,7 @@ final class KeepCheckedRepositoryTest extends EngineTestCase
     public function test_a_day_later_it_is_the_first_time_again(): void
     {
         $repository = RepositoryAddress::on('github.com', 'acme/shop')->get();
-        $keep = new KeepCheckedRepositoryCommand($this->account->id, $this->chatOf($this->ada), $repository);
+        $keep = new KeepRepositoryRefusalCommand($this->account->id, $this->chatOf($this->ada), $repository);
 
         $this->dispatch($keep);
         $this->travel(23)->hours();
@@ -41,14 +41,14 @@ final class KeepCheckedRepositoryTest extends EngineTestCase
     {
         $repository = RepositoryAddress::on('github.com', 'acme/shop')->get();
         $chatId = $this->chatOf($this->ada);
-        $keep = new KeepCheckedRepositoryCommand($this->account->id, $chatId, $repository);
+        $keep = new KeepRepositoryRefusalCommand($this->account->id, $chatId, $repository);
 
         $this->assertTrue($this->dispatch($keep));
         $this->assertFalse($this->dispatch($keep));
 
-        $inSecondChat = new KeepCheckedRepositoryCommand($this->account->id, $this->chatOf($this->ada), $repository);
+        $inSecondChat = new KeepRepositoryRefusalCommand($this->account->id, $this->chatOf($this->ada), $repository);
 
         $this->assertTrue($this->dispatch($inSecondChat));
-        $this->assertSame(2, CheckedRepository::query()->count());
+        $this->assertSame(2, RepositoryRefusal::query()->count());
     }
 }

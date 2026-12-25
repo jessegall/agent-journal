@@ -10,6 +10,7 @@ use App\Engine\Options\Some;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
+use Illuminate\Support\Arr;
 use stdClass;
 
 /**
@@ -46,7 +47,9 @@ final class RepositorySearch
         }
 
         // Brackets only group words that all count, as nothing here can join two groups in another way.
-        $plain = strtr((string) preg_replace('/"[^"]*"/', '""', $words), [
+        $withoutTexts = (string) preg_replace('/"[^"]*"/', '""', $words);
+
+        $plain = strtr($withoutTexts, [
             '(' => ' ',
             ')' => ' ',
         ]);
@@ -55,29 +58,37 @@ final class RepositorySearch
             return new None();
         }
 
+        $named = array_filter(explode(' ', $plain), static fn (string $word): bool => stripos(
+            $word,
+            self::REPOSITORY,
+        ) !== false);
+
         $repositories = [];
 
-        foreach (preg_split('/\s+/', $plain, flags: PREG_SPLIT_NO_EMPTY) ?: [] as $word) {
-            if (stripos($word, self::REPOSITORY) === false) {
-                continue;
-            }
-
-            $address = stripos($word, self::REPOSITORY) === 0
-                ? RepositoryAddress::on(IntegrationManifestData::GIT_HOST, substr($word, strlen(self::REPOSITORY)))
-                : new None();
-
-            if ($address->isEmpty()) {
-                return new None();
-            }
-
-            $repositories[] = $address->get();
+        foreach ($named as $word) {
+            $repositories = [...$repositories, ...self::repositoryIn($word)];
         }
 
-        if ($repositories !== []) {
-            return new Some($repositories);
+        if ($repositories === [] || count($repositories) !== count($named)) {
+            return new None();
         }
 
-        return new None();
+        return new Some($repositories);
+    }
+
+    /**
+     * The repository a word names; none for a word that says something else too.
+     *
+     * @param  string  $word
+     * @return Option<RepositoryAddress>
+     */
+    private static function repositoryIn(string $word): Option
+    {
+        if (stripos($word, self::REPOSITORY) !== 0) {
+            return new None();
+        }
+
+        return RepositoryAddress::on(IntegrationManifestData::GIT_HOST, substr($word, strlen(self::REPOSITORY)));
     }
 
     /**
@@ -95,10 +106,13 @@ final class RepositorySearch
             $repositories,
         );
 
-        foreach ($found->items ?? [] as $item) {
-            $address = mb_strtolower((string) ($item->repository_url ?? ''));
+        foreach (Arr::wrap($found->items ?? null) as $item) {
+            $isListed = Option::fromValue($item->repository_url ?? null)
+                ->map(mb_strtolower(...))
+                ->filter(in_array(?, $addresses, true))
+                ->isDefined();
 
-            throw_unless(in_array($address, $addresses, true), IntegrationAccountRefused::recordsNotListed());
+            throw_unless($isListed, IntegrationAccountRefused::recordsNotListed());
         }
     }
 
@@ -109,7 +123,7 @@ final class RepositorySearch
     {
         $shown = clone $found;
 
-        if (($shown->items ?? []) === []) {
+        if (Arr::wrap($shown->items ?? null) === []) {
             unset($shown->total_count);
         }
 

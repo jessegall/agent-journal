@@ -168,7 +168,7 @@ final class IntegrationAccountRefused extends DomainRefusal
      */
     public static function unreadable(): self
     {
-        return new self('integration.unreadable', __('integrations.prompts.github_api.unreadable'));
+        return new self('integration.unreadable', __('integrations.account_refused.unreadable'));
     }
 
     /**
@@ -184,7 +184,7 @@ final class IntegrationAccountRefused extends DomainRefusal
      */
     public static function signInAgain(string $account): self
     {
-        return new self('integration.sign_in_again', __('integrations.prompts.github_api.sign_in', [
+        return new self('integration.sign_in_again', __('integrations.account_refused.sign_in_again', [
             'name' => $account,
         ]));
     }

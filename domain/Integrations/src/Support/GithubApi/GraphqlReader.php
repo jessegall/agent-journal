@@ -7,9 +7,10 @@ namespace Domain\Integrations\Support\GithubApi;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Integrations\Dto\GithubJson;
 use Domain\Integrations\Dto\GraphqlOperation;
 use Domain\Integrations\Dto\GraphqlSelection;
-use Domain\Integrations\Exceptions\GraphqlUnreadable;
+use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 
 /**
  * Reads a GraphQL request whole, with its variables and its fragments filled in. It takes one query or one change and
@@ -17,6 +18,11 @@ use Domain\Integrations\Exceptions\GraphqlUnreadable;
  */
 final class GraphqlReader
 {
+    /**
+     * What stands behind the last token, which no request can hold as one.
+     */
+    private const string END = '(end)';
+
     /**
      * How deep a request may go, which also ends a fragment that holds itself.
      */
@@ -70,20 +76,19 @@ final class GraphqlReader
     private function __construct(private readonly array $tokens, private readonly array $variables) {}
 
     /**
-     * The query or the change of the request; none when it cannot be read whole.
+     * The query or the change of the request.
      *
      * @param  string  $text
      * @param  array<array-key, mixed>  $variables
-     * @return Option<GraphqlOperation>
+     * @return GraphqlOperation
+     *
+     * @throws IntegrationAccountRefused for one that cannot be read whole
      */
-    public static function read(string $text, array $variables): Option
+    public static function read(string $text, array $variables): GraphqlOperation
     {
-        try {
-            return GraphqlTokenizer::tokensOf($text)
-                ->map(static fn (array $tokens): GraphqlOperation => new self($tokens, $variables)->operation());
-        } catch (GraphqlUnreadable) {
-            return new None();
-        }
+        $tokens = GraphqlTokenizer::tokensOf($text)->getOrThrow(IntegrationAccountRefused::unreadable());
+
+        return new self($tokens, $variables)->operation();
     }
 
     /**
@@ -104,7 +109,7 @@ final class GraphqlReader
         }
 
         if (count($starts) !== 1) {
-            throw GraphqlUnreadable::atToken($this->token());
+            throw IntegrationAccountRefused::unreadable();
         }
 
         $this->next = $starts[0];
@@ -120,7 +125,7 @@ final class GraphqlReader
         $name = $this->readName();
 
         if (array_key_exists($name, $this->fragments) || $name === 'on') {
-            throw GraphqlUnreadable::atToken($name);
+            throw IntegrationAccountRefused::unreadable();
         }
 
         $this->expect('on');
@@ -153,7 +158,7 @@ final class GraphqlReader
             if (array_key_exists($token, self::CLOSING_MARKS)) {
                 $closing[] = self::CLOSING_MARKS[$token];
             } elseif (in_array($token, self::CLOSING_MARKS, true) && array_pop($closing) !== $token) {
-                throw GraphqlUnreadable::atToken($token);
+                throw IntegrationAccountRefused::unreadable();
             }
         } while ($closing !== []);
     }
@@ -170,7 +175,7 @@ final class GraphqlReader
         $word = $this->nextToken();
 
         if (! in_array($word, ['query', 'mutation'], true)) {
-            throw GraphqlUnreadable::atToken($word);
+            throw IntegrationAccountRefused::unreadable();
         }
 
         if (preg_match(self::NAME, $this->token()) === 1) {
@@ -243,7 +248,7 @@ final class GraphqlReader
 
         while ($this->token() !== '}') {
             if (++$this->selectionCount > self::MAX_SELECTIONS) {
-                throw GraphqlUnreadable::tooLarge();
+                throw IntegrationAccountRefused::unreadable();
             }
 
             $selections[] = $this->isPassed('...') ? $this->fragmentHere() : $this->field();
@@ -257,7 +262,7 @@ final class GraphqlReader
             return $selections;
         }
 
-        throw GraphqlUnreadable::atToken('}');
+        throw IntegrationAccountRefused::unreadable();
     }
 
     /**
@@ -266,7 +271,7 @@ final class GraphqlReader
     private function goDeeper(): void
     {
         if (++$this->depth > self::MAX_DEPTH) {
-            throw GraphqlUnreadable::tooLarge();
+            throw IntegrationAccountRefused::unreadable();
         }
     }
 
@@ -278,7 +283,7 @@ final class GraphqlReader
         if (in_array($this->token(), ['{', '@'], true)) {
             $this->skipDirectives();
 
-            return new GraphqlSelection('', new None(), [], $this->selections());
+            return new GraphqlSelection(GraphqlSelection::OF_TYPE, new None(), [], $this->selections());
         }
 
         $name = $this->readName();
@@ -291,7 +296,7 @@ final class GraphqlReader
 
         $back = $this->next;
 
-        $this->next = $this->fragments[$name] ?? throw GraphqlUnreadable::atToken($name);
+        $this->next = $this->fragments[$name] ?? throw IntegrationAccountRefused::unreadable();
 
         $fragment = $this->ofType();
 
@@ -309,7 +314,7 @@ final class GraphqlReader
 
         $this->skipDirectives();
 
-        return new GraphqlSelection('', new Some($type), [], $this->selections());
+        return new GraphqlSelection(GraphqlSelection::OF_TYPE, new Some($type), [], $this->selections());
     }
 
     /**
@@ -354,7 +359,7 @@ final class GraphqlReader
             $name = $this->readName();
 
             if (! in_array($name, self::DIRECTIVES, true)) {
-                throw GraphqlUnreadable::atToken($name);
+                throw IntegrationAccountRefused::unreadable();
             }
 
             $this->arguments();
@@ -372,7 +377,7 @@ final class GraphqlReader
 
         $arguments = [];
         $mark = $this->nextToken();
-        $end = self::CLOSING_MARKS[$mark] ?? throw GraphqlUnreadable::atToken($mark);
+        $end = self::CLOSING_MARKS[$mark] ?? throw IntegrationAccountRefused::unreadable();
 
         while ($this->token() !== $end) {
             $name = $this->readName();
@@ -380,7 +385,7 @@ final class GraphqlReader
             $this->expect(':');
 
             if (array_key_exists($name, $arguments)) {
-                throw GraphqlUnreadable::atToken($name);
+                throw IntegrationAccountRefused::unreadable();
             }
 
             if ($this->isWithoutValue()) {
@@ -404,9 +409,9 @@ final class GraphqlReader
      */
     private function isWithoutValue(): bool
     {
-        $name = $this->tokens[$this->next + 1] ?? '';
+        $value = Option::fromArraysValue($this->tokens, $this->next + 1)->filter(array_key_exists(?, $this->values));
 
-        return $this->token() === '$' && ! array_key_exists($name, $this->values);
+        return $this->token() === '$' && $value->isEmpty();
     }
 
     /**
@@ -435,7 +440,7 @@ final class GraphqlReader
             return $this->values[$name];
         }
 
-        throw GraphqlUnreadable::atToken($name);
+        throw IntegrationAccountRefused::unreadable();
     }
 
     /**
@@ -471,13 +476,11 @@ final class GraphqlReader
             return $token;
         }
 
-        $value = json_decode($token);
-
-        if (json_last_error() === JSON_ERROR_NONE) {
-            return $value;
+        if (json_validate($token)) {
+            return GithubJson::read($token)->value;
         }
 
-        throw GraphqlUnreadable::atToken($token);
+        throw IntegrationAccountRefused::unreadable();
     }
 
     /**
@@ -500,7 +503,7 @@ final class GraphqlReader
     private function expect(string $token): void
     {
         if (! $this->isPassed($token)) {
-            throw GraphqlUnreadable::atToken($this->token());
+            throw IntegrationAccountRefused::unreadable();
         }
     }
 
@@ -515,7 +518,7 @@ final class GraphqlReader
             return $token;
         }
 
-        throw GraphqlUnreadable::atToken($token);
+        throw IntegrationAccountRefused::unreadable();
     }
 
     /**
@@ -523,14 +526,14 @@ final class GraphqlReader
      */
     private function nextToken(): string
     {
-        return $this->tokens[$this->next++] ?? throw GraphqlUnreadable::atToken('');
+        return $this->tokens[$this->next++] ?? throw IntegrationAccountRefused::unreadable();
     }
 
     /**
-     * The token that is read next; an empty one after the last.
+     * The token that is read next, and END after the last.
      */
     private function token(): string
     {
-        return $this->tokens[$this->next] ?? '';
+        return $this->tokens[$this->next] ?? self::END;
     }
 }

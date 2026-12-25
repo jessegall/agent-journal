@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Requests;
 
 use App\Engine\Options\Option;
+use Domain\Integrations\Dto\GithubJson;
 use Domain\Integrations\Dto\SentFile;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\Concerns\HasContainerCaller;
@@ -142,7 +143,7 @@ class RelayGithubApiRequest extends GitRequest
      */
     public function graphqlBody(): string
     {
-        return json_encode(json_decode($this->getContent(), flags: JSON_THROW_ON_ERROR), JSON_THROW_ON_ERROR);
+        return GithubJson::read($this->getContent())->text();
     }
 
     /**
@@ -154,14 +155,9 @@ class RelayGithubApiRequest extends GitRequest
      */
     public function bodyValues(): stdClass
     {
-        $content = trim($this->getContent());
-        $values = json_decode($content === '' ? '{}' : $content);
+        $content = Option::fromValue($this->getContent())->filter(filled(...))->getOrElse('{}');
 
-        if (! $values instanceof stdClass) {
-            throw IntegrationAccountRefused::unreadable();
-        }
-
-        return $values;
+        return GithubJson::read($content)->record()->getOrThrow(IntegrationAccountRefused::unreadable());
     }
 
     /**
@@ -187,15 +183,13 @@ class RelayGithubApiRequest extends GitRequest
     public function addressValues(): array
     {
         $values = [];
+        $pairs = explode('&', $this->server->getString('QUERY_STRING'));
 
-        foreach (explode('&', $this->server->getString('QUERY_STRING')) as $pair) {
+        foreach (array_filter($pairs, filled(...)) as $pair) {
             $name = urldecode(Str::before($pair, '='));
+            $isPlain = ! str_contains($pair, ';') && preg_match('/^[a-z_]\w*$/iD', $name) === 1;
 
-            if ($pair === '') {
-                continue;
-            }
-
-            if (str_contains($pair, ';') || preg_match('/^\w+$/D', $name) !== 1 || array_key_exists($name, $values)) {
+            if (! $isPlain || array_key_exists($name, $values)) {
                 throw IntegrationAccountRefused::unreadable();
             }
 

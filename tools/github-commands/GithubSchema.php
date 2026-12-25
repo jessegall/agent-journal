@@ -30,7 +30,7 @@ final class GithubSchema
      */
     public function __construct(string $text)
     {
-        $plain = (string) preg_replace('/"""(.*?)"""/s', '', $text);
+        $plain = implode(preg_split('/""".*?"""/s', $text) ?: []);
 
         preg_match_all('/^(type|interface|enum) (\w+)([^{]*)\{(.*?)^\}/ms', $plain, $found, PREG_SET_ORDER);
 
@@ -48,7 +48,7 @@ final class GithubSchema
 
             $this->fields[$name] = array_combine($fields[1], $fields[2]);
 
-            foreach (array_filter(explode(' & ', trim($implemented[1] ?? ''))) as $contract) {
+            foreach (array_filter(explode(' & ', trim(implode(array_slice($implemented, 1))))) as $contract) {
                 $this->members[$contract][] = $name;
             }
         }

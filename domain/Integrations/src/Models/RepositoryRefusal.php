@@ -10,7 +10,7 @@ use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Dto\RepositoryAddress;
-use Domain\Integrations\Resources\CheckedRepositoryResource;
+use Domain\Integrations\Resources\RepositoryRefusalResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -32,19 +32,20 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> madeBefore(Carbon $time)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> sameAs(IntegrationAccount $account, string $inboxId, RepositoryAddress $address)
  *
  * @mixin \Eloquent
  */
 #[KeepsNewest(self::KEPT)]
-#[Table('checked_repositories')]
-final class CheckedRepository extends RootModel implements Prunable
+#[Table('repository_refusals')]
+final class RepositoryRefusal extends RootModel implements Prunable
 {
     /**
      * The key of the setting that holds how many are kept.
      */
-    public const string KEPT = 'integrations.checked_repositories_kept';
+    public const string KEPT = 'integrations.repository_refusals_kept';
 
     /**
      * How many are kept unless a user says otherwise.
@@ -57,6 +58,26 @@ final class CheckedRepository extends RootModel implements Prunable
     public const string|null UPDATED_AT = null;
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Keeps that GitHub is requested for the repository; whether that is the first time in a day.
+     */
+    public static function keep(IntegrationAccount $account, string $inboxId, RepositoryAddress $address): bool
+    {
+        $old = self::query()->sameAs($account, $inboxId, $address)->madeBefore(Carbon::now()->subDay());
+
+        if ($old->update(['created_at' => Carbon::now()]) === 1) {
+            return true;
+        }
+
+        return self::query()->insertOrIgnore([
+            'id' => Str::lower((string) Str::ulid()),
+            'account_id' => $account->id,
+            'inbox_id' => $inboxId,
+            'repository' => $address->fullName(),
+            'created_at' => Carbon::now(),
+        ]) === 1;
+    }
 
     /**
      * Forgets it, as GitHub did not say whether the account reaches the repository.
@@ -88,37 +109,15 @@ final class CheckedRepository extends RootModel implements Prunable
         return $this->belongsTo(Inbox::class);
     }
 
-    // ----------[ Predicates ]----------
-
-    /**
-     * Keeps that GitHub is requested for the repository; whether that is the first time in a day.
-     */
-    public static function keep(IntegrationAccount $account, string $inboxId, RepositoryAddress $address): bool
-    {
-        $old = self::query()->sameAs($account, $inboxId, $address)->madeBefore(Carbon::now()->subDay());
-
-        if ($old->update(['created_at' => Carbon::now()]) === 1) {
-            return true;
-        }
-
-        return self::query()->insertOrIgnore([
-            'id' => Str::lower((string) Str::ulid()),
-            'account_id' => $account->id,
-            'inbox_id' => $inboxId,
-            'repository' => $address->fullName(),
-            'created_at' => Carbon::now(),
-        ]) === 1;
-    }
-
     // ----------[ Getters ]----------
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function asResource(): CheckedRepositoryResource
+    public function asResource(): RepositoryRefusalResource
     {
-        return CheckedRepositoryResource::from($this);
+        return RepositoryRefusalResource::from($this);
     }
 
     /**
@@ -129,7 +128,7 @@ final class CheckedRepository extends RootModel implements Prunable
     #[Override]
     public function prunable(): ModelQuery
     {
-        return self::query()->latest('id');
+        return self::query()->newestFirst();
     }
 
     // ----------[ Scopes ]----------
@@ -152,6 +151,17 @@ final class CheckedRepository extends RootModel implements Prunable
         $query->where('account_id', $account->id)
             ->where('inbox_id', $inboxId)
             ->where('repository', $address->fullName());
+    }
+
+    /**
+     * Orders them newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('id');
     }
 
     /**

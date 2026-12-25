@@ -5,19 +5,25 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support\GithubApi;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Domains\Concerns\ComparesInstances;
+use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Override;
 
 /**
  * A path of GitHub's API, taken apart once: what is judged and what is sent come from the same names.
  */
-final class GithubPath extends JournalDto
+final class GithubPath extends JournalDto implements InstanceComparator
 {
+    use ComparesInstances;
+
     /**
-     * A name that leads somewhere else in an address, or stands for nothing.
+     * What makes that servers read a path in more than one way: a mark no name has, and a name that leads somewhere else in
+     * an address or stands for nothing.
      */
-    private const array STEPS = ['', '.', '..'];
+    private const string UNCERTAIN = '#[\x00-\x1f\x7f\\\\]|(?:^|/)\.{0,2}(?:/|$)#D';
 
     /**
      * @param  list<string>  $names  what stood between the slashes, without the marks an address needs
@@ -32,19 +38,26 @@ final class GithubPath extends JournalDto
      */
     public static function read(string $written): Option
     {
-        if ($written === '') {
+        if (strlen($written) === 0) {
             return new Some(new self([]));
         }
 
         $path = new self(array_map(rawurldecode(...), explode('/', $written)));
-        $whole = $path->decoded();
-        $isPlain = preg_match('/[\x00-\x1f\x7f\\\\]/', $whole) === 0;
 
-        if (! $isPlain || array_intersect(explode('/', $whole), self::STEPS) !== []) {
+        if (preg_match(self::UNCERTAIN, $path->decoded()) === 1) {
             return new None();
         }
 
         return new Some($path);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function equals(InstanceComparator $other): bool
+    {
+        return $other instanceof self && $this->names === $other->names;
     }
 
     /**

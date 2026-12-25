@@ -27,16 +27,42 @@ final class GithubRestRoute extends JournalDto
     ) {}
 
     /**
+     * The request as the list in resources/github-rest.json writes it.
+     *
+     * @param  array{gives: string, takes?: list<string>, form?: string}  $written
+     * @return self
+     */
+    public static function listed(array $written): self
+    {
+        $takes = Option::fromValue($written['takes'] ?? null)->getOrElse([]);
+        $form = Option::fromValue($written['form'] ?? null)->map(GithubRestForm::from(...));
+
+        return new self($written['gives'], $takes, $form);
+    }
+
+    /**
      * Whether a change may hold the field: one that is named, with a plain value or, for the inputs of a workflow, a record
      * of those.
      */
     public function holds(string $field, mixed $value): bool
     {
-        $isInputs = $field === 'inputs' && $value instanceof stdClass;
-        $given = $isInputs ? get_object_vars($value) : [$value];
+        if (! in_array($field, $this->takes, true)) {
+            return false;
+        }
 
-        return in_array($field, $this->takes, true)
-            && array_all($given, static fn (mixed $one): bool => $one === null || is_scalar($one));
+        if ($field === 'inputs' && $value instanceof stdClass) {
+            return array_all(get_object_vars($value), self::isPlain(...));
+        }
+
+        return self::isPlain($value);
+    }
+
+    /**
+     * Whether it is one value, and no record or list.
+     */
+    private static function isPlain(mixed $value): bool
+    {
+        return $value === null || is_scalar($value);
     }
 
     /**

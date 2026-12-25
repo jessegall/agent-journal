@@ -70,7 +70,9 @@ final readonly class ChatGithubAccountReader
 
         $lent = $this->chatAccounts->lentIn([...$chats->offeringIds, ...$chats->limitingIds]);
 
-        return array_values(array_column([...$this->accountsIn($chats), ...$lent], null, 'id'));
+        $accounts = array_column([...$this->accountsIn($chats), ...$lent], null, 'id');
+
+        return array_values($accounts);
     }
 
     /**

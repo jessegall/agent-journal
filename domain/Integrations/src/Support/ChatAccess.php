@@ -172,11 +172,13 @@ final readonly class ChatAccess
     }
 
     /**
-     * The permit to see whether an account reaches a repository an agent was refused, before its user is asked to allow
-     * it. The agent gets nothing of what GitHub answers.
+     * The permit to see whether an account reaches a repository an agent was refused, before its user gets the request to
+     * allow it. The agent gets nothing of what GitHub answers.
      */
-    public function permitToLookUp(IntegrationAccount $account): KeyPermit
+    public function permitToLookUp(string $accountId): KeyPermit
     {
+        $account = IntegrationAccount::query()->findOrFail($accountId);
+
         return KeyPermit::of($account);
     }
 

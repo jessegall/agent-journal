@@ -6,7 +6,6 @@ namespace Tools\GithubCommands;
 
 use Domain\Integrations\Dto\GraphqlSelection;
 use Domain\Integrations\Support\GithubApi\GraphqlReader;
-use Domain\Integrations\Support\GithubApi\GraphqlTokenizer;
 use stdClass;
 use ZipArchive;
 
@@ -35,11 +34,6 @@ final class MadeUpGithub
     ];
 
     /**
-     * @var list<string>
-     */
-    private array $tokens = [];
-
-    /**
      * @param  GithubSchema  $schema
      * @param  string  $folder  where it may write a file
      * @param  string  $command  the command that makes the requests
@@ -58,9 +52,7 @@ final class MadeUpGithub
      */
     public function graphql(array $body): array
     {
-        $operation = GraphqlReader::read($body['query'], $body['variables'] ?? [])->get();
-
-        $this->tokens = GraphqlTokenizer::tokensOf($body['query'])->get();
+        $operation = GraphqlReader::read($body['query'], $body['variables'] ?? []);
 
         $data = $this->record($operation->selections, $operation->isChange ? 'Mutation' : 'Query');
 
@@ -73,7 +65,7 @@ final class MadeUpGithub
      * @param  string  $method
      * @param  string  $path
      * @param  bool  $isDiff
-     * @return array{int, string}
+     * @return array{int, string|null}
      */
     public function rest(string $method, string $path, bool $isDiff): array
     {
@@ -81,7 +73,7 @@ final class MadeUpGithub
 
         return match (true) {
             $isDiff => [200, "diff --git a/a b/a\n"],
-            $method === 'DELETE', preg_match('#/(dispatches|rerun[\w-]*|cancel)$#', $path) === 1 => [204, ''],
+            $method === 'DELETE', preg_match('#/(dispatches|rerun[\w-]*|cancel)$#', $path) === 1 => [204, null],
             str_ends_with($path, '/logs') => [200, $this->packed('test/1_step.txt')],
             str_ends_with($path, '/zip') => [200, $this->packed('a.txt')],
             default => [$isSent ? 201 : 200, (string) json_encode($this->restRecord($method, $path))],
@@ -157,7 +149,7 @@ final class MadeUpGithub
             ],
             str_ends_with($path, '/readme') => [
                 'encoding' => 'base64',
-                'content' => '',
+                'content' => base64_encode('Read me'),
                 'name' => 'README.md',
             ],
             str_contains($path, '/pulls/') => [
@@ -187,7 +179,7 @@ final class MadeUpGithub
 
         foreach ($selections as $selection) {
             if (! $selection->isFragment()) {
-                $values[$this->nameOf($selection)] = $this->value($selection, $type);
+                $values[$selection->shownAs] = $this->value($selection, $type);
 
                 continue;
             }
@@ -204,20 +196,6 @@ final class MadeUpGithub
         }
 
         return new stdClass();
-    }
-
-    /**
-     * The name the response gives the field: the one written before it, or that of the field.
-     */
-    private function nameOf(GraphqlSelection $selection): string
-    {
-        $isRenamed = ($this->tokens[$selection->position - 1] ?? '') === ':';
-
-        if ($isRenamed) {
-            return $this->tokens[$selection->position - 2];
-        }
-
-        return $selection->name;
     }
 
     /**
@@ -268,7 +246,7 @@ final class MadeUpGithub
             $names = $wanted->name === 'enumValues' ? $this->schema->choicesOf($name) : $this->schema->fieldsOf($name);
             $keys = array_map(static fn (GraphqlSelection $key): string => $key->name, $wanted->selections);
 
-            $response[$this->nameOf($wanted)] = array_map(
+            $response[$wanted->shownAs] = array_map(
                 static fn (string $one): array => array_replace(array_fill_keys($keys, []), ['name' => $one]),
                 $names,
             );

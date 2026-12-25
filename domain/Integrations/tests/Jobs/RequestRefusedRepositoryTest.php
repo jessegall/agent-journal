@@ -7,7 +7,7 @@ namespace Domain\Integrations\Tests\Jobs;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Jobs\RequestRefusedRepository;
 use Domain\Integrations\Models\ChatRepository;
-use Domain\Integrations\Models\CheckedRepository;
+use Domain\Integrations\Models\RepositoryRefusal;
 use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -82,7 +82,7 @@ final class RequestRefusedRepositoryTest extends EngineTestCase
 
         $this->assertCount(2, self::requestsFor(self::UNREACHABLE_REPOSITORY));
 
-        $this->assertSame(0, CheckedRepository::query()->count());
+        $this->assertSame(0, RepositoryRefusal::query()->count());
     }
 
     public function test_nobody_is_asked_for_an_account_that_is_off_or_a_repository_the_user_took_off_the_list(): void

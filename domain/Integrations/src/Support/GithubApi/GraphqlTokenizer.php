@@ -42,7 +42,7 @@ final class GraphqlTokenizer
 
         $tokens = array_filter(
             $found[0],
-            static fn (string $token): bool => trim($token, ", \t\r\n") !== '' && $token[0] !== '#',
+            static fn (string $token): bool => filled(trim($token, ", \t\r\n")) && $token[0] !== '#',
         );
 
         return new Some(array_values($tokens));

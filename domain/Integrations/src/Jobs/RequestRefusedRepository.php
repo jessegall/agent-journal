@@ -9,8 +9,8 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use Domain\Integrations\Commands\CreateRepositoryRequest\CreateRepositoryRequestCommand;
-use Domain\Integrations\Commands\ForgetCheckedRepository\ForgetCheckedRepositoryCommand;
-use Domain\Integrations\Commands\KeepCheckedRepository\KeepCheckedRepositoryCommand;
+use Domain\Integrations\Commands\ForgetRepositoryRefusal\ForgetRepositoryRefusalCommand;
+use Domain\Integrations\Commands\KeepRepositoryRefusal\KeepRepositoryRefusalCommand;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\RequestedRepositoryData;
 use Domain\Integrations\Dto\RepositoryAddress;
@@ -62,16 +62,16 @@ final class RequestRefusedRepository implements Job, ShouldQueue
                 foreach ($this->closedAccounts($chatAccounts, $inboxId, $address) as $account) {
                     // Kept before GitHub is requested, and for a repository that is not there too: otherwise the count of
                     // requests differs between the two.
-                    $isFirst = $commands->dispatch(new KeepCheckedRepositoryCommand($account->id, $inboxId, $address));
+                    $isFirst = $commands->dispatch(new KeepRepositoryRefusalCommand($account->id, $inboxId, $address));
 
                     if (! $isFirst) {
                         continue;
                     }
 
                     try {
-                        $rights = $previews->rightsOf($access->permitToLookUp($account), $this->repository);
+                        $rights = $previews->rightsOf($access->permitToLookUp($account->id), $this->repository);
                     } catch (DomainRefusal) {
-                        $commands->dispatch(new ForgetCheckedRepositoryCommand($account->id, $inboxId, $address));
+                        $commands->dispatch(new ForgetRepositoryRefusalCommand($account->id, $inboxId, $address));
 
                         continue;
                     }

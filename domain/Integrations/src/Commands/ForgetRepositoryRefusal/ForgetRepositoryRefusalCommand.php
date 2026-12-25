@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Integrations\Commands\KeepCheckedRepository;
+namespace Domain\Integrations\Commands\ForgetRepositoryRefusal;
 
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
@@ -11,13 +11,12 @@ use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Models\IntegrationAccount;
 
 /**
- * Keeps that GitHub is requested for a refused repository with an account, and gives back whether that is the first time in
- * the chat that day.
+ * Forgets that GitHub was requested for a refused repository, as it did not say whether the account reaches it.
  *
- * @extends IntegrationAccountCommand<bool>
+ * @extends IntegrationAccountCommand<null>
  */
 #[InternalCommand]
-final readonly class KeepCheckedRepositoryCommand extends IntegrationAccountCommand
+final readonly class ForgetRepositoryRefusalCommand extends IntegrationAccountCommand
 {
     public function __construct(
         #[Target(IntegrationAccount::class)]

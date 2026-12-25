@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support\GithubApi;
 
+use Domain\Integrations\Dto\GithubJson;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
-use JsonException;
 use stdClass;
 
 /**
@@ -14,6 +14,11 @@ use stdClass;
 final class GraphqlResponse
 {
     /**
+     * Where a record stands that does not say it, which is no name of a repository.
+     */
+    private const string NOWHERE = '?';
+
+    /**
      * The names of the repositories an issue may stand in, in small letters.
      *
      * @var list<string>
@@ -21,7 +26,7 @@ final class GraphqlResponse
     private array $names;
 
     /**
-     * Where the issues and pull requests stand; an empty text for one that does not say.
+     * Where the issues and pull requests stand, and NOWHERE for one that does not say.
      *
      * @var list<string>
      */
@@ -46,21 +51,20 @@ final class GraphqlResponse
      */
     public static function checked(string $response, array $names): string
     {
-        try {
-            $values = json_decode($response, flags: JSON_THROW_ON_ERROR | JSON_BIGINT_AS_STRING);
-        } catch (JsonException) {
+        if (! json_validate($response)) {
             throw IntegrationAccountRefused::recordsNotListed();
         }
 
+        $json = GithubJson::read($response);
         $reading = new self($names);
 
-        $reading->removeFrom($values);
+        $reading->removeFrom($json->value);
 
         if (array_diff($reading->repositories, $reading->names) !== []) {
             throw IntegrationAccountRefused::recordsNotListed();
         }
 
-        return json_encode($values, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        return $json->text();
     }
 
     /**
@@ -85,7 +89,7 @@ final class GraphqlResponse
      */
     private function removeFromSearch(stdClass $search): void
     {
-        if (! property_exists($search, GraphqlWalker::FOUND)) {
+        if (! self::isGiven($search, GraphqlWalker::FOUND)) {
             return;
         }
 
@@ -101,12 +105,20 @@ final class GraphqlResponse
     }
 
     /**
+     * Whether the record holds the field, also without a value.
+     */
+    private static function isGiven(stdClass $record, string $field): bool
+    {
+        return array_key_exists($field, get_object_vars($record));
+    }
+
+    /**
      * Whether a record in the value says which repository it stands in.
      */
     private static function isAnyPlaced(mixed $value): bool
     {
         if ($value instanceof stdClass) {
-            return property_exists($value, GraphqlWalker::REPOSITORY) || self::isAnyPlaced(get_object_vars($value));
+            return self::isGiven($value, GraphqlWalker::REPOSITORY) || self::isAnyPlaced(get_object_vars($value));
         }
 
         return is_array($value) && array_any($value, self::isAnyPlaced(...));
@@ -132,13 +144,15 @@ final class GraphqlResponse
      */
     private function removeFromRecord(stdClass $record): void
     {
-        if (property_exists($record, GraphqlWalker::REPOSITORY)) {
-            $this->repositories[] = mb_strtolower((string) ($record->{GraphqlWalker::REPOSITORY}->nameWithOwner ?? ''));
+        if (self::isGiven($record, GraphqlWalker::REPOSITORY)) {
+            $repository = $record->{GraphqlWalker::REPOSITORY}->nameWithOwner ?? self::NOWHERE;
+
+            $this->repositories[] = mb_strtolower($repository);
 
             unset($record->{GraphqlWalker::REPOSITORY});
         }
 
-        if (property_exists($record, GraphqlWalker::NAME)) {
+        if (self::isGiven($record, GraphqlWalker::NAME)) {
             $this->names = [...$this->names, ...self::namesIn($record->{GraphqlWalker::NAME})];
 
             unset($record->{GraphqlWalker::NAME});

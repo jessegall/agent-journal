@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Support\GithubApi;
 
-use App\Engine\Options\None;
 use Domain\Integrations\Dto\GraphqlSelection;
+use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Support\GithubApi\GraphqlReader;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\Tests;
@@ -59,7 +59,7 @@ final class GraphqlReaderTest extends EngineTestCase
     #[DataProvider('requests')]
     public function test_it_fills_in_variables_and_fragments(string $text, array $variables, string $expected): void
     {
-        $operation = GraphqlReader::read($text, $variables)->get();
+        $operation = GraphqlReader::read($text, $variables);
 
         $this->assertFalse($operation->isChange);
         $this->assertSame($expected, self::written($operation->selections));
@@ -71,8 +71,8 @@ final class GraphqlReaderTest extends EngineTestCase
             'i' => ['body' => 'b'],
         ]);
 
-        $this->assertTrue($operation->get()->isChange);
-        $this->assertSame('addComment{"input":{"body":"b"}}{id}', self::written($operation->get()->selections));
+        $this->assertTrue($operation->isChange);
+        $this->assertSame('addComment{"input":{"body":"b"}}{id}', self::written($operation->selections));
     }
 
     /**
@@ -101,9 +101,11 @@ final class GraphqlReaderTest extends EngineTestCase
     }
 
     #[DataProvider('unreadableRequests')]
-    public function test_a_request_it_cannot_read_whole_gives_nothing(string $text): void
+    public function test_a_request_it_cannot_read_whole_is_refused(string $text): void
     {
-        $this->assertEquals(new None(), GraphqlReader::read($text, []));
+        $this->expectException(IntegrationAccountRefused::class);
+
+        GraphqlReader::read($text, []);
     }
 
     /**
@@ -132,7 +134,7 @@ final class GraphqlReaderTest extends EngineTestCase
     private static function written(array $selections): string
     {
         return implode(',', array_map(static function (GraphqlSelection $selection): string {
-            $name = $selection->name !== '' ? $selection->name : 'on '.$selection->onType->getOrElse('');
+            $name = $selection->isFragment() ? 'on '.$selection->onType->getOrElse('') : $selection->name;
             $arguments = $selection->arguments !== [] ? json_encode($selection->arguments) : '';
             $inner = $selection->selections !== [] ? '{'.self::written($selection->selections).'}' : '';
 

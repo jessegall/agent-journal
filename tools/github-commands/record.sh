@@ -26,7 +26,7 @@ name_platform() {
     esac
 }
 
-# Puts the version of the agent images in the folder, after its checksum was compared.
+# Puts the version of the agent images in the folder, after its digest was compared.
 fetch_command_line() {
     local lock=$1 folder=$2 name sum address
     grep -v '^#' "$lock" | while read -r name sum address; do
