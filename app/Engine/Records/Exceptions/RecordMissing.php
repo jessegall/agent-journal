@@ -17,13 +17,13 @@ final class RecordMissing extends DomainRefusal
     /**
      * The refusal for an id that no record of the class has, by the short name its domain gives that class.
      *
-     * @param  class-string<Model>  $class
+     * @param  class-string  $class
      * @return self
      */
     public static function of(string $class): self
     {
-        $name = class_basename((string) Relation::getMorphAlias($class));
-        $record = Str::of($name)->snake(' ')->replace('_', ' ')->toString();
+        $name = is_a($class, Model::class, true) ? (string) Relation::getMorphAlias($class) : $class;
+        $record = Str::of(class_basename($name))->snake(' ')->replace('_', ' ')->toString();
 
         return new self('record.missing', __('core.engine.records.record_missing.of', ['record' => $record]));
     }
