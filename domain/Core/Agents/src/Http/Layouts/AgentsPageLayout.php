@@ -19,7 +19,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Core\Agents\Data\AddAccountDialogData;
-use Domain\Core\Agents\Enums\AgentActivity;
+use Domain\Core\Agents\Enums\MainAgentStatus;
 use Domain\Core\Agents\Http\Dialogs\AddAccountDialog;
 use Domain\Core\Agents\Models\Agent;
 use Override;
@@ -64,7 +64,7 @@ abstract class AgentsPageLayout extends ListPageLayout
     #[Override]
     final protected function statusType(): Option
     {
-        return new Some(AgentActivity::class);
+        return new Some(MainAgentStatus::class);
     }
 
     /**

@@ -379,6 +379,9 @@ return [
     'resting_status.offline' => 'Offline',
     'resting_status.starting' => 'Starting',
     'resting_status.waiting' => 'Waiting',
+
+    // ----------[ Shared Record ]----------
+
     'shared_record.given' => ':record of :name is yours from now on: :title. You may change it, and it stands in your lists.',
     'shared_record.notice' => ':name shared :record with you: :title. You find it in your lists and with search, and may comment on it.',
 

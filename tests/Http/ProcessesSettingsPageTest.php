@@ -86,7 +86,7 @@ final class ProcessesSettingsPageTest extends EngineTestCase
 
     public function test_a_process_that_prints_how_far_it_is_shows_that_and_another_shows_nothing(): void
     {
-        $this->start('running');
+        DB::table('processes')->where('id', $this->start('running'))->update(['started_at' => now()]);
         $this->start('next');
 
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();

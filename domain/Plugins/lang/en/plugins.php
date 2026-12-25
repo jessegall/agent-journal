@@ -34,10 +34,13 @@ return [
     'reach.changes' => 'Changes',
     'reach.project' => 'Whole project',
 
-    // ----------[ Reasons ]----------
+    // ----------[ Languages ]----------
 
     'languages.partly' => ':language :files files, :unread not read',
     'languages.read' => ':language :files files',
+
+    // ----------[ Reasons ]----------
+
     'reasons.changing' => 'Files changed while they were copied',
     'reasons.checker-failed' => 'Checker stopped',
     'reasons.checker-out-of-memory' => 'Checker ran out of memory',

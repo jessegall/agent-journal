@@ -1307,7 +1307,6 @@ export type DockItemActionPair = {
 readonly pin: PageActionData,
 readonly close: PageActionData,
 };
-export type DockItemCloser = 'user' | 'agent';
 export type DockItemData = {
 readonly key: string,
 readonly card: RecordCardData,
@@ -1824,7 +1823,6 @@ readonly output: string | null,
 };
 export type UndockItemData = {
 readonly version?: number,
-readonly closer: DockItemCloser,
 };
 export type UndockItemsData = {
 readonly versions: Record<string, number>,

@@ -12,7 +12,7 @@ use Override;
 /**
  * What a main agent does now, whichever chat it is in: it works on a turn, is there to work, or is away.
  */
-enum AgentActivity: string implements ListedStatus
+enum MainAgentStatus: string implements ListedStatus
 {
     use ComparesSelf;
 

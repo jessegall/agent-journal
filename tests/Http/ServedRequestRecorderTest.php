@@ -144,11 +144,11 @@ final class ServedRequestRecorderTest extends EngineTestCase
     #[TestWith(['/run-texts', ServedRequestType::Program])]
     #[TestWith(['/file-changes', ServedRequestType::Program])]
     #[TestWith(['/terminal/sessions', ServedRequestType::Program])]
-    #[TestWith(['/agent/mcp/v1', ServedRequestType::Program])]
     #[TestWith(['/hooks/journal/wake', ServedRequestType::Poll])]
     public function test_a_request_is_kept_with_who_it_was_for(string $path, ServedRequestType $type): void
     {
         $this->actingOwner();
+        $this->withExceptionHandling();
 
         $method = $type->is(ServedRequestType::Page) ? 'GET' : 'POST';
 

@@ -717,14 +717,17 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame([self::SENT_ANSWER], $this->bodiesOfAgentIn($chat));
     }
 
-    public function test_nothing_new_leaves_no_message_below_an_answer_and_stands_where_there_is_none(): void
+    public function test_nothing_new_leaves_no_message_below_an_answer(): void
     {
         $chat = $this->answeredChat();
 
         $this->stopWith($chat, ClosingWordsState::NOTHING_NEW);
 
         $this->assertSame([self::SENT_ANSWER], $this->bodiesOfAgentIn($chat));
+    }
 
+    public function test_nothing_new_stands_in_a_chat_the_agent_wrote_nothing_in(): void
+    {
         $silent = $this->chat();
 
         $this->stopWith($silent, ClosingWordsState::NOTHING_NEW);

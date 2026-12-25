@@ -7,7 +7,7 @@ namespace Domain\Plugins\Tests\Http;
 use App\Models\User;
 use Domain\Plugins\Http\Controllers\UpdateProjectPluginController;
 use Domain\Plugins\Http\Support\PluginRefusals;
-use Domain\Plugins\Models\PluginRelease;
+use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
@@ -72,7 +72,9 @@ final class UpdateProjectPluginControllerTest extends PluginPageTestCase
         ])->assertInertiaFlash(PluginRefusals::VALUE_NAME);
 
         $this->assertReleaseIs($this->choice->releaseId);
-        $this->assertTrue(PluginRelease::query()->findOrFail($staged->id)->isStaged());
+        $this->assertTrue(
+            Plugin::query()->findOrFail($this->choice->pluginId)->releases()->findOrFail($staged->id)->isStaged(),
+        );
     }
 
     public function test_an_allowed_project_owner_updates_only_to_an_approved_release_with_the_same_access(): void

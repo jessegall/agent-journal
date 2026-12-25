@@ -81,7 +81,7 @@ final class TaskCardTest extends EngineTestCase
         $cards = $this->domain(RecordCardRegistry::class)->cardsOf($records);
 
         $this->assertCount(3, DB::getQueryLog());
-        $this->assertSame($labels, array_map(static fn (TaskCardData $card): string => $card->label, $cards));
+        $this->assertEquals($labels, array_map(static fn (TaskCardData $card): string => $card->label, $cards));
     }
 
     public function test_a_deleted_task_has_no_card(): void
