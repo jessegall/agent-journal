@@ -35,6 +35,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
+use RuntimeException;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -62,6 +63,28 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->assertSame([self::SAMPLE_LINE], $this->bodies());
         $this->assertSame(['It is there.'], $this->app->make(RunTextLog::class)->textsOf($origin));
         $this->assertSame(['text-1' => 21], $this->app->make(RunTextLog::class)->lengthsInMessagesOf($origin));
+    }
+
+    public function test_a_text_whose_write_is_undone_comes_with_the_next_tool_once(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+
+        $this->show($origin, 1, self::SAMPLE_LINE);
+
+        $failing = function () use ($agent): void {
+            $this->toolRequestOf($agent);
+
+            throw new RuntimeException('The walk fails.');
+        };
+
+        $this->assertThrows(static fn () => DB::transaction($failing), RuntimeException::class);
+        $this->assertSame([], $this->bodies());
+
+        $this->toolRequestOf($agent);
+        $this->toolRequestOf($agent);
+
+        $this->assertSame([self::SAMPLE_LINE], $this->bodies());
     }
 
     public function test_a_line_the_driver_tells_of_later_stands_where_it_was_written(): void
