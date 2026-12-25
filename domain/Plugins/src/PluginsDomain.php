@@ -27,6 +27,7 @@ use Domain\Plugins\Commands\ForgetProject\ForgetProjectCommand;
 use Domain\Plugins\Commands\GiveFindings\GiveFindingsCommand;
 use Domain\Plugins\Commands\GivePluginReview\GivePluginReviewCommand;
 use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
+use Domain\Plugins\Commands\PressDashboardButton\PressDashboardButtonCommand;
 use Domain\Plugins\Commands\RestoreProjectPlugin\RestoreProjectPluginCommand;
 use Domain\Plugins\Commands\RetryPluginCheck\RetryPluginCheckCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
@@ -36,6 +37,7 @@ use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\StartPluginReview\StartPluginReviewCommand;
 use Domain\Plugins\Commands\StartToolRun\StartToolRunCommand;
 use Domain\Plugins\Commands\StartWholeRun\StartWholeRunCommand;
+use Domain\Plugins\Commands\StopDashboardButton\StopDashboardButtonCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Commands\UpdateProjectPlugin\UpdateProjectPluginCommand;
@@ -143,6 +145,8 @@ use Override;
         CancelPluginReviewCommand::class,
         EndPluginReviewCommand::class,
         MakeDashboardCommand::class,
+        PressDashboardButtonCommand::class,
+        StopDashboardButtonCommand::class,
     ],
     pages: [
         PluginsIndexPage::class,

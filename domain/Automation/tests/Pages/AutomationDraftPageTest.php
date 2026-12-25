@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Automation\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
+use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
+use Domain\Automation\Data\CreateAutomationDraftData;
 use Domain\Automation\Http\Pages\AutomationDraftPage;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\MakesDrafts;
@@ -74,6 +76,28 @@ final class AutomationDraftPageTest extends EngineTestCase
 
         $this->assertSame('Morning', $changed->definition()->title());
         $this->assertSame('Good morning', $changed->definition()->textOf('action.input.text'));
+    }
+
+    public function test_leaving_out_one_integration_and_one_field_keeps_the_others(): void
+    {
+        [, $home] = $this->workingHome();
+
+        // The example of the errors uses Sentry and GitHub.
+        $data = CreateAutomationDraftData::validateAndCreate([
+            'place' => self::chat($home),
+            'example' => 'errors',
+        ]);
+        $draft = $this->dispatch(new CreateAutomationDraftCommand($data));
+
+        $this->post("/actions/ChangeAutomationDraftCommand/{$draft->id}", [
+            'fields' => ['integrations' => ['name:Sentry' => null], 'title' => null],
+        ])->assertRedirect();
+
+        $changed = $this->storedDraft($draft->id)->definition();
+
+        $this->assertSame(['name:GitHub'], array_keys($changed->services()->uses));
+        $this->assertSame('', $changed->title());
+        $this->assertSame('time', $changed->textOf('trigger.type'));
     }
 
     public function test_the_page_says_which_agent_changed_it_last_and_that_one_writes_in_it_now(): void

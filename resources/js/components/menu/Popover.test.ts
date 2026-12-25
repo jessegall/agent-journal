@@ -221,4 +221,31 @@ describe("Popover", () => {
         document.dispatchEvent(new Event("scroll"));
         expect(open.value).toBe(false);
     });
+
+    it("stays open while a dialog that opened after it is pressed, and closes for one that stood there already", async () => {
+        const dialog = () => {
+            const element = document.createElement("div");
+            element.dataset.dialogOverlay = "";
+            document.body.append(element);
+
+            return element;
+        };
+        const press = (element: Element) => element.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        const escape = () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+
+        const below = dialog();
+        const { open, button } = harness();
+
+        await button.trigger("click");
+        await settle();
+
+        const question = dialog();
+        press(question);
+        escape();
+        expect(open.value).toBe(true);
+
+        question.remove();
+        press(below);
+        expect(open.value).toBe(false);
+    });
 });

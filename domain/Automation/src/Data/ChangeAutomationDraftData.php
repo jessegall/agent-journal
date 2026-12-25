@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Data;
 
+use App\Engine\Data\Attributes\ForgetsNulls;
 use App\Engine\Data\CommandData;
 
 /**
@@ -14,7 +15,10 @@ final class ChangeAutomationDraftData extends CommandData
     /**
      * @param  array<string, mixed>  $fields
      */
-    public function __construct(public readonly array $fields = []) {}
+    public function __construct(
+        #[ForgetsNulls]
+        public readonly array $fields = [],
+    ) {}
 
     /**
      * The values, checked by their rules.

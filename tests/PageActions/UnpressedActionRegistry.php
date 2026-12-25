@@ -74,6 +74,7 @@ final class UnpressedActionRegistry
             'CancelPluginCheckCommand', 'CancelPluginReviewCommand', 'StartPluginReviewCommand', 'RunCheckCommand',
             'RevokePluginReleaseCommand', 'SwitchPluginOffCommand', 'SwitchPluginOnCommand',
             'RestoreProjectPluginCommand', 'ChangeProjectPluginAccessCommand', 'UpdateProjectPluginReviewCommand',
+            'PressDashboardButtonCommand', 'StopDashboardButtonCommand',
         ],
         'It needs another journal, or a computer of the user that is on.' => [
             'journal-invites.store', 'journal-invites.accept', 'journal-invites.preview', 'journal-invites.withdraw',

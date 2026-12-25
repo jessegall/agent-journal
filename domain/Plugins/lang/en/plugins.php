@@ -16,6 +16,8 @@ return [
 
     // ----------[ Dashboard ]----------
 
+    'dashboard.button.checking' => 'Checking',
+    'dashboard.button.running' => 'Running',
     'dashboard.project_tab' => 'Project',
     'dashboard.projects' => 'Projects',
     'dashboard.refused.failed' => 'Stopped · :errors',
@@ -74,6 +76,8 @@ return [
     // ----------[ Refused ]----------
 
     'refused.already_approved' => 'Release :version is approved already.',
+    'refused.button_busy' => 'Another button of this dashboard is busy.',
+    'refused.button_gone' => 'This button is not on the dashboard any more.',
     'refused.checkout_elsewhere' => 'This project has no such checkout or linked folder.',
     'refused.commit_missing' => 'Name a tag, a branch or a commit.',
     'refused.digest_changed' => 'Release :version is not the copy you reviewed. Review it again.',
@@ -405,6 +409,7 @@ return [
     'frontend.plugin_access.title' => 'Access',
     'frontend.plugin_add_frame.none' => 'None',
     'frontend.dashboard.before_check' => 'Older than the last check',
+    'frontend.dashboard.button_failed' => 'Failed',
     'frontend.dashboard.days_old' => '{1} 1 day old|[2,*] :count days old',
     'frontend.dashboard.last_check' => 'Last check :time',
     'frontend.dashboard.line' => 'Line :line',
@@ -423,6 +428,7 @@ return [
     'frontend.dashboard.refresh' => 'Refresh',
     'frontend.dashboard.refreshing' => 'Refreshing',
     'frontend.dashboard.since' => 'since :day',
+    'frontend.dashboard.stop' => 'Stop',
     'frontend.dashboard.table_position' => ':first–:last of :total',
     'frontend.dashboard.tone.danger' => 'Bad',
     'frontend.dashboard.tone.good' => 'Good',

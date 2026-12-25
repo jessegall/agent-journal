@@ -433,6 +433,7 @@ readonly command: string,
 readonly type: ProcessType,
 readonly isShort: boolean,
 readonly isExternal: boolean,
+readonly memoryMegabytes: number | null,
 };
 export type CreateDomainSwitchData = {
 readonly domain: string,
@@ -1001,6 +1002,7 @@ export type FileChangeType = 'create' | 'update' | 'delete' | 'move';
 export type FinishProcessData = {
 readonly exitCode?: number,
 readonly output: string | null,
+readonly memory: UsedMemoryData | null,
 };
 export type FirstAccountDraftData = {
 readonly firstName: string | null,
@@ -1339,6 +1341,7 @@ readonly walkedMs: number,
 readonly recordedMs: number,
 readonly afterMs: number,
 readonly lineMs: number | null,
+readonly doorMs: number | null,
 };
 export type HookToolUse = {
 readonly toolUseId: string | null,
@@ -2278,6 +2281,7 @@ readonly progress: Record<string, ProcessProgressData>,
 };
 export type ProcessReadiness = {
 readonly refusal: string | null,
+readonly projectKey: string,
 };
 export type ProcessResource = {
 readonly id: string,
@@ -3710,6 +3714,10 @@ readonly reportedAt: string,
 export type UsageReceipt = {
 readonly key: string,
 readonly measuredAt: string,
+};
+export type UsedMemoryData = {
+readonly bytes: number,
+readonly isIncomplete: boolean,
 };
 export type UserItemData = {
 readonly id: string,

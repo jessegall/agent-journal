@@ -6,6 +6,7 @@ namespace Domain\Plugins\Tests\Pages;
 
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Options\Some;
+use Carbon\CarbonImmutable;
 use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
 use Domain\Plugins\Http\Pages\ProjectDashboardPage;
 use Domain\Plugins\Resources\ProjectPluginResource;
@@ -53,6 +54,34 @@ final class ProjectDashboardPageTest extends PluginPageTestCase
                 ->where('dashboard.parent.label', 'Overview')
                 ->where('dashboard.parent.href', $this->addressOf($choice, ['page' => 'overview']))
                 ->etc());
+    }
+
+    public function test_a_trend_shows_the_numbers_its_dashboards_kept(): void
+    {
+        $choice = $this->choiceWithDashboard();
+        $blocks = [['type' => 'trend', 'title' => 'Sins', 'of' => 'sins', 'lessIsBetter' => true]];
+
+        $this->travelTo(CarbonImmutable::parse('2026-12-23 10:00:00'));
+
+        foreach ([1725, 1511] as $number) {
+            $this->commandEnds(new ContainerResult(new Some(0), (string) json_encode([
+                'version' => 1,
+                'start' => 'overview',
+                'keep' => ['sins' => $number],
+                'pages' => ['overview' => ['title' => 'Overview', 'blocks' => $blocks]],
+            ])));
+            $this->dispatch(new MakeDashboardCommand($choice->pluginId, $choice->id));
+            $this->travel(1)->days();
+        }
+
+        $this->get($this->addressOf($choice))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('dashboard.blocks.0', [
+                'points' => [['day' => '2026-12-23', 'value' => 1725], ['day' => '2026-12-24', 'value' => 1511]],
+                'title' => 'Sins',
+                'isLessBetter' => true,
+                'type' => 'trend',
+            ])
+            ->etc());
     }
 
     public function test_before_the_first_one_it_shows_that_there_is_none_and_then_that_it_is_made(): void

@@ -10,6 +10,7 @@ import DashboardMadeAt from "../../components/dashboard/DashboardMadeAt.vue";
 import DashboardNone from "../../components/dashboard/DashboardNone.vue";
 import DashboardNotice from "../../components/dashboard/DashboardNotice.vue";
 import DashboardRefresh from "../../components/dashboard/DashboardRefresh.vue";
+import DashboardTitle from "../../components/dashboard/DashboardTitle.vue";
 import PluginBar from "../../components/PluginBar.vue";
 import PluginPage from "../../components/PluginPage.vue";
 import { provideDashboardLink } from "../../composables/dashboardLinks";
@@ -28,6 +29,14 @@ const TABS_LABEL = translate("plugins.frontend.dashboard.pages");
 
 const isBusy = computed(() => props.dashboard.busySince !== null);
 const isOld = computed(() => props.dashboard.newerCheckAt !== null);
+
+const titleButton = computed(() => {
+    const first = props.dashboard.blocks[0];
+
+    return first?.type === "button" ? first : null;
+});
+
+const shownBlocks = computed(() => props.dashboard.blocks.slice(titleButton.value === null ? 0 : 1));
 const hasNotice = computed(() => !isBusy.value && (props.dashboard.failure !== null || isOld.value));
 
 // ----------[ Lifecycle ]----------
@@ -68,15 +77,13 @@ provideDashboardLink({ project: props.dashboard.projectId, plugin: props.dashboa
                             {{ dashboard.parent.label }}
                         </Link>
                     </template>
-                    <h1 class="m-0 text-[18px] leading-7 font-semibold wrap-anywhere text-text">
-                        {{ dashboard.title }}
-                    </h1>
+                    <DashboardTitle :title="dashboard.title" :button="titleButton" />
                     <template v-if="dashboard.madeAt">
                         <DashboardMadeAt class="sm:hidden" :at="dashboard.madeAt" :is-old="isOld" />
                     </template>
                 </header>
                 <template v-if="hasNotice"><DashboardNotice :dashboard="dashboard" /></template>
-                <DashboardBlocks :blocks="dashboard.blocks" />
+                <DashboardBlocks :blocks="shownBlocks" />
             </div>
         </template>
     </PluginPage>

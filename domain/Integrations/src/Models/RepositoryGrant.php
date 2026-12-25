@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Models\Concerns\Api\RepositoryGrantRelationApi;
 use Domain\Integrations\Resources\RepositoryGrantResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -45,6 +46,8 @@ use Override;
 #[Table('repository_grants')]
 final class RepositoryGrant extends RootModel
 {
+    use RepositoryGrantRelationApi;
+
     /**
      * @return array<string, mixed>
      */

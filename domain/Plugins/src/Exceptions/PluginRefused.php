@@ -58,6 +58,22 @@ final class PluginRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for a button that is no longer on the dashboard, or whose tool the plugin no longer has.
+     */
+    public static function buttonGone(): self
+    {
+        return self::about('button', 'plugin.button_gone', __('plugins.refused.button_gone'));
+    }
+
+    /**
+     * The refusal to press a button while the tool of another one runs.
+     */
+    public static function buttonBusy(): self
+    {
+        return self::about('button', 'plugin.button_busy', __('plugins.refused.button_busy'));
+    }
+
+    /**
      * The refusal for a checkout that is not one of the project's.
      */
     public static function checkoutElsewhere(): self

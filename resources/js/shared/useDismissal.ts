@@ -8,13 +8,25 @@ type Dismissable = {
     close: () => void;
 };
 
+const OPEN_DIALOG = "[data-dialog-overlay]";
+
 /**
  * Closes what lies open over the page, from `listen` until `forget`: on a press outside it, on Escape while nothing
- * opened after it, and once the page goes to another address.
+ * opened after it, and once the page goes to another address. A dialog that opened after it, such as a question of
+ * something in it, stands above it and leaves it open.
  */
 export function useDismissal({ isInside, dismiss, close }: Dismissable) {
     const token = Symbol("open");
     let path = "";
+    let dialogsBelow: Element[] = [];
+
+    function laterDialogs(): Element[] {
+        return [...document.querySelectorAll(OPEN_DIALOG)].filter((dialog) => !dialogsBelow.includes(dialog));
+    }
+
+    function isInLaterDialog(target: EventTarget | null): boolean {
+        return target instanceof Node && laterDialogs().some((dialog) => dialog.contains(target));
+    }
 
     function isInLaterPopover(target: EventTarget | null): boolean {
         return (
@@ -25,11 +37,13 @@ export function useDismissal({ isInside, dismiss, close }: Dismissable) {
     }
 
     function pressOutside(event: PointerEvent): void {
-        if (!isInside(event.target as Node) && !isInLaterPopover(event.target)) dismiss();
+        const isAbove = isInLaterPopover(event.target) || isInLaterDialog(event.target);
+
+        if (!isInside(event.target as Node) && !isAbove) dismiss();
     }
 
     function pressEscape(event: KeyboardEvent): void {
-        if (event.key !== "Escape" || !openPopovers.isTopmost(token)) return;
+        if (event.key !== "Escape" || !openPopovers.isTopmost(token) || laterDialogs().length > 0) return;
 
         event.stopPropagation();
         close();
@@ -41,6 +55,7 @@ export function useDismissal({ isInside, dismiss, close }: Dismissable) {
 
     function listen(): void {
         path = window.location.pathname;
+        dialogsBelow = [...document.querySelectorAll(OPEN_DIALOG)];
         openPopovers.add(token);
         window.addEventListener("pointerdown", pressOutside, true);
         window.addEventListener("keydown", pressEscape, true);

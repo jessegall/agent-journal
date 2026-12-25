@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import ChartTip from "@components/display/ChartTip.vue";
 import ValueLine from "@components/display/ValueLine.vue";
 import { clockTime } from "@shared/format";
 import { translate } from "@shared/translate";
@@ -125,18 +126,7 @@ function pointAt(event: PointerEvent): void {
                 </span>
             </template>
             <template v-if="shownPoint">
-                <span
-                    class="pointer-events-none absolute inset-y-0 w-px bg-text-3"
-                    :style="{ left: `${shownPoint.position}%` }"
-                />
-                <span
-                    class="pointer-events-none absolute -top-2.5 z-10 -translate-x-1/2 -translate-y-full rounded-control border border-border-2 bg-raised px-1.75 py-0.75 whitespace-nowrap"
-                    :style="{ left: `${Math.min(86, Math.max(14, shownPoint.position))}%` }"
-                    data-health-point
-                >
-                    <strong class="mr-1.5 font-semibold text-text">{{ shownPoint.value }}</strong>
-                    {{ shownPoint.time }}
-                </span>
+                <ChartTip v-bind="shownPoint" data-health-point />
             </template>
         </div>
         <div class="relative h-4.5 text-[11px] text-text-4 tabular-nums" aria-hidden="true" data-health-axis>

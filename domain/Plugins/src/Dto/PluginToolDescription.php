@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Plugins\Enums\PluginToolRun;
+use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Support\DeclaredValue;
 use Domain\Plugins\Support\ToolFieldSchema;
@@ -32,6 +33,11 @@ final readonly class PluginToolDescription
      * The folder with the files of the project the agent named, and nothing else of it.
      */
     public const string FILES = '{files}';
+
+    /**
+     * The field that says whether a check reads what changed or the whole project.
+     */
+    private const string REACH_FIELD = 'reach';
 
     /**
      * The most characters of the whole name: with the name of the journal's server before it a model takes 64.
@@ -128,6 +134,34 @@ final readonly class PluginToolDescription
         return Option::fromValue($this->input['properties'][$field] ?? null)
             ->filter(is_array(...))
             ->flatMap(static fn (array $schema): Option => Option::fromValue($schema['default'] ?? null));
+    }
+
+    /**
+     * The names of the fields it takes.
+     *
+     * @return list<string>
+     */
+    public function fieldNames(): array
+    {
+        $properties = Option::fromArraysValue($this->input, 'properties')->getOrElse([]);
+
+        return array_map(strval(...), array_keys($properties));
+    }
+
+    /**
+     * What a tool that runs as a check reads: what the fields say, else the default the plugin names, else the whole
+     * project.
+     *
+     * @param  array<string, mixed>  $fields
+     * @return RunReach
+     */
+    public function reachOf(array $fields): RunReach
+    {
+        return Option::fromValue($fields[self::REACH_FIELD] ?? null)
+            ->orElse($this->defaultOf(self::REACH_FIELD))
+            ->filter(is_string(...))
+            ->flatMap(static fn (string $given): Option => Option::fromValue(RunReach::tryFrom($given)))
+            ->getOrElse(RunReach::Project);
     }
 
     /**

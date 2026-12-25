@@ -18,6 +18,7 @@ use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\RepositoryAnswer;
 use Domain\Integrations\Events\RepositoryRequestEvent;
 use Domain\Integrations\Events\RepositoryRequestUpdated;
+use Domain\Integrations\Models\Concerns\Api\RepositoryRequestRelationApi;
 use Domain\Integrations\Resources\RepositoryRequestResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -56,6 +57,8 @@ use Override;
 #[ReloadSignal(RepositoryRequestEvent::class)]
 final class RepositoryRequest extends RootModel
 {
+    use RepositoryRequestRelationApi;
+
     /**
      * @var array<string, mixed>
      */

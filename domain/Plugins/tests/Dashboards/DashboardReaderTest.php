@@ -58,6 +58,12 @@ final class DashboardReaderTest extends EngineTestCase
                 ['label' => 'Rules on', 'value' => 84, 'of' => 91, 'tone' => 'warn', 'open' => 'overview'],
             ]]],
             'a table' => [self::TABLE],
+            'a number over time' => [
+                ['type' => 'trend', 'title' => 'Sins', 'of' => 'sins', 'lessIsBetter' => true],
+            ],
+            'a button' => [
+                ['type' => 'button', 'label' => 'Check again', 'tool' => 'check', 'fields' => ['reach' => 'project']],
+            ],
             'a list' => [['type' => 'list', 'title' => 'Changes', 'items' => [
                 ['title' => 'Return this item', 'note' => 'German, Polish', 'tone' => 'warn', 'open' => 'overview'],
                 ['title' => 'Rules of the project'],
@@ -170,6 +176,23 @@ final class DashboardReaderTest extends EngineTestCase
             'a wrong block inside another' => [
                 ['type' => 'card', 'blocks' => [['type' => 'heading', 'text' => 7]]],
                 'heading · pages.overview.blocks.0.blocks.0.text',
+            ],
+            'a button of a tool the plugin does not have' => [
+                ['type' => 'button', 'label' => 'Delete', 'tool' => 'other_delete'],
+                'button · pages.overview.blocks.0.tool',
+            ],
+            'a field the tool does not have' => [
+                ['type' => 'button', 'label' => 'Check', 'tool' => 'check', 'fields' => ['address' => 'https://x.nl']],
+                'button · pages.overview.blocks.0.fields.address',
+            ],
+            'fields that take too many bytes' => [
+                [
+                    'type' => 'button',
+                    'label' => 'Check',
+                    'tool' => 'check',
+                    'fields' => ['reach' => str_repeat('a', 10_001)],
+                ],
+                'button · pages.overview.blocks.0.fields',
             ],
             'a block without a type' => [['text' => 'Hi'], 'dashboard · pages.overview.blocks.0.type'],
         ];
@@ -307,7 +330,7 @@ final class DashboardReaderTest extends EngineTestCase
 
     private function read(string $json): Dashboard
     {
-        return $this->app->make(DashboardReader::class)->read($json);
+        return $this->app->make(DashboardReader::class)->read($json, ['check' => ['reach']]);
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Domain\Plugins\Http\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\AppContext\BreadcrumbData;
@@ -27,6 +28,7 @@ final readonly class ProjectDashboardReader
         private CurrentActor $current,
         private JournalOwners $owners,
         private DashboardTabReader $tabs,
+        private DashboardBlockBuilder $blocks,
     ) {}
 
     /**
@@ -90,7 +92,7 @@ final readonly class ProjectDashboardReader
             ->flatMap(static fn (PluginCheckRun $run): Option => Option::fromValue($run->ended_at?->toIso8601String()));
 
         return [
-            ...self::openPageOf($dashboard, $choice, $pageKey),
+            ...$this->openPageOf($dashboard, $choice, $pageKey),
             'madeAt' => Option::fromValue($dashboard->made_at?->toIso8601String()),
             'newerCheckAt' => $newerCheckAt,
             'busySince' => Option::fromValue($dashboard->requested_at?->toIso8601String()),
@@ -106,8 +108,11 @@ final readonly class ProjectDashboardReader
      * @param  Option<string>  $pageKey
      * @return array<string, mixed>
      */
-    private static function openPageOf(PluginDashboard $dashboard, ProjectPlugin $choice, Option $pageKey): array
-    {
+    private function openPageOf(
+        PluginDashboard $dashboard,
+        ProjectPlugin $choice,
+        Option $pageKey = new None(),
+    ): array {
         if ($dashboard->pages === null) {
             return [];
         }
@@ -124,7 +129,7 @@ final readonly class ProjectDashboardReader
         return [
             'title' => $page['title'],
             'parent' => $parent,
-            'blocks' => DashboardBlockBuilder::build($page['blocks']),
+            'blocks' => $this->blocks->build($page['blocks'], $choice),
         ];
     }
 
