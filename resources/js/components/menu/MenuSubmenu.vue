@@ -10,7 +10,7 @@ import type { Icon as IconName } from "@/generated/types/core";
 
 /**
  * A menu item that opens more items in a panel beside it, with a click, Enter, the right arrow or a pointer that rests on it; the left arrow and
- * Escape go back to the item.
+ * Escape go back to the item. On a phone the panel covers the menu, so a pointer that rests there opens nothing.
  */
 
 // ----------[ Setup ]----------
@@ -50,7 +50,7 @@ onBeforeUnmount(forgetRest);
 function rest(event: PointerEvent): void {
     const parent = event.currentTarget as HTMLElement;
 
-    if (event.pointerType !== "mouse" || isOpen.value) return;
+    if (event.pointerType !== "mouse" || isOpen.value || isOnPhone()) return;
 
     resting = window.setTimeout(() => openBeside(parent), REST_MILLISECONDS);
 }
@@ -69,8 +69,12 @@ function openBeside(parent: HTMLElement): void {
     const box = parent.getBoundingClientRect();
 
     isOpen.value = true;
-    isSheet.value = window.matchMedia(PHONE_WIDTH).matches;
+    isSheet.value = isOnPhone();
     choices.value?.openAtPoint(box.right + PANEL_GAP, box.top, parent);
+}
+
+function isOnPhone(): boolean {
+    return window.matchMedia(PHONE_WIDTH).matches;
 }
 
 function closeChoices(): void {
