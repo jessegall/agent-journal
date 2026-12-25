@@ -34,8 +34,8 @@ use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What every signed-in page receives beside its own props: the viewer, the frame's texts and the side navigation, sent once
- * per client, and the installation, the entries the page stands under, the journal's own state and the update it works on.
+ * What every signed-in page receives beside its own props: the viewer, the frame's texts and the side navigation once
+ * per client, and the installation, the entries it stands under, the journal's own state and the update it works on.
  */
 #[TypeScript]
 final class AppContextData extends JournalData implements ProvidesInertiaProperties
