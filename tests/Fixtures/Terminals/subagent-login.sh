@@ -49,6 +49,7 @@ token=
     printf 'own key=%s\n' "${ANTHROPIC_API_KEY:-}"
     printf 'named account=%s\n' "$(jq -r '.oauthAccount.emailAddress // ""' "$CLAUDE_CONFIG_DIR/.claude.json")"
     printf 'instructions=%s\n' "$(grep Count "$CLAUDE_CONFIG_DIR/CLAUDE.md")"
+    printf 'full at=%s, hooks say %s\n' "${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}" "${JOURNAL_CONTEXT_WINDOW:-}"
 } > "$SEEN"
 cat /proc/[0-9]*/environ /proc/[0-9]*/cmdline 2> /dev/null | tr '\0' '\n' > "$SEEN.processes"
 if [ "$token" = "$REFUSED_TOKEN" ]; then

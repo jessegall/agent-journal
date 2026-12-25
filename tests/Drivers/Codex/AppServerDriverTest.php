@@ -10,6 +10,7 @@ use App\Drivers\Codex\Effort;
 use App\Drivers\Codex\HookProtocol;
 use App\Drivers\Codex\Model;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\ContextUsage;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Drivers\Enums\DriverTextType;
@@ -98,7 +99,7 @@ final class AppServerDriverTest extends EngineTestCase
 
         $limit = $events->usageLimits[0][0];
 
-        $this->assertContains(5, $events->contextPercents);
+        $this->assertContains(5, array_map(static fn (ContextUsage $usage): int => $usage->percent(), $events->contextUsages));
 
         $this->assertSame('fake-planType', $events->subscriptions[0]);
 
@@ -424,7 +425,7 @@ final class AppServerDriverTest extends EngineTestCase
             ->start(new DriverStartOptions($actor, Model::Luna, 'fake-cwd', 'unused'), $events)
             ->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
 
-        $window = $events->contextWindows[0];
+        $window = $events->contextUsages[0]->window;
 
         $sized = new DriverStartOptions(
             $actor,

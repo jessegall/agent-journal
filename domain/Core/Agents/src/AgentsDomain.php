@@ -19,6 +19,7 @@ use App\Engine\Drivers\Events\AgentContainerStarted;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Records\Events\RecordShared;
 use App\Engine\Records\Events\RecordTransferred;
+use App\Engine\Sessions\CompactionWindowReader;
 use App\Engine\Sessions\Events\DriverImageBuildFailed;
 use App\Engine\Sessions\Events\DriverRunCutOff;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -418,6 +419,13 @@ final readonly class AgentsDomain implements Domain
                 __('agents.settings.outsider_turns.description'),
                 OutsiderTurnLimit::DEFAULT_TURNS,
                 __('agents.settings.outsider_turns.unit'),
+            ),
+            SettingDeclaration::number(
+                CompactionWindowReader::TOKENS,
+                __('agents.settings.headless_context.label'),
+                __('agents.settings.headless_context.description'),
+                CompactionWindowReader::DEFAULT_TOKENS,
+                __('agents.settings.headless_context.unit'),
             ),
             ...DisposableAgentSettings::declarations(),
         ];

@@ -281,6 +281,11 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     }
 
     /**
+     * Whether its driver must be told at the start after how many tokens to compact, as it never says so in its hooks.
+     */
+    abstract public function needsCompactWindow(): bool;
+
+    /**
      * The one flag that starts the driver without its own tools that open web pages, as a terminal on a user's machine
      * gives it.
      */

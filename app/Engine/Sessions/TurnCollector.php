@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions;
 
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
+use App\Engine\Drivers\ContextUsage;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverOutputType;
@@ -70,13 +71,6 @@ final class TurnCollector implements DriverListener
     public private(set) Option $contextPercent;
 
     /**
-     * How many tokens the context of the driver's model holds, once the driver reported it.
-     *
-     * @var Option<int>
-     */
-    public private(set) Option $contextWindow;
-
-    /**
      * Whether the driver reported how the turn ended, well or not.
      */
     public private(set) bool $hasEnded = false;
@@ -109,14 +103,16 @@ final class TurnCollector implements DriverListener
      */
     private Option $texts;
 
-    public function __construct()
+    /**
+     * @param  int  $compactWindow  after how many tokens the driver compacts its context; 0 leaves it to the driver
+     */
+    public function __construct(private readonly int $compactWindow = 0)
     {
         $this->origin = None::create();
         $this->texts = None::create();
         $this->finalText = None::create();
         $this->subscription = None::create();
         $this->contextPercent = None::create();
-        $this->contextWindow = None::create();
     }
 
     /**
@@ -202,18 +198,9 @@ final class TurnCollector implements DriverListener
      * {@inheritDoc}
      */
     #[Override]
-    public function fillContext(int $percent): void
+    public function fillContext(ContextUsage $usage): void
     {
-        $this->contextPercent = new Some($percent);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function sizeContext(int $window): void
-    {
-        $this->contextWindow = new Some($window);
+        $this->contextPercent = new Some($usage->compactedAt($this->compactWindow)->percent());
     }
 
     /**

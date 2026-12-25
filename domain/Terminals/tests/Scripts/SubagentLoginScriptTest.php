@@ -37,6 +37,7 @@ final class SubagentLoginScriptTest extends EngineTestCase
             'own key=',
             'named account=',
             'instructions=Count twice.',
+            'full at=800000, hooks say 800000',
             'failure=',
         ], $seen);
     }
@@ -72,6 +73,7 @@ final class SubagentLoginScriptTest extends EngineTestCase
             'own key=key-of-the-user',
             'named account=ada@example.com',
             'instructions=Count twice.',
+            'full at=800000, hooks say 800000',
             'failure=',
         ], $seen);
     }
@@ -82,7 +84,7 @@ final class SubagentLoginScriptTest extends EngineTestCase
         $seen = $this->turnWith($this->login(), refused: self::TOKEN);
 
         $this->assertSame('failure=Work is signed out.', array_last($seen));
-        $this->assertSame(['/terminal/sessions/login'], $this->requests());
+        $this->assertSame(['/terminal/sessions/context-window', '/terminal/sessions/login'], $this->requests());
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
@@ -120,6 +122,7 @@ final class SubagentLoginScriptTest extends EngineTestCase
             'REPORT_FILE' => "{$this->folder}/requests",
             'RESPONSE_FILE' => "{$this->folder}/response",
             'STATUS' => $status,
+            'CONTEXT_WINDOW' => '800000',
         ]);
 
         $script = base_path('tests/Fixtures/Terminals/subagent-login.sh');
