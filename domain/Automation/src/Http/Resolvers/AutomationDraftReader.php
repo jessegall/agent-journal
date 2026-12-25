@@ -91,7 +91,7 @@ final readonly class AutomationDraftReader
         $approvals = $this->approvals->approvalsOf($draft, $viewer);
 
         $frame = [
-            ...self::frameOf($draft, $chat, $left, $lastRun),
+            ...self::frameOf($draft, $chat, $left),
             'run' => self::onlyComplete(self::runActionOf($draft, $lastRun), $missing),
             'chatMark' => $this->homes->forType($home->type)->flatMap(
                 static fn (AutomationHomePage $page): Option => $page->agentMarkOf($home),
@@ -178,15 +178,10 @@ final readonly class AutomationDraftReader
      * @param  AutomationDraft  $draft
      * @param  string  $chat
      * @param  list<string>  $left
-     * @param  Option<AutomationRun>  $lastRun
      * @return array<string, mixed>
      */
-    private static function frameOf(
-        AutomationDraft $draft,
-        string $chat,
-        array $left,
-        Option $lastRun = new None(),
-    ): array {
+    private static function frameOf(AutomationDraft $draft, string $chat, array $left): array
+    {
         return [
             'id' => $draft->id,
             'version' => $draft->version,

@@ -9,7 +9,7 @@ use App\Authorization\Policy;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Some;
 use App\Http\Responses\Contracts\PageActionResponder;
-use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSettingsCommand;
+use Domain\Plugins\Commands\ChangeProjectPluginSettings\ChangeProjectPluginSettingsCommand;
 use Domain\Plugins\Http\Requests\ProjectPluginSettingsRequest;
 use Domain\Plugins\Http\Support\PluginRefusals;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -34,7 +34,7 @@ final readonly class UpdateProjectPluginSettingsController
     {
         $choice = $request->record();
         $data = $request->changed($choice);
-        $command = new UpdateProjectPluginSettingsCommand($choice->plugin_id, $choice->id, $data);
+        $command = new ChangeProjectPluginSettingsCommand($choice->plugin_id, $choice->id, $data);
 
         return $this->refusals->answerOf(function () use ($command): RedirectResponse {
             $this->commands->dispatch($command);

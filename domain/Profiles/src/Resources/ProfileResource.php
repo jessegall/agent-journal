@@ -34,6 +34,7 @@ final class ProfileResource extends JournalResource implements ActionNotice, Pro
      * @param  string  $id
      * @param  string  $actorId
      * @param  Option<string>  $textActorId
+     * @param  Option<string>  $toolkitImageId
      * @param  int  $number
      * @param  string  $name
      * @param  AccountProvider  $driver
@@ -48,7 +49,6 @@ final class ProfileResource extends JournalResource implements ActionNotice, Pro
      * @param  Option<string>  $textDigest
      * @param  string  $effort
      * @param  list<string>  $excludedInstructions
-     * @param  Option<string>  $toolkitImageId
      * @param  Option<Collection<int, AgentProfileResource>>  $agents
      * @param  Option<Collection<int, AddressRequestResource>>  $waitingAddressRequests
      */
@@ -56,6 +56,7 @@ final class ProfileResource extends JournalResource implements ActionNotice, Pro
         public readonly string $id,
         public readonly string $actorId,
         public readonly Option $textActorId,
+        public readonly Option $toolkitImageId,
         public readonly int $number,
         public readonly string $name,
         public readonly AccountProvider $driver,
@@ -71,7 +72,6 @@ final class ProfileResource extends JournalResource implements ActionNotice, Pro
         public readonly Option $textDigest,
         public readonly string $effort,
         public readonly array $excludedInstructions,
-        public readonly Option $toolkitImageId,
         #[RelatedResourceOf(AgentProfile::class)]
         public readonly Option $agents,
         #[RelatedResourceOf(AddressRequest::class)]

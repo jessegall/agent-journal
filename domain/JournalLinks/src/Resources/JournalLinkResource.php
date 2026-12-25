@@ -30,11 +30,11 @@ final class JournalLinkResource extends JournalResource
      * @param  string  $id
      * @param  Option<string>  $inboxId
      * @param  string  $actorId
+     * @param  Option<string>  $hostLinkId
      * @param  JournalLinkRole  $role
      * @param  JournalLinkStatus  $state
      * @param  string  $journalName
      * @param  Option<string>  $address
-     * @param  Option<string>  $hostLinkId
      * @param  Option<string>  $keyDigest  names the key; it is never sent out
      * @param  Option<string>  $keyReference  names the sealed key; it is never sent out
      * @param  Option<string>  $codeDigest  names the code while the journal joins; it is never sent out
@@ -54,11 +54,11 @@ final class JournalLinkResource extends JournalResource
         public readonly string $id,
         public readonly Option $inboxId,
         public readonly string $actorId,
+        public readonly Option $hostLinkId,
         public readonly JournalLinkRole $role,
         public readonly JournalLinkStatus $state,
         public readonly string $journalName,
         public readonly Option $address,
-        public readonly Option $hostLinkId,
         #[Hidden]
         public readonly Option $keyDigest,
         #[Hidden]

@@ -9,7 +9,7 @@ const SAVE_DELAY = 300;
  * What the agent of an open chat runs on, saved for its next turn a moment after the last choice.
  */
 export function useAgentChoices(choices: () => ChatAgentChoicesData) {
-    const { isWindow, nameOf } = useConversationHost();
+    const { nameOf } = useConversationHost();
     const values = useForm(savedValues());
     let saving: number | undefined;
 
@@ -48,7 +48,7 @@ export function useAgentChoices(choices: () => ChatAgentChoicesData) {
 
         values.post(choices().saveHref, {
             only: [nameOf("agentBar"), nameOf("agentMenu"), nameOf("agentUsage")],
-            async: isWindow,
+            async: true,
             preserveScroll: true,
             preserveState: true,
             onError: () => Object.assign(values, savedValues()),

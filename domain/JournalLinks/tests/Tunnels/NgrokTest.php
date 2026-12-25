@@ -11,6 +11,7 @@ use App\Engine\SignIns\Dto\SignInAnswers;
 use App\Engine\SignIns\Dto\SignInDetails;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Dto\TunnelRequest;
+use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Tunnels\Ngrok;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -24,18 +25,33 @@ final class NgrokTest extends EngineTestCase
      * The first line is recorded from the program without a network; the others have the messages and codes that stand
      * in the program and its documentation.
      */
+    #[TestWith(['ERROR:  ERR_NGROK_105', TunnelStatus::Refused])]
+    #[TestWith(['{"lvl":"info","msg":"client session established"}', TunnelStatus::Open])]
+    #[TestWith(['{"lvl":"eror","msg":"session closing","err":"ERR_NGROK_107"}', TunnelStatus::Refused])]
+    #[TestWith(['{"lvl":"eror","msg":"heartbeat timeout, terminating session"}', TunnelStatus::Stopped])]
+    #[TestWith(['{"lvl":"info","msg":"session closed, starting reconnect loop"}', TunnelStatus::Stopped])]
     #[TestWith([
-        '{"t":"2026-12-24T05:59:33+0000","lvl":"eror","msg":"failed to reconnect session","obj":"tunnels.session","err":"failed to dial ngrok server"}',
+        '{"t":"2026-12-24T05:59:33+0000","lvl":"eror","msg":"failed to reconnect session",'
+            .'"obj":"tunnels.session","err":"failed to dial ngrok server"}',
         TunnelStatus::Stopped,
     ])]
-    #[TestWith(['{"lvl":"info","msg":"session closed, starting reconnect loop"}', TunnelStatus::Stopped])]
-    #[TestWith(['{"lvl":"eror","msg":"heartbeat timeout, terminating session"}', TunnelStatus::Stopped])]
-    #[TestWith(['{"lvl":"info","msg":"client session established"}', TunnelStatus::Open])]
-    #[TestWith(['ERROR:  ERR_NGROK_105', TunnelStatus::Refused])]
-    #[TestWith(['{"lvl":"eror","msg":"session closing","err":"ERR_NGROK_107"}', TunnelStatus::Refused])]
     public function test_a_line_says_how_the_tunnel_is(string $line, TunnelStatus $state): void
     {
-        $this->assertEquals(new Some(new TunnelReading($state)), $this->app->make(Ngrok::class)->read($line));
+        $expected = $state === TunnelStatus::Stopped
+            ? TunnelReading::closedFor(TunnelFault::NotReached)
+            : new TunnelReading($state);
+
+        $this->assertEquals(new Some($expected), $this->app->make(Ngrok::class)->read($line));
+    }
+
+    #[TestWith(['ERROR:  ERR_NGROK_108', TunnelFault::TooMany])]
+    #[TestWith(['{"lvl":"eror","msg":"session closing","err":"ERR_NGROK_121"}', TunnelFault::TooOld])]
+    #[TestWith(['{"lvl":"eror","msg":"failed to start tunnel","err":"ERR_NGROK_334"}', TunnelFault::InUse])]
+    public function test_a_code_of_its_documentation_says_why_it_is_not_open(string $line, TunnelFault $fault): void
+    {
+        $read = $this->app->make(Ngrok::class)->read($line);
+
+        $this->assertEquals(new Some(TunnelReading::closedFor($fault)), $read);
     }
 
     public function test_the_line_with_the_address_opens_the_tunnel(): void
@@ -48,12 +64,12 @@ final class NgrokTest extends EngineTestCase
         $this->assertEquals(new Some(new TunnelReading(TunnelStatus::Open, $address)), $read);
     }
 
+    #[TestWith([''])]
+    #[TestWith(['"started tunnel"'])]
+    #[TestWith(['ERROR:  ERR_NGROK_1055'])]
     #[TestWith(['{"lvl":"info","msg":"open config file","path":"/c/b.yml","err":null}'])]
     #[TestWith(['{"lvl":"info","msg":"started tunnel","url":"http://3f9a.ngrok.example"}'])]
     #[TestWith(['{"lvl":"info","msg":"started tunnel","url":["https://3f9a.ngrok.example"]}'])]
-    #[TestWith(['ERROR:  ERR_NGROK_1055'])]
-    #[TestWith(['"started tunnel"'])]
-    #[TestWith([''])]
     public function test_any_other_line_says_nothing(string $line): void
     {
         $this->assertEquals(new None(), $this->app->make(Ngrok::class)->read($line));

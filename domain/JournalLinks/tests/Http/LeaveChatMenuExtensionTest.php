@@ -27,6 +27,7 @@ final class LeaveChatMenuExtensionTest extends EngineTestCase
         $leave = $this->groupsOf($link)['leave'][0];
 
         $this->assertSame('Leave', $leave['label']);
+
         $this->assertStringContainsString(
             route('journal-links.leave', $link->id, false),
             json_encode($leave, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),

@@ -24,7 +24,7 @@ final class CloseTunnelTest extends EngineTestCase
 
         $this->dispatch(new CloseTunnelCommand());
 
-        $this->assertFalse(JournalTunnel::query()->chosen()->exists());
+        $this->assertFalse(JournalTunnel::query()->turnedOn()->exists());
         $this->assertTrue($secrets->holds($tunnel->refresh()->key_reference->get()));
     }
 }

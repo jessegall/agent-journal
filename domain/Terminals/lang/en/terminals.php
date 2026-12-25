@@ -3,10 +3,6 @@
 declare(strict_types=1);
 
 return [
-    // ----------[ Closing Repeats ]----------
-
-    'closing_repeats' => 'Most of this stands in the chat already, so it was not shown. Write only what is new since your last message there, in a line or two. Nothing new? Write only: :words',
-
     // ----------[ Continuation ]----------
 
     'continuation.allow' => 'Allow',
@@ -49,7 +45,7 @@ return [
     'menus.chats.title' => 'Earlier chats',
     'menus.chats.today' => 'Today, :time',
     'menus.chats.yesterday' => 'Yesterday, :time',
-    'menus.chats.yours' => 'Conversations in this folder',
+    'menus.chats.yours' => 'Chats in this folder',
     'menus.choice.account.hint' => 'Driver account for this chat',
     'menus.choice.account.title' => 'Choose an account',
     'menus.choice.available' => 'Available',

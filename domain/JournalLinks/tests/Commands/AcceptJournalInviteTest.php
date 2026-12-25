@@ -47,6 +47,6 @@ final class AcceptJournalInviteTest extends EngineTestCase
     {
         $members = [new MemberData('01MAHFKM28G9R3SVPBA2RK6HR3', 'Grace')];
 
-        return new AcceptRequestData($code, $key, new JournalNameData('Journal of Grace'), $members);
+        return new AcceptRequestData($code, $key, JournalNameData::from(['name' => 'Journal of Grace']), $members);
     }
 }

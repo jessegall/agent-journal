@@ -33,6 +33,7 @@ use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\RepeatedWords;
 use Generator;
+use Illuminate\Support\Str;
 
 /**
  * Writes what the agent wrote in a turn in its terminal chat as one message, once a turn; the next prompt starts a turn
@@ -117,7 +118,7 @@ final class ClosingWordsState extends ActorState
             if (! $hasJustAnswered && $this->isFirstRepeat($chat, $words)) {
                 $this->repeatedWords = new Some(trim($words));
 
-                yield StateResponse::deny(__('terminals.closing_repeats', ['words' => TurnReply::NOTHING_NEW]));
+                yield StateResponse::deny(__('terminals.prompts.closing_repeats', ['words' => TurnReply::NOTHING_NEW]));
 
                 return;
             }
@@ -291,7 +292,7 @@ final class ClosingWordsState extends ActorState
      */
     private static function isMadeOf(string $words, array $texts): bool
     {
-        $rest = str_replace(array_map(trim(...), $texts), '', $words);
+        $rest = Str::remove(array_map(trim(...), $texts), $words);
 
         return Option::fromValue(trim($rest))->isEmpty();
     }

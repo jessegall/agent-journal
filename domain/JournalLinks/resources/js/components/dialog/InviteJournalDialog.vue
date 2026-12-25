@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
-import { ref } from "vue";
+import { ref, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
@@ -10,6 +10,7 @@ import Field from "@components/form/Field.vue";
 import type { InviteJournalContentData, MadeInviteData } from "@generated/types/journallinks";
 import { store } from "@generated/routes/journal-invites";
 import { translate } from "@shared/translate";
+import { rememberInvite } from "../../composables/waitingInvite";
 import { madeInviteIn } from "../../composables/flashedInvites";
 import InviteDialogHeader from "../invite/InviteDialogHeader.vue";
 import MadeInviteDialog from "../invite/MadeInviteDialog.vue";
@@ -22,7 +23,7 @@ import OpenInvites from "../invite/OpenInvites.vue";
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     content?: InviteJournalContentData;
 }>();
 
@@ -40,7 +41,15 @@ const form = useForm({
     label: "",
 });
 
+// ----------[ Watchers ]----------
+
+watch(() => props.content?.label, takeLabel, { immediate: true });
+
 // ----------[ Methods ]----------
+
+function takeLabel(label: string | null | undefined): void {
+    if (form.label === "" && label) form.label = label;
+}
 
 function send(): void {
     if (form.label.trim() === "") return;
@@ -89,7 +98,7 @@ function send(): void {
                 </template>
                 <template v-else-if="content.settingsHref">
                     <GhostButton @click="emit('close')">{{ translate("core.frontend.words.close") }}</GhostButton>
-                    <PrimaryButton :href="content.settingsHref" data-set-up-tunnel>
+                    <PrimaryButton :href="content.settingsHref" data-set-up-tunnel @click="rememberInvite">
                         {{ translate("journal-links.frontend.invite.tunnel") }}
                     </PrimaryButton>
                 </template>

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Http\Packages;
 
-use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tunnels\TunnelKeeper;
 use Domain\TestExtension\TestExtensionDomain;
@@ -39,8 +38,6 @@ final class HarborTest extends EngineTestCase
             'pin' => '4711',
         ]])->assertSessionHasNoErrors();
 
-        $this->dispatch(new ChooseTunnelCommand('harbor'));
-
         $keeper = $this->app->make(TunnelKeeper::class);
 
         $keeper->run();
@@ -67,11 +64,11 @@ final class HarborTest extends EngineTestCase
             '--realpath' => true,
         ]);
 
-        $this->dispatch(new ChooseTunnelCommand('harbor'));
-
-        $this->get('/settings/domains/journal-links')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('settingsBlock.signIn.form.fields.0.label', 'Berth')
-            ->where('settingsBlock.signIn.form.fields.1.type', 'password')
+        $this->get('/settings/tunnels')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('tunnels.services.2.name', 'Harbor')
+            ->where('tunnels.services.2.line', 'Your own berth')
+            ->where('tunnels.services.2.form.fields.0.label', 'Berth')
+            ->where('tunnels.services.2.form.fields.1.type', 'password')
             ->etc());
 
         $this->post(route('journal-tunnels.sign-in', 'harbor'), ['answers' => [
@@ -80,7 +77,7 @@ final class HarborTest extends EngineTestCase
         ]])->assertSessionHasErrors(['pin' => 'Wrong']);
 
         $this->assertStringNotContainsString('my-real-pin', json_encode(session()->all(), JSON_THROW_ON_ERROR));
-        $this->assertFalse(JournalTunnel::of('harbor')->isSignedIn());
+        $this->assertDatabaseCount('journal_tunnels', 0);
     }
 
     public function test_a_tunnel_of_an_extension_that_is_gone_is_not_opened(): void

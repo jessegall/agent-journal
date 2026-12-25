@@ -51,6 +51,7 @@ use Domain\Plans\States\PlansRootState;
 use Domain\Plans\Support\PlanTaskGuard;
 use Domain\Plans\Support\PlanWorkers;
 use Domain\Scripts\ScriptsDomain;
+use Domain\Tags\TagsDomain;
 use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskUpdated;
@@ -119,7 +120,7 @@ final readonly class PlansDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, TasksDomain::class, AgentsDomain::class],
-            optional: [ChatDomain::class, CommentsDomain::class, ScriptsDomain::class],
+            optional: [ChatDomain::class, CommentsDomain::class, ScriptsDomain::class, TagsDomain::class],
         );
     }
 

@@ -197,6 +197,22 @@ final class DriverRun extends RootModel
     ];
 
     /**
+     * How the engine follows the run: the run it stands under, its cut-off turns and the size of its context are internal to
+     * the engine.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'host_run_id',
+        'native_key',
+        'times_cut_off',
+        'is_to_go_on',
+        'is_in_turn',
+        'added_subjects',
+        'context_window',
+    ];
+
+    /**
      * @column driver_image \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Data\DriverImageData>
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
      * @column context_percent \App\Engine\Options\ClearableOption<int>
@@ -785,7 +801,7 @@ final class DriverRun extends RootModel
      */
     public function hasReported(): bool
     {
-        return $this->hookCalls()->exists();
+        return $this->hasHookCalls();
     }
 
     // ----------[ Getters ]----------

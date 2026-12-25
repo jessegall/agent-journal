@@ -30,6 +30,8 @@ final class ChatMarkResource extends JournalResource
      * @param  Option<string>  $replyMessageId
      * @param  Option<string>  $runId
      * @param  Option<string>  $processId
+     * @param  Option<string>  $boxedInboxId
+     * @param  Option<string>  $subagentMessageId
      * @param  ChatMarkType  $type
      * @param  Option<string>  $subject
      * @param  Carbon  $createdAt
@@ -44,8 +46,6 @@ final class ChatMarkResource extends JournalResource
      * @param  bool  $isInline
      * @param  Option<string>  $openedRecord
      * @param  Option<ChatSearchData>  $search
-     * @param  Option<string>  $boxedInboxId
-     * @param  Option<string>  $subagentMessageId
      */
     public function __construct(
         public readonly string $id,
@@ -55,6 +55,8 @@ final class ChatMarkResource extends JournalResource
         public readonly Option $replyMessageId,
         public readonly Option $runId,
         public readonly Option $processId,
+        public readonly Option $boxedInboxId,
+        public readonly Option $subagentMessageId,
         public readonly ChatMarkType $type,
         public readonly Option $subject,
         public readonly Carbon $createdAt,
@@ -70,7 +72,5 @@ final class ChatMarkResource extends JournalResource
         public readonly bool $isInline,
         public readonly Option $openedRecord,
         public readonly Option $search,
-        public readonly Option $boxedInboxId,
-        public readonly Option $subagentMessageId,
     ) {}
 }

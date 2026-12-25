@@ -8,9 +8,9 @@ use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Options\Some;
 use App\Models\User;
+use Domain\Plugins\Commands\ChangeProjectPluginAccess\ChangeProjectPluginAccessCommand;
 use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Commands\UpdateProjectPlugin\UpdateProjectPluginCommand;
-use Domain\Plugins\Commands\UpdateProjectPluginAccess\UpdateProjectPluginAccessCommand;
 use Domain\Plugins\Data\ProjectPluginAccessData;
 use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Data\UpdateProjectPluginData;
@@ -27,7 +27,7 @@ use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(UpdateProjectPluginCommand::class)]
-#[CommandTest(UpdateProjectPluginAccessCommand::class)]
+#[CommandTest(ChangeProjectPluginAccessCommand::class)]
 final class UpdateProjectPluginTest extends EngineTestCase
 {
     use SeedsImportedReleases;
@@ -112,7 +112,7 @@ final class UpdateProjectPluginTest extends EngineTestCase
         $this->assertRefused($this->manager, $choice, $narrower, $narrower->digest, $choice->grantRevision);
 
         $allowed = $this->asActor($this->owner, fn (): ProjectPluginResource => $this->dispatch(
-            new UpdateProjectPluginAccessCommand(
+            new ChangeProjectPluginAccessCommand(
                 $choice->pluginId,
                 $choice->id,
                 ProjectPluginAccessData::new(true, $choice->grantRevision),
@@ -141,7 +141,7 @@ final class UpdateProjectPluginTest extends EngineTestCase
         $this->assertRefused($this->owner, $choice, $unknownProtocol, $unknownProtocol->digest, $choice->grantRevision);
 
         $allowed = $this->asActor($this->owner, fn (): ProjectPluginResource => $this->dispatch(
-            new UpdateProjectPluginAccessCommand(
+            new ChangeProjectPluginAccessCommand(
                 $choice->pluginId,
                 $choice->id,
                 ProjectPluginAccessData::new(true, $choice->grantRevision),

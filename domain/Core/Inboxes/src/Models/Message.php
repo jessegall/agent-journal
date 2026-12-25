@@ -97,7 +97,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestSeenPerInboxOf(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> notReplying()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> onlyVersionColumns()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> readSinceBy(\App\Engine\Actors\Contracts\Actor $actor, \Carbon\CarbonInterface $time)
@@ -135,6 +134,14 @@ final class Message extends ChildModel implements ApiRecordProvider
         'version' => 1,
         'requests_answer' => false,
     ];
+
+    /**
+     * The name and version the browser of the writer gave the message, and the chain of automations it comes from, are
+     * internal to the domain.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['send_key', 'send_revision', 'chain'];
 
     /**
      * @return array<string, string>
@@ -946,17 +953,6 @@ final class Message extends ChildModel implements ApiRecordProvider
             'replies as replies_by_others_count' => self::writtenByOthers(?, $viewer),
             'inboxMembers as awaited_readers_count' => self::withoutReading(?, $viewer),
         ]);
-    }
-
-    /**
-     * Reads only what marking the messages read needs: which message, and in which version.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function onlyVersionColumns(Builder $query): void
-    {
-        $query->select(['id', 'inbox_id', 'number', 'created_at', 'version']);
     }
 
     /**

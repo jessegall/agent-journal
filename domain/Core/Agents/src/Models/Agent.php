@@ -75,6 +75,7 @@ use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Agents\Events\SubagentDismissed;
 use Domain\Core\Agents\Events\SubagentLinked;
+use Domain\Core\Agents\Events\SubagentReturned;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\Concerns\Api\AgentRelationApi;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -161,7 +162,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> retained()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInRuns(list<string> $runIds)
- * @method static \App\Engine\Domains\ModelQuery<static> startedBy(Agent $parent)
+ * @method static \App\Engine\Domains\ModelQuery<static> startedBy(string $parentId)
  * @method static \App\Engine\Domains\ModelQuery<static> subagents()
  * @method static \App\Engine\Domains\ModelQuery<static> underSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> undismissed()
@@ -215,6 +216,13 @@ final class Agent extends RootModel implements
         'is_dismissed' => false,
         'is_kept' => false,
     ];
+
+    /**
+     * Whether the subagent is kept and the room its copy takes are for its own pages alone.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['is_kept', 'copy_bytes'];
 
     /**
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
@@ -317,7 +325,7 @@ final class Agent extends RootModel implements
 
         $this->save();
 
-        $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
+        $this->raise(new SubagentReturned($this->id, $this->actor_id, $this->number, $this->name));
     }
 
     /**
@@ -1406,12 +1414,12 @@ final class Agent extends RootModel implements
      * Limits the query to the agents the agent started itself.
      *
      * @param  Builder<self>  $query
-     * @param  Agent  $parent
+     * @param  string  $parentId
      */
     #[Scope]
-    protected function startedBy(Builder $query, Agent $parent): void
+    protected function startedBy(Builder $query, string $parentId): void
     {
-        $query->where('parent_id', $parent->id);
+        $query->where('parent_id', $parentId);
     }
 
     /**

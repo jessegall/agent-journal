@@ -7,6 +7,7 @@ namespace App\Mcp\Tools;
 use App\Engine\Help\HelpLibrary;
 use App\Engine\Help\HelpPage;
 use App\Engine\Help\HelpSearchSource;
+use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Str;
@@ -21,6 +22,7 @@ use Override;
  */
 #[Name('help_read')]
 #[Description('core.mcp.tools.read_help.description')]
+#[UseWords('core.mcp.tools.read_help.done')]
 final class ReadHelpTool extends JournalTool
 {
     /**

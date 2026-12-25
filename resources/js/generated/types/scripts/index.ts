@@ -1,4 +1,4 @@
-import { RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, BreadcrumbData, ListPageItemData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData } from '../core';
+import { RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, BreadcrumbData, ListPageItemData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, DomainSwitchData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData } from '../core';
 import { ProfilePageData } from '../profiles';
 import { ChatAgentBarData, ChatStopData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, ChatStartData } from '../chat';
 export type ActorPayload = {
@@ -476,6 +476,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
+readonly titleExtensions?: ReaderTitleExtensionData[],
 };
 export type ScriptReadingData = {
 readonly id: string,
@@ -782,6 +783,7 @@ title: string,
 section: SettingGroupData,
 sectionGroups: SectionLinkGroupData[],
 sectionComponent: PageComponentData | null,
+sectionBlockComponent: PageComponentData | null,
 sectionFooterComponent: PageComponentData | null,
 changedLabel: string,
 savingLabel: string,

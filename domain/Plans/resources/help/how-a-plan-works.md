@@ -15,7 +15,7 @@ A new plan is a draft. Read it, change it, and approve it before the work starts
 | Awaiting approval | it is complete, and waits for you |
 | Approved | its tasks may start |
 | Started | an agent works on it |
-| Completed | all of it is done |
+| Done | all its tasks are ready |
 | Cancelled | it is not needed any more |
 
 Only a user approves a plan. No agent can do that, also not the one that wrote it.

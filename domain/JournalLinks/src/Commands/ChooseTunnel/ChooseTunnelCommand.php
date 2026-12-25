@@ -11,8 +11,8 @@ use Domain\JournalLinks\Commands\JournalTunnelCommand;
 use Domain\JournalLinks\Resources\JournalTunnelResource;
 
 /**
- * Has the journal reached through a tunnel of the service, in place of the one that was open. Chosen again, it opens
- * anew.
+ * Has the journal reached through a tunnel of the service, which opens anew when it was chosen already. In place of
+ * another one, it ends the chats that were shared through that one.
  *
  * @extends JournalTunnelCommand<JournalTunnelResource>
  */

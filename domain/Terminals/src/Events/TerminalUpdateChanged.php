@@ -6,7 +6,7 @@ namespace Domain\Terminals\Events;
 
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Resources\TerminalChatResource;
 
 /**
  * A terminal stands differently with the files of the journal, which its chat shows above the messages.
@@ -22,8 +22,8 @@ final readonly class TerminalUpdateChanged implements DriverRunShownEvent
     /**
      * The change of the terminal of the chat.
      */
-    public static function of(TerminalChat $chat): self
+    public static function of(TerminalChatResource $chat): self
     {
-        return new self($chat->driver_run_id, $chat->agent_actor_id, InboxSubject::of($chat->inbox_id));
+        return new self($chat->driverRunId, $chat->agentActorId, InboxSubject::of($chat->inboxId));
     }
 }

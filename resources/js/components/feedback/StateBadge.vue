@@ -3,7 +3,8 @@ import type { StateTone } from "@/generated/types/core";
 
 /**
  * A short state beside a record, such as Working: a dot and the word in its tone; a state waiting to start has a hollow
- * dot, and a busy dot, or any that `pulses`, goes up and down, but not under reduced motion or when it `isStill`.
+ * dot, and a busy dot, or any that `pulses`, goes up and down, but not under reduced motion or when it `isStill`. In a
+ * list a good or a waiting one that `isQuiet` has only its dot in the tone.
  */
 
 // ----------[ Setup ]----------
@@ -13,6 +14,7 @@ defineProps<{
     tone: StateTone;
     pulses?: boolean;
     isStill?: boolean;
+    isQuiet?: boolean;
 }>();
 
 const TONES: Record<StateTone, string> = {
@@ -37,6 +39,6 @@ const TONES: Record<StateTone, string> = {
                 aria-hidden="true"
             />
         </template>
-        <span>{{ label }}</span>
+        <span :class="{ 'text-text-2': isQuiet && (tone === 'good' || tone === 'waiting') }">{{ label }}</span>
     </span>
 </template>

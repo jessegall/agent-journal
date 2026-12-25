@@ -6,6 +6,8 @@ namespace App\Http\Requests;
 
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
+use App\Engine\Options\Option;
+use App\Http\Support\DomainSettingsAddress;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -30,13 +32,32 @@ final class DomainRequest extends FormRequest
     }
 
     /**
+     * The address the domain is found at now, when this one names it by its key and not by the name it chose.
+     *
+     * @return Option<string>
+     */
+    public function newerAddress(): Option
+    {
+        $domain = $this->domain();
+        $isOld = DomainSettingsAddress::nameOf($domain) !== $this->key();
+
+        return Option::when($isOld, DomainSettingsAddress::of($domain));
+    }
+
+    /**
      * The domain the address names, on or off; not found when the journal lists no such domain or another one disables it.
      */
     public function domain(): Domain
     {
         $domains = $this->container->make(DomainRegistry::class);
 
-        return $domains->listedOf($this->key())
+        $named = array_find(
+            $domains->switchableByTitle(),
+            fn (Domain $domain): bool => DomainSettingsAddress::nameOf($domain) === $this->key(),
+        );
+
+        return Option::fromValue($named)
+            ->orElse($domains->listedOf($this->key()))
             ->filter($domains->isSwitchable(...))
             ->getOrThrow(new NotFoundHttpException());
     }

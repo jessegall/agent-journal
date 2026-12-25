@@ -9,9 +9,9 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Models\User;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
+use Domain\Plugins\Commands\ChangeProjectPluginSettings\ChangeProjectPluginSettingsCommand;
 use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
-use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSettingsCommand;
 use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Enums\CheckRuns;
@@ -196,7 +196,7 @@ trait SeedsImportedReleases
         CheckRuns $runs,
     ): ProjectPluginResource {
         $data = UpdateProjectPluginSettingsData::new([], $patterns, $runs, $choice->grantRevision);
-        $command = new UpdateProjectPluginSettingsCommand($choice->pluginId, $choice->id, $data);
+        $command = new ChangeProjectPluginSettingsCommand($choice->pluginId, $choice->id, $data);
 
         return $this->asActor($owner, fn (): ProjectPluginResource => $this->dispatch($command));
     }

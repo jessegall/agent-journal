@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Command;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -22,6 +24,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Policy(Comment::class, Authorize::Create)]
 #[Name('comments_create')]
 #[Description('comments.mcp.tools.create.description')]
 final class CreateCommentTool extends CommandTool

@@ -13,16 +13,22 @@ use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Data\ListPageItemData;
+use App\Http\Data\ListSectionData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Data\WayData;
+use App\Http\Dto\ListedIntegration;
+use App\Http\Enums\IconStatus;
 use App\Http\Layouts\ListPageLayout;
+use App\Http\Support\ListedServiceReader;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\ManifestDiagnostic;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Enums\IntegrationSection;
 use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Http\Dialogs\AccountTokenDialog;
 use Domain\Integrations\Http\Dialogs\AddIntegrationDialog;
@@ -66,6 +72,9 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
 
+    #[Hidden, FromContainer(ListedServiceReader::class)]
+    public ListedServiceReader $listedServices;
+
     /**
      * {@inheritDoc}
      */
@@ -82,6 +91,82 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     final protected function query(): ListSource
     {
         return new ListQuery($this->visibleAccounts()->newestNumberFirst());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function resultReloadSignals(): array
+    {
+        return [...parent::resultReloadSignals(), ...$this->listedServices->reloadSignals()];
+    }
+
+    /**
+     * The services that come with the journal, those a search names while there is one.
+     *
+     * @return list<ListPageItemData>
+     */
+    #[Override]
+    final protected function itemsOnTop(): array
+    {
+        return array_map(self::itemOfService(...), $this->foundServices());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function sections(int $total): array
+    {
+        $builtIn = IntegrationSection::BuiltIn;
+        $added = IntegrationSection::Added;
+
+        return [
+            ListSectionData::of($builtIn, $builtIn->label(), count($this->foundServices())),
+            ListSectionData::ofRest($added, $added->label(), $total),
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function sectionOf(object $record): Option
+    {
+        return new Some(IntegrationSection::Added);
+    }
+
+    /**
+     * The services whose name holds the words of the search.
+     *
+     * @return list<ListedIntegration>
+     */
+    private function foundServices(): array
+    {
+        $services = $this->listedServices->all();
+
+        foreach (Option::fromValue($this->searchWords()) as $words) {
+            $services = array_filter($services, static fn (ListedIntegration $service): bool => $service->isNamed($words));
+        }
+
+        return array_values($services);
+    }
+
+    /**
+     * The service as an item of the list.
+     */
+    private static function itemOfService(ListedIntegration $service): ListPageItemData
+    {
+        $item = ListPageItemData::atRoute($service->key, $service->name, $service->icon, 'integrations.services.show')
+            ->withLine($service->line)
+            ->inSection(IntegrationSection::BuiltIn);
+
+        if (! $service->needsUser) {
+            return $item;
+        }
+
+        return $item->withIconStatus(IconStatus::Waiting, __('core.frontend.words.needs_you'));
     }
 
     /**

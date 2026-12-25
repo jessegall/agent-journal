@@ -79,6 +79,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forAgentInFolder(string $agentActorId, string $folder)
  * @method static \App\Engine\Domains\ModelQuery<static> forAgents(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forOwner(string $ownerId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forOwnerOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRunOrFolder(\App\Engine\Sessions\Models\DriverRun $run)
@@ -89,7 +90,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $id)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofOwnerOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofRunInTerminal(\App\Engine\Sessions\Models\DriverRun $run)
  * @method static \App\Engine\Domains\ModelQuery<static> ofSubagentsOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> offlineAfter(\Carbon\CarbonInterface $time)
@@ -135,6 +135,13 @@ final class TerminalChat extends RootModel
         'can_type' => true,
         'is_in_copy' => false,
     ];
+
+    /**
+     * What its user typed for the model and since when it is offline are internal to the domain.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['typed_model', 'typed_effort', 'offline_since'];
 
     /**
      * {@inheritDoc}
@@ -684,7 +691,7 @@ final class TerminalChat extends RootModel
      * @param  string  $actorId
      */
     #[Scope]
-    protected function ofOwnerOf(Builder $query, string $actorId): void
+    protected function forOwnerOf(Builder $query, string $actorId): void
     {
         $query->whereIn('owner_id', self::query()->forAgent($actorId)->select('owner_id'));
     }

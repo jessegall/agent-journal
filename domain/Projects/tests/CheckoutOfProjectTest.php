@@ -11,7 +11,7 @@ use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(\Domain\Projects\ProjectsApi::class)]
+#[Tests(CheckoutSources::class)]
 final class CheckoutOfProjectTest extends EngineTestCase
 {
     use SeedsNativeHosts;

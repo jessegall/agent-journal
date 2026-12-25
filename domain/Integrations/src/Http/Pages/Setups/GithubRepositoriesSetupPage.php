@@ -30,8 +30,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * would clone.
  */
 #[TypeScript]
-#[Route('/setup/github/repositories', 'setup.connect.github.repositories')]
 #[PageRequest(SetupConnectGithubRepositoriesRequest::class)]
+#[Route('/setup/github/repositories', 'setup.connect.github.repositories')]
 final class GithubRepositoriesSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]

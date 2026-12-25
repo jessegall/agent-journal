@@ -12,7 +12,9 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\RunTextLog;
+use App\Engine\Sessions\Data\StoppedTextData;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\MessageKeyFilter;
 use App\Engine\Sessions\RunDeliveries;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
@@ -71,6 +73,28 @@ final readonly class ShownTextWriter
         $this->texts->noteTool($origin, [], isWork: true, reportedAt: $stoppedAt);
 
         return [...$this->batchOf($origin)];
+    }
+
+    /**
+     * The write of the last lines of the stopped turn into its message, which is written whole again and so grows where it
+     * stands. A line that comes in after this is a text of its own.
+     *
+     * @param  RunOrigin  $origin
+     * @return list<AtomicCommandBatch>
+     */
+    public function batchesOfLastLines(RunOrigin $origin): array
+    {
+        return [...InboxSubject::inboxIdOf($origin->subject)->map($this->lastLinesIn(?, $origin))];
+    }
+
+    /**
+     * The write of the last lines into the message in the inbox, while no one else writes the texts of the run.
+     */
+    private function lastLinesIn(string $inboxId, RunOrigin $origin): AtomicCommandBatch
+    {
+        $steps = $this->texts->whileLocked($origin, fn (): Generator => $this->writeLastLines($inboxId, $origin));
+
+        return new AtomicCommandBatch($steps);
     }
 
     /**
@@ -145,8 +169,42 @@ final readonly class ShownTextWriter
 
             yield new WriteShownTextCommand($origin->actorId, $inboxId, $text, $writtenAt, $key);
 
+            $this->texts->noteStoppedMessage($origin, $texts, $key->get(), $writtenAt);
+
             $this->texts->markWritten($origin, $texts);
         }
+    }
+
+    /**
+     * The command that writes the message of the stopped turn again when it grew, and then ends the wait for its lines.
+     *
+     * @param  string  $inboxId
+     * @param  RunOrigin  $origin
+     * @return Generator<int, WriteShownTextCommand>
+     */
+    private function writeLastLines(string $inboxId, RunOrigin $origin): Generator
+    {
+        $grown = $this->texts->stoppedTextOf($origin)
+            ->filter(static fn (StoppedTextData $stopped): bool => $stopped->hasGrown())
+            ->filter(fn (StoppedTextData $stopped): bool => $this->isMessage($stopped->body()));
+
+        foreach ($grown as $stopped) {
+            $writtenAt = $stopped->writtenAt->map(CarbonImmutable::parse(...));
+
+            yield new WriteShownTextCommand($origin->actorId, $inboxId, $stopped->body(), $writtenAt, $stopped->key);
+        }
+
+        $this->texts->settleStoppedText($origin, $grown->isDefined());
+    }
+
+    /**
+     * Whether the text can stand in a message as it is: not too long, and without replies or an access key.
+     */
+    private function isMessage(string $body): bool
+    {
+        return mb_strlen($body) <= CreateMessageData::BODY_LENGTH_LIMIT
+            && $this->replies->textOf($body)->replies === []
+            && MessageKeyFilter::allows($body);
     }
 
     /**

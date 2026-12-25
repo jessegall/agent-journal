@@ -74,6 +74,6 @@ function press(event: Event): void {
         @click="press"
     >
         <template v-if="action.icon"><Icon :name="action.icon" :size="12" /></template>
-        {{ action.label }}
+        <span class="truncate">{{ action.label }}</span>
     </component>
 </template>

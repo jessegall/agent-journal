@@ -22,7 +22,16 @@ final class EditorTextDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = ['key', 'title', 'shownTitle', 'titleName', 'body', 'textVersion', 'authorName', 'authorLine'];
+    private const array REQUIRED = [
+        'key',
+        'title',
+        'shownTitle',
+        'titleName',
+        'body',
+        'textVersion',
+        'authorName',
+        'authorLine',
+    ];
 
     /**
      * The builder with the key set.

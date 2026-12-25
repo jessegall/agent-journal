@@ -14,6 +14,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The list of integration accounts alone.
  */
 #[TypeScript]
-#[Route('/integrations', 'integrations.index')]
 #[PageRequest(IntegrationIndexRequest::class)]
+#[Route('/integrations', 'integrations.index')]
 final class IntegrationsIndexPage extends IntegrationsPageLayout {}

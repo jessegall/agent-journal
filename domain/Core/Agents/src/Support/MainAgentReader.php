@@ -78,9 +78,9 @@ final readonly class MainAgentReader
     private function branchOf(string $mainActorId, string $actorId): Option
     {
         $main = Agent::query()->forActorId($mainActorId)->firstOrFail();
-        $itself = Agent::query()->forActorId($actorId)->startedBy($main)->option();
+        $itself = Agent::query()->forActorId($actorId)->startedBy($main->id)->option();
 
-        return $itself->orElse(Agent::query()->above($actorId)->startedBy($main)->option());
+        return $itself->orElse(Agent::query()->above($actorId)->startedBy($main->id)->option());
     }
 
     /**

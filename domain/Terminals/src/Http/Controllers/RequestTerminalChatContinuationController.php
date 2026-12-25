@@ -10,7 +10,7 @@ use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalCha
 use Domain\Terminals\Data\RequestTerminalChatContinuationData;
 use Domain\Terminals\Http\Requests\RequestTerminalChatContinuationRequest;
 use Domain\Terminals\Menus\ChatAgentReader;
-use Domain\Terminals\Support\RestartCodes;
+use Domain\Terminals\Support\RestartCodeStore;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
 
@@ -24,7 +24,7 @@ final readonly class RequestTerminalChatContinuationController
         private CurrentActor $current,
         private CommandBus $commands,
         private ChatAgentReader $chatAgents,
-        private RestartCodes $restartCodes,
+        private RestartCodeStore $restartCodes,
     ) {}
 
     /**

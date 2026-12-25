@@ -1,14 +1,15 @@
 <script setup lang="ts">
-/**
- * A text whose code blocks take the colour scheme chosen for all code; hovering a code block offers the choice. The
- * choice stands beside the text, so its words are never part of the text.
- */
 import { computed, ref, useTemplateRef } from "vue";
 import Select from "@components/form/Select.vue";
 import { translate } from "@shared/translate";
 import { COLOR_SCHEME_CHOICES, useCodeScheme } from "@shared/useCodeColors";
 
-// ----------[ Setup ]----------
+/**
+ * A text whose code blocks take the colour scheme chosen for all code; hovering a code block offers the choice. The
+ * choice stands beside the text, so its words are never part of the text.
+ */
+
+// ----------[ State ]----------
 
 const root = useTemplateRef<HTMLElement>("root");
 const hovered = ref<HTMLElement | null>(null);
@@ -25,7 +26,7 @@ const menuPlace = computed(() => {
     return block === null ? {} : { top: `${block.offsetTop + 6}px`, right: "6px" };
 });
 
-// ----------[ Handlers ]----------
+// ----------[ Methods ]----------
 
 function onPointerOver(event: PointerEvent): void {
     const block = (event.target as Element | null)?.closest("pre") ?? null;

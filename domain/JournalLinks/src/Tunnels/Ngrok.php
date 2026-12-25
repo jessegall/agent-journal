@@ -11,10 +11,12 @@ use App\Engine\SignIns\Data\SignInFieldData;
 use App\Engine\SignIns\Dto\SignIn;
 use App\Engine\SignIns\Dto\SignInAnswers;
 use App\Engine\SignIns\Enums\SignInFieldType;
+use App\Enums\Icon;
 use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Dto\NgrokLogEntry;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Dto\TunnelRequest;
+use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Illuminate\Support\Str;
 use Override;
@@ -45,6 +47,21 @@ final readonly class Ngrok implements Tunnel
     private const string NO_KEY = '/ERR_NGROK_(105|107|4018)\b/';
 
     /**
+     * The code of any refusal, with its number.
+     */
+    private const string CODE = '/ERR_NGROK_(\d+)\b/';
+
+    /**
+     * What a number says of the tunnel, as its documentation gives them.
+     */
+    private const array FAULTS = [
+        '108' => TunnelFault::TooMany,
+        '120' => TunnelFault::TooOld,
+        '121' => TunnelFault::TooOld,
+        '334' => TunnelFault::InUse,
+    ];
+
+    /**
      * What it writes in its log once the tunnel is there.
      */
     private const string STARTED = '/^started tunnel$/D';
@@ -57,7 +74,8 @@ final readonly class Ngrok implements Tunnel
     /**
      * What it writes in its log when it lost its server or does not reach it.
      */
-    private const string LOST = '~^(session closed, starting reconnect loop|failed to reconnect session|heartbeat timeout, terminating session)$~D';
+    private const string LOST = '~^(session closed, starting reconnect loop|failed to reconnect session'
+        .'|heartbeat timeout, terminating session)$~D';
 
     /**
      * {@inheritDoc}
@@ -75,6 +93,24 @@ final readonly class Ngrok implements Tunnel
     public function name(): string
     {
         return __('journal-links.ngrok.name');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function icon(): Icon
+    {
+        return Icon::Ngrok;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function line(): string
+    {
+        return __('journal-links.ngrok.line');
     }
 
     /**
@@ -137,11 +173,30 @@ final readonly class Ngrok implements Tunnel
             return new Some(new TunnelReading(TunnelStatus::Refused));
         }
 
+        foreach (self::faultIn($line) as $fault) {
+            return new Some(TunnelReading::closedFor($fault));
+        }
+
         if (preg_match(self::ENTRY, $line) !== 1 || ! Str::isJson($line)) {
             return new None();
         }
 
         return self::readEntry(NgrokLogEntry::from(json_decode($line, associative: true)));
+    }
+
+    /**
+     * What the code in the line says is wrong; none without a code, or for one that says nothing of the tunnel.
+     *
+     * @param  string  $line
+     * @return Option<TunnelFault>
+     */
+    private static function faultIn(#[SensitiveParameter] string $line): Option
+    {
+        if (preg_match(self::CODE, $line, $found) !== 1) {
+            return new None();
+        }
+
+        return Option::fromArraysValue(self::FAULTS, $found[1]);
     }
 
     /**
@@ -155,7 +210,7 @@ final readonly class Ngrok implements Tunnel
         return match (true) {
             $entry->hasMessage(self::STARTED) => self::opened($entry),
             $entry->hasMessage(self::CONNECTED) => new Some(new TunnelReading(TunnelStatus::Open)),
-            $entry->hasMessage(self::LOST) => new Some(new TunnelReading(TunnelStatus::Stopped)),
+            $entry->hasMessage(self::LOST) => new Some(TunnelReading::closedFor(TunnelFault::NotReached)),
             default => new None(),
         };
     }

@@ -54,6 +54,13 @@ final class ScriptRevision extends ChildModel
     use ScriptRevisionRelationApi;
 
     /**
+     * Who approved the revision is internal to the domain.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['approved_by_actor_id'];
+
+    /**
      * {@inheritDoc}
      *
      * @column compiled \App\Engine\Options\ClearableOption<\Domain\Scripts\Data\CompiledScriptData>

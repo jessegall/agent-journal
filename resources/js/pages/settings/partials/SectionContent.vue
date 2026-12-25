@@ -13,6 +13,7 @@ import type { PageComponentData, SettingGroupData } from "@/generated/types/core
 defineProps<{
     section: SettingGroupData;
     sectionComponent: PageComponentData | null;
+    sectionBlockComponent: PageComponentData | null;
     sectionFooterComponent: PageComponentData | null;
     emptyText: string;
 }>();
@@ -26,6 +27,9 @@ defineOptions({
     <div scroll-region class="flex min-h-0 flex-1 flex-col overflow-y-auto" data-settings-scroll>
         <template v-if="sectionComponent">
             <component :is="pageComponent(sectionComponent)" v-bind="$attrs" />
+        </template>
+        <template v-if="sectionBlockComponent">
+            <component :is="pageComponent(sectionBlockComponent)" v-bind="$attrs" />
         </template>
         <template v-if="section.settings.length > 0 || !sectionComponent || section.settingsLabel">
             <SectionSettings :section="section" :empty-text="emptyText" />

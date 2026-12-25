@@ -30,7 +30,7 @@ use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Http\Support\ChatAutomationItemFactory;
 use Domain\Automation\Http\Support\CheckDisplay;
 use Domain\Automation\Support\ActionRegistry;
-use Domain\Automation\Support\CheckRunners;
+use Domain\Automation\Support\CheckRunnerRegistry;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Support\ReachReviewReader;
 use Domain\Automation\Support\ServiceRegistry;
@@ -54,7 +54,7 @@ final readonly class ChatAutomationReader
     public function __construct(
         private ActionRegistry $actions,
         private TriggerRegistry $triggers,
-        private CheckRunners $runners,
+        private CheckRunnerRegistry $runners,
         private ServiceRegistry $services,
         private CheckDisplay $checks,
         private ReachReviewReader $reviews,

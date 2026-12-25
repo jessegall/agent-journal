@@ -24,6 +24,7 @@ use Domain\Books\Commands\CreateBook\CreateBookCommand;
 use Domain\Books\Commands\CreateBookPage\CreateBookPageCommand;
 use Domain\Books\Data\CreateBookData;
 use Domain\Books\Data\CreateBookPageData;
+use Domain\Books\Enums\BookType;
 use Domain\Books\Models\Book;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
@@ -64,6 +65,8 @@ use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\UpdateSkill\UpdateSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
+use Domain\Tags\Commands\TagRecords\TagRecordsCommand;
+use Domain\Tags\Data\TagRecordsData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
@@ -147,6 +150,7 @@ trait MakesPageRecords
             'agents/{agent}' => $this->agentOn($this->codexAccount("Agent {$this->made}"))->id,
             'automations/{automation}' => $this->automation(),
             'automations/{draft}' => $this->automationDraft(),
+            'books/new/{type}' => BookType::FunctionalDesign->value,
             'books/{book}' => $this->book(),
             'books/{book}/pages/{page}' => $this->bookPageIn($records['books/{book}']),
             'chats/{inbox}', 'inboxes/{inbox}' => $this->chat(),
@@ -159,6 +163,7 @@ trait MakesPageRecords
             'chats/{inbox}/notes/{record}', 'notes/{note}' => $this->note(),
             'chats/{inbox}/plans/{record}', 'plans/{plan}' => $this->plan(),
             'chats/{inbox}/questions/{record}', 'questions/{question}' => $this->question(),
+            'tags/{tag}' => $this->tag(),
             'chats/{inbox}/tasks/{record}', 'tasks/{task}' => $this->task(),
             'comments/{comment}' => $this->comment(),
             'documents/{document}/revisions/{revision}',
@@ -403,6 +408,13 @@ trait MakesPageRecords
         $data = CreateCommentData::new(text: "This needs a test {$this->made}.", record: "task:{$this->task()}");
 
         return $this->dispatch(new CreateCommentCommand($data))->id;
+    }
+
+    private function tag(): string
+    {
+        $data = TagRecordsData::new(["task:{$this->task()}"], "subject {$this->made}");
+
+        return $this->dispatch(new TagRecordsCommand($data))->id;
     }
 
     private function project(): string

@@ -142,7 +142,7 @@ final class CurrentTaskResolver implements PageResolver
      */
     private static function holderIdOf(Task $task): string
     {
-        return $task->holder_actor_id->getOrElse('');
+        return $task->holder_actor_id->get();
     }
 
     /**
@@ -171,7 +171,7 @@ final class CurrentTaskResolver implements PageResolver
 
         return new CurrentTaskData(
             key: $task->id,
-            agentName: $names[self::holderIdOf($task)] ?? '',
+            agentName: $names[self::holderIdOf($task)],
             number: $task->number,
             title: $task->title,
             href: $this->addressOf($task),
@@ -191,7 +191,7 @@ final class CurrentTaskResolver implements PageResolver
     {
         return new CurrentTaskLineData(
             $task->id,
-            $names[self::holderIdOf($task)] ?? '',
+            $names[self::holderIdOf($task)],
             $task->number,
             $task->title,
             $this->addressOf($task),

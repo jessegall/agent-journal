@@ -12,12 +12,12 @@ use Domain\JournalLinks\Models\JournalTunnel;
 final readonly class CloseTunnelHandler extends CommandHandler
 {
     /**
-     * Closes the tunnel that is chosen; nothing when none is.
+     * Closes the tunnel that is to be open; nothing when none is.
      */
     public function handle(): void
     {
-        foreach (JournalTunnel::query()->chosen()->get() as $chosen) {
-            $chosen->close();
+        foreach (JournalTunnel::query()->turnedOn()->get() as $chosen) {
+            $chosen->turnOff();
         }
     }
 }

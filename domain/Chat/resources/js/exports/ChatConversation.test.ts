@@ -451,6 +451,8 @@ it("says at once that the turn stops, before the server answers", async () => {
 
     expect(page.findComponent(ChatComposer).props("stop")).toEqual({ ...working.stop, isRequested: true });
     expect(post.mock.calls[0][0]).toBe("/actions/StopDriverRunCommand/r1");
+    // On its own, or the message sent right after it cuts it off and the agent writes on.
+    expect(post.mock.calls[0][2]).toMatchObject({ async: true });
 });
 
 it("draws a change the agent did not run on yet above the first message it did not take, and else at the end", async () => {

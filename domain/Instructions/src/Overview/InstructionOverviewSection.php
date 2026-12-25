@@ -44,21 +44,35 @@ final readonly class InstructionOverviewSection implements OverviewSection
     #[Override]
     public function linesFor(Actor $actor): array
     {
-        $given = $this->givenTextOf($actor)->getOrElse('');
+        $given = $this->givenTextOf($actor);
 
         $missing = array_filter(
             $this->composer->readingOrderFor($actor),
-            static fn (Instruction $piece): bool => UserInstruction::isKey($piece->key)
-                && ! Str::contains($given, trim($piece->text)),
+            static fn (Instruction $piece): bool => UserInstruction::isKey($piece->key) && ! self::holds($given, $piece),
         );
 
         return array_values(array_map(static fn (Instruction $piece): string => trim($piece->text), $missing));
     }
 
     /**
+     * Whether the text the agent was given holds the piece.
+     *
+     * @param  Option<string>  $given
+     * @param  Instruction  $piece
+     * @return bool
+     */
+    private static function holds(Option $given, Instruction $piece): bool
+    {
+        $text = trim($piece->text);
+
+        return $given->filter(Str::contains(?, $text))->isDefined();
+    }
+
+    /**
      * The text the agent was given: in its overview on a user's machine, and in a container in the files of the version
      * it has in use, which is none before its first.
      *
+     * @param  Actor  $actor
      * @return Option<string>
      */
     private function givenTextOf(Actor $actor): Option

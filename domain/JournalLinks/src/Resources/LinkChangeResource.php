@@ -25,11 +25,11 @@ final class LinkChangeResource extends JournalResource
     /**
      * @param  string  $id
      * @param  string  $journalLinkId
+     * @param  string  $messageId
+     * @param  Option<string>  $actorId
      * @param  int  $number
      * @param  LinkChangeType  $type
-     * @param  string  $messageId
      * @param  int  $revision
-     * @param  Option<string>  $actorId
      * @param  Option<Reaction>  $reaction
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
@@ -38,11 +38,11 @@ final class LinkChangeResource extends JournalResource
     public function __construct(
         public readonly string $id,
         public readonly string $journalLinkId,
+        public readonly string $messageId,
+        public readonly Option $actorId,
         public readonly int $number,
         public readonly LinkChangeType $type,
-        public readonly string $messageId,
         public readonly int $revision,
-        public readonly Option $actorId,
         public readonly Option $reaction,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,

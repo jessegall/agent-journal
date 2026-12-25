@@ -5,69 +5,91 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Http\Enums\StateTone;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Support\PublicAddress;
-use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Whether other journals reach this one at its address, as the settings show it.
+ * Whether other journals reach this one at its public address.
  */
-#[TypeScript]
 enum AddressStatus: string
 {
     use ComparesSelf;
 
-    /**
-     * An address of its own on the internet.
-     */
-    case Public = 'public';
-
-    case NotPublic = 'not-public';
+    case On = 'on';
 
     /**
-     * A tunnel is chosen, and nobody signed in to its service.
+     * There is none, or its tunnel is turned off.
      */
-    case SignInNeeded = 'sign-in-needed';
+    case Off = 'off';
 
     case Starting = 'starting';
-    case Open = 'open';
-    case Refused = 'refused';
-    case Stopped = 'stopped';
 
     /**
-     * Whether the journal's own address is one of the internet.
+     * The tunnel does not open, and its program tries again.
      */
-    public static function ofPublicAddress(PublicAddress $address): self
-    {
-        if ($address->isPublic()) {
-            return self::Public;
-        }
+    case Failed = 'failed';
 
-        return self::NotPublic;
+    /**
+     * The service no longer takes the sign-in.
+     */
+    case NeedsUser = 'needs-user';
+
+    /**
+     * What the tunnel the journal uses means for its address, or else its own address.
+     *
+     * @param  PublicAddress  $own
+     * @param  Option<JournalTunnel>  $tunnel
+     * @return self
+     */
+    public static function of(PublicAddress $own, Option $tunnel = new None()): self
+    {
+        $withoutTunnel = $own->isPublic() ? self::On : self::Off;
+
+        return $tunnel
+            ->filter(static fn (JournalTunnel $used): bool => $used->is_turned_on || ! $own->isPublic())
+            ->map(self::ofTunnel(...))
+            ->getOrElse($withoutTunnel);
     }
 
     /**
      * What the tunnel means for the address.
      */
-    public static function ofTunnel(JournalTunnel $tunnel): self
+    private static function ofTunnel(JournalTunnel $tunnel): self
     {
-        if (! $tunnel->isSignedIn()) {
-            return self::SignInNeeded;
+        if (! $tunnel->is_turned_on || ! $tunnel->isSignedIn()) {
+            return self::Off;
         }
 
         return match ($tunnel->state) {
             TunnelStatus::Starting => self::Starting,
-            TunnelStatus::Open => self::Open,
-            TunnelStatus::Refused => self::Refused,
-            TunnelStatus::Stopped => self::Stopped,
+            TunnelStatus::Open => self::On,
+            TunnelStatus::Refused => self::NeedsUser,
+            TunnelStatus::Stopped => self::Failed,
         };
     }
 
     /**
-     * Whether the address of the tunnel is the one to show: it leads here, or did until it broke off.
+     * What the user reads.
      */
-    public function hasAddress(): bool
+    public function label(): string
     {
-        return $this->isOneOf(self::Open, self::Stopped);
+        return __("journal-links.tunnels.states.{$this->value}");
+    }
+
+    /**
+     * The colour it is shown in.
+     */
+    public function tone(): StateTone
+    {
+        return match ($this) {
+            self::On => StateTone::Good,
+            self::Off => StateTone::Waiting,
+            self::Starting => StateTone::Busy,
+            self::Failed => StateTone::Danger,
+            self::NeedsUser => StateTone::Warn,
+        };
     }
 }

@@ -15,7 +15,7 @@ use Domain\Automation\Dto\BoundedCheck;
 use Domain\Automation\Enums\CheckStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\AutomationAccess;
-use Domain\Automation\Support\CheckRunners;
+use Domain\Automation\Support\CheckRunnerRegistry;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -81,7 +81,7 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
         CommandBus $commands,
         ActorResolver $actors,
         AutomationAccess $access,
-        CheckRunners $runners,
+        CheckRunnerRegistry $runners,
     ): void {
         $commands->dispatch(new BeginCheckCommand($this->automationId, $this->attempt));
 
@@ -134,7 +134,7 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
     /**
      * Runs the command if its maker still has access to the folder.
      */
-    private function run(Automation $automation, ActorResolver $actors, CheckRunners $runners): CheckResultData
+    private function run(Automation $automation, ActorResolver $actors, CheckRunnerRegistry $runners): CheckResultData
     {
         $actor = $actors->actorOf($automation->actor_id);
         $trigger = $automation->trigger;

@@ -31,11 +31,6 @@ final class QuietLinkSweeper implements BusMessage, ShouldQueue
     private const int QUIET_SECONDS = 60;
 
     /**
-     * After how many days away a link ends.
-     */
-    private const int ENDED_DAYS = 30;
-
-    /**
      * Looks at every link once; nothing in a journal that shares no chat.
      */
     public function handle(CommandBus $commands, LinkedJournalsCache $links, LinkFileStore $held): void
@@ -82,7 +77,7 @@ final class QuietLinkSweeper implements BusMessage, ShouldQueue
     {
         $lost = JournalLink::query()
             ->notEnded()
-            ->withoutContactSince(JournalLinkStatus::Away, now()->subDays(self::ENDED_DAYS));
+            ->withoutContactSince(JournalLinkStatus::Away, now()->subDays(JournalLink::QUIET_DAYS));
 
         foreach ($lost->pluck('id') as $linkId) {
             $commands->dispatch(new EndJournalLinkCommand($linkId, LinkEnding::Quiet));

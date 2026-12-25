@@ -42,6 +42,7 @@ use Domain\Notes\Events\NoteMoved;
 use Domain\Notes\Events\NoteUpdated;
 use Domain\Notes\Resources\NoteResource;
 use Domain\Notes\Support\NoteProjectReader;
+use Domain\Tags\Attributes\TakesTags;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -86,6 +87,7 @@ use Override;
 #[SequenceNumber('number')]
 #[Searchable('title', 'text')]
 #[ReloadSignal(NoteEvent::class)]
+#[TakesTags('notes.index', 'notes.title', 'notes.landing.count')]
 #[Mentionable(['note'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,

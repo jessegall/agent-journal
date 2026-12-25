@@ -143,6 +143,13 @@ final class PluginCheckRun extends ChildModel implements Prunable
     ];
 
     /**
+     * What the check looked at is internal to the domain.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['scope', 'gone', 'reach'];
+
+    /**
      * @return array<string, string>
      *
      * @column coverage \Domain\Plugins\Data\CheckCoverageData

@@ -81,7 +81,7 @@ final readonly class BulkMessageSender
         $sender = Agent::query()->forActorId($this->current->actor()->actorId())->option()
             ->getOrThrow(AgentRefused::withoutSubagents());
 
-        $atWork = $this->subagents->atWorkFor($sender);
+        $atWork = $this->subagents->atWorkFor($sender->id);
 
         self::assertFew($atWork->count());
 
@@ -91,7 +91,7 @@ final readonly class BulkMessageSender
             $outcomes[] = $this->attempt($agent->name, static fn (): Agent => $agent, $message);
         }
 
-        foreach ($this->subagents->recentlyDoneFor($sender, $atWork) as $agent) {
+        foreach ($this->subagents->recentlyDoneFor($sender->id, $atWork) as $agent) {
             $outcomes[] = new LeftOutAgent($agent->name, __('agents.bulk_message.over'));
         }
 

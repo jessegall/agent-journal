@@ -46,7 +46,7 @@ final class SendFirstProjectTransfer extends SendProjectTransfer
         TransferApplier $applier,
         InstallationId $installationId,
     ): StorageStepResultData {
-        $transfer = self::transferOf($project, $operation);
+        $transfer = self::transferOf($operation);
         $remote = $project->findLink()->flatMap(static fn ($link): Option => $link->remote);
         $commit = $transfer->machineFiles()->head;
         $volume = self::volumeOf($project, $operation, $installationId);

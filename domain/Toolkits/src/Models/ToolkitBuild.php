@@ -68,7 +68,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> newestOfSelections(list<string> $selectionDigests)
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> problems()
@@ -864,25 +863,6 @@ final class ToolkitBuild extends RootModel
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
-    }
-
-    /**
-     * Limits the builds to the newest of each of the sets of toolkits with the digests.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $selectionDigests
-     */
-    #[Scope]
-    protected function newestOfSelections(Builder $query, array $selectionDigests): void
-    {
-        $newest = self::query()
-            ->forSelections($selectionDigests)
-            ->distinct('selection_digest')
-            ->select('id')
-            ->orderBy('selection_digest')
-            ->newestFirst();
-
-        $query->whereIn('id', $newest);
     }
 
     /**
