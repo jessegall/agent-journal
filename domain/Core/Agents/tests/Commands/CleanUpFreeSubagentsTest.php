@@ -16,7 +16,7 @@ final class CleanUpFreeSubagentsTest extends EngineTestCase
 {
     public function test_a_press_on_the_page_of_copies_starts_the_clean_up(): void
     {
-        $this->actor();
+        $this->actingOwner();
 
         Bus::fake([RetireFreeSubagents::class]);
 

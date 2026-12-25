@@ -21,7 +21,7 @@ final class AgentCopiesPageTest extends EngineTestCase
 
     public function test_the_copies_show_with_their_room_the_largest_first_and_go_with_one_press(): void
     {
-        $this->actor();
+        $this->actingOwner();
 
         $accountId = $this->codexAccount('Agents');
         $small = $this->agentOn($accountId);
@@ -39,7 +39,7 @@ final class AgentCopiesPageTest extends EngineTestCase
         $this->get(route('agents.copies'))->assertInertia(static fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->has('results.items', 2)
-            ->where('results.items.0.id', $large->id)
+            ->where('results.items.0.key', $large->id)
             ->where('results.items.0.line', static fn (string $line): bool => str_starts_with($line, '2 GB · '))
             ->where('results.items.0.contextMenu.key', SubagentMenu::KEY)
             ->where('frame.note', __('agents.pages.copies.total', ['size' => '3 GB']))
