@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -46,6 +47,45 @@ final class HookTimeRecorderTest extends EngineTestCase
         $this->assertSame([StreamJsonDriver::key(), 'PreToolUse', 'shell'], [$hour->driver, $hour->hook_type, $hour->tool_type]);
         $this->assertSame([1, 1], [$hour->hooks, $hour->lines]);
         $this->assertGreaterThanOrEqual($hour->walked_ms, $hour->replied_ms);
+    }
+
+    /**
+     * @param  string|null  $sentAgo  the milliseconds before now the header names, or words that are no time
+     */
+    #[TestWith(['400', 1, 400])]
+    #[TestWith(['-5000', 1, 0])]
+    #[TestWith([null, 0, 0])]
+    #[TestWith(['soon', 0, 0])]
+    #[TestWith(['900000000', 0, 0])]
+    public function test_the_wait_at_the_front_door_is_counted_from_the_time_the_door_gives(
+        string|null $sentAgo,
+        int $doors,
+        int $atLeast,
+    ): void {
+        $this->startRun();
+
+        if ($sentAgo !== null) {
+            $time = is_numeric($sentAgo) ? (string) (int) (microtime(true) * 1000 - (int) $sentAgo) : $sentAgo;
+
+            $this->withHeader(HookTimeRecorder::DOOR_HEADER, $time);
+        }
+
+        $this->hook()->assertOk();
+
+        $hour = DB::table(HookHourLog::TABLE)->sole();
+
+        $this->assertSame($doors, $hour->doors);
+        $this->assertGreaterThanOrEqual($atLeast, $hour->door_ms);
+        $this->assertLessThan($atLeast + 2000, $hour->door_ms);
+    }
+
+    #[TestWith(['.docker/web/Caddyfile'])]
+    #[TestWith(['installer/helm/journal/files/Caddyfile'])]
+    public function test_each_front_door_gives_the_time_of_a_hook_in_place_of_one_a_caller_sent(string $door): void
+    {
+        $line = 'request_header /hooks/* '.HookTimeRecorder::DOOR_HEADER.' {time.now.unix_ms}';
+
+        $this->assertStringContainsString($line, (string) file_get_contents(base_path($door)));
     }
 
     public function test_a_hook_whose_times_cannot_be_written_is_replied_and_recorded_all_the_same(): void

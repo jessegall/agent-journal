@@ -323,6 +323,7 @@ return [
     'engine.sessions.console.hook_hour_printer.answer' => 'Answer',
     'engine.sessions.console.hook_hour_printer.beside' => 'Side by side',
     'engine.sessions.console.hook_hour_printer.description' => 'Show how long agents waited for the hooks of the journal, in milliseconds',
+    'engine.sessions.console.hook_hour_printer.door' => 'At the door: middle / slowest 5% / longest',
     'engine.sessions.console.hook_hour_printer.driver' => 'Driver',
     'engine.sessions.console.hook_hour_printer.gap' => 'Gap',
     'engine.sessions.console.hook_hour_printer.hook' => 'Hook',

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\Sessions\Hours;
 
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Hours\HookHourLog;
 use App\Engine\Sessions\Hours\HookHourReader;
@@ -48,6 +49,20 @@ final class HookHourLogTest extends EngineTestCase
         $this->assertSame(['<100', '>5000'], [$sum->stepAt('replied', 0.5)->get(), $sum->stepAt('replied', 0.95)->get()]);
     }
 
+    public function test_the_wait_at_the_door_counts_only_the_hooks_of_which_it_is_known(): void
+    {
+        $this->add(cameAfterMs: 0, repliedMs: 10, doorMs: new Some(0));
+        $this->add(cameAfterMs: 100, repliedMs: 10, doorMs: new Some(340));
+        $this->add(cameAfterMs: 200, repliedMs: 10);
+
+        $sum = $this->sumOfNow();
+
+        $this->assertSame(
+            ['hooks' => 3, 'doors' => 2, 'door_ms' => 340, 'door_max_ms' => 340, 'door_10' => 1, 'door_500' => 1],
+            self::valuesOf($sum, ['hooks', 'doors', 'door_ms', 'door_max_ms', 'door_10', 'door_500']),
+        );
+    }
+
     public function test_the_first_hook_of_an_agent_has_no_gap_and_another_agent_gives_it_none(): void
     {
         $this->add(cameAfterMs: 0, repliedMs: 10);
@@ -83,6 +98,16 @@ final class HookHourLogTest extends EngineTestCase
 
     /**
      * Adds a hook that came so long after the start of the hour.
+     *
+     * @param  int  $cameAfterMs
+     * @param  int  $repliedMs
+     * @param  int  $recordedMs
+     * @param  int  $afterMs
+     * @param  int  $lineMs
+     * @param  bool  $isRefused
+     * @param  bool  $isSpoken
+     * @param  string  $actorId
+     * @param  Option<int>  $doorMs
      */
     private function add(
         int $cameAfterMs,
@@ -93,6 +118,7 @@ final class HookHourLogTest extends EngineTestCase
         bool $isRefused = false,
         bool $isSpoken = false,
         string $actorId = 'agent',
+        Option $doorMs = new None(),
     ): void {
         $cameAt = CarbonImmutable::now()->startOfHour()->getTimestamp() + $cameAfterMs / 1000;
 
@@ -109,6 +135,7 @@ final class HookHourLogTest extends EngineTestCase
             recordedMs: $recordedMs,
             afterMs: $afterMs,
             lineMs: $lineMs === 0 ? new None() : new Some($lineMs),
+            doorMs: $doorMs,
         ));
     }
 

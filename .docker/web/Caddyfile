@@ -62,6 +62,9 @@
 	@websocket path /app/* /apps/*
 	reverse_proxy @websocket reverb:54705
 
+	# When a hook came in, for the times of hooks: waiting for a free place in the app counts too.
+	request_header /hooks/* Journal-Came-At {time.now.unix_ms}
+
 	import app
 
 	# No app took the request: a page sends it again after a second, unless it carries a secret.

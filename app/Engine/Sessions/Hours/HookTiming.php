@@ -27,6 +27,7 @@ final class HookTiming extends JournalDto
      * @param  int  $recordedMs  the recording and all that followed before the answer
      * @param  int  $afterMs  all that followed after the answer
      * @param  Option<int>  $lineMs  the reading, judging and rewriting of a shell line; none for a hook without one
+     * @param  Option<int>  $doorMs  the wait at the front door before it came in; none when the door gave no time
      */
     public function __construct(
         public readonly string $actorId,
@@ -41,6 +42,7 @@ final class HookTiming extends JournalDto
         public readonly int $recordedMs,
         public readonly int $afterMs,
         public readonly Option $lineMs = new None(),
+        public readonly Option $doorMs = new None(),
     ) {}
 
     /**

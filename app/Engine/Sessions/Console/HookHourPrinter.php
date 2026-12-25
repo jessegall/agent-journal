@@ -47,6 +47,7 @@ final class HookHourPrinter extends Command
         'middle',
         'slowest',
         'largest',
+        'door',
         'walk',
         'recording',
         'after',
@@ -94,6 +95,18 @@ final class HookHourPrinter extends Command
     }
 
     /**
+     * The middle wait at the front door, that of the slowest twentieth and the longest.
+     */
+    private static function doorCellOf(HookHourSum $sum): string
+    {
+        return implode(' / ', [
+            $sum->stepAt('door', 0.5)->getOrElse(self::NO_TIME),
+            $sum->stepAt('door', 0.95)->getOrElse(self::NO_TIME),
+            $sum->valueOf('door_max_ms'),
+        ]);
+    }
+
+    /**
      * What stands in each column for the hooks of one sort, every time in milliseconds.
      *
      * @param  HookHourSum  $sum
@@ -112,6 +125,7 @@ final class HookHourPrinter extends Command
             $sum->stepAt('replied', 0.5)->getOrElse(self::NO_TIME),
             $sum->stepAt('replied', 0.95)->getOrElse(self::NO_TIME),
             $sum->valueOf('replied_max_ms'),
+            self::doorCellOf($sum),
             $sum->averageOf('walked_ms'),
             $sum->averageOf('recorded_ms'),
             $sum->averageOf('after_ms'),

@@ -79,9 +79,10 @@ final class HookTimer
      *
      * @param  float  $cameAt  when the request came in, in seconds of the clock
      * @param  float  $repliedAt  when its answer was ready
+     * @param  Option<int>  $doorMs  how long it stood at the front door before that
      * @return Option<HookTiming>
      */
-    public function timingOf(float $cameAt, float $repliedAt): Option
+    public function timingOf(float $cameAt, float $repliedAt, Option $doorMs = new None()): Option
     {
         if ($this->walked === []) {
             return new None();
@@ -108,6 +109,7 @@ final class HookTimer
             recordedMs: $recordedMs,
             afterMs: $afterMs,
             lineMs: $this->lineMs(),
+            doorMs: $doorMs,
         );
 
         return new Some($timing);
