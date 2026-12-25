@@ -68,7 +68,7 @@ final class RepositoryRequestCardData extends RecordCardData
         $card = new self(
             $repositoryRequest->account->service_name,
             $title,
-            ReaderStateData::from(['label' => $value->text->getOrElse('')]),
+            ReaderStateData::of($value->text->getOrElse(''), $value->tone),
             $isWaiting ? RecordCardStatus::Waiting : RecordCardStatus::Ended,
             route('chats.integrations', ['inbox' => $repositoryRequest->inbox_id]),
             $decision,
