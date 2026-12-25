@@ -4,13 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Support;
 
-use App\Engine\Domains\ActorIds;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Profiles\Contracts\ProfilesApi;
-use Domain\Profiles\ProfileFilters;
+use Domain\Profiles\Contracts\AgentAccessReader;
 
 /**
  * Whether an agent may start a subagent of the journal: its own profile and, for a native subagent, those of the agents
@@ -18,7 +13,7 @@ use Domain\Profiles\ProfileFilters;
  */
 final readonly class DispatchPermission
 {
-    public function __construct(private AgentsApi $agents, private ProfilesApi $profiles) {}
+    public function __construct(private AgentAccessReader $access) {}
 
     /**
      * Why the agent may start none, in the words of the profile that refuses it; none when it may.
@@ -28,16 +23,6 @@ final readonly class DispatchPermission
      */
     public function refusalFor(string $actorId): Option
     {
-        $giverIds = $this->agents->findMany(AgentFilters::nativeGiversOf($actorId), new ActorIds());
-
-        foreach ($this->profiles->findMany(ProfileFilters::holdingAgents($actorId, $giverIds)) as $profile) {
-            $refusal = $profile->journalDispatchRefusal();
-
-            if ($refusal->isDefined()) {
-                return $refusal;
-            }
-        }
-
-        return new None();
+        return $this->access->accessOf($actorId)->dispatchRefusal();
     }
 }

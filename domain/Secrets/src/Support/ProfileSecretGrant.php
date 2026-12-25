@@ -8,10 +8,8 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Http\Data\CreationOptionData;
 use Domain\Profiles\Attributes\GrantKey;
-use Domain\Profiles\Contracts\ProfileContract;
+use Domain\Profiles\Contracts\AgentAccessReader;
 use Domain\Profiles\Contracts\ProfileGrant;
-use Domain\Profiles\Contracts\ProfilesApi;
-use Domain\Profiles\ProfileFilters;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Secrets\Contracts\SecretShare;
 use Domain\Secrets\Models\Secret;
@@ -29,7 +27,7 @@ final readonly class ProfileSecretGrant implements ProfileGrant, SecretShare
      */
     public const string KEY = 'secrets';
 
-    public function __construct(private ProfilesApi $profiles, private CurrentActor $current) {}
+    public function __construct(private AgentAccessReader $profiles, private CurrentActor $current) {}
 
     /**
      * {@inheritDoc}
@@ -57,10 +55,7 @@ final readonly class ProfileSecretGrant implements ProfileGrant, SecretShare
     #[Override]
     public function secretIdsFor(string $agentId): array
     {
-        return $this->profiles->findMany(ProfileFilters::forAgent($agentId))
-            ->flatMap(static fn (ProfileContract $profile): array => $profile->grantsOf(self::KEY))
-            ->values()
-            ->all();
+        return $this->profiles->accessOf($agentId)->grantsOf(self::KEY);
     }
 
     /**

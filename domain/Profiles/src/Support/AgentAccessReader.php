@@ -10,22 +10,25 @@ use App\Engine\Options\Option;
 use App\Engine\States\Contracts\CurrentWalk;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Profiles\Contracts;
+use Domain\Profiles\Dto\AgentAccess;
 use Domain\Profiles\Models\Profile;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * Finds the profiles an agent is held to: its own, and for a native subagent also those of the agents above it in the
  * same driver. All states of one walk share what was read, and the next walk reads it again.
  */
 #[Scoped]
-final class HoldingProfiles
+final class AgentAccessReader implements Contracts\AgentAccessReader
 {
     /**
-     * The profiles read in the walk, by actor id.
+     * What the profiles read in the walk allow, by actor id.
      *
-     * @var array<string, list<Profile>>
+     * @var array<string, AgentAccess>
      */
-    private array $profiles = [];
+    private array $access = [];
 
     /**
      * The number of the walk they were read in.
@@ -40,22 +43,20 @@ final class HoldingProfiles
     }
 
     /**
-     * The profiles that hold the agent, its own first; none for an agent nobody gave one.
-     *
-     * @param  string  $actorId
-     * @return list<Profile>
+     * {@inheritDoc}
      */
-    public function holding(string $actorId): array
+    #[Override]
+    public function accessOf(string $actorId): AgentAccess
     {
-        $this->forgetEarlierWalk();
+        $this->forgetOtherWalk();
 
-        return $this->profiles[$actorId] ??= $this->read($actorId);
+        return $this->access[$actorId] ??= $this->read($actorId);
     }
 
     /**
      * Lets go of what was read in another walk, and between walks of everything.
      */
-    private function forgetEarlierWalk(): void
+    private function forgetOtherWalk(): void
     {
         $number = $this->walk->number();
 
@@ -63,27 +64,23 @@ final class HoldingProfiles
             return;
         }
 
-        $this->profiles = [];
+        $this->access = [];
         $this->walkNumber = $number;
     }
 
     /**
-     * The profiles that hold the agent as it stands now.
-     *
-     * @param  string  $actorId
-     * @return list<Profile>
+     * What the profiles that hold the agent allow as they stand now.
      */
-    private function read(string $actorId): array
+    private function read(string $actorId): AgentAccess
     {
         $giverIds = $this->agents->findMany(AgentFilters::nativeGiversOf($actorId), new ActorIds());
-        $profiles = [];
+        $profile = Profile::query()->forAgent($actorId)->option();
+        $profiles = [...$profile];
 
-        foreach ([$actorId, ...$giverIds] as $heldActorId) {
-            foreach (Profile::query()->forAgent($heldActorId)->option() as $profile) {
-                $profiles[] = $profile;
-            }
+        foreach ($giverIds as $giverId) {
+            array_push($profiles, ...Profile::query()->forAgent($giverId)->option());
         }
 
-        return $profiles;
+        return new AgentAccess($profiles, $profile->isDefined());
     }
 }

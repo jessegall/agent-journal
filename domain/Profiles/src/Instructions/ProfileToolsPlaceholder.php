@@ -11,7 +11,7 @@ use App\Engine\Instructions\Placeholders\JournalToolsPlaceholder;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Mcp\Contracts\ToolIndex;
-use Domain\Profiles\Support\HoldingProfiles;
+use Domain\Profiles\Support\AgentAccessReader;
 use Override;
 
 /**
@@ -20,7 +20,7 @@ use Override;
 #[PlaceholderKey(JournalToolsPlaceholder::KEY)]
 final readonly class ProfileToolsPlaceholder implements InstructionPlaceholder
 {
-    public function __construct(private ToolIndex $tools, private HoldingProfiles $profiles) {}
+    public function __construct(private ToolIndex $tools, private AgentAccessReader $access) {}
 
     /**
      * {@inheritDoc}
@@ -37,16 +37,7 @@ final readonly class ProfileToolsPlaceholder implements InstructionPlaceholder
     #[Override]
     public function valueFor(Actor $actor): Option
     {
-        $names = $this->tools->names();
-
-        foreach ($this->profiles->holding($actor->actorId()) as $profile) {
-            $allowed = $profile->access->journalTools;
-
-            if ($allowed !== []) {
-                $names = array_values(array_intersect($allowed, $names));
-            }
-        }
-
+        $names = $this->access->accessOf($actor->actorId())->journalToolsAmong($this->tools->names());
         $lines = array_map(static fn (string $name): string => "- {$name}", $names);
 
         return new Some(implode("\n", $lines));
