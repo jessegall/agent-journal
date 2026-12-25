@@ -16,6 +16,7 @@ use Domain\Chat\Support\SubagentWorkReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\SubagentProgresses;
+use Domain\Core\Agents\SubagentToolCalls;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -34,6 +35,7 @@ final readonly class SubagentOverviewDataResolver implements PageResolver
     public function __construct(
         private ChatSubagentRequest $request,
         private AgentsApi $agents,
+        private SubagentToolCalls $calls,
         private SubagentProgresses $progress,
         private SubagentActivityReader $activities,
         private SubagentWorkReader $work,
@@ -86,7 +88,7 @@ final readonly class SubagentOverviewDataResolver implements PageResolver
             return [];
         }
 
-        $calls = $this->agents->subagentActivityOf($agentId)->toolCalls;
+        $calls = $this->agents->findMany(AgentFilters::all()->only($agentId), $this->calls)->sole();
 
         return array_slice($this->activities->linesOf($calls), 0, self::NEWEST_ACTIVITY);
     }

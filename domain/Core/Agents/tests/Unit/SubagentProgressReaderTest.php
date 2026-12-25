@@ -10,10 +10,13 @@ use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
@@ -36,6 +39,7 @@ use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\SubagentProgresses;
 use Domain\Core\Agents\SubagentsAtWork;
+use Domain\Core\Agents\SubagentToolCalls;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -191,13 +195,30 @@ final class SubagentProgressReaderTest extends EngineTestCase
         $this->startToolRun($child, $inboxId, 'given.php');
         $secondRequestId = $this->startToolRun($child, $other->id, 'other.php');
 
-        $agents = $this->domain(AgentsApi::class);
-        $calls = $agents->subagentActivityOf($child->id)->toolCalls;
+        $calls = $this->callsOf($child);
 
         $this->assertCount(1, $calls);
         $this->assertSame('given.php', $calls[0]->request->detail->get());
-        $this->assertTrue($agents->subagentToolCallOf($child->id, $calls[0]->request->id)->isDefined());
-        $this->assertTrue($agents->subagentToolCallOf($child->id, $secondRequestId)->isEmpty());
+        $this->assertCount(1, $this->callsOf($child, new Some($calls[0]->request->id)));
+        $this->assertSame([], $this->callsOf($child, new Some($secondRequestId)));
+    }
+
+    /**
+     * The tools the agent used for its work, or only that of the request.
+     *
+     * @param  AgentResource  $agent
+     * @param  Option<string>  $requestId
+     * @return list<DriverRunToolCall>
+     */
+    private function callsOf(AgentResource $agent, Option $requestId = new None()): array
+    {
+        $format = $this->app->make(SubagentToolCalls::class);
+
+        foreach ($requestId as $id) {
+            $format = $format->ofRequest($id);
+        }
+
+        return $this->domain(AgentsApi::class)->findMany(AgentFilters::all()->only($agent->id), $format)->sole();
     }
 
     /**
@@ -225,7 +246,7 @@ final class SubagentProgressReaderTest extends EngineTestCase
         $this->startToolRun($parent, $inboxId, 'parent.php');
         $this->startToolRun($child, $inboxId, 'child.php');
 
-        $calls = $this->domain(AgentsApi::class)->subagentActivityOf($child->id)->toolCalls;
+        $calls = $this->callsOf($child);
 
         $this->assertCount(1, $calls);
         $this->assertSame('child.php', $calls[0]->request->detail->get());
@@ -298,7 +319,7 @@ final class SubagentProgressReaderTest extends EngineTestCase
         $progress = $this->app->make(SubagentProgresses::class);
 
         $this->assertEmpty($agents->findMany(AgentFilters::all()->only($parent->id), $progress));
-        $this->assertSame([], $agents->subagentActivityOf($parent->id)->toolCalls);
+        $this->assertSame([], $this->callsOf($parent));
     }
 
     /**

@@ -9,7 +9,6 @@ use App\Engine\Records\RecordReference;
 use Domain\Automation\Dto\ServiceAllowance;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
-use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
@@ -25,7 +24,7 @@ use Illuminate\Support\Collection;
 final readonly class WorkAllowanceReader
 {
     public function __construct(
-        private AgentsApi $agents,
+        private TurnMessageReader $turnMessages,
         private InboxesApi $inboxes,
         private LinkReader $links,
     ) {}
@@ -38,7 +37,7 @@ final readonly class WorkAllowanceReader
      */
     public function of(string $actorId): array
     {
-        $messageIds = $this->agents->messagesOfTurn($actorId);
+        $messageIds = $this->turnMessages->idsOf($actorId);
 
         if ($messageIds === []) {
             return [];

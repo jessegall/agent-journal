@@ -19,7 +19,6 @@ use App\Engine\States\Contracts\KnownFrameReader;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Core\Agents\Contracts\SubagentWaitSource;
-use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Dto\SubagentWait;
 use Domain\Core\Agents\Enums\SubagentStatus;
@@ -121,23 +120,21 @@ final readonly class SubagentProgressReader
     }
 
     /**
-     * The tools the subagent itself used for its work and the files it changed, without those of the agent that started
-     * it and those of other work it did.
+     * The tools the subagent itself used for its work, without those of the agent that started it and those of other work
+     * it did.
+     *
+     * @param  AgentResource  $agent
+     * @return list<DriverRunToolCall>
      */
-    public function activityOf(AgentResource $agent): SubagentActivity
+    public function toolCallsOf(AgentResource $agent): array
     {
         foreach ($agent->nativeKey as $key) {
-            return new SubagentActivity($this->nativeSubagents->toolCallsOf($key), $this->fileChangesOf($agent));
+            return $this->nativeSubagents->toolCallsOf($key);
         }
 
-        foreach (self::subjectOf($agent) as $subject) {
-            return new SubagentActivity(
-                $this->runs->toolCallsOfActor($agent->actorId, $subject),
-                $this->fileChangesOf($agent),
-            );
-        }
-
-        return new SubagentActivity([], []);
+        return self::subjectOf($agent)
+            ->map($this->runs->toolCallsOfActor($agent->actorId, ?))
+            ->getOrElse([]);
     }
 
     /**

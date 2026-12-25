@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Commands\DispatchAgent;
 
+use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -50,6 +53,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
     public function __construct(
         private CurrentRun $current,
         private AgentsApi $agents,
+        private ActorUserReader $users,
         private ProfilesApi $profiles,
         private ProjectsApi $projects,
         private ToolkitsApi $toolkits,
@@ -212,13 +216,16 @@ final readonly class DispatchAgentHandler extends CommandHandler
         DispatchAgentData $data,
         AgentContract $parent,
     ): StartedConversationData {
-        $accountId = $this->agents->newestUsableAccountId($parent->actorId, $choice->driver)
+        $userId = $this->users->userIdOf($parent->actorId);
+
+        $account = Account::query()->offeredTo($choice->driver, [$userId], new Some($parent->accountId))
+            ->option()
             ->getOrThrow(DelegationRefused::noAccount());
 
         $role = Option::fromValue($data->role);
 
         return $this->agents->startConversation(
-            $accountId,
+            $account->id,
             label: $data->role,
             driver: $choice->driver->agentDriver(),
             model: $choice->model,

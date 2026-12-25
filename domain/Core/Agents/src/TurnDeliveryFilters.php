@@ -6,6 +6,7 @@ namespace Domain\Core\Agents;
 
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
+use Carbon\CarbonInterface;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Override;
 
@@ -27,6 +28,20 @@ final readonly class TurnDeliveryFilters extends ResourceFilters
     {
         return self::all()->whereBounded(
             static fn (ModelQuery $query): ModelQuery => $query->inInbox($inboxId)->newestWaitingForActors($actorIds),
+        );
+    }
+
+    /**
+     * The deliveries in the inbox that the driver of the actor took at the time or after it.
+     */
+    public static function takenSince(CarbonInterface $time, string $actorId, string $inboxId): self
+    {
+        return self::all()->whereBounded(
+            static fn (ModelQuery $query): ModelQuery => $query
+                ->forActorId($actorId)
+                ->inInbox($inboxId)
+                ->accepted()
+                ->changedSince($time),
         );
     }
 

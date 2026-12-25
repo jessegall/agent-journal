@@ -9,20 +9,16 @@ use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\Paginated;
-use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
-use App\Engine\Sessions\Dto\DriverRunToolCall;
 use Domain\Core\Agents;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\AssignmentFilters;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\StartedConversationData;
-use Domain\Core\Agents\Dto\AgentStatus;
-use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Resources\AgentStartResource;
 use Domain\Core\Agents\Resources\SubagentMessageResource;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
@@ -42,11 +38,6 @@ use Illuminate\Support\Collection;
 #[Bind(Agents\AgentsApi::class)]
 interface AgentsApi extends ResourceApi
 {
-    /**
-     * How the agent stands in the inbox while it runs no turn.
-     */
-    public function statusIn(string $actorId, string $inboxId): AgentStatus;
-
     /**
      * The starts of agents that fit the filters, in the format given.
      *
@@ -74,15 +65,6 @@ interface AgentsApi extends ResourceApi
         TurnDeliveryFilters $filters,
         ResultFormat $format = new ById(),
     ): Collection|LengthAwarePaginator|array;
-
-    /**
-     * The newest account the actor may use with the provider. None when no account is available.
-     *
-     * @param  string  $actorId
-     * @param  AccountProvider  $provider
-     * @return Option<string>
-     */
-    public function newestUsableAccountId(string $actorId, AccountProvider $provider): Option;
 
     /**
      * Starts a conversation of the acting actor with a new agent on the account.
@@ -139,11 +121,6 @@ interface AgentsApi extends ResourceApi
     public function withdrawNotice(string $actorId, string $source): void;
 
     /**
-     * Whether the agent runs in a place of its own, such as a terminal, and is offline.
-     */
-    public function isAway(string $actorId): bool;
-
-    /**
      * The work agents gave their subagents that fits the filters, in the format given.
      *
      * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
@@ -187,36 +164,6 @@ interface AgentsApi extends ResourceApi
         SubagentMessageFilters $filters,
         ResultFormat $format = new ById(),
     ): Collection|LengthAwarePaginator|array;
-
-    /**
-     * The newest tools the subagent used and files it changed.
-     */
-    public function subagentActivityOf(string $agentId): SubagentActivity;
-
-    /**
-     * The one tool the subagent used for its work in the request, however long ago; none for a request of another
-     * agent.
-     *
-     * @param  string  $agentId
-     * @param  string  $requestId
-     * @return Option<DriverRunToolCall>
-     */
-    public function subagentToolCallOf(string $agentId, string $requestId): Option;
-
-    /**
-     * Whether the work the agent was started for as a subagent is over: its inbox was closed, one of the two left it,
-     * or the subagent that ran in the driver of another ended.
-     */
-    public function isWorkOver(string $actorId): bool;
-
-    /**
-     * The messages the agent's running turn is about: those it was started with and those it read in its inbox since.
-     * None for an agent that runs no turn, and for one in a terminal, where its user may have typed something else.
-     *
-     * @param  string  $actorId
-     * @return list<string>
-     */
-    public function messagesOfTurn(string $actorId): array;
 
     /**
      * Links the record once to the agent that read it; nothing for an actor that is no agent.

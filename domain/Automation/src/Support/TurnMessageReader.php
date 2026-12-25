@@ -2,15 +2,17 @@
 
 declare(strict_types=1);
 
-namespace Domain\Core\Agents\Support;
+namespace Domain\Automation\Support;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Ids;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\Models\TurnDelivery;
+use Domain\Core\Agents\Resources\TurnDeliveryResource;
+use Domain\Core\Agents\TurnDeliveryFilters;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 
@@ -21,6 +23,7 @@ final readonly class TurnMessageReader
 {
     public function __construct(
         private DriverRunStore $runs,
+        private AgentsApi $agents,
         private InboxesApi $inboxes,
         private ActorResolver $actors,
     ) {}
@@ -56,19 +59,18 @@ final readonly class TurnMessageReader
      */
     private function idsSince(DriverRun $run, string $inboxId): array
     {
-        $handed = TurnDelivery::query()
-            ->forActorId($run->actor_id)
-            ->inInbox($inboxId)
-            ->accepted()
-            ->changedSince($run->created_at)
-            ->pluck('message_ids')
+        $taken = TurnDeliveryFilters::takenSince($run->created_at, $run->actor_id, $inboxId);
+
+        $handed = $this->agents->findTurnDeliveries($taken)
+            ->flatMap(static fn (TurnDeliveryResource $delivery): array => $delivery->messageIds)
+            ->values()
             ->all();
 
         $reader = $this->actors->actorOf($run->actor_id);
         $filters = MessageFilters::inInbox($inboxId)->readSince($run->created_at, $reader);
 
-        $handed[] = $this->inboxes->findMessages($filters, new Ids());
+        $read = $this->inboxes->findMessages($filters, new Ids());
 
-        return array_values(array_unique(array_merge(...$handed)));
+        return array_values(array_unique([...$handed, ...$read]));
     }
 }
