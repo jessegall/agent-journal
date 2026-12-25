@@ -24,6 +24,7 @@ final class ReadingChapterData extends JournalData
      * @param  Option<string>  $href
      * @param  Option<int>  $count  how much it holds, where the contents count
      * @param  bool  $isOpen  whether it is open before the reader opens it
+     * @param  Option<ReadingMark>  $mark  of a chapter that is a page itself
      */
     public function __construct(
         public readonly string $label,
@@ -32,6 +33,7 @@ final class ReadingChapterData extends JournalData
         public readonly Option $href = new None(),
         public readonly Option $count = new None(),
         public readonly bool $isOpen = false,
+        public readonly Option $mark = new None(),
     ) {}
 
     /**

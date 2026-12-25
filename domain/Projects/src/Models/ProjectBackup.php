@@ -43,8 +43,6 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read Project $root
  *
- * @method static \App\Engine\Domains\ModelQuery<static> forOperation(string $operationId)
- * @method static \App\Engine\Domains\ModelQuery<static> forRestoreOperation(string $restoreOperationId)
  * @method static \App\Engine\Domains\ModelQuery<static> forStorage(string $storageId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -198,18 +196,6 @@ final class ProjectBackup extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
-     * Limits the records to those of the operation.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $operationId
-     */
-    #[Scope]
-    protected function forOperation(Builder $query, string $operationId): void
-    {
-        $query->where('operation_id', $operationId);
-    }
-
-    /**
      * Limits the records to those of the storage.
      *
      * @param  Builder<self>  $query
@@ -230,18 +216,6 @@ final class ProjectBackup extends ChildModel
     protected function restoreTested(Builder $query): void
     {
         $query->where('is_restore_tested', true);
-    }
-
-    /**
-     * Limits the records to those of the restore operation.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $restoreOperationId
-     */
-    #[Scope]
-    protected function forRestoreOperation(Builder $query, string $restoreOperationId): void
-    {
-        $query->where('restore_operation_id', $restoreOperationId);
     }
 
     /**

@@ -29,6 +29,7 @@ final class CommentResource extends JournalResource implements ActionNotice
      * @param  string  $id
      * @param  string  $actorId
      * @param  Option<string>  $parentCommentId
+     * @param  Option<string>  $messageId
      * @param  int  $number
      * @param  string  $text
      * @param  string  $record
@@ -38,7 +39,6 @@ final class CommentResource extends JournalResource implements ActionNotice
      * @param  Option<string>  $quoteBefore
      * @param  Option<string>  $quoteAfter
      * @param  Option<int>  $quoteStart
-     * @param  Option<string>  $messageId
      * @param  bool  $isResolved
      * @param  Option<CommentResource>  $parentComment
      * @param  Collection<int, CommentResource>  $replies
@@ -48,6 +48,7 @@ final class CommentResource extends JournalResource implements ActionNotice
         public readonly string $id,
         public readonly string $actorId,
         public readonly Option $parentCommentId,
+        public readonly Option $messageId,
         public readonly int $number,
         public readonly string $text,
         public readonly string $record,
@@ -57,7 +58,6 @@ final class CommentResource extends JournalResource implements ActionNotice
         public readonly Option $quoteBefore,
         public readonly Option $quoteAfter,
         public readonly Option $quoteStart,
-        public readonly Option $messageId,
         public readonly bool $isResolved,
         #[RelatedResourceOf(Comment::class)]
         public readonly Option $parentComment,

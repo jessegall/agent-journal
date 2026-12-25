@@ -7,7 +7,7 @@ namespace Domain\Plugins\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Mcp\CommandTool;
-use Domain\Plugins\Commands\UpdateProjectPluginAccess\UpdateProjectPluginAccessCommand;
+use Domain\Plugins\Commands\ChangeProjectPluginAccess\ChangeProjectPluginAccessCommand;
 use Domain\Plugins\Models\Plugin;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -19,7 +19,7 @@ use Override;
 #[Policy(Plugin::class, Authorize::Update)]
 final class UpdateProjectPluginAccessTool extends CommandTool
 {
-    protected string $command = UpdateProjectPluginAccessCommand::class;
+    protected string $command = ChangeProjectPluginAccessCommand::class;
 
     /**
      * The project's choice, whether its owner may update it, and the revision seen.

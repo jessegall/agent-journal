@@ -23,6 +23,7 @@ final class RemoveFilesOfRetiredActor implements BusMessage, ShouldQueue
     public function handle(AgentFolderCleaner $folders, FilePublisher $publisher): void
     {
         $folders->remove($this->actorId);
+
         $publisher->delete($this->actorId);
     }
 }

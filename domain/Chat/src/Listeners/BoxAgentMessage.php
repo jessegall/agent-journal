@@ -12,7 +12,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
-use Domain\Chat\Commands\CreateMessageBox\CreateMessageBoxCommand;
+use Domain\Chat\Commands\BoxMessages\BoxMessagesCommand;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -87,7 +87,7 @@ final readonly class BoxAgentMessage
 
         $this->current->actingAs(
             $agent->actorId(),
-            fn (): mixed => $this->commands->dispatch(new CreateMessageBoxCommand(
+            fn (): mixed => $this->commands->dispatch(new BoxMessagesCommand(
                 $chatId,
                 $created->inboxId,
                 $created->messageId,

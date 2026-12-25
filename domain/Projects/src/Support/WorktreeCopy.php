@@ -57,7 +57,7 @@ final readonly class WorktreeCopy implements AgentCopy
     public function remove(array $lostFiles): void
     {
         foreach ($this->checkouts as $checkout) {
-            $this->jobs->dispatch(RemoveAbandonedWorktree::of($checkout, $lostFiles));
+            $this->jobs->dispatch(RemoveAbandonedWorktree::of($checkout->asResource(), $lostFiles));
         }
     }
 
@@ -68,7 +68,7 @@ final readonly class WorktreeCopy implements AgentCopy
     public function removeByForce(): void
     {
         foreach ($this->checkouts as $checkout) {
-            $this->jobs->dispatch(RemoveAbandonedWorktree::byForce($checkout));
+            $this->jobs->dispatch(RemoveAbandonedWorktree::byForce($checkout->asResource()));
         }
     }
 }

@@ -27,4 +27,9 @@ enum LinkEnding: string
      * Nothing came from it for too long.
      */
     case Quiet = 'quiet';
+
+    /**
+     * This journal went to another address, which the other one does not know.
+     */
+    case Moved = 'moved';
 }

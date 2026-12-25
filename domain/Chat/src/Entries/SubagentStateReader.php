@@ -9,7 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Chat\Data\SubagentStateData;
 use Domain\Chat\Support\AccountLabelReader;
-use Domain\Chat\Support\SubagentFacts;
+use Domain\Chat\Support\SubagentFactWriter;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\SubagentProgress;
@@ -66,7 +66,7 @@ final readonly class SubagentStateReader
         Option $account = new None(),
     ): SubagentStateData {
         $driver = $this->drivers->markOf($agent->driver)->label;
-        $facts = SubagentFacts::of($agent, $driver, $account);
+        $facts = SubagentFactWriter::of($agent, $driver, $account);
         $workingSince = Option::when($progress->isRunning(), $progress->startedAt->toIso8601String());
 
         return new SubagentStateData(

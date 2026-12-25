@@ -7,7 +7,7 @@ namespace Domain\Plugins\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Mcp\CommandTool;
-use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSettingsCommand;
+use Domain\Plugins\Commands\ChangeProjectPluginSettings\ChangeProjectPluginSettingsCommand;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\RunSchedule;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -21,7 +21,7 @@ use Override;
 #[Policy(ProjectPlugin::class, Authorize::Update)]
 final class UpdateProjectPluginSettingsTool extends CommandTool
 {
-    protected string $command = UpdateProjectPluginSettingsCommand::class;
+    protected string $command = ChangeProjectPluginSettingsCommand::class;
 
     /**
      * The project's choice, its settings and the revision they were read on.

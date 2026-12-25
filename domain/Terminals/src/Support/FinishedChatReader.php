@@ -84,7 +84,7 @@ final readonly class FinishedChatReader
             ->forAgents($actorIds)
             ->get()
             ->reject(static fn (TerminalChat $chat): bool => $chat->isOfflineSince($settled)
-                && ! in_array($chat->copy_branch->getOrElse(''), $copyBranches, true))
+                && $chat->copy_branch->filter(in_array(?, $copyBranches, true))->isEmpty())
             ->pluck('agent_actor_id')
             ->values()
             ->all();

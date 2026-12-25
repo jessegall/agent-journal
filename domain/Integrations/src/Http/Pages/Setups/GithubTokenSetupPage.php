@@ -22,8 +22,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The setup's personal access token form: Connect checks the token with GitHub and goes on to the repositories.
  */
 #[TypeScript]
-#[Route('/setup/github/token', 'setup.connect.github.token')]
 #[PageRequest(SetupConnectGithubTokenRequest::class)]
+#[Route('/setup/github/token', 'setup.connect.github.token')]
 final class GithubTokenSetupPage extends SetupStepPageLayout
 {
     /**

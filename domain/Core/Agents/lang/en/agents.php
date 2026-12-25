@@ -10,7 +10,7 @@ return [
     'account.audience.you' => 'You',
     'account.consequence_of' => 'Agents continue using :label',
     'account.consequence_of.get_or_else' => 'Agents wait for another :label account',
-    'account.local' => 'On your own machine',
+    'account.local' => 'Your computer',
     'account.users.allowed' => 'Can use',
     'account.users.available_to' => 'Available to',
     'account.users.chosen' => 'Chosen users',

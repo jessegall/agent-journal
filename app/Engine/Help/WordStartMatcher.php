@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Help;
 
+use App\Engine\Options\Option;
+
 /**
  * Finds typed words in a text: each has to be the start of a word there, whatever its capitals.
  */
@@ -44,6 +46,17 @@ final readonly class WordStartMatcher
         }
 
         return array_all($this->patterns, static fn (string $pattern): bool => preg_match($pattern, $text) === 1);
+    }
+
+    /**
+     * The piece of the text around the first word that is found; none for a blank text.
+     *
+     * @param  string  $text
+     * @return Option<string>
+     */
+    public function excerptIn(string $text): Option
+    {
+        return Option::fromValue($text)->map($this->excerptOf(...));
     }
 
     /**

@@ -14,6 +14,7 @@ use App\Engine\SignIns\Dto\SignInAnswers;
 use App\Engine\SignIns\Dto\SignInDetails;
 use App\Engine\SignIns\Enums\SignInFieldType;
 use App\Engine\SignIns\Exceptions\SignInRefused;
+use App\Enums\Icon;
 use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Dto\TunnelRequest;
@@ -43,6 +44,18 @@ final readonly class Harbor implements Tunnel
     public function name(): string
     {
         return __('test_extension.harbor.name');
+    }
+
+    #[Override]
+    public function icon(): Icon
+    {
+        return Icon::Connections;
+    }
+
+    #[Override]
+    public function line(): string
+    {
+        return __('test_extension.harbor.line');
     }
 
     #[Override]

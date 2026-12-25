@@ -29,7 +29,7 @@ use Domain\Automation\Http\Support\AutomationHomePages;
 use Domain\Automation\Http\Support\AutomationListItemReader;
 use Domain\Automation\Http\Support\DraftListItemReader;
 use Domain\Automation\Models\Automation;
-use Domain\Automation\Support\CheckRunners;
+use Domain\Automation\Support\CheckRunnerRegistry;
 use Illuminate\Database\Eloquent\Builder;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -54,8 +54,8 @@ abstract class AutomationsPageLayout extends ListPageLayout
     #[Hidden, FromContainer(ActorNameReader::class)]
     public ActorNameReader $names;
 
-    #[Hidden, FromContainer(CheckRunners::class)]
-    public CheckRunners $checkRunners;
+    #[Hidden, FromContainer(CheckRunnerRegistry::class)]
+    public CheckRunnerRegistry $checkRunners;
 
     #[Hidden, FromContainer(DraftListItemReader::class)]
     public DraftListItemReader $drafts;

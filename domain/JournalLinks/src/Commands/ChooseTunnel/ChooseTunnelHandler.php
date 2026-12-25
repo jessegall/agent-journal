@@ -6,24 +6,39 @@ namespace Domain\JournalLinks\Commands\ChooseTunnel;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use Domain\JournalLinks\Jobs\EraseLinkKey;
 use Domain\JournalLinks\Models\JournalTunnel;
+use Domain\JournalLinks\Support\SharedChatCloser;
 use Domain\JournalLinks\Tunnels\TunnelFinder;
+use Generator;
 
 #[Handles(ChooseTunnelCommand::class)]
 final readonly class ChooseTunnelHandler extends CommandHandler
 {
-    public function __construct(private TunnelFinder $services) {}
+    public function __construct(
+        private TunnelFinder $services,
+        private SharedChatCloser $chats,
+    ) {}
 
     /**
-     * Closes the tunnel of another service and chooses the one of this service.
+     * Closes the tunnel of another service, with the chats that know its address, and chooses the one of this service.
+     *
+     * @param  ChooseTunnelCommand  $command
+     * @return Generator<mixed, EraseLinkKey, mixed, JournalTunnel>
      */
-    public function handle(ChooseTunnelCommand $command): JournalTunnel
+    public function handle(ChooseTunnelCommand $command): Generator
     {
         $service = $this->services->get($command->provider);
 
         foreach (JournalTunnel::query()->chosen()->get() as $chosen) {
-            if ($chosen->provider !== $service->key()) {
-                $chosen->close();
+            if ($chosen->provider === $service->key()) {
+                continue;
+            }
+
+            $chosen->stopBeingChosen();
+
+            if ($chosen->hasAddress()) {
+                yield from $this->chats->closeAll();
             }
         }
 

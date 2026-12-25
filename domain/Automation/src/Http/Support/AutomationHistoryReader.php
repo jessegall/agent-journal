@@ -22,7 +22,7 @@ use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Policies\AutomationPolicy;
 use Domain\Automation\Support\ActionRegistry;
-use Domain\Automation\Support\CheckRunners;
+use Domain\Automation\Support\CheckRunnerRegistry;
 use Domain\Automation\Support\PlaceAccessRegistry;
 
 /**
@@ -35,7 +35,7 @@ final readonly class AutomationHistoryReader
         private AutomationPolicy $policy,
         private CurrentActor $current,
         private PlaceAccessRegistry $places,
-        private CheckRunners $checks,
+        private CheckRunnerRegistry $checks,
     ) {}
 
     /**

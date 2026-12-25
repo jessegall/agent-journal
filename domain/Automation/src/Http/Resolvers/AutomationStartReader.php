@@ -16,7 +16,7 @@ use Domain\Automation\Data\ExampleTabData;
 use Domain\Automation\Dto\AutomationExample;
 use Domain\Automation\Http\Support\AutomationHomePages;
 use Domain\Automation\Support\ActionRegistry;
-use Domain\Automation\Support\ExampleCatalogue;
+use Domain\Automation\Support\ExampleRegistry;
 use Domain\Automation\Support\TriggerRegistry;
 
 /**
@@ -27,7 +27,7 @@ final readonly class AutomationStartReader
     public function __construct(
         private CurrentActor $current,
         private AutomationHomePages $homes,
-        private ExampleCatalogue $catalogue,
+        private ExampleRegistry $catalogue,
         private ActionRegistry $actions,
         private TriggerRegistry $triggers,
     ) {}

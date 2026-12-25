@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Settings\SettingDeclaration;
+use App\Http\Attributes\SettingsAddress;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -24,17 +25,24 @@ use Domain\JournalLinks\Commands\FinishJoining\FinishJoiningCommand;
 use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Commands\MarkLinkAway\MarkLinkAwayCommand;
 use Domain\JournalLinks\Commands\NoteFailedExchange\NoteFailedExchangeCommand;
+use Domain\JournalLinks\Commands\NoteOwnersNotified\NoteOwnersNotifiedCommand;
 use Domain\JournalLinks\Commands\ReceiveExchange\ReceiveExchangeCommand;
 use Domain\JournalLinks\Commands\RecordLinkChange\RecordLinkChangeCommand;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Commands\SignInToTunnel\SignInToTunnelCommand;
+use Domain\JournalLinks\Commands\SignOutOfTunnel\SignOutOfTunnelCommand;
 use Domain\JournalLinks\Commands\StartJoining\StartJoiningCommand;
+use Domain\JournalLinks\Commands\SwitchTunnelService\SwitchTunnelServiceCommand;
 use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
 use Domain\JournalLinks\Http\Extensions\JournalChatConnection;
 use Domain\JournalLinks\Http\Extensions\SharedChatEntrySource;
 use Domain\JournalLinks\Http\Menus\LeaveChatMenuExtension;
-use Domain\JournalLinks\Http\Settings\AddressSettingsBlock;
+use Domain\JournalLinks\Http\Pages\TunnelsPage;
+use Domain\JournalLinks\Http\Settings\SharedChatsBlock;
+use Domain\JournalLinks\Http\Settings\TunnelsSection;
+use Domain\JournalLinks\Http\Support\TunnelServiceSource;
 use Domain\JournalLinks\Jobs\ExchangeStarter;
+use Domain\JournalLinks\Jobs\NotifyOwnersOfClosedTunnel;
 use Domain\JournalLinks\Jobs\QuietLinkSweeper;
 use Domain\JournalLinks\Mcp\Tools\CancelJournalInviteTool;
 use Domain\JournalLinks\Mcp\Tools\CreateJournalInviteTool;
@@ -52,11 +60,13 @@ use Domain\JournalLinks\Support\RemoteActorReader;
 use Domain\JournalLinks\Tunnels\Ngrok;
 use Domain\JournalLinks\Tunnels\Tunler;
 use Domain\JournalLinks\Tunnels\TunnelKeeper;
+use Domain\Notifications\NotificationsDomain;
 use Override;
 
 /**
  * The JournalLinks domain: chats that two journals share, each with its own copy.
  */
+#[SettingsAddress('shared-chats')]
 #[Registers(
     models: [
         'journal-invite' => JournalInvite::class,
@@ -81,18 +91,25 @@ use Override;
         ChooseTunnelCommand::class,
         CloseTunnelCommand::class,
         SignInToTunnelCommand::class,
+        SignOutOfTunnelCommand::class,
+        SwitchTunnelServiceCommand::class,
         RecordTunnelStateCommand::class,
+        NoteOwnersNotifiedCommand::class,
     ],
     states: [JournalLinksRootState::class, OutsiderTurnState::class],
+    pages: [TunnelsPage::class],
     extensions: [
         RemoteActorReader::class,
         LinkedMessageListener::class,
         ExchangeStarter::class,
         QuietLinkSweeper::class,
+        NotifyOwnersOfClosedTunnel::class,
         SharedChatEntrySource::class,
         JournalChatConnection::class,
         LeaveChatMenuExtension::class,
-        AddressSettingsBlock::class,
+        TunnelsSection::class,
+        TunnelServiceSource::class,
+        SharedChatsBlock::class,
         TunnelKeeper::class,
         Tunler::class,
         Ngrok::class,
@@ -124,7 +141,7 @@ final readonly class JournalLinksDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class],
-            optional: [ChatDomain::class],
+            optional: [ChatDomain::class, NotificationsDomain::class],
         );
     }
 

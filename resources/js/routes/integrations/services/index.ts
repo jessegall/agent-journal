@@ -345,6 +345,64 @@ approveChange.post = (args: { draft: string | number } | [draft: string | number
     method: 'post',
 })
 
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/built-in/{service}'
+*/
+export const show = (args: { service: string | number } | [service: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: show.url(args, options),
+    method: 'get',
+})
+
+show.definition = {
+    methods: ["get","head"],
+    url: '/integrations/built-in/{service}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/built-in/{service}'
+*/
+show.url = (args: { service: string | number } | [service: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { service: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            service: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        service: args.service,
+    }
+
+    return show.definition.url
+            .replace('{service}', parsedArgs.service.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/built-in/{service}'
+*/
+show.get = (args: { service: string | number } | [service: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: show.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/built-in/{service}'
+*/
+show.head = (args: { service: string | number } | [service: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: show.url(args, options),
+    method: 'head',
+})
+
 const services = {
     read: Object.assign(read, read),
     readProposed: Object.assign(readProposed, readProposed),
@@ -353,6 +411,7 @@ const services = {
     save: Object.assign(save, save),
     approve: Object.assign(approve, approve),
     approveChange: Object.assign(approveChange, approveChange),
+    show: Object.assign(show, show),
 }
 
 export default services

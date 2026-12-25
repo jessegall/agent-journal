@@ -213,7 +213,7 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, hasR
         takeOnItsWay(sent);
         form.transform(() => valuesOf(sent)).submit(writeChatMessage(sent.chat), {
             only: isWindow ? [nameOf("newestEntries")] : [],
-            async: isWindow,
+            async: true,
             preserveScroll: true,
             onSuccess: () => {
                 isSettled = true;

@@ -101,6 +101,13 @@ final class ProjectPlugin extends ChildModel
     ];
 
     /**
+     * When the whole project is checked and who allowed reviews are for the settings of the plugin alone.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['whole_runs', 'review_consent'];
+
+    /**
      * @column eligible_paths list<string>
      *
      * @return array<string, string>
@@ -384,7 +391,7 @@ final class ProjectPlugin extends ChildModel
     {
         $query->forProject($projectId)
             ->where('plugin_id', $pluginId)
-            ->where('grant_revision', $revision)
+            ->withGrant($revision)
             ->switchedOn();
     }
 
@@ -398,6 +405,18 @@ final class ProjectPlugin extends ChildModel
     protected function onWithoutRelease(Builder $query, string $releaseId): void
     {
         $query->with('release')->switchedOn()->whereNot('release_id', $releaseId);
+    }
+
+    /**
+     * Keeps the choices with this revision of their grant.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $revision
+     */
+    #[Scope]
+    protected function withGrant(Builder $query, int $revision): void
+    {
+        $query->where('grant_revision', $revision);
     }
 
     // ----------[ Predicates ]----------
@@ -593,17 +612,5 @@ final class ProjectPlugin extends ChildModel
         $this->raise(
             new ProjectPluginUpdated($this->plugin_id, $this->project_id, $this->release_id, $this->grant_revision),
         );
-    }
-
-    /**
-     * Keeps the choices with this revision of their grant.
-     *
-     * @param  Builder<self>  $query
-     * @param  int  $revision
-     */
-    #[Scope]
-    protected function withGrant(Builder $query, int $revision): void
-    {
-        $query->where('grant_revision', $revision);
     }
 }

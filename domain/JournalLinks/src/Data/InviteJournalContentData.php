@@ -21,6 +21,7 @@ final class InviteJournalContentData extends JournalData
      * @param  bool  $isPublic  whether another journal can reach it there
      * @param  list<JournalInviteItemData>  $invites
      * @param  Option<string>  $settingsHref  where an owner of the journal opens a tunnel; none for anyone else
+     * @param  Option<string>  $label  the name it starts with; none for a chat of which there was none before
      */
     public function __construct(
         public readonly string $title,
@@ -29,5 +30,6 @@ final class InviteJournalContentData extends JournalData
         #[DataCollectionOf(JournalInviteItemData::class)]
         public readonly array $invites,
         public readonly Option $settingsHref,
+        public readonly Option $label,
     ) {}
 }

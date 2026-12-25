@@ -43,7 +43,11 @@ const page = usePage<{ breadcrumbs: BreadcrumbData[] }>();
                 </template>
                 <span class="flex-1" />
                 <template v-if="text.primaryAction">
-                    <PageActionButton :action="text.primaryAction" is-primary />
+                    <PageActionButton
+                        :action="text.primaryAction"
+                        is-primary
+                        class="max-sm:min-w-20 max-sm:shrink-[99]"
+                    />
                 </template>
                 <template v-for="tab in panels" :key="tab.key">
                     <IconButton

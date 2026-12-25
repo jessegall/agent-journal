@@ -27,7 +27,7 @@ final readonly class RecordFailedRestartHandler extends CommandHandler
     {
         $this->terminals->noteFailedRestart($terminalChat->driver_run_id, $command->failure);
 
-        yield TerminalUpdateChanged::of($terminalChat);
+        yield TerminalUpdateChanged::of($terminalChat->asResource());
 
         return $terminalChat;
     }

@@ -9,7 +9,7 @@ use App\Enums\Icon;
 use App\Http\Data\PanelItemData;
 use App\Http\Data\PanelItemMarkData;
 use Domain\Chat\Support\CurrentToolWords;
-use Domain\Chat\Support\SubagentFacts;
+use Domain\Chat\Support\SubagentFactWriter;
 use Domain\Chat\Support\WorkingTime;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Dto\SubagentProgress;
@@ -38,7 +38,7 @@ final class SubagentPanelItemData extends PanelItemData
             ->inGroup($progress->status->group())
             ->withLine(self::lineOf($progress))
             ->withContextMenu(SubagentMenu::reference($agent->id))
-            ->withNoteLine(SubagentFacts::ofModel($agent));
+            ->withNoteLine(SubagentFactWriter::ofModel($agent));
 
         // One that is starting did not work yet, so it has no time to show.
         if ($progress->status->is(SubagentStatus::Starting)) {

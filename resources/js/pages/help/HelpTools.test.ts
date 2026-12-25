@@ -31,7 +31,15 @@ let view: VueWrapper;
 let page: ReadingPage;
 
 beforeEach(() => {
-    page = { counts: ref(null), searchAll: vi.fn() };
+    page = {
+        counts: ref(null),
+        gonePath: ref(null),
+        writtenTitle: ref(null),
+        hasWindowBeside: ref(false),
+        searchAll: vi.fn(),
+        openSearch: vi.fn(),
+        editContents: vi.fn(),
+    };
     view = mount(
         defineComponent({
             setup() {

@@ -9,7 +9,7 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
 use Carbon\CarbonInterface;
-use Domain\Chat\Commands\CreateAgentChangeMark\CreateAgentChangeMarkCommand;
+use Domain\Chat\Commands\MarkAgentChange\MarkAgentChangeCommand;
 use Domain\Chat\Enums\AgentChangeState;
 use Domain\Chat\Support\AgentChangeWriter;
 use Domain\Core\Agents\Contracts\AgentUserChat;
@@ -50,7 +50,7 @@ final readonly class ShowAgentChange
                 $this->current->actingAs(
                     $taken->actorId,
                     fn (): mixed => $this->commands->dispatch(
-                        new CreateAgentChangeMarkCommand($chatId, $shown, $messageAt),
+                        new MarkAgentChangeCommand($chatId, $shown, $messageAt),
                     ),
                 );
             }

@@ -6,6 +6,7 @@ namespace Domain\Books\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Books\Data\BookChapterData;
@@ -13,8 +14,10 @@ use Domain\Books\Data\CreateBookPageData;
 use Domain\Books\Events\BookChapterCreated;
 use Domain\Books\Events\BookChapterDeleted;
 use Domain\Books\Events\BookChapterMoved;
+use Domain\Books\Events\BookChapterPutBack;
 use Domain\Books\Events\BookChapterUpdated;
 use Domain\Books\Models\Concerns\Api\BookChapterRelationApi;
+use Domain\Books\Models\Concerns\CanBePutBack;
 use Domain\Books\Models\Concerns\StandsInOrder;
 use Domain\Books\Resources\BookChapterResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -35,6 +38,8 @@ use Override;
  * @property int $position
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $deleted_at
+ * @property ClearableOption<string> $deleter_id
  * @property-read Collection<int, BookPage> $pages
  * @property-read int|null $pages_count
  * @property-read Collection<int, BookPage> $pagesFromLast
@@ -48,6 +53,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withDeleted()
  * @method static \App\Engine\Domains\ModelQuery<static> withPages()
  *
  * @mixin \Eloquent
@@ -56,7 +62,20 @@ use Override;
 final class BookChapter extends ChildModel
 {
     use BookChapterRelationApi;
+    use CanBePutBack;
     use StandsInOrder;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'deleted_at' => ClearableOption::class,
+            'deleter_id' => ClearableOption::class,
+        ];
+    }
 
     // ----------[ Constructors ]----------
 
@@ -125,20 +144,27 @@ final class BookChapter extends ChildModel
     }
 
     /**
-     * Deletes the chapter with every page in it, so the files and the comments of each go too.
+     * Takes the chapter with every page in it out of the book, from where it can be put back.
      */
-    #[Override]
-    public function delete(): bool
+    public function takeOut(Actor $actor): void
     {
+        $this->markDeleted($actor);
+
         foreach ($this->allPages() as $page) {
-            $page->delete();
+            $page->takeOut($actor);
         }
 
-        $deleted = (bool) parent::delete();
-
         $this->raise(new BookChapterDeleted($this->book_id, $this->id));
+    }
 
-        return $deleted;
+    /**
+     * Puts the deleted chapter back in its book, without its pages. Called only by its book.
+     */
+    public function putBack(): void
+    {
+        $this->clearDeletion();
+
+        $this->raise(new BookChapterPutBack($this->book_id, $this->id));
     }
 
     // ----------[ Relations ]----------
@@ -183,6 +209,16 @@ final class BookChapter extends ChildModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The pages that were deleted with this deleted chapter.
+     *
+     * @return Collection<int, BookPage>
+     */
+    public function deletedPages(): Collection
+    {
+        return $this->pages()->withDeleted()->where('deleted_at', '>=', $this->deleted_at->get())->get();
+    }
 
     /**
      * The page of the chapter when it is the only one and has the title of the chapter, so the two read as one.

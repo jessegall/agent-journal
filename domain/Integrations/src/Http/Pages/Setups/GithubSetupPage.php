@@ -23,8 +23,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The setup's step that chooses how to connect to GitHub: the command for the GitHub CLI, or a personal access token.
  */
 #[TypeScript]
-#[Route('/setup/github', 'setup.connect.github', [RecordSetupStep::class])]
 #[PageRequest(SetupConnectGithubRequest::class)]
+#[Route('/setup/github', 'setup.connect.github', [RecordSetupStep::class])]
 final class GithubSetupPage extends SetupStepPageLayout
 {
     public const string COMMAND = 'command';

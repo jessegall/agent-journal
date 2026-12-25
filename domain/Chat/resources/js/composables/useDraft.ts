@@ -21,6 +21,11 @@ export function useDraft(chatKey: () => string, body: Ref<string>): void {
     );
 }
 
+/** Puts words in the box of a chat that is not open yet, under what was written there already. */
+export function offerDraft(chatKey: string, words: string): void {
+    write(chatKey, [read(chatKey), words].filter(Boolean).join("\n\n"));
+}
+
 function read(chatKey: string): string {
     try {
         return window.localStorage.getItem(KEY + chatKey) ?? "";

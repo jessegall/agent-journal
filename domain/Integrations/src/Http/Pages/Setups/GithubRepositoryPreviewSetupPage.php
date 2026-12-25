@@ -26,8 +26,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The setup's preview of the chosen repository: choose its branch and confirm to clone it.
  */
 #[TypeScript]
-#[Route('/setup/github/repositories/preview', 'setup.connect.github.repositories.preview')]
 #[PageRequest(SetupConnectGithubRepositoryPreviewRequest::class)]
+#[Route('/setup/github/repositories/preview', 'setup.connect.github.repositories.preview')]
 final class GithubRepositoryPreviewSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(RepositoryPreviewResolver::class)]

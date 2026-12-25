@@ -111,6 +111,7 @@ function clearSearch(): void {
                             v-bind="$attrs"
                             :section="section"
                             :section-component="sectionComponent"
+                            :section-block-component="sectionBlockComponent"
                             :section-footer-component="sectionFooterComponent"
                             :empty-text="emptyText"
                         />

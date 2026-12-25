@@ -23,6 +23,7 @@ final class ProjectPluginResource extends JournalResource
      * @param  string  $releaseId
      * @param  string  $projectId
      * @param  Option<string>  $checkoutId
+     * @param  Option<string>  $previousReleaseId
      * @param  ProjectPluginState  $state
      * @param  int  $grantRevision
      * @param  array<array-key, mixed>  $settings
@@ -30,7 +31,6 @@ final class ProjectPluginResource extends JournalResource
      * @param  Carbon  $updatedAt
      * @param  array<array-key, mixed>  $permissions
      * @param  bool  $managersMayUpdate
-     * @param  Option<string>  $previousReleaseId
      * @param  array<array-key, mixed>  $previousSettings
      * @param  array<array-key, mixed>  $previousPermissions
      * @param  array<array-key, mixed>  $eligiblePaths
@@ -42,6 +42,7 @@ final class ProjectPluginResource extends JournalResource
         public readonly string $releaseId,
         public readonly string $projectId,
         public readonly Option $checkoutId,
+        public readonly Option $previousReleaseId,
         public readonly ProjectPluginState $state,
         public readonly int $grantRevision,
         public readonly array $settings,
@@ -49,7 +50,6 @@ final class ProjectPluginResource extends JournalResource
         public readonly Carbon $updatedAt,
         public readonly array $permissions,
         public readonly bool $managersMayUpdate,
-        public readonly Option $previousReleaseId,
         public readonly array $previousSettings,
         public readonly array $previousPermissions,
         public readonly array $eligiblePaths,

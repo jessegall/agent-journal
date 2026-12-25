@@ -22,11 +22,13 @@ final class ReadingLinkData extends JournalData
      * @param  string  $href
      * @param  Option<Icon>  $icon
      * @param  Option<string>  $note  where it leads or how much is there, in a word or two
+     * @param  Option<ReadingMark>  $mark
      */
     public function __construct(
         public readonly string $label,
         public readonly string $href,
         public readonly Option $icon = new None(),
         public readonly Option $note = new None(),
+        public readonly Option $mark = new None(),
     ) {}
 }

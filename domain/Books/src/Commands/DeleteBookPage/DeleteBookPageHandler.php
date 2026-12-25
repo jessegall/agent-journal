@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Books\Commands\DeleteBookPage;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Books\Models\BookPage;
@@ -12,10 +13,10 @@ use Domain\Books\Models\BookPage;
 final readonly class DeleteBookPageHandler extends CommandHandler
 {
     /**
-     * Deletes the page.
+     * Takes the page out of its book.
      */
-    public function handle(BookPage $page): void
+    public function handle(Actor $actor, BookPage $page): void
     {
-        $page->delete();
+        $page->takeOut($actor);
     }
 }

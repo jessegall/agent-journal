@@ -132,6 +132,13 @@ final class Question extends RootModel implements
     ];
 
     /**
+     * The answers to choose from are given with the form of the question.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['choices'];
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Books\Tests\Commands;
 
+use App\Engine\Records\Events\RecordTransferred;
 use Domain\Books\Commands\CreateBook\CreateBookCommand;
 use Domain\Books\Data\CreateBookData;
 use Domain\Books\Enums\BookType;
@@ -22,12 +23,14 @@ final class CreateBookTest extends EngineTestCase
     public function test_a_book_starts_with_the_chapters_that_are_named(): void
     {
         $this->actor();
+
         $this->recordEvents();
 
         $this->assertSame([
             'Bookings' => [],
             'Workbench' => [],
         ], $this->contentsOf($this->book()));
+
         $this->assertRaised(BookCreated::class);
     }
 
@@ -57,6 +60,7 @@ final class CreateBookTest extends EngineTestCase
             'title' => 'Opening hours',
             'status' => 'planned',
         ]);
+
         $this->assertDatabaseCount('book_page_revisions', 0);
     }
 
@@ -67,5 +71,18 @@ final class CreateBookTest extends EngineTestCase
         $this->expectException(BookRefused::class);
 
         $this->dispatch(new CreateBookCommand(CreateBookData::new('Shop', project: 'Nowhere')));
+    }
+
+    public function test_a_book_written_by_another_goes_to_them(): void
+    {
+        $this->actor();
+
+        $this->recordEvents();
+
+        $writerId = $this->newActor()->actorId();
+        $created = $this->dispatch(new CreateBookCommand(CreateBookData::new('Shop', writer: $writerId)));
+
+        $this->assertSame($writerId, Book::query()->findOrFail($created->id)->actor_id);
+        $this->assertRaised(RecordTransferred::class);
     }
 }

@@ -228,6 +228,7 @@ final readonly class JournalChatConnection implements ChatConnectionSource
                 LinkEnding::Here => __('journal-links.ending.here'),
                 LinkEnding::There => __('journal-links.ending.there', ['name' => $link->personName()]),
                 LinkEnding::Quiet => __('journal-links.ending.quiet'),
+                LinkEnding::Moved => __('journal-links.ending.moved'),
             },
             'at' => $link->ended_at->filter(static fn (): bool => $isTimeShown)->map(self::isoTime(...)),
             'actionLabel' => __('journal-links.ending.again'),

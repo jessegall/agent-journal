@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Entries\Factories;
 
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Http\Data\TextBlockData;
 use App\Http\Support\LineBreakStyle;
 use App\Http\Support\SafeMarkdown;
@@ -96,7 +95,7 @@ final readonly class SubagentMessageEntryFactory implements MarkEntryFactory
             'agentId' => $content->agentId,
             'name' => $subagent->name,
             'parent' => $this->authors->authorOf($mark->actor_id),
-            'badge' => new Some(AgentPlaceBadge::of($subagent)),
+            'badge' => AgentPlaceBadge::of($subagent),
             'type' => $content->type,
             'isBySubagent' => $content->isBySubagent,
             'title' => $content->title->orElse($subagent->role),

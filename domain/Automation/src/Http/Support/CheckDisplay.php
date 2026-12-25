@@ -17,7 +17,7 @@ use Domain\Automation\Enums\CheckStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Policies\AutomationPolicy;
 use Domain\Automation\Support\AutomationAccess;
-use Domain\Automation\Support\CheckRunners;
+use Domain\Automation\Support\CheckRunnerRegistry;
 
 /**
  * Presents check status and output to a viewer authorized for its folder.
@@ -27,7 +27,7 @@ final readonly class CheckDisplay
     public function __construct(
         private AutomationPolicy $policy,
         private AutomationAccess $access,
-        private CheckRunners $runners,
+        private CheckRunnerRegistry $runners,
     ) {}
 
     /**

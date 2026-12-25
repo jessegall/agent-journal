@@ -27,7 +27,7 @@ use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Checks the people and places involved in a definition before it can do any work. A request makes it once, as most of what
+ * Checks the users and places involved in a definition before it can do any work. A request makes it once, as most of what
  * reads automations needs it and its own services take long to make.
  */
 #[Scoped]
@@ -42,7 +42,7 @@ final readonly class AutomationAccess
         private ActionRegistry $actions,
         private Journal $journal,
         private CurrentInbox $currentInbox,
-        private CheckRunners $checks,
+        private CheckRunnerRegistry $checks,
     ) {}
 
     /**

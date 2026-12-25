@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\PageSwitches;
 
+use App\Models\User;
 use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Tests\Support\SeedsChanges;
@@ -26,6 +27,13 @@ final class IntegrationPageSwitchTest extends PageSwitchTestCase
     private IntegrationChange $change;
 
     private IntegrationProposal $proposed;
+
+    /**
+     * The services of tunnels that were not opened yet.
+     *
+     * @var list<string>
+     */
+    private array $builtInServices = ['tunler', 'ngrok'];
 
     /**
      * The one account GitHub gives a user, once it is connected.
@@ -51,6 +59,9 @@ final class IntegrationPageSwitchTest extends PageSwitchTestCase
         $this->setUpSeedsIntegrations();
 
         $this->fakeGithub();
+
+        // Only an owner sees the services that come with the journal.
+        User::query()->whereKey($this->owner->actorId())->update(['is_owner' => true]);
     }
 
     /**
@@ -68,6 +79,7 @@ final class IntegrationPageSwitchTest extends PageSwitchTestCase
         return match ($address) {
             'integrations/{integration}' => $this->accountOf(),
             'integrations/{integration}/lists/{tool}' => 'repositories',
+            'integrations/built-in/{service}' => $this->builtInService(),
             'integrations/changes/{change}' => $this->change->id,
             'integrations/proposals/{proposal}' => $this->proposed->id,
         };
@@ -83,5 +95,13 @@ final class IntegrationPageSwitchTest extends PageSwitchTestCase
         }
 
         return $this->githubAccountId = $this->connectedAccount($this->owner)->id;
+    }
+
+    /**
+     * A service that comes with the journal; another one the second time.
+     */
+    private function builtInService(): string
+    {
+        return array_shift($this->builtInServices) ?? 'tunler';
     }
 }

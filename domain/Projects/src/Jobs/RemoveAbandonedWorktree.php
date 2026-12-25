@@ -10,7 +10,7 @@ use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Data\DeleteProjectStorageData;
 use Domain\Projects\Dto\WorktreeState;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Resources\ProjectCheckoutResource;
 use Domain\Projects\Support\StorageContentsReader;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -44,21 +44,21 @@ final class RemoveAbandonedWorktree implements BusMessage, ShouldBeUnique, Shoul
     /**
      * The removal of a worktree that holds nothing but these loose files.
      *
-     * @param  ProjectCheckout  $checkout
+     * @param  ProjectCheckoutResource  $checkout
      * @param  list<string>  $lostFiles
      * @return self
      */
-    public static function of(ProjectCheckout $checkout, array $lostFiles = []): self
+    public static function of(ProjectCheckoutResource $checkout, array $lostFiles = []): self
     {
-        return new self($checkout->project_id, $checkout->storage_id, $lostFiles, isForced: false);
+        return new self($checkout->projectId, $checkout->storageId, $lostFiles, isForced: false);
     }
 
     /**
      * The removal of a worktree with all it holds.
      */
-    public static function byForce(ProjectCheckout $checkout): self
+    public static function byForce(ProjectCheckoutResource $checkout): self
     {
-        return new self($checkout->project_id, $checkout->storage_id, lostFiles: [], isForced: true);
+        return new self($checkout->projectId, $checkout->storageId, lostFiles: [], isForced: true);
     }
 
     /**

@@ -115,6 +115,7 @@ function resolve(talk: CommentTalk): void {
 
     resolvedKeys.value = [...resolvedKeys.value, talk.key];
     form.post(talk.start.resolveHref, {
+        async: true,
         preserveState: true,
         preserveScroll: true,
         onError: () => forget(talk),
@@ -125,6 +126,7 @@ function reopen(talk: CommentTalk): void {
     if (form.processing || talk.start.reopenHref === null) return;
 
     form.post(talk.start.reopenHref, {
+        async: true,
         preserveState: true,
         preserveScroll: true,
         onSuccess: () => forget(talk),

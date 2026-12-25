@@ -89,6 +89,6 @@ final class TunnelLineReader
             return;
         }
 
-        $this->newest = new TunnelReading($reading->state, $address, $isAddressKept);
+        $this->newest = new TunnelReading($reading->state, $address, $isAddressKept, $reading->fault);
     }
 }

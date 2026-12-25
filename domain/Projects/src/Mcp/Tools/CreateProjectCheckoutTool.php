@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\CommandTool;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Models\Project;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[Policy(Project::class, Authorize::Use)]
 #[Name('project_checkouts_create')]
 #[Description('projects.mcp.tools.checkouts_create.description')]
 final class CreateProjectCheckoutTool extends CommandTool

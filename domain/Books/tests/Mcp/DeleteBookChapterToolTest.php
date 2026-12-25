@@ -22,8 +22,14 @@ final class DeleteBookChapterToolTest extends EngineTestCase
         $book = $this->book();
         $chapter = ['chapter' => $this->chapterId($book, 'Bookings')];
 
-        JournalServer::tool(DeleteBookChapterTool::class, ['book' => $this->book()->id, ...$chapter])->assertHasErrors();
-        JournalServer::tool(DeleteBookChapterTool::class, ['book' => $book->id, ...$chapter])->assertHasNoErrors();
+        JournalServer::tool(DeleteBookChapterTool::class, [
+            'book' => $this->book()->id,
+            ...$chapter,
+        ])->assertHasErrors();
+        JournalServer::tool(DeleteBookChapterTool::class, [
+            'book' => $book->id,
+            ...$chapter,
+        ])->assertHasNoErrors();
 
         $this->assertSame(['Workbench'], array_keys($this->contentsOf($book)));
     }

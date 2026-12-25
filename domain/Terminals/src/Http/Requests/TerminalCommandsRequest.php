@@ -181,7 +181,7 @@ final class TerminalCommandsRequest extends HookRequest
      */
     public function keptChangesFile(): Option
     {
-        return Option::fromValue(Str::limit($this->string('changes')->value(), self::NAME_LENGTH_LIMIT * 2, ''));
+        return Option::fromValue($this->string('changes')->substr(0, self::NAME_LENGTH_LIMIT * 2)->value());
     }
 
     /**

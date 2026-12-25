@@ -2,10 +2,12 @@
 import { Link } from "@inertiajs/vue3";
 import HealthCounts from "@components/health/HealthCounts.vue";
 import { useHealth } from "@shared/health";
+import { translate } from "@shared/translate";
 import type { SectionLinkData } from "@/generated/types/core";
 
 /**
- * One link of the section navigation: its label, the brand's bar when it is open, and beside Health how many alerts there are.
+ * One link of the section navigation: its label, the brand's bar when it is open, beside Health how many alerts there are,
+ * and a dot beside a section where something waits for the user.
  */
 
 // ----------[ Setup ]----------
@@ -48,6 +50,14 @@ function isElsewhere(): boolean {
         <span class="min-w-0 flex-1 truncate">{{ link.label }}</span>
         <template v-if="link.href === health?.href">
             <HealthCounts />
+        </template>
+        <template v-if="link.needsUser">
+            <span
+                class="size-1.75 flex-none rounded-full bg-tone-warn"
+                role="img"
+                :aria-label="translate('core.frontend.words.needs_you')"
+                data-needs-user
+            />
         </template>
     </Link>
 </template>

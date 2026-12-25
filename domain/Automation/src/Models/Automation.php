@@ -46,6 +46,7 @@ use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Enums\RunStatus;
+use Domain\Automation\Events\AutomationCheckReserved;
 use Domain\Automation\Events\AutomationCreated;
 use Domain\Automation\Events\AutomationDeleted;
 use Domain\Automation\Events\AutomationEvent;
@@ -183,6 +184,9 @@ final class Automation extends RootModel implements ApiRecordProvider
         'check_at',
         'check_attempt',
         'check_state',
+        'said_actor_id',
+        'said_word',
+        'event_key',
     ];
 
     /**
@@ -666,7 +670,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             'version' => $this->version,
             'cause' => RunCause::Check,
             'subject' => $this->trigger->check()->map(static fn (CheckTriggerData $check): string => $check->target),
-            'checkOutput' => new Some($result->report()),
+            'checkOutput' => $result->report(),
             'manualCheck' => $manual,
         ]);
 
@@ -1217,7 +1221,7 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         $this->save();
 
-        $this->raise(new AutomationUpdated($this->id, $this->place));
+        $this->raise(new AutomationCheckReserved($this->id, $this->place));
     }
 
     /**

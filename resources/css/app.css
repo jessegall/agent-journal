@@ -604,6 +604,13 @@
         @apply px-(--reading-room) pt-16 pb-24;
     }
 
+    /* A page with a bar of 52 px above it needs less room of its own; a phone has a lower bar above every page. */
+    @media (width > 760px) {
+        .reading-under-bar:not(.reading-cover) {
+            @apply pt-7;
+        }
+    }
+
     .reading-cover {
         --reading-room: max(24px, calc((100% - 760px) / 2));
 
@@ -614,7 +621,8 @@
         @apply grid max-w-[720px];
     }
 
-    .reading-aside {
+    /* Without room beside the text only the headings go: what is open with the page stays. */
+    .reading-outline {
         @apply hidden;
     }
 
@@ -623,7 +631,7 @@
             @apply max-w-none grid-cols-[720px_208px] gap-x-18;
         }
 
-        .reading-aside {
+        .reading-outline {
             @apply block;
         }
     }
@@ -650,6 +658,26 @@
 
     .reading-text:empty {
         @apply hidden;
+    }
+
+    /* A piece of the text that is new to its reader, with a line in the margin; pieces that follow each other share one. */
+    .reading-text > .new-block {
+        @apply relative before:absolute before:inset-y-0 before:-left-5 before:w-0.5 before:bg-status-working max-[760px]:before:-left-2.5;
+    }
+
+    .reading-text > .new-block:has(+ .new-block) {
+        @apply before:-bottom-13;
+    }
+
+    /* A page that is not written yet: a heading that has no words under it is faint, and a cursor stands at the last words. */
+    .reading-text.is-unfinished > div:has(> :is(h2, h3)):not(:has(+ div > :not(h2, h3))) {
+        @apply [&_:is(h2,h3)]:text-text-3;
+    }
+
+    .reading-text[data-progress="writing"] > div:has(> p):not(:has(~ div > :not(h2, h3))) > p:last-child::after {
+        content: "";
+
+        @apply ml-0.5 inline-block h-[1.1em] w-0.5 translate-y-0.75 bg-status-working;
     }
 
     .reading-text :where(p, ul, ol, blockquote) {
@@ -722,6 +750,28 @@
         @apply border-b border-line pt-2.75 pr-6 pb-3 text-left align-top last:pr-0;
     }
 
+    .reading-text :where(td p, th p, li p) {
+        @apply mb-0;
+    }
+
+    /* The words of a text while it is written in, with the line under its title as it is read. */
+    .reading-text .tiptap > p:first-child {
+        @apply text-text-3;
+    }
+
+    /* A note while it is written, as the page draws it. */
+    .reading-text .note-quote {
+        @apply relative mt-6 mb-7 rounded-card border border-border-2 py-4 pr-4.5 pl-11.5 text-[15px] leading-6 text-text;
+    }
+
+    .reading-text .note-quote > :last-child {
+        @apply mb-0;
+    }
+
+    .reading-text .tiptap :where(pre) {
+        @apply mt-6 mb-7 overflow-x-auto rounded-card border border-border-2 px-4.5 py-4 font-mono text-field leading-6;
+    }
+
     .reading-text :where(th) {
         @apply border-border-2 pt-1.75 pb-2 text-body font-normal text-text-3;
     }
@@ -780,6 +830,10 @@
 
         .reading-text {
             @apply mt-6 text-[16px] leading-[26px];
+        }
+
+        .reading-text :where(th, td) {
+            @apply pr-4 [overflow-wrap:break-word];
         }
 
         .reading-text :where(h2) {
@@ -958,7 +1012,20 @@
     }
 
     /* The number of a list hangs to the left of its text, so one of two or three digits needs more room there. */
-    :is(.rich-text, .reading-text) :where(ol[start]:not([start="2"], [start="3"], [start="4"], [start="5"], [start="6"], [start="7"], [start="8"], [start="9"]), ol:has(> li:nth-child(10))) {
+    :is(.rich-text, .reading-text)
+        :where(
+            ol[start]:not(
+                    [start="2"],
+                    [start="3"],
+                    [start="4"],
+                    [start="5"],
+                    [start="6"],
+                    [start="7"],
+                    [start="8"],
+                    [start="9"]
+                ),
+            ol:has(> li:nth-child(10))
+        ) {
         @apply pl-8;
     }
 

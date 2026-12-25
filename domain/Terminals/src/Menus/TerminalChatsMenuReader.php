@@ -7,7 +7,6 @@ namespace Domain\Terminals\Menus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartSelection;
@@ -49,21 +48,27 @@ final readonly class TerminalChatsMenuReader
             ->values()
             ->all();
 
-        $items = $this->itemsOf($chats, $timeZone, $driver);
+        $items = $this->itemsOf($chats, $project, $timeZone, $driver);
 
         return new TerminalChatsMenu($project->name, $items);
     }
 
     /**
-     * The items of the conversations on the driver requested, without those whose inbox was deleted; their agents and accounts are read once.
+     * The items of the conversations on the driver requested, without those whose inbox was deleted; their agents and
+     * accounts are read once. One that only has the name of the project shows that of its agent.
      *
      * @param  list<TerminalChat>  $chats
+     * @param  ProjectContract  $project
      * @param  string  $timeZone
      * @param  Option<string>  $driver
      * @return list<TerminalMenuItemData>
      */
-    private function itemsOf(array $chats, string $timeZone, Option $driver = new None()): array
-    {
+    private function itemsOf(
+        array $chats,
+        ProjectContract $project,
+        string $timeZone,
+        Option $driver = new None(),
+    ): array {
         $agents = $this->chatAgents->agentsOf($chats);
         $selections = $this->chatAgents->selectionsOf($agents);
         $inboxIds = array_map(self::inboxIdOf(...), $chats);
@@ -78,7 +83,10 @@ final readonly class TerminalChatsMenuReader
             }
 
             foreach (Option::fromValue($inboxes->get($chat->inbox_id)) as $inbox) {
-                $items[] = self::itemOf($chat, $inbox, $timeZone);
+                $agentName = $agents[$chat->agent_actor_id]->name;
+                $name = $inbox->label === $project->name ? $agentName : $inbox->label;
+
+                $items[] = self::itemOf($chat, $name, $timeZone);
             }
         }
 
@@ -108,10 +116,10 @@ final readonly class TerminalChatsMenuReader
     /**
      * One conversation: its name and when it was last used, or that another terminal has it open.
      */
-    private static function itemOf(TerminalChat $chat, InboxContract $inbox, string $timeZone): TerminalMenuItemData
+    private static function itemOf(TerminalChat $chat, string $name, string $timeZone): TerminalMenuItemData
     {
         $line = self::lineOf($chat, $timeZone);
-        $item = TerminalMenuItemData::of($chat->id, $inbox->label)->withDetail($line);
+        $item = TerminalMenuItemData::of($chat->id, $name)->withDetail($line);
 
         return $item->onSelectWithKey('continue_chat', 'chat');
     }

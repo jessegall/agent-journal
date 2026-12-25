@@ -8,6 +8,7 @@ use App\Engine\Help\HelpGuide;
 use App\Engine\Help\HelpLibrary;
 use App\Engine\Help\HelpPage;
 use App\Engine\Help\HelpSubject;
+use App\Http\Requests\Concerns\HoldsSearchedWords;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -18,10 +19,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[Scoped]
 class HelpRequest extends FormRequest
 {
-    /**
-     * The value that holds the words somebody searches for.
-     */
-    private const string WORDS = 'words';
+    use HoldsSearchedWords;
 
     private const string SUBJECT = 'subject';
 
@@ -65,14 +63,6 @@ class HelpRequest extends FormRequest
     public function toolName(): string
     {
         return (string) $this->route(self::TOOL);
-    }
-
-    /**
-     * The words searched for; blank for none.
-     */
-    public function words(): string
-    {
-        return $this->string(self::WORDS)->toString();
     }
 
     /**

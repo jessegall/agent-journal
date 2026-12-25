@@ -98,7 +98,11 @@ function closeSearch(): void {
             </template>
             <span class="flex-1" />
             <template v-if="pendingAction">
-                <PageActionButton :action="pendingAction" data-pending-action />
+                <PageActionButton
+                    :action="pendingAction"
+                    class="max-sm:min-w-20 max-sm:shrink-[99]"
+                    data-pending-action
+                />
             </template>
             <slot name="actions" />
             <template v-if="listSearch">

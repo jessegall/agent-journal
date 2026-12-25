@@ -19,9 +19,9 @@ use Domain\Automation\Enums\TriggerType;
 final readonly class ExampleDraftFactory
 {
     public function __construct(
-        private ExampleCatalogue $examples,
+        private ExampleRegistry $examples,
         private ActionRegistry $actions,
-        private CheckRunners $runners,
+        private CheckRunnerRegistry $runners,
         private ServiceRegistry $services,
     ) {}
 

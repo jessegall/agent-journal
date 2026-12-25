@@ -10,7 +10,7 @@ use App\Engine\Options\Some;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationOptionData;
 use Domain\Notes\Models\Note;
-use Domain\Notes\Support\NoteProjectFinder;
+use Domain\Projects\Contracts\ProjectFinder;
 
 /**
  * The fields of a note's dialog, the same for a new one and for one that is edited.
@@ -22,7 +22,7 @@ final readonly class NoteFieldBuilder
      */
     private const int TEXT_LINES = 8;
 
-    public function __construct(private NoteProjectFinder $projects) {}
+    public function __construct(private ProjectFinder $projects) {}
 
     /**
      * Empty fields, with the project chosen, or the newest one when none is.

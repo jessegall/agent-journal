@@ -708,9 +708,22 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function readResults(): ListResultsData
     {
+        if (! $this->isGroupedByOwner()) {
+            return $this->readPage();
+        }
+
         return $this->listQuery()->ownerColumn()
             ->map($this->readGroups(...))
             ->getOrCall($this->readPage(...));
+    }
+
+    /**
+     * Whether records that belong to somebody stand in groups by whose they are, as on most pages; a page in one order
+     * of its own says no.
+     */
+    protected function isGroupedByOwner(): bool
+    {
+        return true;
     }
 
     /**
