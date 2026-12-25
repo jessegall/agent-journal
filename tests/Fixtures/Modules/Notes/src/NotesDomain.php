@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Fixtures\Modules\Notes;
 
-use App\Engine\Domains\DependencyDeclaration;
 use App\Deprecated\Assignments\Contracts\AssignableContributor;
 use App\Deprecated\Bus\CommandScope;
 use App\Deprecated\Bus\Contracts\CommandMiddlewareProvider;
@@ -14,10 +13,7 @@ use App\Deprecated\Bus\MiddlewareDeclaration;
 use App\Deprecated\Domains\Concerns\HasAssignableRecords;
 use App\Deprecated\Domains\Concerns\HasLinkRecords;
 use App\Deprecated\Domains\Concerns\HasStates;
-use App\Engine\Domains\Contracts\Domain;
 use App\Deprecated\Http\Navigation\Contracts\NavigationProvider;
-use App\Engine\Domains\NavigationItem;
-use App\Enums\Icon;
 use App\Deprecated\Records\Contracts\LinkRecordProvider;
 use App\Deprecated\Records\Contracts\StateProvider;
 use App\Deprecated\Shell\Data\ArgumentGrammar;
@@ -28,7 +24,12 @@ use App\Deprecated\Shell\Enums\ShellClass;
 use App\Deprecated\Skills\Contracts\SkillConditionProvider;
 use App\Deprecated\Skills\Contracts\SkillProvider;
 use App\Deprecated\Skills\Dtos\SkillConditionDefinition;
-use Domain\Rules\RulesDomain;
+use App\Engine\Domains\Attributes\Registers;
+use App\Engine\Domains\Contracts\Domain;
+use App\Engine\Domains\DependencyDeclaration;
+use App\Engine\Domains\NavigationItem;
+use App\Enums\Icon;
+use Domain\Tasks\TasksDomain;
 use Tests\Fixtures\Modules\DispatchFixture\DispatchFixtureDomain;
 use Tests\Fixtures\Modules\Notes\Commands\AuditNote\AuditNoteCommand;
 use Tests\Fixtures\Modules\Notes\Commands\CatchNote\CatchNoteCommand;
@@ -56,7 +57,7 @@ use Tests\Fixtures\Modules\Notes\Links\NoteLinkSource;
 use Tests\Fixtures\Modules\Notes\Links\NotePageLinkSource;
 use Tests\Fixtures\Modules\Notes\Links\NoteSnapshotLinkSource;
 use Tests\Fixtures\Modules\Notes\Middleware\AuditNote;
-use Tests\Fixtures\Modules\Notes\Middleware\AuditRule;
+use Tests\Fixtures\Modules\Notes\Middleware\AuditTask;
 use Tests\Fixtures\Modules\Notes\Middleware\RecordAll;
 use Tests\Fixtures\Modules\Notes\Middleware\RecordWriteNote;
 use Tests\Fixtures\Modules\Notes\Models\Note;
@@ -67,7 +68,6 @@ use Tests\Fixtures\Modules\Notes\Skills\HasNoteParameter;
 use Tests\Fixtures\Modules\Notes\Skills\HasNotesCondition;
 use Tests\Fixtures\Modules\Notes\Skills\NotesSkill;
 use Tests\Fixtures\Modules\Notes\Support\NoteAssignmentSource;
-use App\Engine\Domains\Attributes\Registers;
 
 /**
  * A module installed outside the domain folder, registered beside the domains only in the architecture fixtures.
@@ -126,7 +126,7 @@ final class NotesDomain extends Domain implements
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [DispatchFixtureDomain::class, RulesDomain::class],
+            required: [DispatchFixtureDomain::class, TasksDomain::class],
         );
     }
 
@@ -171,7 +171,7 @@ final class NotesDomain extends Domain implements
             MiddlewareDeclaration::around(RecordAll::class, CommandScope::all()),
             MiddlewareDeclaration::around(RecordWriteNote::class, CommandScope::command(WriteNoteCommand::class)),
             MiddlewareDeclaration::inside(AuditNote::class, CommandScope::ownedBy(self::class)),
-            MiddlewareDeclaration::inside(AuditRule::class, CommandScope::ownedBy(RulesDomain::class)),
+            MiddlewareDeclaration::inside(AuditTask::class, CommandScope::ownedBy(TasksDomain::class)),
         ];
     }
 

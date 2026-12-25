@@ -90,7 +90,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> openTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> placedAfter(float $position)
  * @method static \App\Engine\Domains\ModelQuery<static> published()
@@ -106,7 +106,7 @@ use Override;
 #[SequenceNumber('number')]
 #[TextColumns('name', 'body')]
 #[ReloadSignal(UserInstructionEvent::class)]
-#[Mentionable(['instruction'], ['name' => ColumnMatch::CloseText, 'number' => ColumnMatch::Number])]
+#[Mentionable(['instruction', 'rule'], ['name' => ColumnMatch::CloseText, 'number' => ColumnMatch::Number])]
 final class UserInstruction extends RootModel implements
     ActionableRecord,
     DownloadableRecord,
@@ -505,12 +505,13 @@ final class UserInstruction extends RootModel implements
     }
 
     /**
-     * The piece as the composer reads it: in the user part, keyed by its id, so two of one name stay two.
+     * The piece as the composer reads it: in the user part, keyed by its id, so two of one name stay two. A text of one
+     * line that stands for its own title comes once.
      */
     public function asInstruction(): Instruction
     {
         $title = $this->shownTitle();
-        $text = "# {$title}\n\n{$this->body}";
+        $text = trim($this->body) === $title ? "# {$title}" : "# {$title}\n\n{$this->body}";
 
         return Instruction::ofUser($this->instructionKey(), $text, $this->text_actor_id, $this->position);
     }
@@ -619,17 +620,6 @@ final class UserInstruction extends RootModel implements
     protected function followed(Builder $query): void
     {
         $query->where('status', InstructionStatus::Active)->where('is_enabled', true);
-    }
-
-    /**
-     * The pieces in the order the list shows them: the newest first.
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function newestFirst(Builder $query): void
-    {
-        $query->orderByDesc('created_at')->orderByDesc('id');
     }
 
     /**

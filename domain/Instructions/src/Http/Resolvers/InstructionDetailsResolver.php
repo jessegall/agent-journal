@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Http\Resolvers;
 
+use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\EditorDetailData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Instructions\Commands\MoveUserInstruction\MoveUserInstructionCommand;
+use Domain\Instructions\Enums\InstructionStatus;
 use Domain\Instructions\Http\Requests\InstructionRequest;
 use Domain\Instructions\Models\UserInstruction;
 use Domain\Instructions\Support\AudienceDetailBuilder;
 use Override;
 
 /**
- * Whether agents read the instruction the address names, what it comes after and whom it is for.
+ * Whether agents read the instruction the address names, what it comes after and whom it is for; where a proposal stands.
  *
  * @implements PageResolver<list<EditorDetailData>>
  */
@@ -34,6 +36,11 @@ final readonly class InstructionDetailsResolver implements PageResolver
     public function resolve(): array
     {
         $instruction = $this->request->record();
+
+        if ($instruction->status->isNot(InstructionStatus::Active)) {
+            return self::proposalOf($instruction);
+        }
+
         $quiet = ReaderActionAddress::QUIET;
         $moveHref = ReaderActionAddress::of(MoveUserInstructionCommand::class, $instruction->id, $quiet);
 
@@ -42,6 +49,25 @@ final readonly class InstructionDetailsResolver implements PageResolver
             self::positionOf($instruction)->savedAt($moveHref),
             ...$this->audience->of($instruction->instructionKey()),
         ];
+    }
+
+    /**
+     * Where a proposal stands, and which instruction it changes when it changes one.
+     *
+     * @return list<EditorDetailData>
+     */
+    private static function proposalOf(UserInstruction $instruction): array
+    {
+        $details = [
+            EditorDetailData::fact('status', __('instructions.editor.status'), $instruction->status->label()),
+        ];
+
+        foreach (Option::fromValue($instruction->changedInstruction) as $changed) {
+            $line = __('instructions.list_item.number', ['number' => $changed->number]);
+            $details[] = EditorDetailData::fact('change', __('instructions.editor.change'), $line);
+        }
+
+        return $details;
     }
 
     /**

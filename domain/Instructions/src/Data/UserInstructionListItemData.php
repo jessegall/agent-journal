@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Data;
 
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use Domain\Instructions\Enums\InstructionStatus;
@@ -19,19 +20,18 @@ final class UserInstructionListItemData extends ListPageItemData
      */
     public static function fromUserInstruction(UserInstruction $instruction): ListPageItemData
     {
-        $line = implode(' · ', array_filter([
-            __('instructions.list_item.number', ['number' => $instruction->number]),
-            self::changeLineOf($instruction),
-            $instruction->stateLabel(),
-        ]));
-
-        $item = self::ofWrittenText($instruction, Icon::Book, 'instructions.show', $line);
+        $number = __('instructions.list_item.number', ['number' => $instruction->number]);
 
         if ($instruction->status->is(InstructionStatus::Active)) {
-            return $item;
+            $line = "{$number} · {$instruction->stateLabel()}";
+
+            return self::ofWrittenText($instruction, Icon::Book, 'instructions.show', $line);
         }
 
-        return $item->withIconStatus($instruction->status->iconStatus(), $instruction->status->label());
+        $line = implode(' · ', array_filter([$number, self::changeLineOf($instruction)]));
+
+        return self::ofWrittenText($instruction, Icon::Book, 'instructions.show', $line)
+            ->withIconStatus($instruction->status->iconStatus(), $instruction->status->label());
     }
 
     /**
@@ -39,7 +39,7 @@ final class UserInstructionListItemData extends ListPageItemData
      */
     private static function changeLineOf(UserInstruction $instruction): string
     {
-        return $instruction->changedInstruction()->option()
+        return Option::fromValue($instruction->changedInstruction)
             ->map(static fn (UserInstruction $changed): string => __('instructions.list_item.change', [
                 'number' => $changed->number,
             ]))

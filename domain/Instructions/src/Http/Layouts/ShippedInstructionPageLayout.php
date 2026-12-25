@@ -36,6 +36,7 @@ abstract class ShippedInstructionPageLayout extends EditorPageLayout
         return EditorTextData::from([
             'key' => $piece->key,
             'title' => $piece->label(),
+            'shownTitle' => $piece->label(),
             'titleName' => 'name',
             'body' => $piece->textUnderTitle(),
             'textVersion' => 1,

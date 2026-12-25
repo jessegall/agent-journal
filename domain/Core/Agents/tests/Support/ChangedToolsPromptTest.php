@@ -14,11 +14,11 @@ final class ChangedToolsPromptTest extends EngineTestCase
 {
     public function test_a_tool_shows_its_changes_and_one_whose_changes_are_unknown_only_its_name(): void
     {
-        $notice = ChangedToolsPrompt::of(['tasks_create' => ['new due (string)'], 'rules_create' => []]);
+        $notice = ChangedToolsPrompt::of(['tasks_create' => ['new due (string)'], 'instructions_create' => []]);
 
         $this->assertStringContainsString('new due (string)', $notice);
         $this->assertStringEndsWith(__('agents.prompts.tools_changed_names', [
-            'names' => 'rules_create',
+            'names' => 'instructions_create',
             'tool' => ReadToolDescriptionTool::NAME,
         ]), $notice);
     }

@@ -7,8 +7,12 @@ namespace Domain\Instructions\Overview;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Instructions\Dto\Instruction;
+use App\Engine\Options\Option;
 use App\Engine\Overview\Contracts\OverviewSection;
 use App\Engine\Publishing\Contracts\PublishedTextReader;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Instructions\Models\UserInstruction;
 use Illuminate\Support\Str;
 use Override;
@@ -19,7 +23,11 @@ use Override;
  */
 final readonly class InstructionOverviewSection implements OverviewSection
 {
-    public function __construct(private InstructionComposer $composer, private PublishedTextReader $published) {}
+    public function __construct(
+        private InstructionComposer $composer,
+        private PublishedTextReader $published,
+        private AgentsApi $agents,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -36,7 +44,7 @@ final readonly class InstructionOverviewSection implements OverviewSection
     #[Override]
     public function linesFor(Actor $actor): array
     {
-        $given = $this->published->textOf($actor->actorId())->getOrElse('');
+        $given = $this->givenTextOf($actor)->getOrElse('');
 
         $missing = array_filter(
             $this->composer->readingOrderFor($actor),
@@ -45,5 +53,23 @@ final readonly class InstructionOverviewSection implements OverviewSection
         );
 
         return array_values(array_map(static fn (Instruction $piece): string => trim($piece->text), $missing));
+    }
+
+    /**
+     * The text the agent was given: in its overview on a user's machine, and in a container in the files of the version
+     * it has in use, which is none before its first.
+     *
+     * @return Option<string>
+     */
+    private function givenTextOf(Actor $actor): Option
+    {
+        $inContainer = $this->agents->findFirst(AgentFilters::forActors($actor->actorId()))
+            ->filter(static fn (AgentContract $agent): bool => $agent->worksInAgentContainer);
+
+        if ($inContainer->isDefined()) {
+            return $this->published->pinnedTextOf($actor->actorId());
+        }
+
+        return $this->published->textOf($actor->actorId());
     }
 }

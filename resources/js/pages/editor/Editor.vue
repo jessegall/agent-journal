@@ -50,7 +50,7 @@ const { title, body, state, refusal, save, keepTyped, loadSaved } = useTextSavin
 
 // ----------[ Computed ]----------
 
-const shownTitle = computed(() => title.value || props.text.titlePlaceholder);
+const shownTitle = computed(() => title.value || props.text.shownTitle);
 const isUnsaved = computed(() => state.value === "failed" || state.value === "changed");
 const authorLine = computed(() => (isUnsaved.value ? translate("core.frontend.editor.not_saved") : lineWithTime()));
 const typedText = computed(() => ({ name: viewer.name.value, body: body.value }));

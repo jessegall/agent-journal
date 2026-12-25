@@ -7,8 +7,8 @@ namespace Tests\Engine;
 use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\ModelSearch;
 use App\Engine\Search\Search;
-use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
-use Domain\Rules\Data\CreateRuleData;
+use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
+use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
@@ -25,14 +25,15 @@ final class SearchTest extends EngineTestCase
 
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
 
-        $rule = $this->dispatch(new CreateRuleCommand(CreateRuleData::new(text: 'Close every socket you open.')));
+        $values = CreateUserInstructionData::new('Close them', 'Close every socket you open.');
+        $instruction = $this->dispatch(new CreateUserInstructionCommand($values));
 
         $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Write the docs', brief: '')));
 
         $hits = $this->app->make(Search::class)->find(new SearchQuery('SOCKET', 20));
         $records = array_map(static fn ($hit) => $hit->record->toText(), $hits);
 
-        $this->assertEqualsCanonicalizing(["task:{$task->id}", "rule:{$rule->id}"], $records);
+        $this->assertEqualsCanonicalizing(["task:{$task->id}", "instruction:{$instruction->id}"], $records);
     }
 
     public function test_blank_words_find_nothing_and_the_limit_holds(): void

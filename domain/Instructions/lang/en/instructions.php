@@ -86,6 +86,8 @@ return [
     'editor.audience' => 'Applies to',
     'editor.built_in' => 'Built-in instructions',
     'editor.previous' => 'After',
+    'editor.status' => 'Status',
+    'editor.change' => 'Change of',
 
     // ----------[ Overview ]----------
 

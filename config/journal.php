@@ -20,7 +20,6 @@ use Domain\Plugins\PluginsDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Questions\QuestionsDomain;
-use Domain\Rules\RulesDomain;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Secrets\SecretsDomain;
 use Domain\Skills\SkillsDomain;
@@ -88,7 +87,6 @@ return [
         TasksDomain::class,
         PlansDomain::class,
         NotesDomain::class,
-        RulesDomain::class,
         SecretsDomain::class,
         NotificationsDomain::class,
         ProjectsDomain::class,

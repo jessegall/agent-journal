@@ -7,12 +7,12 @@ namespace Tests\Fixtures\Modules\Notes\Middleware;
 use Tests\Fixtures\Modules\Notes\Support\AuditCommand;
 
 /**
- * Writes an audit row for each command of Rules inside its transaction: a module watching another owner's commands.
+ * Writes an audit row for each command of Tasks inside its transaction: a module watching another owner's commands.
  */
-final readonly class AuditRule extends AuditCommand
+final readonly class AuditTask extends AuditCommand
 {
     protected function stepLine(): string
     {
-        return 'notes audits rules';
+        return 'notes audits tasks';
     }
 }

@@ -19,7 +19,6 @@ export * from "./plugins";
 export * from "./profiles";
 export * from "./projects";
 export * from "./questions";
-export * from "./rules";
 export * from "./scripts";
 export * from "./secrets";
 export * from "./skills";

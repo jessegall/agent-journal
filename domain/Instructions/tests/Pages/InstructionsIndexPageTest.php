@@ -11,9 +11,14 @@ use App\Http\Data\DialogReferenceData;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Instructions\Commands\DraftUserInstruction\DraftUserInstructionCommand;
+use Domain\Instructions\Commands\RefuseUserInstruction\RefuseUserInstructionCommand;
+use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
+use Domain\Instructions\Data\UpdateUserInstructionData;
+use Domain\Instructions\Enums\InstructionStatus;
 use Domain\Instructions\Http\Dialogs\InstructionPreviewDialog;
 use Domain\Instructions\Http\Pages\InstructionsIndexPage;
 use Domain\Instructions\Tests\Support\SeedsInstructions;
+use Domain\Instructions\Tests\Support\SeedsProposals;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
@@ -23,6 +28,7 @@ use Tests\Support\EngineTestCase;
 final class InstructionsIndexPageTest extends EngineTestCase
 {
     use SeedsInstructions;
+    use SeedsProposals;
 
     public function test_the_list_shows_the_pieces_and_offers_a_new_one(): void
     {
@@ -44,6 +50,37 @@ final class InstructionsIndexPageTest extends EngineTestCase
                 fn (string $line): bool => $line !== '' && ! str_contains($line, '#'),
             )
             ->where('landing.sections.0.lines.0.href', route('instructions.built-in', 'access')));
+    }
+
+    public function test_what_needs_the_user_stands_above_what_holds_and_the_refused_are_folded(): void
+    {
+        $held = $this->instruction();
+        $agent = $this->agentActor();
+        $refused = $this->proposedBy($agent);
+
+        $this->dispatch(new RefuseUserInstructionCommand($refused->id));
+
+        $data = UpdateUserInstructionData::new(body: 'Answer in one sentence.');
+
+        $this->asActor($agent, fn () => $this->dispatch(new UpdateUserInstructionCommand($held->id, $data)));
+
+        $number = $held->number;
+        $change = __('instructions.list_item.change', ['number' => $number]);
+
+        $this->get('/instructions')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 3)
+            ->where('results.items.0.line', fn (string $line): bool => str_contains($line, $change))
+            ->where('results.items.1.key', $held->id)
+            ->where('results.items.2.key', $refused->id)
+            ->where('results.sections.0.key', InstructionStatus::Proposed->value)
+            ->where('results.sections.2.isFolded', true));
+    }
+
+    public function test_the_old_address_of_the_rules_leads_here(): void
+    {
+        $this->actor();
+
+        $this->get('/rules')->assertRedirect('/instructions');
     }
 
     public function test_the_preview_shows_what_the_chosen_agent_reads_and_is_read_only_on_its_reload(): void
