@@ -58,6 +58,6 @@ final readonly class AwaitProcessHandler extends CommandHandler
         return Process::query()->forActor($command->authenticatedActorId)->withReference($command->processId)
             ->lockForUpdate()
             ->option()
-            ->filter(static fn (Process $process): bool => $process->name->isDefined());
+            ->filter(static fn (Process $process): bool => $process->isInBackground());
     }
 }

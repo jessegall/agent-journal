@@ -44,6 +44,7 @@ use App\Engine\Shell\Data\UpdateProcessData;
 use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Dto\ProcessOrigin;
 use App\Engine\Shell\Dto\ProcessReadiness;
+use App\Engine\Shell\Enums\ProcessSource;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Enums\StopReason;
@@ -97,6 +98,7 @@ use Override;
  * @property ClearableOption<string> $stop_requested_at
  * @property ClearableOption<string> $stop_failed_at
  * @property ProcessType $type
+ * @property ProcessSource $source
  * @property ClearableOption<int> $number
  * @property ClearableOption<int> $idle_minutes
  * @property ClearableOption<StopReason> $stop_reason
@@ -127,6 +129,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forWork(\App\Engine\Records\RecordReference $work)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingText(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> inBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> inBackgroundOf(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> inHostRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> inIdOrderAfter(string $id)
@@ -257,6 +260,7 @@ final class Process extends RootModel implements
         'exit_code',
         'working_folder',
         'type',
+        'source',
         'stop_requested_at',
         'idle_minutes',
         'stop_reason',
@@ -278,6 +282,7 @@ final class Process extends RootModel implements
     protected $attributes = [
         'status' => ProcessStatus::Running,
         'type' => ProcessType::Command,
+        'source' => ProcessSource::Shell,
         'queue_order' => 0,
         'is_short' => false,
         'is_external' => false,
@@ -322,6 +327,7 @@ final class Process extends RootModel implements
         return [
             'status' => ProcessStatus::class,
             'type' => ProcessType::class,
+            'source' => ProcessSource::class,
             'run_id' => ClearableOption::class,
             'journal_work' => ClearableOption::class,
             'work_subject' => ClearableOption::class,
@@ -377,6 +383,7 @@ final class Process extends RootModel implements
     {
         $process = new self();
 
+        $process->source = ProcessSource::Moved;
         $process->tool_call_id = $request->id;
         $process->command = $request->shellCommand()->get();
         $process->name = self::nameOf($request->shellPurpose()->getOrElse($process->command));
@@ -414,6 +421,7 @@ final class Process extends RootModel implements
 
         $process->fillFromData($data);
 
+        $process->source = ProcessSource::Tool;
         $process->repeat_key = self::repeatKeyOf($readiness->projectKey, $data->command);
 
         $process->putInLine();
@@ -433,6 +441,9 @@ final class Process extends RootModel implements
         $process = new self();
 
         $process->fillFromData($data);
+
+        $process->source = ProcessSource::Journal;
+
         $process->putInLine();
         $process->setActor($actor);
         $process->assignNumber();
@@ -529,10 +540,11 @@ final class Process extends RootModel implements
      */
     public function moveToBackground(): void
     {
-        if ($this->name->isDefined() || ! $this->isRunning()) {
+        if ($this->isInBackground() || ! $this->isRunning()) {
             return;
         }
 
+        $this->source = ProcessSource::Moved;
         $this->name = self::nameOf($this->purpose()->getOrElse($this->command));
 
         $this->assignNumber();
@@ -772,12 +784,20 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Whether the process runs beside the work of its agent, which does not wait for it.
+     */
+    public function isInBackground(): bool
+    {
+        return $this->source->isInBackground();
+    }
+
+    /**
      * Whether the process is a shell command of the agent that its driver moved to the background, not one the agent
      * started there.
      */
     public function isMovedByDriver(): bool
     {
-        return $this->name->isDefined() && $this->queue_order === 0;
+        return $this->source->is(ProcessSource::Moved);
     }
 
     /**
@@ -1442,7 +1462,7 @@ final class Process extends RootModel implements
         $this->added_subjects = $run->added_subjects;
         $this->turn_id = $run->turnInHandId();
 
-        $isInBackground = $this->name->isDefined();
+        $isInBackground = $this->isInBackground();
 
         if ($isInBackground) {
             $this->assignNumber();
@@ -1779,15 +1799,26 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Limits the processes to those an agent started with the tool for it, which wait in line, and not the shell commands
-     * its driver moved to the background.
+     * Limits the processes to those an agent started with the tool for it, or the journal itself, and not the shell
+     * commands of an agent, also when its driver moved them to the background.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function startedByTool(Builder $query): void
     {
-        $query->where('queue_order', '>', 0);
+        $query->whereIn('source', ProcessSource::IN_LINE);
+    }
+
+    /**
+     * Limits the processes to those that run beside the work of their agent.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inBackground(Builder $query): void
+    {
+        $query->where('source', '!=', ProcessSource::Shell);
     }
 
     /**
@@ -1798,7 +1829,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function runningInBackground(Builder $query): void
     {
-        $query->whereNotNull('name')->where('status', ProcessStatus::Running);
+        $query->inBackground()->where('status', ProcessStatus::Running);
     }
 
     /**
@@ -1905,7 +1936,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function movedToBackgroundIn(Builder $query, string $runId): void
     {
-        $query->inHostRun($runId)->runningInBackground()->where('queue_order', 0);
+        $query->inHostRun($runId)->runningInBackground()->where('source', ProcessSource::Moved);
     }
 
     /**
@@ -1959,7 +1990,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function runningInForegroundOf(Builder $query, string $runId): void
     {
-        $query->whereNull('name')->where('run_id', $runId)->where('status', ProcessStatus::Running);
+        $query->where('source', ProcessSource::Shell)->where('run_id', $runId)->where('status', ProcessStatus::Running);
     }
 
     /**
@@ -2064,7 +2095,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function pendingInBackground(Builder $query): void
     {
-        $query->whereNotNull('name')->whereIn('status', ProcessStatus::pending());
+        $query->inBackground()->whereIn('status', ProcessStatus::pending());
     }
 
     /**
@@ -2088,7 +2119,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function inBackgroundOf(Builder $query, string $subject): void
     {
-        $query->whereNotNull('name')->inRunsFor($subject);
+        $query->inBackground()->inRunsFor($subject);
     }
 
     /**
