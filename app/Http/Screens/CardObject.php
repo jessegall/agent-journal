@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Screens\Attributes\ChildPlace;
 use App\Http\Screens\Data\ChildCardBadgeData;
+use Inertia\OptionalProp;
 
 /**
  * A floating card of a page: its values are declared as on a page, each with its resolver, and read once the card opens.
@@ -39,7 +40,8 @@ abstract class CardObject extends JournalData
     }
 
     /**
-     * The card when a reload asks for it, with only the values the reload names unless it names the whole card.
+     * The card when a reload asks for it: the values the reload names, or for the whole card each value but those that
+     * are read on request.
      *
      * @param  list<string>  $names  the names of the props the reload asks for
      * @return Option<static>
@@ -47,7 +49,9 @@ abstract class CardObject extends JournalData
     final public static function namedIn(array $names): Option
     {
         if (array_intersect([self::CONTENTS, self::contentName()], $names) !== []) {
-            return new Some(static::from());
+            $card = static::from();
+
+            return new Some($card->except(...$card->namesReadOnRequest()));
         }
 
         $values = [];
@@ -59,6 +63,21 @@ abstract class CardObject extends JournalData
         }
 
         return Option::when($values !== [], static fn (): static => static::from()->only(...$values));
+    }
+
+    /**
+     * The names of the values that only a reload that names them reads.
+     *
+     * @return list<string>
+     */
+    private function namesReadOnRequest(): array
+    {
+        $onRequest = array_filter(
+            get_object_vars($this),
+            static fn (mixed $value): bool => $value instanceof OptionalProp,
+        );
+
+        return array_keys($onRequest);
     }
 
     /**

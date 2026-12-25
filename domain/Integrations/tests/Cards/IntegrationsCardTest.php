@@ -172,6 +172,8 @@ final class IntegrationsCardTest extends EngineTestCase
 
         $this->dispatch(new SetChatAccountCommand($account->id, $chosen));
 
+        $this->assertArrayNotHasKey('picker', $this->cardIn($chatId, IntegrationsCard::class));
+
         $options = $this->pickerIn($chatId)['groups'][0]['options'];
 
         $this->assertSame(['octo-test/garden', 'octo-test/notes'], array_column($options, 'repository'));
