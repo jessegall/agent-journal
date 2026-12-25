@@ -45,7 +45,7 @@ final class TaskPlacePagesTest extends EngineTestCase
 
         $this->get(route('tasks.show', $task->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.meta', "Task WEB-{$task->number}")
-            ->where('reader.fields.2.label', 'Who has it')
+            ->where('reader.fields.2.label', 'Assignee')
             ->where('reader.fields.2.value', $agent->name)
             ->where('reader.fields.2.href', route('agents.show', $agent->id))
             ->where('reader.fields.3.value', 'Website')
@@ -67,7 +67,7 @@ final class TaskPlacePagesTest extends EngineTestCase
         $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
 
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.subtitle', 'Waits until its terminal is opened'));
+            ->where('reader.subtitle', 'Waiting for its terminal'));
     }
 
     public function test_the_list_is_narrowed_to_a_holder_and_a_project(): void
@@ -92,11 +92,11 @@ final class TaskPlacePagesTest extends EngineTestCase
         $this->assertListed("project={$project->id}&holder=anyone", $free);
 
         $this->get("/tasks?holder=anyone&project={$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('filters.groups.0.title', 'Who has it')
+            ->where('filters.groups.0.title', 'Assignee')
             ->where('filters.groups.0.choices.2.isCurrent', true)
             ->where('filters.groups.1.choices.2.label', 'Website')
             ->where('filters.groups.1.choices.2.isCurrent', true)
-            ->where('landing.sections.0.title', 'Needs somebody'));
+            ->where('landing.sections.0.title', 'Needs an assignee'));
 
         $this->get(route('tasks.project', $project->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 2)
@@ -150,7 +150,7 @@ final class TaskPlacePagesTest extends EngineTestCase
         $move = DialogReferenceData::forRecord(MoveTaskDialog::class, $task->id);
 
         $this->assertDialog($address, $give, fn (AssertableInertia $page) => $page
-            ->where('dialog.title', "Give task WEB-{$task->number} to")
+            ->where('dialog.title', "Assign task WEB-{$task->number}")
             ->where('dialog.fields.0.value', $agent->actorId)
             ->where('dialog.fields.0.options.0.value', $user->actorId())
             ->where('dialog.fields.0.options.1.value', 'anyone')
@@ -177,7 +177,7 @@ final class TaskPlacePagesTest extends EngineTestCase
         $this->get(route('projects.show', $project->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('sections.fields.1.value', 'WEB')
             ->where('sections.fields.4.label', 'Tasks')
-            ->where('sections.fields.4.value', '1 to do, 1 in all'));
+            ->where('sections.fields.4.value', '1 open · 1 total'));
     }
 
     public function test_a_task_is_found_by_its_number_and_copied_as_a_chat_names_it(): void

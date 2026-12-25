@@ -125,7 +125,6 @@ readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
-export type AgentActivity = 'working' | 'idle' | 'offline';
 export type AgentAssignmentResource = {
 readonly id: string,
 readonly parentId: string,

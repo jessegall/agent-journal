@@ -167,7 +167,7 @@ final class CurrentTaskResolver implements PageResolver
     private function dataOf(Task $task, Collection $others): CurrentTaskData
     {
         $shown = $others->take(self::OTHERS_SHOWN);
-        $names = $this->names->namesOf($shown->prepend($task)->map(self::holderIdOf(...))->values()->all());
+        $names = $this->names->namesOf(array_map(self::holderIdOf(...), [$task, ...$shown]));
 
         return new CurrentTaskData(
             key: $task->id,
