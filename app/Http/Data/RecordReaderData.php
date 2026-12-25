@@ -64,7 +64,7 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
      * @param  ReaderSectionPartData|Optional  $sectionPart  the section a domain adds right below the body
      * @param  Option<BadgeData>  $badge
      * @param  list<string>|Optional  $titleLine  the labels of the fields a small reader names under the title
-     * @param  list<ReaderTitleAdditionData>|Optional  $titleAdditions  what the domains add to the line under the title
+     * @param  list<ReaderTitleExtensionData>|Optional  $titleExtensions  what the domains add to the line under the title
      */
     public function __construct(
         public readonly string $title,
@@ -104,8 +104,8 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
         public readonly ReaderSectionPartData|Optional $sectionPart = new Optional(),
         public readonly Option $badge = new None(),
         public readonly array|Optional $titleLine = new Optional(),
-        #[DataCollectionOf(ReaderTitleAdditionData::class)]
-        public readonly array|Optional $titleAdditions = new Optional(),
+        #[DataCollectionOf(ReaderTitleExtensionData::class)]
+        public readonly array|Optional $titleExtensions = new Optional(),
     ) {}
 
     /**
@@ -352,16 +352,16 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
     /**
      * The reader with what the domains add to the line under its title.
      *
-     * @param  list<ReaderTitleAdditionData>  $additions
+     * @param  list<ReaderTitleExtensionData>  $extensions
      * @return static
      */
-    public function withTitleAdditions(array $additions): static
+    public function withTitleExtensions(array $extensions): static
     {
-        if ($additions === []) {
+        if ($extensions === []) {
             return $this;
         }
 
-        return clone ($this, ['titleAdditions' => $additions]);
+        return clone ($this, ['titleExtensions' => $extensions]);
     }
 
     /**

@@ -1,4 +1,4 @@
-import { Icon, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, IconStatus, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleAdditionData, ReadingLinkData, ReadingContentsData, ReadingArticleData, PageComponentData, ReadingHitGroupData, BreadcrumbData } from '../core';
+import { Icon, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, IconStatus, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, ReadingLinkData, ReadingContentsData, ReadingArticleData, PageComponentData, ReadingHitGroupData, BreadcrumbData } from '../core';
 export type BookChapterData = {
 readonly title: string,
 };
@@ -62,7 +62,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
-readonly titleAdditions?: ReaderTitleAdditionData[],
+readonly titleExtensions?: ReaderTitleExtensionData[],
 };
 export type BookPageReadingData = {
 readonly id: string,

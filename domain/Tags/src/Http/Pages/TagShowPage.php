@@ -28,8 +28,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One tag beside the list, with the newest records of each sort that have it.
  */
 #[TypeScript]
-#[PageRequest(TagShowRequest::class)]
 #[Route('/tags/{tag}', 'tags.show')]
+#[PageRequest(TagShowRequest::class)]
 final class TagShowPage extends TagsPageLayout
 {
     use SelectsRecord;

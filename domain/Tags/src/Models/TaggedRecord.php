@@ -31,13 +31,15 @@ use Override;
  * @property-read Tag $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> countedByTag()
+ * @method static \App\Engine\Domains\ModelQuery<static> countedByTagAndType()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofExistingRecords()
- * @method static \App\Engine\Domains\ModelQuery<static> ofRecords(list<\App\Engine\Records\RecordReference> $records)
- * @method static \App\Engine\Domains\ModelQuery<static> ofType(string $type)
+ * @method static \App\Engine\Domains\ModelQuery<static> forExistingRecords()
+ * @method static \App\Engine\Domains\ModelQuery<static> forRecord(\App\Engine\Records\RecordReference $record)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRecords(list<\App\Engine\Records\RecordReference> $records)
+ * @method static \App\Engine\Domains\ModelQuery<static> forType(string $type)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> withTagsPerRecord(int $count)
@@ -105,14 +107,14 @@ final class TaggedRecord extends ChildModel
     // ----------[ Internals ]----------
 
     /**
-     * Keeps the rows of one record.
+     * Limits the query to the rows of one record.
      *
      * @param  Builder<self>  $query
      * @param  RecordReference  $record
      */
     private static function limitToRecord(Builder $query, RecordReference $record): void
     {
-        $query->where('record_type', $record->type)->where('record_id', $record->id);
+        $query->scopes(['forRecord' => [$record]]);
     }
 
     // ----------[ Scopes ]----------
@@ -135,7 +137,7 @@ final class TaggedRecord extends ChildModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function ofExistingRecords(Builder $query): void
+    protected function forExistingRecords(Builder $query): void
     {
         Container::getInstance()->make(ShownRecordFilter::class)->limitToExisting($query);
     }
@@ -147,9 +149,21 @@ final class TaggedRecord extends ChildModel
      * @param  string  $type
      */
     #[Scope]
-    protected function ofType(Builder $query, string $type): void
+    protected function forType(Builder $query, string $type): void
     {
         $query->where('record_type', $type);
+    }
+
+    /**
+     * Keeps the rows of one record.
+     *
+     * @param  Builder<self>  $query
+     * @param  RecordReference  $record
+     */
+    #[Scope]
+    protected function forRecord(Builder $query, RecordReference $record): void
+    {
+        $query->where('record_type', $record->type)->where('record_id', $record->id);
     }
 
     /**
@@ -159,7 +173,7 @@ final class TaggedRecord extends ChildModel
      * @param  list<RecordReference>  $records
      */
     #[Scope]
-    protected function ofRecords(Builder $query, array $records): void
+    protected function forRecords(Builder $query, array $records): void
     {
         $query->where(static function (Builder $any) use ($records): void {
             foreach ($records as $record) {
@@ -179,6 +193,19 @@ final class TaggedRecord extends ChildModel
         $query->select('tag_id')
             ->selectRaw('count(*) as tagged_records_count, max(id) as last_tagged_id')
             ->groupBy('tag_id');
+    }
+
+    /**
+     * Counts the rows of each tag for each sort of record.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function countedByTagAndType(Builder $query): void
+    {
+        $query->select(['tag_id', 'record_type'])
+            ->selectRaw('count(*) as total')
+            ->groupBy('tag_id', 'record_type');
     }
 
     /**

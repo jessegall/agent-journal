@@ -89,9 +89,6 @@ final readonly class TagsDomain implements Domain, SharedPropsProvider
         );
     }
 
-    /**
-     * {@inheritDoc}
-     */
     #[Override]
     public function sharedProps(): array
     {

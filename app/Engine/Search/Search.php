@@ -84,11 +84,13 @@ final readonly class Search
         $others = [];
 
         foreach ($searches as $search) {
-            $hits = $search->find($query);
-            $leading = array_slice(array_filter($hits, $search->isFoundFirst(...)), 0, FoundFirst::LIMIT);
-
-            array_push($first, ...$leading);
-            array_push($others, ...array_filter($hits, static fn (SearchHit $hit): bool => ! in_array($hit, $leading, true)));
+            foreach ($search->find($query) as $hit) {
+                if ($search->isFoundFirst($hit) && count($first) < FoundFirst::LIMIT) {
+                    $first[] = $hit;
+                } else {
+                    $others[] = $hit;
+                }
+            }
         }
 
         usort($others, static fn (SearchHit $one, SearchHit $other): int => $other->isNamed <=> $one->isNamed);

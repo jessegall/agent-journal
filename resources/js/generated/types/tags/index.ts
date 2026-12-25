@@ -1,4 +1,4 @@
-import { ReaderSectionData, PageLinkData, PageComponentData, Icon, IconStatus, MenuReferenceData, PageActionData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleAdditionData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
+import { ReaderSectionData, PageLinkData, PageComponentData, Icon, IconStatus, MenuReferenceData, PageActionData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
 export type TagChoiceData = {
 readonly id: string,
 readonly name: string,
@@ -69,7 +69,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
-readonly titleAdditions?: ReaderTitleAdditionData[],
+readonly titleExtensions?: ReaderTitleExtensionData[],
 };
 export type TagRecordsData = {
 readonly records: string[],
@@ -82,6 +82,7 @@ readonly name: string,
 readonly key: string,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly taggedRecords: TaggedRecordResource[],
 };
 export type TagShowPage = {
 reader: RecordReaderData,
@@ -101,9 +102,10 @@ export type TaggedRecordResource = {
 readonly id: string,
 readonly tagId: string,
 readonly actorId: string,
-readonly recordType: string,
 readonly recordId: string,
+readonly recordType: string,
 readonly createdAt: string,
+readonly root: TagResource | null,
 };
 export type TagsIndexPage = {
 results: ListResultsData,

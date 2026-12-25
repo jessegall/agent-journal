@@ -7,37 +7,37 @@ namespace App\Http\Support;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Records\RecordReference;
-use App\Http\Data\ReaderTitleAdditionData;
-use App\Http\Pages\Contracts\TitleAdditionExtension;
+use App\Http\Data\ReaderTitleExtensionData;
+use App\Http\Pages\Contracts\TitleExtension;
 
 /**
  * Reads what the enabled domains add to the line under the title of a record.
  */
-final readonly class TitleAdditionReader
+final readonly class TitleExtensionReader
 {
     public function __construct(private Journal $journal) {}
 
     /**
-     * The additions for the record, in the order the domains are enabled.
+     * What the domains add for the record, in the order the domains are enabled.
      *
      * @param  RecordReference  $record
-     * @return list<ReaderTitleAdditionData>
+     * @return list<ReaderTitleExtensionData>
      */
-    public function additionsFor(RecordReference $record): array
+    public function extensionsFor(RecordReference $record): array
     {
-        $additions = [];
+        $extensions = [];
 
         foreach ($this->extensions() as $extension) {
-            foreach ($extension->additionFor($record) as $addition) {
-                $additions[] = $addition;
+            foreach ($extension->extensionFor($record) as $shown) {
+                $extensions[] = $shown;
             }
         }
 
-        return $additions;
+        return $extensions;
     }
 
     /**
-     * The event groups that change the additions of the record.
+     * The event groups that change what stands under the title of the record.
      *
      * @param  RecordReference  $record
      * @return list<class-string<BusMessage>>
@@ -56,10 +56,10 @@ final readonly class TitleAdditionReader
     /**
      * What the enabled domains add under titles.
      *
-     * @return list<TitleAdditionExtension>
+     * @return list<TitleExtension>
      */
     private function extensions(): array
     {
-        return $this->journal->extensions()->implementing(TitleAdditionExtension::class)->make();
+        return $this->journal->extensions()->implementing(TitleExtension::class)->make();
     }
 }

@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Model;
 use Override;
 
 /**
- * Lets the lists of records that take tags be narrowed to one tag.
+ * Lets the lists of records that take tags show only the records with one tag.
  */
 final readonly class TagFilterExtension implements ListFilterExtension
 {
@@ -40,6 +40,7 @@ final readonly class TagFilterExtension implements ListFilterExtension
     public function groupsFor(Builder $records, ListPageAddress $address): array
     {
         $model = $records->getModel();
+
         $taggable = array_find(
             $this->types->all(),
             static fn (TaggableType $type): bool => $type->model === $model::class,
@@ -60,13 +61,18 @@ final readonly class TagFilterExtension implements ListFilterExtension
             ...array_column($tags, 'name', 'id'),
         ];
 
+        $counts = [
+            self::ALL => $records->count(),
+            ...array_column($tags, 'tagged_records_count', 'id'),
+        ];
+
         return [
             new ListFilterGroup(
                 self::NAME,
                 __('tags.filter.title'),
                 $choices,
-                static fn (Builder $query, string $tagId) => self::restrictTo($query, $taggable, $tagId),
-                counts: array_column($tags, 'tagged_records_count', 'id'),
+                self::restrictTo(?, $taggable, ?),
+                counts: $counts,
                 searchHint: new Some(__('tags.filter.search')),
             ),
         ];
@@ -83,9 +89,9 @@ final readonly class TagFilterExtension implements ListFilterExtension
      */
     private function tagsOf(Builder $records, TaggableType $taggable, string $chosenId): array
     {
-        $recordIds = $records->reorder()->select($records->getModel()->getQualifiedKeyName());
+        $recordIds = $records->clone()->reorder()->select($records->getModel()->getQualifiedKeyName());
 
-        return array_values(Tag::query()->usedIn($taggable, $recordIds, $chosenId)->get()->all());
+        return Tag::query()->usedIn($taggable, $recordIds, $chosenId)->get()->values()->all();
     }
 
     /**
@@ -101,7 +107,7 @@ final readonly class TagFilterExtension implements ListFilterExtension
             return;
         }
 
-        $tagged = TaggedRecord::queryUnder(Tag::query()->whereKey($tagId))->ofType($taggable->type);
+        $tagged = TaggedRecord::queryUnder(Tag::query()->whereKey($tagId))->forType($taggable->type);
 
         $query->whereIn($query->getModel()->getQualifiedKeyName(), $tagged->select('record_id'));
     }

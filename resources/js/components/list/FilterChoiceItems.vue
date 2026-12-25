@@ -6,7 +6,7 @@ import MenuSubmenu from "@components/menu/MenuSubmenu.vue";
 import type { ListFilterGroupData } from "@/generated/types/core";
 
 /**
- * The choices of one more property a list is narrowed by when there are many, such as its tags: in a menu beside that of
+ * The choices of one more property a list is limited by when there are many, such as its tags: in a menu beside that of
  * the filters, the first ones shown and every other found by its words.
  */
 
@@ -21,7 +21,6 @@ defineEmits<{
     choose: [href: string];
 }>();
 
-/** How many choices stand in the menu while nothing is typed. */
 const SHOWN_LIMIT = 12;
 
 // ----------[ State ]----------

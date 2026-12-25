@@ -25,6 +25,7 @@ final class TagReaderData extends RecordReaderData
     {
         $viewer = Container::getInstance()->make(CurrentActor::class)->actor();
         $uses = Container::getInstance()->make(TagUseReader::class)->useOf([$tag->id], $viewer);
+
         $count = Option::fromArraysValue($uses, $tag->id)
             ->map(static fn (TagUse $use): int => $use->total())
             ->getOrElse(0);

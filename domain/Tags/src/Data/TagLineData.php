@@ -7,7 +7,7 @@ namespace Domain\Tags\Data;
 use App\Engine\Records\RecordReference;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageComponentData;
-use App\Http\Data\ReaderTitleAdditionData;
+use App\Http\Data\ReaderTitleExtensionData;
 use Domain\Tags\Commands\TagRecords\TagRecordsCommand;
 use Domain\Tags\Models\Tag;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -17,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The tags of a record in the line under its title, with where one more is put on it.
  */
 #[TypeScript]
-final class TagLineData extends ReaderTitleAdditionData
+final class TagLineData extends ReaderTitleExtensionData
 {
     /**
      * @param  PageComponentData  $component

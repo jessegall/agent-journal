@@ -10,6 +10,7 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\CreatedAddress;
 use Domain\Instructions\Enums\InstructionStatus;
+use Domain\Instructions\Models\UserInstruction;
 use Domain\Instructions\Models\UserInstructionRevision;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -41,6 +42,7 @@ final class UserInstructionResource extends JournalResource implements CreatedAd
      * @param  int  $textVersion
      * @param  float  $position
      * @param  Collection<int, UserInstructionRevisionResource>  $revisions
+     * @param  Option<UserInstructionResource>  $changedInstruction
      */
     public function __construct(
         public readonly string $id,
@@ -60,6 +62,8 @@ final class UserInstructionResource extends JournalResource implements CreatedAd
         #[RelatedResourceOf(UserInstructionRevision::class)]
         #[DataCollectionOf(UserInstructionRevisionResource::class)]
         public readonly Collection $revisions,
+        #[RelatedResourceOf(UserInstruction::class)]
+        public readonly Option $changedInstruction,
     ) {}
 
     /**

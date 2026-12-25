@@ -18,14 +18,14 @@ use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\EditorTextData;
 use App\Http\Data\PageActionData;
-use App\Http\Data\ReaderTitleAdditionData;
+use App\Http\Data\ReaderTitleExtensionData;
 use App\Http\Data\TextWordsOfferData;
 use App\Http\Dto\EditorCommandSet;
 use App\Http\Menus\RecordMenu;
 use App\Http\Requests\WrittenTextRequest;
 use App\Http\Support\RecordNumberWriter;
 use App\Http\Support\TextWordsOfferReader;
-use App\Http\Support\TitleAdditionReader;
+use App\Http\Support\TitleExtensionReader;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -47,8 +47,8 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
     #[Hidden, FromContainer(TextWordsOfferReader::class)]
     public TextWordsOfferReader $wordsOfferReader;
 
-    #[Hidden, FromContainer(TitleAdditionReader::class)]
-    public TitleAdditionReader $titleAdditionReader;
+    #[Hidden, FromContainer(TitleExtensionReader::class)]
+    public TitleExtensionReader $titleExtensionReader;
 
     /**
      * {@inheritDoc}
@@ -177,27 +177,27 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
     /**
      * What the domains add to the line under the title; nothing until others may open the text.
      *
-     * @return list<ReaderTitleAdditionData>
+     * @return list<ReaderTitleExtensionData>
      */
     #[Override]
-    final protected function readTitleAdditions(): array
+    final protected function readTitleExtensions(): array
     {
         if (! $this->isShared()) {
             return [];
         }
 
-        return $this->titleAdditionReader->additionsFor(RecordReference::of($this->textRequest()->record()));
+        return $this->titleExtensionReader->extensionsFor(RecordReference::of($this->textRequest()->record()));
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    final protected function titleAdditionEvents(): array
+    final protected function titleExtensionEvents(): array
     {
         $text = RecordReference::of($this->textRequest()->record());
 
-        return DataResolver::broadcastNamesAt($this->titleAdditionReader->reloadSignals($text), [$text]);
+        return DataResolver::broadcastNamesAt($this->titleExtensionReader->reloadSignals($text), [$text]);
     }
 
     /**

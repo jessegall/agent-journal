@@ -15,17 +15,21 @@ return new class extends Migration
     {
         Schema::create('tags', function (Blueprint $table): void {
             $table->ulid('id')->primary();
+
             $table->string('actor_id', 64);
             $table->string('name', 40);
             $table->string('key', 40)->unique();
+
             $table->timestampsTz();
         });
 
         Schema::create('tagged_records', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->foreignUlid('tag_id')->constrained()->cascadeOnDelete();
+
             $table->string('actor_id', 64);
             $table->string('record_type', 40);
+
             $table->ulid('record_id');
             $table->timestampTz('created_at');
 

@@ -151,15 +151,15 @@ use ValueError;
 #[TakesComments]
 #[Table('tasks')]
 #[SequenceNumber('number')]
-#[ListedByOwner('holder_actor_id', withUsers: false)]
 #[ReloadSignal(TaskEvent::class)]
+#[ListedByOwner('holder_actor_id', withUsers: false)]
 #[Searchable('title', 'brief', 'outcome', 'logs.text')]
 #[TakesTags('tasks.index', 'tasks.title', 'tasks.landing.count')]
-#[Dialog(NewTaskDialog::class, GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class)]
 #[Mentionable(['task'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
+#[Dialog(NewTaskDialog::class, GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class)]
 final class Task extends RootModel implements
     ActionableRecord,
     AddressedRecord,

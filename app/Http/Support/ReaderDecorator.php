@@ -28,7 +28,7 @@ final readonly class ReaderDecorator
         private CurrentActor $current,
         private PageActionAccess $access,
         private RecordNumberWriter $numbers,
-        private TitleAdditionReader $titleAdditions,
+        private TitleExtensionReader $titleExtensions,
     ) {}
 
     /**
@@ -48,7 +48,7 @@ final readonly class ReaderDecorator
             $added = $extension->addTo($added, $reference);
         }
 
-        $added = $added->withTitleAdditions($this->titleAdditions->additionsFor($reference));
+        $added = $added->withTitleExtensions($this->titleExtensions->extensionsFor($reference));
 
         return $this->access->limit($added, $this->current->actor());
     }
@@ -62,7 +62,7 @@ final readonly class ReaderDecorator
     public function reloadSignals(RootModel $record): array
     {
         $reference = RecordReference::of($record);
-        $groups = $this->titleAdditions->reloadSignals($reference);
+        $groups = $this->titleExtensions->reloadSignals($reference);
 
         foreach ($this->extensions() as $extension) {
             array_push($groups, ...$extension->reloadSignals($reference));

@@ -79,7 +79,7 @@ final readonly class TagGroupReader
      */
     private function groupOf(Tag $tag, TaggableType $type, int $count, Actor $viewer): TagGroupData
     {
-        $tagged = TaggedRecord::queryUnder(Tag::query()->whereKey($tag->id))->ofType($type->type);
+        $tagged = TaggedRecord::queryUnder(Tag::query()->whereKey($tag->id))->forType($type->type);
 
         $newest = $this->records->queryShownTo($type->model, $viewer)
             ->whereIn('id', $tagged->select('record_id'))
@@ -87,7 +87,7 @@ final readonly class TagGroupReader
             ->limit(self::SHOWN_LIMIT)
             ->get();
 
-        $lines = array_values($newest->map(self::lineOf(...))->all());
+        $lines = $newest->map(self::lineOf(...))->values()->all();
 
         return TagGroupData::from([
             'section' => ReaderSectionData::withTotal($type->title(), $lines, $count),
@@ -126,6 +126,10 @@ final readonly class TagGroupReader
     {
         $hit = $record->searchHit();
 
-        return ReaderLineData::linkingTo($hit->title, $hit->line->getOrElse(''), $hit->address);
+        return ReaderLineData::from([
+            'text' => $hit->title,
+            'href' => $hit->address,
+            ...$hit->line->map(static fn (string $line): array => ['line' => $line])->getOrElse([]),
+        ]);
     }
 }

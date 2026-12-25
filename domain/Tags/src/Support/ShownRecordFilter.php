@@ -14,7 +14,7 @@ use Domain\Tags\Models\TaggedRecord;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Tells the tagged records a viewer may see from those that are gone, hidden or of a sort whose domain is off.
+ * Keeps the tagged records a viewer may see, without those that are gone, hidden or of a sort whose domain is off.
  */
 final readonly class ShownRecordFilter
 {
@@ -55,7 +55,7 @@ final readonly class ShownRecordFilter
         $types = $this->types->all();
 
         if ($types === []) {
-            $tagged->whereRaw('false');
+            $tagged->whereIn('record_type', []);
         }
 
         $tagged->where(self::limitToAny(?, $types, $recordsOf));

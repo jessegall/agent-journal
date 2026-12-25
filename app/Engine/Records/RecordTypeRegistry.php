@@ -84,7 +84,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
 
         if (self::isPrivate($class)) {
             /**
-             * @var ModelQuery<PrivateRecord&RootModel> $private
+             * @var ModelQuery<PrivateRecord&TRecord> $private
              */
             $private = $query;
 
@@ -190,7 +190,7 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
 
         if (self::isPrivate($class)) {
             /**
-             * @var ModelQuery<PrivateRecord&RootModel> $private
+             * @var ModelQuery<PrivateRecord&TRecord> $private
              */
             $private = $query;
 

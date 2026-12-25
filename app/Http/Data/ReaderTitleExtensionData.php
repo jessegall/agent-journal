@@ -12,7 +12,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * the values that component draws.
  */
 #[TypeScript]
-class ReaderTitleAdditionData extends JournalData
+class ReaderTitleExtensionData extends JournalData
 {
     public function __construct(public readonly PageComponentData $component) {}
 }

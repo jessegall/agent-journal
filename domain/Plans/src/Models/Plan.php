@@ -95,11 +95,11 @@ use Override;
  */
 #[ListedByOwner]
 #[TakesComments]
-#[TakesTags('plans.index', 'plans.title', 'plans.landing.count')]
 #[Table('plans')]
 #[SequenceNumber('number')]
 #[ReloadSignal(PlanEvent::class, TaskEvent::class)]
 #[Searchable('title', 'brief', 'phases.title', 'phases.goal')]
+#[TakesTags('plans.index', 'plans.title', 'plans.landing.count')]
 #[Mentionable(['plan'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,

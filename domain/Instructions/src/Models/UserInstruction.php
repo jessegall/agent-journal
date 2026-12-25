@@ -42,12 +42,15 @@ use Domain\Instructions\Data\UserInstructionActionsData;
 use Domain\Instructions\Data\UserInstructionListItemData;
 use Domain\Instructions\Data\UserInstructionReaderData;
 use Domain\Instructions\Enums\InstructionStatus;
+use Domain\Instructions\Events\UserInstructionApproved;
+use Domain\Instructions\Events\UserInstructionChanged;
 use Domain\Instructions\Events\UserInstructionCreated;
 use Domain\Instructions\Events\UserInstructionDeleted;
 use Domain\Instructions\Events\UserInstructionDrafted;
 use Domain\Instructions\Events\UserInstructionEvent;
 use Domain\Instructions\Events\UserInstructionMoved;
 use Domain\Instructions\Events\UserInstructionPublished;
+use Domain\Instructions\Events\UserInstructionRefused;
 use Domain\Instructions\Events\UserInstructionRestored;
 use Domain\Instructions\Events\UserInstructionTextWritten;
 use Domain\Instructions\Events\UserInstructionUpdated;
@@ -107,12 +110,15 @@ use Override;
  * @mixin \Eloquent
  */
 #[TakesComments]
+#[SequenceNumber('number')]
 #[Table('user_instructions')]
 #[Searchable('name', 'body')]
-#[SequenceNumber('number')]
 #[TextColumns('name', 'body')]
 #[ReloadSignal(UserInstructionEvent::class)]
-#[Mentionable(['instruction', 'rule'], ['name' => ColumnMatch::CloseText, 'number' => ColumnMatch::Number])]
+#[Mentionable(['instruction', 'rule'], [
+    'name' => ColumnMatch::CloseText,
+    'number' => ColumnMatch::Number,
+])]
 final class UserInstruction extends RootModel implements
     ActionableRecord,
     DownloadableRecord,
@@ -335,7 +341,7 @@ final class UserInstruction extends RootModel implements
 
         $this->save();
 
-        $this->raise(new UserInstructionUpdated($this->id));
+        $this->raise(new UserInstructionApproved($this->id));
     }
 
     /**
@@ -360,7 +366,7 @@ final class UserInstruction extends RootModel implements
 
         $this->saveText($writer, isNewRevision: true);
 
-        $this->raise(new UserInstructionUpdated($this->id));
+        $this->raise(new UserInstructionChanged($this->id));
 
         $proposal->delete();
     }
@@ -376,7 +382,17 @@ final class UserInstruction extends RootModel implements
 
         $this->save();
 
-        $this->raise(new UserInstructionUpdated($this->id));
+        $this->raise(new UserInstructionRefused($this->id));
+    }
+
+    /**
+     * Deletes the piece for an actor who may change it.
+     */
+    public function deleteBy(Actor $actor): void
+    {
+        $this->assertChangeableBy($actor);
+
+        $this->delete();
     }
 
     // ----------[ Relations ]----------
@@ -431,7 +447,7 @@ final class UserInstruction extends RootModel implements
     {
         $firstLine = Str::of($this->body)->trim()->before("\n")->ltrim('# ')->limit(self::TITLE_LENGTH)->toString();
 
-        if ($this->name !== self::EMPTY_TEXT || $firstLine === '') {
+        if ($this->name !== self::EMPTY_TEXT || $firstLine === self::EMPTY_TEXT) {
             return $this->titleOrPlaceholder();
         }
 

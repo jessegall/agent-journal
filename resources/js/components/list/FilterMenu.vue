@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
-import FilterChoiceItems from "@components/list/FilterChoiceItems.vue";
+import FilterGroupItems from "@components/list/FilterGroupItems.vue";
 import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
-import MenuGroup from "@components/menu/MenuGroup.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
 import OwnerFilterItems from "@components/list/OwnerFilterItems.vue";
@@ -74,18 +73,7 @@ function choose(href: string): void {
                 <template v-if="index > 0 || filters.choices.length > 0">
                     <MenuSeparator />
                 </template>
-                <template v-if="group.searchHint">
-                    <FilterChoiceItems :group="group" :search-label="group.searchHint" @choose="choose" />
-                </template>
-                <template v-else>
-                    <MenuGroup :label="group.title">
-                        <template v-for="filter in group.choices" :key="filter.href">
-                            <MenuItem radio :checked="filter.isCurrent" @click="choose(filter.href)">
-                                {{ filter.label }}
-                            </MenuItem>
-                        </template>
-                    </MenuGroup>
-                </template>
+                <FilterGroupItems :group="group" @choose="choose" />
             </template>
             <template v-if="filters.owners">
                 <template v-if="filters.choices.length > 0 || filters.groups.length > 0"><MenuSeparator /></template>

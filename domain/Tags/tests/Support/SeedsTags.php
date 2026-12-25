@@ -62,6 +62,7 @@ trait SeedsTags
     /**
      * The names of the tags the viewer finds, the most used first.
      *
+     * @param  Actor  $viewer
      * @return list<string>
      */
     private function namesFor(Actor $viewer): array

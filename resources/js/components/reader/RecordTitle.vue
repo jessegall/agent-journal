@@ -10,9 +10,9 @@ import type { RecordReaderData } from "@/generated/types/core";
 import { useShownPaths } from "@shared/shownPath";
 
 /**
- * A record's whole title at the start of its content, with its state as a badge and its facts under it, and in a narrow
- * reader its times or the fields it chose too, and what the domains add to that line, then its subtitle. It tells whether the title is in sight, so the bar
- * above names the record once it is not.
+ * A record's whole title at the start of its content, over its state, its facts and what the domains add, and in a small
+ * reader its times or the fields it chose too, then its subtitle. The seen event says whether the title is in sight, so
+ * the bar above names the record once it is not.
  */
 
 // ----------[ Setup ]----------
@@ -38,9 +38,7 @@ const askForPart = useAskForPart();
 // ----------[ Computed ]----------
 
 const factLine = computed(() => props.reader.facts.join(" · "));
-
 const titleLine = computed(() => titleLineOf(props.reader));
-
 const partLink = computed(() => props.reader.sectionPart?.link);
 
 const hasLine = computed(
@@ -48,7 +46,7 @@ const hasLine = computed(
         Boolean(props.reader.state ?? partLink.value) ||
         factLine.value !== "" ||
         titleLine.value !== "" ||
-        Boolean(props.reader.titleAdditions),
+        Boolean(props.reader.titleExtensions),
 );
 
 // ----------[ Lifecycle ]----------
@@ -89,7 +87,7 @@ onBeforeUnmount(() => observer?.disconnect());
                         {{ partLink }}
                     </BaseButton>
                 </template>
-                <template v-for="part in reader.titleAdditions" :key="part.component.path">
+                <template v-for="part in reader.titleExtensions" :key="part.component.path">
                     <PageComponent :named="part.component" :part="part" />
                 </template>
             </div>

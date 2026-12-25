@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router, usePage } from "@inertiajs/vue3";
+import { useForm, usePage } from "@inertiajs/vue3";
 import { computed, ref, useId, useTemplateRef, watch } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -11,6 +11,7 @@ import type { TagChoiceData, TagLineData } from "@generated/types/tags";
 import { reloadProps } from "@shared/partialReloads";
 import { translate } from "@shared/translate";
 import { closeNamesOf, foundTags, keyOf } from "../tagNames";
+import NewTagChoice from "./NewTagChoice.vue";
 import TagChoice from "./TagChoice.vue";
 
 /**
@@ -25,9 +26,7 @@ const props = defineProps<{
 }>();
 
 const LIST_ID = `tags-${useId()}`;
-
-/** What holds the tags of a record: its reader beside a list or beside a chat, or the line under the title of a text. */
-const CHANGED = ["reader", "record", "titleAdditions"];
+const VALUES_WITH_TAGS = ["reader", "record", "titleExtensions"];
 
 // ----------[ State ]----------
 
@@ -47,7 +46,6 @@ const page = usePage<{ tagChoices?: TagChoiceData[] }>();
 const typed = computed(() => words.value.trim());
 const choices = computed(() => page.props.tagChoices);
 const tickedIds = computed(() => props.part.tags.map((tag) => tag.id));
-
 const shown = computed(() => foundTags(choices.value ?? [], tickedIds.value, typed.value));
 
 const isNew = computed(
@@ -91,8 +89,8 @@ function save(id: string, isWanted: boolean, href: string, data: { records?: str
     refusal.value = "";
     waiting.value = { ...waiting.value, [id]: isWanted };
 
-    router.post(href, data, {
-        only: CHANGED,
+    useForm(data).post(href, {
+        only: VALUES_WITH_TAGS,
         async: true,
         preserveScroll: true,
         preserveState: true,
@@ -182,23 +180,7 @@ function failed(): false {
                         />
                     </template>
                     <template v-if="isNew">
-                        <BaseButton
-                            :id="`${LIST_ID}-new`"
-                            role="option"
-                            tabindex="-1"
-                            :aria-selected="activeId === `${LIST_ID}-new`"
-                            class="flex min-h-8.5 w-full items-center gap-2 rounded-field px-2 text-left text-field hover:bg-hover pointer-coarse:min-h-11"
-                            :class="{ 'bg-sel hover:bg-sel': activeId === `${LIST_ID}-new` }"
-                            data-create-tag
-                            @click="create"
-                        >
-                            <span class="grid size-3.5 flex-none place-items-center text-text-3">
-                                <Icon name="plus" :size="12" />
-                            </span>
-                            <span class="min-w-0 truncate">
-                                {{ translate("tags.frontend.picker.create", { words: typed }) }}
-                            </span>
-                        </BaseButton>
+                        <NewTagChoice :id="`${LIST_ID}-new`" :words="typed" @choose="create" />
                     </template>
                     <template v-else-if="shown.length === 0">
                         <p class="px-2 py-1.5 text-small text-text-3">{{ translate("tags.frontend.picker.none") }}</p>

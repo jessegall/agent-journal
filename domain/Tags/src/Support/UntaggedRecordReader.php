@@ -24,7 +24,7 @@ final readonly class UntaggedRecordReader
     public function recordsWithout(Tag $tag, array $records): array
     {
         $tagged = TaggedRecord::queryUnder(Tag::query()->whereKey($tag->id))
-            ->ofRecords($records)
+            ->forRecords($records)
             ->get()
             ->map(static fn (TaggedRecord $one): string => $one->record()->toText());
 
@@ -49,7 +49,7 @@ final readonly class UntaggedRecordReader
             return;
         }
 
-        $full = TaggedRecord::queryUnder(Tag::query())->ofRecords($records)->withTagsPerRecord(Tag::TAGS_PER_RECORD);
+        $full = TaggedRecord::queryUnder(Tag::query())->forRecords($records)->withTagsPerRecord(Tag::TAGS_PER_RECORD);
 
         if ($full->toBase()->exists()) {
             throw TagRefused::full(Tag::TAGS_PER_RECORD);

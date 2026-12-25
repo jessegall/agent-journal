@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Domain\Tags\Resources;
 
 use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
+use Domain\Tags\Models\TaggedRecord;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -24,6 +28,7 @@ final class TagResource extends JournalResource
      * @param  string  $key
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Collection<int, TaggedRecordResource>  $taggedRecords
      */
     public function __construct(
         public readonly string $id,
@@ -32,5 +37,8 @@ final class TagResource extends JournalResource
         public readonly string $key,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        #[RelatedResourceOf(TaggedRecord::class)]
+        #[DataCollectionOf(TaggedRecordResource::class)]
+        public readonly Collection $taggedRecords,
     ) {}
 }

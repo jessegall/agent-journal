@@ -10,7 +10,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\EditorTextData;
-use App\Http\Data\ReaderTitleAdditionData;
+use App\Http\Data\ReaderTitleExtensionData;
 use App\Http\Data\TextWordsOfferData;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Attributes\ChildScreen;
@@ -56,12 +56,12 @@ abstract class EditorPageLayout extends PageObject implements Screen
     /**
      * What the domains add to the line under the title, read again after each event that changes it.
      *
-     * @var LiveProp|list<ReaderTitleAdditionData>
+     * @var LiveProp|list<ReaderTitleExtensionData>
      */
     #[Computed]
-    #[DataCollectionOf(ReaderTitleAdditionData::class)]
-    public LiveProp|array $titleAdditions {
-        get => DataResolver::liveReadOfNamedEvents($this->readTitleAdditions(...), $this->titleAdditionEvents(...));
+    #[DataCollectionOf(ReaderTitleExtensionData::class)]
+    public LiveProp|array $titleExtensions {
+        get => DataResolver::liveReadOfNamedEvents($this->readTitleExtensions(...), $this->titleExtensionEvents(...));
     }
 
     /**
@@ -194,9 +194,9 @@ abstract class EditorPageLayout extends PageObject implements Screen
     /**
      * What the domains add to the line under the title; nothing for a text that is no record.
      *
-     * @return list<ReaderTitleAdditionData>
+     * @return list<ReaderTitleExtensionData>
      */
-    protected function readTitleAdditions(): array
+    protected function readTitleExtensions(): array
     {
         return [];
     }
@@ -206,7 +206,7 @@ abstract class EditorPageLayout extends PageObject implements Screen
      *
      * @return list<string>
      */
-    protected function titleAdditionEvents(): array
+    protected function titleExtensionEvents(): array
     {
         return [];
     }

@@ -81,6 +81,7 @@ final class TagShowPageTest extends EngineTestCase
             ->update(['drafter_id' => $user->actorId()]);
 
         $this->withExceptionHandling()->get("/tags/{$tag->id}")->assertNotFound();
+
         $this->assertSame([], Tag::query()->mostUsedFirst($user)->get()->all());
     }
 }

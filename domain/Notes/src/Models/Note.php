@@ -83,11 +83,11 @@ use Override;
  * @mixin \Eloquent
  */
 #[ListedByOwner]
-#[TakesTags('notes.index', 'notes.title', 'notes.landing.count')]
 #[Table('notes')]
 #[SequenceNumber('number')]
 #[Searchable('title', 'text')]
 #[ReloadSignal(NoteEvent::class)]
+#[TakesTags('notes.index', 'notes.title', 'notes.landing.count')]
 #[Mentionable(['note'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,

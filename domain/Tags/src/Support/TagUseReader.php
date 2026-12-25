@@ -25,10 +25,8 @@ final readonly class TagUseReader
     {
         $counts = TaggedRecord::queryUnder(Tag::query()->whereKey($tagIds))
             ->shownTo($viewer)
+            ->countedByTagAndType()
             ->toBase()
-            ->select(['tag_id', 'record_type'])
-            ->selectRaw('count(*) as total')
-            ->groupBy('tag_id', 'record_type')
             ->get();
 
         $countsByTag = [];

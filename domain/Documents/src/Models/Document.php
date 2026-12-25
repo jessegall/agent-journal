@@ -101,13 +101,13 @@ use Override;
  * @mixin \Eloquent
  */
 #[ListedByOwner]
-#[TakesTags('documents.index', 'documents.title', 'documents.landing.count')]
 #[Table('documents')]
 #[SequenceNumber('number')]
 #[TakesComments(isOnText: true)]
 #[ReloadSignal(DocumentEvent::class)]
 #[Searchable('title', 'abstract', 'body')]
 #[TextColumns('title', 'body', 'abstract')]
+#[TakesTags('documents.index', 'documents.title', 'documents.landing.count')]
 #[Mentionable(['document', 'doc'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,

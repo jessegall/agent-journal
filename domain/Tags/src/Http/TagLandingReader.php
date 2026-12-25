@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tags\Http;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use App\Engine\Search\Contracts\SearchableRecord;
@@ -47,7 +48,7 @@ final readonly class TagLandingReader
     {
         $tags = Tag::query()->usedLastFirst($viewer)->limit(self::SHOWN_LIMIT)->get();
         $uses = TaggedRecord::queryUnder(Tag::query())->whereKey($tags->pluck('last_tagged_id'))->get()->keyBy('tag_id');
-        $references = array_values($uses->map->record()->all());
+        $references = $uses->map->record()->values()->all();
         $names = [];
 
         foreach ($this->records->findRecords($references) as $record) {
@@ -60,11 +61,11 @@ final readonly class TagLandingReader
 
         foreach ($tags as $tag) {
             $use = $uses[$tag->id];
-            $lines[] = ReaderLineData::linkingTo(
-                $tag->name,
-                $names[$use->record()->toText()] ?? '',
-                route('tags.show', $tag->id),
-            )->at($use->created_at->toImmutable());
+            $href = route('tags.show', $tag->id);
+
+            foreach (Option::fromArraysValue($names, $use->record()->toText()) as $title) {
+                $lines[] = ReaderLineData::linkingTo($tag->name, $title, $href)->at($use->created_at->toImmutable());
+            }
         }
 
         return ReaderSectionData::from([

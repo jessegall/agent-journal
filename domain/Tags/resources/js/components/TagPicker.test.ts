@@ -20,8 +20,10 @@ vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     router: {
         on: () => () => undefined,
         reload: (options: { only?: string[] }) => reloads.push(options),
-        post: (href: string, data: object, options: Sent["options"]) => sent.push({ href, data, options }),
     },
+    useForm: (data: object) => ({
+        post: (href: string, options: Sent["options"]) => sent.push({ href, data, options }),
+    }),
 }));
 
 const { default: TagPicker } = await import("./TagPicker.vue");

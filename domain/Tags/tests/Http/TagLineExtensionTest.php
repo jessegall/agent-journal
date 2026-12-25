@@ -32,14 +32,17 @@ final class TagLineExtensionTest extends EngineTestCase
         $address = route('tasks.show', Str::after($task, ':'));
 
         $page = $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('reader.titleAdditions.0.tags', 2)
-            ->where('reader.titleAdditions.0.tags.0.name', 'stock')
-            ->where('reader.titleAdditions.0.tags.1.href', route('tags.show', $prices->id)));
+            ->has('reader.titleExtensions.0.tags', 2)
+            ->where('reader.titleExtensions.0.tags.0.name', 'stock')
+            ->where('reader.titleExtensions.0.tags.1.href', route('tags.show', $prices->id)));
 
-        $line = $page->inertiaProps('reader.titleAdditions.0');
+        $line = $page->inertiaProps('reader.titleExtensions.0');
 
         $this->from($address)
-            ->post($line['addHref'], ['records' => [$task], 'name' => 'front end'])
+            ->post($line['addHref'], [
+                'records' => [$task],
+                'name' => 'front end',
+            ])
             ->assertRedirect($address);
 
         $this->from($address)->post($line['tags'][0]['removeHref'])->assertRedirect($address);
@@ -57,7 +60,7 @@ final class TagLineExtensionTest extends EngineTestCase
         $this->tag('stock', $document);
 
         $this->get(route('documents.show', Str::after($document, ':')))
-            ->assertInertia(fn (AssertableInertia $page) => $page->where('titleAdditions.0.tags.0.name', 'stock'));
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('titleExtensions.0.tags.0.name', 'stock'));
     }
 
     public function test_with_tags_off_a_record_and_its_list_go_on_without(): void
@@ -67,10 +70,11 @@ final class TagLineExtensionTest extends EngineTestCase
         $task = $this->task();
 
         $this->tag('stock', $task);
+
         $this->switchOff(TagsDomain::class);
 
         $this->get(route('tasks.show', Str::after($task, ':')))->assertInertia(fn (AssertableInertia $page) => $page
-            ->missing('reader.titleAdditions')
+            ->missing('reader.titleExtensions')
             ->has('results.items', 1)
             ->where('filters.groups', fn ($groups): bool => ! $groups->contains('title', __('tags.filter.title'))));
     }

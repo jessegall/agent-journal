@@ -19,6 +19,7 @@ use App\Engine\Search\SearchHit;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Tags\Data\TagReaderData;
+use Domain\Tags\Data\TagRecordsData;
 use Domain\Tags\Dto\TaggableType;
 use Domain\Tags\Events\RecordsTagged;
 use Domain\Tags\Events\RecordsUntagged;
@@ -57,7 +58,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofRecord(\App\Engine\Records\RecordReference $record)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> openTo(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $viewer)
@@ -98,14 +99,14 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
     /**
      * A new tag with the name as the actor wrote it.
      */
-    public static function create(Actor $actor, string $name): self
+    public static function create(Actor $actor, TagRecordsData $data): self
     {
         $tag = new self();
 
         $tag->setActor($actor);
 
-        $tag->name = $name;
-        $tag->key = TagKey::of($name);
+        $tag->name = $data->name;
+        $tag->key = TagKey::of($data->name);
 
         $tag->save();
 
@@ -136,18 +137,9 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
      */
     public function removeFrom(array $records): void
     {
-        $this->taggedRecords()->ofRecords($records)->delete();
+        $this->taggedRecords()->forRecords($records)->delete();
 
         $this->raise(new RecordsUntagged($this->id));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
-    {
-        $query->scopes(['shownTo' => [$viewer]]);
     }
 
     // ----------[ Relations ]----------
@@ -191,6 +183,17 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
         return TagResource::from($this);
     }
 
+    // ----------[ Internals ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
+    {
+        $query->scopes(['shownTo' => [$viewer]]);
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -212,9 +215,9 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
      * @param  RecordReference  $record
      */
     #[Scope]
-    protected function ofRecord(Builder $query, RecordReference $record): void
+    protected function forRecord(Builder $query, RecordReference $record): void
     {
-        $tagged = TaggedRecord::queryUnder(self::query())->ofRecords([$record]);
+        $tagged = TaggedRecord::queryUnder(self::query())->forRecords([$record]);
 
         $query->joinSub($tagged, 'tagged', 'tagged.tag_id', '=', 'tags.id')
             ->select('tags.*')
@@ -244,7 +247,7 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
     #[Scope]
     protected function openTo(Builder $query, Actor $viewer): void
     {
-        $existing = TaggedRecord::queryUnder(self::query())->ofExistingRecords()->select('tag_id');
+        $existing = TaggedRecord::queryUnder(self::query())->forExistingRecords()->select('tag_id');
 
         $query->where(static fn (Builder $open): Builder => $open
             ->scopes(['shownTo' => [$viewer]])
@@ -297,7 +300,7 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
     protected function usedIn(Builder $query, TaggableType $taggable, Builder $recordIds, string $chosenId): void
     {
         $uses = TaggedRecord::queryUnder(self::query())
-            ->ofType($taggable->type)
+            ->forType($taggable->type)
             ->whereIn('record_id', $recordIds)
             ->countedByTag();
 

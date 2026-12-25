@@ -23,8 +23,9 @@ final readonly class TagRecordsHandler extends CommandHandler
     public function handle(Actor $actor, TagRecordsData $data): Tag
     {
         $records = $this->records->recordsOf($data->records, $actor);
+
         $tag = Tag::query()->named($data->name)->option()
-            ->getOrCall(static fn (): Tag => Tag::create($actor, $data->name));
+            ->getOrCall(static fn (): Tag => Tag::create($actor, $data));
 
         $tag->putOn($this->untagged->recordsWithout($tag, $records), $actor);
 
