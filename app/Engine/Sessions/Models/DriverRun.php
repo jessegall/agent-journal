@@ -87,6 +87,7 @@ use Override;
  * @property bool $is_to_go_on
  * @property bool $is_in_turn
  * @property list<string> $added_subjects
+ * @property ClearableOption<int> $context_window
  * @property-read Collection<int, DriverRunHookCall> $awaitingSubagentRequests
  * @property-read int|null $awaiting_subagent_requests_count
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
@@ -198,6 +199,7 @@ final class DriverRun extends RootModel
      * @column driver_image \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Data\DriverImageData>
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
      * @column context_percent \App\Engine\Options\ClearableOption<int>
+     * @column context_window \App\Engine\Options\ClearableOption<int>
      * @column added_subjects list<string>
      *
      * @return array<string, string>
@@ -223,6 +225,7 @@ final class DriverRun extends RootModel
             'host_run_id' => ClearableOption::class,
             'native_key' => ClearableOption::class,
             'context_percent' => ClearableOption::class,
+            'context_window' => ClearableOption::class,
         ];
     }
 
@@ -343,6 +346,7 @@ final class DriverRun extends RootModel
             // What a native child reports is about its own context, never about that of the agent.
             if ($nativeSubagentKey->isEmpty()) {
                 $this->context_percent = $this->contextPercentAfter($call);
+                $this->context_window = $call->reportedWindow()->orElse($this->context_window);
                 $this->working_folder = $this->working_folder->orElse($this->reportedFolderOf($call));
             }
 
