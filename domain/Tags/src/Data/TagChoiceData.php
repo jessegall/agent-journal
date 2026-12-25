@@ -6,6 +6,7 @@ namespace Domain\Tags\Data;
 
 use App\Engine\Data\JournalData;
 use Domain\Tags\Models\Tag;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -15,6 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class TagChoiceData extends JournalData
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $name,
         public readonly int $count,

@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use Domain\Tags\Exceptions\TagRefused;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Models\TaggedRecord;
+use Domain\Tags\Resources\TagResource;
 
 /**
  * Reads which records a tag still has to be put on, and refuses one that has the most tags there can be.
@@ -17,11 +18,11 @@ final readonly class UntaggedRecordReader
     /**
      * The records without the tag, in their order.
      *
-     * @param  Tag  $tag
+     * @param  TagResource  $tag
      * @param  list<RecordReference>  $records
      * @return list<RecordReference>
      */
-    public function recordsWithout(Tag $tag, array $records): array
+    public function recordsWithout(TagResource $tag, array $records): array
     {
         $tagged = TaggedRecord::queryUnder(Tag::query()->whereKey($tag->id))
             ->forRecords($records)

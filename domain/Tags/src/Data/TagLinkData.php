@@ -9,6 +9,7 @@ use App\Engine\Records\RecordReference;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Tags\Commands\UntagRecords\UntagRecordsCommand;
 use Domain\Tags\Models\Tag;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -18,6 +19,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class TagLinkData extends JournalData
 {
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $name,
         public readonly string $href,
