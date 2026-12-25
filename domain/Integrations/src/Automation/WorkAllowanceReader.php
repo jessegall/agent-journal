@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Automation;
 
-use App\Engine\Domains\Ids;
-use Domain\Automation\Contracts\AutomationContract;
-use Domain\Automation\Contracts\AutomationApi;
-use Domain\Automation\AutomationRunFilters;
-use Domain\Automation\AutomationFilters;
-use Domain\Automation\AutomationDomain;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Domains\Ids;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
+use Domain\Automation\AutomationDomain;
+use Domain\Automation\AutomationFilters;
+use Domain\Automation\AutomationRunFilters;
+use Domain\Automation\Contracts\AutomationApi;
+use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Dto\ServiceAllowance;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
