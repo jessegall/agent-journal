@@ -27,10 +27,13 @@ $line = [
 file_put_contents((string) getenv('REPORT_FILE'), json_encode($line)."\n", FILE_APPEND);
 
 $signal = getenv('SIGNAL_REVISION_FILE');
+
 if ($signal !== false) {
     $name = str_repeat('a', 64);
+
     if ($path === "/hooks/journal/terminal-work/{$name}") {
         $revision = is_file($signal) ? file_get_contents($signal) : '';
+
         if ($revision === '') {
             http_response_code(404);
         }
@@ -44,6 +47,7 @@ if ($signal !== false) {
         $revision = is_file($signal) ? file_get_contents($signal) : '1';
         header("Journal-Work-Signal: {$name}:{$revision}");
         header('Journal-Container-Memory: 6442450944');
+
         if ($revision === '2' && $line['takesWake'] === 'yes') {
             header('Journal-Wake-Way: typing');
             header('Content-Type: application/json');
@@ -132,6 +136,7 @@ if ($path === '/hooks/journal/wake') {
 }
 
 $isFirstReport = getenv('IS_BUSY') !== false && ! file_exists("{$given}-report");
+
 if ($isFirstReport && str_starts_with((string) $path, '/shell-segments/')) {
     touch("{$given}-report");
     http_response_code(503);
