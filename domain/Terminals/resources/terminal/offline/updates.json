@@ -1,0 +1,290 @@
+{
+    "key": "updates",
+    "title": "Updates",
+    "sections": [
+        {
+            "type": "header",
+            "title": "Updates",
+            "line": "{state.journal}",
+            "isDone": false
+        },
+        {
+            "type": "text",
+            "lines": [
+                "Terminals update themselves from this journal",
+                "Restart when needed · Only while the agent rests"
+            ],
+            "look": "lead"
+        },
+        {
+            "type": "list",
+            "key": "answers",
+            "items": [
+                {
+                    "key": "ask",
+                    "label": "Ask each time",
+                    "line": null,
+                    "mark": "{state.mark_ask}",
+                    "detail": null,
+                    "onSelect": {
+                        "type": "keep_updates",
+                        "values": {
+                            "answer": "ask"
+                        }
+                    },
+                    "showsWith": null
+                },
+                {
+                    "key": "always",
+                    "label": "Always",
+                    "line": null,
+                    "mark": "{state.mark_always}",
+                    "detail": null,
+                    "onSelect": {
+                        "type": "keep_updates",
+                        "values": {
+                            "answer": "always"
+                        }
+                    },
+                    "showsWith": null
+                }
+            ],
+            "pageSize": 0,
+            "isChoosable": true,
+            "repeatFor": null,
+            "hasLinesBelow": false
+        },
+        {
+            "type": "keys",
+            "keys": [
+                {
+                    "key": "↑ ↓",
+                    "input": [
+                        "up",
+                        "down"
+                    ],
+                    "label": "move",
+                    "onSelect": {
+                        "type": "move",
+                        "values": []
+                    }
+                },
+                {
+                    "key": "Enter",
+                    "input": [
+                        "enter"
+                    ],
+                    "label": "choose",
+                    "onSelect": {
+                        "type": "choose",
+                        "values": []
+                    }
+                },
+                {
+                    "key": "Esc",
+                    "input": [
+                        "escape"
+                    ],
+                    "label": "back",
+                    "onSelect": {
+                        "type": "go_back",
+                        "values": []
+                    }
+                }
+            ]
+        }
+    ],
+    "refreshAddress": null,
+    "values": [],
+    "bindings": [
+        {
+            "key": "↑",
+            "input": [
+                "up"
+            ],
+            "label": "previous",
+            "onSelect": {
+                "type": "previous",
+                "values": []
+            }
+        },
+        {
+            "key": "↓",
+            "input": [
+                "down"
+            ],
+            "label": "next",
+            "onSelect": {
+                "type": "next",
+                "values": []
+            }
+        },
+        {
+            "key": "Tab",
+            "input": [
+                "tab"
+            ],
+            "label": "next",
+            "onSelect": {
+                "type": "next",
+                "values": []
+            }
+        },
+        {
+            "key": "←",
+            "input": [
+                "left"
+            ],
+            "label": "cursor left",
+            "onSelect": {
+                "type": "move_cursor_left",
+                "values": []
+            }
+        },
+        {
+            "key": "→",
+            "input": [
+                "right"
+            ],
+            "label": "cursor right",
+            "onSelect": {
+                "type": "move_cursor_right",
+                "values": []
+            }
+        },
+        {
+            "key": "←",
+            "input": [
+                "left"
+            ],
+            "label": "previous tab",
+            "onSelect": {
+                "type": "previous_tab",
+                "values": []
+            }
+        },
+        {
+            "key": "→",
+            "input": [
+                "right"
+            ],
+            "label": "next tab",
+            "onSelect": {
+                "type": "next_tab",
+                "values": []
+            }
+        },
+        {
+            "key": "Enter",
+            "input": [
+                "enter"
+            ],
+            "label": "choose",
+            "onSelect": {
+                "type": "choose",
+                "values": []
+            }
+        },
+        {
+            "key": "Space",
+            "input": [
+                "text: "
+            ],
+            "label": "select",
+            "onSelect": {
+                "type": "toggle_option",
+                "values": []
+            }
+        },
+        {
+            "key": "Backspace",
+            "input": [
+                "backspace"
+            ],
+            "label": "delete",
+            "onSelect": {
+                "type": "delete_character",
+                "values": []
+            }
+        },
+        {
+            "key": "Ctrl+U",
+            "input": [
+                "ctrl+u"
+            ],
+            "label": "clear",
+            "onSelect": {
+                "type": "clear_field",
+                "values": []
+            }
+        },
+        {
+            "key": "Ctrl+D",
+            "input": [
+                "ctrl+d"
+            ],
+            "label": "quit",
+            "onSelect": {
+                "type": "quit",
+                "values": []
+            }
+        },
+        {
+            "key": "F12",
+            "input": [
+                "f12"
+            ],
+            "label": "quit",
+            "onSelect": {
+                "type": "quit",
+                "values": []
+            }
+        },
+        {
+            "key": "↑ ↓",
+            "input": [
+                "up",
+                "down"
+            ],
+            "label": "move",
+            "onSelect": {
+                "type": "move",
+                "values": []
+            }
+        },
+        {
+            "key": "Enter",
+            "input": [
+                "enter"
+            ],
+            "label": "choose",
+            "onSelect": {
+                "type": "choose",
+                "values": []
+            }
+        },
+        {
+            "key": "Esc",
+            "input": [
+                "escape"
+            ],
+            "label": "back",
+            "onSelect": {
+                "type": "go_back",
+                "values": []
+            }
+        },
+        {
+            "key": "Esc",
+            "input": [
+                "escape"
+            ],
+            "label": "quit",
+            "onSelect": {
+                "type": "quit",
+                "values": []
+            }
+        }
+    ],
+    "waitingText": "Loading"
+}

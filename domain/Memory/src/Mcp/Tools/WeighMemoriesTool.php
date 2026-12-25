@@ -7,6 +7,7 @@ namespace Domain\Memory\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Command;
+use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
@@ -18,6 +19,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[SafeWithOutsiders]
 #[Name('memory_weigh')]
 #[UseWords('memory.mcp.tools.weigh_memories.done')]
 #[Description('memory.mcp.tools.weigh_memories.description')]

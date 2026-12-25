@@ -17,7 +17,7 @@ return [
     'account.state' => 'State',
     'account.title' => ':service',
     'account.title_with_login' => ':service · :login',
-    'account.unavailable' => 'Service unavailable · Account unused · Disconnect available',
+    'account.unavailable' => 'Service unavailable · You can still disconnect',
 
     // ----------[ Account List Item ]----------
 
@@ -87,11 +87,11 @@ return [
 
     // ----------[ Approve ]----------
 
-    'approve.action' => 'Approve reads',
+    'approve.action' => 'Allow reading',
     'approve.git_line' => 'Git access for projects stays as it is.',
     'approve.line' => 'Agents and pages may read these lists of :name as :login, from :host.',
     'approve.submit' => 'Approve',
-    'approve.title' => 'Approve reads',
+    'approve.title' => 'Allow reading',
     'approve.token_hint' => 'Paste a token of :login to show it is still you. It replaces the saved token.',
     'approve.token_label' => 'Token',
 
@@ -129,19 +129,19 @@ return [
     // ----------[ Frontend ]----------
 
     'frontend.calls.title' => 'Calls',
-    'frontend.change_review.ends_allow_all' => 'Turns off Allow all',
+    'frontend.change_review.ends_allow_all' => 'Turns off "Without asking"',
     'frontend.exports.card_body.request' => 'Request',
     'frontend.chat_panel.owner' => 'Owner',
     'frontend.chat_panel.you' => 'You',
     'frontend.chat_panel.read_only' => 'Read only',
-    'frontend.chat_panel.allow_all' => 'Allow all',
+    'frontend.chat_panel.allow_all' => 'Allow without asking',
     'frontend.chat_panel.use_here' => 'Use here',
     'frontend.chat_panel.github_work' => 'Issues, pull requests, releases',
     'frontend.chat_panel.off' => 'Off',
     'frontend.chat_panel.owner_only' => 'Owner only',
-    'frontend.chat_panel.built_in' => 'Built in',
+    'frontend.chat_panel.built_in' => 'Built-in',
     'frontend.chat_panel.reads' => 'Reads :count',
-    'frontend.chat_panel.at_once' => 'At once',
+    'frontend.chat_panel.at_once' => 'Without asking',
     'frontend.chat_panel.changes' => 'Changes :count',
     'frontend.chat_panel.ask_owner' => 'Ask owner',
     'frontend.chat_panel.allowed' => 'Allowed',
@@ -252,7 +252,7 @@ return [
     // ----------[ Grants ]----------
 
     'grants.asks.label' => 'Actions requiring approval',
-    'grants.reads.label' => 'Integration reads',
+    'grants.reads.label' => 'Read access',
 
     // ----------[ History ]----------
 
@@ -438,16 +438,16 @@ return [
     'project_account.choose' => 'Choose another',
     'project_account.gone_text' => 'Choose another connection for :repository',
     'project_account.gone_title' => 'GitHub connection removed',
-    'project_account.label' => 'GitHub connection',
+    'project_account.label' => 'GitHub account',
     'project_account.notice' => 'GitHub connection saved',
     'project_account.title' => 'GitHub connection for :repository',
 
     // ----------[ Proposal ]----------
 
-    'proposal.asks_owner' => 'asks the owner first',
-    'proposal.at_once' => 'at once',
-    'proposal.count_asking' => '{1} 1 asks you|[2,*] :count ask you',
-    'proposal.count_at_once' => ':count at once',
+    'proposal.asks_owner' => 'needs the owner\'s approval',
+    'proposal.at_once' => 'without asking',
+    'proposal.count_asking' => '{1} 1 needs approval|[2,*] :count need approval',
+    'proposal.count_at_once' => ':count without asking',
     'proposal.key_needed' => 'Key needed',
     'proposal.label' => 'Integration',
     'proposal.new_address' => 'New address',
@@ -489,8 +489,8 @@ return [
 
     // ----------[ Proposal Review ]----------
 
-    'proposal_review.asks_you' => 'Asks you',
-    'proposal_review.at_once' => 'At once',
+    'proposal_review.asks_you' => 'Needs approval',
+    'proposal_review.at_once' => 'Without asking',
 
     // ----------[ Proposal Status ]----------
 
@@ -528,7 +528,7 @@ return [
 
     // ----------[ Readiness ]----------
 
-    'readiness.approval_needed' => 'Reads wait for approval',
+    'readiness.approval_needed' => 'Read access needs approval',
     'readiness.changed' => 'Connect again',
     'readiness.connected' => 'Connected',
     'readiness.missing' => 'Not connected',
@@ -562,7 +562,7 @@ return [
     'repository_import_refused.branch_gone' => ':repository has no branch named :branch. Choose another branch.',
     'repository_import_refused.empty' => ':repository has no commit yet, so there is nothing to clone.',
     'repository_import_refused.listing_failed' => 'GitHub did not answer. Try again.',
-    'repository_import_refused.not_allowed' => 'Import :number cannot be changed to :status.',
+    'repository_import_refused.not_allowed' => 'This import can\'t be changed any more.',
     'repository_import_refused.token_expired' => 'GitHub no longer accepts the token. Replace it on the page of the connection.',
     'repository_import_refused.unreadable' => 'The account has no access to :repository.',
 
@@ -587,7 +587,7 @@ return [
 
     'review.address' => 'Requests go to',
     'review.all' => 'All',
-    'review.found' => '{0} No action holds these words|{1} 1 action|[2,*] :count actions',
+    'review.found' => '{0} No matching actions|{1} 1 action|[2,*] :count actions',
     'review.found_more' => ':count actions, the first :shown are shown',
     'review.name' => 'Name',
     'review.none' => 'None',
@@ -628,7 +628,7 @@ return [
     'settings.calls_kept.label' => 'Integration calls kept',
     'settings.calls_kept.unit' => 'calls',
     'settings.proposals_kept.description' => 'The newest proposals that were denied, expired or replaced. Older ones are deleted.',
-    'settings.proposals_kept.label' => 'Ended proposals kept',
+    'settings.proposals_kept.label' => 'Closed proposals kept',
     'settings.proposals_kept.unit' => 'proposals',
 
     // ----------[ Setups ]----------
@@ -670,16 +670,16 @@ return [
     'source.file' => 'Or a file',
     'source.mcp.card' => 'Use the tools of a server that has an MCP address.',
     'source.mcp.label' => 'Address',
-    'source.mcp.line' => 'The journal reads which tools the server has. It calls none of them yet.',
+    'source.mcp.line' => 'Loads the list of tools · Runs nothing',
     'source.mcp.placeholder' => 'https://example.com/mcp',
     'source.mcp.title' => 'MCP address',
     'source.openapi.card' => 'Use any service that describes its actions in an OpenAPI file.',
     'source.openapi.label' => 'Spec, or its https address',
-    'source.openapi.line' => 'The journal reads which actions the service has. It sends none of them yet.',
+    'source.openapi.line' => 'Loads the list of actions · Sends nothing',
     'source.openapi.placeholder' => 'https://example.com/openapi.json',
     'source.openapi.title' => 'OpenAPI spec',
-    'source.replace' => 'Read again',
-    'source.submit' => 'Read',
+    'source.replace' => 'Reload',
+    'source.submit' => 'Load',
 
     // ----------[ Spec Refused ]----------
 
@@ -687,8 +687,8 @@ return [
     'spec_refused.address' => 'The spec names no https address. Fill in the address of the service.',
     'spec_refused.size' => 'The spec is larger than 20 MB. Use a smaller one.',
     'spec_refused.unreachable' => 'Nothing could be read at this address. Check it, or paste the spec.',
-    'spec_refused.unreadable' => 'This is no JSON or YAML the journal can read.',
-    'spec_refused.version' => 'This is no OpenAPI 3 or Swagger 2 spec with actions.',
+    'spec_refused.unreadable' => 'Not valid JSON or YAML',
+    'spec_refused.version' => 'Not an OpenAPI 3 or Swagger 2 file with actions',
 
     // ----------[ Title ]----------
 
@@ -720,13 +720,13 @@ return [
 
     'project_page.coming.title' => 'Getting the files from GitHub',
     'project_page.coming.text' => ':repository · :branch · New chats wait for files',
-    'project_page.failed.title' => 'Fetch failed',
+    'project_page.failed.title' => 'Clone failed',
     'project_page.failed.no_reason' => 'No reason provided',
     'project_page.fetched' => 'Fetched :time',
     'project_page.fetched_moment' => 'Fetched from GitHub, branch :branch',
     'project_page.not_on_github' => 'Not on GitHub',
     'project_page.publishing' => 'Publishing to GitHub',
-    'project_page.state.coming' => 'Getting its files',
+    'project_page.state.coming' => 'Cloning…',
     'project_page.state.failed' => 'No files',
     'project_page.way.title' => 'On GitHub',
     'project_page.way.line' => 'Get a copy of a repository, as a new project',

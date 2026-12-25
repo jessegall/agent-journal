@@ -16,8 +16,8 @@ use App\Engine\Overview\Enums\ShorteningTurn;
 final readonly class OverviewReader
 {
     /**
-     * How long a whole overview may be. Every driver gives its agent an answer of this size in one piece: Codex leaves
-     * out what is over 10,000 tokens of 4 bytes, and Claude Code what is over 50,000 characters.
+     * How long a whole overview may be. Every driver gives its agent an answer of this size in one piece: 42,000 bytes
+     * came whole through Codex, and 49,000 through Claude Code, which keeps back what is over 50,000 characters.
      */
     public const int BYTES_LIMIT = 32_000;
 
@@ -45,6 +45,7 @@ final readonly class OverviewReader
         foreach (ShorteningTurn::cases() as $turn) {
             foreach ($texts as $position => $text) {
                 $excess = self::bytesOf([...self::written($texts), ...$otherTexts]) - self::BYTES_LIMIT;
+
                 $texts[$position] = $text->shortenedBy($turn, $excess);
             }
         }
@@ -63,7 +64,11 @@ final readonly class OverviewReader
     {
         $text = OverviewText::of($section, $actor);
 
-        return $text->isEmpty() ? [] : [$text];
+        if ($text->isEmpty()) {
+            return [];
+        }
+
+        return [$text];
     }
 
     /**

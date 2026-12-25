@@ -6,6 +6,7 @@ namespace App\Http\Attributes;
 
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Contracts\ReloadSignalReader;
+use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReadableRecord;
 use App\Http\Requests\RecordRequest;
@@ -47,9 +48,9 @@ final readonly class RecordReader implements InjectsPropertyValue
     ): mixed {
         $request = Container::getInstance()->make($this->request);
 
-        return DataResolver::liveReadOfLate(
+        return DataResolver::liveReadOfNamedEvents(
             static fn (): RecordReaderData => self::readerOf(self::recordOf($request)),
-            static fn (): array => self::reloadSignalsOf(self::recordOf($request)),
+            static fn (): array => self::eventsOf(self::recordOf($request)),
         );
     }
 
@@ -64,6 +65,20 @@ final readonly class RecordReader implements InjectsPropertyValue
         $record = $request->record();
 
         return $record;
+    }
+
+    /**
+     * The broadcasts that change the reader: a group placed in records of this type only as it happens in this record,
+     * so a change of another task never loads the page of this one again.
+     *
+     * @param  RootModel  $record
+     * @return list<string>
+     */
+    private static function eventsOf(RootModel $record): array
+    {
+        $place = RecordReference::of($record);
+
+        return array_map(DataResolver::broadcastNameAt(?, $place), self::reloadSignalsOf($record));
     }
 
     /**

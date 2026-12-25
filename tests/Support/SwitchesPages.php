@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
+use App\Http\Middleware\LimitActionResponse;
 use App\Http\Middleware\LoadChildPage;
 use Illuminate\Testing\TestResponse;
 use Inertia\Support\Header;
@@ -67,7 +68,86 @@ trait SwitchesPages
     }
 
     /**
-     * The page the browser shows after the answer: merged into the page shown when both have the same component, without
+     * The response to an action pressed on the page shown, which gets what it changed: the page the action goes back to,
+     * or the refusal of the action itself.
+     *
+     * @param  array<string, mixed>  $shown
+     * @param  string  $method
+     * @param  string  $address
+     * @param  array<string, mixed>  $values
+     * @param  array<string, string>  $headers  what the page sends with every request
+     * @return TestResponse<Response>
+     */
+    protected function press(
+        array $shown,
+        string $method,
+        string $address,
+        array $values = [],
+        array $headers = [],
+    ): TestResponse {
+        return $this->follow($shown, $method, $address, $values, [
+            ...$headers,
+            Header::PARTIAL_COMPONENT => $shown['component'],
+            Header::PARTIAL_ONLY => LimitActionResponse::CHANGES,
+            LimitActionResponse::ACTION_HEADER => 'pressed-action',
+            LoadChildPage::SHOWN_PAGE_HEADER => $shown['url'],
+        ]);
+    }
+
+    /**
+     * The response to an action pressed on the page shown that names the props it wants itself.
+     *
+     * @param  array<string, mixed>  $shown
+     * @param  string  $method
+     * @param  string  $address
+     * @param  array<string, mixed>  $values
+     * @param  list<string>  $names
+     * @return TestResponse<Response>
+     */
+    protected function pressFor(
+        array $shown,
+        string $method,
+        string $address,
+        array $values,
+        array $names,
+    ): TestResponse {
+        return $this->follow($shown, $method, $address, $values, [
+            Header::PARTIAL_COMPONENT => $shown['component'],
+            Header::PARTIAL_ONLY => implode(',', $names),
+            LimitActionResponse::ACTION_HEADER => 'pressed-action',
+        ]);
+    }
+
+    /**
+     * The response to what the browser sends to the address with the headers, which it sends again with the redirect.
+     *
+     * @param  array<string, mixed>  $shown
+     * @param  string  $method
+     * @param  string  $address
+     * @param  array<string, mixed>  $values
+     * @param  array<string, string>  $sent
+     * @return TestResponse<Response>
+     */
+    private function follow(array $shown, string $method, string $address, array $values, array $sent): TestResponse
+    {
+        $headers = [
+            Header::INERTIA => 'true',
+            Header::VERSION => $shown['version'],
+            'Referer' => url($shown['url']),
+            ...$sent,
+        ];
+
+        $response = $this->{$method}($address, $values, $headers);
+
+        if (! $response->isRedirect()) {
+            return $response;
+        }
+
+        return $this->get((string) $response->headers->get('Location'), $headers);
+    }
+
+    /**
+     * The page the browser shows after the response: merged into the page shown when both have the same component, without
      * what the answer drops.
      *
      * @param  array<string, mixed>  $shown

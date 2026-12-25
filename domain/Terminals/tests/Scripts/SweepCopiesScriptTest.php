@@ -1,0 +1,170 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Tests\Scripts;
+
+use Domain\Terminals\Data\CopyRemovalData;
+use Domain\Terminals\Data\CopyStateData;
+use Domain\Terminals\Tests\Concerns\SweepsCopies;
+use Illuminate\Support\Facades\File;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+
+/**
+ * The round of a user's machine through the copies of subagents, with real folders of git.
+ */
+#[ScriptTest('resources/terminal/lib/sweep-copies.sh')]
+final class SweepCopiesScriptTest extends EngineTestCase
+{
+    use SweepsCopies;
+
+    public function test_the_journal_reads_what_a_copy_holds_that_is_in_no_other_place(): void
+    {
+        $this->copyOf('ada-1');
+        $busy = $this->copyOf('bob-2');
+
+        File::put("{$busy}/two words.txt", 'work');
+        File::put("{$busy}/vendor/ignored", '');
+        $this->commit($busy, 'First step');
+        $this->commit($busy, 'Second step');
+
+        $this->look(['copiesToRead' => ['journal/bob-2', 'journal/../project']]);
+
+        $this->assertSame(
+            [
+                'copies=journal/ada-1,journal/bob-2',
+                implode(' ', [
+                    'copy=journal/bob-2',
+                    'head='.$this->git($busy, 'rev-parse', 'HEAD'),
+                    'fileCount=1',
+                    'commitCount=2',
+                    'files[]=two words.txt',
+                    'commits[]='.$this->git($busy, 'log', '-1', '--format=%h %s'),
+                    'commits[]='.$this->git($busy, 'log', '-1', '--format=%h %s', 'HEAD~1'),
+                ]),
+            ],
+            $this->requests(),
+        );
+
+        $note = $this->git($busy, 'rev-parse', '--absolute-git-dir').'/journal-size';
+
+        $this->assertGreaterThan(0, (int) File::get($note));
+    }
+
+    public function test_a_commit_counts_as_merged_when_its_change_is_on_the_branch_it_came_from(): void
+    {
+        $project = "{$this->folder}/project";
+        $contained = $this->copyOf('ada-1');
+        $taken = $this->copyOf('bob-2');
+
+        $this->commit($contained, 'Contained');
+        $this->commit($taken, 'Taken over');
+        $this->commit($project, 'Meanwhile');
+
+        // Both ways a parent takes work over: a merge, and the same change under another id.
+        $this->git($project, 'merge', '--quiet', '--no-edit', 'journal/ada-1');
+        $this->git($project, 'cherry-pick', 'journal/bob-2');
+        $this->git($taken, 'merge', '--quiet', '--no-edit', 'journal/ada-1');
+
+        $this->look(['copiesToRead' => ['journal/ada-1', 'journal/bob-2']]);
+
+        $this->assertStringContainsString('commitCount=0', $this->requests()[1]);
+        $this->assertStringContainsString('commitCount=0', $this->requests()[2]);
+    }
+
+    public function test_a_copy_goes_with_its_branch_when_it_stands_as_the_journal_read_it(): void
+    {
+        $copy = $this->copyOf('ada-1');
+        $head = $this->git($copy, 'rev-parse', 'HEAD');
+
+        File::put("{$copy}/lingering.txt", "a line\n");
+
+        $this->look(['copyRemovals' => [$this->removalOf('journal/ada-1', $head, ['lingering.txt'])]]);
+
+        $this->assertDirectoryDoesNotExist(dirname($copy));
+        $this->assertSame('main', $this->git("{$this->folder}/project", 'branch', '--format=%(refname:short)'));
+
+        $changes = $this->changesFile('ada-1', $head);
+        $this->assertSame("removedCopy=journal/ada-1 changes={$changes}", $this->requests()[1]);
+
+        $this->git("{$this->folder}/project", 'apply', $changes);
+        $this->assertSame("a line\n", File::get("{$this->folder}/project/lingering.txt"));
+    }
+
+    public function test_a_copy_with_anything_new_stays_and_the_journal_reads_it_again(): void
+    {
+        $loose = $this->copyOf('ada-1');
+        $moved = $this->copyOf('bob-2');
+        $unmerged = $this->copyOf('eve-3');
+
+        $head = $this->git($loose, 'rev-parse', 'HEAD');
+
+        File::put("{$loose}/lingering.txt", '');
+        File::put("{$loose}/new.txt", '');
+        $this->commit($moved, 'After the look');
+        $this->commit($unmerged, 'Merged nowhere');
+
+        $this->look(['copyRemovals' => [
+            $this->removalOf('journal/ada-1', $head, ['lingering.txt']),
+            $this->removalOf('journal/bob-2', $head),
+            $this->removalOf('journal/eve-3', $this->git($unmerged, 'rev-parse', 'HEAD')),
+        ]]);
+
+        $this->assertFileExists("{$loose}/new.txt");
+        $this->assertDirectoryExists($moved);
+        $this->assertDirectoryExists($unmerged);
+
+        foreach (['ada-1', 'bob-2', 'eve-3'] as $index => $agent) {
+            $this->assertStringStartsWith("kept=1 copy=journal/{$agent} ", $this->requests()[$index + 1]);
+        }
+    }
+
+    public function test_a_forced_removal_takes_all_and_keeps_the_loose_files_as_a_patch_for_a_week(): void
+    {
+        $copy = $this->copyOf('ada-1');
+
+        $this->commit($copy, 'Merged nowhere');
+        File::put("{$copy}/work.txt", 'work');
+
+        $head = $this->git($copy, 'rev-parse', 'HEAD');
+
+        $this->look(['copyRemovals' => [CopyRemovalData::byForce('journal/ada-1')]]);
+
+        $changes = $this->changesFile('ada-1', $head);
+
+        $this->assertDirectoryDoesNotExist($copy);
+        $this->assertStringContainsString("on commit {$head}", File::get($changes));
+
+        touch($changes, now()->subDays(6)->getTimestamp());
+        $this->look([]);
+        $this->assertFileExists($changes);
+
+        touch($changes, now()->subDays(9)->getTimestamp());
+        $this->look([]);
+        $this->assertFileDoesNotExist($changes);
+    }
+
+    /**
+     * What the journal answers to have the copy removed as it was read.
+     *
+     * @param  string  $branch
+     * @param  string  $head
+     * @param  list<string>  $lostFiles
+     * @return CopyRemovalData
+     */
+    private function removalOf(string $branch, string $head, array $lostFiles = []): CopyRemovalData
+    {
+        $state = new CopyStateData($head, $lostFiles, count($lostFiles), [], 0);
+
+        return CopyRemovalData::asRead($branch, $state, $lostFiles);
+    }
+
+    /**
+     * The file with the loose files of a copy that was removed.
+     */
+    private function changesFile(string $agent, string $head): string
+    {
+        return "{$this->folder}/.local/share/journal/kept-changes/journal-{$agent}-".substr($head, 0, 12).'.patch';
+    }
+}

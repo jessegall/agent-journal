@@ -106,6 +106,7 @@ use Domain\Projects\Jobs\ReadFolderAccess;
 use Domain\Projects\Jobs\RemakeableVolumeCleanup;
 use Domain\Projects\Jobs\ResumeStorageWork;
 use Domain\Projects\Jobs\StopIdleProjectDocker;
+use Domain\Projects\Jobs\WorktreeMeasurement;
 use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
 use Domain\Projects\Listeners\DeleteStorageLockOfIdleActor;
 use Domain\Projects\Listeners\EndNativeCheckout;
@@ -144,6 +145,7 @@ use Domain\Projects\Support\ProjectCheckRunner;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Support\RunningStorageWork;
+use Domain\Projects\Support\WorktreeCopySource;
 use Override;
 
 /**
@@ -272,6 +274,8 @@ use Override;
         InspectInstallationStorage::class,
         StopIdleProjectDocker::class,
         AbandonedWorktreeCleanup::class,
+        WorktreeMeasurement::class,
+        WorktreeCopySource::class,
         EndedTransferCleanup::class,
     ],
 )]

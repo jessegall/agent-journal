@@ -6,13 +6,14 @@ import Menu from "@components/menu/Menu.vue";
 import MenuGroup from "@components/menu/MenuGroup.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
-import type { ListFiltersData } from "@/generated/types/core";
+import OwnerFilterItems from "@components/list/OwnerFilterItems.vue";
+import type { ListFiltersData, PageLinkData } from "@/generated/types/core";
 import { readPropsAt } from "@shared/partialReloads";
 
 /**
  * A list's filters behind one button, with how many records each holds. The first choice is no filter; while another is
  * on, the button holds its name and a cross that takes it off. What else a list is narrowed by stands below, each under
- * its title.
+ * its title, and the chats in a menu of their own.
  */
 
 // ----------[ Setup ]----------
@@ -25,7 +26,7 @@ const props = defineProps<{
 // ----------[ Computed ]----------
 
 const chosen = computed(() =>
-    [props.filters.choices, ...props.filters.groups.map((group) => group.choices)]
+    everyChoice()
         .flatMap((choices) => choices.slice(1))
         .filter((filter) => filter.isCurrent)
         .map((filter) => filter.label)
@@ -39,6 +40,12 @@ const triggerLook = computed(() =>
 );
 
 // ----------[ Methods ]----------
+
+function everyChoice(): Pick<PageLinkData, "label" | "isCurrent">[][] {
+    const { choices, groups, owners } = props.filters;
+
+    return [choices, ...groups.map((group) => group.choices), owners?.choices ?? []];
+}
 
 function choose(href: string): void {
     readPropsAt(href, {}, { preserveScroll: true, only: props.only });
@@ -73,6 +80,10 @@ function choose(href: string): void {
                         </MenuItem>
                     </template>
                 </MenuGroup>
+            </template>
+            <template v-if="filters.owners">
+                <template v-if="filters.choices.length > 0 || filters.groups.length > 0"><MenuSeparator /></template>
+                <OwnerFilterItems :filter="filters.owners" @choose="choose" />
             </template>
         </Menu>
         <template v-if="chosen">

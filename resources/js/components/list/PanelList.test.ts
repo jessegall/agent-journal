@@ -35,6 +35,8 @@ function itemIn(group: ListItemGroupData | null, key: string): PanelItemData {
         isUnread: false,
         lineType: null,
         section: null,
+        ownerGroup: null,
+        sharedWith: null,
         contextMenu: null,
         actions: [],
         group,
@@ -162,7 +164,7 @@ it("draws every list in the size the user chose, with the parts chosen for that 
     await nextTick();
 
     expect(view.text()).not.toContain("Two minutes ago");
-    expect(panelViewOptions().map((option) => option.label)).toEqual(["Size, in every list", "Line under the title"]);
+    expect(panelViewOptions().map((option) => option.label)).toEqual(["Size · All lists", "Subtitle"]);
 
     panelViewOptions()[1].choose("on");
     await nextTick();
@@ -199,7 +201,7 @@ it("offers the priority and the complexity only where an item has them, and hide
     const view = mount(panelHosted(PanelList), { props: { items: [item], olderCounts: {} }, attachTo: document.body });
     await nextTick();
 
-    expect(panelViewOptions().map((option) => option.label)).toEqual(["Size, in every list", "Priority", "Complexity"]);
+    expect(panelViewOptions().map((option) => option.label)).toEqual(["Size · All lists", "Priority", "Complexity"]);
     expect(view.findAll("[data-setting-menu]")).toHaveLength(2);
 
     panelViewOptions()[1].choose("off");

@@ -44,7 +44,7 @@ final readonly class ShowAgentChange
         foreach ($this->userChat->of($this->actors->actorOf($taken->actorId)) as $chatId) {
             $messageAt = $taken->firstMessageId
                 ->filter(static fn (): bool => $chatId === $taken->inboxId)
-                ->flatMap(fn (string $messageId): Option => $this->writtenAt($chatId, $messageId));
+                ->flatMap($this->writtenAt($chatId, ?));
 
             foreach ($change as $shown) {
                 $this->current->actingAs(

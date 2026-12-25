@@ -90,20 +90,52 @@ final readonly class LoadChildPage
         $destination = $this->destinationOf($request);
 
         foreach ($this->addresses->pageAt($from) as $shown) {
-            return new Some($this->childPageBetween($from, $shown, $destination));
+            $kept = $this->keptNamesOf($request, $shown, $destination);
+
+            return new Some($this->childPageBetween($from, $shown, $destination, $kept));
         }
 
         return new None();
     }
 
     /**
-     * What the browser keeps and drops of the page shown, as another one opens.
+     * The names of the values the browser keeps of the page shown: none after an action of which the changes are not
+     * known, as it may have changed all of them.
+     *
+     * @param  Request  $request
+     * @param  PageAddress  $shown
+     * @param  PageAddress  $destination
+     * @return list<string>
      */
-    private function childPageBetween(string $from, PageAddress $shown, PageAddress $destination): ChildPageData
+    private function keptNamesOf(Request $request, PageAddress $shown, PageAddress $destination): array
     {
+        $isOfAction = $request->hasHeader(LimitActionResponse::ACTION_HEADER);
+
+        if ($isOfAction && LimitActionResponse::changesLeavingIn($request)->isEmpty()) {
+            return [];
+        }
+
+        return $this->pages->keptNamesBetween($shown, $destination);
+    }
+
+    /**
+     * What the browser keeps and drops of the page shown, as another one opens.
+     *
+     * @param  string  $from
+     * @param  PageAddress  $shown
+     * @param  PageAddress  $destination
+     * @param  list<string>  $kept
+     * @return ChildPageData
+     */
+    private function childPageBetween(
+        string $from,
+        PageAddress $shown,
+        PageAddress $destination,
+        array $kept,
+    ): ChildPageData {
         return ChildPageData::from([
             'from' => $from,
-            'kept' => $this->pages->keptNamesBetween($shown, $destination),
+            'kept' => $kept,
             'dropped' => $this->pages->droppedNamesBetween($shown, $destination),
         ]);
     }

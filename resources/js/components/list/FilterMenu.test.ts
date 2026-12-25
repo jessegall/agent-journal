@@ -1,13 +1,23 @@
 // @vitest-environment happy-dom
 import { router } from "@inertiajs/vue3";
 import { mount } from "@vue/test-utils";
-import { expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
 import FilterMenu from "./FilterMenu.vue";
 
 const ALL = { label: "All", href: "?", isCurrent: true };
 
-function menu(groups: unknown[]) {
+beforeEach(() => vi.stubGlobal("matchMedia", () => ({ matches: false })));
+
+afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    document.body.innerHTML = "";
+});
+
+function menu(groups: unknown[], owners: unknown = null) {
     return mount(FilterMenu, {
+        attachTo: document.body,
         props: {
             filters: {
                 choices: [
@@ -15,6 +25,7 @@ function menu(groups: unknown[]) {
                     { label: "Open", href: "?filter=open", isCurrent: true },
                 ],
                 groups,
+                owners,
                 clearHref: "/tasks?",
                 filterLabel: "Filter",
                 removeLabel: "Remove filter",
@@ -64,4 +75,43 @@ it("names every filter that is on, and takes all of them off at once", async () 
     await view.get("[data-remove-filter]").trigger("click");
 
     expect(visit.mock.calls[0]?.[0]).toBe("/tasks?");
+});
+
+it("finds a chat by its own name or that of its agent, and names the chosen one", async () => {
+    const visit = vi.spyOn(router, "get").mockImplementation(() => undefined as never);
+    const chat = { icon: "speech", mark: null, isCurrent: false };
+
+    const view = menu([], {
+        title: "Chat",
+        searchLabel: "Find a chat",
+        allLabel: "All",
+        choices: [
+            { ...chat, label: "All chats", detail: null, icon: null, count: 3, href: "?" },
+            { ...chat, label: "Spring stock", detail: "Wren", count: 2, href: "?chat=1", isCurrent: true },
+            { ...chat, label: "Delivery days", detail: "Bolt", count: 1, href: "?chat=2" },
+        ],
+    });
+
+    expect(view.get("[data-chosen-filter]").text()).toBe("Open · Spring stock");
+
+    await view.get("button").trigger("click");
+    (document.querySelector("[data-menu-submenu]") as HTMLElement).click();
+    await nextTick();
+    await nextTick();
+
+    const field = document.querySelector("[data-menu-search] input") as HTMLInputElement;
+
+    field.value = "bolt";
+    field.dispatchEvent(new Event("input"));
+    await nextTick();
+
+    const choices = [...document.querySelectorAll<HTMLElement>("[data-owner-choice]")];
+
+    expect(choices.map((choice) => choice.textContent?.replaceAll(/\s+/g, " ").trim())).toEqual([
+        "Delivery days Bolt1",
+    ]);
+
+    choices[0]?.click();
+
+    expect(visit.mock.calls.at(-1)?.[0]).toBe("?chat=2");
 });

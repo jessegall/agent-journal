@@ -20,7 +20,7 @@ const access: TunnelAccessData = {
     hasServer: true,
     server: "tunler.example",
     hasKey: true,
-    keyHint: "Secret of your account",
+    keyHint: "Account key",
     isRefused: false,
     picker: null,
 };
@@ -58,7 +58,9 @@ describe("the address of the journal", () => {
     });
 
     it("warns for a service that gives another address at each start", () => {
-        expect(show({ isTemporary: true }).get("[data-address-state]").text()).toBe("Open · New address at each start");
+        expect(show({ isTemporary: true }).get("[data-address-state]").text()).toBe(
+            "Open · New address after every restart",
+        );
     });
 
     it("shows the own address without a tunnel and nothing to fill in", () => {

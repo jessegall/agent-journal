@@ -16,6 +16,11 @@ use Domain\Automation\Enums\CheckStatus;
 final class CheckResultData extends JournalData
 {
     /**
+     * How many of the last characters a command printed are kept.
+     */
+    public const int OUTPUT_LIMIT = 4_000;
+
+    /**
      * @param  CheckStatus  $status
      * @param  string  $output
      * @param  string  $reason
@@ -58,6 +63,7 @@ final class CheckResultData extends JournalData
             126, 127 => CheckStatus::CouldNotRun,
             default => CheckStatus::Failing,
         };
+
         $reason = match ($code) {
             126 => __('automation.check.reason.not_executable'),
             127 => __('automation.check.reason.command_missing'),
@@ -82,6 +88,6 @@ final class CheckResultData extends JournalData
     {
         $clean = str_replace("\0", '', mb_scrub($output, 'UTF-8'));
 
-        return mb_substr($clean, -4000, null, 'UTF-8');
+        return mb_substr($clean, -self::OUTPUT_LIMIT, null, 'UTF-8');
     }
 }

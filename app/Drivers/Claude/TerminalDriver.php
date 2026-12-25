@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
+use App\Drivers\Concerns\CleansUpCopy;
 use App\Drivers\TerminalProcessLauncher;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Contracts;
@@ -26,6 +27,8 @@ use Override;
  */
 final readonly class TerminalDriver implements Contracts\LaunchableDriver, Contracts\TerminalDriver
 {
+    use CleansUpCopy;
+
     public function __construct(private DriverLauncher $launcher, private HookLog $hookLog) {}
 
     #[Override]

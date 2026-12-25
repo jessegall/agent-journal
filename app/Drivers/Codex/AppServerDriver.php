@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
+use App\Drivers\Concerns\CleansUpContainer;
 use App\Drivers\FolderScanWatcher;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Contracts\DriverLauncher;
@@ -27,6 +28,8 @@ use Override;
  */
 final readonly class AppServerDriver implements LaunchableDriver
 {
+    use CleansUpContainer;
+
     private const array ARGUMENTS = ['app-server', '--stdio'];
 
     public function __construct(private DriverLauncher $launcher) {}

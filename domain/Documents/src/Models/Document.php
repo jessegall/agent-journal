@@ -449,14 +449,7 @@ final class Document extends RootModel implements
     #[Scope]
     protected function withoutBody(Builder $query): void
     {
-        $query->select([
-            'id',
-            'number',
-            'title',
-            'abstract',
-            'status',
-            'drafter_id',
-        ]);
+        $query->select(['id', 'number', 'title', 'abstract', 'status', 'actor_id', 'drafter_id']);
     }
 
     /**

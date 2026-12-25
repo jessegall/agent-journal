@@ -81,7 +81,7 @@ final readonly class SnapshotFileReader
 
         $printed = Option::fromValue($run->snapshot_folder)
             ->flatMap($this->printed(?, $environment))
-            ->map(static fn (string $output): array => explode("\n", $output))
+            ->map(explode("\n", ?))
             ->getOrElse([]);
 
         $texts = [];

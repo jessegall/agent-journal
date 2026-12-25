@@ -4,6 +4,7 @@ import QuietField from "@components/form/QuietField.vue";
 import QuietSelect from "@components/form/QuietSelect.vue";
 import SettingLine from "@components/form/SettingLine.vue";
 import Toggle from "@components/form/Toggle.vue";
+import ReaderPill from "@components/reader/ReaderPill.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { EditorDetailData, EditorTextData } from "@generated/types/core";
 
@@ -70,6 +71,9 @@ function choicesOf(detail: EditorDetailData): { value: string; label: string }[]
                             @update:model-value="save(detail, $event ? '1' : '0')"
                         />
                     </SettingLine>
+                </template>
+                <template #pill>
+                    <template v-if="detail.pill"><ReaderPill :pill="detail.pill" is-line /></template>
                 </template>
                 <template #default>
                     <SettingLine :label="detail.label">

@@ -54,7 +54,7 @@ const note = computed(() => {
         <span class="flex items-center gap-1.5 text-body text-text-2">
             <DashboardSign :tone="block.tone" />
             <span class="truncate">{{ block.label }}</span>
-            <template v-if="block.open !== null"><Icon name="chevron" :size="12" /></template>
+            <template v-if="block.open"><Icon name="chevron" :size="12" /></template>
         </span>
         <span class="truncate text-[22px] leading-7 font-semibold text-text tabular-nums">{{ shown }}</span>
         <template v-if="note !== null">

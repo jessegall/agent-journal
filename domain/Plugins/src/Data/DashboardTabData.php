@@ -16,6 +16,6 @@ final class DashboardTabData extends JournalData
     public function __construct(
         public readonly string $label,
         public readonly string $href,
-        public readonly bool $isOpen = false,
+        public readonly bool $isOpen,
     ) {}
 }

@@ -7,6 +7,7 @@ namespace Domain\Terminals\Http\Requests;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\LeftCommand;
 use App\Http\Requests\HookRequest;
+use Domain\Terminals\Data\CopyStateData;
 use Domain\Terminals\Dto\ComposeProject;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Str;
@@ -23,6 +24,26 @@ final class TerminalCommandsRequest extends HookRequest
      * The branch the journal gives the copy of an agent.
      */
     private const string COPY_BRANCH = '/^journal\/[a-z0-9-]{1,90}$/';
+
+    /**
+     * The folder of a copy a user started a chat in, named by the time, with that of its project.
+     */
+    private const string DATED_COPY = '/^\d{8}-\d{6}\/[^\/\x00-\x1f]{1,120}$/u';
+
+    /**
+     * The id of a commit.
+     */
+    private const string COMMIT = '/^[0-9a-f]{40,64}$/';
+
+    /**
+     * The most names of files or subjects of commits that are kept of one copy.
+     */
+    private const int NAME_LIMIT = 20;
+
+    /**
+     * The most characters kept of such a name.
+     */
+    private const int NAME_LENGTH_LIMIT = 200;
 
     /**
      * The commands of which something runs on the machine.
@@ -55,6 +76,16 @@ final class TerminalCommandsRequest extends HookRequest
     }
 
     /**
+     * The runs with a folder of their chat on the machine.
+     *
+     * @return list<string>
+     */
+    public function chatRunIds(): array
+    {
+        return $this->idsUnder('chats');
+    }
+
+    /**
      * The branches of the agents with a copy of a project on the machine.
      *
      * @return list<string>
@@ -64,6 +95,83 @@ final class TerminalCommandsRequest extends HookRequest
         $branches = array_filter($this->wordsUnder('copies'), self::isCopyBranch(...));
 
         return array_values($branches);
+    }
+
+    /**
+     * The branch of the copy the machine looked at; none when it did not.
+     *
+     * @return Option<string>
+     */
+    public function readBranch(): Option
+    {
+        return $this->copyBranchUnder('copy');
+    }
+
+    /**
+     * What the copy the machine looked at holds; none when it does not say on which commit it stands.
+     *
+     * @return Option<CopyStateData>
+     */
+    public function copyState(): Option
+    {
+        return Option::fromValue($this->string('head')->value())
+            ->filter(static fn (string $head): bool => preg_match(self::COMMIT, $head) === 1)
+            ->map(fn (string $head): CopyStateData => new CopyStateData(
+                head: $head,
+                files: $this->namesUnder('files'),
+                fileCount: $this->integer('fileCount'),
+                commits: $this->namesUnder('commits'),
+                commitCount: $this->integer('commitCount'),
+            ));
+    }
+
+    /**
+     * How many bytes the copy the machine looked at takes; none when it does not say it.
+     *
+     * @return Option<int>
+     */
+    public function copyBytes(): Option
+    {
+        return Option::fromValue($this->integer('bytes'))->filter(static fn (int $bytes): bool => $bytes > 0);
+    }
+
+    /**
+     * Whether the machine was to remove the copy, and kept it for what it holds now.
+     */
+    public function hasKeptCopy(): bool
+    {
+        return $this->boolean('kept');
+    }
+
+    /**
+     * The branch of the copy the machine removed; none when it removed none.
+     *
+     * @return Option<string>
+     */
+    public function removedBranch(): Option
+    {
+        return $this->copyBranchUnder('removedCopy');
+    }
+
+    /**
+     * The copy a user started a chat in that the machine removed, by its folder; none when it removed none.
+     *
+     * @return Option<string>
+     */
+    public function removedFolder(): Option
+    {
+        return Option::fromValue($this->string('removedFolder')->value())
+            ->filter(static fn (string $folder): bool => preg_match(self::DATED_COPY, $folder) === 1);
+    }
+
+    /**
+     * The file on the machine with the loose files of the copy it removed; none when there were none.
+     *
+     * @return Option<string>
+     */
+    public function keptChangesFile(): Option
+    {
+        return Option::fromValue(Str::limit($this->string('changes')->value(), self::NAME_LENGTH_LIMIT * 2, ''));
     }
 
     /**
@@ -155,6 +263,33 @@ final class TerminalCommandsRequest extends HookRequest
             $this->wordsUnder($name),
             static fn (string $word): bool => preg_match(self::CONTAINER_NAME, $word) === 1,
         ));
+    }
+
+    /**
+     * The branch of a copy under the name; none for anything else.
+     *
+     * @param  string  $name
+     * @return Option<string>
+     */
+    private function copyBranchUnder(string $name): Option
+    {
+        return Option::fromValue($this->string($name)->value())->filter(self::isCopyBranch(...));
+    }
+
+    /**
+     * The first names of the list under the name, each cut to a length that can be shown.
+     *
+     * @param  string  $name
+     * @return list<string>
+     */
+    private function namesUnder(string $name): array
+    {
+        $names = array_filter($this->array($name), is_string(...));
+
+        return array_map(
+            static fn (string $text): string => Str::limit($text, self::NAME_LENGTH_LIMIT),
+            array_slice(array_values($names), 0, self::NAME_LIMIT),
+        );
     }
 
     /**

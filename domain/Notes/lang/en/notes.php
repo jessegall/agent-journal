@@ -52,6 +52,10 @@ return [
     'mark.read' => 'Read a note',
     'mark.read_group' => 'Read :count notes',
 
+    // ----------[ Landing ]----------
+
+    'landing.count' => '{1} :count note|[2,*] :count notes',
+
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.description' => 'Keeps a fact with a project, such as the address of its server, where the user and every agent of that project find it. Look with notes_index first: change the note that says it already. Never put a key or a password in it.',
@@ -86,7 +90,7 @@ return [
 
     // ----------[ Project Records ]----------
 
-    'project_records.question' => '{1} Where its note goes|[2,*] Where its :count notes go',
+    'project_records.question' => '{1} Move its note to|[2,*] Move its :count notes to',
 
     // ----------[ Reader ]----------
 

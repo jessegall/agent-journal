@@ -60,7 +60,10 @@ final class AskForAutomationTest extends EngineTestCase
 
         $this->withExceptionHandling()
             ->from('/automations/new')
-            ->post(route('automation_wishes.store'), ['place' => self::chat($empty->id), ...$wish])
+            ->post(route('automation_wishes.store'), [
+                'place' => self::chat($empty->id),
+                ...$wish,
+            ])
             ->assertSessionHasErrors('form');
 
         $other = $this->newActor();
@@ -70,7 +73,10 @@ final class AskForAutomationTest extends EngineTestCase
         $this->current()->actAs($other);
 
         $this->withExceptionHandling()
-            ->post(route('automation_wishes.store'), ['place' => self::chat($home), ...$wish])
+            ->post(route('automation_wishes.store'), [
+                'place' => self::chat($home),
+                ...$wish,
+            ])
             ->assertForbidden();
 
         $this->assertSame(0, AutomationDraft::query()->count());

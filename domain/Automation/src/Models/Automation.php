@@ -590,27 +590,6 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Reserves a check request, unless one is already running. A lost worker's reservation can expire.
-     *
-     * @param  bool  $manual
-     * @return Option<string>
-     */
-    public function startCheck(bool $manual): Option
-    {
-        if (! $this->canStartCheck($manual)) {
-            return new None();
-        }
-
-        $id = (string) Str::ulid();
-
-        $this->check_attempt = $id;
-
-        $this->reserveCheck();
-
-        return new Some($id);
-    }
-
-    /**
      * Counts the reservation from now, as the job of the attempt begins; the time it stood in the line is no time of the
      * check. Nothing changes for an attempt that was replaced.
      *
@@ -658,6 +637,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             ]);
         } elseif ($isCurrent) {
             $output = $this->check_state->map(static fn (CheckStateData $state): string => $state->result->output);
+
             $waitingResult = CheckResultData::from([
                 'status' => CheckStatus::Waiting,
                 'output' => $output->getOrElse(''),
@@ -882,6 +862,27 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * Reserves a check request, unless one is already running. A lost worker's reservation can expire.
+     *
+     * @param  bool  $manual
+     * @return Option<string>
+     */
+    public function startCheck(bool $manual): Option
+    {
+        if (! $this->canStartCheck($manual)) {
+            return new None();
+        }
+
+        $id = (string) Str::ulid();
+
+        $this->check_attempt = $id;
+
+        $this->reserveCheck();
+
+        return new Some($id);
+    }
 
     /**
      * {@inheritDoc}
@@ -1625,6 +1626,18 @@ final class Automation extends RootModel implements ApiRecordProvider
         $query->where('status', AutomationStatus::Done)->where('limit', Limit::Once)->whereNotNull('last_run_at');
     }
 
+    /**
+     * Includes used Once rules so their skip history can count later matches.
+     *
+     * @param  Builder<self>  $query
+     * @return void
+     */
+    private static function keepEventListeners(Builder $query): void
+    {
+        $query->where(static fn (Builder $waiting) => $waiting->where('status', AutomationStatus::On)
+            ->orWhere(self::keepUsedOnce(...)));
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -1766,18 +1779,6 @@ final class Automation extends RootModel implements ApiRecordProvider
         self::keepEventListeners($query);
 
         $query->where('event_key', $key)->where(self::keepListenersTo(?, $place));
-    }
-
-    /**
-     * Includes used Once rules so their skip history can count later matches.
-     *
-     * @param  Builder<self>  $query
-     * @return void
-     */
-    private static function keepEventListeners(Builder $query): void
-    {
-        $query->where(static fn (Builder $waiting) => $waiting->where('status', AutomationStatus::On)
-            ->orWhere(self::keepUsedOnce(...)));
     }
 
     /**

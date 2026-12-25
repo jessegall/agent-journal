@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\ReloadSignalReader;
+use App\Engine\Records\Events\RecordShareEvent;
 use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\DiffersPerPage;
@@ -21,6 +22,7 @@ use App\Http\Data\ListFilterGroupData;
 use App\Http\Data\ListFiltersData;
 use App\Http\Data\ListFrameData;
 use App\Http\Data\ListLandingData;
+use App\Http\Data\ListOwnerFilterData;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListPagePagerData;
 use App\Http\Data\ListResultsData;
@@ -34,6 +36,8 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Data\PhoneTabsData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Data\WayData;
+use App\Http\Dto\ChosenOwnerGroup;
+use App\Http\Dto\OwnerFilter;
 use App\Http\Filters\Contracts\ListFilter;
 use App\Http\Filters\ListFilterGroup;
 use App\Http\Layouts\Exceptions\ListItemMissing;
@@ -50,8 +54,11 @@ use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ListedStatus;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Contracts\Screen;
+use App\Http\Support\GroupedListReader;
 use App\Http\Support\ListPageAddress;
-use App\Http\Support\StatusSections;
+use App\Http\Support\OwnerFilterReader;
+use App\Http\Support\OwnerLandingReader;
+use App\Http\Support\StatusSectionReader;
 use BackedEnum;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -102,6 +109,15 @@ abstract class ListPageLayout extends PageObject implements Screen
     #[Hidden, FromContainer(ReloadSignalReader::class)]
     public ReloadSignalReader $reloadSignals;
 
+    #[Hidden, FromContainer(GroupedListReader::class)]
+    public GroupedListReader $groupedLists;
+
+    #[Hidden, FromContainer(OwnerFilterReader::class)]
+    public OwnerFilterReader $ownerFilters;
+
+    #[Hidden, FromContainer(OwnerLandingReader::class)]
+    public OwnerLandingReader $ownerLandings;
+
     /**
      * The records the page gave when it was first read; none before.
      *
@@ -115,6 +131,13 @@ abstract class ListPageLayout extends PageObject implements Screen
      * @var list<ListFilterGroup>
      */
     private array $fetchedFilterGroups;
+
+    /**
+     * The chats the list can be narrowed to, as first read; none before.
+     *
+     * @var Option<OwnerFilter>
+     */
+    private Option $fetchedOwnerFilter;
 
     /**
      * The links of each group by its name, as first counted; none before.
@@ -254,13 +277,17 @@ abstract class ListPageLayout extends PageObject implements Screen
     abstract protected function query(): ListSource;
 
     /**
-     * The event groups that change the list's items: those its records name, unless the page lists them its own way.
+     * The event groups that change the list's items: those its records name, and for records that belong to somebody the
+     * one of their shares, unless the page lists them its own way.
      *
      * @return list<class-string>
      */
     protected function resultReloadSignals(): array
     {
-        return $this->listQuery()->reloadSignals($this->reloadSignals);
+        $query = $this->listQuery();
+        $sharing = $query->ownerColumn()->isDefined() ? [RecordShareEvent::class] : [];
+
+        return [...$query->reloadSignals($this->reloadSignals), ...$sharing];
     }
 
     /**
@@ -314,31 +341,30 @@ abstract class ListPageLayout extends PageObject implements Screen
         }
 
         return $this->statusSections()->map(
-            static fn (StatusSections $sections): BackedEnum => $sections->sectionOf($record),
+            static fn (StatusSectionReader $sections): BackedEnum => $sections->sectionOf($record),
         );
     }
 
     /**
      * The sections by the status of the records; none for a page that names no status.
      *
-     * @return Option<StatusSections>
+     * @return Option<StatusSectionReader>
      */
     private function statusSections(): Option
     {
-        return $this->statusType()->map(static fn (string $type): StatusSections => new StatusSections($type));
+        return $this->statusType()
+            ->map(static fn (string $type): StatusSectionReader => new StatusSectionReader($type));
     }
 
     /**
      * The sections with how many records the chosen filters leave in each.
      *
-     * @param  StatusSections  $sections
+     * @param  StatusSectionReader  $sections
      * @return list<ListSectionData>
      */
-    private function countedSectionsOf(StatusSections $sections): array
+    private function countedSectionsOf(StatusSectionReader $sections): array
     {
-        $totals = $this->listQuery()->countByValue(StatusSections::COLUMN, $this->filter(...));
-
-        return $sections->sectionsOf($totals);
+        return $sections->sectionsOf($this->listQuery()->tallies([StatusSectionReader::COLUMN], $this->filter(...)));
     }
 
     /**
@@ -388,7 +414,8 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     protected function landing(): Option
     {
-        $line = $this->landingLine()->getOrCall(Optional::create(...));
+        $chosenLine = $this->chosenOwners()->map($this->chosenLine(...));
+        $line = $chosenLine->orElse($this->landingLine())->getOrCall(Optional::create(...));
 
         $landing = ListLandingData::from([
             'line' => $line,
@@ -397,6 +424,16 @@ abstract class ListPageLayout extends PageObject implements Screen
         ]);
 
         return new Some($landing);
+    }
+
+    /**
+     * How many records stand in the chosen chat, and how many are shared with its agent.
+     */
+    private function chosenLine(ChosenOwnerGroup $chosen): string
+    {
+        $column = $this->listQuery()->ownerColumn()->get();
+
+        return $this->ownerLandings->lineOfChosen($chosen, $this->listQuery(), $column, $this->filter(...));
     }
 
     /**
@@ -433,24 +470,42 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * A line under the landing page's title, such as how many records wait in each state; none unless the page names it.
+     * A line under the landing page's title, such as how many records wait in each state: how many records stand in how
+     * many chats unless the page names its own, and none for records that belong to nobody.
      *
      * @return Option<string>
      */
     protected function landingLine(): Option
     {
-        return None::create();
+        return $this->ownerFilter()
+            ->filter(static fn (OwnerFilter $filter): bool => $filter->choices !== [])
+            ->map(fn (OwnerFilter $filter): string => implode(' · ', [
+                $this->countWords($filter->total()),
+                trans_choice('core.list.owner_landing.chats', $filter->chatCount()),
+            ]));
+    }
+
+    /**
+     * How many records there are, in words such as 3 documents; a page of records that belong to somebody writes its own.
+     */
+    protected function countWords(int $count): string
+    {
+        return "{$count} {$this->lowerTitle()}";
     }
 
     /**
      * The sections of the landing page under its ways: what needs you, what runs now and what changed; a section without
-     * lines is left out, and there are none unless the page names them.
+     * lines is left out. Of records that belong to somebody it shows those changed last, unless the page names its own.
      *
      * @return list<ReaderSectionData>
      */
     protected function landingSections(): array
     {
-        return [];
+        return $this->listQuery()->ownerColumn()
+            ->map(fn (string $column): array => [
+                $this->ownerLandings->lastChanged($this->listQuery(), $column, $this->filter(...), $this->itemsOf(...)),
+            ])
+            ->getOrElse([]);
     }
 
     /**
@@ -645,28 +700,74 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * Gives one page of the list's items with its pager.
+     * Gives the list's items: all in groups by whose they are when they belong to somebody, and otherwise one page.
      */
     private function readResults(): ListResultsData
     {
-        $paginator = $this->listQuery()->paginate(self::PAGE_SIZE, $this->arrange(...))->withQueryString();
+        return $this->listQuery()->ownerColumn()
+            ->map($this->readGroups(...))
+            ->getOrCall($this->readPage(...));
+    }
+
+    /**
+     * Gives the list's items in groups by whose they are.
+     *
+     * @param  literal-string  $ownerColumn
+     * @return ListResultsData
+     */
+    private function readGroups(string $ownerColumn): ListResultsData
+    {
+        $list = $this->groupedLists->read(
+            $this->listQuery(),
+            $ownerColumn,
+            $this->filter(...),
+            $this->statusSections(),
+            $this->chosenOwners(),
+        );
+
+        $items = $list->itemsInGroups($this->itemsOf($list->records()));
+
+        return ListResultsData::from([
+            'items' => $this->besideList($items),
+            'pager' => ListPagePagerData::ofOnePage(),
+            'total' => $list->total,
+            'isBlank' => $this->isBlank($list->total),
+            'sections' => array_values(array_filter($list->sections, self::holdsItems(...))),
+            'groups' => $list->groups,
+            'found' => Option::fromValue($this->searchWords())->map($list->foundWords(...)),
+        ]);
+    }
+
+    /**
+     * The items, each opening its record beside the list as it is now.
+     *
+     * @param  list<ListPageItemData>  $items
+     * @return list<ListPageItemData>
+     */
+    private function besideList(array $items): array
+    {
         $listState = $this->listState();
+
+        return array_map(static fn (ListPageItemData $item): ListPageItemData => $item->besideList($listState), $items);
+    }
+
+    /**
+     * Gives one page of the list's items with its pager.
+     */
+    private function readPage(): ListResultsData
+    {
+        $paginator = $this->listQuery()->paginate(self::PAGE_SIZE, $this->arrange(...))->withQueryString();
         $records = array_values($paginator->items());
         $listed = array_map($this->inItsSection(...), $this->itemsOf($records), $records);
 
         $onTop = $paginator->onFirstPage() ? $this->itemsOnTop() : [];
-
-        $items = array_map(
-            static fn (ListPageItemData $item): ListPageItemData => $item->besideList($listState),
-            [...$onTop, ...$listed],
-        );
 
         $pager = ListPagePagerData::fromPaginator($paginator);
         $total = $paginator->total();
         $sections = array_values(array_filter($this->sections($total), self::holdsItems(...)));
 
         return ListResultsData::from([
-            'items' => $items,
+            'items' => $this->besideList([...$onTop, ...$listed]),
             'pager' => $pager,
             'total' => $total,
             'isBlank' => $onTop === [] && $this->isBlank($total),
@@ -687,7 +788,9 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function isNarrowed(): bool
     {
-        return Option::fromValue($this->searchWords())->isDefined() || $this->hasChosenFilter();
+        return Option::fromValue($this->searchWords())->isDefined()
+            || $this->hasChosenFilter()
+            || $this->chosenOwners()->isDefined();
     }
 
     /**
@@ -768,6 +871,39 @@ abstract class ListPageLayout extends PageObject implements Screen
         foreach ($this->readFilterGroups() as $group) {
             ($group->narrow)($query, $group->chosenIn($this->address));
         }
+
+        foreach ($this->chosenOwners() as $chosen) {
+            $chosen->filter($query, $this->listQuery()->ownerColumn()->get());
+        }
+    }
+
+    /**
+     * The chats and the other groups the list can be narrowed to, read once; none for records that belong to nobody.
+     *
+     * @return Option<OwnerFilter>
+     */
+    private function ownerFilter(): Option
+    {
+        return $this->fetchedOwnerFilter ??= $this->listQuery()->ownerColumn()->map(
+            fn (string $column): OwnerFilter => $this->ownerFilters->read(
+                $this->listQuery(),
+                $column,
+                $this->scoped(...),
+                $this->address->groupValue(ListPageAddress::CHAT),
+            ),
+        );
+    }
+
+    /**
+     * The chat, or the other group, the address narrows the list to; none for the records of all of them.
+     *
+     * @return Option<ChosenOwnerGroup>
+     */
+    private function chosenOwners(): Option
+    {
+        return Option::fromValue($this->address->groupValue(ListPageAddress::CHAT))
+            ->flatMap(fn (): Option => $this->ownerFilter())
+            ->flatMap(static fn (OwnerFilter $filter): Option => $filter->chosen);
     }
 
     /**
@@ -945,14 +1081,28 @@ abstract class ListPageLayout extends PageObject implements Screen
             }
         }
 
+        $unfiltered = [ListPageAddress::PAGE, ListPageAddress::CHAT, ...$this->filterGroupNames()];
+        $clearHref = $this->address->linkWith(array_fill_keys($unfiltered, null));
+        $noneHere = $this->noneHereNotice(array_values($choices));
+        $owners = $this->ownerFilter()->map($this->ownerFilterData(...));
+
         return ListFiltersData::ofChoices(
             $listHref,
             $choices[ListPageAddress::FILTER] ?? [],
             $this->listSearch(),
-            $this->noneHereNotice(array_values($choices)),
-            $this->address->linkWith(array_fill_keys([ListPageAddress::PAGE, ...$this->filterGroupNames()], null)),
+            $noneHere,
+            $clearHref,
             $groups,
+            $owners,
         );
+    }
+
+    /**
+     * The filter by whose the records are, as the page shows it.
+     */
+    private function ownerFilterData(OwnerFilter $filter): ListOwnerFilterData
+    {
+        return ListOwnerFilterData::of($filter, $this->address);
     }
 
     /**
@@ -1052,8 +1202,9 @@ abstract class ListPageLayout extends PageObject implements Screen
     {
         $filters = array_merge(...array_map(array_slice(?, 1), $groups));
         $chosen = array_filter($filters, static fn (PageLinkData $choice): bool => $choice->isCurrent);
+        $chat = $this->chosenOwners()->map(static fn (ChosenOwnerGroup $owners): string => $owners->group->label);
 
-        return Option::fromValue(implode(' · ', array_column($chosen, 'label')))->map(
+        return Option::fromValue(implode(' · ', [...array_column($chosen, 'label'), ...$chat]))->map(
             fn (string $filter): PageNoticeData => PageNoticeData::of(
                 $this->emptyNotice()->icon,
                 __('core.list.filter_menu.none_here', ['lower_title' => $this->lowerTitle()]),

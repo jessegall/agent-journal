@@ -2,7 +2,7 @@
 # Stands before docker for the commands the journal runs: what a command starts in a container gets the id of the
 # command as its mark, and a record says how to reach that container. Docker sends a program in a container no signal
 # when its client ends, so the journal finds and ends it by that mark. A new container is labelled with the chat of its
-# agent, so one that goes on by itself is stopped once that agent is over.
+# agent, so one that goes on by itself is stopped once that agent is over, and a new network with the folder it is for.
 #   docker [arguments...]   (JOURNAL_SEGMENT holds the id, JOURNAL_COMMANDS_FOLDER the folder of the records)
 set -u
 
@@ -61,6 +61,12 @@ main() {
                 [ -z "$memory" ] || set -- "$@" --memory "$memory" --memory-swap "$memory"
                 [ ! -d "${JOURNAL_COMMANDS_FOLDER:-}" ] ||
                     set -- "$@" --label "$CHAT_LABEL=${JOURNAL_COMMANDS_FOLDER%/commands}" --label "$FOLDER_LABEL=$PWD"
+                place=other
+                continue
+                ;;
+            docker:network) place=network ;;
+            network:create)
+                set -- "$@" "$word" --label "$FOLDER_LABEL=$PWD"
                 place=other
                 continue
                 ;;

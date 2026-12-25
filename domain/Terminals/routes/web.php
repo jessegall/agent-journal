@@ -12,6 +12,7 @@ use Domain\Terminals\Http\Controllers\EndTerminalChatController;
 use Domain\Terminals\Http\Controllers\ReconnectTerminalChatController;
 use Domain\Terminals\Http\Controllers\RequestTerminalChatContinuationController;
 use Domain\Terminals\Http\Controllers\ShowClientCommitController;
+use Domain\Terminals\Http\Controllers\ShowClientFilesController;
 use Domain\Terminals\Http\Controllers\ShowConnectionMenuController;
 use Domain\Terminals\Http\Controllers\ShowContextWindowController;
 use Domain\Terminals\Http\Controllers\ShowProfileMenuController;
@@ -73,6 +74,10 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->group(function
     Route::get('/terminal/client', ShowClientCommitController::class)
         ->middleware([LinkedFolderThrottleMiddleware::class.':screens,120', 'cache.headers:no_store'])
         ->name('terminals.client');
+
+    Route::get('/terminal/client/files', ShowClientFilesController::class)
+        ->middleware([LinkedFolderThrottleMiddleware::class.':actions,60', 'cache.headers:no_store'])
+        ->name('terminals.client.files');
 
     Route::get('/terminal/menus/v1/connection', ShowConnectionMenuController::class)
         ->middleware(StartMenuTab::MIDDLEWARE)
@@ -140,6 +145,11 @@ Route::withoutMiddleware([
     Route::post('/terminal/sessions/sign', SignTerminalChatController::class)
         ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_CONTAINER)
         ->name('terminals.sign');
+
+    // The same files for a terminal that runs, which has the token of its run and not always a linked folder.
+    Route::get('/hooks/journal/client-files', ShowClientFilesController::class)
+        ->middleware('cache.headers:no_store')
+        ->name('terminals.run.client-files');
 
     Route::get('/terminal/menus/v1/settings', ShowSettingsMenuController::class)
         ->middleware([UndrawableScreenMiddleware::class, 'cache.headers:no_store'])

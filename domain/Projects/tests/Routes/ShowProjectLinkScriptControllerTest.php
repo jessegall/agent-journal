@@ -415,6 +415,25 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         $this->assertSame("notice\n", $plain->output(), $plain->errorOutput());
     }
 
+    public function test_a_link_removes_its_downloads_before_the_journal_takes_its_place(): void
+    {
+        $home = sys_get_temp_dir().'/link-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$home}/downloads/release");
+
+        $script = $this->scriptFor('http://journal.test/link', 'http://journal.test');
+        $functions = implode("\n", array_slice(explode("\n", rtrim($script)), 0, -1));
+
+        File::put("{$home}/functions.sh", $functions);
+
+        // Without a terminal the journal itself cannot start here, which comes after the removal.
+        $steps = '. "$1/functions.sh"; has_terminal() { :; }; private=$1/downloads; open_journal';
+
+        Process::env(['TMPDIR' => $home])->run(['sh', '-c', $steps, 'link', $home]);
+
+        $this->assertDirectoryDoesNotExist("{$home}/downloads");
+    }
+
     /**
      * A home whose machine already has the journal's client, so linking downloads nothing.
      */

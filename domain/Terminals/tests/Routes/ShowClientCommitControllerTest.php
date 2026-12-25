@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use Domain\Terminals\Files\TerminalBundle;
 use Domain\Terminals\Http\Controllers\ShowClientCommitController;
+use Domain\Terminals\Support\TerminalUpdateOffer;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -24,7 +27,18 @@ final class ShowClientCommitControllerTest extends EngineTestCase
 
         $this->withToken($key)->getJson(route('terminals.client'))
             ->assertOk()
-            ->assertJsonPath('commit', self::COMMIT);
+            ->assertJsonPath('commit', self::COMMIT)
+            ->assertJsonPath('digest', $this->app->make(TerminalBundle::class)->digest());
+    }
+
+    public function test_the_digest_is_left_out_while_terminals_may_not_update_by_themselves(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $this->writeStatus();
+        $this->dispatch(new UpdateSettingCommand(TerminalUpdateOffer::SETTING, false));
+
+        $this->withToken($key)->getJson(route('terminals.client'))->assertOk()->assertJsonPath('digest', null);
     }
 
     public function test_a_key_no_folder_holds_is_refused(): void

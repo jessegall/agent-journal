@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { router } from "@inertiajs/vue3";
+import PageActionButton from "@components/button/PageActionButton.vue";
 import CopyableText from "@components/display/CopyableText.vue";
 import NoticeBar from "@components/feedback/NoticeBar.vue";
 import SlidingBar from "@components/layout/SlidingBar.vue";
@@ -96,6 +97,9 @@ function openSwitcherFromKeyboard(): void {
                         <NoticeBar :text="layout.offlineNotice ?? ''">
                             <template v-if="layout.offlineCommand">
                                 <CopyableText :text="layout.offlineCommand" />
+                            </template>
+                            <template v-if="layout.offlineAction">
+                                <PageActionButton :action="layout.offlineAction" />
                             </template>
                         </NoticeBar>
                     </SlidingBar>

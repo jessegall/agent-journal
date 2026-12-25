@@ -183,8 +183,16 @@ final readonly class InboxTurnRunner
 
         foreach ($reply as $reply) {
             $origin = new Some($reply->origin);
+            $isAfterAnswer = $this->isAfterAnswerOfAgent($inboxId, $newestId, $actor);
+            $isUnasked = $isAfterAnswer || $newestId->isEmpty();
 
-            if ($this->isAfterAnswerOfAgent($inboxId, $newestId, $actor)) {
+            if ($isUnasked && $reply->hasNothingNew()) {
+                $this->texts->withdraw($reply->origin);
+
+                return;
+            }
+
+            if ($isAfterAnswer) {
                 foreach ($this->ownerInboxes->inboxAwaiting($actor) as $awaitingId) {
                     $answered = $newestId->filter(static fn (): bool => $awaitingId === $inboxId);
 

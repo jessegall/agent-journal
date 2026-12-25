@@ -138,6 +138,16 @@ final class DockerServiceTest extends EngineTestCase
         Http::assertNotSent(static fn (Request $request): bool => $request->method() === 'DELETE');
     }
 
+    public function test_a_removed_container_takes_its_volumes_without_a_name(): void
+    {
+        Http::fake(['docker/containers/*' => Http::response(status: 204)]);
+
+        $this->docker()->removeContainer('c1');
+
+        Http::assertSent(static fn (Request $request): bool => $request->method() === 'DELETE'
+            && str_contains($request->url(), 'v=true'));
+    }
+
     public function test_a_wait_gives_the_exit_code_docker_reported(): void
     {
         Http::fake(['docker/containers/*/wait' => Http::response($this->recording('wait-exited.json'))]);

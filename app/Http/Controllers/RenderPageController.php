@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\Dialogs\OpenDialogReader;
+use App\Http\Live\ChangedValueReader;
+use App\Http\Live\PageChange;
+use App\Http\Middleware\LimitActionResponse;
 use App\Http\Middleware\LoadChildPage;
 use App\Http\Pages\Contracts\RedirectingPage;
 use App\Http\Pages\PageObject;
@@ -14,6 +17,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Response;
 use Inertia\ResponseFactory;
+use Inertia\Support\Header;
 
 /**
  * Renders the page object a route names: the one way a page is drawn.
@@ -31,6 +35,7 @@ final readonly class RenderPageController
         private ResponseFactory $inertia,
         private EndpointRequestReader $requests,
         private Container $app,
+        private ChangedValueReader $changedValues,
     ) {}
 
     /**
@@ -55,7 +60,62 @@ final readonly class RenderPageController
             }
         }
 
-        return $this->inertia->render($page->component(), $this->propsOf($page, $request, $dialogs));
+        $props = $this->propsOf($page, $request, $dialogs);
+
+        foreach (LimitActionResponse::changesIn($request) as $change) {
+            return $this->renderChanged($request, $page->component(), $this->valuesOf($props), $change);
+        }
+
+        return $this->inertia->render($page->component(), $props);
+    }
+
+    /**
+     * The props by their names, as Inertia takes them from the page.
+     *
+     * @param  PageObject|array<string, mixed>  $props
+     * @return array<string, mixed>
+     */
+    private function valuesOf(PageObject|array $props): array
+    {
+        if (is_array($props)) {
+            return $props;
+        }
+
+        return $props->toArray();
+    }
+
+    /**
+     * The page with only the values the action changed, as for a reload that names them.
+     *
+     * @param  Request  $request
+     * @param  string  $component
+     * @param  array<string, mixed>  $props
+     * @param  PageChange  $change
+     * @return Response
+     */
+    private function renderChanged(Request $request, string $component, array $props, PageChange $change): Response
+    {
+        $names = $this->changedValues->changedNamesOf($component, $props, $change);
+
+        $request->headers->set(Header::PARTIAL_ONLY, implode(',', $names));
+
+        return $this->inertia->render($component, $props);
+    }
+
+    /**
+     * The names of the values an action changed that goes to the page; none for a visit.
+     *
+     * @param  PageObject  $page
+     * @param  Request  $request
+     * @return list<string>
+     */
+    private function changedNamesOn(PageObject $page, Request $request): array
+    {
+        foreach (LimitActionResponse::changesLeavingIn($request) as $change) {
+            return $this->changedValues->changedNamesOf($page->component(), $page->toArray(), $change);
+        }
+
+        return [];
     }
 
     /**
@@ -72,9 +132,11 @@ final readonly class RenderPageController
         $sent = $page;
 
         foreach (LoadChildPage::childPageIn($request) as $childPage) {
-            $sent = $page->except(...$childPage->kept);
+            $unchanged = $childPage->keepingNoneOf($this->changedNamesOn($page, $request));
 
-            $added[self::CHILD_PAGE] = $childPage;
+            $sent = $page->except(...$unchanged->kept);
+
+            $added[self::CHILD_PAGE] = $unchanged;
         }
 
         foreach ($dialogs->read() as $dialog) {

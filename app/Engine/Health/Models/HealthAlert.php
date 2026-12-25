@@ -189,16 +189,6 @@ final class HealthAlert extends RootModel
         self::query()->endedBefore(CarbonImmutable::now()->subDays(self::DAYS_KEPT))->delete();
     }
 
-    /**
-     * Stays quiet until the time the previous alert of the measure was kept quiet, when that is still to come.
-     */
-    private function keepQuietAs(self $previous): void
-    {
-        if ($previous->isIgnored()) {
-            $this->ignored_until = $previous->ignored_until->get();
-        }
-    }
-
     // ----------[ Predicates ]----------
 
     /**
@@ -220,6 +210,18 @@ final class HealthAlert extends RootModel
     public function asResource(): HealthAlertResource
     {
         return HealthAlertResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Stays quiet until the time the previous alert of the measure was kept quiet, when that is still to come.
+     */
+    private function keepQuietAs(self $previous): void
+    {
+        if ($previous->isIgnored()) {
+            $this->ignored_until = $previous->ignored_until->get();
+        }
     }
 
     // ----------[ Scopes ]----------

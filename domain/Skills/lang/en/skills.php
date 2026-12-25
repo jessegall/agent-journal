@@ -40,7 +40,7 @@ return [
 
     // ----------[ Mark ]----------
 
-    'mark.inspect' => 'Inspect',
+    'mark.inspect' => 'Open',
     'mark.read' => 'Skill loaded',
     'mark.read_group' => ':count skills loaded',
 
@@ -74,11 +74,11 @@ return [
 
     // ----------[ Shipped ]----------
 
-    'shipped' => 'Shipped · can\'t be edited',
+    'shipped' => 'Built-in · Read only',
 
     // ----------[ Refused ]----------
 
-    'refused.shipped' => ':name comes with the journal and cannot be changed or deleted.',
+    'refused.shipped' => ':name is built-in and can\'t be changed or deleted.',
     'refused.folder_taken' => ':name would use the folder :folder, which :other uses already. Give it another name.',
 
     // ----------[ Requirement ]----------
@@ -106,7 +106,7 @@ return [
     // ----------[ Editor ]----------
 
     'editor.folder' => 'Folder',
-    'editor.required' => 'Every agent must read it',
+    'editor.required' => 'Required for every agent',
     'editor.when_to_read' => 'When to read it',
     'editor.when_to_read_placeholder' => 'When to read',
 ];

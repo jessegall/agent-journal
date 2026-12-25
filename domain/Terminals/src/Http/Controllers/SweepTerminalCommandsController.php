@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Controllers;
 
 use App\Engine\Shell\EndedCommandReader;
+use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Http\Requests\TerminalCommandsRequest;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\ContainerNotices;
 use Domain\Terminals\Support\EndedSubagentReader;
+use Domain\Terminals\Support\FinishedChatReader;
 use Domain\Terminals\Support\IdleAgentReader;
+use Domain\Terminals\Support\MachineCopyRound;
 use Domain\Terminals\Support\SweptCommandLog;
 use Illuminate\Http\JsonResponse;
 
@@ -25,6 +28,8 @@ final readonly class SweepTerminalCommandsController
         private IdleAgentReader $idleAgents,
         private SweptCommandLog $log,
         private ContainerNotices $notices,
+        private MachineCopyRound $copies,
+        private FinishedChatReader $chats,
     ) {}
 
     /**
@@ -49,6 +54,11 @@ final readonly class SweepTerminalCommandsController
 
         $this->notices->notifyUnused($request->composeProjects());
 
+        $actorId = ActAsDriverRun::runOf($request)->actor_id;
+
+        $this->recordCopies($request, $actorId);
+
+        $copies = $this->copies->chatsOf($actorId, $request->copyBranches());
         $endedRunIds = $this->subagents->endedAmong($request->runIds());
 
         [$subagents, $agents] = $this->idleAgents
@@ -56,6 +66,7 @@ final readonly class SweepTerminalCommandsController
             ->partition(static fn (TerminalChat $chat): bool => $chat->parent_actor_id->isDefined());
 
         return new JsonResponse([
+            // A client of before the removals takes the branches from this list, and never removes one with work in it.
             'ended' => [
                 ...$this->commands->endedAmong($runningIds),
                 ...$endedRunIds,
@@ -63,6 +74,33 @@ final readonly class SweepTerminalCommandsController
             ],
             'idle' => $subagents->keys(),
             'idleTests' => $agents->keys(),
+            'copyRemovals' => $this->copies->removalsAmong($copies),
+            'copiesToRead' => $this->copies->pendingBranches($copies),
+            'doneChats' => $this->chats->doneAmong($request->chatRunIds(), $request->copyBranches()),
         ]);
+    }
+
+    /**
+     * Writes down what the machine found in a copy, or that it removed one.
+     */
+    private function recordCopies(TerminalCommandsRequest $request, string $actorId): void
+    {
+        foreach ($request->readBranch() as $branch) {
+            foreach ($request->copyState() as $state) {
+                $this->copies->recordState($actorId, $branch, $state, $request->hasKeptCopy());
+            }
+
+            foreach ($request->copyBytes() as $bytes) {
+                $this->copies->recordSize($actorId, $branch, $bytes);
+            }
+        }
+
+        foreach ($request->removedBranch() as $branch) {
+            $this->copies->recordRemoval($actorId, $branch, $request->keptChangesFile());
+        }
+
+        foreach ($request->removedFolder() as $folder) {
+            $this->log->recordRemovedFolder($folder);
+        }
     }
 }

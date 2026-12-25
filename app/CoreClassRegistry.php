@@ -46,6 +46,7 @@ use App\Engine\Health\Gauges\TerminalHookGauge;
 use App\Engine\Health\Gauges\TerminalRequestGauge;
 use App\Engine\Health\HealthMeter;
 use App\Engine\Health\Models\HealthAlert;
+use App\Engine\Help\HelpSearchSource;
 use App\Engine\Instructions\InstructionFileSource;
 use App\Engine\Instructions\Placeholders\ContainerPlaceholder;
 use App\Engine\Instructions\Placeholders\JournalToolsPlaceholder;
@@ -63,7 +64,10 @@ use App\Engine\Publishing\Commands\UpdateAgentPublication\UpdateAgentPublication
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\Records\Commands\EndRecordShare\EndRecordShareCommand;
+use App\Engine\Records\Commands\HandOverRecord\HandOverRecordCommand;
+use App\Engine\Records\Commands\HandOverRecordsOf\HandOverRecordsOfCommand;
 use App\Engine\Records\Commands\ShareRecord\ShareRecordCommand;
+use App\Engine\Records\Commands\ShareRecordWithOnly\ShareRecordWithOnlyCommand;
 use App\Engine\Records\Commands\TransferRecord\TransferRecordCommand;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Models\RequestLogEntry;
@@ -121,11 +125,19 @@ use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
 use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
 use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
 use App\Http\Menus\CodeBlockMenu;
+use App\Http\Menus\HelpMenuExtension;
+use App\Http\Menus\ListGroupMenu;
 use App\Http\Menus\PageMenu;
 use App\Http\Menus\PanelMenu;
 use App\Http\Menus\RecordMenu;
+use App\Http\Menus\RecordShareMenuExtension;
 use App\Http\Menus\SetupMenu;
 use App\Http\Menus\TextMenu;
+use App\Http\Pages\Help\HelpGuidePage;
+use App\Http\Pages\Help\HelpHomePage;
+use App\Http\Pages\Help\HelpSubjectPage;
+use App\Http\Pages\Help\HelpToolPage;
+use App\Http\Pages\Help\HelpToolsPage;
 use App\Http\Pages\Login\AppCodeChallengePage;
 use App\Http\Pages\Login\BackupCodeChallengePage;
 use App\Http\Pages\Login\LoginPage;
@@ -155,6 +167,8 @@ use App\Http\Pages\Setups\FirstAccount\ScanSetupPage;
 use App\Http\Pages\Setups\FirstAccount\WelcomeSetupPage;
 use App\Http\Pages\Setups\Join\JoinPage;
 use App\Http\Pages\Users\UsersPage;
+use App\Http\Support\RecordOwnerReaderExtension;
+use App\Http\Support\RecordSharePageGuard;
 use App\Http\TerminalMenus\Files\TerminalTextsFile;
 use App\Http\TerminalMenus\Offline\DockerAccessMenu;
 use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
@@ -189,6 +203,7 @@ use App\Mcp\Tools\DeleteLinkTool;
 use App\Mcp\Tools\EndRecordShareTool;
 use App\Mcp\Tools\IndexSystemLogTool;
 use App\Mcp\Tools\LearnShellClassificationTool;
+use App\Mcp\Tools\ReadHelpTool;
 use App\Mcp\Tools\ReadProcessTool;
 use App\Mcp\Tools\ReadToolDescriptionTool;
 use App\Mcp\Tools\ResetSettingTool;
@@ -220,7 +235,10 @@ use Laravel\Mcp\Server\Tool;
         ContainerPlaceholder::class,
         JournalToolsPlaceholder::class,
         TextFilesMount::class,
+        HelpSearchSource::class,
         ...self::PRUNABLE,
+        RecordSharePageGuard::class,
+        RecordOwnerReaderExtension::class,
         HealthMeter::class,
         ...self::HEALTH_GAUGES,
         TemporaryFolderCleaner::class,
@@ -279,6 +297,9 @@ final class CoreClassRegistry
         ShareRecordCommand::class,
         EndRecordShareCommand::class,
         TransferRecordCommand::class,
+        ShareRecordWithOnlyCommand::class,
+        HandOverRecordCommand::class,
+        HandOverRecordsOfCommand::class,
         RecordAgentSessionCommand::class,
         RecordDriverImageCommand::class,
         ReuseRunTokenCommand::class,
@@ -369,6 +390,7 @@ final class CoreClassRegistry
         EndRecordShareTool::class,
         TransferRecordTool::class,
         SearchTool::class,
+        ReadHelpTool::class,
         IndexSystemLogTool::class,
         UpdateSettingTool::class,
         ResetSettingTool::class,
@@ -404,6 +426,11 @@ final class CoreClassRegistry
         HealthMeasurePage::class,
         ServiceLogPage::class,
         DomainSettingsPage::class,
+        HelpHomePage::class,
+        HelpSubjectPage::class,
+        HelpGuidePage::class,
+        HelpToolsPage::class,
+        HelpToolPage::class,
         WelcomeSetupPage::class,
         CodeSetupPage::class,
         NameSetupPage::class,
@@ -425,8 +452,11 @@ final class CoreClassRegistry
         SetupMenu::class,
         PageMenu::class,
         PanelMenu::class,
+        ListGroupMenu::class,
+        RecordShareMenuExtension::class,
         CodeBlockMenu::class,
         TextMenu::class,
+        HelpMenuExtension::class,
     ];
 
     /**

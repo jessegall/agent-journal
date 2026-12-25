@@ -7,6 +7,8 @@ namespace App\Engine\Instructions\Contracts;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions;
 use App\Engine\Instructions\Dto\Instruction;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Bind;
 
 /**
@@ -24,6 +26,16 @@ interface InstructionComposer
      * @return list<Instruction>
      */
     public function readingOrderFor(Actor $actor): array;
+
+    /**
+     * A text that is no instruction, such as a help page, with the placeholders filled for its reader. A line with one that
+     * nobody fills, or that has no value for the reader, goes.
+     *
+     * @param  string  $text
+     * @param  Option<Actor>  $reader
+     * @return string
+     */
+    public function filled(string $text, Option $reader = new None()): string;
 
     /**
      * Refuses a text that holds a placeholder nobody fills, naming those that exist.

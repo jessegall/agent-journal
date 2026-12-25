@@ -39,7 +39,7 @@ const linkTo = useDashboardLink();
                         <span class="truncate text-text" :title="item.title">{{ item.title }}</span>
                         <span class="truncate text-small text-text-3">{{ item.note }}</span>
                         <span class="flex text-text-3">
-                            <template v-if="item.open !== null"><Icon name="chevron" :size="14" /></template>
+                            <template v-if="item.open"><Icon name="chevron" :size="14" /></template>
                         </span>
                     </component>
                 </li>

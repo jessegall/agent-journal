@@ -8,6 +8,7 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Terminals\Http\Controllers\RequestTerminalChatContinuationController;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\RestartCodes;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\Tests;
@@ -144,6 +145,37 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $continueAddress = route('terminals.chats.continue', $chat->id);
 
         $this->withToken($secondKey)->postJson($continueAddress, ['machine' => 'laptop'])->assertNotFound();
+    }
+
+    public function test_a_terminal_that_starts_again_with_its_code_is_allowed_at_once_and_the_code_works_once(): void
+    {
+        $key = $this->folderWithClosedChat();
+        $chat = self::closedChat();
+        $address = route('terminals.chats.continue', $chat->id);
+        $code = $this->app->make(RestartCodes::class)->give($chat->id);
+
+        $this->withToken($key)->postJson($address, ['machine' => 'laptop', 'restart' => $code])->assertOk();
+
+        $this->assertTrue(self::closedChat()->is_continue_allowed);
+
+        $this->withExceptionHandling();
+        $this->withToken($key)->postJson($address, ['machine' => 'laptop', 'restart' => $code])->assertForbidden();
+    }
+
+    public function test_a_wrong_code_and_one_that_ran_out_allow_nothing(): void
+    {
+        $key = $this->folderWithClosedChat();
+        $chat = self::closedChat();
+        $address = route('terminals.chats.continue', $chat->id);
+        $code = $this->app->make(RestartCodes::class)->give($chat->id);
+
+        $this->withExceptionHandling();
+        $this->withToken($key)->postJson($address, ['machine' => 'laptop', 'restart' => 'wrong'])->assertForbidden();
+
+        $this->travel(TerminalChat::CONTINUE_MINUTES + 1)->minutes();
+        $this->withToken($key)->postJson($address, ['machine' => 'laptop', 'restart' => $code])->assertForbidden();
+
+        $this->assertFalse(self::closedChat()->is_continue_allowed);
     }
 
     /**

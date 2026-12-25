@@ -140,17 +140,18 @@ final readonly class ContextMenuRegistry implements Contracts\ContextMenuRegistr
     }
 
     /**
-     * What the enabled domains add to menus of the key.
+     * What is added to menus of the key: what the enabled domains add, then what the journal itself does.
      *
      * @param  string  $key
      * @return list<MenuExtension>
      */
     private function extensionsTo(string $key): array
     {
-        $extensions = $this->journal
-            ->extensions()
-            ->implementing(MenuExtension::class)
-            ->groupedBy(ExtendsMenu::class, 'menuKey');
+        $all = $this->journal->extensions()->implementing(MenuExtension::class);
+        $ofDomains = $all->ownedBy($this->journal->domains()->names());
+        $ofJournal = $all->ownedBy([JournalClass::ENGINE]);
+
+        $extensions = ClassSelection::joined($ofDomains, $ofJournal)->groupedBy(ExtendsMenu::class, 'menuKey');
 
         return Option::fromArraysValue($extensions, $key)
             ->map(static fn (ClassSelection $group): array => $group->make())

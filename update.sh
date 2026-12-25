@@ -50,7 +50,9 @@ main() {
     build_agent_images
     # The one step that decides: from here the new release holds, its files, its images and its mark.
     write_installed_commit "$tip"
+    clear_failed_database
     clear_old_versions "$(count_update_hours "$work")h"
+    clear_old_dumps "$folder/backups"
     clear_work "$work"
     print_text update.updated tip "$tip"
     exit 0
@@ -152,7 +154,8 @@ find_script_folder() {
 # The shell code the update shares with the installer, from the release this script belongs to.
 load_libraries() {
     local library
-    for library in settings random installation github-key release lock docker-removal image-cleanup cluster-journal cluster-update jq; do
+    for library in settings random installation github-key release lock docker-removal image-cleanup dumps \
+        cluster-journal cluster-update jq; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done
@@ -211,6 +214,7 @@ recover_interrupted_update() {
     elif [ -d "$1/previous" ]; then
         restore_images "$1"
         restore_previous "$1"
+        restore_database "$1"
         docker compose up -d >/dev/null 2>&1 || print_text update.services_not_restarted >&2
     fi
     [ -z "$3" ] || release_new_work
@@ -324,17 +328,48 @@ build_images() {
     JOURNAL_GITHUB_KEY=$key docker compose build || abort_update "$1" "$(print_text update.image_not_built)"
 }
 
-# A database dump of what the old release left, kept in the backups folder.
+# A packed database dump of what the old release left, kept in the backups folder.
 back_up_database() {
-    local stamp file user database
+    local stamp file
     stamp=$(date +%Y%m%d-%H%M%S)
     file=$1/$stamp-$2.sql
-    user=$(read_setting DB_USERNAME)
-    database=$(read_setting DB_DATABASE)
     mkdir -p "$1"
     print_text update.backing_up file "$file"
-    docker compose exec -T postgres pg_dump -U "${user:-journal}" -d "${database:-journal}" > "$file" ||
+    docker compose exec -T postgres pg_dump -U "$(read_database_user)" -d "$(read_database_name)" > "$file" ||
         { rm -f "$file"; abort_update "$3" "$(print_text update.backup_failed)"; }
+    pack_dump "$file"
+    [ ! -f "$file.gz" ] || file=$file.gz
+    echo "$file" > "$3/dump"
+}
+
+# Puts the database back from the dump this update made, so the old release finds it as it left it. The dump is only named
+# while no new work runs: once the journal takes work again, going back would lose what was written since.
+restore_database() {
+    local dump
+    dump=$(cat "$1/dump" 2>/dev/null) || return 0
+    if restore_dump "$dump" "$(read_database_user)" "$(read_database_name)"; then
+        print_text update.database_back >&2
+    else
+        print_text update.database_not_back file "$dump" >&2
+    fi
+    rm -f "$1/dump"
+}
+
+# Removes what an earlier update that failed made of the database, once an update holds.
+clear_failed_database() {
+    ask_postgres "$(read_database_user)" "DROP DATABASE IF EXISTS \"$(read_database_name)_failed\"" || :
+}
+
+read_database_user() {
+    local user
+    user=$(read_setting DB_USERNAME)
+    echo "${user:-journal}"
+}
+
+read_database_name() {
+    local name
+    name=$(read_setting DB_DATABASE)
+    echo "${name:-journal}"
 }
 
 # Runs the new release's migrations in a one-off container of the new image, never from scratch.
@@ -359,6 +394,7 @@ start_services() {
     roll_app "$seconds" || abort_update "$1" "$(print_text update.app_unhealthy)" restart
     # Containers of a service the release no longer has stop and go, so a dropped service never keeps running.
     docker compose up -d --remove-orphans || abort_update "$1" "$(print_text update.services_not_started)" restart
+    rm -f "$1/dump"
     release_new_work
     wait_for_up "http://127.0.0.1:${port:-54700}" "$seconds" ||
         abort_update "$1" "$(print_text update.journal_silent port "${port:-54700}")" restart
@@ -397,11 +433,13 @@ hand_over_requests() {
     docker exec "$1" php artisan journal:hand-over >/dev/null 2>&1 || :
 }
 
-# Gives the old release back (its files and the images it was built from) and ends the update, naming what failed.
+# Gives the old release back (its files, the images it was built from and the database as it left it) and ends the update,
+# naming what failed.
 abort_update() {
     print_text update.failed reason "$2" >&2
     restore_images "$1"
     [ ! -d "$1/previous" ] || restore_previous "$1"
+    restore_database "$1"
     print_text update.old_release_back commit "$(read_installed_commit)" >&2
     if [ -n "${3:-}" ]; then
         docker compose up -d >/dev/null 2>&1 || print_text update.services_not_restarted >&2

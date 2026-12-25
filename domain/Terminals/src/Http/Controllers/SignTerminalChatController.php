@@ -6,10 +6,12 @@ namespace Domain\Terminals\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Middleware\ActAsDriverRun;
+use Domain\Terminals\Commands\RecordTerminalUpdate\RecordTerminalUpdateCommand;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
+use Domain\Terminals\Files\TerminalBundle;
 use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Support\TerminalUpdateLog;
+use Domain\Terminals\Support\TerminalUpdateOffer;
 use Illuminate\Http\Response;
 
 /**
@@ -17,23 +19,32 @@ use Illuminate\Http\Response;
  */
 final readonly class SignTerminalChatController
 {
-    public function __construct(private CommandBus $commands, private TerminalUpdateLog $terminals) {}
+    public function __construct(
+        private CommandBus $commands,
+        private TerminalBundle $bundle,
+        private TerminalUpdateOffer $offers,
+    ) {}
 
     /**
-     * No content once the chat of the run is kept connected; a run of no terminal chat changes nothing.
+     * No content once the chat of the run is kept connected, with what the journal offers the terminal in the headers; a
+     * run of no terminal chat changes nothing.
      */
     public function __invoke(TerminalSignRequest $request): Response
     {
         $run = ActAsDriverRun::runOf($request);
+        $headers = [];
 
         foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
             $this->commands->dispatch(new RenewTerminalChatConnectionCommand($chat->id));
+
+            foreach ($request->updateState($this->bundle) as $state) {
+                // The offer reads what was asked since the last sign, which this one then replaces.
+                $headers = $this->offers->headersFor($chat, $state);
+
+                $this->commands->dispatch(new RecordTerminalUpdateCommand($chat->id, $state));
+            }
         }
 
-        foreach ($request->clientDigest() as $digest) {
-            $this->terminals->note($run->id, $digest);
-        }
-
-        return new Response(status: Response::HTTP_NO_CONTENT);
+        return new Response(status: Response::HTTP_NO_CONTENT, headers: $headers);
     }
 }

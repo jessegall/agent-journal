@@ -48,6 +48,7 @@ use App\Engine\Publishing\Listeners\PublishChange;
 use App\Engine\Publishing\Listeners\UpdateFilesAtStart;
 use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Queue\UniqueJobDispatcher;
+use App\Engine\Records\GoneRecordCleaner;
 use App\Engine\Reflection;
 use App\Engine\Reflection\ReflectorCache;
 use App\Engine\RequestLog\Queries\QueryRecorder;
@@ -309,6 +310,7 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(ProcessSupervisor::class)->everyMinute()->name('supervise-processes');
         $schedule->call(LeftMessageSender::class)->everyMinute()->name('send-left-messages')->withoutOverlapping();
         $schedule->call(RecordPruner::class)->everyFiveMinutes()->name('prune-records')->withoutOverlapping();
+        $schedule->call(GoneRecordCleaner::class)->daily()->name('delete-what-names-gone-records');
         $schedule->call(HookReceiptLog::class.'@deleteOld')->hourly()->name('delete-old-hook-receipts');
         $schedule->call(UsageReceiptLog::class.'@deleteOld')->daily()->name('delete-old-usage-receipts');
         $schedule->call(DisposableAttemptLog::class.'@deleteOld')->daily()->name('delete-old-disposable-attempts');

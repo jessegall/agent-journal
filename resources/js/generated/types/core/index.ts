@@ -860,8 +860,9 @@ readonly type: EditorDetailType,
 readonly choices: Record<string, string>,
 readonly placeholder: string | null,
 readonly saveHref: string | null,
+readonly pill: ReaderPillData | null,
 };
-export type EditorDetailType = 'heading' | 'fact' | 'text' | 'choice' | 'switch';
+export type EditorDetailType = 'heading' | 'fact' | 'text' | 'choice' | 'switch' | 'pill';
 export type EditorPageLayout = {
 text: EditorTextData,
 title: string,
@@ -996,6 +997,10 @@ readonly firstName: string | null,
 readonly lastName: string | null,
 readonly email: string | null,
 };
+export type FoldGroupsMenuActionData = {
+readonly isOpen: boolean,
+type: string,
+};
 export type FolderEntry = {
 readonly name: string,
 readonly bytes: number,
@@ -1044,7 +1049,7 @@ export type HealthFactData = {
 readonly label: string,
 readonly value: string,
 };
-export type HealthMeasure = 'rounds' | 'memory' | 'blocked' | 'queue' | 'failed-jobs' | 'left-commands' | 'processor' | 'second-journal' | 'pages' | 'agent-steps' | 'terminal-hooks' | 'terminal-requests' | 'command-wait';
+export type HealthMeasure = 'rounds' | 'memory' | 'blocked' | 'queue' | 'failed-jobs' | 'left-commands' | 'processor' | 'second-journal' | 'copies' | 'pages' | 'agent-steps' | 'terminal-hooks' | 'terminal-requests' | 'command-wait';
 export type HealthMeasureData = {
 readonly measure: HealthMeasure,
 readonly name: string,
@@ -1171,6 +1176,107 @@ readonly near: HealthAlertItemData[],
 readonly solved: SolvedAlertData | null,
 readonly href: string,
 };
+export type HelpArea = 'subjects' | 'guide' | 'tools';
+export type HelpGuidePage = {
+title: string,
+isFullScreen: boolean,
+name: string,
+back: ReadingLinkData | null,
+contents: ReadingContentsData | null,
+searchLabel: string | null,
+article: ReadingArticleData | null,
+mainComponent: PageComponentData | null,
+hitGroups?: ReadingHitGroupData[],
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type HelpHomePage = {
+subjects: ReadingLinkData[],
+areas: ReadingLinkData[],
+title: string,
+isFullScreen: boolean,
+name: string,
+back: ReadingLinkData | null,
+contents: ReadingContentsData | null,
+searchLabel: string | null,
+article: ReadingArticleData | null,
+mainComponent: PageComponentData | null,
+hitGroups?: ReadingHitGroupData[],
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type HelpPageLayout = {
+title: string,
+isFullScreen: boolean,
+name: string,
+back: ReadingLinkData | null,
+contents: ReadingContentsData | null,
+searchLabel: string | null,
+article: ReadingArticleData | null,
+mainComponent: PageComponentData | null,
+hitGroups?: ReadingHitGroupData[],
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type HelpSubjectPage = {
+title: string,
+isFullScreen: boolean,
+name: string,
+back: ReadingLinkData | null,
+contents: ReadingContentsData | null,
+searchLabel: string | null,
+article: ReadingArticleData | null,
+mainComponent: PageComponentData | null,
+hitGroups?: ReadingHitGroupData[],
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type HelpToolData = {
+readonly name: string,
+readonly description: string,
+readonly fields: ToolFieldData[],
+readonly related: ReadingLinkData[],
+};
+export type HelpToolGroupData = {
+readonly key: string,
+readonly title: string,
+readonly href: string,
+readonly tools: HelpToolLineData[],
+};
+export type HelpToolLineData = {
+readonly name: string,
+readonly description: string,
+readonly href: string,
+};
+export type HelpToolPage = {
+tool: HelpToolData | null,
+missingTool: MissingToolData | null,
+title: string,
+isFullScreen: boolean,
+name: string,
+back: ReadingLinkData | null,
+contents: ReadingContentsData | null,
+searchLabel: string | null,
+article: ReadingArticleData | null,
+mainComponent: PageComponentData | null,
+hitGroups?: ReadingHitGroupData[],
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type HelpToolsPage = {
+toolGroups: HelpToolGroupData[],
+title: string,
+isFullScreen: boolean,
+name: string,
+back: ReadingLinkData | null,
+contents: ReadingContentsData | null,
+searchLabel: string | null,
+article: ReadingArticleData | null,
+mainComponent: PageComponentData | null,
+hitGroups?: ReadingHitGroupData[],
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type HereDocument = {
 readonly delimiter: string,
 readonly isQuoted: boolean,
@@ -1221,7 +1327,7 @@ readonly PidsLimit?: number,
 readonly CapDrop?: string[],
 readonly Annotations?: Record<string, string>,
 };
-export type Icon = 'home' | 'speech' | 'float' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'appearance' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'star' | 'users' | 'close' | 'tab' | 'plug' | 'power' | 'link' | 'userplus' | 'note' | 'pencil' | 'trash';
+export type Icon = 'home' | 'search' | 'speech' | 'float' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'filter' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'unassigned' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'code' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'appearance' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'star' | 'users' | 'close' | 'chevron' | 'chevron-down' | 'tab' | 'plug' | 'power' | 'link' | 'userplus' | 'note' | 'pencil' | 'trash';
 export type IconStatus = 'open' | 'working' | 'testing' | 'waiting' | 'resting' | 'done' | 'cancelled' | 'failed' | 'faint' | 'loading';
 export type ImageChange = {
 readonly operation: ImageOperation,
@@ -1418,6 +1524,7 @@ readonly filterLabel: string,
 readonly removeLabel: string,
 readonly clearHref: string,
 readonly groups: ListFilterGroupData[],
+readonly owners: ListOwnerFilterData | null,
 };
 export type ListFrameData = {
 readonly title: string,
@@ -1430,6 +1537,21 @@ readonly phoneTabs?: PhoneTabsData,
 readonly forms: CreationFormData[],
 readonly menu: MenuData | null,
 };
+export type ListGroupData = {
+readonly key: string,
+readonly section: string | null,
+readonly label: string,
+readonly detail: string | null,
+readonly icon: Icon,
+readonly mark: DriverMarkData | null,
+readonly total: number,
+readonly hiddenCount: number,
+readonly isFolded: boolean,
+readonly isGone: boolean,
+readonly hasHead: boolean,
+readonly menu: MenuData,
+readonly handOver: PageActionData | null,
+};
 export type ListItemGroupData = {
 readonly key: string,
 readonly label: string,
@@ -1440,6 +1562,21 @@ readonly line?: string,
 readonly ways: WayData[],
 readonly sections: ReaderSectionData[],
 readonly component?: PageComponentData,
+};
+export type ListOwnerChoiceData = {
+readonly label: string,
+readonly href: string,
+readonly isCurrent: boolean,
+readonly count: number,
+readonly detail: string | null,
+readonly icon: Icon | null,
+readonly mark: DriverMarkData | null,
+};
+export type ListOwnerFilterData = {
+readonly title: string,
+readonly searchLabel: string,
+readonly allLabel: string,
+readonly choices: ListOwnerChoiceData[],
 };
 export type ListPageItemData = {
 readonly key: string,
@@ -1454,6 +1591,8 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
+readonly ownerGroup: string | null,
+readonly sharedWith: string | null,
 };
 export type ListPageLayout<TRecord> = {
 results: ListResultsData,
@@ -1481,6 +1620,8 @@ readonly pager: ListPagePagerData,
 readonly total: number,
 readonly isBlank: boolean,
 readonly sections: ListSectionData[],
+readonly groups: ListGroupData[],
+readonly found: string | null,
 };
 export type ListSearchData = {
 readonly label: string,
@@ -1497,6 +1638,7 @@ readonly total: number,
 readonly isRest: boolean,
 readonly isFolding: boolean,
 readonly isFolded: boolean,
+readonly hiddenGroupCount: number,
 };
 export type LockedFile = {
 readonly url: string,
@@ -1723,6 +1865,11 @@ readonly lines: string[],
 readonly look: MenuTextLook,
 };
 export type MenuTextLook = 'plain' | 'lead' | 'greeting' | 'strong' | 'note' | 'boxed';
+export type MissingToolData = {
+readonly name: string,
+readonly listHref: string,
+readonly similar: HelpToolLineData[],
+};
 export type Mount = {
 readonly type: MountType | null,
 readonly target: string,
@@ -1858,6 +2005,7 @@ export type OverviewText = {
 readonly heading: string,
 readonly parts: (string| OverviewList)[],
 };
+export type OwnerGroupRank = 0 | 1 | 2 | 3 | 4;
 export type PageActionData = {
 key: string | null,
 readonly label: string,
@@ -1887,6 +2035,9 @@ export type PageAddress = {
 readonly page: string,
 readonly routeValues: Record<string, string>,
 readonly query: Record<string, any>,
+};
+export type PageChange = {
+readonly groups: string[],
 };
 export type PageComponentData = {
 readonly owner: string | null,
@@ -1952,6 +2103,8 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
+readonly ownerGroup: string | null,
+readonly sharedWith: string | null,
 };
 export type PanelItemMarkData = {
 readonly driver: DriverMarkData,
@@ -2228,6 +2381,15 @@ export type ReaderOutlineData = {
 readonly title: string,
 readonly entries: OutlineEntryData[],
 };
+export type ReaderPillData = {
+readonly title: string,
+readonly actions: PageActionData[],
+readonly value: string | null,
+readonly detail: string | null,
+readonly icon: Icon | null,
+readonly mark: DriverMarkData | null,
+readonly emptyLabel: string | null,
+};
 export type ReaderSectionData = {
 readonly title: string,
 readonly lines: ReaderLineData[],
@@ -2254,6 +2416,81 @@ readonly textComponent: PageComponentData,
 readonly listComponent: PageComponentData,
 readonly actionKey: string,
 };
+export type ReadingArticleData = {
+readonly title: string,
+readonly blocks: ReadingBlockData[],
+readonly outline: OutlineEntryData[],
+readonly chapter: string | null,
+readonly summary: string | null,
+readonly related: ReadingLinkData[],
+readonly previous: ReadingLinkData | null,
+readonly next: ReadingLinkData | null,
+};
+export type ReadingBlockData = {
+readonly html: string | null,
+readonly note: string | null,
+readonly fold: ReadingFoldData | null,
+readonly codes: ReadingCodeData[],
+};
+export type ReadingChapterData = {
+readonly label: string,
+readonly pages: ReadingLinkData[],
+readonly href: string | null,
+readonly count: number | null,
+readonly isOpen: boolean,
+};
+export type ReadingCodeData = {
+readonly label: string,
+readonly code: string,
+readonly language: string | null,
+};
+export type ReadingContentsData = {
+readonly chapters: ReadingChapterData[],
+readonly sections: ReadingSectionData[],
+readonly overview: ReadingChapterData | null,
+readonly chaptersLabel: string | null,
+readonly hasNames: boolean,
+};
+export type ReadingFoldData = {
+readonly label: string,
+readonly blocks: ReadingBlockData[],
+};
+export type ReadingHitData = {
+readonly title: string,
+readonly href: string,
+readonly excerpt: string | null,
+readonly owner: string | null,
+readonly isName: boolean,
+};
+export type ReadingHitGroupData = {
+readonly label: string,
+readonly hits: ReadingHitData[],
+};
+export type ReadingLinkData = {
+readonly label: string,
+readonly href: string,
+readonly icon: Icon | null,
+readonly note: string | null,
+};
+export type ReadingPageLayout = {
+title: string,
+isFullScreen: boolean,
+name: string,
+back: ReadingLinkData | null,
+contents: ReadingContentsData | null,
+searchLabel: string | null,
+article: ReadingArticleData | null,
+mainComponent: PageComponentData | null,
+hitGroups?: ReadingHitGroupData[],
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type ReadingSectionData = {
+readonly label: string,
+readonly href: string,
+readonly icon: Icon,
+readonly isCurrent: boolean,
+};
 export type ReceivedReport = {
 readonly token: string,
 readonly report: string,
@@ -2264,6 +2501,18 @@ readonly token: string,
 readonly signal: ShellSegmentSignal,
 readonly exitCode: number,
 readonly at: number,
+};
+export type ReceiverChoiceData = {
+readonly value: string,
+readonly label: string,
+readonly isChosen: boolean,
+readonly detail: string | null,
+readonly icon: Icon | null,
+readonly mark: DriverMarkData | null,
+};
+export type ReceiverGroupData = {
+readonly title: string,
+readonly choices: ReceiverChoiceData[],
 };
 export type RecordAccountUsageData = {
 readonly usedTokens: number,
@@ -2303,6 +2552,7 @@ readonly contextMenu: MenuReferenceData | null,
 readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
 readonly settings: ReaderSettingData[],
+readonly pills: ReaderPillData[],
 readonly body?: string,
 readonly bodyHtml?: string,
 readonly textBlocks: TextBlockData[],
@@ -2321,6 +2571,18 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
+};
+export type RecordReceiversData = {
+readonly title: string,
+readonly line: string,
+readonly searchLabel: string,
+readonly groups: ReceiverGroupData[],
+readonly emptyLabel: string,
+readonly action: string,
+readonly takesSeveral: boolean,
+readonly submitLabel: string | null,
+readonly clearLabel: string | null,
+readonly keepLabel: string | null,
 };
 export type RecordServedRequestData = {
 readonly method: string,
@@ -3185,9 +3447,29 @@ readonly isImage: boolean,
 export type TextWordsOfferData = {
 readonly component: PageComponentData,
 };
+export type ToolChoiceData = {
+readonly label: string,
+readonly fields: ToolFieldData[],
+};
 export type ToolDescriptionData = {
 readonly purpose: string,
 readonly inputs: Record<string, string>,
+};
+export type ToolExampleData = {
+readonly text: string,
+readonly type: ToolExampleType,
+};
+export type ToolExampleType = 'value' | 'literal' | 'words';
+export type ToolFieldData = {
+readonly name: string,
+readonly typeLabel: string,
+readonly isRequired: boolean,
+readonly isList: boolean,
+readonly description: string | null,
+readonly values: string[],
+readonly fields: ToolFieldData[],
+readonly choices: ToolChoiceData[],
+readonly example: ToolExampleData | null,
 };
 export type ToolRefusalData = {
 readonly toolName: string,

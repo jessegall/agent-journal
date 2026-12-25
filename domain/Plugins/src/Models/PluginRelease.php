@@ -6,6 +6,7 @@ namespace Domain\Plugins\Models;
 
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Dto\PluginManifest;
@@ -168,6 +169,16 @@ final class PluginRelease extends ChildModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The digest of the copy while it may be used; none before the owner approved it and after they revoked it.
+     *
+     * @return Option<string>
+     */
+    public function usableDigest(): Option
+    {
+        return Option::when($this->isUsable(), $this->digest);
+    }
 
     /**
      * Where the release stands.
