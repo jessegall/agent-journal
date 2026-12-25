@@ -47,28 +47,63 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
-    public function toolCallsOfTypes(string $subject, array $types): array
+    public function toolCallsOf(DriverRunFilters $runs, array $types): array
     {
-        return self::toolCallsAmong(self::runsOf($subject), $types);
+        return self::toolCallsAmong(self::newestAmong($runs), $types);
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function toolCallsOfActor(string $actorId, string $subject): array
+    public function toolCallOf(DriverRunFilters $runs, array $types, string $requestId): Option
     {
-        return self::toolCallsAmong(self::runsOfActor($actorId, $subject), ToolType::cases());
+        return $runs->applyTo(DriverRun::query()->withHookCall($requestId))->option()
+            ->flatMap(static fn (DriverRun $run): Option => $run->toolCallOfRequest($types, $requestId));
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function toolCallOfActor(string $actorId, string $subject, string $requestId): Option
+    public function fileChangesOf(DriverRunFilters $runs): array
     {
-        return DriverRun::query()->forOrigin($actorId, $subject)->withHookCall($requestId)->option()
-            ->flatMap(static fn (DriverRun $run): Option => $run->toolCallOfRequest(ToolType::cases(), $requestId));
+        return self::fileChangesAmong(self::newestAmong($runs));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function fileChangeOf(DriverRunFilters $runs, string $changeId): Option
+    {
+        return DriverRunFileChange::queryUnder($runs->applyTo(DriverRun::query()))
+            ->byAgentItself()
+            ->whereKey($changeId)
+            ->option()
+            ->map(static fn (DriverRunFileChange $found): DriverRunFileChangeResource => $found->asResource());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function changedFilesOf(DriverRunFilters $runs): array
+    {
+        return $runs->applyTo(DriverRun::query())->option()
+            ->map(static fn (DriverRun $run): array => RunFiles::of($run)->changedPaths())
+            ->getOrElse([]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function changedPathsOf(DriverRunFilters $runs): array
+    {
+        $changes = DriverRunFileChange::queryUnder($runs->applyTo(DriverRun::query()));
+
+        return $changes->distinct()->pluck('path')->values()->all();
     }
 
     /**
@@ -88,15 +123,6 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
-    public function fileChangesOfActor(string $actorId, string $subject): array
-    {
-        return self::fileChangesAmong(self::runsOfActor($actorId, $subject));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function createdFilesNamed(string $actorId, string $name, Option $since = new None()): array
     {
         $runs = DriverRun::query()->forActors([$actorId]);
@@ -104,51 +130,6 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
         $paths = $changes->pluck('path')->all();
 
         return array_values(array_filter($paths, is_string(...)));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function toolCallOf(string $subject, array $types, string $requestId): Option
-    {
-        $run = DriverRun::query()->withSubject($subject)->withHookCall($requestId)->option();
-
-        return $run->flatMap(static fn (DriverRun $found): Option => $found->toolCallOfRequest($types, $requestId));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function fileChangesOf(string $subject): array
-    {
-        return self::fileChangesAmong(self::runsOf($subject));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function fileChangesOfRun(string $runId): array
-    {
-        $runs = DriverRun::query()->whereKey($runId)->get();
-
-        return self::fileChangesAmong($runs);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function fileChangeOf(string $subject, string $changeId): Option
-    {
-        $runs = DriverRun::query()->withSubject($subject);
-        $change = DriverRunFileChange::queryUnder($runs)->byAgentItself()->whereKey($changeId)->option();
-
-        return $change->map(
-            static fn (DriverRunFileChange $found): DriverRunFileChangeResource => $found->asResource(),
-        );
     }
 
     /**
@@ -223,28 +204,6 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
-    public function changedFilesOfActor(string $actorId): array
-    {
-        $openRun = DriverRun::query()->openOfActor($actorId)->newestFirst()->option();
-
-        return $openRun->map(static fn (DriverRun $run): array => RunFiles::of($run)->changedPaths())->getOrElse([]);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function changedPathsOfActor(string $actorId): array
-    {
-        $runs = DriverRun::query()->forActors([$actorId]);
-
-        return DriverRunFileChange::queryUnder($runs)->distinct()->pluck('path')->values()->all();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function changedPathsSince(CarbonInterface $since): array
     {
         $changes = DriverRunFileChange::queryUnder(DriverRun::query())->madeSince($since)
@@ -266,32 +225,20 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     }
 
     /**
-     * The runs of the subject, the newest first.
+     * The newest of the runs.
      *
-     * @param  string  $subject
-     * @return Collection<int, DriverRun>
+     * @param  DriverRunFilters  $runs
+     * @return Collection<string, DriverRun>
      */
-    private static function runsOf(string $subject): Collection
+    private static function newestAmong(DriverRunFilters $runs): Collection
     {
-        return DriverRun::query()->withSubject($subject)->newestFirst()->limit(self::READ_LIMIT)->get();
-    }
-
-    /**
-     * The runs of the actor for the subject, the newest first.
-     *
-     * @param  string  $actorId
-     * @param  string  $subject
-     * @return Collection<int, DriverRun>
-     */
-    private static function runsOfActor(string $actorId, string $subject): Collection
-    {
-        return DriverRun::query()->forOrigin($actorId, $subject)->newestFirst()->limit(self::READ_LIMIT)->get();
+        return $runs->limit(self::READ_LIMIT)->recordsOf(DriverRun::query());
     }
 
     /**
      * The newest tools of the types the runs used.
      *
-     * @param  Collection<int, DriverRun>  $runs
+     * @param  Collection<string, DriverRun>  $runs
      * @param  list<ToolType>  $types
      * @return list<DriverRunToolCall>
      */
@@ -313,7 +260,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     /**
      * The newest files the runs changed.
      *
-     * @param  Collection<int, DriverRun>  $runs
+     * @param  Collection<string, DriverRun>  $runs
      * @return list<DriverRunFileChangeResource>
      */
     private static function fileChangesAmong(Collection $runs): array

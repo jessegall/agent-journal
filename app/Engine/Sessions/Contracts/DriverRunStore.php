@@ -30,34 +30,58 @@ use Illuminate\Container\Attributes\Scoped;
 interface DriverRunStore extends ResourceApi
 {
     /**
-     * The tools of the types the runs of the subject used, such as the commands they ran, the newest first, each with
-     * how it finished.
+     * The newest tools of the types the runs used, such as the commands they ran, the newest first, each with how it
+     * finished.
      *
-     * @param  string  $subject
+     * @param  DriverRunFilters  $runs
      * @param  list<ToolType>  $types
      * @return list<DriverRunToolCall>
      */
-    public function toolCallsOfTypes(string $subject, array $types): array;
+    public function toolCallsOf(DriverRunFilters $runs, array $types): array;
 
     /**
-     * The tools the runs of the actor itself used for the subject, the newest first, each with how it finished.
+     * The one tool of the types a run among them used in the request, however long ago; none for a request of another
+     * run.
      *
-     * @param  string  $actorId
-     * @param  string  $subject
-     * @return list<DriverRunToolCall>
-     */
-    public function toolCallsOfActor(string $actorId, string $subject): array;
-
-    /**
-     * The one tool the actor itself used for the subject in the request, however long ago; none for a request of
-     * another actor or about something else.
-     *
-     * @param  string  $actorId
-     * @param  string  $subject
+     * @param  DriverRunFilters  $runs
+     * @param  list<ToolType>  $types
      * @param  string  $requestId
      * @return Option<DriverRunToolCall>
      */
-    public function toolCallOfActor(string $actorId, string $subject, string $requestId): Option;
+    public function toolCallOf(DriverRunFilters $runs, array $types, string $requestId): Option;
+
+    /**
+     * The newest files the runs changed, the newest first.
+     *
+     * @param  DriverRunFilters  $runs
+     * @return list<DriverRunFileChangeResource>
+     */
+    public function fileChangesOf(DriverRunFilters $runs): array;
+
+    /**
+     * One file a run among them changed; none for a change of another run.
+     *
+     * @param  DriverRunFilters  $runs
+     * @param  string  $changeId
+     * @return Option<DriverRunFileChangeResource>
+     */
+    public function fileChangeOf(DriverRunFilters $runs, string $changeId): Option;
+
+    /**
+     * The files the first of the runs changed, relative to its folder; none without a run.
+     *
+     * @param  DriverRunFilters  $runs
+     * @return list<string>
+     */
+    public function changedFilesOf(DriverRunFilters $runs): array;
+
+    /**
+     * The paths the runs changed, each once, relative to the folder a run worked in; those the journal still keeps.
+     *
+     * @param  DriverRunFilters  $runs
+     * @return list<string>
+     */
+    public function changedPathsOf(DriverRunFilters $runs): array;
 
     /**
      * The sort of tool the agent of each of the runs uses now, by the run: its newest one, while that still runs. A run
@@ -69,15 +93,6 @@ interface DriverRunStore extends ResourceApi
     public function currentToolsOf(array $runIds): array;
 
     /**
-     * The files the runs of the actor itself changed for the subject, the newest first.
-     *
-     * @param  string  $actorId
-     * @param  string  $subject
-     * @return list<DriverRunFileChangeResource>
-     */
-    public function fileChangesOfActor(string $actorId, string $subject): array;
-
-    /**
      * The paths of files created by the actor or its native children since the given time, if known.
      *
      * @param  string  $actorId
@@ -86,41 +101,6 @@ interface DriverRunStore extends ResourceApi
      * @return list<string>
      */
     public function createdFilesNamed(string $actorId, string $name, Option $since = new None()): array;
-
-    /**
-     * One tool call of the given types among the newest of the subject's runs; none for one that is not among them.
-     *
-     * @param  string  $subject
-     * @param  list<ToolType>  $types
-     * @param  string  $requestId
-     * @return Option<DriverRunToolCall>
-     */
-    public function toolCallOf(string $subject, array $types, string $requestId): Option;
-
-    /**
-     * The files the runs of the subject changed, the newest first.
-     *
-     * @param  string  $subject
-     * @return list<DriverRunFileChangeResource>
-     */
-    public function fileChangesOf(string $subject): array;
-
-    /**
-     * The files the run changed, the newest first; none for a run that is gone.
-     *
-     * @param  string  $runId
-     * @return list<DriverRunFileChangeResource>
-     */
-    public function fileChangesOfRun(string $runId): array;
-
-    /**
-     * One file change among the newest of the subject's runs; none for one that is not among them.
-     *
-     * @param  string  $subject
-     * @param  string  $changeId
-     * @return Option<DriverRunFileChangeResource>
-     */
-    public function fileChangeOf(string $subject, string $changeId): Option;
 
     /**
      * When the newest turn of the run began, in whole seconds as the records of the journal keep their time.
@@ -152,23 +132,6 @@ interface DriverRunStore extends ResourceApi
      * @return Option<string>
      */
     public function requestFor(HookCalled $call): Option;
-
-    /**
-     * The files the actor's open run changed, relative to its folder; none while the actor runs nothing.
-     *
-     * @param  string  $actorId
-     * @return list<string>
-     */
-    public function changedFilesOfActor(string $actorId): array;
-
-    /**
-     * The paths every run of the actor changed, each once, relative to the folder it worked in; those the journal still
-     * keeps.
-     *
-     * @param  string  $actorId
-     * @return list<string>
-     */
-    public function changedPathsOfActor(string $actorId): array;
 
     /**
      * The paths changed from the time on, each once, by the actor whose run changed them.

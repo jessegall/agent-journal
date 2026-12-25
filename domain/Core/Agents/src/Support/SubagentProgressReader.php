@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -133,8 +134,8 @@ final readonly class SubagentProgressReader
             return $this->nativeSubagents->toolCallsOf($key);
         }
 
-        return self::subjectOf($agent)
-            ->map($this->runs->toolCallsOfActor($agent->actorId, ?))
+        return self::workRunsOf($agent)
+            ->map($this->runs->toolCallsOf(?, ToolType::cases()))
             ->getOrElse([]);
     }
 
@@ -150,8 +151,8 @@ final readonly class SubagentProgressReader
             return $this->nativeSubagents->fileChangesOf($key);
         }
 
-        return self::subjectOf($agent)
-            ->map($this->runs->fileChangesOfActor($agent->actorId, ?))
+        return self::workRunsOf($agent)
+            ->map($this->runs->fileChangesOf(...))
             ->getOrElse([]);
     }
 
@@ -168,21 +169,20 @@ final readonly class SubagentProgressReader
             return $this->nativeSubagents->toolCallOf($key, $requestId);
         }
 
-        return self::subjectOf($agent)->flatMap(
-            $this->runs->toolCallOfActor($agent->actorId, ?, $requestId),
-        );
+        return self::workRunsOf($agent)->flatMap($this->runs->toolCallOf(?, ToolType::cases(), $requestId));
     }
 
     /**
-     * What the runs of the subagent are about while it does the work it was given.
+     * The runs in which the subagent does the work it was given; none for an agent that was given none.
      *
      * @param  AgentResource  $agent
-     * @return Option<string>
+     * @return Option<DriverRunFilters>
      */
-    private static function subjectOf(AgentResource $agent): Option
+    private static function workRunsOf(AgentResource $agent): Option
     {
         return AgentAssignment::query()->forChildren([$agent->id])->option()
-            ->map(static fn (AgentAssignment $work): string => InboxSubject::of($work->inbox_id));
+            ->map(static fn (AgentAssignment $work): string => InboxSubject::of($work->inbox_id))
+            ->map(DriverRunFilters::byActors($agent->actorId)->forSubjects(...));
     }
 
     /**

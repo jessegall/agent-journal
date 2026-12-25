@@ -31,7 +31,7 @@ final class ChangedFileReaderTest extends EngineTestCase
         parent::setUp();
 
         $changes = $this->createStub(DriverRunStore::class);
-        $changes->method('changedPathsOfActor')->willReturn(['./a.php', 'a.php', 'src/b.php']);
+        $changes->method('changedPathsOf')->willReturn(['./a.php', 'a.php', 'src/b.php']);
         $changes->method('changedPathsSince')->willReturn([
             'here' => ['./a.php', 'src/b.php'],
             'also-here' => ['src/b.php'],

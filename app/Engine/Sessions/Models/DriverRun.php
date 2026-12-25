@@ -730,6 +730,14 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * Whether the run was read with its activity.
+     */
+    public function isActivityRead(): bool
+    {
+        return $this->hasAttribute('newest_call_at');
+    }
+
+    /**
      * Whether the run is that of a subagent another run's driver started itself.
      */
     public function isObserved(): bool
@@ -808,14 +816,6 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     public function newestPrompt(): Option
     {
         return $this->newestHookCalls()->prompts()->option();
-    }
-
-    /**
-     * Whether the run was read with its activity.
-     */
-    public function isActivityRead(): bool
-    {
-        return $this->hasAttribute('newest_call_at');
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Resources\ProcessResource;
@@ -71,7 +72,7 @@ final readonly class ChatTerminalReader
      */
     private function startedIn(string $subject): array
     {
-        $calls = $this->runs->toolCallsOfTypes($subject, self::TOOL_TYPES);
+        $calls = $this->runs->toolCallsOf(DriverRunFilters::bySubjects($subject), self::TOOL_TYPES);
         $shown = array_filter($calls, static fn (DriverRunToolCall $call): bool => $call->hasDetail());
 
         return [...array_values($shown), ...$this->processes->inBackgroundOf($subject)];

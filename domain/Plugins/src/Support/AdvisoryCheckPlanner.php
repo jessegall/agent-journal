@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use Domain\Plugins\Dto\PlannedCheck;
@@ -41,7 +42,9 @@ final readonly class AdvisoryCheckPlanner
             $choices = self::choicesIn($workingFolder);
 
             if ($choices->isNotEmpty()) {
-                $planned = [...$planned, ...self::dueAmong($choices, $this->runs->fileChangesOfRun($event->runId))];
+                $changes = $this->runs->fileChangesOf(DriverRunFilters::all()->only($event->runId));
+
+                $planned = [...$planned, ...self::dueAmong($choices, $changes)];
             }
         }
 

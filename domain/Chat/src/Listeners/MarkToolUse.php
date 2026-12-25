@@ -11,6 +11,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Enums\Icon;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
@@ -179,9 +180,9 @@ final readonly class MarkToolUse
         }
 
         $requestId = $mark->tool_call_id->get();
-        $tool = $this->runs->toolCallOf($call->subject, ToolType::cases(), $requestId);
+        $filters = DriverRunFilters::bySubjects($call->subject);
 
-        return $tool
+        return $this->runs->toolCallOf($filters, ToolType::cases(), $requestId)
             ->flatMap($this->searches->read(?, $call->response))
             ->getOrCall(Optional::create(...));
     }

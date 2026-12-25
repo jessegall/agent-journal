@@ -7,6 +7,7 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
@@ -43,7 +44,7 @@ final readonly class ChatToolCallsDataResolver implements PageResolver, PlacedRe
     #[Override]
     public function resolve(): array
     {
-        $calls = $this->runs->toolCallsOfTypes($this->request->runSubject(), $this->types);
+        $calls = $this->runs->toolCallsOf(DriverRunFilters::bySubjects($this->request->runSubject()), $this->types);
 
         return array_map($this->activityOf(...), $calls);
     }

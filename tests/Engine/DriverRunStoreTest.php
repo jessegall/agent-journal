@@ -170,7 +170,7 @@ final class DriverRunStoreTest extends EngineTestCase
             'tool_response' => 'two',
         ]);
 
-        $calls = $this->runs()->toolCallsOfTypes('inbox:chat', [ToolType::Read]);
+        $calls = $this->runs()->toolCallsOf(DriverRunFilters::bySubjects('inbox:chat'), [ToolType::Read]);
         $actual = array_map(static fn (DriverRunToolCall $call): bool => $call->output->isDefined(), $calls);
 
         $this->assertSame([false, false, true], $actual);
@@ -187,8 +187,10 @@ final class DriverRunStoreTest extends EngineTestCase
 
         $this->changeIn($this->startRunOf($actorId, 'chat', 'second'), 'notes.md', 'docs/new.md');
 
-        $this->assertEqualsCanonicalizing(['notes.md', 'docs/new.md'], $this->runs()->changedPathsOfActor($actorId));
-        $this->assertSame([], $this->runs()->changedPathsOfActor('another'));
+        $ofActor = $this->runs()->changedPathsOf(DriverRunFilters::byActors($actorId));
+
+        $this->assertEqualsCanonicalizing(['notes.md', 'docs/new.md'], $ofActor);
+        $this->assertSame([], $this->runs()->changedPathsOf(DriverRunFilters::byActors('another')));
         $this->assertSame([], $this->runs()->changedPathsSince($since->copy()->addMinute()));
 
         $changed = $this->runs()->changedPathsSince($since);
@@ -321,13 +323,13 @@ final class DriverRunStoreTest extends EngineTestCase
 
         DB::enableQueryLog();
 
-        $paths = array_column($this->runs()->fileChangesOfRun($newest), 'path');
+        $paths = array_column($this->runs()->fileChangesOf(DriverRunFilters::all()->only($newest)), 'path');
         $queries = array_column(DB::getQueryLog(), 'query');
         $reads = array_filter($queries, static fn (string $query): bool => str_contains($query, 'driver_run_file_changes'));
 
         $this->assertSame(['second.md'], $paths);
         $this->assertCount(1, $reads);
-        $this->assertSame([], $this->runs()->fileChangesOfRun('gone'));
+        $this->assertSame([], $this->runs()->fileChangesOf(DriverRunFilters::all()->only('gone')));
     }
 
     /**
