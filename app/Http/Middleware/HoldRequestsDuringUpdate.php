@@ -133,7 +133,7 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
     {
         $status = $this->redis->status();
 
-        // Without Redis some servers cannot tell whether an update holds the journal.
+        // The hold of an update can be kept in Redis, so it is read only while Redis runs.
         if ($status->is(HoldStatus::Open) && $this->app->maintenanceMode()->active()) {
             return HoldStatus::Held;
         }
