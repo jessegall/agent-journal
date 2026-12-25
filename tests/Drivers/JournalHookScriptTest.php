@@ -301,14 +301,16 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertStringContainsString('the journal could not be reached', $result->errorOutput());
     }
 
-    public function test_the_time_of_a_hook_stays_under_what_each_driver_gives_it(): void
+    public function test_the_time_of_a_hook_before_a_tool_stays_under_what_each_driver_gives_it(): void
     {
         $script = File::get(base_path('app/Drivers/resources/journal-hook.sh'));
         $settings = File::get(base_path('app/Drivers/Claude/resources/managed-settings.json'))
             .File::get(base_path('app/Drivers/Codex/resources/hooks.json'));
 
         preg_match('/JOURNAL_HOOK_SECONDS:-(\d+)/', $script, $ours);
-        preg_match_all('/"timeout": (\d+)/', $settings, $theirs);
+        preg_match_all('/journal-hook \w+ PreToolUse",\s*"timeout": (\d+)/', $settings, $theirs);
+
+        $this->assertCount(2, $theirs[1]);
 
         $this->assertLessThanOrEqual(min(array_map(intval(...), $theirs[1])) - 60, (int) $ours[1]);
     }
