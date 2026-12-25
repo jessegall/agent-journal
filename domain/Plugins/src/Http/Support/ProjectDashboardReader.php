@@ -50,7 +50,7 @@ final readonly class ProjectDashboardReader
             'pluginId' => $choice->plugin_id,
             'pluginName' => PluginManifest::nameIn($choice->release->manifest),
             'tabs' => $this->tabsBeside($choice),
-            ...$dashboard->map(fn (PluginDashboard $made): array => $this->valuesOf($made, $choice, $pageKey))
+            ...$dashboard->map($this->valuesOf(?, $choice, $pageKey))
                 ->getOrElse([]),
             'refreshHref' => Option::when(
                 $this->owners->includes($this->current->actor()),
@@ -86,7 +86,7 @@ final readonly class ProjectDashboardReader
     private function valuesOf(PluginDashboard $dashboard, ProjectPlugin $choice, Option $pageKey): array
     {
         $newerCheckAt = $choice->root->checkRuns()->newestOfProject($choice->project_id)->withResult()->option()
-            ->filter(static fn (PluginCheckRun $run): bool => $dashboard->isOlderThan($run))
+            ->filter($dashboard->isOlderThan(?))
             ->flatMap(static fn (PluginCheckRun $run): Option => Option::fromValue($run->ended_at?->toIso8601String()));
 
         return [

@@ -69,6 +69,16 @@ vi.mock("@components/shell/AppTopbar.vue", () => ({
 const { default: AppSidebarLayout } = await import("@layouts/AppSidebarLayout.vue");
 
 describe("the shell layout", () => {
+    it("starts with a button that puts the focus past the sidebar, in the page", async () => {
+        Object.assign(props, { viewer: { type: "owner", id: "owner" } });
+
+        const view = mount(AppSidebarLayout, { attachTo: document.body });
+
+        await view.get("[data-skip-to-page]").trigger("click");
+        expect(document.activeElement).toBe(view.get("main").element);
+        view.unmount();
+    });
+
     it("mounts the search palette beside the page and shows no alert lines", () => {
         Object.assign(props, { viewer: { type: "owner", id: "owner" } });
 

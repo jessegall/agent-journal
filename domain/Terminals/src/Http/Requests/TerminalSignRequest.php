@@ -25,7 +25,7 @@ final class TerminalSignRequest extends TerminalRequest
     public const string DIGEST_HEADER = 'Journal-Client-Digest';
 
     /**
-     * The header with what the user of the computer answered: always or ask.
+     * The header with what the user of the machine answered: `always` or `ask`.
      */
     public const string ANSWER_HEADER = 'Journal-Updates';
 

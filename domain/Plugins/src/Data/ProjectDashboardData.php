@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Plugins\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\AppContext\BreadcrumbData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 
@@ -33,19 +33,21 @@ final class ProjectDashboardData extends JournalData
      * @param  Option<string>  $refreshHref  none for who may not start a check
      */
     public function __construct(
+        #[Ulid]
         public readonly string $projectId,
+        #[Ulid]
         public readonly string $pluginId,
         public readonly string $pluginName,
         #[DataCollectionOf(DashboardTabData::class)]
         public readonly array $tabs,
-        public readonly Option $title = new None(),
-        public readonly Option $parent = new None(),
+        public readonly Option $title,
+        public readonly Option $parent,
         #[TypeScriptType('list<'.DashboardBlockData::ANY_BLOCK.'>')]
-        public readonly array $blocks = [],
-        public readonly Option $madeAt = new None(),
-        public readonly Option $newerCheckAt = new None(),
-        public readonly Option $busySince = new None(),
-        public readonly Option $failure = new None(),
-        public readonly Option $refreshHref = new None(),
+        public readonly array $blocks,
+        public readonly Option $madeAt,
+        public readonly Option $newerCheckAt,
+        public readonly Option $busySince,
+        public readonly Option $failure,
+        public readonly Option $refreshHref,
     ) {}
 }

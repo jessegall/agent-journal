@@ -1,4 +1,4 @@
-import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, BreadcrumbData, ReaderSectionData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, PanelListData, DialogReferenceData, PageComponentData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, PageLinkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
+import { ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, BreadcrumbData, ReaderSectionData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, PanelListData, DialogReferenceData, PageComponentData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, PageLinkData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
 import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatStopData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 export type ActorTasksPage = {
 results: ListResultsData,
@@ -182,6 +182,8 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
+readonly ownerGroup: string | null,
+readonly sharedWith: string | null,
 };
 export type TaskLogResource = {
 readonly id: string,
@@ -220,6 +222,8 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
+readonly ownerGroup: string | null,
+readonly sharedWith: string | null,
 };
 export type TaskPlace = 'project' | 'outside' | 'unknown';
 export type TaskPriority = 10 | 20 | 30 | 40;
@@ -240,6 +244,7 @@ readonly contextMenu: MenuReferenceData | null,
 readonly menu: MenuData | null,
 readonly fields: ReaderFieldData[],
 readonly settings: ReaderSettingData[],
+readonly pills: ReaderPillData[],
 readonly body?: string,
 readonly bodyHtml?: string,
 readonly textBlocks: TextBlockData[],

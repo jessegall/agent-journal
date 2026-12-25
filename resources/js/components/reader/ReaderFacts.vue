@@ -2,13 +2,14 @@
 import TitledSection from "@components/display/TitledSection.vue";
 import ReaderFieldList from "@components/reader/ReaderFieldList.vue";
 import ReaderPartSection from "@components/reader/ReaderPartSection.vue";
+import ReaderPill from "@components/reader/ReaderPill.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
 import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import TextOutline from "@components/reader/TextOutline.vue";
 import type { RecordReaderData } from "@/generated/types/core";
 
 /**
- * The facts of a record: its outline, its settings, its fields and its fact sections, in a slim column or over the
+ * The facts of a record: whose it is, its outline, its settings, its fields and its fact sections, in a slim column or over the
  * whole width.
  */
 
@@ -27,6 +28,13 @@ defineProps<{
     >
         <template v-if="reader.textPart">
             <ReaderPartSection :part="reader.textPart" />
+        </template>
+        <template v-if="reader.pills.length > 0">
+            <div class="flex flex-col px-4" data-reader-pills>
+                <template v-for="pill in reader.pills" :key="pill.title">
+                    <ReaderPill :pill="pill" is-line />
+                </template>
+            </div>
         </template>
         <template v-if="reader.outline">
             <TextOutline :outline="reader.outline" />

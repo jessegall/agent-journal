@@ -26,7 +26,7 @@ final readonly class ShellScriptValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'shell-scripts:1';
+        return 'shell-scripts:2';
     }
 
     #[Override]
@@ -83,6 +83,7 @@ final readonly class ShellScriptValidator extends CodeValidator
             {
                 $bad = 'tests/Fixtures/ShellScriptValidator/bad.sh';
                 $outputs = 'tests/Fixtures/ShellScriptValidator/outputs.sh';
+                $temporary = 'tests/Fixtures/ShellScriptValidator/temporary.sh';
                 $hook = 'tests/Fixtures/ShellScriptValidator/hooks/pre-commit';
 
                 return [
@@ -111,6 +112,11 @@ final readonly class ShellScriptValidator extends CodeValidator
                             "{$outputs}:line 13: use a JSON encoder instead of text substitution",
                             "{$outputs}:line 14: use a JSON encoder instead of text substitution",
                         ],
+                    ),
+                    new FixtureCase(
+                        'a temporary file without a path fails, and one with a path passes',
+                        [$temporary],
+                        ["{$temporary}:line 6: name the temporary file under TMPDIR: mktemp \"\${TMPDIR:-/tmp}/journal.XXXXXX\""],
                     ),
                     new FixtureCase('a git command read first and JSON made by an encoder pass', ['tests/Fixtures/ShellScriptValidator/encoded.sh'], []),
                     new FixtureCase('a script of named steps ending in main passes', ['tests/Fixtures/ShellScriptValidator/good.sh'], []),

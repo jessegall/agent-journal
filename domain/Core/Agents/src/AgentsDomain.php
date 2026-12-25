@@ -79,8 +79,10 @@ use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
 use Domain\Core\Agents\Jobs\DoneSubagentRetirement;
 use Domain\Core\Agents\Jobs\FailEachLostStart;
+use Domain\Core\Agents\Jobs\FinishedAgentFileCleanup;
 use Domain\Core\Agents\Jobs\InterruptQuietSubagents;
 use Domain\Core\Agents\Jobs\NotifySubagentProgress;
+use Domain\Core\Agents\Jobs\RemoveFolderOfDeletedAccount;
 use Domain\Core\Agents\Jobs\ResumeCutOffTurns;
 use Domain\Core\Agents\Listeners\AddReadChatToRun;
 use Domain\Core\Agents\Listeners\CloseFinishedWork;
@@ -91,7 +93,9 @@ use Domain\Core\Agents\Listeners\FinishStartAtFirstTool;
 use Domain\Core\Agents\Listeners\FollowCutOffTurn;
 use Domain\Core\Agents\Listeners\ForgetClosingText;
 use Domain\Core\Agents\Listeners\ForgetStoppedText;
+use Domain\Core\Agents\Listeners\KeepRefusedText;
 use Domain\Core\Agents\Listeners\KeepStoppedText;
+use Domain\Core\Agents\Listeners\KeepTextBeforePrompt;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\NoticeProcessLine;
 use Domain\Core\Agents\Listeners\NoticeSharedRecord;
@@ -138,6 +142,7 @@ use Domain\Core\Agents\States\SubagentState;
 use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentDriverSource;
+use Domain\Core\Agents\Support\AgentReceiverSource;
 use Domain\Core\Agents\Support\AgentRunWork;
 use Domain\Core\Agents\Support\AgentSubagents;
 use Domain\Core\Agents\Support\AgentUsers;
@@ -236,8 +241,10 @@ use Override;
         TurnDelivery::class,
         InterruptQuietSubagents::class,
         DoneSubagentRetirement::class,
+        FinishedAgentFileCleanup::class,
         NotifySubagentProgress::class,
         FailEachLostStart::class,
+        RemoveFolderOfDeletedAccount::class,
         ResumeCutOffTurns::class,
         JournalOverviewSection::class,
         AgentDriverSource::class,
@@ -256,6 +263,7 @@ use Override;
         NativeAgentRunner::class,
         AgentUsers::class,
         AgentCommandGuard::class,
+        AgentReceiverSource::class,
     ],
 )]
 final readonly class AgentsDomain implements Domain
@@ -308,6 +316,8 @@ final readonly class AgentsDomain implements Domain
                 RecordUsageReport::class,
                 FinishStartAtFirstTool::class,
                 ForgetClosingText::class,
+                KeepRefusedText::class,
+                KeepTextBeforePrompt::class,
                 RecordNativeSubagentMessage::class,
             ],
             DriverRunEnded::class => [

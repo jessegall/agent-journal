@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Enums\Icon;
 
 /**
@@ -11,6 +12,7 @@ use App\Enums\Icon;
  */
 enum HelpArea: string
 {
+    use ComparesSelf;
     case Subjects = 'subjects';
     case Guide = 'guide';
     case Tools = 'tools';

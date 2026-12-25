@@ -14,13 +14,14 @@ use Domain\Comments\Models\Comment;
 final class CommentListItemData extends ListPageItemData
 {
     /**
-     * A comment as an item of the comments list, with its number and text.
+     * A comment as an item of the comments list, with its number and text, and whether it answers another.
      */
     public static function fromComment(Comment $comment): ListPageItemData
     {
         $href = route('comments.show', $comment->id);
 
-        $line = __('comments.list_item.line', ['number' => $comment->number]);
+        $key = $comment->parent_comment_id->isDefined() ? 'reply_line' : 'line';
+        $line = __("comments.list_item.{$key}", ['number' => $comment->number]);
 
         return self::of($comment->id, $comment->text, Icon::Speech, $href)->withLine($line);
     }

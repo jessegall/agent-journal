@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Controllers;
 
+use App\Engine\Actors\ActorUserReader;
 use App\Engine\Shell\EndedCommandReader;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Http\Requests\TerminalCommandsRequest;
@@ -14,6 +15,7 @@ use Domain\Terminals\Support\FinishedChatReader;
 use Domain\Terminals\Support\IdleAgentReader;
 use Domain\Terminals\Support\MachineCopyRound;
 use Domain\Terminals\Support\SweptCommandLog;
+use Domain\Terminals\Support\TemporarySizeCache;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -30,6 +32,8 @@ final readonly class SweepTerminalCommandsController
         private ContainerNotices $notices,
         private MachineCopyRound $copies,
         private FinishedChatReader $chats,
+        private TemporarySizeCache $temporarySizes,
+        private ActorUserReader $users,
     ) {}
 
     /**
@@ -45,6 +49,7 @@ final readonly class SweepTerminalCommandsController
 
         foreach ($request->clearedRunId() as $runId) {
             $this->log->recordContainers($runId, $request->stoppedContainers(), $request->removedContainers());
+
             $this->notices->notifyStopped($runId, $request->stoppedContainers());
         }
 
@@ -57,6 +62,10 @@ final readonly class SweepTerminalCommandsController
         $actorId = ActAsDriverRun::runOf($request)->actor_id;
 
         $this->recordCopies($request, $actorId);
+
+        foreach ($request->temporaryBytes() as $bytes) {
+            $this->temporarySizes->record($this->users->userIdOf($actorId), $bytes);
+        }
 
         $copies = $this->copies->chatsOf($actorId, $request->copyBranches());
         $endedRunIds = $this->subagents->endedAmong($request->runIds());

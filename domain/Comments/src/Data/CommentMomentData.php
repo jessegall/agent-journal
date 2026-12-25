@@ -36,6 +36,7 @@ final class CommentMomentData extends RecordMomentData
      * @param  string  $href
      * @param  CommentExcerptData  $comment
      * @param  bool  $isUserComment  whether this is the user's own comment
+     * @param  bool  $isResolved  whether what the comment asks is dealt with, which can be without an answer
      * @param  Option<CommentExcerptData>  $answer
      */
     public function __construct(
@@ -47,6 +48,7 @@ final class CommentMomentData extends RecordMomentData
         public readonly string $href,
         public readonly CommentExcerptData $comment,
         public readonly bool $isUserComment,
+        public readonly bool $isResolved,
         public readonly Option $answer,
     ) {
         parent::__construct($component, $about, $label);
@@ -58,6 +60,7 @@ final class CommentMomentData extends RecordMomentData
      * @param  Comment  $shown
      * @param  ListPageItemData  $record
      * @param  CommentExcerptData  $comment
+     * @param  bool  $isResolved
      * @param  Option<CommentExcerptData>  $answer
      * @return self
      */
@@ -65,6 +68,7 @@ final class CommentMomentData extends RecordMomentData
         Comment $shown,
         ListPageItemData $record,
         CommentExcerptData $comment,
+        bool $isResolved,
         Option $answer,
     ): self {
         $component = PageComponentData::ofPage(self::class, self::COMPONENT);
@@ -83,6 +87,7 @@ final class CommentMomentData extends RecordMomentData
             $href,
             $comment,
             $shown->id === $comment->id,
+            $isResolved,
             $answer,
         );
     }

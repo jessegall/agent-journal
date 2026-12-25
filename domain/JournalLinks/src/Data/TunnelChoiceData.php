@@ -8,7 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
-use Domain\JournalLinks\Enums\TunnelProvider;
+use Domain\JournalLinks\Contracts\Tunnel;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -29,13 +29,14 @@ final class TunnelChoiceData extends JournalData
     ) {}
 
     /**
-     * Everything the tunnel can be.
+     * Everything the tunnel can be: off, or open through one of the services.
      *
+     * @param  list<Tunnel>  $services
      * @return list<self>
      */
-    public static function choices(): array
+    public static function choicesOf(array $services): array
     {
-        return [self::off(), ...array_values(self::collect(TunnelProvider::cases()))];
+        return [self::off(), ...array_map(self::through(...), $services)];
     }
 
     /**
@@ -51,13 +52,13 @@ final class TunnelChoiceData extends JournalData
     /**
      * A tunnel through the service.
      */
-    public static function fromTunnelProvider(TunnelProvider $provider): self
+    private static function through(Tunnel $service): self
     {
         $choose = ReaderActionAddress::withoutRecord(ChooseTunnelCommand::class, [
-            'provider' => $provider,
+            'provider' => $service->key(),
             ...ReaderActionAddress::QUIET,
         ]);
 
-        return new self($provider->value, $provider->label(), $choose);
+        return new self($service->key(), $service->name(), $choose);
     }
 }

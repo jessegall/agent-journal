@@ -9,6 +9,7 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Support\RecordNumberWriter;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CommentDeliveryData;
 use Domain\Comments\Data\CommentPanelData;
@@ -27,6 +28,7 @@ final readonly class CommentPanelBuilder
         private ActorNameReader $names,
         private CurrentActor $current,
         private AgentsApi $agents,
+        private RecordNumberWriter $numbers,
     ) {}
 
     /**
@@ -43,6 +45,14 @@ final readonly class CommentPanelBuilder
     public function fullPanelOf(RecordReference $record): CommentPanelData
     {
         return $this->panelWith($record, CommentTalks::onRecord($record)->all());
+    }
+
+    /**
+     * The talk the comment stands in, also once it is dealt with.
+     */
+    public function talkPanelOf(Comment $comment): CommentPanelData
+    {
+        return $this->panelWith(RecordReference::fromText($comment->record), [CommentTalks::talkOf($comment)]);
     }
 
     /**
@@ -79,12 +89,14 @@ final readonly class CommentPanelBuilder
      */
     private function itemsOf(array $talks): array
     {
-        $names = $this->names->namesOfOwners(collect($talks)->flatten());
+        $comments = collect($talks)->flatten();
+        $names = $this->names->namesOfOwners($comments);
+        $texts = $this->numbers->textsOf($comments->pluck('text', 'id')->all());
         $items = [];
 
         foreach ($talks as $talk) {
             foreach ($talk as $comment) {
-                $items[] = PanelCommentData::ofComment($comment, $names[$comment->actor_id]);
+                $items[] = PanelCommentData::ofComment($comment, $names[$comment->actor_id], $texts[$comment->id]);
             }
 
             $last = array_key_last($items);

@@ -16,6 +16,7 @@ use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Data\RunTextPieceData;
+use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -205,6 +206,7 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $this->asActor($chat->agent_actor_id, function () use ($inboxes, $chat, $sent): void {
             $inboxes->read([$chat->inbox_id], [$sent->id => $sent->version]);
+
             $inboxes->addReaction($chat->inbox_id, $sent->id, Reaction::ThumbsUp);
         });
 
@@ -274,6 +276,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
         $texts = $this->app->make(RunTextLog::class);
         $origin = DriverRun::query()->findOrFail($run->id)->origin();
+
         $send = fn () => $this->asActor(
             $chat->owner_id,
             fn () => $this->domain(InboxesApi::class)->send($chat->inbox_id, 'Call it notes.'),
@@ -304,6 +307,7 @@ final class ClosingWordsStateTest extends EngineTestCase
             ['Rename the folder.', "I look at the folder.\n\nIt is there.", 'Call it notes.'],
             array_column($this->messagesOf($chat), 'body'),
         );
+
         $this->assertSame([], $texts->textsOf($origin));
     }
 
@@ -314,6 +318,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $origin = DriverRun::query()->findOrFail($run->id)->origin();
 
         $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Rename the folder.']);
+
         $this->app->make(RunTextLog::class)->add($origin, RunTextPieceData::new('first', 0, 'I look at the folder.'));
 
         $this->asActor($chat->owner_id, fn () => JournalServer::tool(CreateMessageTool::class, [
@@ -367,11 +372,14 @@ final class ClosingWordsStateTest extends EngineTestCase
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
         $texts = $this->app->make(RunTextLog::class);
         $origin = DriverRun::query()->findOrFail($run->id)->origin();
-        $told = ['journal_texts' => [['id' => 'line-1', 'text' => self::SAMPLE_CLOSING_WORDS]]];
+        $shownTexts = ['journal_texts' => [[
+            'id' => 'line-1',
+            'text' => self::SAMPLE_CLOSING_WORDS,
+        ]]];
 
         $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Rename the folder.']);
-        $this->receivedHook($run->id, $chat, 'PreToolUse', $told);
-        $this->receivedHook($run->id, $chat, 'PreToolUse', $told);
+        $this->receivedHook($run->id, $chat, 'PreToolUse', $shownTexts);
+        $this->receivedHook($run->id, $chat, 'PreToolUse', $shownTexts);
 
         $texts->add($origin, RunTextPieceData::new('shown-1', 0, 'The folder is '));
 
@@ -379,7 +387,7 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $texts->add($origin, RunTextPieceData::new('shown-1', 1, 'renamed.'));
 
-        $this->receivedHook($run->id, $chat, 'PreToolUse', $told);
+        $this->receivedHook($run->id, $chat, 'PreToolUse', $shownTexts);
 
         $texts->add($origin, RunTextPieceData::new('shown-2', 0, self::SAMPLE_CLOSING_WORDS));
 
@@ -391,21 +399,24 @@ final class ClosingWordsStateTest extends EngineTestCase
         );
     }
 
-    #[TestWith([false])]
     #[TestWith([true])]
+    #[TestWith([false])]
     public function test_words_that_only_close_an_answer_sent_with_a_tool_are_not_written(bool $usesClaude): void
     {
         $run = $usesClaude ? $this->startedClaudeChat() : $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->sendAnswer($run->id, $chat, $chat->inbox_id);
+
         $memory = ['tool_name' => 'mcp__journal__memories_create'];
+
         $this->receivedHook($run->id, $chat, 'PostToolUse', $memory, ToolType::Journal);
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => 'I replied in the journal.']);
 
         $this->assertSame(['A report.'], array_column($this->messagesOf($chat), 'body'));
 
         $this->sendAnswer($run->id, $chat, $chat->inbox_id);
+
         $this->receivedHook($run->id, $chat, 'PostToolUse', ['tool_name' => 'Bash'], ToolType::Shell);
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
 
@@ -424,13 +435,18 @@ final class ClosingWordsStateTest extends EngineTestCase
         $texts = $this->app->make(RunTextLog::class);
 
         $this->sendAnswer($run->id, $chat, $chat->inbox_id);
+
         $texts->add($origin, RunTextPieceData::new('shown', 0, 'I replied in the journal.'));
+
         $stop = ['last_assistant_message' => 'I replied in the journal.'];
         $refused = $this->receivedHook($run->id, $chat, 'Stop', $stop);
+
         $texts->add($origin, RunTextPieceData::new('result', 0, self::SAMPLE_CLOSING_WORDS));
+
         $this->receivedHook($run->id, $chat, 'PreToolUse', ['tool_name' => 'Read'], ToolType::Read);
 
         $this->assertSame(HookDecision::Deny, $refused->decision);
+
         $this->assertSame(
             ['A report.', self::SAMPLE_CLOSING_WORDS],
             array_column($this->messagesOf($chat), 'body'),
@@ -447,16 +463,18 @@ final class ClosingWordsStateTest extends EngineTestCase
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->sendAnswer($run->id, $chat, $chat->inbox_id);
+
         $stop = ['last_assistant_message' => 'I replied in the journal.'];
         $refused = $this->receivedHook($run->id, $chat, 'Stop', $stop);
+
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => $words]);
 
         $this->assertSame(HookDecision::Deny, $refused->decision);
         $this->assertSame(['A report.'], array_column($this->messagesOf($chat), 'body'));
     }
 
-    #[TestWith([false])]
     #[TestWith([true])]
+    #[TestWith([false])]
     public function test_words_that_only_close_an_answer_in_the_chat_leave_no_question_elsewhere_open(
         bool $isRefusedBefore,
     ): void {
@@ -503,13 +521,17 @@ final class ClosingWordsStateTest extends EngineTestCase
         $run = $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
         $origin = DriverRun::query()->findOrFail($run->id)->origin();
+
         $this->sendAnswer($run->id, $chat, $chat->inbox_id);
+
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
 
         $shown = RunTextPieceData::new('shown', 0, self::SAMPLE_CLOSING_WORDS);
+
         $this->app->make(RunTextLog::class)->add($origin, $shown);
 
         $before = count($this->messagesOf($chat));
+
         $this->domain(InboxesApi::class)->send($chat->inbox_id, 'And the other folder?');
 
         $this->assertSame(
@@ -523,11 +545,13 @@ final class ClosingWordsStateTest extends EngineTestCase
         $run = $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
         $origin = DriverRun::query()->findOrFail($run->id)->origin();
+
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
 
         Cache::flush();
 
         $shown = RunTextPieceData::new('shown', 0, self::SAMPLE_CLOSING_WORDS);
+
         $this->app->make(RunTextLog::class)->add($origin, $shown);
 
         $this->domain(InboxesApi::class)->send($chat->inbox_id, 'And the other folder?');
@@ -538,13 +562,14 @@ final class ClosingWordsStateTest extends EngineTestCase
         );
     }
 
-    #[TestWith([false, false])]
+    #[TestWith([true, true])]
     #[TestWith([false, true])]
     #[TestWith([true, false])]
-    #[TestWith([true, true])]
+    #[TestWith([false, false])]
     public function test_delivery_elsewhere_leaves_the_closing_words(bool $usesClaude, bool $usesAgentNumber): void
     {
         Queue::fake();
+
         $run = $usesClaude ? $this->startedClaudeChat() : $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
         $recipient = $this->agentOn($this->codexAccount('Recipient'));
@@ -556,7 +581,9 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
 
         $this->assertSame([self::SAMPLE_CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
+
         $messages = $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($other->id)->first(5));
+
         $this->assertCount($usesAgentNumber ? 0 : 1, $messages);
     }
 
@@ -615,10 +642,17 @@ final class ClosingWordsStateTest extends EngineTestCase
         $later = $this->asActor($second, static fn () => $inboxes->send($other->id, 'Are the docs done?'));
 
         $prompt = JournalPrompt::of("[inbox={$asking->id}, message={$question->id}, from=Ada]\n\nDo the tests pass?");
+
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => $prompt]);
+
         $inboxIds = [$asking->id, $other->id];
-        $versions = [$question->id => $question->version, $later->id => $later->version];
+        $versions = [
+            $question->id => $question->version,
+            $later->id => $later->version,
+        ];
+
         $this->asActor($agent, static fn () => $inboxes->read($inboxIds, $versions));
+
         $this->hook($chat, 'Stop', ['last_assistant_message' => 'All of them.']);
 
         $answer = $inboxes->findMessages(MessageFilters::inInbox($asking->id)->withQuoteAndFiles()->last(1))->first();
@@ -644,14 +678,62 @@ final class ClosingWordsStateTest extends EngineTestCase
         $question = $this->asActor($other, static fn () => $inboxes->send($shared->id, 'Do the tests pass?'));
 
         $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => '']);
+
         $this->asActor($agent, static fn () => $inboxes->read([$shared->id], [$question->id => $question->version]));
+
         $refused = $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => 'All of them.']);
+
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => '']);
 
         $answers = $inboxes->findMessages(MessageFilters::inInbox($shared->id)->first(5));
 
         $this->assertSame(HookDecision::Deny, $refused->decision);
         $this->assertSame(['Do the tests pass?', 'All of them.'], $answers->pluck('body')->values()->all());
+    }
+
+    #[TestWith(['cut' => 1])]
+    #[TestWith(['cut' => 0])]
+    public function test_a_whole_answer_stays_when_the_agent_answers_a_message_that_came_during_it_with_a_tool(
+        int $cut,
+    ): void {
+        $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 0));
+
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $texts = $this->app->make(RunTextLog::class);
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+        $paragraphs = ["A river begins small.\n\n", "It grows.\n\n", 'It ends in the sea.'];
+
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Write about rivers.']);
+
+        foreach ($paragraphs as $index => $paragraph) {
+            if ($index === $cut) {
+                $this->asActor(
+                    $chat->owner_id,
+                    fn () => $this->domain(InboxesApi::class)->send($chat->inbox_id, 'And about ducks.'),
+                );
+            }
+
+            $texts->add($origin, RunTextPieceData::new('rivers', $index, $paragraph));
+        }
+
+        $refused = $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => implode($paragraphs)]);
+
+        $texts->add($origin, RunTextPieceData::new('ducks', 0, 'Ducks love it.'));
+
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => 'Ducks love it.']);
+        $this->sendAnswer($run->id, $chat, $chat->inbox_id);
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => 'Done.']);
+
+        $bodies = $this->bodiesOfAgentIn($chat);
+
+        $this->assertSame(HookDecision::Deny, $refused->decision);
+        $this->assertSame(1, substr_count(implode("\n", $bodies), 'A river begins small.'));
+        $this->assertSame(1, substr_count(implode("\n", $bodies), 'It ends in the sea.'));
+        $this->assertLessThan(
+            array_search('A report.', $bodies, true),
+            array_find_key($bodies, str_contains(?, 'It ends in the sea.')),
+        );
     }
 
     public function test_the_words_of_a_refused_stop_stand_before_those_of_the_stop_after_it(): void
@@ -662,10 +744,13 @@ final class ClosingWordsStateTest extends EngineTestCase
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
         $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Rename the folder.']);
+
         $refused = $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => 'It is renamed.']);
+
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => 'Logged it.']);
 
         $this->assertSame(HookDecision::Deny, $refused->decision);
+
         $this->assertSame(
             ['Rename the folder.', "It is renamed.\n\nLogged it."],
             array_column($this->messagesOf($chat), 'body'),
@@ -682,8 +767,10 @@ final class ClosingWordsStateTest extends EngineTestCase
         $report = "It is renamed.\n\nThe links still work.";
 
         $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Rename the folder.']);
+
         $this->app->make(RunTextLog::class)->add($origin, RunTextPieceData::new('report', 0, $report));
         $this->app->make(RunTextLog::class)->add($origin, RunTextPieceData::new('memory', 0, 'I keep a memory.'));
+
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => $report]);
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => "{$report}\n\nMemory kept."]);
 
@@ -705,8 +792,8 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame([self::SENT_ANSWER, 'The upload is done too.'], $this->bodiesOfAgentIn($chat));
     }
 
-    #[TestWith([ClosingWordsState::NOTHING_NEW])]
     #[TestWith([''])]
+    #[TestWith([TurnReply::NOTHING_NEW])]
     public function test_an_agent_with_nothing_new_leaves_no_message(string $words): void
     {
         $chat = $this->answeredChat();
@@ -721,7 +808,7 @@ final class ClosingWordsStateTest extends EngineTestCase
     {
         $chat = $this->answeredChat();
 
-        $this->stopWith($chat, ClosingWordsState::NOTHING_NEW);
+        $this->stopWith($chat, TurnReply::NOTHING_NEW);
 
         $this->assertSame([self::SENT_ANSWER], $this->bodiesOfAgentIn($chat));
     }
@@ -730,23 +817,30 @@ final class ClosingWordsStateTest extends EngineTestCase
     {
         $silent = $this->chat();
 
-        $this->stopWith($silent, ClosingWordsState::NOTHING_NEW);
+        $this->stopWith($silent, TurnReply::NOTHING_NEW);
 
-        $this->assertSame([ClosingWordsState::NOTHING_NEW], $this->bodiesOfAgentIn($silent));
+        $this->assertSame([TurnReply::NOTHING_NEW], $this->bodiesOfAgentIn($silent));
     }
 
     public function test_closing_words_the_driver_tells_of_again_in_the_next_turn_are_not_written_twice(): void
     {
         $chat = $this->chat();
+
         $run = $this->workInRun(
             $this->app->make(ActorResolver::class)->actorOf($chat->agent_actor_id),
             $chat->inbox_id,
         );
 
-        $told = ['journal_texts' => [['id' => 'line-1', 'text' => self::SAMPLE_CLOSING_WORDS]]];
+        $shownTexts = ['journal_texts' => [[
+            'id' => 'line-1',
+            'text' => self::SAMPLE_CLOSING_WORDS,
+        ]]];
 
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
-        $this->receivedHook($run->id, $chat, 'PreToolUse', ['tool_name' => 'Read', ...$told]);
+        $this->receivedHook($run->id, $chat, 'PreToolUse', [
+            'tool_name' => 'Read',
+            ...$shownTexts,
+        ]);
 
         $this->assertSame([self::SAMPLE_CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
     }
@@ -759,10 +853,13 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $this->app->make(RunTextLog::class)->add($origin, RunTextPieceData::new('shown-1', 0, "I look.\n"));
 
-        $told = ['journal_texts' => [['id' => 'line-1', 'text' => 'I look.']]];
+        $shownTexts = ['journal_texts' => [[
+            'id' => 'line-1',
+            'text' => 'I look.',
+        ]]];
 
-        $this->receivedHook($run->id, $chat, 'PreToolUse', $told);
-        $this->receivedHook($run->id, $chat, 'PreToolUse', $told);
+        $this->receivedHook($run->id, $chat, 'PreToolUse', $shownTexts);
+        $this->receivedHook($run->id, $chat, 'PreToolUse', $shownTexts);
 
         $this->assertSame(['I look.'], array_column($this->messagesOf($chat), 'body'));
     }
@@ -835,6 +932,7 @@ final class ClosingWordsStateTest extends EngineTestCase
     /**
      * The bodies of the messages of the agent, the oldest first.
      *
+     * @param  TerminalChat  $chat
      * @return list<string>
      */
     private function bodiesOfAgentIn(TerminalChat $chat): array
@@ -919,8 +1017,12 @@ final class ClosingWordsStateTest extends EngineTestCase
         ];
 
         $this->receivedHook($runId, $chat, 'PreToolUse', $payload, ToolType::Journal);
+
         $this->asActor($chat->agent_actor_id, static function () use ($to, $isRefused): void {
-            $response = JournalServer::tool(CreateMessageTool::class, ['to' => $to, 'body' => 'A report.']);
+            $response = JournalServer::tool(CreateMessageTool::class, [
+                'to' => $to,
+                'body' => 'A report.',
+            ]);
 
             if ($isRefused) {
                 $response->assertHasErrors();
@@ -928,6 +1030,7 @@ final class ClosingWordsStateTest extends EngineTestCase
                 $response->assertHasNoErrors();
             }
         });
+
         $this->receivedHook($runId, $chat, 'PostToolUse', $payload, ToolType::Journal);
     }
 }

@@ -56,11 +56,11 @@ final class TaskAccessTest extends EngineTestCase
         }
 
         foreach ($this->changesOf($taskId) as $change) {
-            $this->assertRefused($stranger, $change, "is of {$child->name}");
+            $this->assertRefused($stranger, $change, "is assigned to {$child->name}");
         }
 
         foreach ($this->changesOf($parentTaskId = $this->taskOf($parent)) as $change) {
-            $this->assertRefused($child, $change, "is of {$parent->name}");
+            $this->assertRefused($child, $change, "is assigned to {$parent->name}");
         }
 
         $this->asActor($child, fn () => $this->dispatch(new DeleteTaskCommand($taskId)));
@@ -100,7 +100,7 @@ final class TaskAccessTest extends EngineTestCase
 
         $this->asActor($first, fn () => $this->dispatch($this->moveTo($taskId, TaskStatus::Started)));
 
-        $this->assertRefused($second, $this->moveTo($taskId, TaskStatus::Started), "is of {$first->name}");
+        $this->assertRefused($second, $this->moveTo($taskId, TaskStatus::Started), "is assigned to {$first->name}");
         $this->assertTrue(Task::query()->findOrFail($taskId)->isHeldBy($first));
     }
 
@@ -115,7 +115,7 @@ final class TaskAccessTest extends EngineTestCase
         $this->dispatch(new AssignTaskCommand($taskId, AssignTaskData::new($winner->id)));
 
         foreach ($this->changesOf($taskId) as $change) {
-            $this->assertRefused($loser, $change, "is of {$winner->name}");
+            $this->assertRefused($loser, $change, "is assigned to {$winner->name}");
         }
     }
 
@@ -130,7 +130,7 @@ final class TaskAccessTest extends EngineTestCase
 
         $this->assertSame(TaskHolding::Lost, Task::query()->findOrFail($taskId)->holding);
         $this->assertRefused($gone, $this->logOn($taskId), 'Only a user or an agent');
-        $this->assertRefused($other, $this->moveTo($taskId, TaskStatus::Started), 'Only the user can give it');
+        $this->assertRefused($other, $this->moveTo($taskId, TaskStatus::Started), 'Only the user can assign it');
         $this->assertSame([], $this->app->make(TaskOverviewSection::class)->linesFor($other));
 
         $this->dispatch($this->moveTo($taskId, TaskStatus::Started));

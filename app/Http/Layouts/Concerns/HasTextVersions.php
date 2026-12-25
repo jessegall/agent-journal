@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Layouts\Concerns;
 
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\EditorVersionData;
 use App\Http\Support\TextVersionReader;
@@ -23,14 +24,18 @@ trait HasTextVersions
     public TextVersionReader $versionReader;
 
     /**
-     * Every version, the newest first, read again after each change of the text.
+     * Every version, the newest first, read again after each change of this text.
      *
      * @var LiveProp|list<EditorVersionData>
      */
     #[Computed]
     #[DataCollectionOf(EditorVersionData::class)]
     public LiveProp|array $versions {
-        get => DataResolver::liveReadOf($this->readVersions(...), $this->reloadSignals());
+        get => DataResolver::liveReadAt(
+            $this->readVersions(...),
+            $this->reloadSignals(),
+            RecordReference::of($this->textRequest()->record()),
+        );
     }
 
     /**

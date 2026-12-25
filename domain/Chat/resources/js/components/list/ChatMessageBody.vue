@@ -37,7 +37,7 @@ defineProps<{
                 </template>
             </template>
             <template v-else-if="blocks?.length"><TextBlocks :blocks="blocks" /></template>
-            <template v-else-if="html !== undefined"><RichText class="text-body" :html="html" /></template>
+            <template v-else-if="html"><RichText class="text-body" :html="html" /></template>
         </slot>
     </div>
 </template>

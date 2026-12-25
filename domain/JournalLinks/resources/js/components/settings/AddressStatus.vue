@@ -20,26 +20,36 @@ const props = defineProps<{
 }>();
 
 const DISPLAYS: Record<AddressStatus, { tone: string; label: string; isRing?: boolean }> = {
-    public: { tone: "text-tone-good", label: translate("journal-links.frontend.address.states.public") },
+    public: {
+        tone: "text-tone-good",
+        label: translate("journal-links.frontend.address.states.public"),
+    },
     "not-public": {
         tone: "text-tone-warn",
         label: translate("journal-links.frontend.address.states.not_public"),
         isRing: true,
     },
-    "server-needed": {
+    "sign-in-needed": {
         tone: "text-tone-warn",
-        label: translate("journal-links.frontend.address.states.server_needed"),
+        label: translate("journal-links.frontend.address.states.sign_in_needed"),
         isRing: true,
     },
-    "key-needed": {
-        tone: "text-tone-warn",
-        label: translate("journal-links.frontend.address.states.key_needed"),
-        isRing: true,
+    starting: {
+        tone: "text-tone-work",
+        label: translate("journal-links.frontend.address.states.starting"),
     },
-    starting: { tone: "text-tone-work", label: translate("journal-links.frontend.address.states.starting") },
-    open: { tone: "text-tone-good", label: translate("journal-links.frontend.address.states.open") },
-    refused: { tone: "text-danger", label: translate("journal-links.frontend.address.states.refused") },
-    stopped: { tone: "text-danger", label: translate("journal-links.frontend.address.states.stopped") },
+    open: {
+        tone: "text-tone-good",
+        label: translate("journal-links.frontend.address.states.open"),
+    },
+    refused: {
+        tone: "text-danger",
+        label: translate("journal-links.frontend.address.states.refused"),
+    },
+    stopped: {
+        tone: "text-danger",
+        label: translate("journal-links.frontend.address.states.stopped"),
+    },
 };
 
 // ----------[ Composables ]----------

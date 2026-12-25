@@ -546,6 +546,6 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     #[Scope]
     protected function orderedByName(Builder $query): void
     {
-        $query->orderBy('name')->orderBy('id');
+        $query->orderByRaw('lower(name)')->orderBy('id');
     }
 }

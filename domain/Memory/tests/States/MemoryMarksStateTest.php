@@ -97,7 +97,10 @@ final class MemoryMarksStateTest extends EngineTestCase
         $told = [];
 
         foreach (['50', '80', '90'] as $percent) {
-            $payload = ['journal_context_tokens' => intdiv($window * (int) $percent, 100), 'journal_context_window' => $window];
+            $payload = [
+                'journal_context_tokens' => intdiv($window * (int) $percent, 100),
+                'journal_context_window' => $window,
+            ];
 
             if ($this->hook($agent, 'PostToolUse', $payload)->context->isDefined()) {
                 $told[] = $percent;

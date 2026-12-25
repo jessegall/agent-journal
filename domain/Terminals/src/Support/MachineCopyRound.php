@@ -16,8 +16,8 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Support\Collection;
 
 /**
- * Says to a terminal which copies of subagents on its machine it is to remove and which it is to look at. A machine is
- * asked only about the copies of its own user.
+ * Gives a terminal the copies of subagents on its machine it is to remove and those it is to look at, only those of its
+ * own user.
  */
 final readonly class MachineCopyRound
 {
@@ -56,7 +56,7 @@ final readonly class MachineCopyRound
     }
 
     /**
-     * Tells how many bytes the copy on the branch takes.
+     * Records how many bytes the copy on the branch takes.
      */
     public function recordSize(string $actorId, string $branch, int $bytes): void
     {
@@ -77,7 +77,9 @@ final readonly class MachineCopyRound
     {
         foreach ($this->chatsOf($actorId, [$branch]) as $chat) {
             $this->log->forget($branch);
+
             $this->sweptLog->recordRemovedCopy($branch, $chat->agent_actor_id, $changesFile);
+
             $this->events->dispatch(new AgentCopyMeasured($chat->agent_actor_id));
         }
     }
@@ -138,7 +140,7 @@ final readonly class MachineCopyRound
         return $chats
             ->filter(static fn (TerminalChat $chat): bool => $chat->isOfflineSince($settled))
             ->keys()
-            ->filter(fn (string $branch): bool => $this->log->needsLook($branch))
+            ->filter($this->log->needsLook(?))
             ->reject(fn (string $branch): bool => $this->log->removalOf($branch)->isDefined())
             ->take(self::LOOK_LIMIT)
             ->values()

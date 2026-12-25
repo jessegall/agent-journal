@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { SCREEN_LANGUAGE } from "@shared/format";
 import { translate } from "@shared/translate";
 import type { NextTimeData } from "@generated/types/automation";
 
@@ -19,9 +20,9 @@ const props = defineProps<{
 const shownTime = computed(() => {
     const at = new Date(props.time.at);
     const timeZone = props.timezone;
-    const day = at.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", timeZone });
+    const day = at.toLocaleDateString(SCREEN_LANGUAGE, { weekday: "short", day: "numeric", month: "short", timeZone });
 
-    return `${day} ${at.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", timeZone })}`;
+    return `${day} ${at.toLocaleTimeString(SCREEN_LANGUAGE, { hour: "2-digit", minute: "2-digit", timeZone })}`;
 });
 </script>
 

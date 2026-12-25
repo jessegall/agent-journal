@@ -1,5 +1,5 @@
 #!/bin/sh
-# Asks whether the terminals of a journal on this computer take its newest files by themselves, and keeps the answer.
+# Asks whether the terminals of a journal on this machine take its newest files by themselves, and keeps the answer.
 # Only a key press in a terminal gives it. Usage: updates-screen.sh <address of the journal>
 set -u
 
@@ -24,7 +24,7 @@ main() {
         exit 1
     fi
     keep_work_folder
-    values=$(mktemp) || exit 1
+    values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || exit 1
     write_choices "$1" > "$values" && run_screen "$JOURNAL_BUNDLE/offline/updates.json" "$values" || status=$?
     return "$status"
 }

@@ -170,6 +170,7 @@ final readonly class InboxTurnRunner
             report($broken);
 
             $this->texts->keep($broken->origin);
+
             $this->starts->finish($actorId, $inboxId);
 
             return;
@@ -183,8 +184,16 @@ final readonly class InboxTurnRunner
 
         foreach ($reply as $reply) {
             $origin = new Some($reply->origin);
+            $isAfterAnswer = $this->isAfterAnswerOfAgent($inboxId, $newestId, $actor);
+            $isUnasked = $isAfterAnswer || $newestId->isEmpty();
 
-            if ($this->isAfterAnswerOfAgent($inboxId, $newestId, $actor)) {
+            if ($isUnasked && $reply->hasNothingNew()) {
+                $this->texts->withdraw($reply->origin);
+
+                return;
+            }
+
+            if ($isAfterAnswer) {
                 foreach ($this->ownerInboxes->inboxAwaiting($actor) as $awaitingId) {
                     $answered = $newestId->filter(static fn (): bool => $awaitingId === $inboxId);
 
@@ -320,6 +329,7 @@ final readonly class InboxTurnRunner
                 self::assertStillThere($actorId);
 
                 $this->recordChoice($actorId, $inboxId, $settings);
+
                 $this->starts->reach($actorId, StartStep::ReadPrompt);
             });
         }

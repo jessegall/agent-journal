@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Notes\Mcp\Tools;
 
+use App\Engine\Data\JournalResource;
 use App\Mcp\CommandTool;
+use App\Mcp\ToolReceipt;
 use Domain\Notes\Commands\ReadNote\ReadNoteCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -27,5 +29,18 @@ final class ReadNoteTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return ['note' => $schema->string()->description(__('notes.mcp.tools.read.note.description'))->required()];
+    }
+
+    /**
+     * The note with its whole text.
+     */
+    #[Override]
+    protected function outputOf(mixed $result): mixed
+    {
+        if ($result instanceof JournalResource) {
+            return ToolReceipt::whole($result);
+        }
+
+        return parent::outputOf($result);
     }
 }

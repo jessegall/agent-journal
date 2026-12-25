@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Domain\Autofill\AutofillDomain;
 use Domain\Automation\AutomationDomain;
+use Domain\Books\BooksDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Delegation\DelegationDomain;
@@ -99,6 +100,7 @@ return [
         ProfilesDomain::class,
         ToolkitsDomain::class,
         DocumentsDomain::class,
+        BooksDomain::class,
         QuestionsDomain::class,
         MemoryDomain::class,
         ScriptsDomain::class,

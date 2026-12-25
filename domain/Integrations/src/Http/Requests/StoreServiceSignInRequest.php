@@ -9,7 +9,6 @@ use Domain\Integrations\Data\LinkedKeyData;
 use Domain\Integrations\Data\SavedSignInData;
 use Domain\Integrations\Data\SignInChoiceData;
 use Domain\Integrations\Data\SignInCredentialData;
-use Domain\Integrations\Data\SignInFieldData;
 use Domain\Integrations\Enums\SignInType;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use Illuminate\Container\Attributes\Scoped;
@@ -57,7 +56,7 @@ final class StoreServiceSignInRequest extends IntegrationRequest
             $field = $credential->name;
 
             if ($credential->type->is(SignInType::Basic)) {
-                $field .= SignInFieldData::PASSWORD;
+                $field .= SignInCredentialData::PASSWORD;
             }
 
             $tokens = $this->optionalString("keys.{$field}");
@@ -96,7 +95,7 @@ final class StoreServiceSignInRequest extends IntegrationRequest
             return '';
         }
 
-        $userName = $this->typed($credential->name.SignInFieldData::USER);
+        $userName = $this->typed($credential->name.SignInCredentialData::USER);
 
         if (str_contains($userName, ':')) {
             throw ServiceDraftRefused::signInIncomplete();

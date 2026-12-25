@@ -16,7 +16,19 @@ final class ShareRefused extends DomainRefusal
      */
     public static function foundByAll(string $record): self
     {
-        return new self('share.found_by_all', __('core.engine.records.share_refused.found_by_all', ['record' => $record]));
+        return new self('share.found_by_all', __('core.engine.records.share_refused.found_by_all', [
+            'record' => $record,
+        ]));
+    }
+
+    /**
+     * For a record inside another one, such as a page of a book, which is shared with the whole of it.
+     */
+    public static function insideAnother(string $record): self
+    {
+        return new self('share.inside_another', __('core.engine.records.share_refused.inside_another', [
+            'record' => $record,
+        ]));
     }
 
     /**
@@ -24,7 +36,9 @@ final class ShareRefused extends DomainRefusal
      */
     public static function unknownAudience(string $name): self
     {
-        return new self('share.unknown_audience', __('core.engine.records.share_refused.unknown_audience', ['name' => $name]));
+        return new self('share.unknown_audience', __('core.engine.records.share_refused.unknown_audience', [
+            'name' => $name,
+        ]));
     }
 
     /**

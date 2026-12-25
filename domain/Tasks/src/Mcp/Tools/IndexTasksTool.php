@@ -42,9 +42,8 @@ final class IndexTasksTool extends IndexTool
     protected function query(Request $request): Builder
     {
         $tasks = Task::query()->with('holder')->withProject()->newestNumberFirst();
-        $isOfProject = $request->enum('whose', Whose::class, Whose::Own)->is(Whose::Project);
 
-        if ($isOfProject && ! $request->has('number')) {
+        if ($request->enum('whose', Whose::class, Whose::Own)->is(Whose::Project) && ! $request->has('number')) {
             $tasks->whereIn('project_id', [...$this->projects->projectOf($this->current->actor()->actorId())]);
         }
 

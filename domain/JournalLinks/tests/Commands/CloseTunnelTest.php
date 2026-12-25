@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Commands;
 
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
-use Domain\JournalLinks\Enums\TunnelProvider;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Tests\Support\Attributes\CommandTest;
@@ -21,7 +20,7 @@ final class CloseTunnelTest extends EngineTestCase
         $this->actingOwner();
 
         $secrets = $this->fakeSecrets();
-        $tunnel = $this->chosenTunnel(TunnelProvider::Ngrok);
+        $tunnel = $this->chosenTunnel('ngrok');
 
         $this->dispatch(new CloseTunnelCommand());
 

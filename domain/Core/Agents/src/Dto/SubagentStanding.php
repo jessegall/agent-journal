@@ -11,6 +11,7 @@ use App\Engine\Options\Some;
 use Domain\Core\Agents\Enums\SubagentStatus;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\NativeOccurrence;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * How a subagent of a list stands, read for all of them at once: its status, and the facts that change whenever what is
@@ -25,6 +26,7 @@ final class SubagentStanding extends JournalDto
      * @param  Option<SubagentProgress>  $progress  none for one that is over for sure, whose progress nobody read
      */
     public function __construct(
+        #[Ulid]
         public readonly string $agentId,
         public readonly SubagentStatus $status,
         public readonly array $facts,

@@ -30,15 +30,15 @@ use Tests\Support\Attributes\Tests;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(StartPluginCheckTool::class)]
-#[Tests(ReadPluginCheckTool::class)]
 #[Tests(IndexPluginsTool::class)]
+#[Tests(ReadPluginCheckTool::class)]
+#[ToolTest(StartPluginCheckTool::class)]
 final class PluginCheckToolsTest extends EngineTestCase
 {
     use SeedsAccounts;
     use StagesPluginReleases;
 
-    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
+    private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';
 
     public function test_an_owner_finds_the_plugin_starts_a_check_and_reads_its_outcome(): void
     {
@@ -53,11 +53,17 @@ final class PluginCheckToolsTest extends EngineTestCase
 
         $run = Plugin::query()->findOrFail($pluginId)->checkRuns()->firstOrFail();
 
-        JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $pluginId, 'run' => $run->id])
+        JournalServer::tool(ReadPluginCheckTool::class, [
+            'plugin' => $pluginId,
+            'run' => $run->id,
+        ])
             ->assertHasNoErrors()
             ->assertSee('checker-failed');
 
-        JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $pluginId, 'run' => 'missing'])
+        JournalServer::tool(ReadPluginCheckTool::class, [
+            'plugin' => $pluginId,
+            'run' => 'missing',
+        ])
             ->assertHasErrors();
     }
 
@@ -65,16 +71,25 @@ final class PluginCheckToolsTest extends EngineTestCase
     {
         $pluginId = $this->switchedOnPlugin();
 
-        JournalServer::tool(StartPluginCheckTool::class, ['plugin' => $pluginId, 'project' => self::PROJECT])
+        JournalServer::tool(StartPluginCheckTool::class, [
+            'plugin' => $pluginId,
+            'project' => self::PROJECT,
+        ])
             ->assertHasNoErrors();
 
         $run = Plugin::query()->findOrFail($pluginId)->checkRuns()->firstOrFail();
 
         $this->asActor($this->agentActor(), static function () use ($pluginId, $run): void {
-            JournalServer::tool(StartPluginCheckTool::class, ['plugin' => $pluginId, 'project' => self::PROJECT])
+            JournalServer::tool(StartPluginCheckTool::class, [
+                'plugin' => $pluginId,
+                'project' => self::PROJECT,
+            ])
                 ->assertHasErrors();
 
-            JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $pluginId, 'run' => $run->id])
+            JournalServer::tool(ReadPluginCheckTool::class, [
+                'plugin' => $pluginId,
+                'run' => $run->id,
+            ])
                 ->assertHasErrors();
         });
     }
@@ -124,6 +139,8 @@ final class PluginCheckToolsTest extends EngineTestCase
     /**
      * What a find gives: the project, or where the files of its checkout are when that is asked.
      *
+     * @param  ProjectFilters  $filters
+     * @param  ResultFormat  $format
      * @return Collection<int, mixed>
      */
     private function foundAs(ProjectFilters $filters, ResultFormat $format = new ById()): Collection

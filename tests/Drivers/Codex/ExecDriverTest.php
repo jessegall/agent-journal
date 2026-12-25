@@ -7,7 +7,6 @@ namespace Tests\Drivers\Codex;
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\Effort;
 use App\Drivers\Codex\ExecDriver;
-use App\Drivers\Codex\HookProtocol;
 use App\Drivers\Codex\Model;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\DriverStartOptions;
@@ -54,7 +53,7 @@ final class ExecDriverTest extends EngineTestCase
         $this->assertSame(['apple', 'apple', 'banana', 'banana'], $events->texts);
         $this->assertSame([DriverOutputType::TurnCompleted, DriverOutputType::TurnCompleted], $events->turnEnds);
         $this->assertSame([13624, 27268], $events->tokens);
-        $this->assertSame('resume', $launcher->starts[1]->arguments[1]);
+        $this->assertContains('resume', $launcher->starts[1]->arguments);
         $this->assertNotSame('', $run->sessionId());
     }
 
@@ -80,29 +79,7 @@ final class ExecDriverTest extends EngineTestCase
 
         $run->stop();
 
-        $this->assertContains('model_reasoning_effort="high"', $launcher->starts[0]->arguments);
-    }
-
-    public function test_published_instructions_leave_the_project_instruction_files_unread(): void
-    {
-        $start = new DriverStartOptions(
-            '01JACTORAAAAAAAAAAAAAAAAAA',
-            Model::Luna,
-            '/work',
-            'unused',
-            accountId: None::create(),
-            effort: None::create(),
-            resumedSessionId: None::create(),
-        );
-
-        $this->assertSame([], HookProtocol::instructionArguments($start));
-
-        $haystack = HookProtocol::instructionArguments($start->withInstructions('/srv/journal/instructions/01jactor'));
-
-        $this->assertContains(
-            'project_doc_max_bytes=0',
-            $haystack,
-        );
+        $this->assertStringContainsString('model_reasoning_effort = "high"', $launcher->starts[0]->settings->get());
     }
 
     public function test_its_agent_moves_to_the_journals_own_driver_of_any_account(): void

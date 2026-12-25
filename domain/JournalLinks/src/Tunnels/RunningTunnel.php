@@ -46,11 +46,11 @@ final readonly class RunningTunnel
             return $newest;
         }
 
-        return new TunnelReading(TunnelStatus::Stopped, $newest->address);
+        return new TunnelReading(TunnelStatus::Stopped, $newest->address, $newest->isAddressKept);
     }
 
     /**
-     * Whether the program still does for the tunnel: it was started with what the tunnel is opened with now, and nobody
+     * Whether the program still does for the tunnel: it was started with the sign-in the tunnel has now, and nobody
      * had the tunnel start again after the program answered.
      */
     public function serves(JournalTunnel $tunnel): bool
@@ -60,8 +60,7 @@ final readonly class RunningTunnel
 
         return ! $isStartedAgain
             && $this->tunnel->is($tunnel)
-            && $this->tunnel->key_reference->isSameAs($tunnel->key_reference)
-            && $this->tunnel->server->isSameAs($tunnel->server);
+            && $this->tunnel->key_reference->isSameAs($tunnel->key_reference);
     }
 
     /**

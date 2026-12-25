@@ -89,7 +89,7 @@ Inject the other domain’s `Contracts/*Api`. An Api is a way in. Each of its me
 5. **Is a general find missing for this kind of record?** Is it a second kind of record of the domain? Give it filters of its own and one find that takes them with a `ResultFormat`, as `InboxesApi::findMessages` does. The question of one caller is never a method: it is a filter, a fact, or work of that caller.
 6. **Does one registered command of this domain perform the whole requested action?** Dispatch that command alone and return its result. Leave internal steps private. `InboxesApi::archive` dispatches `ArchiveInboxCommand`.
 
-Otherwise leave the Api alone. Never call a third domain inside it. Return record contracts or values. Never expose models, relations, queries or commands. `ApiMethodValidator` refuses every other method, whatever its name. One that has to stay stands in its `EXCEPTIONS` with the reason, as `SecretsApi::valueOf` does. Never add a line to `LEFT_TO_MOVE`: it holds the methods from before this rule and only gets shorter.
+Otherwise leave the Api alone. Never call a third domain inside it. Return record contracts or values. Never expose models, relations, queries or commands. `ApiMethodValidator` refuses every other method, whatever its name. One that has to stay stands in its `EXCEPTIONS` with the reason, as `InboxesApi::send` does. Never add a line to `LEFT_TO_MOVE`: it holds the methods from before this rule and only gets shorter.
 
 | For rung 4 | What to add |
 |---|---|
@@ -306,7 +306,7 @@ Check that validation and record lookup run once when the page, layout and resol
 
 1. **Is the value requested only on demand?** Use `OptionalProp`. The Files tab opens without reading `$fileEditDetails`.
 2. **Should the first read wait until after display?** Use `DeferProp`.
-3. **Must an event refresh the value?** Use `LiveProp` with its reload signals. The Files tab updates `$subagentFiles` this way. When finding the signals reads data, delay both reads with `DataResolver::liveReadOfLate`. Scope record-specific events with `#[PlacedIn]` and a `PlacedResolver`. A value about several records takes `DataResolver::broadcastNamesAt`. A group with `#[RecordScoped]` is never sent to every page. A single line that changes, such as a step, comes in its own broadcast as `ChatStepShown` does, with no read.
+3. **Must an event refresh the value?** Use `LiveProp` with its reload signals. The Files tab updates `$subagentFiles` this way. When finding the signals reads data, delay both reads with `DataResolver::liveReadOfLate`. Scope record-specific events with `#[PlacedIn]` and a `PlacedResolver`. `composer test:pages` fails for a value on the page of one record that loads again for a change of another. A value about several records takes `DataResolver::broadcastNamesAt`. A group with `#[RecordScoped]` is never sent to every page. A single line that changes, such as a step, comes in its own broadcast as `ChatStepShown` does, with no read.
 4. **Does scrolling fetch the next page?** Use `ScrollProp`.
 5. **Is one read enough for the client?** Use `OnceProp`, as for installation data in `AppContextData`.
 6. **Is it an ordinary value sent with the page?** Default to `ClosureLazy|T`, where `T` is the actual type. Plain `Lazy` can read too early. Build the closure with `Lazy::closure(...)`. In `ChatSubagentPageLayout`, `$subagentTab` comes with each visit. The live `$subagent` stays while the matching record is open.

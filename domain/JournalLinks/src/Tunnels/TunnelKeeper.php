@@ -13,6 +13,7 @@ use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use Carbon\CarbonImmutable;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
+use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Models\JournalTunnel;
@@ -41,8 +42,11 @@ final class TunnelKeeper implements BackgroundWork
      */
     private CarbonImmutable $restsUntil;
 
-    public function __construct(private readonly TunnelStarter $starter, private readonly CommandBus $commands)
-    {
+    public function __construct(
+        private readonly TunnelStarter $starter,
+        private readonly TunnelFinder $services,
+        private readonly CommandBus $commands,
+    ) {
         $this->running = new None();
         $this->restsUntil = CarbonImmutable::now();
     }
@@ -56,15 +60,17 @@ final class TunnelKeeper implements BackgroundWork
         $wanted = JournalTunnel::query()
             ->chosen()
             ->option()
-            ->filter(static fn (JournalTunnel $tunnel): bool => $tunnel->isReady());
+            ->filter(static fn (JournalTunnel $tunnel): bool => $tunnel->isSignedIn());
 
-        if ($wanted->isEmpty()) {
+        $service = $wanted->flatMap(fn (JournalTunnel $tunnel): Option => $this->services->find($tunnel->provider));
+
+        if ($service->isEmpty()) {
             $this->close();
+
+            return;
         }
 
-        foreach ($wanted as $tunnel) {
-            $this->keepOpen($tunnel);
-        }
+        $this->keepOpen($service->get(), $wanted->get());
     }
 
     /**
@@ -83,7 +89,7 @@ final class TunnelKeeper implements BackgroundWork
     /**
      * Follows the program of the tunnel, or starts it when it has to.
      */
-    private function keepOpen(JournalTunnel $tunnel): void
+    private function keepOpen(Tunnel $service, JournalTunnel $tunnel): void
     {
         $current = $this->running->filter(static fn (RunningTunnel $running): bool => $running->serves($tunnel));
 
@@ -94,7 +100,7 @@ final class TunnelKeeper implements BackgroundWork
         }
 
         if ($this->isDue($tunnel)) {
-            $this->start($tunnel);
+            $this->start($service, $tunnel);
         }
     }
 
@@ -114,7 +120,7 @@ final class TunnelKeeper implements BackgroundWork
     /**
      * Starts the program in place of the one that ran. What that one opened is closed until this one opens it again.
      */
-    private function start(JournalTunnel $tunnel): void
+    private function start(Tunnel $service, JournalTunnel $tunnel): void
     {
         $this->close();
 
@@ -125,7 +131,7 @@ final class TunnelKeeper implements BackgroundWork
         }
 
         try {
-            $this->running = new Some($this->starter->start($tunnel));
+            $this->running = new Some($this->starter->start($service, $tunnel));
         } catch (SecretUnreadable) {
             $this->record($tunnel, TunnelStatus::Refused);
         } catch (SecretServiceUnreachable) {

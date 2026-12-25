@@ -8,7 +8,6 @@ use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
-use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -28,9 +27,9 @@ use Domain\JournalLinks\Commands\NoteFailedExchange\NoteFailedExchangeCommand;
 use Domain\JournalLinks\Commands\ReceiveExchange\ReceiveExchangeCommand;
 use Domain\JournalLinks\Commands\RecordLinkChange\RecordLinkChangeCommand;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
+use Domain\JournalLinks\Commands\SignInToTunnel\SignInToTunnelCommand;
 use Domain\JournalLinks\Commands\StartJoining\StartJoiningCommand;
 use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
-use Domain\JournalLinks\Commands\UpdateTunnelAccess\UpdateTunnelAccessCommand;
 use Domain\JournalLinks\Http\Extensions\JournalChatConnection;
 use Domain\JournalLinks\Http\Extensions\SharedChatEntrySource;
 use Domain\JournalLinks\Http\Menus\LeaveChatMenuExtension;
@@ -48,12 +47,11 @@ use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\States\JournalLinksRootState;
 use Domain\JournalLinks\States\OutsiderTurnState;
 use Domain\JournalLinks\Support\InviteLifetime;
-use Domain\JournalLinks\Support\JournalName;
 use Domain\JournalLinks\Support\LinkedMessageListener;
 use Domain\JournalLinks\Support\RemoteActorReader;
-use Domain\JournalLinks\Support\SecretTunnelKeySource;
+use Domain\JournalLinks\Tunnels\Ngrok;
+use Domain\JournalLinks\Tunnels\Tunler;
 use Domain\JournalLinks\Tunnels\TunnelKeeper;
-use Domain\Secrets\SecretsDomain;
 use Override;
 
 /**
@@ -82,7 +80,7 @@ use Override;
         DropJoiningCommand::class,
         ChooseTunnelCommand::class,
         CloseTunnelCommand::class,
-        UpdateTunnelAccessCommand::class,
+        SignInToTunnelCommand::class,
         RecordTunnelStateCommand::class,
     ],
     states: [JournalLinksRootState::class, OutsiderTurnState::class],
@@ -95,8 +93,9 @@ use Override;
         JournalChatConnection::class,
         LeaveChatMenuExtension::class,
         AddressSettingsBlock::class,
-        SecretTunnelKeySource::class,
         TunnelKeeper::class,
+        Tunler::class,
+        Ngrok::class,
     ],
     tools: [
         CreateJournalInviteTool::class,
@@ -125,7 +124,7 @@ final readonly class JournalLinksDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class],
-            optional: [ChatDomain::class, SecretsDomain::class],
+            optional: [ChatDomain::class],
         );
     }
 
@@ -157,14 +156,6 @@ final readonly class JournalLinksDomain implements Domain
                 __('journal-links.settings.invite_hours.description'),
                 InviteLifetime::DEFAULT_HOURS,
                 __('journal-links.settings.invite_hours.unit'),
-            ),
-            SettingDeclaration::text(
-                JournalName::SETTING,
-                __('journal-links.settings.name.label'),
-                __('journal-links.settings.name.description'),
-                SettingGroup::Domain,
-                '',
-                '',
             ),
         ];
     }

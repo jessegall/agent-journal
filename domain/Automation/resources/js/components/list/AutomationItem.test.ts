@@ -23,6 +23,8 @@ const ITEM = {
     href: "/automations/a1",
     isUnread: false,
     section: "c1",
+    ownerGroup: null,
+    sharedWith: null,
     at: null,
     isPaused: false,
 } as AutomationListItemData;

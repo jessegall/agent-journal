@@ -1,6 +1,7 @@
 . "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
 . "$JOURNAL_BUNDLE/lib/project-skills.sh"
 . "$JOURNAL_BUNDLE/lib/newest-script.sh"
+. "$JOURNAL_BUNDLE/lib/sign-ins/codex.sh"
 
 # The project's tools as Codex skills: each command file a skill folder that Codex runs only when asked by name.
 write_project_tool_skills() {
@@ -9,6 +10,8 @@ write_project_tool_skills() {
         name=${command##*/}
         name=${name%.md}
         folder="$target/$name"
+        # A skill of the project under that name is a link, and nothing is written through it.
+        [ ! -L "$folder" ] || rm -f -- "$folder" || return 1
         mkdir -p "$folder/agents" || return 1
         {
             printf '%s\n' '---' "name: $name"
@@ -25,8 +28,8 @@ print_usage_reader() {
 
 prepare_driver() {
     local config=$1 origin=$2 mcp_url authentication
-    copy_project_skills "$JOURNAL_PROJECT_ROOT/.agents/skills" "$config/skills" || return 1
-    copy_project_skills "$JOURNAL_PROJECT_ROOT/.codex/skills" "$config/skills" || return 1
+    link_project_skills "$JOURNAL_PROJECT_ROOT/.agents/skills" "$config/skills" || return 1
+    link_project_skills "$JOURNAL_PROJECT_ROOT/.codex/skills" "$config/skills" || return 1
     write_project_tool_skills "$config/skills" || return 1
     write_project_commands "$config/prompts" || return 1
     # Codex knows only its own slash commands, so /prompts:journal sends /journal, which the hook answers.
@@ -34,24 +37,85 @@ prepare_driver() {
     mcp_url="$origin/agent/mcp/v1"
     jq -Rr --arg url "$mcp_url" --arg project "$JOURNAL_PROJECT_ROOT" '
         sub("__MCP_URL__"; ($url | @json)) | sub("__PROJECT_ROOT__"; ($project | @json))
-    ' "$JOURNAL_BUNDLE/codex-config.toml" > "$config/config.toml" || return 1
+    ' "$JOURNAL_BUNDLE/codex-config.toml" > "$config/journal.toml" || return 1
     jq --arg hook "$(print_script_command journal-hook.sh)" '
         walk(if type == "object" and has("command")
             then .command |= sub("^journal-hook "; ("sh " + $hook + " ")) else . end)
     ' "$JOURNAL_BUNDLE/codex-hooks.json" > "$config/hooks.json" || return 1
 
-    authentication="${CODEX_HOME:-$HOME/.codex}/auth.json"
-    if [ -f "$authentication" ]; then
-        cp "$authentication" "$config/auth.json" && chmod 600 "$config/auth.json" || return 1
+    authentication=$(print_own_sign_in) || return 1
+    # Codex reads and renews the sign-in through the link.
+    [ ! -f "$authentication" ] || ln -s "$authentication" "$config/auth.json" || return 1
+}
+
+# Writes the settings Codex starts with in the chat folder: those of this run, then those of every chat, as a setting
+# without a table stands above the tables: write_settings <chat folder> <effort> <sandbox mode> [tokens to compact after]
+write_settings() {
+    {
+        printf 'model_reasoning_effort = "%s"\nsandbox_mode = "%s"\n' "$2" "$3"
+        [ -z "${JOURNAL_WEB_FLAG:-}" ] || printf 'web_search = "disabled"\n'
+        [ -z "${4:-}" ] || printf 'model_auto_compact_token_limit = %s\n' "$4"
+        cat "$1/journal.toml"
+    } > "$1/config.toml"
+}
+
+# Has Codex trust the hooks of the journal alone, by the hash Codex itself gives of each; a hook of the project then runs
+# only after the user's review. Prints the flag that trusts every hook when Codex does not name them all:
+# print_trust_flag <chat folder>
+print_trust_flag() {
+    local config=$1 answer="$1/hook-hashes.json" trusted
+    : > "$answer"
+    { print_hook_question; wait_for_hashes "$answer"; } | answer_with_hashes "$config" > "$answer"
+    trusted=$(jq -r '
+        select(.id == 2) | .result.data[0].hooks[] | select(.source == "user")
+            | "\n[hooks.state.\(.key | @json)]\ntrusted_hash = \(.currentHash | @json)"
+    ' "$answer" 2> /dev/null) || trusted=
+    if [ "$(printf '%s\n' "$trusted" | grep -c '^trusted_hash = "')" = "$(count_own_hooks "$config")" ]; then
+        printf '%s\n' "$trusted" >> "$config/config.toml"
+    else
+        printf '%s\n' --dangerously-bypass-hook-trust
     fi
 }
 
+# How many hooks the journal gives Codex in the chat folder.
+count_own_hooks() {
+    jq '[.hooks[][].hooks[]] | length' "$1/hooks.json" 2> /dev/null || printf '%s\n' -1
+}
+
+# The app server of Codex on the settings of the chat folder, with a last line of its own once it ended.
+answer_with_hashes() {
+    CODEX_HOME="$1" codex app-server 2> /dev/null || :
+    printf '{"ended":true}\n'
+}
+
+# Asks the app server of Codex for every hook it finds in the project, with its hash.
+print_hook_question() {
+    jq -nc --arg folder "$JOURNAL_PROJECT_ROOT" '
+        {id: 1, method: "initialize", params: {
+            clientInfo: {name: "journal", version: "1"}, capabilities: {experimentalApi: true}
+        }},
+        {method: "initialized"},
+        {id: 2, method: "hooks/list", params: {cwds: [$folder]}}
+    '
+}
+
+# Keeps the question open until the answer stands in the file or Codex ended, for at most five seconds, as Codex ends with
+# its input.
+wait_for_hashes() {
+    local round=0
+    while [ "$round" -lt 50 ] && ! grep -q '"id":2\|"ended"' "$1"; do
+        sleep 0.1
+        round=$((round + 1))
+    done
+}
+
 run_provider() {
-    local config=$1 model=$2 effort=$3
+    local config=$1 model=$2 effort=$3 trust
     shift 3
-    # The bundle supplies the hooks; the driver runs in the project, so its AGENTS.md loads; its skills were copied into the chat folder.
-    set -- codex --no-daemon --dangerously-bypass-hook-trust --cd "$JOURNAL_PROJECT_ROOT" \
-        --model "$model" --config "model_reasoning_effort=\"$effort\"" ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} "$@"
+    write_settings "$config" "$effort" workspace-write || return 1
+    trust=$(print_trust_flag "$config")
+    # The bundle supplies the hooks; the driver runs in the project, so its AGENTS.md loads; its skills are linked in the chat folder.
+    set -- codex --no-daemon ${trust:+"$trust"} --cd "$JOURNAL_PROJECT_ROOT" --model "$model" "$@"
     # The waiter beside the driver hands it a line when work waits.
     run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CODEX_HOME="$config" JOURNAL_SESSION_FILE="$config/session" \
         sh "$JOURNAL_BUNDLE/run-with-waiter.sh" codex "$config" "$@"
@@ -61,12 +125,12 @@ run_provider() {
 # may not skip its permission questions has nobody to ask, so it only reads:
 # run_turn <chat folder> <model> <effort> <session or nothing> [the driver's flags...]
 run_turn() {
-    local config=$1 model=$2 effort=$3 session=$4
+    local config=$1 model=$2 effort=$3 session=$4 sandbox=workspace-write trust
     shift 4
-    [ "$#" -gt 0 ] || set -- --config 'sandbox_mode="read-only"'
-    [ -z "${JOURNAL_CONTEXT_WINDOW:-}" ] || set -- --config "model_auto_compact_token_limit=$JOURNAL_CONTEXT_WINDOW" "$@"
-    set -- --json --skip-git-repo-check --dangerously-bypass-hook-trust --model "$model" \
-        --config "model_reasoning_effort=\"$effort\"" ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} "$@" -
+    [ "$#" -gt 0 ] || sandbox=read-only
+    write_settings "$config" "$effort" "$sandbox" "${JOURNAL_CONTEXT_WINDOW:-}" || return 1
+    trust=$(print_trust_flag "$config")
+    set -- --json --skip-git-repo-check ${trust:+"$trust"} --model "$model" "$@" -
     [ -z "$session" ] || set -- resume "$session" "$@"
     cd "$JOURNAL_PROJECT_ROOT" || return 1
     run_in_own_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CODEX_HOME="$config" \

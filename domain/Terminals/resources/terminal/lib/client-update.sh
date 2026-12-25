@@ -18,7 +18,7 @@ renew_client() {
     ! is_refused "$commit" && has_menu_terminal || return 0
     repository=$(cat "$JOURNAL_BUNDLE/repository")
     branch=$(cat "$JOURNAL_BUNDLE/branch" 2> /dev/null) || branch=
-    work=$(mktemp -d) || return 0
+    work=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 0
     if ! fetch_history "$work" "$repository" "$branch"; then
         rm -rf -- "$work"
         print_text launcher.not_renewed >&2
@@ -118,10 +118,10 @@ is_newer_on_branch() {
         GIT_NO_LAZY_FETCH=1 git -C "$1/history" merge-base --is-ancestor "$2" HEAD 2> /dev/null
 }
 
-# Asks whether to renew; the answer Always is kept on this computer, for this address alone.
+# Asks whether to renew; the answer Always is kept on this machine, for this address alone.
 confirm_renewal() {
     local values status=0 UPDATES_ORIGIN=$1
-    values=$(mktemp) || return 1
+    values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     jq -n --arg journal "$1" '{journal: $journal}' > "$values" &&
         run_screen "$JOURNAL_BUNDLE/offline/renew-client.json" "$values" < /dev/tty 2> /dev/tty || status=1
     rm -f -- "$values"

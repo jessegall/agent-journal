@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\SignIns\Data\SignInFieldData;
 use Illuminate\Support\Arr;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
@@ -75,6 +76,21 @@ final class SignInChoiceData extends JournalData
         );
 
         return Arr::join($labels, ', ', ' '.__('integrations.sign_in_types.and').' ');
+    }
+
+    /**
+     * Every field someone fills in to sign in this way.
+     *
+     * @return list<SignInFieldData>
+     */
+    public function fields(): array
+    {
+        $fields = array_map(
+            static fn (SignInCredentialData $credential): array => $credential->fields(),
+            $this->credentials,
+        );
+
+        return array_merge(...$fields);
     }
 
     /**

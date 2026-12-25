@@ -16,6 +16,7 @@ use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageComponentData;
+use App\Http\Support\RecordNumberWriter;
 use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Contracts\AutomationHomePage;
 use Domain\Automation\Data\AutomationStartPlaceData;
@@ -53,6 +54,7 @@ final readonly class ChatAutomationPage implements AutomationHomePage
         private ActorNameReader $names,
         private AgentsApi $agents,
         private DriverRegistry $drivers,
+        private RecordNumberWriter $numbers,
     ) {}
 
     #[Override]
@@ -135,6 +137,7 @@ final readonly class ChatAutomationPage implements AutomationHomePage
         return ChatAutomationReaderData::from([
             'automations' => $data,
             'automation' => $data->items[0],
+            'shownText' => $data->items[0]->text->map($this->numbers->textOf(...)),
             'chat' => $inbox->label,
             'chatMark' => $this->agentMarkOf($place),
             'readerLabel' => __('automation.page.record', ['number' => $automation->number]),

@@ -9,6 +9,11 @@ use Override;
 
 final readonly class ShelfFilters extends ResourceFilters
 {
+    public static function standing(): self
+    {
+        return new self();
+    }
+
     #[Override]
     protected function inDefaultOrder(): static
     {

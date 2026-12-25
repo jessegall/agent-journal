@@ -14,7 +14,9 @@ main() {
     start_container journal-test-postgres 5432 -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_USER=journal \
         -e "POSTGRES_DB=$DATABASE" --tmpfs /var/lib/postgresql:rw \
         postgres:18-alpine -c fsync=off -c full_page_writes=off -c max_locks_per_transaction=512
-    start_container journal-test-redis 6379 redis:8-alpine
+    # The code rules keep what they read in it: once it is full, what was used longest ago goes first.
+    start_container journal-test-redis 6379 redis:8-alpine redis-server --save '' --appendonly no \
+        --maxmemory 400mb --maxmemory-policy allkeys-lru
     wait_for_postgres
     # Composer starts the journal once it has the libraries, which reads the database: so that one runs by now.
     [ -f vendor/autoload.php ] || composer install --no-interaction

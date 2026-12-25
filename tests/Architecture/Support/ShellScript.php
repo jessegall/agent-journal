@@ -147,6 +147,7 @@ final class ShellScript
             ...$this->commentFaults(),
             ...$this->languageFaults(),
             ...$this->outputFaults(),
+            ...$this->temporaryFileFaults(),
             ...$this->functionFaults(),
         ];
     }
@@ -246,6 +247,24 @@ final class ShellScript
             }
 
             $command = '';
+        }
+
+        return $faults;
+    }
+
+    /**
+     * The temporary files made without a path: a Mac makes those beside the folder TMPDIR names, where nothing removes them.
+     *
+     * @return list<string>
+     */
+    private function temporaryFileFaults(): array
+    {
+        $faults = [];
+
+        foreach ($this->lines as $index => $line) {
+            if (preg_match('/\bmktemp(?:\s+-[a-z]+)*\s*(?:[);|&]|$)/', $line) === 1 && ! str_starts_with(ltrim($line), '#')) {
+                $faults[] = 'line '.($index + 1).': name the temporary file under TMPDIR: mktemp "${TMPDIR:-/tmp}/journal.XXXXXX"';
+            }
         }
 
         return $faults;

@@ -47,9 +47,27 @@ final readonly class FinishedPage implements ListSource
      * {@inheritDoc}
      */
     #[Override]
-    public function countByValue(string $column, callable $filter): array
+    public function ownerColumn(): Option
+    {
+        return None::create();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function tallies(array $columns, callable $filter): array
     {
         return [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function firstOfEach(GroupSliceTable $slices, callable $filter): array
+    {
+        return $slices->emptyGroups();
     }
 
     /**

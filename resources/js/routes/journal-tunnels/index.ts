@@ -1,23 +1,23 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
-* @see \Domain\JournalLinks\Http\Controllers\UpdateTunnelAccessController::__invoke
-* @route '/journal-tunnels/{provider}'
+* @see \Domain\JournalLinks\Http\Controllers\SignInToTunnelController::__invoke
+* @route '/journal-tunnels/{provider}/sign-in'
 */
-export const update = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: update.url(args, options),
+export const signIn = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: signIn.url(args, options),
     method: 'post',
 })
 
-update.definition = {
+signIn.definition = {
     methods: ["post"],
-    url: '/journal-tunnels/{provider}',
+    url: '/journal-tunnels/{provider}/sign-in',
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\JournalLinks\Http\Controllers\UpdateTunnelAccessController::__invoke
-* @route '/journal-tunnels/{provider}'
+* @see \Domain\JournalLinks\Http\Controllers\SignInToTunnelController::__invoke
+* @route '/journal-tunnels/{provider}/sign-in'
 */
-update.url = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions) => {
+signIn.url = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { provider: args }
     }
@@ -34,22 +34,22 @@ update.url = (args: { provider: string | number } | [provider: string | number ]
         provider: args.provider,
     }
 
-    return update.definition.url
+    return signIn.definition.url
             .replace('{provider}', parsedArgs.provider.toString())
             .replace(/\/+$/, '') + queryParams(options)
 }
 
 /**
-* @see \Domain\JournalLinks\Http\Controllers\UpdateTunnelAccessController::__invoke
-* @route '/journal-tunnels/{provider}'
+* @see \Domain\JournalLinks\Http\Controllers\SignInToTunnelController::__invoke
+* @route '/journal-tunnels/{provider}/sign-in'
 */
-update.post = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: update.url(args, options),
+signIn.post = (args: { provider: string | number } | [provider: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: signIn.url(args, options),
     method: 'post',
 })
 
 const journalTunnels = {
-    update: Object.assign(update, update),
+    signIn: Object.assign(signIn, signIn),
 }
 
 export default journalTunnels

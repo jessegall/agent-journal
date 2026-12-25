@@ -8,6 +8,7 @@ use App\Engine\Data\CommandData;
 use App\Engine\Domains\Attributes\ChildValue;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * What a new terminal chat is made with: the start code the launcher sends with each start.
@@ -30,6 +31,7 @@ final class CreateTerminalChatData extends CommandData
         public readonly array $tabChoices = [],
         public readonly bool $skipsPermissions = false,
         public readonly bool $canType = true,
+        #[Ulid]
         public readonly string|null $parentActorId = null,
         #[Max(100)]
         public readonly string|null $copyBranch = null,

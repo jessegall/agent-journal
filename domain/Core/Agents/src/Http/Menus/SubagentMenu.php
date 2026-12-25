@@ -54,7 +54,7 @@ final readonly class SubagentMenu implements LazyMenu
     public function open(MenuRequest $request): Option
     {
         return Agent::findById($request->subject)->flatMap(
-            fn (Agent $agent): Option => $this->menuOf($agent, $request->actor),
+            $this->menuOf(?, $request->actor),
         );
     }
 
@@ -83,9 +83,8 @@ final readonly class SubagentMenu implements LazyMenu
     }
 
     /**
-     * What cleans up after the subagent, or keeps it. The clean-up says what keeps the subagent, and a user can have it
-     * done by force. A subagent of the program itself leaves nothing behind. Only who may change a subagent reads what it
-     * left.
+     * What cleans up after the subagent, also by force, or keeps it. None for a subagent of the program itself, which
+     * leaves nothing behind, and for a viewer who may not change it.
      *
      * @param  Agent  $agent
      * @param  Actor  $viewer
@@ -164,6 +163,6 @@ final readonly class SubagentMenu implements LazyMenu
         $progress = $this->subagents->progressOf(new Collection([$agent]));
 
         return Option::fromArraysValue($progress, $agent->id)
-            ->map(fn (SubagentProgress $found): MenuData => $this->actionsOf($agent, $found, $viewer));
+            ->map($this->actionsOf($agent, ?, $viewer));
     }
 }

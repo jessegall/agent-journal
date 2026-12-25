@@ -32,6 +32,21 @@ final class CreateNoteToolTest extends EngineTestCase
         $this->assertSame('203.0.113.7', Note::query()->sole()->text);
     }
 
+    public function test_a_note_can_stand_outside_every_project(): void
+    {
+        $this->actor();
+
+        $this->workIn(new Some($this->project()->id));
+
+        JournalServer::tool(CreateNoteTool::class, [
+            'title' => 'Test server',
+            'text' => '203.0.113.7',
+            'project' => 'none',
+        ])->assertHasNoErrors();
+
+        $this->assertTrue(Note::query()->sole()->project_id->isEmpty());
+    }
+
     public function test_without_a_project_the_agent_reads_what_to_do(): void
     {
         $this->actor();

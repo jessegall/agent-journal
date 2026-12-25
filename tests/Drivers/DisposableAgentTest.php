@@ -22,10 +22,12 @@ use Illuminate\Support\Facades\File;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\EngineTest;
+use Tests\Support\LeavesTemporaryFolders;
 
 #[EngineTest(DisposableAgent::class)]
 final class DisposableAgentTest extends AgentContainerTestCase
 {
+    use LeavesTemporaryFolders;
     use SeedsAccounts;
 
     /**
@@ -44,6 +46,15 @@ final class DisposableAgentTest extends AgentContainerTestCase
         config(['journal.accounts.root' => storage_path('framework/testing/accounts-'.uniqid())]);
 
         $this->actor();
+    }
+
+    public function test_the_prompt_of_a_reply_that_was_cut_off_goes_after_an_hour(): void
+    {
+        $shared = storage_path('framework/testing/disposable');
+
+        config(['journal.accounts.driver_stdio_root' => $shared]);
+
+        $this->assertLeftFoldersGo($shared, 3_600, 'journal-disposable-');
     }
 
     public function test_it_gives_the_reply_in_the_class_that_was_asked_for(): void
@@ -106,7 +117,6 @@ final class DisposableAgentTest extends AgentContainerTestCase
 
         $this->assertStringContainsString($reply->name, $this->recorded('codex-disposable.jsonl'));
         $this->assertSame('gpt-6.1-terra', $this->valueAfter('--model', $start));
-        $this->assertContains('model_reasoning_effort="high"', $start->command);
         $this->assertContains('shell_tool', $start->command);
     }
 

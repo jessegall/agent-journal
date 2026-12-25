@@ -22,6 +22,7 @@ use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Enums\SubagentStatus;
+use Domain\Core\Agents\Http\Menus\SubagentMenu;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
@@ -85,7 +86,7 @@ final class ChatSubagentPageTest extends EngineTestCase
             )
             ->where('subagent.reader.facts.1', static fn (string $facts): bool => str_contains($facts, $runsOn))
             ->where('subagent.reader.state.label', SubagentStatus::Running->label())
-            ->where('subagent.reader.menu.groups.0.items.0.action.page.href', route('agents.show', $child->id))
+            ->where('subagent.reader.contextMenu.mark', SubagentMenu::reference($child->id)->mark)
             ->where('subagent.now.status', SubagentStatus::Running->value)
             ->where('subagent.now.label', __('chat.agent_bar.thinking_label'))
             ->where('subagent.now.runningSince', null)

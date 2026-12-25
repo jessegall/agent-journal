@@ -58,7 +58,7 @@ final readonly class UpdateTaskHandler extends CommandHandler
             $this->holds->assertMayStart($task);
         }
 
-        if ($task->updateWith($data)) {
+        if ($task->updateWith($data, new Some($actor))) {
             $subject = RecordReference::of($task);
             $inboxIds = $this->links->idsLinkedTo($subject, Inbox::class);
             $chain = $this->causes->causeOf($actor);

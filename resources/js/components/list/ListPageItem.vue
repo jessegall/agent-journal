@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import TypeLine from "@components/text/TypeLine.vue";
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 import HoverItemMenu from "@components/list/HoverItemMenu.vue";
 import ListItem from "@components/list/ListItem.vue";
 import ListItemActions from "@components/list/ListItemActions.vue";
 import ListItemIcon from "@components/list/ListItemIcon.vue";
+import ListPageItemLine from "@components/list/ListPageItemLine.vue";
 import type { ListPageItemData } from "@/generated/types/core";
 
 /**
- * The list page's row: an item's icon and mark, its label and its line, and the actions it offers, opening the item when
- * it has an address. A page that draws its own row fills only what differs, such as one button before the dots of the menu.
+ * The list page's row: an item's icon and mark, its label and its line, and the actions it offers. It is one link to the
+ * item when it has an address. A page that draws its own row fills only what differs, such as one button before the dots of the menu.
  */
 
 // ----------[ Setup ]----------
@@ -37,18 +37,20 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
         <component
             :is="item.href ? Link : 'div'"
             :href="item.href ?? undefined"
-            class="block"
+            class="block rounded-field outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset"
             preserve-scroll
+            :aria-current="selected ? 'true' : undefined"
             :data-list-page-row="item.key"
             :data-context-menu="item.contextMenu?.mark"
         >
             <ListItem
                 variant="two"
                 :opens="Boolean(item.href)"
-                :static="!item.href"
+                static
                 :selected="selected"
                 :dim="dim"
                 :has-menu="item.contextMenu !== null"
+                :has-hover-menu="item.contextMenu !== null && item.sharedWith !== null"
                 :has-button="Boolean($slots.button)"
                 :data-context-menu="item.contextMenu?.mark"
             >
@@ -63,7 +65,9 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                 </template>
                 <template #title>{{ item.label }}</template>
                 <template #subline>
-                    <slot name="subline"><TypeLine :type="item.lineType" :text="item.line" /></slot>
+                    <slot name="subline">
+                        <ListPageItemLine :item="item" />
+                    </slot>
                 </template>
                 <template v-if="$slots.trail || offersActions" #trail>
                     <slot name="trail">
@@ -80,7 +84,7 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
         <template v-if="item.contextMenu">
             <HoverItemMenu
                 class="right-2"
-                :class="{ 'opacity-100': selected }"
+                :class="{ 'opacity-100': selected && item.sharedWith === null }"
                 :mark="item.contextMenu.mark"
                 :subject="item.label"
             />

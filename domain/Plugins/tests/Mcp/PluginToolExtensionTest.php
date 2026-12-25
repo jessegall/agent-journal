@@ -30,9 +30,9 @@ final class PluginToolExtensionTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsImportedReleases;
 
-    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
+    private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';
 
-    private const string SECOND_PROJECT = '01JPROJECTBBBBBBBBBBBBBBBB';
+    private const string SECOND_PROJECT = '01JPR0JECTBBBBBBBBBBBBBBBB';
 
     private const array INPUT = ['type' => 'object', 'properties' => ['text' => ['type' => 'string']]];
 

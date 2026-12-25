@@ -10,7 +10,6 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\FillsInInput;
 use Domain\Automation\Dto\AutomationExample;
-use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Enums\ChangePermission;
 use Domain\Automation\Enums\TriggerType;
 
@@ -96,7 +95,7 @@ final readonly class ExampleDraftFactory
     }
 
     /**
-     * The integrations of the owner of the place that have the name of one the example uses.
+     * The integrations the example uses: those the owner of the place has, and by their name those still to connect.
      *
      * @param  AutomationExample  $example
      * @param  RecordReference  $place
@@ -104,18 +103,7 @@ final readonly class ExampleDraftFactory
      */
     private function servicesOf(AutomationExample $example, RecordReference $place): array
     {
-        if ($example->services === []) {
-            return [];
-        }
-
-        $wanted = array_map(mb_strtolower(...), $example->services);
-
-        $offered = array_filter(
-            $this->services->offeredIn($place),
-            static fn (ServiceStanding $one): bool => in_array(mb_strtolower($one->name), $wanted, true),
-        );
-
-        $references = array_map(static fn (ServiceStanding $one): string => $one->reference, $offered);
+        $references = $this->services->referencesFor($example->services, $place);
 
         return array_fill_keys($references, ['changes' => ChangePermission::Ask->value]);
     }

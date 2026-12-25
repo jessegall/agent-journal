@@ -30,6 +30,7 @@ final class ScheduleAdvisoryCheckData extends CommandData
         #[Ulid]
         public readonly string $runId,
         #[Max(26)]
+        #[Ulid]
         public readonly string $projectId,
         #[Max(64)]
         public readonly string $checkKey,

@@ -26,7 +26,7 @@ use League\CommonMark\Node\StringContainerHelper;
 /**
  * A Markdown text as a reading page shows it: its title from the first heading, the line that sums it up from the
  * paragraph below that, its headings, and its blocks. A quote that opens with [!NOTE] is a note, a details element
- * folds, and fenced codes that follow each other with a name after their language are one example in several languages.
+ * folds, and code blocks that follow each other with a name after their language are one example in several languages.
  */
 final readonly class ReadingText
 {
@@ -194,7 +194,7 @@ final readonly class ReadingText
     }
 
     /**
-     * The language written above a fenced code, such as php; none for a code without one.
+     * The language written above a code block, such as php; none for a code without one.
      *
      * @param  FencedCode|IndentedCode  $node
      * @return Option<string>
@@ -209,7 +209,7 @@ final readonly class ReadingText
     }
 
     /**
-     * The name written after the language of a fenced code, such as Node.js; none for a code without one and for any other
+     * The name written after the language of a code block, such as Node.js; none for a code without one and for any other
      * piece.
      *
      * @param  Node  $node
@@ -231,7 +231,7 @@ final readonly class ReadingText
      * @param  Option<string>  $language
      * @return string
      */
-    private static function labelOf(Option $language): string
+    private static function labelOf(Option $language = new None()): string
     {
         return $language->flatMap(CodeLanguage::ofExtension(...))
             ->map(static fn (CodeLanguage $known): string => $known->label())
@@ -279,7 +279,10 @@ final readonly class ReadingText
     {
         $blocks = self::blocksOf(array_slice($nodes, 1, -1));
 
-        return ReadingBlockData::from(['fold' => new ReadingFoldData(self::foldLabelOf($nodes[0]), $blocks)]);
+        return ReadingBlockData::from(['fold' => ReadingFoldData::from([
+            'label' => self::foldLabelOf($nodes[0]),
+            'blocks' => $blocks,
+        ])]);
     }
 
     /**

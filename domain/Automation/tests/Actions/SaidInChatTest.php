@@ -37,9 +37,9 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use RuntimeException;
 use Tests\Support\EngineTestCase;
 
-#[CoversClass(MessageCreatedSource::class)]
 #[CoversClass(CauseReader::class)]
 #[CoversClass(ShowAutomationRun::class)]
+#[CoversClass(MessageCreatedSource::class)]
 final class SaidInChatTest extends EngineTestCase
 {
     use AutomatesChats;
@@ -176,6 +176,8 @@ final class SaidInChatTest extends EngineTestCase
      * Adds irrelevant words in batches so the query planner has a representative table.
      *
      * @param  array<string, mixed>  $template
+     * @param  int  $first
+     * @param  int  $last
      */
     private static function storeUnrelatedRules(array $template, int $first, int $last): void
     {
@@ -197,6 +199,7 @@ final class SaidInChatTest extends EngineTestCase
     /**
      * The queries for a message that selects one candidate but does not match its whole phrase.
      *
+     * @param  string  $chatId
      * @return list<array{query: string, bindings: list<mixed>, time: float}>
      */
     private function queriesForBlockedMessage(string $chatId): array
@@ -335,6 +338,7 @@ final class SaidInChatTest extends EngineTestCase
     /**
      * The words of the messages in the chat, the oldest first.
      *
+     * @param  string  $chatId
      * @return list<string>
      */
     private function bodiesIn(string $chatId): array

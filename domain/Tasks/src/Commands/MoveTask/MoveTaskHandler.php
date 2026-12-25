@@ -13,13 +13,13 @@ use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskAccess;
-use Domain\Tasks\Support\TaskProjects;
+use Domain\Tasks\Support\TaskProjectFinder;
 use Generator;
 
 #[Handles(MoveTaskCommand::class)]
 final readonly class MoveTaskHandler extends CommandHandler
 {
-    public function __construct(private TaskAccess $access, private TaskProjects $projects) {}
+    public function __construct(private TaskAccess $access, private TaskProjectFinder $projects) {}
 
     /**
      * Moves the task, and notifies its holder when it was working on it, as it would go on in the wrong folder.

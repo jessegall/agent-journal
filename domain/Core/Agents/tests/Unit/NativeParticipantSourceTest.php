@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Unit;
 
 use App\Drivers\Claude\TerminalDriver;
+use App\Drivers\Jobs\RemoveFilesOfRetiredActor;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
@@ -59,7 +60,7 @@ final class NativeParticipantSourceTest extends EngineTestCase
         $this->writeFile($hostRunId, '/work/before.php');
         $this->dispatch(new EndDriverRunCommand($hostRunId));
 
-        Queue::fake();
+        Queue::fakeExcept([RemoveFilesOfRetiredActor::class]);
 
         $this->dispatch(new DeleteAgentCommand($host->id, DeleteAgentData::new()));
 

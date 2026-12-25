@@ -8,7 +8,6 @@ use App\Engine\Help\HelpAddress;
 use App\Engine\Help\HelpLibrary;
 use App\Engine\Help\HelpSubject;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\Help\HelpToolData;
 use App\Http\Data\Help\HelpToolGroupData;
@@ -76,7 +75,11 @@ final readonly class HelpToolBuilder
 
         $similar = array_map(self::lineOf(...), array_slice($tools, 0, self::SIMILAR_LIMIT));
 
-        return new MissingToolData($name, route('help.tools'), $similar);
+        return MissingToolData::from([
+            'name' => $name,
+            'listHref' => route('help.tools'),
+            'similar' => $similar,
+        ]);
     }
 
     /**
@@ -88,7 +91,12 @@ final readonly class HelpToolBuilder
         $fields = $this->fields->fieldsOf(ToolSchema::of($tool));
         $related = $this->library->subjectOf($group->key)->map(self::linkTo(...));
 
-        return new HelpToolData($tool->name(), $description, $fields, [...$related]);
+        return HelpToolData::from([
+            'name' => $tool->name(),
+            'description' => $description,
+            'fields' => $fields,
+            'related' => [...$related],
+        ]);
     }
 
     /**
@@ -99,7 +107,12 @@ final readonly class HelpToolBuilder
         $href = HelpContentsBuilder::addressOfGroup($group);
         $tools = array_map(self::lineOf(...), $group->tools);
 
-        return new HelpToolGroupData($group->key, $group->title, $href, $tools);
+        return HelpToolGroupData::from([
+            'key' => $group->key,
+            'title' => $group->title,
+            'href' => $href,
+            'tools' => $tools,
+        ]);
     }
 
     /**
@@ -109,12 +122,12 @@ final readonly class HelpToolBuilder
     {
         $page = $subject->pages[0];
 
-        return new ReadingLinkData(
-            $page->title,
-            HelpAddress::of($page),
-            new Some(Icon::Documents),
-            new Some($subject->title),
-        );
+        return ReadingLinkData::from([
+            'label' => $page->title,
+            'href' => HelpAddress::of($page),
+            'icon' => Icon::Documents,
+            'note' => $subject->title,
+        ]);
     }
 
     /**
@@ -122,6 +135,10 @@ final readonly class HelpToolBuilder
      */
     private static function lineOf(Tool $tool): HelpToolLineData
     {
-        return new HelpToolLineData($tool->name(), $tool->description(), route('help.tools.show', $tool->name()));
+        return HelpToolLineData::from([
+            'name' => $tool->name(),
+            'description' => $tool->description(),
+            'href' => route('help.tools.show', $tool->name()),
+        ]);
     }
 }

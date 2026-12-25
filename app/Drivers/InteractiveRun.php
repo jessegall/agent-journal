@@ -114,6 +114,16 @@ abstract class InteractiveRun implements RunningDriver
     abstract protected function argumentsFor(string $prompt): array;
 
     /**
+     * The settings the driver reads from a file of its run; none for one that takes them all as arguments.
+     *
+     * @return Option<string>
+     */
+    protected function settings(): Option
+    {
+        return new None();
+    }
+
+    /**
      * Types the prompt into the open terminal, or starts the driver with it when none is open yet.
      */
     private function sendPrompt(string $prompt): TerminalConnection
@@ -130,7 +140,8 @@ abstract class InteractiveRun implements RunningDriver
      */
     private function startWith(string $prompt): TerminalConnection
     {
-        $executable = $this->start->processStart($this->executable(), $this->argumentsFor($prompt));
+        $executable = $this->start->processStart($this->executable(), $this->argumentsFor($prompt))
+            ->withSettings($this->settings());
 
         return $this->launcher->startTerminal($executable);
     }

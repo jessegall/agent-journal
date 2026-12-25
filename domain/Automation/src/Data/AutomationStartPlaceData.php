@@ -6,6 +6,7 @@ namespace Domain\Automation\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,6 +23,7 @@ final class AutomationStartPlaceData extends JournalData
      */
     public function __construct(
         public readonly string $place,
+        #[Ulid]
         public readonly string $inboxId,
         public readonly string $label,
         public readonly DriverMarkData $mark,

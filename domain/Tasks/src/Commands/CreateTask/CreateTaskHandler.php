@@ -26,7 +26,7 @@ use Domain\Tasks\Jobs\MarkNewTask;
 use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Jobs\TaskMentionLinker;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Support\TaskProjects;
+use Domain\Tasks\Support\TaskProjectFinder;
 use Domain\Tasks\Support\TaskReceivers;
 use Generator;
 
@@ -36,7 +36,7 @@ final readonly class CreateTaskHandler extends CommandHandler
     public function __construct(
         private CurrentRun $run,
         private TaskReceivers $receivers,
-        private TaskProjects $projects,
+        private TaskProjectFinder $projects,
         private WorkingProjectReader $workingProjects,
         private InboxesApi $inboxes,
         private CommandBus $commands,

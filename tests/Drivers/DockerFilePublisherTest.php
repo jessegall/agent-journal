@@ -47,6 +47,38 @@ final class DockerFilePublisherTest extends EngineTestCase
         $this->assertSame('first', $keptText);
     }
 
+    public function test_versions_older_than_the_one_before_go_unless_they_were_just_written(): void
+    {
+        $root = sys_get_temp_dir().'/publishing-'.Str::random(8);
+
+        config(['journal.publishing.root' => $root]);
+
+        $actorId = $this->actor()->actorId();
+        $publisher = $this->app->make(FilePublisher::class);
+
+        foreach (['aaaa', 'bbbb', 'cccc'] as $digest) {
+            $publisher->write($actorId, $digest, [self::agentsFile($digest)]);
+            $publisher->select($actorId, $digest);
+        }
+
+        $justWritten = File::directories("{$root}/{$actorId}/versions");
+
+        foreach ($justWritten as $version) {
+            touch($version, now()->subDay()->getTimestamp());
+        }
+
+        $publisher->write($actorId, 'aaaa', [self::agentsFile('aaaa')]);
+        $publisher->write($actorId, 'dddd', [self::agentsFile('dddd')]);
+        $publisher->select($actorId, 'dddd');
+
+        $names = array_map(basename(...), File::directories("{$root}/{$actorId}/versions"));
+
+        File::deleteDirectory($root);
+
+        $this->assertCount(3, $justWritten);
+        $this->assertSame(['aaaa', 'cccc', 'dddd'], $names);
+    }
+
     /**
      * An AGENTS.md of the text.
      */

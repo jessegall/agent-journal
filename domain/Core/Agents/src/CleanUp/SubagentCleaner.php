@@ -18,7 +18,7 @@ use Domain\Core\Agents\Support\SubagentProgressReader;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * Cleans up after subagents. It asks what holds for every driver itself, and leaves the rest to the driver.
+ * Cleans up after subagents: checks what holds for every driver, and leaves the rest to the driver.
  */
 final readonly class SubagentCleaner
 {
@@ -49,6 +49,7 @@ final readonly class SubagentCleaner
     public function retire(Agent $agent, array $lostFiles = []): void
     {
         $this->statusFor($agent, $lostFiles)->assertFree();
+
         $this->drivers->cleanUp($agent->actor_id, $lostFiles);
 
         $agent->dismiss($this->progressOf($agent));

@@ -13,7 +13,7 @@ use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
 
 /**
- * A terminal fetches the client files of its journal once for the whole computer, and takes nothing its user did not
+ * A terminal fetches the client files of its journal once for the whole machine, and takes nothing its user did not
  * allow, or that is not whole.
  */
 #[ScriptTest('domain/Terminals/resources/terminal/lib/journal-updates.sh')]
@@ -53,55 +53,60 @@ final class JournalUpdatesScriptTest extends EngineTestCase
     #[TestWith(['together'])]
     public function test_the_files_of_the_journal_are_fetched_once_and_used(string $step): void
     {
-        $this->assertSame('', $this->perform($step));
+        $this->assertSame('', $this->runStep($step));
 
         $digest = $this->digest();
 
         $this->assertCount(1, $this->calls());
         $this->assertSame("{$digest}\n", File::get("{$this->folder()}/current"));
+
         $this->assertFileEquals(
             base_path('domain/Terminals/resources/terminal/wait-for-work.sh'),
             "{$this->folder()}/{$digest}/wait-for-work.sh",
         );
+
         $this->assertSame("https://example.test/journal\n", File::get("{$this->folder()}/{$digest}/repository"));
         $this->assertSame([], File::glob("{$this->folder()}/{lock,failed,.fetched*}", GLOB_BRACE));
     }
 
     public function test_the_key_of_the_terminal_stands_on_no_command_line(): void
     {
-        $this->perform('chosen');
+        $this->runStep('chosen');
 
         $this->assertStringNotContainsString('a-key', implode("\n", $this->calls()));
     }
 
     #[TestWith(['not_chosen'])]
-    #[TestWith(['other_address'])]
     #[TestWith(['taken_back'])]
+    #[TestWith(['other_address'])]
     public function test_nothing_is_fetched_without_the_yes_for_this_address(string $step): void
     {
-        $this->assertSame('', $this->perform($step));
+        $this->assertSame('', $this->runStep($step));
 
         $this->assertSame([], $this->calls());
     }
 
     public function test_files_with_another_digest_are_not_used_and_asked_for_only_once(): void
     {
-        $this->perform('refused', ['DIGEST' => str_repeat('a', 64)]);
+        $this->runStep('refused', ['DIGEST' => str_repeat('a', 64)]);
 
         $this->assertNothingUsed('damaged');
         $this->assertCount(1, $this->calls());
     }
 
-    #[TestWith(['../outside'])]
     #[TestWith(['/outside'])]
     #[TestWith(["lib/a\nb"])]
-    #[TestWith(['lib/.hidden'])]
+    #[TestWith(['../outside'])]
     #[TestWith(['repository'])]
+    #[TestWith(['lib/.hidden'])]
     public function test_a_file_with_an_unsafe_name_refuses_them_all(string $name): void
     {
-        $this->journalHas(['launcher.sh' => 'true', $name => 'text']);
+        $this->journalHas([
+            'launcher.sh' => 'true',
+            $name => 'text',
+        ]);
 
-        $this->perform('refused');
+        $this->runStep('refused');
 
         $this->assertNothingUsed('damaged');
         $this->assertFileDoesNotExist("{$this->folder()}/../outside");
@@ -109,7 +114,7 @@ final class JournalUpdatesScriptTest extends EngineTestCase
 
     public function test_an_address_without_a_safe_connection_is_not_asked(): void
     {
-        $this->perform('refused', ['ORIGIN' => 'http://journal.example']);
+        $this->runStep('refused', ['ORIGIN' => 'http://journal.example']);
 
         $this->assertSame([], $this->calls());
         $this->assertSame("unreached\n", File::get("{$this->world->home}/failure"));
@@ -119,14 +124,14 @@ final class JournalUpdatesScriptTest extends EngineTestCase
     {
         File::delete("{$this->world->home}/answer.json");
 
-        $this->perform('refused');
+        $this->runStep('refused');
 
         $this->assertNothingUsed('unreached');
     }
 
     public function test_the_version_in_use_the_one_before_and_those_a_terminal_names_stay(): void
     {
-        $this->perform('older_ones');
+        $this->runStep('older_ones');
 
         $left = array_map(basename(...), File::directories($this->folder()));
 
@@ -152,7 +157,7 @@ final class JournalUpdatesScriptTest extends EngineTestCase
      * @param  array<string, string>  $environment
      * @return string
      */
-    private function perform(string $step, array $environment = []): string
+    private function runStep(string $step, array $environment = []): string
     {
         $run = $this->world->run(base_path('tests/Fixtures/TerminalMenu/journal-updates.sh'), [
             'RELEASE' => base_path(),
@@ -198,7 +203,7 @@ final class JournalUpdatesScriptTest extends EngineTestCase
     }
 
     /**
-     * The folder of the files of the journal on the computer.
+     * The folder of the files of the journal on the machine.
      */
     private function folder(): string
     {

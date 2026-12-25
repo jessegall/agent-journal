@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Resolvers;
 
+use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
+use App\Http\Support\RecordNumberWriter;
 use Domain\Plans\Data\PlanPhasesData;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Models\Phase;
+use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\TaskFilters;
 use Override;
@@ -17,14 +21,18 @@ use Override;
  *
  * @implements PageResolver<PlanPhasesData>
  */
-final readonly class PlanPhasesResolver implements PageResolver
+final readonly class PlanPhasesResolver implements PageResolver, PlacedResolver
 {
     /**
      * The most open tasks the form that adds a task to a phase offers.
      */
     private const int OFFERED_TASK_MAXIMUM = 50;
 
-    public function __construct(private PlanRequest $request, private TasksApi $tasks) {}
+    public function __construct(
+        private PlanRequest $request,
+        private TasksApi $tasks,
+        private RecordNumberWriter $numbers,
+    ) {}
 
     /**
      * The plan's phases in order, with their tasks, how far each came and the forms that add a task to each.
@@ -39,7 +47,16 @@ final readonly class PlanPhasesResolver implements PageResolver
         $filters = TaskFilters::all()->notEnded()->except($taskIds)->limit(self::OFFERED_TASK_MAXIMUM);
         $offered = $this->tasks->findMany($filters)->values()->all();
 
-        return PlanPhasesData::fromPhases($phases, $offered, $held->all());
+        return PlanPhasesData::fromPhases($phases, $offered, $held->all())->withNamedRecords($this->numbers);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return RecordReference::to(Plan::class, $this->request->recordId());
     }
 
     /**

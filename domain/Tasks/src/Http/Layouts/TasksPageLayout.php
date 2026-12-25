@@ -28,7 +28,7 @@ use Domain\Tasks\Http\NewTaskForm;
 use Domain\Tasks\Http\OldTaskProjects;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLog;
-use Domain\Tasks\Support\TaskChoices;
+use Domain\Tasks\Support\TaskChoiceReader;
 use Domain\Tasks\Support\TaskProjectReader;
 use Domain\Tasks\Support\TaskReceivers;
 use Illuminate\Database\Eloquent\Builder;
@@ -65,8 +65,8 @@ abstract class TasksPageLayout extends ListPageLayout
      */
     private const string ALL = 'all';
 
-    #[Hidden, FromContainer(TaskChoices::class)]
-    public TaskChoices $choices;
+    #[Hidden, FromContainer(TaskChoiceReader::class)]
+    public TaskChoiceReader $choices;
 
     #[Hidden, FromContainer(NewTaskForm::class)]
     public NewTaskForm $newTask;
@@ -304,11 +304,9 @@ abstract class TasksPageLayout extends ListPageLayout
             ->lastChangedFirst(self::LANDING_MAXIMUM)
             ->get();
 
-        $needing = $this->scoped(Task::query())
-            ->needingHolder()
-            ->nextFirst()
-            ->limit(self::LANDING_MAXIMUM)
-            ->get();
+        $inNeed = $this->scoped(Task::query())->needingHolder();
+        $needingTotal = $inNeed->count();
+        $needing = $inNeed->nextFirst()->limit(self::LANDING_MAXIMUM)->get();
 
         $tasks = new Collection([...$waiting, ...$working, ...$next, ...$finished, ...$needing]);
 
@@ -325,11 +323,26 @@ abstract class TasksPageLayout extends ListPageLayout
                 'title' => __('tasks.old_tasks.section'),
                 'lines' => $this->showsAll() ? $this->oldTasks->lines() : [],
             ]),
-            ReaderSectionData::counted(__('tasks.landing.needs_holder'), $needingLines),
-            ReaderSectionData::counted(__('tasks.landing.waiting'), $waitingLines),
-            ReaderSectionData::counted(__('tasks.landing.working'), $workingLines),
-            ReaderSectionData::counted(__('tasks.landing.next'), $nextLines),
-            ReaderSectionData::counted(__('tasks.landing.finished'), $finishedLines),
+            ReaderSectionData::withTotal(__('tasks.landing.needs_holder'), $needingLines, $needingTotal),
+            ReaderSectionData::withTotal(
+                __('tasks.landing.waiting'),
+                $waitingLines,
+                $this->tasksWith(TaskStatus::Blocked, TaskStatus::Testing)->count(),
+            ),
+            ReaderSectionData::withTotal(
+                __('tasks.landing.working'),
+                $workingLines,
+                $this->tasksWith(TaskStatus::Started)->count(),
+            ),
+            ReaderSectionData::withTotal(
+                __('tasks.landing.next'),
+                $nextLines,
+                $this->tasksWith(TaskStatus::Open)->count(),
+            ),
+            ReaderSectionData::from([
+                'title' => __('tasks.landing.finished'),
+                'lines' => $finishedLines,
+            ]),
         ];
     }
 
@@ -428,12 +441,18 @@ abstract class TasksPageLayout extends ListPageLayout
      */
     private function firstWith(TaskStatus ...$statuses): Collection
     {
-        return $this->scoped(Task::query())
-            ->withStatuses(...$statuses)
-            ->notLost()
-            ->nextFirst()
-            ->limit(self::LANDING_MAXIMUM)
-            ->get();
+        return $this->tasksWith(...$statuses)->nextFirst()->limit(self::LANDING_MAXIMUM)->get();
+    }
+
+    /**
+     * The tasks in one of the statuses that somebody can go on with.
+     *
+     * @param  TaskStatus  ...$statuses
+     * @return Builder<Task>
+     */
+    private function tasksWith(TaskStatus ...$statuses): Builder
+    {
+        return $this->scoped(Task::query())->withStatuses(...$statuses)->notLost();
     }
 
     /**

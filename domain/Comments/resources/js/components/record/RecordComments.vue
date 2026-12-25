@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
-import { computed, ref, useTemplateRef } from "vue";
+import { computed, nextTick, onMounted, ref, useTemplateRef } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import TitledSection from "@components/display/TitledSection.vue";
 import Icon from "@components/icon/Icon.vue";
 import { usePartAsked } from "@components/reader/readerPart";
-import type { RecordCommentsData } from "@generated/types/comments";
+import type { PanelCommentData, RecordCommentsData } from "@generated/types/comments";
+import { addressedWordsKey } from "@shared/quotedWords";
 import { prefersReducedMotion } from "@shared/reducedMotion";
 import { translate } from "@shared/translate";
 import { talksOf, type CommentTalk } from "../../commentTalks";
@@ -16,14 +17,20 @@ import RecordTalk from "./RecordTalk.vue";
 
 /**
  * The comments on a record as a section of its page: the talks from old to new, those that were dealt with behind a line,
- * and the field for a new one, which says who reads it. The newest talks show when there are many.
+ * and the field for a new one, which says who reads it. The newest talks show when there are many. One talk on a page of
+ * its own shows also once it was dealt with, and leaves its words and new comments to the record they are on.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    part: RecordCommentsData;
+    part: Pick<RecordCommentsData, "comments">;
     text: HTMLElement | null;
+    isOneTalk?: boolean;
+}>();
+
+const emit = defineEmits<{
+    show: [];
 }>();
 
 const SHOWN_TALKS = 3;
@@ -33,7 +40,7 @@ const SHOWN_TALKS = 3;
 const place = useTemplateRef<HTMLElement>("place");
 const field = useTemplateRef<InstanceType<typeof CommentField>>("field");
 const areAllShown = ref(false);
-const areSettledShown = ref(false);
+const areSettledShown = ref(props.isOneTalk);
 const answeredKey = ref<string | null>(null);
 const resolvedKeys = ref<string[]>([]);
 const drafts = ref<Record<string, string>>({});
@@ -41,7 +48,7 @@ const form = useForm({});
 
 // ----------[ Composables ]----------
 
-const showQuote = useLitQuote(() => props.text);
+const lightQuote = useLitQuote(() => props.text);
 
 // ----------[ Computed ]----------
 
@@ -58,7 +65,11 @@ const shownTalks = computed(() => listed.value.slice(olderCount.value));
 
 // ----------[ Lifecycle ]----------
 
+onMounted(showAddressed);
+
 usePartAsked(place, ({ isWriting }) => {
+    if (isWriting && props.isOneTalk) answeredKey.value = talks.value.at(0)?.key ?? null;
+
     const target = isWriting ? field.value?.$el : place.value;
 
     target?.scrollIntoView({
@@ -70,6 +81,22 @@ usePartAsked(place, ({ isWriting }) => {
 });
 
 // ----------[ Methods ]----------
+
+async function showAddressed(): Promise<void> {
+    const talk = talks.value.find(({ key }) => key === addressedWordsKey());
+
+    if (talk === undefined) return;
+
+    areSettledShown.value = talk.start.isResolved;
+    await nextTick();
+    place.value?.querySelector(`[data-talk="${talk.key}"]`)?.scrollIntoView({ block: "center" });
+    lightQuote(talk.start);
+}
+
+function showQuote(comment: PanelCommentData): void {
+    if (props.isOneTalk) emit("show");
+    else lightQuote(comment);
+}
 
 function isJustResolved(talk: CommentTalk): boolean {
     return resolvedKeys.value.includes(talk.key);
@@ -155,14 +182,16 @@ function reopen(talk: CommentTalk): void {
                         </template>
                     </template>
                 </template>
-                <CommentField
-                    ref="field"
-                    :class="talks.length > 0 ? 'border-t border-line pt-3' : 'pt-1'"
-                    :href="part.comments.sendHref"
-                    :placeholder="translate('comments.frontend.panel.write')"
-                    :submit="translate('comments.frontend.panel.comment')"
-                    is-lean
-                />
+                <template v-if="!isOneTalk">
+                    <CommentField
+                        ref="field"
+                        :class="talks.length > 0 ? 'border-t border-line pt-3' : 'pt-1'"
+                        :href="part.comments.sendHref"
+                        :placeholder="translate('comments.frontend.panel.write')"
+                        :submit="translate('comments.frontend.panel.comment')"
+                        is-lean
+                    />
+                </template>
             </div>
         </TitledSection>
     </div>

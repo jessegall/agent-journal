@@ -7,7 +7,7 @@ CHATS_SCREEN=/terminal/menus/v1/chats
 # Prints its values with the new run's session and token as JSON, or nothing when none was chosen.
 continue_chat() {
     local origin=$1 key=$2 folder status=0 CHATS_FOLDER
-    folder=$(mktemp -d) || return 1
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     CHATS_FOLDER=$folder
     fetch_screen "$origin" "$key" "$CHATS_SCREEN" "$folder/screen.json" 20 || status=$?
     [ "$status" -ne 0 ] || run_screen "$folder/screen.json" || :
@@ -38,7 +38,7 @@ continue_named_chat() {
         '' | *[!0-9A-Za-z]*) print_text launcher.chat_unnamed >&2 && exit 1 ;;
     esac
     shift 3
-    folder=$(mktemp -d) || exit 1
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || exit 1
     chosen=$(go_on_with_chat "$origin" "$key" "$chat" "$folder") || chosen=
     rm -rf -- "$folder"
     [ -n "$chosen" ] || exit 1
@@ -64,7 +64,7 @@ is_continuation() {
 continue_latest_chat() {
     local origin=$1 key=$2 driver=$3 folder chat chosen=
     shift 3
-    folder=$(mktemp -d) || return 0
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 0
     if fetch_screen "$origin" "$key" "$(build_chats_address "$driver")" "$folder/screen.json" 20; then
         chat=$(jq -r '[.sections[] | select(.type == "list") | .items[]][0].key // ""' "$folder/screen.json")
         [ -z "$chat" ] || chosen=$(go_on_with_chat "$origin" "$key" "$chat" "$folder") || chosen=

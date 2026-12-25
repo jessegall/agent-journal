@@ -5,7 +5,7 @@
 RESTART_TRIES=8
 
 # Runs the launcher of the newest client in place of this one, with the code in its surroundings and never among its
-# words, which every program of this computer can read: start_again <chat folder>
+# words, which every program of this machine can read: start_again <chat folder>
 start_again() {
     local answer newest
     read -r answer < "$1/restart"
@@ -31,7 +31,7 @@ go_on_after_restart() {
     # The end of the run may not have reached a journal that was updating itself.
     end_run "$origin" "$RESTART_TOKEN" || :
     RESTART_FAILURE=refused
-    folder=$(mktemp -d) || exit 1
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || exit 1
     chosen=$(take_up_chat "$origin" "$key" "$chat" "$code" "$folder") || stop_not_started_again "$chat"
     RESTART_FAILURE=unstarted
     RESTART_TOKEN=$(start_value "$chosen" token)

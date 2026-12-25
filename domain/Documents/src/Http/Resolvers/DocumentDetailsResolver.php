@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Domain\Documents\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Records\RecordReference;
 use App\Http\Data\EditorDetailData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
+use App\Http\Support\RecordOwnerPillReader;
 use Domain\Documents\Enums\DocumentStatus;
 use Domain\Documents\Http\Requests\DocumentRequest;
 use Domain\Documents\Models\Document;
@@ -18,9 +21,22 @@ use Override;
  *
  * @implements PageResolver<list<EditorDetailData>>
  */
-final readonly class DocumentDetailsResolver implements PageResolver
+final readonly class DocumentDetailsResolver implements PageResolver, PlacedResolver
 {
-    public function __construct(private DocumentRequest $request, private ActorNameReader $names) {}
+    public function __construct(
+        private DocumentRequest $request,
+        private ActorNameReader $names,
+        private RecordOwnerPillReader $pills,
+    ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return RecordReference::to(Document::class, $this->request->recordId());
+    }
 
     /**
      * {@inheritDoc}
@@ -34,6 +50,10 @@ final readonly class DocumentDetailsResolver implements PageResolver
             ->mapWithKeys(static fn (DocumentStatus $status): array => [$status->value => $status->label()])
             ->all();
 
+        $reference = RecordReference::of($document);
+        $pills = $this->pills->pillsOf($reference, $this->pills->groupOf($reference));
+        $pillDetails = array_values(EditorDetailData::collect($pills));
+
         return [
             EditorDetailData::text(
                 'abstract',
@@ -42,6 +62,7 @@ final readonly class DocumentDetailsResolver implements PageResolver
                 __('documents.editor.summary_placeholder'),
             ),
             EditorDetailData::choice('status', __('documents.editor.status'), $document->status->value, $statuses),
+            ...$pillDetails,
             EditorDetailData::fact('number', __('core.editor.number'), (string) $document->number),
             EditorDetailData::fact('author', __('core.editor.made_by'), $this->names->nameOf($document->actor_id)),
         ];

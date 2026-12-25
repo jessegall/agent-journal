@@ -50,6 +50,17 @@ final class SearchQuery extends JournalDto
     }
 
     /**
+     * The same search in the records of everybody the viewer may read, with that many hits at most.
+     */
+    public function amongAll(int $limit): self
+    {
+        return clone ($this, [
+            'whose' => Whose::All,
+            'limit' => $limit,
+        ]);
+    }
+
+    /**
      * Refuses a type that is not searched, and an attribute its type does not have.
      *
      * @param  array<string, list<string>>  $attributes

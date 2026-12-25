@@ -7,6 +7,7 @@ namespace Domain\Terminals\Menus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Settings\InstallationName;
 use App\Enums\Icon;
 use App\Http\Data\PageNoticeData;
 use App\Http\TerminalMenus\Actions\MenuAction;
@@ -24,7 +25,6 @@ use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Enums\TransferStep;
 use Domain\Terminals\Dto\TransferChoice;
 use Domain\Terminals\Dto\TransferState;
-use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Number;
 
 /**
@@ -39,8 +39,7 @@ final readonly class TransferMenuReader
     public const string HISTORY = 'history';
 
     public function __construct(
-        #[Config('app.name')]
-        private string $journalName,
+        private InstallationName $journalName,
     ) {}
 
     /**
@@ -52,7 +51,7 @@ final readonly class TransferMenuReader
         bool $includesHistory,
     ): TransferMenu {
         $heading = self::headingOf($transfer->direction);
-        $line = "{$this->journalName} · {$project->name}";
+        $line = "{$this->journalName->value()} · {$project->name}";
         $steps = self::stepsOf($transfer, $includesHistory);
         $chosen = [self::HISTORY => $includesHistory ? 'yes' : 'no'];
 

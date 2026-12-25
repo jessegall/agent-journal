@@ -34,10 +34,10 @@ final readonly class ChangedValueReader
      *
      * @param  string  $component
      * @param  array<string, mixed>  $values
-     * @param  ActionChange  $change
+     * @param  PageChange  $change
      * @return list<string>
      */
-    public function changedNamesOf(string $component, array $values, ActionChange $change): array
+    public function changedNamesOf(string $component, array $values, PageChange $change): array
     {
         $all = [...$this->sharedValuesOn($component), ...$values];
 
@@ -47,7 +47,7 @@ final readonly class ChangedValueReader
     /**
      * Whether the action may have changed the value.
      */
-    private static function isChanged(mixed $value, ActionChange $change): bool
+    private static function isChanged(mixed $value, PageChange $change): bool
     {
         if ($value instanceof LiveProp) {
             return $change->reach($value);

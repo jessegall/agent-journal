@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Extensions;
 
+use App\Engine\Drivers\Contracts\TerminalDriver;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Reflection\Reflector;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\Data\ReaderStateData;
@@ -23,7 +25,7 @@ use Domain\Terminals\Models\TerminalChat;
 use Override;
 
 /**
- * The agents that work in a project in a terminal, each while its terminal is connected.
+ * The agents that work in a project from a terminal, or for one that does, each while its terminal is connected.
  */
 final readonly class TerminalProjectAgents implements ProjectAgentSource
 {
@@ -79,11 +81,28 @@ final readonly class TerminalProjectAgents implements ProjectAgentSource
         return new WorkingAgent(
             actorId: $agent->actorId,
             name: $agent->name,
-            place: __('terminals.project_agents.place'),
+            place: self::locationOf($chat, $agent),
             state: new Some($state),
             startedAt: Option::fromValue($chat->created_at?->toImmutable()),
             badge: new Some(AgentPlaceBadge::of($agent)),
         );
+    }
+
+    /**
+     * Where the agent works: in a terminal, or for one that runs without it in its copy of the project or in the folder
+     * itself.
+     */
+    private static function locationOf(TerminalChat $chat, AgentContract $agent): string
+    {
+        $isInTerminal = Reflector::matchesType($agent->driver, TerminalDriver::class);
+
+        if ($isInTerminal) {
+            return __('terminals.project_agents.place');
+        }
+
+        return $chat->copy_branch
+            ->map(static fn (string $branch): string => __('terminals.project_agents.copy', ['branch' => $branch]))
+            ->getOrElse(__('terminals.project_agents.folder'));
     }
 
     /**

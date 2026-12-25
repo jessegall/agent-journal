@@ -11,6 +11,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Enums\Icon;
+use App\Events\ActorLeft;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
@@ -19,14 +20,17 @@ use Domain\Profiles\ProfilesDomain;
 use Domain\Secrets\Chat\InsertSecret;
 use Domain\Secrets\Commands\CreateSecret\CreateSecretCommand;
 use Domain\Secrets\Commands\DeleteSecret\DeleteSecretCommand;
+use Domain\Secrets\Commands\DeleteSecretsOfUser\DeleteSecretsOfUserCommand;
 use Domain\Secrets\Commands\ReplaceSecret\ReplaceSecretCommand;
 use Domain\Secrets\Data\SecretChoicesPropsData;
 use Domain\Secrets\Http\Pages\SecretShowPage;
 use Domain\Secrets\Http\Pages\SecretsIndexPage;
 use Domain\Secrets\Instructions\SharedSecretsPlaceholder;
+use Domain\Secrets\Listeners\DeleteSecretsOfDeletedUser;
 use Domain\Secrets\Models\Secret;
 use Domain\Secrets\Support\AgentCheckSecrets;
 use Domain\Secrets\Support\ProfileSecretGrant;
+use Domain\Secrets\Support\SecretKeySource;
 use Domain\Secrets\Support\SecretTokens;
 use Override;
 
@@ -35,13 +39,19 @@ use Override;
  */
 #[Registers(
     models: ['secret' => Secret::class],
-    commands: [CreateSecretCommand::class, ReplaceSecretCommand::class, DeleteSecretCommand::class],
+    commands: [
+        CreateSecretCommand::class,
+        ReplaceSecretCommand::class,
+        DeleteSecretCommand::class,
+        DeleteSecretsOfUserCommand::class,
+    ],
     pages: [SecretsIndexPage::class, SecretShowPage::class],
     extensions: [
         InsertSecret::class,
         ProfileSecretGrant::class,
         AgentCheckSecrets::class,
         SecretTokens::class,
+        SecretKeySource::class,
         SharedSecretsPlaceholder::class,
     ],
 )]
@@ -71,7 +81,7 @@ final readonly class SecretsDomain implements Domain, SharedPropsProvider
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [ActorLeft::class => [DeleteSecretsOfDeletedUser::class]];
     }
 
     #[Override]

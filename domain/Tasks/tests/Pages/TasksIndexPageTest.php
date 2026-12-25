@@ -6,16 +6,20 @@ namespace Domain\Tasks\Tests\Pages;
 
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Requests\PanelListRequest;
 use Domain\Autofill\AutofillDomain;
+use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Contracts\TasksApi;
+use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\Support\TaskReceivers;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Spatie\LaravelData\Optional;
@@ -39,7 +43,7 @@ final class TasksIndexPageTest extends EngineTestCase
             ->where('frame.title', 'Tasks')
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id)
-            ->where('results.items.0.line', 'Open · Tester'));
+            ->where('results.items.0.line', 'You · Open'));
     }
 
     public function test_without_autofill_the_landing_page_offers_no_agent(): void
@@ -85,6 +89,18 @@ final class TasksIndexPageTest extends EngineTestCase
             ->where('landing.sections.0.lines.0.action.href', route('tasks.show', $blocked->id))
             ->where('landing.sections.1.title', __('tasks.landing.next'))
             ->where('landing.sections.1.lines.0.action.href', route('tasks.show', $open->id)));
+    }
+
+    public function test_a_section_of_the_landing_page_shows_a_few_tasks_and_counts_them_all(): void
+    {
+        foreach (range(1, 7) as $_) {
+            $this->task();
+        }
+
+        $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('landing.sections.0.title', __('tasks.landing.next'))
+            ->where('landing.sections.0.count', 7)
+            ->has('landing.sections.0.lines', 5));
     }
 
     public function test_the_page_offers_a_new_task_action(): void
@@ -157,7 +173,7 @@ final class TasksIndexPageTest extends EngineTestCase
         $this->get('/tasks?filter=done')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
             ->where('results.items.0.key', $written->id)
-            ->where('results.items.0.line', 'Done · Tester')
+            ->where('results.items.0.line', 'You · Done')
             ->has('filters.choices', 3)
             ->where('filters.choices.2.isCurrent', true));
     }
@@ -198,29 +214,59 @@ final class TasksIndexPageTest extends EngineTestCase
             ));
     }
 
-    public function test_a_section_goes_on_on_the_second_page_with_its_full_count(): void
+    public function test_a_long_list_shows_the_first_of_each_group_and_more_on_request(): void
     {
-        $completed = $this->taskWith(TaskStatus::Completed);
+        $this->taskWith(TaskStatus::Completed);
+
         $oldest = $this->task();
 
         $this->addRecordsLike(Task::class, $oldest->id, 49);
 
-        $started = $this->taskWith(TaskStatus::Started);
+        $openGroup = TaskStatus::Open->value.'.users';
 
         $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('results.items', 50)
-            ->where('results.items.0.key', $started->id));
+            ->has('results.items', 6)
+            ->where('results.total', 51)
+            ->where('results.pager.lastPage', 1)
+            ->where('results.groups.0.key', $openGroup)
+            ->where('results.groups.0.total', 50)
+            ->where('results.groups.0.hiddenCount', 45)
+            ->where('results.groups.1.hiddenCount', 0)
+            ->where('results.sections.0.total', 50));
 
-        $this->get('/tasks?page=2')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where(
-                'results.items',
-                fn (Collection $items): bool => $items->pluck('key')->all() === [$oldest->id, $completed->id],
-            )
-            ->where('results.sections', fn (Collection $sections): bool => $sections->pluck('total', 'key')->all() === [
-                TaskStatus::Started->value => 1,
-                TaskStatus::Open->value => 50,
-                TaskStatus::Completed->value => 1,
-            ]));
+        $this->withHeaders([PanelListRequest::PAGE_COUNTS => json_encode([$openGroup => 2])])
+            ->get('/tasks')
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('results.items', 51)
+                ->where('results.items.49.key', $oldest->id)
+                ->where('results.groups.0.hiddenCount', 0));
+    }
+
+    public function test_what_nobody_has_stands_first_within_its_section(): void
+    {
+        $free = $this->task();
+        $ofViewer = $this->task();
+
+        $this->dispatch(new AssignTaskCommand($free->id, AssignTaskData::new(TaskReceivers::ANYONE)));
+
+        $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.groups', fn (Collection $groups): bool => $groups->pluck('label')->all() === [
+                __('core.list.owner_groups.unassigned'),
+                __('core.list.owner_groups.users'),
+            ])
+            ->where('results.items.0.key', $free->id)
+            ->where('results.items.0.line', 'Open')
+            ->where('results.items.1.key', $ofViewer->id));
+    }
+
+    public function test_a_chosen_group_has_no_head_within_a_section(): void
+    {
+        $this->task();
+
+        $this->get('/tasks?chat=users')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 1)
+            ->where('results.groups.0.hasHead', false)
+            ->where('landing.line', '1 in Users'));
     }
 
     public function test_a_filter_leaves_only_the_sections_of_what_it_keeps(): void

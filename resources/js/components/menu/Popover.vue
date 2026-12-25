@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { openPopovers } from "@components/menu/openPopovers";
 import { nextTick, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from "vue";
-import { positionNearAnchor, WINDOW_EDGE, ANCHOR_GAP } from "@/composables/fixedPosition";
+import { positionNearAnchor, WINDOW_EDGE, ANCHOR_GAP } from "@shared/fixedPosition";
 import { hideFromTopLayer, showInTopLayer } from "@shared/overlayLayer";
+import { useDismissal } from "@shared/useDismissal";
 import { PHONE_WIDTH } from "@/composables/useSidebar";
 
 /**
  * The one panel that opens from a button or a point, kept inside the window. It closes on Escape, which gives the focus
- * back, and on a press outside. It takes the focus as a dialog does, unless it keeps the focus where it was.
+ * back, on a press outside and once the page goes to another address. It takes the focus as a dialog does, unless it keeps the focus where it was.
  */
 
 // ----------[ Setup ]----------
@@ -55,8 +55,6 @@ const emit = defineEmits<{
 
 const open = defineModel<boolean>("open", { default: false });
 
-const TOKEN = Symbol("popover");
-
 const SHEET_STYLE = {
     left: "8px",
     right: "8px",
@@ -80,6 +78,7 @@ const isSheet = ref(false);
 // ----------[ Composables ]----------
 
 const panelId = useId();
+const dismissal = useDismissal({ isInside, dismiss, close });
 
 // ----------[ Watchers ]----------
 
@@ -218,29 +217,8 @@ function isInside(target: Node | null): boolean {
     return target !== null && (panel.value?.contains(target) === true || trigger.value?.contains(target) === true);
 }
 
-function pressOutside(event: PointerEvent): void {
-    if (!isInside(event.target as Node) && !isInLaterPopover(event.target)) {
-        dismiss();
-    }
-}
-
-function isInLaterPopover(target: EventTarget | null): boolean {
-    return (
-        !openPopovers.isTopmost(TOKEN) && target instanceof Element && target.closest("[data-popover-panel]") !== null
-    );
-}
-
-function pressKey(event: KeyboardEvent): void {
-    if (event.key === "Tab" && (props.closesOnTab || props.closesOnFocusLeave)) {
-        dismiss();
-
-        return;
-    }
-
-    if (event.key === "Escape" && openPopovers.isTopmost(TOKEN)) {
-        event.stopPropagation();
-        close();
-    }
+function pressTab(event: KeyboardEvent): void {
+    if (event.key === "Tab" && (props.closesOnTab || props.closesOnFocusLeave)) dismiss();
 }
 
 function scrollOutside(event: Event): void {
@@ -256,9 +234,8 @@ function leaveFocus(event: FocusEvent): void {
 }
 
 function listen(): void {
-    openPopovers.add(TOKEN);
-    window.addEventListener("pointerdown", pressOutside, true);
-    window.addEventListener("keydown", pressKey, true);
+    dismissal.listen();
+    window.addEventListener("keydown", pressTab, true);
 
     if (props.closesOnScroll) {
         window.addEventListener("scroll", scrollOutside, true);
@@ -266,10 +243,9 @@ function listen(): void {
 }
 
 function forget(): void {
-    openPopovers.remove(TOKEN);
+    dismissal.forget();
     growth.disconnect();
-    window.removeEventListener("pointerdown", pressOutside, true);
-    window.removeEventListener("keydown", pressKey, true);
+    window.removeEventListener("keydown", pressTab, true);
     window.removeEventListener("scroll", scrollOutside, true);
 }
 

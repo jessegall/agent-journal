@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp;
 
 use App\Engine\Data\Attributes\RelatedResourceOf;
+use App\Engine\Data\JournalData;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
@@ -15,7 +16,7 @@ use Laravel\Mcp\Server\Tool;
 
 /**
  * What an agent reads about a record it just changed: its id, its status and what the server decided. The texts the agent
- * may write itself, related records and empty values are left out.
+ * may write itself, long texts, related records and empty values are left out.
  */
 final readonly class ToolReceipt
 {
@@ -28,6 +29,11 @@ final readonly class ToolReceipt
      * The moments an agent has no use for right after its own change.
      */
     private const array MOMENTS = ['createdAt', 'updatedAt'];
+
+    /**
+     * The length from which a text of the record is left out, as a change of anything else did not write it.
+     */
+    private const int LONG_TEXT_LENGTH = 300;
 
     /**
      * @param  array<string, mixed>  $sent  the arguments of the call
@@ -64,6 +70,40 @@ final readonly class ToolReceipt
     }
 
     /**
+     * The fields of what a tool gives back, each record in them as its own receipt.
+     *
+     * @param  JournalData  $output
+     * @return array<string, mixed>
+     */
+    public function fieldsWithin(JournalData $output): array
+    {
+        $fields = $output->toArray();
+
+        foreach (Reflector::of($output)->properties() as $property) {
+            $value = Option::plainValueOf($property->readFrom($output));
+
+            if ($value instanceof JournalResource && array_key_exists($property->name(), $fields)) {
+                $fields[$property->name()] = $this->fieldsOf($value);
+            }
+        }
+
+        return $fields;
+    }
+
+    /**
+     * The fields of a record an agent reads, with its texts whole.
+     *
+     * @param  JournalResource  $record
+     * @return array<string, mixed>
+     */
+    public static function whole(JournalResource $record): array
+    {
+        $fields = self::filledFieldsOf($record->except(...self::relatedNamesOf($record)));
+
+        return array_diff_key($fields, array_flip(self::MOMENTS));
+    }
+
+    /**
      * The fields of the output of a tool, without the empty ones.
      *
      * @param  Arrayable<string, mixed>  $output
@@ -84,7 +124,7 @@ final readonly class ToolReceipt
             return true;
         }
 
-        if (in_array($name, self::MOMENTS, true)) {
+        if (in_array($name, self::MOMENTS, true) || self::isLongText($value)) {
             return false;
         }
 
@@ -93,6 +133,14 @@ final readonly class ToolReceipt
         }
 
         return $value !== ($this->sent[$name] ?? null);
+    }
+
+    /**
+     * Whether the value is a text too long to stand in an answer.
+     */
+    private static function isLongText(mixed $value): bool
+    {
+        return is_string($value) && mb_strlen($value) >= self::LONG_TEXT_LENGTH;
     }
 
     /**

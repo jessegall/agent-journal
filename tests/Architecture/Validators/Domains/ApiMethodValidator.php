@@ -36,7 +36,6 @@ final readonly class ApiMethodValidator extends CodeValidator
     private const array EXCEPTIONS = [
         'ChatApi::mark' => 'Does nothing when the run works in no chat.',
         'InboxesApi::send' => 'Finds or makes the inbox, then picks one of two commands.',
-        'SecretsApi::valueOf' => 'Opens a secret; a find gives only closed ones.',
     ];
 
     /**

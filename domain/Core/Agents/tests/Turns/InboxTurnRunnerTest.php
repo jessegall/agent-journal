@@ -55,22 +55,52 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $this->assertSame([], $this->bodiesAfterTurnWith($this->outsider(), None::create()));
     }
 
+    public function test_a_turn_nobody_asked_for_that_adds_nothing_writes_nothing(): void
+    {
+        $nothingNew = new Some(TurnReply::NOTHING_NEW);
+
+        $this->assertSame([], $this->bodiesAfterTurnWith($this->actor(), $nothingNew, onTheWay: []));
+    }
+
+    public function test_a_turn_that_only_says_it_is_done_still_answers_who_asked(): void
+    {
+        $user = $this->actor();
+        $nothingNew = new Some(TurnReply::NOTHING_NEW);
+
+        $bodies = $this->bodiesAfterTurnWith($user, $nothingNew, onTheWay: [], question: new Some('Close the port.'));
+
+        $this->assertSame(['Close the port.', TurnReply::NOTHING_NEW], $bodies);
+    }
+
     /**
-     * What the agent wrote in the inbox it shares with the other one, after a turn that closed with the words.
+     * What stands in the inbox the agent shares with the other one, after a turn that closed with the words.
      *
      * @param  Actor  $other
      * @param  Option<string>  $closingWords
+     * @param  list<string>  $onTheWay  what the agent wrote before its closing words
+     * @param  Option<string>  $question  what the other one asked before the turn
      * @return list<string>
      */
-    private function bodiesAfterTurnWith(Actor $other, Option $closingWords): array
-    {
+    private function bodiesAfterTurnWith(
+        Actor $other,
+        Option $closingWords,
+        array $onTheWay = [self::ON_THE_WAY],
+        Option $question = new None(),
+    ): array {
         Queue::fake([ReplyToMessage::class]);
 
         $agent = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
         $inboxId = $this->sharedInbox($other, $agent)->id;
         $origin = $this->runOf($agent, $inboxId);
-        $text = implode("\n\n", [self::ON_THE_WAY, ...$closingWords]);
+
+        $requestIds = [];
+
+        foreach ($question as $words) {
+            $requestIds[$this->asActor($other, static fn (): string => $inboxes->send($inboxId, $words)->id)] = 1;
+        }
+
+        $text = implode("\n\n", [...$onTheWay, ...$closingWords]);
         $sessions = $this->createStub(SessionRunner::class);
 
         $sessions->method('request')->willReturn(new Some(new TurnReply($origin, $text, $closingWords)));
@@ -80,7 +110,7 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $runner = $this->app->make(InboxTurnRunner::class);
         $settings = $runner->settingsOf($agent->actorId(), $inboxId);
 
-        $this->asActor($agent, static fn () => $runner->run($agent->actorId(), $inboxId, $settings, 'Which port?', []));
+        $this->asActor($agent, static fn () => $runner->run($agent->actorId(), $inboxId, $settings, 'Which port?', $requestIds));
 
         return $inboxes->findMessages(MessageFilters::inInbox($inboxId)->first(20))->pluck('body')->values()->all();
     }

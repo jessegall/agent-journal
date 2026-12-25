@@ -5,17 +5,19 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Projects\PrivatePathRule;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use Domain\Core\Agents\Contracts\WorkTextSource;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 
 /**
- * Reads which paths outside its own folder a local subagent may read: the output its runs saved, and what its brief or
- * a later message to it names.
+ * Reads which paths outside its own folder a local subagent may read: the output its runs saved, and what its brief, a
+ * later message to it or its work in another domain names.
  */
 final readonly class OutsidePathReader
 {
@@ -42,6 +44,7 @@ final readonly class OutsidePathReader
         private InboxesApi $inboxes,
         private ActorResolver $actors,
         private PrivatePathRule $private,
+        private Journal $journal,
     ) {}
 
     /**
@@ -55,18 +58,18 @@ final readonly class OutsidePathReader
     /**
      * Whether a run of the agent saved the path as its output.
      */
-    private function isOutputOf(string $actorId, string $path): bool
+    public function isOutputOf(string $actorId, string $path): bool
     {
         if (preg_match(self::RUN_FILE, $path, $found) !== 1) {
             return false;
         }
 
-        return in_array($found['folder'], $this->providers->runOutputFolders(), true)
+        return in_array($found['folder'], $this->providers->openRunFolders(), true)
             && $this->runs->isRunOfActor($found['run'], $actorId);
     }
 
     /**
-     * Whether a message to the agent names the path or a folder around it. A folder that holds the whole home folder
+     * Whether what others wrote to the agent names the path or a folder around it. A folder that holds the whole home folder
      * opens nothing.
      */
     private function isNamedTo(string $actorId, string $path, FolderReach $reach): bool
@@ -89,7 +92,7 @@ final readonly class OutsidePathReader
     }
 
     /**
-     * What others wrote to the agent: its briefs, then its newest messages.
+     * What others wrote to the agent: its briefs, then its newest messages, then its work in every domain.
      *
      * @param  string  $actorId
      * @return list<string>
@@ -101,14 +104,34 @@ final readonly class OutsidePathReader
             ->values()->all();
 
         $briefFilters = MessageFilters::all()->only($briefIds);
+
         $newestFilters = MessageFilters::all()
             ->forActor($this->actors->actorOf($actorId))
             ->last(self::MESSAGES_READ);
 
-        return $this->inboxes->findMessages($briefFilters)
+        $messages = $this->inboxes->findMessages($briefFilters)
             ->concat($this->inboxes->findMessages($newestFilters))
             ->reject(static fn (MessageContract $message): bool => $message->actorId === $actorId)
             ->map(static fn (MessageContract $message): string => $message->body)
             ->values()->all();
+
+        return [...$messages, ...$this->workTextsFor($actorId)];
+    }
+
+    /**
+     * What others wrote down for the agent to do, in every domain that keeps work.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    private function workTextsFor(string $actorId): array
+    {
+        $texts = [];
+
+        foreach ($this->journal->extensions()->implementing(WorkTextSource::class)->make() as $source) {
+            array_push($texts, ...$source->workTextsFor($actorId));
+        }
+
+        return $texts;
     }
 }

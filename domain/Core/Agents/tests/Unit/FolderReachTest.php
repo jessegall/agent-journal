@@ -49,6 +49,17 @@ final class FolderReachTest extends EngineTestCase
                 ['../notes.txt'],
             ],
             'a step out after a cd home' => ['cd ~/.codex && cat ../notes.txt', ['../notes.txt']],
+            'a folder outside in a variable' => ['V=/Users/ada/other; cat $V/a.txt', ['/Users/ada/other/a.txt']],
+            'a path made of two variables' => ['A=/Users; B=ada; cat "${A}/$B/a.txt"', ['/Users/ada/a.txt']],
+            'an exported variable' => ['export V=/Users/ada/other && ls $V', ['/Users/ada/other']],
+            'a cd to a variable' => ['V=/Users/ada; cd $V && ls', ['/Users/ada']],
+            'files in one variable' => ['F="app /Users/ada/a.txt"; cat $F', ['/Users/ada/a.txt']],
+            'the variable of the home folder' => ['cat $HOME/a.txt', ['~/a.txt']],
+            'a way up from the current folder' => ['cat "$PWD/../a.txt"', ['./../a.txt']],
+            'a redirect to a variable' => ['V=/Users/ada; echo hi > $V/a.txt', ['/Users/ada/a.txt']],
+            'a loop over a file outside' => ['for f in /Users/ada/a.txt app; do cat $f; done', ['/Users/ada/a.txt']],
+            'a loop in a folder outside' => ['D=/Users/ada/b; for f in 1 2; do cat $D/$f; done', ['/Users/ada/b']],
+            'a condition on a file outside' => ['if [ -f ~/a.txt ]; then cat ~/a.txt; fi', ['~/a.txt']],
         ];
     }
 
@@ -58,6 +69,7 @@ final class FolderReachTest extends EngineTestCase
     public static function allowedLines(): array
     {
         return [
+            'a temporary file of its chat' => ['cat /Users/ada/.local/share/journal/tmp/28s25ysnqt/found.txt'],
             'a search inside the folder' => ['rg -n "foo" app domain'],
             'a full path inside the folder' => ['cat '.self::FOLDER.'/AGENTS.md'],
             'a pattern that looks like a path' => ['rg -n "/hooks/journal/terminal-wake" domain'],
@@ -72,6 +84,13 @@ final class FolderReachTest extends EngineTestCase
             'a step up after a cd in the line' => ['cd resources/js/chat && sed -n 1,5p ../deletion/DeleteDialog.vue'],
             'a step up after two' => ['cd app; cd -P Engine && ls ../../domain'],
             'a step up between parentheses' => ['(cd app/Engine && ls ../Http)'],
+            'a folder inside in a variable' => ['V='.self::FOLDER.'/app; cat $V/a.php'],
+            'a variable that got a value inside after one outside' => ['V=/Users/ada; V=app; cat $V/a.php'],
+            'a variable that got a value the line does not say' => ['V=/usr; V=$(git rev-parse HEAD); git show $V'],
+            'a value for one command alone' => ['V=app; V=domain ls $V/Engine'],
+            'a loop inside the folder' => ['for f in $(git ls-files app); do wc -l "$f"; done'],
+            'a loop with a pattern of awk' => ["for f in app; do awk '\$1 ~ /hooks/ { print }' \$f/a.txt; done"],
+            'a loop over temporary files' => ['for f in /tmp/a /private/tmp/b; do cat $f; done'],
         ];
     }
 

@@ -7,12 +7,15 @@ namespace App\Engine\Records;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\SubagentSource;
 use App\Engine\Domains\Journal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ListedByOwner;
+use App\Engine\Records\Attributes\ListedWithin;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Enums\Whose;
 use App\Engine\Records\Exceptions\ShareRefused;
 use App\Engine\Records\Models\RecordShare;
-use App\Engine\Reflection\Reflector;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -25,10 +28,12 @@ final readonly class RecordOwnerFilter
         private Journal $journal,
         private RecordTypeRegistry $types,
         private AudienceReader $audiences,
+        private ReflectorFactory $reflectors,
     ) {}
 
     /**
-     * Limits the query; one for records that belong to nobody stays as it is.
+     * Limits the query, the records inside another one to those of the ones they stand in; one for records that belong to nobody
+     * stays as it is.
      *
      * @param  Builder<*>  $query
      * @param  Whose  $whose
@@ -37,8 +42,18 @@ final readonly class RecordOwnerFilter
      */
     public function limit(Builder $query, Whose $whose, string $actorId): void
     {
-        foreach (Reflector::of($query->getModel()::class)->findAttribute(ListedByOwner::class) as $listed) {
+        $model = $this->reflectors->make($query->getModel()::class);
+
+        foreach ($model->findAttribute(ListedByOwner::class) as $listed) {
             $this->limitListed($query, $whose, $actorId, $listed);
+        }
+
+        foreach ($model->findAttribute(ListedWithin::class) as $inner) {
+            $wholes = $inner->whole::query();
+
+            $this->limit($wholes, $whose, $actorId);
+
+            $query->whereIn($query->qualifyColumn($inner->column), $wholes->select('id'));
         }
     }
 
@@ -96,8 +111,7 @@ final readonly class RecordOwnerFilter
         $users = User::query()->select('id');
 
         $shared = RecordShare::query()
-            ->ofTypeWithAny($query->getModel()->getMorphClass(), $this->audiences->audiencesOf($actorId))
-            ->select('record_id');
+            ->recordIdsWithAny($query->getModel()->getMorphClass(), $this->audiences->audiencesOf($actorId));
 
         $query->where(static fn (Builder $found): Builder => $found
             ->whereIn($column, $actorIds)
@@ -106,14 +120,20 @@ final readonly class RecordOwnerFilter
     }
 
     /**
-     * Refuses a record that belongs to nobody, and one that neither the actor nor an agent below it has. A user may
-     * decide about every record.
+     * Refuses a record that belongs to nobody or stands inside another, and one that neither the actor nor an agent below
+     * it has. A user may decide about every record.
      */
     public function assertOwned(RecordReference $record, Actor $actor): void
     {
-        $query = $this->types->classOf($record->type)::query()->whereKey($record->id);
+        $class = $this->types->classOf($record->type);
 
-        $listed = Reflector::of($query->getModel()::class)->findAttribute(ListedByOwner::class)
+        if ($this->reflectors->make($class)->findAttribute(ListedWithin::class)->isDefined()) {
+            throw ShareRefused::insideAnother($record->toText());
+        }
+
+        $query = $class::query()->whereKey($record->id);
+
+        $listed = $this->reflectors->make($query->getModel()::class)->findAttribute(ListedByOwner::class)
             ->getOrThrow(ShareRefused::foundByAll($record->toText()));
 
         if (User::query()->whereKey($actor->actorId())->exists()) {
@@ -125,6 +145,47 @@ final readonly class RecordOwnerFilter
         if (! $isOwned) {
             throw ShareRefused::notYours($record->toText());
         }
+    }
+
+    /**
+     * The actor that has the record; none for one nobody has, or whose type belongs to nobody.
+     *
+     * @param  RecordReference  $record
+     * @return Option<string>
+     */
+    public function ownerIdOf(RecordReference $record): Option
+    {
+        $class = $this->types->classOf($record->type);
+
+        foreach ($this->reflectors->make($class)->findAttribute(ListedByOwner::class) as $listed) {
+            $ownerId = $class::query()->whereKey($record->id)->toBase()->value($listed->column);
+
+            return Option::fromValue($ownerId);
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The ids of the records of the type the actor has itself, as far as who acts now may see them; none for a type whose
+     * records belong to nobody.
+     *
+     * @param  string  $type
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function idsOwnedBy(string $type, string $actorId): array
+    {
+        $class = $this->types->classOf($type);
+        $owned = [];
+
+        foreach ($this->reflectors->make($class)->findAttribute(ListedByOwner::class) as $listed) {
+            foreach ($class::query()->where($listed->column, $actorId)->orderBy('id')->pluck('id') as $id) {
+                $owned[] = new RecordReference($type, $id);
+            }
+        }
+
+        return array_column($this->types->withoutHidden($class, $owned), 'id');
     }
 
     /**

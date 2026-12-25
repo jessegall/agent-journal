@@ -18,10 +18,13 @@ use Override;
 use PharData;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tests\Support\LeavesTemporaryFolders;
 
 #[Tests(ReleaseFileDownloader::class)]
 final class ReleaseFileDownloaderTest extends EngineTestCase
 {
+    use LeavesTemporaryFolders;
+
     private const string PROGRAM = "#!/bin/sh\necho demo\n";
 
     private Filesystem $files;
@@ -57,6 +60,11 @@ final class ReleaseFileDownloaderTest extends EngineTestCase
         $this->files->deleteDirectory($this->folder);
 
         parent::tearDown();
+    }
+
+    public function test_a_download_that_was_cut_off_goes_after_an_hour(): void
+    {
+        $this->assertLeftFoldersGo(storage_path('app/private/toolkits/downloads'), 3_600);
     }
 
     public function test_the_file_a_step_takes_lands_in_the_build_folder_as_a_program(): void

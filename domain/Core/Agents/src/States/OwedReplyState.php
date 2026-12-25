@@ -120,10 +120,8 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): array
     {
-        $givenMessageIds = MessageTextWriter::messageIdsIn((string) $call->promptText());
-
         $this->isAtPrompt = true;
-        $this->isSeen = $this->isSeen || in_array($this->messageId, $givenMessageIds, true);
+        $this->isSeen = $this->isSeen || $this->isGivenBy($call);
 
         return [];
     }
@@ -244,6 +242,14 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the prompt gives the agent this message.
+     */
+    protected function isGivenBy(HookCall $prompt): bool
+    {
+        return in_array($this->messageId, MessageTextWriter::messageIdsIn((string) $prompt->promptText()), true);
+    }
 
     /**
      * Whether a user wrote the new message after this one in the same inbox.

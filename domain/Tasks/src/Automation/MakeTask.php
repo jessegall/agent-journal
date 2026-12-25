@@ -37,8 +37,8 @@ use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Support\TaskChoices;
-use Domain\Tasks\Support\TaskProjects;
+use Domain\Tasks\Support\TaskChoiceReader;
+use Domain\Tasks\Support\TaskProjectFinder;
 use Domain\Tasks\Support\TaskReceivers;
 use Illuminate\Contracts\Validation\Factory;
 use Illuminate\Validation\ValidationException;
@@ -54,9 +54,9 @@ final readonly class MakeTask implements ChecksActionReach, FillsInInput, LinksR
     public function __construct(
         private CommandBus $commands,
         private LinkReader $links,
-        private TaskChoices $choices,
+        private TaskChoiceReader $choices,
         private TaskReceivers $receivers,
-        private TaskProjects $projects,
+        private TaskProjectFinder $projects,
         private WorkingProjectReader $workingProjects,
         private Factory $validators,
         private InboxesApi $inboxes,

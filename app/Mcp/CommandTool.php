@@ -11,6 +11,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Data\JournalData;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
@@ -67,11 +68,13 @@ abstract class CommandTool extends JournalTool
             return $this->refusalOf($refusal, $run, $events);
         }
 
-        if ($output instanceof JournalResource) {
-            $output = ToolReceipt::ofCall($this, $request)->fieldsOf($output);
-        }
+        $receipt = ToolReceipt::ofCall($this, $request);
 
-        return self::responseOf($output);
+        return self::responseOf(match (true) {
+            $output instanceof JournalResource => $receipt->fieldsOf($output),
+            $output instanceof JournalData => $receipt->fieldsWithin($output),
+            default => $output,
+        });
     }
 
     /**

@@ -103,6 +103,19 @@ final class TerminalDriverTest extends EngineTestCase
         $this->assertSame($expected, File::get("{$home}/.codex/config.toml"));
     }
 
+    public function test_its_image_puts_the_settings_of_the_run_where_codex_reads_its_profile(): void
+    {
+        $home = $this->emptyHome();
+
+        File::put("{$home}/run-settings", "web_search = \"disabled\"\n");
+
+        $this->trustFolder($home, '/work', "{$home}/no-settings");
+        $this->assertFileDoesNotExist("{$home}/.codex/journal.config.toml");
+
+        $this->trustFolder($home, '/work', "{$home}/run-settings");
+        $this->assertSame("web_search = \"disabled\"\n", File::get("{$home}/.codex/journal.config.toml"));
+    }
+
     /**
      * A start for a new conversation whose hook calls arrive under the test token.
      */
@@ -135,11 +148,11 @@ final class TerminalDriverTest extends EngineTestCase
     /**
      * Runs the image's trust script on the folder, as the provider does before the driver starts.
      */
-    private function trustFolder(string $home, string $folder): void
+    private function trustFolder(string $home, string $folder, string $settings = ''): void
     {
         $script = base_path('app/Drivers/Codex/resources/trust-folder.sh');
 
-        Process::env(['HOME' => $home])->run(['bash', $script, $folder])->throw();
+        Process::env(['HOME' => $home])->run(['bash', $script, $folder, $settings])->throw();
     }
 
     public function test_an_effort_is_passed_to_codex_as_its_reasoning_effort(): void
@@ -161,7 +174,7 @@ final class TerminalDriverTest extends EngineTestCase
 
         $run->send('Reply with exactly the word: apple', PromptDelivery::unfollowed());
 
-        $this->assertContains('model_reasoning_effort="high"', $launcher->starts[0]->arguments);
+        $this->assertStringContainsString('model_reasoning_effort = "high"', $launcher->starts[0]->settings->get());
     }
 
     public function test_the_driver_on_the_machine_signs_in_with_its_own_login_only(): void

@@ -11,6 +11,7 @@ use App\Http\Data\Builders\EditorTextDataBuilder;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use Spatie\LaravelData\Attributes\Computed;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -53,6 +54,7 @@ final class EditorTextData extends JournalData implements Contextual
      * @param  Option<MenuReferenceData>  $contextMenu
      * @param  Option<PageActionData>  $primaryAction  such as Publish
      * @param  array<string, string>  $placeholders  what can be written between {{ and }}, with what stands there later
+     * @param  array<string, RecordNameData>  $recordNames  what stands in the text for each record it names by its id
      * @param  Option<string>  $previousBody  the text before this version, to mark what the version changed
      */
     public function __construct(
@@ -69,6 +71,8 @@ final class EditorTextData extends JournalData implements Contextual
         public readonly Option $contextMenu,
         public readonly Option $primaryAction,
         public readonly array $placeholders,
+        #[LiteralTypeScriptType('Record<string, RecordNameData>')]
+        public readonly array $recordNames,
         public readonly Option $previousBody,
     ) {}
 }

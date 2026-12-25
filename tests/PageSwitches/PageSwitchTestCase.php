@@ -21,6 +21,8 @@ use Tests\Support\PagePropsRecorder;
  */
 abstract class PageSwitchTestCase extends PageTestCase
 {
+    use FindsWideReads;
+
     /**
      * From how many pages one test opens another; a page of a chat takes the longest to open.
      */
@@ -130,6 +132,21 @@ abstract class PageSwitchTestCase extends PageTestCase
 
             $this->assertSame([], array_diff($this->pageProps->read, [$name, ...$always]), "A reload of {$name} alone.");
         }
+    }
+
+    #[DataProvider('addresses')]
+    public function test_a_page_of_one_record_hears_only_of_that_record(string $address): void
+    {
+        $this->openJournal($address);
+
+        $recordIds = [];
+        $page = $this->openWhole($this->addressWith($address, $recordIds));
+
+        $this->assertSame(
+            [],
+            $this->wideReadsOf($page, $recordIds),
+            'Let the resolver say its place() (PlacedResolver), or read the data with DataResolver::liveReadAt.',
+        );
     }
 
     /**

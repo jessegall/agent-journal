@@ -14,13 +14,13 @@ use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Jobs\TellWorkerOfComments;
 use Domain\Tasks\Jobs\WithdrawTaskNotice;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Support\TaskProjects;
+use Domain\Tasks\Support\TaskProjectFinder;
 use Generator;
 
 #[Handles(MoveTasksOfProjectCommand::class)]
 final readonly class MoveTasksOfProjectHandler extends CommandHandler
 {
-    public function __construct(private TaskProjects $projects) {}
+    public function __construct(private TaskProjectFinder $projects) {}
 
     /**
      * Moves each task, so no agent takes one of nobody unseen, and notifies those that worked on one.

@@ -17,6 +17,8 @@ use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Schema;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -53,6 +55,20 @@ final class DeleteProjectTest extends EngineTestCase
 
         $this->assertTrue($docker->inspectNamed($daemonName)->isEmpty());
         $this->assertDirectoryDoesNotExist($folder);
+    }
+
+    #[TestWith(['project_github_accounts'])]
+    #[TestWith(['repository_imports'])]
+    #[TestWith(['repository_publications'])]
+    public function test_what_is_kept_of_a_project_and_github_goes_with_it(string $table): void
+    {
+        $ofProject = array_find(
+            Schema::getForeignKeys($table),
+            static fn (array $key): bool => $key['columns'] === ['project_id'] && $key['foreign_table'] === 'projects',
+        );
+
+        $this->assertNotNull($ofProject);
+        $this->assertSame('cascade', $ofProject['on_delete']);
     }
 
     public function test_the_project_goes_and_what_is_left_of_it_is_written_down_for_its_cleanup(): void

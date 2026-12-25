@@ -51,9 +51,18 @@ final readonly class HelpHitReader
         $guideHits = $this->hitsOf($this->search->inGuide($words), $matcher);
 
         return [
-            new ReadingHitGroupData(HelpArea::Subjects->label(), $subjectHits),
-            new ReadingHitGroupData(HelpArea::Guide->label(), $guideHits),
-            new ReadingHitGroupData(HelpArea::Tools->label(), $this->toolsWith($matcher)),
+            ReadingHitGroupData::from([
+                'label' => HelpArea::Subjects->label(),
+                'hits' => $subjectHits,
+            ]),
+            ReadingHitGroupData::from([
+                'label' => HelpArea::Guide->label(),
+                'hits' => $guideHits,
+            ]),
+            ReadingHitGroupData::from([
+                'label' => HelpArea::Tools->label(),
+                'hits' => $this->toolsWith($matcher),
+            ]),
         ];
     }
 
@@ -79,7 +88,12 @@ final readonly class HelpHitReader
         $title = $find->section->heading->map(SafeMarkdown::plainTextOf(...))->getOrElse($page->title);
         $href = implode([HelpAddress::of($page), ...self::fragmentOf($find)]);
 
-        return new ReadingHitData($title, $href, self::excerptOf($text, $matcher), $this->ownerOf($find));
+        return ReadingHitData::from([
+            'title' => $title,
+            'href' => $href,
+            'excerpt' => self::excerptOf($text, $matcher),
+            'owner' => $this->ownerOf($find),
+        ]);
     }
 
     /**
@@ -163,7 +177,13 @@ final readonly class HelpHitReader
         $href = route('help.tools.show', $tool->name());
         $excerpt = self::excerptOf($tool->description(), $matcher);
 
-        return new ReadingHitData($tool->name(), $href, $excerpt, new Some($group->title), isName: true);
+        return ReadingHitData::from([
+            'title' => $tool->name(),
+            'href' => $href,
+            'excerpt' => $excerpt,
+            'owner' => $group->title,
+            'isName' => true,
+        ]);
     }
 
     /**

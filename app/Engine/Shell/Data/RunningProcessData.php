@@ -7,6 +7,7 @@ namespace App\Engine\Shell\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * A process that holds a place in line, with what it does now.
@@ -22,7 +23,9 @@ final class RunningProcessData extends JournalData
      * @param  Option<int>  $number
      */
     public function __construct(
+        #[Ulid]
         public readonly string $processId,
+        #[Ulid]
         public readonly string $actorId,
         public readonly string $name,
         public readonly ProcessActivityData $activity,

@@ -69,14 +69,52 @@ final readonly class VerifiedProgramReader
             ->newestFirst();
 
         foreach ($builds->cursor() as $build) {
-            foreach ($build->publishedImage() as $receipt) {
-                if ($this->images->inspect($receipt->imageDigest)->isDefined()) {
-                    return new Some($receipt);
-                }
+            $receipt = $this->availableImageOf($build);
+
+            if ($receipt->isDefined()) {
+                return $receipt;
             }
         }
 
         return new None();
+    }
+
+    /**
+     * The digest of the newest available good build of each chosen image, for each driver and Docker host it was built for.
+     *
+     * @param  list<string>  $selections
+     * @return list<string>
+     */
+    public function newestGoodImagesOf(array $selections): array
+    {
+        $newest = [];
+
+        foreach (ToolkitBuild::query()->forSelections($selections)->published()->newestFirst()->cursor() as $build) {
+            $key = "{$build->selection_digest} {$build->target->platformKey()}";
+
+            if (isset($newest[$key])) {
+                continue;
+            }
+
+            foreach ($this->availableImageOf($build) as $receipt) {
+                $newest[$key] = $receipt->imageDigest;
+            }
+        }
+
+        return array_values($newest);
+    }
+
+    /**
+     * The published image of the build, as long as Docker has it.
+     *
+     * @param  ToolkitBuild  $build
+     * @return Option<DriverImageData>
+     */
+    private function availableImageOf(ToolkitBuild $build): Option
+    {
+        return $build->publishedImage()->filter(
+            fn (DriverImageData $receipt): bool => $this->images->inspect($receipt->imageDigest)->isDefined(),
+        );
     }
 
     /**

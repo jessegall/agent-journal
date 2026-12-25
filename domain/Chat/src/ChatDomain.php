@@ -64,6 +64,7 @@ use Domain\Chat\Data\OpenChatsPropsData;
 use Domain\Chat\Http\AgentCompactionSetting;
 use Domain\Chat\Http\Cards\ChatSettingsCard;
 use Domain\Chat\Http\Cards\SubagentsCard;
+use Domain\Chat\Http\ChatNameSource;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
@@ -143,6 +144,7 @@ use Domain\Chat\States\ChatRootState;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Chat\Support\ChatBelongings;
 use Domain\Chat\Support\ChatCopyLagRule;
+use Domain\Chat\Support\ChatOwnerGroupSource;
 use Domain\Chat\Support\ChatReachRule;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
@@ -239,6 +241,7 @@ use Override;
         ChatCopyLagRule::class,
         CommandCard::class,
         Http\ChatProcessAddress::class,
+        ChatNameSource::class,
         ChatMenu::class,
         MessageMenu::class,
         MarkMenu::class,
@@ -259,6 +262,7 @@ use Override;
         SearchMark::class,
         StartedChatMark::class,
         ChatBelongings::class,
+        ChatOwnerGroupSource::class,
     ],
 )]
 final readonly class ChatDomain implements Domain, SharedPropsProvider

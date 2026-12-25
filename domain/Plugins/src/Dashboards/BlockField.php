@@ -125,7 +125,7 @@ final readonly class BlockField
     {
         $values = array_column($enum::cases(), 'value');
 
-        return self::fitting(static fn (mixed $value): bool => in_array($value, $values, true));
+        return self::fitting(in_array(?, $values, true));
     }
 
     /**

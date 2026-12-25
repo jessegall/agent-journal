@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
+import { computed } from "vue";
 import ActorAvatar from "@components/icon/ActorAvatar.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import Icon from "@components/icon/Icon.vue";
 import { clockTime } from "@shared/format";
+import { wordsOfLinked } from "@shared/linkedText";
 import { translate } from "@shared/translate";
 import type { CommentMomentData } from "@generated/types/comments";
 import type { DriverMarkData } from "@generated/types/core";
@@ -15,7 +17,7 @@ import CommentText from "./CommentText.vue";
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     at: string;
     href: string;
     mark: DriverMarkData | null;
@@ -25,6 +27,13 @@ defineProps<{
 defineEmits<{
     open: [];
 }>();
+
+// ----------[ Computed ]----------
+
+const commentWords = computed(() => wordsOfLinked(props.moment.comment.text));
+const waitWord = computed(() =>
+    props.moment.isResolved ? "comments.frontend.text.resolved" : "comments.frontend.chat.no_answer",
+);
 </script>
 
 <template>
@@ -43,7 +52,7 @@ defineEmits<{
                 </time>
             </template>
             <template v-else>
-                <span class="min-w-0 truncate" :title="moment.comment.text">{{ moment.comment.text }}</span>
+                <span class="min-w-0 truncate" :title="commentWords">{{ commentWords }}</span>
             </template>
         </p>
         <template v-if="moment.isUserComment">
@@ -63,7 +72,7 @@ defineEmits<{
             </template>
             <template v-else>
                 <p class="text-small text-text-3" data-comment-no-answer>
-                    {{ translate("comments.frontend.chat.no_answer") }}
+                    {{ translate(waitWord) }}
                 </p>
             </template>
             <template v-if="!moment.isUserComment">

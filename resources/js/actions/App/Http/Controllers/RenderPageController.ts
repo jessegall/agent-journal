@@ -1540,6 +1540,46 @@ RenderPageController0d7e397564ddf1e4f5234d37d8bd0502.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/agents/copies'
+*/
+const RenderPageController74582b30ffe13f0384a0120864ef12ef = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController74582b30ffe13f0384a0120864ef12ef.url(options),
+    method: 'get',
+})
+
+RenderPageController74582b30ffe13f0384a0120864ef12ef.definition = {
+    methods: ["get","head"],
+    url: '/agents/copies',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/agents/copies'
+*/
+RenderPageController74582b30ffe13f0384a0120864ef12ef.url = (options?: RouteQueryOptions) => {
+    return RenderPageController74582b30ffe13f0384a0120864ef12ef.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/agents/copies'
+*/
+RenderPageController74582b30ffe13f0384a0120864ef12ef.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController74582b30ffe13f0384a0120864ef12ef.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/agents/copies'
+*/
+RenderPageController74582b30ffe13f0384a0120864ef12ef.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController74582b30ffe13f0384a0120864ef12ef.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/agents/{agent}'
 */
 const RenderPageController50f73b146f88f0eae35ee1cb418e6246 = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -6951,6 +6991,121 @@ RenderPageController9e83aafed22dea73c25699c1a70cf4ee.head = (args: { inbox: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/books/{book}'
+*/
+const RenderPageControllerc31b7e7cdbd17ee07930d1c41ba9113d = (args: { book: string | number } | [book: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerc31b7e7cdbd17ee07930d1c41ba9113d.url(args, options),
+    method: 'get',
+})
+
+RenderPageControllerc31b7e7cdbd17ee07930d1c41ba9113d.definition = {
+    methods: ["get","head"],
+    url: '/books/{book}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/books/{book}'
+*/
+RenderPageControllerc31b7e7cdbd17ee07930d1c41ba9113d.url = (args: { book: string | number } | [book: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { book: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            book: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        book: args.book,
+    }
+
+    return RenderPageControllerc31b7e7cdbd17ee07930d1c41ba9113d.definition.url
+            .replace('{book}', parsedArgs.book.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/books/{book}'
+*/
+RenderPageControllerc31b7e7cdbd17ee07930d1c41ba9113d.get = (args: { book: string | number } | [book: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerc31b7e7cdbd17ee07930d1c41ba9113d.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/books/{book}'
+*/
+RenderPageControllerc31b7e7cdbd17ee07930d1c41ba9113d.head = (args: { book: string | number } | [book: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllerc31b7e7cdbd17ee07930d1c41ba9113d.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/books/{book}/pages/{page}'
+*/
+const RenderPageController35600e738c0c8f0f274c43503bf381e8 = (args: { book: string | number, page: string | number } | [book: string | number, page: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController35600e738c0c8f0f274c43503bf381e8.url(args, options),
+    method: 'get',
+})
+
+RenderPageController35600e738c0c8f0f274c43503bf381e8.definition = {
+    methods: ["get","head"],
+    url: '/books/{book}/pages/{page}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/books/{book}/pages/{page}'
+*/
+RenderPageController35600e738c0c8f0f274c43503bf381e8.url = (args: { book: string | number, page: string | number } | [book: string | number, page: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            book: args[0],
+            page: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        book: args.book,
+        page: args.page,
+    }
+
+    return RenderPageController35600e738c0c8f0f274c43503bf381e8.definition.url
+            .replace('{book}', parsedArgs.book.toString())
+            .replace('{page}', parsedArgs.page.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/books/{book}/pages/{page}'
+*/
+RenderPageController35600e738c0c8f0f274c43503bf381e8.get = (args: { book: string | number, page: string | number } | [book: string | number, page: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController35600e738c0c8f0f274c43503bf381e8.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/books/{book}/pages/{page}'
+*/
+RenderPageController35600e738c0c8f0f274c43503bf381e8.head = (args: { book: string | number, page: string | number } | [book: string | number, page: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController35600e738c0c8f0f274c43503bf381e8.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/questions'
 */
 const RenderPageControllerbf02e0a3991e89fe8e293a0a7686829b = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -8638,6 +8793,7 @@ const RenderPageController = {
     '/setup/codes': RenderPageControllercfca07b5735baa0fc71e9ce24e74b463,
     '/setup/done': RenderPageControllere135de2945b3498e14b26cfa54e64adf,
     '/agents': RenderPageController0d7e397564ddf1e4f5234d37d8bd0502,
+    '/agents/copies': RenderPageController74582b30ffe13f0384a0120864ef12ef,
     '/agents/{agent}': RenderPageController50f73b146f88f0eae35ee1cb418e6246,
     '/accounts': RenderPageController577f898b9efe99e2813f63fd231bd8c7,
     '/accounts/sign-in': RenderPageControllerd1f9ecc18f1db3f2394f7f464c916efa,
@@ -8744,6 +8900,8 @@ const RenderPageController = {
     '/documents/{document}/revisions/{revision}': RenderPageController3277e2bbc2d024d52ab7c5fd0111a734,
     '/chats/{inbox}/documents': RenderPageControllere7d4586a015daedbf527e9699ead1179,
     '/chats/{inbox}/documents/{record}': RenderPageController9e83aafed22dea73c25699c1a70cf4ee,
+    '/books/{book}': RenderPageControllerc31b7e7cdbd17ee07930d1c41ba9113d,
+    '/books/{book}/pages/{page}': RenderPageController35600e738c0c8f0f274c43503bf381e8,
     '/questions': RenderPageControllerbf02e0a3991e89fe8e293a0a7686829b,
     '/questions/{question}': RenderPageControllerea9aafeb8362f904298325d8f23301db,
     '/chats/{inbox}/questions': RenderPageController1b6eb9f50bc639fc4cdcf4f58026b371,

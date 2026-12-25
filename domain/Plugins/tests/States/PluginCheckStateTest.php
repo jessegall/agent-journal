@@ -35,9 +35,9 @@ final class PluginCheckStateTest extends EngineTestCase
     use SeedsImportedReleases;
     use SeedsProfiles;
 
-    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
+    private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';
 
-    private const string OTHER_PROJECT = '01JPROJECTBBBBBBBBBBBBBBBB';
+    private const string OTHER_PROJECT = '01JPR0JECTBBBBBBBBBBBBBBBB';
 
     private User $owner;
 

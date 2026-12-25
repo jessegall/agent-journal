@@ -10,10 +10,11 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Updates\Contracts\UpdateFolder;
+use App\Engine\Updates\Dto\ContainerUsage;
 use App\Engine\Updates\Dto\ReportedContainer;
 
 /**
- * Reads what each container of the journal takes of the machine, from what the updater wrote down outside the journal.
+ * Reads what each container on the machine takes of it, from what the updater wrote down outside the journal.
  */
 final readonly class ContainerLoadReader
 {
@@ -56,7 +57,7 @@ final readonly class ContainerLoadReader
             }
         }
 
-        return new Some($loads);
+        return new Some([...$loads, ...array_map(self::outsideLoadOf(...), $this->folder->outsideUsages())]);
     }
 
     /**
@@ -121,7 +122,24 @@ final readonly class ContainerLoadReader
             $facts = [...$facts, ...$this->commands->factsOfOldest()];
         }
 
-        return HealthCauseData::of($load->name, $value, $facts, new Some(route('settings.services')));
+        $href = Option::when($load->isOfJournal, static fn (): string => route('settings.services'));
+
+        return HealthCauseData::of($load->name, $value, $facts, $href);
+    }
+
+    /**
+     * What a container takes that is not of the journal, under its own name.
+     */
+    private static function outsideLoadOf(ContainerUsage $usage): ContainerLoad
+    {
+        return new ContainerLoad(
+            name: $usage->name,
+            container: $usage->name,
+            holdsAgents: false,
+            processorPercent: $usage->processorPercent(),
+            memoryBytes: $usage->memoryBytes(),
+            isOfJournal: false,
+        );
     }
 
     /**

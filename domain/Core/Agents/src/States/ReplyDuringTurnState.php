@@ -6,7 +6,10 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -111,19 +114,38 @@ final class ReplyDuringTurnState extends OwedReplyState implements ToolUseCounte
     }
 
     /**
-     * Keeps the agent working while the message has no answer; of several only the newest.
+     * Keeps the agent working while the message has no answer; of several only the newest. What it writes right after a
+     * stop gave it the message is that answer.
      *
+     * @param  HookCall  $call
      * @return Generator<mixed, StateResponse>
      */
     #[Hook(HookType::StopRequested)]
-    public function onStopRequested(): Generator
+    public function onStopRequested(HookCall $call): Generator
     {
-        if (! $this->isFollowed && $this->isCounting()) {
-            yield $this->refusalOf('agents.prompts.reply_before_stop');
+        if ($this->isFollowed || ! $this->isCounting()) {
+            return;
         }
+
+        if ($this->isRepliedToBy($call)) {
+            $this->isDone = true;
+
+            return;
+        }
+
+        yield $this->refusalOf('agents.prompts.reply_before_stop');
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the agent closes with words right after a stop gave it the message, without a tool between.
+     */
+    private function isRepliedToBy(HookCall $call): bool
+    {
+        return ! $this->isAnnounced
+            && Option::fromValue(trim((string) $call->closingWords()))->reject(TurnReply::NOTHING_NEW)->isDefined();
+    }
 
     /**
      * How many tools the agent may use before it has to answer.

@@ -129,7 +129,7 @@ print_identity() {
 # ends in a slash is a repository of its folder, whose files are read too.
 print_file_identities() {
     local path list
-    list=$(mktemp)
+    list=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX")
     tr '\0' '\n' | sort -u | while IFS= read -r path; do
         case "$path" in
             */) find "$path" ! -type d -print0 2>/dev/null | tr '\0' '\n' | sort ;;

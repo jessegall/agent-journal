@@ -13,15 +13,15 @@ use Domain\Terminals\Enums\UpdateAnswer;
 use Override;
 
 /**
- * The question whether the terminals of a journal on this computer take its newest files by themselves. It opens with
- * journal updates, or over a running driver when its user asks for it in the chat.
+ * The question whether the terminals of a journal on this machine take its newest files by themselves. It opens with
+ * journal updates, or over a running driver when its user opens it in the chat.
  */
 #[TerminalKey('updates')]
 #[Pregenerated('domain/Terminals/resources/terminal/offline/updates.json')]
 final class UpdatesMenu extends TerminalMenu
 {
     /**
-     * The action that keeps the answer on this computer.
+     * The action that keeps the answer on this machine.
      */
     public const string ACTION = 'keep_updates';
 

@@ -32,6 +32,7 @@ use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Images\ToolkitImageSource;
 use Domain\Toolkits\Jobs\ObserveToolkitTarget;
 use Domain\Toolkits\Models\ToolkitImage;
+use Domain\Toolkits\Resources\ToolkitImageResource;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Illuminate\Database\Schema\Blueprint;
@@ -175,6 +176,24 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         $this->app->call(ReplacedImageCleaner::class);
 
         $this->assertContains($started->imageDigest, $this->docker()->heldImages);
+    }
+
+    public function test_only_the_newest_good_build_stays_protected_once_the_agent_image_changed(): void
+    {
+        $image = $this->pickBuiltImage($this->profile, ['demo-kit']);
+        $old = $this->imageFor()->get()->imageDigest;
+
+        $this->changeAgentImage($image);
+        $this->buildImage($image);
+
+        $new = $this->imageFor()->get()->imageDigest;
+
+        $this->assertNotSame($old, $new);
+        $this->assertSame([$new], $this->source()->protectedImages([$old, $new]));
+
+        $this->docker()->heldImages = array_diff($this->docker()->heldImages, [$new]);
+
+        $this->assertSame([$old], $this->source()->protectedImages([$old, $new]));
     }
 
     public function test_the_builds_of_a_deleted_image_go(): void
@@ -414,6 +433,20 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.1.lines.0.text', 'Writer')
             ->where('reader.sections.1.lines.0.href', route('toolkits.images.show', $image->id)));
+    }
+
+    /**
+     * Has Docker hold a newer agent image under the tag of the one the image was built on, as an update does.
+     */
+    private function changeAgentImage(ToolkitImageResource $image): void
+    {
+        $providerImage = $this->buildsOfImage($image)->sole()->target->providerImage;
+
+        foreach (array_keys($this->docker()->heldImages, $providerImage, true) as $tag) {
+            $this->docker()->heldImages[$tag] = 'sha256:'.hash('sha256', "newer {$tag}");
+        }
+
+        $this->observeTarget('claude');
     }
 
     /**

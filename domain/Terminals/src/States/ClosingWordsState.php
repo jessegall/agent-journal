@@ -12,6 +12,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Contracts\RunTextLog;
+use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\RunDeliveries;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -44,11 +45,6 @@ final class ClosingWordsState extends ActorState
      * How many of the newest messages of the chat are searched for words the agent closed with before.
      */
     private const int SEARCHED_MESSAGES_LIMIT = 10;
-
-    /**
-     * What an agent closes with when it has nothing to add to what it wrote in the chat; nobody sees it there.
-     */
-    public const string NOTHING_NEW = 'Done.';
 
     /**
      * The closing words written in this turn, so a stop repeated in one turn writes them once.
@@ -121,7 +117,7 @@ final class ClosingWordsState extends ActorState
             if (! $hasJustAnswered && $this->isFirstRepeat($chat, $words)) {
                 $this->repeatedWords = new Some(trim($words));
 
-                yield StateResponse::deny(__('terminals.closing_repeats', ['words' => self::NOTHING_NEW]));
+                yield StateResponse::deny(__('terminals.closing_repeats', ['words' => TurnReply::NOTHING_NEW]));
 
                 return;
             }
@@ -198,7 +194,7 @@ final class ClosingWordsState extends ActorState
      */
     private function isNothingNew(TerminalChat $chat, string $words): bool
     {
-        return trim($words) === self::NOTHING_NEW && $this->ownTextsIn($chat) !== [];
+        return trim($words) === TurnReply::NOTHING_NEW && $this->ownTextsIn($chat) !== [];
     }
 
     /**
@@ -281,7 +277,23 @@ final class ClosingWordsState extends ActorState
 
         $known = [...array_column($own, 'body'), ...$texts];
 
-        return $refused->filterNot(static fn (string $words): bool => array_any($known, str_contains(?, $words)));
+        return $refused
+            ->filterNot(static fn (string $words): bool => array_any($known, str_contains(?, $words)))
+            ->filterNot(self::isMadeOf(?, $known));
+    }
+
+    /**
+     * Whether nothing of the words is left without the texts, as a text that was cut stands in several messages.
+     *
+     * @param  string  $words
+     * @param  list<string>  $texts
+     * @return bool
+     */
+    private static function isMadeOf(string $words, array $texts): bool
+    {
+        $rest = str_replace(array_map(trim(...), $texts), '', $words);
+
+        return Option::fromValue(trim($rest))->isEmpty();
     }
 
     /**
@@ -324,7 +336,11 @@ final class ClosingWordsState extends ActorState
             return $this->bodyOf($chat, $closingWords, $hasJustAnswered);
         }
 
-        return $hasJustAnswered ? '' : $closingWords;
+        if ($hasJustAnswered) {
+            return '';
+        }
+
+        return $closingWords;
     }
 
     /**

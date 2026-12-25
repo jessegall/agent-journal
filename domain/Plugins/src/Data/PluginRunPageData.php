@@ -7,6 +7,7 @@ namespace Domain\Plugins\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -31,7 +32,9 @@ final class PluginRunPageData extends JournalData
      * @param  PluginRunActionsData  $actions
      */
     public function __construct(
+        #[Ulid]
         public readonly string $pluginId,
+        #[Ulid]
         public readonly string $runId,
         public readonly PluginOutcomeData $outcome,
         public readonly PluginRunTimesData $times,

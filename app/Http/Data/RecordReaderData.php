@@ -8,12 +8,14 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Actions\Contracts\ActionOffer;
 use App\Http\Enums\IconStatus;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuReferenceData;
+use App\Http\Support\RecordNumberWriter;
 use App\Http\Support\SafeMarkdown;
 use Carbon\CarbonImmutable;
 use Closure;
@@ -43,6 +45,7 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
      * @param  Option<string>  $bodyMarkdown
      * @param  list<ReaderFieldData>  $fields
      * @param  list<ReaderSettingData>  $settings
+     * @param  list<ReaderPillData>  $pills  what stands beside the settings with actions of its own
      * @param  string|Optional  $body
      * @param  string|Optional  $bodyHtml
      * @param  list<TextBlockData>  $textBlocks
@@ -76,6 +79,8 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
         public readonly array $fields = [],
         #[DataCollectionOf(ReaderSettingData::class)]
         public readonly array $settings = [],
+        #[DataCollectionOf(ReaderPillData::class)]
+        public readonly array $pills = [],
         public readonly string|Optional $body = new Optional(),
         public readonly string|Optional $bodyHtml = new Optional(),
         #[DataCollectionOf(TextBlockData::class)]
@@ -260,6 +265,27 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
     }
 
     /**
+     * The reader with what stands beside its settings with actions of its own.
+     *
+     * @param  list<ReaderPillData>  $pills
+     * @return static
+     */
+    public function withPills(array $pills): static
+    {
+        return clone ($this, ['pills' => [...$this->pills, ...$pills]]);
+    }
+
+    /**
+     * The reader with the action in front of its menu's leading actions, which its header draws as buttons.
+     */
+    public function withLeadingAction(PageActionData $action): static
+    {
+        return clone ($this, [
+            'menu' => $this->menu->map(static fn (MenuData $menu): MenuData => $menu->withLeadingAction($action)),
+        ]);
+    }
+
+    /**
      * The reader with one more labelled value that a button copies.
      */
     public function withCopyableField(string $label, string $value): static
@@ -402,15 +428,40 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
     }
 
     /**
-     * The reader with its body in parts, each code block of it named by the record the reference text names.
+     * The reader with each record its texts name by an id shown by its number, linked to its page, and its body in parts,
+     * each code block of it named by the record of the reader.
      */
-    public function withTextBlocksOf(string $reference): static
+    public function withNamedRecords(RecordNumberWriter $numbers, RecordReference $reference): static
     {
-        if ($this->bodyMarkdown->isEmpty()) {
-            return $this;
+        $changes = ['sections' => array_map(
+            static fn (ReaderSectionData $section): ReaderSectionData => $section->withNamedRecords($numbers),
+            $this->sections,
+        )];
+
+        if (is_string($this->body)) {
+            $changes['body'] = $numbers->textOf($this->body);
         }
 
-        return clone ($this, ['textBlocks' => TextBlockData::listOf($this->bodyMarkdown->get(), $reference)]);
+        if ($this->leadingSection instanceof ReaderSectionData) {
+            $changes['leadingSection'] = $this->leadingSection->withNamedRecords($numbers);
+        }
+
+        $named = clone ($this, $changes);
+
+        return $this->bodyMarkdown
+            ->map(static fn (string $markdown): static => $named->withShownBody($numbers->textOf($markdown), $reference))
+            ->getOrElse($named);
+    }
+
+    /**
+     * The reader with the Markdown its body shows, in parts when it holds code.
+     */
+    private function withShownBody(string $markdown, RecordReference $reference): static
+    {
+        return clone ($this, [
+            'bodyHtml' => SafeMarkdown::htmlOf($markdown),
+            'textBlocks' => TextBlockData::listOf($markdown, $reference->toText()),
+        ]);
     }
 
     /**

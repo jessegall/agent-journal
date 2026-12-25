@@ -12,7 +12,7 @@ import EditorPageLayout from "@layouts/EditorPageLayout.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import { provideEditorWords } from "@shared/editorWords";
 import { dayTime } from "@shared/format";
-import type { QuotedWords } from "@shared/quotedWords";
+import { addressedWordsKey, type QuotedWords } from "@shared/quotedWords";
 import { translate } from "@shared/translate";
 import { useViewer } from "@/composables/useViewer";
 import type { ChildScreenTabData, EditorTextData, PagePanelData, TextWordsOfferData } from "@generated/types/core";
@@ -74,7 +74,10 @@ const notice = computed(() => {
 
 // ----------[ Lifecycle ]----------
 
-onMounted(() => window.addEventListener("keydown", pressKey));
+onMounted(() => {
+    window.addEventListener("keydown", pressKey);
+    openAddressedWords();
+});
 onBeforeUnmount(() => window.removeEventListener("keydown", pressKey));
 
 // ----------[ Methods ]----------
@@ -91,6 +94,12 @@ function quote(chosen: QuotedWords): void {
     WORDS.quote.value = chosen;
 
     if (props.panel.openKey !== props.quotePanel.key) open(props.quotePanel.href);
+}
+
+function openAddressedWords(): void {
+    if (!props.quotePanel || props.panel.openKey === props.quotePanel.key || addressedWordsKey() === null) return;
+
+    open(`${props.quotePanel.href}${window.location.hash}`);
 }
 
 function open(href: string): void {
@@ -137,6 +146,7 @@ function loadSavedText(): void {
                 :is-readonly="!text.saveHref"
                 :quote-label="quotePanel?.label"
                 :placeholders="text.placeholders"
+                :record-names="text.recordNames"
                 :files-href="text.filesHref"
                 :previous-body="text.previousBody ?? undefined"
                 :marked-words="WORDS.marked.value"

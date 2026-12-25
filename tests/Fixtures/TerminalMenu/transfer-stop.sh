@@ -6,7 +6,7 @@ set -u
 main() {
     local folder bundle status=0
     bundle=$HOME/bundle
-    folder=$(mktemp -d)
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
     mkdir -p "$bundle"
     printf 'printf "$$" > "%s/tool"\nsleep 1\n: > "%s/moved"\n' "$HOME" "$HOME" > "$bundle/project-tools.sh"
     JOURNAL_BUNDLE=$bundle

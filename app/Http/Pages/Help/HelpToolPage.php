@@ -28,8 +28,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One tool of the agents, made from the tool itself; for a name no tool has, the tools whose name is closest.
  */
 #[TypeScript]
-#[Route('/help/tools/{tool}', 'help.tools.show', ['auth'])]
 #[PageRequest(HelpToolShowRequest::class)]
+#[Route('/help/tools/{tool}', 'help.tools.show', ['auth'])]
 final class HelpToolPage extends HelpPageLayout
 {
     #[Hidden, FromContainer(HelpContentsBuilder::class)]

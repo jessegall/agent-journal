@@ -22,7 +22,7 @@ describe("chatTimes", () => {
         expect(dayTime(yesterday, NOW)).toBe(
             translate("core.frontend.shared.format.yesterday", { time: clockTime(yesterday) }),
         );
-        expect(dayTime(monday, NOW)).toContain(new Date(monday).toLocaleDateString(undefined, { weekday: "short" }));
+        expect(dayTime(monday, NOW)).toContain(new Date(monday).toLocaleDateString("en-GB", { weekday: "short" }));
         expect(dayTime(lastYear, NOW)).toContain("2025");
     });
 

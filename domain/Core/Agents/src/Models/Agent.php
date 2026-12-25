@@ -159,6 +159,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> parentOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> possiblyAtWork(list<string> $waitingActorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> retained()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInRuns(list<string> $runIds)
  * @method static \App\Engine\Domains\ModelQuery<static> startedBy(Agent $parent)
  * @method static \App\Engine\Domains\ModelQuery<static> subagents()
@@ -747,6 +748,8 @@ final class Agent extends RootModel implements
     /**
      * Whether the agent was given work, for one read with how it stands.
      *
+     * @return bool
+     *
      * @throws RelationNotSelected for an agent read without how it stands
      */
     public function hasAssignment(): bool
@@ -756,14 +759,6 @@ final class Agent extends RootModel implements
         }
 
         return (bool) $this->getAttribute('has_assignment');
-    }
-
-    /**
-     * Whether the actor is an agent above this one: the one that started it, the one that started that, and so on.
-     */
-    private function isBelow(Actor $actor): bool
-    {
-        return self::query()->above($this->actor_id)->forActorId($actor->actorId())->exists();
     }
 
     // ----------[ Getters ]----------
@@ -1062,6 +1057,14 @@ final class Agent extends RootModel implements
     // ----------[ Internals ]----------
 
     /**
+     * Whether the actor is an agent above this one: the one that started it, the one that started that, and so on.
+     */
+    private function isBelow(Actor $actor): bool
+    {
+        return self::query()->above($this->actor_id)->forActorId($actor->actorId())->exists();
+    }
+
+    /**
      * Names a new agent that was given no name after its number, once the number is filled.
      */
     private static function giveDefaultName(self $agent): void
@@ -1234,6 +1237,17 @@ final class Agent extends RootModel implements
     }
 
     /**
+     * Limits the query to agents that still appear in the lists, or that their agent keeps.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function retained(Builder $query): void
+    {
+        $query->where(static fn (Builder $agents): Builder => $agents->where('is_dismissed', false)->orWhere('is_kept', true));
+    }
+
+    /**
      * Limits the query to the agents with a copy of a project that was measured.
      *
      * @param  Builder<self>  $query
@@ -1346,6 +1360,7 @@ final class Agent extends RootModel implements
      * Limits the query to the agents the user owns, without those their agents started.
      *
      * @param  Builder<self>  $query
+     * @param  string  $ownerActorId
      */
     #[Scope]
     protected function ownedBy(Builder $query, string $ownerActorId): void

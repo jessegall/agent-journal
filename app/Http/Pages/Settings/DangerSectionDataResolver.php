@@ -6,6 +6,7 @@ namespace App\Http\Pages\Settings;
 
 use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
 use App\Engine\Settings\Contracts\Settings;
+use App\Engine\Settings\InstallationName;
 use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
 use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
 use App\Engine\Updates\Contracts\UpdateFolder;
@@ -15,7 +16,6 @@ use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
-use Illuminate\Container\Attributes\Config;
 use Override;
 
 /**
@@ -28,8 +28,7 @@ final readonly class DangerSectionDataResolver implements PageResolver
     public function __construct(
         private Settings $settings,
         private UpdateFolder $folder,
-        #[Config('app.name')]
-        private string $journalName,
+        private InstallationName $journalName,
     ) {}
 
     /**
@@ -135,15 +134,15 @@ final readonly class DangerSectionDataResolver implements PageResolver
      */
     private function uninstallForm(): CreationFormData
     {
-        $nameLabel = __('core.pages.settings.danger.uninstall.name_label', ['name' => $this->journalName]);
+        $nameLabel = __('core.pages.settings.danger.uninstall.name_label', ['name' => $this->journalName->value()]);
 
         $fields = [
-            CreationFieldData::text('name', $nameLabel, $this->journalName),
+            CreationFieldData::text('name', $nameLabel, $this->journalName->value()),
             self::passwordField(),
             ...$this->dockerFields(),
         ];
 
-        $dialogTitle = __('core.pages.settings.danger.uninstall.confirm', ['name' => $this->journalName]);
+        $dialogTitle = __('core.pages.settings.danger.uninstall.confirm', ['name' => $this->journalName->value()]);
         $submit = __('core.pages.settings.danger.uninstall.label');
         $address = route('settings.uninstall');
         $dialog = DialogReferenceData::to(RequestUninstallCommand::class);

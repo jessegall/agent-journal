@@ -10,8 +10,8 @@ dev_scripts=$(dirname "$0")
 
 main() {
     local stamp quiet child
-    stamp=$(mktemp)
-    quiet=$(mktemp)
+    stamp=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX")
+    quiet=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX")
     start_command "$@"
     child=$!
     trap 'stop_command "$child"; rm -f "$stamp" "$quiet"; exit 0' TERM INT

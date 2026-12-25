@@ -51,9 +51,7 @@ final readonly class GitAccountReader
                 return new GitAccountChoice($approved, new Some($account));
             }
 
-            return new GitAccountChoice(
-                $this->allowedOf($this->accountsNear($agent, $repository, $service), $caller),
-            );
+            return new GitAccountChoice($this->allowedOf($this->accountsNear($agent, $repository, $service), $caller));
         }
 
         return new GitAccountChoice([]);
@@ -119,7 +117,7 @@ final readonly class GitAccountReader
         $chosen = ProjectGithubAccount::query()->forRepository($repository)->get();
 
         return $accounts->whereIn('actor_id', $userIds)
-            ->sortByDesc(static fn (IntegrationAccount $account): bool => $chosen->contains->isOf($account))
+            ->sortByDesc($chosen->contains->isOf(?))
             ->values()
             ->all();
     }

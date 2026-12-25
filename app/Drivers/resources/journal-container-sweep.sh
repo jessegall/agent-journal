@@ -1,7 +1,6 @@
 #!/bin/sh
-# Ends what no command that runs can have started in the container of an agent, and in those it started in the Docker of
-# its project. The journal calls it every few minutes and reads the file `swept`, with a line for each program that was
-# ended: the container, a bar, its minutes, a colon and its name.
+# Ends what no running command can have started in the container of an agent and in those of its project's Docker, and
+# writes a line for each to the file `swept`: <container>|<minutes>:<name>.
 #   journal-container-sweep <folder of the processes> <name of this container>
 set -u
 
@@ -37,7 +36,7 @@ end_left_here() {
 # Other agents of the project use the same Docker, each from a container of its own.
 end_left_in_project() {
     local all run left
-    all=$(mktemp) || return 0
+    all=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 0
     print_containers "$all" "label=$MACHINE_LABEL=$(uname -n)"
     end_left_in_containers "$1" "$all" | while read -r run left; do
         printf '%s\n' "$left"

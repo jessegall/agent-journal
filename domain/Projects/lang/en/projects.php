@@ -151,7 +151,7 @@ return [
 
     'developers.act' => 'Is it a program of yours? Stop it now. Settings, Health in the journal shows more.',
     'developers.alert' => 'The journal you run in is over a limit: :title, now :value where :limit is the most.',
-    'developers.cause' => 'Likely cause: :cause (:facts).',
+    'developers.cause' => 'Takes most: :cause, :value (:facts).',
 
     // ----------[ Docker ]----------
 

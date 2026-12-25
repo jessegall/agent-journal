@@ -7,6 +7,7 @@ namespace Domain\Integrations\Data;
 use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use App\Engine\SignIns\Data\SavedKeyLinkData;
 use App\Http\Data\ReaderChoiceData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
@@ -24,7 +25,7 @@ final class IntegrationOverviewData extends JournalData
      * @param  Option<string>  $refusedAt
      * @param  string  $address
      * @param  string  $signIn
-     * @param  Option<KeyLinkData>  $signInKey  the saved key it points at, for its owner
+     * @param  Option<SavedKeyLinkData>  $signInKey  the saved key it points at, for its owner
      * @param  string  $usedIn
      * @param  list<ReaderChoiceData>  $reaches  where its owner can have it used; none when there is nothing to choose
      * @param  list<IntegrationActionLineData>  $actions
@@ -40,7 +41,7 @@ final class IntegrationOverviewData extends JournalData
         public readonly Option $refusedAt,
         public readonly string $address,
         public readonly string $signIn,
-        #[WithCastAndTransformer(OptionCast::class, KeyLinkData::class)]
+        #[WithCastAndTransformer(OptionCast::class, SavedKeyLinkData::class)]
         public readonly Option $signInKey,
         public readonly string $usedIn,
         #[DataCollectionOf(ReaderChoiceData::class)]

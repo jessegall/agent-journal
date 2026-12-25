@@ -3,6 +3,7 @@ import { ref } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
+import LinkedText from "@components/text/LinkedText.vue";
 import type { PhaseViewData } from "@generated/types/plans";
 import PlanProgressLine from "../progress/PlanProgressLine.vue";
 
@@ -33,7 +34,7 @@ const isOpen = ref(!props.phase.isFinished);
         <div class="flex min-w-0 flex-col gap-1">
             <p class="text-small text-text-3">{{ phase.label }}</p>
             <h4 class="font-semibold text-text">{{ phase.title }}</h4>
-            <p class="text-body text-text-2">{{ phase.goal }}</p>
+            <p class="text-body text-text-2"><LinkedText :text="phase.goal" /></p>
             <PlanProgressLine class="text-small text-text-3" :line="phase.progressLine" :progress="phase.progress" />
             <PageActionButton class="mt-1 self-start" :action="phase.addTask" data-phase-add-task />
         </div>

@@ -175,7 +175,7 @@ final class TerminalUpdateTest extends EngineTestCase
     }
 
     /**
-     * A closed chat on a computer whose client is older than the journal's in what only a new start takes over.
+     * A closed chat on a machine whose client is older than the journal's in what only a new start takes over.
      */
     private function chatWithOlderClient(bool $hasDisplay = true): TerminalChat
     {
@@ -199,7 +199,7 @@ final class TerminalUpdateTest extends EngineTestCase
     }
 
     /**
-     * Keeps on the computer that its user chose Always for the address.
+     * Keeps on the machine that its user chose Always for the address.
      */
     private function chooseAlwaysFor(string $address): void
     {
@@ -290,7 +290,7 @@ final class TerminalUpdateTest extends EngineTestCase
     }
 
     /**
-     * The folder of the clients on the computer.
+     * The folder of the clients on the machine.
      */
     private function clients(): string
     {
@@ -298,7 +298,7 @@ final class TerminalUpdateTest extends EngineTestCase
     }
 
     /**
-     * The client the installer put on the computer.
+     * The client the installer put on the machine.
      */
     private function installedClient(): string
     {

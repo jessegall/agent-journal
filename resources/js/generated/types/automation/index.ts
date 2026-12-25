@@ -165,6 +165,8 @@ readonly href: string,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string,
+readonly ownerGroup: string | null,
+readonly sharedWith: string | null,
 };
 export type AutomationNewPage = {
 start: AutomationStartData,
@@ -379,6 +381,7 @@ readonly place: string,
 export type ChatAutomationReaderData = {
 readonly automations: ChatAutomationsData,
 readonly automation: ChatAutomationData,
+readonly shownText: string | null,
 readonly chat: string,
 readonly chatMark: DriverMarkData | null,
 readonly readerLabel: string,
@@ -595,7 +598,7 @@ readonly ownerActorId: string,
 readonly href: string,
 readonly action: PageActionData | null,
 };
-export type ServiceState = 'connected' | 'sign_in_needed' | 'signing_in' | 'elsewhere' | 'no_answer' | 'gone';
+export type ServiceState = 'connected' | 'sign_in_needed' | 'signing_in' | 'elsewhere' | 'no_answer' | 'not_connected' | 'gone';
 export type SkippedTimesData = {
 readonly times: number,
 readonly scheduledAt: string,

@@ -9,6 +9,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Contracts\DisposableDriver;
 use App\Engine\Drivers\Contracts\DriverRegistry;
@@ -18,6 +19,8 @@ use App\Engine\Drivers\DisposableAgents\DisposableUsageRecorder;
 use App\Engine\Drivers\DisposableAgents\PromptOutcome;
 use App\Engine\Drivers\DisposableAgents\Reply;
 use App\Engine\Drivers\Enums\PromptFailure;
+use App\Engine\Files\Contracts\TemporaryFolderSource;
+use App\Engine\Files\Dto\TemporaryFolder;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -34,8 +37,13 @@ use Psr\Log\LoggerInterface;
 /**
  * Runs a provider's driver in a container of its own for one reply, with only the prompt in its context.
  */
-final readonly class DisposableAgent implements Contracts\DisposableAgent
+final readonly class DisposableAgent implements Contracts\DisposableAgent, TemporaryFolderSource
 {
+    /**
+     * How the names of its containers and their folders start.
+     */
+    private const string NAME_PREFIX = 'journal-disposable-';
+
     /**
      * How many accounts it tries for one reply.
      */
@@ -69,6 +77,15 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
         #[Config('journal.accounts.driver_stdio_root')]
         private string $sharedRoot,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function temporaryFolders(): array
+    {
+        return [TemporaryFolder::in($this->sharedRoot)->startingWith(self::NAME_PREFIX)];
+    }
 
     /**
      * {@inheritDoc}
@@ -138,11 +155,12 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
     private function outcomeOn(Account $account, string $attemptId, string $prompt, array $schema): PromptOutcome
     {
         $driver = $this->drivers->disposableFor($account->provider)->get();
-        $name = 'journal-disposable-'.Str::lower($attemptId);
+        $name = self::NAME_PREFIX.Str::lower($attemptId);
         $folder = "{$this->sharedRoot}/{$name}";
 
         try {
             $this->writePrompt($folder, $prompt, $schema);
+            $this->writeSettings($folder, $driver, $account->provider);
 
             $start = $this->startOf($account, $name, $folder, $driver, $schema);
             $result = $this->containers->answerOfStart($start, self::SECONDS_LIMIT);
@@ -200,7 +218,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
     }
 
     /**
-     * Writes the prompt with the schema of its reply, the instruction, and the empty folder for the settings.
+     * Writes the prompt with the schema of its reply and the instruction.
      *
      * @param  string  $folder
      * @param  string  $prompt
@@ -213,7 +231,7 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
             'reply_schema' => $schema,
         ]);
 
-        $this->files->ensureDirectoryExists("{$folder}/settings");
+        $this->files->ensureDirectoryExists($folder);
 
         $this->files->put("{$folder}/prompt.json", $input);
         $this->files->put("{$folder}/schema.json", self::jsonOf($schema));
@@ -221,7 +239,19 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
     }
 
     /**
-     * The container of the driver: the prompt, the account's login and an empty settings folder, and nothing else.
+     * Writes the folder with the settings of the driver, which stays empty for one that has none.
+     */
+    private function writeSettings(string $folder, DisposableDriver $driver, AccountProvider $provider): void
+    {
+        $this->files->ensureDirectoryExists("{$folder}/settings");
+
+        foreach ($driver->settingsFiles($this->settings->effortFor($provider)) as $name => $text) {
+            $this->files->put("{$folder}/settings/{$name}", $text);
+        }
+    }
+
+    /**
+     * The container of the driver: the prompt, the account's login and the folder with its settings, and nothing else.
      *
      * @param  Account  $account
      * @param  string  $name

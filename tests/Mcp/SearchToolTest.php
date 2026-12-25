@@ -13,6 +13,7 @@ use App\Engine\Search\Search;
 use App\Engine\Search\SearchHit;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\SearchTool;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
@@ -26,6 +27,7 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(SearchTool::class)]
 final class SearchToolTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsNotifications;
 
     public function test_the_hits_name_their_records(): void
@@ -37,6 +39,24 @@ final class SearchToolTest extends EngineTestCase
         JournalServer::tool(SearchTool::class, ['words' => 'socket'])
             ->assertHasNoErrors()
             ->assertSee("task:{$task->id}");
+    }
+
+    public function test_a_search_without_a_hit_says_how_many_records_of_others_hold_the_words(): void
+    {
+        $data = CreateDocumentData::new(title: 'Rust plan', body: 'The hooks.');
+
+        $this->asActor($this->agentActor(), fn () => $this->dispatch(new CreateDocumentCommand($data)));
+
+        $this->asActor($this->agentActor(), function (): void {
+            JournalServer::tool(SearchTool::class, ['words' => 'Rust plan'])
+                ->assertHasNoErrors()
+                ->assertSee(trans_choice('core.mcp.tools.search.found_elsewhere', 1));
+
+            JournalServer::tool(SearchTool::class, ['words' => 'Rust plan', 'whose' => 'all'])->assertSee('Rust plan');
+            JournalServer::tool(SearchTool::class, ['words' => 'Nowhere'])
+                ->assertHasNoErrors()
+                ->assertDontSee('whose');
+        });
     }
 
     public function test_a_named_type_gives_records_of_that_type_only(): void

@@ -21,6 +21,7 @@ use App\Http\Data\TextWordsOfferData;
 use App\Http\Dto\EditorCommandSet;
 use App\Http\Menus\RecordMenu;
 use App\Http\Requests\WrittenTextRequest;
+use App\Http\Support\RecordNumberWriter;
 use App\Http\Support\TextWordsOfferReader;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -36,6 +37,9 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
+
+    #[Hidden, FromContainer(RecordNumberWriter::class)]
+    public RecordNumberWriter $numbers;
 
     #[Hidden, FromContainer(TextWordsOfferReader::class)]
     public TextWordsOfferReader $wordsOfferReader;
@@ -119,7 +123,7 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
             ->titleName(TextColumns::of($text)->title)
             ->body($text->writtenBody())
             ->textVersion($text->textVersion())
-            ->authorName($this->names->nameOf($writerId))
+            ->authorName($this->writerNameOf($text, $writerId))
             ->authorLine($this->authorLineOf($text, $writerId))
             ->authorTime($authorTime)
             ->saveHref(Option::when(
@@ -133,6 +137,7 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
             ->filesHref(route('texts.files.add', [$reference->type, $reference->id]))
             ->contextMenu(RecordMenu::referenceOf($text))
             ->placeholders($this->placeholders())
+            ->recordNames($this->numbers->namesIn($text->writtenBody()))
             ->primaryAction($this->primaryAction($text->id))
             ->build();
     }
@@ -197,7 +202,7 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
     {
         $text = $this->textRequest()->record();
         $revision = $this->textRequest()->revision();
-        $writer = $this->names->nameOf($revision->actor_id);
+        $writer = $this->writerNameOf($text, $revision->actor_id);
         $previous = $text->findRevision($revision->number - 1);
 
         $restore = PageActionData::ofCommand(__('core.editor.actions.restore'), $this->commands()->restore, $text->id, [
@@ -217,6 +222,7 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
             ->authorLine($writer)
             ->authorTime($revision->created_at->toIso8601String())
             ->primaryAction($restore)
+            ->recordNames($this->numbers->namesIn($revision->writtenBody()))
             ->previousBody($previousBody)
             ->build();
     }
@@ -250,12 +256,28 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
     }
 
     /**
+     * The name of who wrote in the text: the journal for one that comes with it.
+     */
+    private function writerNameOf(WrittenText $text, string $writerId): string
+    {
+        if ($text->isShipped()) {
+            return __('core.editor.journal');
+        }
+
+        return $this->names->nameOf($writerId);
+    }
+
+    /**
      * Who wrote in the text last; that only you see it while it is a draft.
      */
     private function authorLineOf(WrittenText $text, string $writerId): string
     {
         if ($text->isDraft()) {
             return __('core.editor.draft_line');
+        }
+
+        if ($text->isShipped()) {
+            return __('core.editor.journal');
         }
 
         if ($writerId === $this->current->actor()->actorId()) {

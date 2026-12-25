@@ -6,24 +6,28 @@ namespace Domain\JournalLinks\Commands\ChooseTunnel;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\JournalLinks\Enums\TunnelProvider;
 use Domain\JournalLinks\Models\JournalTunnel;
+use Domain\JournalLinks\Tunnels\TunnelFinder;
 
 #[Handles(ChooseTunnelCommand::class)]
 final readonly class ChooseTunnelHandler extends CommandHandler
 {
+    public function __construct(private TunnelFinder $services) {}
+
     /**
      * Closes the tunnel of another service and chooses the one of this service.
      */
-    public function handle(TunnelProvider $provider): JournalTunnel
+    public function handle(ChooseTunnelCommand $command): JournalTunnel
     {
+        $service = $this->services->get($command->provider);
+
         foreach (JournalTunnel::query()->chosen()->get() as $chosen) {
-            if ($chosen->provider->isNot($provider)) {
+            if ($chosen->provider !== $service->key()) {
                 $chosen->close();
             }
         }
 
-        $tunnel = JournalTunnel::of($provider);
+        $tunnel = JournalTunnel::of($service->key());
 
         $tunnel->choose();
 

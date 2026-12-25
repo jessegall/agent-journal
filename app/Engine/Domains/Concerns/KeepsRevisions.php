@@ -105,6 +105,14 @@ trait KeepsRevisions
     }
 
     /**
+     * Whether the journal wrote it itself; no text is, unless its record says so.
+     */
+    public function isShipped(): bool
+    {
+        return false;
+    }
+
+    /**
      * The number of its newest version; 0 while nobody wrote in it.
      */
     public function newestRevisionNumber(): int

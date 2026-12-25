@@ -12,6 +12,7 @@ const page = reactive<{ props: Record<string, unknown> }>({
             seeAllLabel: "See all notifications",
             emptyLabel: "No notifications yet",
         },
+        navigationCurrent: [] as string[],
         unreadNotifications: 3,
         recentNotificationItems: [
             {
@@ -66,6 +67,21 @@ describe("the notifications in the sidebar", () => {
         expect(bell.attributes("aria-label")).toBe("Notifications");
 
         page.props.unreadNotifications = unread;
+        view.unmount();
+    });
+
+    it("is marked while the page of the notifications is open", async () => {
+        const view = mount(ShellSection);
+        const bell = view.get("[data-notification-bell]");
+
+        expect(bell.attributes("aria-current")).toBeUndefined();
+
+        page.props.navigationCurrent = ["notifications.index"];
+        await nextTick();
+
+        expect(bell.attributes("aria-current")).toBe("page");
+
+        page.props.navigationCurrent = [];
         view.unmount();
     });
 

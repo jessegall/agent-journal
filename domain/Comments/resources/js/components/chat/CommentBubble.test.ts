@@ -30,6 +30,7 @@ function answer(id: string, question: string, text: string): Entry {
             href: "/plans/4",
             comment: { id: `asked-${id}`, writerName: "Alma Reyes", text: question, quote: null },
             isUserComment: false,
+            isResolved: false,
             answer: { id, writerName: "Juniper", text, quote: null },
         },
     };
@@ -73,6 +74,8 @@ it("shows a folded user comment on the right, opens it beside the chat, and fill
 
         expect(wrapper.get("[data-comment-bubble]").classes()).toContain("self-end");
         expect(wrapper.get("[data-comment-no-answer]").text()).toBe("No reply yet");
+        await wrapper.setProps({ entries: [{ ...own, moment: { ...own.moment, isResolved: true } }] });
+        expect(wrapper.get("[data-comment-no-answer]").text()).toBe("Resolved");
         const words = wrapper.get("[data-comment-text]");
         expect(words.classes()).toContain("line-clamp-3");
         await wrapper.get("[data-comment-more]").trigger("click");

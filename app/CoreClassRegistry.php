@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Drivers\AgentImageBuilder;
+use App\Drivers\DisposableAgent;
 use App\Engine\Actors\Commands\AddUser\AddUserCommand;
 use App\Engine\Actors\Commands\ChangeUserRole\ChangeUserRoleCommand;
 use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
@@ -11,6 +13,7 @@ use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Actors\Commands\DeleteUser\DeleteUserCommand;
 use App\Engine\Actors\Commands\JoinAsUser\JoinAsUserCommand;
 use App\Engine\Bus\Command;
+use App\Engine\Docker\DockerClient;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
 use App\Engine\Drivers\Accounts\Commands\CancelAccountLogin\CancelAccountLoginCommand;
@@ -24,6 +27,7 @@ use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLo
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
+use App\Engine\Files\Jobs\TemporaryFolderCleaner;
 use App\Engine\Health\Commands\IgnoreHealthAlert\IgnoreHealthAlertCommand;
 use App\Engine\Health\Commands\RecordHealth\RecordHealthCommand;
 use App\Engine\Health\Commands\ResumeHealthAlert\ResumeHealthAlertCommand;
@@ -60,7 +64,10 @@ use App\Engine\Publishing\Commands\UpdateAgentPublication\UpdateAgentPublication
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\Records\Commands\EndRecordShare\EndRecordShareCommand;
+use App\Engine\Records\Commands\HandOverRecord\HandOverRecordCommand;
+use App\Engine\Records\Commands\HandOverRecordsOf\HandOverRecordsOfCommand;
 use App\Engine\Records\Commands\ShareRecord\ShareRecordCommand;
+use App\Engine\Records\Commands\ShareRecordWithOnly\ShareRecordWithOnlyCommand;
 use App\Engine\Records\Commands\TransferRecord\TransferRecordCommand;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Models\RequestLogEntry;
@@ -69,6 +76,7 @@ use App\Engine\Sessions\Commands\CloseWorkScope\CloseWorkScopeCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\CutOffDriverRun\CutOffDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\ForgetAgentSessions\ForgetAgentSessionsCommand;
 use App\Engine\Sessions\Commands\LeaveCutOffRun\LeaveCutOffRunCommand;
 use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
@@ -119,9 +127,11 @@ use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
 use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
 use App\Http\Menus\CodeBlockMenu;
 use App\Http\Menus\HelpMenuExtension;
+use App\Http\Menus\ListGroupMenu;
 use App\Http\Menus\PageMenu;
 use App\Http\Menus\PanelMenu;
 use App\Http\Menus\RecordMenu;
+use App\Http\Menus\RecordShareMenuExtension;
 use App\Http\Menus\SetupMenu;
 use App\Http\Menus\TextMenu;
 use App\Http\Pages\Help\HelpGuidePage;
@@ -158,6 +168,8 @@ use App\Http\Pages\Setups\FirstAccount\ScanSetupPage;
 use App\Http\Pages\Setups\FirstAccount\WelcomeSetupPage;
 use App\Http\Pages\Setups\Join\JoinPage;
 use App\Http\Pages\Users\UsersPage;
+use App\Http\Support\RecordOwnerReaderExtension;
+use App\Http\Support\RecordSharePageGuard;
 use App\Http\TerminalMenus\Files\TerminalTextsFile;
 use App\Http\TerminalMenus\Offline\DockerAccessMenu;
 use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
@@ -226,8 +238,14 @@ use Laravel\Mcp\Server\Tool;
         TextFilesMount::class,
         HelpSearchSource::class,
         ...self::PRUNABLE,
+        RecordSharePageGuard::class,
+        RecordOwnerReaderExtension::class,
         HealthMeter::class,
         ...self::HEALTH_GAUGES,
+        TemporaryFolderCleaner::class,
+        AgentImageBuilder::class,
+        DisposableAgent::class,
+        DockerClient::class,
     ],
 )]
 final class CoreClassRegistry
@@ -280,11 +298,15 @@ final class CoreClassRegistry
         ShareRecordCommand::class,
         EndRecordShareCommand::class,
         TransferRecordCommand::class,
+        ShareRecordWithOnlyCommand::class,
+        HandOverRecordCommand::class,
+        HandOverRecordsOfCommand::class,
         RecordAgentSessionCommand::class,
         RecordDriverImageCommand::class,
         ReuseRunTokenCommand::class,
         AddRunSubjectCommand::class,
         StartFreshSessionCommand::class,
+        ForgetAgentSessionsCommand::class,
         CreateLocalAccountCommand::class,
         DeleteAccountCommand::class,
         ShareAccountCommand::class,
@@ -432,6 +454,8 @@ final class CoreClassRegistry
         SetupMenu::class,
         PageMenu::class,
         PanelMenu::class,
+        ListGroupMenu::class,
+        RecordShareMenuExtension::class,
         CodeBlockMenu::class,
         TextMenu::class,
         HelpMenuExtension::class,

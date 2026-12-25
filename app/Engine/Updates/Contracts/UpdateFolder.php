@@ -84,6 +84,13 @@ interface UpdateFolder
     public function usages(): array;
 
     /**
+     * What every container on the machine that is not of the journal uses now, as the updater last reported it.
+     *
+     * @return list<ContainerUsage>
+     */
+    public function outsideUsages(): array;
+
+    /**
      * Every other complete journal that runs on this machine, as the updater last reported them.
      *
      * @return list<SecondJournal>

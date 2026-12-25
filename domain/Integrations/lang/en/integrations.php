@@ -77,6 +77,7 @@ return [
 
     // ----------[ Automation ]----------
 
+    'automation.connect' => 'Connect',
     'automation.sign_in' => 'Sign in',
     'automation.try_again' => 'Try again',
     'automation.use_here' => 'Use here',
@@ -165,7 +166,6 @@ return [
     'frontend.proposal_review.name' => 'Name',
     'frontend.proposal_review.reach' => 'Used in',
     'frontend.proposal_review.refuse' => 'Deny',
-    'frontend.sign_in_form.remove_secret' => 'Remove secret',
 
     // ----------[ Change Message ]----------
 
