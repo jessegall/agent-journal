@@ -23,7 +23,7 @@ const isOpenedAgain = ref(false);
 // ----------[ Computed ]----------
 
 const isFormShown = computed(() => props.signIn.whose === null || isOpenedAgain.value);
-const hint = computed(() => props.signIn.refusal ?? props.signIn.whose);
+const hint = computed(() => props.signIn.refusal ?? props.signIn.whose ?? undefined);
 </script>
 
 <template>
