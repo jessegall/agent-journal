@@ -102,6 +102,7 @@ use Domain\Projects\Instructions\ProjectFolderPlaceholder;
 use Domain\Projects\Instructions\ProjectInstructionSource;
 use Domain\Projects\Instructions\ProjectNamePlaceholder;
 use Domain\Projects\Jobs\AbandonedWorktreeCleanup;
+use Domain\Projects\Jobs\EmptyAgentFolderCleanup;
 use Domain\Projects\Jobs\EndedTransferCleanup;
 use Domain\Projects\Jobs\InspectInstallationStorage;
 use Domain\Projects\Jobs\ReadFolderAccess;
@@ -281,6 +282,7 @@ use Override;
         WorktreeMeasurement::class,
         WorktreeCopySource::class,
         EndedTransferCleanup::class,
+        EmptyAgentFolderCleanup::class,
     ],
 )]
 final readonly class ProjectsDomain implements Domain

@@ -15,6 +15,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Jobs\InspectInstallationStorage;
 use Domain\Projects\Models\UnusedVolume;
+use Domain\Projects\Support\ProjectDockerFolder;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
@@ -62,6 +63,27 @@ final class InspectInstallationStorageTest extends EngineTestCase
         ], $faults);
 
         $this->assertCount(4, $docker->volumes);
+    }
+
+    public function test_the_docker_of_an_unknown_folder_is_written_down_and_that_of_a_known_one_is_not(): void
+    {
+        $this->actor();
+
+        $docker = $this->agentsDocker();
+        $storage = $this->volumeStorage($this->projectIn('/projects/atlas'));
+        $ofOwn = ProjectDockerFolder::volumeNameOf($storage->id, $storage->generation);
+        $ofGone = ProjectDockerFolder::volumeNameOf('01ma1bqtp9066b25ywbm0cm56e', '01ma1bqtp9066b25ywbm0cm56d');
+
+        $docker->volumes = [
+            new VolumeInspection($ofOwn, '2026-12-09T09:24:16Z', []),
+            new VolumeInspection($ofGone, '2026-12-09T09:24:16Z', []),
+        ];
+
+        $this->inspection();
+
+        $faults = UnusedVolume::query()->get()->pluck('fault', 'name')->all();
+
+        $this->assertEquals([$ofGone => VolumeFault::OtherJournal], $faults);
     }
 
     public function test_the_inspection_runs_by_itself_every_half_hour(): void

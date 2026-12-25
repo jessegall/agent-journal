@@ -172,7 +172,7 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Give agents a folder or a repository to work in, on this machine or in the journal.',
+    'domain.description' => 'Give agents a folder or a repository to work in, on your computer or in the journal.',
     'domain.title' => 'Projects',
 
     // ----------[ Empty Notice ]----------
@@ -587,7 +587,7 @@ return [
     'source.git' => 'Git',
     'source.journal' => 'Journal',
     'source.line' => ':type · :location',
-    'source.local' => 'Local',
+    'source.local' => 'Your computer',
     'source.server' => 'Server',
 
     // ----------[ Storage ]----------

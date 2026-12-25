@@ -199,6 +199,7 @@ return [
     'frontend.repeat.moved' => 'Daylight saving',
     'frontend.repeat.next' => 'Next',
     'frontend.repeat.no_next' => 'No more runs',
+    'frontend.repeat.starts' => 'Starts',
     'frontend.repeat.type.chosen_days' => 'Custom days',
     'frontend.repeat.type.every_day' => 'Every day',
     'frontend.repeat.type.every_month' => 'Every month',

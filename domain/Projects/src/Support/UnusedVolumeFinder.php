@@ -57,6 +57,7 @@ final readonly class UnusedVolumeFinder
 
         array_push($unused, ...$this->unusedProjectVolumes($volumes, $scratchVolumes));
         array_push($unused, ...$this->volumesOfOtherJournals());
+        array_push($unused, ...$this->dockersWithoutFolder());
 
         return $unused;
     }
@@ -68,14 +69,38 @@ final readonly class UnusedVolumeFinder
      */
     private function volumesOfOtherJournals(): array
     {
-        return array_map(
-            static fn (VolumeInspection $volume): UnusedVolumeData => UnusedVolumeData::of(
-                $volume,
-                VolumeFault::OtherJournal,
-                None::create(),
-            ),
-            $this->docker->volumesOfOthers($this->installation->value()),
-        );
+        return array_map(self::ofOtherJournal(...), $this->docker->volumesOfOthers($this->installation->value()));
+    }
+
+    /**
+     * The volumes with the Docker of a project folder this journal does not know. They carry no label, so another
+     * journal may still have that folder.
+     *
+     * @return list<UnusedVolumeData>
+     */
+    private function dockersWithoutFolder(): array
+    {
+        $volumes = $this->docker->volumesNamed(ProjectDockerFolder::NAME_PREFIX);
+        $names = array_map(self::dockerVolumeOf(...), $this->storagesByLocation());
+        $isUnknown = static fn (VolumeInspection $volume): bool => ! in_array($volume->name, $names, strict: true);
+
+        return array_map(self::ofOtherJournal(...), array_values(array_filter($volumes, $isUnknown)));
+    }
+
+    /**
+     * The name of the volume with the Docker of the storage's folder.
+     */
+    private static function dockerVolumeOf(ProjectStorage $storage): string
+    {
+        return ProjectDockerFolder::volumeNameOf($storage->id, $storage->generation);
+    }
+
+    /**
+     * The volume as one that another journal made, or an earlier install of this one.
+     */
+    private static function ofOtherJournal(VolumeInspection $volume): UnusedVolumeData
+    {
+        return UnusedVolumeData::of($volume, VolumeFault::OtherJournal, None::create());
     }
 
     /**

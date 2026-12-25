@@ -233,6 +233,14 @@ interface DockerService
     public function volumesOfOthers(string $installationId): array;
 
     /**
+     * Every volume whose name begins so, with or without a label.
+     *
+     * @param  string  $prefix
+     * @return list<VolumeInspection>
+     */
+    public function volumesNamed(string $prefix): array;
+
+    /**
      * Makes the empty volume of a reservation, or returns the one it made before; a volume of that name that it did not make is
      * refused.
      *

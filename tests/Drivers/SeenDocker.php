@@ -414,6 +414,17 @@ final class SeenDocker implements DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function volumesNamed(string $prefix): array
+    {
+        $isNamed = static fn (VolumeInspection $volume): bool => str_starts_with($volume->name, $prefix);
+
+        return array_values(array_filter($this->volumes, $isNamed));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function ensureVolume(VolumeReservation $reservation): VolumeInspection
     {
         $volume = $this->inspectVolume($reservation->name())->getOrCall(
