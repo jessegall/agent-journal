@@ -15,6 +15,7 @@ import { assertCleanConsole, base, ownerPage, required } from "../walk-session/s
 const SETTLE_MS = 1_500;
 const SENT = `Sent by the walk ${Date.now()}`;
 const TYPED = "Half a message";
+const WHOLE_PAGE = "the whole page";
 const isOffline = process.env.WALK_OFFLINE === "yes";
 
 /** What one action made the browser load. */
@@ -63,13 +64,9 @@ const CHAT_ACTIONS: Action[] = [
         name: "pin the tab of the chat",
         press: async (page) => {
             await tabOf(page).click({ button: "right" });
-            await page.getByRole("menuitem", { name: "Pin", exact: true }).click();
+            await page.getByRole("menuitem", { name: "Pin tab", exact: true }).click();
         },
-        shows: async (page) => {
-            await tabOf(page).click({ button: "right" });
-            await page.getByRole("menuitem", { name: "Unpin", exact: true }).waitFor();
-            await page.keyboard.press("Escape");
-        },
+        shows: async () => undefined,
     },
 ];
 
@@ -110,7 +107,14 @@ async function loadOf(page: Page, action: Action): Promise<Load> {
     await page.waitForLoadState("networkidle");
     page.off("request", note);
 
-    const answers = await Promise.all(requests.filter(isInertia).map(answerOf));
+    const answers = (await Promise.all(requests.map(answerOf))).filter((answer) => answer !== null);
+
+    assert.ok(answers.length > 0, `${action.name} sends a request.`);
+
+    if (!isOffline) {
+        const whole = answers.filter(({ words }) => words.includes(WHOLE_PAGE));
+        assert.deepEqual(whole, [], `${action.name} brings no whole page. Is there a live connection?`);
+    }
 
     return {
         action: action.name,
@@ -120,21 +124,25 @@ async function loadOf(page: Page, action: Action): Promise<Load> {
     };
 }
 
-function isInertia(request: Request): boolean {
-    return request.headers()["x-inertia"] === "true";
-}
+type Answer = { words: string; bytes: number; took: number };
 
-async function answerOf(request: Request): Promise<{ words: string; bytes: number; took: number }> {
+/** What the request brought; nothing for one that reads no page. */
+async function answerOf(request: Request): Promise<Answer | null> {
+    // The browser sends the headers again after a redirect, which only the full list shows.
+    const headers = await request.allHeaders();
+
+    if (headers["x-inertia"] !== "true") return null;
+
     const response = await request.response();
     const isRedirect = response !== null && response.status() >= 300 && response.status() < 400;
     const body = response === null || isRedirect ? "" : await response.text();
-    const only = request.headers()["x-inertia-partial-data"] ?? "THE WHOLE PAGE";
+    const only = headers["x-inertia-partial-data"] ?? WHOLE_PAGE;
     const { requestStart, responseEnd } = request.timing();
 
     return {
         words: `${request.method()} ${new URL(request.url()).pathname} (${only}) ${body.length}`,
         bytes: body.length,
-        took: responseEnd - requestStart,
+        took: Math.max(0, responseEnd - requestStart),
     };
 }
 
@@ -155,6 +163,10 @@ try {
     await ownMessage(page).waitFor();
 
     for (const action of CHAT_ACTIONS) print(await loadOf(page, action));
+
+    await tabOf(page).click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Unpin tab", exact: true }).waitFor();
+    await page.keyboard.press("Escape");
 
     const card = page.locator("[data-dock-key]").first();
     const closed = await card.getAttribute("data-dock-key");
@@ -178,6 +190,12 @@ try {
     assert.notEqual(await switchOf(page).getAttribute("aria-checked"), wasOn, "The switch shows its new side.");
 
     if (!isOffline) assertCleanConsole(errors);
+} catch (error) {
+    for (const open of browser.contexts().flatMap((context) => context.pages())) {
+        await open.screenshot({ path: "storage/app/fast-actions-walk.png" });
+    }
+
+    throw error;
 } finally {
     await browser.close();
 }
