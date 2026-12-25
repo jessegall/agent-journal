@@ -129,12 +129,6 @@ interface AgentsApi extends ResourceApi
     public function isAway(string $actorId): bool;
 
     /**
-     * After how many tokens the context of the agent is compacted: the size chosen for it, else that of its parent; 0 when
-     * nobody chose one.
-     */
-    public function contextSizeOf(string $actorId): int;
-
-    /**
      * The work an earlier request of the parent gave, refused when the request names other work now; none for a new
      * request.
      *
