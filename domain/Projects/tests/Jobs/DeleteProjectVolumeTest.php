@@ -220,7 +220,7 @@ final class DeleteProjectVolumeTest extends EngineTestCase
             'SOURCE' => $folder,
             'COPY' => $copy,
             'BRANCH' => 'work',
-            'AGENT_OWNER' => (string) getmyuid(),
+            'AGENT_OWNER' => (string) posix_geteuid(),
         ]);
 
         $this->assertSame([], $this->contentsOf($copy)->entries);

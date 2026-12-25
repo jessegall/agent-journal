@@ -101,6 +101,7 @@ const stopping = useForm({});
 const opening = useHttp({});
 const { isWindow, nameOf } = useConversationHost();
 const { entries, generation, arrivedIds, isAtEnd, changeMessage } = useChatEntries(props);
+const shownEntries = computed(() => entries.value.filter((entry) => !isBeingDeleted(entry.id)));
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
 const activity = useAgentActivity(props);
 
@@ -214,8 +215,6 @@ const {
 });
 
 // ----------[ Computed ]----------
-
-const shownEntries = computed(() => entries.value.filter((entry) => !isBeingDeleted(entry.id)));
 
 const shownStop = computed(
     () => props.agentStop && { ...props.agentStop, isRequested: props.agentStop.isRequested || stopping.processing },

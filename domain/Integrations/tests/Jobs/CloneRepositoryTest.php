@@ -546,7 +546,7 @@ final class CloneRepositoryTest extends EngineTestCase
         string $folder,
         string $branch = 'main',
     ): ProcessResult {
-        $owner = getmyuid().':'.getmygid();
+        $owner = posix_geteuid().':'.posix_getegid();
 
         $environment = [
             'GIT_HOST' => $host,
