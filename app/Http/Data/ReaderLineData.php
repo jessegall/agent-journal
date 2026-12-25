@@ -41,6 +41,14 @@ final class ReaderLineData extends JournalData
     }
 
     /**
+     * The line with the moment it is about.
+     */
+    public function at(CarbonImmutable $time): self
+    {
+        return clone ($this, ['time' => $time]);
+    }
+
+    /**
      * A line of text with its note at the end.
      */
     public static function withNote(string $text, string $note): self

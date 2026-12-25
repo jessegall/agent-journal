@@ -26,6 +26,7 @@ export const SHAPES = {
     flag: '<path d="M4 14V2.5M4 3h7.5l-1.5 2.75 1.5 2.75H4"/>',
     lines: '<path d="M3 3.5h10M3 8h10M3 12.5h6"/>',
     note: '<path d="M3 3h10v6.5L9.5 13H3zM13 9.5H9.5V13M5.5 6h5M5.5 8.5h2.5"/>',
+    tag: '<path d="M2.5 3.3v4.2l6.2 6.2 5-5-6.2-6.2H3.3a.8.8 0 0 0-.8.8Z"/><circle cx="5.4" cy="5.4" r=".8"/>',
     docs: '<path d="M4 1.8h5.5L12.5 5v9.2H4V1.8Z"/><path d="M9.5 1.8V5h3"/>',
     search: '<circle cx="7" cy="7" r="4.25"/><path d="M10.25 10.25L13.5 13.5"/>',
     settings:
