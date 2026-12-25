@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Requests;
 
 use App\Engine\Options\Option;
+use Domain\Integrations\Dto\SentFile;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\Concerns\HasContainerCaller;
 use Domain\Integrations\Http\Requests\Concerns\ResolvesNamedHeaders;
+use GuzzleHttp\Psr7\Utils;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use stdClass;
 
 /**
  * One request of the GitHub command line in an agent's container, for GitHub's API or for the files of a release.
@@ -129,35 +132,34 @@ class RelayGithubApiRequest extends GitRequest
     }
 
     /**
-     * The words of a search; none when there are none.
+     * The values in the body, which has to be one record of them when there is one.
      *
-     * @return Option<string>
+     * @return stdClass
      *
-     * @throws IntegrationAccountRefused for an address whose values can be read in more than one way
+     * @throws IntegrationAccountRefused for a body that is something else
      */
-    public function searchedWords(): Option
-    {
-        return Option::fromArraysValue($this->addressValues(), 'q');
-    }
-
-    /**
-     * What a change is given, in its address and in its body, which has to be a record of values when there is one.
-     *
-     * @return array<array-key, mixed>
-     *
-     * @throws IntegrationAccountRefused for a body that is something else, or a value that is given twice
-     */
-    public function changedValues(): array
+    public function bodyValues(): stdClass
     {
         $content = trim($this->getContent());
-        $values = json_decode($content === '' ? '[]' : $content, associative: true);
-        $given = $this->addressValues();
+        $values = json_decode($content === '' ? '{}' : $content);
 
-        if (! is_array($values) || array_intersect_key($given, $values) !== []) {
+        if (! $values instanceof stdClass) {
             throw IntegrationAccountRefused::unreadable();
         }
 
-        return [...$given, ...$values];
+        return $values;
+    }
+
+    /**
+     * The file of a release in the body, read while it is sent on.
+     */
+    public function sentFile(): SentFile
+    {
+        return new SentFile(
+            Utils::streamFor($this->getContent(asResource: true)),
+            (string) $this->header('Content-Type', 'application/octet-stream'),
+            (int) $this->header('Content-Length'),
+        );
     }
 
     /**
@@ -168,7 +170,7 @@ class RelayGithubApiRequest extends GitRequest
      *
      * @throws IntegrationAccountRefused for such a name, or one that is given twice
      */
-    private function addressValues(): array
+    public function addressValues(): array
     {
         $values = [];
 
@@ -210,7 +212,7 @@ class RelayGithubApiRequest extends GitRequest
     /**
      * The part of the address after GitHub's name, as it was written; empty for the start of the API.
      */
-    private function rawPath(): string
+    public function rawPath(): string
     {
         $path = Str::after($this->getPathInfo(), "/{$this->githubHost()}");
 

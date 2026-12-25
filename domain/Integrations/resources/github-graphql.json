@@ -288,14 +288,10 @@
             "__type": "Schema",
             "node": "Node",
             "nodes": "Node",
-            "rateLimit": "RateLimit",
             "repository": "Repository",
             "search": "Found*",
             "viewer": "Login"
         }
-    },
-    "RateLimit": {
-        "values": ["cost", "limit", "nodeCount", "remaining", "resetAt", "used"]
     },
     "Reaction": {
         "values": ["content", "createdAt", "id"],
@@ -335,7 +331,7 @@
         "values": ["contentType", "createdAt", "digest", "downloadCount", "downloadUrl", "id", "name", "size", "updatedAt", "url"]
     },
     "Repository": {
-        "values": ["archivedAt", "createdAt", "databaseId", "deleteBranchOnMerge", "description", "diskUsage", "forkCount", "hasDiscussionsEnabled", "hasIssuesEnabled", "hasProjectsEnabled", "hasWikiEnabled", "homepageUrl", "id", "isArchived", "isBlankIssuesEnabled", "isEmpty", "isFork", "isInOrganization", "isMirror", "isPrivate", "isSecurityPolicyEnabled", "isTemplate", "isUserConfigurationRepository", "mergeCommitAllowed", "mirrorUrl", "name", "nameWithOwner", "openGraphImageUrl", "pushedAt", "rebaseMergeAllowed", "resourcePath", "securityPolicyUrl", "squashMergeAllowed", "sshUrl", "stargazerCount", "updatedAt", "url", "usesCustomOpenGraphImage", "viewerCanAdminister", "viewerDefaultCommitEmail", "viewerDefaultMergeMethod", "viewerHasStarred", "viewerPermission", "viewerPossibleCommitEmails", "viewerSubscription", "visibility"],
+        "values": ["archivedAt", "createdAt", "databaseId", "deleteBranchOnMerge", "description", "diskUsage", "forkCount", "hasDiscussionsEnabled", "hasIssuesEnabled", "hasProjectsEnabled", "hasWikiEnabled", "homepageUrl", "id", "isArchived", "isBlankIssuesEnabled", "isEmpty", "isFork", "isInOrganization", "isMirror", "isPrivate", "isSecurityPolicyEnabled", "isTemplate", "isUserConfigurationRepository", "mergeCommitAllowed", "mirrorUrl", "name", "nameWithOwner", "openGraphImageUrl", "pushedAt", "rebaseMergeAllowed", "resourcePath", "securityPolicyUrl", "squashMergeAllowed", "sshUrl", "stargazerCount", "updatedAt", "url", "usesCustomOpenGraphImage", "viewerCanAdminister", "viewerDefaultMergeMethod", "viewerHasStarred", "viewerPermission", "viewerSubscription", "visibility"],
         "links": {
             "assignableUsers": "Login*",
             "codeOfConduct": "CodeOfConduct",

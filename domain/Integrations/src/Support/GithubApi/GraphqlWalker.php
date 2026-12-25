@@ -134,6 +134,11 @@ final class GraphqlWalker
     private const array NESTED_INPUTS = ['comments', 'threads'];
 
     /**
+     * The change that writes in the repository a pull request comes from, and not in the one it stands in.
+     */
+    private const string UPDATED_BRANCH = 'updatePullRequestBranch';
+
+    /**
      * What a search may look for.
      */
     private const array SEARCHED = ['ISSUE', 'ISSUE_ADVANCED'];
@@ -157,6 +162,11 @@ final class GraphqlWalker
      * @var array<string, string>
      */
     private array $branchOwners = [];
+
+    /**
+     * @var list<string>
+     */
+    private array $headIds = [];
 
     /**
      * @var array<int, string>
@@ -190,6 +200,7 @@ final class GraphqlWalker
             array_values($walker->userIds),
             array_values($walker->branchOwners),
             $walker->rewrites,
+            array_values(array_unique($walker->headIds)),
         );
     }
 
@@ -208,6 +219,10 @@ final class GraphqlWalker
             }
 
             $this->readInput($input, $change->name);
+
+            if ($change->name === self::UPDATED_BRANCH) {
+                $this->headIds = [...$this->headIds, ...self::textsIn($input['pullRequestId'] ?? null)];
+            }
 
             $this->walk($change->selections, GraphqlTypeRegistry::PAYLOAD);
         }
@@ -403,7 +418,7 @@ final class GraphqlWalker
      */
     private function keepBranch(mixed $branch): void
     {
-        if (! is_string($branch)) {
+        if (! is_string($branch) || substr_count($branch, ':') > 1) {
             throw IntegrationAccountRefused::unplaced('headRefName');
         }
 

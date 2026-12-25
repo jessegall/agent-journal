@@ -24,6 +24,7 @@ final class RepositorySearchTest extends EngineTestCase
             'two repositories' => ['repo:acme/site REPO:Acme/Tools', ['acme/site', 'acme/tools']],
             'brackets around the words' => ['( crash hang ) repo:acme/site type:issue', ['acme/site']],
             'brackets against the name' => ['(repo:acme/site)', ['acme/site']],
+            'a label of more words' => ['repo:acme/site label:"good first issue" -label:"wait"', ['acme/site']],
             'words between quotes' => ['repo:acme/site "NOT repo:acme/other"', ['acme/site']],
         ];
     }
@@ -58,6 +59,10 @@ final class RepositorySearchTest extends EngineTestCase
             'the name in quotes' => ['repo:"acme/site"'],
             'an open text' => ['repo:acme/site "crash'],
             'a mark before a quote' => ['repo:acme/site \" OR crash "'],
+            'a quote inside a word' => ['a" OR " repo:acme/site'],
+            'a choice between other spaces' => ["x\u{A0}OR\u{A0}y repo:acme/site"],
+            'an owner behind another space' => ["repo:acme/site\u{2003}org:acme"],
+            'a tab' => ["repo:acme/site\tOR crash"],
             'half a name' => ['repo:acme'],
             'a list of names' => ['repo:acme/site,acme/other'],
             'a name inside another word' => ['label:repo:acme/site'],

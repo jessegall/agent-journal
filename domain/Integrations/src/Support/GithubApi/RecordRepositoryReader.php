@@ -83,7 +83,12 @@ final readonly class RecordRepositoryReader
             return new None();
         }
 
-        return self::addressesOf($records);
+        $heads = array_intersect($reach->recordIds, $reach->headIds);
+
+        return self::addressesOf([...$records, ...array_map(
+            static fn (int $index): mixed => $records[$index]['headRepository'] ?? null,
+            array_keys($heads),
+        )]);
     }
 
     /**
@@ -151,6 +156,8 @@ final readonly class RecordRepositoryReader
             static fn (string $type): string => "... on {$type} { repository { nameWithOwner } }",
             self::RECORDS,
         );
+
+        $records[] = '... on PullRequest { headRepository { nameWithOwner } }';
 
         return 'query ($ids: [ID!]!) { nodes(ids: $ids) { __typename ... on Repository { nameWithOwner } '
             .implode(' ', $records).' } }';

@@ -133,6 +133,14 @@ final class MadeUpGithub
                 'workflows' => [$this->workflow()],
             ],
             str_contains($path, '/actions/workflows/') => $this->workflow(),
+            preg_match('#/rulesets/\d+$#', $path) === 1 => [
+                'id' => 4,
+                'name' => 'Main',
+                'target' => 'branch',
+                'source_type' => 'Repository',
+                'source' => 'acme/site',
+                'enforcement' => 'active',
+            ],
             str_ends_with($path, '/caches') => [
                 'total_count' => 0,
                 'actions_caches' => [],

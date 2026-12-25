@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 
 /**
  * Reads which repositories a search at GitHub is held to.
@@ -19,6 +20,12 @@ final class RepositorySearch
      * The words that name a repository to search in.
      */
     private const string REPOSITORY = 'repo:';
+
+    /**
+     * A search every reader takes apart in the same way: words with a plain space or a bracket between them, each without a
+     * quote or whole between two of them, such as label:"good first issue".
+     */
+    private const string CERTAIN = '/^(?>[ ()]+|(?>[\w-]+:)?"[^"\\\\\p{C}]*"(?=[ ()]|$)|[^"\\\\()\p{C}\p{Z}]+(?=[ ()]|$))+$/Du';
 
     /**
      * What widens a search again, or turns words of it around.
@@ -33,7 +40,7 @@ final class RepositorySearch
      */
     public static function repositoriesIn(string $words): Option
     {
-        if (str_contains($words, '\\') || substr_count($words, '"') % 2 === 1) {
+        if (preg_match(self::CERTAIN, $words) !== 1) {
             return new None();
         }
 
@@ -70,5 +77,27 @@ final class RepositorySearch
         }
 
         return new None();
+    }
+
+    /**
+     * Refuses the results of a search when one of them stands in no repository of these, or does not say where it stands.
+     *
+     * @param  list<RepositoryAddress>  $repositories
+     * @param  mixed  $found
+     *
+     * @throws IntegrationAccountRefused
+     */
+    public static function assertStandIn(array $repositories, mixed $found): void
+    {
+        $addresses = array_map(
+            static fn (RepositoryAddress $one): string => "https://api.github.com/repos/{$one->fullName()}",
+            $repositories,
+        );
+
+        foreach ($found->items ?? [] as $item) {
+            $address = mb_strtolower((string) ($item->repository_url ?? ''));
+
+            throw_unless(in_array($address, $addresses, true), IntegrationAccountRefused::recordsNotListed());
+        }
     }
 }

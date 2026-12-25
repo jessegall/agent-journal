@@ -53,7 +53,7 @@ final readonly class GithubApiGuard
      * What nobody reads through the journal: keys, secrets, and the addresses GitHub calls or writes to.
      */
     private const string HIDDEN_PATHS = '#^(repos/[^/]+/[^/]+|repositories/\d+|orgs/[^/]+|organizations/\d+|user)/'
-        .'((actions|codespaces|dependabot)/(organization-)?secrets|environments/[^/]+/secrets|keys|hooks|gpg_keys|ssh_signing_keys|emails)(/|$)#i';
+        .'((actions|codespaces|dependabot)/(organization-)?secrets|environments/.+/secrets|keys|hooks|gpg_keys|ssh_signing_keys|emails)(/|$)#i';
 
     /**
      * The changes a GraphQL request may make.
