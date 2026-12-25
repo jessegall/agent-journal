@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Tests\Engine\Records;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Records\Contracts\OwnedRecord;
 use App\Engine\Records\RecordOwnerAccess;
+use Domain\Core\Agents\Commands\ForceSubagentCleanUp\ForceSubagentCleanUpCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -32,6 +33,17 @@ final class RecordOwnerAccessTest extends EngineTestCase
         $this->assertFalse($this->allows($child, $parent));
         $this->assertFalse($this->allows($this->agentActor(), $parent));
         $this->assertFalse($this->allows($parent, $this->newActor()));
+    }
+
+    public function test_what_a_cleaned_up_subagent_left_is_still_for_the_agent_above_it(): void
+    {
+        $this->actor();
+
+        [$parent, $child] = $this->assignedFamily();
+
+        $this->dispatch(new ForceSubagentCleanUpCommand($child->id));
+
+        $this->assertTrue($this->allows($parent, $child));
     }
 
     public function test_every_user_changes_every_record_also_one_that_belongs_to_nobody(): void
@@ -58,7 +70,7 @@ final class RecordOwnerAccessTest extends EngineTestCase
      */
     private function allowsForOwner(Actor $actor, Option $ownerId): bool
     {
-        $record = $this->createStub(OwnedRecord::class);
+        $record = $this->createStub(RootModel::class);
 
         $record->method('ownerActorId')->willReturn($ownerId);
 

@@ -144,6 +144,7 @@ use Domain\Core\Agents\States\SubagentState;
 use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentDriverSource;
+use Domain\Core\Agents\Support\AgentPresence;
 use Domain\Core\Agents\Support\AgentReceiverSource;
 use Domain\Core\Agents\Support\AgentRunWork;
 use Domain\Core\Agents\Support\AgentSubagents;
@@ -264,6 +265,7 @@ use Override;
         FirstWordsReceiver::class,
         AssignmentAnswer::class,
         NativeParticipantSource::class,
+        AgentPresence::class,
         AgentSubagents::class,
         NativeAgentRunner::class,
         AgentUsers::class,

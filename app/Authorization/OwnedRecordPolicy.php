@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace App\Authorization;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\RootModel;
-use App\Engine\Records\Contracts\OwnedRecord;
 use App\Engine\Records\RecordOwnerAccess;
-use App\Engine\Records\RecordReference;
 use Illuminate\Auth\Access\Response;
 
 /**
@@ -18,7 +15,7 @@ use Illuminate\Auth\Access\Response;
  */
 abstract readonly class OwnedRecordPolicy
 {
-    public function __construct(private RecordOwnerAccess $access, private ActorNameReader $names) {}
+    public function __construct(private RecordOwnerAccess $access, private ForeignRecordPrompt $prompt) {}
 
     /**
      * Whether the actor may read the record.
@@ -31,17 +28,16 @@ abstract readonly class OwnedRecordPolicy
     /**
      * Whether the actor may change the record, with what an agent does instead when it may not.
      */
-    public function update(Actor $actor, OwnedRecord&RootModel $record): Response
+    public function update(Actor $actor, RootModel $record): Response
     {
         if ($this->access->allowsChange($actor, $record)) {
             return Response::allow();
         }
 
         foreach ($record->ownerActorId() as $ownerId) {
-            return Response::deny(__('core.policy.owned_by_another', [
-                'record' => RecordReference::of($record)->toText(),
-                'owner' => $this->names->nameOf($ownerId),
-            ]));
+            $reason = $this->prompt->textFor($this->wholeOf($record), $ownerId);
+
+            return Response::deny($reason);
         }
 
         return Response::deny();
@@ -50,8 +46,16 @@ abstract readonly class OwnedRecordPolicy
     /**
      * Whether the actor may delete the record.
      */
-    public function delete(Actor $actor, OwnedRecord&RootModel $record): Response
+    public function delete(Actor $actor, RootModel $record): Response
     {
         return $this->update($actor, $record);
+    }
+
+    /**
+     * The record its owner can give away: the record itself, or the one it stands in.
+     */
+    protected function wholeOf(RootModel $record): RootModel
+    {
+        return $record;
     }
 }

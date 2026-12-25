@@ -8,7 +8,7 @@ use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\SubagentReader;
 use App\Engine\Actors\UserActorType;
-use App\Engine\Records\Contracts\OwnedRecord;
+use App\Engine\Domains\RootModel;
 
 /**
  * Says who may change and delete a record that belongs to one actor: that actor, every agent above it, the agents of the
@@ -25,7 +25,7 @@ final readonly class RecordOwnerAccess
     /**
      * Whether the actor may change and delete the record; one that belongs to nobody is for users alone.
      */
-    public function allowsChange(Actor $actor, OwnedRecord $record): bool
+    public function allowsChange(Actor $actor, RootModel $record): bool
     {
         if ($this->userType->includes($actor)) {
             return true;
