@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { reactive } from "vue";
 import { beforeEach, expect, it, vi } from "vitest";
