@@ -29,8 +29,9 @@ use Illuminate\Queue\Attributes\Tries;
 use Throwable;
 
 /**
- * An agent's turn on the messages that wait for it in an inbox, with its reply to the newest of them. One whose worker was
- * gone before the agent took its message runs again, as it does nothing once the message was taken.
+ * An agent's turn on the messages that wait for it in an inbox, or on one it read and still owes an answer, with its reply
+ * to the newest of them. One whose worker was gone before the agent took its message runs again, as it does nothing once
+ * the message was taken.
  */
 #[Connection(TurnQueue::CONNECTION), Tries(3)]
 final readonly class ReplyToMessage implements Job, ShouldQueue
@@ -56,6 +57,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
      * @param  string  $messageId
      * @param  int  $attempt  how many tries went before this one
      * @param  bool  $isEarly  whether it runs as soon as something was ready, between two tries that go on by themselves
+     * @param  bool  $isOwed  whether the agent read the message without the answer it needs, so it gets it once more
      */
     public function __construct(
         public string $actorId,
@@ -63,6 +65,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
         public string $messageId,
         public int $attempt = 0,
         public bool $isEarly = false,
+        public bool $isOwed = false,
     ) {}
 
     /**
@@ -128,7 +131,23 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
 
         $waitingIds = $inboxes->findMessages($filters, new Ids());
 
+        if ($this->isStillOwed($inboxes, $actor)) {
+            $waitingIds = array_values(array_unique([$this->messageId, ...$waitingIds]));
+        }
+
         return $this->deliverableIdsOf($waitingIds);
+    }
+
+    /**
+     * Whether the agent read the message and wrote no answer to it since; not for one that was deleted.
+     */
+    private function isStillOwed(InboxesApi $inboxes, Actor $actor): bool
+    {
+        $filters = MessageFilters::inInbox($this->inboxId);
+
+        return $this->isOwed
+            && $inboxes->messageExists($filters->only($this->messageId))
+            && ! $inboxes->messageExists($filters->answering($this->messageId)->writtenBy($actor));
     }
 
     /**

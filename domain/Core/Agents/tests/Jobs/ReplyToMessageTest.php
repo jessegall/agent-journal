@@ -31,6 +31,7 @@ use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Tests\Support\LetsAgentReply;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
+use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -105,6 +106,35 @@ final class ReplyToMessageTest extends AgentContainerTestCase
 
         $this->assertSame(['apple'], $this->replies());
         $this->assertSame(['Which fruit?'], $this->bodiesWrittenBy($sharedId, $this->agent->actorId()));
+    }
+
+    public function test_an_agent_gets_a_message_it_read_once_more_while_it_owes_the_answer(): void
+    {
+        $job = $this->sendMessage(self::QUESTION);
+        $read = new ReadMessagesCommand([$this->inboxId], [$job->messageId => 1]);
+
+        $this->asActor($this->agent, fn (): mixed => $this->dispatch($read));
+
+        $presented = self::presented($this->inboxId, $job->messageId, self::QUESTION);
+        $recordingOf = fn (string $prompt) => $this->driverShowing(
+            self::RECORDING,
+            self::QUESTION,
+            "{$prompt}\n\n{$presented}",
+        );
+
+        $this->runWith($job, $recordingOf);
+
+        $this->assertSame([], $this->replies());
+
+        $owed = new ReplyToMessage($job->actorId, $job->inboxId, $job->messageId, isOwed: true);
+
+        $this->runWith($owed, $recordingOf);
+
+        $this->assertSame(['apple'], $this->replies());
+
+        $this->runWith($owed, $recordingOf);
+
+        $this->assertSame(['apple'], $this->replies());
     }
 
     public function test_a_first_start_goes_through_its_steps_and_the_next_turn_is_no_first_one(): void
