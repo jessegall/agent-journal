@@ -118,7 +118,12 @@ describe("RecordComments", () => {
         await field.setValue("Done.");
         await view.get("[data-talk] form").trigger("submit");
 
-        expect(submitted[0]).toMatchObject({ url: "/comments/start/replies", data: { text: "Done." } });
+        // On its own, or the next press cuts it off on a slow connection.
+        expect(submitted[0]).toMatchObject({
+            url: "/comments/start/replies",
+            data: { text: "Done." },
+            options: { async: true },
+        });
     });
 
     it("leaves a line with Undo where a talk was resolved", async () => {
@@ -133,6 +138,7 @@ describe("RecordComments", () => {
         await nextTick();
 
         expect(submitted[1].url).toBe("/comments/start/reopen");
+        expect(submitted.map((sent) => sent.options.async)).toEqual([true, true]);
         expect(talkKeys()).toEqual(["start"]);
     });
 

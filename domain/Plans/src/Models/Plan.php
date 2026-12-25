@@ -47,6 +47,7 @@ use Domain\Plans\Exceptions\PlanRefused;
 use Domain\Plans\Models\Concerns\Api\PlanRelationApi;
 use Domain\Plans\Resources\PlanResource;
 use Domain\Plans\Support\PlanProgressReader;
+use Domain\Tags\Attributes\TakesTags;
 use Domain\Tasks\Contracts\TaskContract;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEvent;
@@ -98,6 +99,7 @@ use Override;
 #[SequenceNumber('number')]
 #[ReloadSignal(PlanEvent::class, TaskEvent::class)]
 #[Searchable('title', 'brief', 'phases.title', 'phases.goal')]
+#[TakesTags('plans.index', 'plans.title', 'plans.landing.count')]
 #[Mentionable(['plan'], [
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
@@ -319,7 +321,7 @@ final class Plan extends RootModel implements
     #[Override]
     public function searchHit(): SearchHit
     {
-        return SearchHit::of($this, 'plans.show', "#{$this->number} {$this->title}")->withLine($this->status->value);
+        return SearchHit::of($this, 'plans.show', "#{$this->number} {$this->title}")->withLine($this->status->label());
     }
 
     /**

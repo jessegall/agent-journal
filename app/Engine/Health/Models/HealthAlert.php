@@ -111,7 +111,9 @@ final class HealthAlert extends RootModel
         $alert->started_at = now();
 
         foreach (self::query()->forMeasure($measure)->newestFirst()->limit(1)->option() as $previous) {
-            $alert->keepQuietAs($previous);
+            if ($previous->isIgnored()) {
+                $alert->ignored_until = $previous->ignored_until->get();
+            }
         }
 
         $alert->save();
@@ -210,18 +212,6 @@ final class HealthAlert extends RootModel
     public function asResource(): HealthAlertResource
     {
         return HealthAlertResource::from($this);
-    }
-
-    // ----------[ Internals ]----------
-
-    /**
-     * Stays quiet until the time the previous alert of the measure was kept quiet, when that is still to come.
-     */
-    private function keepQuietAs(self $previous): void
-    {
-        if ($previous->isIgnored()) {
-            $this->ignored_until = $previous->ignored_until->get();
-        }
     }
 
     // ----------[ Scopes ]----------

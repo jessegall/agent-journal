@@ -28,6 +28,7 @@ use Domain\Delegation\DelegationDomain;
 use Domain\Projects\Events\ProjectFolderLinked;
 use Domain\Projects\ProjectsDomain;
 use Domain\Scripts\ScriptsDomain;
+use Domain\Tags\TagsDomain;
 use Domain\Tasks\Automation\CompletedTrigger;
 use Domain\Tasks\Automation\MakeTask;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
@@ -200,6 +201,7 @@ final readonly class TasksDomain implements Domain
                 CommentsDomain::class,
                 DelegationDomain::class,
                 ScriptsDomain::class,
+                TagsDomain::class,
             ],
         );
     }

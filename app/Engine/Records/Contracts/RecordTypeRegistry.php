@@ -6,6 +6,7 @@ namespace App\Engine\Records\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\DomainModel;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Records;
@@ -53,6 +54,18 @@ interface RecordTypeRegistry
      * @return Option<RootModel>
      */
     public function findShownRecord(RecordReference $reference): Option;
+
+    /**
+     * The records of the class the viewer may be shown as others see them: published ones, and of private ones only the
+     * viewer's own.
+     *
+     * @template TRecord of RootModel
+     *
+     * @param  class-string<TRecord>  $class
+     * @param  Actor  $viewer
+     * @return ModelQuery<TRecord>
+     */
+    public function queryShownTo(string $class, Actor $viewer): ModelQuery;
 
     /**
      * The references without the private records the actor who acts now may not see, in the same order.

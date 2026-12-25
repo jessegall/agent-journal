@@ -11,7 +11,7 @@ use App\Mcp\Attributes\UseWords;
 use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
 use Domain\Automation\Commands\RunCheck\RunCheckCommand;
 use Domain\Automation\Mcp\AutomationCommandTool;
-use Domain\Automation\Mcp\AutomationToolFields;
+use Domain\Automation\Mcp\AutomationToolSchema;
 use Domain\Automation\Models\Automation;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -58,7 +58,7 @@ final class RunAutomationTool extends AutomationCommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            ...AutomationToolFields::versionedTarget($schema),
+            ...AutomationToolSchema::versionedTarget($schema),
             'requestKey' => $schema->string()->max(100)->description(__('automation.mcp.request_key'))->required(),
         ];
     }

@@ -94,7 +94,7 @@ final readonly class MachineCopyRound
     public function chatsOf(string $actorId, array $branches): Collection
     {
         return TerminalChat::query()
-            ->ofOwnerOf($actorId)
+            ->forOwnerOf($actorId)
             ->onBranches($branches)
             ->get()
             ->toBase()

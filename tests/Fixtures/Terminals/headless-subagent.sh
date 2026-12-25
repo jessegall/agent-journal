@@ -38,10 +38,12 @@ MOCK
 
 printf '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"true"}]}]}}\n' > "$config/hooks.json"
 
-# The mock Codex gives the hash of the journal's hook and of one of the project, or with OLD_CODEX set of none.
+# The mock Codex gives the hash of the journal's hook and of one of the project, or with OLD_CODEX set of none. With
+# STUCK_CODEX set it neither answers nor ends.
 cat > "$folder/tools/codex" <<'MOCK'
 #!/bin/sh
 if [ "$1" = app-server ]; then
+    [ -z "${STUCK_CODEX:-}" ] || exec tail -f /dev/null
     [ -z "${OLD_CODEX:-}" ] || { printf '{"id":2,"error":{"code":-32601}}\n' && exit; }
     printf '{"id":2,"result":{"data":[{"hooks":[%s,%s]}]}}\n' \
         '{"key":"/chat/hooks.json:stop:0:0","source":"user","currentHash":"sha256:aa"}' \

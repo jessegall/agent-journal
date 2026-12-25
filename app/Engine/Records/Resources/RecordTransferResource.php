@@ -18,9 +18,9 @@ final class RecordTransferResource extends JournalResource
         public readonly string $id,
         public readonly string $actorId,
         public readonly string $recordId,
-        public readonly string $recordType,
         public readonly string $giverActorId,
         public readonly string $receiverActorId,
+        public readonly string $recordType,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
     ) {}

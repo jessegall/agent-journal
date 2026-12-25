@@ -117,6 +117,13 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     private const int KEPT_HOURS = 24;
 
     /**
+     * What a call of the journal tool delivered to is internal to the engine.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['delivery_subject'];
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

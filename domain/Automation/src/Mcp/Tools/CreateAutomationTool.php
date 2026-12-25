@@ -11,7 +11,7 @@ use App\Mcp\CommandTool;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Mcp\AutomationToolAccess;
-use Domain\Automation\Mcp\AutomationToolFields;
+use Domain\Automation\Mcp\AutomationToolSchema;
 use Domain\Automation\Models\Automation;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -31,7 +31,7 @@ final class CreateAutomationTool extends CommandTool
 
     public function __construct(
         private readonly AutomationToolAccess $access,
-        private readonly AutomationToolFields $fields,
+        private readonly AutomationToolSchema $fields,
     ) {}
 
     #[Override]
@@ -39,7 +39,7 @@ final class CreateAutomationTool extends CommandTool
     {
         return [
             ...$this->fields->definition($schema),
-            'chat' => AutomationToolFields::chat($schema),
+            'chat' => AutomationToolSchema::chat($schema),
             'place' => $schema->string()->description(__('automation.mcp.create_place')),
             'requestKey' => $schema->string()->max(100)->description(__('automation.mcp.request_key'))->required(),
         ];
@@ -48,7 +48,7 @@ final class CreateAutomationTool extends CommandTool
     #[Override]
     protected function commandFor(Request $request): Command
     {
-        AutomationToolFields::assertArguments($request, $this->schema(...));
+        AutomationToolSchema::assertArguments($request, $this->schema(...));
 
         $data = CreateAutomationData::validateAndCreate($this->access->definitionInHome($request->all()));
 

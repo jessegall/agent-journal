@@ -42,12 +42,15 @@ use Domain\Instructions\Data\UserInstructionActionsData;
 use Domain\Instructions\Data\UserInstructionListItemData;
 use Domain\Instructions\Data\UserInstructionReaderData;
 use Domain\Instructions\Enums\InstructionStatus;
+use Domain\Instructions\Events\UserInstructionApproved;
+use Domain\Instructions\Events\UserInstructionChanged;
 use Domain\Instructions\Events\UserInstructionCreated;
 use Domain\Instructions\Events\UserInstructionDeleted;
 use Domain\Instructions\Events\UserInstructionDrafted;
 use Domain\Instructions\Events\UserInstructionEvent;
 use Domain\Instructions\Events\UserInstructionMoved;
 use Domain\Instructions\Events\UserInstructionPublished;
+use Domain\Instructions\Events\UserInstructionRefused;
 use Domain\Instructions\Events\UserInstructionRestored;
 use Domain\Instructions\Events\UserInstructionTextWritten;
 use Domain\Instructions\Events\UserInstructionUpdated;
@@ -107,12 +110,15 @@ use Override;
  * @mixin \Eloquent
  */
 #[TakesComments]
+#[SequenceNumber('number')]
 #[Table('user_instructions')]
 #[Searchable('name', 'body')]
-#[SequenceNumber('number')]
 #[TextColumns('name', 'body')]
 #[ReloadSignal(UserInstructionEvent::class)]
-#[Mentionable(['instruction', 'rule'], ['name' => ColumnMatch::CloseText, 'number' => ColumnMatch::Number])]
+#[Mentionable(['instruction', 'rule'], [
+    'name' => ColumnMatch::CloseText,
+    'number' => ColumnMatch::Number,
+])]
 final class UserInstruction extends RootModel implements
     ActionableRecord,
     DownloadableRecord,
@@ -306,15 +312,16 @@ final class UserInstruction extends RootModel implements
      */
     public function proposeChange(Actor $actor, UpdateUserInstructionData $data): self
     {
-        $proposal = new self();
-        $proposal->name = $this->name;
-        $proposal->body = $this->body;
-        $proposal->is_enabled = $this->is_enabled;
+        $proposal = $this->replicate(['number', 'text_actor_id', 'text_digest']);
+
         $proposal->fillFromData($data);
+
         $proposal->status = InstructionStatus::Proposed;
         $proposal->changed_instruction_id = $this->id;
-        $proposal->position = $this->position;
+        $proposal->text_version = 1;
+
         $proposal->trackText();
+
         $proposal->save();
         $proposal->createRevision($actor);
 
@@ -324,27 +331,44 @@ final class UserInstruction extends RootModel implements
     }
 
     /**
-     * Lets agents follow the proposal from now on; one that changes an instruction puts its text there and goes. Gives
-     * back the instruction that holds.
+     * Lets agents follow the proposal from now on.
      */
-    public function approveBy(Actor $actor): self
+    public function approveBy(Actor $actor): void
     {
         $this->assertDecidableBy($actor);
-
-        foreach ($this->changedInstruction()->option() as $changed) {
-            $changed->takeOver($this, $actor);
-            $this->delete();
-
-            return $changed;
-        }
 
         $this->status = InstructionStatus::Active;
 
         $this->save();
 
-        $this->raise(new UserInstructionUpdated($this->id));
+        $this->raise(new UserInstructionApproved($this->id));
+    }
 
-        return $this;
+    /**
+     * Puts the text of an approved proposal here, as a new version in the name of who wrote it, after which the proposal
+     * goes.
+     */
+    public function acceptChange(self $proposal, Actor $approver): void
+    {
+        $proposal->assertDecidableBy($approver);
+
+        $writer = $proposal->text_actor_id
+            ->map(app(ActorResolver::class)->actorOf(...))
+            ->getOrElse($approver);
+
+        $this->name = $proposal->name;
+        $this->body = $proposal->body;
+        $this->is_enabled = $proposal->is_enabled;
+
+        $this->trackText();
+
+        $this->text_actor_id = $writer->actorId();
+
+        $this->saveText($writer, isNewRevision: true);
+
+        $this->raise(new UserInstructionChanged($this->id));
+
+        $proposal->delete();
     }
 
     /**
@@ -358,26 +382,17 @@ final class UserInstruction extends RootModel implements
 
         $this->save();
 
-        $this->raise(new UserInstructionUpdated($this->id));
+        $this->raise(new UserInstructionRefused($this->id));
     }
 
     /**
-     * Takes the text and the switch of an approved proposal, as a new version in the name of who wrote it.
+     * Deletes the piece for an actor who may change it.
      */
-    private function takeOver(self $proposal, Actor $approver): void
+    public function deleteBy(Actor $actor): void
     {
-        $writer = $proposal->text_actor_id
-            ->map(app(ActorResolver::class)->actorOf(...))
-            ->getOrElse($approver);
+        $this->assertChangeableBy($actor);
 
-        $this->name = $proposal->name;
-        $this->body = $proposal->body;
-        $this->is_enabled = $proposal->is_enabled;
-        $this->trackText();
-        $this->text_actor_id = $writer->actorId();
-        $this->saveText($writer, isNewRevision: true);
-
-        $this->raise(new UserInstructionUpdated($this->id));
+        $this->delete();
     }
 
     // ----------[ Relations ]----------
@@ -412,6 +427,16 @@ final class UserInstruction extends RootModel implements
         return $this->belongsTo(Models\Actor::class);
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the key of a piece of instructions is that of one a user or an agent wrote.
+     */
+    public static function isKey(string $key): bool
+    {
+        return str_starts_with($key, self::KEY_START);
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -422,7 +447,7 @@ final class UserInstruction extends RootModel implements
     {
         $firstLine = Str::of($this->body)->trim()->before("\n")->ltrim('# ')->limit(self::TITLE_LENGTH)->toString();
 
-        if ($this->name !== self::EMPTY_TEXT || $firstLine === '') {
+        if ($this->name !== self::EMPTY_TEXT || $firstLine === self::EMPTY_TEXT) {
             return $this->titleOrPlaceholder();
         }
 
@@ -528,14 +553,6 @@ final class UserInstruction extends RootModel implements
     public function instructionKey(): string
     {
         return self::KEY_START.$this->id;
-    }
-
-    /**
-     * Whether the key of a piece of instructions is that of one a user or an agent wrote.
-     */
-    public static function isKey(string $key): bool
-    {
-        return str_starts_with($key, self::KEY_START);
     }
 
     // ----------[ Asserts ]----------

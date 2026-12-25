@@ -48,6 +48,7 @@ final class InstructionOverviewSectionTest extends EngineTestCase
     /**
      * What the section says to the actor.
      *
+     * @param  Actor  $actor
      * @return list<string>
      */
     private function linesFor(Actor $actor): array

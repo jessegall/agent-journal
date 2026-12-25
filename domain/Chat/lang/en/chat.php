@@ -405,7 +405,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Conversations with agents',
+    'empty_notice.text' => 'Chats with agents',
     'empty_notice.title' => 'No chats yet',
 
     // ----------[ File Actions ]----------

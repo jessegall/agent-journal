@@ -51,7 +51,7 @@ class SendProjectTransfer extends CopyFilesIntoVolume
     ): StorageStepResultData {
         $listed = self::listedCopyOf($project, $operation, $lister);
 
-        self::transferOf($project, $operation)->assertPreviewedAs($listed);
+        self::transferOf($operation)->assertPreviewedAs($listed);
 
         return StorageStepResultData::nothing();
     }
@@ -65,7 +65,7 @@ class SendProjectTransfer extends CopyFilesIntoVolume
         TransferApplier $applier,
         InstallationId $installationId,
     ): StorageStepResultData {
-        $transfer = self::transferOf($project, $operation);
+        $transfer = self::transferOf($operation);
 
         if (! $transfer->includes_history) {
             return StorageStepResultData::nothing();
@@ -87,7 +87,7 @@ class SendProjectTransfer extends CopyFilesIntoVolume
         TransferApplier $applier,
         InstallationId $installationId,
     ): StorageStepResultData {
-        $transfer = self::transferOf($project, $operation);
+        $transfer = self::transferOf($operation);
         $volume = self::volumeOf($project, $operation, $installationId);
 
         if (! $applier->apply($transfer->id, $volume)) {
@@ -109,7 +109,7 @@ class SendProjectTransfer extends CopyFilesIntoVolume
     ): StorageStepResultData {
         $listed = self::listedCopyOf($project, $operation, $lister);
 
-        self::transferOf($project, $operation)->assertArrivedIn($listed);
+        self::transferOf($operation)->assertArrivedIn($listed);
 
         return self::inspectionOf(self::volumeOf($project, $operation, $installationId), $docker);
     }
@@ -130,7 +130,7 @@ class SendProjectTransfer extends CopyFilesIntoVolume
     /**
      * The transfer the operation sends.
      */
-    protected static function transferOf(Project $project, StorageOperation $operation): ProjectTransfer
+    protected static function transferOf(StorageOperation $operation): ProjectTransfer
     {
         return $operation->allTransfers()->firstOrFail();
     }

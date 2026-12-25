@@ -1,0 +1,10 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tags\Http\Requests;
+
+use Illuminate\Container\Attributes\Scoped;
+
+#[Scoped]
+final class TagShowRequest extends TagRequest {}

@@ -302,6 +302,7 @@ function resolve(): void {
 
     resolved.value = talk;
     form.post(talk.start.resolveHref, {
+        async: true,
         preserveState: true,
         preserveScroll: true,
         onError: () => (resolved.value = null),
@@ -314,6 +315,7 @@ function undo(): void {
     if (!reopenHref || form.processing) return;
 
     form.post(reopenHref, {
+        async: true,
         preserveState: true,
         preserveScroll: true,
         onSuccess: () => (resolved.value = null),

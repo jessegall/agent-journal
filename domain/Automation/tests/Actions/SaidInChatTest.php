@@ -5,13 +5,11 @@ declare(strict_types=1);
 namespace Domain\Automation\Tests\Actions;
 
 use App\Engine\Actors\JournalActor;
-use App\Engine\Bus\CauseReader;
 use App\Engine\Bus\Data\ChainData;
 use App\Engine\Bus\LeftMessageSender;
 use App\Engine\Options\None;
 use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Jobs\StartSaidAutomations;
-use Domain\Automation\Listeners\ShowAutomationRun;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Tests\Support\AutomatesChats;
 use Domain\Chat\Models\ChatMark;
@@ -33,13 +31,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
-use PHPUnit\Framework\Attributes\CoversClass;
 use RuntimeException;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[CoversClass(CauseReader::class)]
-#[CoversClass(ShowAutomationRun::class)]
-#[CoversClass(MessageCreatedSource::class)]
+#[Tests(MessageCreatedSource::class)]
 final class SaidInChatTest extends EngineTestCase
 {
     use AutomatesChats;

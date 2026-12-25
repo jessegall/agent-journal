@@ -35,7 +35,7 @@ final readonly class TerminalUpdateOffer
         private Settings $settings,
         private TerminalBundle $bundle,
         private TerminalUpdateLog $terminals,
-        private RestartCodes $codes,
+        private RestartCodeStore $codes,
         private IdleAgentReader $idleAgents,
     ) {}
 

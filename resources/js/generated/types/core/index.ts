@@ -871,6 +871,7 @@ readonly pill: ReaderPillData | null,
 export type EditorDetailType = 'heading' | 'fact' | 'text' | 'choice' | 'switch' | 'pill';
 export type EditorPageLayout = {
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -1537,6 +1538,7 @@ readonly isListHidden: boolean,
 export type ListFilterGroupData = {
 readonly title: string,
 readonly choices: PageLinkData[],
+readonly searchHint?: string,
 };
 export type ListFiltersData = {
 readonly listHref: string,
@@ -2450,6 +2452,9 @@ readonly textComponent: PageComponentData,
 readonly listComponent: PageComponentData,
 readonly actionKey: string,
 };
+export type ReaderTitleExtensionData = {
+readonly component: PageComponentData,
+};
 export type ReadingArticleData = {
 readonly title: string,
 readonly blocks: ReadingBlockData[],
@@ -2569,6 +2574,7 @@ readonly driverImage: DriverImageData | null,
 };
 export type RecordEditorPageLayout = {
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -2614,6 +2620,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
+readonly titleExtensions?: ReaderTitleExtensionData[],
 };
 export type RecordReceiversData = {
 readonly title: string,

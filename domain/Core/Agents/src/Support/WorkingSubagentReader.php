@@ -25,12 +25,12 @@ final readonly class WorkingSubagentReader
     /**
      * Those at work, the oldest first.
      *
-     * @param  Agent  $parent
+     * @param  string  $parentId
      * @return Collection<int, Agent>
      */
-    public function atWorkFor(Agent $parent): Collection
+    public function atWorkFor(string $parentId): Collection
     {
-        $children = self::childrenOf($parent);
+        $children = self::childrenOf($parentId);
         $busyActorIds = $this->openWork->actorIdsWithOpenWork($children->clone()->textsOf('actor_id'));
         $atWorkIds = array_keys($this->progress->atWorkAmong($children));
 
@@ -43,13 +43,13 @@ final readonly class WorkingSubagentReader
     /**
      * Those that wrote lately and are not among the ones at work, the oldest first.
      *
-     * @param  Agent  $parent
+     * @param  string  $parentId
      * @param  Collection<int, Agent>  $atWork
      * @return Collection<int, Agent>
      */
-    public function recentlyDoneFor(Agent $parent, Collection $atWork): Collection
+    public function recentlyDoneFor(string $parentId, Collection $atWork): Collection
     {
-        return self::childrenOf($parent)
+        return self::childrenOf($parentId)
             ->wroteSince(CarbonImmutable::now()->subDays(self::RECENT_DAYS))
             ->whereKeyNot($atWork->modelKeys())
             ->oldest('id')
@@ -59,11 +59,11 @@ final readonly class WorkingSubagentReader
     /**
      * The subagents the agent gave work itself that still stand in the lists.
      *
-     * @param  Agent  $parent
+     * @param  string  $parentId
      * @return ModelQuery<Agent>
      */
-    private static function childrenOf(Agent $parent): ModelQuery
+    private static function childrenOf(string $parentId): ModelQuery
     {
-        return Agent::query()->startedBy($parent)->withWork()->undismissed();
+        return Agent::query()->startedBy($parentId)->withWork()->undismissed();
     }
 }

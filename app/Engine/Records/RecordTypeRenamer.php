@@ -19,7 +19,7 @@ final readonly class RecordTypeRenamer
      *
      * @var list<string>
      */
-    private const array TEXTS = ['character varying', 'text', 'json', 'jsonb'];
+    private const array TEXTS = ['varchar', 'text', 'json', 'jsonb'];
 
     public function __construct(private Connection $connection) {}
 
@@ -48,16 +48,15 @@ final readonly class RecordTypeRenamer
      */
     private function textColumns(): Collection
     {
-        return $this->connection->table('information_schema.columns as columns')
-            ->join('information_schema.tables as tables', static fn ($join) => $join
-                ->on('tables.table_name', 'columns.table_name')
-                ->on('tables.table_schema', 'columns.table_schema'))
-            ->whereRaw('columns.table_schema = current_schema()')
-            ->where('tables.table_type', 'BASE TABLE')
-            ->where('columns.is_generated', 'NEVER')
-            ->whereIn('columns.data_type', self::TEXTS)
-            ->orderBy('columns.table_name')
-            ->get(['columns.table_name', 'columns.column_name', 'columns.data_type']);
+        $views = $this->connection->table('information_schema.views')->select('table_name');
+
+        return $this->connection->table('information_schema.columns')
+            ->whereRaw('table_schema = current_schema()')
+            ->where('is_generated', 'NEVER')
+            ->whereIn('udt_name', self::TEXTS)
+            ->whereNotIn('table_name', $views)
+            ->orderBy('table_name')
+            ->get(['table_name', 'column_name', 'udt_name']);
     }
 
     /**
@@ -71,7 +70,7 @@ final readonly class RecordTypeRenamer
         $pattern = "\\m{$from}:([0-9a-z]{26})\\M";
 
         $this->connection->update(
-            "update {$table} set {$name} = regexp_replace({$name}::text, ?, ?, 'g')::{$column->data_type}"
+            "update {$table} set {$name} = regexp_replace({$name}::text, ?, ?, 'g')::{$column->udt_name}"
                 ." where {$name}::text ~ ?",
             [$pattern, "{$to}:\\1", $pattern],
         );

@@ -39,7 +39,7 @@ final readonly class AgentContainer
     public static function actorIdsOf(array $folders): array
     {
         $names = array_map(basename(...), $folders);
-        $shared = array_filter($names, static fn (string $name): bool => str_starts_with($name, self::SHARED_FOLDER_PREFIX));
+        $shared = array_filter($names, str_starts_with(?, self::SHARED_FOLDER_PREFIX));
 
         return array_values(array_map(self::actorIdIn(...), $shared));
     }

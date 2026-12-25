@@ -47,7 +47,7 @@ final readonly class ChatIntegrationsResolver implements PageResolver
     #[Override]
     public function resolve(): ChatIntegrationsData
     {
-        $chatId = $this->request->record()->id;
+        $chatId = $this->request->recordId();
         $owner = $this->inboxes->findOrFailById($chatId)->ownerActorId;
         $isOwner = $owner->select($this->current->actor()->actorId())->isDefined();
 

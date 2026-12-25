@@ -7,7 +7,7 @@ namespace Domain\Plugins\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
-use Domain\Plugins\Commands\UpdateProjectPluginAccess\UpdateProjectPluginAccessCommand;
+use Domain\Plugins\Commands\ChangeProjectPluginAccess\ChangeProjectPluginAccessCommand;
 use Domain\Plugins\Http\Support\PluginSwitches;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -51,7 +51,7 @@ final class ProjectPluginAccessFormData extends JournalData
             'accessHref' => Option::when(
                 $choice->exists,
                 static fn (): string => ReaderActionAddress::of(
-                    UpdateProjectPluginAccessCommand::class,
+                    ChangeProjectPluginAccessCommand::class,
                     $choice->plugin_id,
                     [
                         'projectPlugin' => $choice->id,

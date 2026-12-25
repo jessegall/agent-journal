@@ -29,12 +29,12 @@ final class AgentAssignmentResource extends JournalResource implements AgentAssi
      * @param  string  $childActorId
      * @param  string  $inboxId
      * @param  string  $messageId
+     * @param  Option<string>  $receivedMessageId
      * @param  string  $subject
      * @param  string  $requestDigest
      * @param  string  $inputDigest
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
-     * @param  Option<string>  $receivedMessageId
      * @param  Option<int>  $receivedMessageNumber
      * @param  Option<int>  $receivedMessageVersion
      * @param  Option<string>  $provider
@@ -52,12 +52,12 @@ final class AgentAssignmentResource extends JournalResource implements AgentAssi
         public readonly string $childActorId,
         public readonly string $inboxId,
         public readonly string $messageId,
+        public readonly Option $receivedMessageId,
         public readonly string $subject,
         public readonly string $requestDigest,
         public readonly string $inputDigest,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
-        public readonly Option $receivedMessageId,
         public readonly Option $receivedMessageNumber,
         public readonly Option $receivedMessageVersion,
         public readonly Option $provider,

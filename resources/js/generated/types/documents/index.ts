@@ -1,4 +1,4 @@
-import { RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PanelListData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, EditorTextData, ChildScreenTabData, TextWordsOfferData, EditorDetailData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
+import { RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PanelListData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, EditorTextData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, EditorDetailData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
 import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatStopData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { CommentPanelData } from '../comments';
 export type ChatDocumentPage = {
@@ -100,6 +100,7 @@ readonly toLine: number,
 export type DocumentCommentsPage = {
 comments: CommentPanelData,
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -111,6 +112,7 @@ hasTopBar: boolean,
 export type DocumentDetailsPage = {
 details: EditorDetailData[],
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -121,6 +123,7 @@ hasTopBar: boolean,
 };
 export type DocumentEditorPageLayout = {
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -132,6 +135,7 @@ hasTopBar: boolean,
 export type DocumentHistoryPage = {
 versions: unknown | unknown[],
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -183,6 +187,7 @@ readonly sharedWith: string | null,
 };
 export type DocumentPanelPageLayout = {
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -220,6 +225,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
+readonly titleExtensions?: ReaderTitleExtensionData[],
 };
 export type DocumentReadingData = {
 readonly document: number,
@@ -256,6 +262,7 @@ readonly savedAt: string,
 export type DocumentRevisionPage = {
 text: EditorTextData,
 versions: unknown | unknown[],
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -278,6 +285,7 @@ readonly root: DocumentResource | null,
 export type DocumentScope = 'abstract' | 'chapters' | 'chapter' | 'lines' | 'whole' | 'revisions';
 export type DocumentShowPage = {
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,

@@ -1,5 +1,5 @@
 import { CommentPanelData } from '../comments';
-import { EditorTextData, ChildScreenTabData, TextWordsOfferData, PagePanelData, BreadcrumbData, EditorDetailData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
+import { EditorTextData, ReaderTitleExtensionData, ChildScreenTabData, TextWordsOfferData, PagePanelData, BreadcrumbData, EditorDetailData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
 export type CreateUserInstructionData = {
 readonly body: string,
 readonly name: string,
@@ -8,6 +8,7 @@ readonly isEnabled: boolean,
 export type InstructionCommentsPage = {
 comments: CommentPanelData,
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -19,6 +20,7 @@ hasTopBar: boolean,
 export type InstructionDetailsPage = {
 details: EditorDetailData[],
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -29,6 +31,7 @@ hasTopBar: boolean,
 };
 export type InstructionEditorPageLayout = {
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -40,6 +43,7 @@ hasTopBar: boolean,
 export type InstructionHistoryPage = {
 versions: unknown | unknown[],
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -51,6 +55,7 @@ hasTopBar: boolean,
 export type InstructionListFilter = 'all' | 'active' | 'proposed';
 export type InstructionPanelPageLayout = {
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -62,6 +67,7 @@ hasTopBar: boolean,
 export type InstructionRevisionPage = {
 text: EditorTextData,
 versions: unknown | unknown[],
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -72,6 +78,7 @@ hasTopBar: boolean,
 };
 export type InstructionShowPage = {
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -108,6 +115,7 @@ hasTopBar: boolean,
 export type ShippedInstructionDetailsPage = {
 details: EditorDetailData[],
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -118,6 +126,7 @@ hasTopBar: boolean,
 };
 export type ShippedInstructionPageLayout = {
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -128,6 +137,7 @@ hasTopBar: boolean,
 };
 export type ShippedInstructionPanelPageLayout = {
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -138,6 +148,7 @@ hasTopBar: boolean,
 };
 export type ShippedInstructionShowPage = {
 text: EditorTextData,
+titleExtensions: ReaderTitleExtensionData[],
 title: string,
 panels: ChildScreenTabData[],
 quotePanel: ChildScreenTabData | null,
@@ -203,6 +214,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
+readonly titleExtensions?: ReaderTitleExtensionData[],
 };
 export type UserInstructionResource = {
 readonly id: string,
@@ -220,6 +232,7 @@ readonly updatedAt: string,
 readonly textVersion: number,
 readonly position: number,
 readonly revisions: UserInstructionRevisionResource[],
+readonly changedInstruction: UserInstructionResource | null,
 };
 export type UserInstructionRevisionResource = {
 readonly id: string,

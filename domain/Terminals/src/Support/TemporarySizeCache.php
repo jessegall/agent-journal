@@ -29,7 +29,12 @@ final readonly class TemporarySizeCache
      */
     public function record(string $userActorId, int $bytes): void
     {
-        $this->cache->put(self::KEY, [...$this->all(), $userActorId => $bytes], self::KEPT_SECONDS);
+        $sizes = [
+            ...$this->all(),
+            $userActorId => $bytes,
+        ];
+
+        $this->cache->put(self::KEY, $sizes, self::KEPT_SECONDS);
     }
 
     /**

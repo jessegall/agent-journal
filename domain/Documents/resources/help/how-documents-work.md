@@ -5,9 +5,9 @@ position: 400
 
 Keep designs and reports that you and your agents write and come back to.
 
-## Revisions
+## Versions
 
-Each change is kept. You can read an earlier revision, and see what changed since.
+Each change is kept. You can read an earlier version under History, and see what changed since.
 
 ## Comments
 

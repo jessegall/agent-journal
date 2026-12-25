@@ -37,6 +37,13 @@ interface ListSource
     public function count(callable $filter): Option;
 
     /**
+     * The query of the records, to work something else out about them; none where the source reads no query.
+     *
+     * @return Option<Builder<covariant Model>>
+     */
+    public function records(): Option;
+
+    /**
      * The column with the actor each record belongs to; none for records that belong to nobody in particular.
      *
      * @return Option<literal-string>

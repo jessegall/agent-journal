@@ -176,6 +176,13 @@ final class Profile extends RootModel implements
     ];
 
     /**
+     * The key of a profile the journal comes with is internal to the domain.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['shipped_key'];
+
+    /**
      * @column access ProfileAccessData
      * @column excluded_instructions list<string>
      *
