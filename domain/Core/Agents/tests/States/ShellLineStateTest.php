@@ -112,6 +112,19 @@ final class ShellLineStateTest extends EngineTestCase
         $this->assertStringContainsString('processes_stop', $reply->reason->get());
     }
 
+    #[TestWith(['while true; do echo %s; sleep 5; done', 'processes_start'])]
+    #[TestWith(['while true; do echo %s; pkill node; done', 'processes_stop'])]
+    #[TestWith(['for id in $(pgrep node); do echo %s; kill $id; done', 'processes_stop'])]
+    public function test_a_loop_too_long_to_search_is_refused_too(string $command, string $tool): void
+    {
+        $long = sprintf($command, str_repeat('word ', 60_000));
+
+        $reply = $this->shellRequestOf($this->claudeAgentId(TerminalDriver::class), 'toolu_1', $long);
+
+        $this->assertSame(HookDecision::Deny, $reply->decision);
+        $this->assertStringContainsString($tool, $reply->reason->get());
+    }
+
     #[TestWith(['kill 1234'])]
     #[TestWith(['kill -9 1234 1235'])]
     #[TestWith(['kill -l'])]
