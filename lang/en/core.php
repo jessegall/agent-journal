@@ -1232,6 +1232,8 @@ return [
     'terminal_texts.update.busy' => 'Another update is running (process :process): wait for it, then run this again.',
     'terminal_texts.update.clearing_space' => 'The disk is nearly full, so what earlier versions left is cleared first',
     'terminal_texts.update.compose_rejected' => 'Compose does not accept the new release\'s compose.yaml.',
+    'terminal_texts.update.database_back' => 'The database is as it was before the update again.',
+    'terminal_texts.update.database_not_back' => 'The database could not be put back. Its backup is :file.',
     'terminal_texts.update.docker_needed' => 'Docker is needed: install Docker Desktop or Docker Engine first.',
     'terminal_texts.update.docker_silent' => 'Docker does not answer: start Docker, then run this again.',
     'terminal_texts.update.download_empty' => 'The download holds no commit, so nothing changed.',
