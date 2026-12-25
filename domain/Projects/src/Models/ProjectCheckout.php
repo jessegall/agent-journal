@@ -54,6 +54,7 @@ use Override;
  * @property string $generation
  * @property ClearableOption<string> $start_commit
  * @property ClearableOption<string> $branch
+ * @property bool $is_remote_unread
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property CheckoutRole $role
@@ -107,6 +108,7 @@ final class ProjectCheckout extends RootModel
     protected $attributes = [
         'start_commit' => Option::NONE,
         'branch' => Option::NONE,
+        'is_remote_unread' => false,
         'status' => ProjectCheckoutStatus::Preparing,
         'role' => CheckoutRole::Ordinary,
     ];
@@ -126,6 +128,7 @@ final class ProjectCheckout extends RootModel
             'assignment_inbox_id' => ClearableOption::class,
             'start_commit' => ClearableOption::class,
             'branch' => ClearableOption::class,
+            'is_remote_unread' => 'boolean',
             'chosen_at' => 'immutable_datetime',
         ];
     }
@@ -203,6 +206,8 @@ final class ProjectCheckout extends RootModel
         $this->start_commit = $data->commit;
 
         $this->branch = $data->branch;
+
+        $this->is_remote_unread = $data->isRemoteUnread;
 
         $this->status = ProjectCheckoutStatus::Ready;
 

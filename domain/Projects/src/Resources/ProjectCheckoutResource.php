@@ -39,6 +39,7 @@ final class ProjectCheckoutResource extends JournalResource implements ProjectCh
      * @param  string  $generation
      * @param  Option<string>  $startCommit
      * @param  Option<string>  $branch
+     * @param  bool  $isRemoteUnread
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  CheckoutRole  $role
@@ -65,6 +66,7 @@ final class ProjectCheckoutResource extends JournalResource implements ProjectCh
         public readonly string $generation,
         public readonly Option $startCommit,
         public readonly Option $branch,
+        public readonly bool $isRemoteUnread,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly CheckoutRole $role,

@@ -41,7 +41,7 @@ final readonly class RelayGithubApiController
      */
     public function __invoke(RelayGithubApiRequest $request): Response
     {
-        foreach ($this->slots->slotFor($request->caller()->actorId) as $slot) {
+        foreach ($this->slots->slotFor($request->caller()) as $slot) {
             return $slot->during(fn (): Response => $this->responseTo($request));
         }
 

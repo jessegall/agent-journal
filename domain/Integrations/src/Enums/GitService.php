@@ -23,4 +23,12 @@ enum GitService: string
     {
         return "application/x-{$this->value}-advertisement";
     }
+
+    /**
+     * How Git names what it sends for a fetch or a push.
+     */
+    public function requestType(): string
+    {
+        return "application/x-{$this->value}-request";
+    }
 }

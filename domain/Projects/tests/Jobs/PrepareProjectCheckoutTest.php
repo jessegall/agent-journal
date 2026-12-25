@@ -21,6 +21,7 @@ use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\StorageOperation;
+use Domain\Projects\Support\ProjectLineReader;
 use Domain\Projects\Support\WorktreeLayout;
 use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
@@ -28,6 +29,7 @@ use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\Attributes\WritesRecords;
@@ -150,6 +152,30 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->assertSame(['forward', 'read'], self::modesOf($started));
         $this->assertFalse($started[0]->mounts[0]->isReadOnly);
         $this->assertSame(self::COMMIT, $checkout->fresh()->start_commit->get());
+    }
+
+    #[TestWith([FolderMode::Worktree])]
+    #[TestWith([FolderMode::ProjectFolder])]
+    public function test_an_agent_reads_that_newer_commits_may_be_missing_when_the_remote_was_not_read(
+        FolderMode $mode,
+    ): void {
+        $docker = $this->agentsDocker();
+        $project = $this->clonedProject();
+
+        Bus::fake([PrepareProjectCheckout::class]);
+
+        $checkout = $this->createCheckoutFor($project, $mode);
+        $lines = $this->app->make(ProjectLineReader::class);
+        $expected = __('projects.prompts.remote_unread', ['name' => $project->name]);
+
+        $this->assertNotContains($expected, $lines->linesFor($checkout->actor_id));
+
+        $docker->output = "unread-remote\ncommit ".self::COMMIT."\nbranch version-6\n";
+
+        $this->runJob($project, $checkout);
+
+        $this->assertTrue($checkout->fresh()->is_remote_unread);
+        $this->assertContains($expected, $lines->linesFor($checkout->actor_id));
     }
 
     public function test_a_worktree_that_is_not_the_one_asked_for_fails_closed(): void

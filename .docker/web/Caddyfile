@@ -8,6 +8,17 @@
 	servers {
 		trusted_proxies static private_ranges
 	}
+
+	# Where agents call the journal, a request takes a quarter of an hour at most to send, and half an hour until its
+	# answer is read whole. A transfer of Git holds a request of the app, so nobody holds one for longer by sending or
+	# reading nothing; its slot in domain/Integrations (TransferSlot) lasts longer than this.
+	servers :54701 {
+		trusted_proxies static private_ranges
+		timeouts {
+			read_body 15m
+			write 30m
+		}
+	}
 }
 
 # Passes a request to whichever app container runs.
@@ -54,10 +65,6 @@
 	request_body @files {
 		max_size 220MiB
 	}
-	@git path /git/github/* /git/server/*
-	request_body @git {
-		max_size 1GiB
-	}
 
 	@websocket path /app/* /apps/*
 	reverse_proxy @websocket reverb:54705
@@ -75,8 +82,10 @@
 	}
 }
 
-# The journal's own port, plain HTTP, which the installer publishes.
+# The journal's own port, plain HTTP, which the installer publishes. A tunnel of the owner leads here too, so it has the
+# pages and nothing of what only agents call for Git: the app would read all somebody sends before it refuses that.
 :54700 {
+	respond /git/* 404
 	import journal
 }
 
@@ -85,6 +94,10 @@
 :54701 {
 	@other not path /hooks/* /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /git/server/* /terminal/sessions/sign /terminal/menus/v1/settings /up
 	respond @other 404
+	@git path /git/github/* /git/server/*
+	request_body @git {
+		max_size 1GiB
+	}
 	import journal
 }
 
@@ -115,5 +128,6 @@ http://api.github.com:54701, http://uploads.github.com:54701 {
 # The domain the journal serves itself when its owner chose so: Caddy answers on ports 80 and 443 and fetches and renews
 # the domain's certificate. Without a domain, compose gives an unused port inside the container (JOURNAL_SITE).
 {$JOURNAL_SITE} {
+	respond /git/* 404
 	import journal
 }

@@ -14,8 +14,8 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Override;
 
 /**
- * The Git servers an agent may know of beside GitHub: those of the users in the chats its turn is for, and of the
- * accounts somebody lent to one of those chats.
+ * The Git servers an agent may know of beside GitHub: those of the accounts that are on in the chats its turn is for, or
+ * that somebody lent to one of those chats.
  */
 final readonly class ConnectedServerSource implements GitServerSource
 {
@@ -42,43 +42,46 @@ final readonly class ConnectedServerSource implements GitServerSource
      */
     public function serversIn(TurnChats $chats): array
     {
-        $chatIds = $chats->offeringIds;
-        $lent = array_map($this->lentIn(...), $chatIds);
+        $accounts = array_merge(...array_map($this->accountsIn(...), $chats->offeringIds));
+        $servers = array_map(static fn (IntegrationAccount $found): string => $found->repositoryHost(), $accounts);
+
+        sort($servers);
+
+        return array_values(array_unique($servers));
+    }
+
+    /**
+     * The accounts at Git servers that are on in the chat, and those somebody lent to it.
+     *
+     * @param  string  $chatId
+     * @return list<IntegrationAccount>
+     */
+    private function accountsIn(string $chatId): array
+    {
+        $lentIds = array_column($this->chatAccounts->lentIn([$chatId]), 'id');
 
         return IntegrationAccount::query()
             ->onGitServers()
-            ->forOwnersOrIds($this->memberIdsOf($chatIds), array_merge(...$lent))
+            ->forOwnersOrIds($this->memberIdsOf($chatId), $lentIds)
             ->get()
-            ->map(static fn (IntegrationAccount $account): string => $account->repositoryHost())
-            ->unique()
-            ->sort()
+            ->filter(fn (IntegrationAccount $found): bool => in_array($found->id, $lentIds, true)
+                || $this->chatAccounts->isOnIn([$chatId], $found))
             ->values()
             ->all();
     }
 
     /**
-     * Who takes part in the chats.
-     *
-     * @param  list<string>  $chatIds
-     * @return list<string>
-     */
-    private function memberIdsOf(array $chatIds): array
-    {
-        return $this->inboxes->findMany(InboxFilters::all()->withMembers()->only($chatIds))
-            ->flatMap(static fn (InboxContract $chat): array => $chat->memberActorIds())
-            ->unique()
-            ->values()
-            ->all();
-    }
-
-    /**
-     * The accounts whose users gave them for something on the list of the chat.
+     * Who takes part in the chat.
      *
      * @param  string  $chatId
      * @return list<string>
      */
-    private function lentIn(string $chatId): array
+    private function memberIdsOf(string $chatId): array
     {
-        return array_column($this->chatAccounts->lentIn([$chatId]), 'id');
+        return $this->inboxes->findMany(InboxFilters::all()->withMembers()->only($chatId))
+            ->flatMap(static fn (InboxContract $chat): array => $chat->memberActorIds())
+            ->unique()
+            ->values()
+            ->all();
     }
 }

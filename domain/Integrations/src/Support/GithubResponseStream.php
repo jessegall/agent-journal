@@ -8,11 +8,7 @@ use App\Engine\Http\BoundedStream;
 use App\Engine\Http\Exceptions\StreamLimitExceeded;
 use App\Engine\Http\ExecutionLimit;
 use App\Engine\Http\PausedTransfer;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Closure;
-use Domain\Integrations\Dto\TransferSlot;
 use Generator;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
@@ -44,27 +40,26 @@ final readonly class GithubResponseStream
      *
      * @param  Response  $response
      * @param  array<string, string>  $headers
-     * @param  Option<TransferSlot>  $slot  the slot it keeps while it goes on
      * @return StreamedResponse
      */
-    public function passOn(Response $response, array $headers = [], Option $slot = new None()): StreamedResponse
+    public function passOn(Response $response, array $headers = []): StreamedResponse
     {
         $body = new BoundedStream($response->toPsrResponse()->getBody(), self::RESPONSE_LIMIT);
 
         return $this->responseOf(self::piecesOf($body), $response->status(), [
             ...$headers,
             'Content-Type' => $response->header('Content-Type'),
-        ], $slot);
+        ]);
     }
 
     /**
      * The response of a server whose transfer waits at its headers, passed on as it comes, with its type alone.
      */
-    public function passOnTransfer(PausedTransfer $transfer, TransferSlot $slot): StreamedResponse
+    public function passOnTransfer(PausedTransfer $transfer): StreamedResponse
     {
         $headers = ['Content-Type' => $transfer->contentType()];
 
-        return $this->responseOf($transfer->pieces(), $transfer->status(), $headers, new Some($slot));
+        return $this->responseOf($transfer->pieces(), $transfer->status(), $headers);
     }
 
     /**
@@ -73,16 +68,11 @@ final readonly class GithubResponseStream
      * @param  Generator<int, string>  $pieces
      * @param  int  $status
      * @param  array<string, string>  $headers
-     * @param  Option<TransferSlot>  $slot
      * @return StreamedResponse
      */
-    private function responseOf(
-        Generator $pieces,
-        int $status,
-        array $headers,
-        Option $slot = new None(),
-    ): StreamedResponse {
-        return new StreamedResponse(fn () => $this->sendWithinLimit($pieces, $slot), $status, [
+    private function responseOf(Generator $pieces, int $status, array $headers): StreamedResponse
+    {
+        return new StreamedResponse(fn () => $this->sendWithinLimit($pieces), $status, [
             ...$headers,
             'Cache-Control' => 'no-store',
             'X-Accel-Buffering' => 'no',
@@ -93,11 +83,10 @@ final readonly class GithubResponseStream
      * Sends the pieces on in the time one transfer may take.
      *
      * @param  Generator<int, string>  $pieces
-     * @param  Option<TransferSlot>  $slot
      */
-    private function sendWithinLimit(Generator $pieces, Option $slot = new None()): void
+    private function sendWithinLimit(Generator $pieces): void
     {
-        $this->withinLimit(static fn () => self::send($pieces, $slot));
+        $this->withinLimit(static fn () => self::send($pieces));
     }
 
     /**
@@ -135,9 +124,8 @@ final readonly class GithubResponseStream
      * there, which the caller takes for a broken one.
      *
      * @param  Generator<int, string>  $pieces
-     * @param  Option<TransferSlot>  $slot
      */
-    private static function send(Generator $pieces, Option $slot = new None()): void
+    private static function send(Generator $pieces): void
     {
         $stops = ignore_user_abort(true);
 
@@ -149,10 +137,6 @@ final readonly class GithubResponseStream
 
                 if (connection_aborted() === 1) {
                     return;
-                }
-
-                foreach ($slot as $held) {
-                    $held->keep();
                 }
             }
         } catch (StreamLimitExceeded|ConnectionException $broken) {

@@ -8,6 +8,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\TransferSlot;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Cache\Lock;
@@ -18,11 +22,11 @@ use Illuminate\Cache\Lock;
 final readonly class TransferSlotKeeper
 {
     /**
-     * The key of the setting with how many transfers one agent has at once.
+     * The key of the setting with how many transfers a main agent and its subagents have at once.
      */
     public const string PER_AGENT = 'integrations.transfers_per_agent';
 
-    public const int PER_AGENT_DEFAULT = 4;
+    public const int PER_AGENT_DEFAULT = 12;
 
     /**
      * The key of the setting with how many transfers all agents have at once together.
@@ -34,17 +38,34 @@ final readonly class TransferSlotKeeper
      */
     public const int TOGETHER_DEFAULT = 16;
 
-    public function __construct(private CacheManager $cache, private Settings $settings) {}
+    /**
+     * What counts how often every slot was cleared; the slots from before are held by nobody any more.
+     */
+    private const string ROUND = 'integrations.git.slot-round';
+
+    public function __construct(
+        private CacheManager $cache,
+        private Settings $settings,
+        private AgentsApi $agents,
+    ) {}
 
     /**
-     * A slot for a transfer of the agent; none while the agent, or all of them together, have as many as they may.
+     * A slot for a transfer of the caller; none while its agent with the other agents of the same main agent, or all
+     * agents together, have as many as they may. The journal's own read always gets one, as an agent would start from old
+     * code without it.
      *
-     * @param  string  $agentId
+     * @param  ContainerCaller  $caller
      * @return Option<TransferSlot>
      */
-    public function slotFor(string $agentId): Option
+    public function slotFor(ContainerCaller $caller): Option
     {
-        foreach ($this->freeAmong("agent.{$agentId}", $this->settings->numberOf(self::PER_AGENT)) as $ofAgent) {
+        if ($caller->isJournal) {
+            return new Some(new TransferSlot([]));
+        }
+
+        $mainId = $this->mainActorIdOf($caller->actorId);
+
+        foreach ($this->freeAmong("agent.{$mainId}", $this->settings->numberOf(self::PER_AGENT)) as $ofAgent) {
             foreach ($this->freeAmong('together', $this->settings->numberOf(self::TOGETHER)) as $ofAll) {
                 return new Some(new TransferSlot([$ofAgent, $ofAll]));
             }
@@ -56,6 +77,24 @@ final readonly class TransferSlotKeeper
     }
 
     /**
+     * Frees every slot, as the transfers that held them ended with the web server.
+     */
+    public function clear(): void
+    {
+        $this->cache->increment(self::ROUND);
+    }
+
+    /**
+     * The main agent above the agent, or the agent itself when no other started it.
+     */
+    private function mainActorIdOf(string $actorId): string
+    {
+        return $this->agents->findFirst(AgentFilters::above($actorId)->withoutSubagents())
+            ->map(static fn (AgentContract $agent): string => $agent->actorId)
+            ->getOrElse($actorId);
+    }
+
+    /**
      * The first of the numbered slots that nobody holds, now held; none when all are.
      *
      * @param  string  $name
@@ -64,8 +103,10 @@ final readonly class TransferSlotKeeper
      */
     private function freeAmong(string $name, int $count): Option
     {
+        $round = (int) $this->cache->get(self::ROUND, 0);
+
         for ($number = 1; $number <= $count; $number++) {
-            $lock = $this->cache->lock("integrations.git.slot.{$name}.{$number}", TransferSlot::SECONDS);
+            $lock = $this->cache->lock("integrations.git.slot.{$round}.{$name}.{$number}", TransferSlot::SECONDS);
 
             if ($lock instanceof Lock && $lock->get() === true) {
                 return new Some($lock);

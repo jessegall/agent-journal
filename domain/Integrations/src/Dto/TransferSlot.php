@@ -6,52 +6,25 @@ namespace Domain\Integrations\Dto;
 
 use Closure;
 use Illuminate\Cache\Lock;
-use Illuminate\Support\Carbon;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 /**
- * The slot of one transfer of Git among those that run at once. It is lost by itself soon after nobody keeps it any
- * more, so a transfer that is cut off never holds it for long.
+ * The slot of one transfer of Git among those that run at once. A read of the journal itself has one that holds nothing.
  */
-final class TransferSlot
+final readonly class TransferSlot
 {
     /**
-     * How long it is held without being kept, in seconds.
+     * How long it is held at most, in seconds: longer than the front door lets a transfer take, so a transfer that still
+     * holds a request of the journal never lost its slot.
      */
-    public const int SECONDS = 120;
-
-    /**
-     * How often it is kept while the transfer goes on, in seconds.
-     */
-    private const int KEPT_EVERY = 20;
-
-    private Carbon $keptAt;
+    public const int SECONDS = 2100;
 
     /**
      * @param  list<Lock>  $locks
      */
-    public function __construct(private readonly array $locks)
-    {
-        $this->keptAt = Carbon::now();
-    }
-
-    /**
-     * Keeps the slot, as the transfer still goes on.
-     */
-    public function keep(): void
-    {
-        if ($this->keptAt->diffInSeconds(Carbon::now()) < self::KEPT_EVERY) {
-            return;
-        }
-
-        $this->keptAt = Carbon::now();
-
-        foreach ($this->locks as $lock) {
-            $lock->refresh(self::SECONDS);
-        }
-    }
+    public function __construct(private array $locks) {}
 
     /**
      * What the transfer gives, which holds the slot until all of it was sent. The slot is given back at once for a

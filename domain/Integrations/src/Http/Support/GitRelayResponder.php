@@ -82,6 +82,8 @@ final readonly class GitRelayResponder
     {
         $service = self::serviceOf($request);
 
+        abort_unless($request->isWrittenByGit(), Response::HTTP_UNSUPPORTED_MEDIA_TYPE);
+
         $this->assertServed($request);
 
         $keptId = $this->cache->get($this->keyOf($request, $service));

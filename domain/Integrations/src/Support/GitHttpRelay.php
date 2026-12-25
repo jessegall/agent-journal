@@ -11,9 +11,7 @@ use App\Engine\Http\PausedTransfer;
 use App\Engine\Http\ResponseSizeLimit;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Domain\Integrations\Dto\GitLogin;
-use Domain\Integrations\Dto\TransferSlot;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Http\Requests\RelayGitRequest;
 use Illuminate\Http\Client\ConnectionException;
@@ -57,24 +55,22 @@ final readonly class GitHttpRelay
             return self::tooLarge();
         }
 
-        foreach ($this->slots->slotFor($request->caller()->actorId) as $slot) {
-            return $slot->during(fn (): HttpFoundation\Response => $this->relayIn($slot, $request, $service, $login));
+        foreach ($this->slots->slotFor($request->caller()) as $slot) {
+            return $slot->during(fn (): HttpFoundation\Response => $this->relayInSlot($request, $service, $login));
         }
 
         return self::busy();
     }
 
     /**
-     * The response while the transfer holds the slot.
+     * The response while the transfer holds its slot.
      *
-     * @param  TransferSlot  $slot
      * @param  RelayGitRequest  $request
      * @param  GitService  $service
      * @param  Option<GitLogin>  $login
      * @return HttpFoundation\Response
      */
-    private function relayIn(
-        TransferSlot $slot,
+    private function relayInSlot(
         RelayGitRequest $request,
         GitService $service,
         #[SensitiveParameter] Option $login = new None(),
@@ -82,12 +78,12 @@ final readonly class GitHttpRelay
         $exchange = new GitExchange($request, $service);
 
         try {
-            $client = $this->clientFor($request, $service, $login)->withOptions(['progress' => $slot->keep(...)]);
+            $client = $this->clientFor($request, $service, $login);
 
             if ($request->address()->isAtGithub()) {
                 $response = $this->stream->withinLimit(fn (): Response => $exchange->send($client));
 
-                return $this->passedOn($response, $slot);
+                return $this->passedOn($response);
             }
 
             $transfer = $this->stream->withinLimit(
@@ -110,7 +106,7 @@ final readonly class GitHttpRelay
         $isRequested = $exchange->fitsType($transfer->contentType());
 
         if ($transfer->status() === HttpFoundation\Response::HTTP_OK && $isRequested) {
-            return $this->stream->passOnTransfer($transfer, $slot);
+            return $this->stream->passOnTransfer($transfer);
         }
 
         return new HttpFoundation\Response(status: self::refusalStatusOf($transfer->status()));
@@ -119,10 +115,10 @@ final readonly class GitHttpRelay
     /**
      * What Git gets back of GitHub: its response, or only the status of its refusal.
      */
-    private function passedOn(Response $response, TransferSlot $slot): HttpFoundation\Response
+    private function passedOn(Response $response): HttpFoundation\Response
     {
         if ($response->successful()) {
-            return $this->stream->passOn($response, slot: new Some($slot));
+            return $this->stream->passOn($response);
         }
 
         return new HttpFoundation\Response(status: self::refusalStatusOf($response->status()));

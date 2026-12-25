@@ -11,7 +11,9 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Dto\TransferSlot;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Http\Controllers\RelayGitServerController;
 use Domain\Integrations\Jobs\RequestRefusedRepository;
@@ -22,7 +24,9 @@ use Domain\Integrations\Support\TransferSlotKeeper;
 use Domain\Integrations\Tests\Support\PlaysGitServer;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
@@ -161,12 +165,12 @@ final class RelayGitServerControllerTest extends EngineTestCase
         Http::assertNothingSent();
     }
 
-    public function test_a_fifth_transfer_of_an_agent_is_sent_back_with_a_line_git_prints(): void
+    public function test_a_transfer_above_the_twelve_of_an_agent_is_sent_back_with_a_line_git_prints(): void
     {
         $keeper = $this->app->make(TransferSlotKeeper::class);
 
-        foreach (range(1, 4) as $number) {
-            $keeper->slotFor($this->agent->actorId());
+        foreach (range(1, 12) as $number) {
+            $keeper->slotFor(new ContainerCaller($this->agent->actorId()));
         }
 
         $busy = $this->git('GET', self::WRITABLE.'.git/'.self::FETCH);
@@ -177,6 +181,40 @@ final class RelayGitServerControllerTest extends EngineTestCase
         $this->assertSame(__('integrations.git_relay.busy')."\n", $busy->getContent());
 
         Http::assertNothingSent();
+    }
+
+    #[TestWith([''])]
+    #[TestWith(['application/x-git-receive-pack-request'])]
+    #[TestWith(['application/x-www-form-urlencoded'])]
+    public function test_a_transfer_that_is_not_named_as_git_names_it_is_never_read(string $type): void
+    {
+        $this->git('GET', self::WRITABLE.'.git/'.self::FETCH)->assertOk();
+        $this->git('POST', self::WRITABLE.'.git/git-upload-pack', type: $type)->assertStatus(415);
+
+        $this->assertCount(1, $this->sentWithKey());
+    }
+
+    #[TestWith(['.docker/web/Caddyfile', ['54700', '{$JOURNAL_SITE}'], '54701'])]
+    #[TestWith(['installer/helm/journal/files/Caddyfile', ['54708'], '54700'])]
+    public function test_git_is_answered_only_where_agents_call_the_journal(
+        string $file,
+        array $publicPorts,
+        string $agentPort,
+    ): void {
+        $settings = File::get(base_path($file));
+
+        foreach ($publicPorts as $port) {
+            $site = Str::match('/^:?'.preg_quote($port, '/').' \{\n(.+?)^\}/ms', $settings);
+
+            $this->assertMatchesRegularExpression('/^\s*respond \/git\/\* 404$/m', $site);
+        }
+
+        $agents = Str::match('/^\tservers :'.$agentPort.' \{\n(.+?)^\t\}/ms', $settings);
+        $longest = (int) Str::match('/^\s*write (\d+)m$/m', $agents) * 60;
+
+        $this->assertMatchesRegularExpression('/^\s*read_body \d+m$/m', $agents);
+        $this->assertGreaterThan(0, $longest);
+        $this->assertGreaterThan($longest, TransferSlot::SECONDS);
     }
 
     public function test_the_service_is_read_from_the_address_alone(): void
@@ -237,10 +275,11 @@ final class RelayGitServerControllerTest extends EngineTestCase
         string $path,
         string $server = self::SERVER,
         string $token = self::TOKEN,
+        string|null $type = null,
     ): TestResponse {
         return $this->call($method, "/git/server/{$server}/{$path}", server: [
             'HTTP_AUTHORIZATION' => 'Basic '.base64_encode("journal:{$token}"),
-            'CONTENT_TYPE' => 'application/x-git-request',
+            'CONTENT_TYPE' => $type ?? 'application/x-'.basename($path).'-request',
         ]);
     }
 

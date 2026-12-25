@@ -10,6 +10,8 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Enums\ChatAccountAccess;
+use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\RepositoryGrant;
 use Domain\Integrations\Support\ConnectedServerSource;
@@ -22,6 +24,8 @@ final class ConnectedServerSourceTest extends EngineTestCase
     use PlaysGitServer;
     use SeedsAccounts;
 
+    private Actor $ada;
+
     private Actor $agent;
 
     protected function setUp(): void
@@ -30,24 +34,29 @@ final class ConnectedServerSourceTest extends EngineTestCase
 
         $this->fakeSecrets();
 
+        $this->ada = $this->actor();
         $this->agent = $this->agentActor();
     }
 
-    public function test_an_agent_learns_of_the_servers_of_the_users_in_its_chat_and_of_no_other(): void
+    public function test_an_agent_learns_of_the_servers_whose_account_is_on_in_its_chat_and_of_no_other(): void
     {
-        $ada = $this->actor();
         $bob = $this->newActor();
+        $account = $this->accountOnServer($this->ada);
+        $sharedId = $this->chatOf($bob, $this->ada);
 
-        $this->accountOnServer($ada);
-
+        $this->assertSame([self::SERVER], $this->serversIn($this->chatOf($this->ada)));
         $this->assertSame([], $this->serversIn($this->chatOf($bob)));
-        $this->assertSame([self::SERVER], $this->serversIn($this->chatOf($bob, $ada)));
+        $this->assertSame([], $this->serversIn($sharedId));
+
+        $this->seedAsCommand(fn () => ChatAccount::create($account, $sharedId, ChatAccountAccess::Chosen));
+
+        $this->assertSame([self::SERVER], $this->serversIn($sharedId));
     }
 
     public function test_an_agent_learns_of_the_server_of_an_account_lent_to_its_chat(): void
     {
         $bob = $this->newActor();
-        $account = $this->accountOnServer($this->actor());
+        $account = $this->accountOnServer($this->ada);
         $address = RepositoryAddress::on(self::SERVER, self::WRITABLE)->get();
         $chatId = $this->chatOf($bob);
 

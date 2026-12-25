@@ -141,6 +141,17 @@ class RelayGitRequest extends GitRequest
     }
 
     /**
+     * Whether what is sent for the fetch or the push is named as Git names it. PHP reads such a request whole before the
+     * journal answers it, and one without a type only while the transfer goes on.
+     */
+    public function isWrittenByGit(): bool
+    {
+        return $this->service()
+            ->filter(fn (GitService $service): bool => $this->header('Content-Type') === $service->requestType())
+            ->isDefined();
+    }
+
+    /**
      * The headers GitHub gets.
      *
      * @return array<string, string>

@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Support;
 
+use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\TransferSlot;
 use Domain\Integrations\Support\TransferSlotKeeper;
+use Illuminate\Support\Facades\Bus;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -15,24 +19,47 @@ use Tests\Support\EngineTestCase;
 #[Tests(TransferSlotKeeper::class)]
 final class TransferSlotKeeperTest extends EngineTestCase
 {
-    public function test_an_agent_has_four_slots_and_another_agent_has_its_own(): void
+    use SeedsAssignments;
+
+    public function test_an_agent_has_twelve_slots_and_another_agent_has_its_own(): void
     {
-        $this->assertCount(4, $this->slotsOf('one', 5));
+        $this->assertCount(12, $this->slotsOf('one', 13));
         $this->assertCount(1, $this->slotsOf('two', 1));
+    }
+
+    public function test_a_main_agent_and_its_subagents_share_their_slots(): void
+    {
+        Bus::fake([ReplyToMessage::class]);
+
+        $this->actor();
+
+        [$main, $child] = $this->assignedFamily();
+
+        $this->assertCount(5, $this->slotsOf($child->actorId, 5));
+        $this->assertCount(7, $this->slotsOf($main->actorId, 8));
+        $this->assertCount(0, $this->slotsOf($child->actorId, 1));
     }
 
     public function test_all_agents_together_leave_half_of_the_requests_of_the_journal_free(): void
     {
-        foreach (['one', 'two', 'three', 'four'] as $agent) {
-            $this->assertCount(4, $this->slotsOf($agent, 4));
-        }
+        $this->assertCount(12, $this->slotsOf('one', 12));
+        $this->assertCount(4, $this->slotsOf('two', 5));
+        $this->assertCount(0, $this->slotsOf('three', 1));
+    }
 
-        $this->assertCount(0, $this->slotsOf('five', 1));
+    public function test_the_journal_itself_reads_also_when_every_slot_is_taken(): void
+    {
+        $this->slotsOf('one', 12);
+        $this->slotsOf('two', 4);
+
+        $keeper = $this->app->make(TransferSlotKeeper::class);
+
+        $this->assertTrue($keeper->slotFor(new ContainerCaller('one', isJournal: true))->isDefined());
     }
 
     public function test_a_slot_is_given_back_when_everything_was_sent_and_when_the_transfer_breaks_off(): void
     {
-        [$slot] = $this->slotsOf('one', 4);
+        [$slot] = $this->slotsOf('one', 12);
 
         $response = $slot->during(static fn (): Response => new StreamedResponse(static function (): void {
             throw new RuntimeException('The server broke it off.');
@@ -54,17 +81,17 @@ final class TransferSlotKeeperTest extends EngineTestCase
         $this->assertCount(1, $this->slotsOf('one', 1));
     }
 
-    public function test_the_slot_of_a_transfer_nobody_keeps_is_free_after_a_while_and_one_that_goes_on_stays(): void
+    public function test_a_transfer_that_reads_nothing_keeps_its_slot_until_the_front_door_ends_it(): void
     {
-        [$kept] = $this->slotsOf('one', 4);
+        $this->slotsOf('one', 12);
 
-        $this->travel(TransferSlot::SECONDS - 10)->seconds();
+        $this->travel(30)->minutes();
 
-        $kept->keep();
+        $this->assertCount(0, $this->slotsOf('one', 1));
 
-        $this->travel(20)->seconds();
+        $this->travel(TransferSlot::SECONDS)->seconds();
 
-        $this->assertCount(3, $this->slotsOf('one', 4));
+        $this->assertCount(1, $this->slotsOf('one', 1));
     }
 
     /**
@@ -78,7 +105,7 @@ final class TransferSlotKeeperTest extends EngineTestCase
         $slots = [];
 
         for ($number = 1; $number <= $count; $number++) {
-            array_push($slots, ...$keeper->slotFor($agentId));
+            array_push($slots, ...$keeper->slotFor(new ContainerCaller($agentId)));
         }
 
         return $slots;

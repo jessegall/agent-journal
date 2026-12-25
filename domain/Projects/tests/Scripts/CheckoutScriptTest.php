@@ -276,6 +276,7 @@ final class CheckoutScriptTest extends EngineTestCase
         $result = $this->newest();
 
         $this->assertStringContainsString("commit {$newest}\nbranch main\n", $result->output());
+        $this->assertStringNotContainsString('unread-remote', $result->output());
         $this->assertSame($this->base, trim($this->git(['rev-parse', 'HEAD'])->output()));
     }
 
@@ -302,6 +303,7 @@ final class CheckoutScriptTest extends EngineTestCase
 
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertStringContainsString("commit {$this->base}\n", $result->output());
+        $this->assertStringContainsString("unread-remote\n", $result->output());
     }
 
     public function test_commits_that_stand_only_here_go_before_those_of_the_remote(): void

@@ -104,6 +104,7 @@ use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
 use Domain\Integrations\Jobs\ResumeCloneWork;
 use Domain\Integrations\JournalLinks\SharedChatWorkSource;
 use Domain\Integrations\Listeners\DeleteAccountsOfDeletedUser;
+use Domain\Integrations\Listeners\FreeSlotsAtStart;
 use Domain\Integrations\Listeners\ListProjectOfChat;
 use Domain\Integrations\Listeners\RemoveChatGithubAccountsOfDeletedUser;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
@@ -137,6 +138,7 @@ use Domain\Notifications\NotificationsDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\Events\ProjectGivenToChat;
 use Domain\Projects\ProjectsDomain;
+use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Container\Container;
 use Override;
 
@@ -303,6 +305,7 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
                 DeleteAccountsOfDeletedUser::class,
             ],
             ProjectGivenToChat::class => [ListProjectOfChat::class],
+            CommandStarting::class => [FreeSlotsAtStart::class],
         ];
     }
 

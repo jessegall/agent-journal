@@ -561,7 +561,7 @@ final class RelayGitControllerTest extends EngineTestCase
     ): TestResponse {
         return $this->call($method, $this->addressOf($operation, $repository), server: [
             'HTTP_AUTHORIZATION' => self::loginOf('journal', $this->tokenOf($agent)),
-            'CONTENT_TYPE' => 'application/x-git-request',
+            'CONTENT_TYPE' => "application/x-{$operation}-request",
             ...$headers,
         ], content: $body);
     }
