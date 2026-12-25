@@ -97,7 +97,7 @@ final class PageSwitchTest extends PageSwitchTestCase
     /**
      * The first words of the addresses a test of their own opens, as they need another state or other records.
      */
-    private const array SEPARATE_ADDRESSES = ['integrations', 'join', 'login', 'plugins', 'setup'];
+    private const array SEPARATE_ADDRESSES = ['integrations', 'join', 'login', 'setup'];
 
     /**
      * How many records were made, so each has a name of its own.
@@ -107,7 +107,8 @@ final class PageSwitchTest extends PageSwitchTestCase
     #[Override]
     protected static function opens(string $address): bool
     {
-        return ! in_array(explode('/', $address)[0], self::SEPARATE_ADDRESSES, true);
+        return ! PluginPageSwitchTest::opens($address)
+            && ! in_array(explode('/', $address)[0], self::SEPARATE_ADDRESSES, true);
     }
 
     #[Override]

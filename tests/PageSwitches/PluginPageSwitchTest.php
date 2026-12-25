@@ -9,7 +9,7 @@ use Override;
 use Tests\Support\Attributes\EveryPageTest;
 
 /**
- * Every page of the plugins, opened from the others.
+ * Every page of the plugins, also of one in a project, opened from the others.
  */
 #[EveryPageTest]
 final class PluginPageSwitchTest extends PageSwitchTestCase
@@ -35,7 +35,7 @@ final class PluginPageSwitchTest extends PageSwitchTestCase
     #[Override]
     protected static function opens(string $address): bool
     {
-        return explode('/', $address)[0] === 'plugins';
+        return explode('/', $address)[0] === 'plugins' || str_contains($address, '{plugin}');
     }
 
     #[Override]
