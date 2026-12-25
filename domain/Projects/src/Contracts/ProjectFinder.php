@@ -15,8 +15,8 @@ use Illuminate\Container\Attributes\Bind;
 interface ProjectFinder
 {
     /**
-     * The id of the project with the name, the number or the id, or of the one that holds its folder; none when there is
-     * no such project.
+     * The id of the project that is named by its id, or of the one that holds its folder; none when there is no such
+     * project.
      *
      * @param  string  $name
      * @return Option<string>

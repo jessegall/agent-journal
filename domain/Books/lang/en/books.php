@@ -43,7 +43,7 @@ return [
     'mcp.tools.books_create.summary.description' => 'What it is about, in one sentence.',
     'mcp.tools.books_create.type.description' => 'What it is for, which gives the chapters when you name none. An empty one starts with one page.',
     'mcp.tools.books_create.chapters.description' => 'The titles of its chapters, in their order.',
-    'mcp.tools.books_create.project.description' => 'The project it is about; the one you work in when left out.',
+    'mcp.tools.books_create.project.description' => 'The id of the project it is about; the one you work in when left out.',
     'mcp.tools.books_read.description' => 'Reads the contents of a book: its chapters and pages with their ids, how far each page is and its first sentence. Never the texts: book_pages_read gives one.',
     'mcp.tools.books_read.book.description' => 'The id of the book.',
     'mcp.tools.books_update.description' => 'Changes the title, the line or the type of a book; what is left out stays.',
