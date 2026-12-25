@@ -6,14 +6,12 @@ namespace Domain\Questions\Jobs;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\Job;
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
-use Domain\Chat\ChatDomain;
-use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\RecordReplySender;
 use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\Dto\RecordNotice;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -21,9 +19,8 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Questions\Models\Question;
 
 /**
- * Writes the answer to a question in the chat of the question, so its agent goes on with it.
+ * Gives the answer to a question to the agent that raised it, in its chat or as a notice, so it goes on.
  */
-#[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class WriteQuestionAnswer implements Job
 {
     /**
@@ -44,7 +41,7 @@ final readonly class WriteQuestionAnswer implements Job
      * An answer from outside the chat names its author.
      */
     public function handle(
-        ChatApi $chat,
+        RecordReplySender $replies,
         InboxesApi $inboxes,
         UserChats $chats,
         AgentsApi $agents,
@@ -52,21 +49,23 @@ final readonly class WriteQuestionAnswer implements Job
     ): void {
         $question = Question::query()->findOrFail($this->questionId);
 
+        $notice = new RecordNotice($question->actor_id, $this->record(), $this->answerOf($current));
+
         foreach ($this->inboxId as $inboxId) {
             $writerId = $current->actor()->actorId();
             $isMember = $inboxes->exists(InboxFilters::all()->only($inboxId)->withAnyOf([$writerId]));
             $writer = $this->writerFor($chats, $inboxId, $writerId, $isMember);
 
             if ($question->shown_inbox_id->isDefined() || $writer->isEmpty()) {
-                $agents->startWith(new RecordNotice($question->actor_id, $this->record(), $this->answerOf($current)));
+                $agents->startWith($notice);
 
                 continue;
             }
 
             $body = $this->messageFor($current, $isMember);
 
-            $current->actingAs($writer->get(), function () use ($chat, $inboxId, $body): void {
-                $chat->writeReply($inboxId, $this->record(), $body);
+            $current->actingAs($writer->get(), static function () use ($replies, $inboxId, $notice, $body): void {
+                $replies->send($inboxId, $notice, $body);
             });
         }
     }
