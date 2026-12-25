@@ -83,7 +83,12 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
         $query = $class::offeredQuery();
 
         if (self::isPrivate($class)) {
-            $class::limitToViewer($query, $viewer);
+            /**
+             * @var ModelQuery<PrivateRecord&RootModel> $private
+             */
+            $private = $query;
+
+            $class::limitToViewer($private, $viewer);
         }
 
         return $query;

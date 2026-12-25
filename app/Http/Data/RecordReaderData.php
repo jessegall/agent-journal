@@ -64,7 +64,7 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
      * @param  ReaderSectionPartData|Optional  $sectionPart  the section a domain adds right below the body
      * @param  Option<BadgeData>  $badge
      * @param  list<string>|Optional  $titleLine  the labels of the fields a small reader names under the title
-     * @param  list<ReaderTitlePartData>  $titleParts  what the domains add to the line under the title
+     * @param  list<ReaderTitlePartData>|Optional  $titleParts  what the domains add to the line under the title
      */
     public function __construct(
         public readonly string $title,
@@ -105,7 +105,7 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
         public readonly Option $badge = new None(),
         public readonly array|Optional $titleLine = new Optional(),
         #[DataCollectionOf(ReaderTitlePartData::class)]
-        public readonly array $titleParts = [],
+        public readonly array|Optional $titleParts = new Optional(),
     ) {}
 
     /**
@@ -357,6 +357,10 @@ class RecordReaderData extends JournalData implements ActionOffer, Contextual
      */
     public function withTitleParts(array $parts): static
     {
+        if ($parts === []) {
+            return $this;
+        }
+
         return clone ($this, ['titleParts' => $parts]);
     }
 

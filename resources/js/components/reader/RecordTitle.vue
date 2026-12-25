@@ -48,7 +48,7 @@ const hasLine = computed(
         Boolean(props.reader.state ?? partLink.value) ||
         factLine.value !== "" ||
         titleLine.value !== "" ||
-        props.reader.titleParts.length > 0,
+        Boolean(props.reader.titleParts),
 );
 
 // ----------[ Lifecycle ]----------
