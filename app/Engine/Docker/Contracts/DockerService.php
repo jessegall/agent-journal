@@ -225,6 +225,14 @@ interface DockerService
     public function volumes(string $installationId): array;
 
     /**
+     * Every volume that carries the label of another installation of the journal, such as one that was here before.
+     *
+     * @param  string  $installationId
+     * @return list<VolumeInspection>
+     */
+    public function volumesOfOthers(string $installationId): array;
+
+    /**
      * Makes the empty volume of a reservation, or returns the one it made before; a volume of that name that it did not make is
      * refused.
      *

@@ -18,6 +18,7 @@ enum VolumeFault: string
     case NotCurrent = 'not-current';
     case LeftAfterWork = 'left-after-work';
     case AgentDeleted = 'agent-deleted';
+    case OtherJournal = 'other-journal';
 
     /**
      * The words the list says it with.
@@ -30,6 +31,7 @@ enum VolumeFault: string
             self::NotCurrent => __('projects.volume_fault.label.not_current'),
             self::LeftAfterWork => __('projects.volume_fault.label.left_after_work'),
             self::AgentDeleted => __('projects.volume_fault.label.agent_deleted'),
+            self::OtherJournal => __('projects.volume_fault.label.other_journal'),
         };
     }
 }
