@@ -29,6 +29,7 @@ final class ProjectSourceTest extends EngineTestCase
 
     #[TestWith(['git@git.example.com:acme/shop.git', 'https://git.example.com/acme/shop.git'])]
     #[TestWith(['ssh://git@git.example.com:2222/acme/shop.git', 'https://git.example.com/acme/shop.git'])]
+    #[TestWith(['git@git.example.com:2222/acme/shop.git', 'https://git.example.com/2222/acme/shop.git'])]
     #[TestWith(['https://git.example.com:3000/acme/shop', 'https://git.example.com:3000/acme/shop'])]
     #[TestWith(['https://ada:word@git.example.com/acme/shop', 'https://ada:word@git.example.com/acme/shop'])]
     #[TestWith(['/srv/git/shop.git', '/srv/git/shop.git'])]

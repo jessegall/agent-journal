@@ -9,6 +9,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Dto\ContainerCaller;
+use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Support\FetchKeyKeeper;
 use Domain\Integrations\Support\GitRemoteSettings;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
@@ -35,6 +36,8 @@ final class GitRemoteSettingsTest extends EngineTestCase
 
     private const string SERVER_RELAY = 'url.http://journal:54700/git/server/git.example.com:3000/.insteadOf';
 
+    private const string GITHUB_RELAY = 'url.http://journal:54700/git/github/.insteadOf';
+
     private const string SITE = 'https://git.example.com:3000/Team/sub/Site.git';
 
     /**
@@ -49,8 +52,13 @@ final class GitRemoteSettingsTest extends EngineTestCase
         $this->playGitServer();
     }
 
-    public function test_git_reads_github_and_the_servers_of_the_chat_with_a_key_of_the_agent(): void
-    {
+    #[TestWith([self::SITE, self::SERVER_RELAY, 'https://git.example.com:3000/'])]
+    #[TestWith(['https://github.com/octo-test/hello', self::GITHUB_RELAY, 'https://github.com/'])]
+    public function test_an_agent_reads_one_remote_with_a_key_for_that_one_and_the_chats_of_its_work(
+        string $remote,
+        string $relay,
+        string $server,
+    ): void {
         $user = $this->actor();
         $agent = $this->agentActor();
         $chat = $this->domain(InboxesApi::class)->createFor($user, 'Work', [$user, $agent]);
@@ -58,16 +66,16 @@ final class GitRemoteSettingsTest extends EngineTestCase
         $this->accountOnServer($user);
         $this->workInRun($agent, $chat->id);
 
-        $settings = $this->settings()->settingsFor($agent->actorId());
+        $settings = $this->settings()->settingsForRemote($remote, $agent->actorId());
         $caller = $this->callerOf($settings);
 
-        $this->assertSame('https://github.com/', $settings['url.http://journal:54700/git/github/.insteadOf']);
-        $this->assertSame('https://git.example.com:3000/', $settings[self::SERVER_RELAY]);
+        $this->assertSame($server, $settings[$relay]);
         $this->assertSame($agent->actorId(), $caller->actorId);
         $this->assertSame([InboxSubject::of($chat->id)], $caller->subjects);
+        $this->assertTrue($caller->onlyRepository->get()->equals(RepositoryAddress::read($remote)->get()));
     }
 
-    public function test_an_agent_whose_chat_has_no_server_reads_github_alone(): void
+    public function test_an_agent_whose_chat_has_no_server_gets_no_settings_for_it(): void
     {
         $user = $this->actor();
         $agent = $this->agentActor();
@@ -75,7 +83,6 @@ final class GitRemoteSettingsTest extends EngineTestCase
         $this->accountOnServer($this->newActor());
         $this->workInRun($agent, $this->domain(InboxesApi::class)->createFor($user, 'Work', [$user, $agent])->id);
 
-        $this->assertArrayNotHasKey(self::SERVER_RELAY, $this->settings()->settingsFor($agent->actorId()));
         $this->assertSame([], $this->settings()->settingsForRemote(self::SITE, $agent->actorId()));
     }
 
@@ -83,7 +90,7 @@ final class GitRemoteSettingsTest extends EngineTestCase
     {
         $user = $this->actor();
 
-        $this->accountOnServer($user);
+        $account = $this->accountOnServer($user);
 
         $settings = $this->settings()->settingsForRemote(self::SITE, $user->actorId());
         $caller = $this->callerOf($settings);
@@ -91,6 +98,8 @@ final class GitRemoteSettingsTest extends EngineTestCase
         $this->assertSame('https://git.example.com:3000/', $settings[self::SERVER_RELAY]);
         $this->assertSame($user->actorId(), $caller->actorId);
         $this->assertSame('git.example.com:3000/Team/sub/Site', $caller->onlyRepository->get()->displayName());
+        $this->assertSame([$account->shortName()], $this->settings()->accountNamesFor(self::SITE, $user->actorId()));
+        $this->assertSame([], $this->settings()->accountNamesFor(self::SITE, $this->newActor()->actorId()));
     }
 
     #[TestWith(['https://git.example.com/Team/sub/Site.git'])]
@@ -104,11 +113,13 @@ final class GitRemoteSettingsTest extends EngineTestCase
         $this->accountOnServer($user);
 
         $this->assertSame([], $this->settings()->settingsForRemote($remote, $user->actorId()));
+        $this->assertSame([], $this->settings()->accountNamesFor($remote, $user->actorId()));
         $this->assertTrue($this->settings()->addressOf($remote, $user->actorId())->isEmpty());
     }
 
     #[TestWith(['git@git.example.com:Team/sub/Site.git', self::SITE])]
     #[TestWith(['ssh://git@git.example.com:2222/Team/sub/Site.git', self::SITE])]
+    #[TestWith(['git@git.example.com:2222/Team/Site.git', 'https://git.example.com:3000/2222/Team/Site.git'])]
     #[TestWith(['https://git.example.com:3000/Team/sub/Site', 'https://git.example.com:3000/Team/sub/Site'])]
     #[TestWith(['https://ada:word@git.example.com:3000/Team/sub/Site.git', self::SITE])]
     public function test_a_remote_on_a_server_of_the_user_has_its_address_on_the_web(string $remote, string $address): void

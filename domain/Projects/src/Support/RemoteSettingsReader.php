@@ -20,20 +20,6 @@ final readonly class RemoteSettingsReader
     public function __construct(private Journal $journal) {}
 
     /**
-     * The settings to read every remote the agent may read.
-     */
-    public function environmentFor(string $actorId): EnvironmentVariableBag
-    {
-        $settings = [];
-
-        foreach ($this->sources() as $source) {
-            $settings = [...$settings, ...$source->settingsFor($actorId)];
-        }
-
-        return self::environmentOf($settings);
-    }
-
-    /**
      * The settings to read the one remote for the actor; none for one that anybody reads.
      */
     public function environmentForRemote(string $remote, string $actorId): EnvironmentVariableBag
@@ -65,6 +51,24 @@ final readonly class RemoteSettingsReader
         }
 
         return new None();
+    }
+
+    /**
+     * The names of the accounts the remote is read with for the actor; empty for one that anybody reads.
+     *
+     * @param  string  $remote
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function accountNamesFor(string $remote, string $actorId): array
+    {
+        $names = [];
+
+        foreach ($this->sources() as $source) {
+            $names = [...$names, ...$source->accountNamesFor($remote, $actorId)];
+        }
+
+        return $names;
     }
 
     /**

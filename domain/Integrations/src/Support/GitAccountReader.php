@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -40,12 +41,16 @@ final readonly class GitAccountReader
 
     /**
      * Whether the journal relays Git of the caller to the server of the repository: GitHub, and a server the chats of
-     * its turn may know of. For a user it relays the one repository they read alone.
+     * its turn may know of. A key for one repository opens no other.
      */
     public function serves(ContainerCaller $caller, RepositoryAddress $address): bool
     {
-        foreach ($caller->onlyRepository as $only) {
-            return $only->equals($address);
+        if (! $caller->isOpenedFor($address)) {
+            return false;
+        }
+
+        if ($this->isUser($caller)) {
+            return true;
         }
 
         $chats = $this->turns->chatsOfCaller($caller);
@@ -58,8 +63,12 @@ final readonly class GitAccountReader
      */
     public function accountsFor(ContainerCaller $caller, RepositoryAddress $address): GitAccountChoice
     {
-        foreach ($caller->onlyRepository as $only) {
-            return new GitAccountChoice($this->userAccountsFor($caller->actorId, $only, $address));
+        if (! $caller->isOpenedFor($address)) {
+            return new GitAccountChoice([]);
+        }
+
+        if ($this->isUser($caller)) {
+            return new GitAccountChoice($this->userAccountsFor($caller->actorId, $address));
         }
 
         $chats = $this->turns->chatsOfCaller($caller);
@@ -76,23 +85,26 @@ final readonly class GitAccountReader
     }
 
     /**
-     * The accounts of the user themselves for the one repository they read; none for any other repository.
+     * The accounts of the user themselves for the repository.
      *
      * @param  string  $userId
-     * @param  RepositoryAddress  $only
      * @param  RepositoryAddress  $address
      * @return list<IntegrationAccount>
      */
-    private function userAccountsFor(string $userId, RepositoryAddress $only, RepositoryAddress $address): array
+    private function userAccountsFor(string $userId, RepositoryAddress $address): array
     {
-        if (! $only->equals($address)) {
-            return [];
-        }
-
         return $this->accountsInOrder($address)
             ->filter(static fn (IntegrationAccount $account): bool => $account->actor_id === $userId)
             ->values()
             ->all();
+    }
+
+    /**
+     * Whether a user of the journal reads, and no agent.
+     */
+    private function isUser(ContainerCaller $caller): bool
+    {
+        return new UserActorType()->includes($this->actors->actorOf($caller->actorId));
     }
 
     /**

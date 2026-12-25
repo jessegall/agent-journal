@@ -7,6 +7,7 @@ namespace Domain\Projects\Tests\Jobs;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\MountSource;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Projects\Commands\CloneProjectRepository\CloneProjectRepositoryCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CloneProjectRepositoryData;
@@ -38,6 +39,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(PrepareProjectCheckout::class)]
 final class PrepareProjectCheckoutTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsLinks;
     use SeedsStorage;
 
@@ -117,19 +119,33 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         Bus::fake([PrepareProjectCheckout::class]);
 
-        $checkout = $this->createCheckoutFor($project, FolderMode::Worktree);
+        $checkout = $this->asActor(
+            $this->agentActor(),
+            fn (): ProjectCheckout => $this->createCheckoutFor($project, FolderMode::Worktree),
+        );
+
         $before = count($docker->startedContainers);
 
         $docker->output = 'commit '.self::COMMIT."\nbranch version-6\n";
 
         $this->runJob($project, $checkout);
 
-        [$newest, $added] = array_slice($docker->startedContainers, $before);
+        [$read, $fetched, $newest, $added] = array_slice($docker->startedContainers, $before);
 
-        $this->assertSame('newest', $newest->environment->valueOf('MODE')->get());
+        $this->assertSame(['read', 'fetch', 'newest'], self::modesOf([$read, $fetched, $newest]));
+
+        // Only the container that works in a repository of its own has the key, and there the project is only read.
+        $this->assertTrue($fetched->environment->has('GIT_CONFIG_COUNT'));
+        $this->assertTrue($fetched->mounts[0]->isReadOnly);
+        $this->assertSame(['journal'], array_keys($fetched->hosts));
+        $this->assertSame('https://github.com/octo-test/atlas.git', $fetched->environment->valueOf('REMOTE')->get());
+
+        foreach ([$read, $newest, $added] as $inProject) {
+            $this->assertFalse($inProject->environment->has('GIT_CONFIG_COUNT'));
+            $this->assertSame([], $inProject->hosts);
+        }
+
         $this->assertFalse($newest->mounts[0]->isReadOnly);
-        $this->assertSame('https://github.com/', $newest->environment->valueOf('GIT_CONFIG_VALUE_0')->get());
-        $this->assertSame(['journal'], array_keys($newest->hosts));
         $this->assertSame(self::COMMIT, $added->environment->valueOf('BASE')->get());
     }
 
@@ -149,8 +165,8 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $started = array_slice($docker->startedContainers, $before);
 
-        $this->assertSame(['forward', 'read'], self::modesOf($started));
-        $this->assertFalse($started[0]->mounts[0]->isReadOnly);
+        $this->assertSame(['read', 'fetch', 'forward', 'read'], self::modesOf($started));
+        $this->assertFalse($started[2]->mounts[0]->isReadOnly);
         $this->assertSame(self::COMMIT, $checkout->fresh()->start_commit->get());
     }
 

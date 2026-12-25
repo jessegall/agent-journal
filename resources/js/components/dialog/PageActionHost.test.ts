@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick, shallowRef } from "vue";
+import { defineComponent, nextTick, shallowRef } from "vue";
 import type { CreationFormData, PageActionData } from "@/generated/types/core";
 
 const visit = vi.fn();
@@ -78,6 +78,7 @@ function editForm(title: string): CreationFormData {
         cancel: "Cancel",
         url: "/documents/1",
         draftUrl: null,
+        description: null,
     };
 }
 

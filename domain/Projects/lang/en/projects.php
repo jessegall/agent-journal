@@ -140,6 +140,7 @@ return [
     // ----------[ Clone Repository Dialog ]----------
 
     'clone_repository_dialog.cloning' => 'Cloning the repository…',
+    'clone_repository_dialog.notice' => '{0} Clones :repository without an account. Every agent can open the files.|{1} Clones :repository with your account :accounts. Every agent can open the files.|[2,*] Clones :repository with one of your accounts: :accounts. Every agent can open the files.',
     'clone_repository_dialog.submit' => 'Clone',
     'clone_repository_dialog.unreadable' => 'Could not read the branches. The repository must be public, or on a Git server you connected.',
 

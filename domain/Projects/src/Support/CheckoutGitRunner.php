@@ -10,6 +10,8 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Dto\GitFolder;
@@ -17,6 +19,7 @@ use Domain\Projects\Dto\WorktreeState;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\Str;
 
 /**
  * Reads where a folder of the agents' Docker starts, or makes a separate copy of it in a volume, in a short-lived container.
@@ -28,6 +31,21 @@ final readonly class CheckoutGitRunner
     private const string DOCKERFILE = 'domain/Projects/resources/checkout/Dockerfile';
 
     private const string COPY_FOLDER = '/copy';
+
+    /**
+     * Where the containers see what was fetched, apart from the repository.
+     */
+    private const string FETCHED_FOLDER = '/fetched';
+
+    /**
+     * The new commits of a remote, as one file without settings and hooks.
+     */
+    private const string BUNDLE = self::FETCHED_FOLDER.'/new.bundle';
+
+    /**
+     * What lets the user of the agents, as whom the container works, write in the folder.
+     */
+    private const int WRITABLE_BY_AGENTS = 0777;
 
     /**
      * The name under which the container reaches the journal.
@@ -60,6 +78,8 @@ final readonly class CheckoutGitRunner
         private RemoteSettingsReader $remotes,
         #[Config('journal.docker.journal_address')]
         private string $journalAddress,
+        #[Config('projects.transfers_folder')]
+        private string $transfersFolder,
     ) {}
 
     /**
@@ -74,39 +94,115 @@ final readonly class CheckoutGitRunner
     }
 
     /**
-     * The newest commit of the branch the repository stands on, read from its remote as the agent may read it. A remote
-     * that does not answer leaves the commit the repository has.
+     * The newest commit of the branch the repository stands on at the remote, as the agent may read it. A remote that does
+     * not answer leaves the commit the repository has.
+     *
+     * @param  GitFolder  $repository
+     * @param  string  $actorId
+     * @param  Option<string>  $remote  where the journal keeps it; none for a project without one
+     * @return CheckoutStart
      */
-    public function newestOf(GitFolder $repository, string $actorId): CheckoutStart
+    public function newestOf(GitFolder $repository, string $actorId, Option $remote = new None()): CheckoutStart
     {
-        return $this->runWithRemote('newest', $repository, $actorId);
+        return $this->refresh('newest', $repository, $actorId, $remote);
     }
 
     /**
      * Moves the repository to the newest commit of its branch at the remote, as the agent may read it, and gives where it
      * stands. One with changed files or commits of its own stays as it is.
+     *
+     * @param  GitFolder  $repository
+     * @param  string  $actorId
+     * @param  Option<string>  $remote  where the journal keeps it; none for a project without one
+     * @return CheckoutStart
      */
-    public function forward(GitFolder $repository, string $actorId): CheckoutStart
+    public function forward(GitFolder $repository, string $actorId, Option $remote = new None()): CheckoutStart
     {
-        return $this->runWithRemote('forward', $repository, $actorId);
+        return $this->refresh('forward', $repository, $actorId, $remote);
     }
 
     /**
-     * Runs the script in the mode on the repository, with its remote within reach of the agent.
+     * Runs the script in the mode on the repository with the commits that were fetched for it before. The folder may be
+     * written by agents, so it is worked in without a network and without a key.
+     *
+     * @param  string  $mode
+     * @param  GitFolder  $repository
+     * @param  string  $actorId
+     * @param  Option<string>  $remote
+     * @return CheckoutStart
      */
-    private function runWithRemote(string $mode, GitFolder $repository, string $actorId): CheckoutStart
-    {
-        $folder = $repository->writable();
-        $environment = $folder->environment()
-            ->merge($this->remotes->environmentFor($actorId))
-            ->with('MODE', $mode);
+    private function refresh(
+        string $mode,
+        GitFolder $repository,
+        string $actorId,
+        Option $remote = new None(),
+    ): CheckoutStart {
+        $start = $this->read($repository);
+        $folder = "{$this->transfersFolder}/fetch-".Str::ulid();
 
-        $start = ContainerStart::shortLived(self::IMAGE, $environment, $folder->mounts)
-            ->withHosts([self::JOURNAL_HOST => $this->journalAddress]);
+        $this->files->ensureDirectoryExists($folder);
 
-        $result = $this->containers->resultOfBuild(self::DOCKERFILE, $start, self::NEWEST_SECONDS_LIMIT);
+        $this->files->chmod($folder, self::WRITABLE_BY_AGENTS);
 
-        return self::reportOf($result);
+        try {
+            $isUnread = $this->failsToFetch($folder, $repository, $start, $actorId, $remote);
+
+            $environment = new EnvironmentVariableBag()->with('BUNDLE', self::BUNDLE);
+            $mounts = [Mount::readOnly($folder, self::FETCHED_FOLDER)];
+            $result = $this->run($mode, $repository->writable(), $mounts, $environment);
+        } finally {
+            $this->files->deleteDirectory($folder);
+        }
+
+        $reached = self::reportOf($result);
+
+        if ($isUnread) {
+            return $reached->withUnreadRemote();
+        }
+
+        return $reached;
+    }
+
+    /**
+     * Whether the remote could not be read. Its new commits are written into the folder by a container that never works in
+     * the repository: it alone has the network and the key, and reads no more of the repository than its objects.
+     *
+     * @param  string  $folder
+     * @param  GitFolder  $repository
+     * @param  CheckoutStart  $start
+     * @param  string  $actorId
+     * @param  Option<string>  $remote
+     * @return bool
+     */
+    private function failsToFetch(
+        string $folder,
+        GitFolder $repository,
+        CheckoutStart $start,
+        string $actorId,
+        Option $remote = new None(),
+    ): bool {
+        foreach ($remote as $address) {
+            foreach ($start->branchWithCommit() as [$branch, $commit]) {
+                $environment = $this->remotes->environmentForRemote($address, $actorId)
+                    ->merge($repository->environment())
+                    ->with('MODE', 'fetch')
+                    ->with('REMOTE', $address)
+                    ->with('BRANCH', $branch)
+                    ->with('KNOWN', $commit)
+                    ->with('BUNDLE', self::BUNDLE);
+
+                $mounts = [...$repository->mounts, Mount::writable($folder, self::FETCHED_FOLDER)];
+
+                $container = ContainerStart::shortLived(self::IMAGE, $environment, $mounts)
+                    ->withHosts([self::JOURNAL_HOST => $this->journalAddress]);
+
+                $result = $this->containers->resultOfBuild(self::DOCKERFILE, $container, self::NEWEST_SECONDS_LIMIT);
+
+                return ! $result->hasExitedWith(0) || CheckoutStart::fromReport($result->output)->isRemoteUnread;
+            }
+        }
+
+        return false;
     }
 
     /**

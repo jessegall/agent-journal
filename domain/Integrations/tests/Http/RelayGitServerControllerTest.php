@@ -7,6 +7,7 @@ namespace Domain\Integrations\Tests\Http;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -256,7 +257,7 @@ final class RelayGitServerControllerTest extends EngineTestCase
     public function test_a_user_reads_the_one_repository_of_their_key_and_pushes_nowhere(): void
     {
         $address = RepositoryAddress::on(self::SERVER, self::READABLE)->get();
-        $key = $this->app->make(FetchKeyKeeper::class)->issueForRepository($this->user, $address);
+        $key = $this->app->make(FetchKeyKeeper::class)->issueFor($this->user->actorId(), $address);
 
         $this->git('GET', self::READABLE.'.git/'.self::FETCH, token: $key)->assertOk();
         $this->git('GET', self::WRITABLE.'.git/'.self::FETCH, token: $key)->assertNotFound();
@@ -270,11 +271,29 @@ final class RelayGitServerControllerTest extends EngineTestCase
         $this->assertSame(['https://git.example.com:3000/Team/tools.git/'.self::FETCH], $this->sentWithKey());
     }
 
+    public function test_the_key_of_an_agent_opens_the_one_repository_it_was_made_for(): void
+    {
+        $this->list(self::READABLE);
+
+        $run = DriverRun::query()->sole();
+        $address = RepositoryAddress::on(self::SERVER, self::READABLE)->get();
+        $key = $this->app->make(FetchKeyKeeper::class)->issueFor($this->agent->actorId(), $address, new Some($run->asResource()));
+
+        $this->git('GET', self::READABLE.'.git/'.self::FETCH, token: $key)->assertOk();
+        $this->git('GET', self::WRITABLE.'.git/'.self::FETCH, token: $key)->assertNotFound();
+
+        $this->get('/git/github/octo-test/hello.git/'.self::FETCH, [
+            'Authorization' => 'Basic '.base64_encode("journal:{$key}"),
+        ])->assertNotFound();
+
+        $this->assertCount(1, $this->sentWithKey());
+    }
+
     public function test_the_key_of_a_user_never_opens_the_account_of_somebody_else_in_the_chat(): void
     {
         $bob = $this->newActor();
         $address = RepositoryAddress::on(self::SERVER, self::WRITABLE)->get();
-        $key = $this->app->make(FetchKeyKeeper::class)->issueForRepository($bob, $address);
+        $key = $this->app->make(FetchKeyKeeper::class)->issueFor($bob->actorId(), $address);
 
         $this->domain(InboxesApi::class)->addMember($this->chatId, $bob->actorId());
 

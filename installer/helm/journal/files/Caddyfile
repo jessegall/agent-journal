@@ -36,9 +36,21 @@
 	# While one of two copies restarts, a request that found no answer yet goes to the other.
 	lb_try_duration 10s
 	lb_try_interval 250ms
+	# The app gets a request once its first part came in, so somebody who sends a form slowly does not hold it.
+	request_buffers 1MiB
+}
+
+# How long everybody may take to send a form or a file: ten seconds, and one more for each 64 KiB that came in. Who sends
+# nothing, or a little now and then, is cut off, so nobody holds a request of the app with a body that never comes whole.
+(visitors) {
+	timeouts {
+		read_timeout 10s 65536
+	}
 }
 
 :54708 {
+	import visitors
+
 	@terminal_work path /hooks/journal/terminal-work /hooks/journal/terminal-work/*
 	log_skip @terminal_work
 
@@ -102,6 +114,7 @@
 :54707 {
 	log_skip
 	request_header -Cookie
+	import visitors
 
 	@shared path /journal-invites/* /journal-links/*
 	handle @shared {

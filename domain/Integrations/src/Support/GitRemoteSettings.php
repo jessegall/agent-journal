@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
+use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Projects\Contracts\RemoteSettingsSource;
@@ -25,8 +26,6 @@ use SensitiveParameter;
  */
 final readonly class GitRemoteSettings implements RemoteSettingsSource
 {
-    private const string GITHUB = 'https://github.com/';
-
     private const string GITHUB_RELAY = '/git/github/';
 
     private const string SERVER_RELAY = '/git/server/';
@@ -46,6 +45,7 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
         private WorkingRunReader $runs,
         private ConnectedServerSource $servers,
         private ActorResolver $actors,
+        private GitAccountReader $accounts,
         #[Config('journal.docker.journal_origin')]
         private string $journalOrigin,
     ) {}
@@ -54,27 +54,14 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
      * {@inheritDoc}
      */
     #[Override]
-    public function settingsFor(string $actorId): array
-    {
-        $run = $this->runOf($actorId);
-
-        return [
-            "url.{$this->journalOrigin}".self::GITHUB_RELAY.'.insteadOf' => self::GITHUB,
-            ...$this->settingsOf($this->serversOfAgent($actorId, $run), $this->keys->issueFor($actorId, $run)),
-        ];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function settingsForRemote(string $remote, string $actorId): array
     {
         $actor = $this->actors->actorOf($actorId);
-        $address = RepositoryAddress::read($remote)->filter($this->isConnectedBy($actor, ?));
 
-        foreach ($address as $found) {
-            return $this->settingsOf([$found->host], $this->keyToRead($found, $actor));
+        foreach (RepositoryAddress::read($remote)->filter($this->isReachedBy($actor, ?)) as $address) {
+            $key = $this->keys->issueFor($actorId, $address, $this->runFor($actor));
+
+            return $this->settingsOf($address, $key);
         }
 
         return [];
@@ -94,23 +81,49 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
     }
 
     /**
-     * The key to read the repository: with their own accounts for a user, and as far as its chat goes for an agent.
+     * {@inheritDoc}
      */
-    private function keyToRead(RepositoryAddress $address, Actor $actor): string
+    #[Override]
+    public function accountNamesFor(string $remote, string $actorId): array
     {
-        if (self::isUser($actor)) {
-            return $this->keys->issueForRepository($actor, $address);
+        $actor = $this->actors->actorOf($actorId);
+
+        foreach (RepositoryAddress::read($remote)->filter($this->isReachedBy($actor, ?)) as $address) {
+            $subjects = $this->runFor($actor)->map(self::subjectsOf(...))->getOrElse([]);
+            $caller = new ContainerCaller($actorId, $subjects, onlyRepository: new Some($address));
+
+            return array_map(self::nameOf(...), $this->accounts->accountsFor($caller, $address)->accounts);
         }
 
-        return $this->keys->issueFor($actor->actorId(), $this->runOf($actor->actorId()));
+        return [];
     }
 
     /**
-     * Whether the repository is on a Git server the actor reaches with an account.
+     * Whether the actor may reach the repository with an account: at a Git server they connected, and an agent also at
+     * GitHub.
      */
-    private function isConnectedBy(Actor $actor, RepositoryAddress $address): bool
+    private function isReachedBy(Actor $actor, RepositoryAddress $address): bool
     {
+        if ($address->isAtGithub()) {
+            return ! self::isUser($actor);
+        }
+
         return in_array($address->host, $this->serversOf($actor), true);
+    }
+
+    /**
+     * The work the agent reads for; none for a user.
+     *
+     * @param  Actor  $actor
+     * @return Option<DriverRunContract>
+     */
+    private function runFor(Actor $actor): Option
+    {
+        if (self::isUser($actor)) {
+            return new None();
+        }
+
+        return $this->runOf($actor->actorId());
     }
 
     /**
@@ -144,7 +157,7 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
      */
     private function serversOfAgent(string $actorId, Option $run = new None()): array
     {
-        $subjects = $run->map(static fn (DriverRunContract $found): array => $found->subjects())->getOrElse([]);
+        $subjects = $run->map(self::subjectsOf(...))->getOrElse([]);
 
         return $this->servers->serversFor($actorId, $subjects);
     }
@@ -161,24 +174,22 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
     }
 
     /**
-     * The settings that lead Git to the relay for the servers, with the key it signs in with there.
+     * The settings that lead Git to the relay for the server of the repository, with the key it signs in with there.
      *
-     * @param  list<string>  $servers
+     * @param  RepositoryAddress  $address
      * @param  string  $key
      * @return array<string, string>
      */
-    private function settingsOf(array $servers, #[SensitiveParameter] string $key): array
+    private function settingsOf(RepositoryAddress $address, #[SensitiveParameter] string $key): array
     {
         $login = base64_encode(self::USERNAME.":{$key}");
-        $settings = ["http.{$this->journalOrigin}/.extraHeader" => implode(' ', ['Authorization:', 'Basic', $login])];
+        $path = $address->isAtGithub() ? self::GITHUB_RELAY : self::SERVER_RELAY."{$address->host}/";
+        $relay = $this->journalOrigin.$path;
 
-        foreach ($servers as $server) {
-            $relay = $this->journalOrigin.self::SERVER_RELAY.$server;
-
-            $settings["url.{$relay}/.insteadOf"] = "https://{$server}/";
-        }
-
-        return $settings;
+        return [
+            "http.{$this->journalOrigin}/.extraHeader" => implode(' ', ['Authorization:', 'Basic', $login]),
+            "url.{$relay}.insteadOf" => "https://{$address->host}/",
+        ];
     }
 
     /**
@@ -207,6 +218,25 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
         }
 
         return RepositoryAddress::on($named[0], $address->fullName());
+    }
+
+    /**
+     * What the run works on.
+     *
+     * @param  DriverRunContract  $run
+     * @return list<string>
+     */
+    private static function subjectsOf(DriverRunContract $run): array
+    {
+        return $run->subjects();
+    }
+
+    /**
+     * What its user calls the account.
+     */
+    private static function nameOf(IntegrationAccount $account): string
+    {
+        return $account->shortName();
     }
 
     /**

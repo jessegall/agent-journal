@@ -462,6 +462,7 @@ describe("ListPageLayout", () => {
             cancel: "Cancel",
             url: "/notes",
             draftUrl: null,
+            description: null,
         };
         const props = listPageLayout({
             title: "Notes",
