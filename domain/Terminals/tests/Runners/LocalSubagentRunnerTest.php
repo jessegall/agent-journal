@@ -8,6 +8,7 @@ use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\RelayDriver;
 use App\Drivers\Codex\TerminalDriver;
+use App\Drivers\TerminalProcessQueue;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
@@ -421,7 +422,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertExactJson(['subagents' => []]);
     }
 
-    public function test_the_command_that_starts_a_subagent_reports_with_its_own_key_and_is_then_sent_once(): void
+    public function test_the_command_that_starts_a_subagent_reports_with_its_own_key_what_it_took_and_is_then_sent_once(): void
     {
         $this->dispatchedBy($this->startedParent());
 
@@ -435,12 +436,18 @@ final class LocalSubagentRunnerTest extends EngineTestCase
 
         $poll()->assertNoContent();
 
-        $this->withToken($start['key'])->post("{$report}/output")->assertNoContent();
+        $this->withToken($start['key'])
+            ->post("{$report}/output", [], ['Journal-Memory' => '2048 no'])
+            ->assertNoContent();
 
         $this->withToken($start['key'])->postJson($report, [
             'signal' => 'stopped',
             'exitCode' => 0,
         ])->assertNoContent();
+
+        $memory = $this->app->make(TerminalProcessQueue::class)->memoryOf($start['process'])->get();
+
+        $this->assertSame(2 * 1024 ** 2, $memory->bytes);
 
         $this->withToken('another-key')->postJson($report, ['signal' => 'started'])->assertUnauthorized();
     }

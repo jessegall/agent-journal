@@ -46,6 +46,7 @@ final class ProjectFolderSourceTest extends EngineTestCase
 
         $this->assertTrue($projectMount->isReadOnly);
         $this->assertSame($locks, $this->countOfLocks());
+        $this->assertTrue($folders->projectKeyFor($host)->isDefined());
     }
 
     public function test_a_worktree_whose_repository_was_replaced_is_not_mounted(): void

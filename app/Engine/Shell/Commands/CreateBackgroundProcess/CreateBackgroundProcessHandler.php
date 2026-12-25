@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Projects\Contracts\WorkingFolderReader;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Shell\Dto\ProcessReadiness;
@@ -25,6 +26,7 @@ final readonly class CreateBackgroundProcessHandler extends CommandHandler
         private DriverRunStore $runs,
         private CurrentRun $currentRun,
         private ProcessQueue $queue,
+        private WorkingFolderReader $folders,
     ) {}
 
     /**
@@ -40,7 +42,8 @@ final readonly class CreateBackgroundProcessHandler extends CommandHandler
         $refusal = ProcessRefused::noActiveRun();
         $run = $this->currentRun->origin()->flatMap($this->runs->active(...))->getOrThrow($refusal);
         $launcher = $this->drivers->processLauncherFor($run->processDriver());
-        $readiness = new ProcessReadiness($launcher->refusalFor($run->machineRun()->actor_id));
+        $projectKey = $this->folders->projectKeyOf($actor)->getOrElse($actor->actorId());
+        $readiness = new ProcessReadiness($launcher->refusalFor($run->machineRun()->actor_id), $projectKey);
 
         $process = Process::createInBackground($actor, $run, $readiness, $command->data);
 

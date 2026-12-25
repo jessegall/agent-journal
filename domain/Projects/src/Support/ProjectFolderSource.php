@@ -17,6 +17,7 @@ use App\Engine\Projects\WorkingFolderReader;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\RecordStorageInspection\RecordStorageInspectionCommand;
 use Domain\Projects\Commands\RestartProjectCheckout\RestartProjectCheckoutCommand;
+use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageInspectionData;
@@ -50,6 +51,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         private DockerService $docker,
         private UrlGenerator $urls,
         private FolderAgentReader $folderAgents,
+        private WorkingProjectReader $projects,
     ) {}
 
     /**
@@ -79,6 +81,15 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         $checkout = ProjectCheckout::query()->activeOf($actor->actorId())->option()->filter(self::isReady(...));
 
         return $checkout->map($this->mountedFolderOf(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function projectKeyFor(Actor $actor): Option
+    {
+        return $this->projects->projectOf($actor->actorId());
     }
 
     /**

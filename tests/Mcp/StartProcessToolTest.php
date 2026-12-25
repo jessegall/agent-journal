@@ -43,6 +43,7 @@ final class StartProcessToolTest extends AgentContainerTestCase
             'name' => 'tests',
             'command' => self::COMMAND,
             'type' => 'test',
+            'memoryMegabytes' => 2048,
         ])->assertHasNoErrors();
 
         $process = Process::query()->runningInBackground()->forActor($actorId)->firstOrFail();
@@ -50,6 +51,7 @@ final class StartProcessToolTest extends AgentContainerTestCase
 
         $result->assertSee('"number":'.$number)->assertSee('"status":"starting"');
         $this->assertSame(ProcessStatus::Running, $process->status);
+        $this->assertSame(2048, $process->memory_megabytes->get());
         $this->assertContains($process->id, $this->lastExec()->command);
         $this->assertSame($process->id, $this->runningSegmentOf($actorId, self::COMMAND)->get()->id);
 

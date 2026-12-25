@@ -42,9 +42,11 @@ final readonly class UnreportedProcessFinisher
 
         foreach ($this->round->next(self::ROUND, $running) as $process) {
             $launcher = $this->drivers->processLauncherFor($process->processDriver());
+            $actorId = $process->machineActorId();
 
-            foreach ($launcher->unreportedEndOf($process->machineActorId(), $process->id) as $code) {
-                $data = FinishProcessData::new($code, $launcher->outputOf($process->machineActorId(), $process->id));
+            foreach ($launcher->unreportedEndOf($actorId, $process->id) as $code) {
+                $output = $launcher->outputOf($actorId, $process->id);
+                $data = FinishProcessData::new($code, $output, $launcher->usedMemoryOf($actorId, $process->id));
 
                 $this->commands->dispatch(new FinishProcessCommand($process->id, $data));
             }

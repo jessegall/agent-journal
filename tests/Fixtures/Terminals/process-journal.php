@@ -21,6 +21,7 @@ $line = [
     'takesWake' => $_SERVER['HTTP_JOURNAL_TAKES_WAKE'] ?? '',
     'live' => $_SERVER['HTTP_JOURNAL_LIVE_PROCESSES'] ?? '',
     'commands' => $_SERVER['HTTP_JOURNAL_LIVE_COMMANDS'] ?? '',
+    'memory' => $_SERVER['HTTP_JOURNAL_MEMORY'] ?? '',
 ];
 
 file_put_contents((string) getenv('REPORT_FILE'), json_encode($line)."\n", FILE_APPEND);

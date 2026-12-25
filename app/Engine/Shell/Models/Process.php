@@ -108,6 +108,10 @@ use Override;
  * @property list<string> $added_subjects
  * @property ClearableOption<string> $turn_id
  * @property bool $is_external
+ * @property ClearableOption<int> $memory_bytes
+ * @property bool $is_memory_incomplete
+ * @property ClearableOption<int> $memory_megabytes
+ * @property ClearableOption<string> $repeat_key
  * @property-read DriverRun|null $run
  *
  * @method static \App\Engine\Domains\ModelQuery<static> aheadOf(Process $process)
@@ -132,6 +136,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> inRunsForOrOfActors(string $subject, list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> inTurnOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> inWorkScope(string $workScopeId)
+ * @method static \App\Engine\Domains\ModelQuery<static> measuredRepeatsOf(string $repeatKey)
  * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundAs(string $runId, string $backgroundId)
  * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundBy(string $runId, string $driverCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundIn(string $runId)
@@ -231,6 +236,11 @@ final class Process extends RootModel implements
     public const int OUTPUT_END_CHARACTER_LIMIT = 32768;
 
     /**
+     * The first exit code that says a signal ended a command, as the one of a machine that ran out of memory.
+     */
+    private const int SIGNAL_CODES_FROM = 128;
+
+    /**
      * The columns a reader shows of a process, without its output.
      */
     private const array SHOWN_COLUMNS = [
@@ -272,6 +282,7 @@ final class Process extends RootModel implements
         'is_short' => false,
         'is_external' => false,
         'added_subjects' => '[]',
+        'is_memory_incomplete' => false,
     ];
 
     /**
@@ -293,6 +304,10 @@ final class Process extends RootModel implements
         'work_subject',
         'added_subjects',
         'turn_id',
+        'memory_bytes',
+        'is_memory_incomplete',
+        'memory_megabytes',
+        'repeat_key',
     ];
 
     /**
@@ -329,6 +344,10 @@ final class Process extends RootModel implements
             'stop_reason' => ClearableOption::asCast(StopReason::class),
             'stopper_actor_id' => ClearableOption::class,
             'number' => ClearableOption::class,
+            'memory_bytes' => ClearableOption::class,
+            'is_memory_incomplete' => 'boolean',
+            'memory_megabytes' => ClearableOption::class,
+            'repeat_key' => ClearableOption::class,
         ];
     }
 
@@ -394,6 +413,9 @@ final class Process extends RootModel implements
         $process = new self();
 
         $process->fillFromData($data);
+
+        $process->repeat_key = self::repeatKeyOf($readiness->projectKey, $data->command);
+
         $process->putInLine();
 
         $process->saveIn($actor, $run);
@@ -490,6 +512,11 @@ final class Process extends RootModel implements
         $this->assertRunning();
 
         $this->fillFromData($data);
+
+        foreach ($data->memory as $memory) {
+            $this->memory_bytes = $memory->bytes;
+            $this->is_memory_incomplete = $memory->isIncomplete;
+        }
 
         $status = $this->isStopRequested() ? ProcessStatus::Stopped : ProcessStatus::Finished;
 
@@ -787,6 +814,15 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Whether the process ended without anything that stopped it, such as a user or a machine without memory.
+     */
+    public function isEndedByItself(): bool
+    {
+        return $this->status->is(ProcessStatus::Finished)
+            && $this->exit_code->filter(static fn (int $code): bool => $code < self::SIGNAL_CODES_FROM)->isDefined();
+    }
+
+    /**
      * Whether the end of the command was requested.
      */
     public function isStopRequested(): bool
@@ -1069,11 +1105,15 @@ final class Process extends RootModel implements
     }
 
     /**
-     * The memory the process counts for before anyone knows what it uses: a test run or a build of an agent that is not
-     * short takes three times that of any other.
+     * The memory the process counts for before anyone knows what it uses: what its agent expects, or else three times as
+     * much for a test run or a build of an agent that is not short as for any other.
      */
     public function expectedBytes(): int
     {
+        foreach ($this->memory_megabytes as $megabytes) {
+            return $megabytes * 1024 ** 2;
+        }
+
         if ($this->isHeavyWork()) {
             return MachineShares::HEAVY_COMMAND_BYTES;
         }
@@ -1162,6 +1202,16 @@ final class Process extends RootModel implements
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * What is the same for the same words in the same project; how many blanks stand between two words says nothing.
+     */
+    private static function repeatKeyOf(string $projectKey, string $command): string
+    {
+        $words = preg_replace('/[ \t]+/', ' ', trim($command));
+
+        return hash('sha256', "{$projectKey}\n{$words}");
+    }
 
     /**
      * The name of a process that got none: the start of its description, or of its command.
@@ -1460,6 +1510,18 @@ final class Process extends RootModel implements
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the processes to the ended ones with the same command in the same project whose memory was measured.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $repeatKey
+     */
+    #[Scope]
+    protected function measuredRepeatsOf(Builder $query, string $repeatKey): void
+    {
+        $query->ended()->where('repeat_key', $repeatKey)->whereNotNull('memory_bytes');
+    }
 
     /**
      * Limits the processes to those the turn the run is in started and that did not end, those of its native children

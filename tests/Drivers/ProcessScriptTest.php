@@ -93,7 +93,7 @@ final class ProcessScriptTest extends EngineTestCase
         $this->assertMatchesRegularExpression('/signal=stopped&exitCode=143&at=\d+/', $this->callsOnceStopped($folder));
     }
 
-    public function test_the_processor_time_a_process_used_is_kept_while_it_runs(): void
+    public function test_the_processor_time_and_the_memory_of_a_process_are_kept_while_it_runs(): void
     {
         $folder = $this->scriptFolder();
         $processId = (string) Str::ulid();
@@ -111,6 +111,12 @@ final class ProcessScriptTest extends EngineTestCase
         }
 
         $this->assertMatchesRegularExpression('/^\d+\n$/', File::get($file));
+
+        while (! File::exists("{$folder}/processes/{$processId}.memory")) {
+            Sleep::for(20)->milliseconds();
+        }
+
+        $this->assertMatchesRegularExpression('/^\d+ no\n$/', File::get("{$folder}/processes/{$processId}.memory"));
 
         $this->stop($folder, $processId);
     }
