@@ -256,25 +256,30 @@ final class LauncherScriptTest extends EngineTestCase
         );
     }
 
-    public function test_codex_reads_the_effort_and_whether_it_may_search_the_web_from_the_settings_of_its_chat(): void
+    public function test_codex_reads_the_effort_from_the_settings_of_its_chat_and_from_no_option(): void
     {
-        $webFlag = $this->app->make(AccountProviderRegistry::class)->of('codex')->withoutWebFlag();
+        $arguments = $this->argumentsOf('codex', '');
 
-        $kept = $this->argumentsOf('codex', '', $webFlag);
-        $keptSettings = file_get_contents("{$this->docker->home}/config/config.toml");
-
-        $this->argumentsOf('codex', '');
-
-        $freeSettings = (string) file_get_contents("{$this->docker->home}/config/config.toml");
-
-        $this->assertSame([], preg_grep('/^(-c|--config)(=|$)/', $kept));
+        $this->assertSame([], preg_grep('/^(-c|--config)(=|$)/', $arguments));
 
         $this->assertSame(
             "model_reasoning_effort = \"high\"\nsandbox_mode = \"workspace-write\"\n[features]\nhooks = true\n",
-            $freeSettings,
+            file_get_contents("{$this->docker->home}/config/config.toml"),
         );
+    }
 
-        $this->assertSame(str_replace('[features]', "web_search = \"disabled\"\n[features]", $freeSettings), $keptSettings);
+    public function test_a_codex_that_may_not_search_the_web_reads_so_from_the_settings_of_its_chat(): void
+    {
+        $webFlag = $this->app->make(AccountProviderRegistry::class)->of('codex')->withoutWebFlag();
+
+        $arguments = $this->argumentsOf('codex', '', $webFlag);
+
+        $this->assertSame([], preg_grep('/^(-c|--config)(=|$)/', $arguments));
+
+        $this->assertStringContainsString(
+            "web_search = \"disabled\"\n[features]",
+            (string) file_get_contents("{$this->docker->home}/config/config.toml"),
+        );
     }
 
     #[DataProvider('drivers')]

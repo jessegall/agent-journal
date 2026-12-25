@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tags\Commands\DeleteTag;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\Enums\PageAccess;
 use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Tags\Commands\TagCommand;
 use Domain\Tags\Models\Tag;
@@ -16,7 +17,8 @@ use Domain\Tags\Models\Tag;
  *
  * @extends TagCommand<null>
  */
-#[PageCommand(PageAccess::Everyone, PageOutcome::List)]
+#[PageCommand(outcome: PageOutcome::List)]
+#[Policy(Tag::class, Authorize::Delete)]
 final readonly class DeleteTagCommand extends TagCommand
 {
     public function __construct(
