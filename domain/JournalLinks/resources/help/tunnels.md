@@ -3,7 +3,7 @@ position: 1250
 ---
 # Tunnels
 
-A journal on your own computer has no address on the internet. A tunnel gives it one, so others can reach the chats you share. Only invites and shared chats are public, never the rest of your journal.
+A journal on your own computer has no address on the internet. A tunnel gives it one, so others can reach the chats you share. Only invites and shared chats are public, never the rest of your journal. You need a tunnel to invite someone, not to join a chat.
 
 ## Which service?
 
@@ -12,7 +12,7 @@ A journal on your own computer has no address on the internet. A tunnel gives it
 | ngrok | nothing to run yourself; a free account has one address |
 | Tunler | runs on a server of your own, or of somebody you know |
 
-Open [Tunnels](page:settings.tunnels), choose a service and sign in there.
+Open [Tunnels](page:settings.tunnels), choose a service and sign in there. ngrok asks for an authtoken: copy it from your account on the site of ngrok. Tunler asks for its server, and for a user name and a password that you choose yourself.
 
 ## Signed in on your computer already?
 
@@ -23,6 +23,10 @@ A phone, and a journal in a cluster, show only the form.
 ## When the address changes
 
 Shared chats and invites hold on to the address they started with. Before you switch to another service or account, the page lists which chats end and which stay. You can then still change your mind.
+
+## Turning it off
+
+While the tunnel is off, nobody from another journal reaches your shared chats. Turn it on again and they go on. After 30 days off they end.
 
 ## Not reachable?
 

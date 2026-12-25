@@ -37,13 +37,13 @@ const SIZE_CLASSES = {
     >
         <template #default="{ isBusy }">
             <template v-if="isBusy && pendingLabel">
-                <span class="inline-flex items-center gap-1.5">
+                <span class="inline-flex max-w-full min-w-0 items-center gap-1.5">
                     <Spinner />
                     {{ pendingLabel }}
                 </span>
             </template>
             <template v-else>
-                <span class="inline-flex items-center gap-1.5" :class="{ invisible: isBusy }"><slot /></span>
+                <span class="inline-flex max-w-full min-w-0 items-center gap-1.5" :class="{ invisible: isBusy }"><slot /></span>
             </template>
         </template>
     </BaseButton>
