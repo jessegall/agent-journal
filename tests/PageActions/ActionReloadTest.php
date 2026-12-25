@@ -108,7 +108,7 @@ final class ActionReloadTest extends PageTestCase
             $found = $this->findingsAfterPressing($action, $before);
 
             if ($found !== []) {
-                // An action before it may have left something outside the database, so it is pressed on a page read anew.
+                // One before it may have left something outside the database, so it is pressed on a page read anew.
                 $before = $this->openWhole($shown);
                 $found = $this->findingsAfterPressing($action, $before);
             }
@@ -138,7 +138,7 @@ final class ActionReloadTest extends PageTestCase
 
         $unknown = array_diff($actions, self::$pressed, UnpressedActions::names());
 
-        $this->assertSame([], array_values($unknown), 'No page the test opens offers these: add them to UnpressedActions.');
+        $this->assertSame([], array_values($unknown), 'No page offers these: add them to UnpressedActions.');
         $this->assertSame([], array_values(array_intersect(UnpressedActions::names(), self::$pressed)));
     }
 
