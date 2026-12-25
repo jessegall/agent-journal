@@ -8,7 +8,6 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Data\NativeSubagentData;
-use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -26,11 +25,6 @@ use App\Engine\States\Enums\HookType;
  */
 final readonly class CallerResolver
 {
-    /**
-     * The most commands that run at once one look goes through.
-     */
-    private const int COMMANDS_LIMIT = 50;
-
     public function __construct(private Journal $journal, private CommandBus $commands) {}
 
     /**
@@ -78,35 +72,6 @@ final readonly class CallerResolver
         }
 
         return Option::when(! $host->hasSubagentAtWork(), $host);
-    }
-
-    /**
-     * The run whose shell tool runs the command now, as the driver's shell asks for its line without saying whose it
-     * is. None when agents of the same driver run the same words at once. A command nobody is known to run is the
-     * agent's own.
-     *
-     * @param  DriverRun  $host  the run whose token brought the request
-     * @param  string  $command
-     * @return Option<DriverRun>
-     */
-    public function runOfCommand(DriverRun $host, string $command): Option
-    {
-        $runs = DriverRunHookCall::queryUnder(DriverRun::query()->inHostRun($host->id)->notEnded())
-            ->toolRequestsNewestFirst()
-            ->forToolTypes([ToolType::Shell])
-            ->stillRunning()
-            ->limit(self::COMMANDS_LIMIT)
-            ->with('root')
-            ->get()
-            ->filter(static fn (DriverRunHookCall $call): bool => $call->shellCommand()->select($command)->isDefined())
-            ->map(static fn (DriverRunHookCall $call): DriverRun => $call->root)
-            ->unique('id');
-
-        if ($runs->isEmpty()) {
-            return new Some($host);
-        }
-
-        return Option::when($runs->count() === 1, $runs->first());
     }
 
     /**

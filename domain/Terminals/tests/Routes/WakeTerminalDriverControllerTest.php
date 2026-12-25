@@ -680,8 +680,6 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $this->dispatch(new RecordShellSegmentsCommand(
             $process->actor_id,
             $process->tool_call_id,
-            $process->command,
-            $process->command,
             $segments,
         ));
 

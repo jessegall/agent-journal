@@ -80,37 +80,6 @@ hooks.post = (args: { provider: string | number } | [provider: string | number ]
 })
 
 /**
-* @see \App\Http\Controllers\Hooks\ShellLineController::__invoke
-* @route '/shell-lines'
-*/
-export const shellLines = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: shellLines.url(options),
-    method: 'post',
-})
-
-shellLines.definition = {
-    methods: ["post"],
-    url: '/shell-lines',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \App\Http\Controllers\Hooks\ShellLineController::__invoke
-* @route '/shell-lines'
-*/
-shellLines.url = (options?: RouteQueryOptions) => {
-    return shellLines.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\Hooks\ShellLineController::__invoke
-* @route '/shell-lines'
-*/
-shellLines.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: shellLines.url(options),
-    method: 'post',
-})
-
-/**
 * @see \App\Http\Controllers\Hooks\ShellSegmentController::__invoke
 * @route '/shell-segments/{segment}'
 */

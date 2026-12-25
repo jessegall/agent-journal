@@ -108,7 +108,7 @@ final class ShellLineReportControllerTest extends EngineTestCase
             workingFolder: None::create(),
         ));
 
-        $this->dispatch(new RecordShellSegmentsCommand($actor->actorId(), "call of {$token}", 'make', 'make', [
+        $this->dispatch(new RecordShellSegmentsCommand($actor->actorId(), "call of {$token}", [
             WrappedSegmentData::from(['id' => $segmentId, 'text' => 'make']),
         ]));
     }

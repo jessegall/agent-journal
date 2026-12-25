@@ -17,10 +17,8 @@ COPY --chown=agent:agent config.toml /home/agent/.codex/
 # The provider marks its working folder trusted through this script before the driver starts.
 COPY trust-folder.sh /usr/local/bin/journal-trust-folder
 RUN chmod 0755 /usr/local/bin/journal-trust-folder
-# Codex runs each command with the agent's login shell as <shell> -c <command>, and takes only a shell it knows by its
-# file name, so the journal's shell, which runs the line the journal rewrote, is installed under the name sh.
-COPY journal-shell.sh /opt/journal/bin/sh
-RUN chmod 0755 /opt/journal/bin/sh && usermod -s /opt/journal/bin/sh agent
+# Codex runs each command with the agent's login shell as <shell> -c <command>.
+RUN usermod -s /bin/sh agent
 COPY hooks.json /etc/codex/hooks.json
 RUN chmod 0444 /etc/codex/hooks.json
 COPY context-usage.jq /etc/journal/

@@ -945,7 +945,7 @@ final class ChatShowPageTest extends EngineTestCase
         $runId = $this->startChatRun($actor, $workChat->id);
         $toolCallId = $this->useTool($runId, 'Bash', ToolType::Other);
 
-        $this->dispatch(new RecordShellSegmentsCommand($actor->actorId(), $toolCallId, 'npm ci', 'npm ci', $segments));
+        $this->dispatch(new RecordShellSegmentsCommand($actor->actorId(), $toolCallId, $segments));
 
         $this->dispatch(
             new CreateChatMarkCommand(

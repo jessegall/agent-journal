@@ -39,7 +39,7 @@ final class RecordShellSegmentRunsTest extends EngineTestCase
 
         $this->actorId = $this->actor()->actorId();
 
-        $this->dispatch(new RecordShellSegmentsCommand($this->actorId, 'toolu_1', 'make && ls', 'make && ls', [
+        $this->dispatch(new RecordShellSegmentsCommand($this->actorId, 'toolu_1', [
             WrappedSegmentData::from(['id' => self::FIRST_ID, 'text' => 'make']),
             WrappedSegmentData::from(['id' => self::SECOND_ID, 'text' => 'ls']),
         ]));
