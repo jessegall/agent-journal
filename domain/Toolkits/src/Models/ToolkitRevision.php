@@ -24,17 +24,19 @@ use Override;
  * @property string $toolkit_entry_id
  * @property int $number
  * @property string $name
- * @property \Domain\Toolkits\Data\EntryDefinitionData $definition
+ * @property EntryDefinitionData $definition
  * @property string $digest
  * @property list<string> $reachable_keys
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Domain\Toolkits\Models\ToolkitEntry $root
+ * @property-read ToolkitEntry $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ *
  * @mixin \Eloquent
  */
 #[Table('toolkit_revisions')]

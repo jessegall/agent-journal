@@ -22,6 +22,7 @@ use Override;
  * @property array<string, int> $task_changes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -29,6 +30,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> past()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> undoable()
+ *
  * @mixin \Eloquent
  */
 #[Table('task_project_choices')]

@@ -29,28 +29,30 @@ use Override;
  * @property string $id
  * @property string $toolkit_build_id
  * @property int $number
- * @property \App\Engine\Options\ClearableOption<string> $lease_hash
- * @property \App\Engine\Options\ClearableOption<string> $lease_until
+ * @property ClearableOption<string> $lease_hash
+ * @property ClearableOption<string> $lease_until
  * @property string $release
- * @property \App\Engine\Options\ClearableOption<string> $observed_target
+ * @property ClearableOption<string> $observed_target
  * @property list<string> $steps
  * @property list<string> $artifact_refs
- * @property \App\Engine\Options\ClearableOption<string> $image_digest
- * @property \App\Engine\Options\ClearableOption<string> $proof_digest
- * @property \Domain\Toolkits\Enums\BuildStatus $status
- * @property \App\Engine\Options\ClearableOption<string> $tail
+ * @property ClearableOption<string> $image_digest
+ * @property ClearableOption<string> $proof_digest
+ * @property BuildStatus $status
+ * @property ClearableOption<string> $tail
  * @property int $dropped_bytes
  * @property int $dropped_lines
  * @property Carbon $started_at
- * @property \App\Engine\Options\ClearableOption<string> $ended_at
+ * @property ClearableOption<string> $ended_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \Domain\Toolkits\Models\ToolkitBuild $root
+ * @property-read ToolkitBuild $root
+ *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ *
  * @mixin \Eloquent
  */
 #[SequenceNumber('number')]
