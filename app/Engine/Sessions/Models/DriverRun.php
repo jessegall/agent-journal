@@ -6,6 +6,7 @@ namespace App\Engine\Sessions\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
@@ -113,6 +114,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forOrigin(string $actorId, string $subject)
+ * @method static \App\Engine\Domains\ModelQuery<static> forShellCall(string $callId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingContext()
  * @method static \App\Engine\Domains\ModelQuery<static> inHostRun(string $hostRunId)
  * @method static \App\Engine\Domains\ModelQuery<static> inTerminalSince(\Carbon\CarbonInterface $since)
@@ -128,12 +130,13 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> notStopRequested()
  * @method static \App\Engine\Domains\ModelQuery<static> observedQuietSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> onImages(list<string> $digests)
- * @method static \App\Engine\Domains\ModelQuery<static> openInFolders(list<string> $folders)
+ * @method static \App\Engine\Domains\ModelQuery<static> inFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfNative(string $nativeKey)
  * @method static \App\Engine\Domains\ModelQuery<static> openTurnsStartedBefore(\Carbon\CarbonInterface $started)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> reportingContext()
+ * @method static \App\Engine\Domains\ModelQuery<static> reportingContextWindow()
  * @method static \App\Engine\Domains\ModelQuery<static> toGoOn()
  * @method static \App\Engine\Domains\ModelQuery<static> withHookCall(string $hookCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> withSubject(string $subject)
@@ -141,10 +144,12 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withToken(string $token)
  * @method static \App\Engine\Domains\ModelQuery<static> working()
  *
+ * @implements ApiRecordProvider<DriverRunResource>
+ *
  * @mixin \Eloquent
  */
 #[Table('driver_runs')]
-final class DriverRun extends RootModel
+final class DriverRun extends RootModel implements ApiRecordProvider
 {
     use BelongsToOneActor;
     use DriverRunRelationApi;
@@ -210,7 +215,6 @@ final class DriverRun extends RootModel
         'is_to_go_on',
         'is_in_turn',
         'added_subjects',
-        'context_window',
     ];
 
     /**
@@ -1794,6 +1798,21 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * Limits the runs to the one that made the shell call of the id: that of the saved tool request, or of the process.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $callId
+     */
+    #[Scope]
+    protected function forShellCall(Builder $query, string $callId): void
+    {
+        $query->withHookCall($callId)->orWhereIn(
+            'id',
+            static fn (Query\Builder $processes) => $processes->from('processes')->where('id', $callId)->select('run_id'),
+        );
+    }
+
+    /**
      * Limits the runs to those nobody requested to stop.
      *
      * @param  Builder<self>  $query
@@ -1944,15 +1963,26 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Limits the runs to those that have not ended and work in one of the folders.
+     * Limits the runs to those whose driver reported at how many tokens the context is full.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function reportingContextWindow(Builder $query): void
+    {
+        $query->whereNotNull('context_window');
+    }
+
+    /**
+     * Limits the runs to those that work in one of the folders.
      *
      * @param  Builder<self>  $query
      * @param  list<string>  $folders
      */
     #[Scope]
-    protected function openInFolders(Builder $query, array $folders): void
+    protected function inFolders(Builder $query, array $folders): void
     {
-        $query->notEnded()->whereIn('working_folder', $folders);
+        $query->whereIn('working_folder', $folders);
     }
 
     /**

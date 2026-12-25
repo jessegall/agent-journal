@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Health\Gauges;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Health\Contracts\HealthGauge;
 use App\Engine\Health\Data\HealthCauseData;
 use App\Engine\Health\Dto\HealthReading;
@@ -14,6 +15,7 @@ use App\Engine\Health\TerminalRequestCounter;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Override;
 
 /**
@@ -43,7 +45,7 @@ final readonly class TerminalRequestGauge implements HealthGauge
     #[Override]
     public function read(): Option
     {
-        $counts = $this->counter->requestsOf($this->runs->actorIdsWithOpenRun());
+        $counts = $this->counter->requestsOf($this->runs->findMany(DriverRunFilters::open(), new ActorIds()));
 
         arsort($counts);
 

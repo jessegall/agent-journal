@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Http\Actions\PageActionAccess;
 use App\Http\Data\ReaderSettingData;
 use App\Http\Menus\RecordMenu;
@@ -189,7 +190,8 @@ final class ChatAgentBarDataResolver implements PageResolver
     {
         $subject = $this->chat->runSubject();
 
-        return $this->stop ??= $this->runs->workingRunOf($subject)->map(ChatStopData::ofRun(...));
+        return $this->stop ??= $this->runs->findFirst(DriverRunFilters::about($subject)->working())
+            ->map(ChatStopData::ofRun(...));
     }
 
     /**

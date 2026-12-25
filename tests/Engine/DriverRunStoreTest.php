@@ -20,6 +20,7 @@ use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Data\RecordFileChangesData;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\RunOrigin;
@@ -39,14 +40,17 @@ final class DriverRunStoreTest extends EngineTestCase
     {
         $runId = $this->startRun('chat', 'token');
 
-        $working = $this->runs()->workingRunOf('inbox:chat');
-        $subjects = $this->runs()->workingSubjectsOf(['inbox:chat', 'inbox:other']);
+        $working = $this->runs()->findFirst(DriverRunFilters::about('inbox:chat')->working());
+        $subjects = $this->runs()
+            ->findMany(DriverRunFilters::about('inbox:chat', 'inbox:other')->working())
+            ->pluck('subject')
+            ->all();
 
         $this->dispatch(new EndDriverRunCommand($runId));
 
         $this->assertSame($runId, $working->get()->id);
         $this->assertSame(['inbox:chat'], $subjects);
-        $this->assertTrue($this->runs()->workingRunOf('inbox:chat')->isEmpty());
+        $this->assertTrue($this->runs()->findFirst(DriverRunFilters::about('inbox:chat')->working())->isEmpty());
     }
 
     #[WritesRecords('a thousand runs, without which Postgres reads the whole table whatever the index')]
@@ -80,7 +84,7 @@ final class DriverRunStoreTest extends EngineTestCase
 
         $this->dispatch(new EndDriverRunCommand($runId));
 
-        $this->assertTrue($this->runs()->workingRunOf('inbox:chat')->isEmpty());
+        $this->assertTrue($this->runs()->findFirst(DriverRunFilters::about('inbox:chat')->working())->isEmpty());
     }
 
     public function test_a_headless_turn_that_is_silent_for_long_still_runs_until_its_end(): void
@@ -91,7 +95,7 @@ final class DriverRunStoreTest extends EngineTestCase
         $this->travel(16)->minutes();
         $this->app->make(SetStaleActorsOffline::class)();
 
-        $this->assertTrue($this->runs()->workingRunOf('inbox:chat')->isDefined());
+        $this->assertTrue($this->runs()->findFirst(DriverRunFilters::about('inbox:chat')->working())->isDefined());
     }
 
     public function test_a_started_run_raises_its_start(): void

@@ -8,7 +8,8 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\UnchangedVolumeRemover;
-use App\Engine\Sessions\DriverRunStore;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Shell\ProcessReader;
 use Domain\Projects\Data\LeftoverVolumeData;
 use Domain\Projects\Dto\GitFolder;
@@ -55,7 +56,7 @@ final readonly class LeftoverCleaner
         $names = array_map(self::nameOf(...), $leftover->volumes->all());
         $volumeNames = array_values($names);
 
-        return $this->runs->hasOpenRunIn($volumeNames) || $this->processes->hasRunningIn($volumeNames);
+        return $this->runs->exists(DriverRunFilters::open()->inFolders($volumeNames)) || $this->processes->hasRunningIn($volumeNames);
     }
 
     /**

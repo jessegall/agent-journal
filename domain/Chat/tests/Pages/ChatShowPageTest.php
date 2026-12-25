@@ -204,7 +204,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->dispatch(new EndDriverRunCommand($runId));
 
-        $stopUrl = ChatStopData::ofRun(DriverRun::query()->findOrFail($runId))->url;
+        $stopUrl = ChatStopData::ofRun(DriverRun::query()->findOrFail($runId)->asResource())->url;
 
         $working->assertInertia(fn (AssertableInertia $page) => $page
             ->where('agentBar.stop.url', $stopUrl));
@@ -240,7 +240,7 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertNotContains($signal, $here['agentBar']['listeners'][0]['events']);
         $this->assertSame([$actor->actorId()], $event->viewerIds);
 
-        $button = ChatStopData::ofRun(DriverRun::query()->findOrFail($run));
+        $button = ChatStopData::ofRun(DriverRun::query()->findOrFail($run)->asResource());
 
         $this->assertEquals($button, $event->broadcastWith()['__inertia']['props']['agentStop']);
 

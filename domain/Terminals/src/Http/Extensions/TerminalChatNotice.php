@@ -7,6 +7,7 @@ namespace Domain\Terminals\Http\Extensions;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Http\Data\PageActionData;
 use Domain\Chat\Contracts\ChatNoticeSource;
 use Domain\Chat\Dto\ChatNotice;
@@ -39,7 +40,9 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
     {
         $terminalInboxId = self::terminalInboxOf($agentActorId, $inboxId);
 
-        if (! $this->runs->hasActiveRunIn($agentActorId, InboxSubject::of($terminalInboxId))) {
+        $filters = DriverRunFilters::byActors($agentActorId)->forSubjects(InboxSubject::of($terminalInboxId));
+
+        if (! $this->runs->exists($filters->unended())) {
             return new Some(self::noticeWith($this->offlineTextOf($agentActorId, $terminalInboxId), $terminalInboxId));
         }
 

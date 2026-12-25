@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Reflection\Reflector;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\Data\ReaderStateData;
 use App\Http\Enums\StateTone;
@@ -43,7 +44,9 @@ final readonly class TerminalProjectAgents implements ProjectAgentSource
             return [];
         }
 
-        $workingSubjects = $this->runs->workingSubjectsOf($chats->map(self::subjectOf(...))->values()->all());
+        $subjects = $chats->map(self::subjectOf(...))->values()->all();
+        $filters = DriverRunFilters::about($subjects)->working();
+        $workingSubjects = $this->runs->findMany($filters)->pluck('subject')->all();
         $agents = $this->agents->findMany(AgentFilters::forActors($chats->pluck('agent_actor_id')->values()->all()));
 
         $workingAgents = [];

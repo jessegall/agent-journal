@@ -8,8 +8,9 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\PageActionData;
@@ -86,8 +87,8 @@ final readonly class LocalChatStart
         $inboxIds = $this->links->idsWithSubject($record, Inbox::class);
         $subjects = array_map(InboxSubject::of(...), $inboxIds);
 
-        return $this->runs->firstTerminalRunForSubjects($subjects, $since)
-            ->flatMap(static fn (DriverRun $run): Option => InboxSubject::inboxIdOf($run->subject))
+        return $this->runs->findFirst(DriverRunFilters::about($subjects)->startedInTerminalSince($since))
+            ->flatMap(static fn (DriverRunContract $run): Option => InboxSubject::inboxIdOf($run->subject))
             ->flatMap($this->inboxes->findById(...))
             ->map(static fn (InboxContract $inbox): string => route('chats.show', $inbox->id));
     }

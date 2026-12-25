@@ -10,11 +10,14 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -24,7 +27,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class DriverRunResource extends JournalResource
+final class DriverRunResource extends JournalResource implements DriverRunContract
 {
     /**
      * @param  string  $id
@@ -44,6 +47,7 @@ final class DriverRunResource extends JournalResource
      * @param  Option<DriverImageData>  $driverImage
      * @param  Option<int>  $contextPercent
      * @param  Option<string>  $folderKey
+     * @param  Option<int>  $contextWindow
      * @param  Collection<int, DriverRunFileChangeResource>  $fileChanges
      * @param  Collection<int, DriverRunFileChangeResource>  $fileChangesInOrder
      * @param  Collection<int, DriverRunHookCallResource>  $hookCalls
@@ -69,6 +73,7 @@ final class DriverRunResource extends JournalResource
         public readonly Option $driverImage,
         public readonly Option $contextPercent,
         public readonly Option $folderKey,
+        public readonly Option $contextWindow,
         #[RelatedResourceOf(DriverRunFileChange::class)]
         #[DataCollectionOf(DriverRunFileChangeResource::class)]
         public readonly Collection $fileChanges,
@@ -88,4 +93,13 @@ final class DriverRunResource extends JournalResource
         #[DataCollectionOf(DriverRunHookCallResource::class)]
         public readonly Collection $refusedStops,
     ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function origin(): RunOrigin
+    {
+        return new RunOrigin($this->id, $this->actorId, $this->subject);
+    }
 }
