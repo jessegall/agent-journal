@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
@@ -306,6 +307,14 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertStringContainsString(self::EDITED_AROUND_UNSENT, $result->output());
     }
 
+    public function test_the_display_marks_an_escape_of_the_user_until_it_typed_the_next_line(): void
+    {
+        $result = $this->runBehindDisplay('escape');
+
+        $this->assertStringContainsString('marked', $result->output());
+        $this->assertStringContainsString('cleared', $result->output());
+    }
+
     public function test_the_waiter_leaves_the_line_for_claudes_channel_once_the_channel_is_open(): void
     {
         $result = $this->runWaiter('claude', 'channel', isChannelOpen: true);
@@ -371,6 +380,7 @@ final class ClientFilesFileTest extends EngineTestCase
 
         $this->assertSame(0, $behind->exitCode(), $behind->errorOutput());
         $this->assertFileExists("{$this->waiterFolder}/display/interrupt");
+        $this->assertFileExists("{$this->waiterFolder}/display/interrupted");
         $this->assertFileDoesNotExist("{$this->waiterFolder}/codex.log");
 
         $alone = $this->runWaiter('codex', 'interrupt');
@@ -398,6 +408,17 @@ final class ClientFilesFileTest extends EngineTestCase
         $this->assertSame(self::WAKE_LINE, File::get("{$this->waiterFolder}/display/wake-line"));
     }
 
+    #[TestWith(['unsent', 'half a line'])]
+    #[TestWith(['interrupted', ''])]
+    public function test_the_line_is_typed_for_codex_while_it_holds_its_queue(string $mark, string $content): void
+    {
+        $result = $this->runWaiter('codex', 'queue', isBehindDisplay: true, displayFiles: [$mark => $content]);
+
+        $this->assertSame(0, $result->exitCode(), $result->errorOutput());
+        $this->assertFileDoesNotExist("{$this->waiterFolder}/codex.log");
+        $this->assertSame(self::WAKE_LINE, File::get("{$this->waiterFolder}/display/wake-line"));
+    }
+
     public function test_a_channel_named_for_codex_falls_back_to_its_queue_as_codex_has_no_channel(): void
     {
         $result = $this->runWaiter('codex', 'channel', isChannelOpen: true);
@@ -409,7 +430,7 @@ final class ClientFilesFileTest extends EngineTestCase
     }
 
     /**
-     * Runs a driver behind the terminal display with the keys none, switch, paste, around, typing or editing, and gives what the terminal showed.
+     * Runs a driver behind the terminal display and gives what the terminal showed; run.sh of the fixtures names the keys.
      */
     private function runBehindDisplay(string $keys): ProcessResult
     {
@@ -509,6 +530,8 @@ final class ClientFilesFileTest extends EngineTestCase
     /**
      * Runs the waiter beside the driver against a mock journal that names the way once, with a codex that writes what
      * it was asked into codex.log of the waiter's folder, and with a display folder beside it when it runs behind one.
+     *
+     * @param  array<string, string>  $displayFiles  what the display folder holds, by the name of the file
      */
     private function runWaiter(
         string $driver,
@@ -516,6 +539,7 @@ final class ClientFilesFileTest extends EngineTestCase
         bool $isChannelOpen = false,
         bool $isBehindDisplay = false,
         bool $hasThread = true,
+        array $displayFiles = [],
     ): ProcessResult {
         $folder = $this->waiterFolder = sys_get_temp_dir().'/waiter-'.Str::random(8);
 
@@ -550,6 +574,10 @@ final class ClientFilesFileTest extends EngineTestCase
 
         if ($isBehindDisplay) {
             File::ensureDirectoryExists("{$folder}/display");
+
+            foreach ($displayFiles as $name => $content) {
+                File::put("{$folder}/display/{$name}", $content);
+            }
 
             $environment['JOURNAL_DISPLAY_FOLDER'] = "{$folder}/display";
         }
