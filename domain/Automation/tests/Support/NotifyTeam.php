@@ -14,12 +14,12 @@ use Domain\Automation\Dto\Execution;
 use Override;
 
 /**
- * An action that reaches the chat its value "room" names, which no action of the journal has.
+ * An action that reaches the chat its value "team" names, which no action of the journal has.
  */
 #[ActionKey(self::KEY)]
-final readonly class CallRoom implements Action
+final readonly class NotifyTeam implements Action
 {
-    public const string KEY = 'desks.call_room';
+    public const string KEY = 'desks.notify_team';
 
     /**
      * {@inheritDoc}
@@ -28,8 +28,8 @@ final readonly class CallRoom implements Action
     public function describe(): ActionDescriptionData
     {
         return ActionDescriptionData::from([
-            'label' => 'Call a room',
-            'doneLabel' => 'Called',
+            'label' => 'Notify a team',
+            'doneLabel' => 'Notified',
             'needsText' => true,
         ]);
     }
@@ -40,7 +40,7 @@ final readonly class CallRoom implements Action
     #[Override]
     public function chatField(): Option
     {
-        return new Some('room');
+        return new Some('team');
     }
 
     /**

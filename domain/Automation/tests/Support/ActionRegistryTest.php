@@ -28,15 +28,15 @@ final class ActionRegistryTest extends EngineTestCase
     {
         $actions = $this->app->make(ActionRegistry::class);
         $home = RecordReference::to(Inbox::class, '01home');
-        $input = ['text' => 'Come over.', 'room' => '01other'];
+        $input = ['text' => 'Come over.', 'team' => '01other'];
 
-        $chatId = $actions->chatReachedBy(CallRoom::KEY, $input);
+        $chatId = $actions->chatReachedBy(NotifyTeam::KEY, $input);
         $reach = Reach::of(self::timeIn('09:00'), $home, $chatId);
 
         $this->assertSame('01other', $reach->destination->get()->id);
-        $this->assertTrue($actions->chatReachedBy(CallRoom::KEY, ['text' => 'Come over.'])->isEmpty());
+        $this->assertTrue($actions->chatReachedBy(NotifyTeam::KEY, ['text' => 'Come over.'])->isEmpty());
         $this->assertTrue($actions->chatReachedBy('desks.note', $input)->isEmpty());
-        $this->assertSame(['text', 'room'], DraftGapFinder::inputNames($actions->available(CallRoom::KEY)));
+        $this->assertSame(['text', 'team'], DraftGapFinder::inputNames($actions->available(NotifyTeam::KEY)));
     }
 
     public function test_an_action_that_does_not_ask_first_is_refused_a_chat_in_its_own_field(): void
@@ -44,8 +44,8 @@ final class ActionRegistryTest extends EngineTestCase
         $actor = $this->actor();
         $home = RecordReference::to(Inbox::class, '01home');
         $choice = ChosenActionData::from([
-            'key' => CallRoom::KEY,
-            'input' => ['text' => 'Come over.', 'room' => '01other'],
+            'key' => NotifyTeam::KEY,
+            'input' => ['text' => 'Come over.', 'team' => '01other'],
         ]);
 
         $this->expectExceptionObject(AutomationRefused::unavailableReach());
@@ -60,8 +60,8 @@ final class ActionRegistryTest extends EngineTestCase
         $access = $this->app->make(AutomationAccess::class);
 
         $definition = new DraftDefinition(['action' => [
-            'key' => CallRoom::KEY,
-            'input' => ['text' => 'Come over.', 'room' => $chat->id],
+            'key' => NotifyTeam::KEY,
+            'input' => ['text' => 'Come over.', 'team' => $chat->id],
         ]]);
 
         $isReadable = static fn (Actor $actor): bool => $access->mayReadDefinition($actor, $definition);

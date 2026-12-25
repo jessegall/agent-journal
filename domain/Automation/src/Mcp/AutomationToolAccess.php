@@ -29,6 +29,7 @@ use Domain\Automation\Support\ServiceRegistry;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 /**
@@ -178,7 +179,9 @@ final readonly class AutomationToolAccess
         if (self::listensInChats($arguments)) {
             $arguments['trigger']['source'] ??= $other->id;
         } else {
-            $field = $this->actions->available((string) ($arguments['action']['key'] ?? ''))
+            $field = Option::fromValue(Arr::get($arguments, 'action.key'))
+                ->filter(is_string(...))
+                ->flatMap($this->actions->available(...))
                 ->flatMap(static fn (Action $action): Option => $action->chatField())
                 ->getOrThrow(AutomationRefused::unavailableReach());
 
