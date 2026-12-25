@@ -69,7 +69,7 @@ final class UnpressedActionRegistry
         ],
         'It needs another journal, or a computer of the user that is on.' => [
             'journal-invites.store', 'journal-invites.accept', 'journal-invites.preview', 'journal-invites.withdraw',
-            'journal-links.store', 'journal-links.preview', 'journal-links.leave', 'journal-tunnels.update',
+            'journal-links.store', 'journal-links.preview', 'journal-links.leave',
             'ChangeLinkWorkCommand', 'ChooseTunnelCommand', 'CloseTunnelCommand', 'RenewConnectCodeCommand',
             'projects.link', 'projects.link-folder', 'projects.link-agents.store', 'projects.link-agents.end',
             'ChooseProjectTransferCommand', 'UpdateProjectLinkCommand', 'RequestFolderAccessCommand',
