@@ -28,6 +28,17 @@ final class TestStorage
     private const string TEST_FILES = 'test-files';
 
     /**
+     * The one folder for what the tests, and the scripts they run, put in the temporary folder of the system. It stays
+     * outside the project, as a file there is slower to reach.
+     */
+    private const string SYSTEM_FILES = '/tmp/journal-tests';
+
+    /**
+     * The file the architecture test adds its progress to.
+     */
+    private const string PROGRESS_LOG = 'storage/framework/architecture-progress.log';
+
+    /**
      * How long a leftover file may go untouched before a prune removes it, past the longest test that may still use it.
      */
     private const int LEFTOVER_SECONDS = 3600;
@@ -68,6 +79,19 @@ final class TestStorage
     }
 
     /**
+     * Sends every temporary file of this run and of what it starts to the tests' own folder. It has to come before the
+     * first temporary file, as PHP looks the folder up once.
+     */
+    public static function useSystemFolder(): void
+    {
+        if (! is_dir(self::SYSTEM_FILES)) {
+            @mkdir(self::SYSTEM_FILES, 0o777, true);
+        }
+
+        putenv('TMPDIR='.self::SYSTEM_FILES);
+    }
+
+    /**
      * Removes, at most every six hours, the scan caches untouched for some days and every leftover file of the
      * folder that is not one it keeps.
      */
@@ -87,6 +111,8 @@ final class TestStorage
         self::pruneScanCaches("{$root}/scan-cache", $oldest);
         self::pruneLeftovers($root, time() - self::LEFTOVER_SECONDS);
         self::pruneLeftovers("{$root}/".self::TEST_FILES, time() - self::LEFTOVER_SECONDS);
+        self::pruneLeftovers(self::SYSTEM_FILES, time() - self::LEFTOVER_SECONDS);
+        self::removeUntouched("{$projectRoot}/".self::PROGRESS_LOG, time() - self::LEFTOVER_SECONDS);
     }
 
     /**
@@ -110,6 +136,16 @@ final class TestStorage
         $prunedAt = is_file($marker) ? (int) filemtime($marker) : 0;
 
         return $prunedAt < time() - self::SECONDS_BETWEEN_PRUNES;
+    }
+
+    /**
+     * Removes the file when nothing was written to it since the time.
+     */
+    private static function removeUntouched(string $file, int $oldest): void
+    {
+        if (is_file($file) && (int) filemtime($file) < $oldest) {
+            @unlink($file);
+        }
     }
 
     /**
