@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Records\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Str;
 
@@ -16,12 +17,13 @@ final class RecordMissing extends DomainRefusal
     /**
      * The refusal for an id that no record of the class has, by the short name its domain gives that class.
      *
-     * @param  class-string  $class
+     * @param  class-string<Model>  $class
      * @return self
      */
     public static function of(string $class): self
     {
-        $record = Str::of(class_basename(Relation::getMorphAlias($class)))->snake(' ')->replace('_', ' ')->toString();
+        $name = class_basename((string) Relation::getMorphAlias($class));
+        $record = Str::of($name)->snake(' ')->replace('_', ' ')->toString();
 
         return new self('record.missing', __('core.engine.records.record_missing.of', ['record' => $record]));
     }
