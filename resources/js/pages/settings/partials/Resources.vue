@@ -24,7 +24,7 @@ import {
 /**
  * The Resources section: sliders for how much of the computer the journal, its agents and their commands may use. The
  * division and the calculated values follow a slider while it moves; Apply shows once something changed. A number past
- * what is advised is a warning and never refused.
+ * what is advised is a warning and never refused. The other settings of the section follow below, above Apply.
  */
 
 // ----------[ Types ]----------
@@ -189,8 +189,8 @@ function writeMemory(value: number): string {
 </script>
 
 <template>
-    <div class="flex flex-1 flex-col" data-resources>
-        <div class="flex flex-1 flex-col gap-8 pt-6 pb-10">
+    <div class="contents" data-resources>
+        <div class="flex flex-col gap-8 pt-6 pb-2">
             <section>
                 <h3 class="mb-1.5 px-settings text-[13px] font-semibold text-text">
                     {{ translate("core.frontend.pages.settings.resources.memory") }}
@@ -269,7 +269,7 @@ function writeMemory(value: number): string {
             </section>
         </div>
         <template v-if="form.isDirty">
-            <div class="sticky bottom-0 border-t border-line bg-bg-2" data-resources-apply>
+            <div class="sticky bottom-0 order-last mt-auto border-t border-line bg-bg-2" data-resources-apply>
                 <div class="flex min-h-13 items-center gap-2 px-settings py-2 text-small text-text-2">
                     <div class="flex min-w-0 flex-1 flex-wrap items-center gap-x-4.5 gap-y-0.5">
                         <template v-if="restartsDocker">

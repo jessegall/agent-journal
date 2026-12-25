@@ -7,7 +7,9 @@ namespace App\Http\Pages\Settings;
 use App\Engine\Machine\MachineReader;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Options\Option;
+use App\Engine\Settings\Data\SettingData;
 use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Shell\ProcessQueue;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\ResourcesData;
@@ -26,6 +28,17 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Route('/settings/resources', 'settings.resources', ['auth'])]
 final class ResourcesSettingsPage extends SettingGroupPageLayout
 {
+    /**
+     * The settings the page draws itself, as sliders and a switch that are applied together.
+     */
+    private const array DRAWN = [
+        MachineShares::TOTAL,
+        MachineShares::AGENT_MEMORY,
+        MachineShares::AGENTS_AT_ONCE,
+        ProcessQueue::LIMIT,
+        ProcessQueue::WAITS_FOR_MEMORY,
+    ];
+
     /**
      * @var ClosureLazy|Option<ResourcesData>|ResourcesData
      */
@@ -54,8 +67,17 @@ final class ResourcesSettingsPage extends SettingGroupPageLayout
             'key' => $section->key,
             'title' => $section->title,
             'line' => $this->machineLine(),
-            'settings' => [],
+            'settings' => array_values(array_filter($section->settings, self::isNotDrawn(...))),
+            'settingsLabel' => __('core.pages.settings.resources.between_answers'),
         ]);
+    }
+
+    /**
+     * Whether the setting stands below the sliders, with a control of its own.
+     */
+    private static function isNotDrawn(SettingData $setting): bool
+    {
+        return ! in_array($setting->key, self::DRAWN, true);
     }
 
     /**

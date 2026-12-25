@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Machine\Dto\ReportedMemory;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Machine\ReportedMemoryCache;
@@ -68,7 +69,8 @@ final class ResourcesSettingsPageTest extends EngineTestCase
             fn (AssertableInertia $page) => $page
                 ->where('section.key', 'resources')
                 ->where('section.line', '24 GB memory · 8 cores')
-                ->where('section.settings', [])
+                ->has('section.settings', 1)
+                ->where('section.settings.0.key', DriverLauncher::OPEN_MINUTES)
                 ->where('resources.isServer', false)
                 ->where('resources.containerCores', 4)
                 ->where('resources.computer', 24 * 1024)

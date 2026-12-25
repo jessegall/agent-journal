@@ -928,6 +928,7 @@ return [
     'pages.settings.resize_bar.headline.failed' => 'Resources not applied',
     'pages.settings.resize_bar.headline.working' => 'Restarting the journal',
     'pages.settings.health.check_label' => 'Check',
+    'pages.settings.resources.between_answers' => 'Between answers',
     'pages.settings.resources.machine' => ':memory GB memory · :cores cores',
     'pages.settings.saved_label' => 'Saved',
     'pages.settings.saving_label' => 'Saving',
