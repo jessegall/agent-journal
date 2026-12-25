@@ -44,6 +44,7 @@ final class UnpressedActionRegistry
         'A program sends it, such as a hook, the client in a terminal or a container, and no page.' => [
             'mcp', 'hooks', 'file-changes', 'folder-work.next', 'folder-work.end', 'folder-work.output',
             'shell-segments', 'shell-segments.line', 'shell-segments.output', 'integrations.git.transfer',
+            'integrations.git.server.transfer',
             'terminal-processes', 'terminal-wake', 'terminals.chats.continue', 'terminals.chats.reconnect',
             'terminals.commands', 'terminals.context_window', 'terminals.end', 'terminals.login',
             'terminals.menus.choose', 'terminals.menus.settings-choose', 'terminals.menus.transfer-choose',
@@ -51,6 +52,7 @@ final class UnpressedActionRegistry
             'terminals.sessions', 'terminals.sign', 'terminals.subagents', 'terminals.wake',
         ],
         'It needs a service, a sign-in at one or a change that waits for it.' => [
+            'integrations.git-servers.store',
             'integrations.token.store', 'integrations.connect', 'integrations.imports.credentials',
             'integrations.proposals.review', 'integrations.publications.credentials', 'integrations.services.approve',
             'integrations.services.approve-change', 'integrations.services.read-proposed',
