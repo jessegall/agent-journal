@@ -20,6 +20,7 @@ use Domain\Books\Events\BookPageEvent;
 use Domain\Books\Http\Requests\BookPageRequest;
 use Domain\Books\Http\Support\BookHitReader;
 use Domain\Books\Models\Book;
+use Domain\Books\Models\BookPage;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
@@ -46,7 +47,7 @@ abstract class BookPageLayout extends BookReadingPageLayout
         get => DataResolver::liveReadAt(
             fn (): BookPageStateData => $this->reader->stateOf($this->request->record(), $this->panel()),
             [BookPageEvent::class],
-            RecordReference::of($this->request->record()),
+            $this->shownPage(),
         );
     }
 
@@ -74,6 +75,14 @@ abstract class BookPageLayout extends BookReadingPageLayout
     }
 
     /**
+     * The page the address names, which its events are heard of.
+     */
+    final protected function shownPage(): RecordReference
+    {
+        return RecordReference::to(BookPage::class, $this->request->recordId());
+    }
+
+    /**
      * What is open with the page; none for the page alone.
      *
      * @return Option<BookPagePanel>
@@ -90,6 +99,15 @@ abstract class BookPageLayout extends BookReadingPageLayout
     final protected function book(): Book
     {
         return $this->request->book();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function bookId(): string
+    {
+        return $this->request->bookId();
     }
 
     /**

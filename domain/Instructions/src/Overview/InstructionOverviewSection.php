@@ -13,7 +13,7 @@ use App\Engine\Publishing\Contracts\PublishedTextReader;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Instructions\Models\UserInstruction;
+use Domain\Instructions\Instructions\UserInstructionSource;
 use Illuminate\Support\Str;
 use Override;
 
@@ -25,6 +25,7 @@ final readonly class InstructionOverviewSection implements OverviewSection
 {
     public function __construct(
         private InstructionComposer $composer,
+        private UserInstructionSource $written,
         private PublishedTextReader $published,
         private AgentsApi $agents,
     ) {}
@@ -47,8 +48,8 @@ final readonly class InstructionOverviewSection implements OverviewSection
         $given = $this->givenTextOf($actor);
 
         $missing = array_filter(
-            $this->composer->readingOrderFor($actor),
-            static fn (Instruction $piece): bool => UserInstruction::isKey($piece->key) && ! self::holds($given, $piece),
+            $this->composer->readingOrderOf($this->written, $actor),
+            static fn (Instruction $piece): bool => ! self::holds($given, $piece),
         );
 
         return array_values(array_map(static fn (Instruction $piece): string => trim($piece->text), $missing));

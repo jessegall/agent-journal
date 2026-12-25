@@ -28,6 +28,16 @@ interface InstructionComposer
     public function readingOrderFor(Actor $actor): array;
 
     /**
+     * What one source alone gives the actor, in reading order and with the placeholders filled. No other source is asked,
+     * such as the one that reads files in the project of the actor.
+     *
+     * @param  InstructionSource  $source
+     * @param  Actor  $actor
+     * @return list<Instruction>
+     */
+    public function readingOrderOf(InstructionSource $source, Actor $actor): array;
+
+    /**
      * A text that is no instruction, such as a help page, with the placeholders filled for its reader. A line with one that
      * nobody fills, or that has no value for the reader, goes.
      *

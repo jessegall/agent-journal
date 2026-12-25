@@ -168,6 +168,7 @@ trait MakesPageRecords
             'comments/{comment}' => $this->comment(),
             'documents/{document}/revisions/{revision}',
             'instructions/{instruction}/revisions/{revision}',
+            'books/{book}/pages/{page}/revisions/{revision}',
             'skills/{skill}/revisions/{revision}' => '1',
             'files/{upload}' => $this->file(),
             'help/guide/{page}' => $this->made % 2 === 0 ? 'pages' : 'records',
