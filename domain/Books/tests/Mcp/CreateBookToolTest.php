@@ -45,7 +45,11 @@ final class CreateBookToolTest extends EngineTestCase
     {
         $this->actor();
 
-        JournalServer::tool(CreateBookTool::class, ['title' => 'Manual', 'summary' => 'All of it.', 'chapters' => ['One']]);
+        JournalServer::tool(CreateBookTool::class, [
+            'title' => 'Manual',
+            'summary' => 'All of it.',
+            'chapters' => ['One'],
+        ]);
 
         $book = Book::query()->sole();
         $chapterId = $this->chapterId($book, 'One');

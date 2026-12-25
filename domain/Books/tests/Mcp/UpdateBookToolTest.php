@@ -21,8 +21,14 @@ final class UpdateBookToolTest extends EngineTestCase
 
         $book = $this->book();
 
-        JournalServer::tool(UpdateBookTool::class, ['book' => $book->id, 'summary' => 'Every repair.'])->assertHasNoErrors();
+        JournalServer::tool(UpdateBookTool::class, [
+            'book' => $book->id,
+            'summary' => 'Every repair.',
+        ])->assertHasNoErrors();
 
-        $this->assertDatabaseHas('books', ['title' => 'Planner', 'summary' => 'Every repair.']);
+        $this->assertDatabaseHas('books', [
+            'title' => 'Planner',
+            'summary' => 'Every repair.',
+        ]);
     }
 }

@@ -19,7 +19,8 @@ import TextChanges from "./TextChanges.vue";
 import { useTextFiles } from "./useTextFiles";
 
 /**
- * One page of text that is read and written in the same place: its title, a quiet line about it and its words.
+ * One page of text that is read and written in the same place: its title, a quiet line about it and its words. It can
+ * have the look of a reading page, for a text that is written where it is read.
  */
 
 // ----------[ Setup ]----------
@@ -35,6 +36,7 @@ const props = defineProps<{
     previousBody?: string;
     markedWords?: QuotedWords[];
     pointedWords?: string | null;
+    isReading?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -149,6 +151,7 @@ defineExpose({
 
 <template>
     <div class="mx-auto w-full max-w-180" data-text-editor>
+        <slot name="above" />
         <textarea
             ref="heading"
             v-model="title"
@@ -157,16 +160,19 @@ defineExpose({
             :readonly="isReadonly"
             :placeholder="titlePlaceholder"
             :aria-label="titlePlaceholder"
-            class="block w-full field-sizing-content resize-none bg-transparent text-stat leading-[1.3] font-semibold text-text outline-none placeholder:text-text-4"
+            class="block w-full field-sizing-content resize-none bg-transparent outline-none placeholder:text-text-4"
+            :class="isReading ? 'reading-title' : 'text-stat leading-[1.3] font-semibold text-text'"
             data-text-title
             @keydown.enter.prevent="startText"
         />
-        <div class="mt-2 mb-7 flex items-center gap-2 text-field text-text-3" data-text-author>
-            <slot name="author" />
-        </div>
+        <template v-if="$slots.author">
+            <div class="mt-2 mb-7 flex items-center gap-2 text-field text-text-3" data-text-author>
+                <slot name="author" />
+            </div>
+        </template>
         <template v-if="previousBody"><TextChanges :before="previousBody" :after="body" /></template>
         <template v-else>
-            <CodeText><EditorContent :editor="editor" class="rich-text editor-text" /></CodeText>
+            <CodeText><EditorContent :editor="editor" :class="isReading ? 'reading-text mt-4' : 'rich-text editor-text'" /></CodeText>
         </template>
         <template v-if="editor && !isReadonly">
             <InsertMenu :editor="editor" />

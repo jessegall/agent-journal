@@ -56,6 +56,7 @@ function press(): void {
             :is-current="isCurrentPage"
             :is-strong="isCurrentChapter"
             :is-quiet="isEmpty"
+            :mark="chapter.mark"
             @click="press"
         />
         <template v-if="hasPages">

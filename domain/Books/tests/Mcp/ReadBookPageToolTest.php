@@ -41,7 +41,10 @@ final class ReadBookPageToolTest extends EngineTestCase
 
         $this->asActor($this->newActor(), fn () => $this->dispatch($write));
 
-        $read = static fn (array $arguments) => JournalServer::tool(ReadBookPageTool::class, ['page' => $page->id, ...$arguments]);
+        $read = static fn (array $arguments) => JournalServer::tool(ReadBookPageTool::class, [
+            'page' => $page->id,
+            ...$arguments,
+        ]);
 
         $read(['scope' => 'revisions'])->assertSee(['"revision":2', '"revision":1', '"savedAt"'])->assertDontSee('fits');
 

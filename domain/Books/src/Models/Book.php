@@ -44,6 +44,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -70,6 +71,8 @@ use Override;
  * @property-read int|null $chapters_with_pages_count
  * @property-read Collection<int, BookPage> $pages
  * @property-read int|null $pages_count
+ * @property-read Collection<int, BookPage> $pagesInWriting
+ * @property-read int|null $pages_in_writing_count
  * @property-read Project|null $project
  * @property-read Collection<int, BookPage> $writtenPages
  * @property-read int|null $written_pages_count
@@ -79,6 +82,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> lastChangedFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -86,6 +90,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withPageCounts()
+ * @method static \App\Engine\Domains\ModelQuery<static> withPageFacts()
  *
  * @mixin \Eloquent
  */
@@ -307,6 +312,18 @@ final class Book extends RootModel implements AddressedRecord, SearchableRecord,
     // ----------[ Getters ]----------
 
     /**
+     * Every page with its whole text, in the order they are read.
+     *
+     * @return Support\Collection<int, BookPage>
+     */
+    public function pagesInReadingOrder(): Support\Collection
+    {
+        return $this->chaptersInOrder()->with('pagesInOrder')->get()->toBase()
+            ->flatMap(static fn (BookChapter $chapter): Collection => $chapter->pagesInOrder)
+            ->values();
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -409,13 +426,15 @@ final class Book extends RootModel implements AddressedRecord, SearchableRecord,
     }
 
     /**
-     * Puts the book that changed last first, by itself or by one of its pages. The books come with their page facts.
+     * Puts the book that changed last first, by itself or by one of its pages.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function lastChangedFirst(Builder $query): void
     {
-        $query->orderByRaw('greatest(books.updated_at, coalesce(pages_max_updated_at, books.updated_at)) desc');
+        $lastPage = 'select max(book_pages.updated_at) from book_pages where book_pages.book_id = books.id';
+
+        $query->orderByRaw("greatest(books.updated_at, ({$lastPage})) desc");
     }
 }

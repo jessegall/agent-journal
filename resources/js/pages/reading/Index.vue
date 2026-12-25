@@ -3,6 +3,7 @@ import { router, usePage } from "@inertiajs/vue3";
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
+import PageComponent from "@components/layout/PageComponent.vue";
 import BackButton from "@components/reading/BackButton.vue";
 import ContentsSheet from "@components/reading/ContentsSheet.vue";
 import ContentsSidebar from "@components/reading/ContentsSidebar.vue";
@@ -76,7 +77,7 @@ const shows = computed(() => {
     if (failed.value !== null) return "fault";
     if (isLate.value) return "skeleton";
 
-    return props.article === null ? "component" : "article";
+    return props.mainComponent === null ? "article" : "component";
 });
 
 // ----------[ Watchers ]----------
@@ -215,10 +216,18 @@ function tryAgain(): void {
                     <BackButton :page="backPage" />
                 </div>
             </template>
+            <template v-if="bar && !isSearching">
+                <div
+                    class="reading-bar flex h-13 items-center px-3.5 max-[760px]:hidden"
+                    :class="hasSidebar ? '' : 'pl-28'"
+                >
+                    <PageComponent :named="bar" v-bind="$attrs" />
+                </div>
+            </template>
             <main
                 :id="TEXT_ID"
                 class="reading-page min-h-0 flex-1 overflow-y-auto outline-none"
-                :class="{ 'reading-cover': isCover }"
+                :class="{ 'reading-cover': isCover, 'reading-under-bar': bar !== null }"
                 tabindex="-1"
                 scroll-region
                 data-reader-scroll

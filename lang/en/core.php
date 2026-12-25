@@ -669,6 +669,8 @@ return [
     'frontend.process.progress' => 'Progress',
     'frontend.process.step' => 'Step :step',
     'frontend.process.time_left' => 'about :minutes min left',
+    'frontend.reading.mark.new' => 'New',
+    'frontend.reading.mark.writing' => 'Writing',
     'frontend.reading.all' => 'All',
     'frontend.reading.clear' => 'Clear',
     'frontend.reading.contents' => 'Contents',

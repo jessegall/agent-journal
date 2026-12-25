@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Help;
 
+use App\Engine\Texts\TextSection;
 use Illuminate\Filesystem\Filesystem;
 
 /**
@@ -53,10 +54,10 @@ final readonly class HelpGuideReader
     /**
      * The pages the section links to, in the order it names them.
      *
-     * @param  HelpSection  $section
+     * @param  TextSection  $section
      * @return list<HelpPage>
      */
-    private function pagesOf(HelpSection $section): array
+    private function pagesOf(TextSection $section): array
     {
         preg_match_all(self::LINK, $section->text, $found);
 

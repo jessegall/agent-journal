@@ -24,7 +24,7 @@ final class BookFactsData extends JournalData
      * @param  int  $pageCount
      * @param  int  $writtenCount
      * @param  Option<string>  $project
-     * @param  Option<BookWriterData>  $writer
+     * @param  BookWriterData  $writer
      * @param  Carbon  $changedAt
      */
     public function __construct(
@@ -35,7 +35,7 @@ final class BookFactsData extends JournalData
         public readonly int $pageCount,
         public readonly int $writtenCount,
         public readonly Option $project,
-        public readonly Option $writer,
+        public readonly BookWriterData $writer,
         public readonly Carbon $changedAt,
     ) {}
 }

@@ -34,7 +34,10 @@ final class MoveBookPageTest extends EngineTestCase
         $this->dispatch(new MoveBookPageCommand($book->id, $pages['Two'], previousId: new Some($board->id)));
 
         $this->assertSame(
-            ['Bookings' => ['Three', 'One'], 'Workbench' => ['Board', 'Two']],
+            [
+                'Bookings' => ['Three', 'One'],
+                'Workbench' => ['Board', 'Two'],
+            ],
             $this->contentsOf($book),
         );
 

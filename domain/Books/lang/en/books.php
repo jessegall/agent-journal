@@ -11,6 +11,9 @@ return [
     // ----------[ Type ]----------
 
     'type.functional_design.label' => 'Functional design',
+    'type.empty.label' => 'Empty',
+    'type.empty.line' => 'One page, yours',
+    'type.functional_design.line' => 'What it does, for whom and why',
     'type.functional_design.chapters.costs' => 'Costs',
     'type.functional_design.chapters.questions' => 'Open questions',
     'type.functional_design.chapters.rules' => 'Rules',
@@ -18,11 +21,13 @@ return [
     'type.functional_design.chapters.what' => 'What it does',
     'type.functional_design.chapters.who' => 'Who it is for',
     'type.manual.label' => 'Manual',
+    'type.manual.line' => 'How somebody does it',
     'type.manual.chapters.daily' => 'Every day',
     'type.manual.chapters.start' => 'Start here',
     'type.manual.chapters.trouble' => 'When something goes wrong',
     'type.manual.chapters.who' => 'Who to ask',
     'type.research.label' => 'Research',
+    'type.research.line' => 'What we found, and what it means',
     'type.research.chapters.found' => 'What we found',
     'type.research.chapters.looked' => 'What we looked at',
     'type.research.chapters.now' => 'What we do now',
@@ -39,9 +44,32 @@ return [
     'frontend.index.column.pages' => 'Pages',
     'frontend.index.column.project' => 'Project',
     'frontend.index.column.writer' => 'Working on it',
+    'frontend.index.help_line' => 'Comes with the journal',
+    'frontend.index.none' => 'No books yet',
     'frontend.index.written' => ':written of :count',
+    'frontend.new.about' => 'What it is about',
+    'frontend.new.about_placeholder' => 'A few lines are enough',
+    'frontend.new.add_chapter' => 'Add chapter',
+    'frontend.new.chapter' => 'Chapter :number',
+    'frontend.new.chapters' => 'Chapters',
+    'frontend.new.create' => 'Create book',
+    'frontend.new.no_project' => 'None',
+    'frontend.new.project' => 'Project',
+    'frontend.new.remove_chapter' => 'Remove :title',
+    'frontend.new.start_from' => 'Start from',
+    'frontend.new.title' => 'New book',
+    'frontend.new.title_field' => 'Title',
+    'frontend.new.untitled' => 'Untitled',
+    'frontend.new.writer' => 'Written by',
+    'frontend.page.done' => 'Done',
+    'frontend.page.write_yourself' => 'Write it yourself',
     'frontend.status.planned' => 'Planned',
     'frontend.status.writing' => 'Writing',
+
+    // ----------[ Page ]----------
+
+    'page.edit' => 'Edit page',
+    'page.search' => 'Search this book',
 
     // ----------[ Writer ]----------
 

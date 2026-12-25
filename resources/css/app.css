@@ -604,6 +604,11 @@
         @apply px-(--reading-room) pt-16 pb-24;
     }
 
+    /* A page with a bar of 52 px above it starts at the same height as one without. */
+    .reading-under-bar:not(.reading-cover) {
+        @apply pt-3;
+    }
+
     .reading-cover {
         --reading-room: max(24px, calc((100% - 760px) / 2));
 
@@ -650,6 +655,17 @@
 
     .reading-text:empty {
         @apply hidden;
+    }
+
+    /* A page that is not written yet: a heading that has no words under it is faint, and a cursor stands at the last words. */
+    .reading-text.is-unfinished > div:has(> :is(h2, h3)):not(:has(+ div > :not(h2, h3))) {
+        @apply [&_:is(h2,h3)]:text-text-3;
+    }
+
+    .reading-text[data-progress="writing"] > div:has(> p):not(:has(~ div > :not(h2, h3))) > p:last-child::after {
+        content: "";
+
+        @apply ml-0.5 inline-block h-[1.1em] w-0.5 translate-y-0.75 bg-status-working;
     }
 
     .reading-text :where(p, ul, ol, blockquote) {

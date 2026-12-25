@@ -8,8 +8,11 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\Reading\ReadingLinkData;
 use App\Http\Layouts\ReadingPageLayout;
-use Domain\Books\Http\Requests\BookRequest;
+use Domain\Books\Events\BookEvent;
+use Domain\Books\Events\BookPageEvent;
 use Domain\Books\Http\Support\BookReader;
+use Domain\Books\Models\Book;
+use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -18,11 +21,22 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class BookReadingPageLayout extends ReadingPageLayout
 {
-    #[Hidden, FromContainer(BookRequest::class)]
-    public BookRequest $request;
-
     #[Hidden, FromContainer(BookReader::class)]
     public BookReader $reader;
+
+    /**
+     * The book the page belongs to.
+     */
+    abstract protected function book(): Book;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function readingSignals(): array
+    {
+        return [BookEvent::class, BookPageEvent::class];
+    }
 
     /**
      * {@inheritDoc}
@@ -30,7 +44,7 @@ abstract class BookReadingPageLayout extends ReadingPageLayout
     #[Override]
     final protected function name(): string
     {
-        return $this->request->record()->title;
+        return $this->book()->title;
     }
 
     /**
@@ -39,7 +53,7 @@ abstract class BookReadingPageLayout extends ReadingPageLayout
     #[Override]
     protected function contents(): Option
     {
-        return new Some($this->reader->contentsOf($this->request->record()));
+        return new Some($this->reader->contentsOf($this->book()));
     }
 
     /**
@@ -52,14 +66,5 @@ abstract class BookReadingPageLayout extends ReadingPageLayout
             'label' => __('books.domain.title'),
             'href' => route('books.index'),
         ]));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    final protected function hitGroups(): array
-    {
-        return [];
     }
 }

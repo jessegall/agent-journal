@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
-import { shortMoment } from "@shared/format";
-import { translate } from "@shared/translate";
+import { timeOrDate } from "@shared/format";
 import type { BookFactsData } from "@generated/types/books";
+import { pagesInWords } from "../bookFacts";
 import BookWriter from "./BookWriter.vue";
 
 /**
@@ -12,20 +11,9 @@ import BookWriter from "./BookWriter.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
+defineProps<{
     facts: BookFactsData;
 }>();
-
-// ----------[ Computed ]----------
-
-const pages = computed(() =>
-    translate(
-        props.facts.writtenCount === props.facts.pageCount
-            ? "books.frontend.cover.all_pages"
-            : "books.frontend.cover.pages",
-        { count: props.facts.pageCount, written: props.facts.writtenCount },
-    ),
-);
 </script>
 
 <template>
@@ -33,10 +21,8 @@ const pages = computed(() =>
         <template v-if="facts.project">
             <span class="inline-flex items-center gap-2"><Icon name="folder" :size="14" />{{ facts.project }}</span>
         </template>
-        <span class="inline-flex items-center gap-2 tabular-nums"><Icon name="page" :size="14" />{{ pages }}</span>
-        <template v-if="facts.writer">
-            <BookWriter :writer="facts.writer" />
-        </template>
-        <span class="tabular-nums">{{ shortMoment(facts.changedAt, new Date()) }}</span>
+        <span class="inline-flex items-center gap-2 tabular-nums"><Icon name="page" :size="14" />{{ pagesInWords(facts) }}</span>
+        <BookWriter :writer="facts.writer" />
+        <span class="tabular-nums">{{ timeOrDate(facts.changedAt, new Date()) }}</span>
     </div>
 </template>

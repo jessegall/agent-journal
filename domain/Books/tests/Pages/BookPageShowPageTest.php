@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Books\Tests\Pages;
 
+use Domain\Books\Commands\UpdateBookPage\UpdateBookPageCommand;
+use Domain\Books\Data\UpdateBookPageData;
+use Domain\Books\Enums\BookPageStatus;
 use Domain\Books\Http\Pages\BookPageShowPage;
 use Domain\Books\Tests\Support\SeedsBooks;
 use Inertia\Testing\AssertableInertia;
@@ -41,5 +44,43 @@ final class BookPageShowPageTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->get(route('books.pages.show', [$this->book()->id, $page->id]))->assertNotFound();
+    }
+
+    public function test_a_search_finds_a_heading_under_its_page_and_a_page_by_its_words(): void
+    {
+        $this->actor();
+
+        $book = $this->book();
+        $page = $this->page($book, 'Bookings', 'Slots', "It fits, or not.\n\n## Parts first\n\nThey are here.");
+
+        $this->page($book, 'Workbench', 'Board', 'A part is missing.');
+
+        $this->get("{$page->address()}?words=part")->assertInertia(static fn (AssertableInertia $shown) => $shown
+            ->missing('hitGroups')
+            ->reloadOnly('hitGroups', static fn (AssertableInertia $found) => $found
+                ->has('hitGroups', 1)
+                ->has('hitGroups.0.hits', 2)
+                ->where('hitGroups.0.hits.0.title', 'Parts first')
+                ->where('hitGroups.0.hits.0.owner', 'Slots')
+                ->where('hitGroups.0.hits.0.href', "{$page->address()}#parts-first")
+                ->where('hitGroups.0.hits.1.title', 'Board')
+                ->where('hitGroups.0.hits.1.owner', null)));
+    }
+
+    public function test_a_page_says_how_far_it_is_and_what_can_be_opened_with_it(): void
+    {
+        $this->actor();
+
+        $book = $this->book();
+        $page = $this->page($book, 'Bookings', 'Slots');
+
+        $this->dispatch(new UpdateBookPageCommand($page->id, UpdateBookPageData::new(status: BookPageStatus::Writing)));
+
+        $this->get($page->address())->assertInertia(static fn (AssertableInertia $shown) => $shown
+            ->where('pageState.status', 'writing')
+            ->where('pageState.panel', null)
+            ->where('pageState.historyHref', "{$page->address()}/history")
+            ->where('contents.chapters.0.pages.0.mark', 'writing')
+            ->etc());
     }
 }

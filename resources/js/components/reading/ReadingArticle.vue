@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, useTemplateRef } from "vue";
 import PageOutline from "@components/reading/PageOutline.vue";
 import PageSteps from "@components/reading/PageSteps.vue";
 import ReadingBlock from "@components/reading/ReadingBlock.vue";
@@ -8,18 +8,33 @@ import type { ReadingArticleData } from "@/generated/types/core";
 
 /**
  * The page that is read: its title and the line that sums it up, its text, what belongs to it and the pages around it,
- * with its headings beside it where there is room.
+ * with its headings beside it where there is room. While it is not written yet, the headings without words are faint,
+ * and a cursor stands where somebody writes. A page can put its own parts under the title, over the text, in its place
+ * and above the headings.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     article: ReadingArticleData;
+    progress?: "planned" | "writing" | "written";
 }>();
+
+defineSlots<{
+    actions?(): unknown;
+    text?(): unknown;
+    "over-text"?(props: { element: HTMLElement | null }): unknown;
+    aside?(): unknown;
+}>();
+
+// ----------[ State ]----------
+
+const text = useTemplateRef<HTMLElement>("text");
 
 // ----------[ Computed ]----------
 
 const hasSteps = computed(() => props.article.previous !== null || props.article.next !== null);
+const hasOutline = computed(() => props.article.outline.length > 1 && props.progress !== "planned");
 const hasFooter = computed(() => hasSteps.value || props.article.related.length > 0);
 </script>
 
@@ -32,13 +47,25 @@ const hasFooter = computed(() => hasSteps.value || props.article.related.length 
                 </p>
             </template>
             <h1 class="reading-title">{{ article.title }}</h1>
-            <template v-if="article.summary">
-                <p class="reading-summary" v-html="article.summary" />
-            </template>
-            <div class="reading-text">
-                <template v-for="(block, index) in article.blocks" :key="index">
-                    <ReadingBlock :block="block" />
-                </template>
+            <div class="relative">
+                <div ref="text">
+                    <template v-if="article.summary && !$slots.text">
+                        <p class="reading-summary" v-html="article.summary" />
+                    </template>
+                    <slot name="actions" />
+                    <div
+                        class="reading-text"
+                        :class="{ 'is-unfinished': progress !== undefined && progress !== 'written' }"
+                        :data-progress="progress"
+                    >
+                        <slot name="text">
+                            <template v-for="(block, index) in article.blocks" :key="index">
+                                <ReadingBlock :block="block" />
+                            </template>
+                        </slot>
+                    </div>
+                </div>
+                <slot name="over-text" :element="text" />
             </div>
             <template v-if="hasFooter">
                 <footer class="mt-16 flex flex-col gap-6 border-t border-line pt-8" data-reading-footer>
@@ -52,9 +79,12 @@ const hasFooter = computed(() => hasSteps.value || props.article.related.length 
             </template>
         </article>
         <aside class="reading-aside">
-            <template v-if="article.outline.length > 1">
-                <PageOutline :entries="article.outline" class="sticky top-0" />
-            </template>
+            <div class="sticky top-0">
+                <slot name="aside" />
+                <template v-if="hasOutline">
+                    <PageOutline :entries="article.outline" />
+                </template>
+            </div>
         </aside>
     </div>
 </template>

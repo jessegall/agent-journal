@@ -66,6 +66,7 @@ use Override;
  * @property-read Collection<int, BookPageRevision> $revisions
  * @property-read int|null $revisions_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> beingWritten()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> finished()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
@@ -85,8 +86,8 @@ use Override;
 #[Searchable('title', 'body')]
 #[TextColumns('title', 'body')]
 #[TakesComments(isOnText: true)]
-#[ListedWithin(Book::class, 'book_id')]
 #[ReloadSignal(BookPageEvent::class)]
+#[ListedWithin(Book::class, 'book_id')]
 final class BookPage extends RootModel implements AddressedRecord, ReadableRecord, SearchableRecord, WrittenText
 {
     use BookPageRelationApi;

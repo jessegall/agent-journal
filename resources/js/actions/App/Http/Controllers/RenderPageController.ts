@@ -6991,6 +6991,104 @@ RenderPageController9e83aafed22dea73c25699c1a70cf4ee.head = (args: { inbox: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/books'
+*/
+const RenderPageController96e5b65c6848771ddbbaeb506ce6ca70 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController96e5b65c6848771ddbbaeb506ce6ca70.url(options),
+    method: 'get',
+})
+
+RenderPageController96e5b65c6848771ddbbaeb506ce6ca70.definition = {
+    methods: ["get","head"],
+    url: '/books',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/books'
+*/
+RenderPageController96e5b65c6848771ddbbaeb506ce6ca70.url = (options?: RouteQueryOptions) => {
+    return RenderPageController96e5b65c6848771ddbbaeb506ce6ca70.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/books'
+*/
+RenderPageController96e5b65c6848771ddbbaeb506ce6ca70.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController96e5b65c6848771ddbbaeb506ce6ca70.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/books'
+*/
+RenderPageController96e5b65c6848771ddbbaeb506ce6ca70.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController96e5b65c6848771ddbbaeb506ce6ca70.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/books/new/{type}'
+*/
+const RenderPageControllereb3f4d5433230a197707a95524e03228 = (args: { type: string | number } | [type: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllereb3f4d5433230a197707a95524e03228.url(args, options),
+    method: 'get',
+})
+
+RenderPageControllereb3f4d5433230a197707a95524e03228.definition = {
+    methods: ["get","head"],
+    url: '/books/new/{type}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/books/new/{type}'
+*/
+RenderPageControllereb3f4d5433230a197707a95524e03228.url = (args: { type: string | number } | [type: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { type: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            type: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        type: args.type,
+    }
+
+    return RenderPageControllereb3f4d5433230a197707a95524e03228.definition.url
+            .replace('{type}', parsedArgs.type.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/books/new/{type}'
+*/
+RenderPageControllereb3f4d5433230a197707a95524e03228.get = (args: { type: string | number } | [type: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllereb3f4d5433230a197707a95524e03228.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/books/new/{type}'
+*/
+RenderPageControllereb3f4d5433230a197707a95524e03228.head = (args: { type: string | number } | [type: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllereb3f4d5433230a197707a95524e03228.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/books/{book}'
 */
 const RenderPageControllerc31b7e7cdbd17ee07930d1c41ba9113d = (args: { book: string | number } | [book: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -8900,6 +8998,8 @@ const RenderPageController = {
     '/documents/{document}/revisions/{revision}': RenderPageController3277e2bbc2d024d52ab7c5fd0111a734,
     '/chats/{inbox}/documents': RenderPageControllere7d4586a015daedbf527e9699ead1179,
     '/chats/{inbox}/documents/{record}': RenderPageController9e83aafed22dea73c25699c1a70cf4ee,
+    '/books': RenderPageController96e5b65c6848771ddbbaeb506ce6ca70,
+    '/books/new/{type}': RenderPageControllereb3f4d5433230a197707a95524e03228,
     '/books/{book}': RenderPageControllerc31b7e7cdbd17ee07930d1c41ba9113d,
     '/books/{book}/pages/{page}': RenderPageController35600e738c0c8f0f274c43503bf381e8,
     '/questions': RenderPageControllerbf02e0a3991e89fe8e293a0a7686829b,

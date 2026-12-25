@@ -7,9 +7,13 @@ namespace Domain\Books\Commands\CreateBook;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Records\Commands\TransferRecord\TransferRecordCommand;
+use App\Engine\Records\RecordReference;
+use App\Engine\Records\Resources\RecordTransferResource;
 use Domain\Books\Data\CreateBookData;
 use Domain\Books\Models\Book;
 use Domain\Books\Support\BookProjectFinder;
+use Generator;
 
 #[Handles(CreateBookCommand::class)]
 final readonly class CreateBookHandler extends CommandHandler
@@ -17,12 +21,22 @@ final readonly class CreateBookHandler extends CommandHandler
     public function __construct(private BookProjectFinder $projects) {}
 
     /**
-     * Creates the book about its project, or about the one its writer works in, if any.
+     * Creates the book about its project, or about the one its maker works in, if any, and hands it to who writes it.
+     *
+     * @param  Actor  $actor
+     * @param  CreateBookData  $data
+     * @return Generator<int, TransferRecordCommand, RecordTransferResource, Book>
      */
-    public function handle(Actor $actor, CreateBookData $data): Book
+    public function handle(Actor $actor, CreateBookData $data): Generator
     {
         $project = $data->project->map($this->projects->named(...))->orElse($this->projects->ofWork($actor));
 
-        return Book::create($actor, $project, $data);
+        $book = Book::create($actor, $project, $data);
+
+        foreach ($data->writer->reject($actor->actorId()) as $writerId) {
+            yield new TransferRecordCommand(RecordReference::of($book)->toText(), $writerId);
+        }
+
+        return $book;
     }
 }

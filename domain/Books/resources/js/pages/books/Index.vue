@@ -1,67 +1,65 @@
 <script setup lang="ts">
-import DataTable from "@components/display/DataTable.vue";
+import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
-import PageHeader from "@components/reader/PageHeader.vue";
-import { shortMoment } from "@shared/format";
-import { translate } from "@shared/translate";
-import type { BookFactsData, BooksIndexPage } from "@generated/types/books";
-import BookWriter from "../../components/BookWriter.vue";
+import type { ListFiltersData, ListFrameData, ListResultsData } from "@generated/types/core";
+import type { BookListItemData, BookTypeData, HelpBookData } from "@generated/types/books";
+import ListPageLayout from "@layouts/ListPageLayout.vue";
+import BookLines from "../../components/BookLines.vue";
+import BookTypeCards from "../../components/BookTypeCards.vue";
+import HelpBookLine from "../../components/HelpBookLine.vue";
 
 /**
- * The books in a table: what each is about, how many of its pages are written, its project and who works on it.
+ * The books: the list page with its items in columns, and the help of the journal as the last of them. Without a book it
+ * offers what a first one can start from.
  */
+
+// ----------[ Types ]----------
+
+type BookResults = ListResultsData & { items: BookListItemData[] };
 
 // ----------[ Setup ]----------
 
-defineProps<BooksIndexPage>();
+const props = defineProps<{
+    results: BookResults;
+    frame: ListFrameData;
+    filters: ListFiltersData;
+    types: BookTypeData[];
+    helpBook: HelpBookData;
+}>();
 
-const COLUMNS = [
-    { key: "book", label: translate("books.frontend.index.column.book"), fills: true },
-    { key: "pages", label: translate("books.frontend.index.column.pages") },
-    { key: "project", label: translate("books.frontend.index.column.project") },
-    { key: "writer", label: translate("books.frontend.index.column.writer") },
-    { key: "changed", label: translate("books.frontend.index.column.changed"), isNumeric: true },
-];
+defineOptions({
+    inheritAttrs: false,
+});
 
-// ----------[ Methods ]----------
+// ----------[ Computed ]----------
 
-function pagesOf(book: BookFactsData): string {
-    if (book.writtenCount === book.pageCount) return String(book.pageCount);
+const isNarrowed = computed(
+    () =>
+        Boolean(props.filters.search?.words) ||
+        props.filters.groups.some((group) => !group.choices[0].isCurrent) ||
+        props.results.pager.currentPage < props.results.pager.lastPage,
+);
 
-    return translate("books.frontend.index.written", { written: book.writtenCount, count: book.pageCount });
-}
+const shownHelp = computed(() => (isNarrowed.value ? null : props.helpBook));
+
+/** The books with the help among them, as both stand in the list. */
+const counted = computed(() => ({ ...props.results, total: props.results.total + (shownHelp.value ? 1 : 0) }));
 </script>
 
 <template>
-    <div class="@container/page flex h-full min-h-0 flex-col" data-books-page>
-        <PageHeader :title="title" :count="books.length" />
-        <div class="min-h-0 flex-1 overflow-y-auto" scroll-region>
-            <DataTable
-                :columns="COLUMNS"
-                :items="books"
-                :item-key="(book) => book.id"
-                :item-href="(book) => book.href"
-            >
-                <template #cell="{ column, item }">
-                    <template v-if="column.key === 'book'">
-                        <span class="flex min-w-0 items-center gap-4 py-3">
-                            <span class="grid size-8 flex-none place-items-center rounded-control bg-sel text-text-2">
-                                <Icon name="books" :size="16" />
-                            </span>
-                            <span class="min-w-0">
-                                <span class="block truncate font-medium text-text">{{ item.title }}</span>
-                                <span class="block truncate text-text-3">{{ item.summary }}</span>
-                            </span>
-                        </span>
-                    </template>
-                    <template v-else-if="column.key === 'pages'">{{ pagesOf(item) }}</template>
-                    <template v-else-if="column.key === 'project'">{{ item.project }}</template>
-                    <template v-else-if="column.key === 'writer'">
-                        <template v-if="item.writer?.isWriting"><BookWriter :writer="item.writer" /></template>
-                    </template>
-                    <template v-else>{{ shortMoment(item.changedAt, new Date()) }}</template>
-                </template>
-            </DataTable>
-        </div>
-    </div>
+    <ListPageLayout :results="counted" :frame="frame" :filters="filters" :selected-key="null" data-books-page>
+        <template #items>
+            <BookLines :items="results.items" :help="shownHelp" />
+        </template>
+        <template #empty>
+            <div class="flex flex-1 flex-col items-center justify-center px-4 py-10" data-no-books>
+                <span class="grid size-8 place-items-center rounded-control bg-chip text-text-2">
+                    <Icon name="books" :size="16" />
+                </span>
+                <p class="mt-3.5 mb-6.5 text-empty font-medium text-text">{{ frame.empty.title }}</p>
+                <BookTypeCards :types="types" />
+            </div>
+            <HelpBookLine :help="helpBook" class="mb-4 flex-none" />
+        </template>
+    </ListPageLayout>
 </template>

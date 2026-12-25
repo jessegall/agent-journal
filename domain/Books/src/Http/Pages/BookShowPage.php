@@ -15,6 +15,8 @@ use Domain\Books\Data\BookFactsData;
 use Domain\Books\Http\Layouts\BookReadingPageLayout;
 use Domain\Books\Http\Requests\BookShowRequest;
 use Domain\Books\Http\Support\BookFactsReader;
+use Domain\Books\Models\Book;
+use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -31,6 +33,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[Route('/books/{book}', 'books.show', ['auth'])]
 final class BookShowPage extends BookReadingPageLayout
 {
+    #[Hidden, FromContainer(BookShowRequest::class)]
+    public BookShowRequest $request;
+
     #[Hidden, FromContainer(BookFactsReader::class)]
     public BookFactsReader $factsReader;
 
@@ -67,6 +72,24 @@ final class BookShowPage extends BookReadingPageLayout
     public function title(): string
     {
         return $this->request->record()->title;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function book(): Book
+    {
+        return $this->request->record();
+    }
+
+    /**
+     * The cover cannot be searched, as its contents stand there whole.
+     */
+    #[Override]
+    protected function hitGroups(): array
+    {
+        return [];
     }
 
     /**

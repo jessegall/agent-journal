@@ -10,6 +10,8 @@ use App\Http\Data\Reading\ReadingChapterData;
 use App\Http\Data\Reading\ReadingContentsData;
 use App\Http\Data\Reading\ReadingLinkData;
 use App\Http\Support\ReadingText;
+use Domain\Books\Data\BookPageStateData;
+use Domain\Books\Enums\BookPagePanel;
 use Domain\Books\Models\Book;
 use Domain\Books\Models\BookChapter;
 use Domain\Books\Models\BookPage;
@@ -20,6 +22,30 @@ use Illuminate\Support\Collection;
  */
 final readonly class BookReader
 {
+    public function __construct(private BookFactsReader $facts) {}
+
+    /**
+     * How far the page is, who writes its book and what is open with it.
+     *
+     * @param  BookPage  $page
+     * @param  Option<BookPagePanel>  $panel
+     * @return BookPageStateData
+     */
+    public function stateOf(BookPage $page, Option $panel): BookPageStateData
+    {
+        $values = [$page->book_id, $page->id];
+
+        return BookPageStateData::from([
+            'status' => $page->status,
+            'writer' => $this->facts->factsOfOne($page->book)->writer,
+            'panel' => $panel,
+            'href' => $page->address(),
+            'commentsHref' => route('books.pages.comments', $values),
+            'historyHref' => route('books.pages.history', $values),
+            'editHref' => route('books.pages.edit', $values),
+        ]);
+    }
+
     /**
      * The chapters of the book with their pages; a chapter whose only page has its own title is that page.
      */
@@ -73,6 +99,7 @@ final readonly class BookReader
             return ReadingChapterData::from([
                 'label' => $chapter->title,
                 'href' => $page->address(),
+                'mark' => $page->status->mark(),
             ]);
         }
 
@@ -102,6 +129,7 @@ final readonly class BookReader
         return ReadingLinkData::from([
             'label' => $page->title,
             'href' => $page->address(),
+            'mark' => $page->status->mark(),
         ]);
     }
 }

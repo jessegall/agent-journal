@@ -18,5 +18,6 @@ trait BookRelationApi
     use BookChaptersWithPagesApi;
     use BookChaptersFromLastApi;
     use BookWrittenPagesApi;
+    use BookPagesInWritingApi;
     use BookPagesApi;
 }

@@ -4,6 +4,8 @@ import { computed } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { IconName } from "@components/icon/Icon.vue";
+import ContentsMark from "@components/reading/ContentsMark.vue";
+import type { ReadingMark } from "@/generated/types/core";
 
 /**
  * One line of the contents: a page that opens, or a chapter that folds, with how much it holds.
@@ -16,6 +18,7 @@ const props = defineProps<{
     href?: string | null;
     icon?: IconName;
     count?: number | null;
+    mark?: ReadingMark | null;
     fold?: "open" | "closed";
     isCurrent?: boolean;
     isStrong?: boolean;
@@ -28,7 +31,7 @@ const props = defineProps<{
 const color = computed(() => {
     if (props.isStrong) return "text-text";
 
-    return props.isQuiet ? "text-text-3" : "text-text-2";
+    return props.isQuiet || props.mark === "planned" ? "text-text-3" : "text-text-2";
 });
 </script>
 
@@ -51,6 +54,7 @@ const color = computed(() => {
             <Icon :name="icon" :size="15" />
         </template>
         <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ label }}</span>
+        <template v-if="mark && mark !== 'planned'"><ContentsMark :mark="mark" /></template>
         <template v-if="typeof count === 'number'">
             <span class="flex-none text-small text-text-3 tabular-nums">{{ count }}</span>
         </template>

@@ -26,6 +26,11 @@ use Domain\Books\Commands\RestoreBookPage\RestoreBookPageCommand;
 use Domain\Books\Commands\UpdateBook\UpdateBookCommand;
 use Domain\Books\Commands\UpdateBookChapter\UpdateBookChapterCommand;
 use Domain\Books\Commands\UpdateBookPage\UpdateBookPageCommand;
+use Domain\Books\Http\Pages\BookNewPage;
+use Domain\Books\Http\Pages\BookPageCommentsPage;
+use Domain\Books\Http\Pages\BookPageEditPage;
+use Domain\Books\Http\Pages\BookPageHistoryPage;
+use Domain\Books\Http\Pages\BookPageRevisionPage;
 use Domain\Books\Http\Pages\BookPageShowPage;
 use Domain\Books\Http\Pages\BookShowPage;
 use Domain\Books\Http\Pages\BooksIndexPage;
@@ -94,7 +99,16 @@ use Override;
         MoveBookPageTool::class,
         DeleteBookPageTool::class,
     ],
-    pages: [BooksIndexPage::class, BookShowPage::class, BookPageShowPage::class],
+    pages: [
+        BooksIndexPage::class,
+        BookNewPage::class,
+        BookShowPage::class,
+        BookPageShowPage::class,
+        BookPageCommentsPage::class,
+        BookPageHistoryPage::class,
+        BookPageRevisionPage::class,
+        BookPageEditPage::class,
+    ],
 )]
 final readonly class BooksDomain implements Domain
 {

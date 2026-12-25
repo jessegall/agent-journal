@@ -43,6 +43,7 @@ final class BookResource extends JournalResource implements ActionNotice, Create
      * @param  Collection<int, BookChapterResource>  $chaptersInOrder
      * @param  Collection<int, BookChapterResource>  $chaptersWithPages
      * @param  Collection<int, BookPageResource>  $pages
+     * @param  Collection<int, BookPageResource>  $pagesInWriting
      * @param  Collection<int, BookPageResource>  $writtenPages
      */
     public function __construct(
@@ -57,6 +58,8 @@ final class BookResource extends JournalResource implements ActionNotice, Create
         public readonly Collection $chaptersWithPages, #[RelatedResourceOf(BookPage::class)]
         #[DataCollectionOf(BookPageResource::class)]
         public readonly Collection $pages, #[RelatedResourceOf(BookPage::class)]
+        #[DataCollectionOf(BookPageResource::class)]
+        public readonly Collection $pagesInWriting, #[RelatedResourceOf(BookPage::class)]
         #[DataCollectionOf(BookPageResource::class)]
         public readonly Collection $writtenPages,
     ) {}

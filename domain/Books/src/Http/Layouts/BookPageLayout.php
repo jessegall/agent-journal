@@ -1,0 +1,128 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Books\Http\Layouts;
+
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
+use App\Http\Attributes\RecordReader;
+use App\Http\Data\PageComponentData;
+use App\Http\Data\RecordReaderData;
+use Domain\Books\Data\BookPageStateData;
+use Domain\Books\Enums\BookPagePanel;
+use Domain\Books\Events\BookPageEvent;
+use Domain\Books\Http\Requests\BookPageRequest;
+use Domain\Books\Http\Support\BookHitReader;
+use Domain\Books\Models\Book;
+use Inertia\LiveProp;
+use Override;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+
+/**
+ * One page of a book, with the pages before and after it and what is open with it.
+ */
+abstract class BookPageLayout extends BookReadingPageLayout
+{
+    #[Hidden, FromContainer(BookPageRequest::class)]
+    public BookPageRequest $request;
+
+    #[Hidden, FromContainer(BookHitReader::class)]
+    public BookHitReader $hits;
+
+    /**
+     * How far the page is and what is open with it, read again after each change of it.
+     */
+    #[Computed]
+    public LiveProp|BookPageStateData $pageState {
+        get => DataResolver::liveReadAt(
+            fn (): BookPageStateData => $this->reader->stateOf($this->request->record(), $this->panel()),
+            [BookPageEvent::class],
+            RecordReference::of($this->request->record()),
+        );
+    }
+
+    /**
+     * The page as the domains add to it, such as the comments on its words.
+     */
+    #[RecordReader(BookPageRequest::class)]
+    public LiveProp|RecordReaderData $record;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final public function title(): string
+    {
+        return $this->request->record()->title;
+    }
+
+    /**
+     * What is open with the page; none for the page alone.
+     *
+     * @return Option<BookPagePanel>
+     */
+    protected function panel(): Option
+    {
+        return new None();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function book(): Book
+    {
+        return $this->request->book();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function searchLabel(): Option
+    {
+        return new Some(__('books.page.search'));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function hitGroups(): array
+    {
+        return [$this->hits->groupWith($this->book(), $this->request->words())];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function article(): Option
+    {
+        return new Some($this->reader->articleOf($this->book(), $this->request->record()));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function mainComponent(): Option
+    {
+        return new Some(PageComponentData::ofPage(self::class, 'pages/books/Page'));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function bar(): Option
+    {
+        return new Some(PageComponentData::ofPage(self::class, 'components/page/PageTools'));
+    }
+}

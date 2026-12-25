@@ -1,0 +1,67 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import TextChanges from "@components/editor/TextChanges.vue";
+import PageComponent from "@components/layout/PageComponent.vue";
+import ReadingArticle from "@components/reading/ReadingArticle.vue";
+import type { EditorTextData, EditorVersionData, ReadingArticleData, RecordReaderData } from "@generated/types/core";
+import type { BookPageStateData } from "@generated/types/books";
+import PageCommentsPanel from "../../components/page/PageCommentsPanel.vue";
+import PageEditor from "../../components/page/PageEditor.vue";
+import PageHistoryPanel from "../../components/page/PageHistoryPanel.vue";
+import PlannedPageActions from "../../components/page/PlannedPageActions.vue";
+
+/**
+ * A page of a book that is read, with the comments on its words and what is open beside it, or that is written in.
+ */
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    article: ReadingArticleData;
+    pageState: BookPageStateData;
+    record: RecordReaderData;
+    text?: EditorTextData;
+    versions?: EditorVersionData[];
+}>();
+
+defineOptions({
+    inheritAttrs: false,
+});
+
+// ----------[ Computed ]----------
+
+const isPlanned = computed(() => props.pageState.status === "planned");
+const isOldVersion = computed(() => props.pageState.panel === "history" && props.text !== undefined);
+const textPart = computed(() => (isOldVersion.value ? undefined : props.record.textPart));
+</script>
+
+<template>
+    <template v-if="pageState.panel === 'edit' && text">
+        <PageEditor :text="text" :article="article" />
+    </template>
+    <template v-else>
+        <ReadingArticle :article="article" :progress="pageState.status">
+            <template v-if="isPlanned" #actions>
+                <PlannedPageActions :edit-href="pageState.editHref" />
+            </template>
+            <template v-if="isOldVersion && text" #text>
+                <TextChanges :before="text.previousBody ?? ''" :after="text.body" class="book-changes" />
+            </template>
+            <template v-if="textPart" #over-text="{ element }">
+                <PageComponent :named="textPart.textComponent" :part="textPart" :text="element" />
+            </template>
+            <template v-if="pageState.panel" #aside>
+                <template v-if="pageState.panel === 'comments' && record.textPart">
+                    <PageCommentsPanel :part="record.textPart" :close-href="pageState.href" />
+                </template>
+                <template v-else-if="versions">
+                    <PageHistoryPanel
+                        :versions="versions"
+                        :restore="text?.primaryAction ?? null"
+                        :close-href="pageState.href"
+                    />
+                </template>
+            </template>
+        </ReadingArticle>
+    </template>
+</template>

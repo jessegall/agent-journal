@@ -25,6 +25,7 @@ defineProps<{
                     :href="page.href"
                     :is-current="isPageAt(page.href, currentPath)"
                     :is-name="hasNames"
+                    :mark="page.mark"
                 />
             </li>
         </template>
