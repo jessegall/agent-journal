@@ -20,6 +20,8 @@ spec:
         {{- with .Values.appArmor }}
         appArmorProfile: {type: {{ . }}}
         {{- end }}
+      # The 5 seconds before it stops, and the 30 a request may take, as it goes on after its answer.
+      terminationGracePeriodSeconds: 40
       nodeSelector: {{ .Values.nodeSelector | toJson }}
       # It shares the volumes of the runtime pod, which only pods on one node can.
       affinity:
