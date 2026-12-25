@@ -81,7 +81,7 @@ describe("the list of tags to put on a record", () => {
         await nextTick();
 
         expect(sent.map(({ href }) => href)).toEqual(["/untag/stock", "/tag"]);
-        expect(sent[1]?.data).toEqual({ records: ["task:one"], name: "repairs" });
+        expect(sent[1]?.data).toEqual({ records: ["task:one"], names: ["repairs"], isNew: true });
         expect(choices().map((choice) => choice.getAttribute("aria-selected"))).toEqual(["false", "true"]);
     });
 
@@ -105,7 +105,7 @@ describe("the list of tags to put on a record", () => {
             await nextTick();
         }
 
-        expect(sent[0]?.data).toEqual({ records: ["task:one"], name: "repair" });
+        expect(sent[0]?.data).toEqual({ records: ["task:one"], names: ["repair"], isNew: true });
     });
 
     it("offers no second tag for another spelling of one that exists", async () => {

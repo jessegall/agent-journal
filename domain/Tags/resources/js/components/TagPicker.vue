@@ -19,6 +19,14 @@ import TagChoice from "./TagChoice.vue";
  * any other or make a new one. Each choice is saved at once and the list stays open for the next.
  */
 
+// ----------[ Types ]----------
+
+interface TagRequest {
+    records: string[];
+    names: string[];
+    isNew: boolean;
+}
+
 // ----------[ Setup ]----------
 
 const props = defineProps<{
@@ -75,15 +83,19 @@ function toggle(tag: TagChoiceData): void {
 
     if (link) return save(tag.id, false, link.removeHref, {});
 
-    save(tag.id, true, props.part.addHref, { records: [props.part.record], name: tag.name });
+    save(tag.id, true, props.part.addHref, addressedTo(tag.name));
+}
+
+function addressedTo(name: string): TagRequest {
+    return { records: [props.part.record], names: [name], isNew: true };
 }
 
 function create(): void {
-    save(keyOf(typed.value), true, props.part.addHref, { records: [props.part.record], name: typed.value });
+    save(keyOf(typed.value), true, props.part.addHref, addressedTo(typed.value));
     words.value = "";
 }
 
-function save(id: string, isWanted: boolean, href: string, data: { records?: string[]; name?: string }): void {
+function save(id: string, isWanted: boolean, href: string, data: Partial<TagRequest>): void {
     if (id in waiting.value) return;
 
     refusal.value = "";

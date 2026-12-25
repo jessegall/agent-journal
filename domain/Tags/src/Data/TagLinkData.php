@@ -31,9 +31,10 @@ final class TagLinkData extends JournalData
      */
     public static function on(Tag $tag, RecordReference $record): self
     {
-        $removeHref = ReaderActionAddress::of(UntagRecordsCommand::class, $tag->id, [
+        $removeHref = ReaderActionAddress::withoutRecord(UntagRecordsCommand::class, [
             ...ReaderActionAddress::QUIET,
             'records' => [$record->toText()],
+            'names' => [$tag->name],
         ]);
 
         return new self($tag->id, $tag->name, route('tags.show', $tag->id), $removeHref);

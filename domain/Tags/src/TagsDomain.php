@@ -19,7 +19,13 @@ use Domain\Tags\Http\Pages\TagShowPage;
 use Domain\Tags\Http\Pages\TagsIndexPage;
 use Domain\Tags\Http\TagFilterExtension;
 use Domain\Tags\Http\TagLineExtension;
+use Domain\Tags\Mcp\TagsOverviewExtension;
+use Domain\Tags\Mcp\Tools\AddTagsTool;
+use Domain\Tags\Mcp\Tools\IndexTagsTool;
+use Domain\Tags\Mcp\Tools\ReadTagTool;
+use Domain\Tags\Mcp\Tools\RemoveTagsTool;
 use Domain\Tags\Models\Tag;
+use Domain\Tags\Overview\TagOverviewSection;
 use Override;
 
 /**
@@ -28,8 +34,14 @@ use Override;
 #[Registers(
     models: ['tag' => Tag::class],
     commands: [TagRecordsCommand::class, UntagRecordsCommand::class],
+    tools: [IndexTagsTool::class, ReadTagTool::class, AddTagsTool::class, RemoveTagsTool::class],
     pages: [TagsIndexPage::class, TagShowPage::class],
-    extensions: [TagFilterExtension::class, TagLineExtension::class],
+    extensions: [
+        TagFilterExtension::class,
+        TagLineExtension::class,
+        TagOverviewSection::class,
+        TagsOverviewExtension::class,
+    ],
 )]
 final readonly class TagsDomain implements Domain, SharedPropsProvider
 {

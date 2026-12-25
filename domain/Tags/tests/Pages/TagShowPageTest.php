@@ -10,11 +10,9 @@ use Domain\Tags\Http\Pages\TagShowPage;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Tests\Support\SeedsTags;
 use Domain\Tags\Tests\Support\SwitchesDomainsOff;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
-use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[PageTest(TagShowPage::class)]
@@ -69,16 +67,13 @@ final class TagShowPageTest extends EngineTestCase
         $this->get("/tags/{$tag->id}")->assertInertia(fn (AssertableInertia $page) => $page->has('groups', 0));
     }
 
-    #[WritesRecords('A document that is a draft again, which no command makes of a published one.')]
     public function test_a_tag_of_a_hidden_record_alone_is_not_found(): void
     {
         $user = $this->actor();
         $document = $this->document();
         $tag = $this->tag('stock', $document);
 
-        DB::table('documents')
-            ->where('id', Str::after($document, ':'))
-            ->update(['drafter_id' => $user->actorId()]);
+        $this->hide($document);
 
         $this->withExceptionHandling()->get("/tags/{$tag->id}")->assertNotFound();
 

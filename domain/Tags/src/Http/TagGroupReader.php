@@ -5,13 +5,10 @@ declare(strict_types=1);
 namespace Domain\Tags\Http;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Contracts\ReloadSignalReader;
-use App\Engine\Search\Contracts\SearchableRecord;
 use App\Http\Data\PageLinkData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
@@ -20,7 +17,7 @@ use Domain\Tags\Dto\TaggableType;
 use Domain\Tags\Dto\TagUse;
 use Domain\Tags\Events\TagEvent;
 use Domain\Tags\Models\Tag;
-use Domain\Tags\Models\TaggedRecord;
+use Domain\Tags\Support\TagContentReader;
 use Domain\Tags\Support\TaggableTypeReader;
 use Domain\Tags\Support\TagUseReader;
 
@@ -37,7 +34,7 @@ final readonly class TagGroupReader
     public function __construct(
         private TaggableTypeReader $types,
         private TagUseReader $uses,
-        private RecordTypeRegistry $records,
+        private TagContentReader $content,
         private ReloadSignalReader $signals,
     ) {}
 
@@ -79,15 +76,8 @@ final readonly class TagGroupReader
      */
     private function groupOf(Tag $tag, TaggableType $type, int $count, Actor $viewer): TagGroupData
     {
-        $tagged = TaggedRecord::queryUnder(Tag::query()->whereKey($tag->id))->forType($type->type);
-
-        $newest = $this->records->queryShownTo($type->model, $viewer)
-            ->whereIn('id', $tagged->select('record_id'))
-            ->scopes(['newestNumberFirst'])
-            ->limit(self::SHOWN_LIMIT)
-            ->get();
-
-        $lines = $newest->map(self::lineOf(...))->values()->all();
+        $hits = $this->content->hitsOf($tag->id, $type, $viewer, self::SHOWN_LIMIT);
+        $lines = array_map(ReaderLineData::ofSearchHit(...), $hits);
 
         return TagGroupData::from([
             'section' => ReaderSectionData::withTotal($type->title(), $lines, $count),
@@ -117,13 +107,5 @@ final readonly class TagGroupReader
         $href = route($type->tags->list, [TagFilterExtension::NAME => $tag->id]);
 
         return new Some(PageLinkData::of($words, $href, isCurrent: false));
-    }
-
-    /**
-     * A record as search shows it: its title, a line about it and the way to its page.
-     */
-    private static function lineOf(RootModel&SearchableRecord $record): ReaderLineData
-    {
-        return ReaderLineData::ofSearchHit($record->searchHit());
     }
 }

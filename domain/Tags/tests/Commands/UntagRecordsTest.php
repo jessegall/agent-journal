@@ -24,7 +24,7 @@ final class UntagRecordsTest extends EngineTestCase
         $task = $this->task();
         $tag = $this->tag('stock', $task, $this->task('Another task'), $this->document());
 
-        $this->dispatch(new UntagRecordsCommand($tag->id, UntagRecordsData::new([$task])));
+        $this->dispatch(new UntagRecordsCommand(UntagRecordsData::new([$task], ['stock'])));
 
         $this->assertDatabaseCount('tagged_records', 2);
         $this->assertDatabaseMissing('tagged_records', ['record_id' => Str::after($task, ':')]);
@@ -37,7 +37,7 @@ final class UntagRecordsTest extends EngineTestCase
         $document = $this->document();
         $tag = $this->tag('stock', $task, $document);
 
-        $this->dispatch(new UntagRecordsCommand($tag->id, UntagRecordsData::new([$task])));
+        $this->dispatch(new UntagRecordsCommand(UntagRecordsData::new([$task], ['stock'])));
 
         $this->assertSame(['stock'], $this->namesFor($user));
 

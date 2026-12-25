@@ -18,8 +18,8 @@ use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Tags\Data\CreateTagData;
 use Domain\Tags\Data\TagReaderData;
-use Domain\Tags\Data\TagRecordsData;
 use Domain\Tags\Dto\TaggableType;
 use Domain\Tags\Events\RecordsTagged;
 use Domain\Tags\Events\RecordsUntagged;
@@ -49,6 +49,8 @@ use Override;
  * @property-read int|null $tagged_records_count
  * @property-read string|null $last_tagged_id
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> alike(string $name)
+ * @method static \App\Engine\Domains\ModelQuery<static> closeTo(string $name)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -64,6 +66,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> usedIn(\Domain\Tags\Dto\TaggableType $taggable, \Illuminate\Database\Eloquent\Builder<covariant \Illuminate\Database\Eloquent\Model> $recordIds, string $chosenId)
  * @method static \App\Engine\Domains\ModelQuery<static> usedLastFirst(\App\Engine\Actors\Contracts\Actor $viewer)
+ * @method static \App\Engine\Domains\ModelQuery<static> usedOnce()
  *
  * @mixin \Eloquent
  */
@@ -99,7 +102,7 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
     /**
      * A new tag with the name as the actor wrote it.
      */
-    public static function create(Actor $actor, TagRecordsData $data): self
+    public static function create(Actor $actor, CreateTagData $data): self
     {
         $tag = new self();
 
@@ -209,6 +212,32 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
     }
 
     /**
+     * Keeps the tags whose name is another form of this one, such as updates of update.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $name
+     */
+    #[Scope]
+    protected function closeTo(Builder $query, string $name): void
+    {
+        $query->whereIn('key', TagKey::closeTo($name));
+    }
+
+    /**
+     * Keeps the tags whose name holds this one, or is another form of it.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $name
+     */
+    #[Scope]
+    protected function alike(Builder $query, string $name): void
+    {
+        $query->where(static fn (Builder $any): Builder => $any
+            ->scopes(['containingWords' => [$name]])
+            ->orWhere(static fn (Builder $close): Builder => $close->scopes(['closeTo' => [$name]])));
+    }
+
+    /**
      * Keeps the tags of one record, the one it got first in front.
      *
      * @param  Builder<self>  $query
@@ -269,6 +298,17 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
             ->select(['tags.*', 'uses.tagged_records_count'])
             ->orderByDesc('uses.tagged_records_count')
             ->orderBy('tags.name');
+    }
+
+    /**
+     * Keeps the tags with one record among those the viewer sees, in a query that counts them.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function usedOnce(Builder $query): void
+    {
+        $query->where('uses.tagged_records_count', 1);
     }
 
     /**

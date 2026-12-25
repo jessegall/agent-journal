@@ -9,13 +9,13 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Enums\PageAccess;
 use Domain\Tags\Commands\TagCommand;
+use Domain\Tags\Data\AddedTagsData;
 use Domain\Tags\Data\TagRecordsData;
-use Domain\Tags\Resources\TagResource;
 
 /**
- * Puts a tag on records, and makes the tag when there is none of that name.
+ * Puts tags on records, and makes a tag when there is none of that name.
  *
- * @extends TagCommand<TagResource>
+ * @extends TagCommand<AddedTagsData>
  */
 #[PageCommand(PageAccess::Everyone)]
 final readonly class TagRecordsCommand extends TagCommand implements AuthenticatedCommand

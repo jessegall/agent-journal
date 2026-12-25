@@ -41,7 +41,7 @@ final class TagLineExtensionTest extends EngineTestCase
         $this->from($address)
             ->post($line['addHref'], [
                 'records' => [$task],
-                'name' => 'front end',
+                'names' => ['front end'],
             ])
             ->assertRedirect($address);
 

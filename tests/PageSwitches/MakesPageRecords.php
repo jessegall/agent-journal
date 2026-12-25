@@ -66,6 +66,7 @@ use Domain\Skills\Data\CreateSkillData;
 use Domain\Skills\Data\UpdateSkillData;
 use Domain\Tags\Commands\TagRecords\TagRecordsCommand;
 use Domain\Tags\Data\TagRecordsData;
+use Domain\Tags\Models\Tag;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
@@ -410,9 +411,11 @@ trait MakesPageRecords
 
     private function tag(): string
     {
-        $data = TagRecordsData::new(["task:{$this->task()}"], "subject {$this->made}");
+        $name = "subject {$this->made}";
 
-        return $this->dispatch(new TagRecordsCommand($data))->id;
+        $this->dispatch(new TagRecordsCommand(TagRecordsData::new(["task:{$this->task()}"], [$name])));
+
+        return Tag::query()->named($name)->sole()->id;
     }
 
     private function project(): string

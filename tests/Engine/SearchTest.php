@@ -11,6 +11,7 @@ use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionComm
 use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Tags\Commands\TagRecords\TagRecordsCommand;
 use Domain\Tags\Data\TagRecordsData;
+use Domain\Tags\Models\Tag;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
@@ -78,7 +79,9 @@ final class SearchTest extends EngineTestCase
             $tasks[] = "task:{$task->id}";
         }
 
-        $tag = $this->dispatch(new TagRecordsCommand(TagRecordsData::new([$tasks[0]], 'stock')));
+        $this->dispatch(new TagRecordsCommand(TagRecordsData::new([$tasks[0]], ['stock'])));
+
+        $tag = Tag::query()->named('stock')->sole();
         $hits = $this->app->make(Search::class)->find(new SearchQuery('stock', 3));
 
         $this->assertSame("tag:{$tag->id}", $hits[0]->record->toText());
