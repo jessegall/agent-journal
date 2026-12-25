@@ -37,6 +37,10 @@ final class FinishedChatReaderTest extends EngineTestCase
         $this->assertSame([], $reader->doneAmong($runIds, [$branch]));
         $this->assertSame([$chat->driver_run_id], $reader->doneAmong($runIds, []));
 
+        Agent::query()->forActorId($chat->agent_actor_id)->update(['is_kept' => true]);
+        $this->assertSame([], $reader->doneAmong($runIds, []));
+
+        Agent::query()->forActorId($chat->agent_actor_id)->update(['is_kept' => false]);
         TerminalChat::query()->whereKey($chat->id)->update(['is_connected' => true]);
         $this->assertSame([], $reader->doneAmong($runIds, []));
     }

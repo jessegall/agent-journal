@@ -114,6 +114,14 @@ final class AgentSession extends RootModel
         $this->assertShownTo($actor, $data);
         $this->assertIdle($activity);
 
+        $this->forget();
+    }
+
+    /**
+     * Forgets the session, so the agent's next turn on its driver begins a new one.
+     */
+    public function forget(): void
+    {
         $this->delete();
 
         $this->raise(new AgentSessionForgotten($this->id, $this->actor_id));

@@ -1,8 +1,11 @@
 # Removes the folders of chats that are done, for the check in end-commands.sh: those of subagents that were cleaned up
-# and of chats that were deleted, and the copies users started a chat in. It uses copy-state.sh and sweep-copies.sh.
+# and of chats that were deleted, the sign-ins a run left, and the copies users started a chat in. It uses copy-state.sh,
+# sweep-copies.sh and left-ends.sh.
 
 # The minutes a copy a user started a chat in stands without a change before it goes.
 QUIET_COPY_MINUTES=1440
+# The most folders of chats one look removes, as each can hold many files.
+CHATS_LIMIT=20
 
 # A look every ten minutes is enough, as a project can have hundreds of chats.
 #   claim_look_at_chats <folder of the chats>
@@ -13,20 +16,42 @@ claim_look_at_chats() {
 
 #   sweep_chats <folder of the chats> <origin>
 sweep_chats() {
-    local names name
+    local names name count=0
     names=$(ls "$1" 2> /dev/null | LC_ALL=C grep -Ex '[0-9A-Za-z]{26}')
     [ -n "$names" ] || return 0
     names=$(printf '%s' "$names" | tr '\n' ',')
     for name in $(print_answer doneChats "$(request_journal "$2" "chats=$names&copies=$(print_copy_branches)")"); do
-        case ",$names," in *",$name,"*) remove_chat "$1/$name" ;; esac
+        case ",$names," in *",$name,"*) ;; *) continue ;; esac
+        ! remove_chat "$1/$name" "$2" || count=$((count + 1))
+        [ "$count" -lt "$CHATS_LIMIT" ] || return 0
     done
 }
 
-# A folder something still runs in stays until a later look, as does a link.
+# Removes the folder once the journal has the end and the output of every process of the chat. One something still runs
+# in stays until a later look, as does a link; it fails for one that stays: remove_chat <chat folder> <origin>
 remove_chat() {
-    [ -d "$1" ] && [ ! -L "$1" ] || return 0
-    ! is_chat_running "$PROCESSES" "$1" || return 0
+    local file
+    [ -d "$1" ] && [ ! -L "$1" ] || return 1
+    ! is_chat_running "$PROCESSES" "$1" || return 1
+    report_left_ends "$2" "$1"
+    for file in "$1"/processes/*.log.exit; do
+        [ ! -f "$file" ] || return 1
+    done
     rm -rf -- "$1"
+}
+
+# Removes the user's sign-in from the folders of chats whose run broke off, as after a crash; a run that ends does so
+# itself. Each driver names its file. A chat that starts right now has none that is this old.
+#   remove_left_sign_ins <folder of the chats>
+remove_left_sign_ins() {
+    local names name file
+    names=$(cat "$JOURNAL_BUNDLE"/lib/sign-ins/*.txt 2> /dev/null)
+    for name in $names; do
+        for file in "$1"/*/"$name"; do
+            [ -n "$(find "$file" -prune -mmin +10 2> /dev/null)" ] || continue
+            is_chat_running "$PROCESSES" "${file%/*}" || rm -f -- "$file"
+        done
+    done
 }
 
 # Removes the copies users started a chat in, once no chat runs there, none of it changed for a day and git finds all it

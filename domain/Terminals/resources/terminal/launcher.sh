@@ -15,6 +15,7 @@ set -u
 . "$JOURNAL_BUNDLE/lib/transfer-files.sh"
 . "$JOURNAL_BUNDLE/lib/agent-guides.sh"
 . "$JOURNAL_BUNDLE/lib/headless.sh"
+. "$JOURNAL_BUNDLE/lib/link-files.sh"
 . "$JOURNAL_BUNDLE/lib/live-screen.sh"
 . "$JOURNAL_BUNDLE/lib/start-screen.sh"
 . "$JOURNAL_BUNDLE/lib/continue-chat.sh"

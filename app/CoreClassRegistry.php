@@ -79,6 +79,7 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\RecordToolRefusal\RecordToolRefusalCommand;
 use App\Engine\Sessions\Commands\ReuseRunToken\ReuseRunTokenCommand;
 use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
+use App\Engine\Sessions\Commands\ForgetAgentSessions\ForgetAgentSessionsCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
@@ -285,6 +286,7 @@ final class CoreClassRegistry
         ReuseRunTokenCommand::class,
         AddRunSubjectCommand::class,
         StartFreshSessionCommand::class,
+        ForgetAgentSessionsCommand::class,
         CreateLocalAccountCommand::class,
         DeleteAccountCommand::class,
         ShareAccountCommand::class,

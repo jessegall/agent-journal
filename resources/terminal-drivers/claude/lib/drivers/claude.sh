@@ -11,7 +11,7 @@ print_usage_reader() {
 
 prepare_driver() {
     local config=$1 origin=$2
-    copy_project_skills "$JOURNAL_PROJECT_ROOT/.claude/skills" "$config/skills" || return 1
+    link_project_skills "$JOURNAL_PROJECT_ROOT/.claude/skills" "$config/skills" || return 1
     write_project_commands "$config/commands" || return 1
     cp "$JOURNAL_BUNDLE/claude-journal-command.md" "$config/commands/journal.md" || return 1
     jq --arg hook "$(print_script_command journal-hook.sh)" --arg wake "$(print_script_command wait-for-work.sh)" \
@@ -25,11 +25,19 @@ prepare_driver() {
     write_claude_state "$config"
 }
 
+# Claude fetches its marketplaces and plugins into a folder; all chats of this server share one, in place of one each. What
+# a chat has on stays in its own settings.
+share_plugins() {
+    CLAUDE_CODE_PLUGIN_CACHE_DIR="$JOURNAL_SERVER_FOLDER/claude-plugins"
+    export CLAUDE_CODE_PLUGIN_CACHE_DIR
+}
+
 # Claude keeps a login of its own for each folder it runs in, and renewing one ends the others. Its login folder is left
 # empty at each start, so every chat uses the login the user has on this computer and Claude renews that one for all.
 run_provider() {
     local config=$1 model=$2 effort=$3
     shift 3
+    share_plugins
     if is_channel_chosen "$config"; then
         write_channel_config "$config" || return 1
         # Claude asks the user to confirm the development channel at each start.
@@ -39,7 +47,7 @@ run_provider() {
         set -- --resume "$(cat "$config/resumed")" "$@"
     fi
     # The journal's segment wrapper, which the rewritten shell lines run, is found on the driver's path.
-    # Only the chat folder's settings load; the project's skills and instructions were copied into it. The added prompt
+    # Only the chat folder's settings load; the project's skills and instructions stand in it. The added prompt
     # says who writes in the chat, as Claude takes what only a hook tells for the word of a stranger.
     run_shown env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" CLAUDE_SECURESTORAGE_CONFIG_DIR= \
         claude --setting-sources user --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" \
@@ -53,6 +61,7 @@ run_provider() {
 run_turn() {
     local config=$1 model=$2 effort=$3 session=$4
     shift 4
+    share_plugins
     [ "$#" -gt 0 ] || set -- --allowedTools 'mcp__journal Read Glob Grep'
     [ -z "$session" ] || set -- --resume "$session" "$@"
     # A chat folder of an older client has none yet.
@@ -135,15 +144,17 @@ copy_driver_session() {
     mkdir -p "$to" && cp "$from" "$to/$3.jsonl"
 }
 
-# Copies the session an earlier run of a chat was last in into the new chat folder, and prints its id:
-# copy_run_session <config> <earlier chat folder> <folder>
+# Links the session an earlier run of a chat was last in into the new chat folder, and prints its id. That run is over, so
+# nothing else writes in it: # copy_run_session <config> <earlier chat folder> <folder>
 copy_run_session() {
     local from to
     # shellcheck disable=SC2012
     from=$(ls -t "$(print_sessions_folder "$2" "$3")"/*.jsonl 2> /dev/null | head -n 1)
     [ -n "$from" ] || return 1
     to=$(print_sessions_folder "$1" "$3")
-    mkdir -p "$to" && cp "$from" "$to/" && basename "$from" .jsonl
+    mkdir -p "$to" || return 1
+    ln "$from" "$to/" 2> /dev/null || cp "$from" "$to/" || return 1
+    basename "$from" .jsonl
 }
 
 # Claude Code keeps a folder's sessions under its own folder, named after the path with every other sign than a letter
@@ -177,13 +188,25 @@ list_longest_transcripts() {
 }
 
 # The run whose chat folder holds the copy of the session that went on the furthest; nothing for a session that never ran
-# in a chat: find_session_run <folder> <session id>
+# in a chat. The runs of one chat share the file, and the journal knows the chat by the newest: its name sorts last.
+#   find_session_run <folder> <session id>
 find_session_run() {
-    local transcript
+    local transcript file run found
     transcript=$(list_longest_transcripts "$1" "$2" | head -n 1)
     case $transcript in "$JOURNAL_SERVER_FOLDER"/chats/*) ;; *) return 1 ;; esac
     transcript=${transcript#"$JOURNAL_SERVER_FOLDER"/chats/}
-    printf '%s\n' "${transcript%%/*}"
+    run=${transcript%%/*}
+    file=$(print_file_id "$JOURNAL_SERVER_FOLDER/chats/$transcript")
+    for found in "$JOURNAL_SERVER_FOLDER"/chats/*/"${transcript#*/}"; do
+        [ "$(print_file_id "$found")" != "$file" ] || run=${found#"$JOURNAL_SERVER_FOLDER"/chats/}
+    done
+    printf '%s\n' "${run%%/*}"
+}
+
+# The number the file system knows a file by, which is the same under each of its names.
+print_file_id() {
+    # shellcheck disable=SC2012
+    ls -i "$1" 2> /dev/null | sed 's/^ *\([0-9]*\) .*/\1/'
 }
 
 # A transcript is read only from its last 64 KiB, whose first line may be cut.

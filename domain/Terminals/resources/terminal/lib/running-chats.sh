@@ -9,8 +9,10 @@ remember_run() (
         '{folder: $folder, pid: $pid, driver: $driver, started: $started}' > "$1/running.json"
 )
 
+# A driver that keeps a copy of the user's sign-in in the chat folder forgets it with the run.
 forget_run() {
     rm -f -- "$1/token" "$1/running.json"
+    ! command -v forget_sign_in > /dev/null || forget_sign_in "$1"
 }
 
 # The settings of a conversation running in this folder, for a terminal where F12 cannot show them: the one running,

@@ -159,6 +159,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> parentOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> possiblyAtWork(list<string> $waitingActorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> retained()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInRuns(list<string> $runIds)
  * @method static \App\Engine\Domains\ModelQuery<static> startedBy(Agent $parent)
  * @method static \App\Engine\Domains\ModelQuery<static> subagents()
@@ -1231,6 +1232,17 @@ final class Agent extends RootModel implements
     protected function undismissed(Builder $query): void
     {
         $query->where('is_dismissed', false);
+    }
+
+    /**
+     * Limits the query to agents that still appear in the lists, or that their agent keeps.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function retained(Builder $query): void
+    {
+        $query->where(static fn (Builder $agents): Builder => $agents->where('is_dismissed', false)->orWhere('is_kept', true));
     }
 
     /**

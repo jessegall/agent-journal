@@ -17,6 +17,7 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 . "$JOURNAL_BUNDLE/lib/sweep-copies.sh"
 . "$JOURNAL_BUNDLE/lib/sweep-chats.sh"
 . "$JOURNAL_BUNDLE/lib/signed-request.sh"
+. "$JOURNAL_BUNDLE/lib/left-ends.sh"
 
 main() {
     local folder files left=0
@@ -45,6 +46,7 @@ main() {
             if [ -n "${3:-}" ]; then
                 sweep_copies "$3"
                 if claim_look_at_chats "$2"; then
+                    remove_left_sign_ins "$2"
                     sweep_chats "$2" "$3"
                     sweep_dated_copies "$2" "$3"
                 fi

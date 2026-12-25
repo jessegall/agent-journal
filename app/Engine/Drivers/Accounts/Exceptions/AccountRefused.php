@@ -62,6 +62,14 @@ final class AccountRefused extends DomainRefusal
     }
 
     /**
+     * Refuses to forget a session while files of it are still there.
+     */
+    public static function sessionNotRemoved(): self
+    {
+        return new self('account.session_not_removed', __('core.engine.drivers.accounts.refused.session_not_removed'));
+    }
+
+    /**
      * Refuses an account that is not a login for the driver.
      */
     public static function providerMismatch(string $accountId, string $driver): self

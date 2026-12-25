@@ -192,6 +192,7 @@ return [
     'engine.drivers.accounts.next_default_label.label' => ':label account',
     'engine.drivers.accounts.refused.delivery_method_not_offered' => 'Not available here. Choose one from the list.',
     'engine.drivers.accounts.refused.login_ended' => 'This sign-in has ended. Start it again.',
+    'engine.drivers.accounts.refused.session_not_removed' => 'A session of this account could not be removed. Try again.',
     'engine.drivers.accounts.refused.login_not_removed' => 'The sign-in of this account could not be removed, so nothing was changed. Try again.',
     'engine.drivers.accounts.refused.login_not_saved' => 'The sign-in could not be saved. Sign in again.',
     'engine.drivers.accounts.refused.login_missing' => 'Account :account_id has no :provider sign-in. Sign in again.',

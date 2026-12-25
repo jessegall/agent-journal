@@ -9,6 +9,8 @@ write_project_tool_skills() {
         name=${command##*/}
         name=${name%.md}
         folder="$target/$name"
+        # A skill of the project under that name is a link, and nothing is written through it.
+        [ ! -L "$folder" ] || rm -f -- "$folder" || return 1
         mkdir -p "$folder/agents" || return 1
         {
             printf '%s\n' '---' "name: $name"
@@ -25,8 +27,8 @@ print_usage_reader() {
 
 prepare_driver() {
     local config=$1 origin=$2 mcp_url authentication
-    copy_project_skills "$JOURNAL_PROJECT_ROOT/.agents/skills" "$config/skills" || return 1
-    copy_project_skills "$JOURNAL_PROJECT_ROOT/.codex/skills" "$config/skills" || return 1
+    link_project_skills "$JOURNAL_PROJECT_ROOT/.agents/skills" "$config/skills" || return 1
+    link_project_skills "$JOURNAL_PROJECT_ROOT/.codex/skills" "$config/skills" || return 1
     write_project_tool_skills "$config/skills" || return 1
     write_project_commands "$config/prompts" || return 1
     # Codex knows only its own slash commands, so /prompts:journal sends /journal, which the hook answers.
@@ -46,10 +48,15 @@ prepare_driver() {
     fi
 }
 
+# The user's sign-in stands in the chat folder only while the run lasts; the next one copies it anew.
+forget_sign_in() {
+    rm -f -- "$1/auth.json"
+}
+
 run_provider() {
     local config=$1 model=$2 effort=$3
     shift 3
-    # The bundle supplies the hooks; the driver runs in the project, so its AGENTS.md loads; its skills were copied into the chat folder.
+    # The bundle supplies the hooks; the driver runs in the project, so its AGENTS.md loads; its skills are linked in the chat folder.
     set -- codex --no-daemon --dangerously-bypass-hook-trust --cd "$JOURNAL_PROJECT_ROOT" \
         --model "$model" --config "model_reasoning_effort=\"$effort\"" ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} "$@"
     # The waiter beside the driver hands it a line when work waits.

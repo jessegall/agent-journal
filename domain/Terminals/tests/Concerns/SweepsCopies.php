@@ -156,7 +156,10 @@ trait SweepsCopies
                 esac
             done
             [ -z "\$line" ] || printf '%s\\n' "\${line# }" >> {$this->folder}/requests
-            cat {$this->folder}/answer.json
+            case " \$* " in
+                *' --write-out '*) printf '%s' "\${STATUS:-503}" ;;
+                *) cat {$this->folder}/answer.json ;;
+            esac
             SH);
 
         File::chmod("{$this->folder}/machine/curl", 0755);
