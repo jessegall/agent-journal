@@ -8,12 +8,15 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Command;
+use App\Engine\Domains\Contracts\Journal;
 use App\Http\Attributes\DialogComponent;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderChoiceData;
 use App\Http\Data\ReaderSettingData;
 use App\Http\Dialogs\Contracts\PageDialog;
 use App\Http\Requests\DialogRequest;
+use Domain\Chat\Contracts\AgentAccessSource;
+use Domain\Chat\Data\AgentAccessLineData;
 use Domain\Chat\Data\ChatUsersData;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
@@ -27,7 +30,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Reads who a chat can be shared with: every other user, with the choice to invite them to read along or to take part,
- * and to take the invitation back. Only for a user who takes part in the chat.
+ * and to take the invitation back, with what its agents work with there. Only for a user who takes part in the chat.
  */
 #[DialogComponent('components/dialog/ChatUsersDialog')]
 final readonly class ChatUsersDialog implements PageDialog
@@ -37,6 +40,7 @@ final readonly class ChatUsersDialog implements PageDialog
         private InboxesApi $inboxes,
         private CurrentActor $current,
         private UserReader $users,
+        private Journal $journal,
     ) {}
 
     /**
@@ -57,7 +61,27 @@ final readonly class ChatUsersDialog implements PageDialog
         $others = array_filter($this->users->all(), static fn (Actor $user): bool => $user->actorId() !== $viewerId);
         $settings = array_map($this->settingOf($chat, ?), $others);
 
-        return ChatUsersData::from(['users' => array_values($settings)]);
+        return ChatUsersData::from([
+            'users' => array_values($settings),
+            'accesses' => $this->accessesIn($chatId),
+        ]);
+    }
+
+    /**
+     * What the agents of the chat work with there, from every domain that gives them something.
+     *
+     * @param  string  $chatId
+     * @return list<AgentAccessLineData>
+     */
+    private function accessesIn(string $chatId): array
+    {
+        $lines = [];
+
+        foreach ($this->journal->extensions()->implementing(AgentAccessSource::class)->make() as $source) {
+            $lines = [...$lines, ...$source->accessesIn($chatId, $this->current->actor())];
+        }
+
+        return $lines;
     }
 
     /**

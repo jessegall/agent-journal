@@ -29,6 +29,8 @@ final class NarrowChatsDialogTest extends EngineTestCase
             $this->account->setInNewChats($this->ada, ChatAccountAccess::Chosen, $older);
         });
 
+        $this->actingAs($this->ada);
+
         $dialog = DialogReferenceData::forRecord(NarrowChatsDialog::class, $this->account->id);
         $page = route('integrations.show', $this->account->id);
 

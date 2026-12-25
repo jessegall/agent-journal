@@ -49,7 +49,7 @@ use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChange
 use Domain\Integrations\Commands\ForgetRepositoryRefusal\ForgetRepositoryRefusalCommand;
 use Domain\Integrations\Commands\KeepRepositoryRefusal\KeepRepositoryRefusalCommand;
 use Domain\Integrations\Commands\ListProjectOfChat\ListProjectOfChatCommand;
-use Domain\Integrations\Commands\NarrowOlderChats\NarrowOlderChatsCommand;
+use Domain\Integrations\Commands\NarrowChats\NarrowChatsCommand;
 use Domain\Integrations\Commands\RefuseIntegrationChange\RefuseIntegrationChangeCommand;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
 use Domain\Integrations\Commands\RemoveChatGithubAccounts\RemoveChatGithubAccountsCommand;
@@ -73,6 +73,7 @@ use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCo
 use Domain\Integrations\Commands\UpdateRepositoryPublication\UpdateRepositoryPublicationCommand;
 use Domain\Integrations\Http\AccountRecipientReaderExtension;
 use Domain\Integrations\Http\Cards\IntegrationsCard;
+use Domain\Integrations\Http\ChatAgentAccounts;
 use Domain\Integrations\Http\ChatPageAddress;
 use Domain\Integrations\Http\IntegrationChangeCard;
 use Domain\Integrations\Http\IntegrationProposalCard;
@@ -94,6 +95,7 @@ use Domain\Integrations\Http\Pages\Setups\GithubRepositoryPreviewSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubTokenSetupPage;
 use Domain\Integrations\Http\ProjectRepositoryPart;
+use Domain\Integrations\Http\ProjectStartRepositories;
 use Domain\Integrations\Http\RepositoryRequestCard;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
@@ -189,7 +191,7 @@ use Override;
         ChooseProjectGithubAccountCommand::class,
         RemoveChatGithubAccountsCommand::class,
         ListProjectOfChatCommand::class,
-        NarrowOlderChatsCommand::class,
+        NarrowChatsCommand::class,
     ],
     tools: [
         CreateIntegrationAccountTool::class,
@@ -233,6 +235,8 @@ use Override;
         ProjectRepositoryPart::class,
         AccountRecipientReaderExtension::class,
         ChatPageAddress::class,
+        ChatAgentAccounts::class,
+        ProjectStartRepositories::class,
         ResumeCloneWork::class,
         ReadActionsGrant::class,
         ActionApprovalGrant::class,

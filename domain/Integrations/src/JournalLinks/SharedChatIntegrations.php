@@ -5,6 +5,13 @@ declare(strict_types=1);
 namespace Domain\Integrations\JournalLinks;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Enums\Icon;
+use App\Http\Data\PageActionData;
+use Domain\Integrations\Contracts\ChatAddress;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatGithubAccountReader;
@@ -20,7 +27,12 @@ use Override;
 #[RequiresOptionalDomain(JournalLinksDomain::class)]
 final readonly class SharedChatIntegrations implements LinkedWorkSource
 {
-    public function __construct(private ChatOwnerAccounts $services, private ChatGithubAccountReader $github, private TurnChatReader $turns) {}
+    public function __construct(
+        private ChatOwnerAccounts $services,
+        private ChatGithubAccountReader $github,
+        private TurnChatReader $turns,
+        private Journal $journal,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -40,5 +52,20 @@ final readonly class SharedChatIntegrations implements LinkedWorkSource
                 $this->services->usedIn($chats),
             ),
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function settingsIn(string $inboxId): Option
+    {
+        foreach ($this->journal->extensions()->implementing(ChatAddress::class)->make() as $address) {
+            $action = PageActionData::visit(__('integrations.chat_panel.label'), $address->hrefOf($inboxId));
+
+            return new Some($action->withIcon(Icon::Connections));
+        }
+
+        return new None();
     }
 }

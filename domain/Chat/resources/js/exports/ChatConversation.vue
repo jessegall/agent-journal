@@ -628,6 +628,7 @@ defineExpose({
                     :usage="agentUsage"
                     :is-start-in-sight="areStartsInSight"
                     :work-options="connection?.workOptions"
+                    :work-settings="connection?.workSettings"
                 />
             </template>
         </div>

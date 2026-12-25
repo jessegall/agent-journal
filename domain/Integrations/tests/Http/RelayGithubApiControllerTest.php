@@ -118,7 +118,9 @@ final class RelayGithubApiControllerTest extends EngineTestCase
 
         $repository = AddChatRepositoryData::new($this->chatId, 'octo-test/hello', isWholeOwner: false);
 
-        $this->dispatch(new AddChatRepositoryCommand($this->accountId, $repository));
+        $this->asActor($this->owner, fn () => $this->dispatch(
+            new AddChatRepositoryCommand($this->accountId, $repository),
+        ));
 
         $this->githubRequest('GET', self::ISSUES)->assertOk();
     }

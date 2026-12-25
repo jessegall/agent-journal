@@ -1,4 +1,4 @@
-import { ReaderChoiceData, PageActionData, PageComponentData, StepProgressData, DialogChoiceData, Icon, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, SavedKeyLinkData, ReaderLineData, SignInFieldData } from '../core';
+import { PageActionData, ReaderChoiceData, PageComponentData, StepProgressData, DialogChoiceData, Icon, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, CreationFormData, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, ListPagePagerData, PageLinkData, CodeBlockData, RecordReaderData, SavedKeyLinkData, ReaderLineData, SignInFieldData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type AccountChatLineData = {
 readonly key: string,
@@ -6,6 +6,7 @@ readonly name: string,
 readonly line: string,
 readonly access: string,
 readonly href: string | null,
+readonly action: PageActionData | null,
 };
 export type AccountChatsData = {
 readonly newChats: string,
@@ -203,6 +204,13 @@ readonly removedAt: undefined | null,
 readonly removedByActorId: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+};
+export type CheckedRepositoryResource = {
+readonly id: string,
+readonly accountId: string,
+readonly inboxId: string,
+readonly repository: string,
+readonly createdAt: string,
 };
 export type CloneAttempt = {
 readonly containerName: string,
@@ -413,6 +421,22 @@ layout: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type GithubRestForm = 'file' | 'raw' | 'diff';
+export type GithubRestRequest = {
+readonly route: GithubRestRoute,
+readonly method: string,
+readonly address: string,
+readonly repository: RepositoryAddress | null,
+readonly rest: string,
+readonly accept: string,
+readonly values: Record<string, unknown>,
+readonly file: SentFile | null,
+};
+export type GithubRestRoute = {
+readonly gives: string,
+readonly takes: string[],
+readonly form: GithubRestForm | null,
+};
 export type GithubSetupPage = {
 commandHref: string,
 commandStep: NextStepData,
@@ -467,6 +491,33 @@ readonly scopesLabel: string,
 readonly scopesHint: string,
 readonly returnLabel: string,
 readonly returnAddress: string,
+};
+export type GraphqlOperation = {
+readonly isChange: boolean,
+readonly selections: GraphqlSelection[],
+};
+export type GraphqlReach = {
+readonly repositories: RepositoryAddress[],
+readonly recordIds: string[],
+readonly userIds: string[],
+readonly branchOwners: string[],
+readonly rewrites: string[],
+readonly headIds: string[],
+};
+export type GraphqlSelection = {
+readonly name: string,
+readonly onType: string | null,
+readonly arguments: Record<string, any>,
+readonly selections: GraphqlSelection[],
+readonly position: number,
+readonly opening: number,
+readonly isRenamed: boolean,
+};
+export type GraphqlType = {
+readonly values: string[],
+readonly links: Record<string, string>,
+readonly narrowed: Record<string, string>,
+readonly replaced: Record<string, string>,
 };
 export type IntegrationAccountActionsData = {
 readonly actions: PageActionData[],
@@ -1016,6 +1067,25 @@ export type ManifestReading = {
 readonly services: Record<string, IntegrationManifestData>,
 readonly diagnostics: ManifestDiagnostic[],
 };
+export type NarrowChatsData = {
+readonly inboxIds: string[],
+};
+export type NarrowChatsDialog = {
+narrowForm: NarrowChatsFormData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
+export type NarrowChatsFormData = {
+readonly chats: NarrowedChatData[],
+readonly storeHref: string,
+};
+export type NarrowedChatData = {
+readonly id: string,
+readonly name: string,
+readonly project: string | null,
+};
 export type NewProposal = {
 readonly deciderActorId: string,
 readonly inboxId: string,
@@ -1212,6 +1282,10 @@ readonly note: string,
 readonly removeHref: string | null,
 readonly isListed: boolean,
 };
+export type RepositoryPath = {
+readonly address: RepositoryAddress,
+readonly rest: string,
+};
 export type RepositoryPickerData = {
 searchLabel: string,
 loadingText: string,
@@ -1306,6 +1380,11 @@ readonly keyToken: string | null,
 export type SealedIntegrationToken = {
 readonly identity: IntegrationIdentity,
 readonly reference: string,
+};
+export type SentFile = {
+readonly content: undefined,
+readonly type: string,
+readonly size: number,
 };
 export type ServiceDifference = {
 readonly actions: ActionDifference[],

@@ -35,7 +35,8 @@ function chatOn(account: string, model: string, effort: string) {
     const form = ref({
         name: null,
         accounts: [claude, codex],
-        projects: [projectOf("garden")],
+        projects: [projectOf("garden"), projectOf("shed")],
+        repositories: [{ project: "shed", name: "acme/shed", isOpened: false }],
         choices: [profile],
         start: { account, model, effort, project: null },
         sendHref: "/chats",
@@ -101,4 +102,18 @@ it("keeps what you typed when the page is opened again", async () => {
     first.page.unmount();
 
     expect(chatOn("claude", "sonnet", "low").chat.values.body).toBe("The export crashes");
+});
+
+it("keeps the repository of a project closed when it is offered that way, until it is opened", async () => {
+    const { chat } = chatOn("claude", "sonnet", "low");
+
+    chat.chooseProject("shed");
+    await nextTick();
+    expect(chat.repository.value?.name).toBe("acme/shed");
+    expect(chat.values.isRepositoryOpened).toBe(false);
+
+    chat.values.isRepositoryOpened = true;
+    chat.chooseProject("garden");
+    await nextTick();
+    expect(chat.values.isRepositoryOpened).toBe(true);
 });

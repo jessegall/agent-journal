@@ -17,8 +17,10 @@ use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
+use Domain\Projects\Events\ProjectGivenToChat;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\AllowsFolderAgents;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Queue;
@@ -68,6 +70,35 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 
         $this->assertSame(0, $project->countCheckouts());
         $this->assertSame($agent->actorId(), $project->folderAgents()->sole()->actor_id);
+    }
+
+    public function test_the_chat_gets_the_project_unless_its_user_kept_the_repository_closed(): void
+    {
+        $project = $this->projectWithFolderAgents($this->actor());
+
+        $this->recordEvents();
+
+        $this->startChatIn($project, isRepositoryOpened: false);
+        $this->assertNotRaised(ProjectGivenToChat::class);
+
+        $this->startChatIn($project, isRepositoryOpened: true);
+        $this->assertRaised(ProjectGivenToChat::class);
+    }
+
+    /**
+     * Starts a chat with a new agent in the project.
+     */
+    private function startChatIn(Project $project, bool $isRepositoryOpened): void
+    {
+        $agent = $this->newActor();
+        $inboxId = $this->openInbox('Atlas', [$agent])->id;
+
+        $this->app->make(CreateCheckoutOfNewAgent::class)->handle(new ChatStartedInProject(
+            $inboxId,
+            $agent->actorId(),
+            $project->id,
+            isRepositoryOpened: $isRepositoryOpened,
+        ));
     }
 
     public function test_a_folder_another_agent_writes_in_keeps_the_chat_and_says_why_in_it(): void

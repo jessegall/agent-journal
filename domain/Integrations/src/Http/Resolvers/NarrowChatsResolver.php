@@ -9,7 +9,7 @@ use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\DialogRequest;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Integrations\Commands\NarrowOlderChats\NarrowOlderChatsCommand;
+use Domain\Integrations\Commands\NarrowChats\NarrowChatsCommand;
 use Domain\Integrations\Data\NarrowChatsFormData;
 use Domain\Integrations\Data\NarrowedChatData;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -51,7 +51,7 @@ final readonly class NarrowChatsResolver implements PageResolver
         $chats = $this->inboxes->findManyById(array_slice($ids, 0, self::CHAT_LIMIT));
         $action = PageActionData::ofCommand(
             __('integrations.narrow_chats.action'),
-            NarrowOlderChatsCommand::class,
+            NarrowChatsCommand::class,
             $account->id,
         );
 

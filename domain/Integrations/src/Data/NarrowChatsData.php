@@ -8,9 +8,9 @@ use App\Engine\Data\CommandData;
 use Spatie\LaravelData\Attributes\Validation\Min;
 
 /**
- * The older chats that from now on reach the repository of their project alone.
+ * The chats that from now on reach the repository of their project alone.
  */
-final class NarrowOlderChatsData extends CommandData
+final class NarrowChatsData extends CommandData
 {
     /**
      * @param  list<string>  $inboxIds

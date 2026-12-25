@@ -91,6 +91,7 @@ final readonly class ChatAccountReader
         return $this->olderAccesses($account)
             ->filter(static fn (ChatAccountAccess $access): bool => $access->is(ChatAccountAccess::All))
             ->keys()
+            ->values()
             ->all();
     }
 

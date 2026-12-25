@@ -11,7 +11,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The other users of the journal, each with what they may do in a chat.
+ * The other users of the journal, each with what they may do in a chat, and what its agents work with there.
  */
 #[TypeScript]
 final class ChatUsersData extends JournalData
@@ -42,9 +42,12 @@ final class ChatUsersData extends JournalData
 
     /**
      * @param  list<ReaderSettingData>  $users  each user with the choice of what they may do
+     * @param  list<AgentAccessLineData>  $accesses  what the agents of the chat work with there
      */
     public function __construct(
         #[DataCollectionOf(ReaderSettingData::class)]
         public readonly array $users,
+        #[DataCollectionOf(AgentAccessLineData::class)]
+        public readonly array $accesses = [],
     ) {}
 }

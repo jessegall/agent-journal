@@ -100,6 +100,7 @@ final readonly class JournalChatConnection implements ChatConnectionSource
             'waitingIds' => self::waitingIdsOf($link),
             'held' => $heldMessages->map(self::heldMessage($link, ?)),
             'workOptions' => $this->workOptionsOf($link),
+            'workSettings' => $this->workSettingsOf($link),
             'ending' => new Some($link)->filter(self::hasEnded(...))->map(self::ending(...)),
         ]);
     }
@@ -160,13 +161,46 @@ final readonly class JournalChatConnection implements ChatConnectionSource
     }
 
     /**
+     * What opens the settings of what the agents can use in the chat; empty for who cannot choose it.
+     *
+     * @param  JournalLink  $link
+     * @return list<PageActionData>
+     */
+    private function workSettingsOf(JournalLink $link): array
+    {
+        if (! $this->policy->update($this->current->actor(), $link)) {
+            return [];
+        }
+
+        $settings = [];
+
+        foreach ($link->inbox_id as $inboxId) {
+            foreach ($this->workSources() as $source) {
+                $settings = [...$settings, ...$source->settingsIn($inboxId)];
+            }
+        }
+
+        return $settings;
+    }
+
+    /**
+     * The domains that give the agents something to use.
+     *
+     * @return list<LinkedWorkSource>
+     */
+    private function workSources(): array
+    {
+        return $this->journal->extensions()->implementing(LinkedWorkSource::class)->make();
+    }
+
+    /**
      * What the agents can use in the chat once they may work there.
      */
     private function usedLineOf(string $inboxId): string
     {
         $names = [];
 
-        foreach ($this->journal->extensions()->implementing(LinkedWorkSource::class)->make() as $source) {
+        foreach ($this->workSources() as $source) {
             $names = [...$names, ...$source->namesFor($inboxId)];
         }
 

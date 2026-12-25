@@ -440,6 +440,7 @@ return [
 
     'chat_panel.actions' => 'Reads :reads · Changes :changes',
     'chat_panel.all_repositories' => 'All repositories',
+    'chat_panel.chosen_repositories' => 'Chosen repositories',
     'chat_panel.ask' => 'Ask :name',
     'chat_panel.said_no' => ':name said no',
     'chat_panel.uses_account' => ':name’s GitHub',
@@ -494,7 +495,7 @@ return [
     'pages.add_project.github_accounts.connect_title' => 'Connect another account',
     'pages.add_project.github_accounts.line' => 'Choose an account for the repository',
     'pages.add_project.github_accounts.title' => 'Choose a GitHub account',
-    'pages.setups.github.line' => 'Choose a connection method',
+    'pages.setups.github.line' => 'A new chat reaches only the repository of its project',
     'pages.setups.github.options.line.paste_a_token' => 'Paste a GitHub token',
     'pages.setups.github.options.line.run_one_command' => 'Run a command on your computer',
     'pages.setups.github.options.title.github_cli_on' => 'GitHub on your computer',

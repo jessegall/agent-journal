@@ -21,6 +21,7 @@ export function useNewChat(form: () => NewChatFormData) {
         choices: Object.fromEntries(form().choices.map((choice) => [choice.key, choice.start ?? ""])),
         project: start.project ?? "",
         folder: "",
+        isRepositoryOpened: true,
     });
 
     const wantedEffort = ref(values.effort);
@@ -28,6 +29,7 @@ export function useNewChat(form: () => NewChatFormData) {
 
     const account = computed(() => form().accounts.find((choice) => choice.id === values.account));
     const project = computed(() => form().projects.find((choice) => choice.option.value === values.project));
+    const repository = computed(() => form().repositories.find((offer) => offer.project === values.project));
     const refusal = computed(() => Object.values(values.errors)[0]);
 
     watch(
@@ -37,6 +39,7 @@ export function useNewChat(form: () => NewChatFormData) {
     watch(() => form().projects.map((choice) => choice.option.value), takeNewProject);
     watch(() => form().accounts, takeAccount);
     watch(project, chooseOfferedFolder, { immediate: true });
+    watch(() => repository.value?.project, openOfferedRepository, { immediate: true });
 
     for (const [key, value] of Object.entries(values.choices)) takeWhatItBrings(key, value);
     onBeforeUnmount(() => values.cancel());
@@ -112,6 +115,11 @@ export function useNewChat(form: () => NewChatFormData) {
         if (!isStillOffered) values.folder = offered[0]?.value ?? "";
     }
 
+    /** Each project starts with the repository opened or closed as it is offered. */
+    function openOfferedRepository(): void {
+        values.isRepositoryOpened = repository.value?.isOpened ?? true;
+    }
+
     function send(): void {
         values.post(form().sendHref, { onSuccess: () => forgetStored("session", DRAFT_KEY) });
     }
@@ -119,6 +127,7 @@ export function useNewChat(form: () => NewChatFormData) {
     return {
         values,
         project,
+        repository,
         refusal,
         isAwaitingProject,
         chooseModel,
