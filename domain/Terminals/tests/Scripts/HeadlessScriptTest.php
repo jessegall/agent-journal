@@ -116,6 +116,19 @@ final class HeadlessScriptTest extends EngineTestCase
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
+    public function test_a_codex_that_neither_answers_nor_ends_never_holds_up_a_turn(): void
+    {
+        $turns = $this->turnsOfSubagent([
+            'STUCK_CODEX' => 'yes',
+            'JOURNAL_HASH_ROUNDS' => '3',
+            'SHOW_TRUST' => 'yes',
+        ]);
+
+        $this->assertStringContainsString('--dangerously-bypass-hook-trust', $turns[0]);
+        $this->assertStringContainsString('< a long turn', implode("\n", $turns));
+    }
+
+    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_a_turn_the_driver_fails_ends_the_subagent_with_the_error_of_the_driver(): void
     {
         $turns = $this->turnsOfSubagent(['AFTER' => 'failure']);
