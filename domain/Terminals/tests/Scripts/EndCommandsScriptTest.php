@@ -319,6 +319,43 @@ final class EndCommandsScriptTest extends EngineTestCase
         $launcher->signal(SIGKILL);
     }
 
+    public function test_a_copy_that_is_gone_takes_its_networks_and_the_nameless_image_of_its_container(): void
+    {
+        $runId = (string) Str::ulid();
+        $copies = "{$this->folder}/.local/share/journal/worktrees";
+        $commands = "{$this->folder}/chats/{$runId}/commands";
+        $networks = "{$this->folder}/containers.networks";
+
+        File::ensureDirectoryExists($commands);
+
+        $this->environment['HOME'] = $this->folder;
+
+        $lines = [
+            'gone' => [['network', 'create', 'left'], ['run', '-d', 'app']],
+            'used' => [['network', 'create', 'kept']],
+        ];
+
+        foreach ($lines as $copy => $commandsOfCopy) {
+            File::ensureDirectoryExists("{$copies}/{$copy}");
+
+            foreach ($commandsOfCopy as $words) {
+                Process::env([...$this->environment, 'JOURNAL_COMMANDS_FOLDER' => $commands])
+                    ->path("{$copies}/{$copy}")
+                    ->run(['journal-command-executor', (string) Str::ulid(), 'docker', ...$words])
+                    ->throw();
+            }
+        }
+
+        File::deleteDirectory("{$copies}/gone");
+
+        $this->answerWith($runId);
+        $this->look('http://journal.test');
+
+        $this->assertSame('', $this->containers());
+        $this->assertStringStartsWith('image-', File::get("{$this->folder}/containers.images"));
+        $this->assertSame("kept|{$copies}/used\n", File::get($networks));
+    }
+
     public function test_the_journal_gets_the_compose_projects_that_run_from_copies_every_five_minutes(): void
     {
         $this->environment['HOME'] = $this->folder;

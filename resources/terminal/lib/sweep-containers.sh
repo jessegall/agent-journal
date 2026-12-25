@@ -27,6 +27,7 @@ sweep_containers() {
             request_journal "$2" "sweptRun=$run&left=$(printf '%s' "$left" | tr ' ' +)" > /dev/null
         done
         send_compose_projects "$2" "$all"
+        remove_left_networks "$all"
     fi
     rm -f -- "$all"
 }
@@ -146,7 +147,7 @@ clear_containers() {
     output=$(mktemp) || return 0
     while read -r state id name; do
         if [ "$state" = removed ]; then
-            run_for_a_while "$output" docker rm --force --volumes "$id" < /dev/null && removed="$removed,$name"
+            remove_container "$output" "$id" && removed="$removed,$name"
         else
             run_for_a_while "$output" docker stop --time 3 "$id" < /dev/null && stopped="$stopped,$name"
         fi
@@ -156,6 +157,38 @@ LINES
     rm -f -- "$output"
     [ -z "$stopped$removed" ] ||
         request_journal "$1" "run=$2&stopped=${stopped#,}&removed=${removed#,}" > /dev/null
+}
+
+# Removes the container with its volumes that have no name, and its image when that has no name either, as after a new
+# build: nobody can start that one again. Docker keeps an image another container uses.
+#   remove_container <file for the output> <id>
+remove_container() {
+    local image=''
+    ! run_for_a_while "$1" docker inspect --format '{{.Image}}' "$2" < /dev/null || image=$(cat "$1")
+    run_for_a_while "$1" docker rm --force --volumes "$2" < /dev/null || return 1
+    ! has_no_name "$1" "$image" || run_for_a_while "$1" docker image rm "$image" < /dev/null
+    return 0
+}
+
+# has_no_name <file for the output> <id of an image>
+has_no_name() {
+    [ -n "$2" ] || return 1
+    run_for_a_while "$1" docker image inspect --format '{{len .RepoTags}} {{len .RepoDigests}}' "$2" < /dev/null &&
+        grep -qx '0 0' "$1"
+}
+
+# Removes the networks that were made in the copy of an agent that is gone. Docker keeps one a container uses.
+#   remove_left_networks <file for the output>
+remove_left_networks() {
+    local id folder
+    run_for_a_while "$1" docker network ls --no-trunc --filter label=journal.folder \
+        --format '{{.ID}}|{{.Label "journal.folder"}}' < /dev/null || return 0
+    while IFS='|' read -r id folder; do
+        case "$folder" in "$COPIES/"*) folder=${folder#"$COPIES/"} ;; *) continue ;; esac
+        [ -d "$COPIES/${folder%%/*}" ] || run_for_a_while /dev/null docker network rm "$id" < /dev/null
+    done << LINES
+$(cat "$1")
+LINES
 }
 
 # Sends the projects of Docker Compose that run from the copy of an agent. The journal notifies the agent of one nobody
