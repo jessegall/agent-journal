@@ -23,4 +23,22 @@ describe("RichText", () => {
 
         wrapper.unmount();
     });
+
+    it("draws a diagram in place of its code, and leaves one it cannot read as its text", async () => {
+        const codeOf = (text: string) => `<pre><code class="language-mermaid">${text}</code></pre>`;
+        const wrapper = mount(RichText, { props: { html: codeOf("flowchart LR\nA[Call] --&gt; B[Book]") } });
+
+        await flushPromises();
+
+        expect(wrapper.findAll("[data-diagram-step]").map((step) => step.text())).toEqual(["Call", "Book"]);
+        expect(wrapper.find("pre").exists()).toBe(false);
+
+        await wrapper.setProps({ html: codeOf("sequenceDiagram\nA-&gt;&gt;B: Hello") });
+        await flushPromises();
+
+        expect(wrapper.find("[data-flow-diagram]").exists()).toBe(false);
+        expect(wrapper.find("pre").text()).toContain("sequenceDiagram");
+
+        wrapper.unmount();
+    });
 });

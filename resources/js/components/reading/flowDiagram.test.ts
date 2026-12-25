@@ -1,36 +1,48 @@
-import { describe, expect, it } from "vitest";
-import { flowDiagramOf } from "./flowDiagram";
+// @vitest-environment happy-dom
+import { mount } from "@vue/test-utils";
+import { expect, it, vi } from "vitest";
+import { diagramIn } from "./flowDiagram";
 
-const TEXT = `Repair and day -> Enough minutes left?
-Enough minutes left? -yes-> Parts in stock?
-Enough minutes left? -no-> Try the next day
-Parts in stock? -yes-> Slot is free`;
+vi.mock("@inertiajs/vue3", async () => (await import("@shared/testing/inertiaPage")).standInInertia());
 
-describe("flowDiagramOf", () => {
-    it("puts the first arrow of a step to the right and the others down", () => {
-        const places = flowDiagramOf(TEXT).steps.map(({ name, column, row }) => [name, column, row]);
+const { default: FlowDiagram } = await import("./FlowDiagram.vue");
 
-        expect(places).toEqual([
-            ["Repair and day", 0, 0],
-            ["Enough minutes left?", 1, 0],
-            ["Parts in stock?", 2, 0],
-            ["Try the next day", 1, 1],
-            ["Slot is free", 3, 0],
-        ]);
-    });
+function drawn(text: string) {
+    return mount(FlowDiagram, { props: { diagram: diagramIn("diagram", text)! }, attachTo: document.body });
+}
 
-    it("keeps the word on an arrow, and gives an arrow without one none", () => {
-        expect(flowDiagramOf(TEXT).arrows.map(({ label }) => label)).toEqual(["", "yes", "no", "yes"]);
-    });
+it("gives a screen reader its words as sentences, and leaves the drawing out", () => {
+    const view = drawn("Free? -yes-> Book\nBook -> Repair");
 
-    it("draws an arrow back to a step that stands there already", () => {
-        const { steps, arrows } = flowDiagramOf("Ask -> Check\nCheck -> Ask");
+    expect(view.findAll("[data-diagram-words] li")).toHaveLength(2);
+    expect(view.find("[data-diagram-words]").text()).toMatch(/Free\?.*Book.*yes/);
+    expect(view.find("[data-diagram-drawing]").attributes("aria-hidden")).toBe("true");
+    view.unmount();
+});
 
-        expect(steps).toHaveLength(2);
-        expect(arrows[1].to).toBe(arrows[0].from);
-    });
+it("shows words of a script as words", () => {
+    const view = drawn("<img src=x onerror=alert(1)> -> Book");
 
-    it("leaves out a line that is no arrow", () => {
-        expect(flowDiagramOf("Only words")).toEqual({ steps: [], arrows: [] });
-    });
+    expect(view.find("[data-diagram-step]").text()).toBe("<img src=x onerror=alert(1)>");
+    expect(view.find("img").exists()).toBe(false);
+    view.unmount();
+});
+
+it("draws a very large one whole, in a place that scrolls and on the whole screen", async () => {
+    const lines = Array.from({ length: 400 }, (_, at) => `Step ${at} -> Step ${at + 1}`);
+    const view = drawn(lines.join("\n"));
+
+    expect(view.findAll("[data-diagram-step]")).toHaveLength(401);
+    expect(view.find("[data-diagram-drawing]").element.parentElement?.className).toContain("overflow-auto");
+
+    await view.find("[data-diagram-large] button").trigger("click");
+
+    const large = document.querySelector("[data-diagram-window]");
+
+    expect(large?.querySelectorAll("[data-diagram-step]")).toHaveLength(401);
+
+    large?.querySelector<HTMLButtonElement>("[data-pan-zoom-tools] button:last-child")?.click();
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await vi.waitFor(() => expect(document.querySelector("[data-diagram-window]")).toBeNull());
+    view.unmount();
 });

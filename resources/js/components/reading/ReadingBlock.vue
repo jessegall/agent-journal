@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import CodeExample from "@components/reading/CodeExample.vue";
 import FlowDiagram from "@components/reading/FlowDiagram.vue";
-import { DIAGRAM, flowDiagramOf } from "@components/reading/flowDiagram";
+import { diagramIn } from "@components/reading/flowDiagram";
 import ReadingFold from "@components/reading/ReadingFold.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { ReadingBlockData } from "@/generated/types/core";
@@ -23,17 +23,17 @@ defineOptions({
 
 // ----------[ Computed ]----------
 
-/** The text of a diagram; none for a code without any arrow in it, which stays a code. */
+/** The diagram of a block that holds one code; none for any other code, which stays a code. */
 const diagram = computed(() => {
-    const text = props.block.codes.find(({ language }) => language === DIAGRAM)?.code ?? "";
+    const [code, ...others] = props.block.codes;
 
-    return flowDiagramOf(text).steps.length > 0 ? text : null;
+    return code === undefined || others.length > 0 ? null : diagramIn(code.language, code.code);
 });
 </script>
 
 <template>
     <template v-if="diagram">
-        <FlowDiagram v-bind="$attrs" :text="diagram" class="reading-code mt-12! first:mt-0! max-[760px]:first:mt-1!" />
+        <FlowDiagram v-bind="$attrs" :diagram="diagram" class="reading-code mt-12! first:mt-0! max-[760px]:first:mt-1!" />
     </template>
     <template v-else-if="block.codes.length > 0">
         <CodeExample v-bind="$attrs" :codes="block.codes" class="reading-code" />

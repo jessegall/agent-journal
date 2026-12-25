@@ -3,7 +3,7 @@ import { Plugin, TextSelection, type EditorState } from "@tiptap/pm/state";
 import { Decoration, DecorationSet, type EditorView } from "@tiptap/pm/view";
 import { h, render } from "vue";
 import FlowDiagram from "@components/reading/FlowDiagram.vue";
-import { DIAGRAM, flowDiagramOf } from "@components/reading/flowDiagram";
+import { diagramIn, unfinishedDiagramIn, type FlowDiagram as Diagram } from "@components/reading/flowDiagram";
 
 /**
  * Draws each diagram of a text in the editor. Its lines show under it while the cursor stands in them, which a press on
@@ -22,14 +22,14 @@ function drawingsOf({ doc, selection }: EditorState): DecorationSet {
         if (node.type.name !== "codeBlock") return true;
 
         const text = node.textContent;
-
-        if (node.attrs.language !== DIAGRAM || flowDiagramOf(text).steps.length === 0) return false;
-
         const end = position + node.nodeSize;
         const isWrittenIn = selection.from > position && selection.to < end;
+        const diagram = (isWrittenIn ? unfinishedDiagramIn : diagramIn)(node.attrs.language, text);
+
+        if (diagram === null) return false;
 
         decorations.push(
-            Decoration.widget(position, (view, placeOf) => drawingOf(text, view, placeOf), {
+            Decoration.widget(position, (view, placeOf) => drawingOf(diagram, view, placeOf), {
                 key: `diagram ${text}`,
                 destroy: (element) => render(null, element as HTMLElement),
             }),
@@ -43,12 +43,12 @@ function drawingsOf({ doc, selection }: EditorState): DecorationSet {
     return DecorationSet.create(doc, decorations);
 }
 
-function drawingOf(text: string, view: EditorView, placeOf: () => number | undefined): HTMLElement {
+function drawingOf(diagram: Diagram, view: EditorView, placeOf: () => number | undefined): HTMLElement {
     const element = document.createElement("div");
 
     element.contentEditable = "false";
-    element.className = "reading-code pt-3";
-    render(h(FlowDiagram, { text }), element);
+    element.className = "reading-code pt-8";
+    render(h(FlowDiagram, { diagram }), element);
     element.addEventListener("click", ({ target }) => {
         const place = placeOf();
 

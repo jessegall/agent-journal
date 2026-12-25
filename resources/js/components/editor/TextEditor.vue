@@ -16,7 +16,8 @@ import PlaceholderMenu from "./PlaceholderMenu.vue";
 import RecordLinkMenu from "./RecordLinkMenu.vue";
 import SelectionToolbar from "./SelectionToolbar.vue";
 import TextChanges from "./TextChanges.vue";
-import { READING_LOOK } from "./readingLook";
+import { DiagramDrawings } from "./diagramDrawings";
+import { NoteQuotes } from "./noteQuotes";
 import { useTextFiles } from "./useTextFiles";
 
 /**
@@ -60,7 +61,8 @@ const editor = useEditor({
     extensions: [
         ...TEXT_EXTENSIONS,
         CodeColors,
-        ...(props.isReading ? READING_LOOK : []),
+        DiagramDrawings,
+        ...(props.isReading ? [NoteQuotes] : []),
         MarkedWords,
         RecordNames.configure({ names: () => props.recordNames ?? {} }),
         Placeholder.configure({ placeholder: props.bodyPlaceholder }),
@@ -179,7 +181,7 @@ defineExpose({
             </CodeText>
         </template>
         <template v-if="editor && !isReadonly">
-            <InsertMenu :editor="editor" :draws-diagrams="isReading" />
+            <InsertMenu :editor="editor" />
             <RecordLinkMenu :editor="editor" />
             <PlaceholderMenu :editor="editor" :placeholders="placeholders ?? {}" />
             <SelectionToolbar :editor="editor" :quote-label="quoteLabel" @quote="emit('quote', $event)">
