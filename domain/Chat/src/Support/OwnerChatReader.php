@@ -17,8 +17,8 @@ use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * Finds the main agent above the owners of records, and the chat each was last written in. A page asks it for its list,
- * its filter and its form, so each owner is read once for a request.
+ * Finds the main agent above the owners of records, and the chat each was last written in. Each owner is read once for a
+ * request, as the list, the filter and the form of a page all show it.
  */
 #[Scoped]
 final class OwnerChatReader

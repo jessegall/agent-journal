@@ -16,8 +16,8 @@ use Generator;
 use Override;
 
 /**
- * Tells an agent whose copy of the project was removed so with its next prompt, as it works in a new copy then and what
- * it remembers of loose files no longer holds.
+ * Gives an agent whose copy of the project was removed a line about it with its next prompt, as it works in a new copy
+ * then and what it remembers of loose files no longer holds.
  */
 #[State(AgentActorType::class, 'agents.lost_copy', uniqueBy: new Some([]))]
 final class LostCopyState extends ActorState
@@ -27,8 +27,6 @@ final class LostCopyState extends ActorState
      */
     public bool $isTold = false;
 
-    // ----------[ Lifecycle ]----------
-
     /**
      * {@inheritDoc}
      */
@@ -37,8 +35,6 @@ final class LostCopyState extends ActorState
     {
         return $this->isTold;
     }
-
-    // ----------[ Hooks ]----------
 
     /**
      * Gives the line, and is done once the agent has it.

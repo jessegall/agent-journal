@@ -69,9 +69,9 @@ final readonly class RecordShellCall
     }
 
     /**
-     * Finishes the process of the one request the finish answers; no exit code is taken from the output. A command its
-     * driver moved to the background goes on as background work instead, named by its command; that of a native child
-     * gets its process only then. One that has ended stays as it is, as the same finish may come a second time.
+     * Finishes the process of the one request the finish answers, without an exit code, unless it has ended already. A
+     * command its driver moved to the background goes on as background work instead, named by its command; that of a
+     * native child gets its process only then.
      */
     private function finish(HookCalled $call, ShellCall $shell): void
     {

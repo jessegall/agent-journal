@@ -228,7 +228,7 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * Has the agent hear with its next prompt that its copy of the project was removed.
+     * Keeps that the copy of the agent was removed, until its next prompt.
      *
      * @param  AgentCopyMeasured  $event
      * @return Generator<int, ActorState>
@@ -242,7 +242,7 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * Tells the agent that a subagent it wrote to again works in a new copy, as the one it had was removed.
+     * Holds a notice for the agent when a subagent it wrote to again works in a new copy, as the one it had was removed.
      *
      * @param  SubagentReturned  $event
      * @return Generator<int, HoldAgentNoticeCommand>

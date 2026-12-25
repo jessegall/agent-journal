@@ -24,6 +24,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\TaskReceivers;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Spatie\LaravelData\Optional;
 use Tests\Support\Attributes\PageTest;
@@ -55,9 +56,12 @@ final class TasksIndexPageTest extends EngineTestCase
 
     public function test_the_list_the_filter_and_the_form_read_the_chats_of_the_owners_once(): void
     {
+        Queue::fake();
+
+        $user = $this->actor();
         $agent = $this->agentActor();
 
-        $this->openInbox('Talk', [$this->actor(), $agent]);
+        $this->openInbox('Talk', [$user, $agent]);
 
         $data = CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.', holder: new Some($agent->actorId()));
 
