@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Commands\ApproveUserInstruction;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
-use App\Engine\Bus\Enums\PageAccess;
 use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Instructions\Commands\UserInstructionCommand;
 use Domain\Instructions\Models\UserInstruction;
@@ -19,7 +20,8 @@ use Domain\Instructions\Resources\UserInstructionResource;
  *
  * @extends UserInstructionCommand<UserInstructionResource>
  */
-#[PageCommand(PageAccess::Everyone, PageOutcome::Record)]
+#[PageCommand(outcome: PageOutcome::Record)]
+#[Policy(UserInstruction::class, Authorize::Update)]
 final readonly class ApproveUserInstructionCommand extends UserInstructionCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

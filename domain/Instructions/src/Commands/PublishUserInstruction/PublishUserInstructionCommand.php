@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Commands\PublishUserInstruction;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\Enums\PageAccess;
 use Domain\Instructions\Commands\UserInstructionCommand;
 use Domain\Instructions\Models\UserInstruction;
 use Domain\Instructions\Resources\UserInstructionResource;
@@ -16,7 +17,8 @@ use Domain\Instructions\Resources\UserInstructionResource;
  *
  * @extends UserInstructionCommand<UserInstructionResource>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand]
+#[Policy(UserInstruction::class, Authorize::Update)]
 final readonly class PublishUserInstructionCommand extends UserInstructionCommand
 {
     public function __construct(
