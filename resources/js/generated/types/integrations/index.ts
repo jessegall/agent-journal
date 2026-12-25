@@ -349,6 +349,12 @@ layout: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type GithubJson = {
+readonly value: any,
+};
+export type GithubPath = {
+readonly names: string[],
+};
 export type GithubProjectDialog = {
 commandHref: string,
 commandStep: NextStepData,
@@ -413,6 +419,21 @@ layout: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type GithubRestForm = 'file' | 'raw' | 'diff';
+export type GithubRestRequest = {
+readonly route: GithubRestRoute,
+readonly method: string,
+readonly address: string,
+readonly path: RepositoryPath | null,
+readonly accept: string,
+readonly values: Record<string, unknown>,
+readonly file: SentFile | null,
+};
+export type GithubRestRoute = {
+readonly gives: string,
+readonly takes: string[],
+readonly form: GithubRestForm | null,
+};
 export type GithubSetupPage = {
 commandHref: string,
 commandStep: NextStepData,
@@ -467,6 +488,34 @@ readonly scopesLabel: string,
 readonly scopesHint: string,
 readonly returnLabel: string,
 readonly returnAddress: string,
+};
+export type GraphqlOperation = {
+readonly isChange: boolean,
+readonly selections: GraphqlSelection[],
+};
+export type GraphqlReach = {
+readonly repositories: RepositoryAddress[],
+readonly recordIds: string[],
+readonly userIds: string[],
+readonly branchOwners: string[],
+readonly rewrites: string[],
+readonly headIds: string[],
+};
+export type GraphqlSelection = {
+readonly name: string,
+readonly onType: string | null,
+readonly arguments: Record<string, any>,
+readonly selections: GraphqlSelection[],
+readonly position: number,
+readonly opening: number,
+readonly isRenamed: boolean,
+readonly shownAs: string,
+};
+export type GraphqlType = {
+readonly values: string[],
+readonly links: Record<string, string>,
+readonly narrowed: Record<string, string>,
+readonly replaced: Record<string, string>,
 };
 export type IntegrationAccountActionsData = {
 readonly actions: PageActionData[],
@@ -1212,6 +1261,10 @@ readonly note: string,
 readonly removeHref: string | null,
 readonly isListed: boolean,
 };
+export type RepositoryPath = {
+readonly address: RepositoryAddress,
+readonly rest: GithubPath,
+};
 export type RepositoryPickerData = {
 searchLabel: string,
 loadingText: string,
@@ -1240,6 +1293,13 @@ readonly updatedAt: string,
 readonly account: IntegrationAccountResource | null,
 };
 export type RepositoryPublicationStatus = 'creating' | 'pushing' | 'published' | 'failed';
+export type RepositoryRefusalResource = {
+readonly id: string,
+readonly accountId: string,
+readonly inboxId: string,
+readonly repository: string,
+readonly createdAt: string,
+};
 export type RepositoryRequestCardData = {
 readonly decision: RepositoryDecisionData,
 readonly label: string,
@@ -1306,6 +1366,11 @@ readonly keyToken: string | null,
 export type SealedIntegrationToken = {
 readonly identity: IntegrationIdentity,
 readonly reference: string,
+};
+export type SentFile = {
+readonly content: undefined,
+readonly type: string,
+readonly size: number,
 };
 export type ServiceDifference = {
 readonly actions: ActionDifference[],
