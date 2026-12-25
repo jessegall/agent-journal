@@ -7,6 +7,7 @@ namespace App\Drivers;
 use App\Drivers;
 use App\Drivers\Console\AgentImageBuildStarter;
 use App\Drivers\Jobs\RunDriverUpdate;
+use App\Drivers\Listeners\ClearFilesOfGoneRecord;
 use App\Drivers\Listeners\StopOfflineAgentContainer;
 use App\Drivers\Listeners\StopRequestedTurn;
 use App\Drivers\Listeners\SweepAtStart;
@@ -27,6 +28,8 @@ use App\Engine\Projects\Contracts\FolderSnapshotReader;
 use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\Shell\Events\ProcessesPruned;
+use App\Events\ActorRetired;
 use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
@@ -94,8 +97,8 @@ final class DriverServiceProvider extends ServiceProvider
     }
 
     /**
-     * Has a driver stopped once its agent is offline or its turn must end, and what is left of commands removed by the
-     * clock.
+     * Has a driver stopped once its agent is offline or its turn must end, the files of an agent or a process that is
+     * gone removed, and what is left of commands removed by the clock.
      */
     public function boot(Dispatcher $events): void
     {
@@ -109,6 +112,11 @@ final class DriverServiceProvider extends ServiceProvider
         );
 
         $events->listen(DriverRunStopRequested::class, RequestContainerListener::for(StopRequestedTurn::class));
+
+        $events->listen(
+            [ActorRetired::class, ProcessesPruned::class],
+            RequestContainerListener::for(ClearFilesOfGoneRecord::class),
+        );
 
         $events->listen(CommandStarting::class, SweepAtStart::class);
 

@@ -59,6 +59,7 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\HookReceiptLog;
+use App\Engine\Sessions\Listeners\DeleteRecordsOfRetiredActor;
 use App\Engine\Sessions\Listeners\RecordRefusedToolCall;
 use App\Engine\Sessions\PreparedStartRegistry;
 use App\Engine\Sessions\ReplacedImageCleaner;
@@ -84,6 +85,7 @@ use App\Engine\Updates\Console\UpdateChangeNotifier;
 use App\Engine\Updates\Listeners\DivideMemory;
 use App\Engine\Updates\Listeners\WriteUpdateSwitch;
 use App\Events\ActorLeft;
+use App\Events\ActorRetired;
 use App\Mcp\Events\ToolRefused;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
@@ -152,6 +154,7 @@ final class EngineServiceProvider extends ServiceProvider
         SettingUpdated::class => [WriteUpdateSwitch::class, DivideMemory::class, FillRaisedProcessLine::class],
         ResourcesApplied::class => [DivideMemory::class],
         ActorLeft::class => [GiveAccountsOfDeletedUser::class],
+        ActorRetired::class => [DeleteRecordsOfRetiredActor::class],
         Looping::class => [RecordWorkerHeartbeat::class],
         ShellSegmentStopped::class => [FinishBackgroundProcess::class],
         JournalWorkEnded::class => [EndJournalProcess::class],
