@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Contracts;
 
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
+use App\Engine\Drivers\ContextUsage;
 use App\Engine\Drivers\DriverOutput;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\HookResponse;
@@ -40,14 +41,9 @@ interface DriverListener
     public function addTokens(int $tokens): void;
 
     /**
-     * Receives how full the context of the driver is, in percent of its model's window.
+     * Receives how many tokens the context of the driver holds, and at how many its model's window is full.
      */
-    public function fillContext(int $percent): void;
-
-    /**
-     * Receives how many tokens the context of the driver's model holds.
-     */
-    public function sizeContext(int $window): void;
+    public function fillContext(ContextUsage $usage): void;
 
     /**
      * Receives the name of the subscription the driver's account is on.

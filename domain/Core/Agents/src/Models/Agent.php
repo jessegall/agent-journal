@@ -822,9 +822,10 @@ final class Agent extends RootModel implements
      *
      * @param  WorkingFolder  $folder
      * @param  string  $inboxId
+     * @param  int  $contextSize  after how many tokens its context is compacted; 0 leaves it to the driver
      * @return SessionSettings
      */
-    public function sessionSettingsFor(WorkingFolder $folder, string $inboxId): SessionSettings
+    public function sessionSettingsFor(WorkingFolder $folder, string $inboxId, int $contextSize): SessionSettings
     {
         return new SessionSettings(
             $this->driver,
@@ -836,7 +837,7 @@ final class Agent extends RootModel implements
             $folder->mounts,
             $folder->hasDriverTools,
             $folder->key,
-            $this->compact_window,
+            $contextSize,
         );
     }
 

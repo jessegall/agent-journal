@@ -128,8 +128,7 @@ final class AppServerRun extends JsonLinesRun
             if ($message->isTokenUsage()) {
                 $this->notifyThreadTokens($message);
 
-                $message->contextPercent()->forAll($this->events->fillContext(...));
-                $message->contextWindow()->forAll($this->events->sizeContext(...));
+                $message->contextUsage()->forAll($this->events->fillContext(...));
             }
 
             if ($message->isUsageLimits()) {

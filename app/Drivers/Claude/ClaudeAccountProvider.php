@@ -342,6 +342,15 @@ final readonly class ClaudeAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
+    public function needsCompactWindow(): bool
+    {
+        return true;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function withoutWebFlag(): string
     {
         return ClaudeArgumentBuilder::WITHOUT_WEB;

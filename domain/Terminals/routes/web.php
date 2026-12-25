@@ -14,6 +14,7 @@ use Domain\Terminals\Http\Controllers\RequestTerminalChatContinuationController;
 use Domain\Terminals\Http\Controllers\ShowClientCommitController;
 use Domain\Terminals\Http\Controllers\ShowClientFilesController;
 use Domain\Terminals\Http\Controllers\ShowConnectionMenuController;
+use Domain\Terminals\Http\Controllers\ShowContextWindowController;
 use Domain\Terminals\Http\Controllers\ShowProfileMenuController;
 use Domain\Terminals\Http\Controllers\ShowProjectFilesMenuController;
 use Domain\Terminals\Http\Controllers\ShowSettingsMenuController;
@@ -138,6 +139,8 @@ Route::withoutMiddleware([
         ->name('terminals.commands');
 
     Route::post('/terminal/sessions/login', TakeSubagentLoginController::class)->name('terminals.login');
+
+    Route::post('/terminal/sessions/context-window', ShowContextWindowController::class)->name('terminals.context_window');
 
     Route::post('/terminal/sessions/sign', SignTerminalChatController::class)
         ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_CONTAINER)

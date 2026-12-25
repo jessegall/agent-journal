@@ -45,6 +45,18 @@ final class HookCallTest extends EngineTestCase
         $this->assertTrue($call->contextPercent()->isEmpty());
     }
 
+    public function test_a_context_is_full_at_the_size_the_driver_says_or_at_the_one_its_percent_means(): void
+    {
+        $said = $this->callWith(['journal_context_tokens' => 10_000, 'journal_context_window' => 800_000]);
+        $workedOut = $this->callWith(['journal_context_tokens' => 200_000, 'journal_context_percent' => 50]);
+        $unknown = $this->callWith(['journal_context_tokens' => 200_000, 'journal_context_percent' => 0]);
+
+        $this->assertSame(800_000, $said->contextWindow()->get());
+        $this->assertSame(400_000, $workedOut->contextWindow()->get());
+        $this->assertTrue($workedOut->reportedWindow()->isEmpty());
+        $this->assertTrue($unknown->contextWindow()->isEmpty());
+    }
+
     public function test_a_session_start_after_a_compaction_says_so(): void
     {
         $this->assertTrue($this->callWith(['source' => 'compact'])->isAfterCompaction());

@@ -116,15 +116,18 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.description.context_percents_at' => 'How full an agent\'s context is when it is asked to weigh its memories again.',
+    'settings.description.context_percents_at' => 'How full an agent\'s context is when it is asked to write down what it must still know and to weigh its memories.',
     'settings.description.memories_shown_to' => 'How many of its heaviest memories an agent reads in its overview.',
+    'settings.description.tokens_between_marks' => 'In a small context two of these marks may lie closer together than this. Only the lower one then counts, so the agent has room left to write.',
     'settings.description.tool_uses_before' => 'An agent that worked this many steps without keeping anything is asked for a memory before it stops.',
     'settings.label.context_percents_at' => 'Review memories at',
     'settings.label.memories_shown_to' => 'Memories shown at the start',
+    'settings.label.tokens_between_marks' => 'Least distance between two marks',
     'settings.label.tool_uses_before' => 'Ask for a memory after',
     'settings.unit.memories' => 'memories',
     'settings.unit.percent_full' => '% full',
     'settings.unit.steps' => 'steps',
+    'settings.unit.tokens' => 'tokens',
 
     // ----------[ Standing ]----------
 

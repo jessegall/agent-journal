@@ -497,7 +497,7 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame(['toolu_refused', 'toolu_denied'], $refused);
     }
 
-    public function test_the_context_size_an_earlier_turn_reported_is_passed_on(): void
+    public function test_the_size_the_driver_was_started_with_is_when_its_context_is_full(): void
     {
         $received = sys_get_temp_dir().'/journal-sized-'.Str::random(8).'.json';
 

@@ -182,12 +182,8 @@ final class StreamJsonRun extends JsonLinesRun
         $this->notifyTokens($event->usedTokens());
 
         $newestMessage
-            ->flatMap(static fn (StreamJsonEvent $message): Option => $message->contextPercentIn($event))
+            ->flatMap(static fn (StreamJsonEvent $message): Option => $message->contextUsageIn($event))
             ->forAll($this->events->fillContext(...));
-
-        $newestMessage
-            ->flatMap(static fn (StreamJsonEvent $message): Option => $message->contextWindowIn($event))
-            ->forAll($this->events->sizeContext(...));
 
         $this->deliver($type, $event->resultText());
     }
