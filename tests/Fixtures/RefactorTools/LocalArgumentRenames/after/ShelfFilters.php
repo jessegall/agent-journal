@@ -8,11 +8,6 @@ use App\Engine\Domains\ResourceFilters;
 
 final readonly class ShelfFilters extends ResourceFilters
 {
-    public static function all(): self
-    {
-        return new self();
-    }
-
     public function before(string $position): self
     {
         return $this->only($position);
