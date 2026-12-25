@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\UpdateDocument;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
-use App\Engine\Bus\Enums\PageAccess;
 use Domain\Documents\Commands\DocumentCommand;
 use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Models\Document;
@@ -19,7 +20,8 @@ use Domain\Documents\Resources\DocumentResource;
  *
  * @extends DocumentCommand<DocumentResource>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand]
+#[Policy(Document::class, Authorize::Update)]
 final readonly class UpdateDocumentCommand extends DocumentCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

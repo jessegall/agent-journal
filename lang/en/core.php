@@ -1759,5 +1759,6 @@ return [
 
     // ----------[ Policy ]----------
 
+    'policy.owned_by_another' => ':record belongs to :owner. Ask :owner to change it, or to give it to you with records_hand_over.',
     'policy.unavailable' => 'No longer available. Refresh the list.',
 ];

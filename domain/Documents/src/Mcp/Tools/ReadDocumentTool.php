@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\CommandTool;
 use Domain\Documents\Commands\ReadDocument\ReadDocumentCommand;
 use Domain\Documents\Enums\DocumentScope;
+use Domain\Documents\Models\Document;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -17,6 +20,7 @@ use Override;
  */
 #[Name('documents_read')]
 #[Description('documents.mcp.tools.read.description')]
+#[Policy(Document::class, Authorize::Read)]
 final class ReadDocumentTool extends CommandTool
 {
     protected string $command = ReadDocumentCommand::class;

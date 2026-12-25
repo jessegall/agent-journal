@@ -16,6 +16,9 @@ use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
+use Domain\Documents\Data\CreateDocumentData;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
@@ -26,7 +29,9 @@ use Domain\Projects\Http\Dialogs\DeleteStorageDialog;
 use Domain\Projects\Http\Dialogs\ProjectDockerDialog;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -151,6 +156,21 @@ final class PageActionAccessTest extends EngineTestCase
 
         $this->assertSame([false, false, true, false], $this->offeredTo($this->actor(), $actions));
         $this->assertSame([true, true, true, true], $this->offeredTo($this->actingOwner(), $actions));
+    }
+
+    public function test_a_record_every_user_may_change_is_not_read_again_for_its_buttons(): void
+    {
+        $viewer = $this->actor();
+        $data = CreateDocumentData::new(title: 'Plan', body: 'What we do next.');
+        $document = $this->dispatch(new CreateDocumentCommand($data));
+        $delete = PageActionData::ofCommand('Delete', DeleteDocumentCommand::class, $document->id);
+
+        $this->app->make(Request::class)->setUserResolver(static fn (): Actor => $viewer);
+
+        DB::enableQueryLog();
+
+        $this->assertSame([true], $this->offeredTo($viewer, [$delete]));
+        $this->assertSame([], DB::getQueryLog());
     }
 
     /**

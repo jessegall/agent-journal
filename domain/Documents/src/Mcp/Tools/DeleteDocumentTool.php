@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\CommandTool;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
+use Domain\Documents\Models\Document;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -13,6 +16,7 @@ use Override;
 
 #[Name('documents_delete')]
 #[Description('documents.mcp.tools.delete.description')]
+#[Policy(Document::class, Authorize::Delete)]
 final class DeleteDocumentTool extends CommandTool
 {
     protected string $command = DeleteDocumentCommand::class;
