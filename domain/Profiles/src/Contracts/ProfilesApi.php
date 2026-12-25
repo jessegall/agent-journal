@@ -9,12 +9,14 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Domain\Profiles;
 use Domain\Profiles\ProfileFilters;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The profiles users can choose, as other domains reach them. A hidden profile is never among them.
  *
  * @extends ResourceApi<ProfileContract, ProfileFilters>
  */
+#[Scoped]
 #[Bind(Profiles\ProfilesApi::class)]
 interface ProfilesApi extends ResourceApi
 {

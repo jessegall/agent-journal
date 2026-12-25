@@ -28,6 +28,7 @@ trait ResolvesNotifications
         // The bus took the event dispatcher when it was made; the next command is sent by a bus that records.
         $this->app->forgetInstance(CommandBus::class);
         $this->app->forgetInstance(Bus\CommandBus::class);
+        $this->forgetApis();
     }
 
     /**

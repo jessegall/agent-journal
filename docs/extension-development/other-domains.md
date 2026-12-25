@@ -134,10 +134,12 @@ use App\Engine\Domains\Contracts\DomainApi;
 use Domain\BoxLabels;
 use Domain\BoxLabels\Resources\BoxLabelResource;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The labels, as other domains reach them.
  */
+#[Scoped]
 #[Bind(BoxLabels\BoxLabelsApi::class)]
 interface BoxLabelsApi extends DomainApi
 {
@@ -191,7 +193,8 @@ final readonly class BoxLabelsApi implements Contracts\BoxLabelsApi
 }
 ```
 
-`#[Bind]` tells the journal which class to give. A change goes through your command, so the same rules hold for everybody.
+`#[Bind]` tells the journal which class to give, and `#[Scoped]` has a request make it once, however many classes use it.
+So keep nothing in it of who asks. A change goes through your command, so the same rules hold for everybody.
 What comes out is a resource, never a model.
 
 Your events are a part of the front door too: anybody can listen to them. Leave a property of an event as it is once

@@ -14,11 +14,13 @@ use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * What other domains do with a chat: start one, dock their own records in it, and mark what their actions did in the chat
  * of the run that did it.
  */
+#[Scoped]
 #[Bind(Chat\ChatApi::class)]
 interface ChatApi extends DomainApi
 {

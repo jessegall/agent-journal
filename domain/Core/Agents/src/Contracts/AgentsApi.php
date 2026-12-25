@@ -26,6 +26,7 @@ use Domain\Core\Agents\Dto\TurnDeliveryAddress;
 use Domain\Core\Agents\Resources\AgentStartResource;
 use Domain\Core\Agents\SubagentMessageFilters;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Collection;
 
 /**
@@ -33,6 +34,7 @@ use Illuminate\Support\Collection;
  *
  * @extends ResourceApi<AgentContract, AgentFilters>
  */
+#[Scoped]
 #[Bind(Agents\AgentsApi::class)]
 interface AgentsApi extends ResourceApi
 {
