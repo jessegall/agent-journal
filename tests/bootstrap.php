@@ -16,6 +16,8 @@ if (! file_exists('/.dockerenv')) {
 
 require __DIR__.'/../vendor/autoload.php';
 
+TestStorage::useSystemFolder();
+
 // A run removes the kept trees, scan caches and leftover files no run touched for a while, at most every six hours.
 TestStorage::pruneWhenDue(dirname(__DIR__));
 
