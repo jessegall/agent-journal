@@ -20,7 +20,7 @@ use Domain\Integrations\Jobs\RequestRefusedRepository;
 use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\FetchKeyStore;
+use Domain\Integrations\Support\FetchKeyKeeper;
 use Domain\Integrations\Support\TransferSlotKeeper;
 use Domain\Integrations\Tests\Support\PlaysGitServer;
 use Illuminate\Http\Client\Request;
@@ -256,7 +256,7 @@ final class RelayGitServerControllerTest extends EngineTestCase
     public function test_a_user_reads_the_one_repository_of_their_key_and_pushes_nowhere(): void
     {
         $address = RepositoryAddress::on(self::SERVER, self::READABLE)->get();
-        $key = $this->app->make(FetchKeyStore::class)->issueForOwn($this->user, $address);
+        $key = $this->app->make(FetchKeyKeeper::class)->issueForRepository($this->user, $address);
 
         $this->git('GET', self::READABLE.'.git/'.self::FETCH, token: $key)->assertOk();
         $this->git('GET', self::WRITABLE.'.git/'.self::FETCH, token: $key)->assertNotFound();
@@ -274,7 +274,7 @@ final class RelayGitServerControllerTest extends EngineTestCase
     {
         $bob = $this->newActor();
         $address = RepositoryAddress::on(self::SERVER, self::WRITABLE)->get();
-        $key = $this->app->make(FetchKeyStore::class)->issueForOwn($bob, $address);
+        $key = $this->app->make(FetchKeyKeeper::class)->issueForRepository($bob, $address);
 
         $this->domain(InboxesApi::class)->addMember($this->chatId, $bob->actorId());
 

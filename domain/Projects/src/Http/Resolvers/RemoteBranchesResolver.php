@@ -37,7 +37,7 @@ final readonly class RemoteBranchesResolver implements PageResolver
     {
         $remote = $this->request->remote();
         $readerId = $this->current->actor()->actorId();
-        $address = $this->remotes->addressToClone($remote, $readerId);
+        $address = $this->remotes->cloneAddressFor($remote, $readerId);
         $branches = $this->applier->branchesOf($address, $readerId);
         $failure = Option::when($branches->isEmpty(), __('projects.pages.setups.new.branches_failure'));
 

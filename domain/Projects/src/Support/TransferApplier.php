@@ -163,7 +163,7 @@ final readonly class TransferApplier
 
         foreach ($remote as $address) {
             foreach ($readerId as $actorId) {
-                $environment = $environment->merge($this->remotes->environmentToRead($address, $actorId));
+                $environment = $environment->merge($this->remotes->environmentForRemote($address, $actorId));
             }
         }
 
@@ -180,7 +180,7 @@ final readonly class TransferApplier
      */
     public function branchesOf(string $remote, string $readerId): Option
     {
-        $environment = $this->remotes->environmentToRead($remote, $readerId)
+        $environment = $this->remotes->environmentForRemote($remote, $readerId)
             ->with('MODE', 'branches')
             ->with('REMOTE', $remote);
 

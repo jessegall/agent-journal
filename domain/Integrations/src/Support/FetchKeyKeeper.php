@@ -19,9 +19,9 @@ use SensitiveParameter;
  * Keeps the keys with which the journal's own Git reads a repository through the relay, each for a few minutes and only
  * by its digest: for an agent with what the work it was made for counts for, and for a user with the one repository.
  *
- * @phpstan-type FetchKeyEntry array{actorId: string, runIds: list<string>, subjects: list<string>}|array{actorId: string, ownRepository: string}
+ * @phpstan-type FetchKeyEntry array{actorId: string, runIds: list<string>, subjects: list<string>}|array{actorId: string, onlyRepository: string}
  */
-final readonly class FetchKeyStore
+final readonly class FetchKeyKeeper
 {
     private const int MINUTES = 3;
 
@@ -38,22 +38,34 @@ final readonly class FetchKeyStore
      */
     public function issueFor(string $actorId, Option $run = new None()): string
     {
-        return $this->keep([
+        $key = Str::random(self::KEY_LENGTH);
+
+        $entry = [
             'actorId' => $actorId,
             'runIds' => [...$run->map(static fn (DriverRun $found): string => $found->id)],
             'subjects' => $run->map(static fn (DriverRun $found): array => $found->subjects())->getOrElse([]),
-        ]);
+        ];
+
+        $this->cache->put(self::entryOf($key), $entry, now()->addMinutes(self::MINUTES));
+
+        return $key;
     }
 
     /**
      * A new key that reads the one repository with the accounts of the user, and nothing else.
      */
-    public function issueForOwn(Actor $user, RepositoryAddress $address): string
+    public function issueForRepository(Actor $user, RepositoryAddress $address): string
     {
-        return $this->keep([
+        $key = Str::random(self::KEY_LENGTH);
+
+        $entry = [
             'actorId' => $user->actorId(),
-            'ownRepository' => $address->webAddress(),
-        ]);
+            'onlyRepository' => $address->webAddress(),
+        ];
+
+        $this->cache->put(self::entryOf($key), $entry, now()->addMinutes(self::MINUTES));
+
+        return $key;
     }
 
     /**
@@ -76,10 +88,10 @@ final readonly class FetchKeyStore
      */
     private static function callerOf(array $entry): ContainerCaller
     {
-        if (isset($entry['ownRepository'])) {
-            $address = RepositoryAddress::read($entry['ownRepository'])->get();
+        if (isset($entry['onlyRepository'])) {
+            $address = RepositoryAddress::read($entry['onlyRepository'])->get();
 
-            return new ContainerCaller($entry['actorId'], isJournal: true, ownRepository: new Some($address));
+            return new ContainerCaller($entry['actorId'], isJournal: true, onlyRepository: new Some($address));
         }
 
         $subjects = $entry['subjects'];
@@ -89,21 +101,6 @@ final readonly class FetchKeyStore
         }
 
         return new ContainerCaller($entry['actorId'], array_values(array_unique($subjects)), isJournal: true);
-    }
-
-    /**
-     * A new key with the entry, which is kept under its digest.
-     *
-     * @param  FetchKeyEntry  $entry
-     * @return string
-     */
-    private function keep(array $entry): string
-    {
-        $key = Str::random(self::KEY_LENGTH);
-
-        $this->cache->put(self::entryOf($key), $entry, now()->addMinutes(self::MINUTES));
-
-        return $key;
     }
 
     /**

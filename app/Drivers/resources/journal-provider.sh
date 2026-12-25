@@ -35,7 +35,7 @@ write_git_identity() {
 # of SSH goes there too, as no container holds a key for it; it does not name the port of the web.
 write_git_servers() {
     local relay='http://journal:54700/git/server' server key written
-    git config --global --name-only --get-regexp "^url\\.$relay/" 2> /dev/null | while read -r key; do
+    git config --global --name-only --get-regexp "^url\\.$relay/" 2> /dev/null | sort -u | while read -r key; do
         git config --global --unset-all "$key"
     done
     for server in ${JOURNAL_GIT_SERVERS:-}; do

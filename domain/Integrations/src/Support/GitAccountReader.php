@@ -44,8 +44,8 @@ final readonly class GitAccountReader
      */
     public function serves(ContainerCaller $caller, RepositoryAddress $address): bool
     {
-        foreach ($caller->ownRepository as $own) {
-            return $own->equals($address);
+        foreach ($caller->onlyRepository as $only) {
+            return $only->equals($address);
         }
 
         $chats = $this->turns->chatsOfCaller($caller);
@@ -58,8 +58,8 @@ final readonly class GitAccountReader
      */
     public function accountsFor(ContainerCaller $caller, RepositoryAddress $address): GitAccountChoice
     {
-        foreach ($caller->ownRepository as $own) {
-            return new GitAccountChoice($this->ownAccountsFor($caller->actorId, $own, $address));
+        foreach ($caller->onlyRepository as $only) {
+            return new GitAccountChoice($this->userAccountsFor($caller->actorId, $only, $address));
         }
 
         $chats = $this->turns->chatsOfCaller($caller);
@@ -79,13 +79,13 @@ final readonly class GitAccountReader
      * The accounts of the user themselves for the one repository they read; none for any other repository.
      *
      * @param  string  $userId
-     * @param  RepositoryAddress  $own
+     * @param  RepositoryAddress  $only
      * @param  RepositoryAddress  $address
      * @return list<IntegrationAccount>
      */
-    private function ownAccountsFor(string $userId, RepositoryAddress $own, RepositoryAddress $address): array
+    private function userAccountsFor(string $userId, RepositoryAddress $only, RepositoryAddress $address): array
     {
-        if (! $own->equals($address)) {
+        if (! $only->equals($address)) {
             return [];
         }
 

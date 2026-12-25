@@ -36,12 +36,12 @@ final readonly class RemoteSettingsReader
     /**
      * The settings to read the one remote for the actor; none for one that anybody reads.
      */
-    public function environmentToRead(string $remote, string $actorId): EnvironmentVariableBag
+    public function environmentForRemote(string $remote, string $actorId): EnvironmentVariableBag
     {
         $settings = [];
 
         foreach ($this->sources() as $source) {
-            $settings = [...$settings, ...$source->settingsToRead($remote, $actorId)];
+            $settings = [...$settings, ...$source->settingsForRemote($remote, $actorId)];
         }
 
         return self::environmentOf($settings);
@@ -71,7 +71,7 @@ final readonly class RemoteSettingsReader
      * Where a new project is cloned from: the address on the web of a remote on a connected server or written for SSH, and
      * any other as it is written.
      */
-    public function addressToClone(string $remote, string $actorId): string
+    public function cloneAddressFor(string $remote, string $actorId): string
     {
         return $this->connectedAddressOf($remote, $actorId)->getOrElse(ProjectSource::webAddressOf($remote));
     }

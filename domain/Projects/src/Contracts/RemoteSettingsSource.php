@@ -27,11 +27,13 @@ interface RemoteSettingsSource
      * @param  string  $actorId
      * @return array<string, string>
      */
-    public function settingsToRead(string $remote, string $actorId): array;
+    public function settingsForRemote(string $remote, string $actorId): array;
 
     /**
      * The address on the web of a remote on a server the actor connected, however it is written; none for one elsewhere.
      *
+     * @param  string  $remote
+     * @param  string  $actorId
      * @return Option<string>
      */
     public function addressOf(string $remote, string $actorId): Option;

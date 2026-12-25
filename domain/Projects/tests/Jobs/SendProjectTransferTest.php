@@ -198,7 +198,7 @@ final class SendProjectTransferTest extends EngineTestCase
         ]);
 
         // The script clones over HTTPS only; here it clones from a folder.
-        $script = str_replace('git_over https', 'git_over file', File::get(base_path(self::APPLY_SCRIPT)));
+        $script = str_replace('echo https', 'echo file', File::get(base_path(self::APPLY_SCRIPT)));
 
         File::copy(base_path('domain/Projects/resources/file-transfer/private-paths.sh'), "{$root}/private-paths.sh");
 

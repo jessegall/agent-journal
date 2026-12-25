@@ -4,12 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Support;
 
+use App\Engine\Docker\Dto\ContainerStart;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Dto\ContainerCaller;
-use Domain\Integrations\Support\FetchKeyStore;
+use Domain\Integrations\Support\FetchKeyKeeper;
 use Domain\Integrations\Support\GitRemoteSettings;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Jobs\PrepareProjectRepository;
+use Domain\Projects\Models\Project;
+use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -21,6 +29,7 @@ final class GitRemoteSettingsTest extends EngineTestCase
 {
     use PlaysGitServer;
     use SeedsAccounts;
+    use SeedsStorage;
 
     private const string LOGIN = 'http.http://journal:54700/.extraHeader';
 
@@ -67,7 +76,7 @@ final class GitRemoteSettingsTest extends EngineTestCase
         $this->workInRun($agent, $this->domain(InboxesApi::class)->createFor($user, 'Work', [$user, $agent])->id);
 
         $this->assertArrayNotHasKey(self::SERVER_RELAY, $this->settings()->settingsFor($agent->actorId()));
-        $this->assertSame([], $this->settings()->settingsToRead(self::SITE, $agent->actorId()));
+        $this->assertSame([], $this->settings()->settingsForRemote(self::SITE, $agent->actorId()));
     }
 
     public function test_a_user_reads_a_repository_on_their_server_with_a_key_for_that_one(): void
@@ -76,12 +85,12 @@ final class GitRemoteSettingsTest extends EngineTestCase
 
         $this->accountOnServer($user);
 
-        $settings = $this->settings()->settingsToRead(self::SITE, $user->actorId());
+        $settings = $this->settings()->settingsForRemote(self::SITE, $user->actorId());
         $caller = $this->callerOf($settings);
 
         $this->assertSame('https://git.example.com:3000/', $settings[self::SERVER_RELAY]);
         $this->assertSame($user->actorId(), $caller->actorId);
-        $this->assertSame('git.example.com:3000/Team/sub/Site', $caller->ownRepository->get()->displayName());
+        $this->assertSame('git.example.com:3000/Team/sub/Site', $caller->onlyRepository->get()->displayName());
     }
 
     #[TestWith(['https://git.example.com/Team/sub/Site.git'])]
@@ -94,7 +103,7 @@ final class GitRemoteSettingsTest extends EngineTestCase
 
         $this->accountOnServer($user);
 
-        $this->assertSame([], $this->settings()->settingsToRead($remote, $user->actorId()));
+        $this->assertSame([], $this->settings()->settingsForRemote($remote, $user->actorId()));
         $this->assertTrue($this->settings()->addressOf($remote, $user->actorId())->isEmpty());
     }
 
@@ -110,6 +119,44 @@ final class GitRemoteSettingsTest extends EngineTestCase
 
         $this->assertSame($address, $this->settings()->addressOf($remote, $user->actorId())->get());
         $this->assertTrue($this->settings()->addressOf($remote, $this->newActor()->actorId())->isEmpty());
+    }
+
+    public function test_a_user_starts_a_project_from_an_address_on_their_server_that_is_written_for_ssh(): void
+    {
+        $user = $this->actor();
+
+        $this->accountOnServer($user);
+
+        $docker = $this->agentsDocker();
+
+        Queue::fake([PrepareProjectRepository::class]);
+
+        $remote = 'git@git.example.com:Team/sub/Site.git';
+        $created = $this->dispatch(new CreateProjectCommand(CreateProjectData::clonedFrom($remote, 'main')));
+        $project = Project::query()->findOrFail($created->id);
+        $work = new PrepareProjectRepository($project->id, $project->allOperations()->sole()->id);
+
+        $this->app->make(Dispatcher::class)->dispatchSync($work);
+
+        $clone = array_last(array_filter(
+            $docker->startedContainers,
+            static fn (ContainerStart $start): bool => $start->environment->has('GIT_CONFIG_COUNT'),
+        ));
+
+        $login = $clone->environment->valueOf('GIT_CONFIG_VALUE_0')->get();
+        $relay = '/git/server/git.example.com:3000/';
+        $list = '.git/info/refs?service=git-upload-pack';
+
+        $this->assertSame(self::SITE, $project->remote->get());
+        $this->assertSame(self::SITE, $clone->environment->valueOf('REMOTE')->get());
+        $this->assertSame(['journal'], array_keys($clone->hosts));
+
+        $this->withExceptionHandling();
+
+        $headers = ['Authorization' => Str::after($login, 'Authorization: ')];
+
+        $this->get("{$relay}Team/sub/Site{$list}", $headers)->assertOk();
+        $this->get("{$relay}Team/tools{$list}", $headers)->assertNotFound();
     }
 
     /**
@@ -130,6 +177,6 @@ final class GitRemoteSettingsTest extends EngineTestCase
     {
         $login = (string) base64_decode(Str::after($settings[self::LOGIN], 'Basic '), strict: true);
 
-        return $this->app->make(FetchKeyStore::class)->callerWith(Str::after($login, ':'))->get();
+        return $this->app->make(FetchKeyKeeper::class)->callerWith(Str::after($login, ':'))->get();
     }
 }

@@ -1876,6 +1876,12 @@ final class Project extends RootModel implements
 
     /**
      * A new volume storage of the project and the work that fills it, keeping the room it needs on a disk with that space.
+     *
+     * @param  StoragePurpose  $purpose
+     * @param  VolumeRoom  $room
+     * @param  StorageOperationType  $type
+     * @param  Option<string>  $starterActorId  who started it, for work that reads something as that actor
+     * @return StorageOperation
      */
     private function startVolumeWork(
         StoragePurpose $purpose,
@@ -1887,7 +1893,9 @@ final class Project extends RootModel implements
 
         $storage = $this->createStorage(CreateProjectStorageData::ofVolume($room->reservationFor($purpose)));
 
-        return $this->createOperation($storage, CreateStorageOperationData::of($type, $room->neededBytes, $starterActorId));
+        $data = CreateStorageOperationData::of($type, $room->neededBytes, $starterActorId);
+
+        return $this->createOperation($storage, $data);
     }
 
     /**

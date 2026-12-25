@@ -17,12 +17,12 @@ final readonly class ContainerCaller
      * @param  string  $actorId
      * @param  list<string>  $subjects  such as inboxes, that of the start first; none for a process no chat shows
      * @param  bool  $isJournal  whether it is the journal's own Git, which reads for the agent
-     * @param  Option<RepositoryAddress>  $ownRepository  the only one a user reads; none for an agent
+     * @param  Option<RepositoryAddress>  $onlyRepository  the only one a user reads; none for an agent
      */
     public function __construct(
         public string $actorId,
         public array $subjects = [],
         public bool $isJournal = false,
-        public Option $ownRepository = new None(),
+        public Option $onlyRepository = new None(),
     ) {}
 }

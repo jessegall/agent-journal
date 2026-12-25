@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Options\Option;
 use Domain\Projects\Data\CloneProjectRepositoryData;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\RemoteSettingsReader;
@@ -39,7 +38,7 @@ final readonly class CloneProjectRepositoryHandler extends CommandHandler
         CloneProjectRepositoryData $data,
     ): Generator {
         $connectedAddress = $project->remoteAddress()
-            ->flatMap(fn (string $remote): Option => $this->remotes->connectedAddressOf($remote, $actor->actorId()));
+            ->flatMap($this->remotes->connectedAddressOf(?, $actor->actorId()));
 
         $operation = $project->startClone($this->volumes->room(), $data, $actor, $connectedAddress);
 

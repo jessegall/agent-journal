@@ -42,7 +42,7 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
     private const string USERNAME = 'journal';
 
     public function __construct(
-        private FetchKeyStore $keys,
+        private FetchKeyKeeper $keys,
         private WorkingRunReader $runs,
         private ConnectedServerSource $servers,
         private ActorResolver $actors,
@@ -68,7 +68,7 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
      * {@inheritDoc}
      */
     #[Override]
-    public function settingsToRead(string $remote, string $actorId): array
+    public function settingsForRemote(string $remote, string $actorId): array
     {
         $actor = $this->actors->actorOf($actorId);
         $address = RepositoryAddress::read($remote)->filter($this->isConnectedBy($actor, ?));
@@ -89,8 +89,8 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
         $servers = $this->serversOf($this->actors->actorOf($actorId));
 
         return RepositoryAddress::read($remote)
-            ->flatMap(static fn (RepositoryAddress $address): Option => self::atServerAmong($servers, $address, $remote))
-            ->map(static fn (RepositoryAddress $address): string => $address->webAddress().self::endingOf($remote));
+            ->flatMap(self::atServerAmong($servers, ?, $remote))
+            ->map(self::writtenAs($remote, ?));
     }
 
     /**
@@ -99,7 +99,7 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
     private function keyToRead(RepositoryAddress $address, Actor $actor): string
     {
         if (self::isUser($actor)) {
-            return $this->keys->issueForOwn($actor, $address);
+            return $this->keys->issueForRepository($actor, $address);
         }
 
         return $this->keys->issueFor($actor->actorId(), $this->runOf($actor->actorId()));
@@ -170,10 +170,11 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
     private function settingsOf(array $servers, #[SensitiveParameter] string $key): array
     {
         $login = base64_encode(self::USERNAME.":{$key}");
-        $settings = ["http.{$this->journalOrigin}/.extraHeader" => "Authorization: Basic {$login}"];
+        $settings = ["http.{$this->journalOrigin}/.extraHeader" => implode(' ', ['Authorization:', 'Basic', $login])];
 
         foreach ($servers as $server) {
             $relay = $this->journalOrigin.self::SERVER_RELAY.$server;
+
             $settings["url.{$relay}/.insteadOf"] = "https://{$server}/";
         }
 
@@ -199,16 +200,21 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
             return new None();
         }
 
-        $named = array_values(array_filter(
-            $servers,
-            static fn (string $server): bool => Str::before($server, ':') === $address->host,
-        ));
+        $named = array_values(array_filter($servers, self::isNamedIn($address, ?)));
 
         if (count($named) !== 1) {
             return new None();
         }
 
         return RepositoryAddress::on($named[0], $address->fullName());
+    }
+
+    /**
+     * Whether the address names the server, which may have a port of its own.
+     */
+    private static function isNamedIn(RepositoryAddress $address, string $server): bool
+    {
+        return Str::before($server, ':') === $address->host;
     }
 
     /**
@@ -220,15 +226,15 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
     }
 
     /**
-     * How the name of the repository ends in the remote.
+     * The address on the web, with the ending the name of the repository has in the remote.
      */
-    private static function endingOf(string $remote): string
+    private static function writtenAs(string $remote, RepositoryAddress $address): string
     {
         if (str_ends_with(rtrim($remote, " /\n"), self::ENDING)) {
-            return self::ENDING;
+            return $address->webAddress().self::ENDING;
         }
 
-        return '';
+        return $address->webAddress();
     }
 
     /**

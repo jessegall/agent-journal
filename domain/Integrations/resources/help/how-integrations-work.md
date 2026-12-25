@@ -33,6 +33,8 @@ It is refused and goes on with other work. A card in the chat names the reposito
 
 - The server needs an address on the internet. One on your home network is refused.
 - Your key goes to that server alone, and to no other.
+- **New project** takes the address of a repository on it, and reads that one repository with your key.
+- An address for SSH, such as `git@git.example.com:team/site.git`, works too: the journal reads it over https. A server that only speaks SSH does not work.
 - Is your key replaced? Connect the same server with the same user name again.
 - Issues and merge requests stay on the website of the server: only GitHub has a command line here.
 

@@ -65,7 +65,7 @@ final readonly class CloneRepositoryDialog extends FormDialog
         $userId = $this->current->actor()->actorId();
 
         return $project->remoteAddress()
-            ->flatMap(fn (string $remote): Option => $this->remotes->connectedAddressOf($remote, $userId))
+            ->flatMap($this->remotes->connectedAddressOf(?, $userId))
             ->orElse($project->cloneAddress());
     }
 

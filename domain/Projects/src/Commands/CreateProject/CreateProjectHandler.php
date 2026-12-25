@@ -59,7 +59,7 @@ final readonly class CreateProjectHandler extends CommandHandler
     private function overWeb(CreateProjectData $data, Actor $actor): CreateProjectData
     {
         foreach ($data->clonedRemote() as $remote) {
-            return $data->clonedAt($this->remotes->addressToClone($remote, $actor->actorId()));
+            return $data->clonedAt($this->remotes->cloneAddressFor($remote, $actor->actorId()));
         }
 
         return $data;
