@@ -105,6 +105,8 @@ use Override;
  * @property ClearableOption<string> $without_reply_since
  * @property ClearableOption<string> $journal_work
  * @property ClearableOption<string> $work_subject
+ * @property list<string> $added_subjects
+ * @property ClearableOption<string> $turn_id
  * @property bool $is_external
  * @property-read DriverRun|null $run
  *
@@ -138,6 +140,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> pendingInTurnOf(DriverRun $run)
  * @method static \App\Engine\Domains\ModelQuery<static> ofToolCalls(list<string> $toolCallIds)
  * @method static \App\Engine\Domains\ModelQuery<static> onMachineOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> pendingInBackground()
@@ -252,6 +255,7 @@ final class Process extends RootModel implements
         'is_external',
         'journal_work',
         'work_subject',
+        'added_subjects',
         'created_at',
         'updated_at',
     ];
@@ -267,6 +271,7 @@ final class Process extends RootModel implements
         'queue_order' => 0,
         'is_short' => false,
         'is_external' => false,
+        'added_subjects' => '[]',
     ];
 
     /**
@@ -286,9 +291,12 @@ final class Process extends RootModel implements
         'native_subagent_key',
         'journal_work',
         'work_subject',
+        'added_subjects',
+        'turn_id',
     ];
 
     /**
+     * @column added_subjects list<string>
      * @column stop_reason \App\Engine\Options\ClearableOption<\App\Engine\Shell\Enums\StopReason>
      *
      * @return array<string, string>
@@ -302,6 +310,8 @@ final class Process extends RootModel implements
             'run_id' => ClearableOption::class,
             'journal_work' => ClearableOption::class,
             'work_subject' => ClearableOption::class,
+            'added_subjects' => 'array',
+            'turn_id' => ClearableOption::class,
             'started_at' => ClearableOption::class,
             'output' => ClearableOption::class,
             'name' => ClearableOption::class,
@@ -413,6 +423,22 @@ final class Process extends RootModel implements
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Has the process count for one more subject, whose message reached the turn that started it.
+     */
+    public function addSubject(string $subject): void
+    {
+        $counted = [...$this->foundRun()->map(static fn (DriverRun $run): string => $run->subject), ...$this->added_subjects];
+
+        if (in_array($subject, $counted, strict: true)) {
+            return;
+        }
+
+        $this->added_subjects = [...$this->added_subjects, $subject];
+
+        $this->save();
+    }
 
     /**
      * Deletes those of the processes that ended, and gives the ids of the ones that went.
@@ -998,14 +1024,18 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Whose process it is and what it is shown with; none for work of the journal no chat shows.
+     * Whose process it is, what it is shown with and what else its turn counted for; none for work of the journal no chat shows.
      *
      * @return Option<ProcessOrigin>
      */
     public function origin(): Option
     {
         return $this->shownSubject()
-            ->map(fn (string $subject): ProcessOrigin => new ProcessOrigin($this->actor_id, $subject));
+            ->map(fn (string $subject): ProcessOrigin => new ProcessOrigin(
+                $this->actor_id,
+                $subject,
+                $this->added_subjects,
+            ));
     }
 
     /**
@@ -1348,6 +1378,8 @@ final class Process extends RootModel implements
         $this->setRun($run);
 
         $this->working_folder = $run->working_folder;
+        $this->added_subjects = $run->added_subjects;
+        $this->turn_id = $run->turnInHandId();
 
         $isInBackground = $this->name->isDefined();
 
@@ -1400,6 +1432,26 @@ final class Process extends RootModel implements
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the processes to those the turn the run is in started and that did not end, those of its native children
+     * included.
+     *
+     * @param  Builder<self>  $query
+     * @param  DriverRun  $run
+     */
+    #[Scope]
+    protected function pendingInTurnOf(Builder $query, DriverRun $run): void
+    {
+        $turnId = $run->turnInHandId()->getOrElse('');
+
+        $query->whereIn('status', ProcessStatus::pending())
+            ->where(static fn (Builder $found) => $found
+                ->whereIn('run_id', DriverRun::query()->where('host_run_id', $run->id)->select('id'))
+                ->orWhere(static fn (Builder $own) => $own
+                    ->where('run_id', $run->id)
+                    ->where(static fn (Builder $turn) => $turn->whereNull('turn_id')->orWhere('turn_id', $turnId))));
+    }
 
     /**
      * Limits the processes to those that ended.
@@ -1476,7 +1528,7 @@ final class Process extends RootModel implements
     protected function holdingWordsIn(Builder $query, array $attributes, string $words): void
     {
         $query->whereNotNull('number')
-            ->select(['id', 'actor_id', 'run_id', 'work_subject', 'number', 'name', 'command'])
+            ->select(['id', 'actor_id', 'run_id', 'work_subject', 'added_subjects', 'number', 'name', 'command'])
             ->with('run');
 
         $query->where(static function (Builder $matches) use ($attributes, $words): void {

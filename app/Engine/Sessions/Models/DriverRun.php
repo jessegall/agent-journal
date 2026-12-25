@@ -910,6 +910,20 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * The turn the run is in: the run itself for a headless one; none for a terminal between two turns.
+     *
+     * @return Option<string>
+     */
+    public function turnInHandId(): Option
+    {
+        if ($this->type->isNot(DriverRunType::Terminal)) {
+            return new Some($this->id);
+        }
+
+        return $this->current_turn_id;
+    }
+
+    /**
      * The turn the hook call belongs to: the run itself for a headless run, a new turn for a session start that follows
      * no compaction, a resumed session or a call between turns, and the turn in hand for every other call. The end of a
      * session belongs to the turn before it, also when that is over.

@@ -88,13 +88,7 @@ final class RelayGithubApiControllerTest extends EngineTestCase
         $this->accountId = $this->connectedAccount($this->owner)->id;
         $this->chatId = $this->domain(InboxesApi::class)->createFor($this->owner, 'Work', [$this->owner, $this->agent])->id;
 
-        $this->run = $this->dispatch(new CreateDriverRunCommand(
-            $this->agent->actorId(),
-            $this->chatId,
-            DriverRun::hashOf(self::TOKEN),
-            driver: StreamJsonDriver::class,
-            workingFolder: None::create(),
-        ));
+        $this->run = $this->startRun(self::TOKEN);
     }
 
     public function test_the_agent_reads_with_the_account_of_its_chat_and_never_sees_the_login(): void
@@ -165,6 +159,34 @@ final class RelayGithubApiControllerTest extends EngineTestCase
         $this->dispatch(new EndDriverRunCommand($this->run->id));
 
         $this->githubRequest('GET', self::ISSUES, token: self::PROCESS_TOKEN, name: $processId)->assertOk();
+    }
+
+    public function test_a_second_chat_that_reaches_the_turn_closes_its_processes_too_and_no_later_one(): void
+    {
+        $this->chooseAccount();
+
+        $running = $this->startProcess();
+        $this->githubRequest('GET', self::ISSUES, token: self::PROCESS_TOKEN, name: $running)->assertOk();
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $shared = $inboxes->createFor($this->owner, 'Shared', [$this->owner, $this->newActor(), $this->agent]);
+
+        $this->dispatch(new AddRunSubjectCommand($this->run->id, InboxSubject::of($shared->id)));
+
+        $startedAfter = $this->startProcess();
+
+        $this->dispatch(new EndDriverRunCommand($this->run->id));
+
+        foreach ([$running, $startedAfter] as $processId) {
+            $this->githubRequest('GET', self::ISSUES, token: self::PROCESS_TOKEN, name: $processId)
+                ->assertForbidden()
+                ->assertExactJson(['message' => __('integrations.prompts.github_api.held_back')]);
+        }
+
+        $this->run = $this->startRun('the-token-of-the-next-turn');
+
+        $ofNextTurn = $this->startProcess();
+        $this->githubRequest('GET', self::ISSUES, token: self::PROCESS_TOKEN, name: $ofNextTurn)->assertOk();
     }
 
     public function test_an_issue_is_answered_and_what_nobody_undoes_never_reaches_github(): void
@@ -257,6 +279,20 @@ final class RelayGithubApiControllerTest extends EngineTestCase
     private function chooseAccount(): void
     {
         $this->dispatch(new ChooseChatGithubAccountCommand($this->accountId, $this->chatId));
+    }
+
+    /**
+     * A turn of the agent in the chat, on the token.
+     */
+    private function startRun(string $token): DriverRunResource
+    {
+        return $this->dispatch(new CreateDriverRunCommand(
+            $this->agent->actorId(),
+            $this->chatId,
+            DriverRun::hashOf($token),
+            driver: StreamJsonDriver::class,
+            workingFolder: None::create(),
+        ));
     }
 
     /**
