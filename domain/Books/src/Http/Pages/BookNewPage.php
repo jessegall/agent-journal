@@ -41,6 +41,14 @@ final class BookNewPage extends PageObject implements Screen
     #[Hidden, FromContainer(ReceiverChoiceReader::class)]
     public ReceiverChoiceReader $writers;
 
+    /**
+     * The name of the page in the tab of the browser.
+     */
+    #[Computed]
+    public ClosureLazy|string $title {
+        get => Lazy::closure(fn (): string => $this->title());
+    }
+
     #[Computed]
     public ClosureLazy|NewBookData $newBook {
         get => Lazy::closure($this->newBook(...));

@@ -21,6 +21,7 @@ final class BookNewPageTest extends EngineTestCase
 
         $this->get('/books/new/research')->assertInertia(static fn (AssertableInertia $page) => $page
             ->component('books/New')
+            ->where('title', __('books.frontend.new.title'))
             ->where('newBook.type', 'research')
             ->where('newBook.types.2.chapters', BookType::Research->chapterTitles())
             ->where('newBook.types.3.chapters', [])
