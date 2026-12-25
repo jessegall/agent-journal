@@ -31,6 +31,9 @@ defineEmits<{
 // ----------[ Computed ]----------
 
 const commentWords = computed(() => wordsOfLinked(props.moment.comment.text));
+const waitWord = computed(() =>
+    props.moment.isResolved ? "comments.frontend.text.resolved" : "comments.frontend.chat.no_answer",
+);
 </script>
 
 <template>
@@ -69,7 +72,7 @@ const commentWords = computed(() => wordsOfLinked(props.moment.comment.text));
             </template>
             <template v-else>
                 <p class="text-small text-text-3" data-comment-no-answer>
-                    {{ translate("comments.frontend.chat.no_answer") }}
+                    {{ translate(waitWord) }}
                 </p>
             </template>
             <template v-if="!moment.isUserComment">
