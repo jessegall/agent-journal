@@ -198,6 +198,7 @@ final readonly class ToolkitsDomain implements Domain
                 Icon::Toolbox,
                 section: NavigationSection::Knowledge,
                 position: 50,
+                tabRoutes: ['toolkits.index'],
             ),
         );
     }

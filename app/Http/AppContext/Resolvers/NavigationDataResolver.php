@@ -170,6 +170,7 @@ final readonly class NavigationDataResolver implements PageResolver
     {
         $url = $this->urls->route($page->routeName, absolute: false);
         $children = $this->itemsOf($page->children, $group);
+        $tabAddresses = array_map($this->urls->route(?, absolute: false), $page->tabRoutes);
 
         return NavigationItemData::from([
             'key' => $page->routeName,
@@ -180,6 +181,7 @@ final readonly class NavigationDataResolver implements PageResolver
             'url' => $url,
             'entryUrl' => $page->entryRoute->map($this->urls->route(?, absolute: false))->getOrElse($url),
             'group' => $group,
+            'addresses' => [$url, ...$tabAddresses],
         ]);
     }
 
@@ -216,13 +218,15 @@ final readonly class NavigationDataResolver implements PageResolver
         foreach ($items as $item) {
             $keys = [...$parents, $item->key];
 
-            $address = rtrim((string) $item->url, '/');
+            foreach ($item->addresses as $written) {
+                $address = rtrim($written, '/');
 
-            if ($this->isUnder($path, $address) && strlen($address) >= $longest['length']) {
-                $longest = [
-                    'length' => strlen($address),
-                    'keys' => $keys,
-                ];
+                if ($this->isUnder($path, $address) && strlen($address) >= $longest['length']) {
+                    $longest = [
+                        'length' => strlen($address),
+                        'keys' => $keys,
+                    ];
+                }
             }
 
             $longest = $this->longestPrefixKeys($item->children, $path, $keys, $longest);

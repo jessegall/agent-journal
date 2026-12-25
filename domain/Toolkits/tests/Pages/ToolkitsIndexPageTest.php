@@ -23,6 +23,7 @@ use Domain\Toolkits\Tests\Support\VerifiesArchives;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 
@@ -47,9 +48,12 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         $this->dispatch(new ImportToolkitCatalogueCommand());
     }
 
-    public function test_the_menu_offers_the_catalogue(): void
+    #[TestWith(['toolkits.images.index'])]
+    #[TestWith(['toolkits.index'])]
+    #[TestWith(['toolkits.tools'])]
+    public function test_the_menu_marks_the_catalogue_on_each_of_its_tabs(string $tab): void
     {
-        $this->get(route('toolkits.images.index'))->assertInertia(fn (AssertableInertia $page) => $page
+        $this->get(route($tab))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('navigationCurrent.0', 'toolkits.images.index'));
     }
 
