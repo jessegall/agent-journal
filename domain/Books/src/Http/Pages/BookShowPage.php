@@ -12,10 +12,10 @@ use App\Http\Data\OutlineEntryData;
 use App\Http\Data\PageComponentData;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
-use Domain\Books\Data\AskData;
 use Domain\Books\Data\BookCoverChapterData;
 use Domain\Books\Data\BookFactsData;
 use Domain\Books\Data\BookProgressData;
+use Domain\Books\Data\WriterChatData;
 use Domain\Books\Http\Layouts\BookReadingPageLayout;
 use Domain\Books\Http\Requests\BookShowRequest;
 use Domain\Books\Http\Support\BookFactsReader;
@@ -45,7 +45,7 @@ final class BookShowPage extends BookReadingPageLayout
 
     #[Computed]
     public ClosureLazy|BookFactsData $facts {
-        get => Lazy::closure(fn (): BookFactsData => $this->factsReader->factsOfOne($this->request->record()));
+        get => Lazy::closure(fn (): BookFactsData => $this->factsReader->factsOfOne($this->request->book()));
     }
 
     /**
@@ -55,7 +55,7 @@ final class BookShowPage extends BookReadingPageLayout
      */
     #[Computed]
     public ClosureLazy|Option $typeLabel {
-        get => Lazy::closure(fn (): Option => $this->request->record()->type->label());
+        get => Lazy::closure(fn (): Option => $this->request->book()->type->label());
     }
 
     /**
@@ -87,13 +87,13 @@ final class BookShowPage extends BookReadingPageLayout
     }
 
     /**
-     * Whom the viewer can ask about the book; none without a chat with its writer.
+     * The chat with the writer of the book; none without one.
      *
-     * @var ClosureLazy|Option<AskData>
+     * @var ClosureLazy|Option<WriterChatData>
      */
     #[Computed]
-    public ClosureLazy|Option $ask {
-        get => DataResolver::lazyReadOf(fn (): Option => $this->reader->askAbout($this->book()));
+    public ClosureLazy|Option $writerChat {
+        get => DataResolver::lazyReadOf(fn (): Option => $this->reader->writerChatOf($this->book()));
     }
 
     /**
@@ -102,7 +102,7 @@ final class BookShowPage extends BookReadingPageLayout
     #[Override]
     public function title(): string
     {
-        return $this->request->record()->title;
+        return $this->request->book()->title;
     }
 
     /**
@@ -111,7 +111,7 @@ final class BookShowPage extends BookReadingPageLayout
     #[Override]
     protected function book(): Book
     {
-        return $this->request->record();
+        return $this->request->book();
     }
 
     /**
@@ -120,7 +120,7 @@ final class BookShowPage extends BookReadingPageLayout
     #[Override]
     protected function bookId(): string
     {
-        return $this->request->recordId();
+        return $this->request->bookId();
     }
 
     /**

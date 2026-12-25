@@ -16,8 +16,8 @@ use Override;
  * Puts a chapter at another place in its book.
  */
 #[Name('book_chapters_move')]
-#[Description('books.mcp.tools.book_chapters_move.description')]
 #[UseWords('books.mcp.tools.book_chapters_move.done')]
+#[Description('books.mcp.tools.book_chapters_move.description')]
 final class MoveBookChapterTool extends CommandTool
 {
     protected string $command = MoveBookChapterCommand::class;

@@ -49,7 +49,7 @@ final class BookRefused extends DomainRefusal
     /**
      * The refusal for a page or a chapter to put back that the book never had.
      */
-    public static function partGone(): self
+    public static function entryGone(): self
     {
         return new self('book.part_gone', __('books.refused.part_gone'));
     }

@@ -18,11 +18,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class EditedContentsData extends JournalData
 {
     /**
-     * @param  list<EditedPartData>  $chapters
+     * @param  list<EditedEntryData>  $chapters
      * @param  string  $addChapterHref
      */
     public function __construct(
-        #[DataCollectionOf(EditedPartData::class)]
+        #[DataCollectionOf(EditedEntryData::class)]
         public readonly array $chapters,
         public readonly string $addChapterHref,
     ) {}
@@ -32,10 +32,8 @@ final class EditedContentsData extends JournalData
      */
     public static function fromBook(Book $book): self
     {
-        $chapters = $book->allChaptersWithPages()->toBase()->map(EditedPartData::fromBookChapter(...))->all();
-
         return self::from([
-            'chapters' => $chapters,
+            'chapters' => $book->allChaptersWithPages(),
             'addChapterHref' => ReaderActionAddress::of(
                 CreateBookChapterCommand::class,
                 $book->id,

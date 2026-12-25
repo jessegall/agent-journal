@@ -9,9 +9,7 @@ use App\Engine\Records\RecordTypeRegistry;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
 use Domain\Projects\Contracts;
-use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Models\Project;
-use Domain\Projects\ProjectFilters;
 use Override;
 
 /**
@@ -24,7 +22,7 @@ final readonly class ProjectFinder implements Contracts\ProjectFinder
      */
     private const int CHOICE_MAXIMUM = 500;
 
-    public function __construct(private RecordTypeRegistry $types, private Contracts\ProjectsApi $projects) {}
+    public function __construct(private RecordTypeRegistry $types) {}
 
     /**
      * {@inheritDoc}
@@ -42,7 +40,10 @@ final readonly class ProjectFinder implements Contracts\ProjectFinder
     #[Override]
     public function choices(): array
     {
-        return $this->projects->findMany(ProjectFilters::all()->limit(self::CHOICE_MAXIMUM))
+        return Project::query()->newestNumberFirst()
+            ->limit(self::CHOICE_MAXIMUM)
+            ->get()
+            ->toBase()
             ->map(self::choiceOf(...))
             ->values()
             ->all();
@@ -51,7 +52,7 @@ final readonly class ProjectFinder implements Contracts\ProjectFinder
     /**
      * The project as a choice with its name.
      */
-    private static function choiceOf(ProjectContract $project): CreationOptionData
+    private static function choiceOf(Project $project): CreationOptionData
     {
         return CreationOptionData::from([
             'value' => $project->id,

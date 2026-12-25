@@ -47,6 +47,7 @@ final class PutBackBookPageTest extends EngineTestCase
         $page = $this->page($book, 'Bookings', 'Slots');
 
         $this->page($book, 'Bookings', 'Repairs');
+
         $this->dispatch(new DeleteBookChapterCommand($book->id, $this->chapterId($book, 'Bookings')));
         $this->dispatch(new PutBackBookPageCommand($book->id, $page->id));
 

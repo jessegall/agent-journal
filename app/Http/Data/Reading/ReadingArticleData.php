@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Data\Reading;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\OutlineEntryData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -34,11 +33,11 @@ final class ReadingArticleData extends JournalData
         public readonly array $blocks,
         #[DataCollectionOf(OutlineEntryData::class)]
         public readonly array $outline,
-        public readonly Option $chapter = new None(),
-        public readonly Option $summary = new None(),
+        public readonly Option $chapter,
+        public readonly Option $summary,
         #[DataCollectionOf(ReadingLinkData::class)]
-        public readonly array $related = [],
-        public readonly Option $previous = new None(),
-        public readonly Option $next = new None(),
+        public readonly array $related,
+        public readonly Option $previous,
+        public readonly Option $next,
     ) {}
 }
