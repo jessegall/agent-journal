@@ -3,6 +3,14 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Actions ]----------
+
+    'actions.delete_line' => '{1} :count record loses the tag. The record stays.|[0,*] :count records lose the tag. The records stay.',
+    'actions.delete_question' => 'Delete “:name”?',
+    'actions.deleted' => '“:name” deleted',
+    'actions.join' => 'Join with…',
+    'actions.rename' => 'Rename',
+
     // ----------[ Domain ]----------
 
     'domain.description' => 'Put a tag on tasks, plans, notes and documents, and find everything on one subject together.',
@@ -22,6 +30,16 @@ return [
 
     // ----------[ Frontend ]----------
 
+    'frontend.join.confirm' => 'Join “:name” into “:into”?',
+    'frontend.join.goes' => 'Goes',
+    'frontend.join.join' => 'Join',
+    'frontend.join.moves' => 'Moves',
+    'frontend.join.next' => 'Next',
+    'frontend.join.no_undo' => 'Cannot be undone',
+    'frontend.join.none' => 'No other tags',
+    'frontend.join.records' => '{1} :count record|[0,*] :count records',
+    'frontend.join.search' => 'Find a tag',
+    'frontend.join.stays' => 'Stays',
     'frontend.line.add' => 'Tag',
     'frontend.line.add_label' => 'Add a tag',
     'frontend.picker.close_to' => 'Close to “:words”',
@@ -30,6 +48,15 @@ return [
     'frontend.picker.search' => 'Find or make a tag',
     'frontend.picker.title' => 'Tags',
     'frontend.reader.nothing' => 'Nothing has this tag',
+    'frontend.rename.join' => 'Join them…',
+    'frontend.rename.name' => 'Name',
+    'frontend.rename.rename' => 'Rename',
+    'frontend.rename.taken' => '“:name” is already a tag',
+
+    // ----------[ Join Dialog ]----------
+
+    'join_dialog.joined' => '“:name” is now “:into”',
+    'join_dialog.title' => 'Join “:name” with…',
 
     // ----------[ Landing ]----------
 
@@ -68,10 +95,16 @@ return [
 
     'refused.close_to' => '{1} The tag “:name” exists, on :count record.|[0,*] The tag “:name” exists, on :count records.',
     'refused.full' => 'A record has at most :limit tags. Take one off first.',
+    'refused.gone' => 'This tag is gone.',
     'refused.record_gone' => 'This record is gone.',
+    'refused.taken' => '“:name” is already a tag',
     'refused.takes_none' => 'This takes no tags. These do: :types.',
     'refused.unknown' => '“:name” is not a tag.',
     'refused.without_word' => 'A tag needs a letter or a digit.',
+
+    // ----------[ Rename Dialog ]----------
+
+    'rename_dialog.title' => 'Rename tag',
 
     // ----------[ Search ]----------
 

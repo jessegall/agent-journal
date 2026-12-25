@@ -1351,7 +1351,7 @@ readonly PidsLimit?: number,
 readonly CapDrop?: string[],
 readonly Annotations?: Record<string, string>,
 };
-export type Icon = 'home' | 'search' | 'speech' | 'float' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'filter' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'unassigned' | 'id-card' | 'book' | 'books' | 'folder' | 'github' | 'tunler' | 'ngrok' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'code' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'appearance' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'star' | 'users' | 'close' | 'chevron' | 'chevron-down' | 'tab' | 'plug' | 'power' | 'link' | 'userplus' | 'note' | 'pencil' | 'trash';
+export type Icon = 'home' | 'search' | 'speech' | 'float' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'filter' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'unassigned' | 'id-card' | 'book' | 'books' | 'folder' | 'github' | 'tunler' | 'ngrok' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'code' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'appearance' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'star' | 'users' | 'close' | 'chevron' | 'chevron-down' | 'tab' | 'plug' | 'power' | 'link' | 'userplus' | 'note' | 'tag' | 'pencil' | 'trash';
 export type IconStatus = 'open' | 'working' | 'testing' | 'waiting' | 'resting' | 'done' | 'cancelled' | 'failed' | 'faint' | 'loading';
 export type ImageChange = {
 readonly operation: ImageOperation,
@@ -2250,6 +2250,7 @@ readonly id: string,
 readonly actorId: string,
 readonly runId: string | null,
 readonly toolCallId: string,
+readonly stopperActorId: string | null,
 readonly command: string,
 readonly output: string | null,
 readonly status: ProcessStatus,
@@ -2264,7 +2265,6 @@ readonly number: number | null,
 readonly stopRequestedAt: string | null,
 readonly idleMinutes: number | null,
 readonly stopReason: StopReason | null,
-readonly stopperActorId: string | null,
 };
 export type ProcessStage = 'queued' | 'starting' | 'running' | 'stopping' | 'finished' | 'stopped';
 export type ProcessStateData = {
@@ -2678,9 +2678,9 @@ export type RecordTransferResource = {
 readonly id: string,
 readonly actorId: string,
 readonly recordId: string,
-readonly recordType: string,
 readonly giverActorId: string,
 readonly receiverActorId: string,
+readonly recordType: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 };

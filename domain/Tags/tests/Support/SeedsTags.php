@@ -6,6 +6,7 @@ namespace Domain\Tags\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Records\RecordReference;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Notes\Commands\CreateNote\CreateNoteCommand;
@@ -74,6 +75,19 @@ trait SeedsTags
         $this->dispatch(new TagRecordsCommand(TagRecordsData::new(array_values($records), [$name], isNew: true)));
 
         return Tag::query()->named($name)->sole()->asResource();
+    }
+
+    /**
+     * The ids of the tags of the record, the one it got first in front.
+     *
+     * @param  string  $record
+     * @return list<string>
+     */
+    private function tagIdsOf(string $record): array
+    {
+        [$type, $id] = explode(':', $record);
+
+        return Tag::query()->forRecord(new RecordReference($type, $id))->pluck('tags.id')->all();
     }
 
     /**

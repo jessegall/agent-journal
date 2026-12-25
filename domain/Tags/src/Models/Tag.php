@@ -16,14 +16,24 @@ use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Http\Attributes\Dialog;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Tags\Data\CreateTagData;
+use Domain\Tags\Data\TagActionsData;
 use Domain\Tags\Data\TagReaderData;
 use Domain\Tags\Dto\TaggableType;
 use Domain\Tags\Events\RecordsTagged;
 use Domain\Tags\Events\RecordsUntagged;
+use Domain\Tags\Events\TagDeleted;
 use Domain\Tags\Events\TagEvent;
+use Domain\Tags\Events\TagJoined;
+use Domain\Tags\Events\TagRenamed;
+use Domain\Tags\Exceptions\TagRefused;
+use Domain\Tags\Http\Dialogs\JoinTagDialog;
+use Domain\Tags\Http\Dialogs\RenameTagDialog;
 use Domain\Tags\Models\Concerns\Api\TagRelationApi;
 use Domain\Tags\Resources\TagResource;
 use Domain\Tags\Support\TagKey;
@@ -74,7 +84,8 @@ use Override;
 #[Table('tags')]
 #[Searchable('name')]
 #[ReloadSignal(TagEvent::class)]
-final class Tag extends RootModel implements PrivateRecord, ReadableRecord, SearchableRecord
+#[Dialog(RenameTagDialog::class, JoinTagDialog::class)]
+final class Tag extends RootModel implements ActionableRecord, PrivateRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesWords;
@@ -145,6 +156,55 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
         $this->raise(new RecordsUntagged($this->id));
     }
 
+    /**
+     * Gives the tag another name, or another spelling of its own. A tag the actor does not find that has the name is
+     * joined into this one, and one the actor finds keeps it.
+     */
+    public function rename(Actor $actor, CreateTagData $data): void
+    {
+        foreach (self::query()->named($data->name)->whereKeyNot($this->id)->get() as $namesake) {
+            $namesake->assertHiddenFrom($actor);
+
+            $this->join($namesake);
+        }
+
+        $this->name = $data->name;
+        $this->key = TagKey::of($data->name);
+
+        $this->save();
+
+        $this->raise(new TagRenamed($this->id));
+    }
+
+    /**
+     * Takes over the records of the other tag, which is deleted. A record that had both has this one once.
+     */
+    public function join(self $gone): void
+    {
+        $moved = $gone->taggedRecords()->withoutTag($this)->pluck('id');
+
+        TaggedRecord::queryUnder(self::query()->whereKey($gone->id))
+            ->whereKey($moved)
+            ->update(['tag_id' => $this->id]);
+
+        $gone->delete();
+
+        $this->raise(new TagJoined($this->id));
+    }
+
+    /**
+     * Deletes the tag, which takes it off its records.
+     */
+    #[Override]
+    public function delete(): bool
+    {
+        parent::delete();
+
+        $this->raise(new TagDeleted($this->id));
+
+        return true;
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -172,6 +232,15 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
      * {@inheritDoc}
      */
     #[Override]
+    public function recordActions(): RecordActionsData
+    {
+        return TagActionsData::from($this);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'tags.show', $this->name)->withLine(__('tags.search.line'));
@@ -184,6 +253,18 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
     public function asResource(): TagResource
     {
         return TagResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses the name of this tag for another one, while the actor finds this one.
+     */
+    public function assertHiddenFrom(Actor $actor): void
+    {
+        if (self::query()->shownTo($actor)->whereKey($this->id)->exists()) {
+            throw TagRefused::taken($this->name);
+        }
     }
 
     // ----------[ Internals ]----------

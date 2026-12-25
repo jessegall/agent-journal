@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -42,7 +43,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forType(string $type)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $viewer)
+ * @method static \App\Engine\Domains\ModelQuery<static> withTag(\Domain\Tags\Models\Tag $tag)
  * @method static \App\Engine\Domains\ModelQuery<static> withTagsPerRecord(int $count)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutTag(\Domain\Tags\Models\Tag $tag)
  *
  * @mixin \Eloquent
  */
@@ -117,6 +120,17 @@ final class TaggedRecord extends ChildModel
         $query->scopes(['forRecord' => [$record]]);
     }
 
+    /**
+     * Limits the query to the rows of the tag about the same record as the row outside it.
+     */
+    private static function limitToHeldWith(QueryBuilder $held, Tag $tag): void
+    {
+        $held->from('tagged_records', 'held')
+            ->where('held.tag_id', $tag->id)
+            ->whereColumn('held.record_type', 'tagged_records.record_type')
+            ->whereColumn('held.record_id', 'tagged_records.record_id');
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -164,6 +178,30 @@ final class TaggedRecord extends ChildModel
     protected function forRecord(Builder $query, RecordReference $record): void
     {
         $query->where('record_type', $record->type)->where('record_id', $record->id);
+    }
+
+    /**
+     * Keeps the rows whose record has the tag too.
+     *
+     * @param  Builder<self>  $query
+     * @param  Tag  $tag
+     */
+    #[Scope]
+    protected function withTag(Builder $query, Tag $tag): void
+    {
+        $query->whereExists(self::limitToHeldWith(?, $tag));
+    }
+
+    /**
+     * Keeps the rows whose record does not have the tag.
+     *
+     * @param  Builder<self>  $query
+     * @param  Tag  $tag
+     */
+    #[Scope]
+    protected function withoutTag(Builder $query, Tag $tag): void
+    {
+        $query->whereNotExists(self::limitToHeldWith(?, $tag));
     }
 
     /**

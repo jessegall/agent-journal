@@ -494,6 +494,8 @@ readonly toolCallId: string | null,
 readonly replyMessageId: string | null,
 readonly runId: string | null,
 readonly processId: string | null,
+readonly boxedInboxId: string | null,
+readonly subagentMessageId: string | null,
 readonly type: ChatMarkType,
 readonly subject: string | null,
 readonly createdAt: string,
@@ -508,8 +510,6 @@ readonly preview: string | null,
 readonly isInline: boolean,
 readonly openedRecord: string | null,
 readonly search: ChatSearchData | null,
-readonly boxedInboxId: string | null,
-readonly subagentMessageId: string | null,
 };
 export type ChatMarkType = 'working' | 'using' | 'done' | 'failed' | 'activity' | 'stopped' | 'refused' | 'record' | 'agent-messages' | 'subagent-message' | 'agent-change';
 export type ChatMessageEntryData = {

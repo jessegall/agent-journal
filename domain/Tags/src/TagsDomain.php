@@ -12,6 +12,9 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
+use Domain\Tags\Commands\DeleteTag\DeleteTagCommand;
+use Domain\Tags\Commands\JoinTags\JoinTagsCommand;
+use Domain\Tags\Commands\RenameTag\RenameTagCommand;
 use Domain\Tags\Commands\TagRecords\TagRecordsCommand;
 use Domain\Tags\Commands\UntagRecords\UntagRecordsCommand;
 use Domain\Tags\Data\TagChoicesPropsData;
@@ -33,7 +36,13 @@ use Override;
  */
 #[Registers(
     models: ['tag' => Tag::class],
-    commands: [TagRecordsCommand::class, UntagRecordsCommand::class],
+    commands: [
+        TagRecordsCommand::class,
+        UntagRecordsCommand::class,
+        RenameTagCommand::class,
+        JoinTagsCommand::class,
+        DeleteTagCommand::class,
+    ],
     tools: [IndexTagsTool::class, ReadTagTool::class, AddTagsTool::class, RemoveTagsTool::class],
     pages: [TagsIndexPage::class, TagShowPage::class],
     extensions: [

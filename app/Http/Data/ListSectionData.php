@@ -57,6 +57,14 @@ final class ListSectionData extends JournalData
     }
 
     /**
+     * The list as one that folds, open until a user folds it.
+     */
+    public function folding(): self
+    {
+        return clone ($this, ['isFolding' => true]);
+    }
+
+    /**
      * The list without some of its groups.
      */
     public function hidingGroups(int $count): self

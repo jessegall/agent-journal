@@ -91,6 +91,22 @@ final class TagRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for a new name that is that of another tag.
+     */
+    public static function taken(string $name): self
+    {
+        return new self('tag.taken', __('tags.refused.taken', ['name' => $name]));
+    }
+
+    /**
+     * The refusal for a tag that is gone.
+     */
+    public static function gone(): self
+    {
+        return new self('tag.gone', __('tags.refused.gone'));
+    }
+
+    /**
      * The refusal for a name without a letter or a digit.
      */
     public static function withoutWord(): self
