@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Tests\Unit;
 use App\Drivers\Claude\RelayDriver;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\AppServerDriver;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -29,13 +30,16 @@ use App\Http\Enums\StateTone;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
+use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Enums\SubagentStatus;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverNotice;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\SubagentProgresses;
 use Domain\Core\Agents\SubagentsAtWork;
@@ -45,6 +49,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
@@ -75,6 +80,40 @@ final class SubagentProgressReaderTest extends EngineTestCase
         $this->asActor($parent, fn (): string => $this->write($inboxId, 'Count again.'));
 
         $this->assertSame(SubagentStatus::Starting, $this->progressOf($child)->status);
+    }
+
+    /**
+     * @param  class-string<Driver>  $driver
+     */
+    #[TestWith([StreamJsonDriver::class, 'opus'])]
+    #[TestWith([AppServerDriver::class, 'gpt-6-luna'])]
+    public function test_a_thank_you_after_the_answer_leaves_a_subagent_done_and_a_new_question_does_not(
+        string $driver,
+        string $model,
+    ): void {
+        Queue::fake();
+
+        $accountId = $this->heldAccount($this->app->make($driver::provider()), 'Subagent');
+        $data = CreateAgentData::new(driver: $driver, model: $model, effort: 'low');
+        $subagent = $this->dispatch(new CreateAgentCommand($accountId, $data));
+
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily(new Some($subagent));
+
+        $reportId = $this->asActor($child, fn (): string => $this->replyTo($inboxId, 'Nine.', $briefId));
+
+        $this->asActor($parent, fn (): string => $this->replyTo($inboxId, 'Thank you.', $reportId));
+
+        $this->assertSame(SubagentStatus::Finished, $this->progressOf($child)->status);
+        $this->assertSame('Nine.', $this->progressOf($child)->result->get());
+        $this->assertSame([], $this->idsAtWork($child));
+
+        $this->asActor(
+            $parent,
+            fn (): string => $this->replyTo($inboxId, 'And ten?', $reportId, isReplyRequested: true),
+        );
+
+        $this->assertSame(SubagentStatus::Starting, $this->progressOf($child)->status);
+        $this->assertSame([$child->id], $this->idsAtWork($child));
     }
 
     public function test_a_subagent_counts_from_the_message_that_gave_it_the_job_it_is_on(): void
@@ -351,6 +390,19 @@ final class SubagentProgressReaderTest extends EngineTestCase
         );
 
         return $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()))->id;
+    }
+
+    /**
+     * The id of the agent while it is found among those at work.
+     *
+     * @param  AgentResource  $agent
+     * @return list<string>
+     */
+    private function idsAtWork(AgentResource $agent): array
+    {
+        $agents = Agent::query()->whereKey($agent->id);
+
+        return array_keys($this->app->make(SubagentProgressReader::class)->atWorkAmong($agents));
     }
 
     /**
