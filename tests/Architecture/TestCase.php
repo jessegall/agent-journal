@@ -35,6 +35,9 @@ abstract class TestCase extends Testing\TestCase
     {
         parent::setUp();
 
+        // The rules hold the facts of every file until the run ends, and looking for what to clear took a sixth of it.
+        gc_disable();
+
         // A cold cache parses the whole project once; no time limit may cut that one walk off halfway.
         if (! CodeValidatorRegistry::hasWalked()) {
             TestAlarm::disarm();
