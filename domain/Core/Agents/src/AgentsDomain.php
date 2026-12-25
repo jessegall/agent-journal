@@ -96,6 +96,7 @@ use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Agents\Listeners\ReplyAfterPreparation;
 use Domain\Core\Agents\Mcp\Tools\AwaitProcessTool;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
+use Domain\Core\Agents\Mcp\Tools\CreateManyMessagesTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
 use Domain\Core\Agents\Mcp\Tools\IndexAgentsTool;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
@@ -181,6 +182,7 @@ use Override;
         ReadOverviewTool::class,
         AwaitProcessTool::class,
         StopAgentProcessesTool::class,
+        CreateManyMessagesTool::class,
     ],
     states: [
         AgentsRootState::class,
