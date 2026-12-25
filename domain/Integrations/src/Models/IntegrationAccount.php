@@ -48,6 +48,7 @@ use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Dto\IntegrationIdentity;
 use Domain\Integrations\Dto\SealedIntegration;
 use Domain\Integrations\Dto\SealedIntegrationToken;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Events\ConnectCodeRenewed;
@@ -99,6 +100,7 @@ use Override;
  * @property ClearableOption<string> $name
  * @property ClearableOption<string> $sign_in_refused_at
  * @property ClearableOption<string> $key_token
+ * @property ChatAccountAccess $new_chats
  * @property-read Option<string> $connect_command
  * @property-read DescribedService|null $describedService
  * @property-read Collection<int, RepositoryImport> $imports
@@ -175,7 +177,10 @@ final class IntegrationAccount extends RootModel implements
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['status' => IntegrationAccountStatus::Waiting];
+    protected $attributes = [
+        'status' => IntegrationAccountStatus::Waiting,
+        'new_chats' => ChatAccountAccess::AsksFirst,
+    ];
 
     /**
      * @return array<string, mixed>
@@ -185,6 +190,7 @@ final class IntegrationAccount extends RootModel implements
     {
         return [
             'status' => IntegrationAccountStatus::class,
+            'new_chats' => ChatAccountAccess::class,
             'code_expires_at' => 'datetime',
             'code_digest' => ClearableOption::class,
             'login' => ClearableOption::class,
@@ -253,6 +259,10 @@ final class IntegrationAccount extends RootModel implements
 
         $account->provider = $service->key;
         $account->connection_hash = $service->connectionHash();
+
+        if ($service->offersProjects()) {
+            $account->new_chats = ChatAccountAccess::All;
+        }
 
         $account->giveNewCode();
 
@@ -824,6 +834,20 @@ final class IntegrationAccount extends RootModel implements
         }
 
         return Option::fromOption($this->secret_reference);
+    }
+
+    /**
+     * What can be set for the account in a chat, the least first.
+     *
+     * @return list<ChatAccountAccess>
+     */
+    public function chatAccesses(): array
+    {
+        if ($this->provider === IntegrationManifestData::GITHUB) {
+            return ChatAccountAccess::forRepositories();
+        }
+
+        return ChatAccountAccess::forActions();
     }
 
     /**

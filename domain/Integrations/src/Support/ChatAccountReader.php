@@ -1,0 +1,91 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Support;
+
+use App\Engine\Actors\ActorUserReader;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
+use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Enums\ChatAccountAccess;
+use Domain\Integrations\Models\ChatAccount;
+use Domain\Integrations\Models\IntegrationAccount;
+
+/**
+ * Reads what the agents of a chat may do with an account: what a user set for it there, and a fixed rule for an account
+ * nobody set.
+ */
+final readonly class ChatAccountReader
+{
+    public function __construct(private InboxesApi $inboxes, private ActorUserReader $users) {}
+
+    /**
+     * What the agents of the chat may do with the account.
+     */
+    public function accessIn(string $chatId, IntegrationAccount $account): ChatAccountAccess
+    {
+        return ChatAccount::query()->forChat($chatId)->forAccount($account->id)->option()
+            ->map(static fn (ChatAccount $set): ChatAccountAccess => $set->access)
+            ->getOrCall(fn (): ChatAccountAccess => $this->accessNobodySet($chatId, $account));
+    }
+
+    /**
+     * The least that one of the chats lets its agents do with the account, and nothing without a chat.
+     *
+     * @param  list<string>  $chatIds
+     * @param  IntegrationAccount  $account
+     * @return ChatAccountAccess
+     */
+    public function leastIn(array $chatIds, IntegrationAccount $account): ChatAccountAccess
+    {
+        $found = array_map($this->accessIn(?, $account), $chatIds);
+        $least = array_find($account->chatAccesses(), static fn (ChatAccountAccess $access): bool => in_array(
+            $access,
+            $found,
+            true,
+        ));
+
+        return $least ?? ChatAccountAccess::Off;
+    }
+
+    /**
+     * What an account nobody set in the chat is there. One of GitHub is on where nobody but its user and their own agents
+     * takes part, unless another one is on there by a choice. Any other is in the chats of its owner what the account says
+     * for them.
+     */
+    private function accessNobodySet(string $chatId, IntegrationAccount $account): ChatAccountAccess
+    {
+        if ($account->provider === IntegrationManifestData::GITHUB) {
+            $isFree = $this->isAmongOwn($chatId, $account) && ! $this->hasChosenGithub($chatId);
+
+            return $isFree ? $account->new_chats : ChatAccountAccess::Off;
+        }
+
+        $filters = InboxFilters::ownedBy([$account->owner_actor_id])->only($chatId);
+
+        if ($this->inboxes->exists($filters) || $this->isAmongOwn($chatId, $account)) {
+            return $account->new_chats;
+        }
+
+        return ChatAccountAccess::Off;
+    }
+
+    /**
+     * Whether only the owner of the account and the agents that work for them take part in the chat.
+     */
+    private function isAmongOwn(string $chatId, IntegrationAccount $account): bool
+    {
+        $ownIds = $this->users->idsUnder($account->owner_actor_id);
+
+        return $this->inboxes->exists(InboxFilters::all()->only($chatId)->withNobodyBut($ownIds));
+    }
+
+    /**
+     * Whether a user turned an account of GitHub on in the chat.
+     */
+    private function hasChosenGithub(string $chatId): bool
+    {
+        return ChatAccount::query()->forChat($chatId)->turnedOn()->ofProvider(IntegrationManifestData::GITHUB)->exists();
+    }
+}
