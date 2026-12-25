@@ -26,7 +26,7 @@ final readonly class ShellScriptValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'shell-scripts:2';
+        return 'shell-scripts:3';
     }
 
     #[Override]
@@ -84,6 +84,7 @@ final readonly class ShellScriptValidator extends CodeValidator
                 $bad = 'tests/Fixtures/ShellScriptValidator/bad.sh';
                 $outputs = 'tests/Fixtures/ShellScriptValidator/outputs.sh';
                 $temporary = 'tests/Fixtures/ShellScriptValidator/temporary.sh';
+                $library = 'tests/Fixtures/ShellScriptValidator/lib/rooms.sh';
                 $hook = 'tests/Fixtures/ShellScriptValidator/hooks/pre-commit';
 
                 return [
@@ -117,6 +118,11 @@ final readonly class ShellScriptValidator extends CodeValidator
                         'a temporary file without a path fails, and one with a path passes',
                         [$temporary],
                         ["{$temporary}:line 6: name the temporary file under TMPDIR: mktemp \"\${TMPDIR:-/tmp}/journal.XXXXXX\""],
+                    ),
+                    new FixtureCase(
+                        'a library gives back in a name in capitals, and its other variables are local',
+                        [$library],
+                        ["{$library}:read_room: sets room, which is not local; declare it local or set it in main"],
                     ),
                     new FixtureCase('a git command read first and JSON made by an encoder pass', ['tests/Fixtures/ShellScriptValidator/encoded.sh'], []),
                     new FixtureCase('a script of named steps ending in main passes', ['tests/Fixtures/ShellScriptValidator/good.sh'], []),

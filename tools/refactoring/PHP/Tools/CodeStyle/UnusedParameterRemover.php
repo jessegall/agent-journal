@@ -25,6 +25,7 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Interface_;
+use PhpParser\Node\Stmt\TraitUse;
 use PhpParser\NodeFinder;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
@@ -78,7 +79,10 @@ final class UnusedParameterRemover extends RefactorTool
                 $passed = CallableMethodReader::passedMethodsOf($file->nodesOf(CallLike::class));
 
                 foreach ($class->getMethods() as $method) {
-                    $isKept = $method->stmts === null || UnusedParameterValidator::isFilledByFramework($method) || in_array($method->name->toString(), $passed, true)
+                    $isKept = $method->stmts === null
+                        || UnusedParameterValidator::isFilledByFramework($method)
+                        || UnusedParameterValidator::isAskedByGate($className->getOrElse(''), $method)
+                        || in_array($method->name->toString(), $passed, true)
                         || self::isDeclaredAbove($tree, $class, $method);
 
                     if ($isKept) {
@@ -498,11 +502,14 @@ final class UnusedParameterRemover extends RefactorTool
      */
     private static function isDeclaredAbove(CodebaseTree $tree, ClassLike $class, ClassMethod $method): bool
     {
-        $above = match (true) {
+        $types = match (true) {
             $class instanceof Class_ => [...($class->extends === null ? [] : [$class->extends]), ...$class->implements],
             $class instanceof Interface_ => $class->extends,
             default => [],
         };
+
+        $traits = array_map(static fn (TraitUse $use): array => $use->traits, $class->getTraitUses());
+        $above = array_merge($types, ...$traits);
 
         foreach ($above as $name) {
             $declaration = $tree->classDeclaration(self::fullNameOf($name));
@@ -603,6 +610,14 @@ final class UnusedParameterRemover extends RefactorTool
                         'A method of a class with a vendor parent loses its unused parameter, unless it overrides the vendor.',
                         new UnusedParameterRemover(),
                         ['tests/Fixtures/RefactorTools/RemoveUnusedParameters/ShelfRow.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'A parameter Gate or a trait asks for stays, and so does one handed on by its name.',
+                        new UnusedParameterRemover(),
+                        [
+                            'tests/Fixtures/RefactorTools/RemoveUnusedParameters/ShelfPolicies.php',
+                            'tests/Fixtures/RefactorTools/RemoveUnusedParameters/NamesShelf.php',
+                        ],
                     ),
                 ];
             }

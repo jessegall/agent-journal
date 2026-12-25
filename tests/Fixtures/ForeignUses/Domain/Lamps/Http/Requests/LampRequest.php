@@ -13,6 +13,11 @@ final class LampRequest
         return 'lamp-1';
     }
 
+    public function place(): string
+    {
+        return 'lamp:lamp-1';
+    }
+
     public function record(): Lamp
     {
         return new Lamp();

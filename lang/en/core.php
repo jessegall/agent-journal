@@ -294,7 +294,6 @@ return [
     'engine.health.unit.seconds' => ':count s',
     'engine.parsing.token_cursor.next.refuse' => 'The line ends where more is needed.',
     'engine.projects.checkout_file_refused.changed' => ':path changed since you opened it, so nothing was saved. Reopen it to see the latest version.',
-    'engine.projects.checkout_file_refused.no_folder' => 'This agent has no folder, so nothing was saved.',
     'engine.projects.checkout_file_refused.outside' => ':path is outside the agent\'s folder.',
     'engine.projects.checkout_file_refused.private' => ':path is private and cannot be imported.',
     'engine.projects.checkout_file_refused.too_large' => ':path is larger than :limit and cannot be shown.',

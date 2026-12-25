@@ -145,6 +145,7 @@ final class ModelSectionReader
             in_array($returns, self::RELATIONS, true) => 'Relations',
             str_starts_with($name, 'assert') => 'Asserts',
             ! $method->isPublic() => 'Internals',
+            ModelClassReader::narrowsHandedQuery($method) => 'Scopes',
             $method->isStatic() && self::makesModel($returns, $body) => 'Constructors',
             in_array($returns, ['void', 'never'], true) || self::writesOrRaises($body) => 'Mutations',
             self::returnsBool($method) => 'Predicates',
@@ -628,6 +629,7 @@ final class ModelSectionReader
      * Why a method stands in another section than the one its kind names, or none when it stands in its own.
      *
      * @param  string  $source
+     * @param  Class_  $class
      * @param  array<int, string>  $marked
      * @param  ClassMethod  $method
      * @param  string  $section
@@ -635,13 +637,14 @@ final class ModelSectionReader
      */
     private static function typeFaultOf(
         string $source,
+        Class_ $class,
         array $marked,
         ClassMethod $method,
         string $section,
     ): string|null {
         $start = self::startOf($method);
         $body = substr($source, $start, $method->getEndFilePos() + 1 - $start);
-        $placed = self::placedSection($marked, $method, $body);
+        $placed = self::placedSection($marked, $method, $body, self::writersOf($source, $class));
 
         $isTypeSection = in_array($placed, self::TYPE_SECTIONS, true);
 
@@ -663,7 +666,7 @@ final class ModelSectionReader
     {
         $marked = self::markedSections($source);
 
-        $validation = function (ClassMethod $method, string|null $section = null) use ($source, $marked): string|null {
+        $validation = function (ClassMethod $method, string|null $section = null) use ($source, $class, $marked): string|null {
             $name = $method->name->toString();
 
             if (self::isPreamble($method)) {
@@ -701,7 +704,7 @@ final class ModelSectionReader
             }
 
             if (self::isAccessor($method) === ($section === 'Accessors')) {
-                return self::typeFaultOf($source, $marked, $method, $section);
+                return self::typeFaultOf($source, $class, $marked, $method, $section);
             }
 
             if (self::isAccessor($method)) {
@@ -734,7 +737,7 @@ final class ModelSectionReader
                 $start = self::startOf($method);
                 $body = substr($source, $start, $method->getEndFilePos() + 1 - $start);
 
-                $sections[self::placedSection([], $method, $body)] = true;
+                $sections[self::placedSection([], $method, $body, [])] = true;
             }
         }
 
@@ -791,14 +794,16 @@ final class ModelSectionReader
 
     /**
      * The section the fixer puts a method in: an accessor in Accessors and an assert method in Asserts always, a static
-     * method where its kind puts it, any other method in the section it already sits in, or where its looks put it.
+     * method where its kind puts it, any other method in the section it already sits in, or where its looks put it. A
+     * mutation that saves through another method of the model stays a mutation.
      *
      * @param  array<int, string>  $marked
      * @param  ClassMethod  $method
      * @param  string  $body
+     * @param  array<string, true>  $writers  the methods of the model that save, also through another
      * @return string
      */
-    private static function placedSection(array $marked, ClassMethod $method, string $body): string
+    private static function placedSection(array $marked, ClassMethod $method, string $body, array $writers): string
     {
         if (self::isAccessor($method)) {
             return 'Accessors';
@@ -812,6 +817,10 @@ final class ModelSectionReader
 
         if ($method->isStatic()) {
             return self::sectionOf($method, $body);
+        }
+
+        if ($current === 'Mutations' && isset($writers[$method->name->toString()])) {
+            return $current;
         }
 
         $expected = self::sectionOf($method, $body);
@@ -866,6 +875,7 @@ final class ModelSectionReader
         $sections = array_fill_keys(self::SECTIONS, []);
         $preamble = [];
         $marked = self::markedSections($source);
+        $writers = self::writersOf($source, $class);
 
         foreach ($methods as $method) {
             if (self::isPreamble($method)) {
@@ -876,7 +886,7 @@ final class ModelSectionReader
 
             $body = substr($source, self::startOf($method), $method->getEndFilePos() + 1 - self::startOf($method));
 
-            $sections[self::placedSection($marked, $method, $body)][] = self::textOf($source, $method);
+            $sections[self::placedSection($marked, $method, $body, $writers)][] = self::textOf($source, $method);
         }
 
         $pieces = $preamble;

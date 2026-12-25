@@ -12,6 +12,7 @@ use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\NullsafeMethodCall;
 use PhpParser\Node\Expr\PropertyFetch;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -49,9 +50,24 @@ final readonly class ForeignUseValidator extends CodeValidator
     private const string OFFERED = '/^(?:\w+|(?:\w+\\\\)?(?:Events|Contracts|Concerns|Data|Dto|Resources|Enums|Exceptions|Models|Attributes)\\\\.+|Http\\\\(?:Layouts|Requests|Dialogs)\\\\.+)$/';
 
     /**
-     * The one read of another domain's form request a domain may make: the id of the record its address names.
+     * The reads of another domain's form request a domain may make: what its address says, without a query.
      */
-    private const string REQUEST_ID_READ = 'recordId';
+    private const array ADDRESS_READS = ['recordId', 'place', 'runSubject'];
+
+    /**
+     * What a menu, a form or a policy of another domain may name as an address: a command, a menu or a tool.
+     */
+    private const string ADDRESSED = '/^(?:Commands|Http\\\\Menus|Mcp\\\\Tools)\\\\/';
+
+    /**
+     * The path of a menu, whose key and reference are its address.
+     */
+    private const string MENU = 'Http\\Menus\\';
+
+    /**
+     * The call that gives the address of a menu for a record.
+     */
+    private const string MENU_REFERENCE = 'reference';
 
     /**
      * A status, which only its own domain judges, unless it is the status of a contract others fill in.
@@ -102,7 +118,7 @@ final readonly class ForeignUseValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'foreign-use:5';
+        return 'foreign-use:6';
     }
 
     /**
@@ -241,12 +257,34 @@ final readonly class ForeignUseValidator extends CodeValidator
 
             if (self::regexMatch(self::STATUS, "\\{$path}") === 1) {
                 $facts[] = self::fact('status', $domain, [$usedDomain, $path], (string) $name->getStartLine());
-            } elseif (self::regexMatch(self::OFFERED, $path) !== 1) {
+            } elseif (self::regexMatch(self::OFFERED, $path) !== 1 && ! self::isAddress($name, $path)) {
                 $facts[] = self::fact('fault', $domain, ["uses {$usedDomain}'s {$path}"], (string) $name->getStartLine());
             }
         }
 
         return $facts;
+    }
+
+    /**
+     * Whether the class is only named, as the address of a command, a menu or a tool, and not built, called or read.
+     */
+    private static function isAddress(Name $name, string $path): bool
+    {
+        if (self::regexMatch(self::ADDRESSED, $path) !== 1) {
+            return false;
+        }
+
+        $use = $name->getAttribute('parent');
+        $isMenu = str_starts_with($path, self::MENU);
+
+        if ($use instanceof ClassConstFetch && $use->name instanceof Identifier) {
+            return $isMenu || $use->name->toString() === 'class';
+        }
+
+        return $isMenu
+            && $use instanceof StaticCall
+            && $use->name instanceof Identifier
+            && $use->name->toString() === self::MENU_REFERENCE;
     }
 
     /**
@@ -413,8 +451,8 @@ final readonly class ForeignUseValidator extends CodeValidator
     }
 
     /**
-     * A fault for each call on another domain's form request but the id of the record it names: record() and every
-     * other read run that domain's query.
+     * A fault for each call on another domain's form request but what its address says: record() and every other read
+     * run that domain's query.
      *
      * @param  ClassLike  $class
      * @param  string  $domain
@@ -433,7 +471,7 @@ final readonly class ForeignUseValidator extends CodeValidator
             $owner = $requests[self::heldNameOf($call->var)] ?? '';
             $method = $call->name instanceof Identifier ? $call->name->toString() : '';
 
-            if ($owner !== '' && $method !== self::REQUEST_ID_READ) {
+            if ($owner !== '' && ! in_array($method, self::ADDRESS_READS, true)) {
                 $facts[] = self::fact('fault', $domain, ["reads {$owner}'s record through its request with {$method}()"], (string) $call->getStartLine());
             }
         }
@@ -591,9 +629,10 @@ final readonly class ForeignUseValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a helper, a status, a command, a relation to a domain not required and a read below a record, also through a method of the record, a nullable record and a request\'s record, are found, and so is any read of a request but its id; the API, an event, a value, a record\'s own column, a relation to a required domain, the status of a contract it fills in, a command a state yields and one a trigger of a script waits for are not',
+                        'a helper, a status, a command, a relation to a domain not required and a read below a record, also through a method of the record, a nullable record and a request\'s record, are found, and so is any read of a request but its id; the API, an event, a value, a record\'s own column, a relation to a required domain, the status of a contract it fills in, a command a state yields and one a trigger of a script waits for are not, nor a command, a menu and a tool named as an address and what the address of a request says',
                         ['tests/Fixtures/ForeignUses'],
                         [
+                            "33\tShades uses Lamps's Commands\\DimLampCommand",
                             "16\tShades relates its records to Lamps's Lamp, a domain it does not require",
                             "22\tShades uses Lamps's Support\\WattReader",
                             "27\tShades uses Lamps's Enums\\LampStatus",

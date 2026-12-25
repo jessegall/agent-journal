@@ -47,7 +47,7 @@ final readonly class ModelClauseValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'model-clauses:2';
+        return 'model-clauses:3';
     }
 
     /**
@@ -98,11 +98,12 @@ final readonly class ModelClauseValidator extends CodeValidator
     }
 
     /**
-     * Whether a method may write clauses: a scope, or a relation that constrains what it relates.
+     * Whether a method may write clauses: a scope, a relation that constrains what it relates, or a method that narrows a
+     * query it is handed.
      */
     private static function canWriteClauses(ClassMethod $method): bool
     {
-        if (str_starts_with($method->name->toString(), 'scope')) {
+        if (str_starts_with($method->name->toString(), 'scope') || ModelClassReader::narrowsHandedQuery($method)) {
             return true;
         }
 
