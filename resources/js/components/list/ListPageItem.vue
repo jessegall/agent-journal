@@ -9,8 +9,8 @@ import ListPageItemLine from "@components/list/ListPageItemLine.vue";
 import type { ListPageItemData } from "@/generated/types/core";
 
 /**
- * The list page's row: an item's icon and mark, its label and its line, and the actions it offers, opening the item when
- * it has an address. A page that draws its own row fills only what differs, such as one button before the dots of the menu.
+ * The list page's row: an item's icon and mark, its label and its line, and the actions it offers. It is one link to the
+ * item when it has an address. A page that draws its own row fills only what differs, such as one button before the dots of the menu.
  */
 
 // ----------[ Setup ]----------
@@ -37,15 +37,16 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
         <component
             :is="item.href ? Link : 'div'"
             :href="item.href ?? undefined"
-            class="block"
+            class="block rounded-field outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset"
             preserve-scroll
+            :aria-current="selected ? 'true' : undefined"
             :data-list-page-row="item.key"
             :data-context-menu="item.contextMenu?.mark"
         >
             <ListItem
                 variant="two"
                 :opens="Boolean(item.href)"
-                :static="!item.href"
+                static
                 :selected="selected"
                 :dim="dim"
                 :has-menu="item.contextMenu !== null"

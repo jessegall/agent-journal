@@ -367,6 +367,7 @@ return [
     'service_obstacle.elsewhere' => ':name is not used in this chat',
     'service_obstacle.gone' => 'An integration is gone',
     'service_obstacle.no_sign_in' => ':name has no sign-in',
+    'service_obstacle.not_connected' => ':name is not connected',
 
     // ----------[ Service State ]----------
 
@@ -374,6 +375,7 @@ return [
     'service_state.elsewhere' => 'Not in this chat',
     'service_state.gone' => 'Gone',
     'service_state.no_answer' => 'No answer',
+    'service_state.not_connected' => 'Not connected',
     'service_state.sign_in_needed' => 'Sign-in needed',
     'service_state.signing_in' => 'Signing in',
 

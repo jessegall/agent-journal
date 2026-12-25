@@ -20,6 +20,7 @@ use Domain\Comments\Events\CommentCreated;
 use Domain\Comments\Events\CommentTold;
 use Domain\Comments\Http\CommentMoments;
 use Domain\Comments\Http\CommentsReaderExtension;
+use Domain\Comments\Http\CommentTalkExtension;
 use Domain\Comments\Http\Menus\CommentMenuExtension;
 use Domain\Comments\Http\MessageCommentExtension;
 use Domain\Comments\Http\Pages\CommentShowPage;
@@ -61,6 +62,7 @@ use Override;
         CommentMoments::class,
         CommentMenuExtension::class,
         CommentsReaderExtension::class,
+        CommentTalkExtension::class,
         CommentsOverviewExtension::class,
         MessageCommentExtension::class,
     ],

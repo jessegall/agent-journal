@@ -80,6 +80,27 @@ final readonly class AccountServiceSource implements ServiceSource
      * {@inheritDoc}
      */
     #[Override]
+    public function missingNamed(string $name, RecordReference $home): ServiceStanding
+    {
+        $href = $this->connectAddress();
+
+        return new ServiceStanding(
+            '',
+            $name,
+            Icon::Connections,
+            ServiceState::NotConnected,
+            false,
+            0,
+            $this->ownerIdsOf($home)[0] ?? '',
+            $href,
+            new Some(PageActionData::visit(__('integrations.automation.connect'), $href)),
+        );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function connectAddress(): string
     {
         return route('integrations.index');

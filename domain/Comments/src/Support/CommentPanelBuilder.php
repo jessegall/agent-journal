@@ -48,6 +48,14 @@ final readonly class CommentPanelBuilder
     }
 
     /**
+     * The talk the comment stands in, also once it is dealt with.
+     */
+    public function talkPanelOf(Comment $comment): CommentPanelData
+    {
+        return $this->panelWith(RecordReference::fromText($comment->record), [CommentTalks::talkOf($comment)]);
+    }
+
+    /**
      * The comments on the messages of the chat that are not dealt with, without those on the chat itself.
      */
     public function messagePanelOf(RecordReference $chat): CommentPanelData

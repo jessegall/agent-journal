@@ -244,6 +244,17 @@ describe("the integrations of an automation", () => {
         expect(choose).toHaveBeenCalledWith(action);
     });
 
+    it("offers to connect one that is not connected, or to take it away", async () => {
+        const action = { label: "Connect", href: "/integrations" } as never;
+        const missing = { key: "name:Sentry", state: "not_connected", stateLabel: "Not connected", action } as const;
+        const shown = draw([integration(missing)]);
+
+        expect(shown.text()).toContain("Not connected");
+        expect(shown.text()).toContain("Connect");
+        await shown.get('[aria-label="Remove"]').trigger("click");
+        expect(shown.emitted("change")).toEqual([[{ "name:Sentry": null }]]);
+    });
+
     it("takes one that is gone away, and adds one from the menu", async () => {
         const shown = draw([
             integration({ key: "account:old", reference: "account:old", state: "gone", stateLabel: "Gone" }),
