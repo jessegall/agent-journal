@@ -48,7 +48,7 @@ final class HelpPageTest extends TestCase
         $text = "> [!NOTE]\n> Read [the guide](guide.md).\n\n```sh\nnpm test\n```\n\n<details>\n<summary>More</summary>\nEnd.";
         $section = new HelpSection(1, new Some('First'), $text);
 
-        $this->assertStringContainsString('Read [the guide].', $section->prose());
+        $this->assertStringContainsString('Read the guide.', $section->prose());
         $this->assertStringContainsString('More', $section->prose());
         $this->assertDoesNotMatchRegularExpression('/npm|NOTE|guide\.md|<|```/', $section->prose());
         $this->assertStringStartsWith("First\n", $section->words());

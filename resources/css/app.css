@@ -641,7 +641,7 @@
     }
 
     .reading-summary {
-        @apply mt-3.75 mb-0 text-reader leading-[29px] [overflow-wrap:anywhere] text-text-3;
+        @apply mt-3.25 mb-0 text-reader leading-[29px] [overflow-wrap:anywhere] text-text-3;
     }
 
     .reading-text {
@@ -771,11 +771,11 @@
         }
 
         .reading-title {
-            @apply text-stat leading-9;
+            @apply mt-1 text-stat leading-7.5;
         }
 
         .reading-summary {
-            @apply mt-1.5 text-[16px] leading-[26px];
+            @apply mt-2.5 text-[16px] leading-[26px];
         }
 
         .reading-text {

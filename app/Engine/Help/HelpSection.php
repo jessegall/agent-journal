@@ -12,15 +12,14 @@ use App\Engine\Options\Option;
 final readonly class HelpSection
 {
     /**
-     * What a reader does not read as words: the code examples, the address of a link, the mark of a note and the tags of
-     * a part that folds.
+     * What a reader does not read as words: the code examples, the mark of a note and the tags of a part that folds.
      */
-    private const array UNREAD = [
-        '/^(```|~~~).*?^\1\h*$/ms',
-        '/(?<=\])\([^)\s]*\)/',
-        '/\[!NOTE\]/',
-        '~</?(?:details|summary)>~',
-    ];
+    private const array UNREAD = ['/^(```|~~~).*?^\1\h*$/ms', '/\[!NOTE\]/', '~</?(?:details|summary)>~'];
+
+    /**
+     * A link with its words apart from its address.
+     */
+    private const string LINK = '/\[([^\]]*)\]\([^)\s]*\)/';
 
     /**
      * @param  int  $number  which heading of the page it is, 0 for the text above the first
@@ -42,6 +41,6 @@ final readonly class HelpSection
      */
     public function prose(): string
     {
-        return (string) preg_replace(self::UNREAD, '', $this->text);
+        return (string) preg_replace(self::LINK, '$1', (string) preg_replace(self::UNREAD, '', $this->text));
     }
 }

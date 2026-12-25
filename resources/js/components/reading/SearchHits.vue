@@ -40,19 +40,19 @@ const hasParts = computed(() => props.groups.length > 1);
             icon="search"
             :title="translate('core.frontend.reading.nothing_found')"
             :about="`“${words.trim()}”`"
-            class="mt-16"
+            class="mt-18"
         >
             <SecondaryButton @click="emit('clear')">{{ translate("core.frontend.reading.clear") }}</SecondaryButton>
         </ReadingState>
     </template>
     <template v-else>
-        <div class="flex flex-col gap-6" data-search-hits>
+        <div class="flex flex-col gap-6 max-[760px]:gap-7.5" data-search-hits>
             <template v-if="hasParts">
                 <HitGroupChips v-model="openGroup" :groups="groups" />
             </template>
             <div :id="id" role="listbox" :aria-label="translate('core.frontend.reading.found')">
                 <template v-for="group in shownGroups" :key="group.label">
-                    <div role="group" :aria-label="group.label" class="mb-9 flex flex-col">
+                    <div role="group" :aria-label="group.label" class="mb-7 flex flex-col max-[760px]:mb-8">
                         <template v-if="hasParts">
                             <p class="m-0 mb-1 text-small leading-4 text-text-3">{{ group.label }}</p>
                         </template>
@@ -66,7 +66,7 @@ const hasParts = computed(() => props.groups.length > 1);
                         </template>
                         <template v-if="group.moreCount > 0">
                             <BaseButton
-                                class="mt-1 flex h-8 items-center self-start text-body text-text-2 hover:text-text focus-visible:outline-2 focus-visible:outline-focus"
+                                class="mt-1 flex h-8 items-center self-start text-body text-text-2 hover:text-text focus-visible:outline-2 focus-visible:outline-focus max-[760px]:h-11 max-[760px]:text-[14px]"
                                 @click="openGroup = group.label"
                             >
                                 {{ translate("core.frontend.reading.more", { count: group.moreCount }) }}

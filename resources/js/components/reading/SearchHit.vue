@@ -23,7 +23,7 @@ defineProps<{
         preserve-state
         role="option"
         :aria-selected="isActive"
-        class="-mx-2.5 flex min-h-9 items-center gap-3 rounded-field px-2.5 py-2 hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-selected:bg-hover"
+        class="-mx-2.5 flex min-h-9 items-center gap-3 rounded-field px-2.5 py-2 max-[760px]:min-h-15 hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-selected:bg-hover"
         data-search-hit
     >
         <span class="min-w-0 flex-1">

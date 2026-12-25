@@ -18,9 +18,11 @@ const props = reactive<Record<string, unknown>>({
     },
 });
 
+const openPage = reactive({ props, component: "Home" });
+
 vi.mock("@inertiajs/vue3", async () => ({
     useHttp: (await import("@shared/testing/inertiaForms")).standInHttp(),
-    usePage: () => ({ props, component: "Home" }),
+    usePage: () => openPage,
     useProp: () => ({ value: { value: null } }),
     usePoll: () => ({ start: () => undefined, stop: () => undefined }),
     router: { on: () => () => undefined },
@@ -118,5 +120,18 @@ describe("the shell layout", () => {
         expect(pageBefore()?.label).toBe("Automations");
 
         Object.assign(props, { isFullScreen: false });
+    });
+
+    it("never leads back to a page that was not there", async () => {
+        Object.assign(props, { title: "Automations" });
+        const view = mount(AppSidebarLayout);
+
+        Object.assign(props, { title: "Not found" });
+        openPage.component = "errors/NotFound";
+        await view.vm.$nextTick();
+
+        expect(pageBefore()?.label).toBe("Automations");
+
+        openPage.component = "Home";
     });
 });

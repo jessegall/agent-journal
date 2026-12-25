@@ -34,7 +34,7 @@ const chips = computed(() => {
         <template v-for="chip in chips" :key="chip.key">
             <BaseButton
                 :aria-pressed="chip.key === openGroup"
-                class="flex h-7 flex-none items-center gap-1.25 rounded-full px-3 text-body text-text-3 hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-pressed:bg-sel aria-pressed:font-medium aria-pressed:text-text max-[760px]:h-8"
+                class="flex h-7 flex-none items-center gap-1.25 rounded-full px-3 text-body text-text-3 hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus aria-pressed:bg-sel aria-pressed:font-medium aria-pressed:text-text max-[760px]:h-8 max-[760px]:text-[14px]"
                 @click="openGroup = chip.key"
             >
                 {{ chip.label }}

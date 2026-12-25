@@ -22,6 +22,10 @@ import type { BreadcrumbData, ListFrameData } from "@/generated/types/all";
  * The persistent shell every signed-in page sits in.
  */
 
+// ----------[ Setup ]----------
+
+const NOT_FOUND = "errors/NotFound";
+
 // ----------[ Composables ]----------
 
 const page = usePage<{
@@ -52,9 +56,9 @@ provideMenuHost();
 
 // ----------[ Methods ]----------
 
-/** Keeps the page as the one a reading page leads back to. */
+/** Keeps the page as the one a reading page leads back to, unless it was not there. */
 function keepWayBack(): void {
-    if (!page.props.isFullScreen) keepPageBefore({ label: title.value, href: page.url });
+    if (!page.props.isFullScreen && page.component !== NOT_FOUND) keepPageBefore({ label: title.value, href: page.url });
 }
 </script>
 

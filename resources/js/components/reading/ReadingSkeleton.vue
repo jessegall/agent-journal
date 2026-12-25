@@ -12,6 +12,7 @@ defineProps<{
 }>();
 
 const LINES = ["w-full", "w-24/25", "w-7/10"];
+const LINES_BELOW = ["w-23/25", "w-full", "w-11/25"];
 </script>
 
 <template>
@@ -19,7 +20,7 @@ const LINES = ["w-full", "w-24/25", "w-7/10"];
         <template v-if="chapter">
             <p class="m-0 mb-2.5 text-body leading-5 font-medium text-text-2 max-[760px]:hidden">{{ chapter }}</p>
         </template>
-        <div class="mb-6 h-7.5 w-3/5 rounded-[4px] bg-skel" />
+        <div class="mb-6 h-7.5 w-29/50 rounded-[4px] bg-skel" />
         <div class="flex flex-col gap-3">
             <template v-for="line in LINES" :key="line">
                 <div class="h-3 rounded-[4px] bg-skel" :class="line" />
@@ -27,7 +28,7 @@ const LINES = ["w-full", "w-24/25", "w-7/10"];
         </div>
         <div class="my-6 h-28 rounded-card bg-skel" />
         <div class="flex flex-col gap-3">
-            <template v-for="line in LINES" :key="line">
+            <template v-for="line in LINES_BELOW" :key="line">
                 <div class="h-3 rounded-[4px] bg-skel" :class="line" />
             </template>
         </div>

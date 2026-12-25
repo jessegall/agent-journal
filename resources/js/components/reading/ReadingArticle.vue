@@ -27,7 +27,7 @@ const hasFooter = computed(() => hasSteps.value || props.article.related.length 
     <div class="reading-columns" data-reading-article>
         <article class="min-w-0">
             <template v-if="article.chapter">
-                <p class="m-0 mb-2 text-body leading-5 font-medium text-text-2 max-[760px]:hidden">
+                <p class="m-0 mb-2.5 text-body leading-5 font-medium text-text-2 max-[760px]:hidden">
                     {{ article.chapter }}
                 </p>
             </template>

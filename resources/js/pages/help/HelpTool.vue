@@ -41,14 +41,14 @@ const copyLabel = computed(() =>
             <header class="-mt-2 max-[760px]:mt-1">
                 <div class="flex items-center gap-1.5">
                     <h1
-                        class="m-0 min-w-0 font-mono text-[24px] leading-8 font-medium [overflow-wrap:anywhere] text-text max-[760px]:text-[20px]"
+                        class="m-0 min-w-0 font-mono text-[24px] leading-8 font-medium [overflow-wrap:anywhere] text-text max-[760px]:text-[19px]"
                     >
                         {{ tool.name }}
                     </h1>
                     <IconButton :icon="isCopied ? 'tick' : 'copy'" :label="copyLabel" @click="copy(tool.name)" />
                 </div>
                 <p
-                    class="tool-text m-0 mt-2 max-w-160 text-[16px] leading-6.5 text-text max-[760px]:text-[15px] max-[760px]:leading-6"
+                    class="tool-text m-0 mt-2 max-w-160 text-[16px] leading-6.5 text-text max-[760px]:mt-3.5 max-[760px]:text-[15px] max-[760px]:leading-6"
                     v-html="tool.description"
                 />
             </header>

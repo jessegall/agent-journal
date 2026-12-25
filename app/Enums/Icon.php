@@ -13,6 +13,7 @@ enum Icon: string
 {
     use ComparesSelf;
     case Home = 'home';
+    case Search = 'search';
     case Speech = 'speech';
     case Float = 'float';
     case Reply = 'reply';

@@ -121,6 +121,24 @@ it("leads back to the page the reader came from, by name and with Escape", () =>
     expect(visits.map(({ href }) => href)).toEqual(["/automations"]);
 });
 
+it("leaves Escape to an open menu, and not to one that was closed", () => {
+    keepPageBefore({ label: "Automations", href: "/automations" });
+    open();
+
+    const menu = document.createElement("div");
+
+    menu.setAttribute("role", "menu");
+    document.body.append(menu);
+    press("Escape");
+    expect(visits).toEqual([]);
+
+    menu.style.display = "none";
+    press("Escape");
+    expect(visits.map(({ href }) => href)).toEqual(["/automations"]);
+
+    menu.remove();
+});
+
 it("leads back to where the page says when it says so", () => {
     keepPageBefore({ label: "Automations", href: "/automations" });
     open({ back: link("Books", "/books") });

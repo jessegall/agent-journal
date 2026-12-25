@@ -35,6 +35,10 @@ defineProps<{
                 {{ about }}
             </p>
         </template>
-        <div class="mt-3.5 flex gap-2"><slot /></div>
+        <div
+            class="mt-3.5 flex gap-2 max-[760px]:mt-3 max-[760px]:[&>*]:h-11 max-[760px]:[&>*]:px-4.5 max-[760px]:[&>*]:text-[14px]"
+        >
+            <slot />
+        </div>
     </div>
 </template>

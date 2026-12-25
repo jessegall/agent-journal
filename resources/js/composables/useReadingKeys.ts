@@ -7,6 +7,11 @@ import { translate } from "@shared/translate";
 const OPEN_OVERLAY = '[role="dialog"], [role="alertdialog"], [role="menu"]';
 const TAKES_ARROWS = "input, textarea, select, pre, [contenteditable], [role='tablist'], [role='listbox']";
 
+/** Whether something lies over the page that takes the keys itself; a menu that was closed stays on the page unseen. */
+function isCovered(): boolean {
+    return [...document.querySelectorAll(OPEN_OVERLAY)].some((overlay) => overlay.checkVisibility());
+}
+
 /** What the keys of a reading page do; each says whether it did something. */
 export type ReadingKeys = {
     search: () => void;
@@ -35,7 +40,7 @@ export function useReadingKeys(keys: ReadingKeys, searchLabel: () => string | nu
     ]);
 
     function press(event: KeyboardEvent): void {
-        const isTaken = event.defaultPrevented || document.querySelector(OPEN_OVERLAY) !== null;
+        const isTaken = event.defaultPrevented || isCovered();
 
         if (isTaken || hasCommandKey(event) || event.altKey || event.shiftKey) return;
 
