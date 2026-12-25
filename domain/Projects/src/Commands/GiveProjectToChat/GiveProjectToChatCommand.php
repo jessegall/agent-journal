@@ -10,12 +10,11 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Projects\Commands\ProjectCommand;
 use Domain\Projects\Models\Project;
-use Domain\Projects\Resources\ProjectResource;
 
 /**
  * Gives the project to the chat for the user who acts.
  *
- * @extends ProjectCommand<ProjectResource>
+ * @extends ProjectCommand<null>
  */
 #[InternalCommand]
 final readonly class GiveProjectToChatCommand extends ProjectCommand implements AuthenticatedCommand

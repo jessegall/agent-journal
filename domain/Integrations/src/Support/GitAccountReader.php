@@ -14,6 +14,8 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\GitAccountChoice;
+use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -42,17 +44,36 @@ final readonly class GitAccountReader
     public function accountsFor(ContainerCaller $caller, string $repository): GitAccountChoice
     {
         $agent = $this->actors->actorOf($caller->actorId);
+        $chats = $this->turns->chatsOfCaller($caller);
+
+        foreach (RepositoryAddress::on(IntegrationManifestData::GIT_HOST, $repository) as $address) {
+            return $this->choiceFor($agent, $chats, $caller, $address);
+        }
+
+        return new GitAccountChoice([]);
+    }
+
+    /**
+     * The accounts for the repository at the address, for an agent whose turn counts for the chats.
+     */
+    private function choiceFor(
+        Actor $agent,
+        TurnChats $chats,
+        ContainerCaller $caller,
+        RepositoryAddress $address,
+    ): GitAccountChoice {
+        $repository = $address->fullName();
 
         foreach ($this->services->find(IntegrationManifestData::GITHUB) as $service) {
-            $chosen = $this->chatAccounts->chosenOf($caller)->orElse($this->accountOfProject($agent, $repository));
-
-            foreach ($chosen as $account) {
-                $approved = $this->allowedOf(self::approvedOnly($account, $service), $caller);
-
-                return new GitAccountChoice($approved, new Some($account));
+            foreach ($this->chatAccounts->chosenOf($caller) as $account) {
+                return $this->choiceAmong(self::approvedOnly($account, $service), $chats, $address, new Some($account));
             }
 
-            return $this->choiceAmong($this->accountsNear($agent, $repository, $service), $caller);
+            foreach ($this->accountOfProject($agent, $repository) as $account) {
+                return $this->choiceOfProject($account, $service, $chats, $address);
+            }
+
+            return $this->choiceAmong($this->accountsNear($agent, $repository, $service), $chats, $address);
         }
 
         return new GitAccountChoice([]);
@@ -77,43 +98,55 @@ final readonly class GitAccountReader
     }
 
     /**
-     * Those of the accounts nobody chose that may be used without a choice: the turn works in a chat, and every chat it
-     * counts for has nobody but the owner of the account and their own agents, or has the account as its choice.
+     * Those of the accounts that every chat of the turn opens the repository to, and why none may when there is one.
      *
      * @param  list<IntegrationAccount>  $accounts
-     * @param  ContainerCaller  $caller
+     * @param  TurnChats  $chats
+     * @param  RepositoryAddress  $address
+     * @param  Option<IntegrationAccount>  $chosen  the account a user chose in the chat
      * @return GitAccountChoice
      */
-    private function choiceAmong(array $accounts, ContainerCaller $caller): GitAccountChoice
-    {
-        $chats = $this->turns->chatsOfCaller($caller);
-
+    private function choiceAmong(
+        array $accounts,
+        TurnChats $chats,
+        RepositoryAddress $address,
+        Option $chosen = new None(),
+    ): GitAccountChoice {
         if ($accounts === [] || $chats->offeringIds === []) {
-            return new GitAccountChoice([]);
+            return new GitAccountChoice([], $chosen);
         }
 
-        $inOffering = array_values(array_filter($accounts, $this->onInChats->isOnIn($chats->offeringIds, ?)));
-        $allowed = array_values(array_filter($inOffering, $this->onInChats->isOnIn($chats->limitingIds, ?)));
+        $on = array_values(array_filter($accounts, $this->onInChats->isOnIn($chats->offeringIds, ?)));
+        $open = array_values(array_filter($on, $this->onInChats->opensIn($chats->offeringIds, ?, $address)));
+        $allowed = array_values(array_filter($open, $this->onInChats->opensIn($chats->limitingIds, ?, $address)));
 
         return match (true) {
-            $allowed !== [] => new GitAccountChoice($allowed),
-            $inOffering !== [] => new GitAccountChoice([], refusal: new Some(IntegrationAccountRefused::heldBack())),
-            default => new GitAccountChoice([], refusal: new Some(IntegrationAccountRefused::notChosen())),
+            $allowed !== [] => new GitAccountChoice($allowed, $chosen),
+            $open !== [] => GitAccountChoice::refused(IntegrationAccountRefused::heldBack()),
+            $on !== [] => GitAccountChoice::refused(IntegrationAccountRefused::notListed($address->fullName())),
+            default => GitAccountChoice::refused(IntegrationAccountRefused::notChosen()),
         };
     }
 
     /**
-     * Those of the accounts that every other chat which reached the turn allows.
-     *
-     * @param  list<IntegrationAccount>  $accounts
-     * @param  ContainerCaller  $caller
-     * @return list<IntegrationAccount>
+     * The account the project was given, unless a chat of the turn closes the repository to it: by what a user set there,
+     * or as a chat that reached the turn later.
      */
-    private function allowedOf(array $accounts, ContainerCaller $caller): array
-    {
-        $limitingIds = $this->turns->chatsOfCaller($caller)->limitingIds;
+    private function choiceOfProject(
+        IntegrationAccount $account,
+        IntegrationManifestData $service,
+        TurnChats $chats,
+        RepositoryAddress $address,
+    ): GitAccountChoice {
+        if ($this->onInChats->isClosedByChoice($chats->offeringIds, $account, $address)) {
+            return GitAccountChoice::refused(IntegrationAccountRefused::notListed($address->fullName()));
+        }
 
-        return array_values(array_filter($accounts, $this->onInChats->isOnIn($limitingIds, ?)));
+        if (! $this->onInChats->opensIn($chats->limitingIds, $account, $address)) {
+            return GitAccountChoice::refused(IntegrationAccountRefused::heldBack());
+        }
+
+        return new GitAccountChoice(self::approvedOnly($account, $service), new Some($account));
     }
 
     /**
@@ -140,10 +173,10 @@ final readonly class GitAccountReader
     private function accountsNear(Actor $agent, string $repository, IntegrationManifestData $service): array
     {
         $accounts = IntegrationAccount::query()->approvedFor($service)->newestNumberFirst()->get();
-        $userIds = $accounts->pluck('actor_id')->unique()->filter($this->sharesChat($agent, ?))->all();
+        $userIds = $accounts->pluck('owner_actor_id')->unique()->filter($this->sharesChat($agent, ?))->all();
         $chosen = ProjectGithubAccount::query()->forRepository($repository)->get();
 
-        return $accounts->whereIn('actor_id', $userIds)
+        return $accounts->whereIn('owner_actor_id', $userIds)
             ->sortByDesc($chosen->contains->isOf(?))
             ->values()
             ->all();

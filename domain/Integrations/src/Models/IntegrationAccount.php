@@ -522,9 +522,9 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Has the agents ask first again in each chat where they did everything at once.
+     * Has each request wait for the owner again in every chat where agents did everything at once.
      */
-    public function askAgainEverywhere(): void
+    public function endOutrightUse(): void
     {
         ChatAccount::query()->forAccount($this->id)->setTo(ChatAccountAccess::AtOnce)->update([
             'access' => ChatAccountAccess::AsksFirst,

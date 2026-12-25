@@ -13,7 +13,7 @@ use App\Engine\Options\Some;
 use Override;
 
 /**
- * Where a repository stands: the server, its owner there and its name, in small letters, as GitHub tells no difference.
+ * Where a repository stands: the server, its owner there and its name, in small letters, as capitals make no difference at GitHub.
  */
 final class RepositoryAddress extends JournalDto implements InstanceComparator
 {

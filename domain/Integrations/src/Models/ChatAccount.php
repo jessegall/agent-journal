@@ -35,7 +35,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forChats(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofProvider(string $provider)
+ * @method static \App\Engine\Domains\ModelQuery<static> forProvider(string $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> setTo(\Domain\Integrations\Enums\ChatAccountAccess $access)
  * @method static \App\Engine\Domains\ModelQuery<static> turnedOn()
@@ -82,7 +82,7 @@ final class ChatAccount extends RootModel
      */
     public static function chooseGithub(IntegrationAccount $account, string $inboxId): self
     {
-        self::query()->forChat($inboxId)->ofProvider($account->provider)->delete();
+        self::query()->forChat($inboxId)->forProvider($account->provider)->delete();
 
         return self::create($account, $inboxId, ChatAccountAccess::All);
     }
@@ -200,7 +200,7 @@ final class ChatAccount extends RootModel
      * @param  string  $provider
      */
     #[Scope]
-    protected function ofProvider(Builder $query, string $provider): void
+    protected function forProvider(Builder $query, string $provider): void
     {
         $query->whereHas('account', static fn (Builder $accounts) => $accounts->forProvider($provider));
     }

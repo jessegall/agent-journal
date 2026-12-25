@@ -46,8 +46,8 @@ final readonly class AddAgentProjectController
             fn (): ProjectCheckoutResource => $this->commands->dispatch($command),
         );
 
-        $shared = InboxFilters::writableBy($this->current->actor())->alsoWith($this->actors->actorOf($agent->actor_id));
-        $chats = $this->inboxes->findMany($shared->limit(2));
+        $filters = InboxFilters::writableBy($this->current->actor())->alsoWith($this->actors->actorOf($agent->actor_id));
+        $chats = $this->inboxes->findMany($filters->limit(2));
 
         if (count($chats) === 1) {
             $this->commands->dispatch(new GiveProjectToChatCommand($request->projectId(), $chats->firstOrFail()->id));

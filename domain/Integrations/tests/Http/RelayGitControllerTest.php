@@ -16,7 +16,9 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Http\Controllers\RelayGitController;
+use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
@@ -32,6 +34,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -368,6 +371,28 @@ final class RelayGitControllerTest extends EngineTestCase
         $this->gitRequest($agent, 'POST', 'git-receive-pack', 'the-commits', 'private.git')->assertOk();
 
         $this->assertSame([self::EXPIRED_TOKEN, self::FAKE_TOKEN, self::FAKE_TOKEN], $this->tokensGithubGot());
+    }
+
+    #[TestWith(['git-upload-pack'])]
+    #[TestWith(['git-receive-pack'])]
+    public function test_a_repository_that_is_not_on_the_list_of_the_chat_never_gets_the_key(string $service): void
+    {
+        $this->withExceptionHandling();
+
+        $agent = $this->agentOfConnectedOwner();
+        $chat = $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($agent))->sole();
+        $account = IntegrationAccount::query()->findOrFail($this->accountId);
+
+        $this->seedAsCommand(static fn () => ChatAccount::create($account, $chat->id, ChatAccountAccess::Chosen));
+
+        $discovery = self::DISCOVERY."?service={$service}";
+        $refusal = $this->gitRequest($agent, 'GET', $discovery, repository: 'private.git')->assertNotFound();
+
+        $reason = __('integrations.account_refused.not_listed', ['repository' => 'octo-test/private']);
+
+        $this->assertSame("{$reason}\n", $refusal->getContent());
+        $this->gitRequest($agent, 'GET', $discovery)->assertOk();
+        $this->assertSame(['', ''], $this->tokensGithubGot());
     }
 
     public function test_in_a_chat_with_somebody_else_git_says_that_its_owner_chooses_an_account(): void

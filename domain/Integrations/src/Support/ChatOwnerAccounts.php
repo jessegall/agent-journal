@@ -10,6 +10,7 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Dto\TurnChats;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -64,7 +65,7 @@ final readonly class ChatOwnerAccounts
     {
         $own = IntegrationAccount::query()->forOwners([$actor->actorId()])->withDescribedService()->get();
         $chats = $this->turns->chatsOf($actor->actorId());
-        $shared = $this->accountsIn($chats)->withDescribedService()->get()->filter($this->isOnIn($chats, ?));
+        $shared = $this->accountsIn($chats)->withDescribedService()->get()->filter($this->isWholeIn($chats, ?));
 
         return $own->concat($shared)->unique('id')->sortByDesc('number')->values()->toBase();
     }
@@ -119,6 +120,17 @@ final readonly class ChatOwnerAccounts
             ->all();
 
         return IntegrationAccount::query()->forOwners($ownerIds);
+    }
+
+    /**
+     * Whether the account is on in every chat of the turn, and in none for the repositories of a list alone, as what a
+     * service lists goes over all of them.
+     */
+    private function isWholeIn(TurnChats $chats, IntegrationAccount $account): bool
+    {
+        $least = $this->chatAccounts->leastIn([...$chats->offeringIds, ...$chats->limitingIds], $account);
+
+        return $least->isNotOneOf(ChatAccountAccess::Off, ChatAccountAccess::Chosen);
     }
 
     /**

@@ -156,7 +156,7 @@ final class DescribedService extends RootModel implements ConnectedService
         $this->definition = $sealed->service->definition->replacing($this->definition, $this->version);
 
         if ($this->definition->changesWritesIn($this->version)) {
-            $this->account->askAgainEverywhere();
+            $this->account->endOutrightUse();
         }
 
         $this->save();

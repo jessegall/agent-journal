@@ -135,11 +135,21 @@ final class IntegrationAccountRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a repository the chat does not open, whether it exists or not.
+     */
+    public static function notListed(string $repository): self
+    {
+        return new self('integration.not_listed', __('integrations.account_refused.not_listed', [
+            'repository' => $repository,
+        ]));
+    }
+
+    /**
      * Refuses Git an account that another chat whose message reached the turn does not allow.
      */
     public static function heldBack(): self
     {
-        return new self('integration.held_back', __('integrations.prompts.github_api.held_back'));
+        return new self('integration.held_back', __('integrations.account_refused.held_back'));
     }
 
     /**

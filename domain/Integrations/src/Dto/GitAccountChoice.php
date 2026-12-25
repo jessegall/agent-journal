@@ -7,6 +7,7 @@ namespace Domain\Integrations\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 
@@ -25,6 +26,14 @@ final class GitAccountChoice extends JournalDto
         public readonly Option $ofProject = new None(),
         public readonly Option $refusal = new None(),
     ) {}
+
+    /**
+     * No account, and why.
+     */
+    public static function refused(IntegrationAccountRefused $refusal): self
+    {
+        return new self([], refusal: new Some($refusal));
+    }
 
     /**
      * The account with the id, while it still is one of them.

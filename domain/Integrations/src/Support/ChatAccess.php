@@ -7,8 +7,11 @@ namespace Domain\Integrations\Support;
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Actions\OfferedActionReader;
+use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Data\PreparedRequestData;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\KeyPermit;
+use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
@@ -25,6 +28,8 @@ final readonly class ChatAccess
         private ChatGithubAccountReader $chatAccounts,
         private ChatOwnerAccounts $ownerAccounts,
         private OfferedActionReader $offers,
+        private ChatAccountReader $onInChats,
+        private TurnChatReader $turns,
     ) {}
 
     /**
@@ -88,7 +93,19 @@ final readonly class ChatAccess
      */
     public function permitToSend(IntegrationChange $change): KeyPermit
     {
-        return self::permitOf($this->offers->getForChange($change));
+        $offer = $this->offers->getForChange($change);
+
+        try {
+            $chats = $change->inbox_id
+                ->map($this->turns->chatsIn(...))
+                ->getOrCall(fn (): TurnChats => $this->turns->chatsOf($change->actor_id));
+
+            $this->assertReachesIn($chats, $offer, $change->request);
+        } catch (IntegrationAccountRefused) {
+            throw ActionRefused::unavailable();
+        }
+
+        return self::permitOf($offer);
     }
 
     /**
@@ -108,6 +125,71 @@ final readonly class ChatAccess
         }
 
         return KeyPermit::of($account);
+    }
+
+    /**
+     * The permit to clone the repository for work of the agent that counts for the chats.
+     *
+     * @param  Actor  $agent
+     * @param  TurnChats  $chats
+     * @param  IntegrationAccount  $account
+     * @param  string  $repository  written owner/name
+     * @return KeyPermit
+     *
+     * @throws IntegrationAccountRefused when one of the chats does not open the repository to the account
+     */
+    public function permitToClone(
+        Actor $agent,
+        TurnChats $chats,
+        IntegrationAccount $account,
+        string $repository,
+    ): KeyPermit {
+        $this->assertOpen($chats, $account, $repository);
+
+        return $this->permitForWork($agent, $chats, $account);
+    }
+
+    /**
+     * Refuses a request to GitHub for a repository that a chat of the agent's turn does not open; one to another service
+     * names no repository.
+     *
+     * @param  string  $actorId
+     * @param  OfferedAction  $offer
+     * @param  PreparedRequestData  $request
+     *
+     * @throws IntegrationAccountRefused
+     */
+    public function assertReaches(string $actorId, OfferedAction $offer, PreparedRequestData $request): void
+    {
+        $this->assertReachesIn($this->turns->chatsOf($actorId), $offer, $request);
+    }
+
+    /**
+     * Refuses a request to GitHub for a repository that one of the chats does not open.
+     */
+    private function assertReachesIn(TurnChats $chats, OfferedAction $offer, PreparedRequestData $request): void
+    {
+        $account = IntegrationAccount::findById($offer->accountId)->getOrThrow(ActionRefused::unavailable());
+
+        if ($account->provider !== IntegrationManifestData::GITHUB) {
+            return;
+        }
+
+        $repository = implode('/', array_slice(explode('/', $request->target), 2, 2));
+
+        $this->assertOpen($chats, $account, $repository);
+    }
+
+    /**
+     * Refuses a repository of GitHub that one of the chats does not open to the account.
+     */
+    private function assertOpen(TurnChats $chats, IntegrationAccount $account, string $repository): void
+    {
+        $isOpen = RepositoryAddress::on(IntegrationManifestData::GIT_HOST, $repository)
+            ->filter($this->onInChats->opensIn([...$chats->offeringIds, ...$chats->limitingIds], $account, ?))
+            ->isDefined();
+
+        throw_unless($isOpen, IntegrationAccountRefused::notListed($repository));
     }
 
     /**

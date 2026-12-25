@@ -6,11 +6,14 @@ namespace Domain\Integrations\Models;
 
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Some;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Resources\ChatProjectResource;
+use Domain\Projects\Models\Project;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -66,6 +69,28 @@ final class ChatProject extends RootModel
         foreach (RepositoryAddress::read($address) as $repository) {
             ChatRepository::create($this->inbox_id, $this->actor_id, $repository, new Some($this->project_id));
         }
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The inbox of the chat.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
+    }
+
+    /**
+     * The project that was given.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     // ----------[ Getters ]----------

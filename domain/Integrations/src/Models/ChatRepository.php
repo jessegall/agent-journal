@@ -8,11 +8,14 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Resources\ChatRepositoryResource;
+use Domain\Projects\Models\Project;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -34,7 +37,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> named(\Domain\Integrations\Dto\RepositoryAddress $address)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofWholeOwner(string $host, string $owner)
+ * @method static \App\Engine\Domains\ModelQuery<static> forWholeOwner(string $host, string $owner)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -92,13 +95,35 @@ final class ChatRepository extends RootModel
     {
         $repository = self::lineFor($inboxId, $actorId, mb_strtolower($host), mb_strtolower($owner));
 
-        $listed = self::query()->forChat($inboxId)->ofWholeOwner($repository->host, $repository->owner)->option();
+        $listed = self::query()->forChat($inboxId)->forWholeOwner($repository->host, $repository->owner)->option();
 
         return $listed->getOrCall(static function () use ($repository): self {
             $repository->save();
 
             return $repository;
         });
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The inbox of the chat.
+     *
+     * @return BelongsTo<Inbox, $this>
+     */
+    public function inbox(): BelongsTo
+    {
+        return $this->belongsTo(Inbox::class);
+    }
+
+    /**
+     * The project the repository is on the list for.
+     *
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
+    {
+        return $this->belongsTo(Project::class);
     }
 
     // ----------[ Getters ]----------
@@ -163,7 +188,7 @@ final class ChatRepository extends RootModel
      * @param  string  $owner
      */
     #[Scope]
-    protected function ofWholeOwner(Builder $query, string $host, string $owner): void
+    protected function forWholeOwner(Builder $query, string $host, string $owner): void
     {
         $query->where('host', $host)->where('owner', $owner)->whereNull('name');
     }
