@@ -11,6 +11,7 @@ use App\Engine\Shell\Parsing\Dto\CommandSegment;
 use App\Engine\Shell\Parsing\Dto\Redirect;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
 use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
+use Illuminate\Support\Str;
 
 /**
  * Fills in the variables of a shell line that the line itself gives a value, such as `D=/srv/app; ls $D`. A variable whose
@@ -118,7 +119,7 @@ final class LineVariableResolver
             return [$resolved];
         }
 
-        $words = preg_split('/\s+/', $resolved->literal()->get(), flags: PREG_SPLIT_NO_EMPTY);
+        $words = explode(' ', Str::squish($resolved->literal()->get()));
 
         return array_map(Argument::plain(...), $words);
     }
