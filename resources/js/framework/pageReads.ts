@@ -1,4 +1,5 @@
 import type { ActiveVisit, CancelToken, VisitOptions } from "@inertiajs/core";
+import { router } from "@inertiajs/vue3";
 import { isAutomaticVisit, isBackgroundReload, reloadAutomatically } from "@shared/automaticRequests";
 import { opensPage } from "@shared/childPage";
 import { readsTab } from "@shared/tabProps";
@@ -34,7 +35,8 @@ interface WaitingRead {
  * takes the place of the one under way, and one the journal starts by itself waits for it. Only reads are cancelled; what
  * is being saved always goes on. The page the viewer is on the way to always comes: only another page they open takes its
  * place, never one the journal opens by itself, nor something saved meanwhile. A read that is not sent ends for whoever asked
- * for it, as a clock may wait for that end. What belongs to the browser tab is read on whichever page comes.
+ * for it, as a clock may wait for that end. What belongs to the browser tab is read on whichever page comes. A visit that
+ * is stopped before it leaves, as one that opens a card over the page is, opens no page and holds nothing back.
  */
 export class PageReadsMiddleware implements RouterMiddleware {
     private readonly reads = new Map<string, PageRead>();
@@ -81,10 +83,17 @@ export class PageReadsMiddleware implements RouterMiddleware {
         if (options.async) return next(call);
         if (addressOfCall(call) === shownAddress()) return this.refresh(call, next);
 
+        const earlier = this.opening;
         const opening = Symbol(addressOfCall(call));
+        let isStopped = false;
 
         this.opening = opening;
         this.cancelReads();
+
+        // It listens last, so it hears whether any other listener stopped the visit: Inertia never ends one that was.
+        const stopListening = router.on("before", (event) => {
+            isStopped = event.defaultPrevented;
+        });
 
         next({
             href,
@@ -102,6 +111,14 @@ export class PageReadsMiddleware implements RouterMiddleware {
                 },
             },
         });
+
+        stopListening();
+
+        if (!isStopped || this.opening !== opening) return;
+
+        this.opening = earlier;
+
+        if (earlier === undefined) this.stay();
     }
 
     /**
