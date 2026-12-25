@@ -56,6 +56,7 @@ function send(): void {
     if (form.processing) return;
 
     form.transform(() => ({ ...props.values, text: text.value })).post(props.href, {
+        async: true,
         preserveState: true,
         preserveScroll: true,
         onSuccess: () => {
