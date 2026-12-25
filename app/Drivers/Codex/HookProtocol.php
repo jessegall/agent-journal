@@ -6,8 +6,6 @@ namespace App\Drivers\Codex;
 
 use App\Drivers\HookPayload;
 use App\Drivers\JsonHookProtocol;
-use App\Engine\Drivers\Contracts\DriverEffort;
-use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -21,16 +19,6 @@ use Override;
  */
 final readonly class HookProtocol extends JsonHookProtocol
 {
-    /**
-     * The options that have Codex write a summary of its reasoning, which the chat shows as its thinking.
-     */
-    public const array REASONING_SUMMARY_ARGUMENTS = ['--config', 'model_reasoning_summary="auto"'];
-
-    /**
-     * The setting that switches off the search with which Codex opens web pages, for an agent that is kept from the web.
-     */
-    public const string WITHOUT_WEB = 'web_search="disabled"';
-
     /**
      * What Codex calls the id of the tool call in a request to a tool of the journal.
      */
@@ -89,20 +77,6 @@ final readonly class HookProtocol extends JsonHookProtocol
     }
 
     /**
-     * The options that set how hard Codex reasons; none when the start leaves it to the driver.
-     *
-     * @param  DriverStartOptions  $start
-     * @return list<string>
-     */
-    public static function effortArguments(DriverStartOptions $start): array
-    {
-        return $start->effort->map(static fn (DriverEffort $effort): array => [
-            '--config',
-            "model_reasoning_effort=\"{$effort->key()}\"",
-        ])->getOrElse([]);
-    }
-
-    /**
      * Gives the answer to a hook call. Codex passes over a stop before a tool, so it gets a refusal of that tool
      * there.
      */
@@ -114,65 +88,5 @@ final readonly class HookProtocol extends JsonHookProtocol
         }
 
         return parent::replyOf($call, $response);
-    }
-
-    /**
-     * The options that set after how many tokens Codex compacts its context; none when the start leaves it to the driver.
-     *
-     * @param  DriverStartOptions  $start
-     * @return list<string>
-     */
-    public static function compactionArguments(DriverStartOptions $start): array
-    {
-        if ($start->compactWindow === 0) {
-            return [];
-        }
-
-        return ['--config', 'model_auto_compact_token_limit='.$start->compactWindow];
-    }
-
-    /**
-     * The options that leave the project's own instruction files unread when the journal brings its instructions; none
-     * when it brings none.
-     *
-     * @param  DriverStartOptions  $start
-     * @return list<string>
-     */
-    public static function instructionArguments(DriverStartOptions $start): array
-    {
-        return $start->instructionsFolder->map(static fn (): array => [
-            '--config',
-            'project_doc_max_bytes=0',
-        ])->getOrElse([]);
-    }
-
-    /**
-     * The options that switch both shells off for an agent whose folder is on another machine; none for any other.
-     *
-     * @param  DriverStartOptions  $start
-     * @return list<string>
-     */
-    public static function toolArguments(DriverStartOptions $start): array
-    {
-        if ($start->hasDriverTools) {
-            return [];
-        }
-
-        return ['--config', 'features.shell_tool=false', '--config', 'features.unified_exec=false'];
-    }
-
-    /**
-     * The options that switch off the search with which Codex opens web pages; none for an agent that opens them.
-     *
-     * @param  DriverStartOptions  $start
-     * @return list<string>
-     */
-    public static function webArguments(DriverStartOptions $start): array
-    {
-        if ($start->hasWebTools) {
-            return [];
-        }
-
-        return ['--config', self::WITHOUT_WEB];
     }
 }

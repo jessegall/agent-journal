@@ -1,5 +1,7 @@
 #!/bin/sh
-# Marks a folder trusted in Codex's own settings, so Codex starts there without asking whether to trust it.
+# Marks a folder trusted in Codex's own settings, so Codex starts there without asking whether to trust it, and puts the
+# settings of the run, when it has some, where Codex reads its profile journal.
+#   journal-trust-folder <folder> [settings of the run]
 set -eu
 
 main() {
@@ -8,6 +10,7 @@ main() {
     local key
     key=$(quote_folder "$folder")
     is_trusted "$settings" "$key" || trust_folder "$settings" "$key"
+    [ ! -f "${2:-}" ] || cp "$2" "$HOME/.codex/journal.config.toml"
 }
 
 # The folder as a quoted key: a JSON string is a valid TOML basic string.

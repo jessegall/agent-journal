@@ -396,11 +396,13 @@ final readonly class CodexAccountProvider extends AccountProvider
 
     /**
      * {@inheritDoc}
+     *
+     * The terminal writes it in the settings of the chat; only the command of an older journal still hands it to Codex.
      */
     #[Override]
     public function withoutWebFlag(): string
     {
-        return '--config='.HookProtocol::WITHOUT_WEB;
+        return '--config=web_search="disabled"';
     }
 
     /**

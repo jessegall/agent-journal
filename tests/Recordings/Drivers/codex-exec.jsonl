@@ -1,11 +1,11 @@
-{"direction":"argv","generation":"first","line":"[\"exec\",\"--json\",\"--model\",\"gpt-6-luna\",\"--skip-git-repo-check\",\"--dangerously-bypass-approvals-and-sandbox\",\"-\"]"}
+{"direction": "argv", "generation": "first", "line": "[\"--profile\", \"journal\", \"exec\", \"--json\", \"--model\", \"gpt-6-luna\", \"--skip-git-repo-check\", \"--dangerously-bypass-approvals-and-sandbox\", \"-\"]"}
 {"direction":"in","generation":"first","line":"Reply with exactly the word: apple"}
 {"direction":"out","generation":"first","line":"{\"type\":\"thread.started\",\"thread_id\":\"00000000-0000-4000-8000-000000000001\"}"}
 {"direction":"out","generation":"first","line":"{\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"error\",\"message\":\"clamping SessionEnd hook timeout to 3s in /etc/codex/hooks.json\"}}"}
 {"direction":"out","generation":"first","line":"{\"type\":\"turn.started\"}"}
 {"direction":"out","generation":"first","line":"{\"type\":\"item.completed\",\"item\":{\"id\":\"item_1\",\"type\":\"agent_message\",\"text\":\"apple\"}}"}
 {"direction":"out","generation":"first","line":"{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":13619,\"cached_input_tokens\":11392,\"cache_write_input_tokens\":0,\"output_tokens\":5,\"reasoning_output_tokens\":0}}"}
-{"direction":"argv","generation":"second","line":"[\"exec\",\"resume\",\"--json\",\"--model\",\"gpt-6-luna\",\"--skip-git-repo-check\",\"--dangerously-bypass-approvals-and-sandbox\",\"00000000-0000-4000-8000-000000000001\",\"-\"]"}
+{"direction": "argv", "generation": "second", "line": "[\"--profile\", \"journal\", \"exec\", \"resume\", \"--json\", \"--model\", \"gpt-6-luna\", \"--skip-git-repo-check\", \"--dangerously-bypass-approvals-and-sandbox\", \"00000000-0000-4000-8000-000000000001\", \"-\"]"}
 {"direction":"in","generation":"second","line":"Now reply with exactly the word: banana"}
 {"direction":"out","generation":"second","line":"{\"type\":\"thread.started\",\"thread_id\":\"00000000-0000-4000-8000-000000000001\"}"}
 {"direction":"out","generation":"second","line":"{\"type\":\"item.completed\",\"item\":{\"id\":\"item_0\",\"type\":\"error\",\"message\":\"clamping SessionEnd hook timeout to 3s in /etc/codex/hooks.json\"}}"}

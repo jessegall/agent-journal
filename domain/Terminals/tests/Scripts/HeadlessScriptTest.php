@@ -26,7 +26,17 @@ final class HeadlessScriptTest extends EngineTestCase
     /**
      * What the mock driver is started with each time, after the session it goes on in.
      */
-    private const string FLAGS = '--json --skip-git-repo-check --dangerously-bypass-hook-trust --model gpt-6-luna --config model_reasoning_effort="low" --skip -';
+    private const string FLAGS = '--json --skip-git-repo-check --dangerously-bypass-hook-trust --model gpt-6-luna --skip -';
+
+    /**
+     * What stands above the tables in the settings of the chat, which the mock driver reads at each turn.
+     */
+    private const string SETTINGS = 'model_reasoning_effort = "low" sandbox_mode = "workspace-write"';
+
+    /**
+     * What stands there for every chat, below the settings of the run.
+     */
+    private const string LASTING = 'cli_auth_credentials_store = "file" project_doc_max_bytes = 131072';
 
     /**
      * A journal command that can start subagents: it writes what a subagent was given to the file RESULT names.
@@ -43,10 +53,12 @@ final class HeadlessScriptTest extends EngineTestCase
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_every_line_is_a_turn_on_one_session_and_a_stopped_turn_is_no_failure(): void
     {
+        $settings = self::SETTINGS.' '.self::LASTING;
+
         $this->assertSame([
-            'exec '.self::FLAGS.' < first line',
-            'exec resume thread-1 '.self::FLAGS.' < second line',
-            'exec resume thread-1 '.self::FLAGS.' < a long turn',
+            'exec '.self::FLAGS." [{$settings}] < first line",
+            'exec resume thread-1 '.self::FLAGS." [{$settings}] < second line",
+            'exec resume thread-1 '.self::FLAGS." [{$settings}] < a long turn",
             'waiter works in the project',
             'failure=',
         ], $this->turnsOfSubagent([]));
@@ -57,20 +69,29 @@ final class HeadlessScriptTest extends EngineTestCase
     {
         $webFlag = new CodexAccountProvider()->withoutWebFlag();
         $turns = $this->turnsOfSubagent(['JOURNAL_WEB_FLAG' => $webFlag]);
-        $flags = str_replace('--skip -', "{$webFlag} --skip -", self::FLAGS);
+        $settings = self::SETTINGS.' web_search = "disabled" '.self::LASTING;
 
-        $this->assertSame("exec {$flags} < first line", $turns[0]);
-        $this->assertSame("exec resume thread-1 {$flags} < second line", $turns[1]);
+        $this->assertSame('exec '.self::FLAGS." [{$settings}] < first line", $turns[0]);
+        $this->assertSame('exec resume thread-1 '.self::FLAGS." [{$settings}] < second line", $turns[1]);
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_each_turn_compacts_at_the_size_the_journal_gives(): void
     {
         $turns = $this->turnsOfSubagent(['CONTEXT_WINDOW' => '120000']);
-        $flags = str_replace('--skip -', '--config model_auto_compact_token_limit=120000 --skip -', self::FLAGS);
+        $settings = self::SETTINGS.' model_auto_compact_token_limit = 120000 '.self::LASTING;
 
-        $this->assertSame("exec {$flags} < first line", $turns[0]);
-        $this->assertSame("exec resume thread-1 {$flags} < second line", $turns[1]);
+        $this->assertSame('exec '.self::FLAGS." [{$settings}] < first line", $turns[0]);
+        $this->assertSame('exec resume thread-1 '.self::FLAGS." [{$settings}] < second line", $turns[1]);
+    }
+
+    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
+    public function test_a_subagent_that_may_not_skip_its_questions_only_reads(): void
+    {
+        $turns = $this->turnsOfSubagent(['SKIP_FLAG' => '']);
+
+        $this->assertStringContainsString('sandbox_mode = "read-only"', $turns[0]);
+        $this->assertStringNotContainsString('--skip ', $turns[0]);
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]

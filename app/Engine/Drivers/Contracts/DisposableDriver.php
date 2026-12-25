@@ -21,9 +21,18 @@ interface DisposableDriver
     public static function provider(): string;
 
     /**
-     * The folder in the container with the journal's own settings of the driver, which an empty one covers.
+     * The folder in the container with the journal's own settings of the driver, which one of the reply covers.
      */
     public function settingsFolder(): string;
+
+    /**
+     * The text of each settings file of the reply, by its name in that folder; none for a driver that takes them all in
+     * its command line.
+     *
+     * @param  DriverEffort  $effort
+     * @return array<string, string>
+     */
+    public function settingsFiles(DriverEffort $effort): array;
 
     /**
      * The command line that reads the prompt from its input and prints a reply in the schema.

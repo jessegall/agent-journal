@@ -1,5 +1,4 @@
 cli_auth_credentials_store = "file"
-sandbox_mode = "workspace-write"
 project_doc_max_bytes = 131072
 
 [features]

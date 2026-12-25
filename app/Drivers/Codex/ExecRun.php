@@ -9,6 +9,7 @@ use App\Engine\Drivers\Contracts\DriverConnection;
 use App\Engine\Drivers\Enums\DriverOutputType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Override;
 
 /**
@@ -51,18 +52,30 @@ final class ExecRun extends OneShotRun
             '--json',
             '--model',
             $this->start->model->key(),
-            ...HookProtocol::effortArguments($this->start),
-            ...HookProtocol::compactionArguments($this->start),
-            ...HookProtocol::instructionArguments($this->start),
-            ...HookProtocol::webArguments($this->start),
             ...self::OPTIONS,
         ];
 
         if ($this->sessionId->isEmpty()) {
-            return ['exec', ...$options, self::PROMPT_FROM_INPUT];
+            return [...RunSettings::PROFILE_ARGUMENTS, 'exec', ...$options, self::PROMPT_FROM_INPUT];
         }
 
-        return ['exec', 'resume', ...$options, $this->sessionId(), self::PROMPT_FROM_INPUT];
+        return [
+            ...RunSettings::PROFILE_ARGUMENTS,
+            'exec',
+            'resume',
+            ...$options,
+            $this->sessionId(),
+            self::PROMPT_FROM_INPUT,
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function settings(): Option
+    {
+        return new Some(RunSettings::ofStart($this->start)->toToml());
     }
 
     /**
