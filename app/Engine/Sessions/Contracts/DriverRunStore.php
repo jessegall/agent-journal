@@ -16,11 +16,13 @@ use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use Carbon\CarbonInterface;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The way into the driver runs from outside the engine: the runs that work for one subject, and the tool calls and
  * file changes they hold, the newest first.
  */
+#[Scoped]
 #[Bind(Sessions\DriverRunStore::class)]
 interface DriverRunStore
 {

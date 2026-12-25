@@ -7,7 +7,7 @@ return [
 
     'actions.delete_question' => 'Delete this memory?',
     'actions.deleted' => 'Memory deleted',
-    'actions.let_fade' => 'Let it fade again',
+    'actions.let_fade' => 'Make temporary',
     'actions.make_permanent' => 'Make permanent',
 
     // ----------[ Card ]----------
@@ -60,16 +60,16 @@ return [
     'mark.faded' => 'Memories faded',
     'mark.faded_and_removed_count' => '{1} 1 memory, :removed removed|[2,*] :lowered memories, :removed removed',
     'mark.faded_count' => '{1} 1 memory|[2,*] :lowered memories',
-    'mark.faded_from' => 'Weight :to, was :from',
+    'mark.faded_from' => 'Importance :from → :to',
     'mark.number' => 'Memory :number',
     'mark.permanent_number' => 'Memory :number · Permanent',
     'mark.removed_count' => ':removed removed',
-    'mark.removed_from' => 'Its weight was 0',
+    'mark.removed_from' => 'Forgotten · Importance was 0',
     'mark.saved' => 'Memory saved',
     'mark.saved_group' => ':count memories saved',
     'mark.text' => 'Memory',
-    'mark.weighed' => 'Memories weighed',
-    'mark.weighed_group' => 'Memories weighed :count times',
+    'mark.weighed' => 'Memories reviewed',
+    'mark.weighed_group' => 'Memories reviewed :count times',
 
     // ----------[ Mcp ]----------
 
@@ -120,8 +120,8 @@ return [
     'settings.description.memories_shown_to' => 'How many of its heaviest memories an agent reads in its overview.',
     'settings.description.tokens_between_marks' => 'In a small context two of these marks may lie closer together than this. Only the lower one then counts, so the agent has room left to write.',
     'settings.description.tool_uses_before' => 'An agent that worked this many steps without keeping anything is asked for a memory before it stops.',
-    'settings.label.context_percents_at' => 'Weigh memories at',
-    'settings.label.memories_shown_to' => 'Memories in the overview',
+    'settings.label.context_percents_at' => 'Review memories at',
+    'settings.label.memories_shown_to' => 'Memories shown at the start',
     'settings.label.tokens_between_marks' => 'Least distance between two marks',
     'settings.label.tool_uses_before' => 'Ask for a memory after',
     'settings.unit.memories' => 'memories',

@@ -53,7 +53,7 @@ final class SearchTool extends JournalTool
         $record = Option::fromValue($request->string('record')->toString())->map($records->referenceOf(...));
 
         try {
-            $hits = $this->search->find($this->queryOf($request, $record));
+            $hits = $this->search->findEverywhere($this->queryOf($request, $record));
         } catch (SearchRefused $refusal) {
             return Response::error($refusal->getMessage());
         }

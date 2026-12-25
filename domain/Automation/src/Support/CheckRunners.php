@@ -14,6 +14,7 @@ use App\Http\Data\CreationOptionData;
 use Domain\Automation\Contracts\CheckRunner;
 use Domain\Automation\Data\CheckResultData;
 use Domain\Automation\Data\CheckTriggerData;
+use Domain\Automation\Dto\BoundedCheck;
 use Domain\Automation\Enums\CheckStatus;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Cache\CacheManager;
@@ -82,7 +83,7 @@ final readonly class CheckRunners
         $runner = $this->for($target)->getOrThrow(new AuthorizationException());
         $key = 'automation-check:'.hash('sha256', $target->toText()."\0".$check->command);
         $work = static fn (): CheckResultData => $runner->run($actor, $target, $check->command);
-        $result = $this->cache->lock($key, 540)->get($work);
+        $result = $this->cache->lock($key, BoundedCheck::LOCK_SECONDS_LIMIT)->get($work);
 
         if ($result instanceof CheckResultData) {
             return $result;

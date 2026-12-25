@@ -35,7 +35,7 @@
                 },
                 {
                     "key": "without_journal",
-                    "label": "Go on without the journal",
+                    "label": "Continue without the journal",
                     "line": null,
                     "mark": null,
                     "detail": null,

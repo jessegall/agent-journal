@@ -23,11 +23,14 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Inboxes\Models\Inbox;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Checks the people and places involved in a definition before it can do any work.
+ * Checks the people and places involved in a definition before it can do any work. A request makes it once, as most of what
+ * reads automations needs it and its own services take long to make.
  */
+#[Scoped]
 final readonly class AutomationAccess
 {
     public function __construct(

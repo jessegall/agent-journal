@@ -69,9 +69,11 @@ release_held_screen() {
     rm -f -- "${TMPDIR:-/tmp}/journal-held.$$"
 }
 
-# Opens the journal in the folder at once, as the journal command would; a run without a terminal only links.
+# Opens the journal in the folder at once, as the journal command would; a run without a terminal only links. The
+# downloads go first, as the journal takes the place of this script, so its trap never runs.
 open_journal() {
     has_terminal || return 0
+    rm -rf -- "$private"
     export JOURNAL_PAGE_OPENS_CHAT=yes
     exec sh .journal/journal < /dev/tty
 }

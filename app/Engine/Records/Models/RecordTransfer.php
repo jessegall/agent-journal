@@ -7,6 +7,7 @@ namespace App\Engine\Records\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\Concerns\NamesRecords;
 use App\Engine\Records\Events\RecordTransferred;
 use App\Engine\Records\RecordReference;
 use App\Engine\Records\Resources\RecordTransferResource;
@@ -28,6 +29,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> namingGone(string $end, string $type, \App\Engine\Domains\RootModel $named)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -38,6 +40,7 @@ use Override;
 final class RecordTransfer extends RootModel
 {
     use BelongsToOneActor;
+    use NamesRecords;
 
     // ----------[ Constructors ]----------
 
@@ -63,6 +66,15 @@ final class RecordTransfer extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function recordEnds(): array
+    {
+        return ['record'];
+    }
 
     /**
      * {@inheritDoc}

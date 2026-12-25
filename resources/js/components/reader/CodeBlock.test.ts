@@ -85,7 +85,7 @@ describe("CodeBlock", () => {
         await vi.waitFor(() => expect(view.find("code .tok-keyword").exists()).toBe(true));
 
         expect(view.find("code").text()).toBe("SELECT 1");
-        expect(view.find('[aria-label="Code colours"]').exists()).toBe(true);
+        expect(view.find('[aria-label="Code colors"]').exists()).toBe(true);
         view.unmount();
     });
 });

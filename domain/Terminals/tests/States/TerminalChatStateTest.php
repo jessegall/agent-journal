@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\States;
 
+use App\Drivers\Claude;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -19,10 +20,17 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
+use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
+use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
+use Domain\Terminals\Data\ContinuationProofData;
+use Domain\Terminals\Data\RequestTerminalChatContinuationData;
+use Domain\Terminals\Jobs\NameLostSchedules;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\States\TerminalChatState;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
@@ -117,6 +125,26 @@ final class TerminalChatStateTest extends EngineTestCase
         $this->assertSame([self::SAMPLE_TYPED], array_column($this->messagesOf($chat), 'body'));
     }
 
+    public function test_a_terminal_that_started_again_has_the_agent_told_once_what_it_scheduled(): void
+    {
+        $run = $this->startedClaudeChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $made = ['cron' => '7 * * * *', 'prompt' => 'Wake up and go on.'];
+
+        $this->usedTool($chat, 'CronCreate', ['tool_input' => $made]);
+
+        Queue::fake([NameLostSchedules::class]);
+
+        $this->startAgain($chat, 'a-second-token');
+        $this->startAgain($chat, 'a-third-token');
+
+        Queue::assertPushed(NameLostSchedules::class, 1);
+        Queue::assertPushed(
+            NameLostSchedules::class,
+            static fn (NameLostSchedules $job): bool => $job->prompts === ['Wake up and go on.'],
+        );
+    }
+
     public function test_a_typed_prompt_that_quotes_the_journals_line_is_written_as_typed(): void
     {
         $chat = $this->chat();
@@ -173,6 +201,26 @@ final class TerminalChatStateTest extends EngineTestCase
         $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => self::SAMPLE_TYPED]);
 
         Event::assertNotDispatched(TurnReplyWritten::class);
+    }
+
+    /**
+     * Closes the terminal of the chat and opens it again, its driver calling with the token.
+     */
+    private function startAgain(TerminalChat $chat, string $token): void
+    {
+        $secret = hash('sha256', 'the-secret-of-the-terminal');
+        $request = RequestTerminalChatContinuationData::new('ABC123', $secret, 'laptop', isContinueAllowed: true);
+
+        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+        $this->dispatch(new RequestTerminalChatContinuationCommand($chat->id, $request));
+
+        $this->dispatch(new ReconnectTerminalChatCommand(
+            $chat->id,
+            $chat->project_id,
+            DriverRun::hashOf($token),
+            Claude\TerminalDriver::class,
+            ContinuationProofData::new($secret, $chat->fresh()->version),
+        ));
     }
 
     /**

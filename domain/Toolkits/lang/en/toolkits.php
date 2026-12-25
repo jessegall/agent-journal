@@ -8,8 +8,8 @@ return [
     'actions.archive' => 'New tool from an archive',
     'actions.create' => 'New toolkit',
     'actions.new_tool' => 'New tool',
-    'actions.remove_question' => 'Remove :name?',
-    'actions.removed' => 'Toolkit removed',
+    'actions.remove_question' => 'Delete :name?',
+    'actions.removed' => 'Toolkit deleted',
 
     // ----------[ And ]----------
 
@@ -100,7 +100,7 @@ return [
     'frontend.editor.none_to_add' => 'No toolkits to add',
     'frontend.editor.others' => 'Add a tool',
     'frontend.editor.search_tools' => 'Search tools',
-    'frontend.editor.take_out' => 'Take out :name',
+    'frontend.editor.take_out' => 'Remove :name',
     'frontend.image_editor.add' => 'Add',
     'frontend.image_editor.add_to' => 'Add to :name',
     'frontend.image_editor.add_toolkit' => 'Add toolkit',
@@ -113,12 +113,12 @@ return [
     'frontend.image_editor.custom' => 'Custom',
     'frontend.image_editor.dockerfile' => 'Dockerfile',
     'frontend.image_editor.drop' => 'Drop or pick a toolkit',
-    'frontend.image_editor.edit_tool' => 'Edit Dockerfile tool',
+    'frontend.image_editor.edit_tool' => 'Edit custom tool',
     'frontend.image_editor.failed' => 'Build failed',
-    'frontend.image_editor.keeps' => 'Last good build · Used at next container start',
+    'frontend.image_editor.keeps' => 'Last working version · Used at the next start',
     'frontend.image_editor.kind' => 'Image',
     'frontend.image_editor.name' => 'Image name',
-    'frontend.image_editor.new_tool' => 'New Dockerfile tool',
+    'frontend.image_editor.new_tool' => 'New custom tool',
     'frontend.image_editor.no_match' => 'No matches',
     'frontend.image_editor.no_profiles' => 'No profiles',
     'frontend.image_editor.rebuild' => 'Rebuild',
@@ -131,7 +131,7 @@ return [
     'frontend.tool.add' => 'Add to toolkit',
     'frontend.tool.add_command' => 'Add command',
     'frontend.tool.back_label' => 'Back to the toolkit',
-    'frontend.tool.choose_step' => 'Choose an install step',
+    'frontend.tool.choose_step' => 'Choose an installer',
     'frontend.tool.command' => 'Command',
     'frontend.tool.command_needed' => 'At least one command required',
     'frontend.tool.commands' => 'Commands',
@@ -148,11 +148,11 @@ return [
     'frontend.tool.name_taken' => ':name already exists · Choose another name',
     'frontend.tool.probe' => 'Check',
     'frontend.tool.probe_hint' => 'Run after installation to check each command',
-    'frontend.tool.remove_command' => 'Take out :name',
+    'frontend.tool.remove_command' => 'Remove :name',
     'frontend.tool.runs' => 'runs',
     'frontend.tool.step' => 'Installed by',
     'frontend.tool.step_hint' => 'Install programs from the journal or an imported archive',
-    'frontend.tool.step_placeholder' => 'Choose an install step',
+    'frontend.tool.step_placeholder' => 'Choose an installer',
     'frontend.tool.taken' => ':name belongs to another tool · Choose another command',
     'frontend.tool.title' => 'New tool',
     'frontend.tool.twice' => 'Duplicate command :name · Choose another command',
@@ -187,7 +187,7 @@ return [
     'images_page.empty_title' => 'No images yet',
     'images_page.from_archive' => 'From a release archive',
     'images_page.from_journal' => 'Shipped with the journal',
-    'images_page.in_base' => 'In the agent image',
+    'images_page.in_base' => 'On every image',
     'images_page.line' => '{0} :state · No toolkits|{1} :state · 1 toolkit|[2,*] :state · :count toolkits',
     'images_page.new' => 'New image',
     'images_page.new_name' => 'New image',
@@ -203,7 +203,7 @@ return [
 
     // ----------[ List ]----------
 
-    'list.base_line' => 'In the base image · :commands',
+    'list.base_line' => 'On every image · :commands',
     'list.custom_line' => 'Custom · :commands',
     'list.custom_summary' => '{0} Custom|{1} Custom · 1 command|[2,*] Custom · :count commands',
     'list.summary' => '{0} No commands|{1} 1 command|[2,*] :count commands',
@@ -252,7 +252,7 @@ return [
 
     // ----------[ Reader ]----------
 
-    'reader.about_base' => 'Already in the base image',
+    'reader.about_base' => 'On every image',
     'reader.about_local' => 'Custom',
     'reader.about_shipped' => 'Included and updated with the journal',
     'reader.base' => 'the base image',
@@ -273,22 +273,22 @@ return [
     'reader.needs' => 'Needs',
     'reader.needs_nothing' => 'Nothing',
     'reader.platforms' => 'Platforms',
-    'reader.step_tools' => 'Tools from this step',
+    'reader.step_tools' => 'Tools it installs',
     'reader.tools' => 'Tools',
     'reader.version' => 'version :number',
     'reader.versions' => 'Versions',
 
     // ----------[ Refused ]----------
 
-    'refused.archived' => 'This entry is archived. Copy it to make a new one.',
+    'refused.archived' => 'This toolkit is archived. Copy it to make a new one.',
     'refused.argument' => 'An argument of :pin is longer than 256 bytes or holds a control character.',
     'refused.build_failed' => 'The programs of :toolkits could not be installed. Build them again or turn off those toolkits.',
     'refused.build_pending' => 'The programs of this agent are being installed. The message is sent once they are ready.',
     'refused.build_ready' => 'This build passed every check. There is nothing to retry.',
     'refused.catalog_collision' => 'This release ships :key, which a local entry already uses. Copy that entry under another key and archive it.',
     'refused.catalog_damaged' => 'The catalogue this release ships is damaged at :key. Install the release again.',
-    'refused.cycle' => ':path names itself again. Take the last link out.',
-    'refused.definition_keys' => 'This definition holds keys its type does not have, or misses some.',
+    'refused.cycle' => ':path contains itself. Remove the last one.',
+    'refused.definition_keys' => 'This definition has unknown or missing fields.',
     'refused.empty_image' => 'Add a toolkit before you build this image.',
     'refused.exports' => 'Give every program of the tool a new name, and only those.',
     'refused.image_in_use' => '{1} The profile :names starts on this image. Pick another image there first.|[2,*] The profiles :names start on this image. Pick another image there first.',
@@ -299,7 +299,7 @@ return [
     'refused.mixed_versions' => ':key is chosen at versions :first and :second. Choose one version.',
     'refused.not_custom_tool' => 'Only a tool made here of Dockerfile lines can be edited here.',
     'refused.not_relocatable' => 'This install step ships with the journal and cannot be copied. Copy the tool that uses it instead.',
-    'refused.not_shipped' => 'Only the journal changes the entries it ships.',
+    'refused.not_shipped' => 'Built-in toolkits can\'t be changed.',
     'refused.not_toolkit' => 'Only a toolkit changes by what goes in it. Copy this entry to give its programs new names.',
     'refused.platforms' => 'The install steps of this choice share no platform.',
     'refused.preview_changed' => 'The catalogue changed since you reviewed this. Review it again, then save.',
@@ -308,10 +308,10 @@ return [
     'refused.program_taken' => ':owner already offers the program :name. Choose another name.',
     'refused.program_twice' => 'The program :name comes from both :first and :second. Remove one of them.',
     'refused.release_file_digest' => 'The release file :member does not match the one its install step was reviewed with. Install the release again.',
-    'refused.shipped' => 'This entry ships with the journal. Copy it to change it.',
+    'refused.shipped' => 'This one is built-in. Copy it to change it.',
     'refused.stale' => 'This entry changed since you opened it. Look again, then save.',
-    'refused.too_large' => ':path goes over the catalogue\'s limits of 32 levels, 1,000 entries or 4,000 links.',
-    'refused.wrong_type' => ':path is not the kind of entry its parent may name.',
+    'refused.too_large' => ':path is too large · 32 levels, 1,000 items or 4,000 connections at most',
+    'refused.wrong_type' => ':path can\'t be used in this place.',
 
     // ----------[ Resource ]----------
 
@@ -326,9 +326,9 @@ return [
 
     'states.building' => 'Building',
     'states.failed' => 'Failed',
-    'states.interrupted' => 'Stopped halfway',
+    'states.interrupted' => 'Interrupted',
     'states.partial' => 'Partly ready',
-    'states.queued' => 'Waiting to build',
+    'states.queued' => 'Queued',
     'states.ready' => 'Ready',
 
     // ----------[ Test States ]----------

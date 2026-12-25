@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Drivers\Contracts\TerminalDriver;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Core\Agents\Contracts\AgentContract;
 
 /**
@@ -26,7 +29,7 @@ final class AgentFacts
         return implode(self::SEPARATOR, [
             self::programOf($agent),
             self::placeOf($agent),
-            self::wayOf($agent),
+            ...self::wayOf($agent),
             $agent->model->label(),
             $agent->effort->label(),
         ]);
@@ -45,14 +48,18 @@ final class AgentFacts
     }
 
     /**
-     * How the agent runs: inside the program of its parent, in a terminal the user can type in, or without one.
+     * How the agent runs: inside the program of its main agent or in a terminal the user can type in; none for one that
+     * runs without either, as that says nothing to a user.
+     *
+     * @param  AgentContract  $agent
+     * @return Option<string>
      */
-    public static function wayOf(AgentContract $agent): string
+    public static function wayOf(AgentContract $agent): Option
     {
         return match (true) {
-            $agent->isNative => __('agents.facts.native'),
-            is_a($agent->driver, TerminalDriver::class, true) => __('agents.facts.terminal'),
-            default => __('agents.facts.headless'),
+            $agent->isNative => new Some(__('agents.facts.native')),
+            is_a($agent->driver, TerminalDriver::class, true) => new Some(__('agents.facts.terminal')),
+            default => new None(),
         };
     }
 

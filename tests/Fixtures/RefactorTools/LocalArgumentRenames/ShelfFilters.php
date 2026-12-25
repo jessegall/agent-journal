@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Tests\Fixtures\RefactorTools\LocalArgumentRenames;
 
 use App\Engine\Domains\ResourceFilters;
+use Override;
 
 final readonly class ShelfFilters extends ResourceFilters
 {
-    public static function all(): self
+    #[Override]
+    protected function inDefaultOrder(): static
     {
-        return new self();
+        return $this;
     }
 
     public function before(string $position): self

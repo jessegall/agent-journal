@@ -60,7 +60,7 @@ describe("ChangeReviewForm", () => {
         expect(shown.get("ins").text()).toBe("https://api.stock.example/v2");
         expect(shown.get('[data-changed-action="order"] .removed-words').text()).toContain("Text");
         expect(shown.get('[data-changed-action="order"] .added-words').text()).toContain("Whole number");
-        expect(shown.text()).toContain("Turns off Allow all");
+        expect(shown.text()).toContain('Turns off "Without asking"');
         expect(shown.find('[data-changed-action="stock"]').exists()).toBe(false);
 
         await shown.get("[data-unchanged-actions]").trigger("click");

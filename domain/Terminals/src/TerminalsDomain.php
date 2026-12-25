@@ -9,6 +9,8 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Settings\SettingDeclaration;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentUpdated;
@@ -17,12 +19,15 @@ use Domain\Plugins\PluginsDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
+use Domain\Terminals\Commands\AskAboutTerminalUpdates\AskAboutTerminalUpdatesCommand;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Commands\DeleteTerminalChat\DeleteTerminalChatCommand;
 use Domain\Terminals\Commands\DisconnectChatOfEndedRun\DisconnectChatOfEndedRunCommand;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\EndQuietTerminalRun\EndQuietTerminalRunCommand;
 use Domain\Terminals\Commands\ReconnectTerminalChat\ReconnectTerminalChatCommand;
+use Domain\Terminals\Commands\RecordFailedRestart\RecordFailedRestartCommand;
+use Domain\Terminals\Commands\RecordTerminalUpdate\RecordTerminalUpdateCommand;
 use Domain\Terminals\Commands\RecordTypedSettings\RecordTypedSettingsCommand;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
@@ -52,12 +57,15 @@ use Domain\Terminals\Menus\ProjectFilesMenu;
 use Domain\Terminals\Menus\RenewClientMenu;
 use Domain\Terminals\Menus\RunningConversationsMenu;
 use Domain\Terminals\Menus\SwitchKeyMenu;
+use Domain\Terminals\Menus\UpdatesMenu;
 use Domain\Terminals\Menus\WaitingForOwnerMenu;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\LocalSubagentRunner;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Domain\Terminals\States\ClosingWordsState;
 use Domain\Terminals\States\TerminalChatState;
+use Domain\Terminals\Support\MachineCopySource;
+use Domain\Terminals\Support\TerminalUpdateOffer;
 use Domain\Terminals\Support\UnsentTextWriter;
 use Override;
 
@@ -81,6 +89,9 @@ use Override;
         AllowTerminalChatContinuationCommand::class,
         ReconnectTerminalChatCommand::class,
         RecordTypedSettingsCommand::class,
+        RecordTerminalUpdateCommand::class,
+        RecordFailedRestartCommand::class,
+        AskAboutTerminalUpdatesCommand::class,
     ],
     states: [TerminalChatState::class, ClosingWordsState::class],
     pages: [ConnectionMenu::class, ProjectFilesMenu::class, ProfileMenu::class],
@@ -100,11 +111,13 @@ use Override;
         DriverSessionsMenu::class,
         RunningConversationsMenu::class,
         SwitchKeyMenu::class,
+        UpdatesMenu::class,
         WaitingForOwnerMenu::class,
         ClientFilesFile::class,
         LoginFilesFile::class,
         SkipFlagsFile::class,
         EndQuietTerminalRun::class,
+        MachineCopySource::class,
         UnsentTextWriter::class,
         TerminalChatCard::class,
     ],
@@ -162,7 +175,15 @@ final readonly class TerminalsDomain implements Domain
     #[Override]
     public function settings(): array
     {
-        return [];
+        return [
+            SettingDeclaration::switch(
+                TerminalUpdateOffer::SETTING,
+                __('terminals.settings.updates_by_themselves.label'),
+                __('terminals.settings.updates_by_themselves.description'),
+                SettingGroup::System,
+                isOnByDefault: true,
+            ),
+        ];
     }
 
     #[Override]

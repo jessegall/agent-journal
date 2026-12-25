@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Docker\Dto\VolumeInspection;
+use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Data\CreateStorageLockData;
@@ -55,6 +56,24 @@ final class DeleteProjectVolumeTest extends EngineTestCase
 
         $this->assertSame([$copy->location], $docker->removedVolumes);
         $this->assertFalse(Project::query()->findOrFail($project->id)->hasStorage($copy->id));
+    }
+
+    public function test_the_agent_of_a_deleted_worktree_no_longer_takes_its_room(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+        $docker = $this->agentsDocker();
+        $worktree = $this->readyCopy($project, $docker, FolderMode::Worktree);
+        $operation = $this->agreedDelete($project, $worktree, $docker);
+
+        $this->recordEvents();
+        $this->runJob($project, $operation);
+
+        $this->assertRaised(
+            AgentCopyMeasured::class,
+            static fn (AgentCopyMeasured $event): bool => $event->bytes->isEmpty(),
+        );
     }
 
     public function test_a_worktree_is_read_with_its_repository_and_taken_out_of_it_before_its_volume_goes(): void

@@ -410,6 +410,7 @@ readonly outputLabel: string,
 readonly noOutputText: string,
 readonly offlineNotice: string | null,
 readonly offlineCommand: string | null,
+readonly offlineAction: PageActionData | null,
 };
 export type ChatListItemData = {
 readonly count: number,
@@ -562,7 +563,8 @@ hasTopBar: boolean,
 };
 export type ChatNotice = {
 readonly text: string,
-readonly command: string,
+readonly command: string | null,
+readonly action: PageActionData | null,
 };
 export type ChatPageLayout = {
 wordsOffers: WordsOfferData[],

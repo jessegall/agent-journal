@@ -1,0 +1,20 @@
+import { inject, provide, type InjectionKey, type Ref } from "vue";
+
+/** What a component in the middle of a reading page can reach of the page around it. */
+export type ReadingPage = {
+    /** How many of what is searched for stand at each address of the contents; none while the contents show as they are. */
+    counts: Ref<Record<string, number> | null>;
+    searchAll: (words: string) => void;
+};
+
+const READING_PAGE: InjectionKey<ReadingPage> = Symbol("reading page");
+
+/** Gives the reading page to what it draws. */
+export function provideReadingPage(page: ReadingPage): void {
+    provide(READING_PAGE, page);
+}
+
+/** The reading page around the component; none for one that stands somewhere else. */
+export function useReadingPage(): ReadingPage | undefined {
+    return inject(READING_PAGE, undefined);
+}

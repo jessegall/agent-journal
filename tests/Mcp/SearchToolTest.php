@@ -148,7 +148,9 @@ final class SearchToolTest extends EngineTestCase
 
         foreach ($search->attributes() as $type => $attributes) {
             foreach ($attributes as $attribute) {
-                $this->assertSame([], $search->find(new SearchQuery('socket', 1, new Some($type), new Some($attribute))));
+                $query = new SearchQuery('no such words', 1, new Some($type), new Some($attribute));
+
+                $this->assertSame([], $search->findEverywhere($query));
             }
         }
     }

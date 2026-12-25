@@ -25,6 +25,7 @@ enum JournalCommandWorld: string
     case NewerClient = 'a journal that runs a newer journal command';
     case AllowAgents = 'journal agents allow';
     case SwitchKey = 'journal switch-key';
+    case Updates = 'journal updates';
     case ProjectFiles = 'journal tools';
     case UnsentFiles = 'journal tools with files the journal does not have';
     case RunningChat = 'journal settings beside a running chat';
@@ -42,6 +43,7 @@ enum JournalCommandWorld: string
         return match ($this) {
             self::AllowAgents => ['agents', 'allow', '--image', 'an-image'],
             self::SwitchKey => ['switch-key'],
+            self::Updates => ['updates'],
             self::ProjectFiles, self::UnsentFiles => ['tools'],
             self::RunningChat, self::RunningChats => ['settings'],
             default => [],
@@ -54,7 +56,13 @@ enum JournalCommandWorld: string
     public function passingMove(WalkedScreen $screen, int $visit): ScreenMove|null
     {
         $moves = match ($this) {
-            self::NotLinked, self::FirstChat, self::SwitchKey, self::ProjectFiles, self::RunningChat, self::AllowAgents => [],
+            self::NotLinked,
+            self::FirstChat,
+            self::SwitchKey,
+            self::Updates,
+            self::ProjectFiles,
+            self::RunningChat,
+            self::AllowAgents => [],
             self::AllowedChat => ['start' => 'item:chats'],
             self::UnknownFolder => ['start' => 'key:escape'],
             self::LeftoverLogins, self::EndedChat => ['start' => 'item:start'],
@@ -93,6 +101,7 @@ enum JournalCommandWorld: string
             self::NewerClient => ['renew-client'],
             self::AllowAgents => ['allow-agents'],
             self::SwitchKey => ['switch-key'],
+            self::Updates => ['updates'],
             self::ProjectFiles => ['project-files', 'open-page', 'comparing'],
             self::UnsentFiles => ['transfer', 'confirm-send', 'moving'],
             self::RunningChat => ['settings', 'start-choice model'],

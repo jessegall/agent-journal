@@ -8,10 +8,12 @@ use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Records\RecordReference;
 use Domain\Comments;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The comments as other domains use them.
  */
+#[Scoped]
 #[Bind(Comments\CommentsApi::class)]
 interface CommentsApi extends DomainApi
 {

@@ -72,7 +72,7 @@ it("shows a folded user comment on the right, opens it beside the chat, and fill
         await nextTick();
 
         expect(wrapper.get("[data-comment-bubble]").classes()).toContain("self-end");
-        expect(wrapper.get("[data-comment-no-answer]").text()).toBe("No answer yet");
+        expect(wrapper.get("[data-comment-no-answer]").text()).toBe("No reply yet");
         const words = wrapper.get("[data-comment-text]");
         expect(words.classes()).toContain("line-clamp-3");
         await wrapper.get("[data-comment-more]").trigger("click");

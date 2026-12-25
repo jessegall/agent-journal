@@ -8,14 +8,16 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Projects\Commands\DeleteProjectStorage\DeleteProjectStorageCommand;
 use Domain\Projects\Data\DeleteProjectStorageData;
+use Domain\Projects\Dto\WorktreeState;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Support\StorageContentsReader;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Deletes a worktree whose agent is gone, unless it holds files no commit has. Its commits stay on its branch in the
- * repository of the project, and files Git ignores go with it.
+ * Deletes a worktree nobody works in any more, unless it holds something new: a file no commit has or a commit that is
+ * merged nowhere. By force it goes with its files; its commits then stay on its branch in the repository of the project.
  */
 final class RemoveAbandonedWorktree implements BusMessage, ShouldBeUnique, ShouldQueue
 {
@@ -26,10 +28,38 @@ final class RemoveAbandonedWorktree implements BusMessage, ShouldBeUnique, Shoul
      */
     public int $uniqueFor = 900;
 
-    public function __construct(
+    /**
+     * @param  string  $projectId
+     * @param  string  $storageId
+     * @param  list<string>  $lostFiles  the loose files that may be lost
+     * @param  bool  $isForced
+     */
+    private function __construct(
         public readonly string $projectId,
         public readonly string $storageId,
+        public readonly array $lostFiles,
+        public readonly bool $isForced,
     ) {}
+
+    /**
+     * The removal of a worktree that holds nothing but these loose files.
+     *
+     * @param  ProjectCheckout  $checkout
+     * @param  list<string>  $lostFiles
+     * @return self
+     */
+    public static function of(ProjectCheckout $checkout, array $lostFiles = []): self
+    {
+        return new self($checkout->project_id, $checkout->storage_id, $lostFiles, isForced: false);
+    }
+
+    /**
+     * The removal of a worktree with all it holds.
+     */
+    public static function byForce(ProjectCheckout $checkout): self
+    {
+        return new self($checkout->project_id, $checkout->storage_id, lostFiles: [], isForced: true);
+    }
 
     /**
      * One run for the same worktree at a time.
@@ -53,12 +83,20 @@ final class RemoveAbandonedWorktree implements BusMessage, ShouldBeUnique, Shoul
 
         $contents = $reader->contentsOf($storage->asResource());
 
-        if ($contents->hasUncommittedFiles()) {
+        if (! $this->isForced && $this->holdsSomethingNew($reader->worktreeStateOf($storage->asResource()))) {
             return;
         }
 
         $data = DeleteProjectStorageData::new($contents->fingerprint);
 
         $commands->dispatch(new DeleteProjectStorageCommand($this->projectId, $this->storageId, $data));
+    }
+
+    /**
+     * Whether the worktree holds more than the files that may be lost.
+     */
+    private function holdsSomethingNew(WorktreeState $state): bool
+    {
+        return $state->commits !== [] || array_diff($state->files, $this->lostFiles) !== [];
     }
 }

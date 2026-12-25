@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
 import { h } from "vue";
 import type { ChatLayoutData } from "@generated/types/chat";
-import type { PagePanelData } from "@generated/types/core";
+import type { PageActionData, PagePanelData } from "@generated/types/core";
 
 const visit = vi.fn();
 type Answers = { onSuccess?: () => void; onHttpException?: () => void; onFinish?: () => void };
@@ -26,7 +26,7 @@ vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     }),
 }));
 
-const { menuHosted } = await import("@shared/testing/pageActionHost");
+const { hosted, menuHosted } = await import("@shared/testing/pageActionHost");
 const { MenuBinding } = await import("@shared/menuActions");
 const { default: chatMenuActions } = await import("../menuActions");
 
@@ -61,6 +61,7 @@ const layout: ChatLayoutData = {
     noOutputText: "No output yet.",
     offlineNotice: null,
     offlineCommand: null,
+    offlineAction: null,
 };
 
 const panel: PagePanelData = {
@@ -199,6 +200,26 @@ describe("ChatPageLayout", () => {
         expect(online.find("[data-notice-bar]").exists()).toBe(false);
     });
 
+    it("shows the button that solves the notice in the place of a command", () => {
+        const offlineAction = {
+            label: "Update by itself",
+            href: "/ask",
+            method: "post",
+            options: [],
+            only: [],
+        } as unknown;
+        const page = mount(hosted(ChatPageLayout), {
+            props: {
+                layout: { ...layout, offlineNotice: "Newer files", offlineAction: offlineAction as PageActionData },
+                panel,
+            },
+            slots,
+        });
+
+        expect(page.get("[data-notice-bar] button").text()).toBe("Update by itself");
+        expect(page.find("[data-notice-bar] [data-copyable-text]").exists()).toBe(false);
+    });
+
     it("gives a pinned tab no close button", () => {
         const pinned = {
             ...layout,
@@ -217,19 +238,19 @@ describe("ChatPageLayout", () => {
         await closeOpenTab(tabsOf(["a", "b", "c"], "b"), "b");
 
         expect(post).toHaveBeenCalledWith("/chats/b/close", {}, expect.anything());
-        expect(visit).toHaveBeenCalledWith("/chats/a");
+        expect(visit).toHaveBeenCalledWith("/chats/a", {});
     });
 
     it("opens the chat to the right when the first tab closes", async () => {
         await closeOpenTab(tabsOf(["a", "b"], "a"), "a");
 
-        expect(visit).toHaveBeenCalledWith("/chats/b");
+        expect(visit).toHaveBeenCalledWith("/chats/b", {});
     });
 
     it("opens the chats page when the last tab closes", async () => {
         await closeOpenTab(tabsOf(["a"], "a"), "a");
 
-        expect(visit).toHaveBeenCalledWith("/chats");
+        expect(visit).toHaveBeenCalledWith("/chats", {});
     });
 
     it("stays on the chat when another tab closes", async () => {

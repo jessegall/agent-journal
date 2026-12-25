@@ -706,6 +706,17 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * Whether something the run's driver started itself, such as a monitor, went on when its last turn stopped. What ends
+     * meanwhile starts a new turn, so this holds for as long as the agent rests.
+     */
+    public function hasTaskAtWork(): bool
+    {
+        return $this->hookCalls()->turnBounds()->newestFirst()->option()
+            ->filter(fn (DriverRunHookCall $call): bool => $this->hooks()->runsBesideTurn($call->payload))
+            ->isDefined();
+    }
+
+    /**
      * Whether the run is that of a subagent another run's driver started itself.
      */
     public function isObserved(): bool

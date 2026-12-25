@@ -37,6 +37,8 @@ use App\Http\Screens\ChildScreenRegistry;
 use App\Mcp\ToolIndex;
 use App\Models\User;
 use Closure;
+use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Foundation\Application;
@@ -54,6 +56,7 @@ use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\ReloadRequest;
 use Override;
+use ReflectionClass;
 use Tests\Support\TimeLimits\TestAlarm;
 use Throwable;
 
@@ -208,6 +211,29 @@ abstract class EngineTestCase extends TestCase
         $this->app->forgetInstance(StateTypeRegistry::class);
         $this->app->forgetInstance(ToolIndex::class);
         $this->app->forgetInstance(ChildScreenRegistry::class);
+
+        $this->forgetApis();
+    }
+
+    /**
+     * Forgets the Apis the request made, which hold the bus and the domains of that moment, so they are made anew. One a
+     * test put in their place itself stays.
+     */
+    protected function forgetApis(): void
+    {
+        foreach (get_declared_interfaces() as $api) {
+            $interface = new ReflectionClass($api);
+
+            if ($interface->getAttributes(Scoped::class) === [] || ! $this->app->resolved($api)) {
+                continue;
+            }
+
+            $bound = $interface->getAttributes(Bind::class)[0]->newInstance()->concrete;
+
+            if ($this->app->make($api)::class === $bound) {
+                $this->app->forgetInstance($api);
+            }
+        }
     }
 
     /**
@@ -417,6 +443,7 @@ abstract class EngineTestCase extends TestCase
         // The bus took the event dispatcher when it was made; the next command is sent by a bus that records.
         $this->app->forgetInstance(CommandBus::class);
         $this->app->forgetInstance(Bus\CommandBus::class);
+        $this->forgetApis();
     }
 
     /**

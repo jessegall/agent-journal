@@ -1,0 +1,91 @@
+#!/bin/sh
+# Fetches the client files of a journal as a terminal does, with a mock curl that notes its calls and gives the answer in
+# the home folder. STEP names what happens, ORIGIN the address, DIGEST the one the journal names.
+set -u
+
+JOURNAL_BUNDLE=$HOME/installed
+. "$RELEASE/domain/Terminals/resources/terminal/lib/digest.sh"
+. "$RELEASE/resources/terminal/lib/signed-request.sh"
+. "$RELEASE/domain/Terminals/resources/terminal/lib/journal-updates.sh"
+
+mock_curl() {
+    rm -f "$HOME/bin/curl"
+    cat > "$HOME/bin/curl" <<'CURL'
+#!/bin/sh
+cat > /dev/null
+printf '%s\n' "$*" >> "$HOME/curl-calls"
+[ -f "$HOME/answer.json" ] || exit 7
+while [ "$#" -gt 0 ]; do
+    [ "$1" != --output ] || cat "$HOME/answer.json" > "$2"
+    shift
+done
+sleep 0.2
+CURL
+    chmod +x "$HOME/bin/curl"
+}
+
+fetch() {
+    fetch_client "$ORIGIN" a-key "$ORIGIN/client-files" "$DIGEST" "$JOURNAL_BUNDLE"
+}
+
+chosen() {
+    keep_always "$ORIGIN"
+    fetch
+}
+
+# Ten terminals that see the newer files at the same moment.
+together() {
+    local count=0
+    keep_always "$ORIGIN"
+    while [ "$count" -lt 10 ]; do
+        fetch &
+        count=$((count + 1))
+    done
+    wait
+}
+
+not_chosen() {
+    ! fetch
+}
+
+# The yes was for the address before this one.
+other_address() {
+    keep_always https://elsewhere.example
+    ! fetch
+}
+
+taken_back() {
+    keep_always "$ORIGIN"
+    forget_always "$ORIGIN"
+    ! fetch
+}
+
+# The second try falls within the minutes after a failure.
+refused() {
+    keep_always "$ORIGIN"
+    ! fetch && ! fetch && print_update_failure "$ORIGIN" > "$HOME/failure"
+}
+
+# Three versions one after the other, of which a program still names the first.
+older_ones() {
+    local folder
+    keep_always "$ORIGIN"
+    folder=$(print_updates_folder "$ORIGIN")
+    for name in a b c; do
+        mkdir -p "$folder/$(name_of "$name")"
+        cp "$RELEASE/domain/Terminals/resources/terminal/run-newest.sh" "$folder/$(name_of "$name")/"
+        use_client "$folder" "$(name_of "$name")"
+    done
+    mkdir "$folder/$(name_of d)"
+    ps() { printf '%s\n' "sh $JOURNAL_BUNDLE/wait-for-work.sh" "sh $folder/$(name_of a)/wait-for-work.sh"; }
+    remove_old_clients "$folder"
+}
+
+name_of() {
+    printf "%064d" 0 | tr 0 "$1"
+}
+
+mkdir -p "$JOURNAL_BUNDLE"
+printf 'https://example.test/journal\n' > "$JOURNAL_BUNDLE/repository"
+mock_curl
+"$STEP"

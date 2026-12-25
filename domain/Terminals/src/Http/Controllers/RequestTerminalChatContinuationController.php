@@ -10,6 +10,7 @@ use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalCha
 use Domain\Terminals\Data\RequestTerminalChatContinuationData;
 use Domain\Terminals\Http\Requests\RequestTerminalChatContinuationRequest;
 use Domain\Terminals\Menus\ChatAgentReader;
+use Domain\Terminals\Support\RestartCodes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Str;
 
@@ -23,24 +24,36 @@ final readonly class RequestTerminalChatContinuationController
         private CurrentActor $current,
         private CommandBus $commands,
         private ChatAgentReader $chatAgents,
+        private RestartCodes $restartCodes,
     ) {}
 
     /**
-     * Lets the chat wait for its owner, and answers what the terminal needs to go on once allowed.
+     * Lets the chat wait for its owner, and answers what the terminal needs to go on once allowed. A terminal that starts
+     * again with its code is allowed at once.
      */
     public function __invoke(RequestTerminalChatContinuationRequest $request): JsonResponse
     {
         $chat = $request->chat();
+        $restartCode = $request->restartCode();
+
+        $restartCode->forAll(fn (string $given) => $this->restartCodes->assertGiven($chat->id, $given));
+
         $code = Str::upper(Str::random(6));
         $secret = bin2hex(random_bytes(32));
 
         $values = $this->chatAgents->valuesOf($chat->asResource());
 
-        $data = RequestTerminalChatContinuationData::new($code, hash('sha256', $secret), $request->machine());
+        $data = RequestTerminalChatContinuationData::new(
+            $code,
+            hash('sha256', $secret),
+            $request->machine(),
+            $restartCode->isDefined(),
+        );
 
         $command = new RequestTerminalChatContinuationCommand($chat->id, $data);
 
         $this->current->actingAs($request->ownerId(), fn (): mixed => $this->commands->dispatch($command));
+        $this->restartCodes->forget($chat->id);
 
         return new JsonResponse([
             'code' => $code,

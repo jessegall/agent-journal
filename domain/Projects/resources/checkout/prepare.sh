@@ -1,7 +1,7 @@
 #!/bin/sh
 # Works on the repository SOURCE as MODE says: read or newest (its commit and branch), forward (to its newest commit), copy
-# (to COPY), worktree, verify or unregister (the worktree SOURCE of COMMON on BRANCH), status (changed files) or contents
-# (what would be lost with it). Exits 3 no Git, 4 no commit, 5 refused worktree.
+# (to COPY), worktree, verify, unregister or unmerged (the worktree SOURCE of COMMON on BRANCH), status (changed files) or
+# contents (what would be lost with it) or size (the bytes it takes). Exits 3 no Git, 4 no commit, 5 refused worktree.
 set -eu
 
 # The ref that marks the commit a separate copy was made at.
@@ -12,6 +12,7 @@ COMMON=${COMMON:-/projects/common/.git}
 
 . "$(dirname "$0")/lib/agent-guides.sh"
 . "$(dirname "$0")/lib/contents.sh"
+. "$(dirname "$0")/lib/copy-state.sh"
 . "$(dirname "$0")/lib/newest.sh"
 . "$(dirname "$0")/lib/worktree.sh"
 
@@ -27,6 +28,10 @@ main() {
         contents)
             print_contents "$SOURCE"
             echo "fingerprint $(print_identity "$SOURCE" | sha256sum | cut -d ' ' -f 1)"
+            return 0
+            ;;
+        size)
+            echo "size $(print_copy_size "$SOURCE")"
             return 0
             ;;
         newest)
@@ -50,6 +55,11 @@ main() {
         verify)
             verify_worktree
             folder=$SOURCE
+            ;;
+        unmerged)
+            verify_worktree
+            print_worktree_state
+            return 0
             ;;
         unregister)
             unregister_worktree

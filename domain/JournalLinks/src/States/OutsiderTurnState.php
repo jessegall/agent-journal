@@ -74,7 +74,7 @@ final class OutsiderTurnState extends ActorState
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): array
     {
-        if ($this->onlyTalk->holdsIn($this->inboxId) && OnlyTalk::refuses($call, $this->inboxId)) {
+        if ($this->onlyTalk->holdsIn($this->inboxId) && $this->onlyTalk->refuses($call, $this->inboxId)) {
             return [StateResponse::deny(OnlyTalk::refusalIn($this->inboxId))];
         }
 

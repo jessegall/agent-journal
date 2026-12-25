@@ -38,6 +38,7 @@ lib/command-times.sh	resources/terminal/lib/command-times.sh
 lib/connection-check.sh	domain/Terminals/resources/terminal/lib/connection-check.sh
 lib/container-programs.sh	resources/terminal/lib/container-programs.sh
 lib/continue-chat.sh	domain/Terminals/resources/terminal/lib/continue-chat.sh
+lib/copy-state.sh	domain/Projects/resources/checkout/lib/copy-state.sh
 lib/digest.sh	domain/Terminals/resources/terminal/lib/digest.sh
 lib/drivers/claude.sh	resources/terminal-drivers/claude/lib/drivers/claude.sh
 lib/drivers/codex.sh	resources/terminal-drivers/codex/lib/drivers/codex.sh
@@ -45,6 +46,7 @@ lib/end-orphans.sh	resources/terminal/lib/end-orphans.sh
 lib/end-programs.sh	resources/terminal/lib/end-programs.sh
 lib/headless.sh	domain/Terminals/resources/terminal/lib/headless.sh
 lib/journal-programs.sh	resources/terminal/lib/journal-programs.sh
+lib/journal-updates.sh	domain/Terminals/resources/terminal/lib/journal-updates.sh
 lib/linked-folders.sh	domain/Projects/resources/terminal/lib/linked-folders.sh
 lib/live-screen.sh	domain/Terminals/resources/terminal/lib/live-screen.sh
 lib/machine-memory.sh	domain/Terminals/resources/terminal/lib/machine-memory.sh
@@ -65,10 +67,13 @@ lib/screen-requests.sh	domain/Terminals/resources/terminal/lib/screen-requests.s
 lib/sessions/claude.sh	resources/terminal-drivers/claude/lib/sessions/claude.sh
 lib/sessions/codex.sh	resources/terminal-drivers/codex/lib/sessions/codex.sh
 lib/signed-request.sh	resources/terminal/lib/signed-request.sh
+lib/start-again.sh	domain/Terminals/resources/terminal/lib/start-again.sh
 lib/start-screen.sh	domain/Terminals/resources/terminal/lib/start-screen.sh
 lib/staying/claude.txt	resources/terminal-drivers/claude/lib/staying/claude.txt
 lib/staying/codex.txt	resources/terminal-drivers/codex/lib/staying/codex.txt
+lib/sweep-chats.sh	resources/terminal/lib/sweep-chats.sh
 lib/sweep-containers.sh	resources/terminal/lib/sweep-containers.sh
+lib/sweep-copies.sh	resources/terminal/lib/sweep-copies.sh
 lib/switch-key.sh	domain/Terminals/resources/terminal/lib/switch-key.sh
 lib/terminal-display.sh	domain/Terminals/resources/terminal/lib/terminal-display.sh
 lib/texts.sh	resources/terminal/lib/texts.sh
@@ -91,6 +96,7 @@ offline/renew-client.json	domain/Terminals/resources/terminal/offline/renew-clie
 offline/running-conversations.json	domain/Terminals/resources/terminal/offline/running-conversations.json
 offline/switch-key.json	domain/Terminals/resources/terminal/offline/switch-key.json
 offline/unknown-folder.json	domain/Projects/resources/terminal/offline/unknown-folder.json
+offline/updates.json	domain/Terminals/resources/terminal/offline/updates.json
 private-files	domain/Projects/resources/terminal/private-files
 programs/docker	resources/terminal/programs/docker
 programs/killall	resources/terminal/programs/killall
@@ -119,4 +125,5 @@ transfer/comparing.json	domain/Projects/resources/terminal/transfer/comparing.js
 transfer/confirm-get.json	domain/Projects/resources/terminal/transfer/confirm-get.json
 transfer/confirm-send.json	domain/Projects/resources/terminal/transfer/confirm-send.json
 transfer/moving.json	domain/Projects/resources/terminal/transfer/moving.json
+updates-screen.sh	domain/Terminals/resources/terminal/updates-screen.sh
 wait-for-work.sh	domain/Terminals/resources/terminal/wait-for-work.sh

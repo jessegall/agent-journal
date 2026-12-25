@@ -7,6 +7,7 @@ namespace App\Engine\Records\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\Concerns\NamesRecords;
 use App\Engine\Records\Events\LinkCreated;
 use App\Engine\Records\Events\LinkDeleted;
 use App\Engine\Records\Exceptions\LinkRefused;
@@ -38,6 +39,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> joiningAny(string $type, list<string> $ids, string $linkedType)
  * @method static \App\Engine\Domains\ModelQuery<static> joiningType(\App\Engine\Records\RecordReference $record, string $type)
+ * @method static \App\Engine\Domains\ModelQuery<static> namingGone(string $end, string $type, \App\Engine\Domains\RootModel $named)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -50,6 +52,7 @@ use Override;
 final class Link extends RootModel
 {
     use BelongsToOneActor;
+    use NamesRecords;
 
     // ----------[ Constructors ]----------
 
@@ -93,6 +96,15 @@ final class Link extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function recordEnds(): array
+    {
+        return ['source', 'target'];
+    }
 
     /**
      * {@inheritDoc}

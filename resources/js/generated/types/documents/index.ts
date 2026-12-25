@@ -87,6 +87,7 @@ readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 readonly action: PageActionData | null,
 readonly standsInChat?: boolean,
+readonly isActionForWriters: boolean,
 readonly author?: PageLinkData,
 };
 export type DocumentChapterData = {

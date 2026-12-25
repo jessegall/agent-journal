@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Command;
 use App\Engine\Sessions\RunDeliveries;
 use App\Mcp\Attributes\AlwaysAvailable;
+use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Core\Inboxes\Attributes\WritesMessage;
@@ -23,6 +24,7 @@ use Override;
 
 #[WritesMessage]
 #[AlwaysAvailable]
+#[SafeWithOutsiders(onlyOnThatChat: true)]
 #[Name('messages_create')]
 #[UseWords('inboxes.mcp.tools.create_message.done')]
 #[Description('inboxes.mcp.tools.create_message.description')]

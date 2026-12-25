@@ -4,7 +4,8 @@
 # names is there no Docker answers, and while that of DOCKER_BLIND is, a shell in the container may not read what programs
 # of others have in their environment. DOCKER_OWNER is the command that started the container of exec, when an agent did.
 # The containers of run are files in DOCKER_CONTAINERS, with whether run waits for them. DOCKER_PROJECTS is a file with
-# what docker prints of the containers of compose projects.
+# what docker prints of the containers of compose projects. The networks are lines in DOCKER_CONTAINERS.networks. The image
+# of each container has no name, and those that were removed are lines in DOCKER_CONTAINERS.images.
 [ ! -e "${DOCKER_DOWN:-/nowhere}" ] || { echo 'failed to connect to the docker API' >&2; exit 1; }
 
 way=$1
@@ -76,6 +77,7 @@ case "$way" in
     inspect)
         for id; do :; done
         case "$*" in
+            *'{{.Image}}'*) echo "image-$id" ;;
             *'{{.Id}}'*)
                 file=$(grep -lx "name=$id" "$DOCKER_CONTAINERS"/* 2> /dev/null | head -n 1)
                 [ -n "$file" ] || file=$(printf '%s' "$id" | sha256sum | cut -d ' ' -f 1)
@@ -91,5 +93,20 @@ case "$way" in
     rm)
         for id; do :; done
         rm -- "${DOCKER_CONTAINERS:?}/${id:?}"
+        ;;
+    image)
+        for id; do :; done
+        case "$1" in
+            inspect) echo '0 0' ;;
+            rm) echo "$id" >> "$DOCKER_CONTAINERS.images" ;;
+        esac
+        ;;
+    network)
+        for name; do :; done
+        case "$1" in
+            create) printf '%s|%s\n' "$name" "${3#journal.folder=}" >> "$DOCKER_CONTAINERS.networks" ;;
+            ls) cat "$DOCKER_CONTAINERS.networks" 2> /dev/null ;;
+            rm) sed -i "/^$name|/d" "$DOCKER_CONTAINERS.networks" ;;
+        esac
         ;;
 esac

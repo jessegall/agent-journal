@@ -159,6 +159,13 @@ trait MakesPageRecords
             'instructions/{instruction}/revisions/{revision}',
             'skills/{skill}/revisions/{revision}' => '1',
             'files/{upload}' => $this->file(),
+            'help/guide/{page}' => $this->made % 2 === 0 ? 'pages' : 'records',
+            'help/subjects/{subject}' => $this->made === 1 ? 'automation' : 'tasks',
+            'help/subjects/{subject}/{page}' => match ($records['help/subjects/{subject}']) {
+                'automation' => 'checks',
+                default => 'how-tasks-work',
+            },
+            'help/tools/{tool}' => $this->made % 2 === 0 ? 'tasks_create' : 'automations_create',
             'images/{image}' => $this->image(),
             'instructions/built-in/{piece}' => $this->made % 2 === 0 ? 'access' : 'journal',
             'instructions/{instruction}' => $this->instruction(),

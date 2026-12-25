@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { escapedPattern, wordStartPattern } from "@shared/wordStart";
 
 /**
  * A text with every place that holds the words searched for marked, case ignored; the text alone while no words are
- * given.
+ * given. With the place at the start of a word, each of the words is marked by itself, only where a word starts with it.
  */
 
 // ----------[ Types ]----------
@@ -15,37 +16,37 @@ interface TextSegment {
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
-    text: string;
-    words?: string;
-}>();
+const props = withDefaults(
+    defineProps<{
+        text: string;
+        words?: string;
+        match?: "anywhere" | "word-start";
+    }>(),
+    {
+        words: "",
+        match: "anywhere",
+    },
+);
 
 // ----------[ Computed ]----------
 
-const segments = computed(() => segmentsOf(props.text, (props.words ?? "").trim().toLowerCase()));
+const pattern = computed(() => patternOf(props.words.trim()));
+
+const segments = computed(() => {
+    if (pattern.value === null) return [{ text: props.text, isHit: false }];
+
+    return props.text
+        .split(pattern.value)
+        .map((text, at): TextSegment => ({ text, isHit: at % 2 === 1 }))
+        .filter(hasText);
+});
 
 // ----------[ Methods ]----------
 
-function segmentsOf(text: string, words: string): TextSegment[] {
-    if (words === "") {
-        return [{ text, isHit: false }];
-    }
+function patternOf(words: string): RegExp | null {
+    if (words === "") return null;
 
-    const lower = text.toLowerCase();
-    const found: TextSegment[] = [];
-    let from = 0;
-    let at = lower.indexOf(words);
-
-    while (at !== -1) {
-        found.push({ text: text.slice(from, at), isHit: false });
-        found.push({ text: text.slice(at, at + words.length), isHit: true });
-        from = at + words.length;
-        at = lower.indexOf(words, from);
-    }
-
-    found.push({ text: text.slice(from), isHit: false });
-
-    return found.filter(hasText);
+    return props.match === "anywhere" ? new RegExp(`(${escapedPattern(words)})`, "gi") : wordStartPattern(words);
 }
 
 function hasText(segment: TextSegment): boolean {

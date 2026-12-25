@@ -1,7 +1,7 @@
 #!/bin/sh
 # Ends what the commands of agents left running, on this machine and in containers. Only commands with a file in the
-# folder of their chat are looked at, so a program the journal did not start is never touched. The check also takes away
-# the copies of the project that dismissed and deleted agents leave.
+# folder of their chat are looked at, so a program the journal did not start is never touched. The check also looks after
+# the copies of the project that subagents leave, and after the folders of chats that are done.
 #   end-commands.sh --check <folder of the chats> [<origin>]   of a chat that runs what ended commands left, of one that
 #                                   ended all, and of any command and container of an agent that is over for the journal
 #   end-commands.sh --ended <chat folder>                      all of this chat
@@ -13,6 +13,9 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 . "$JOURNAL_BUNDLE/lib/end-programs.sh"
 . "$JOURNAL_BUNDLE/lib/container-programs.sh"
 . "$JOURNAL_BUNDLE/lib/sweep-containers.sh"
+. "$JOURNAL_BUNDLE/lib/copy-state.sh"
+. "$JOURNAL_BUNDLE/lib/sweep-copies.sh"
+. "$JOURNAL_BUNDLE/lib/sweep-chats.sh"
 . "$JOURNAL_BUNDLE/lib/signed-request.sh"
 
 main() {
@@ -39,7 +42,13 @@ main() {
                 [ ! -d "$folder" ] || end_commands_of "${folder%/commands}" '' "$files" || left=1
             done
             # Last, as a copy with many files takes a while.
-            [ -z "${3:-}" ] || sweep_copies "$3"
+            if [ -n "${3:-}" ]; then
+                sweep_copies "$3"
+                if claim_look_at_chats "$2"; then
+                    sweep_chats "$2" "$3"
+                    sweep_dated_copies "$2" "$3"
+                fi
+            fi
             rmdir "$2/.commands-check"
             return "$left"
             ;;
@@ -82,40 +91,6 @@ sweep_commands() {
         printf '%s\n' "$ids" | grep -Fqx -e "$id" || swept="$swept,$id"
     done
     [ -z "$swept" ] || request_journal "$2" "swept=${swept#,}" > /dev/null
-}
-
-# Takes away the copies of the project whose agents are dismissed or deleted. The copy of any other agent stays between
-# its turns, with all the agent installed there; one the journal does not know is left alone.
-#   sweep_copies <origin>
-sweep_copies() {
-    local worktrees="$HOME/.local/share/journal/worktrees" folder copy branch branches=''
-    for folder in "$worktrees"/journal-*/; do
-        [ -d "$folder" ] || return 0
-        folder=${folder%/}
-        branches="$branches,journal/${folder##*/journal-}"
-    done
-    for branch in $(print_answer ended "$(request_journal "$1" "copies=${branches#,}")"); do
-        # Only a copy the journal was asked about can go.
-        case "$branches," in *",$branch,"*) ;; *) continue ;; esac
-        for copy in "$worktrees/journal-${branch#journal/}"/*/; do
-            remove_copy "${copy%/}" "$branch"
-        done
-    done
-}
-
-# Takes a copy with its branch away, unless its work is on no other branch yet; git itself keeps one with changed files.
-#   remove_copy <copy> <branch>
-remove_copy() {
-    local root current branches
-    root=$(git -C "$1" worktree list --porcelain 2> /dev/null | sed -n '1s/^worktree //p')
-    [ -n "$root" ] || return 0
-    current=$(git -C "$1" symbolic-ref --quiet HEAD) || current=none
-    branches=$(git -C "$1" for-each-ref --contains HEAD --format '%(refname)' refs/heads 2> /dev/null) || return 0
-    [ -n "$branches" ] || return 0
-    printf '%s\n' "$branches" | grep -Fqvx -e "$current" || return 0
-    git -C "$root" worktree remove "$1" 2> /dev/null || return 0
-    git -C "$root" branch -d "$2" > /dev/null 2>&1
-    rmdir "$(dirname "$1")" 2> /dev/null
 }
 
 # The commands of which something runs, each once: by the marks, by the programs that wait for a part of a shell line,

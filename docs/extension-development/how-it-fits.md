@@ -8,7 +8,7 @@ built with Laravel, Inertia and Vue, and it runs in Docker.
 Each subject of the journal is a **domain**: Chat, Tasks, Documents, Rules. A domain is a folder with everything about
 its subject: tables, records, pages, texts, and the tools agents use.
 
-```
+```text Folders
 app/                 the engine: what every domain stands on
 domain/Core/         Agents and Inboxes, which always run
 domain/Chat/         one domain
@@ -24,7 +24,7 @@ journal reads that class and nothing else: it never scans folders for your class
 An extension looks the same as a domain of the journal. The only difference is where it stands: in `vendor/`, put there
 by Composer.
 
-```
+```text Folders
 domain/Rules/src/RulesDomain.php                       a domain of the journal
 vendor/acme/box-labels/src/BoxLabelsDomain.php         a domain from your package
 ```
@@ -54,7 +54,7 @@ its tests and its code rules at hand.
 
 ## Three places
 
-```
+```text The way to a journal
  your extension                 your copy of the journal             a running journal
  github.com/acme/box-labels ──▶ github.com/acme/agent-journal ──▶    on a computer or a server
  the package                    requires the package,                is installed and updated

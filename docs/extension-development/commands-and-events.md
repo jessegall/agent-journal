@@ -2,7 +2,7 @@
 
 Every change in the journal goes the same way:
 
-```
+```text The way of a change
 a form, a tool, a job  ──▶  command  ──▶  handler  ──▶  model  ──▶  event  ──▶  listeners, open pages
                             what to do    who does it   the change   what happened
 ```

@@ -1,6 +1,8 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../wayfinder'
 import chats from './chats'
 import menus from './menus'
+import client992f46 from './client'
+import run from './run'
 /**
 * @see \Domain\Terminals\Http\Controllers\StartTerminalSessionController::__invoke
 * @route '/terminal/sessions'
@@ -324,7 +326,7 @@ const terminals = {
     sessions: Object.assign(sessions, sessions),
     chats: Object.assign(chats, chats),
     menus: Object.assign(menus, menus),
-    client: Object.assign(client, client),
+    client: Object.assign(client, client992f46),
     wake: Object.assign(wake, wake),
     processes: Object.assign(processes, processes),
     subagents: Object.assign(subagents, subagents),
@@ -332,6 +334,7 @@ const terminals = {
     login: Object.assign(login, login),
     context_window: Object.assign(context_window, context_window),
     sign: Object.assign(sign, sign),
+    run: Object.assign(run, run),
     end: Object.assign(end, end),
 }
 

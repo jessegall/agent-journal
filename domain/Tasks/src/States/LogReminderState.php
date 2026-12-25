@@ -9,6 +9,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Reflection\Reflector;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
@@ -24,8 +25,10 @@ use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Events\TaskUpdated;
+use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Models\Task;
 use Generator;
+use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 /**
@@ -39,11 +42,6 @@ final class LogReminderState extends ActorState
      * How many edits an agent can still make once it was reminded of a log line.
      */
     private const int EDITS_AFTER_ASKING = 10;
-
-    /**
-     * The name of the journal tool a task's log line is written with, as a driver ends the name of its call.
-     */
-    private const string LOG_TOOL = 'task_logs_create';
 
     /**
      * The edits the agent made since the last log line or change of a task of its own.
@@ -198,7 +196,7 @@ final class LogReminderState extends ActorState
     private function countSubagentEdit(HookCall $call, string $subagentId): Generator
     {
         foreach ($call->toolName as $toolName) {
-            if (str_ends_with($toolName, self::LOG_TOOL)) {
+            if (str_ends_with($toolName, Reflector::of(CreateTaskLogTool::class)->attribute(Name::class)->value)) {
                 unset($this->subagentEdits[$subagentId]);
 
                 return;

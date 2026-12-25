@@ -224,9 +224,13 @@ return [
     'frontend.check.could_not_run' => 'Could not run',
     'frontend.check.waiting' => 'Waiting for your computer',
 
+    // ----------[ Instructions ]----------
+
+    'instructions.check_output' => 'How many characters of the output of a check are kept',
+    'instructions.check_seconds' => 'How many seconds a check may take',
+
     // ----------[ Mcp ]----------
 
-    'mcp.action_key' => 'Use chat.send_message to send a message.',
     'mcp.all' => 'All',
     'mcp.chat' => 'The inbox ID of another chat of your user. Omit for this chat. Your user approves it first.',
     'mcp.create_place' => 'The inbox to listen in for words or send to at a time. Omit for this chat.',

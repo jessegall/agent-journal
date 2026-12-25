@@ -20,6 +20,7 @@ use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\UploadFilters;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -30,6 +31,7 @@ use Illuminate\Support\Collection;
  *
  * @extends ResourceApi<InboxContract, InboxFilters>
  */
+#[Scoped]
 #[Bind(Inboxes\InboxesApi::class)]
 interface InboxesApi extends ResourceApi
 {

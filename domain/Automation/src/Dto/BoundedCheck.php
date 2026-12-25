@@ -19,6 +19,22 @@ final class BoundedCheck extends JournalDto
     public const int SECONDS = 30;
 
     /**
+     * How long, in seconds, the job of a check may take: its image may take 1,800 to build, and the command runs after it.
+     * The locks and the reservation below are worked out from it, so none of them ends while the job still runs.
+     */
+    public const int JOB_SECONDS_LIMIT = 2_000;
+
+    /**
+     * How long, in seconds, a lock keeps a second run of a check away; the lock of a lost job opens after it.
+     */
+    public const int LOCK_SECONDS_LIMIT = self::JOB_SECONDS_LIMIT + 100;
+
+    /**
+     * How long, in seconds, a check stays reserved for one job. A lost job is replaced after it, when its lock is open.
+     */
+    public const int RESERVATION_SECONDS_LIMIT = self::LOCK_SECONDS_LIMIT + 100;
+
+    /**
      * What the shell ends with when the time was over.
      */
     private const int TIMED_OUT = 124;

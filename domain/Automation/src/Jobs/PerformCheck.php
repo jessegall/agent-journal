@@ -7,9 +7,11 @@ namespace Domain\Automation\Jobs;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
+use Domain\Automation\Commands\BeginCheck\BeginCheckCommand;
 use Domain\Automation\Commands\CheckAutomationReach\CheckAutomationReachCommand;
 use Domain\Automation\Commands\FinishCheck\FinishCheckCommand;
 use Domain\Automation\Data\CheckResultData;
+use Domain\Automation\Dto\BoundedCheck;
 use Domain\Automation\Enums\CheckStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\AutomationAccess;
@@ -41,12 +43,11 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
     public int $tries = 3;
 
     /**
-     * As long as its image may take to build, with the command after it. Shorter than its locks last, so they never open
-     * while it runs.
+     * Shorter than its locks last, so they never open while it runs.
      */
-    public int $timeout = 2_000;
+    public int $timeout = BoundedCheck::JOB_SECONDS_LIMIT;
 
-    public int $uniqueFor = 2_200;
+    public int $uniqueFor = BoundedCheck::RESERVATION_SECONDS_LIMIT;
 
     public function __construct(
         public readonly string $automationId,
@@ -68,7 +69,9 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
      */
     public function middleware(): array
     {
-        return [new WithoutOverlapping($this->automationId)->releaseAfter(15)->expireAfter(2_100)];
+        $lock = new WithoutOverlapping($this->automationId);
+
+        return [$lock->releaseAfter(15)->expireAfter(BoundedCheck::LOCK_SECONDS_LIMIT)];
     }
 
     /**
@@ -80,6 +83,8 @@ final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
         AutomationAccess $access,
         CheckRunners $runners,
     ): void {
+        $commands->dispatch(new BeginCheckCommand($this->automationId, $this->attempt));
+
         foreach (Automation::findById($this->automationId) as $automation) {
             if ($automation->check_attempt->select($this->attempt)->isEmpty()) {
                 return;

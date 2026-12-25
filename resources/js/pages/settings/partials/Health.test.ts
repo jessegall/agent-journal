@@ -200,8 +200,8 @@ describe("one measure in the panel", () => {
             props: { healthMeasure: panel({ measure: measure(), causes, slowed: [], ignoreHref: null }) },
         });
 
-        expect(view.get("[data-health-state]").text()).toBe("Fine");
-        expect(view.text()).toContain("Most");
+        expect(view.get("[data-health-state]").text()).toBe("OK");
+        expect(view.text()).toContain("Peak");
         expect(view.get("[data-health-further-cause]").text()).toContain("Search");
     });
 
