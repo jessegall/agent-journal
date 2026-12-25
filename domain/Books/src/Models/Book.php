@@ -135,8 +135,7 @@ final class Book extends RootModel implements AddressedRecord, SearchableRecord,
         $book = new self();
 
         $book->setActor($actor);
-
-        $project->forAll($book->setProject(...));
+        $book->setProject($project);
 
         $book->fillFromData($data);
 

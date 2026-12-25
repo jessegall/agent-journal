@@ -25,7 +25,7 @@ final readonly class BookReader
      */
     public function contentsOf(Book $book): ReadingContentsData
     {
-        $chapters = array_map(self::entryOf(...), $book->allChaptersWithPages()->all());
+        $chapters = array_map(self::entryOf(...), $book->allChaptersWithPages()->values()->all());
 
         return ReadingContentsData::ofChapters($chapters);
     }

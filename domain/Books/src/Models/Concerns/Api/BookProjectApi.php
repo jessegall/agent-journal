@@ -6,6 +6,7 @@ namespace Domain\Books\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
 use App\Engine\Options\Option;
+use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Models\Project;
 
 /**
@@ -17,41 +18,43 @@ trait BookProjectApi
     /**
      * The record's project; refused when it has none.
      *
-     * @return Project
+     * @return ProjectContract
      */
-    public function getProject(): Project
+    public function getProject(): ProjectContract
     {
-        return $this->project()->firstOrFail();
+        return $this->project()->firstOrFail()->asResource();
     }
 
     /**
      * The record's project; none when it has none.
      *
-     * @return Option<Project>
+     * @return Option<ProjectContract>
      */
     public function findProject(): Option
     {
-        return $this->project()->option();
+        return $this->project()->option()->map(static fn (Project $project): ProjectContract => $project->asResource());
     }
 
     /**
      * Links the record's project, without saving.
      *
-     * @param  Project|Option<Project>  $project
+     * @param  ProjectContract|Option<ProjectContract>  $project
      * @return void
      */
-    protected function setProject(Project|Option $project): void
+    protected function setProject(ProjectContract|Option $project): void
     {
-        $this->project()->associate(Option::ensure($project)->getOrElse(null));
+        $this->project_id = Option::ensure($project)
+            ->map(static fn (ProjectContract $given): string => $given->id)
+            ->getOrElse(null);
     }
 
     /**
      * Links the record's project and saves the record.
      *
-     * @param  Project|Option<Project>  $project
+     * @param  ProjectContract|Option<ProjectContract>  $project
      * @return void
      */
-    public function assignProject(Project|Option $project): void
+    public function assignProject(ProjectContract|Option $project): void
     {
         $this->setProject($project);
 
