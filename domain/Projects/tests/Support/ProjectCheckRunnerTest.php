@@ -37,6 +37,15 @@ final class ProjectCheckRunnerTest extends EngineTestCase
         $this->assertSame([self::targetOf($working), self::targetOf($newest)], $this->choicesIn($chat, $user));
     }
 
+    public function test_a_chat_whose_agent_rests_gives_the_project_it_has_a_copy_of(): void
+    {
+        $user = $this->actor();
+        $project = $this->readyProject('/projects/atlas');
+        $chat = $this->chatOf($user, $this->agentWithProjects($project));
+
+        $this->assertSame([self::targetOf($project)], $this->ownChoiceIn($chat, $user));
+    }
+
     public function test_a_chat_without_a_project_gives_none_of_its_own(): void
     {
         $user = $this->actor();
