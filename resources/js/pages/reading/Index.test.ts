@@ -178,7 +178,13 @@ it("shows what a search found in place of the page, and Escape clears it first",
             {
                 label: "",
                 hits: [
-                    { title: "Parts first", href: "/book/3#parts", excerpt: "A part apart", place: null, isName: false },
+                    {
+                        title: "Parts first",
+                        href: "/book/3#parts",
+                        excerpt: "A part apart",
+                        place: null,
+                        isName: false,
+                    },
                 ],
             },
         ],
