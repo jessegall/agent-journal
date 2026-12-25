@@ -19,6 +19,7 @@ use PhpParser\Node\Stmt;
 use PhpParser\NodeFinder;
 use PhpParser\PrettyPrinter\Standard;
 use Tests\Architecture\Support\DeclaredTypeReader;
+use Tests\Support\ScanCache\ParsedFile;
 
 final readonly class IfQuestionScope
 {
@@ -259,11 +260,11 @@ final readonly class IfQuestionScope
         $class = self::receiverClass($receiver);
         $method = $value->name->toString();
 
-        if ($class === null || ! Reflector::exists($class)) {
+        if ($class === null || ! ParsedFile::isLoadable($class)) {
             return null;
         }
 
-        $type = Reflector::of($class);
+        $type = ParsedFile::reflectionOf($class);
 
         if (! $type->hasMethod($method)) {
             return null;
@@ -330,7 +331,7 @@ final readonly class IfQuestionScope
                 return implode($pieces);
             }
 
-            if (! Reflector::exists($name)) {
+            if (! ParsedFile::isLoadable($name)) {
                 return $name;
             }
 

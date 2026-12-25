@@ -114,7 +114,7 @@ final readonly class ClassTermValidator extends CodeValidator
 
         foreach ($file->reflectors() as $reflector) {
             $class = $reflector->name();
-            $types = array_keys(array_filter(self::TYPES, Reflector::matchesType($class, ?)));
+            $types = array_keys(array_filter(self::TYPES, ParsedFile::matchesType($class, ?)));
 
             array_push($types, ...self::shapesOf($reflector, $class));
 

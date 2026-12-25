@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Wording;
 
-use App\Engine\Reflection\Reflector;
 use App\Engine\States\ContextLine;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Contracts\AgentNotice;
@@ -218,7 +217,7 @@ final readonly class PromptTextValidator extends CodeValidator
     {
         $parent = $node->getAttribute('parent');
 
-        while ($parent instanceof Node && ! Reflector::of($type)->isInstance($parent)) {
+        while ($parent instanceof Node && ! ParsedFile::reflectionOf($type)->isInstance($parent)) {
             $parent = $parent->getAttribute('parent');
         }
 

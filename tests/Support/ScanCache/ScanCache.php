@@ -632,11 +632,15 @@ final class ScanCache
             if (! is_array($facts)) {
                 $file ??= self::parsedFile($path, $code);
                 $collected = microtime(true);
+
+                ReadNote::begin();
+
                 $facts = $scans[$index]->collect($file);
+                $beside = self::fingerprintsBeside($path);
 
                 WalkTimer::add('collect '.$scans[$index]::class, $collected);
 
-                $made[$identity][$checkoutPath] = [$fingerprints[$identity][$checkoutPath], $facts];
+                $made[$identity][$checkoutPath] = [$fingerprints[$identity][$checkoutPath], $facts, $beside];
             }
 
             $byScan[$index][$path] = $facts;
@@ -722,6 +726,33 @@ final class ScanCache
         $checkoutPaths = array_map(FactCache::checkoutPathOf(...), $dependencies);
 
         return FileFingerprint::combined([FactCache::checkoutPathOf($path), $code, ...$checkoutPaths, ...$contents]);
+    }
+
+    /**
+     * The fingerprint of each file a scan read beside the one it judged, by its path from the checkout's folder.
+     *
+     * @param  string  $judged
+     * @return array<string, string>
+     */
+    private static function fingerprintsBeside(string $judged): array
+    {
+        $paths = array_map(FactCache::checkoutPathOf(...), ReadNote::filesBeside($judged));
+
+        return array_combine($paths, array_map(self::fingerprintAt(...), $paths));
+    }
+
+    /**
+     * The fingerprint of a file by its path from the checkout's folder; empty for one that is not there.
+     */
+    public static function fingerprintAt(string $checkoutPath): string
+    {
+        $path = base_path($checkoutPath);
+
+        if (isset(self::$fingerprints[$path])) {
+            return self::$fingerprints[$path];
+        }
+
+        return is_file($path) ? self::fileFingerprintOf($path, self::contentsOf($path)) : '';
     }
 
     /**
