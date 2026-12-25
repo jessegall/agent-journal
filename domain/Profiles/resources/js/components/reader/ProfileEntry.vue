@@ -103,12 +103,7 @@ async function give(): Promise<void> {
             <SecondaryButton size="small" @click="give">
                 {{ translate("profiles.frontend.profile_entry.add") }}
             </SecondaryButton>
-            <IconButton
-                icon="close"
-                size="sm"
-                :label="translate('core.frontend.words.cancel')"
-                @click="close"
-            />
+            <IconButton icon="close" size="sm" :label="translate('core.frontend.words.cancel')" @click="close" />
         </div>
     </template>
     <template v-else>

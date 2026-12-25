@@ -96,6 +96,30 @@ final class DraftGapFinderTest extends EngineTestCase
             ['trigger.target'],
         ];
 
+        yield 'a check of the address of an example' => [
+            [
+                ...$message,
+                'trigger' => [
+                    'type' => 'check',
+                    'target' => 'project:01atlas',
+                    'command' => 'curl -fsS https://site.example/health',
+                ],
+            ],
+            ['trigger.command'],
+        ];
+
+        yield 'a check of an address that only looks like one' => [
+            [
+                ...$message,
+                'trigger' => [
+                    'type' => 'check',
+                    'target' => 'project:01atlas',
+                    'command' => 'curl -fsS https://site.example.com && cat notes.example',
+                ],
+            ],
+            [],
+        ];
+
         yield 'an event nobody supplies' => [
             [
                 ...$message,

@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Support;
 
-use Domain\Terminals\Support\TemporarySizeCache;
+use App\Engine\Health\Enums\HealthMeasure;
+use Domain\Terminals\Support\MachineSizeCache;
 use Domain\Terminals\Support\TemporarySizeGauge;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -15,13 +16,13 @@ final class TemporarySizeGaugeTest extends EngineTestCase
     public function test_it_adds_up_what_each_machine_reported_last(): void
     {
         $gauge = $this->app->make(TemporarySizeGauge::class);
-        $sizes = $this->app->make(TemporarySizeCache::class);
+        $sizes = $this->app->make(MachineSizeCache::class);
 
         $this->assertTrue($gauge->read()->isEmpty());
 
-        $sizes->record('01JACTORAAAAAAAAAAAAAAAAAA', 9 * 1024 ** 3);
-        $sizes->record('01JACTORAAAAAAAAAAAAAAAAAA', 3 * 1024 ** 3);
-        $sizes->record('01JACTORBBBBBBBBBBBBBBBBBB', 8 * 1024 ** 3);
+        $sizes->record(HealthMeasure::TemporaryFiles, '01JACTORAAAAAAAAAAAAAAAAAA', 9 * 1024 ** 3);
+        $sizes->record(HealthMeasure::TemporaryFiles, '01JACTORAAAAAAAAAAAAAAAAAA', 3 * 1024 ** 3);
+        $sizes->record(HealthMeasure::TemporaryFiles, '01JACTORBBBBBBBBBBBBBBBBBB', 8 * 1024 ** 3);
 
         $reading = $gauge->read()->get();
 

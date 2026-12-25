@@ -152,7 +152,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
         ])];
 
         $this->dispatch(
-            new RecordShellSegmentsCommand($this->agent->actorId(), 'toolu_unknown', 'ls', 'ls', $segments),
+            new RecordShellSegmentsCommand($this->agent->actorId(), 'toolu_unknown', $segments),
         );
 
         $this->dispatch(
@@ -190,8 +190,6 @@ final class LogAgentShellSegmentTest extends EngineTestCase
             new RecordShellSegmentsCommand(
                 $this->agent->actorId(),
                 $request->id,
-                $command,
-                $command,
                 $segments,
                 $isOfSubagent,
             ),

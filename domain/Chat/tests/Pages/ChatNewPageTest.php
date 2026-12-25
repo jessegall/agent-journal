@@ -54,7 +54,6 @@ final class ChatNewPageTest extends EngineTestCase
     use SeedsAccounts;
 
     use SeedsInbox;
-
     use SeedsLinks;
     use SeedsStorage;
 

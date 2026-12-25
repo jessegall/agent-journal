@@ -27,6 +27,8 @@ use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Models\AutomationRun;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\AgentAssignment;
@@ -215,6 +217,20 @@ final class StartChildStateTest extends EngineTestCase
 
         $this->assertSame(RunStatus::Succeeded, $this->runStatus($first->id));
         $this->assertDatabaseCount('agent_assignments', 1);
+    }
+
+    public function test_the_parent_is_also_found_by_the_id_of_the_agent(): void
+    {
+        $owner = $this->actor();
+        $parent = $this->agentActor();
+        $chat = RecordReference::to(Inbox::class, $this->inboxWith($owner, $parent)->id);
+        $filters = AgentFilters::forActors($parent->actorId());
+        $agent = $this->app->make(AgentsApi::class)->findFirst($filters)->get();
+        $input = [...$this->definition($parent, $chat->id)->action->input, 'parent' => $agent->id];
+
+        $chosen = $this->app->make(StartSubagent::class)->choose($owner, $chat, $input);
+
+        $this->assertSame($parent->actorId(), $chosen['parent']);
     }
 
     public function test_the_form_offers_only_the_agents_of_who_fills_it_in(): void

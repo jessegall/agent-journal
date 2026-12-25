@@ -82,10 +82,9 @@ final readonly class DispatchAgentHandler extends CommandHandler
         }
 
         $request = DispatchRequest::of($origin, $command->profileId, $data);
+        $filters = AssignmentFilters::ofRequest($actor->actorId(), $request->requestDigest);
 
-        $ofRequest = AssignmentFilters::ofRequest($actor->actorId(), $request->requestDigest);
-
-        foreach ($this->agents->findAssignments($ofRequest) as $assignment) {
+        foreach ($this->agents->findAssignments($filters) as $assignment) {
             if ($assignment->inputDigest !== $request->inputDigest) {
                 throw AgentRefused::keyReused();
             }

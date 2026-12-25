@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use App\Engine\Domains\Contracts\ResultFormat;
+use App\Engine\Domains\ResourceFilters;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\Reflector;
@@ -72,7 +74,7 @@ final readonly class ForeignCreationValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'foreign-maker:2';
+        return 'foreign-maker:3';
     }
 
     /**
@@ -140,8 +142,9 @@ final readonly class ForeignCreationValidator extends CodeValidator
 
     /**
      * The fault of a making of another domain's object; none for its own, the engine's, a message the foreign message
-     * rule judges, an enum, a static call that makes nothing, the Data of a command a state yields, the prop a resolver
-     * fills for another domain's component and a value of the contract the class fills in.
+     * rule judges, an enum, the filters and the format a find takes, a static call that makes nothing, the Data of a
+     * command a state yields, the prop a resolver fills for another domain's component and a value of the contract the
+     * class fills in.
      */
     private static function makingFault(
         ParsedFile $file,
@@ -168,12 +171,21 @@ final readonly class ForeignCreationValidator extends CodeValidator
             || $isStateValue
             || $isContractValue
             || $isResolvedProperty
+            || self::isFindArgument($made)
             || self::isMessageOrEnum($file, $made)
         ) {
             return null;
         }
 
         return "{$making->getStartLine()}\t{$domain} makes {$madeDomain}'s ".class_basename($made);
+    }
+
+    /**
+     * Whether the class says which records a find of the other domain gives, or in which form.
+     */
+    private static function isFindArgument(string $made): bool
+    {
+        return Reflector::matchesType($made, ResourceFilters::class) || Reflector::matchesType($made, ResultFormat::class);
     }
 
     /**
@@ -363,13 +375,13 @@ final readonly class ForeignCreationValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'new, create and from of another domain\'s class are found and an API method that takes its own Data; a static call that makes nothing or gives back text, the Data a state makes, the prop a resolver fills, the value a class gives back for a contract it fills in, a handed object and an API that takes plain values are not',
+                        'new, create and from of another domain\'s class are found and an API method that takes its own Data; a static call that makes nothing or gives back text, the Data a state makes, the prop a resolver fills, the value a class gives back for a contract it fills in, a handed object, the filters and the format of a find and an API that takes plain values are not',
                         ['tests/Fixtures/ForeignMakers'],
                         [
                             "17\tLampsApi::light takes its own LightLampData",
-                            "25\tShades makes Lamps's Lamp",
-                            "23\tShades makes Lamps's Lamp",
-                            "24\tShades makes Lamps's LightLampData",
+                            "26\tShades makes Lamps's Lamp",
+                            "24\tShades makes Lamps's Lamp",
+                            "25\tShades makes Lamps's LightLampData",
                         ],
                     ),
                 ];

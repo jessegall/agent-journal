@@ -57,7 +57,7 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
         $this->prepared->prepareFor($actor);
         $this->lock->acquire($actor);
 
-        $call = $command->call->fromRun($run->id, $run->isObserved());
+        $call = $command->call->fromRun($run->id, $run->isObserved())->withoutTextsBefore($run->created_at);
         $kept = $command->request->flatMap($this->receipts->receiptOf($run->id, ?));
         $receipt = $kept->getOrCall(fn (): HookReceipt => $this->decide($run, $call, $command->request));
 

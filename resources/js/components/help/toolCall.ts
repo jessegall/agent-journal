@@ -37,9 +37,7 @@ export function callLines(fields: ToolFieldData[], scope: CallScope): CallLine[]
 
 /** The lines as the text of the call. */
 export function callText(lines: CallLine[]): string {
-    return lines
-        .map(({ depth, pieces }) => INDENT.repeat(depth) + pieces.map(({ text }) => text).join(""))
-        .join("\n");
+    return lines.map(({ depth, pieces }) => INDENT.repeat(depth) + pieces.map(({ text }) => text).join("")).join("\n");
 }
 
 function objectOf(fields: ToolFieldData[], parent: string, scope: CallScope): CallNode {
@@ -73,7 +71,13 @@ function heldBy(field: ToolFieldData, path: string, scope: CallScope): CallNode 
 
 function linesOf(node: CallNode, depth: number): CallLine[] {
     if (node.type === "example") return [{ depth, pieces: [pieceOf(node.example)] }];
-    if (node.type === "list") return framed("[", node.items.map((item) => linesOf(item, depth + 1)), "]", depth);
+    if (node.type === "list")
+        return framed(
+            "[",
+            node.items.map((item) => linesOf(item, depth + 1)),
+            "]",
+            depth,
+        );
 
     const entries = node.entries.map(({ key, node: value }) => withKey(key, linesOf(value, depth + 1)));
 

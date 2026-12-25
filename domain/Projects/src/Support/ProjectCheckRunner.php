@@ -13,6 +13,7 @@ use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -27,7 +28,10 @@ use Domain\Automation\Enums\CheckStatus;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
@@ -53,6 +57,8 @@ final readonly class ProjectCheckRunner implements CheckRunner
     public function __construct(
         private ProjectPolicy $policy,
         private AgentsApi $agents,
+        private InboxesApi $inboxes,
+        private WorkingProjectReader $workingProjects,
         private FolderWorkQueue $queue,
         private FolderSourceResolver $sources,
         private DockerService $docker,
@@ -97,16 +103,10 @@ final readonly class ProjectCheckRunner implements CheckRunner
             ->all();
         $owners[] = $actor->actorId();
 
-        if ($home->isOf(Inbox::class)) {
-            $current = Project::query()->withAssignment($home->id)->option()->filter($this->mayRun($actor, ?));
-        } else {
-            $current = new None();
-        }
-
         $projects = Project::query()->whereIn('actor_id', $owners)->newestNumberFirst()->limit(100)->get();
         $choices = [];
 
-        foreach ($current as $project) {
+        foreach ($this->projectOf($actor, $home) as $project) {
             $choices[$project->id] = self::choice($project);
         }
 
@@ -117,6 +117,49 @@ final readonly class ProjectCheckRunner implements CheckRunner
         }
 
         return array_values($choices);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function ownChoice(Actor $actor, RecordReference $home): Option
+    {
+        return $this->projectOf($actor, $home)->map(self::choice(...));
+    }
+
+    /**
+     * The project of the chat, which is that of its assignment or the one its agent works in, when the actor may run a
+     * command there.
+     *
+     * @param  Actor  $actor
+     * @param  RecordReference  $home
+     * @return Option<Project>
+     */
+    private function projectOf(Actor $actor, RecordReference $home): Option
+    {
+        if (! $home->isOf(Inbox::class)) {
+            return new None();
+        }
+
+        return Project::query()->withAssignment($home->id)->option()
+            ->orElse($this->workingProjectIn($home->id))
+            ->filter($this->mayRun($actor, ?));
+    }
+
+    /**
+     * The project the agent of the chat works in now; none when it works in none.
+     *
+     * @param  string  $inboxId
+     * @return Option<Project>
+     */
+    private function workingProjectIn(string $inboxId): Option
+    {
+        $members = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
+
+        return $this->agents->findFirst(AgentFilters::forActors($members)->undismissed())
+            ->flatMap(fn (AgentContract $agent): Option => $this->workingProjects->projectOf($agent->actorId))
+            ->flatMap(Project::findById(...));
     }
 
     /**

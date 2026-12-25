@@ -78,6 +78,17 @@ final readonly class JournalProcessLauncher implements ProcessLauncher
      * @return None
      */
     #[Override]
+    public function usedMemoryOf(string $actorId, string $processId): Option
+    {
+        return None::create();
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @return None
+     */
+    #[Override]
     public function usedSecondsOf(string $actorId, string $processId): Option
     {
         return None::create();

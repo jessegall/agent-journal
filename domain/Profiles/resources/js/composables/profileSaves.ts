@@ -33,12 +33,7 @@ export function provideProfileSaves(href: () => string): Ref<SaveStatus> {
     const refusals = ref<ProfileRefusals>({});
     const send = createChangeQueue();
 
-    function take(
-        field: string,
-        change: RequestPayload,
-        show: (status: SaveStatus) => void,
-        done: () => void,
-    ): void {
+    function take(field: string, change: RequestPayload, show: (status: SaveStatus) => void, done: () => void): void {
         refusals.value = withoutField(refusals.value, field);
 
         send({

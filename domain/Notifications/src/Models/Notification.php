@@ -160,15 +160,6 @@ final class Notification extends RootModel implements
         return $deleted;
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
-    {
-        $query->addressedTo($viewer->actorId());
-    }
-
     // ----------[ Getters ]----------
 
     /**
@@ -244,6 +235,15 @@ final class Notification extends RootModel implements
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
+    {
+        $query->addressedTo($viewer->actorId());
+    }
 
     /**
      * Keeps the notifications addressed to the recipient.

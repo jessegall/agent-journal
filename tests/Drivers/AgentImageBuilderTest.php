@@ -12,6 +12,7 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 use Tests\Support\LeavesTemporaryFolders;
@@ -154,6 +155,25 @@ final class AgentImageBuilderTest extends EngineTestCase
         $settings = File::json(app_path('Drivers/Claude/resources/managed-settings.json'));
 
         $this->assertFalse($settings['autoMemoryEnabled']);
+    }
+
+    #[TestWith(['Bash', 'block'])]
+    #[TestWith(['Read', 'block'])]
+    #[TestWith(['mcp__other__journal', 'block'])]
+    #[TestWith(['mcp__journal__messages_create', 'continue'])]
+    public function test_a_broken_hook_holds_every_tool_of_claude_but_those_of_the_journal(
+        string $tool,
+        string $onFailure,
+    ): void {
+        $settings = File::json(app_path('Drivers/Claude/resources/managed-settings.json'));
+
+        $matching = array_filter(
+            $settings['hooks']['PreToolUse'],
+            static fn (array $entry): bool => preg_match("/{$entry['matcher']}/", $tool) === 1,
+        );
+
+        $this->assertCount(1, $matching);
+        $this->assertSame($onFailure, array_first($matching)['hooks'][0]['onFailure'] ?? 'continue');
     }
 
     public function test_the_codex_lock_keeps_the_version_its_newest_model_needs(): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ForeignMakers\Domain\Shades;
 
 use Tests\Fixtures\ForeignMakers\Domain\Lamps\Data\LightLampData;
+use Tests\Fixtures\ForeignMakers\Domain\Lamps\LampNames;
 use Tests\Fixtures\ForeignMakers\Domain\Lamps\LampsApi;
 use Tests\Fixtures\ForeignMakers\Domain\Lamps\Models\Lamp;
 
@@ -41,5 +42,13 @@ final readonly class ShadeKeeper
     public function referenceOf(string $lampId): string
     {
         return Lamp::ofText($lampId);
+    }
+
+    /**
+     * The form in which the names of the lit lamps are read.
+     */
+    public function litNames(): LampNames
+    {
+        return LampNames::ofLit();
     }
 }

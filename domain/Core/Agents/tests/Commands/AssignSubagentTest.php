@@ -9,12 +9,16 @@ use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Enums\SubagentMessageType;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\Events\SubagentLinked;
 use Domain\Core\Agents\Exceptions\AgentRefused;
+use Domain\Core\Agents\Models\SubagentMessage;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\SubagentMessageContents;
+use Domain\Core\Agents\SubagentMessageFilters;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
@@ -54,6 +58,24 @@ final class AssignSubagentTest extends EngineTestCase
             SubagentAssigned::class,
             fn (SubagentAssigned $event) => $event->actorId === $child->actorId,
         );
+    }
+
+    public function test_the_brief_of_the_work_is_the_job(): void
+    {
+        [$parent, $child] = $this->family();
+
+        $this->assign($parent, $child, 'Read the routes.');
+
+        $job = SubagentMessage::query()->sole();
+
+        $this->assertSame([SubagentMessageType::Job, $child->id], [$job->type, $job->agent_id]);
+
+        $contents = $this->domain(AgentsApi::class)->findSubagentMessages(
+            SubagentMessageFilters::all()->only([$job->id]),
+            $this->app->make(SubagentMessageContents::class),
+        );
+
+        $this->assertSame('Read the routes.', $contents[$job->id]->text->get());
     }
 
     public function test_a_repeated_request_gives_back_the_first_receipt(): void

@@ -2,17 +2,17 @@
 # over a restart.
 apiVersion: helm.cattle.io/v1
 kind: HelmChartConfig
-metadata: {name: traefik, namespace: kube-system}
+metadata: { name: traefik, namespace: kube-system }
 spec:
-  valuesContent: |-
-    certificatesResolvers:
-      journal:
-        acme:
-          storage: /data/acme.json
-          httpChallenge:
-            entryPoint: web
-    persistence:
-      enabled: true
-    updateStrategy:
-      type: Recreate
-      rollingUpdate: null
+    valuesContent: |-
+        certificatesResolvers:
+          journal:
+            acme:
+              storage: /data/acme.json
+              httpChallenge:
+                entryPoint: web
+        persistence:
+          enabled: true
+        updateStrategy:
+          type: Recreate
+          rollingUpdate: null

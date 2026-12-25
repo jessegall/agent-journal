@@ -35,7 +35,9 @@ final readonly class FinishBackgroundProcess
             $launcher = $this->drivers->processLauncherFor($process->processDriver());
             $output = $launcher->outputOf($process->machineActorId(), $process->id);
 
-            $data = FinishProcessData::new($stopped->exitCode, $output);
+            $memory = $launcher->usedMemoryOf($process->machineActorId(), $process->id);
+
+            $data = FinishProcessData::new($stopped->exitCode, $output, $memory);
 
             $this->commands->dispatch(new FinishProcessCommand($process->id, $data));
         }

@@ -199,6 +199,11 @@ readonly owner: string,
 readonly name: string | null,
 readonly projectId: string | null,
 readonly actorId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
+export type ChooseIntegrationReachData = {
+readonly reach: IntegrationReach,
 readonly removedAt: undefined | null,
 readonly removedByActorId: string | null,
 readonly createdAt: string,

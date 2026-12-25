@@ -89,7 +89,7 @@ interface AutomationContract extends ApiRecord
     public int $version { get; }
 
     /**
-     * The changes in integrations their owners allowed it, so nobody is asked for each one.
+     * The changes in integrations their owners allowed it, so nobody approves each one.
      *
      * @return list<ServiceAllowance>
      */

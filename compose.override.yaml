@@ -14,13 +14,7 @@ services:
         # (restart-on-change.sh polls, as file events from the host's editor do not reach the container reliably); a test
         # or frontend edit does nothing. Reloading Octane's workers in place left FrankenPHP answering every request with a
         # 500 until it was started again.
-        command:
-            [
-                "sh",
-                ".docker/dev/restart-on-change.sh",
-                "sh",
-                ".docker/app/serve.sh",
-            ]
+        command: ["sh", ".docker/dev/restart-on-change.sh", "sh", ".docker/app/serve.sh"]
         environment:
             JOURNAL_SOURCE_FOLDER: ${JOURNAL_SOURCE_FOLDER:-}
             REDIS_SCAN_CACHE_HOST: test-redis
@@ -235,7 +229,6 @@ services:
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}/.docker/web:/etc/caddy:ro
 
-
     # Development only: keeps the updates folder the way the host updater keeps an installation's, with the commit the
     # checkout points to as the newest version. Update now in the settings migrates the database and starts the
     # services again on that commit.
@@ -280,7 +273,18 @@ services:
         restart: unless-stopped
         image: redis:8-alpine
         # What was used longest ago goes first when it is full: every check reads it from the code again.
-        command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "3000mb", "--maxmemory-policy", "allkeys-lru"]
+        command:
+            [
+                "redis-server",
+                "--save",
+                "",
+                "--appendonly",
+                "no",
+                "--maxmemory",
+                "3000mb",
+                "--maxmemory-policy",
+                "allkeys-lru",
+            ]
         healthcheck:
             test: ["CMD", "redis-cli", "ping"]
             interval: 5s

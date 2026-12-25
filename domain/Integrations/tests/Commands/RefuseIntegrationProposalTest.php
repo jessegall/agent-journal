@@ -44,7 +44,7 @@ final class RefuseIntegrationProposalTest extends EngineTestCase
         $this->dispatch(new RefuseIntegrationProposalCommand($proposal->id));
     }
 
-    public function test_the_agent_hears_of_the_refusal_while_chats_are_switched_off(): void
+    public function test_the_agent_reads_of_the_refusal_while_chats_are_switched_off(): void
     {
         $proposal = $this->proposal();
 

@@ -847,6 +847,23 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame([self::SAMPLE_CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
     }
 
+    public function test_the_closing_words_of_the_run_before_are_not_written_again_in_the_next_run(): void
+    {
+        $chat = $this->chat();
+
+        $this->hook($chat, 'PreToolUse', [
+            'tool_name' => 'Read',
+            'journal_texts' => [[
+                'id' => 'line-of-before',
+                'text' => 'The report of the run before.',
+                'secondsAgo' => 220,
+            ]],
+        ]);
+        $this->stopWith($chat, self::SAMPLE_CLOSING_WORDS);
+
+        $this->assertSame([self::SAMPLE_CLOSING_WORDS], $this->bodiesOfAgentIn($chat));
+    }
+
     public function test_a_text_shown_before_the_driver_tells_of_it_is_written_once(): void
     {
         $run = $this->startedChat();

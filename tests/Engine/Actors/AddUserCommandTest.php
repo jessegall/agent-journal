@@ -99,11 +99,11 @@ final class AddUserCommandTest extends EngineTestCase
     {
         $user = $this->add('grace@example.com');
         $inboxes = $this->domain(InboxesApi::class);
-        $own = $this->openInbox('Own', [$user])->id;
+        $inboxId = $this->openInbox('Own', [$user])->id;
 
         $this->as($this->owner, new DeleteUserCommand($user->id));
 
-        $inbox = $inboxes->findMany(InboxFilters::all()->withMembers()->only($own))[$own];
+        $inbox = $inboxes->findMany(InboxFilters::all()->withMembers()->only($inboxId))[$inboxId];
 
         $this->assertContains($this->owner->id, $inbox->memberActorIds());
     }

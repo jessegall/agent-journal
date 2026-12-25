@@ -173,9 +173,9 @@ final class BusOutboxTest extends TestDomainTestCase
 
         $this->assertSame(0, DB::table('bus_outbox')->count());
 
-        $isAboutMessage = static fn (string $text, array $context): bool => $context['message'] === BoxStocked::class;
+        $namesMessage = static fn (string $text, array $context): bool => $context['message'] === BoxStocked::class;
 
-        $log->shouldHaveReceived('warning')->once()->withArgs($isAboutMessage);
+        $log->shouldHaveReceived('warning')->once()->withArgs($namesMessage);
     }
 
     public function test_a_stored_form_that_can_never_be_a_message_again_is_let_go_of(): void

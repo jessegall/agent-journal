@@ -10,7 +10,9 @@ vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     router: { visit: (href: string) => visit(href) },
 }));
 
-vi.mock("../../composables/dashboardLinks", () => ({ useDashboardLink: () => (page: string) => `/dashboard?page=${page}` }));
+vi.mock("../../composables/dashboardLinks", () => ({
+    useDashboardLink: () => (page: string) => `/dashboard?page=${page}`,
+}));
 
 const { default: DashboardTable } = await import("./DashboardTable.vue");
 

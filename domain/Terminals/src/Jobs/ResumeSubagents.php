@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
-use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Core\Agents\Contracts\AssignmentReader;
+use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Illuminate\Contracts\Queue\ShouldQueue;

@@ -3,7 +3,9 @@
 #                   total) and the model's window.
 #   effort: how hard the model of its newest turn thinks.
 #   limits, subscription: the limits of the subscription, with its name.
-#   texts: what the agent wrote since its last tool or since the user's message, each text with its id.
+#   texts: what the agent wrote since its last tool or since the user's message, each text with its id and how long ago it
+#          was written.
+def age: .timestamp? // "" | sub("\\.[0-9]+Z$"; "Z") | try (now - fromdateiso8601 | ceil) catch null;
 [.[] | select(.type == "event_msg" and .payload.type? == "token_count") | .payload] as $counts
 | (map(.type == "compacted") | rindex(true) // -1) as $compacted
 | ([.[$compacted + 1:][] | select(.type == "event_msg" and .payload.type? == "token_count") | .payload.info
@@ -11,10 +13,11 @@
 | ([$counts[].info | select(. != null)] | last | .model_context_window) as $window
 | ([$counts[].rate_limits | select(. != null)] | last) as $limits
 | ([.[] | select(.type == "turn_context") | .payload.effort // empty] | last) as $effort
-| (reduce (.[] | select(.type == "response_item") | .payload) as $item ([];
+| (reduce (.[] | select(.type == "response_item") | .payload + {age: age}) as $item ([];
     if ($item.type | endswith("_output")) or ($item.type == "message" and $item.role == "user") then []
     elif $item.type == "message" and $item.role == "assistant" and $item.id != null
-        then . + [{id: $item.id, text: ([$item.content[] | .text // empty] | join(""))}]
+        then . + [{id: $item.id, text: ([$item.content[] | .text // empty] | join(""))}
+            + (if $item.age == null then {} else {secondsAgo: $item.age} end)]
     else . end)) as $texts
 | (if $tokens == null then {} else {
       tokens: $tokens,

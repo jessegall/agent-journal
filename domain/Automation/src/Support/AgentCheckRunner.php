@@ -135,6 +135,15 @@ final readonly class AgentCheckRunner implements CheckRunner, TemporaryFolderSou
      * {@inheritDoc}
      */
     #[Override]
+    public function ownChoice(Actor $actor, RecordReference $home): Option
+    {
+        return new None();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function run(Actor $actor, RecordReference $target, string $command): CheckResultData
     {
         $agent = $this->agentFor($actor, $target)->getOrThrow(new AuthorizationException());

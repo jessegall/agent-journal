@@ -110,6 +110,39 @@ final class MemoryMarksStateTest extends EngineTestCase
         $this->assertSame($marks, $told);
     }
 
+    /**
+     * A driver that gives no size of its context gives a rounded percent, so the size worked out from it differs a little
+     * at every call.
+     *
+     * @param  array<int, int>  $tokensAt  the tokens in use, by the percent the driver gives
+     * @param  list<int>  $marks
+     */
+    #[TestWith([[50 => 100_000, 80 => 160_180, 90 => 179_880], [50, 80]])]
+    #[TestWith([[50 => 100_000, 80 => 159_900, 90 => 180_200], [50, 90]])]
+    #[TestWith([[50 => 300_000, 80 => 480_000, 90 => 540_000], [50, 80, 90]])]
+    public function test_a_mark_is_judged_once_from_the_last_reminder_however_the_size_is_rounded(
+        array $tokensAt,
+        array $marks,
+    ): void {
+        $agent = $this->agent();
+        $told = [];
+
+        foreach ($tokensAt as $percent => $tokens) {
+            $payload = [
+                'journal_context_percent' => $percent,
+                'journal_context_tokens' => $tokens,
+            ];
+
+            foreach ([1, 2] as $call) {
+                if ($this->hook($agent, 'PostToolUse', $payload)->context->isDefined()) {
+                    $told[] = $percent;
+                }
+            }
+        }
+
+        $this->assertSame($marks, $told);
+    }
+
     #[TestWith(['SessionStart', ['source' => 'compact'], true])]
     #[TestWith(['SessionStart', ['source' => 'startup'], true])]
     #[TestWith(['SessionStart', ['source' => 'clear'], true])]

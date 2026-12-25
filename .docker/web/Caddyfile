@@ -62,6 +62,9 @@
 	@websocket path /app/* /apps/*
 	reverse_proxy @websocket reverb:54705
 
+	# When a hook came in, for the times of hooks: waiting for a free place in the app counts too.
+	request_header /hooks/* Journal-Came-At {time.now.unix_ms}
+
 	import app
 
 	# No app took the request: a page sends it again after a second, unless it carries a secret.
@@ -80,7 +83,7 @@
 # What agents call from their containers, and nothing else of the journal: their network sends them here from the usual
 # port (.docker/agent/dockerd.sh).
 :54701 {
-	@other not path /hooks/* /shell-lines /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /terminal/sessions/sign /terminal/menus/v1/settings /up
+	@other not path /hooks/* /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /terminal/sessions/sign /terminal/menus/v1/settings /up
 	respond @other 404
 	import journal
 }

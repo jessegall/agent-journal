@@ -6,8 +6,8 @@ namespace Tests\Engine\Help;
 
 use App\Engine\Help\HelpFrontMatter;
 use App\Engine\Help\HelpPage;
-use App\Engine\Texts\TextSection;
 use App\Engine\Options\Some;
+use App\Engine\Texts\TextSection;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;

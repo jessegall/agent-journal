@@ -36,9 +36,11 @@ const isStillToStart = computed(
             role="status"
             data-next-times
         >
-            <span class="text-text-2">{{
-                translate(isStillToStart ? "automation.frontend.repeat.starts" : "automation.frontend.repeat.next")
-            }}</span>
+            <span class="text-text-2">
+                {{
+                    translate(isStillToStart ? "automation.frontend.repeat.starts" : "automation.frontend.repeat.next")
+                }}
+            </span>
             <template v-if="times.length === 0">
                 <span data-no-next-time>{{ translate("automation.frontend.repeat.no_next") }}</span>
             </template>

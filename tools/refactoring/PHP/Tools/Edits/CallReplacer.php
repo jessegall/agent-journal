@@ -155,8 +155,8 @@ final class CallReplacer extends RefactorTool implements ArgumentReceiver
     {
         $finder = new NodeFinder();
         $isNamed = static fn (Variable $variable): bool => self::nameOf($variable) === $name;
-        $places = array_filter($finder->findInstanceOf($method->stmts ?? [], Variable::class), $isNamed);
-        $assignment = count($places) === 1 ? array_first($places)->getAttribute('parent') : null;
+        $named = array_filter($finder->findInstanceOf($method->stmts ?? [], Variable::class), $isNamed);
+        $assignment = count($named) === 1 ? array_first($named)->getAttribute('parent') : null;
         $statement = $assignment instanceof Assign ? $assignment->getAttribute('parent') : null;
 
         if (! $statement instanceof Expression || ! self::isFoundByClass($assignment->expr)) {

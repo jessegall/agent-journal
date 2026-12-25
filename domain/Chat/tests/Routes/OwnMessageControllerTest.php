@@ -14,10 +14,10 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
-use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[CoversClass(OwnMessageController::class)]
+#[Tests(OwnMessageController::class)]
 final class OwnMessageControllerTest extends EngineTestCase
 {
     use SeedsAccounts;

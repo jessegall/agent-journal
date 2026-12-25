@@ -78,7 +78,7 @@ run_turn() {
         run_with_login "$config" "$@"
         return
     fi
-    run_in_own_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" CLAUDE_SECURESTORAGE_CONFIG_DIR= "$@"
+    run_in_new_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" CLAUDE_SECURESTORAGE_CONFIG_DIR= "$@"
 }
 
 # Runs Claude with the setup token of the journal's account: run_with_login <chat folder> <command...>
@@ -96,7 +96,7 @@ run_with_login() {
     exec 3< "$config/login"
     rm -f -- "$config/login"
     SUBAGENT_LOGIN=
-    run_in_own_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" \
+    run_in_new_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" \
         CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR=3 "$@"
 }
 

@@ -41,7 +41,32 @@ final readonly class TaggedReply implements Contracts\TaggedReply
         $lead = implode(array_slice($pieces, 0, $first));
         $replies = $this->repliesIn(array_slice($pieces, $first));
 
-        return new TaggedReplyText($lead, $replies);
+        return new TaggedReplyText($lead, self::joinedByMessage($replies));
+    }
+
+    /**
+     * The answers with those to the same message as one, as a message gets one reply of a turn.
+     *
+     * @param  list<TaggedReplyBody>  $replies
+     * @return list<TaggedReplyBody>
+     */
+    private static function joinedByMessage(array $replies): array
+    {
+        $joined = [];
+
+        foreach ($replies as $reply) {
+            $index = array_find_key($joined, $reply->answersWith(...));
+
+            if ($index === null) {
+                $joined[] = $reply;
+
+                continue;
+            }
+
+            $joined[$index] = $joined[$index]->above($reply);
+        }
+
+        return $joined;
     }
 
     /**

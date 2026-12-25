@@ -143,6 +143,6 @@ run_turn() {
     set -- --json --skip-git-repo-check ${trust:+"$trust"} --model "$model" "$@" -
     [ -z "$session" ] || set -- resume "$session" "$@"
     cd "$JOURNAL_PROJECT_ROOT" || return 1
-    run_in_own_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CODEX_HOME="$config" \
+    run_in_new_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CODEX_HOME="$config" \
         JOURNAL_SESSION_FILE="$config/session" codex exec "$@"
 }

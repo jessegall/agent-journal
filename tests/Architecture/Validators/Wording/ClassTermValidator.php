@@ -6,6 +6,7 @@ namespace Tests\Architecture\Validators\Wording;
 
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
 use Attribute;
@@ -58,6 +59,7 @@ final readonly class ClassTermValidator extends CodeValidator
         'tool' => RefactorTool::class,
         'step' => RefactorStep::class,
         'test' => TestCase::class,
+        'format' => ResultFormat::class,
     ];
 
     /**
@@ -76,6 +78,7 @@ final readonly class ClassTermValidator extends CodeValidator
         'tool',
         'step',
         'test',
+        'format',
         'interface',
         'enum',
         'trait',
@@ -100,7 +103,7 @@ final readonly class ClassTermValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'class-term:7';
+        return 'class-term:8';
     }
 
     /**
@@ -301,7 +304,7 @@ final readonly class ClassTermValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a class whose name hides or misnames its kind, or a working class named as a plural, is found',
+                        'a class whose name hides or misnames its kind, or a working class named as a plural, is found; a format named for the records a find gives is not',
                         ['tests/Fixtures/ClassTerm'],
                         [
                             "tests/Fixtures/ClassTerm/HandlerBook.php\tHandlerBook\thides its kind",

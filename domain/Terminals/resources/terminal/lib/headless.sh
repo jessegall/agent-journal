@@ -186,8 +186,8 @@ run_headless_turn() {
     [ -n "$stopped" ] || [ "$status" -eq 0 ]
 }
 
-# Runs the driver in the place of this shell, as the first of its own process group: run_in_own_group <command...>
-run_in_own_group() {
+# Runs the driver in the place of this shell, as the first of a new process group: run_in_new_group <command...>
+run_in_new_group() {
     ! command -v setsid > /dev/null 2>&1 || exec setsid "$@"
     exec "$@"
 }

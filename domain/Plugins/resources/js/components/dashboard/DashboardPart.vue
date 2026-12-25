@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { numberText } from "../../composables/findingNumbers";
 
-
 /**
  * A block of a dashboard under its title, with how many entries it has.
  */

@@ -136,6 +136,15 @@ final class WaitingTextsData extends JournalData
     }
 
     /**
+     * Once the agent sent its report to another agent: every text it wrote until now that comes in later belongs to the
+     * report, also one from before other work.
+     */
+    public function afterReport(string $now): self
+    {
+        return clone ($this->afterReply($now), ['workedBeforeReply' => new None()]);
+    }
+
+    /**
      * Once the texts stand in a message.
      *
      * @param  list<string>  $texts

@@ -31,9 +31,9 @@ final readonly class ReturnTasksOfEndedWork
     public function handle(InboxArchived|InboxDeleted|InboxMemberRemoved $closed): void
     {
         $holderIds = Task::query()->notEnded()->holderIds()->toBase()->pluck('holder_actor_id')->values()->all();
-        $holders = AgentFilters::forActors($holderIds);
+        $filters = AgentFilters::forActors($holderIds);
 
-        foreach ($this->agents->findMany($holders, $this->closedWork) as $holderId) {
+        foreach ($this->agents->findMany($filters, $this->closedWork) as $holderId) {
             foreach ($this->agents->findMany(AgentFilters::parentOf($holderId)) as $parent) {
                 $this->commands->dispatch(new ReturnTasksCommand($holderId, $parent->actorId));
             }

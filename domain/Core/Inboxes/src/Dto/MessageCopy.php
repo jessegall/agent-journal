@@ -20,14 +20,14 @@ final class MessageCopy extends JournalDto
      * @param  int  $revision  which version of the message this is; a newer one gives it its words
      * @param  Option<CarbonInterface>  $writtenAt  when it was written, where it then stands in the inbox; none for now
      * @param  bool  $requestsAnswer  whether its writer needs an answer to it
-     * @param  bool  $keepsPlace  whether it stood on the screen since it was written, so it stays above what came after it
+     * @param  bool  $isOnScreen  whether it stood on the screen since it was written, so it stays above what came after it
      */
     public function __construct(
         public readonly Option $key = new None(),
         public readonly int $revision = 0,
         public readonly Option $writtenAt = new None(),
         public readonly bool $requestsAnswer = false,
-        public readonly bool $keepsPlace = false,
+        public readonly bool $isOnScreen = false,
     ) {}
 
     /**

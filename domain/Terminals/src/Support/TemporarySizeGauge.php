@@ -25,7 +25,7 @@ final readonly class TemporarySizeGauge implements HealthGauge
      */
     private const int LIMIT = 10 * 1024 ** 3;
 
-    public function __construct(private TemporarySizeCache $sizes, private ActorNameReader $names) {}
+    public function __construct(private MachineSizeCache $sizes, private ActorNameReader $names) {}
 
     /**
      * {@inheritDoc}
@@ -33,13 +33,11 @@ final readonly class TemporarySizeGauge implements HealthGauge
     #[Override]
     public function read(): Option
     {
-        $sizes = $this->sizes->all();
+        $sizes = $this->sizes->allOf(HealthMeasure::TemporaryFiles);
 
         if ($sizes === []) {
             return new None();
         }
-
-        arsort($sizes);
 
         $causes = array_map($this->causeOf(...), array_keys($sizes), array_values($sizes));
 

@@ -165,7 +165,17 @@ final class ContainerSweepScriptTest extends EngineTestCase
      */
     private function removeFilesOfMachine(): void
     {
-        foreach (['copy-state', 'sweep-copies', 'sweep-chats', 'left-ends', 'temporary-folder', 'sweep-temporary'] as $name) {
+        $names = [
+            'copy-state',
+            'sweep-copies',
+            'sweep-chats',
+            'share-sessions',
+            'left-ends',
+            'temporary-folder',
+            'sweep-temporary',
+        ];
+
+        foreach ($names as $name) {
             $this->assertTrue(File::delete("{$this->folder}/bundle/lib/{$name}.sh"));
         }
     }

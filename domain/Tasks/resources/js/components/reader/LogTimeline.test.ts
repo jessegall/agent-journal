@@ -32,7 +32,13 @@ const timeline: TimelineData = {
     emptyText: "No log entries yet",
     entries: [
         { id: "log-1", writtenAt: momentOf(0), writer: "Nora", text: "The mail shows the time.", isImportant: false },
-        { id: "log-2", writtenAt: momentOf(0), writer: "Nora", text: "Both read the shop's time zone.", isImportant: true },
+        {
+            id: "log-2",
+            writtenAt: momentOf(0),
+            writer: "Nora",
+            text: "Both read the shop's time zone.",
+            isImportant: true,
+        },
         { id: "log-3", writtenAt: momentOf(1), writer: "Nora", text: "Started.", isImportant: false },
     ],
 };

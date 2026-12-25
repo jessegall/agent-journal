@@ -23,7 +23,7 @@ interface AgentAssignmentContract extends ApiRecord
     public string $inboxId { get; }
 
     /**
-     * The digest of the work the request named, which tells a repeated request from one for other work.
+     * The digest of the work the request named, by which a repeated request differs from one for new work.
      */
     public string $inputDigest { get; }
 

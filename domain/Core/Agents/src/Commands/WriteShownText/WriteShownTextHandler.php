@@ -27,7 +27,7 @@ final readonly class WriteShownTextHandler extends CommandHandler
             $command->key,
             strlen($command->text),
             $command->writtenAt,
-            keepsPlace: $command->isOfStoppedTurn,
+            isOnScreen: $command->isOfStoppedTurn,
         );
 
         return $this->current->actingAs(

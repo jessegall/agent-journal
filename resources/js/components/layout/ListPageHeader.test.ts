@@ -66,7 +66,10 @@ describe("ListPageHeader", () => {
     it("hides the filter menu when every set of choices has at most one entry", () => {
         const view = header({
             choices: [all],
-            groups: [{ title: "Chat", choices: [all] }, { title: "Maker", choices: [] }],
+            groups: [
+                { title: "Chat", choices: [all] },
+                { title: "Maker", choices: [] },
+            ],
         });
 
         expect(view.find("[data-page-filters]").exists()).toBe(false);

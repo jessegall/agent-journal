@@ -353,7 +353,16 @@ services:
         # at the default of 4 the planner prefers a full scan over the trigram indexes the library search needs.
         # Rebuilding a test database drops every table in one transaction, one lock each, and the parallel suite
         # rebuilds six at once; the default of 64 locks per transaction runs out of shared memory there.
-        command: ["postgres", "-c", "random_page_cost=1.1", "-c", "max_locks_per_transaction=512", "-c", "max_connections=500"]
+        command:
+            [
+                "postgres",
+                "-c",
+                "random_page_cost=1.1",
+                "-c",
+                "max_locks_per_transaction=512",
+                "-c",
+                "max_connections=500",
+            ]
         environment:
             POSTGRES_DB: ${DB_DATABASE}
             POSTGRES_USER: ${DB_USERNAME}

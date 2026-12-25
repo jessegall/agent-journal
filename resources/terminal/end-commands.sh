@@ -46,9 +46,10 @@ main() {
                 if [ -n "$(parent_of "$PROCESSES" "$$")" ] && claim_look_at_chats "$2"; then
                     release_left_sign_ins "$2"
                     sweep_chats "$2" "$3"
+                    share_left_sessions "$2"
                     sweep_dated_copies "$2" "$3"
                     sweep_temporary_folders
-                    report_temporary_size "$2" "$3"
+                    send_folder_sizes "$2" "$3"
                 fi
             fi
             rmdir "$2/.commands-check"
@@ -65,6 +66,7 @@ load_sweepers() {
     . "$JOURNAL_BUNDLE/lib/temporary-folder.sh"
     . "$JOURNAL_BUNDLE/lib/sweep-temporary.sh"
     . "$JOURNAL_BUNDLE/lib/sweep-chats.sh"
+    . "$JOURNAL_BUNDLE/lib/share-sessions.sh"
 }
 
 # One terminal looks for all of them, once a minute. A look that broke off long ago holds back no other.

@@ -48,7 +48,7 @@ final class AgentAccessReader implements Contracts\AgentAccessReader
     #[Override]
     public function accessOf(string $actorId): AgentAccess
     {
-        $this->forgetOtherWalk();
+        $this->clearForNewWalk();
 
         return $this->access[$actorId] ??= $this->read($actorId);
     }
@@ -56,7 +56,7 @@ final class AgentAccessReader implements Contracts\AgentAccessReader
     /**
      * Lets go of what was read in another walk, and between walks of everything.
      */
-    private function forgetOtherWalk(): void
+    private function clearForNewWalk(): void
     {
         $number = $this->walk->number();
 

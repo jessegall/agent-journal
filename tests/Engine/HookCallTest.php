@@ -57,6 +57,39 @@ final class HookCallTest extends EngineTestCase
         $this->assertTrue($unknown->contextWindow()->isEmpty());
     }
 
+    public function test_a_text_written_before_the_moment_is_left_out_and_one_of_an_unknown_time_stays(): void
+    {
+        $this->freezeTime();
+
+        $call = $this->callWith(['journal_texts' => [
+            [
+                'id' => 'old',
+                'text' => 'The run before.',
+                'secondsAgo' => 220,
+            ],
+            [
+                'id' => 'new',
+                'text' => 'I look.',
+                'secondsAgo' => 10,
+            ],
+            [
+                'id' => 'unknown',
+                'text' => 'Some time.',
+            ],
+        ]]);
+
+        $recent = $call->withoutTextsBefore(now()->subSeconds(60));
+
+        $expected = [
+            'new' => 'I look.',
+            'unknown' => 'Some time.',
+        ];
+
+        $this->assertSame($expected, $recent->writtenTexts());
+        $this->assertTrue($recent->writtenAt()->get()->equalTo(now()->subSeconds(10)));
+        $this->assertSame($call, $call->withoutTextsBefore(now()->subSeconds(300)));
+    }
+
     public function test_a_session_start_after_a_compaction_says_so(): void
     {
         $this->assertTrue($this->callWith(['source' => 'compact'])->isAfterCompaction());

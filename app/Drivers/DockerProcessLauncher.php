@@ -15,6 +15,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\Shell\Data\UsedMemoryData;
 use App\Engine\Shell\ProcessStartOptions;
 use Illuminate\Container\Attributes\Config;
 use Override;
@@ -164,6 +165,20 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
             ->filter(static fn (int $at): bool => $at >= $recentFrom)
             ->flatMap(fn (): Option => $this->files->textEndIn($folder, $file, self::USED_BYTES_LIMIT))
             ->map(static fn (string $used): float => (int) $used / 100);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * The program beside the process keeps it in a file.
+     */
+    #[Override]
+    public function usedMemoryOf(string $actorId, string $processId): Option
+    {
+        $folder = new AgentContainer($actorId)->processesFolderIn($this->sharedRoot);
+
+        return $this->files->textEndIn($folder, "{$processId}.memory", self::USED_BYTES_LIMIT)
+            ->flatMap(UsedMemoryData::fromReport(...));
     }
 
     /**

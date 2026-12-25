@@ -26,6 +26,7 @@ use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Dto\Execution;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
@@ -151,7 +152,8 @@ final readonly class StartSubagent implements DeferredAction, FillsInInput
     #[Override]
     public function choose(Actor $actor, RecordReference $place, array $input): array
     {
-        $data = StartSubagentData::read($input, $this->validators);
+        $given = StartSubagentData::read($input, $this->validators);
+        $data = $given->under($this->actorIdOf($given->parent));
 
         $this->assertAvailable($data, $place, $actor);
 
@@ -218,6 +220,16 @@ final readonly class StartSubagent implements DeferredAction, FillsInInput
         $receipt = RecordReference::to(Inbox::class, $child->inboxId);
 
         return OutcomeData::completed($receipt);
+    }
+
+    /**
+     * The id of the parent's actor, which is also found by the id of the agent.
+     */
+    private function actorIdOf(string $parentId): string
+    {
+        return $this->agents->findById($parentId)
+            ->map(static fn (AgentContract $agent): string => $agent->actorId)
+            ->getOrElse($parentId);
     }
 
     /**

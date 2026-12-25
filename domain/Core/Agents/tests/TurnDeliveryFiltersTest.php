@@ -24,13 +24,13 @@ final class TurnDeliveryFiltersTest extends EngineTestCase
         $first = $this->actor();
         $second = $this->newActor();
         $inboxId = $this->openInbox('Deliveries')->id;
-        $otherId = $this->openInbox('Elsewhere')->id;
+        $elsewhereId = $this->openInbox('Elsewhere')->id;
 
         $this->record($first, $inboxId, 'message-1');
 
         $newest = $this->record($first, $inboxId, 'message-2');
 
-        $this->record($first, $otherId, 'message-3');
+        $this->record($first, $elsewhereId, 'message-3');
         $this->record($second, $inboxId, 'message-4', TurnDeliveryStatus::Accepted);
 
         $found = $this->domain(AgentsApi::class)->findTurnDeliveries(

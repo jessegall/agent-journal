@@ -63,9 +63,9 @@ final class TurnChatReaderTest extends EngineTestCase
 
     public function test_a_chat_a_user_made_counts_for_itself(): void
     {
-        $ownId = $this->newChat('Garden');
+        $gardenId = $this->newChat('Garden');
 
-        $this->assertChats($ownId, [$ownId], []);
+        $this->assertChats($gardenId, [$gardenId], []);
     }
 
     public function test_an_account_a_user_chose_for_a_made_chat_sets_it_free(): void

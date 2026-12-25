@@ -65,8 +65,10 @@ final readonly class ChatSubagentDataResolver implements PageResolver
     public function resolve(): ChatSubagentData
     {
         $agent = $this->request->record();
+
         $progress = $this->agents->findMany(AgentFilters::all()->only($agent->id), $this->progress)->first()
             ?? throw new NotFoundHttpException();
+
         $parentName = $this->parentNameOf($agent);
         $run = $this->runOf($agent, $progress);
         $runsOn = $this->runsOn($agent);
@@ -99,8 +101,9 @@ final readonly class ChatSubagentDataResolver implements PageResolver
             return new None();
         }
 
-        $itself = AgentFilters::all()->only($agent->id);
-        $calls = $this->agents->findMany($itself, $this->calls)->sole();
+        $filters = AgentFilters::all()->only($agent->id);
+        $calls = $this->agents->findMany($filters, $this->calls)->sole();
+
         $messages = $this->agents->findSubagentMessages(
             SubagentMessageFilters::withSubagent($agent->id),
             $this->contents,
@@ -120,7 +123,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
             $line = match (true) {
                 $wasInterrupted => new Some(__('chat.pages.subagents.interrupted_reason')),
                 $progress->status->is(SubagentStatus::Waiting) => $this->agents->findMany(
-                    $itself,
+                    $filters,
                     $this->statuses->inInbox($inboxId),
                 )->sole()->awaited,
                 default => $newest->map($this->activities->pastWordsOf(...)),

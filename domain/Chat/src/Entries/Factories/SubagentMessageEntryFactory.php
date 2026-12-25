@@ -15,8 +15,8 @@ use Domain\Chat\Entries\Contracts\MarkEntryFactory;
 use Domain\Chat\Entries\EntryAuthorList;
 use Domain\Chat\Http\Requests\AgentMessagesRequest;
 use Domain\Chat\Models\ChatMark;
-use Domain\Core\Agents\Enums\AgentLocation;
 use Domain\Core\Agents\Dto\SubagentMessageContent;
+use Domain\Core\Agents\Enums\AgentLocation;
 use Domain\Core\Agents\Enums\SubagentMessageType;
 use Override;
 

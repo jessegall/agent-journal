@@ -40,9 +40,9 @@ final readonly class HookHourLog
     private const array KEY_COLUMNS = ['hour', 'driver', 'hook_type', 'tool_type'];
 
     /**
-     * The one column that holds a largest value, where every other holds a sum.
+     * The columns that hold a largest value, where every other holds a sum.
      */
-    private const string LARGEST = 'replied_max_ms';
+    public const array LARGEST = ['replied_max_ms', 'door_max_ms'];
 
     /**
      * How many days the hours are kept.
@@ -91,9 +91,9 @@ final readonly class HookHourLog
             $updates[$column] = new Expression("{$table}.{$column} + excluded.{$column}");
         }
 
-        $largest = self::LARGEST;
-
-        $updates[$largest] = new Expression("greatest({$table}.{$largest}, excluded.{$largest})");
+        foreach (self::LARGEST as $column) {
+            $updates[$column] = new Expression("greatest({$table}.{$column}, excluded.{$column})");
+        }
 
         return $this->database->table($table)->upsert($values, self::KEY_COLUMNS, $updates);
     }
@@ -122,7 +122,7 @@ final readonly class HookHourLog
             'refused' => (int) $hook->isRefused,
             'spoken' => (int) $hook->isSpoken,
             'replied_ms' => $repliedMs,
-            self::LARGEST => $repliedMs,
+            'replied_max_ms' => $repliedMs,
             'walked_ms' => $hook->walkedMs,
             'recorded_ms' => $hook->recordedMs,
             'after_ms' => $hook->afterMs,
@@ -132,8 +132,12 @@ final readonly class HookHourLog
             'gaps' => (int) $between->isDefined(),
             'gaps_too_short' => (int) $isTooShort,
             'gap_ms' => $gapMs->getOrElse(0),
+            'doors' => (int) $hook->doorMs->isDefined(),
+            'door_ms' => $hook->doorMs->getOrElse(0),
+            'door_max_ms' => $hook->doorMs->getOrElse(0),
             ...self::countsPerStep('replied', new Some($repliedMs)),
             ...self::countsPerStep('gap', $gapMs),
+            ...self::countsPerStep('door', $hook->doorMs),
         ];
     }
 

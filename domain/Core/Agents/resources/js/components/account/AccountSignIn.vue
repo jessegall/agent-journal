@@ -70,7 +70,6 @@ const login = computed(() => props.logins.find((candidate) => candidate.id === f
 const isConnected = computed(() => login.value?.status === "connected" || step.value === "connected");
 const shownStep = computed(() => (isConnected.value ? "connected" : step.value));
 const connectedAccount = computed(() => props.connectedAccounts[0] ?? null);
-/** Whether the last try to start a sign-in never reached the journal, or was refused by it. */
 const isUnstarted = computed(() => didNotStart.value && !isStarting.value);
 const isConnecting = computed(() => isCodeSent.value && login.value?.status === "waiting");
 

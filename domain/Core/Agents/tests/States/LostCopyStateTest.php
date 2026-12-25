@@ -55,7 +55,7 @@ final class LostCopyStateTest extends EngineTestCase
 
     #[TestWith([true, 1])]
     #[TestWith([false, 0])]
-    public function test_the_agent_that_writes_to_it_again_hears_only_of_a_removed_copy(bool $isRemoved, int $notices): void
+    public function test_the_agent_that_writes_to_it_again_reads_only_of_a_removed_copy(bool $isRemoved, int $notices): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
 

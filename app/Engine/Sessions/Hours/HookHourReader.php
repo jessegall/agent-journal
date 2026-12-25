@@ -19,11 +19,6 @@ final readonly class HookHourReader
      */
     private const array TEXT_COLUMNS = ['id', 'hour', 'driver', 'hook_type', 'tool_type'];
 
-    /**
-     * The column of which the largest counts.
-     */
-    private const string LARGEST = 'replied_max_ms';
-
     public function __construct(private ConnectionInterface $database) {}
 
     /**
@@ -61,7 +56,9 @@ final readonly class HookHourReader
             $values[$column] = (int) $records->sum($column);
         }
 
-        $values[self::LARGEST] = (int) $records->max(self::LARGEST);
+        foreach (HookHourLog::LARGEST as $column) {
+            $values[$column] = (int) $records->max($column);
+        }
 
         return new HookHourSum($first->driver, $first->hook_type, $first->tool_type, $values);
     }

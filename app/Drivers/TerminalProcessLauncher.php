@@ -108,6 +108,15 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
 
     /**
      * {@inheritDoc}
+     */
+    #[Override]
+    public function usedMemoryOf(string $actorId, string $processId): Option
+    {
+        return $this->queue->memoryOf($processId);
+    }
+
+    /**
+     * {@inheritDoc}
      *
      * @return None
      */

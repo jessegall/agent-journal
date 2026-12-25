@@ -37,7 +37,7 @@ final readonly class ChatAgentReader
     public function isAgentAway(InboxContract $inbox): bool
     {
         return $this->agentOf($inbox)
-            ->filter(fn (AgentContract $agent): bool => $this->isAway($agent))
+            ->filter($this->isAway(...))
             ->isDefined();
     }
 
