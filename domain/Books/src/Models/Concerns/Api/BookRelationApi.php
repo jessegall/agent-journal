@@ -12,15 +12,15 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait BookRelationApi
 {
-    use BookProjectApi;
     use BookChaptersApi;
+    use BookChaptersFromLastApi;
     use BookChaptersInOrderApi;
     use BookChaptersWithDeletedApi;
-    use BookPagesWithDeletedApi;
-    use BookChaptersWithTextsApi;
     use BookChaptersWithPagesApi;
-    use BookChaptersFromLastApi;
-    use BookWrittenPagesApi;
-    use BookPagesInWritingApi;
+    use BookChaptersWithTextsApi;
     use BookPagesApi;
+    use BookPagesInWritingApi;
+    use BookPagesWithDeletedApi;
+    use BookProjectApi;
+    use BookWrittenPagesApi;
 }
