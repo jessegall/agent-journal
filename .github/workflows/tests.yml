@@ -107,6 +107,16 @@ jobs:
                   composer lint:check
                   php -d memory_limit=3G vendor/bin/phpstan analyse --error-format=github
 
+            # The tests of scripts change the owner of files and end programs, so they run where the journal itself runs: as
+            # root, in the container of development, which has the same programs.
+            - name: Make the container of development
+              if: success() || failure()
+              run: docker build --target development --tag journal-development --file .docker/app/Dockerfile .
+
             - name: Test everything else
               if: success() || failure()
-              run: php tests/bin/run-tests.php --processes=4
+              run: |
+                  docker run --rm --init --network host --volume "$PWD:/app" \
+                      --env DB_HOST --env DB_PORT --env DB_DATABASE --env DB_USERNAME --env DB_PASSWORD --env REDIS_HOST \
+                      journal-development \
+                      sh -c 'git config --system --add safe.directory /app && php tests/bin/run-tests.php --processes=4'
