@@ -149,12 +149,12 @@ use ValueError;
  * @mixin \Eloquent
  */
 #[TakesComments]
-#[TakesTags('tasks.index', 'tasks.title', 'tasks.landing.count')]
 #[Table('tasks')]
 #[SequenceNumber('number')]
 #[ListedByOwner('holder_actor_id', withUsers: false)]
 #[ReloadSignal(TaskEvent::class)]
 #[Searchable('title', 'brief', 'outcome', 'logs.text')]
+#[TakesTags('tasks.index', 'tasks.title', 'tasks.landing.count')]
 #[Dialog(NewTaskDialog::class, GiveTaskDialog::class, MoveTaskDialog::class, ChooseTaskProjectsDialog::class)]
 #[Mentionable(['task'], [
     'number' => ColumnMatch::Number,

@@ -67,7 +67,7 @@ onBeforeUnmount(() => observer?.disconnect());
     <div class="px-6 pt-5" data-record-title>
         <h2 ref="heading" class="text-reader font-semibold text-pretty text-text">{{ shown(reader.title) }}</h2>
         <template v-if="hasLine">
-            <div class="mt-1 flex flex-wrap items-center gap-x-2 text-small text-text-3" data-reader-meta>
+            <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-text-3" data-reader-meta>
                 <template v-if="reader.badge">
                     <Chip variant="inverse" :title="reader.badge.hint" data-item-badge>{{ reader.badge.label }}</Chip>
                 </template>

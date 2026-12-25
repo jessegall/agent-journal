@@ -26,9 +26,13 @@ final class TagLineExtensionTest extends EngineTestCase
         $task = $this->task();
         $stock = $this->tag('stock', $task);
         $prices = $this->tag('prices', $task);
+
+        $this->tag('another subject', $this->task('Another task'));
+
         $address = route('tasks.show', Str::after($task, ':'));
 
         $page = $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('reader.titleAdditions.0.tags', 2)
             ->where('reader.titleAdditions.0.tags.0.name', 'stock')
             ->where('reader.titleAdditions.0.tags.1.href', route('tags.show', $prices->id)));
 

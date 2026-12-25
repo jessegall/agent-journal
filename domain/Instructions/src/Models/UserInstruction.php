@@ -306,15 +306,16 @@ final class UserInstruction extends RootModel implements
      */
     public function proposeChange(Actor $actor, UpdateUserInstructionData $data): self
     {
-        $proposal = new self();
-        $proposal->name = $this->name;
-        $proposal->body = $this->body;
-        $proposal->is_enabled = $this->is_enabled;
+        $proposal = $this->replicate(['number', 'text_actor_id', 'text_digest']);
+
         $proposal->fillFromData($data);
+
         $proposal->status = InstructionStatus::Proposed;
         $proposal->changed_instruction_id = $this->id;
-        $proposal->position = $this->position;
+        $proposal->text_version = 1;
+
         $proposal->trackText();
+
         $proposal->save();
         $proposal->createRevision($actor);
 
@@ -324,27 +325,44 @@ final class UserInstruction extends RootModel implements
     }
 
     /**
-     * Lets agents follow the proposal from now on; one that changes an instruction puts its text there and goes. Gives
-     * back the instruction that holds.
+     * Lets agents follow the proposal from now on.
      */
-    public function approveBy(Actor $actor): self
+    public function approveBy(Actor $actor): void
     {
         $this->assertDecidableBy($actor);
-
-        foreach ($this->changedInstruction()->option() as $changed) {
-            $changed->takeOver($this, $actor);
-            $this->delete();
-
-            return $changed;
-        }
 
         $this->status = InstructionStatus::Active;
 
         $this->save();
 
         $this->raise(new UserInstructionUpdated($this->id));
+    }
 
-        return $this;
+    /**
+     * Puts the text of an approved proposal here, as a new version in the name of who wrote it, after which the proposal
+     * goes.
+     */
+    public function acceptChange(self $proposal, Actor $approver): void
+    {
+        $proposal->assertDecidableBy($approver);
+
+        $writer = $proposal->text_actor_id
+            ->map(app(ActorResolver::class)->actorOf(...))
+            ->getOrElse($approver);
+
+        $this->name = $proposal->name;
+        $this->body = $proposal->body;
+        $this->is_enabled = $proposal->is_enabled;
+
+        $this->trackText();
+
+        $this->text_actor_id = $writer->actorId();
+
+        $this->saveText($writer, isNewRevision: true);
+
+        $this->raise(new UserInstructionUpdated($this->id));
+
+        $proposal->delete();
     }
 
     /**
@@ -357,25 +375,6 @@ final class UserInstruction extends RootModel implements
         $this->status = InstructionStatus::Refused;
 
         $this->save();
-
-        $this->raise(new UserInstructionUpdated($this->id));
-    }
-
-    /**
-     * Takes the text and the switch of an approved proposal, as a new version in the name of who wrote it.
-     */
-    private function takeOver(self $proposal, Actor $approver): void
-    {
-        $writer = $proposal->text_actor_id
-            ->map(app(ActorResolver::class)->actorOf(...))
-            ->getOrElse($approver);
-
-        $this->name = $proposal->name;
-        $this->body = $proposal->body;
-        $this->is_enabled = $proposal->is_enabled;
-        $this->trackText();
-        $this->text_actor_id = $writer->actorId();
-        $this->saveText($writer, isNewRevision: true);
 
         $this->raise(new UserInstructionUpdated($this->id));
     }
@@ -410,6 +409,16 @@ final class UserInstruction extends RootModel implements
     public function textActor(): BelongsTo
     {
         return $this->belongsTo(Models\Actor::class);
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the key of a piece of instructions is that of one a user or an agent wrote.
+     */
+    public static function isKey(string $key): bool
+    {
+        return str_starts_with($key, self::KEY_START);
     }
 
     // ----------[ Getters ]----------
@@ -528,14 +537,6 @@ final class UserInstruction extends RootModel implements
     public function instructionKey(): string
     {
         return self::KEY_START.$this->id;
-    }
-
-    /**
-     * Whether the key of a piece of instructions is that of one a user or an agent wrote.
-     */
-    public static function isKey(string $key): bool
-    {
-        return str_starts_with($key, self::KEY_START);
     }
 
     // ----------[ Asserts ]----------

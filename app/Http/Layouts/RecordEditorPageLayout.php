@@ -154,14 +154,7 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
             ->authorName($this->writerNameOf($text, $writerId))
             ->authorLine($this->authorLineOf($text, $writerId))
             ->authorTime($authorTime)
-            ->saveHref(Option::when(
-                $isWritable,
-                fn (): string => ReaderActionAddress::of(
-                    $this->commands()->update,
-                    $text->id,
-                    ReaderActionAddress::QUIET,
-                ),
-            ))
+            ->saveHref(Option::when($isWritable, $this->saveHref(...)))
             ->filesHref(route('texts.files.add', [$reference->type, $reference->id]))
             ->contextMenu(RecordMenu::referenceOf($text))
             ->placeholders($this->placeholders())
@@ -169,6 +162,16 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
             ->primaryAction($this->primaryAction($text->id))
             ->previousBody($changedText)
             ->build();
+    }
+
+    /**
+     * The address the text is saved at.
+     */
+    private function saveHref(): string
+    {
+        $text = $this->textRequest()->record();
+
+        return ReaderActionAddress::of($this->commands()->update, $text->id, ReaderActionAddress::QUIET);
     }
 
     /**

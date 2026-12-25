@@ -1161,10 +1161,13 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function readChoices(): array
     {
-        return $this->fetchedChoices ??= array_combine(
-            $this->filterGroupNames(),
-            array_map($this->choicesOf(...), $this->readFilterGroups()),
-        );
+        if (! isset($this->fetchedChoices)) {
+            $choices = array_map($this->choicesOf(...), $this->readFilterGroups());
+
+            $this->fetchedChoices = array_combine($this->filterGroupNames(), $choices);
+        }
+
+        return $this->fetchedChoices;
     }
 
     /**

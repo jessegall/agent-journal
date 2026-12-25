@@ -79,6 +79,10 @@ final readonly class ListFilterGroup
     {
         $value = $address->groupValue($this->name);
 
-        return array_key_exists($value, $this->choices) ? $value : $this->firstValue();
+        if (array_key_exists($value, $this->choices)) {
+            return $value;
+        }
+
+        return $this->firstValue();
     }
 }

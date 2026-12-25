@@ -17,6 +17,19 @@ final class UntagRecordsTest extends EngineTestCase
 {
     use SeedsTags;
 
+    public function test_only_the_named_record_loses_the_tag(): void
+    {
+        $this->actor();
+
+        $task = $this->task();
+        $tag = $this->tag('stock', $task, $this->task('Another task'), $this->document());
+
+        $this->dispatch(new UntagRecordsCommand($tag->id, UntagRecordsData::new([$task])));
+
+        $this->assertDatabaseCount('tagged_records', 2);
+        $this->assertDatabaseMissing('tagged_records', ['record_id' => Str::after($task, ':')]);
+    }
+
     public function test_a_tag_nothing_has_any_more_does_not_show_and_its_name_brings_it_back(): void
     {
         $user = $this->actor();

@@ -102,6 +102,19 @@ final class TaggedRecord extends ChildModel
         return new RecordReference($this->record_type, $this->record_id);
     }
 
+    // ----------[ Internals ]----------
+
+    /**
+     * Keeps the rows of one record.
+     *
+     * @param  Builder<self>  $query
+     * @param  RecordReference  $record
+     */
+    private static function limitToRecord(Builder $query, RecordReference $record): void
+    {
+        $query->where('record_type', $record->type)->where('record_id', $record->id);
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -150,10 +163,7 @@ final class TaggedRecord extends ChildModel
     {
         $query->where(static function (Builder $any) use ($records): void {
             foreach ($records as $record) {
-                $any->orWhere([
-                    'record_type' => $record->type,
-                    'record_id' => $record->id,
-                ]);
+                $any->orWhere(self::limitToRecord(?, $record));
             }
         });
     }
