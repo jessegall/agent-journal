@@ -41,6 +41,13 @@ print_parent_of() {
     fi
 }
 
+# The log of the starts keeps its last lines, as every start adds to it.
+shorten_subagents_log() {
+    local log=$JOURNAL_SERVER_FOLDER/subagents.log
+    [ -f "$log" ] && [ "$(wc -l < "$log")" -gt 2000 ] || return 0
+    tail -n 1000 "$log" > "$log.new" && mv "$log.new" "$log"
+}
+
 # The subagent gets nothing of the session it is started from: neither its key nor what its driver says of itself.
 start_apart() (
     JOURNAL_PARENT_PID=$1
@@ -49,6 +56,7 @@ start_apart() (
     unset JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_DISPLAY_FOLDER JOURNAL_SESSION_FILE JOURNAL_CONTEXT_USAGE_READER \
         JOURNAL_MENU_FOLDER JOURNAL_MENU_OWNER
     forget_driver_sessions
+    shorten_subagents_log
     # A Mac has no setsid; its shell makes the process group itself.
     if command -v setsid > /dev/null 2>&1; then
         printf '%s' "$2" | setsid sh "$JOURNAL_BUNDLE/launcher.sh" subagent >> "$JOURNAL_SERVER_FOLDER/subagents.log" 2>&1 &

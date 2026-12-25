@@ -73,6 +73,19 @@ final class ClientScriptTest extends EngineTestCase
         $this->assertSame('', trim($run->output));
     }
 
+    public function test_old_clients_go_but_the_newest_three_the_current_one_and_one_that_runs(): void
+    {
+        $run = $this->step($this->world(), 'clear');
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+
+        $this->assertSame([
+            '.'.sprintf('%040d', 8).'.abcdefgh',
+            ...array_map(static fn (int $number): string => sprintf('%040d', $number), [1, 2, 4, 5, 6]),
+            'worktrees',
+        ], explode("\n", trim($run->output)));
+    }
+
     /**
      * Runs one client step in the world.
      */
