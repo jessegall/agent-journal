@@ -152,8 +152,6 @@ return [
     'settings.invite_hours.description' => '168 hours at most',
     'settings.invite_hours.label' => 'Invites expire after',
     'settings.invite_hours.unit' => 'hours',
-    'settings.name.description' => 'Name others see in shared chats',
-    'settings.name.label' => 'Name of this journal',
 
     // ----------[ Tunnel ]----------
 

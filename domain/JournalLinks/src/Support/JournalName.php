@@ -5,9 +5,8 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Support;
 
 use App\Engine\Actors\JournalOwners;
-use App\Engine\Settings\Contracts\Settings;
+use App\Engine\Settings\InstallationName;
 use Domain\JournalLinks\Data\Contract\JournalNameData;
-use Illuminate\Support\Str;
 
 /**
  * What this journal calls itself to another one: the name in its settings, else the name of its address, or whose it is
@@ -15,15 +14,10 @@ use Illuminate\Support\Str;
  */
 final readonly class JournalName
 {
-    /**
-     * The setting with the name.
-     */
-    public const string SETTING = 'journal_links.name';
-
     public function __construct(
         private PublicAddress $address,
         private JournalOwners $owners,
-        private Settings $settings,
+        private InstallationName $installation,
     ) {}
 
     /**
@@ -39,10 +33,8 @@ final readonly class JournalName
      */
     public function value(): string
     {
-        $given = Str::of($this->settings->textOf(self::SETTING))->trim();
-
-        if ($given->isNotEmpty()) {
-            return OutsideName::of($given->toString());
+        if ($this->installation->isGiven()) {
+            return OutsideName::of($this->installation->value());
         }
 
         foreach ($this->address->host() as $host) {

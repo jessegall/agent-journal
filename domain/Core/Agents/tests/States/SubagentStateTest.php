@@ -23,6 +23,7 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\States\SubagentState;
@@ -32,6 +33,7 @@ use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Illuminate\Support\Facades\Queue;
 use Override;
@@ -254,6 +256,25 @@ final class SubagentStateTest extends EngineTestCase
         $haystack = $this->sessionStartOf($child)->context->getOrElse('');
 
         $this->assertStringNotContainsString($needle, $haystack);
+    }
+
+    public function test_a_reaction_of_the_parent_starts_a_turn_only_on_a_message_that_asked_for_an_answer(): void
+    {
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $report = $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $briefId));
+        $question = $this->asActor($child, fn (): MessageContract => $this->ask($inboxId, $briefId));
+
+        Queue::fake([DeliverNotice::class]);
+
+        $this->asActor($parent, fn () => $inboxes->addReaction($inboxId, $report->id, Reaction::ThumbsUp));
+
+        Queue::assertNotPushed(DeliverNotice::class);
+
+        $this->asActor($parent, fn () => $inboxes->addReaction($inboxId, $question->id, Reaction::ThumbsUp));
+
+        Queue::assertPushedTimes(DeliverNotice::class, 1);
     }
 
     public function test_a_child_of_a_deleted_parent_owes_no_answers(): void
