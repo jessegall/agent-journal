@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Records;
 
-use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Connection;
 use Illuminate\Support\Collection;
 use stdClass;
 
@@ -21,7 +21,7 @@ final readonly class RecordTypeRenamer
      */
     private const array TEXTS = ['character varying', 'text', 'json', 'jsonb'];
 
-    public function __construct(private ConnectionInterface $connection) {}
+    public function __construct(private Connection $connection) {}
 
     /**
      * Names every record of the type by its new one.

@@ -78,6 +78,10 @@ use Override;
  * @property ClearableOption<string> $drafter_id
  * @property int $text_version
  * @property float $position
+ * @property int $number
+ * @property InstructionStatus $status
+ * @property ClearableOption<string> $changed_instruction_id
+ * @property-read UserInstruction|null $changedInstruction
  * @property-read Collection<int, UserInstructionRevision> $revisions
  * @property-read int|null $revisions_count
  * @property-read Models\Actor|null $textActor
@@ -85,6 +89,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> draftedBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> enabled()
+ * @method static \App\Engine\Domains\ModelQuery<static> followed()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inReadingOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
@@ -95,6 +100,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> placedAfter(float $position)
  * @method static \App\Engine\Domains\ModelQuery<static> published()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Instructions\Enums\InstructionStatus ...$statuses)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutText()
  * @method static \App\Engine\Domains\ModelQuery<static> written()
  *
