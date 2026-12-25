@@ -10,12 +10,14 @@ use Domain\Automation;
 use Domain\Automation\AutomationFilters;
 use Domain\Automation\Dto\ServiceAllowance;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The automations and their runs as other domains look them up.
  *
  * @extends ResourceApi<AutomationContract, AutomationFilters>
  */
+#[Scoped]
 #[Bind(Automation\AutomationApi::class)]
 interface AutomationApi extends ResourceApi
 {

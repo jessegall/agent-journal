@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators\Domains;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\DomainApi;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 use Override;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
@@ -21,10 +22,11 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Every domain has exactly one API, the class named after it beside its domain class and bound to its contract. Facts
- * are each domain class, each class that is an API and each contract with the class it binds.
+ * Every domain has exactly one API, the class named after it beside its domain class and bound to its contract, which
+ * has a request make it once. Facts are each domain class, each class that is an API and each contract with the class
+ * it binds.
  *
- * @extends CodeValidator<array{type: string, namespace: string, name: string, hasOperation: bool}>
+ * @extends CodeValidator<array{type: string, namespace: string, name: string, hasOperation: bool, isShared: bool}>
  */
 final readonly class DomainApiValidator extends CodeValidator
 {
@@ -45,7 +47,7 @@ final readonly class DomainApiValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'domain-api:4';
+        return 'domain-api:5';
     }
 
     /**
@@ -73,6 +75,7 @@ final readonly class DomainApiValidator extends CodeValidator
                 'namespace' => substr($fullName, 0, $separator),
                 'name' => ltrim(substr($fullName, $separator), '\\'),
                 'hasOperation' => self::hasOperation($class),
+                'isShared' => false,
             ];
 
             if (self::isA($class, Domain::class)) {
@@ -97,6 +100,7 @@ final readonly class DomainApiValidator extends CodeValidator
                     'namespace' => '',
                     'name' => $class,
                     'hasOperation' => false,
+                    'isShared' => self::isShared($contract),
                 ];
             }
         }
@@ -113,7 +117,8 @@ final readonly class DomainApiValidator extends CodeValidator
         $all = array_merge(...array_values($facts));
         $domains = array_filter($all, static fn (array $fact): bool => $fact['type'] === self::DOMAIN);
         $apis = array_filter($all, static fn (array $fact): bool => $fact['type'] === self::API);
-        $bound = array_flip(array_column(array_filter($all, static fn (array $fact): bool => $fact['type'] === self::BOUND), 'name'));
+        $contracts = array_filter($all, static fn (array $fact): bool => $fact['type'] === self::BOUND);
+        $shared = array_column($contracts, 'isShared', 'name');
         $faults = [];
 
         foreach ($domains as $domain) {
@@ -125,8 +130,14 @@ final readonly class DomainApiValidator extends CodeValidator
                 continue;
             }
 
-            if (! isset($bound["{$domain['namespace']}\\{$wanted}"])) {
+            $isShared = $shared["{$domain['namespace']}\\{$wanted}"] ?? null;
+
+            if ($isShared === null) {
                 $faults[] = "{$wanted} is bound to no contract";
+            }
+
+            if ($isShared === false) {
+                $faults[] = "{$wanted} is made anew for each class that uses it";
             }
 
             if ($names !== [$wanted]) {
@@ -152,7 +163,8 @@ final readonly class DomainApiValidator extends CodeValidator
     public function message(): string
     {
         return 'A domain others ask something of has exactly one API: a class named after the domain that implements '
-            .'DomainApi, beside the domain class, bound to its contract with #[Bind(...)]. A domain nobody asks anything of has none.';
+            .'DomainApi, beside the domain class, bound to its contract with #[Scoped] and #[Bind(...)]. A domain '
+            .'nobody asks anything of has none.';
     }
 
     /**
@@ -197,6 +209,17 @@ final readonly class DomainApiValidator extends CodeValidator
     }
 
     /**
+     * Whether a request makes what the contract binds once.
+     */
+    private static function isShared(Interface_ $contract): bool
+    {
+        return array_any(
+            NodeIndex::findInstanceOf($contract->attrGroups, Attribute::class),
+            static fn (Attribute $attribute): bool => $attribute->name->toString() === Scoped::class,
+        );
+    }
+
+    /**
      * Whether the class offers something to call, itself or through a trait or a parent.
      */
     private static function hasOperation(Class_ $class): bool
@@ -212,7 +235,7 @@ final readonly class DomainApiValidator extends CodeValidator
     // ----------[ Tests ]----------
 
     /**
-     * A domain with a second API and one with an empty API are found.
+     * A domain with a second API, one with an empty API and one whose API is made more than once are found.
      */
     #[Override]
     public function tests(): CodeValidatorTestCase
@@ -227,9 +250,10 @@ final readonly class DomainApiValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a domain with a second API, an empty one or one without a contract is found; one without any is not',
+                        'a domain with a second API, an empty one, one not shared or one without a contract is found',
                         ['tests/Fixtures/DomainApis'],
                         [
+                            'RoomsApi is made anew for each class that uses it',
                             'RoomsDomain must have RoomsApi as its one API, and has RoomsApi, RoomsSecondApi',
                             'ShelvesApi is bound to no contract',
                             'ShelvesApi offers no operation',
