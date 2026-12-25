@@ -34,7 +34,7 @@ defineProps<{
                 <HighlightedText :text="hit.title" :words="words" place="word-start" />
             </span>
             <template v-if="hit.excerpt">
-                <span class="block truncate text-body leading-5 text-text-3">
+                <span class="mt-px block truncate text-body leading-5 text-text-3">
                     <HighlightedText :text="hit.excerpt" :words="words" place="word-start" />
                 </span>
             </template>

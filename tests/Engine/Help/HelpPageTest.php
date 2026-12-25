@@ -7,6 +7,7 @@ namespace Tests\Engine\Help;
 use App\Engine\Help\HelpFrontMatter;
 use App\Engine\Help\HelpPage;
 use App\Engine\Help\HelpSection;
+use App\Engine\Options\Some;
 use PHPUnit\Framework\TestCase;
 use Tests\Support\Attributes\EngineTest;
 
@@ -40,6 +41,17 @@ final class HelpPageTest extends TestCase
             array_map(static fn (HelpSection $section): string => $section->heading->getOrElse(''), $sections),
         );
         $this->assertStringContainsString('## no heading', $sections[1]->text);
+    }
+
+    public function test_the_words_of_a_part_leave_out_code_marks_and_the_addresses_of_links(): void
+    {
+        $text = "> [!NOTE]\n> Read [the guide](guide.md).\n\n```sh\nnpm test\n```\n\n<details>\n<summary>More</summary>\nEnd.";
+        $section = new HelpSection(1, new Some('First'), $text);
+
+        $this->assertStringContainsString('Read [the guide].', $section->prose());
+        $this->assertStringContainsString('More', $section->prose());
+        $this->assertDoesNotMatchRegularExpression('/npm|NOTE|guide\.md|<|```/', $section->prose());
+        $this->assertStringStartsWith("First\n", $section->words());
     }
 
     public function test_the_lines_between_dashes_say_something_of_the_file_and_are_no_text(): void

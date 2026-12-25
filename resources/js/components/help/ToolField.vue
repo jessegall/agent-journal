@@ -45,7 +45,7 @@ const chosenLabel = computed({
 
 <template>
     <li data-tool-field>
-        <div class="flex flex-col border-b border-line py-3 max-[760px]:py-3.25">
+        <div class="flex flex-col border-b border-line pt-3 pb-2.75 max-[760px]:py-3.25">
             <div class="flex min-h-5 items-center gap-2.5">
                 <span class="min-w-0 font-mono text-body [overflow-wrap:anywhere] text-text max-[760px]:text-[14px]">
                     {{ field.name }}

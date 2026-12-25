@@ -7,13 +7,13 @@ import { sql } from "@codemirror/lang-sql";
 import { vue } from "@codemirror/lang-vue";
 import { yaml } from "@codemirror/lang-yaml";
 import { diff } from "@codemirror/legacy-modes/mode/diff";
-import { shell } from "@codemirror/legacy-modes/mode/shell";
+import { shellCommands } from "@shared/shellCommands";
 
 /**
  * The grammar of each language a code block can name, by every name it goes by. Loaded only once a text holds code.
  */
 const typescript = javascript({ typescript: true }).language.parser;
-const shellParser = StreamLanguage.define(shell).parser;
+const shellParser = StreamLanguage.define(shellCommands).parser;
 const diffParser = StreamLanguage.define(diff).parser;
 const yamlParser = yaml().language.parser;
 

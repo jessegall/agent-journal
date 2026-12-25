@@ -70,7 +70,7 @@ final readonly class HelpHitReader
     {
         $page = $find->page;
         $isWhole = $find->section->heading->isEmpty();
-        $text = SafeMarkdown::plainTextOf($find->section->text);
+        $text = SafeMarkdown::plainTextOf($find->section->prose());
         $place = $isWhole ? $this->subjectOf($page) : new Some($page->title);
         $title = $find->section->heading->map(SafeMarkdown::plainTextOf(...))->getOrElse($page->title);
 

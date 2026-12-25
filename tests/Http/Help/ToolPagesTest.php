@@ -84,6 +84,18 @@ final class ToolPagesTest extends EngineTestCase
         $this->assertContains('check', $shapes);
     }
 
+    public function test_a_check_shows_its_large_limits_and_short_examples(): void
+    {
+        $this->actor();
+
+        $trigger = array_column($this->fieldsOf('automations_create'), null, 'name')['trigger'];
+        $isCheck = static fn (ToolChoiceData $shape): bool => $shape->label === 'check';
+        $check = array_column(array_find($trigger->choices, $isCheck)->fields, null, 'name');
+
+        $this->assertSame('text, at most 4,000', $check['command']->typeLabel);
+        $this->assertSame('Where it runs', $check['target']->example->get()->text);
+    }
+
     public function test_another_tool_in_a_description_is_a_link_to_its_page(): void
     {
         $this->actor();

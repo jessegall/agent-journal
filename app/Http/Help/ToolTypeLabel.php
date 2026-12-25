@@ -6,6 +6,7 @@ namespace App\Http\Help;
 
 use App\Engine\Options\Option;
 use App\Mcp\ToolSchema;
+use Illuminate\Support\Number;
 
 /**
  * Says in a few words what a field of a tool holds, with its limits, such as number, 0 to 50.
@@ -93,16 +94,18 @@ final readonly class ToolTypeLabel
     }
 
     /**
-     * The first of the limits it has; none when it has none of them.
+     * The first of the limits it has, such as 4,000; none when it has none of them.
      *
      * @param  ToolSchema  $schema
      * @param  list<string>  $keywords
-     * @return Option<int>
+     * @return Option<string>
      */
     private static function limitOf(ToolSchema $schema, array $keywords): Option
     {
         $found = array_find($keywords, static fn (string $keyword): bool => $schema->limitOf($keyword)->isDefined());
 
-        return Option::fromValue($found)->flatMap($schema->limitOf(...));
+        return Option::fromValue($found)
+            ->flatMap($schema->limitOf(...))
+            ->map(static fn (int $limit): string => (string) Number::format($limit));
     }
 }

@@ -30,6 +30,21 @@ describe("colorCode", () => {
         expect(root.querySelector("code")!.textContent).toBe(code);
     });
 
+    it("colours the command of each line of a shell, and not the words behind it", async () => {
+        const root = renderedText('<pre><code class="language-sh"></code></pre>');
+        root.querySelector("code")!.textContent = [
+            "docker compose up -d && cd journal",
+            "APP_ENV=testing ./vendor/bin/pint \\",
+            "  app",
+        ].join("\n");
+
+        await colorCode(root);
+
+        const commands = [...root.querySelectorAll(".tok-keyword")].map((word) => word.textContent);
+
+        expect(commands).toEqual(["docker", "cd", "./vendor/bin/pint"]);
+    });
+
     it("leaves a language it has no grammar for plain", async () => {
         const root = renderedText('<pre><code class="language-cobol">MOVE A TO B</code></pre>');
 

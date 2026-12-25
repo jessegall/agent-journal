@@ -28,18 +28,18 @@ const PART_ID = useId();
 <template>
     <div class="rounded-card border border-border-2" data-folded-part>
         <BaseButton
-            class="flex min-h-12 w-full items-center gap-3 rounded-card px-4.5 py-3 text-left text-[15px] text-text hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
+            class="flex min-h-11 w-full items-center gap-2.5 rounded-card py-2.5 pr-4.5 pl-3.5 text-left text-[15px] text-text hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
             :aria-expanded="isOpen"
             :aria-controls="PART_ID"
             @click="isOpen = !isOpen"
         >
-            <span class="min-w-0 flex-1">{{ fold.label }}</span>
             <Icon
                 name="chevron"
                 :size="12"
-                class="text-text-3 transition-transform duration-(--duration-hover) motion-reduce:transition-none"
+                class="flex-none text-text-3 transition-transform duration-(--duration-hover) motion-reduce:transition-none"
                 :class="{ 'rotate-90': isOpen }"
             />
+            <span class="min-w-0 flex-1">{{ fold.label }}</span>
         </BaseButton>
         <FoldRegion :id="PART_ID" :is-open="isOpen">
             <div class="reading-part px-4.5 pt-1 pb-4.5">

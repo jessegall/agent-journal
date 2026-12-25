@@ -109,7 +109,7 @@ final readonly class ToolFieldBuilder
     }
 
     /**
-     * The first sentence of what the field says about itself, without its full stop; dots for a field that says nothing.
+     * What the field says about itself up to its first full stop or colon; dots for a field that says nothing.
      *
      * @param  Option<string>  $description
      * @return string
@@ -117,7 +117,7 @@ final readonly class ToolFieldBuilder
     private static function wordsOf(Option $description): string
     {
         return $description
-            ->map(static fn (string $text): string => rtrim(Str::before($text, '. '), '.'))
+            ->map(static fn (string $text): string => rtrim(Str::before(Str::before($text, '. '), ': '), '.'))
             ->getOrElse('…');
     }
 }

@@ -12,9 +12,15 @@ use App\Engine\Options\Option;
 final readonly class HelpSection
 {
     /**
-     * The part between brackets of a Markdown link, which a reader does not see.
+     * What a reader does not read as words: the code examples, the address of a link, the mark of a note and the tags of
+     * a part that folds.
      */
-    private const string LINK_TARGET = '/(?<=\])\([^)\s]*\)/';
+    private const array UNREAD = [
+        '/^(```|~~~).*?^\1\h*$/ms',
+        '/(?<=\])\([^)\s]*\)/',
+        '/\[!NOTE\]/',
+        '~</?(?:details|summary)>~',
+    ];
 
     /**
      * @param  int  $number  which heading of the page it is, 0 for the text above the first
@@ -24,12 +30,18 @@ final readonly class HelpSection
     public function __construct(public int $number, public Option $heading, public string $text) {}
 
     /**
-     * What a reader sees of it: its heading and its text, without the addresses of its links.
+     * The words of its heading and its text, as somebody searches them.
      */
     public function words(): string
     {
-        $heading = $this->heading->getOrElse('');
+        return "{$this->heading->getOrElse('')}\n{$this->prose()}";
+    }
 
-        return $heading."\n".preg_replace(self::LINK_TARGET, '', $this->text);
+    /**
+     * Its text as Markdown with only what is read as words.
+     */
+    public function prose(): string
+    {
+        return (string) preg_replace(self::UNREAD, '', $this->text);
     }
 }

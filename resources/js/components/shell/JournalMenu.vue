@@ -12,7 +12,6 @@ import { useViewer } from "@/composables/useViewer";
 import { useAppContext } from "@/framework/appContext";
 import { useHealth } from "@shared/health";
 import { MenuBinding, type MenuPageActions } from "@shared/menuActions";
-import { useAppearance } from "@shared/useAppearance";
 import { useMenuHost } from "@shared/useContextMenu";
 import type { MenuItemData, PageMenuActionData, ShellData } from "@/generated/types/all";
 
@@ -61,10 +60,6 @@ watch(
         open.value = false;
     },
 );
-
-// ----------[ Lifecycle ]----------
-
-useAppearance();
 
 // ----------[ Methods ]----------
 

@@ -76,6 +76,18 @@ describe("the shell layout", () => {
         expect(view.find('[role="alert"]').exists()).toBe(false);
     });
 
+    it("shows the chosen dark scheme on a page without the sidebar too", () => {
+        Object.assign(props, { isFullScreen: true });
+        localStorage.setItem("appearance", "dark");
+
+        mount(AppSidebarLayout);
+
+        expect(document.documentElement.classList.contains("dark")).toBe(true);
+
+        localStorage.removeItem("appearance");
+        Object.assign(props, { isFullScreen: false });
+    });
+
     it("gives the browser tab the registered page title, and follows it to the next page", async () => {
         Object.assign(props, { viewer: { type: "owner", id: "owner" }, title: "Accounts" });
         const view = mount(AppSidebarLayout);

@@ -14,6 +14,7 @@ import ToastRegion from "@components/shell/ToastRegion.vue";
 import { useDocumentTitle } from "@/framework/documentTitle";
 import { useShellShortcuts } from "@/composables/useShellOverlays";
 import { keepPageBefore } from "@shared/pageBefore";
+import { useAppearance } from "@shared/useAppearance";
 import { provideMenuHost } from "@shared/useContextMenu";
 import type { BreadcrumbData, ListFrameData } from "@/generated/types/all";
 
@@ -45,6 +46,7 @@ watch(() => [page.url, title.value], keepWayBack, { immediate: true });
 
 // ----------[ Lifecycle ]----------
 
+useAppearance();
 useShellShortcuts();
 provideMenuHost();
 
