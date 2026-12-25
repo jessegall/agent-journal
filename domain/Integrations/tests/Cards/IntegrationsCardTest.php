@@ -16,8 +16,12 @@ use Domain\Integrations\Data\SetChatAccountData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Http\Cards\IntegrationsCard;
 use Domain\Integrations\Models\ChatRepository;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Integrations\Tests\Support\SeedsServices;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -142,6 +146,35 @@ final class IntegrationsCardTest extends EngineTestCase
         $this->post($options[1]['removeHref'])->assertRedirect();
 
         $this->assertFalse(ChatRepository::query()->listedIn($chatId)->exists());
+    }
+
+    public function test_the_picker_opens_with_the_repositories_of_the_projects_first(): void
+    {
+        $this->setUpSeedsIntegrations();
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $owner = $this->actor();
+        $account = $this->connectedAccount($owner);
+        $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner, $this->agentActor()])->id;
+
+        foreach (['Octo-Test/Garden', 'octo-test/notes'] as $repository) {
+            $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: $repository)));
+
+            $this->seedAsCommand(static fn () => ProjectGithubAccount::create(
+                IntegrationAccount::query()->findOrFail($account->id),
+                $project->id,
+                $repository,
+            ));
+        }
+
+        $chosen = SetChatAccountData::new($chatId, ChatAccountAccess::Chosen);
+
+        $this->dispatch(new SetChatAccountCommand($account->id, $chosen));
+
+        $options = $this->pickerIn($chatId)['groups'][0]['options'];
+
+        $this->assertSame(['octo-test/garden', 'octo-test/notes'], array_column($options, 'repository'));
     }
 
     public function test_a_pasted_address_is_found_when_the_account_reaches_it(): void
