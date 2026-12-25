@@ -1,15 +1,5 @@
-import { DriverMarkData, PageComponentData, PageActionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, PageLinkData, BreadcrumbData, RecordReaderData, ReadingLinkData, ReadingContentsData, ReadingArticleData, ReadingHitGroupData, EditorTextData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, OutlineEntryData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, CreationOptionData, ReceiverGroupData } from '../core';
+import { PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, BreadcrumbData, RecordReaderData, ReadingLinkData, ReadingContentsData, ReadingArticleData, ReadingHitGroupData, EditorTextData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, OutlineEntryData, DriverMarkData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, CreationOptionData, ReceiverGroupData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
-export type AskData = {
-readonly inboxId: string,
-readonly name: string,
-readonly mark: DriverMarkData | null,
-};
-export type AskOfWordsData = {
-readonly ask: AskData,
-readonly pageTitle: string,
-readonly component: PageComponentData,
-};
 export type BookActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -204,7 +194,7 @@ hasTopBar: boolean,
 export type BookPageNewsData = {
 readonly label: string,
 readonly blocks: number[],
-readonly partCount: number,
+readonly sectionCount: number,
 };
 export type BookPagePanel = 'comments' | 'history' | 'edit';
 export type BookPagePanelLayout = {
@@ -273,11 +263,13 @@ readonly body: string | null,
 readonly textVersion: number,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly root: BookPageResource | null,
 };
 export type BookPageResource = {
 readonly id: string,
 readonly bookId: string,
 readonly chapterId: string,
+readonly deleterId: string | null,
 readonly position: number,
 readonly title: string,
 readonly body: string | null,
@@ -285,8 +277,10 @@ readonly status: BookPageStatus,
 readonly textVersion: number,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly deletedAt: string | null,
 readonly book: BookResource | null,
 readonly chapter: BookChapterResource | null,
+readonly readings: BookPageReadingResource[],
 readonly revisions: BookPageRevisionResource[],
 };
 export type BookPageRevisionLineData = {
@@ -351,7 +345,7 @@ readonly bookTitle: string,
 readonly bookHref: string,
 readonly panel: BookPagePanel | null,
 readonly deletion: BookPageDeletionData | null,
-readonly ask: AskData | null,
+readonly writerChat: WriterChatData | null,
 readonly news: BookPageNewsData | null,
 readonly nextNewHref: string | null,
 readonly readHref: string,
@@ -405,7 +399,7 @@ typeLabel: string | null,
 chapters: BookCoverChapterData[],
 outline: OutlineEntryData[],
 progress: BookProgressData,
-ask: AskData | null,
+writerChat: WriterChatData | null,
 title: string,
 isFullScreen: boolean,
 name: string,
@@ -462,10 +456,10 @@ readonly body: string | null,
 readonly status: BookPageStatus | null,
 };
 export type EditedContentsData = {
-readonly chapters: EditedPartData[],
+readonly chapters: EditedEntryData[],
 readonly addChapterHref: string,
 };
-export type EditedPartData = {
+export type EditedEntryData = {
 readonly id: string,
 readonly title: string,
 readonly renameHref: string,
@@ -473,7 +467,7 @@ readonly moveHref: string,
 readonly deleteHref: string,
 readonly putBackHref: string,
 readonly addPageHref: string,
-readonly pages: EditedPartData[],
+readonly pages: EditedEntryData[],
 };
 export type HelpBookData = {
 readonly title: string,
@@ -486,6 +480,11 @@ readonly types: BookTypeData[],
 readonly projects: CreationOptionData[],
 readonly writers: ReceiverGroupData[],
 readonly createHref: string,
+};
+export type PageQuestionData = {
+readonly writerChat: WriterChatData,
+readonly pageTitle: string,
+readonly component: PageComponentData,
 };
 export type ReadBookPageData = {
 readonly revision: number | null,
@@ -506,4 +505,9 @@ readonly title?: string,
 readonly body?: string,
 readonly status?: BookPageStatus,
 readonly textVersion?: number,
+};
+export type WriterChatData = {
+readonly inboxId: string,
+readonly name: string,
+readonly mark: DriverMarkData | null,
 };

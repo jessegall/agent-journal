@@ -19,13 +19,12 @@ use App\Http\Data\Reading\ReadingMark;
 use App\Http\Support\ReadingText;
 use Domain\Books\Commands\MarkBookPageRead\MarkBookPageReadCommand;
 use Domain\Books\Commands\PutBackBookPage\PutBackBookPageCommand;
-use Domain\Books\Contracts\AskSource;
-use Domain\Books\Data\AskData;
+use Domain\Books\Contracts\WriterChatSource;
 use Domain\Books\Data\BookCoverChapterData;
-use Domain\Books\Data\BookCoverPageData;
 use Domain\Books\Data\BookPageDeletionData;
 use Domain\Books\Data\BookPageStateData;
 use Domain\Books\Data\BookProgressData;
+use Domain\Books\Data\WriterChatData;
 use Domain\Books\Enums\BookPagePanel;
 use Domain\Books\Models\Book;
 use Domain\Books\Models\BookChapter;
@@ -54,14 +53,14 @@ final readonly class BookReader
      * Whom the viewer can ask about the book; none without a chat with its writer.
      *
      * @param  Book  $book
-     * @return Option<AskData>
+     * @return Option<WriterChatData>
      */
-    public function askAbout(Book $book): Option
+    public function writerChatOf(Book $book): Option
     {
-        $sources = $this->journal->extensions()->implementing(AskSource::class)->make();
+        $sources = $this->journal->extensions()->implementing(WriterChatSource::class)->make();
 
         foreach ($sources as $source) {
-            return $source->askAbout($book);
+            return $source->chatWith($book->actor_id, $this->facts->factsOfOne($book)->writer);
         }
 
         return new None();
@@ -176,28 +175,30 @@ final readonly class BookReader
      * @param  Option<BookPagePanel>  $panel
      * @return BookPageStateData
      */
-    public function stateOf(BookPage $page, Option $panel): BookPageStateData
+    public function stateOf(BookPage $page, Option $panel = new None()): BookPageStateData
     {
         $values = [$page->book_id, $page->id];
         $facts = $this->facts->factsOfOne($page->book);
+        $news = Option::fromArraysValue($this->news->newsIn($page->book), $page->id);
+        $readHref = ReaderActionAddress::of(MarkBookPageReadCommand::class, $page->id, ReaderActionAddress::QUIET);
 
-        return BookPageStateData::from([
-            'status' => $page->status,
-            'writer' => $facts->writer,
-            'menu' => $facts->menu,
-            'bookTitle' => $page->book->title,
-            'bookHref' => $page->book->address(),
-            'panel' => $panel,
-            'deletion' => $this->deletionOf($page),
-            'ask' => $this->askAbout($page->book),
-            'news' => Option::fromArraysValue($this->news->newsIn($page->book), $page->id),
-            'nextNewHref' => $this->nextNewAfter($page),
-            'readHref' => ReaderActionAddress::of(MarkBookPageReadCommand::class, $page->id, ReaderActionAddress::QUIET),
-            'href' => $page->address(),
-            'commentsHref' => route('books.pages.comments', $values),
-            'historyHref' => route('books.pages.history', $values),
-            'editHref' => route('books.pages.edit', $values),
-        ]);
+        return BookPageStateData::builder()
+            ->status($page->status)
+            ->writer($facts->writer)
+            ->menu($facts->menu)
+            ->bookTitle($page->book->title)
+            ->bookHref($page->book->address())
+            ->panel($panel)
+            ->deletion($this->deletionOf($page))
+            ->writerChat($this->writerChatOf($page->book))
+            ->news($news)
+            ->nextNewHref($this->nextNewAfter($page))
+            ->readHref($readHref)
+            ->href($page->address())
+            ->commentsHref(route('books.pages.comments', $values))
+            ->historyHref(route('books.pages.history', $values))
+            ->editHref(route('books.pages.edit', $values))
+            ->build();
     }
 
     /**
@@ -250,7 +251,7 @@ final readonly class BookReader
                     'page' => $page->id,
                     ...ReaderActionAddress::QUIET,
                 ]),
-                'nearPages' => array_map(BookCoverPageData::ofPage(...), $near),
+                'nearPages' => $near,
             ]);
         });
     }

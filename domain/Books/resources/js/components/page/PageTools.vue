@@ -43,7 +43,7 @@ const isWriting = computed(() => props.pageState.status === "writing");
 
 <template>
     <template v-if="phonePlace === 'start'">
-        <template v-if="pageState.ask && shows !== 'editing'"><AskIconButton :ask="pageState.ask" /></template>
+        <template v-if="pageState.writerChat && shows !== 'editing'"><AskIconButton :writer-chat="pageState.writerChat" /></template>
     </template>
     <template v-else-if="phonePlace === 'end'">
         <template v-if="shows === 'editing'"><EditingTools :href="pageState.href" /></template>
@@ -64,7 +64,7 @@ const isWriting = computed(() => props.pageState.status === "writing");
                 <template v-if="isWriting">
                     <BookWriter :writer="{ ...pageState.writer, isWriting: true }" class="px-1 text-body" />
                 </template>
-                <template v-else-if="pageState.news?.partCount">
+                <template v-else-if="pageState.news?.sectionCount">
                     <NewParts :news="pageState.news" :next-new-href="pageState.nextNewHref" />
                 </template>
                 <span class="flex-1" />

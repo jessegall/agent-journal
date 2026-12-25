@@ -13,7 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * Whom the viewer of a book can ask about it, and the chat they talk in.
  */
 #[TypeScript]
-final class AskData extends JournalData
+final class WriterChatData extends JournalData
 {
     /**
      * @param  string  $inboxId

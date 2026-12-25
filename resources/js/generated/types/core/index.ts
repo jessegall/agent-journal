@@ -3703,6 +3703,7 @@ readonly waitingSince: string | null,
 readonly workedAt: string | null,
 readonly workedBeforeReply: string | null,
 readonly repliedAt: string | null,
+readonly stoppedAt: string | null,
 };
 export type WayData = {
 readonly icon: Icon,

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Books\Http\Pages;
 
-use App\Engine\Options\Some;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\EditorTextData;
 use App\Http\Layouts\Concerns\HasTextVersion;
 use App\Http\Layouts\Concerns\HasTextVersions;

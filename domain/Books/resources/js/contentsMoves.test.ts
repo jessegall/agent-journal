@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { EditedPartData } from "@generated/types/books";
+import type { EditedEntryData } from "@generated/types/books";
 import { linesOf, placeBeside, placeUnder } from "./contentsMoves";
 
-const part = (id: string, pages: EditedPartData[] = []) => ({ id, title: id, pages }) as unknown as EditedPartData;
+const part = (id: string, pages: EditedEntryData[] = []) => ({ id, title: id, pages }) as unknown as EditedEntryData;
 const CHAPTERS = [part("one", [part("a"), part("b"), part("c")]), part("two"), part("three", [part("d")])];
 const lines = linesOf(CHAPTERS);
 const line = (id: string) => lines.find((one) => one.part.id === id)!;

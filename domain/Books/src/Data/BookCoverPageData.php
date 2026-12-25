@@ -49,4 +49,12 @@ final class BookCoverPageData extends JournalData
             'news' => $news->map(static fn (BookPageNewsData $found): string => $found->label),
         ]);
     }
+
+    /**
+     * The page without what is new on it.
+     */
+    public static function fromBookPage(BookPage $page): self
+    {
+        return self::ofPage($page);
+    }
 }

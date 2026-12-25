@@ -9,8 +9,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\TextWordsOffer;
-use Domain\Books\Data\AskData;
-use Domain\Books\Data\AskOfWordsData;
+use Domain\Books\Data\PageQuestionData;
+use Domain\Books\Http\Support\BookReader;
 use Domain\Books\Models\BookPage;
 use Domain\Chat\ChatDomain;
 use Override;
@@ -19,9 +19,9 @@ use Override;
  * Offers to ask the writer of a book about words chosen on a page of it.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class PageAskOffer implements TextWordsOffer
+final readonly class PageQuestionOffer implements TextWordsOffer
 {
-    public function __construct(private ChatAskSource $chats) {}
+    public function __construct(private BookReader $reader) {}
 
     /**
      * {@inheritDoc}
@@ -33,10 +33,17 @@ final readonly class PageAskOffer implements TextWordsOffer
             return new None();
         }
 
-        return BookPage::findById($record->id)->flatMap(
-            fn (BookPage $page): Option => $this->chats->askAbout($page->book)->map(
-                static fn (AskData $ask): AskOfWordsData => AskOfWordsData::onPage($page->title, $ask),
-            ),
-        );
+        return BookPage::findById($record->id)->flatMap($this->questionOn(...));
+    }
+
+    /**
+     * The question about words of the page; none without a chat with the writer of its book.
+     *
+     * @param  BookPage  $page
+     * @return Option<PageQuestionData>
+     */
+    private function questionOn(BookPage $page): Option
+    {
+        return $this->reader->writerChatOf($page->book)->map(PageQuestionData::onPage($page->title, ?));
     }
 }

@@ -12,10 +12,10 @@ use App\Http\Data\OutlineEntryData;
 use App\Http\Data\PageComponentData;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
-use Domain\Books\Data\AskData;
 use Domain\Books\Data\BookCoverChapterData;
 use Domain\Books\Data\BookFactsData;
 use Domain\Books\Data\BookProgressData;
+use Domain\Books\Data\WriterChatData;
 use Domain\Books\Http\Layouts\BookReadingPageLayout;
 use Domain\Books\Http\Requests\BookShowRequest;
 use Domain\Books\Http\Support\BookFactsReader;
@@ -89,11 +89,11 @@ final class BookShowPage extends BookReadingPageLayout
     /**
      * Whom the viewer can ask about the book; none without a chat with its writer.
      *
-     * @var ClosureLazy|Option<AskData>
+     * @var ClosureLazy|Option<WriterChatData>
      */
     #[Computed]
-    public ClosureLazy|Option $ask {
-        get => DataResolver::lazyReadOf(fn (): Option => $this->reader->askAbout($this->book()));
+    public ClosureLazy|Option $writerChat {
+        get => DataResolver::lazyReadOf(fn (): Option => $this->reader->writerChatOf($this->book()));
     }
 
     /**

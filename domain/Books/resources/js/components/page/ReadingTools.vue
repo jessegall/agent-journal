@@ -68,5 +68,5 @@ const isHistoryOpen = computed(() => props.pageState.panel === "history");
         />
     </template>
     <ItemMenuButton :mark="pageState.menu.mark" :subject="pageState.bookTitle" data-book-menu />
-    <template v-if="pageState.ask"><AskButton :ask="pageState.ask" class="ml-2" /></template>
+    <template v-if="pageState.writerChat"><AskButton :writer-chat="pageState.writerChat" class="ml-2" /></template>
 </template>

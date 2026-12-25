@@ -24,7 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A chapter or a page in the contents of a book that somebody changes, with where each change of it goes.
  */
 #[TypeScript]
-final class EditedPartData extends JournalData
+final class EditedEntryData extends JournalData
 {
     /**
      * @param  string  $id
@@ -34,7 +34,7 @@ final class EditedPartData extends JournalData
      * @param  string  $deleteHref
      * @param  string  $putBackHref
      * @param  string  $addPageHref  adds a page after this one, or at the end of this chapter
-     * @param  list<EditedPartData>  $pages  none for a page
+     * @param  list<EditedEntryData>  $pages  none for a page
      */
     public function __construct(
         public readonly string $id,
@@ -44,7 +44,7 @@ final class EditedPartData extends JournalData
         public readonly string $deleteHref,
         public readonly string $putBackHref,
         public readonly string $addPageHref,
-        #[DataCollectionOf(EditedPartData::class)]
+        #[DataCollectionOf(EditedEntryData::class)]
         public readonly array $pages,
     ) {}
 
@@ -54,6 +54,7 @@ final class EditedPartData extends JournalData
     public static function fromBookChapter(BookChapter $chapter): self
     {
         $book = $chapter->book_id;
+
         $named = [
             'chapter' => $chapter->id,
             ...ReaderActionAddress::QUIET,
@@ -67,7 +68,7 @@ final class EditedPartData extends JournalData
             'deleteHref' => ReaderActionAddress::of(DeleteBookChapterCommand::class, $book, $named),
             'putBackHref' => ReaderActionAddress::of(PutBackBookChapterCommand::class, $book, $named),
             'addPageHref' => ReaderActionAddress::of(CreateBookPageCommand::class, $book, $named),
-            'pages' => $chapter->pagesInOrder->map(self::fromBookPage(...))->all(),
+            'pages' => $chapter->pagesInOrder,
         ]);
     }
 
@@ -78,6 +79,7 @@ final class EditedPartData extends JournalData
     {
         $book = $page->book_id;
         $quiet = ReaderActionAddress::QUIET;
+
         $named = [
             'page' => $page->id,
             ...$quiet,
