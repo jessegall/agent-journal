@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Files;
 
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Http\TerminalMenus\Contracts\TerminalFileSource;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 
@@ -15,12 +17,11 @@ use Illuminate\Support\Str;
 final readonly class TerminalBundle
 {
     /**
-     * The folders whose files the client holds under the same path: the menus every terminal draws, the sending of a
-     * project's files and the journal command.
+     * The folders whose files the client holds under the same path: the menus every terminal draws and the journal
+     * command.
      */
     private const array CLIENT_FOLDERS = [
         'resources/terminal',
-        'domain/Projects/resources/terminal',
         'domain/Terminals/resources/terminal',
     ];
 
@@ -31,13 +32,13 @@ final readonly class TerminalBundle
         'journal-hook.sh' => 'app/Drivers/resources/journal-hook.sh',
         'bin/journal-command-executor' => 'app/Drivers/resources/journal-command-executor.sh',
         'bin/journal-line-reporter' => 'app/Drivers/resources/journal-line-reporter.sh',
-        'host/file-list.sh' => 'domain/Projects/resources/file-list/list.sh',
-        'lib/agent-guides.sh' => 'domain/Projects/resources/checkout/lib/agent-guides.sh',
-        'lib/copy-state.sh' => 'domain/Projects/resources/checkout/lib/copy-state.sh',
-        'lib/private-paths.sh' => 'domain/Projects/resources/file-transfer/private-paths.sh',
     ];
 
-    public function __construct(private Filesystem $files, private AccountProviderRegistry $providers) {}
+    public function __construct(
+        private Filesystem $files,
+        private AccountProviderRegistry $providers,
+        private Journal $journal,
+    ) {}
 
     /**
      * The list a machine installs the files by from a release of the journal's repository: every file of the bundle with
@@ -92,6 +93,10 @@ final readonly class TerminalBundle
 
         foreach (self::SHARED_FILES as $name => $path) {
             $sources[$name] = base_path($path);
+        }
+
+        foreach ($this->journal->extensions()->implementing(TerminalFileSource::class)->make() as $source) {
+            $sources = [...$sources, ...$this->pathsIn($source->terminalFolder()), ...$source->sharedTerminalFiles()];
         }
 
         foreach ($this->providers->all() as $provider) {

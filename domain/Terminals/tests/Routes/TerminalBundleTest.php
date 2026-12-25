@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Routes;
 
+use App\Http\TerminalMenus\Contracts\TerminalFileSource;
+use Domain\Projects\Files\ProjectTerminalFiles;
 use Domain\Terminals\Files\TerminalBundle;
 use Generator;
 use Illuminate\Routing\Route;
@@ -51,6 +53,30 @@ final class TerminalBundleTest extends EngineTestCase
         foreach (array_diff($addresses, [self::WORK_SIGNAL]) as $address) {
             $this->assertTrue($this->hasRoute($patterns, $address), "No route for {$address}");
         }
+    }
+
+    public function test_a_domain_brings_the_files_of_its_folder_and_those_it_names_elsewhere(): void
+    {
+        $folder = sys_get_temp_dir().'/terminal-files-'.Str::random(8);
+
+        Facades\File::ensureDirectoryExists("{$folder}/own/lib");
+        Facades\File::put("{$folder}/own/lib/print-words.sh", "print_words\n");
+        Facades\File::put("{$folder}/words.txt", "words\n");
+
+        $source = $this->createStub(TerminalFileSource::class);
+
+        $source->method('terminalFolder')->willReturn("{$folder}/own");
+        $source->method('sharedTerminalFiles')->willReturn(['host/words.txt' => "{$folder}/words.txt"]);
+
+        $this->app->instance(ProjectTerminalFiles::class, $source);
+
+        $contents = $this->app->make(TerminalBundle::class)->contents();
+
+        $this->assertSame("print_words\n", $contents['lib/print-words.sh']);
+        $this->assertSame("words\n", $contents['host/words.txt']);
+        $this->assertArrayNotHasKey('lib/copy-state.sh', $contents);
+
+        Facades\File::deleteDirectory($folder);
     }
 
     public function test_no_function_of_the_launcher_or_the_files_it_loads_takes_the_name_of_another(): void
