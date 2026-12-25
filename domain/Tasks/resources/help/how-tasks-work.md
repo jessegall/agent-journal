@@ -13,7 +13,7 @@ A task is one piece of work with a number, a brief and somebody who does it: you
 | Started | somebody works on it now |
 | Testing | it is built, and tried out |
 | Blocked | it waits for something, which it names |
-| Completed | it is done, with what was done |
+| Done | it is ready, with what was done |
 | Cancelled | it is not needed any more |
 
 ## Give one to an agent

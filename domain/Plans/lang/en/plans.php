@@ -140,7 +140,7 @@ return [
     'status.label.approved' => 'Approved',
     'status.label.awaiting_approval' => 'Awaiting approval',
     'status.label.cancelled' => 'Cancelled',
-    'status.label.completed' => 'Completed',
+    'status.label.completed' => 'Done',
     'status.label.draft' => 'Draft',
     'status.label.started' => 'Started',
 

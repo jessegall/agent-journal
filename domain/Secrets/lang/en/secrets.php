@@ -43,7 +43,7 @@ return [
 
     // ----------[ Reader ]----------
 
-    'reader.changed' => 'Last changed',
+    'reader.changed' => 'Updated',
     'reader.token' => 'Token',
 
     // ----------[ Refused ]----------

@@ -49,7 +49,7 @@ return [
     'menus.chats.title' => 'Earlier chats',
     'menus.chats.today' => 'Today, :time',
     'menus.chats.yesterday' => 'Yesterday, :time',
-    'menus.chats.yours' => 'Conversations in this folder',
+    'menus.chats.yours' => 'Chats in this folder',
     'menus.choice.account.hint' => 'Driver account for this chat',
     'menus.choice.account.title' => 'Choose an account',
     'menus.choice.available' => 'Available',

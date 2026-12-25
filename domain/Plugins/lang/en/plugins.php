@@ -209,7 +209,7 @@ return [
 
     'runs.after_edits' => 'After edits',
     'runs.on_schedule' => 'On schedule',
-    'runs.by_hand' => 'By hand',
+    'runs.by_hand' => 'Manual',
 
     // ----------[ Checkouts ]----------
 
@@ -487,7 +487,7 @@ return [
     'frontend.plugin_steps.review' => 'Review',
     'frontend.plugin_steps.source' => 'Source',
     'frontend.project.after_edits' => 'After edits',
-    'frontend.project.by_hand' => 'By hand',
+    'frontend.project.by_hand' => 'Manual',
     'frontend.project.off' => 'Off',
     'frontend.project.on' => 'On',
     'frontend.project.on_for' => 'On for :project',
