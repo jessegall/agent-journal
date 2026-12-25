@@ -19,6 +19,14 @@ final class BookActionsData extends RecordActionsData
      */
     public static function fromBook(Book $book): self
     {
+        return self::of([])->withDeleteAction(self::deletionOf($book));
+    }
+
+    /**
+     * Deletes the book with every page of it, once its reader said so.
+     */
+    public static function deletionOf(Book $book): PageActionData
+    {
         $question = __('books.actions.delete_question', ['title' => $book->title]);
         $line = trans_choice('books.actions.delete_line', $book->pages()->count());
 
@@ -29,6 +37,6 @@ final class BookActionsData extends RecordActionsData
             __('books.actions.deleted'),
         );
 
-        return self::of([])->withDeleteAction($delete->withConfirmLine($line));
+        return $delete->withConfirmLine($line);
     }
 }

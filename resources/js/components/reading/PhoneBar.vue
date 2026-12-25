@@ -3,7 +3,8 @@ import IconButton from "@components/button/IconButton.vue";
 import { translate } from "@shared/translate";
 
 /**
- * On a phone, the bar above the page: the way back, where the page stands, and its contents and search.
+ * On a phone, the bar above the page: the way back, where the page stands, and its contents and search. A page can put
+ * its own buttons around the contents, in place of the search.
  */
 
 // ----------[ Setup ]----------
@@ -13,6 +14,11 @@ defineProps<{
     backLabel: string;
     hasContents: boolean;
     searchLabel: string | null;
+}>();
+
+defineSlots<{
+    start?(): unknown;
+    end?(): unknown;
 }>();
 
 const emit = defineEmits<{
@@ -29,6 +35,7 @@ const emit = defineEmits<{
     >
         <IconButton icon="chevron-back" size="lg" :label="backLabel" @click="emit('back')" />
         <p class="m-0 min-w-0 flex-1 truncate text-[15px] font-semibold text-text">{{ title }}</p>
+        <slot name="start" />
         <template v-if="hasContents">
             <IconButton
                 icon="sequence"
@@ -38,8 +45,10 @@ const emit = defineEmits<{
                 @click="emit('contents')"
             />
         </template>
-        <template v-if="hasContents && searchLabel">
-            <IconButton icon="search" size="lg" class="ml-2" :label="searchLabel" @click="emit('search')" />
-        </template>
+        <slot name="end">
+            <template v-if="hasContents && searchLabel">
+                <IconButton icon="search" size="lg" class="ml-2" :label="searchLabel" @click="emit('search')" />
+            </template>
+        </slot>
     </header>
 </template>

@@ -5,6 +5,9 @@ export type ReadingPage = {
     /** How many of what is searched for stand at each address of the contents; none while the contents show as they are. */
     counts: Ref<Record<string, number> | null>;
     searchAll: (words: string) => void;
+    /** Puts the cursor in the search of the whole. */
+    openSearch: () => void;
+    editContents: () => void;
 };
 
 const READING_PAGE: InjectionKey<ReadingPage> = Symbol("reading page");

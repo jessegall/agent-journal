@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import type { AskData, BookFactsData } from "@generated/types/books";
+import AskIconButton from "./ask/AskIconButton.vue";
 import AskButton from "./ask/AskButton.vue";
 
 /**
@@ -12,6 +13,7 @@ import AskButton from "./ask/AskButton.vue";
 defineProps<{
     ask: AskData | null;
     facts: BookFactsData;
+    phonePlace?: "start" | "end";
 }>();
 
 defineOptions({
@@ -20,7 +22,13 @@ defineOptions({
 </script>
 
 <template>
-    <div class="flex w-full items-center justify-end gap-1.5" data-cover-tools>
+    <template v-if="phonePlace === 'start'">
+        <template v-if="ask"><AskIconButton :ask="ask" /></template>
+    </template>
+    <template v-else-if="phonePlace === 'end'">
+        <ItemMenuButton :mark="facts.menu.mark" :subject="facts.title" />
+    </template>
+    <div v-else class="flex w-full items-center justify-end gap-1.5" data-cover-tools>
         <ItemMenuButton :mark="facts.menu.mark" :subject="facts.title" data-book-menu />
         <template v-if="ask"><AskButton :ask="ask" /></template>
     </div>

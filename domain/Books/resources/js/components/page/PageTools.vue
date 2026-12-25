@@ -4,10 +4,12 @@ import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { ReadingArticleData, RecordReaderData } from "@generated/types/core";
 import type { BookPageStateData } from "@generated/types/books";
 import { seenPage } from "../../seenPage";
+import AskIconButton from "../ask/AskIconButton.vue";
 import BookWriter from "../BookWriter.vue";
 import DeletedTools from "./DeletedTools.vue";
 import EditingTools from "./EditingTools.vue";
 import NewParts from "./NewParts.vue";
+import PhonePageMenu from "./PhonePageMenu.vue";
 import ReadingTools from "./ReadingTools.vue";
 
 /**
@@ -21,6 +23,7 @@ const props = defineProps<{
     pageState: BookPageStateData;
     record: RecordReaderData;
     article: ReadingArticleData;
+    phonePlace?: "start" | "end";
 }>();
 
 defineOptions({
@@ -39,7 +42,14 @@ const isWriting = computed(() => props.pageState.status === "writing");
 </script>
 
 <template>
-    <div class="flex w-full items-center gap-1" data-page-tools>
+    <template v-if="phonePlace === 'start'">
+        <template v-if="pageState.ask"><AskIconButton :ask="pageState.ask" /></template>
+    </template>
+    <template v-else-if="phonePlace === 'end'">
+        <template v-if="shows === 'editing'"><EditingTools :href="pageState.href" /></template>
+        <template v-else><PhonePageMenu :page-state="pageState" :text-part="record.textPart ?? null" /></template>
+    </template>
+    <div v-else class="flex w-full items-center gap-1" data-page-tools>
         <SwitchCase :value="shows">
             <template #deleted>
                 <template v-if="pageState.deletion">

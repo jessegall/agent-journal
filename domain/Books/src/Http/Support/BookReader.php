@@ -20,6 +20,7 @@ use Domain\Books\Commands\MarkBookPageRead\MarkBookPageReadCommand;
 use Domain\Books\Commands\PutBackBookPage\PutBackBookPageCommand;
 use Domain\Books\Contracts\AskSource;
 use Domain\Books\Data\AskData;
+use Domain\Books\Data\BookActionsData;
 use Domain\Books\Data\BookCoverChapterData;
 use Domain\Books\Data\BookCoverPageData;
 use Domain\Books\Data\BookPageDeletionData;
@@ -148,6 +149,7 @@ final readonly class BookReader
             'status' => $page->status,
             'writer' => $facts->writer,
             'menu' => $facts->menu,
+            'deleteAction' => BookActionsData::deletionOf($page->book),
             'bookTitle' => $page->book->title,
             'bookHref' => $page->book->address(),
             'panel' => $panel,

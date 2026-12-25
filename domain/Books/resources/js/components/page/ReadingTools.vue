@@ -48,7 +48,7 @@ const isHistoryOpen = computed(() => props.pageState.panel === "history");
         icon="clock"
         round
         size="lg"
-        :label="translate('core.editor.history')"
+        :label="translate('core.frontend.editor.history')"
         :pressed="isHistoryOpen"
         :href="isHistoryOpen ? pageState.href : pageState.historyHref"
         preserve-state
@@ -60,7 +60,7 @@ const isHistoryOpen = computed(() => props.pageState.panel === "history");
             icon="pencil"
             round
             size="lg"
-            :label="translate('books.page.edit')"
+            :label="translate('books.frontend.page.edit')"
             :href="pageState.editHref"
             preserve-state
             preserve-scroll

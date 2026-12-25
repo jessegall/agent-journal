@@ -25,11 +25,9 @@ defineProps<{
             icon="page"
             :title="translate('books.frontend.page.gone')"
             :detail="
-                [
-                    translate('books.frontend.page.deleted'),
-                    deletion.name,
-                    timeOrDate(deletion.time, new Date()),
-                ].join(' · ')
+                [translate('books.frontend.page.deleted'), deletion.name, timeOrDate(deletion.time, new Date())].join(
+                    ' · ',
+                )
             "
         >
             <StateButton :href="bookHref">{{ translate("core.frontend.reading.contents") }}</StateButton>

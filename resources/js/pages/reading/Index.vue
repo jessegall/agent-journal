@@ -96,7 +96,7 @@ watch(words, (typed) => {
 
 // ----------[ Lifecycle ]----------
 
-provideReadingPage({ counts, searchAll });
+provideReadingPage({ counts, searchAll, openSearch, editContents });
 
 useReadingKeys(
     { search: openSearch, previous: goToPrevious, next: goToNext, back: goOneStepBack },
@@ -220,7 +220,14 @@ function tryAgain(): void {
                 @back="goOneStepBack"
                 @contents="isContentsSheetOpen = true"
                 @search="openSearch"
-            />
+            >
+                <template v-if="bar" #start>
+                    <PageComponent :named="bar" v-bind="$attrs" :article="article" phone-place="start" />
+                </template>
+                <template v-if="bar" #end>
+                    <PageComponent :named="bar" v-bind="$attrs" :article="article" phone-place="end" />
+                </template>
+            </PhoneBar>
             <template v-if="!hasSidebar">
                 <div class="absolute top-2.5 left-2.5 z-10 flex items-center gap-1 max-[760px]:hidden">
                     <template v-if="contents">

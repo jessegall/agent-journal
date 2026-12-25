@@ -6,6 +6,7 @@ import SecondaryButton from "@components/button/SecondaryButton.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import Icon from "@components/icon/Icon.vue";
 import { reloadProps } from "@shared/partialReloads";
+import { useShortcuts } from "@shared/shortcuts";
 import { translate } from "@shared/translate";
 import type { EditedContentsData, EditedPartData } from "@generated/types/books";
 import { linesOf, placeBeside, placeUnder, type ContentsLine, type ContentsPlace } from "../../contentsMoves";
@@ -51,6 +52,11 @@ const { moved, above, offset, start } = useContentsDrag(
     () => lines.value,
     (line, under) => moveTo(line, placeUnder(chapters.value, line, under)),
 );
+
+useShortcuts(translate("core.frontend.shared.shortcuts.this_page"), [
+    { keys: ["Alt", "↑"], does: translate("books.frontend.contents.move_up") },
+    { keys: ["Alt", "↓"], does: translate("books.frontend.contents.move_down") },
+]);
 
 // ----------[ Lifecycle ]----------
 
@@ -125,7 +131,9 @@ function isAddedAfter({ part, chapter, isChapter }: ContentsLine): boolean {
 
 <template>
     <div data-contents-editor>
-        <template v-if="!editedContents"><SkeletonLines :label="translate('core.frontend.reading.loading')" :count="8" /></template>
+        <template v-if="!editedContents">
+            <SkeletonLines :label="translate('core.frontend.reading.loading')" :count="8" />
+        </template>
         <template v-else>
             <ul ref="list" class="m-0 list-none p-0">
                 <template v-for="line in lines" :key="line.part.id">

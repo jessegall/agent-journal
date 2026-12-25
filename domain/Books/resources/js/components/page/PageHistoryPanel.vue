@@ -19,7 +19,7 @@ defineProps<{
 </script>
 
 <template>
-    <PagePanel icon="clock" :title="translate('core.editor.history')" :close-href="closeHref">
+    <PagePanel icon="clock" :title="translate('core.frontend.editor.history')" :close-href="closeHref">
         <VersionList :versions="versions" class="-mx-2 p-0!" />
         <template v-if="restore">
             <PageActionButton :action="restore" class="mt-3 @max-[1048px]/reading:w-full" />
