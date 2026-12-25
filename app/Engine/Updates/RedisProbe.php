@@ -8,7 +8,9 @@ use App\Engine\Updates\Enums\HoldStatus;
 use ErrorException;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Redis\Factory;
+use Illuminate\Support\Str;
 use RedisException;
+use Throwable;
 
 /**
  * Looks whether the Redis with the sessions and the cache replies, over a connection of its own that gives up soon.
@@ -24,6 +26,23 @@ final readonly class RedisProbe
      * The name of the driver that keeps something in Redis.
      */
     private const string DRIVER = 'redis';
+
+    /**
+     * What a failure says when Redis went away, and no other one.
+     */
+    private const array LOST = [
+        'went away',
+        'socket',
+        'read error on connection',
+        'Error while reading',
+        'Connection lost',
+        'Connection refused',
+        'Connection closed',
+        'Connection reset',
+        'Broken pipe',
+        'getaddrinfo',
+        'LOADING',
+    ];
 
     public function __construct(
         private Factory $redis,
@@ -50,6 +69,14 @@ final readonly class RedisProbe
         } catch (RedisException|ErrorException) {
             return HoldStatus::WithoutRedis;
         }
+    }
+
+    /**
+     * Whether the failure is that Redis went away, such as while it restarts.
+     */
+    public static function isLost(Throwable $failure): bool
+    {
+        return $failure instanceof RedisException && Str::contains($failure->getMessage(), self::LOST);
     }
 
     /**

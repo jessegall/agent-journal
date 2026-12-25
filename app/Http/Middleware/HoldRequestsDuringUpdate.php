@@ -17,6 +17,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Benchmark;
 use Illuminate\Support\Sleep;
 use Override;
+use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
@@ -48,6 +49,13 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
      */
     private const int SECONDS_UNTIL_RETRY = 1;
 
+    /**
+     * The cookie of a page that is requested once more, so it is never a third time, and how many seconds it stays.
+     */
+    private const string REPEATED = 'journal-repeated';
+
+    private const int REPEATED_SECONDS = 30;
+
     public function __construct(
         Application $app,
         private readonly UpdateHold $hold,
@@ -70,6 +78,7 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
             return parent::handle($request, $next);
         }
 
+        $startedAt = microtime(true);
         $status = $this->look();
 
         if ($status->isNot(HoldStatus::Open)) {
@@ -79,7 +88,7 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
         }
 
         return match ($status) {
-            HoldStatus::Open => parent::handle($request, $next),
+            HoldStatus::Open => $this->serve($request, $next, $startedAt),
             HoldStatus::Held => $this->endHold($request, $next),
             HoldStatus::WithoutRedis => $this->refuseForNow($request),
         };
@@ -108,6 +117,55 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
         if (SensitiveRoute::isAheadOf($request, $this->router)) {
             throw new ServiceUnavailableHttpException();
         }
+    }
+
+    /**
+     * Serves the request. A page that was halfway when Redis went away is requested once more by the browser, as soon as
+     * Redis is back.
+     *
+     * @param  Request  $request
+     * @param  Closure  $next
+     * @param  float  $startedAt  when the request came in, as its whole wait has one limit
+     * @return mixed
+     */
+    private function serve(Request $request, Closure $next, float $startedAt): mixed
+    {
+        $response = parent::handle($request, $next);
+
+        if (! $this->lostRedisHalfway($response) || ! $this->canRepeat($request)) {
+            return $response;
+        }
+
+        $waited = (int) ((microtime(true) - $startedAt) * 1000);
+
+        if ($this->waitWhile(HoldStatus::WithoutRedis, $waited)->isNot(HoldStatus::Open)) {
+            return $response;
+        }
+
+        $repeated = Cookie::create(self::REPEATED, '1', now()->addSeconds(self::REPEATED_SECONDS));
+
+        return redirect($request->fullUrl(), Response::HTTP_TEMPORARY_REDIRECT)->withCookie($repeated);
+    }
+
+    /**
+     * Whether the response is the failure of a request whose Redis went away.
+     */
+    private function lostRedisHalfway(mixed $response): bool
+    {
+        $failure = $response->exception ?? null;
+
+        return $failure !== null && RedisProbe::isLost($failure);
+    }
+
+    /**
+     * Whether the request can be done twice: a page a user reads, that was not requested once more already.
+     */
+    private function canRepeat(Request $request): bool
+    {
+        $isOfProgram = MachineRoute::isReached($request) || ToolRoute::isReached($request) || PolledRoute::isReached($request);
+
+        return $request->isMethod('GET') && ! $isOfProgram && ! SensitiveRoute::isSensitive($request)
+            && ! $request->cookies->has(self::REPEATED);
     }
 
     /**
@@ -145,15 +203,15 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
      * Waits while the journal cannot serve the request, and gives what it found last. Without Redis only so many
      * requests wait, as each keeps the app from serving another.
      */
-    private function waitWhile(HoldStatus $status): HoldStatus
+    private function waitWhile(HoldStatus $status, int $waited = 0): HoldStatus
     {
         if ($status->isNot(HoldStatus::WithoutRedis)) {
-            return $this->waitOn($status);
+            return $this->waitOn($status, $waited);
         }
 
         foreach ($this->waiting->take() as $lock) {
             try {
-                return $this->waitOn($status);
+                return $this->waitOn($status, $waited);
             } finally {
                 $lock->close();
             }
@@ -165,10 +223,8 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
     /**
      * Waits until the journal serves requests again, the new version takes them over, or the request waited too long.
      */
-    private function waitOn(HoldStatus $status): HoldStatus
+    private function waitOn(HoldStatus $status, int $waited): HoldStatus
     {
-        $waited = 0;
-
         while ($status->isNot(HoldStatus::Open) && $this->canWaitOn($waited)) {
             Sleep::for(self::LOOK_INTERVAL)->milliseconds();
 
