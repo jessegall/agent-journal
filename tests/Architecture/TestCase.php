@@ -20,6 +20,11 @@ abstract class TestCase extends Testing\TestCase
 {
     use ArchitectureAssertions;
 
+    /**
+     * The memory a process of the architecture tests may use.
+     */
+    private const string MEMORY_LIMIT = '2G';
+
     #[Override]
     public function createApplication(): Application
     {
@@ -34,6 +39,9 @@ abstract class TestCase extends Testing\TestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // One process judges every rule, and keeps the facts of all files for the rules that compare them.
+        ini_set('memory_limit', self::MEMORY_LIMIT);
 
         // A cold cache parses the whole project once; no time limit may cut that one walk off halfway.
         if (! CodeValidatorRegistry::hasWalked()) {

@@ -3,16 +3,19 @@
 declare(strict_types=1);
 
 use Illuminate\Contracts\Console\Kernel;
+use Tests\Architecture\Support\ChangedCode;
 use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Architecture\TestCase;
 use Tests\Support\AffectedTests\AffectedTestPicker;
 use Tests\Support\AffectedTests\ConfigChange;
 use Tests\Support\AffectedTests\PackageChange;
+use Tests\Support\AffectedTests\TypeChecks;
 use Tools\Refactoring\PHP\Support\RefactorToolRegistry;
 
 /*
- * Runs the tests a change can break (AffectedTestPicker) and judges the changed files by every architecture rule that
- * reads them. It reads the changes git sees, those since --since=<commit>, or the paths given.
+ * Checks a change, all in one: runs the tests it can break (AffectedTestPicker), judges the changed files by every
+ * architecture rule that reads them, and checks the types. It reads the changes git sees, those since --since=<commit>,
+ * or the paths given.
  *
  *   composer test:affected
  *   composer test:affected -- --since=main
@@ -103,13 +106,15 @@ if ($files === []) {
 }
 
 $environment[TestCase::CHANGED_FILES] = implode("\n", $files);
+// A caller outside the container names the lines too, for a container git cannot read in.
+$environment[ChangedCode::LINES] ??= (string) json_encode(changedLinesOf($root, $base ?? 'HEAD', $files), JSON_FORCE_OBJECT);
 $traced = withChangedConfig(withChangedPackages($files, $root, $base ?? 'HEAD'), $root, $base ?? 'HEAD');
 $selection = new AffectedTestPicker($root)->for($traced);
 
 if ($selection->files() === []) {
     fwrite(STDOUT, "No test reaches the changed code.\n");
 
-    exit(checkChangedFileRules($files, $environment, $root));
+    exit(max(checkChangedFileRules($files, $environment, $root), checkTypes($files, $environment, $root)));
 }
 
 fwrite(STDOUT, sprintf(
@@ -153,7 +158,9 @@ foreach ($selection->filters() as $filter) {
 }
 
 @unlink($configuration);
-exit(max($exitCode, checkChangedFileRules($files, $environment, $root)));
+$rulesExitCode = checkChangedFileRules($files, $environment, $root);
+
+exit(max($exitCode, $rulesExitCode, checkTypes($files, $environment, $root)));
 
 /**
  * Judges the changed files by the architecture rules: every rule that reads one of them, and the proofs of the rules
@@ -185,6 +192,27 @@ function checkChangedFileRules(array $files, array $environment, string $root): 
 }
 
 /**
+ * Checks the types the changed files can break (TypeChecks), one after the other.
+ *
+ * @param  list<string>  $files
+ * @param  array<string, string>  $environment
+ * @param  string  $root
+ * @return int
+ */
+function checkTypes(array $files, array $environment, string $root): int
+{
+    $exitCode = 0;
+
+    foreach (TypeChecks::commandsFor($files) as $subject => $command) {
+        fwrite(STDOUT, "\nChecking {$subject}:\n");
+
+        $exitCode = max($exitCode, (int) run($command, $environment, $root, false));
+    }
+
+    return $exitCode;
+}
+
+/**
  * The part of the filter that has each changed rule and tool prove itself, or all of them when code they share or a
  * fixture changed; empty when neither did.
  *
@@ -209,6 +237,34 @@ function changedProofsOf(array $files): string
     }
 
     return '|proves_itself.*"('.implode('|', $names).')"';
+}
+
+/**
+ * The first and last line of each part of the files that differs from the base; a file git does not know yet or that
+ * does not differ is left out, so all of it is judged.
+ *
+ * @param  list<string>  $files
+ * @return array<string, list<array{int, int}>>
+ */
+function changedLinesOf(string $root, string $base, array $files): array
+{
+    $gitCommand = implode(' ', array_map(escapeshellarg(...), ProjectNameReader::projectGit()));
+    $paths = implode(' ', array_map(escapeshellarg(...), $files));
+    $ranges = [];
+    $file = null;
+
+    exec($gitCommand.' -C '.escapeshellarg($root).' diff -U0 '.escapeshellarg($base)." -- {$paths} 2>/dev/null", $lines);
+
+    foreach ($lines as $line) {
+        if (str_starts_with($line, '+++ ')) {
+            $file = str_starts_with($line, '+++ b/') ? substr($line, 6) : null;
+        } elseif ($file !== null && preg_match('/^@@ .* \+(\d+)(?:,(\d+))? @@/', $line, $part) === 1) {
+            $first = (int) $part[1];
+            $ranges[$file][] = [$first, $first + max(1, (int) ($part[2] ?? 1)) - 1];
+        }
+    }
+
+    return $ranges;
 }
 
 /**
