@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Models\Concerns\Api;
 
 use App\Engine\Attributes\Generated;
-use App\Engine\Options\Option;
 use Domain\JournalLinks\Models\JournalLink;
 
 /**

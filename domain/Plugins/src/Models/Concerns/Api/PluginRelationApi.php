@@ -12,11 +12,11 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait PluginRelationApi
 {
-    use PluginReleasesApi;
-    use PluginProjectPluginsApi;
     use PluginCheckRunsApi;
-    use PluginFindingTasksApi;
     use PluginDashboardsApi;
-    use PluginReviewsApi;
+    use PluginFindingTasksApi;
     use PluginNewestCheckRunApi;
+    use PluginProjectPluginsApi;
+    use PluginReleasesApi;
+    use PluginReviewsApi;
 }
