@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Contracts;
 
 /**
- * A domain that gives agents work of its own, such as tasks. A subagent that still has some is not cleaned up by itself.
+ * A domain that gives agents work of its own, such as tasks. A subagent that still has some is not done, also while it
+ * rests.
  */
 interface OpenWorkSource
 {
