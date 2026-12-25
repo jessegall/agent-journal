@@ -70,12 +70,18 @@ use Override;
  * @property-read int|null $chapters_from_last_count
  * @property-read Collection<int, BookChapter> $chaptersInOrder
  * @property-read int|null $chapters_in_order_count
+ * @property-read Collection<int, BookChapter> $chaptersWithDeleted
+ * @property-read int|null $chapters_with_deleted_count
  * @property-read Collection<int, BookChapter> $chaptersWithPages
  * @property-read int|null $chapters_with_pages_count
+ * @property-read Collection<int, BookChapter> $chaptersWithTexts
+ * @property-read int|null $chapters_with_texts_count
  * @property-read Collection<int, BookPage> $pages
  * @property-read int|null $pages_count
  * @property-read Collection<int, BookPage> $pagesInWriting
  * @property-read int|null $pages_in_writing_count
+ * @property-read Collection<int, BookPage> $pagesWithDeleted
+ * @property-read int|null $pages_with_deleted_count
  * @property-read Project|null $project
  * @property-read Collection<int, BookPage> $writtenPages
  * @property-read int|null $written_pages_count
@@ -234,9 +240,9 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function putBackChapter(string $chapterId): BookChapter
     {
-        $chapter = $this->chapters()->withDeleted()->find($chapterId) ?? throw BookRefused::entryGone();
+        $chapter = $this->getChaptersWithDeleted([$chapterId])->first() ?? throw BookRefused::entryGone();
 
-        foreach ($chapter->deletedPages() as $page) {
+        foreach ($chapter->allPagesDeletedWithIt() as $page) {
             $page->putBack();
         }
 
@@ -251,7 +257,7 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
     #[Override]
     public function delete(): bool
     {
-        foreach ($this->pages()->withDeleted()->get() as $page) {
+        foreach ($this->allPagesWithDeleted() as $page) {
             $page->delete();
         }
 
@@ -292,6 +298,36 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
     public function chaptersInOrder(): HasMany
     {
         return $this->chapters()->inOrder();
+    }
+
+    /**
+     * The chapters of the book, those that are deleted too.
+     *
+     * @return HasMany<BookChapter, $this>
+     */
+    public function chaptersWithDeleted(): HasMany
+    {
+        return $this->chapters()->withDeleted();
+    }
+
+    /**
+     * The pages of the book, those that are deleted too.
+     *
+     * @return HasMany<BookPage, $this>
+     */
+    public function pagesWithDeleted(): HasMany
+    {
+        return $this->pages()->withDeleted();
+    }
+
+    /**
+     * The chapters of the book in their order, each with its pages and their whole texts.
+     *
+     * @return HasMany<BookChapter, $this>
+     */
+    public function chaptersWithTexts(): HasMany
+    {
+        return $this->chaptersInOrder()->with('pagesInOrder');
     }
 
     /**
@@ -354,7 +390,7 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function pageWithDeleted(string $pageId): Option
     {
-        return Option::fromValue($this->pages()->withDeleted()->find($pageId));
+        return Option::fromValue($this->getPagesWithDeleted([$pageId])->first());
     }
 
     /**
@@ -364,7 +400,7 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function pagesInReadingOrder(): Support\Collection
     {
-        return $this->chaptersInOrder()->with('pagesInOrder')->get()->toBase()
+        return $this->allChaptersWithTexts()->toBase()
             ->flatMap(static fn (BookChapter $chapter): Collection => $chapter->pagesInOrder)
             ->values();
     }
