@@ -158,6 +158,7 @@ final class PluginSkillSourceTest extends EngineTestCase
         $projects = $this->createStub(ProjectsApi::class);
 
         $projects->method('findMany')->willReturn(new Collection([$this->createStub(ProjectContract::class)]));
+        $projects->method('exists')->willReturn(true);
 
         $this->app->instance(ProjectsApi::class, $projects);
 

@@ -33,14 +33,4 @@ trait ProjectPluginDashboardApi
     {
         return $this->dashboard()->option();
     }
-
-    /**
-     * Whether the record has its dashboard.
-     *
-     * @return bool
-     */
-    public function hasDashboard(): bool
-    {
-        return $this->dashboard()->exists();
-    }
 }

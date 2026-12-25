@@ -56,7 +56,7 @@ final class OutsidePathReaderTest extends EngineTestCase
         Queue::fake([ReplyToMessage::class]);
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inboxId = $inboxes->sharedBy($user, $agent);
+        $inboxId = $inboxes->openDirect($user, $agent)->id;
 
         $this->asActor(
             $agent->actorId(),
@@ -78,7 +78,7 @@ final class OutsidePathReaderTest extends EngineTestCase
 
         $inboxes = $this->domain(InboxesApi::class);
 
-        $inboxes->send($inboxes->sharedBy($user, $agent), $message);
+        $inboxes->send($inboxes->openDirect($user, $agent)->id, $message);
 
         return $this->isOpenTo($agent->actorId(), $path);
     }

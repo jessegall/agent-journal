@@ -29,14 +29,13 @@ use Override;
  * A value a script keeps between its runs: for the script and an actor, or for the script alone, under its name.
  *
  * @property string $id
- * @property ClearableOption<string> $script_id
- * @property ClearableOption<string> $actor_id
+ * @property \App\Engine\Options\ClearableOption<string> $script_id
+ * @property \App\Engine\Options\ClearableOption<string> $actor_id
  * @property string $name
- * @property StoreValueData $value
+ * @property \Domain\Scripts\Data\StoreValueData $value
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Script|null $script
- *
+ * @property-read \Domain\Scripts\Models\Script|null $script
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> keptForActor(string $actorId)
@@ -46,7 +45,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> sharedNamed(list<string> $names)
  * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
- *
  * @mixin \Eloquent
  */
 #[Table('script_store_values')]

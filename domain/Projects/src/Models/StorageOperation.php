@@ -44,23 +44,22 @@ use Override;
  * @property string $generation
  * @property int $progress
  * @property StorageOperationStatus $status
- * @property ClearableOption<string> $outcome
+ * @property \App\Engine\Options\ClearableOption<string> $outcome
  * @property int $reserved_bytes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<StorageContentsData> $agreed_files
- * @property ClearableOption<string> $source_id
+ * @property \App\Engine\Options\ClearableOption<\Domain\Projects\Data\StorageContentsData> $agreed_files
+ * @property \App\Engine\Options\ClearableOption<string> $source_id
  * @property int $failed_tries
- * @property-read Collection<int, ProjectBackup> $backups
+ * @property-read Collection<int, \Domain\Projects\Models\ProjectBackup> $backups
  * @property-read int|null $backups_count
- * @property-read Collection<int, ProjectCheckout> $checkouts
+ * @property-read Collection<int, \Domain\Projects\Models\ProjectCheckout> $checkouts
  * @property-read int|null $checkouts_count
- * @property-read Collection<int, ProjectBackup> $restoredBackups
+ * @property-read Collection<int, \Domain\Projects\Models\ProjectBackup> $restoredBackups
  * @property-read int|null $restored_backups_count
- * @property-read Project $root
- * @property-read Collection<int, ProjectTransfer> $transfers
+ * @property-read \Domain\Projects\Models\Project $root
+ * @property-read Collection<int, \Domain\Projects\Models\ProjectTransfer> $transfers
  * @property-read int|null $transfers_count
- *
  * @method static \App\Engine\Domains\ModelQuery<static> backup()
  * @method static \App\Engine\Domains\ModelQuery<static> filling()
  * @method static \App\Engine\Domains\ModelQuery<static> finishedMove()
@@ -72,7 +71,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> running()
  * @method static \App\Engine\Domains\ModelQuery<static> unlinking()
- *
  * @mixin \Eloquent
  */
 #[Table('storage_operations')]

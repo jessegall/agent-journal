@@ -46,18 +46,17 @@ use Override;
  * @property ProjectTransferStatus $status
  * @property string $machine_list
  * @property string $machine_list_digest
- * @property ClearableOption<string> $server_list_digest
- * @property ClearableOption<string> $base
+ * @property \App\Engine\Options\ClearableOption<string> $server_list_digest
+ * @property \App\Engine\Options\ClearableOption<string> $base
  * @property bool $includes_history
- * @property ClearableOption<TransferPreviewData> $preview
+ * @property \App\Engine\Options\ClearableOption<\Domain\Projects\Data\TransferPreviewData> $preview
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property list<string> $chosen_paths
- * @property ClearableOption<string> $operation_id
+ * @property \App\Engine\Options\ClearableOption<string> $operation_id
  * @property bool $is_separate_copy
  * @property list<string> $left_paths
- * @property-read Project $root
- *
+ * @property-read \Domain\Projects\Models\Project $root
  * @method static \App\Engine\Domains\ModelQuery<static> completed()
  * @method static \App\Engine\Domains\ModelQuery<static> forOperation(string $operationId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -65,7 +64,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withDirection(\Domain\Projects\Enums\TransferDirection $direction)
- *
  * @mixin \Eloquent
  */
 #[Table('project_transfers')]

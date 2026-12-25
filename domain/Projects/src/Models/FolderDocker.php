@@ -33,14 +33,13 @@ use Override;
  * @property string $storage_id
  * @property string $generation
  * @property ProjectDockerStatus $status
- * @property ClearableOption<string> $writer_id
- * @property ClearableOption<string> $actor_id
+ * @property \App\Engine\Options\ClearableOption<string> $writer_id
+ * @property \App\Engine\Options\ClearableOption<string> $actor_id
  * @property CarbonImmutable $used_at
  * @property int $grant_version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Project $root
- *
+ * @property-read \Domain\Projects\Models\Project $root
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forStorage(string $storageId)
@@ -50,7 +49,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withGeneration(string $generation)
- *
  * @mixin \Eloquent
  */
 #[Table('project_docker_stores')]

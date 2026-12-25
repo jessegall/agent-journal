@@ -12,12 +12,14 @@ use Domain\Chat\Mcp\Tools\CreateDockItemTool;
 use Domain\Chat\Mcp\Tools\UndockItemTool;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
 #[ToolTest(UndockItemTool::class)]
 final class UndockItemToolTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsDockItems;
 
     public function test_an_agent_closes_a_card_it_docked(): void
@@ -48,9 +50,16 @@ final class UndockItemToolTest extends EngineTestCase
             ),
         );
 
-        JournalServer::tool(UndockItemTool::class, ['record' => $record])->assertHasErrors([
-            __('chat.dock_item_refused.pinned'),
-        ]);
+        $agent = $this->agentActor();
+
+        $this->workInRun($agent, $inboxId);
+
+        $this->asActor(
+            $agent,
+            static fn (): mixed => JournalServer::tool(UndockItemTool::class, ['record' => $record])->assertHasErrors([
+                __('chat.dock_item_refused.pinned'),
+            ]),
+        );
 
         $this->assertSame(1, DockItem::query()->openIn($inboxId)->count());
     }

@@ -1846,6 +1846,18 @@ readonly level: number,
 readonly text: string,
 readonly anchor: string,
 };
+export type OverviewList = {
+readonly lines: string[],
+readonly turn: ShorteningTurn,
+readonly keptCount: number,
+readonly leftOutCount: number,
+readonly leftOutText: string,
+readonly leftOutValues: Record<string, string>,
+};
+export type OverviewText = {
+readonly heading: string,
+readonly parts: (string| OverviewList)[],
+};
 export type PageActionData = {
 key: string | null,
 readonly label: string,
@@ -2975,6 +2987,7 @@ readonly stoppedAt: number | null,
 readonly exitCode: number | null,
 readonly isOfSubagent: boolean,
 };
+export type ShorteningTurn = 1 | 2 | 3 | 4;
 export type SignActorPresenceData = {
 readonly at: string,
 };
