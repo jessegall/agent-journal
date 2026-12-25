@@ -7,8 +7,8 @@ namespace App\Engine\Sessions\Events;
 use App\Engine\Bus\Contracts\BusMessage;
 
 /**
- * A tool of the journal refused what an agent asked of it, and the reason was kept with that request. Some drivers, such
- * as Codex, say nothing more of a tool that failed.
+ * The reason why a tool of the journal refused a request was kept with that request. A driver such as Codex sends no end
+ * of a tool that failed.
  */
 final readonly class ToolRefusalRecorded implements BusMessage
 {

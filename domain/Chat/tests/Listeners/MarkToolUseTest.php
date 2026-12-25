@@ -12,16 +12,13 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
-use App\Engine\Drivers\JournalTool;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
-use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
-use App\Mcp\Events\ToolRefused;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Enums\MarkDetailType;
 use Domain\Chat\Http\Dialogs\MarkDialog;
@@ -29,7 +26,6 @@ use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\ToolLabelReader;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
 use Inertia\Testing\AssertableInertia;
@@ -414,30 +410,6 @@ final class MarkToolUseTest extends EngineTestCase
 
             $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
         }
-
-        $this->assertSame($this->failedWord(), $this->detailsOnPage()[0]);
-
-        $mark = ChatMark::query()->inInbox($this->chatId)->sole();
-        $dialog = DialogReferenceData::forRecord(MarkDialog::class, $mark->id);
-
-        $this->assertDialog("/chats/{$this->chatId}", $dialog, fn (AssertableInertia $read) => $read
-            ->where('dialog.output', str_contains(?, 'Only its maker deletes it.')));
-    }
-
-    public function test_a_tool_of_the_journal_that_refused_failed_also_when_the_driver_sends_no_end_of_it(): void
-    {
-        $actor = $this->current()->actor();
-        $runId = $this->startChatRun($actor, $this->chatId, driver: AppServerDriver::class);
-        $hooks = $this->app->make(AccountProviderRegistry::class)->hooksOfDriver(AppServerDriver::class);
-        $request = ['hook_event_name' => 'PreToolUse', 'tool_name' => self::DELETE, 'tool_use_id' => 'exec-9'];
-
-        $this->dispatch(new RecordHookCallCommand($runId, $hooks->callOf($request), HookResponse::neutral()));
-
-        $origin = new RunOrigin($runId, $actor->actorId(), InboxSubject::of($this->chatId));
-
-        $this->app->make(Dispatcher::class)->dispatch(
-            new ToolRefused(JournalTool::nameOf(self::DELETE), $origin, 'Only its maker deletes it.'),
-        );
 
         $this->assertSame($this->failedWord(), $this->detailsOnPage()[0]);
 

@@ -40,16 +40,13 @@ final class HookToolUse extends JournalDto
     ) {}
 
     /**
-     * The end of a tool that failed for this reason, of which the driver itself said nothing.
+     * The end of a tool that failed for this reason, for a driver that sends no end of its own.
      */
     public static function failedFor(string $reason): self
     {
-        return new self(
-            new None(),
-            input: 'null',
-            output: json_encode($reason, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
-            printed: new Some($reason),
-            hasFailed: true,
-        );
+        $output = json_encode($reason, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        $printed = new Some($reason);
+
+        return new self(new None(), input: 'null', output: $output, printed: $printed, hasFailed: true);
     }
 }

@@ -14,8 +14,7 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\ToolLabelReader;
 
 /**
- * Writes Failed on the line of a request that a tool of the journal refused, also when the driver never tells how the tool
- * ended.
+ * Writes Failed on the line of a request that a tool of the journal refused, also for a driver that sends no end of it.
  */
 #[DisplayOnly]
 final readonly class MarkFailedRequest

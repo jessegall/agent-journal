@@ -212,6 +212,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
         $this->refusal = $data->reason;
 
         $this->save();
+
         $this->raise(new ToolRefusalRecorded($this->id));
     }
 
