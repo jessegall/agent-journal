@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Domain\Automation\Tests\Support;
+namespace Domain\Integrations\Tests\Automation;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
-use Domain\Automation\Support\TurnMessageReader;
+use Domain\Integrations\Automation\TurnMessageReader;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;

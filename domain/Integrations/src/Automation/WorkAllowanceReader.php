@@ -2,12 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Domain\Automation\Support;
+namespace Domain\Integrations\Automation;
 
+use App\Engine\Domains\Ids;
+use Domain\Automation\Contracts\AutomationContract;
+use Domain\Automation\Contracts\AutomationApi;
+use Domain\Automation\AutomationRunFilters;
+use Domain\Automation\AutomationFilters;
+use Domain\Automation\AutomationDomain;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Dto\ServiceAllowance;
-use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
@@ -21,11 +27,13 @@ use Illuminate\Support\Collection;
  * Finds what the automations behind the turn of an agent allow. A turn that is also about something else, such as a
  * message of a user, is allowed nothing, as a change could be for either of the two.
  */
+#[RequiresOptionalDomain(AutomationDomain::class)]
 final readonly class WorkAllowanceReader
 {
     public function __construct(
         private TurnMessageReader $turnMessages,
         private InboxesApi $inboxes,
+        private AutomationApi $automations,
         private LinkReader $links,
     ) {}
 
@@ -50,7 +58,7 @@ final readonly class WorkAllowanceReader
         }
 
         $distinctIds = array_values(array_unique($runIds));
-        $automations = Automation::query()->behindRuns($distinctIds)->get();
+        $automations = $this->automations->findMany(AutomationFilters::behindRuns($distinctIds));
 
         return self::sharedBy($automations);
     }
@@ -96,10 +104,10 @@ final readonly class WorkAllowanceReader
 
         foreach ($this->inboxes->findMessages($filters, new MessageHeaders()) as $message) {
             $receipt = RecordReference::to(Inbox::class, $message->inboxId)->toText();
-            $run = AutomationRun::query()->withReceipt($receipt)->option();
+            $runs = $this->automations->findRuns(AutomationRunFilters::withReceipt($receipt), new Ids());
 
-            foreach ($run->filter(fn (): bool => $this->opensItsInbox($message)) as $found) {
-                $runIds[$message->id] = $found->id;
+            if ($runs !== [] && $this->opensItsInbox($message)) {
+                $runIds[$message->id] = $runs[0];
             }
         }
 
@@ -120,7 +128,7 @@ final readonly class WorkAllowanceReader
     /**
      * What each of the automations allows, as long as it may still do its work.
      *
-     * @param  Collection<int, Automation>  $automations
+     * @param  Collection<string, covariant AutomationContract>  $automations
      * @return list<ServiceAllowance>
      */
     private static function sharedBy(Collection $automations): array
@@ -137,15 +145,15 @@ final readonly class WorkAllowanceReader
     /**
      * What the automation allows, by the integration; nothing while it waits for its approval.
      *
-     * @param  Automation  $automation
+     * @param  AutomationContract  $automation
      * @return array<string, ServiceAllowance>
      */
-    private static function allowancesOf(Automation $automation): array
+    private static function allowancesOf(AutomationContract $automation): array
     {
-        if (! $automation->decision->permitsWork()) {
+        if (! $automation->permitsWork) {
             return [];
         }
 
-        return array_column($automation->services()->allowances(), null, 'reference');
+        return array_column($automation->allowances(), null, 'reference');
     }
 }

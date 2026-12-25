@@ -39,14 +39,6 @@ final readonly class ApiMethodValidator extends CodeValidator
     ];
 
     /**
-     * What still has to move to a filter, a fact of the record, a format or its caller. Take a line out once its method
-     * is gone. Never add one.
-     */
-    private const array LEFT_TO_MOVE = [
-        'AutomationApi::allowancesOf',
-    ];
-
-    /**
      * The property an Api dispatches its commands through.
      */
     private const string BUS = 'commands';
@@ -101,7 +93,7 @@ final readonly class ApiMethodValidator extends CodeValidator
     }
 
     /**
-     * The methods of the Api that are neither, and the lines of the two lists whose method is gone.
+     * The methods of the Api that are neither, and the exceptions whose method is gone.
      *
      * @param  Class_  $class
      * @return list<string>
@@ -109,7 +101,7 @@ final readonly class ApiMethodValidator extends CodeValidator
     private static function faultsOf(Class_ $class): array
     {
         $api = $class->name?->toString() ?? '';
-        $listed = [...array_keys(self::EXCEPTIONS), ...self::LEFT_TO_MOVE];
+        $listed = array_keys(self::EXCEPTIONS);
         $offered = [];
         $faults = [];
 

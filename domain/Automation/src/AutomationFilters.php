@@ -18,6 +18,11 @@ use Override;
 final readonly class AutomationFilters extends ResourceFilters
 {
     /**
+     * The name of the condition that leaves out the automations that only try a draft.
+     */
+    public const string OFFERED = 'offered';
+
+    /**
      * The newest first.
      */
     #[Override]
@@ -27,12 +32,27 @@ final readonly class AutomationFilters extends ResourceFilters
     }
 
     /**
-     * The automation behind the run, while this attempt of it still waits for its work.
+     * The automations these runs belong to, also one that only tries a draft.
+     *
+     * @param  list<string>  $runIds
+     * @return self
+     */
+    public static function behindRuns(array $runIds): self
+    {
+        return self::all()->whereBounded(
+            static fn (ModelQuery $query): ModelQuery => $query->withoutGlobalScope(self::OFFERED)->behindRuns($runIds),
+        );
+    }
+
+    /**
+     * The automation behind the run, while this attempt of it still waits for its work; also one that only tries a draft.
      */
     public static function waitingOnRun(string $runId, int $version): self
     {
         return self::all()->whereBounded(
-            static fn (ModelQuery $query): ModelQuery => $query->waitingOnRun($runId, $version),
+            static fn (ModelQuery $query): ModelQuery => $query
+                ->withoutGlobalScope(self::OFFERED)
+                ->waitingOnRun($runId, $version),
         );
     }
 

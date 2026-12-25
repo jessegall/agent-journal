@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Options\Option;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Data\TriggerData;
+use Domain\Automation\Dto\ServiceAllowance;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\Limit;
 
@@ -78,7 +79,19 @@ interface AutomationContract extends ApiRecord
     public array $integrations { get; }
 
     /**
+     * Whether it may do its work, so it waits for no approval.
+     */
+    public bool $permitsWork { get; }
+
+    /**
      * Which version of it this is.
      */
     public int $version { get; }
+
+    /**
+     * The changes in integrations their owners allowed it, so nobody is asked for each one.
+     *
+     * @return list<ServiceAllowance>
+     */
+    public function allowances(): array;
 }

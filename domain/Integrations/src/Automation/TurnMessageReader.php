@@ -2,8 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Domain\Automation\Support;
+namespace Domain\Integrations\Automation;
 
+use Domain\Automation\AutomationDomain;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Ids;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -19,6 +21,7 @@ use Domain\Core\Inboxes\MessageFilters;
 /**
  * Finds the messages the running turn of an agent is about.
  */
+#[RequiresOptionalDomain(AutomationDomain::class)]
 final readonly class TurnMessageReader
 {
     public function __construct(
