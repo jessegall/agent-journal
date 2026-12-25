@@ -26,9 +26,15 @@ use Generator;
 final class MemoryMarksState extends ActorState
 {
     /**
-     * The highest context mark the agent passed since its session began or was compacted; 0 before the first.
+     * The highest context mark the agent passed since its session began or was compacted, also when it was left out; 0
+     * before the first.
      */
     public int $highestPercentPassed = 0;
+
+    /**
+     * The last context mark the agent was reminded at since then; 0 before the first.
+     */
+    public int $lastMarkGiven = 0;
 
     public function __construct(
         private readonly ContextMarks $marks,
@@ -47,6 +53,7 @@ final class MemoryMarksState extends ActorState
     public function onSessionStarted(): array
     {
         $this->highestPercentPassed = 0;
+        $this->lastMarkGiven = 0;
 
         return [];
     }
@@ -87,13 +94,19 @@ final class MemoryMarksState extends ActorState
     private function reminderAtMark(HookCall $call): Generator
     {
         foreach ($call->contextPercent() as $percent) {
-            $mark = $this->marks->reachedAt($percent, $call->contextWindow());
+            $mark = $this->marks->chosenAt($percent);
 
             if ($mark <= $this->highestPercentPassed) {
                 return;
             }
 
             $this->highestPercentPassed = $mark;
+
+            if ($this->marks->isTooSoonAfter($this->lastMarkGiven, $mark, $call->contextWindow())) {
+                return;
+            }
+
+            $this->lastMarkGiven = $mark;
 
             yield new ContextLine(__('memory.prompts.write_at_mark', ['percent' => $percent]));
 

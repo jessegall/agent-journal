@@ -14,7 +14,7 @@ final readonly class RecordShellSegmentsHandler extends CommandHandler
     public function __construct(private ShellSegmentCache $segments) {}
 
     /**
-     * Keeps the tool call's segments and its rewritten line for the actor.
+     * Keeps the tool call's segments for the actor.
      */
     public function handle(RecordShellSegmentsCommand $command): void
     {
@@ -24,7 +24,5 @@ final readonly class RecordShellSegmentsHandler extends CommandHandler
             $command->segments,
             $command->isOfSubagent,
         );
-
-        $this->segments->rememberLine($command->actorId, $command->command, $command->line);
     }
 }

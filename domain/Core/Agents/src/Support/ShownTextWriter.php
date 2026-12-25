@@ -21,10 +21,11 @@ use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\TaggedReply;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\InboxMemberFilters;
-use Domain\Core\Inboxes\Contracts\TaggedReply;
 use Generator;
+use Illuminate\Database\DatabaseManager;
 
 /**
  * Writes what an agent showed since its last message, so the text stands in the inbox where it was written, unless its
@@ -40,6 +41,7 @@ final readonly class ShownTextWriter
         private TaggedReply $replies,
         private RunDeliveries $deliveries,
         private OutsiderReader $outsiders,
+        private DatabaseManager $database,
     ) {}
 
     /**
@@ -133,9 +135,9 @@ final readonly class ShownTextWriter
      */
     private function batchIn(string $inboxId, RunOrigin $origin, bool $isOfStoppedTurn): AtomicCommandBatch
     {
-        $steps = $this->texts->whileLocked($origin, fn (): Generator => $this->write($inboxId, $origin, $isOfStoppedTurn));
+        $steps = $this->write($inboxId, $origin, $isOfStoppedTurn);
 
-        return new AtomicCommandBatch($steps);
+        return new AtomicCommandBatch($this->writeThenMark($origin, $steps));
     }
 
     /**
@@ -159,7 +161,7 @@ final readonly class ShownTextWriter
      * @param  string  $inboxId
      * @param  RunOrigin  $origin
      * @param  bool  $isOfStoppedTurn
-     * @return Generator<int, WriteShownTextCommand>
+     * @return Generator<int, WriteShownTextCommand, mixed, list<string>> the texts it wrote
      */
     private function write(string $inboxId, RunOrigin $origin, bool $isOfStoppedTurn): Generator
     {
@@ -180,8 +182,10 @@ final readonly class ShownTextWriter
 
             $this->texts->noteStoppedMessage($origin, $texts, $key->get(), $writtenAt);
 
-            $this->texts->markWritten($origin, $texts);
+            return $texts;
         }
+
+        return [];
     }
 
     /**
@@ -204,6 +208,40 @@ final readonly class ShownTextWriter
         }
 
         $this->texts->settleStoppedText($origin, $grown->isDefined());
+    }
+
+    /**
+     * Goes through the steps of the write while no one else writes the texts of the run. The texts count as written once
+     * their message is kept for good, so one whose write is undone comes with the next.
+     *
+     * @param  RunOrigin  $origin
+     * @param  Generator<int, WriteShownTextCommand, mixed, list<string>>  $steps
+     * @return Generator<int, WriteShownTextCommand>
+     */
+    private function writeThenMark(RunOrigin $origin, Generator $steps): Generator
+    {
+        $isFree = yield from $this->texts->whileLocked($origin, static function () use ($steps): Generator {
+            yield from $steps;
+        });
+
+        if ($isFree) {
+            $written = $steps->getReturn();
+
+            $this->database->connection()->afterCommit(fn () => $this->markWritten($origin, $written));
+        }
+    }
+
+    /**
+     * Keeps that the texts stand in a message, while no one else writes the texts of the run.
+     *
+     * @param  RunOrigin  $origin
+     * @param  list<string>  $written
+     */
+    private function markWritten(RunOrigin $origin, array $written): void
+    {
+        foreach ($this->texts->whileLocked($origin, static fn (): array => [$written]) as $texts) {
+            $this->texts->markWritten($origin, $texts);
+        }
     }
 
     /**

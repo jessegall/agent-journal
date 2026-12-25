@@ -53,7 +53,7 @@
 	@terminal_work path /hooks/journal/terminal-work /hooks/journal/terminal-work/*
 	log_skip @terminal_work
 
-	@callback path /hooks/* /shell-lines /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /up
+	@callback path /hooks/* /shell-segments/* /run-texts /secret-values/* /line-tokens/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /up
 	handle @callback {
 		reverse_proxy app:54706 {
 			import canonical

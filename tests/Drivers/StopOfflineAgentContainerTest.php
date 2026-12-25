@@ -130,7 +130,7 @@ final class StopOfflineAgentContainerTest extends EngineTestCase
             'text' => 'npm test',
         ])];
 
-        $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', 'npm test', 'npm test', $wrapped));
+        $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', $wrapped));
 
         $segments = $this->app->make(ShellSegmentCache::class);
 

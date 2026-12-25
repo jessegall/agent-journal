@@ -65,8 +65,6 @@ final readonly class ShellLineRewriter
             yield new RecordShellSegmentsCommand(
                 $actorId,
                 $toolCallId,
-                $shell->command,
-                $wrapped->source,
                 $segments,
                 $isOfSubagent,
             );

@@ -42,7 +42,7 @@ final class UnpressedActionRegistry
             'PutBackBookPageCommand', 'TagRecordsCommand', 'UntagRecordsCommand',
         ],
         'A program sends it, such as a hook, the client in a terminal or a container, and no page.' => [
-            'mcp', 'hooks', 'file-changes', 'folder-work.next', 'folder-work.end', 'folder-work.output', 'shell-lines',
+            'mcp', 'hooks', 'file-changes', 'folder-work.next', 'folder-work.end', 'folder-work.output',
             'shell-segments', 'shell-segments.line', 'shell-segments.output', 'integrations.git.transfer',
             'terminal-processes', 'terminal-wake', 'terminals.chats.continue', 'terminals.chats.reconnect',
             'terminals.commands', 'terminals.context_window', 'terminals.end', 'terminals.login',

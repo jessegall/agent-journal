@@ -250,7 +250,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         try {
             $lock->block(self::WRITE_SECONDS_LIMIT);
         } catch (LockTimeoutException) {
-            return;
+            return false;
         }
 
         try {
@@ -258,6 +258,8 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         } finally {
             $lock->release();
         }
+
+        return true;
     }
 
     /**

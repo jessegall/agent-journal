@@ -832,7 +832,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
             $ids,
         );
 
-        $this->dispatch(new RecordShellSegmentsCommand($actorId, $callId, 'npm test', 'npm test', $segments));
+        $this->dispatch(new RecordShellSegmentsCommand($actorId, $callId, $segments));
 
         return $ids;
     }
