@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Books\Http\Support;
 
-use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -30,7 +29,6 @@ use Domain\Books\Models\Book;
 use Domain\Books\Models\BookChapter;
 use Domain\Books\Models\BookPage;
 use Illuminate\Routing\Router;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -47,7 +45,7 @@ final readonly class BookReader
         private BookFactsReader $facts,
         private BookNewsReader $news,
         private Journal $journal,
-        private ActorNameReader $names,
+        private DeletedEntryReader $deleted,
         private Router $routes,
     ) {}
 
@@ -273,13 +271,13 @@ final readonly class BookReader
      */
     private function deletionOf(BookPage $page): Option
     {
-        return $page->deleted_at->map(function (string $deletedAt) use ($page): BookPageDeletionData {
+        return $page->deleted_at->map(function () use ($page): BookPageDeletionData {
             $pages = self::pagesOf($page->book);
             $near = array_slice($pages, max(0, self::countBefore($page, $pages) - 1), self::NEAR_PAGES);
 
             return BookPageDeletionData::from([
-                'name' => $page->deleter_id->map($this->names->nameOf(...))->getOrElse(__('books.writer.gone')),
-                'time' => Carbon::parse($deletedAt)->toIso8601String(),
+                'name' => $this->deleted->deleterOf($page),
+                'time' => $this->deleted->timeOf($page),
                 'putBackHref' => ReaderActionAddress::of(PutBackBookPageCommand::class, $page->book_id, [
                     'page' => $page->id,
                     ...ReaderActionAddress::QUIET,

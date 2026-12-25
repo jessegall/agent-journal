@@ -61,4 +61,15 @@ trait CanBePutBack
     {
         $query->withoutGlobalScope(self::KEPT);
     }
+
+    /**
+     * Finds only what is deleted, the last deleted first.
+     *
+     * @param  Builder<static>  $query
+     */
+    #[Scope]
+    protected function onlyDeleted(Builder $query): void
+    {
+        $query->withoutGlobalScope(self::KEPT)->whereNotNull('deleted_at')->orderByDesc('deleted_at')->orderByDesc('id');
+    }
 }

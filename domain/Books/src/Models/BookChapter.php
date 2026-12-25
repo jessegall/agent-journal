@@ -54,9 +54,10 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> lastFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> onlyDeleted()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withDeleted()
- * @method static \App\Engine\Domains\ModelQuery<static> withPages()
+ * @method static \App\Engine\Domains\ModelQuery<static> withPageStarts()
  *
  * @mixin \Eloquent
  */
@@ -217,7 +218,7 @@ final class BookChapter extends ChildModel
      */
     public function pagesDeletedWithIt(): HasMany
     {
-        return $this->pages()->deletedSince($this->deleted_at->getOrElse(''));
+        return $this->pages()->deletedWithChapter();
     }
 
     // ----------[ Getters ]----------
@@ -254,7 +255,7 @@ final class BookChapter extends ChildModel
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withPages(Builder $query): void
+    protected function withPageStarts(Builder $query): void
     {
         $query->with(['pagesInOrder' => static fn (HasMany $pages): HasMany => $pages->withBodyStart()]);
     }

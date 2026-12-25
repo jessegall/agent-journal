@@ -136,6 +136,7 @@ export const texts = {
     "books.frontend.ask.writer": "Ask :name",
     "books.frontend.contents.add_chapter": "Add chapter",
     "books.frontend.contents.add_page": "Add page",
+    "books.frontend.contents.all_deleted": "Deleted · :count",
     "books.frontend.contents.delete": "Delete",
     "books.frontend.contents.deleted": ":title deleted",
     "books.frontend.contents.drag": "Move :title",

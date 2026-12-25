@@ -114,7 +114,9 @@ use Override;
 ])]
 final class Book extends RootModel implements ActionableRecord, AddressedRecord, SearchableRecord, TransferableRecord
 {
-    use BookRelationApi;
+    use BookRelationApi {
+        assignProject as private __assignProject;
+    }
     use MatchesNumber;
     use MatchesWords;
     use TransfersToActor;
@@ -180,9 +182,7 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function assignProject(ProjectContract $project): void
     {
-        $this->setProject($project);
-
-        $this->save();
+        $this->__assignProject($project);
 
         $this->raise(new BookMoved($this->id, $this->number));
     }
@@ -217,38 +217,6 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
             ->getOrElse($page->chapter_id);
 
         $page->moveIn($this->getChapter($chapterId), $previous);
-    }
-
-    /**
-     * Puts the deleted page back where it stood, with its chapter when that is deleted too.
-     */
-    public function putBackPage(string $pageId): BookPage
-    {
-        $page = $this->pageWithDeleted($pageId)->getOrThrow(BookRefused::entryGone());
-
-        if ($page->chapter->deleted_at->isDefined()) {
-            $page->chapter->putBack();
-        }
-
-        $page->putBack();
-
-        return $page;
-    }
-
-    /**
-     * Puts the deleted chapter back where it stood, with the pages that were deleted with it.
-     */
-    public function putBackChapter(string $chapterId): BookChapter
-    {
-        $chapter = $this->getChaptersWithDeleted([$chapterId])->first() ?? throw BookRefused::entryGone();
-
-        foreach ($chapter->allPagesDeletedWithIt() as $page) {
-            $page->putBack();
-        }
-
-        $chapter->putBack();
-
-        return $chapter;
     }
 
     /**
@@ -337,7 +305,7 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function chaptersWithPages(): HasMany
     {
-        return $this->chaptersInOrder()->withPages();
+        return $this->chaptersInOrder()->withPageStarts();
     }
 
     /**
@@ -381,6 +349,38 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * Puts the deleted page back where it stood, with its chapter when that is deleted too.
+     */
+    public function putBackPage(string $pageId): BookPage
+    {
+        $page = $this->pageWithDeleted($pageId)->getOrThrow(BookRefused::entryGone());
+
+        if ($page->chapter->deleted_at->isDefined()) {
+            $page->chapter->putBack();
+        }
+
+        $page->putBack();
+
+        return $page;
+    }
+
+    /**
+     * Puts the deleted chapter back where it stood, with the pages that were deleted with it.
+     */
+    public function putBackChapter(string $chapterId): BookChapter
+    {
+        $chapter = $this->chapterWithDeleted($chapterId)->getOrThrow(BookRefused::entryGone());
+
+        foreach ($chapter->allPagesDeletedWithIt() as $page) {
+            $page->putBack();
+        }
+
+        $chapter->putBack();
+
+        return $chapter;
+    }
 
     /**
      * The page of the book with the id, also when it is deleted; none when the book never had it.
@@ -465,6 +465,17 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The chapter of the book with the id, also when it is deleted; none when the book never had it.
+     *
+     * @param  string  $chapterId
+     * @return Option<BookChapter>
+     */
+    private function chapterWithDeleted(string $chapterId): Option
+    {
+        return Option::fromValue($this->getChaptersWithDeleted([$chapterId])->first());
+    }
 
     /**
      * Adds the chapters the book starts with, and a page to one that starts empty.
