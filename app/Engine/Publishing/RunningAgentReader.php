@@ -22,7 +22,7 @@ final readonly class RunningAgentReader
      */
     public function actorIdsWithVersionInUse(): array
     {
-        $actorIds = array_intersect($this->published->actorIdsWithVersionInUse(), $this->runs->findMany(DriverRunFilters::open(), new ActorIds()));
+        $actorIds = array_intersect($this->published->actorIdsWithVersionInUse(), $this->runs->findMany(DriverRunFilters::all()->open(), new ActorIds()));
 
         return array_values($actorIds);
     }

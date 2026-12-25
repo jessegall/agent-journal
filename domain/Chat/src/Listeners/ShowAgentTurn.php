@@ -60,7 +60,7 @@ final readonly class ShowAgentTurn
             return;
         }
 
-        $filters = DriverRunFilters::about($event->subject)->working();
+        $filters = DriverRunFilters::bySubjects($event->subject)->working();
         $stop = $this->runs->findFirst($filters)->map(ChatStopData::ofRun(...));
 
         $this->events->dispatch(new ChatAgentTurnShown($viewerIds, $event->subject, $stop));

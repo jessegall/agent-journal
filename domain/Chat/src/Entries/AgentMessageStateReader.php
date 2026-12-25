@@ -51,7 +51,7 @@ final readonly class AgentMessageStateReader
     public function statesOf(array $inboxIds): array
     {
         $subjects = array_map(static fn (string $inboxId): string => InboxSubject::of($inboxId), $inboxIds);
-        $working = $this->runs->findMany(DriverRunFilters::about($subjects)->working())
+        $working = $this->runs->findMany(DriverRunFilters::bySubjects($subjects)->working())
             ->pluck('actorId', 'subject')
             ->all();
 

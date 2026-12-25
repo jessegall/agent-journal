@@ -190,7 +190,7 @@ final class ChatAgentBarDataResolver implements PageResolver
     {
         $subject = $this->chat->runSubject();
 
-        return $this->stop ??= $this->runs->findFirst(DriverRunFilters::about($subject)->working())
+        return $this->stop ??= $this->runs->findFirst(DriverRunFilters::bySubjects($subject)->working())
             ->map(ChatStopData::ofRun(...));
     }
 

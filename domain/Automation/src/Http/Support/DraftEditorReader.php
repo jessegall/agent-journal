@@ -45,7 +45,7 @@ final readonly class DraftEditorReader
     {
         return $draft->agent_actor_id
             ->map(static fn (string $id): DriverRunFilters => DriverRunFilters::byActors($id)->forSubjects($draft->place))
-            ->filter(fn (DriverRunFilters $runs): bool => $this->runs->exists($runs->unended()))
+            ->filter(fn (DriverRunFilters $runs): bool => $this->runs->exists($runs->open()))
             ->isDefined();
     }
 }

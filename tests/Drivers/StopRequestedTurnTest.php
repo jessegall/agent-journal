@@ -22,7 +22,7 @@ final class StopRequestedTurnTest extends AgentContainerTestCase
     {
         $this->workingAgent();
 
-        $run = $this->app->make(DriverRunStore::class)->findFirst(DriverRunFilters::about('inbox:chat')->working())->get();
+        $run = $this->app->make(DriverRunStore::class)->findFirst(DriverRunFilters::bySubjects('inbox:chat')->working())->get();
 
         $this->dispatch(new StopDriverRunCommand($run->id));
 
@@ -48,7 +48,7 @@ final class StopRequestedTurnTest extends AgentContainerTestCase
     {
         $this->workingAgent();
 
-        $run = $this->app->make(DriverRunStore::class)->findFirst(DriverRunFilters::about('inbox:chat')->working())->get();
+        $run = $this->app->make(DriverRunStore::class)->findFirst(DriverRunFilters::bySubjects('inbox:chat')->working())->get();
 
         $this->dispatch(new CreateDriverRunCommand(
             $run->actorId,

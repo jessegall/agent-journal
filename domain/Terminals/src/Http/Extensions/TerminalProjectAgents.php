@@ -45,7 +45,7 @@ final readonly class TerminalProjectAgents implements ProjectAgentSource
         }
 
         $subjects = $chats->map(self::subjectOf(...))->values()->all();
-        $filters = DriverRunFilters::about($subjects)->working();
+        $filters = DriverRunFilters::bySubjects($subjects)->working();
         $workingSubjects = $this->runs->findMany($filters)->pluck('subject')->all();
         $agents = $this->agents->findMany(AgentFilters::forActors($chats->pluck('agent_actor_id')->values()->all()));
 

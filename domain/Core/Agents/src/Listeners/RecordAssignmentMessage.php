@@ -48,7 +48,7 @@ final readonly class RecordAssignmentMessage
     {
         $filters = MessageFilters::inInbox($created->inboxId)->only([$created->messageId]);
         $runFilters = DriverRunFilters::byActors($work->child_actor_id)->forSubjects(InboxSubject::of($work->inbox_id));
-        $isWorking = $this->runs->exists($runFilters->unended());
+        $isWorking = $this->runs->exists($runFilters->open());
         $message = $this->inboxes->findMessages($filters, new MessageHeaders())->sole();
         $words = SubagentWords::inInbox($work, $message, $isWorking);
 

@@ -42,7 +42,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
 
         $filters = DriverRunFilters::byActors($agentActorId)->forSubjects(InboxSubject::of($terminalInboxId));
 
-        if (! $this->runs->exists($filters->unended())) {
+        if (! $this->runs->exists($filters->open())) {
             return new Some(self::noticeWith($this->offlineTextOf($agentActorId, $terminalInboxId), $terminalInboxId));
         }
 

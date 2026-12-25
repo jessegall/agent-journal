@@ -38,7 +38,7 @@ final readonly class ChatAgentTextResolver implements PageResolver
     {
         $subject = InboxSubject::of($this->chat->record()->id);
 
-        return $this->runs->findFirst(DriverRunFilters::about($subject)->working())
+        return $this->runs->findFirst(DriverRunFilters::bySubjects($subject)->working())
             ->map(static fn (DriverRunContract $run): RunOrigin => $run->origin())
             ->flatMap($this->feed->textOf(...));
     }

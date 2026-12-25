@@ -28,7 +28,7 @@ final readonly class ReviewStopper
     {
         $subject = InboxSubject::of($inboxId);
 
-        return $this->runs->findFirst(DriverRunFilters::about($subject)->working())
+        return $this->runs->findFirst(DriverRunFilters::bySubjects($subject)->working())
             ->map(static fn (DriverRunContract $run): StopDriverRunCommand => new StopDriverRunCommand($run->id));
     }
 }

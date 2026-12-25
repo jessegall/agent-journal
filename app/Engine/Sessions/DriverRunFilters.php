@@ -47,7 +47,7 @@ final readonly class DriverRunFilters extends ResourceFilters
      * @param  string|list<string>  ...$subjects
      * @return self
      */
-    public static function about(string|array ...$subjects): self
+    public static function bySubjects(string|array ...$subjects): self
     {
         return self::all()->forSubjects(...$subjects);
     }
@@ -66,14 +66,6 @@ final readonly class DriverRunFilters extends ResourceFilters
     public static function byShellCall(string $callId): self
     {
         return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->forShellCall($callId));
-    }
-
-    /**
-     * The runs that have not ended.
-     */
-    public static function open(): self
-    {
-        return self::all()->unended();
     }
 
     /**
@@ -100,7 +92,7 @@ final readonly class DriverRunFilters extends ResourceFilters
     /**
      * Keeps the runs that have not ended.
      */
-    public function unended(): self
+    public function open(): self
     {
         return $this->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->notEnded());
     }
@@ -146,9 +138,7 @@ final readonly class DriverRunFilters extends ResourceFilters
      */
     public function reportingContext(): self
     {
-        return $this->where(
-            static fn (ModelQuery $query): ModelQuery => $query->holdingContext()->reportingContext(),
-        );
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->holdingContext()->reportingContext());
     }
 
     /**

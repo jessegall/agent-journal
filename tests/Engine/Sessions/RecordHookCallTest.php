@@ -447,7 +447,7 @@ final class RecordHookCallTest extends EngineTestCase
 
         $this->assertFalse($stopped->isTurnOpen());
         $this->assertTrue($this->domain(DriverRunStore::class)->exists(
-            DriverRunFilters::byActors($stopped->actor_id)->forSubjects($stopped->subject)->unended(),
+            DriverRunFilters::byActors($stopped->actor_id)->forSubjects($stopped->subject)->open(),
         ));
         $this->assertRaised(DriverRunStopRequested::class);
 

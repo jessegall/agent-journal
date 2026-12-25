@@ -45,7 +45,7 @@ final readonly class TerminalRequestGauge implements HealthGauge
     #[Override]
     public function read(): Option
     {
-        $counts = $this->counter->requestsOf($this->runs->findMany(DriverRunFilters::open(), new ActorIds()));
+        $counts = $this->counter->requestsOf($this->runs->findMany(DriverRunFilters::all()->open(), new ActorIds()));
 
         arsort($counts);
 

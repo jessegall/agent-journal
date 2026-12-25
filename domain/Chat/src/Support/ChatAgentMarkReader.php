@@ -53,8 +53,8 @@ final readonly class ChatAgentMarkReader
     {
         $subjects = array_map(InboxSubject::of(...), $agents->keys()->values()->all());
 
-        $workingSubjects = $this->runs->findMany(DriverRunFilters::about($subjects)->working())->pluck('subject')->all();
-        $connectedSubjects = $this->runs->findMany(DriverRunFilters::about($subjects)->unended())->pluck('subject')->all();
+        $workingSubjects = $this->runs->findMany(DriverRunFilters::bySubjects($subjects)->working())->pluck('subject')->all();
+        $connectedSubjects = $this->runs->findMany(DriverRunFilters::bySubjects($subjects)->open())->pluck('subject')->all();
         $statuses = [];
 
         foreach ($agents as $inboxId => $agent) {

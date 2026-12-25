@@ -87,7 +87,7 @@ final readonly class LocalChatStart
         $inboxIds = $this->links->idsWithSubject($record, Inbox::class);
         $subjects = array_map(InboxSubject::of(...), $inboxIds);
 
-        return $this->runs->findFirst(DriverRunFilters::about($subjects)->startedInTerminalSince($since))
+        return $this->runs->findFirst(DriverRunFilters::bySubjects($subjects)->startedInTerminalSince($since))
             ->flatMap(static fn (DriverRunContract $run): Option => InboxSubject::inboxIdOf($run->subject))
             ->flatMap($this->inboxes->findById(...))
             ->map(static fn (InboxContract $inbox): string => route('chats.show', $inbox->id));
