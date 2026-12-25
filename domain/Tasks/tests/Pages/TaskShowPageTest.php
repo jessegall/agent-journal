@@ -32,6 +32,22 @@ final class TaskShowPageTest extends EngineTestCase
 {
     private const string OUTCOME = 'Fixed.';
 
+    public function test_the_page_of_a_task_hears_only_of_that_task(): void
+    {
+        $task = $this->task();
+
+        $this->actor();
+
+        $live = $this->get("/tasks/{$task->id}")->viewData('page')['liveProps'];
+
+        foreach (['reader', 'timeline'] as $name) {
+            $events = $live[$name]['listeners'][0]['events'];
+
+            $this->assertContains(".TaskEvent@task:{$task->id}", $events);
+            $this->assertNotContains('.TaskEvent', $events);
+        }
+    }
+
     public function test_the_task_shows_beside_the_list_with_its_log(): void
     {
         $task = $this->task();

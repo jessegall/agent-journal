@@ -132,7 +132,7 @@ final readonly class AgentChatMenuExtension implements MenuExtension
     private function chatOf(AgentContract $agent, Actor $asker): Option
     {
         $chats = InboxFilters::forActor($agent);
-        $openIds = array_values(array_filter([(string) $this->request->route('inbox')]));
+        $openIds = array_filter([(string) $this->request->route('inbox')]);
         $choices = [$chats->only($openIds), $chats->alsoWith($asker), $chats];
 
         foreach ($choices as $choice) {
