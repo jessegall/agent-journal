@@ -82,4 +82,10 @@ return [
     'editor.audience' => 'Applies to',
     'editor.built_in' => 'Built-in instructions',
     'editor.previous' => 'After',
+
+    // ----------[ Status ]----------
+
+    'status.active' => 'Active',
+    'status.proposed' => 'Needs you',
+    'status.refused' => 'Refused',
 ];

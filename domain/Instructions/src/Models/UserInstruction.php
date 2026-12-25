@@ -6,9 +6,11 @@ namespace Domain\Instructions\Models;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Models;
+use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Attributes\TextColumns;
 use App\Engine\Domains\Concerns\HasDrafts;
 use App\Engine\Domains\Concerns\KeepsRevisions;
+use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Concerns\TracksText;
 use App\Engine\Domains\Contracts\WrittenText;
@@ -37,6 +39,7 @@ use Domain\Instructions\Data\UpdateUserInstructionData;
 use Domain\Instructions\Data\UserInstructionActionsData;
 use Domain\Instructions\Data\UserInstructionListItemData;
 use Domain\Instructions\Data\UserInstructionReaderData;
+use Domain\Instructions\Enums\InstructionStatus;
 use Domain\Instructions\Events\UserInstructionCreated;
 use Domain\Instructions\Events\UserInstructionDeleted;
 use Domain\Instructions\Events\UserInstructionDrafted;
@@ -97,9 +100,10 @@ use Override;
 #[TakesComments]
 #[Table('user_instructions')]
 #[Searchable('name', 'body')]
+#[SequenceNumber('number')]
 #[TextColumns('name', 'body')]
 #[ReloadSignal(UserInstructionEvent::class)]
-#[Mentionable(['instruction'], ['name' => ColumnMatch::CloseText])]
+#[Mentionable(['instruction'], ['name' => ColumnMatch::CloseText, 'number' => ColumnMatch::Number])]
 final class UserInstruction extends RootModel implements
     ActionableRecord,
     DownloadableRecord,
@@ -115,6 +119,7 @@ final class UserInstruction extends RootModel implements
      */
     use KeepsRevisions;
 
+    use MatchesNumber;
     use MatchesWords;
     use TracksText;
     use UserInstructionRelationApi;
@@ -129,6 +134,7 @@ final class UserInstruction extends RootModel implements
     protected $attributes = [
         'is_enabled' => true,
         'text_version' => 1,
+        'status' => InstructionStatus::Active,
     ];
 
     /**
@@ -140,6 +146,8 @@ final class UserInstruction extends RootModel implements
         return [
             'is_enabled' => 'boolean',
             'position' => 'float',
+            'status' => InstructionStatus::class,
+            'changed_instruction_id' => ClearableOption::class,
             'text_actor_id' => ClearableOption::class,
             'drafter_id' => ClearableOption::class,
         ];
