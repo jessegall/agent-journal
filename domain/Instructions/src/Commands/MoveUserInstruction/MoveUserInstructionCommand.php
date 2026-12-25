@@ -30,7 +30,6 @@ final readonly class MoveUserInstructionCommand extends UserInstructionCommand
     public function __construct(
         #[Target(UserInstruction::class)]
         public string $instructionId,
-        #[Target(UserInstruction::class)]
         public Option $previousId = new None(),
     ) {}
 }
