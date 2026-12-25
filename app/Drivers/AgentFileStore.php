@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\CleanUp\Contracts;
@@ -25,7 +24,6 @@ final readonly class AgentFileStore implements Contracts\AgentFileStore
     public function __construct(
         private Filesystem $files,
         private LoginFileWriter $logins,
-        private AccountProviderRegistry $providers,
         private DriverLauncher $launcher,
         private IdleAgentWork $idleAgents,
         private CommandBus $commands,
@@ -62,23 +60,14 @@ final readonly class AgentFileStore implements Contracts\AgentFileStore
     {
         $this->launcher->stopAgentContainer($actorId);
 
-        foreach (AgentSession::query()->forActorId($actorId)->get() as $session) {
-            $this->removeTranscriptsOf($session);
+        $accountIds = Account::query()->held()->textsOf('id');
+
+        foreach (AgentSession::query()->forActorId($actorId)->textsOf('provider_session_id') as $sessionId) {
+            $this->logins->removeSession($sessionId, $accountIds);
         }
 
         $this->commands->dispatch(new ForgetAgentSessionsCommand($actorId));
 
         $this->files->deleteDirectory(new AgentContainer($actorId)->sharedFolderIn($this->sharedRoot));
-    }
-
-    /**
-     * Removes the transcripts of the session from the accounts of its provider.
-     */
-    private function removeTranscriptsOf(AgentSession $session): void
-    {
-        $provider = $this->providers->of($session->driver);
-        $accountIds = Account::query()->heldFor($provider)->textsOf('id');
-
-        $this->logins->removeSession($session->provider_session_id, $accountIds);
     }
 }

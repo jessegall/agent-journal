@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\CleanUp;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 
@@ -43,12 +42,15 @@ final readonly class FinishedAgentReader
      */
     private function withoutChatsAmong(array $actorIds): array
     {
-        $chats = $this->inboxes->findMany(InboxFilters::all()->withAnyOf($actorIds)->withMembers());
-        $members = $chats->flatMap(static fn (InboxContract $chat): array => $chat->memberActorIds());
-        $lastInboxIds = $this->lastInboxIdsOf(array_values(array_diff($actorIds, $members->all())));
+        $lastInboxIds = $this->lastInboxIdsOf($actorIds);
         $existing = $this->inboxes->findMany(InboxFilters::all()->only(array_values($lastInboxIds)))->keys()->all();
+        $leftActorIds = array_keys(array_diff($lastInboxIds, $existing));
 
-        return array_keys(array_diff($lastInboxIds, $existing));
+        return Agent::query()->forActorIds($leftActorIds)->get()
+            ->reject(fn (Agent $agent): bool => $this->inboxes->exists(InboxFilters::forActor($agent->asResource())))
+            ->map(static fn (Agent $agent): string => $agent->actor_id)
+            ->values()
+            ->all();
     }
 
     /**

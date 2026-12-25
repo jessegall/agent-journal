@@ -41,6 +41,6 @@ enter_temporary_folder() {
 # Goes back to the temporary folder from before the driver. That of the chat stays for a day, for when it goes on.
 #   leave_temporary_folder <the folder from before, or nothing>
 leave_temporary_folder() {
-    rm -f -- "$TMPDIR.run"
+    [ -z "${TMPDIR:-}" ] || rm -f -- "$TMPDIR.run"
     if [ -n "$1" ]; then export TMPDIR="$1"; else unset TMPDIR; fi
 }
