@@ -34,9 +34,11 @@ defineOptions({
             <h2 class="m-0 mt-7.5 mb-0.75 text-small leading-5 font-normal text-text-3">
                 {{ translate("core.frontend.help.close_to_it") }}
             </h2>
-            <template v-for="tool in missingTool.similar" :key="tool.name">
-                <ToolLine :tool="tool" is-narrow />
-            </template>
+            <div class="grid grid-cols-[minmax(128px,max-content)_minmax(0,1fr)_auto] gap-x-5 max-[760px]:block">
+                <template v-for="tool in missingTool.similar" :key="tool.name">
+                    <ToolLine :tool="tool" is-narrow />
+                </template>
+            </div>
         </div>
     </template>
 </template>

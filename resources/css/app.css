@@ -779,7 +779,7 @@
         }
 
         .reading-text {
-            @apply mt-7 text-[16px] leading-[26px];
+            @apply mt-6 text-[16px] leading-[26px];
         }
 
         .reading-text :where(h2) {
