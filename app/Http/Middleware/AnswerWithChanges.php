@@ -6,7 +6,6 @@ namespace App\Http\Middleware;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Live\ActionChanges;
 use App\Http\Live\ActionChangeStore;

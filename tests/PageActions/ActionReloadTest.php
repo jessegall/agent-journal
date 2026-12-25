@@ -105,14 +105,17 @@ final class ActionReloadTest extends PageTestCase
 
             self::$pressed[$sort] = $name;
 
-            DB::statement('SAVEPOINT pressed_action');
+            $found = $this->findingsAfterPressing($action, $before);
 
-            foreach ($this->findingsOf($action, $before) as $finding) {
-                $findings[] = "{$name} on {$address}: {$finding}";
+            if ($found !== []) {
+                // An action before it may have left something outside the database, so it is pressed on a page read anew.
+                $before = $this->openWhole($shown);
+                $found = $this->findingsAfterPressing($action, $before);
             }
 
-            DB::statement('ROLLBACK TO SAVEPOINT pressed_action');
-            Cache::flush();
+            foreach ($found as $finding) {
+                $findings[] = "{$name} on {$address}: {$finding}";
+            }
         }
 
         self::$opened++;
@@ -147,7 +150,10 @@ final class ActionReloadTest extends PageTestCase
     private function writingNames(): array
     {
         $access = $this->app->make(PageCommandAccess::class);
-        $commands = array_filter($this->app->make(Journal::class)->commands()->all(), $access->isForPages(...));
+        $commands = array_filter(
+            array_column($this->app->make(Journal::class)->commands()->all(), 'name'),
+            $access->isForPages(...),
+        );
 
         $routes = array_filter(
             $this->router()->getRoutes()->getRoutes(),
@@ -268,6 +274,25 @@ final class ActionReloadTest extends PageTestCase
     }
 
     /**
+     * What is wrong with the answer to the action, which is undone after it.
+     *
+     * @param  PressedAction  $action
+     * @param  array<string, mixed>  $before
+     * @return list<string>
+     */
+    private function findingsAfterPressing(PressedAction $action, array $before): array
+    {
+        DB::statement('SAVEPOINT pressed_action');
+
+        $findings = $this->findingsOf($action, $before);
+
+        DB::statement('ROLLBACK TO SAVEPOINT pressed_action');
+        Cache::flush();
+
+        return $findings;
+    }
+
+    /**
      * What is wrong with the answer to the action, each in one line: an error, the whole page, a value that changed and
      * did not come, or a big one that came without a change.
      *
@@ -341,17 +366,20 @@ final class ActionReloadTest extends PageTestCase
     }
 
     /**
-     * The lists of the page shown that take in what changed from another prop of the answer.
+     * The lists of the page shown that take in what changed from another prop of the answer, with that prop: a page
+     * opened whole has nothing in it yet.
      *
      * @param  array<string, mixed>  $sent
      * @return list<string>
      */
     private static function followedIn(array $sent): array
     {
-        return array_keys(array_filter(
+        $followed = array_filter(
             self::FOLLOWED_LISTS,
             static fn (string $changes): bool => array_key_exists($changes, $sent['props']),
-        ));
+        );
+
+        return [...array_keys($followed), ...array_values($followed)];
     }
 
     /**
