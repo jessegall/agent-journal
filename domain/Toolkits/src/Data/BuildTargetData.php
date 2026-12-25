@@ -26,7 +26,7 @@ final class BuildTargetData extends JournalData
     /**
      * The driver and the Docker host it was built for, as one text; builds with the same can take each other's place.
      */
-    public function place(): string
+    public function platformKey(): string
     {
         return "{$this->provider} {$this->machine} {$this->platform}";
     }

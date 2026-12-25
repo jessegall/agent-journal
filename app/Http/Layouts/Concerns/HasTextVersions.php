@@ -23,14 +23,14 @@ trait HasTextVersions
     public TextVersionReader $versionReader;
 
     /**
-     * Every version, the newest first, read again after each change of the text.
+     * Every version, the newest first, read again after each change of this text.
      *
      * @var LiveProp|list<EditorVersionData>
      */
     #[Computed]
     #[DataCollectionOf(EditorVersionData::class)]
     public LiveProp|array $versions {
-        get => DataResolver::liveReadOf($this->readVersions(...), $this->reloadSignals());
+        get => DataResolver::liveReadOfNamedEvents($this->readVersions(...), $this->textEvents(...));
     }
 
     /**

@@ -153,7 +153,7 @@ The chat makes words for a tool from its name. When those are wrong, give the to
 
 1. Give each action one command. Put ids on the command with `#[Target]` or `#[Child]`. Let the bus bind and lock records. Use `AuthenticatedCommand` when the actor matters. Keep input values and validation in Data.
 2. Use `Option` for absence, never `null`. Wrap vendor values on entry. Put optional `Option` parameters last and default them to `new None()`. For an optional column, use `ClearableOption` and empty it with `clear()`. Use an enum for a third answer to a yes or no.
-3. Put the command first when `handle` takes it. The handler calls the model. Never repeat a check or a lookup the model or bus already performs. Put records first and Data last in model constructors, as in `Rule::create`. Let the model check its rules, change its own rows and raise one event. Parents create their children. Reuse relations and scopes for reads. Use generated link setters and getters. Store a foreign id only on the side that requires its owner.
+3. Put the command first when `handle` takes it. The handler calls the model. Never repeat a check or a lookup the model or bus already performs. Put records first and Data last in model constructors, as in `Note::create`. Let the model check its rules, change its own rows and raise one event. Parents create their children. Reuse relations and scopes for reads. Use generated link setters and getters. Store a foreign id only on the side that requires its owner.
 4. Keep one action in one transaction. If several domains must succeed together, mark the joint command `#[Atomic]` like `DispatchAgentCommand`. Its handler calls the other Apis. Send jobs and events after commit.
 5. Let work outlive what can go wrong around it:
 
@@ -251,7 +251,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
 
 **Choice: where does this behaviour go?**
 
-1. **Is it a fact the agent needs once, at its start?** Give an `OverviewSection` in `extensions`, like `RuleOverviewSection`. The agent reads `overview_read` on start and after compaction.
+1. **Is it a fact the agent needs once, at its start?** Give an `OverviewSection` in `extensions`, like `NoteOverviewSection`. The agent reads `overview_read` on start and after compaction.
 2. **Does a state already hold this obligation?** Change that state.
 3. **Must the agent do, wait for or leave something until something else happens?** Write a state of its own. The root state of your domain pushes it.
 4. **Do several states need the same reaction, such as counting tool uses?** Write a `Behaviour`, like `ToolUseCountdown`. The state keeps the progress.
@@ -280,14 +280,14 @@ Declare a screenâ€™s request with `#[PageRequest]` and type a controller actionâ
 
 ```php
 #[Scoped]
-final class RuleIndexRequest extends RuleRequest {}
+final class NoteIndexRequest extends NoteRequest {}
 
-#[Route('/rules', 'rules.index')]
-#[PageRequest(RuleIndexRequest::class)]
-final class RulesIndexPage extends RulesPageLayout {}
+#[Route('/notes', 'notes.index')]
+#[PageRequest(NoteIndexRequest::class)]
+final class NotesIndexPage extends NotesPageLayout {}
 ```
 
-Preview repeated edits with `php tools/refactor endpoint-requests rules`. Test each affected verb and denied request.
+Preview repeated edits with `php tools/refactor endpoint-requests notes`. Test each affected verb and denied request.
 Check that validation and record lookup run once when the page, layout and resolver use the same request.
 
 ## 11. Build a page or tab
@@ -306,7 +306,7 @@ Check that validation and record lookup run once when the page, layout and resol
 
 1. **Is the value requested only on demand?** Use `OptionalProp`. The Files tab opens without reading `$fileEditDetails`.
 2. **Should the first read wait until after display?** Use `DeferProp`.
-3. **Must an event refresh the value?** Use `LiveProp` with its reload signals. The Files tab updates `$subagentFiles` this way. When finding the signals reads data, delay both reads with `DataResolver::liveReadOfLate`. Scope record-specific events with `#[PlacedIn]` and a `PlacedResolver`. A value about several records takes `DataResolver::broadcastNamesAt`. A group with `#[RecordScoped]` is never sent to every page. A single line that changes, such as a step, comes in its own broadcast as `ChatStepShown` does, with no read.
+3. **Must an event refresh the value?** Use `LiveProp` with its reload signals. The Files tab updates `$subagentFiles` this way. When finding the signals reads data, delay both reads with `DataResolver::liveReadOfLate`. Scope record-specific events with `#[PlacedIn]` and a `PlacedResolver`. `composer test:pages` fails for a value on the page of one record that loads again for a change of another. A value about several records takes `DataResolver::broadcastNamesAt`. A group with `#[RecordScoped]` is never sent to every page. A single line that changes, such as a step, comes in its own broadcast as `ChatStepShown` does, with no read.
 4. **Does scrolling fetch the next page?** Use `ScrollProp`.
 5. **Is one read enough for the client?** Use `OnceProp`, as for installation data in `AppContextData`.
 6. **Is it an ordinary value sent with the page?** Default to `ClosureLazy|T`, where `T` is the actual type. Plain `Lazy` can read too early. Build the closure with `Lazy::closure(...)`. In `ChatSubagentPageLayout`, `$subagentTab` comes with each visit. The live `$subagent` stays while the matching record is open.

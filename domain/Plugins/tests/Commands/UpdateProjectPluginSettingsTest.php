@@ -26,7 +26,7 @@ final class UpdateProjectPluginSettingsTest extends EngineTestCase
 {
     use SeedsImportedReleases;
 
-    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
+    private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';
 
     /**
      * The settings every imported release here declares.

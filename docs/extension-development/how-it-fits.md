@@ -5,7 +5,7 @@ built with Laravel, Inertia and Vue, and it runs in Docker.
 
 ## The journal is made of domains
 
-Each subject of the journal is a **domain**: Chat, Tasks, Documents, Rules. A domain is a folder with everything about
+Each subject of the journal is a **domain**: Chat, Tasks, Documents, Notes. A domain is a folder with everything about
 its subject: tables, records, pages, texts, and the tools agents use.
 
 ```text Folders
@@ -16,7 +16,7 @@ domain/Tasks/        another one
 config/journal.php   the list of the domains that run
 ```
 
-One class stands for the whole domain, such as `domain/Rules/src/RulesDomain.php`. It says what the domain brings. The
+One class stands for the whole domain, such as `domain/Notes/src/NotesDomain.php`. It says what the domain brings. The
 journal reads that class and nothing else: it never scans folders for your classes.
 
 ## An extension is a domain in a Composer package
@@ -25,7 +25,7 @@ An extension looks the same as a domain of the journal. The only difference is w
 by Composer.
 
 ```text Folders
-domain/Rules/src/RulesDomain.php                       a domain of the journal
+domain/Notes/src/NotesDomain.php                       a domain of the journal
 vendor/acme/box-labels/src/BoxLabelsDomain.php         a domain from your package
 ```
 

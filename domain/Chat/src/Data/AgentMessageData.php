@@ -7,6 +7,7 @@ namespace Domain\Chat\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -24,6 +25,7 @@ final class AgentMessageData extends JournalData
      * @param  bool  $isLast  whether no later box of the same agents stands in the chat
      */
     public function __construct(
+        #[Ulid]
         public readonly string $inboxId,
         #[DataCollectionOf(ChatAuthorData::class)]
         public readonly array $recipients,

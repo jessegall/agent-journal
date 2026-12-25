@@ -33,7 +33,7 @@ final class PluginCheckAttributionTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsImportedReleases;
 
-    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
+    private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';
 
     private const string SUBAGENT_CHECKOUT = '01JSUBAGENTCHECKOUTAAAAAAA';
 

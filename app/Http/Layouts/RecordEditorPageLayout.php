@@ -105,6 +105,25 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
      * {@inheritDoc}
      */
     #[Override]
+    protected function textRecords(): array
+    {
+        return [RecordReference::of($this->textRequest()->record())];
+    }
+
+    /**
+     * The text this one is a change of, which is then only read with what changed marked in it; none for any other.
+     *
+     * @return Option<string>
+     */
+    protected function changedText(): Option
+    {
+        return new None();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     final protected function textOf(): EditorTextData
     {
         if ($this->textRequest()->namesRevision()) {
@@ -116,10 +135,13 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
         $writerId = $text->lastWriterId()->getOrElse($this->current->actor()->actorId());
 
         $authorTime = Option::when($this->isShared(), $text->changedAt()->toIso8601String(...));
+        $changedText = $this->changedText();
+        $isWritable = ! $this->isLocked() && $changedText->isEmpty();
 
         return EditorTextData::builder()
             ->key($text->id)
             ->title($text->writtenTitle())
+            ->shownTitle($text->shownTitle())
             ->titleName(TextColumns::of($text)->title)
             ->body($text->writtenBody())
             ->textVersion($text->textVersion())
@@ -127,7 +149,7 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
             ->authorLine($this->authorLineOf($text, $writerId))
             ->authorTime($authorTime)
             ->saveHref(Option::when(
-                ! $this->isLocked(),
+                $isWritable,
                 fn (): string => ReaderActionAddress::of(
                     $this->commands()->update,
                     $text->id,
@@ -139,6 +161,7 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
             ->placeholders($this->placeholders())
             ->recordNames($this->numbers->namesIn($text->writtenBody()))
             ->primaryAction($this->primaryAction($text->id))
+            ->previousBody($changedText)
             ->build();
     }
 
@@ -215,6 +238,7 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
         return EditorTextData::builder()
             ->key($revision->id)
             ->title($revision->writtenTitle())
+            ->shownTitle($text->shownTitle())
             ->titleName(TextColumns::of($text)->title)
             ->body($revision->writtenBody())
             ->textVersion($text->textVersion())

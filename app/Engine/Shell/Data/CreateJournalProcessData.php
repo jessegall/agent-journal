@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Enums\ProcessType;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * What a process of the journal itself is made with: the record it works on, its name, the words that say what it runs,
@@ -28,6 +29,7 @@ final class CreateJournalProcessData extends CommandData
     public function __construct(
         #[Max(80)]
         public readonly string $journalWork,
+        #[Ulid]
         public readonly string $actorId,
         #[Max(120)]
         public readonly string $name,

@@ -9,6 +9,7 @@ use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\CreatedAddress;
+use Domain\Instructions\Enums\InstructionStatus;
 use Domain\Instructions\Models\UserInstructionRevision;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -28,6 +29,9 @@ final class UserInstructionResource extends JournalResource implements CreatedAd
      * @param  string  $id
      * @param  Option<string>  $textActorId
      * @param  Option<string>  $drafterId
+     * @param  Option<string>  $changedInstructionId
+     * @param  int  $number
+     * @param  InstructionStatus  $status
      * @param  string  $name
      * @param  string  $body
      * @param  Option<string>  $textDigest
@@ -42,6 +46,9 @@ final class UserInstructionResource extends JournalResource implements CreatedAd
         public readonly string $id,
         public readonly Option $textActorId,
         public readonly Option $drafterId,
+        public readonly Option $changedInstructionId,
+        public readonly int $number,
+        public readonly InstructionStatus $status,
         public readonly string $name,
         public readonly string $body,
         public readonly Option $textDigest,

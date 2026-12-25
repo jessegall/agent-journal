@@ -13,8 +13,8 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Resources\TerminalChatResource;
 
 /**
- * Has a terminal ask its user whether it takes the newer files of the journal by itself. Only a key press there
- * answers it.
+ * Has a terminal show its user the question whether it takes the newer files of the journal by itself. Only a key press
+ * there answers it.
  *
  * @extends TerminalCommand<TerminalChatResource>
  */

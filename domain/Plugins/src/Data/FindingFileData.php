@@ -7,6 +7,7 @@ namespace Domain\Plugins\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -27,6 +28,7 @@ final class FindingFileData extends JournalData
         public readonly string $path,
         public readonly string $folder,
         public readonly int $count,
+        #[Ulid]
         public readonly string $firstId,
         #[DataCollectionOf(FindingChoiceData::class)]
         public readonly array $rules,

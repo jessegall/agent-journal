@@ -11,6 +11,7 @@ use Domain\Automation\Http\Cards\AutomationsCard;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\RecordMomentData;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -37,6 +38,7 @@ final class AutomationRunMomentData extends RecordMomentData
         PageComponentData $component,
         string $about,
         string $label,
+        #[Ulid]
         public readonly string $automationId,
         public readonly ChatAutomationRunData $run,
         public readonly string $panelHref,

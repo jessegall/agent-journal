@@ -47,11 +47,11 @@ final class CodexSignInScriptTest extends EngineTestCase
     {
         $renewed = $this->signIn(self::RENEWED);
 
-        $this->writeOwn($this->signIn(self::START));
+        $this->writeSignInOfUser($this->signIn(self::START));
         $this->writeInChat($renewed);
 
         $this->assertTrue($this->release()->successful());
-        $this->assertSame($renewed, $this->own());
+        $this->assertSame($renewed, $this->signInOfUser());
         $this->assertSame('0600', substr(sprintf('%o', fileperms("{$this->home}/.codex/auth.json")), -4));
         $this->assertFileDoesNotExist("{$this->home}/server/chats/run/auth.json");
         $this->assertSame(['auth.json'], array_values(array_diff((array) scandir("{$this->home}/.codex"), ['.', '..'])));
@@ -61,24 +61,24 @@ final class CodexSignInScriptTest extends EngineTestCase
     {
         $newer = $this->signIn(self::RENEWED, signedInAt: 100);
 
-        $this->writeOwn($newer);
+        $this->writeSignInOfUser($newer);
         $this->writeInChat($this->signIn(self::START, signedInAt: 100));
         $this->assertTrue($this->release()->successful());
-        $this->assertSame($newer, $this->own());
+        $this->assertSame($newer, $this->signInOfUser());
 
         $anew = $this->signIn(self::START, signedInAt: 200);
 
-        $this->writeOwn($anew);
+        $this->writeSignInOfUser($anew);
         $this->writeInChat($this->signIn(self::RENEWED, signedInAt: 100));
         $this->assertTrue($this->release()->successful());
-        $this->assertSame($anew, $this->own());
+        $this->assertSame($anew, $this->signInOfUser());
     }
 
     public function test_one_of_another_account_or_user_or_a_broken_file_changes_nothing(): void
     {
-        $own = $this->signIn(self::START);
+        $signIn = $this->signIn(self::START);
 
-        $this->writeOwn($own);
+        $this->writeSignInOfUser($signIn);
 
         $others = [
             $this->signIn(self::RENEWED, account: 'account-2'),
@@ -92,7 +92,7 @@ final class CodexSignInScriptTest extends EngineTestCase
             $this->writeInChat($other);
 
             $this->assertSame('', $this->release()->output());
-            $this->assertSame($own, $this->own());
+            $this->assertSame($signIn, $this->signInOfUser());
         }
     }
 
@@ -107,15 +107,15 @@ final class CodexSignInScriptTest extends EngineTestCase
 
     public function test_a_link_goes_and_what_it_leads_to_stays(): void
     {
-        $own = $this->signIn(self::START);
+        $signIn = $this->signIn(self::START);
 
-        $this->writeOwn($own);
+        $this->writeSignInOfUser($signIn);
 
         symlink("{$this->home}/.codex/auth.json", "{$this->home}/server/chats/run/auth.json");
 
         $this->assertTrue($this->release()->successful());
         $this->assertFalse(is_link("{$this->home}/server/chats/run/auth.json"));
-        $this->assertSame($own, $this->own());
+        $this->assertSame($signIn, $this->signInOfUser());
     }
 
     public function test_the_file_of_the_user_is_found_from_a_chat_and_behind_a_link(): void
@@ -154,12 +154,12 @@ final class CodexSignInScriptTest extends EngineTestCase
         ])->run(['sh', '-uc', $line, 'sh', $script, "{$this->home}/server/chats/run"]);
     }
 
-    private function own(): string
+    private function signInOfUser(): string
     {
         return File::get("{$this->home}/.codex/auth.json");
     }
 
-    private function writeOwn(string $signIn): void
+    private function writeSignInOfUser(string $signIn): void
     {
         File::put("{$this->home}/.codex/auth.json", $signIn);
     }

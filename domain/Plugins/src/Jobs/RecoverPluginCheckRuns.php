@@ -82,7 +82,7 @@ final class RecoverPluginCheckRuns implements ShouldQueue
     private static function forgetFilesOfEndedRuns(ReceivedFileDisk $received): void
     {
         $runIds = $received->runIds();
-        $keptIds = PluginCheckRun::queryUnder(Plugin::query())->whereKey($runIds)->goingOn()->modelKeys();
+        $keptIds = PluginCheckRun::queryUnder(Plugin::query())->whereKey($runIds)->notEnded()->modelKeys();
 
         foreach (array_diff($runIds, $keptIds) as $runId) {
             $received->forget($runId);

@@ -8,6 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\Attributes\ExternalId;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\JournalLinks\Data\Contract\ChangeData;
 use Domain\JournalLinks\Support\IncomingText;
@@ -29,7 +30,9 @@ final class IncomingMessage extends JournalDto
      * @param  list<LinkFile>  $files
      */
     private function __construct(
+        #[ExternalId('another journal')]
         public readonly string $sharedId,
+        #[ExternalId('another journal')]
         public readonly string $writerId,
         public readonly string $body,
         public readonly int $revision,

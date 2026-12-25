@@ -8,6 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\Attributes\ExternalId;
 use Domain\JournalLinks\Data\Contract\ChangeData;
 use Domain\JournalLinks\Support\OutsideName;
 use Domain\JournalLinks\Support\SharedId;
@@ -47,6 +48,7 @@ final class LinkFile extends JournalDto
      * @param  int  $size
      */
     private function __construct(
+        #[ExternalId('another journal')]
         public readonly string $id,
         public readonly string $name,
         public readonly int $size,

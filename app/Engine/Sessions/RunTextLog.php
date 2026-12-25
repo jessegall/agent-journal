@@ -118,14 +118,26 @@ final readonly class RunTextLog implements Contracts\RunTextLog
 
             $now = self::timeOf(CarbonImmutable::now());
             $texts = $this->textsOf($origin);
-            $writtenAt = $this->firstWrittenAtOf($origin)->orElse($reportedAt)->map(self::timeOf(...));
             $waiting = $this->waitingIn($origin);
+            $writtenAt = $this->firstWrittenAtOf($origin)->orElse($reportedAt)->map(self::timeOf(...))
+                ->orElse($waiting->stoppedAt);
             $rests = $waiting->openOf($this->restsIn($origin));
 
             $this->keepWaiting(
                 $origin,
                 $waiting->withStaying($rests, $writtenAt)->afterTool($isWork, $texts, $writtenAt, $now),
             );
+        });
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function noteStop(RunOrigin $origin, CarbonImmutable $stoppedAt): void
+    {
+        $this->whileFree($origin, function () use ($origin, $stoppedAt): void {
+            $this->keepWaiting($origin, $this->waitingIn($origin)->withStop(self::timeOf($stoppedAt)));
         });
     }
 

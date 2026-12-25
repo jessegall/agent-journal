@@ -8,7 +8,6 @@ use App\Engine\Help\HelpAddress;
 use App\Engine\Help\HelpLibrary;
 use App\Engine\Help\HelpSubject;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\Help\HelpToolData;
 use App\Http\Data\Help\HelpToolGroupData;
@@ -126,8 +125,8 @@ final readonly class HelpToolBuilder
         return ReadingLinkData::from([
             'label' => $page->title,
             'href' => HelpAddress::of($page),
-            'icon' => new Some(Icon::Documents),
-            'note' => new Some($subject->title),
+            'icon' => Icon::Documents,
+            'note' => $subject->title,
         ]);
     }
 

@@ -168,7 +168,8 @@ final class NameGrammar
     {
         $verbs = [];
 
-        foreach ($names as $declared) {
+        // Most names stand in many places, and one of them is enough.
+        foreach (array_column($names, null, 'name') as $declared) {
             foreach ($declared->words() as $word) {
                 if (preg_match('/^(\w{2,}?)(e?d|ing)$/', $word, $match) === 1) {
                     $verbs[$match[1]] = true;
@@ -207,8 +208,15 @@ final class NameGrammar
         $happenings = $vocabulary->happenings;
         $typeNames = $vocabulary->typeNames;
         $faults = [];
+        $faultless = [];
 
         foreach ($names as $declared) {
+            $nameKey = "{$declared->declarationType} {$declared->role} {$declared->name}";
+
+            if (isset($faultless[$nameKey])) {
+                continue;
+            }
+
             $reasons = array_filter([
                 self::forbiddenWordFault(
                     $declared,
@@ -234,12 +242,42 @@ final class NameGrammar
                 self::shellFunctionFault($declared, $verbs, $nouns),
             ]);
 
+            // Where a local name stands counts only for a word some folders may hold; any other is right everywhere.
+            if ($reasons === [] && self::isFreeLocalName($declared, $forbidden)) {
+                $faultless[$nameKey] = true;
+            }
+
             foreach ($reasons as $reason) {
                 $faults[] = "{$declared->declarationType} {$declared->name} ({$declared->location}): {$reason}";
             }
         }
 
         return array_values(array_unique($faults));
+    }
+
+    /**
+     * Whether the name is that of a variable or parameter and holds no word that only some folders may hold.
+     *
+     * @param  DeclaredName  $declared
+     * @param  array<string, string>  $forbidden
+     * @return bool
+     */
+    private static function isFreeLocalName(DeclaredName $declared, array $forbidden): bool
+    {
+        return in_array($declared->declarationType, ['variable', 'parameter'], true)
+            && ! self::holdsAnyOf($declared->words(), $forbidden);
+    }
+
+    /**
+     * Whether one of the words of a name is on the list.
+     *
+     * @param  list<string>  $words
+     * @param  array<string, string>  $listed  by the word
+     * @return bool
+     */
+    private static function holdsAnyOf(array $words, array $listed): bool
+    {
+        return array_intersect_key(array_fill_keys($words, true), $listed) !== [];
     }
 
     /**
@@ -260,11 +298,12 @@ final class NameGrammar
     private static function segmentWordFault(DeclaredName $declared, array $segmentWords): string|null
     {
         $words = $declared->words();
-        $held = array_values(array_filter($words, fn (string $word) => isset($segmentWords[$word])));
 
-        if (count($words) < 2 || $held === [] || self::isTestSentence($declared)) {
+        if (count($words) < 2 || ! self::holdsAnyOf($words, $segmentWords) || self::isTestSentence($declared)) {
             return null;
         }
+
+        $held = array_values(array_filter($words, fn (string $word) => isset($segmentWords[$word])));
 
         return 'holds '.implode(', ', array_map(fn (string $word) => $segmentWords[$word], $held)).' as part of a longer name';
     }
@@ -278,10 +317,13 @@ final class NameGrammar
      */
     private static function typeWordFault(DeclaredName $declared, array $forbiddenInTypes): string|null
     {
-        $isType = in_array($declared->declarationType, ['class', 'trait', 'interface', 'enum'], true);
+        if (! in_array($declared->declarationType, ['class', 'trait', 'interface', 'enum'], true)) {
+            return null;
+        }
+
         $words = array_values(array_filter($declared->words(), fn (string $word) => isset($forbiddenInTypes[$word])));
 
-        if (! $isType || $words === []) {
+        if ($words === []) {
             return null;
         }
 
@@ -302,7 +344,7 @@ final class NameGrammar
 
         $nameWords = $declared->words();
 
-        if (! array_any($nameWords, fn (string $word) => isset($forbidden[$word]))) {
+        if (! self::holdsAnyOf($nameWords, $forbidden)) {
             return null;
         }
 
@@ -483,14 +525,17 @@ final class NameGrammar
      */
     private static function eventFault(DeclaredName $declared): string|null
     {
-        $isEvent = $declared->role === 'event';
-        $saysWhatHappened = array_any(array_slice($declared->words(), 1), fn (string $word) => preg_match(self::PAST_FORM, $word) === 1);
-
-        if ($isEvent && ! $saysWhatHappened) {
-            return 'an event says what happened, and no word of it is a past form';
+        if ($declared->role !== 'event') {
+            return null;
         }
 
-        return null;
+        $laterWords = array_slice($declared->words(), 1);
+
+        if (array_any($laterWords, fn (string $word) => preg_match(self::PAST_FORM, $word) === 1)) {
+            return null;
+        }
+
+        return 'an event says what happened, and no word of it is a past form';
     }
 
     /**
@@ -504,10 +549,10 @@ final class NameGrammar
     private static function stateFault(DeclaredName $declared, array $happenings): string|null
     {
         $first = $declared->firstWord();
-        $subject = implode(' ', array_slice($declared->words(), 0, -1));
-        $namesEventSubject = array_any(array_keys($happenings), str_starts_with(?, "{$subject} "));
 
-        if ($declared->role === 'state' && str_ends_with($first, 'ing') && ! $namesEventSubject) {
+        $isGerundState = $declared->role === 'state' && str_ends_with($first, 'ing');
+
+        if ($isGerundState && ! self::namesEventSubject($declared, $happenings)) {
             return "a state says what the agent is to do with the plain verb, not {$first}";
         }
 
@@ -516,6 +561,20 @@ final class NameGrammar
         }
 
         return null;
+    }
+
+    /**
+     * Whether the name but its last word is the subject of an event of the code.
+     *
+     * @param  DeclaredName  $declared
+     * @param  array<string, true>  $happenings
+     * @return bool
+     */
+    private static function namesEventSubject(DeclaredName $declared, array $happenings): bool
+    {
+        $subject = implode(' ', array_slice($declared->words(), 0, -1));
+
+        return array_any(array_keys($happenings), str_starts_with(?, "{$subject} "));
     }
 
     /**
@@ -694,9 +753,7 @@ final class NameGrammar
     {
         $isType = in_array($declared->declarationType, ['class', 'interface', 'enum'], true);
 
-        $isAttribute = str_contains($declared->location, '/Attributes/');
-
-        if (! $isType || $isAttribute || str_ends_with($declared->name, 'Test')) {
+        if (! $isType || str_contains($declared->location, '/Attributes/') || str_ends_with($declared->name, 'Test')) {
             return null;
         }
 
@@ -740,6 +797,12 @@ final class NameGrammar
      */
     private static function getterFault(DeclaredName $declared): string|null
     {
+        $isFunction = in_array($declared->declarationType, ['method', 'function'], true);
+
+        if (! $isFunction || $declared->role === 'override') {
+            return null;
+        }
+
         // getKey is Laravel's word for a model's key, which the Actor contract keeps.
         if ($declared->words() === ['get', 'key']) {
             return null;
@@ -747,12 +810,6 @@ final class NameGrammar
 
         // The relation API a tool writes for every model reads a related record with get<Record> (relation-api).
         if (str_contains($declared->location, '/Concerns/Api/')) {
-            return null;
-        }
-
-        $isFunction = in_array($declared->declarationType, ['method', 'function'], true);
-
-        if (! $isFunction || $declared->role === 'override') {
             return null;
         }
 

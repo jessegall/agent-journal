@@ -87,6 +87,9 @@ final class ShownTextWriterTest extends EngineTestCase
         $agent = $this->agentActor();
         $origin = $this->runIn($agent, $this->actor());
 
+        $this->freezeSecond();
+        $stoppedAt = now();
+
         $this->toolRequestOf($agent);
         $this->show($origin, 1, self::SAMPLE_LINE);
         $this->dispatch(new StopDriverRunCommand($origin->runId));
@@ -94,10 +97,32 @@ final class ShownTextWriterTest extends EngineTestCase
 
         $this->assertSame([], $this->bodies());
 
+        $this->travel(3)->seconds();
         $this->dispatch(new EndDriverRunCommand($origin->runId));
 
         $this->assertSame([self::SAMPLE_LINE."\n\nWhat came until its driver was gone."], $this->bodies());
+        $this->assertTrue($stoppedAt->isAfter(DB::table('messages')->sole()->created_at));
         $this->assertSame([], $this->app->make(RunTextLog::class)->textsOf($origin));
+    }
+
+    public function test_a_text_that_comes_in_only_after_the_stop_stands_above_it_too(): void
+    {
+        $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+
+        $this->freezeSecond();
+        $stoppedAt = now();
+
+        $this->dispatch(new StopDriverRunCommand($origin->runId));
+        $this->show($origin, 1, self::SAMPLE_LINE);
+
+        $this->travel(3)->seconds();
+        $this->dispatch(new EndDriverRunCommand($origin->runId));
+
+        $this->assertSame([self::SAMPLE_LINE], $this->bodies());
+        $this->assertTrue($stoppedAt->isAfter(DB::table('messages')->sole()->created_at));
     }
 
     public function test_a_line_another_message_takes_in_while_its_write_waits_is_not_written_again(): void

@@ -18,7 +18,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(ChangedFileReader::class)]
 final class ChangedFileReaderTest extends EngineTestCase
 {
-    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
+    private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';
 
     private const string CHECKOUT = '01JCHECKOUTAAAAAAAAAAAAAAA';
 

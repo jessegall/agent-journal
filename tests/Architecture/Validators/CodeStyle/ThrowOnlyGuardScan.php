@@ -187,7 +187,7 @@ final readonly class ThrowOnlyGuardScan extends CodeValidator
              */
             private function guardsIn(array $folders): array
             {
-                $found = CodeValidatorRegistry::findings(ThrowOnlyGuardScan::class, DomainFileReader::in($folders));
+                $found = CodeValidatorRegistry::findings(ThrowOnlyGuardScan::class, $folders);
 
                 sort($found);
 

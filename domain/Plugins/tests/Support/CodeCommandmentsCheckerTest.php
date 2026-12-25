@@ -28,7 +28,7 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         ."lines\t3\t9\tsrc/Order.php\nlines\t20\t20\tsrc/Order.php\nfile\tf00\t3\tsrc/Order.php\nfile\tf01\t3\tsrc/New.php\n"
         ."file\tf02\t3\tsrc/Same.php\nresult\tcaptured\n";
 
-    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
+    private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';
 
     private const array REPORT = [
         'version' => 1,

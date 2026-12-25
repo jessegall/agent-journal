@@ -7,7 +7,7 @@ namespace Domain\Terminals\Support;
 use Illuminate\Contracts\Cache\Repository;
 
 /**
- * Keeps how much the temporary files of agents take on the computer of each user, which no container of the journal can
+ * Keeps how much the temporary files of agents take on the machine of each user, which no container of the journal can
  * see. The terminals there report it once an hour.
  */
 final readonly class TemporarySizeCache
@@ -25,7 +25,7 @@ final readonly class TemporarySizeCache
     public function __construct(private Repository $cache) {}
 
     /**
-     * Records what the files on the computer of the user take now.
+     * Records what the files on the machine of the user take now.
      */
     public function record(string $userActorId, int $bytes): void
     {
@@ -33,7 +33,7 @@ final readonly class TemporarySizeCache
     }
 
     /**
-     * What the files take on the computer of each user, by the actor id of that user.
+     * What the files take on the machine of each user, by the actor id of that user.
      *
      * @return array<string, int>
      */

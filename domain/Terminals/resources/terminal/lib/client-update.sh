@@ -118,7 +118,7 @@ is_newer_on_branch() {
         GIT_NO_LAZY_FETCH=1 git -C "$1/history" merge-base --is-ancestor "$2" HEAD 2> /dev/null
 }
 
-# Asks whether to renew; the answer Always is kept on this computer, for this address alone.
+# Asks whether to renew; the answer Always is kept on this machine, for this address alone.
 confirm_renewal() {
     local values status=0 UPDATES_ORIGIN=$1
     values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1

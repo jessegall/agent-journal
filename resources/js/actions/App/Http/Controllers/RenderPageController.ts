@@ -3708,104 +3708,6 @@ RenderPageController979c8e6ecb48e71dce31b77eefd27ea1.head = (args: { inbox: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/rules'
-*/
-const RenderPageController20e331f1c1a0df463f86305a40b59f54 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageController20e331f1c1a0df463f86305a40b59f54.url(options),
-    method: 'get',
-})
-
-RenderPageController20e331f1c1a0df463f86305a40b59f54.definition = {
-    methods: ["get","head"],
-    url: '/rules',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/rules'
-*/
-RenderPageController20e331f1c1a0df463f86305a40b59f54.url = (options?: RouteQueryOptions) => {
-    return RenderPageController20e331f1c1a0df463f86305a40b59f54.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/rules'
-*/
-RenderPageController20e331f1c1a0df463f86305a40b59f54.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageController20e331f1c1a0df463f86305a40b59f54.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/rules'
-*/
-RenderPageController20e331f1c1a0df463f86305a40b59f54.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: RenderPageController20e331f1c1a0df463f86305a40b59f54.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/rules/{rule}'
-*/
-const RenderPageControllerccda14571d197a94a30496bf413fa222 = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageControllerccda14571d197a94a30496bf413fa222.url(args, options),
-    method: 'get',
-})
-
-RenderPageControllerccda14571d197a94a30496bf413fa222.definition = {
-    methods: ["get","head"],
-    url: '/rules/{rule}',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/rules/{rule}'
-*/
-RenderPageControllerccda14571d197a94a30496bf413fa222.url = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { rule: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            rule: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        rule: args.rule,
-    }
-
-    return RenderPageControllerccda14571d197a94a30496bf413fa222.definition.url
-            .replace('{rule}', parsedArgs.rule.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/rules/{rule}'
-*/
-RenderPageControllerccda14571d197a94a30496bf413fa222.get = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageControllerccda14571d197a94a30496bf413fa222.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/rules/{rule}'
-*/
-RenderPageControllerccda14571d197a94a30496bf413fa222.head = (args: { rule: string | number } | [rule: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: RenderPageControllerccda14571d197a94a30496bf413fa222.url(args, options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/secrets'
 */
 const RenderPageControllerd10a50b13719683581da590e5cd9201c = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -8932,8 +8834,6 @@ const RenderPageController = {
     '/notes/{note}': RenderPageController90bb6cf0f6f6941cbce7208f85d6a59f,
     '/chats/{inbox}/notes': RenderPageControllera6acc5021534f85fae6446ff545aff91,
     '/chats/{inbox}/notes/{record}': RenderPageController979c8e6ecb48e71dce31b77eefd27ea1,
-    '/rules': RenderPageController20e331f1c1a0df463f86305a40b59f54,
-    '/rules/{rule}': RenderPageControllerccda14571d197a94a30496bf413fa222,
     '/secrets': RenderPageControllerd10a50b13719683581da590e5cd9201c,
     '/secrets/{secret}': RenderPageController309fc5cd4325e0c29b7342c3ff7b5b07,
     '/notifications': RenderPageControllerd3f40fab60887a2723ab34bfa72648a2,

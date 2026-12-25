@@ -397,6 +397,7 @@ use Tests\Support\ScanCache\DeprecatedFile;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\Exceptions\FilesNotHanded;
 use Tests\Support\ScanCache\FileScan;
+use Tests\Support\ScanCache\FolderFileIndex;
 use Tests\Support\ScanCache\ScanCache;
 use Tests\Support\ScanCache\WalkTimer;
 
@@ -879,6 +880,13 @@ final class CodeValidatorRegistry
     private static array $fileLists = [];
 
     /**
+     * The files of each set of paths that a rule judges, listed once a process.
+     *
+     * @var array<string, list<string>>
+     */
+    private static array $judgedFiles = [];
+
+    /**
      * The files of each folder for each set of file names, listed once a process.
      *
      * @var array<string, list<string>>
@@ -1229,10 +1237,8 @@ final class CodeValidatorRegistry
         }
 
         $folders = [base_path('tests'), ...DomainFileReader::domainFolders('tests')];
-        $testFiles = self::withoutDeprecated(self::filesAt($folders, $validator->fileNames()));
-        $projectTests = array_filter($testFiles, static fn (string $file): bool => ! self::isFixture($file));
 
-        return array_values(array_unique([...$files, ...$projectTests]));
+        return array_values(array_unique([...$files, ...self::judgedFilesAt($folders, $validator->fileNames())]));
     }
 
     /**
@@ -1382,7 +1388,7 @@ final class CodeValidatorRegistry
 
         $folderKey = implode("\0", [$path, ...$fileNames]);
 
-        return self::$folderFiles[$folderKey] ??= DomainFileReader::matching([$path], $fileNames);
+        return self::$folderFiles[$folderKey] ??= FolderFileIndex::matching($path, $fileNames);
     }
 
     /**
@@ -1449,9 +1455,24 @@ final class CodeValidatorRegistry
      */
     private static function filesOf(CodeValidator $validator): array
     {
-        $files = self::withoutDeprecated(self::filesAt($validator->paths(), $validator->fileNames()));
+        return self::judgedFilesAt($validator->paths(), $validator->fileNames());
+    }
 
-        return array_values(array_filter($files, static fn (string $file) => ! self::isFixture($file)));
+    /**
+     * The files under the paths whose names match the patterns, without old code and fixtures.
+     *
+     * @param  list<string>  $paths
+     * @param  non-empty-list<string>  $fileNames
+     * @return list<string>
+     */
+    private static function judgedFilesAt(array $paths, array $fileNames): array
+    {
+        $listKey = implode("\0", [...$paths, '|', ...$fileNames]);
+
+        return self::$judgedFiles[$listKey] ??= array_values(array_filter(
+            self::withoutDeprecated(self::filesAt($paths, $fileNames)),
+            static fn (string $file) => ! self::isFixture($file),
+        ));
     }
 
     /**
@@ -1470,7 +1491,15 @@ final class CodeValidatorRegistry
      */
     private static function withoutDeprecated(array $files): array
     {
-        return array_values(array_filter($files, static fn (string $file) => ! DeprecatedFile::is($file)));
+        return array_values(array_filter($files, static fn (string $file) => ! self::isOldCode($file)));
+    }
+
+    /**
+     * Whether the file is marked as old code, by the code the walk reads of it anyway.
+     */
+    private static function isOldCode(string $file): bool
+    {
+        return str_ends_with($file, '.php') && DeprecatedFile::isOldCode($file, ScanCache::contentsOf($file));
     }
 
     /**

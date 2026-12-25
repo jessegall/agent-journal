@@ -6,6 +6,7 @@ namespace Tests\Architecture\Engine;
 
 use Tests\Architecture\Engine\Exceptions\ChangedFilesMissing;
 use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\FolderFileIndex;
 use Tests\Support\ScanCache\ParsedFile;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
@@ -264,7 +265,7 @@ trait ArchitectureAssertions
         $absolute = array_map(base_path(...), $paths);
         $files = array_values(array_filter($absolute, is_file(...)));
 
-        return [...$files, ...DomainFileReader::in($absolute)];
+        return [...$files, ...FolderFileIndex::phpFilesIn($absolute)];
     }
 
     /**

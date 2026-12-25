@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Http\Resolvers;
 
+use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use App\Http\Support\RecordNumberWriter;
 use Domain\Plans\Data\PlanPhasesData;
 use Domain\Plans\Http\Requests\PlanRequest;
 use Domain\Plans\Models\Phase;
+use Domain\Plans\Models\Plan;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\TaskFilters;
 use Override;
@@ -18,7 +21,7 @@ use Override;
  *
  * @implements PageResolver<PlanPhasesData>
  */
-final readonly class PlanPhasesResolver implements PageResolver
+final readonly class PlanPhasesResolver implements PageResolver, PlacedResolver
 {
     /**
      * The most open tasks the form that adds a task to a phase offers.
@@ -45,6 +48,15 @@ final readonly class PlanPhasesResolver implements PageResolver
         $offered = $this->tasks->findMany($filters)->values()->all();
 
         return PlanPhasesData::fromPhases($phases, $offered, $held->all())->withNamedRecords($this->numbers);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return RecordReference::to(Plan::class, $this->request->recordId());
     }
 
     /**
