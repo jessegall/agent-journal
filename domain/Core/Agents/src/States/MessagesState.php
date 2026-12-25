@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\JournalActor;
 use App\Engine\Actors\Models\Actor;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
@@ -27,6 +28,7 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Agents\Turns\ExpectedStartReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
@@ -34,7 +36,6 @@ use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageUpdated;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
-use Domain\Core\Inboxes\MessageHeaders;
 use Generator;
 
 /**
@@ -153,7 +154,8 @@ final class MessagesState extends ActorState
     }
 
     /**
-     * Starts a turn on a reaction to one of the agent's messages, given by someone whose message would start one too.
+     * Starts a turn on a reaction to one of the agent's messages, given by someone whose message would start one too. The
+     * one of another agent does only when the message asked for an answer: a thumbs-up on a report needs none.
      *
      * @param  MessageReactionAdded  $event
      * @return Generator<mixed, DeliverNotice>
@@ -238,20 +240,23 @@ final class MessagesState extends ActorState
     }
 
     /**
-     * The agent's own message the reaction is on, when it was given by someone whose messages start a turn; none for
-     * any other.
+     * The agent's own message the reaction is on, when the reaction starts a turn; none for any other.
      *
      * @param  MessageReactionAdded  $event
-     * @return Option<MessageHeader>
+     * @return Option<MessageContract>
      */
     private function reactedMessageOf(MessageReactionAdded $event): Option
     {
-        $isWaking = $this->triggers->isTriggeredBy($event->actorId, $event->inboxId, $this->actorId);
-        $filters = MessageFilters::inInbox($event->inboxId)->only($event->messageId);
-        $named = $this->inboxes->findMessages($filters, new MessageHeaders());
-        $message = Option::fromValue($named->first())->filter($this->isWrittenByAgent(...));
+        if (! $this->triggers->isTriggeredBy($event->actorId, $event->inboxId, $this->actorId)) {
+            return new None();
+        }
 
-        return $message->filter(static fn (): bool => $isWaking);
+        $isUser = $this->triggers->isUser($event->actorId);
+        $filters = MessageFilters::inInbox($event->inboxId)->only($event->messageId);
+
+        return Option::fromValue($this->inboxes->findMessages($filters)->first())
+            ->filter($this->isWrittenByAgent(...))
+            ->filter(static fn (MessageContract $message): bool => $isUser || $message->requestsAnswer);
     }
 
     /**
