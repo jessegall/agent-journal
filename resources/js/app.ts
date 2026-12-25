@@ -59,7 +59,7 @@ useRouterMiddleware([
     pageReads,
     new OpenDialogMiddleware(),
     new OpenCardMiddleware(),
-    new MissingReloadMiddleware(),
+    new MissingReloadMiddleware(() => versionReloader.holdsUnsaved()),
     new MaintenanceWaitMiddleware(),
     new FailedPressMiddleware(),
     versionReloader,
