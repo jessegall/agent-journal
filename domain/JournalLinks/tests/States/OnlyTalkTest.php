@@ -15,6 +15,8 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Http\Actions\ReaderActionAddress;
+use App\Mcp\Attributes\SafeWithOutsiders;
+use App\Mcp\Contracts\ToolIndex;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\JournalLinks\Commands\ChangeLinkWork\ChangeLinkWorkCommand;
@@ -83,6 +85,22 @@ final class OnlyTalkTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $response->decision);
         $this->assertSame(HookDecision::Deny, $elsewhere->decision);
         $this->assertNotSame(HookDecision::Deny, $overview->decision);
+    }
+
+    public function test_only_these_tools_are_safe_while_an_agent_only_talks(): void
+    {
+        $tools = $this->app->make(ToolIndex::class)->namesWith(SafeWithOutsiders::class);
+
+        $this->assertSame([
+            'memory_weigh',
+            'message_reactions_add',
+            'messages_create',
+            'messages_index',
+            'messages_read',
+            'overview_read',
+            'skills_read',
+            'uploads_read',
+        ], collect($tools)->sort()->values()->all());
     }
 
     public function test_a_turn_about_other_work_is_free(): void

@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -21,6 +22,7 @@ use Override;
 /**
  * Gives an agent a file given in one of its inboxes: a text file as text, an image or a sound as itself.
  */
+#[SafeWithOutsiders(onlyOnThatChat: true)]
 #[Name('uploads_read')]
 #[UseWords('inboxes.mcp.tools.read_upload.done')]
 #[Description('inboxes.mcp.tools.read_upload.description')]

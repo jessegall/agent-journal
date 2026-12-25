@@ -8,6 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Records\Exceptions\RecordMissing;
+use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\IndexTool;
 use Domain\Core\Inboxes\Http\Filters\MessageListFilter;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -27,6 +28,7 @@ use Override;
 /**
  * @extends IndexTool<Message>
  */
+#[SafeWithOutsiders(onlyOnThatChat: true)]
 #[Name('messages_index')]
 #[Description('inboxes.mcp.tools.index_messages.description')]
 #[Policy(Inbox::class, Authorize::Read)]

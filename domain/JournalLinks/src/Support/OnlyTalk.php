@@ -7,6 +7,8 @@ namespace Domain\JournalLinks\Support;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalTool;
+use App\Mcp\Attributes\SafeWithOutsiders;
+use App\Mcp\Contracts\ToolIndex;
 use Domain\JournalLinks\Models\JournalLink;
 
 /**
@@ -16,23 +18,7 @@ use Domain\JournalLinks\Models\JournalLink;
  */
 final readonly class OnlyTalk
 {
-    /**
-     * The tools that read the chat and answer in it, each only when it names that chat.
-     */
-    private const array CHAT_TOOLS = [
-        'messages_create',
-        'messages_index',
-        'messages_read',
-        'message_reactions_add',
-        'uploads_read',
-    ];
-
-    /**
-     * The tools the journal itself has an agent use, which change nothing for anyone else.
-     */
-    private const array JOURNAL_TOOLS = ['overview_read', 'skills_read', 'memory_weigh'];
-
-    public function __construct(private LinkedJournalsCache $links) {}
+    public function __construct(private LinkedJournalsCache $links, private ToolIndex $tools) {}
 
     /**
      * Whether agents only talk in the chat of the inbox: it is shared with another journal, and the user did not let
@@ -46,7 +32,7 @@ final readonly class OnlyTalk
     /**
      * Whether the tool is refused to an agent that only talks in the chat.
      */
-    public static function refuses(HookCall $call, string $inboxId): bool
+    public function refuses(HookCall $call, string $inboxId): bool
     {
         if ($call->isToolSearch) {
             return false;
@@ -55,20 +41,18 @@ final readonly class OnlyTalk
         return $call->toolName
             ->filter(static fn (): bool => $call->toolType->is(ToolType::Journal))
             ->map(JournalTool::nameOf(...))
+            ->flatMap($this->tools->classNamed(...))
+            ->flatMap(SafeWithOutsiders::findOn(...))
             ->filter(self::isAllowed(?, $call, $inboxId))
             ->isEmpty();
     }
 
     /**
-     * Whether the tool is one of the journal itself, or one of the chat used on this chat.
+     * Whether a tool with the mark may be used: always, or only on this chat for one that has to name it.
      */
-    private static function isAllowed(string $name, HookCall $call, string $inboxId): bool
+    private static function isAllowed(SafeWithOutsiders $mark, HookCall $call, string $inboxId): bool
     {
-        if (in_array($name, self::JOURNAL_TOOLS, true)) {
-            return true;
-        }
-
-        return in_array($name, self::CHAT_TOOLS, true) && $call->isJournalToolWith($inboxId);
+        return ! $mark->onlyOnThatChat || $call->isJournalToolWith($inboxId);
     }
 
     /**
