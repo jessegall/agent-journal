@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
-use App\Http\Exceptions\RecordHidden;
+use App\Engine\Options\Option;
 use App\Http\Middleware\ActAsSignedInUser;
 use App\Http\Middleware\HoldRequestsDuringUpdate;
 use App\Http\Middleware\InertiaMiddleware;
@@ -18,7 +18,6 @@ use App\Http\Middleware\ServedRequestRecorder;
 use App\Http\Responses\FieldLabeller;
 use App\Http\Responses\NotFoundResponder;
 use App\Http\Responses\RefusalResponder;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -84,21 +83,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // A form is told what is wrong with a field by the label the field has there.
         $exceptions->map(ValidationException::class, static fn (ValidationException $refused) => app(FieldLabeller::class)->labelled($refused));
 
-        // A page whose record does not exist shows the not-found page; a machine client keeps the plain answer.
-        $exceptions->render(function (NotFoundHttpException $notFound, Request $request) {
-            $missing = $notFound->getPrevious();
-
-            if ($notFound instanceof RecordHidden && ! $request->expectsJson()) {
-                return app(NotFoundResponder::class)->forMissingPage($request);
-            }
-
-            $isOtherFailure = ! $missing instanceof ModelNotFoundException || $request->expectsJson();
-
-            if ($isOtherFailure) {
-                return null;
-            }
-
-            return app(NotFoundResponder::class)->forMissingRecord($request, $missing);
-        });
+        // A page that is not there shows the not-found page; a program keeps the plain answer.
+        $exceptions->render(static fn (NotFoundHttpException $notFound, Request $request) => Option::plainValueOf(
+            app(NotFoundResponder::class)->responseTo($notFound, $request),
+        ));
     })
     ->create();
