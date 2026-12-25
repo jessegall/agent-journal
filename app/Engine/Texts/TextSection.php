@@ -15,9 +15,14 @@ use App\Engine\Parsing\MatchRemover;
 final readonly class TextSection
 {
     /**
+     * The mark that makes a quote a note, as a pattern: one of the five GitHub knows.
+     */
+    public const string NOTE_MARK = '\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]';
+
+    /**
      * What a reader does not read as words: the code examples, the mark of a note and the tags of a part that folds.
      */
-    private const string UNREAD = '%^(```|~~~).*?^\1\h*$|\[!NOTE\]|</?(?:details|summary)>%ms';
+    private const string UNREAD = '%^(```|~~~).*?^\1\h*$|'.self::NOTE_MARK.'|</?(?:details|summary)>%ms';
 
     private const string CODE_EDGE = '```';
 

@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { expect, it } from "vitest";
 import FramedButton from "./FramedButton.vue";

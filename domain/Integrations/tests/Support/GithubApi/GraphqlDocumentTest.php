@@ -28,6 +28,10 @@ final class GraphqlDocumentTest extends EngineTestCase
                 'mutation { addComment(input: {body: "} mutation {"}) @include(if: true) { x } deleteIssue }',
                 ['addComment', 'deleteIssue'],
             ],
+            'a change with a long text' => [
+                'mutation { addComment(input: {body: "'.str_repeat('long \\n', 8_000).'"}) { x } }',
+                ['addComment'],
+            ],
             'a change in a second part' => ["# mutation\nquery { a }\nmutation X { mergePullRequest { y } }", ['mergePullRequest']],
         ];
     }

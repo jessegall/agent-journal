@@ -14,11 +14,12 @@ use Domain\Books\Models\BookPageRevision;
 final readonly class RestoreBookPageHandler extends CommandHandler
 {
     /**
-     * Restores the text of the revision.
+     * Restores the text of the revision, which the actor has read.
      */
     public function handle(BookPage $page, BookPageRevision $revision, Actor $actor): BookPage
     {
         $page->restore($actor, $revision);
+        $page->markReadBy($actor);
 
         return $page;
     }

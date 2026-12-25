@@ -10,10 +10,14 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Data\StoppedTextData;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Dto\TurnReply;
 use Carbon\CarbonImmutable;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
 
 /**
  * Keeps what an agent wrote in a turn that did not finish as its message, so nothing the user could read is lost.
@@ -24,6 +28,8 @@ final readonly class ShownTextKeeper
         private ShownTextWriter $texts,
         private CommandBus $commands,
         private RunTextLog $log,
+        private DriverRunStore $runs,
+        private InboxesApi $inboxes,
     ) {}
 
     /**
@@ -109,6 +115,24 @@ final readonly class ShownTextKeeper
     public function noteStop(RunOrigin $origin, CarbonImmutable $stoppedAt): void
     {
         $this->log->noteStop($origin, $stoppedAt);
+    }
+
+    /**
+     * Whether what the reply closes with stands in the inbox already: the turn was stopped just as it was finished, and its
+     * text was kept at the stop.
+     */
+    public function hasKept(string $inboxId, TurnReply $reply): bool
+    {
+        if ($this->runs->isUnstoppedRun($reply->origin)) {
+            return false;
+        }
+
+        $words = trim($reply->closingWords->getOrElse($reply->text));
+
+        return $words !== ''
+            && $this->inboxes->messageExists(
+                MessageFilters::inInbox($inboxId)->writtenWith($reply->origin->actorId, $words),
+            );
     }
 
     /**

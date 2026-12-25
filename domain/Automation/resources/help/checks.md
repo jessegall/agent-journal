@@ -43,7 +43,7 @@ php artisan test --filter=Orders
 | 5 min | does the site answer |
 | 30 min | do the tests on main pass |
 | 1 day | are there updates for packages |
-| By hand | only when you choose Run check |
+| Manual | only when you choose Run check |
 
 ## Give the agent the output
 

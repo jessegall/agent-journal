@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Books\Tests\Commands;
 
 use App\Engine\Domains\Exceptions\WrittenTextRefused;
+use Domain\Books\Commands\MarkBookPageRead\MarkBookPageReadCommand;
 use Domain\Books\Commands\UpdateBookPage\UpdateBookPageCommand;
 use Domain\Books\Data\UpdateBookPageData;
 use Domain\Books\Enums\BookPageStatus;
 use Domain\Books\Events\BookPageUpdated;
 use Domain\Books\Models\BookPage;
+use Domain\Books\Models\BookPageReading;
 use Domain\Books\Resources\BookPageResource;
 use Domain\Books\Tests\Support\SeedsBooks;
 use Tests\Support\Attributes\CommandTest;
@@ -51,6 +53,27 @@ final class UpdateBookPageTest extends EngineTestCase
         ]);
 
         $this->assertRaised(BookPageUpdated::class);
+    }
+
+    public function test_who_wrote_the_text_has_read_it_and_another_reader_has_not(): void
+    {
+        $reader = $this->actor();
+        $page = $this->page($this->book(), 'Bookings', 'Slots');
+
+        $this->dispatch(new MarkBookPageReadCommand($page->id));
+
+        $writer = $this->newActor();
+
+        $this->asActor($writer, fn () => $this->write($page, UpdateBookPageData::new(body: 'Now it fits.')));
+
+        $readTexts = $page->readings()->get()->mapWithKeys(
+            static fn (BookPageReading $reading): array => [$reading->actor_id => $reading->body->get()],
+        );
+
+        $this->assertEquals(
+            [$reader->actorId() => self::TEXT, $writer->actorId() => 'Now it fits.'],
+            $readTexts->all(),
+        );
     }
 
     public function test_a_page_is_being_written_until_its_writer_says_it_is_done(): void

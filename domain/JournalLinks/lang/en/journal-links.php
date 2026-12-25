@@ -158,13 +158,16 @@ return [
 
     'messages.file' => 'File: :name',
 
-    // ----------[ Ngrok ]----------
+    // ----------[ Machine ]----------
 
     'machine.cancel' => 'Cancel',
     'machine.from' => 'From your computer',
     'machine.key' => ':service key',
     'machine.shared' => 'Shared with your computer',
     'machine.use' => 'Use it',
+
+    // ----------[ Ngrok ]----------
+
     'ngrok.authtoken' => 'Authtoken',
     'ngrok.authtoken_note' => 'From your ngrok account',
     'ngrok.line' => 'One address on a free account',

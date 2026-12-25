@@ -41,6 +41,8 @@ type SendQueueOptions = {
     changeMessage: (id: string, changes: Partial<ChatMessageEntryData>) => void;
     editingKey: () => string | null | undefined;
     hasReply: () => boolean;
+    /** Goes on once a stop that is on its way has arrived, so the journal hears of the stop before the message. */
+    afterStop: (goOn: () => void) => void;
     onSend: () => void;
 };
 
@@ -50,7 +52,15 @@ const TOO_LARGE = 413;
 const TOO_LARGE_REASON = translate("chat.frontend.exports.conversation.too_large");
 
 /** Sends one message at a time and keeps the key and revision across retries and reloads. */
-export function useSendQueue({ chatKey, entries, changeMessage, editingKey, hasReply, onSend }: SendQueueOptions) {
+export function useSendQueue({
+    chatKey,
+    entries,
+    changeMessage,
+    editingKey,
+    hasReply,
+    afterStop,
+    onSend,
+}: SendQueueOptions) {
     const { isWindow, nameOf } = useConversationHost();
     const form = useForm({
         body: "",
@@ -207,10 +217,14 @@ export function useSendQueue({ chatKey, entries, changeMessage, editingKey, hasR
     }
 
     function sendMessage(sent: SentMessage, attempt = 0): void {
+        takeOnItsWay(sent);
+        afterStop(() => submit(lastWordsOf(sent), attempt));
+    }
+
+    function submit(sent: SentMessage, attempt: number): void {
         let isSettled = false;
         let hasArrived = false;
 
-        takeOnItsWay(sent);
         form.transform(() => valuesOf(sent)).submit(writeChatMessage(sent.chat), {
             only: isWindow ? [nameOf("newestEntries")] : [],
             async: true,
