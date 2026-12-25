@@ -11,7 +11,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 /**
  * Removes the logs and other files of processes the journal no longer keeps.
  */
-final class PrunedProcessFileCleaner implements BusMessage, ShouldQueue
+final class RemoveFilesOfPrunedProcess implements BusMessage, ShouldQueue
 {
     /**
      * @param  list<string>  $processIds

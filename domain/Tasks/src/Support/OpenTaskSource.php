@@ -9,7 +9,7 @@ use Domain\Tasks\Models\Task;
 use Override;
 
 /**
- * Tells which agents have a task that is not done yet.
+ * Finds which agents have a task that is not done yet.
  */
 final readonly class OpenTaskSource implements OpenWorkSource
 {

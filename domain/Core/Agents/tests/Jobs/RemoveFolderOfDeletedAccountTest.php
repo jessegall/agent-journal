@@ -9,14 +9,14 @@ use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
 use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
-use Domain\Core\Agents\Jobs\DeletedAccountFolderCleaner;
+use Domain\Core\Agents\Jobs\RemoveFolderOfDeletedAccount;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(DeletedAccountFolderCleaner::class)]
-final class DeletedAccountFolderCleanerTest extends EngineTestCase
+#[Tests(RemoveFolderOfDeletedAccount::class)]
+final class RemoveFolderOfDeletedAccountTest extends EngineTestCase
 {
     use SeedsAccounts;
 
@@ -24,7 +24,7 @@ final class DeletedAccountFolderCleanerTest extends EngineTestCase
     {
         $this->actor();
 
-        $accountId = $this->accountInFolderOfItsOwn();
+        $accountId = $this->accountInNewFolder();
         $agent = $this->agentOn($accountId);
         $sessions = $this->app->make(LoginFileWriter::class)->sessionsPathOf($accountId);
 
@@ -32,12 +32,12 @@ final class DeletedAccountFolderCleanerTest extends EngineTestCase
 
         touch(dirname($sessions), now()->subDays(2)->getTimestamp());
 
-        $this->app->call([new DeletedAccountFolderCleaner(), 'handle']);
+        $this->app->call([new RemoveFolderOfDeletedAccount(), 'handle']);
 
         $this->assertDirectoryExists($sessions);
 
         $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new(true)));
-        $this->app->call([new DeletedAccountFolderCleaner(), 'handle']);
+        $this->app->call([new RemoveFolderOfDeletedAccount(), 'handle']);
 
         $this->assertDirectoryDoesNotExist(dirname($sessions));
     }
@@ -46,7 +46,7 @@ final class DeletedAccountFolderCleanerTest extends EngineTestCase
     {
         $this->actor();
 
-        $accountId = $this->accountInFolderOfItsOwn();
+        $accountId = $this->accountInNewFolder();
         $signInId = '01JSGNNAAAAAAAAAAAAAAAAAAA';
         $logins = $this->app->make(LoginFileWriter::class);
 
@@ -54,7 +54,7 @@ final class DeletedAccountFolderCleanerTest extends EngineTestCase
 
         touch(dirname($logins->sessionsPathOf($accountId)), now()->subDays(2)->getTimestamp());
 
-        $this->app->call([new DeletedAccountFolderCleaner(), 'handle']);
+        $this->app->call([new RemoveFolderOfDeletedAccount(), 'handle']);
 
         $this->assertTrue($logins->hasLogin($accountId, new CodexAccountProvider()));
         $this->assertTrue($logins->hasLogin($signInId, new CodexAccountProvider()));
@@ -63,7 +63,7 @@ final class DeletedAccountFolderCleanerTest extends EngineTestCase
     /**
      * A Codex account whose login lies in a folder only this test uses, by its id.
      */
-    private function accountInFolderOfItsOwn(): string
+    private function accountInNewFolder(): string
     {
         $accountId = $this->codexAccount('Work');
         $root = storage_path('framework/testing/accounts-'.uniqid());

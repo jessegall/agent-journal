@@ -16,7 +16,7 @@ use Illuminate\Database\Eloquent\Collection;
 final readonly class WorkingSubagentReader
 {
     /**
-     * How many days one whose work is over still counts as heard of lately.
+     * How many days after its last contact one whose work is over still counts as recent.
      */
     private const int RECENT_DAYS = 1;
 

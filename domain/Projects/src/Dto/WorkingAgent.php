@@ -11,6 +11,7 @@ use App\Http\Data\BadgeData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderStateData;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * An agent that works in a project: its name, where it works, what goes on there, Review for the files it changed in a folder
@@ -29,6 +30,7 @@ final class WorkingAgent extends JournalDto
      * @param  Option<BadgeData>  $badge
      */
     public function __construct(
+        #[Ulid]
         public readonly string $actorId,
         public readonly string $name,
         public readonly string $place,

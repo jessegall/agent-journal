@@ -32,7 +32,7 @@ final class UpdateProjectPluginTest extends EngineTestCase
 {
     use SeedsImportedReleases;
 
-    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
+    private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';
 
     private const string OTHER_PROJECT = '01JOTHERPROJECTAAAAAAAAAAA';
 

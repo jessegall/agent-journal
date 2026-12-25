@@ -114,14 +114,14 @@ final readonly class BusOutbox
             ->limit(self::ROUND_LIMIT)
             ->get(['id', 'message', 'created_at']);
 
-        foreach ($left as $row) {
+        foreach ($left as $message) {
             // Its command may have sent it while the ones before it were sent here.
-            if ($this->leftMessages()->where('id', $row->id)->doesntExist()) {
+            if ($this->leftMessages()->where('id', $message->id)->doesntExist()) {
                 continue;
             }
 
             try {
-                foreach ($this->restored($row->message) as $kept) {
+                foreach ($this->restored($message->message) as $kept) {
                     $kept->sendWith($send, $this->context);
                 }
             } catch (Error|UniqueConstraintViolationException $failure) {
@@ -129,12 +129,12 @@ final readonly class BusOutbox
             } catch (Throwable $failure) {
                 report($failure);
 
-                if (CarbonImmutable::parse($row->created_at)->addHours(self::TRIED_HOURS)->isFuture()) {
+                if (CarbonImmutable::parse($message->created_at)->addHours(self::TRIED_HOURS)->isFuture()) {
                     continue;
                 }
             }
 
-            $this->forget([$row->id]);
+            $this->forget([$message->id]);
         }
     }
 

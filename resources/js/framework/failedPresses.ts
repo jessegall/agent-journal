@@ -3,7 +3,7 @@ import { translate } from "@shared/translate";
 import type { NextVisit, RouterCall, RouterMiddleware } from "./routerMiddleware";
 
 /**
- * Tells the user that a press did not reach the journal, in place of a button that seems to do nothing. A page that
+ * Shows the user that a press did not reach the journal, in place of a button that seems to do nothing. A page that
  * handles this itself, such as one that puts back what was typed, stays as it is; so does a visit that only reads.
  */
 export class FailedPressMiddleware implements RouterMiddleware {

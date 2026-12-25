@@ -181,7 +181,7 @@ final readonly class HelpHitReader
             'title' => $tool->name(),
             'href' => $href,
             'excerpt' => $excerpt,
-            'owner' => new Some($group->title),
+            'owner' => $group->title,
             'isName' => true,
         ]);
     }

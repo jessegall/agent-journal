@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\CleanUp\Contracts;
 
 /**
- * One thing that keeps an agent from being cleaned up, with what is behind it, such as the names of the files.
+ * A reason an agent cannot be cleaned up yet, with what is behind it, such as the names of the files.
  */
 interface CleanUpReason
 {

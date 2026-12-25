@@ -38,7 +38,7 @@ final class PluginCheckToolsTest extends EngineTestCase
     use SeedsAccounts;
     use StagesPluginReleases;
 
-    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
+    private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';
 
     public function test_an_owner_finds_the_plugin_starts_a_check_and_reads_its_outcome(): void
     {

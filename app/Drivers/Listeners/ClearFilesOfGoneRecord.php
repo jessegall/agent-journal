@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Listeners;
 
-use App\Drivers\Jobs\PrunedProcessFileCleaner;
+use App\Drivers\Jobs\RemoveFilesOfPrunedProcess;
 use App\Drivers\Jobs\RemoveFilesOfRetiredActor;
 use App\Engine\Shell\Events\ProcessesPruned;
 use App\Events\ActorRetired;
@@ -28,6 +28,6 @@ final readonly class ClearFilesOfGoneRecord
             return;
         }
 
-        $this->jobs->dispatch(new PrunedProcessFileCleaner($gone->processIds));
+        $this->jobs->dispatch(new RemoveFilesOfPrunedProcess($gone->processIds));
     }
 }

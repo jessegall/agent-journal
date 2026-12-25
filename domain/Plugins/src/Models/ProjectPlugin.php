@@ -78,6 +78,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> onWithoutRelease(string $releaseId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> switchedOn()
+ * @method static \App\Engine\Domains\ModelQuery<static> withGrant(int $revision)
  *
  * @mixin \Eloquent
  */
@@ -592,5 +593,17 @@ final class ProjectPlugin extends ChildModel
         $this->raise(
             new ProjectPluginUpdated($this->plugin_id, $this->project_id, $this->release_id, $this->grant_revision),
         );
+    }
+
+    /**
+     * Keeps the choices with this revision of their grant.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $revision
+     */
+    #[Scope]
+    protected function withGrant(Builder $query, int $revision): void
+    {
+        $query->where('grant_revision', $revision);
     }
 }

@@ -34,15 +34,15 @@ final class ForgetProjectTest extends PluginPageTestCase
     {
         $choice = $this->choiceWithRules();
         $run = $this->runWithFindings($choice);
-        $otherId = (string) Str::ulid();
+        $keptProjectId = (string) Str::ulid();
 
         $give = GiveFindingsData::new('Repair', $this->agentActor()->actorId(), false, new FindingFilter(), [], []);
 
         $this->dispatch(new GiveFindingsCommand($run->plugin_id, $run->id, $give));
 
-        $row = (array) DB::table('project_plugins')->sole();
+        $record = (array) DB::table('project_plugins')->sole();
 
-        DB::table('project_plugins')->insert([...$row, 'id' => (string) Str::ulid(), 'project_id' => $otherId]);
+        DB::table('project_plugins')->insert([...$record, 'id' => (string) Str::ulid(), 'project_id' => $keptProjectId]);
 
         foreach (self::TABLES as $table) {
             $this->assertDatabaseHas($table, ['project_id' => $choice->projectId]);
@@ -58,7 +58,7 @@ final class ForgetProjectTest extends PluginPageTestCase
             $this->assertDatabaseMissing($table, ['project_id' => $choice->projectId]);
         }
 
-        $this->assertDatabaseHas('project_plugins', ['project_id' => $otherId]);
+        $this->assertDatabaseHas('project_plugins', ['project_id' => $keptProjectId]);
 
         Queue::assertPushed(DeleteCheckMemory::class, 1);
     }

@@ -89,7 +89,7 @@ final readonly class AgentCleaner
     }
 
     /**
-     * The copy of a project the agent works in, as the domain that made it knows it.
+     * The copy of a project the agent works in, as the domain that made it describes it.
      */
     private function copyOf(string $actorId): AgentCopy
     {

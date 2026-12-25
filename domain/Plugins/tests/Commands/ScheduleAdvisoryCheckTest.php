@@ -33,7 +33,7 @@ final class ScheduleAdvisoryCheckTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsImportedReleases;
 
-    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
+    private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';
 
     private User $owner;
 

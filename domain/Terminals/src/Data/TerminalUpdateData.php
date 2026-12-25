@@ -13,7 +13,7 @@ use Domain\Terminals\Enums\UpdateFailure;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 
 /**
- * How a terminal stands with the files of the journal, as it said with its last sign.
+ * How a terminal stands with the files of the journal, as it sent with its last sign.
  */
 final class TerminalUpdateData extends JournalData
 {
@@ -45,7 +45,7 @@ final class TerminalUpdateData extends JournalData
     }
 
     /**
-     * Whether its user said that it takes the files by itself.
+     * Whether its user chose that it takes the files by itself.
      */
     public function updatesByItself(): bool
     {

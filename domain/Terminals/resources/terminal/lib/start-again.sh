@@ -5,7 +5,7 @@
 RESTART_TRIES=8
 
 # Runs the launcher of the newest client in place of this one, with the code in its surroundings and never among its
-# words, which every program of this computer can read: start_again <chat folder>
+# words, which every program of this machine can read: start_again <chat folder>
 start_again() {
     local answer newest
     read -r answer < "$1/restart"

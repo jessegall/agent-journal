@@ -12,7 +12,6 @@ use App\Engine\Help\HelpPage;
 use App\Engine\Help\HelpSubject;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Http\Data\Reading\ReadingChapterData;
 use App\Http\Data\Reading\ReadingContentsData;
 use App\Http\Data\Reading\ReadingLinkData;
@@ -47,7 +46,7 @@ final readonly class HelpContentsBuilder
         $guide = $this->library->guide();
         $opening = ReadingChapterData::from([
             'label' => $guide->opening->title,
-            'href' => new Some(HelpAddress::of($guide->opening)),
+            'href' => HelpAddress::of($guide->opening),
         ]);
         $chapters = array_map(self::chapterOfGuide(...), $guide->chapters);
 
@@ -70,12 +69,12 @@ final readonly class HelpContentsBuilder
         return ReadingContentsData::from([
             'chapters' => $chapters,
             'sections' => $this->sectionsBeside(HelpArea::Tools),
-            'overview' => new Some(ReadingChapterData::from([
+            'overview' => ReadingChapterData::from([
                 'label' => __('core.http.help.contents.all_tools'),
-                'href' => new Some(route('help.tools')),
-                'count' => new Some($this->tools->count()),
-            ])),
-            'chaptersLabel' => new Some(__('core.http.help.contents.domains')),
+                'href' => route('help.tools'),
+                'count' => $this->tools->count(),
+            ]),
+            'chaptersLabel' => __('core.http.help.contents.domains'),
             'hasNames' => true,
         ]);
     }
@@ -142,7 +141,7 @@ final readonly class HelpContentsBuilder
         if (count($subject->pages) === 1) {
             return ReadingChapterData::from([
                 'label' => $subject->title,
-                'href' => new Some(HelpAddress::of($subject->pages[0])),
+                'href' => HelpAddress::of($subject->pages[0]),
             ]);
         }
 
@@ -171,7 +170,7 @@ final readonly class HelpContentsBuilder
      * @param  Option<ToolGroup>  $open
      * @return ReadingChapterData
      */
-    private static function chapterOfTools(ToolGroup $group, Option $open): ReadingChapterData
+    private static function chapterOfTools(ToolGroup $group, Option $open = new None()): ReadingChapterData
     {
         $isOpen = $open->map($group->equals(...))->getOrElse(false);
         $tools = $isOpen ? $group->tools : [];
@@ -180,8 +179,8 @@ final readonly class HelpContentsBuilder
         return ReadingChapterData::from([
             'label' => $group->title,
             'pages' => $pages,
-            'href' => new Some(self::addressOfGroup($group)),
-            'count' => new Some(count($group->tools)),
+            'href' => self::addressOfGroup($group),
+            'count' => count($group->tools),
         ]);
     }
 

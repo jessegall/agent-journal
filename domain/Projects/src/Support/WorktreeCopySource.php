@@ -13,7 +13,7 @@ use Illuminate\Contracts\Bus\Dispatcher;
 use Override;
 
 /**
- * Knows the worktrees in volumes of the agents that work in a container.
+ * Gives the worktrees in volumes of the agents that work in a container.
  */
 final readonly class WorktreeCopySource implements AgentCopySource
 {

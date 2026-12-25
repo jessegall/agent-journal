@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Sessions\SessionSettings;
 use Domain\Core\Agents\Contracts\AgentContract;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * The account, model and effort an agent runs on, each by its key.
@@ -20,6 +21,7 @@ final class UsedChoiceData extends JournalData
      * @param  string  $effort
      */
     public function __construct(
+        #[Ulid]
         public readonly string $accountId,
         public readonly string $provider,
         public readonly string $model,

@@ -138,8 +138,8 @@ final readonly class HelpArticleBuilder
         return ReadingLinkData::from([
             'label' => __('core.http.help.article.tools_of', ['subject' => $subject->title]),
             'href' => HelpContentsBuilder::addressOfGroup($group),
-            'icon' => new Some(Icon::Code),
-            'note' => new Some(trans_choice('core.http.help.tool_count', $count)),
+            'icon' => Icon::Code,
+            'note' => trans_choice('core.http.help.tool_count', $count),
         ]);
     }
 
@@ -153,7 +153,7 @@ final readonly class HelpArticleBuilder
         return ReadingLinkData::from([
             'label' => __('core.http.help.article.open', ['subject' => $subject->title]),
             'href' => $href,
-            'icon' => new Some(Icon::Continue),
+            'icon' => Icon::Continue,
         ]);
     }
 

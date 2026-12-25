@@ -21,7 +21,7 @@ STOPPED_CODE=143
 TIMES_SECONDS=60
 # The seconds between two signs that keep the chat connected.
 SIGN_SECONDS=30
-# The seconds between two readings of the memory of this computer.
+# The seconds between two readings of the memory of this machine.
 MEMORY_SECONDS=20
 # The most ids of commands one request holds, as they go in a header.
 COMMANDS_LIMIT=100

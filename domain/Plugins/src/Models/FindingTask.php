@@ -27,9 +27,10 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read Plugin $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
+ * @method static \App\Engine\Domains\ModelQuery<static> newestOfProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> newestOfProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -106,5 +107,17 @@ final class FindingTask extends ChildModel
     protected function newestOfProject(Builder $query, string $projectId): void
     {
         $query->where('project_id', $projectId)->latest('id');
+    }
+
+    /**
+     * Keeps the tasks of the project.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $projectId
+     */
+    #[Scope]
+    protected function forProject(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId);
     }
 }

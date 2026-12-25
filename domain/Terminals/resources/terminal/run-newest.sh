@@ -18,7 +18,7 @@ main() {
     exec sh "$newest/$script" "$@"
 }
 
-# The folder of the clients this terminal takes: those its own journal sent, once the user of this computer chose Always
+# The folder of the clients this terminal takes: those its own journal sent, once the user of this machine chose Always
 # for exactly its address, or else the given ones.
 print_journal_clients() {
     local origin folder

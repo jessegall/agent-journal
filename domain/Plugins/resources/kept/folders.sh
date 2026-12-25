@@ -17,4 +17,4 @@ remove() {
     rm -rf "$1"
 }
 
-main
+main "$@"

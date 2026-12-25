@@ -16,7 +16,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  * sessions along from there.
  */
 #[RunEvery(30)]
-final class DeletedAccountFolderCleaner implements BusMessage, ShouldQueue
+final class RemoveFolderOfDeletedAccount implements BusMessage, ShouldQueue
 {
     /**
      * Keeps the folders of the accounts there are and of those an agent still names.

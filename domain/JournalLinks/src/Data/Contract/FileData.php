@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Data\Contract;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Records\Attributes\ExternalId;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 
 /**
@@ -13,6 +14,7 @@ use Domain\Core\Inboxes\Contracts\UploadContract;
 final class FileData extends JournalData
 {
     public function __construct(
+        #[ExternalId('another journal')]
         public readonly string $id,
         public readonly string $name,
         public readonly int $size,

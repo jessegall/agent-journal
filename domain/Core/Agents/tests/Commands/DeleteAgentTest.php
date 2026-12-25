@@ -79,10 +79,10 @@ final class DeleteAgentTest extends EngineTestCase
         $root = $this->temporaryRoots();
         $agent = $this->agentInOpenTerminal();
         $actorId = $agent->actorId();
-        $otherId = $this->agentInOpenTerminal()->actorId();
+        $keptActorId = $this->agentInOpenTerminal()->actorId();
 
         $this->useEverything($actorId, $root);
-        $this->useEverything($otherId, $root);
+        $this->useEverything($keptActorId, $root);
 
         $kept = [
             'actor_presences',
@@ -101,14 +101,14 @@ final class DeleteAgentTest extends EngineTestCase
 
         foreach ($kept as $table) {
             $this->assertDatabaseMissing($table, ['actor_id' => $actorId]);
-            $this->assertDatabaseHas($table, ['actor_id' => $otherId]);
+            $this->assertDatabaseHas($table, ['actor_id' => $keptActorId]);
         }
 
         $this->assertDatabaseHas('driver_runs', ['actor_id' => $actorId]);
         $this->assertDirectoryDoesNotExist(new AgentContainer($actorId)->sharedFolderIn("{$root}/stdio"));
-        $this->assertDirectoryExists(new AgentContainer($otherId)->sharedFolderIn("{$root}/stdio"));
+        $this->assertDirectoryExists(new AgentContainer($keptActorId)->sharedFolderIn("{$root}/stdio"));
         $this->assertDirectoryDoesNotExist("{$root}/published/{$actorId}");
-        $this->assertDirectoryExists("{$root}/published/{$otherId}");
+        $this->assertDirectoryExists("{$root}/published/{$keptActorId}");
     }
 
     public function test_an_unknown_agent_is_not_found(): void

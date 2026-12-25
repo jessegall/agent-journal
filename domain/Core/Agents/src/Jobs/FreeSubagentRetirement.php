@@ -10,7 +10,7 @@ use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Cleans up after all subagents nobody needs any more at once, as a user asked for it.
+ * Cleans up after all subagents nobody needs any more at once, for the user who chose that.
  */
 final class FreeSubagentRetirement implements BusMessage, ShouldBeUnique, ShouldQueue
 {
