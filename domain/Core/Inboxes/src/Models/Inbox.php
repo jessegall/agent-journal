@@ -376,20 +376,33 @@ final class Inbox extends RootModel implements
     }
 
     /**
+     * Where a message that arrives late stands: at the moment its writer wrote it, before what they sent since, but never
+     * above a message of someone else, which already stood there without it.
+     */
+    public function shownTimeFor(Actor $writer, CarbonInterface $writtenAt): CarbonInterface
+    {
+        $newest = $this->messages()->writtenByOthersThan($writer)->writtenSince($writtenAt)->max('created_at');
+
+        return Option::fromValue($newest)
+            ->map(Carbon::parse(?))
+            ->getOrElse($writtenAt);
+    }
+
+    /**
      * Adds a message of a member, replying to another one or not, with the files sent with it stored and attached as
      * its uploads; a message that replies to another answers that one for its writer.
      *
      * @param  Actor  $actor
      * @param  Option<Message>  $repliesTo
      * @param  CreateMessageData  $data
-     * @param  Option<CarbonInterface>  $writtenAt  when it was written, for one that arrives later
+     * @param  Option<CarbonInterface>  $shownAt  where it stands between the others; none for the end
      * @return Message
      */
     public function addMessage(
         Actor $actor,
         Option $repliesTo,
         CreateMessageData $data,
-        Option $writtenAt = new None(),
+        Option $shownAt = new None(),
     ): Message {
         $uploads = [];
 
@@ -397,7 +410,6 @@ final class Inbox extends RootModel implements
             $uploads[] = $this->createUpload($actor, $upload);
         }
 
-        $shownAt = $writtenAt->map($this->shownTimeFor($actor, ?));
         $message = $this->createMessage($actor, $repliesTo, $data, $shownAt);
 
         foreach ($uploads as $upload) {
@@ -653,19 +665,6 @@ final class Inbox extends RootModel implements
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * Where a message that arrives late stands: at the moment its writer wrote it, before what they sent since, but never
-     * above a message of someone else, which already stood there without it.
-     */
-    private function shownTimeFor(Actor $writer, CarbonInterface $writtenAt): CarbonInterface
-    {
-        $newest = $this->messages()->writtenByOthersThan($writer)->writtenSince($writtenAt)->max('created_at');
-
-        return Option::fromValue($newest)
-            ->map(Carbon::parse(?))
-            ->getOrElse($writtenAt);
-    }
 
     /**
      * The actor's membership of the inbox; refused for an actor who is no member.

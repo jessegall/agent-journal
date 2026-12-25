@@ -30,6 +30,7 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Support\ShownTextWriter;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
@@ -103,6 +104,30 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->assertSame([self::SAMPLE_LINE."\n\nWhat came until its driver was gone."], $this->bodies());
         $this->assertTrue($stoppedAt->isAfter(DB::table('messages')->sole()->created_at));
         $this->assertSame([], $this->app->make(RunTextLog::class)->textsOf($origin));
+    }
+
+    public function test_a_stopped_text_stays_above_the_message_that_was_sent_right_after_the_stop(): void
+    {
+        $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $agent = $this->agentActor();
+        $user = $this->actor();
+        $origin = $this->runIn($agent, $user);
+
+        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->travel(2)->seconds();
+        $this->dispatch(new StopDriverRunCommand($origin->runId));
+
+        $inboxId = InboxSubject::inboxIdOf($origin->subject)->get();
+
+        $this->asActor($user, fn () => $this->domain(InboxesApi::class)->send($inboxId, 'Go on with this.'));
+
+        $this->travel(3)->seconds();
+        $this->dispatch(new EndDriverRunCommand($origin->runId));
+
+        $order = DB::table('messages')->orderBy('created_at')->orderBy('id')->pluck('body')->all();
+
+        $this->assertSame([self::SAMPLE_LINE, 'Go on with this.'], $order);
     }
 
     public function test_a_text_that_comes_in_only_after_the_stop_stands_above_it_too(): void
