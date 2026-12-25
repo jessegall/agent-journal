@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\Turns;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -141,6 +142,8 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $settings = $runner->settingsOf($agent->actorId(), $inboxId);
 
         foreach ($shownAtStop as $words) {
+            $this->app->instance(DockerService::class, $this->createStub(DockerService::class));
+
             $this->app->make(RunTextLog::class)->add($origin, RunTextPieceData::new('text', 0, $words));
 
             $this->dispatch(new StopDriverRunCommand($origin->runId));
