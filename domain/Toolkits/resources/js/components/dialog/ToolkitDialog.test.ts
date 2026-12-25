@@ -152,7 +152,7 @@ describe("ToolkitDialog", () => {
 
         const requests = reload.mock.calls.filter(([options]) => options.only[0] === "dialog.toolReview");
         const requested = String(requests[0]?.[0].data.draft);
-        const ready = { nameError: "", commandErrors: [], line: "Gives ffmpeg", hasErrors: false, isReady: true };
+        const ready = { nameProblem: null, commands: [], line: "Gives ffmpeg", hasErrors: false, isReady: true };
 
         expect(requests).toHaveLength(1);
         expect(find("[data-tool-add]")?.hasAttribute("disabled")).toBe(true);

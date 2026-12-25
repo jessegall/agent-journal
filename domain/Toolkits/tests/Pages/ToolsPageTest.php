@@ -112,7 +112,7 @@ final class ToolsPageTest extends EngineTestCase
         $refused->assertSessionHasErrors();
 
         $this->assertContains($message, $refused->getSession()->get('errors')->all());
-        $this->assertSame([$message, ''], $review['commandErrors']);
+        $this->assertSame([$message, null], array_column($review['commands'], 'problem'));
         $this->assertSame([true, false], [$review['hasErrors'], $review['isReady']]);
         $this->assertSame(__('toolkits.tool_review.fix'), $review['line']);
     }
@@ -127,8 +127,11 @@ final class ToolsPageTest extends EngineTestCase
 
         $twice = $this->reviewOf('RIPGREP', [$command, $command]);
 
-        $this->assertSame(__('toolkits.tool_review.name_taken', ['name' => 'RIPGREP']), $twice['nameError']);
-        $this->assertSame(['', __('toolkits.tool_review.twice', ['name' => 'find-text'])], $twice['commandErrors']);
+        $this->assertSame(__('toolkits.tool_review.name_taken', ['name' => 'RIPGREP']), $twice['nameProblem']);
+        $this->assertSame(
+            [null, __('toolkits.tool_review.twice', ['name' => 'find-text'])],
+            array_column($twice['commands'], 'problem'),
+        );
 
         $ready = $this->reviewOf('Search', [$command]);
 

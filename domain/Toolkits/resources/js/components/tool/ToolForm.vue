@@ -86,7 +86,7 @@ function addCommand(): void {
             v-model="name"
             :label="translate('toolkits.frontend.tool.name')"
             :placeholder="translate('toolkits.frontend.tool.name_placeholder')"
-            :error="review?.nameError || undefined"
+            :error="review?.nameProblem ?? undefined"
             :maxlength="120"
             data-tool-name
         />
@@ -112,7 +112,7 @@ function addCommand(): void {
                 <template v-for="(command, position) in draft.commands" :key="command.program">
                     <ToolCommandRow
                         :command="command"
-                        :error="review?.commandErrors[position] ?? ''"
+                        :error="review?.commands[position]?.problem ?? ''"
                         @rename="renameCommand(position, $event)"
                         @remove="removeCommand(position)"
                     />

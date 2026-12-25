@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -16,16 +18,17 @@ final class ToolReviewData extends JournalData
 {
     /**
      * @param  string  $requested  the draft it reviewed, as the form named it, to tell it from an older one
-     * @param  string  $nameError  empty while the name is fine
-     * @param  list<string>  $commandErrors  one for each command, empty for a command that is fine
+     * @param  Option<string>  $nameProblem  none while the name is fine
+     * @param  list<ToolCommandReviewData>  $commands
      * @param  string  $line
      * @param  bool  $hasErrors
      * @param  bool  $isReady
      */
     public function __construct(
         public readonly string $requested,
-        public readonly string $nameError,
-        public readonly array $commandErrors,
+        public readonly Option $nameProblem,
+        #[DataCollectionOf(ToolCommandReviewData::class)]
+        public readonly array $commands,
         public readonly string $line,
         public readonly bool $hasErrors,
         public readonly bool $isReady,

@@ -12,6 +12,7 @@ use Domain\Toolkits\Catalog\EntryReviewer;
 use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Data\CreateToolkitEntryData;
 use Domain\Toolkits\Data\NewToolData;
+use Domain\Toolkits\Data\ToolCommandReviewData;
 use Domain\Toolkits\Data\ToolReviewData;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
@@ -35,16 +36,18 @@ final readonly class ToolReviewReader
      */
     public function review(): ToolReviewData
     {
-        $nameError = $this->nameError();
-        $commandErrors = $this->commandErrors();
-        $isMarked = $nameError !== '' || array_filter($commandErrors) !== [];
-        $missing = $this->missingPart();
-        $problem = $this->problemOfWhole($isMarked || $missing->isDefined());
+        $nameProblem = $this->nameProblem();
+        $commands = $this->commandReviews();
+        $isMarked = $nameProblem->isDefined() || array_any($commands, self::isMarked(...));
+        $missing = $this->missingField();
+
+        $problem = Option::when(! $isMarked && $missing->isEmpty(), $this->problemOfWhole(...))
+            ->flatMap(static fn (Option $found): Option => $found);
 
         return ToolReviewData::from([
             'requested' => $this->request->draft(),
-            'nameError' => $nameError,
-            'commandErrors' => $commandErrors,
+            'nameProblem' => $nameProblem,
+            'commands' => $commands,
             'line' => $missing->getOrCall(fn (): string => $this->lineOf($isMarked, $problem)),
             'hasErrors' => $isMarked || $problem->isDefined(),
             'isReady' => ! $isMarked && $missing->isEmpty() && $problem->isEmpty(),
@@ -52,41 +55,59 @@ final readonly class ToolReviewReader
     }
 
     /**
-     * That another tool has the name; empty while none does.
+     * That another tool has the name; none while no tool does.
+     *
+     * @return Option<string>
      */
-    private function nameError(): string
+    private function nameProblem(): Option
     {
-        $name = $this->request->toolName();
         $names = ToolkitEntry::query()->available()->forType(EntryType::Tool)->pluck('name')->all();
-        $isTaken = in_array(mb_strtolower($name), array_map(mb_strtolower(...), $names), true);
+        $taken = array_map(mb_strtolower(...), $names);
 
-        return $isTaken ? __('toolkits.tool_review.name_taken', ['name' => $name]) : '';
+        return $this->request->toolName()
+            ->filter(static fn (string $name): bool => in_array(mb_strtolower($name), $taken, true))
+            ->map(static fn (string $name): string => __('toolkits.tool_review.name_taken', ['name' => $name]));
     }
 
     /**
-     * What is wrong with each command, empty for one that is fine.
+     * Each command with why the tool cannot give it.
      *
-     * @return list<string>
+     * @return list<ToolCommandReviewData>
      */
-    private function commandErrors(): array
+    private function commandReviews(): array
     {
         $names = $this->request->commandNames();
         $owners = $this->catalogue->programOwners($names);
         $steps = ToolkitEntry::query()->available()->forType(EntryType::Step)->get()->values()->all();
         $baseCommands = CatalogueEntrySource::commandsOfBase($steps);
-        $errors = [];
+        $reviews = [];
+        $seen = [];
 
-        foreach ($names as $position => $name) {
-            $errors[] = match (true) {
-                $name === '' => '',
-                isset($owners[$name]) => ToolkitRefused::programTaken($name, $owners[$name])->getMessage(),
-                in_array($name, $baseCommands, true) => __('toolkits.tool_review.in_base', ['name' => $name]),
-                array_search($name, $names, true) !== $position => __('toolkits.tool_review.twice', ['name' => $name]),
-                default => '',
+        foreach ($names as $name) {
+            $problem = match (true) {
+                isset($owners[$name]) => new Some(ToolkitRefused::programTaken($name, $owners[$name])->getMessage()),
+                in_array($name, $baseCommands, true) => new Some(__('toolkits.tool_review.in_base', ['name' => $name])),
+                in_array($name, $seen, true) => new Some(__('toolkits.tool_review.twice', ['name' => $name])),
+                default => new None(),
             };
+
+            $reviews[] = ToolCommandReviewData::from([
+                'name' => $name,
+                'problem' => $problem,
+            ]);
+
+            $seen = array_filter([...$seen, $name], filled(...));
         }
 
-        return $errors;
+        return $reviews;
+    }
+
+    /**
+     * Whether something is wrong with the command.
+     */
+    private static function isMarked(ToolCommandReviewData $command): bool
+    {
+        return $command->problem->isDefined();
     }
 
     /**
@@ -94,38 +115,33 @@ final readonly class ToolReviewReader
      *
      * @return Option<string>
      */
-    private function missingPart(): Option
+    private function missingField(): Option
     {
         $names = $this->request->commandNames();
 
         return match (true) {
-            $this->request->step() === '' => new Some(__('toolkits.tool_review.choose_step')),
-            $this->request->toolName() === '' => new Some(__('toolkits.tool_review.name_needed')),
-            $names === [], in_array('', $names, true) => new Some(__('toolkits.tool_review.command_needed')),
+            $this->request->step()->isEmpty() => new Some(__('toolkits.tool_review.choose_step')),
+            $this->request->toolName()->isEmpty() => new Some(__('toolkits.tool_review.name_needed')),
+            $names === [], ! array_all($names, filled(...)) => new Some(__('toolkits.tool_review.command_needed')),
             default => new None(),
         };
     }
 
     /**
-     * Why the save would refuse the tool as a whole; none when it would not, and while something is marked or missing.
+     * Why the save would refuse the tool as a whole, which has every value it needs; none when it would not.
      *
-     * @param  bool  $isUnfinished
      * @return Option<string>
      */
-    private function problemOfWhole(bool $isUnfinished): Option
+    private function problemOfWhole(): Option
     {
-        if ($isUnfinished) {
-            return new None();
-        }
-
         $tool = NewToolData::from([
-            'step' => $this->request->step(),
+            'step' => $this->request->step()->get(),
             'commands' => $this->request->commands(),
             'arguments' => $this->request->arguments(),
         ]);
 
         try {
-            $creation = CreateToolkitEntryData::new($this->request->toolName(), [], $tool);
+            $creation = CreateToolkitEntryData::new($this->request->toolName()->get(), [], $tool);
 
             $this->reviewer->creation($this->drafter->creationOf($creation));
         } catch (ToolkitRefused $refused) {
@@ -142,7 +158,7 @@ final readonly class ToolReviewReader
      * @param  Option<string>  $problem
      * @return string
      */
-    private function lineOf(bool $isMarked, Option $problem): string
+    private function lineOf(bool $isMarked, Option $problem = new None()): string
     {
         if ($isMarked) {
             return __('toolkits.tool_review.fix');

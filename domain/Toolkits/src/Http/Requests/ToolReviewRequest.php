@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Http\Requests;
 
+use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -42,19 +43,23 @@ final class ToolReviewRequest extends FormRequest
     }
 
     /**
-     * The name filled in, without the spaces around it.
+     * The name filled in, without the spaces around it; none before there is one.
+     *
+     * @return Option<string>
      */
-    public function toolName(): string
+    public function toolName(): Option
     {
-        return $this->string('tool.name')->trim()->toString();
+        return Option::fromValue($this->string('tool.name')->trim()->toString());
     }
 
     /**
-     * The key of the install step chosen; empty before one is.
+     * The key of the install step chosen; none before one is.
+     *
+     * @return Option<string>
      */
-    public function step(): string
+    public function step(): Option
     {
-        return $this->string('tool.step')->toString();
+        return Option::fromValue($this->string('tool.step')->toString());
     }
 
     /**
@@ -64,9 +69,13 @@ final class ToolReviewRequest extends FormRequest
      */
     public function commandNames(): array
     {
-        $names = array_map(strval(...), array_column($this->array('tool.commands'), 'name'));
+        $names = [];
 
-        return array_map(trim(...), $names);
+        foreach ($this->array('tool.commands') as $command) {
+            $names[] = trim((string) $command['name']);
+        }
+
+        return $names;
     }
 
     /**
@@ -76,7 +85,9 @@ final class ToolReviewRequest extends FormRequest
      */
     public function commands(): array
     {
-        return array_combine($this->commandNames(), array_column($this->array('tool.commands'), 'program'));
+        $programs = array_column($this->array('tool.commands'), 'program');
+
+        return array_combine($this->commandNames(), $programs);
     }
 
     /**

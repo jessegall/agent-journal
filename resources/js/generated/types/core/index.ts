@@ -3362,7 +3362,7 @@ readonly stoppedAt: number | null,
 readonly exitCode: number | null,
 readonly isOfSubagent: boolean,
 };
-export type ShippedModels = {
+export type ShippedModelListData = {
 readonly models: string[],
 };
 export type ShorteningTurn = 1 | 2 | 3 | 4;

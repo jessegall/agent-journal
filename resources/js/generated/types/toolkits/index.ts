@@ -354,6 +354,10 @@ export type TargetObservation = {
 readonly generation: string,
 readonly target: BuildTargetData,
 };
+export type ToolCommandReviewData = {
+readonly name: string,
+readonly problem: string | null,
+};
 export type ToolDefinitionData = {
 readonly step: EntryReferenceData,
 readonly programs: Record<string, string>,
@@ -374,8 +378,8 @@ readonly archive: PageActionData,
 };
 export type ToolReviewData = {
 readonly requested: string,
-readonly nameError: string,
-readonly commandErrors: string[],
+readonly nameProblem: string | null,
+readonly commands: ToolCommandReviewData[],
 readonly line: string,
 readonly hasErrors: boolean,
 readonly isReady: boolean,
