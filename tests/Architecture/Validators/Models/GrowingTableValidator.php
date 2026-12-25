@@ -65,7 +65,6 @@ final readonly class GrowingTableValidator extends CodeValidator
             'RecordShare',
             'RecordTransfer',
             'RemovedText',
-            'Rule',
             'Script',
             'ScriptRevision',
             'ScriptStoreValue',
