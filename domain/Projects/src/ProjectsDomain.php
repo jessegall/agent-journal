@@ -47,6 +47,7 @@ use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
 use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
 use Domain\Projects\Commands\EndNativeCheckout\EndNativeCheckoutCommand;
 use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
+use Domain\Projects\Commands\GiveProjectToChat\GiveProjectToChatCommand;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
 use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
@@ -171,6 +172,7 @@ use Override;
         CreateProjectLinkCommand::class,
         LinkProjectFolderCommand::class,
         AddProjectFolderAgentCommand::class,
+        GiveProjectToChatCommand::class,
         AllowFolderAgentsCommand::class,
         StopFolderAgentsCommand::class,
         WriteFolderFileCommand::class,
