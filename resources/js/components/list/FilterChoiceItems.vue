@@ -44,7 +44,7 @@ const found = computed(() => {
 </script>
 
 <template>
-    <MenuSubmenu :label="group.title" :note="chosen ?? all.label" data-filter-choices>
+    <MenuSubmenu :label="group.title" :note="chosen ?? all.label">
         <MenuSearch v-model="words" :label="searchLabel" />
         <div class="flex max-h-80 flex-col overflow-y-auto">
             <template v-for="choice in found" :key="choice.href">

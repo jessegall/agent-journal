@@ -455,7 +455,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
-readonly titleParts: ReaderTitlePartData[],
+readonly titleParts?: ReaderTitlePartData[],
 };
 export type IntegrationAccountRequest = {
 readonly id: string,
@@ -621,7 +621,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
-readonly titleParts: ReaderTitlePartData[],
+readonly titleParts?: ReaderTitlePartData[],
 };
 export type IntegrationChangeResource = {
 readonly id: string,
@@ -779,7 +779,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
-readonly titleParts: ReaderTitlePartData[],
+readonly titleParts?: ReaderTitlePartData[],
 };
 export type IntegrationProposalResource = {
 readonly id: string,

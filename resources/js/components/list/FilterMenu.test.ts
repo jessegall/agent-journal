@@ -122,7 +122,7 @@ it("keeps many choices in a menu of their own, the first dozen shown and every o
     const view = menu([{ title: "Tag", searchHint: "Find a tag", choices: [{ ...ALL, label: "All tags" }, ...tags] }]);
 
     await view.get("button").trigger("click");
-    (document.querySelector("[data-filter-choices]") as HTMLElement).click();
+    (document.querySelector("[data-menu-submenu]") as HTMLElement).click();
     await nextTick();
     await nextTick();
 

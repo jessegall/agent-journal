@@ -1519,7 +1519,7 @@ readonly isListHidden: boolean,
 export type ListFilterGroupData = {
 readonly title: string,
 readonly choices: PageLinkData[],
-readonly searchHint: string | null,
+readonly searchHint?: string,
 };
 export type ListFiltersData = {
 readonly listHref: string,
@@ -2586,7 +2586,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
-readonly titleParts: ReaderTitlePartData[],
+readonly titleParts?: ReaderTitlePartData[],
 };
 export type RecordReceiversData = {
 readonly title: string,
@@ -3687,6 +3687,7 @@ readonly waitingSince: string | null,
 readonly workedAt: string | null,
 readonly workedBeforeReply: string | null,
 readonly repliedAt: string | null,
+readonly stoppedAt: string | null,
 };
 export type WayData = {
 readonly icon: Icon,

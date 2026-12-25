@@ -123,7 +123,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
-readonly titleParts: ReaderTitlePartData[],
+readonly titleParts?: ReaderTitlePartData[],
 };
 export type SkillReadingData = {
 readonly id: string,
