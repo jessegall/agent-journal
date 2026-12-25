@@ -131,7 +131,7 @@ final class BooksIndexPage extends ListPageLayout
     {
         $facts = $this->facts->factsOf(new Collection($records)->toBase());
 
-        return BookListItemData::collect($facts);
+        return array_values(BookListItemData::collect($facts));
     }
 
     /**

@@ -50,7 +50,7 @@ final readonly class BookReader
     ) {}
 
     /**
-     * Whom the viewer can ask about the book; none without a chat with its writer.
+     * The chat of the viewer with the writer of the book; none without one.
      *
      * @param  Book  $book
      * @return Option<WriterChatData>
@@ -77,7 +77,7 @@ final readonly class BookReader
         $news = $this->news->newsIn($book);
 
         return $book->allChaptersWithPages()->toBase()
-            ->map(static fn (BookChapter $chapter): BookCoverChapterData => BookCoverChapterData::ofChapter($chapter, $news))
+            ->map(BookCoverChapterData::ofChapter(?, $news))
             ->values()
             ->all();
     }
@@ -225,11 +225,27 @@ final readonly class BookReader
             'title' => $page->title,
             'blocks' => $text->blocks,
             'outline' => $text->outline,
-            'chapter' => count($pages) === 1 ? $this->facts->projectNameOf($book) : $page->chapter->title,
+            'chapter' => $this->headingOf($page, count($pages)),
             'summary' => $text->summary,
             'previous' => self::linkAt($pages, $at - 1),
             'next' => self::linkAt($pages, $next),
         ]);
+    }
+
+    /**
+     * What stands above the title of the page: its chapter, or the project of a book of only this page.
+     *
+     * @param  BookPage  $page
+     * @param  int  $pageCount
+     * @return Option<string>
+     */
+    private function headingOf(BookPage $page, int $pageCount): Option
+    {
+        if ($pageCount === 1) {
+            return $this->facts->projectNameOf($page->book);
+        }
+
+        return new Some($page->chapter->title);
     }
 
     /**

@@ -19,7 +19,7 @@ use Domain\Core\Inboxes\InboxFilters;
 use Override;
 
 /**
- * Lets the viewer of a book ask its writer in the chat they wrote in last.
+ * Finds the chat of the viewer of a book with its writer, the one they wrote in last.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class WriterChatFinder implements WriterChatSource

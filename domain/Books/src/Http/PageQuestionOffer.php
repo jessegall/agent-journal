@@ -16,7 +16,7 @@ use Domain\Chat\ChatDomain;
 use Override;
 
 /**
- * Offers to ask the writer of a book about words chosen on a page of it.
+ * Offers to quote words chosen on a page of a book in the chat with its writer.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class PageQuestionOffer implements TextWordsOffer

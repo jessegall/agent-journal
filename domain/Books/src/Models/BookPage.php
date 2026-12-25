@@ -486,6 +486,7 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
      * Keeps only the pages that were deleted at the time or later.
      *
      * @param  Builder<self>  $query
+     * @param  string  $time
      */
     #[Scope]
     protected function deletedSince(Builder $query, string $time): void
@@ -497,6 +498,7 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
      * Keeps the pages of the book.
      *
      * @param  Builder<self>  $query
+     * @param  Book  $book
      */
     #[Scope]
     protected function forBook(Builder $query, Book $book): void

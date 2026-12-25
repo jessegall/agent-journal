@@ -23,10 +23,10 @@ final class PutBackBookChapterTest extends EngineTestCase
 
         $book = $this->book();
         $chapterId = $this->chapterId($book, 'Bookings');
-        $earlier = $this->page($book, 'Bookings', 'Changes');
+        $changes = $this->page($book, 'Bookings', 'Changes');
 
         $this->page($book, 'Bookings', 'Slots');
-        $this->dispatch(new DeleteBookPageCommand($earlier->id));
+        $this->dispatch(new DeleteBookPageCommand($changes->id));
         $this->travel(1)->minutes();
         $this->dispatch(new DeleteBookChapterCommand($book->id, $chapterId));
 

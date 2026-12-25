@@ -37,7 +37,7 @@ enum BookType: string
     }
 
     /**
-     * What a book of the type tells, in a few words.
+     * What a book of the type is for, in a few words.
      */
     public function line(): string
     {

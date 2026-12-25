@@ -21,8 +21,8 @@ final class MoveBooksOfProjectTest extends EngineTestCase
         $this->actor();
 
         [$left, $other, $destination] = array_map($this->projectId(...), ['Webshop', 'Counter', 'Stock']);
-        $moved = $this->bookAbout($left);
-        $kept = $this->bookAbout($other);
+        $moved = $this->bookOfProject($left);
+        $kept = $this->bookOfProject($other);
 
         $this->recordEvents();
 
@@ -52,7 +52,7 @@ final class MoveBooksOfProjectTest extends EngineTestCase
     /**
      * The id of a new book about the project.
      */
-    private function bookAbout(string $projectId): string
+    private function bookOfProject(string $projectId): string
     {
         return $this->dispatch(new CreateBookCommand(CreateBookData::new('Planner', project: $projectId)))->id;
     }

@@ -11,7 +11,7 @@ use Domain\Chat\ChatDomain;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What the button under chosen words of a page needs to ask the writer of the book about them.
+ * The button under chosen words of a page: it quotes them in the chat with the writer of the book.
  */
 #[TypeScript]
 #[RequiresOptionalDomain(ChatDomain::class)]

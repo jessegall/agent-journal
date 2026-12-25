@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Whom the viewer of a book can ask about it, and the chat they talk in.
+ * The chat of the viewer of a book with its writer, under the name of the writer.
  */
 #[TypeScript]
 final class WriterChatData extends JournalData

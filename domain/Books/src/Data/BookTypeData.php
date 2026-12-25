@@ -39,7 +39,7 @@ final class BookTypeData extends JournalData
      */
     public static function ofAll(): array
     {
-        return self::collect(BookType::cases());
+        return array_values(self::collect(BookType::cases()));
     }
 
     /**

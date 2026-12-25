@@ -23,7 +23,7 @@ final class BookActionsData extends RecordActionsData
     }
 
     /**
-     * Deletes the book with every page of it, once its reader said so.
+     * Deletes the book with every page of it, once its reader confirms it.
      */
     private static function deletionOf(Book $book): PageActionData
     {

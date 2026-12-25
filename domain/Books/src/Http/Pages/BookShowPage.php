@@ -87,7 +87,7 @@ final class BookShowPage extends BookReadingPageLayout
     }
 
     /**
-     * Whom the viewer can ask about the book; none without a chat with its writer.
+     * The chat with the writer of the book; none without one.
      *
      * @var ClosureLazy|Option<WriterChatData>
      */

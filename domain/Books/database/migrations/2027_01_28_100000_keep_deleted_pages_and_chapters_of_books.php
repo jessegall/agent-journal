@@ -16,7 +16,6 @@ return new class extends Migration
         foreach (['book_chapters', 'book_pages'] as $name) {
             Schema::table($name, function (Blueprint $table): void {
                 $table->timestampTz('deleted_at')->nullable();
-
                 $table->string('deleter_id', 64)->nullable();
             });
         }

@@ -7,6 +7,7 @@ namespace Domain\Books\Http\Requests;
 use App\Engine\Options\Option;
 use Domain\Books\Enums\BookType;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -20,6 +21,7 @@ final class BookNewRequest extends BookRequest
      *
      * @return array<string, mixed>
      */
+    #[Override]
     public function rules(): array
     {
         return [];
