@@ -26,7 +26,7 @@ final class ProcessSourceTest extends AgentContainerTestCase
 
     public function test_a_process_keeps_where_it_came_from(): void
     {
-        $this->assertSame($this->startOfEachSource(), Process::query()->pluck('source', 'id')->all());
+        $this->assertSame($this->startOfEachSource(), Process::query()->orderBy('id')->pluck('source', 'id')->all());
     }
 
     #[WritesRecords('a command in the foreground that has a name, which nothing gives it today')]
@@ -59,7 +59,7 @@ final class ProcessSourceTest extends AgentContainerTestCase
         $migration->down();
         $migration->up();
 
-        $this->assertSame($sources, Process::query()->pluck('source', 'id')->all());
+        $this->assertSame($sources, Process::query()->orderBy('id')->pluck('source', 'id')->all());
         $this->assertSame('shell', DB::table('processes')->where('id', array_key_first($sources))->value('source'));
     }
 
