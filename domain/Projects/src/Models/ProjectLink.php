@@ -61,6 +61,11 @@ final class ProjectLink extends ChildModel
     use HoldsOneTimeCode;
     use ProjectLinkRelationApi;
 
+    /**
+     * The word in the address of the link script that has it open the journal once the folder is linked.
+     */
+    public const string OPENS_JOURNAL = 'opens';
+
     private const int CODE_MINUTES = 10;
 
     /**
