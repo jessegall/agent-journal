@@ -50,6 +50,7 @@ final class ChangingRouteAccessTest extends EngineTestCase
             'POST broadcasting/auth',
             'POST chat-cards/{card}/place',
             'POST drafts',
+            'POST integrations/git-servers',
             'POST journal-invites',
             'POST journal-links',
             'POST logout',
