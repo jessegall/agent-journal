@@ -9,6 +9,7 @@ import { useDashboardLink } from "../../composables/dashboardLinks";
 import { compareBy } from "../../composables/dashboardValues";
 import { numberText } from "../../composables/findingNumbers";
 import DashboardPart from "./DashboardPart.vue";
+import DashboardSort from "./DashboardSort.vue";
 import DashboardTableHead from "./DashboardTableHead.vue";
 import DashboardTableLines from "./DashboardTableLines.vue";
 import DashboardValueText from "./DashboardValueText.vue";
@@ -17,13 +18,15 @@ import DashboardValueText from "./DashboardValueText.vue";
  * Entries under named columns, twenty to a page. A column sorts by its type, and an entry may open a page.
  */
 
+// ----------[ Types ]----------
+
+type Entry = DashboardTableBlockData["entries"][number];
+
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     block: DashboardTableBlockData;
 }>();
-
-type Entry = DashboardTableBlockData["entries"][number];
 
 const PAGE_SIZE = 20;
 
@@ -87,6 +90,14 @@ function sortBy(column: DashboardColumnData): void {
 
 <template>
     <DashboardPart :title="block.title" :count="block.entries.length">
+        <template v-if="block.isSortable && block.entries.length > 1" #end>
+            <DashboardSort
+                class="-mr-1.5 ml-auto flex-none @xl:hidden"
+                :columns="block.columns"
+                :sorted="sorting?.column ?? null"
+                @sort="sortBy"
+            />
+        </template>
         <template v-if="block.entries.length === 0">
             <p class="m-0 py-1 text-body text-text-3" data-dashboard-no-entries>
                 {{ translate("plugins.frontend.dashboard.no_entries") }}
@@ -146,7 +157,10 @@ function sortBy(column: DashboardColumnData): void {
                 </table>
             </div>
             <template v-if="pageCount > 1">
-                <div class="flex items-center justify-between text-small text-text-3" data-dashboard-table-pages>
+                <div
+                    class="sticky bottom-0 flex h-11 items-center justify-between bg-bg text-small text-text-3"
+                    data-dashboard-table-pages
+                >
                     <span class="tabular-nums">{{ position }}</span>
                     <span class="flex gap-1">
                         <IconButton

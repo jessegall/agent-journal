@@ -20,12 +20,17 @@ final class ProjectDashboardRequest extends ProjectPluginRequest
     public const string PAGE = 'page';
 
     /**
+     * What the name of such a page has to be.
+     */
+    public const array PAGE_RULES = ['sometimes', 'string', 'max:200'];
+
+    /**
      * @return array<string, list<mixed>>
      */
     #[Override]
     public function rules(): array
     {
-        return [self::PAGE => ['sometimes', 'string', 'max:200']];
+        return [self::PAGE => self::PAGE_RULES];
     }
 
     /**

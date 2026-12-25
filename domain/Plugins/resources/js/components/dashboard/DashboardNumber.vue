@@ -46,8 +46,7 @@ const note = computed(() => {
         :href="block.open === null ? undefined : linkTo(block.open)"
         class="flex min-w-0 flex-col gap-0.5"
         :class="{
-            '-m-2 rounded-card p-2 hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus':
-                block.open !== null,
+            'rounded-control hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus': block.open !== null,
         }"
         data-dashboard-number
     >

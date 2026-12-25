@@ -13,8 +13,8 @@ import { useMenuTarget } from "@shared/useContextMenu";
 
 /**
  * The open page of a panel under its header: the row of tabs, or the open page's name where it is no tab, with its view
- * options behind the dots and Close at the end. An open record brings a header of its own in place of these. While the page
- * loads a spinner stands in its place, and what went wrong when it does not come.
+ * options behind the dots and Close at the end. A page that brings a header of its own, as an open record does, has no other.
+ * While the page loads a spinner stands in its place, and what went wrong when it does not come.
  */
 
 // ----------[ Setup ]----------
@@ -49,7 +49,7 @@ function isOpenTab(tab: ChildScreenTabData): boolean {
 </script>
 
 <template>
-    <template v-if="panel.backHref">
+    <template v-if="panel.backHref || panel.hasCustomHeader">
         <PanelRecord :panel="panel">
             <ScrollPane fills><slot /></ScrollPane>
         </PanelRecord>

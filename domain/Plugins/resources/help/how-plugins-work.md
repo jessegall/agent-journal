@@ -10,7 +10,7 @@ A plugin is a package you approve to an exact release. You switch it on for each
 - Skills for agents.
 - Checks of a project.
 - Tools for agents.
-- A dashboard on the page of the project.
+- A dashboard on the page of the project. In a chat of that project you open it from the three dots.
 
 ## A release
 

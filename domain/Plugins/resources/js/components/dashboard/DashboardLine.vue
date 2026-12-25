@@ -11,7 +11,7 @@ import { useDashboardLink } from "../../composables/dashboardLinks";
 
 defineProps<{
     opens: string | null;
-    columns: string;
+    columns: string | string[];
 }>();
 
 defineOptions({

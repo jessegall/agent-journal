@@ -433,6 +433,7 @@ readonly command: string,
 readonly type: ProcessType,
 readonly isShort: boolean,
 readonly isExternal: boolean,
+readonly memoryMegabytes: number | null,
 };
 export type CreateDomainSwitchData = {
 readonly domain: string,
@@ -1001,6 +1002,7 @@ export type FileChangeType = 'create' | 'update' | 'delete' | 'move';
 export type FinishProcessData = {
 readonly exitCode?: number,
 readonly output: string | null,
+readonly memory: UsedMemoryData | null,
 };
 export type FirstAccountDraftData = {
 readonly firstName: string | null,
@@ -1339,6 +1341,7 @@ readonly walkedMs: number,
 readonly recordedMs: number,
 readonly afterMs: number,
 readonly lineMs: number | null,
+readonly doorMs: number | null,
 };
 export type HookToolUse = {
 readonly toolUseId: string | null,
@@ -1378,7 +1381,7 @@ readonly PidsLimit?: number,
 readonly CapDrop?: string[],
 readonly Annotations?: Record<string, string>,
 };
-export type Icon = 'home' | 'search' | 'speech' | 'float' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'filter' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'unassigned' | 'id-card' | 'book' | 'books' | 'folder' | 'github' | 'tunler' | 'ngrok' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'code' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'appearance' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'star' | 'users' | 'close' | 'chevron' | 'chevron-down' | 'tab' | 'plug' | 'power' | 'link' | 'userplus' | 'note' | 'tag' | 'pencil' | 'trash';
+export type Icon = 'home' | 'search' | 'speech' | 'float' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'filter' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'unassigned' | 'id-card' | 'book' | 'books' | 'folder' | 'github' | 'tunler' | 'ngrok' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'code' | 'refresh' | 'dashboard' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'appearance' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'star' | 'users' | 'close' | 'chevron' | 'chevron-down' | 'tab' | 'plug' | 'power' | 'link' | 'userplus' | 'note' | 'tag' | 'pencil' | 'trash';
 export type IconStatus = 'open' | 'working' | 'testing' | 'waiting' | 'resting' | 'done' | 'cancelled' | 'failed' | 'faint' | 'loading';
 export type ImageChange = {
 readonly operation: ImageOperation,
@@ -2147,6 +2150,7 @@ readonly component?: PageComponentData,
 readonly closeHref?: string,
 readonly heading?: string,
 readonly backHref?: string,
+readonly hasCustomHeader?: boolean,
 };
 export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, TValue>;
 export type PanelItemData = {
@@ -2278,6 +2282,7 @@ readonly progress: Record<string, ProcessProgressData>,
 };
 export type ProcessReadiness = {
 readonly refusal: string | null,
+readonly projectKey: string,
 };
 export type ProcessResource = {
 readonly id: string,
@@ -3710,6 +3715,10 @@ readonly reportedAt: string,
 export type UsageReceipt = {
 readonly key: string,
 readonly measuredAt: string,
+};
+export type UsedMemoryData = {
+readonly bytes: number,
+readonly isIncomplete: boolean,
 };
 export type UserItemData = {
 readonly id: string,
