@@ -15,17 +15,11 @@ use Override;
 #[RequiresOptionalDomain(AutomationDomain::class)]
 final readonly class AutomationPermission implements ChecksAutomationPermission
 {
-    public function __construct(private HoldingProfiles $profiles) {}
+    public function __construct(private AgentAccessReader $access) {}
 
     #[Override]
     public function allows(string $actorId, string $tool): bool
     {
-        foreach ($this->profiles->holding($actorId) as $profile) {
-            if ($profile->access->refusalOfJournalTool($tool)->isDefined()) {
-                return false;
-            }
-        }
-
-        return true;
+        return $this->access->accessOf($actorId)->refusalOfJournalTool($tool)->isEmpty();
     }
 }

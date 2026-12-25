@@ -10,18 +10,17 @@ use App\Engine\Options\Option;
 use Domain\Integrations\Contracts\ActionOfferSource;
 use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Models\DescribedService;
-use Domain\Profiles\Contracts\ProfilesApi;
-use Domain\Profiles\ProfileFilters;
+use Domain\Profiles\Contracts\AgentAccessReader;
 use Domain\Profiles\ProfilesDomain;
 use Override;
 
 /**
- * The actions the profile of an agent allows, in the version it allowed.
+ * The actions the profiles that hold an agent allow, in the version they allowed.
  */
 #[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class ProfileActionOffers implements ActionOfferSource
 {
-    public function __construct(private ProfilesApi $profiles) {}
+    public function __construct(private AgentAccessReader $profiles) {}
 
     /**
      * {@inheritDoc}
@@ -31,13 +30,12 @@ final readonly class ProfileActionOffers implements ActionOfferSource
     {
         $offers = [];
 
-        foreach ($this->profiles->findFirst(ProfileFilters::forAgent($actorId)) as $profile) {
-            $approved = $profile->grantedValues(ActionApprovalGrant::KEY, OfferedActionReader::TOOL);
-            $read = $profile->grantedValues(ReadActionsGrant::KEY, OfferedActionReader::TOOL);
+        $access = $this->profiles->accessOf($actorId);
+        $approved = $access->grantsFor(ActionApprovalGrant::KEY, OfferedActionReader::TOOL);
+        $read = $access->grantsFor(ReadActionsGrant::KEY, OfferedActionReader::TOOL);
 
-            foreach (array_unique([...$approved, ...$read]) as $text) {
-                $offers = [...$offers, ...$this->offerOf($text, in_array($text, $approved, true))];
-            }
+        foreach (array_unique([...$approved, ...$read]) as $text) {
+            $offers = [...$offers, ...$this->offerOf($text, in_array($text, $approved, true))];
         }
 
         return $offers;

@@ -97,9 +97,11 @@ final class ProfileResource extends JournalResource implements ActionNotice, Pro
     }
 
     /**
-     * {@inheritDoc}
+     * What a user chose of the grant with the key; empty when nothing was chosen.
+     *
+     * @param  string  $key
+     * @return list<string>
      */
-    #[Override]
     public function grantsOf(string $key): array
     {
         return $this->access->chosenOf($key);
@@ -109,35 +111,8 @@ final class ProfileResource extends JournalResource implements ActionNotice, Pro
      * {@inheritDoc}
      */
     #[Override]
-    public function grantedValues(string $key, string $journalTool): array
-    {
-        return $this->access->grantedValues($key, $journalTool);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function journalDispatchRefusal(): Option
-    {
-        return $this->access->dispatchRefusal(false);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function writesFiles(): bool
     {
         return $this->access->writesFiles();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function isShippedDefault(): bool
-    {
-        return $this->name === Profile::DEFAULT_NAME;
     }
 }
