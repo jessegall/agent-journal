@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Books\Tests\Pages;
 
+use Domain\Books\Commands\DeleteBookPage\DeleteBookPageCommand;
 use Domain\Books\Commands\UpdateBookPage\UpdateBookPageCommand;
 use Domain\Books\Data\UpdateBookPageData;
 use Domain\Books\Enums\BookPageStatus;
 use Domain\Books\Http\Pages\BookPageShowPage;
+use Domain\Books\Models\BookPage;
 use Domain\Books\Tests\Support\SeedsBooks;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
@@ -98,5 +100,28 @@ final class BookPageShowPageTest extends EngineTestCase
                 ->where('editedContents.chapters.0.title', 'Bookings')
                 ->where('editedContents.chapters.0.pages.0.id', $page->id)
                 ->has('editedContents.addChapterHref')));
+    }
+
+    public function test_a_deleted_page_says_who_deleted_it_and_what_stands_close_to_it(): void
+    {
+        $actor = $this->actor();
+
+        $book = $this->book(['Bookings']);
+
+        [$first, $gone, $last] = array_map(
+            fn (string $title): BookPage => $this->page($book, 'Bookings', $title),
+            ['Slots', 'Repairs', 'Changes'],
+        );
+
+        $this->dispatch(new DeleteBookPageCommand($gone->id));
+
+        $this->get($gone->address())->assertInertia(static fn (AssertableInertia $shown) => $shown
+            ->where('pageState.deletion.name', $actor->name())
+            ->where('pageState.deletion.nearPages.0.href', $first->address())
+            ->where('pageState.deletion.nearPages.1.href', $last->address())
+            ->has('contents.chapters.0.pages', 2)
+            ->where('article.previous.href', $first->address())
+            ->where('article.next.href', $last->address())
+            ->etc());
     }
 }

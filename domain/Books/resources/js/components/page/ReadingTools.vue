@@ -3,9 +3,11 @@ import { computed } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import Icon from "@components/icon/Icon.vue";
+import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import { translate } from "@shared/translate";
 import type { ReaderTextPartData } from "@generated/types/core";
 import type { BookPageStateData } from "@generated/types/books";
+import AskButton from "../ask/AskButton.vue";
 
 /**
  * What can be opened with a page of a book that is read: its comments with how many there are, its history, and the page
@@ -65,4 +67,6 @@ const isHistoryOpen = computed(() => props.pageState.panel === "history");
             data-page-edit
         />
     </template>
+    <ItemMenuButton :mark="pageState.menu.mark" :subject="pageState.bookTitle" data-book-menu />
+    <template v-if="pageState.ask"><AskButton :ask="pageState.ask" class="ml-2" /></template>
 </template>

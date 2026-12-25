@@ -6,6 +6,7 @@ namespace Domain\Books\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use App\Http\Menus\Data\MenuReferenceData;
 use Illuminate\Support\Carbon;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -26,6 +27,7 @@ final class BookFactsData extends JournalData
      * @param  Option<string>  $project
      * @param  BookWriterData  $writer
      * @param  Carbon  $changedAt
+     * @param  MenuReferenceData  $menu
      */
     public function __construct(
         public readonly string $id,
@@ -37,5 +39,6 @@ final class BookFactsData extends JournalData
         public readonly Option $project,
         public readonly BookWriterData $writer,
         public readonly Carbon $changedAt,
+        public readonly MenuReferenceData $menu,
     ) {}
 }

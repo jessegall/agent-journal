@@ -6,6 +6,8 @@ import PageComponent from "@components/layout/PageComponent.vue";
 import ReadingArticle from "@components/reading/ReadingArticle.vue";
 import type { EditorTextData, EditorVersionData, ReadingArticleData, RecordReaderData } from "@generated/types/core";
 import type { BookPageStateData } from "@generated/types/books";
+import { seenPage } from "../../seenPage";
+import GonePage from "../../components/page/GonePage.vue";
 import PageCommentsPanel from "../../components/page/PageCommentsPanel.vue";
 import PageEditor from "../../components/page/PageEditor.vue";
 import PageHistoryPanel from "../../components/page/PageHistoryPanel.vue";
@@ -52,18 +54,24 @@ onMounted(keepAsRead);
 
 /** Keeps that the page was read; what is new on it stays marked until the page is opened again. */
 function keepAsRead(): void {
+    if (props.pageState.deletion !== null) return;
+
+    seenPage.value = props.pageState.href;
     void reading.post(props.pageState.readHref);
 }
 </script>
 
 <template>
-    <template v-if="pageState.panel === 'edit' && text">
+    <template v-if="pageState.deletion && seenPage !== pageState.href">
+        <GonePage :deletion="pageState.deletion" :book-href="pageState.bookHref" />
+    </template>
+    <template v-else-if="pageState.panel === 'edit' && text">
         <PageEditor :text="text" :article="article" />
     </template>
     <template v-else>
         <ReadingArticle :article="article" :progress="pageState.status" :new-blocks="newBlocks">
             <template v-if="isPlanned" #actions>
-                <PlannedPageActions :edit-href="pageState.editHref" />
+                <PlannedPageActions :edit-href="pageState.editHref" :ask="pageState.ask" />
             </template>
             <template v-if="isOldVersion && text" #text>
                 <TextChanges :before="text.previousBody ?? ''" :after="text.body" class="book-changes" />

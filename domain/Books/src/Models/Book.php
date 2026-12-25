@@ -20,6 +20,9 @@ use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Http\Pages\Contracts\AddressedRecord;
+use App\Http\Data\RecordActionsData;
+use App\Http\Pages\Contracts\ActionableRecord;
+use Domain\Books\Data\BookActionsData;
 use Domain\Books\Data\BookChapterData;
 use Domain\Books\Data\CreateBookData;
 use Domain\Books\Data\CreateBookPageData;
@@ -103,7 +106,7 @@ use Override;
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
-final class Book extends RootModel implements AddressedRecord, SearchableRecord, TransferableRecord
+final class Book extends RootModel implements ActionableRecord, AddressedRecord, SearchableRecord, TransferableRecord
 {
     use BookRelationApi;
     use MatchesNumber;
@@ -393,6 +396,15 @@ final class Book extends RootModel implements AddressedRecord, SearchableRecord,
     public function openLabel(): string
     {
         return __('books.addressed_record.open_label');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function recordActions(): RecordActionsData
+    {
+        return BookActionsData::from($this);
     }
 
     /**

@@ -8,6 +8,8 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
+use App\Http\Menus\RecordMenu;
 use Domain\Books\Data\BookFactsData;
 use Domain\Books\Data\BookWriterData;
 use Domain\Books\Models\Book;
@@ -53,6 +55,7 @@ final readonly class BookFactsReader
                 'writtenCount' => $book->written_pages_count,
                 'project' => $book->project_id->flatMap(Option::fromArraysValue($projects, ?)),
                 'writer' => $writers[$book->id],
+                'menu' => RecordMenu::referenceTo(RecordReference::of($book)),
                 'changedAt' => Carbon::parse($book->getAttribute('pages_max_updated_at') ?? $book->updated_at),
             ]))
             ->values()

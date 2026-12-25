@@ -30,6 +30,8 @@ use Domain\Books\Commands\UpdateBook\UpdateBookCommand;
 use Domain\Books\Commands\UpdateBookChapter\UpdateBookChapterCommand;
 use Domain\Books\Commands\UpdateBookPage\UpdateBookPageCommand;
 use Domain\Books\Http\BookCard;
+use Domain\Books\Http\ChatAskSource;
+use Domain\Books\Http\PageAskOffer;
 use Domain\Books\Http\Pages\BookNewPage;
 use Domain\Books\Http\Pages\BookPageCommentsPage;
 use Domain\Books\Http\Pages\BookPageEditPage;
@@ -108,7 +110,12 @@ use Override;
         MoveBookPageTool::class,
         DeleteBookPageTool::class,
     ],
-    extensions: [BookCard::class, CreatedBookMark::class],
+    extensions: [
+        BookCard::class,
+        CreatedBookMark::class,
+        ChatAskSource::class,
+        PageAskOffer::class,
+    ],
     pages: [
         BooksIndexPage::class,
         BookNewPage::class,

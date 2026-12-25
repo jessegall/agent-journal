@@ -10,6 +10,7 @@ use Domain\Books\Models\Book;
 use Domain\Books\Models\BookPage;
 use Illuminate\Container\Attributes\Scoped;
 use Override;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The request of a page about one page of a book.
@@ -20,12 +21,14 @@ class BookPageRequest extends WrittenTextRequest
     use HoldsSearchedWords;
 
     /**
-     * The page the address names; not found when the book does not have it.
+     * The page the address names, also when it is deleted; not found when the book never had it.
      */
     #[Override]
     public function record(): BookPage
     {
-        return once(fn (): BookPage => $this->book()->getPage($this->recordId()));
+        return once(fn (): BookPage => $this->book()
+            ->pageWithDeleted($this->recordId())
+            ->getOrThrow(new NotFoundHttpException()));
     }
 
     /**

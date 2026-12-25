@@ -7,9 +7,11 @@ namespace Domain\Books\Http\Pages;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
+use Domain\Books\Data\AskData;
 use Domain\Books\Data\BookCoverChapterData;
 use Domain\Books\Data\BookFactsData;
 use Domain\Books\Data\BookProgressData;
@@ -73,6 +75,16 @@ final class BookShowPage extends BookReadingPageLayout
     }
 
     /**
+     * Whom the viewer can ask about the book; none without a chat with its writer.
+     *
+     * @var ClosureLazy|Option<AskData>
+     */
+    #[Computed]
+    public ClosureLazy|Option $ask {
+        get => DataResolver::lazyReadOf(fn (): Option => $this->reader->askAbout($this->book()));
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -115,5 +127,14 @@ final class BookShowPage extends BookReadingPageLayout
     protected function mainComponent(): Option
     {
         return new Some(PageComponentData::ofPage(self::class, 'pages/books/Cover'));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function bar(): Option
+    {
+        return new Some(PageComponentData::ofPage(self::class, 'components/CoverTools'));
     }
 }

@@ -36,6 +36,8 @@ return [
 
     // ----------[ Frontend ]----------
 
+    'frontend.ask.ask' => 'Ask',
+    'frontend.ask.writer' => 'Ask :name',
     'frontend.contents.add_chapter' => 'Add chapter',
     'frontend.contents.add_page' => 'Add page',
     'frontend.contents.delete' => 'Delete',
@@ -77,10 +79,21 @@ return [
     'frontend.page.next_new' => 'Next new page',
     'frontend.page.next_part' => 'Next new part',
     'frontend.page.previous_part' => 'Previous new part',
+    'frontend.page.close_to_it' => 'Close to it',
+    'frontend.page.deleted' => 'Deleted',
     'frontend.page.done' => 'Done',
+    'frontend.page.gone' => 'This page is gone',
+    'frontend.page.next' => 'Next page',
+    'frontend.page.put_back' => 'Restore',
     'frontend.page.write_yourself' => 'Write it yourself',
     'frontend.status.planned' => 'Planned',
     'frontend.status.writing' => 'Writing',
+
+    // ----------[ Actions ]----------
+
+    'actions.delete_line' => '{1} :count page · Gone for good|[0,*] :count pages · Gone for good',
+    'actions.delete_question' => 'Delete :title?',
+    'actions.deleted' => 'Book deleted',
 
     // ----------[ Card ]----------
 

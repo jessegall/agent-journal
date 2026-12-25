@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Books\Http\Support;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -15,13 +17,19 @@ use App\Http\Data\Reading\ReadingLinkData;
 use App\Http\Data\Reading\ReadingMark;
 use App\Http\Support\ReadingText;
 use Domain\Books\Commands\MarkBookPageRead\MarkBookPageReadCommand;
+use Domain\Books\Commands\PutBackBookPage\PutBackBookPageCommand;
+use Domain\Books\Contracts\AskSource;
+use Domain\Books\Data\AskData;
 use Domain\Books\Data\BookCoverChapterData;
+use Domain\Books\Data\BookCoverPageData;
+use Domain\Books\Data\BookPageDeletionData;
 use Domain\Books\Data\BookPageStateData;
 use Domain\Books\Data\BookProgressData;
 use Domain\Books\Enums\BookPagePanel;
 use Domain\Books\Models\Book;
 use Domain\Books\Models\BookChapter;
 use Domain\Books\Models\BookPage;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -29,7 +37,34 @@ use Illuminate\Support\Collection;
  */
 final readonly class BookReader
 {
-    public function __construct(private BookFactsReader $facts, private BookNewsReader $news) {}
+    /**
+     * How many pages are shown that stand close to a deleted one.
+     */
+    private const int NEAR_PAGES = 3;
+
+    public function __construct(
+        private BookFactsReader $facts,
+        private BookNewsReader $news,
+        private Journal $journal,
+        private ActorNameReader $names,
+    ) {}
+
+    /**
+     * Whom the viewer can ask about the book; none without a chat with its writer.
+     *
+     * @param  Book  $book
+     * @return Option<AskData>
+     */
+    public function askAbout(Book $book): Option
+    {
+        $sources = $this->journal->extensions()->implementing(AskSource::class)->make();
+
+        foreach ($sources as $source) {
+            return $source->askAbout($book);
+        }
+
+        return new None();
+    }
 
     /**
      * The chapters on the cover of the book, each page with what is new on it.
@@ -107,11 +142,17 @@ final readonly class BookReader
     public function stateOf(BookPage $page, Option $panel): BookPageStateData
     {
         $values = [$page->book_id, $page->id];
+        $facts = $this->facts->factsOfOne($page->book);
 
         return BookPageStateData::from([
             'status' => $page->status,
-            'writer' => $this->facts->factsOfOne($page->book)->writer,
+            'writer' => $facts->writer,
+            'menu' => $facts->menu,
+            'bookTitle' => $page->book->title,
+            'bookHref' => $page->book->address(),
             'panel' => $panel,
+            'deletion' => $this->deletionOf($page),
+            'ask' => $this->askAbout($page->book),
             'news' => Option::fromArraysValue($this->news->newsIn($page->book), $page->id),
             'nextNewHref' => $this->nextNewAfter($page),
             'readHref' => ReaderActionAddress::of(MarkBookPageReadCommand::class, $page->id, ReaderActionAddress::QUIET),
@@ -139,7 +180,8 @@ final readonly class BookReader
     {
         $text = ReadingText::of($page->writtenBody(), static fn (string $address): string => $address);
         $pages = self::pagesOf($book);
-        $at = (int) array_search($page->id, array_column($pages, 'id'), true);
+        $at = self::placeOf($page, $pages);
+        $next = $page->deleted_at->isDefined() ? $at : $at + 1;
 
         return ReadingArticleData::from([
             'title' => $page->title,
@@ -148,8 +190,47 @@ final readonly class BookReader
             'chapter' => $page->chapter->title,
             'summary' => $text->summary,
             'previous' => self::linkAt($pages, $at - 1),
-            'next' => self::linkAt($pages, $at + 1),
+            'next' => self::linkAt($pages, $next),
         ]);
+    }
+
+    /**
+     * Who deleted the page and what stands close to where it was; none for a page that stands in its book.
+     *
+     * @param  BookPage  $page
+     * @return Option<BookPageDeletionData>
+     */
+    private function deletionOf(BookPage $page): Option
+    {
+        return $page->deleted_at->map(function (string $deletedAt) use ($page): BookPageDeletionData {
+            $pages = self::pagesOf($page->book);
+            $near = array_slice($pages, max(0, self::placeOf($page, $pages) - 1), self::NEAR_PAGES);
+
+            return BookPageDeletionData::from([
+                'name' => $page->deleter_id->map($this->names->nameOf(...))->getOrElse(__('books.writer.gone')),
+                'time' => Carbon::parse($deletedAt)->toIso8601String(),
+                'putBackHref' => ReaderActionAddress::of(PutBackBookPageCommand::class, $page->book_id, [
+                    'page' => $page->id,
+                    ...ReaderActionAddress::QUIET,
+                ]),
+                'nearPages' => array_map(BookCoverPageData::ofPage(...), $near),
+            ]);
+        });
+    }
+
+    /**
+     * How many of the pages are read before the page, which is not among them when it is deleted.
+     *
+     * @param  BookPage  $page
+     * @param  list<BookPage>  $pages
+     * @return int
+     */
+    private static function placeOf(BookPage $page, array $pages): int
+    {
+        $place = static fn (BookPage $one): array => [$one->chapter->position, $one->position, $one->id];
+        $before = array_filter($pages, static fn (BookPage $other): bool => $place($other) < $place($page));
+
+        return count($before);
     }
 
     /**

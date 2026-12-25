@@ -238,7 +238,7 @@ function tryAgain(): void {
                     class="reading-bar flex h-13 items-center px-3.5 max-[760px]:hidden"
                     :class="hasSidebar ? '' : 'pl-28'"
                 >
-                    <PageComponent :named="bar" v-bind="$attrs" />
+                    <PageComponent :named="bar" v-bind="$attrs" :article="article" />
                 </div>
             </template>
             <main
