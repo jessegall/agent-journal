@@ -28,9 +28,8 @@ prepare_driver() {
 # Claude fetches its marketplaces and plugins into a folder; all chats of this server share one, in place of one each. What
 # a chat has on stays in its own settings. Its own temporary files go where the chat keeps the others.
 set_claude_folders() {
-    CLAUDE_CODE_PLUGIN_CACHE_DIR="$JOURNAL_SERVER_FOLDER/claude-plugins"
-    CLAUDE_CODE_TMPDIR=${TMPDIR:-/tmp}
-    export CLAUDE_CODE_PLUGIN_CACHE_DIR CLAUDE_CODE_TMPDIR
+    export CLAUDE_CODE_PLUGIN_CACHE_DIR="$JOURNAL_SERVER_FOLDER/claude-plugins"
+    export CLAUDE_CODE_TMPDIR="${TMPDIR:-/tmp}"
 }
 
 # Claude keeps a login of its own for each folder it runs in, and renewing one ends the others. Its login folder is left
