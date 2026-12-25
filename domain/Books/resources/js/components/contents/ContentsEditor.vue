@@ -6,7 +6,6 @@ import SecondaryButton from "@components/button/SecondaryButton.vue";
 import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import Icon from "@components/icon/Icon.vue";
 import { reloadProps } from "@shared/partialReloads";
-import { useShortcuts } from "@shared/shortcuts";
 import { translate } from "@shared/translate";
 import type { EditedContentsData, EditedPartData } from "@generated/types/books";
 import { linesOf, placeBeside, placeUnder, type ContentsLine, type ContentsPlace } from "../../contentsMoves";
@@ -52,11 +51,6 @@ const { moved, above, offset, start } = useContentsDrag(
     () => lines.value,
     (line, under) => moveTo(line, placeUnder(chapters.value, line, under)),
 );
-
-useShortcuts(translate("core.frontend.shared.shortcuts.this_page"), [
-    { keys: ["Alt", "↑"], does: translate("books.frontend.contents.move_up") },
-    { keys: ["Alt", "↓"], does: translate("books.frontend.contents.move_down") },
-]);
 
 // ----------[ Lifecycle ]----------
 

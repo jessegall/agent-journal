@@ -5,8 +5,6 @@ import TextEditor from "@components/editor/TextEditor.vue";
 import { useTextSaving } from "@components/editor/useTextSaving";
 import PageOutline from "@components/reading/PageOutline.vue";
 import type { EditorTextData, ReadingArticleData } from "@generated/types/core";
-import { useShortcuts } from "@shared/shortcuts";
-import { translate } from "@shared/translate";
 import { useReadingPage } from "@/composables/readingPage";
 import { useViewer } from "@/composables/useViewer";
 import { pageSaving } from "../../pageSaving";
@@ -28,10 +26,6 @@ const props = defineProps<{
 const viewer = useViewer();
 const reading = useReadingPage();
 const { title, body, state, save, keepTyped, loadSaved } = useTextSaving(() => props.text);
-
-useShortcuts(translate("core.frontend.shared.shortcuts.this_page"), [
-    { keys: ["/"], does: translate("books.frontend.page.add_block") },
-]);
 
 // ----------[ Watchers ]----------
 

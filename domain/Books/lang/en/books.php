@@ -80,7 +80,9 @@ return [
     'frontend.page.next_new' => 'Next new page',
     'frontend.page.next_part' => 'Next new part',
     'frontend.page.previous_part' => 'Previous new part',
-    'frontend.page.add_block' => 'Add a block',
+    'frontend.page.key_add_block' => 'Add a block, while you edit',
+    'frontend.page.key_move_down' => 'Move down in the contents',
+    'frontend.page.key_move_up' => 'Move up in the contents',
     'frontend.page.close_to_it' => 'Close to it',
     'frontend.page.copy_link' => 'Copy link',
     'frontend.page.deleted' => 'Deleted',
@@ -97,6 +99,7 @@ return [
 
     // ----------[ Actions ]----------
 
+    'actions.delete' => 'Delete book',
     'actions.delete_line' => '{1} :count page · Gone for good|[0,*] :count pages · Gone for good',
     'actions.delete_question' => 'Delete :title?',
     'actions.deleted' => 'Book deleted',

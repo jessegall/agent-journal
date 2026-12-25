@@ -37,6 +37,8 @@ final class BookActionsData extends RecordActionsData
             __('books.actions.deleted'),
         );
 
-        return $delete->withConfirmLine($line);
+        return $delete->named(__('books.actions.delete'))
+            ->withConfirmLabel(__('core.frontend.words.delete'))
+            ->withConfirmLine($line);
     }
 }

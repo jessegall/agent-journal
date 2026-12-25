@@ -8,6 +8,8 @@ export type ReadingPage = {
     gonePath: Ref<string | null>;
     /** The title of the page while it is written in; none while it is read. */
     writtenTitle: Ref<string | null>;
+    /** Whether a window stands over the right side of the page, which then keeps room for it. */
+    hasWindowBeside: Ref<boolean>;
     searchAll: (words: string) => void;
     /** Puts the cursor in the search of the whole. */
     openSearch: () => void;

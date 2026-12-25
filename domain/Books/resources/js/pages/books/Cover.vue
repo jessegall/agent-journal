@@ -5,6 +5,7 @@ import SecondaryButton from "@components/button/SecondaryButton.vue";
 import PageOutline from "@components/reading/PageOutline.vue";
 import { translate } from "@shared/translate";
 import type { BookShowPage } from "@generated/types/books";
+import { useRoomForChat } from "../../composables/useRoomForChat";
 import CoverFacts from "../../components/CoverFacts.vue";
 import CoverPage from "../../components/CoverPage.vue";
 
@@ -20,6 +21,10 @@ const props = defineProps<Pick<BookShowPage, "facts" | "typeLabel" | "chapters" 
 defineOptions({
     inheritAttrs: false,
 });
+
+// ----------[ Composables ]----------
+
+useRoomForChat();
 
 // ----------[ Computed ]----------
 
@@ -41,7 +46,10 @@ const firstPage = computed(() => props.chapters.flatMap((chapter) => chapter.pag
             <template v-if="firstPage">
                 <div class="mt-6 flex gap-2">
                     <template v-if="progress.lastReadHref">
-                        <PrimaryButton class="h-8 px-3.5 max-[760px]:h-11 max-[760px]:px-4.5" :href="progress.lastReadHref">
+                        <PrimaryButton
+                            class="h-8 px-3.5 max-[760px]:h-11 max-[760px]:px-4.5"
+                            :href="progress.lastReadHref"
+                        >
                             {{ translate("books.frontend.cover.continue") }}
                         </PrimaryButton>
                     </template>

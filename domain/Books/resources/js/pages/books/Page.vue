@@ -6,7 +6,11 @@ import PageComponent from "@components/layout/PageComponent.vue";
 import ReadingArticle from "@components/reading/ReadingArticle.vue";
 import type { EditorTextData, EditorVersionData, ReadingArticleData, RecordReaderData } from "@generated/types/core";
 import type { BookPageStateData } from "@generated/types/books";
+import { useShortcuts } from "@shared/shortcuts";
+import { translate } from "@shared/translate";
+import { useRoomForChat } from "../../composables/useRoomForChat";
 import { seenPage } from "../../seenPage";
+import DeletedTools from "../../components/page/DeletedTools.vue";
 import GonePage from "../../components/page/GonePage.vue";
 import PageCommentsPanel from "../../components/page/PageCommentsPanel.vue";
 import PageEditor from "../../components/page/PageEditor.vue";
@@ -34,6 +38,16 @@ defineOptions({
 // ----------[ State ]----------
 
 const reading = useHttp({});
+
+// ----------[ Composables ]----------
+
+useRoomForChat();
+
+useShortcuts(translate("core.frontend.shared.shortcuts.this_page"), [
+    { keys: ["/"], does: translate("books.frontend.page.key_add_block") },
+    { keys: ["Alt", "↑"], does: translate("books.frontend.page.key_move_up") },
+    { keys: ["Alt", "↓"], does: translate("books.frontend.page.key_move_down") },
+]);
 
 // ----------[ Computed ]----------
 
@@ -92,5 +106,12 @@ function keepAsRead(): void {
                 </template>
             </template>
         </ReadingArticle>
+        <template v-if="pageState.deletion">
+            <div
+                class="fixed inset-x-2 bottom-2 z-20 hidden items-center rounded-card border border-border-2 bg-raised p-2 shadow-(--shadow-window) max-[760px]:flex"
+            >
+                <DeletedTools :deletion="pageState.deletion" :next-href="article.next?.href ?? null" />
+            </div>
+        </template>
     </template>
 </template>

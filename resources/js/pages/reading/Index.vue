@@ -54,6 +54,7 @@ const isEditingContents = ref(false);
 /** The contents of one page say nothing: they stay away until the reader asks for them. */
 const isFolded = ref(props.contents !== null && hasOnePage(props.contents));
 const writtenTitle: ReadingPage["writtenTitle"] = ref(null);
+const hasWindowBeside = ref(false);
 const counts: ReadingPage["counts"] = ref(null);
 const sideSearch = useTemplateRef<InstanceType<typeof ReadingSearch>>("sideSearch");
 const pageSearch = useTemplateRef<InstanceType<typeof ReadingSearch>>("pageSearch");
@@ -115,7 +116,7 @@ watch(words, (typed) => {
 
 // ----------[ Lifecycle ]----------
 
-provideReadingPage({ counts, gonePath, writtenTitle, searchAll, openSearch, editContents });
+provideReadingPage({ counts, gonePath, writtenTitle, hasWindowBeside, searchAll, openSearch, editContents });
 
 useReadingKeys(
     { search: openSearch, previous: goToPrevious, next: goToNext, back: goOneStepBack },
@@ -235,7 +236,10 @@ function tryAgain(): void {
                 </template>
             </ContentsSidebar>
         </template>
-        <div class="@container/reading relative flex min-w-0 flex-1 flex-col">
+        <div
+            class="@container/reading relative flex min-w-0 flex-1 flex-col"
+            :class="{ 'min-[1280px]:mr-104': hasWindowBeside }"
+        >
             <PhoneBar
                 :title="phoneTitle"
                 :is-writing="writtenTitle !== null"
