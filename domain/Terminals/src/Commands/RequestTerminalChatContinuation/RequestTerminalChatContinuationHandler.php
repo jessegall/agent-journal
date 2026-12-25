@@ -11,7 +11,7 @@ use Domain\Terminals\Models\TerminalChat;
 use Generator;
 
 /**
- * Records a continuation request and docks the waiting terminal.
+ * Records a continuation request and docks a terminal that waits for the owner.
  */
 #[Handles(RequestTerminalChatContinuationCommand::class)]
 final readonly class RequestTerminalChatContinuationHandler extends CommandHandler
@@ -27,7 +27,9 @@ final readonly class RequestTerminalChatContinuationHandler extends CommandHandl
     {
         $terminalChat->requestToContinue($command->data);
 
-        yield new DockWaitingTerminal($command->terminalChatId);
+        if ($terminalChat->isWaitingForOwner()) {
+            yield new DockWaitingTerminal($command->terminalChatId);
+        }
 
         return $terminalChat;
     }

@@ -249,7 +249,8 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Waits for the owner to allow a terminal to take up the chat, which is offline. Raises the event for it.
+     * Waits for the owner to allow a terminal to take up the chat, which is offline, unless it is the one that had it and
+     * starts again. Raises the event for it.
      */
     public function requestToContinue(RequestTerminalChatContinuationData $data): void
     {
@@ -258,7 +259,6 @@ final class TerminalChat extends RootModel
         $this->fillFromData($data);
 
         $this->continue_until = now()->addMinutes(self::CONTINUE_MINUTES)->toIso8601String();
-        $this->is_continue_allowed = false;
 
         $this->save();
 

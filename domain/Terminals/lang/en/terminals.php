@@ -31,6 +31,10 @@ return [
 
     'lost_process_ended' => 'Ended · Result unknown',
 
+    // ----------[ Lost Schedules ]----------
+
+    'lost_schedules.text' => "Your terminal started again, and what you scheduled in it may be gone. Look which of these still run, such as with CronList, and set again what you still need:\n:prompts",
+
     // ----------[ Domain ]----------
 
     'domain.description' => 'Work with agents in your own terminal, with the same chats and records as in the browser.',
@@ -94,6 +98,7 @@ return [
     'menus.project_files.page' => 'Open project',
     'menus.project_files.send' => 'Send files',
     'menus.project_files.title' => 'Project files',
+    'menus.renew_client.always' => 'Always · Later versions too, from this journal',
     'menus.renew_client.later' => 'Not now',
     'menus.renew_client.note' => 'Newer command available · This version continues until updated',
     'menus.renew_client.prompt' => 'Update the journal command on this computer?',
@@ -141,6 +146,11 @@ return [
     'menus.switch_key.off' => 'Off',
     'menus.switch_key.off_explain' => 'Off · All keys go to the driver · Open settings with journal settings',
     'menus.switch_key.title' => 'Settings key',
+    'menus.updates.always' => 'Always',
+    'menus.updates.ask' => 'Ask each time',
+    'menus.updates.explain' => 'Terminals update themselves from this journal',
+    'menus.updates.explain_restart' => 'Restart when needed · Only while the agent rests',
+    'menus.updates.title' => 'Updates',
     'menus.transfer.comparing' => 'Comparing your files',
     'menus.transfer.completed.text' => 'Files received',
     'menus.transfer.completed.title' => 'Done',
@@ -208,6 +218,8 @@ return [
     'terminal_texts.launcher.no_driver' => 'journal: there is no driver called :driver. Run journal to choose one.',
     'terminal_texts.launcher.no_panic' => 'journal: no panic started. An agent that works on the journal itself runs it alone on the line: journal panic "<why>"',
     'terminal_texts.launcher.no_run' => 'journal: no conversation runs in this folder; start one with journal.',
+    'terminal_texts.launcher.not_started_again' => 'journal: the terminal could not start again. Go on with journal chat :chat',
+    'terminal_texts.launcher.starts_again' => 'journal: starting again on the newest files',
     'terminal_texts.launcher.not_renewed' => 'journal: the newer journal command could not be installed; this one goes on.',
     'terminal_texts.launcher.nothing_to_continue' => 'journal: no chat of this folder can be continued here, so a new one starts.',
     'terminal_texts.launcher.old_link' => 'This folder was linked with an older journal command: link it again from its project page to install the new one.',
@@ -229,6 +241,8 @@ return [
     'terminal_texts.launcher.unlinked' => 'this folder is no longer linked to the journal; link it again from its project page',
     'terminal_texts.launcher.unreached' => 'journal: the journal at :address could not be reached (:reason); nothing was started.',
     'terminal_texts.launcher.unregistered' => 'journal: the journal did not register this chat; nothing was started.',
+    'terminal_texts.updates.no_terminal' => 'journal: journal updates needs a terminal to ask you in.',
+    'terminal_texts.updates.open_address' => 'journal: :address is not a safe address, so its files are not taken by themselves. Use https.',
     'terminal_texts.switch.current' => 'Current',
     'terminal_texts.switch.off' => 'Switching is off: no key is taken from the driver. Open the settings with journal settings.',
     'terminal_texts.switch.set' => ':key now opens the settings over a running driver.',
@@ -238,6 +252,29 @@ return [
     'chat_notice.command' => 'journal chat :chat',
     'chat_notice.offline' => 'Terminal offline · Run in the project folder to continue:',
     'chat_notice.older_files' => 'Terminal runs older files · Close it and run in the project folder:',
+    'chat_notice.newer_files' => 'Newer files for this terminal',
+    'chat_notice.update_by_itself' => 'Update by itself',
+    'chat_notice.ask_with_command' => 'Newer files for this terminal · Run in the project folder:',
+    'chat_notice.updates_command' => 'journal updates',
+    'chat_notice.asking' => 'Newer files for this terminal · Question opens in the terminal',
+    'chat_notice.updating' => 'Newer files for this terminal · Updates by itself',
+    'chat_notice.restarting' => 'Terminal updated · Restarts by itself when the agent rests',
+    'chat_notice.update_failed' => 'Terminal update failed · :reason · Tries again',
+    'chat_notice.updates_off' => 'Newer files for this terminal · Updates are off in Settings',
+    'chat_notice.restart_failed' => 'Terminal restart failed · :reason · Run in the project folder:',
+
+    // ----------[ Update Failure ]----------
+
+    'update_failure.damaged' => 'Files damaged',
+    'update_failure.refused' => 'Restart not allowed',
+    'update_failure.unreached' => 'Journal not reached',
+    'update_failure.unstarted' => 'Agent did not start',
+    'update_failure.unwritten' => 'Files not saved',
+
+    // ----------[ Settings ]----------
+
+    'settings.updates_by_themselves.label' => 'Update terminals automatically',
+    'settings.updates_by_themselves.description' => 'Only on computers where you chose Always',
 
     // ----------[ Project Agents ]----------
 

@@ -140,4 +140,11 @@ interface ProviderHookProtocol
      * @return list<string>
      */
     public static function scheduledPromptsOf(string $toolName, array $payload): array;
+
+    /**
+     * Whether something the driver started itself, such as a monitor, still runs beside the turn that stopped.
+     *
+     * @param  array<string, mixed>  $payload  what the driver told as the turn stopped
+     */
+    public static function runsBesideTurn(array $payload): bool;
 }

@@ -70,6 +70,25 @@ final class RunNewestScriptTest extends EngineTestCase
         $this->assertSame("old  one two\n", $this->outputOf('sh', $this->commandOf('hook.sh'), []));
     }
 
+    public function test_a_terminal_whose_user_chose_always_takes_the_client_its_journal_sent_and_no_other_does(): void
+    {
+        $folder = "{$this->clients}/journals/https---journal-example";
+        $origin = "{$this->clients}/origin";
+        $environment = ['JOURNAL_BUNDLE' => "{$this->clients}/old", 'JOURNAL_ORIGIN_FILE' => $origin];
+
+        File::ensureDirectoryExists("{$folder}/sent");
+        File::put("{$folder}/sent/hook.sh", "echo sent \"\$@\"\n");
+        File::put("{$folder}/current", "sent\n");
+        File::put("{$folder}/always", "https://journal.example\n");
+
+        File::put($origin, "https://journal.example\n");
+        $this->assertSame("sent one two\n", $this->outputOf('sh', $this->commandOf('hook.sh'), $environment));
+
+        // Another address that gives the same name of a folder.
+        File::put($origin, "https://journal-example\n");
+        $this->assertStringStartsWith('old ', $this->outputOf('sh', $this->commandOf('hook.sh'), $environment));
+    }
+
     /**
      * Puts a client on the machine whose hook prints its name, its folder and what it was given, and makes it the newest.
      */

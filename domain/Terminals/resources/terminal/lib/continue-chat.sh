@@ -21,9 +21,14 @@ go_on_with_chat() {
     local origin=$1 key=$2 chat=$3 folder=$4
     request_continuation "$origin" "$key" "$chat" "$folder" || return $?
     wait_for_owner "$origin" "$key" "$chat" "$folder" || return 1
-    jq -c --slurpfile run "$folder/run.json" --arg token "$(cat "$folder/token")" \
+    print_continued_values "$folder"
+}
+
+# The values of the chat with its new run, as the answers of the journal in the folder give them.
+print_continued_values() {
+    jq -c --slurpfile run "$1/run.json" --rawfile token "$1/token" \
         '.values + {session: $run[0].session, driverLabel: $run[0].driverLabel,
-            deliveryMethod: $run[0].deliveryMethod, token: $token}' "$folder/continue.json"
+            deliveryMethod: $run[0].deliveryMethod, token: ($token | rtrimstr("\n"))}' "$1/continue.json"
 }
 
 # journal chat <id>: the chat with that id, as its page names it, goes on at once without the start screen.

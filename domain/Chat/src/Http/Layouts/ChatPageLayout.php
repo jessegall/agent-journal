@@ -285,7 +285,8 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
             ->outputLabel(__('chat.layout_of.output_label'))
             ->noOutputText(__('chat.layout_of.no_output_text'))
             ->offlineNotice($notice->map(static fn (ChatNotice $said): string => $said->text))
-            ->offlineCommand($notice->map(static fn (ChatNotice $said): string => $said->command))
+            ->offlineCommand($notice->flatMap(static fn (ChatNotice $said): Option => $said->command))
+            ->offlineAction($notice->flatMap(static fn (ChatNotice $said): Option => $said->action))
             ->build();
     }
 

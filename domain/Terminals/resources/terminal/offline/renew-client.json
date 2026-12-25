@@ -9,10 +9,16 @@
             "isDone": false
         },
         {
-            "type": "confirm",
-            "key": "confirm",
-            "prompt": "Update the journal command on this computer?",
-            "consequence": "Newer command available · This version continues until updated",
+            "type": "text",
+            "lines": [
+                "Update the journal command on this computer?",
+                "Newer command available · This version continues until updated"
+            ],
+            "look": "lead"
+        },
+        {
+            "type": "list",
+            "key": "answers",
             "items": [
                 {
                     "key": "later",
@@ -37,12 +43,42 @@
                         "values": []
                     },
                     "showsWith": null
+                },
+                {
+                    "key": "always",
+                    "label": "Always · Later versions too, from this journal",
+                    "line": null,
+                    "mark": null,
+                    "detail": null,
+                    "onSelect": {
+                        "type": "keep_updates",
+                        "values": {
+                            "answer": "always"
+                        }
+                    },
+                    "showsWith": null
                 }
-            ]
+            ],
+            "pageSize": 0,
+            "isChoosable": true,
+            "repeatFor": null,
+            "hasLinesBelow": false
         },
         {
             "type": "keys",
             "keys": [
+                {
+                    "key": "↑ ↓",
+                    "input": [
+                        "up",
+                        "down"
+                    ],
+                    "label": "move",
+                    "onSelect": {
+                        "type": "move",
+                        "values": []
+                    }
+                },
                 {
                     "key": "Enter",
                     "input": [
@@ -55,24 +91,13 @@
                     }
                 },
                 {
-                    "key": "Tab",
-                    "input": [
-                        "tab"
-                    ],
-                    "label": "next",
-                    "onSelect": {
-                        "type": "next",
-                        "values": []
-                    }
-                },
-                {
                     "key": "Esc",
                     "input": [
                         "escape"
                     ],
-                    "label": "Cancel",
+                    "label": "back",
                     "onSelect": {
-                        "type": "cancel",
+                        "type": "go_back",
                         "values": []
                     }
                 }
@@ -226,6 +251,18 @@
             }
         },
         {
+            "key": "↑ ↓",
+            "input": [
+                "up",
+                "down"
+            ],
+            "label": "move",
+            "onSelect": {
+                "type": "move",
+                "values": []
+            }
+        },
+        {
             "key": "Enter",
             "input": [
                 "enter"
@@ -237,24 +274,13 @@
             }
         },
         {
-            "key": "Tab",
-            "input": [
-                "tab"
-            ],
-            "label": "next",
-            "onSelect": {
-                "type": "next",
-                "values": []
-            }
-        },
-        {
             "key": "Esc",
             "input": [
                 "escape"
             ],
-            "label": "Cancel",
+            "label": "back",
             "onSelect": {
-                "type": "cancel",
+                "type": "go_back",
                 "values": []
             }
         },

@@ -57,6 +57,11 @@ final readonly class HookProtocol extends JsonHookProtocol
     private const string NOTICE_MARK = '<system-reminder>';
 
     /**
+     * The payload key of what still runs as a turn stops.
+     */
+    private const string RUNNING_TASKS = 'background_tasks';
+
+    /**
      * The payload key of the notices the hook relay found in the agent's transcript.
      */
     private const string BACKGROUND_ENDS = 'journal_background_ends';
@@ -279,6 +284,15 @@ final readonly class HookProtocol extends JsonHookProtocol
         $trimmed = array_map(trim(...), $texts);
 
         return array_values($trimmed);
+    }
+
+    /**
+     * Claude names the shells, monitors and subagents that still run with every stop.
+     */
+    #[Override]
+    public static function runsBesideTurn(array $payload): bool
+    {
+        return (array) data_get($payload, self::RUNNING_TASKS, []) !== [];
     }
 
     /**
