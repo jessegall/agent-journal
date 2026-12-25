@@ -28,6 +28,31 @@ install_client() {
         mv "$clients/run-newest.sh.new" "$clients/run-newest.sh" || return 1
     printf '%s\n' "$commit" > "$clients/current.new" && mv "$clients/current.new" "$clients/current" || return 1
     renew_journal_command "$clients/$commit"
+    clear_old_clients "$clients" "$commit"
+}
+
+# Removes the clients nobody needs: all but the newest three, the one that runs now and each one a program on this
+# machine still runs from, as an open terminal keeps its own; and the half copies of installations that broke off.
+clear_old_clients() {
+    local clients=$1 commit=$2 programs client kept=0
+    # Without the list of programs nobody knows which are in use, so all stay.
+    programs=$(ps -A -ww -o args= 2> /dev/null) && [ -n "$programs" ] || return 0
+    # shellcheck disable=SC2012
+    ls -t "$clients" | while read -r client; do
+        is_client_version "$client" || continue
+        kept=$((kept + 1))
+        [ "$kept" -gt 3 ] && [ "$client" != "$commit" ] || continue
+        case $programs in *"/$client/"*) continue ;; esac
+        rm -rf -- "${clients:?}/$client"
+    done
+    find "$clients" -maxdepth 1 -type d -name '.*.????????' -mmin +1440 -exec rm -rf -- {} + 2> /dev/null
+    return 0
+}
+
+# Whether the name is that of a commit, as the folder of a client has.
+is_client_version() {
+    [ "${#1}" -eq 40 ] || return 1
+    case $1 in *[!0-9a-f]*) return 1 ;; esac
 }
 
 # Puts the client's journal command in place of an older one of the journal on this machine; another program of that name

@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Menus;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\Reflector;
 use App\Http\Data\PageActionData;
@@ -23,6 +26,7 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Override;
 
@@ -37,6 +41,7 @@ final readonly class AgentChatMenuExtension implements MenuExtension
         private AgentsApi $agents,
         private InboxesApi $inboxes,
         private ChildScreenRegistry $screens,
+        private Request $request,
     ) {}
 
     /**
@@ -54,7 +59,7 @@ final readonly class AgentChatMenuExtension implements MenuExtension
             return $menu;
         }
 
-        $chat = $this->chatOf($agent->get());
+        $chat = $this->chatOf($agent->get(), $request->actor);
         $href = $chat->map(self::chatAddressOf(...))->getOrElse(route('chats.new'));
         $withChat = $menu->withLeadingAction(PageActionData::visit(__('chat.agent_chat.open_chat'), $href));
 
@@ -117,15 +122,25 @@ final readonly class AgentChatMenuExtension implements MenuExtension
     }
 
     /**
-     * The agent's newest chat; none while it has no chat.
+     * The chat the menu opens: the one that stands open when the agent is in it, then the newest the agent has with who
+     * asks, and last its newest with another, such as that of a subagent with its parent. None while it has no chat.
      *
      * @param  AgentContract  $agent
+     * @param  Actor  $asker
      * @return Option<InboxContract>
      */
-    private function chatOf(AgentContract $agent): Option
+    private function chatOf(AgentContract $agent, Actor $asker): Option
     {
-        $filters = InboxFilters::forActor($agent)->limit(1);
+        $chats = InboxFilters::forActor($agent);
+        $openIds = array_values(array_filter([(string) $this->request->route('inbox')]));
+        $choices = [$chats->only($openIds), $chats->alsoWith($asker), $chats];
 
-        return $this->inboxes->findFirst($filters);
+        foreach ($choices as $choice) {
+            foreach ($this->inboxes->findFirst($choice->limit(1)) as $chat) {
+                return new Some($chat);
+            }
+        }
+
+        return new None();
     }
 }
