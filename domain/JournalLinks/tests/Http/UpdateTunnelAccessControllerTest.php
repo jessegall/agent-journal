@@ -4,20 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Tests\Http;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Domain\JournalLinks\Enums\TunnelProvider;
 use Domain\JournalLinks\Http\Controllers\UpdateTunnelAccessController;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tunnels\TunnelKeySafe;
-use Domain\Secrets\Contracts\SecretsApi;
+use Domain\Secrets\Commands\DeleteSecret\DeleteSecretCommand;
+use Domain\Secrets\Tests\Support\SeedsSecrets;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(UpdateTunnelAccessController::class)]
 final class UpdateTunnelAccessControllerTest extends EngineTestCase
 {
+    use SeedsSecrets;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -39,14 +40,11 @@ final class UpdateTunnelAccessControllerTest extends EngineTestCase
 
     public function test_a_saved_secret_of_the_owner_becomes_the_key(): void
     {
-        $owner = $this->actingOwner();
+        $this->actingOwner();
 
-        $this->mock(SecretsApi::class)
-            ->expects('valueOf')
-            ->with('[[secret:01saved]]', $owner->actorId())
-            ->andReturn(new Some('saved-key'));
+        $token = $this->savedSecret('saved-key')->token();
 
-        $this->post($this->address(), ['secret' => '[[secret:01saved]]'])->assertRedirect();
+        $this->post($this->address(), ['secret' => $token])->assertRedirect();
 
         $this->assertSame('saved-key', $this->keyOf(JournalTunnel::of(TunnelProvider::Tunler)));
     }
@@ -56,9 +54,11 @@ final class UpdateTunnelAccessControllerTest extends EngineTestCase
         $this->withExceptionHandling();
         $this->actingOwner();
 
-        $this->mock(SecretsApi::class)->allows('valueOf')->andReturn(new None());
+        $secret = $this->savedSecret('saved-key');
 
-        $this->post($this->address(), ['secret' => '[[secret:01gone]]'])->assertSessionHasErrors('key');
+        $this->dispatch(new DeleteSecretCommand($secret->id));
+
+        $this->post($this->address(), ['secret' => $secret->token()])->assertSessionHasErrors('key');
 
         $this->assertTrue($this->savedTunnel()->isEmpty());
     }

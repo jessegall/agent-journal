@@ -9,6 +9,7 @@ use App\Engine\Actors\JournalOwners;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\SignIns\SavedKeyReader;
 use App\Http\Data\PageComponentData;
 use App\Http\Pages\Contracts\DomainSettingsBlock;
 use Domain\JournalLinks\Data\AddressSettingsData;
@@ -18,7 +19,6 @@ use Domain\JournalLinks\Enums\AddressStatus;
 use Domain\JournalLinks\Events\JournalTunnelEvent;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Support\PublicAddress;
-use Domain\JournalLinks\Support\SavedTunnelKeyReader;
 use Override;
 
 /**
@@ -30,7 +30,7 @@ final readonly class AddressSettingsBlock implements DomainSettingsBlock
         private CurrentActor $current,
         private JournalOwners $owners,
         private PublicAddress $address,
-        private SavedTunnelKeyReader $savedKeys,
+        private SavedKeyReader $savedKeys,
     ) {}
 
     /**

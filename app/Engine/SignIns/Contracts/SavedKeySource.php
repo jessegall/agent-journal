@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace Domain\Integrations\Contracts;
+namespace App\Engine\SignIns\Contracts;
 
 use App\Engine\Options\Option;
+use App\Engine\SignIns\Data\SavedKeyLinkData;
 use App\Http\Data\PageComponentData;
-use Domain\Integrations\Data\KeyLinkData;
 
 /**
- * Keeps keys a user can sign an integration in with, so the integration only points at one.
+ * Keeps keys a user can sign in to a service with, so a sign-in only points at one.
  */
-interface KeySource
+interface SavedKeySource
 {
     /**
      * What a user chooses one with, inside the field of a key.
@@ -19,11 +19,11 @@ interface KeySource
     public function picker(): PageComponentData;
 
     /**
-     * The name of the owner's key the token stands for; none when it is gone.
+     * The name and the page of the owner's key the token stands for; none when it is gone.
      *
      * @param  string  $token
      * @param  string  $ownerId
-     * @return Option<KeyLinkData>
+     * @return Option<SavedKeyLinkData>
      */
     public function linkTo(string $token, string $ownerId): Option;
 

@@ -1972,6 +1972,7 @@ export type ObservedHookCall = {
 readonly call: undefined,
 readonly response: undefined,
 readonly isSensitive: boolean,
+readonly wasStopped: boolean,
 };
 export type OpenSearchMenuActionData = {
 type: string,
@@ -2863,6 +2864,10 @@ readonly activity: ProcessActivityData,
 readonly lastLine: string | null,
 readonly number: number | null,
 };
+export type SavedKeyLinkData = {
+readonly name: string,
+readonly href: string,
+};
 export type ScanSetupPage = {
 keyLine: string,
 codeLabel: string,
@@ -3258,6 +3263,13 @@ readonly isOfSubagent: boolean,
 export type ShorteningTurn = 1 | 2 | 3 | 4;
 export type SignActorPresenceData = {
 readonly at: string,
+};
+export type SignInFieldData = {
+readonly name: string,
+readonly label: string,
+readonly isSecret: boolean,
+readonly isAskedLater: boolean,
+readonly note: string | null,
 };
 export type SimpleCommandNode = {
 readonly segment: CommandSegment,

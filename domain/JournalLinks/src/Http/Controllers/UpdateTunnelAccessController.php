@@ -6,12 +6,12 @@ namespace Domain\JournalLinks\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\SignIns\SavedKeyReader;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\JournalLinks\Commands\UpdateTunnelAccess\UpdateTunnelAccessCommand;
 use Domain\JournalLinks\Data\UpdateTunnelAccessData;
 use Domain\JournalLinks\Enums\TunnelProvider;
 use Domain\JournalLinks\Http\Requests\JournalTunnelUpdateRequest;
-use Domain\JournalLinks\Support\SavedTunnelKeyReader;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\ValidationException;
 
@@ -23,7 +23,7 @@ final readonly class UpdateTunnelAccessController
     public function __construct(
         private CommandBus $commands,
         private PageActionResponder $responses,
-        private SavedTunnelKeyReader $savedKeys,
+        private SavedKeyReader $savedKeys,
         private CurrentActor $current,
     ) {}
 

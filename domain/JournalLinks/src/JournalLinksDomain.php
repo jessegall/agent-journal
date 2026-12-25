@@ -51,9 +51,7 @@ use Domain\JournalLinks\Support\InviteLifetime;
 use Domain\JournalLinks\Support\JournalName;
 use Domain\JournalLinks\Support\LinkedMessageListener;
 use Domain\JournalLinks\Support\RemoteActorReader;
-use Domain\JournalLinks\Support\SecretTunnelKeySource;
 use Domain\JournalLinks\Tunnels\TunnelKeeper;
-use Domain\Secrets\SecretsDomain;
 use Override;
 
 /**
@@ -95,7 +93,6 @@ use Override;
         JournalChatConnection::class,
         LeaveChatMenuExtension::class,
         AddressSettingsBlock::class,
-        SecretTunnelKeySource::class,
         TunnelKeeper::class,
     ],
     tools: [
@@ -125,7 +122,7 @@ final readonly class JournalLinksDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class],
-            optional: [ChatDomain::class, SecretsDomain::class],
+            optional: [ChatDomain::class],
         );
     }
 

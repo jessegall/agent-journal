@@ -2,18 +2,19 @@
 
 declare(strict_types=1);
 
-namespace Domain\JournalLinks\Support;
+namespace App\Engine\SignIns;
 
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\SignIns\Contracts\SavedKeySource;
+use App\Engine\SignIns\Data\SavedKeyLinkData;
 use App\Http\Data\PageComponentData;
-use Domain\JournalLinks\Contracts\TunnelKeySource;
 
 /**
- * Finds the keys the user saved in the journal, for a tunnel to be opened with.
+ * Finds the keys a user saved, wherever the journal keeps them.
  */
-final readonly class SavedTunnelKeyReader
+final readonly class SavedKeyReader
 {
     public function __construct(private Journal $journal) {}
 
@@ -25,7 +26,27 @@ final readonly class SavedTunnelKeyReader
     public function picker(): Option
     {
         return Option::fromValue(array_first($this->sources()))
-            ->map(static fn (TunnelKeySource $source): PageComponentData => $source->picker());
+            ->map(static fn (SavedKeySource $source): PageComponentData => $source->picker());
+    }
+
+    /**
+     * The name and the page of the owner's key; none when it is gone.
+     *
+     * @param  string  $token
+     * @param  string  $ownerId
+     * @return Option<SavedKeyLinkData>
+     */
+    public function linkTo(string $token, string $ownerId): Option
+    {
+        foreach ($this->sources() as $source) {
+            $link = $source->linkTo($token, $ownerId);
+
+            if ($link->isDefined()) {
+                return $link;
+            }
+        }
+
+        return new None();
     }
 
     /**
@@ -51,10 +72,10 @@ final readonly class SavedTunnelKeyReader
     /**
      * Everything that keeps keys.
      *
-     * @return list<TunnelKeySource>
+     * @return list<SavedKeySource>
      */
     private function sources(): array
     {
-        return $this->journal->extensions()->implementing(TunnelKeySource::class)->make();
+        return $this->journal->extensions()->implementing(SavedKeySource::class)->make();
     }
 }

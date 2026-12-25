@@ -39,12 +39,14 @@ vi.mock("@components/layout/PageComponent.vue", () => ({
 
 const { default: ServiceSignInForm } = await import("./ServiceSignInForm.vue");
 
+const tokenField = { name: "token", label: "Token", isSecret: true, isAskedLater: false, note: null };
+
 const signInForm = {
     addressLabel: "Address",
     address: { text: "https://api.stock.example/v1", previous: null },
     note: "Only for api.stock.example",
     wayLabel: "Sign in with",
-    ways: [{ key: "token", label: "Token", fields: [{ name: "token", label: "Token", isSecret: true }] }],
+    ways: [{ key: "token", label: "Token", fields: [tokenField] }],
     storeHref: "/sign-in",
     submit: "Continue",
     pageHref: "/page",
