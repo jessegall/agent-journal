@@ -30,6 +30,11 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     public const string KEY = 'claude';
 
     /**
+     * The sizes Claude Code itself offers, in tokens.
+     */
+    private const array COMPACT_WINDOWS = [400_000, 500_000, 600_000, 700_000, 800_000, 900_000, 1_000_000];
+
+    /**
      * The long-lived token claude setup-token prints once its sign-in is done.
      */
     private const string SETUP_TOKEN_PATTERN = '~sk-ant-oat01-[A-Za-z0-9_-]+~';
@@ -347,6 +352,15 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     public function needsCompactWindow(): bool
     {
         return true;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function compactWindows(DriverModel $model): array
+    {
+        return self::COMPACT_WINDOWS;
     }
 
     /**

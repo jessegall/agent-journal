@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
+use App\Drivers\Data\ShippedModelListData;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\DriverReleaseLog;
 use App\Engine\Options\Option;
@@ -16,7 +17,10 @@ use Illuminate\Container\Attributes\Scoped;
 #[Scoped]
 final class ModelReader
 {
-    public function __construct(private readonly DriverReleaseLog $releases) {}
+    public function __construct(
+        private readonly DriverReleaseLog $releases,
+        private readonly ShippedModelListData $shipped,
+    ) {}
 
     /**
      * The newest model of each family, the default first and the families that came later last.
@@ -25,7 +29,7 @@ final class ModelReader
      */
     public function models(): array
     {
-        return array_values($this->newestByFamily());
+        return array_map(self::modelOf(...), array_values($this->newestByFamily()));
     }
 
     /**
@@ -36,15 +40,44 @@ final class ModelReader
      */
     public function find(string $name): Option
     {
-        $family = ListedModel::named($name)->map(static fn (ListedModel $model): string => $model->family);
+        return $this->findListed($name)->map(self::modelOf(...));
+    }
 
-        return $family->flatMap(fn (string $key): Option => Option::fromValue($this->newestByFamily()[$key] ?? null));
+    /**
+     * How many tokens the context of the model holds; none when Codex did not list that.
+     *
+     * @param  string  $name
+     * @return Option<int>
+     */
+    public function contextWindowOf(string $name): Option
+    {
+        return $this->findListed($name)->flatMap(static fn (ListedModel $model): Option => $model->contextWindow);
+    }
+
+    /**
+     * The newest model of the family of the name.
+     *
+     * @param  string  $name
+     * @return Option<ListedModel>
+     */
+    private function findListed(string $name): Option
+    {
+        return ListedModel::named($name)
+            ->flatMap(fn (ListedModel $model): Option => Option::fromArraysValue($this->newestByFamily(), $model->family));
+    }
+
+    /**
+     * The model as the journal ships it, or else as Codex lists it.
+     */
+    private static function modelOf(ListedModel $listed): DriverModel
+    {
+        return Model::tryFrom($listed->key()) ?? $listed;
     }
 
     /**
      * The newest model of each family, under the family's name.
      *
-     * @return array<string, DriverModel>
+     * @return array<string, ListedModel>
      */
     private function newestByFamily(): array
     {
@@ -54,15 +87,14 @@ final class ModelReader
     /**
      * The newest model of each family among those the journal ships and those Codex lists.
      *
-     * @return array<string, DriverModel>
+     * @return array<string, ListedModel>
      */
     private function readNewestByFamily(): array
     {
         $newest = [];
-        $shipped = array_column(Model::cases(), 'value');
         $listed = $this->releases->currentModels(CodexAccountProvider::KEY);
 
-        foreach ([...$shipped, ...$listed] as $name) {
+        foreach ([...$this->shipped->models, ...$listed] as $name) {
             foreach (ListedModel::named($name) as $model) {
                 $known = $newest[$model->family] ?? $model;
 
@@ -70,9 +102,6 @@ final class ModelReader
             }
         }
 
-        return array_map(
-            static fn (ListedModel $model): DriverModel => Model::tryFrom($model->key()) ?? $model,
-            $newest,
-        );
+        return $newest;
     }
 }

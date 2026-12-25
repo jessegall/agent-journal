@@ -45,9 +45,6 @@ const editor: ToolkitEditorData = {
 const toolEditor: ToolEditorData = {
     steps: [{ key: "media-tools", name: "Media tools", programs: ["ffmpeg", "ffprobe"], source: "Imported" }],
     stepPrograms: { "media-tools": ["ffmpeg", "ffprobe"] },
-    takenNames: { python: "Python", jq: "jq" },
-    commandOwners: { python: "Python", jq: "jq" },
-    baseCommands: ["git"],
     probe: "--version",
     saveHref: "/actions/tool",
     toolsHref: "/toolkits/tools",
@@ -144,6 +141,28 @@ describe("ToolkitDialog", () => {
         expect(find('[data-pick="search@1"]')).not.toBeNull();
         expect(find('[data-held-pick="python@1"]')).not.toBeNull();
         expect(find('[data-pick="jq@1"]')).toBeNull();
+    });
+
+    it("adds a new tool only once the server reviewed it as it is filled in now", async () => {
+        await bring({ tool: toolEditor });
+
+        find("[data-new-tool]")?.click();
+        await dialog.vm.$nextTick();
+        await vi.advanceTimersByTimeAsync(300);
+
+        const requests = reload.mock.calls.filter(([options]) => options.only[0] === "dialog.toolReview");
+        const requested = String(requests[0]?.[0].data.draft);
+        const ready = { nameProblem: null, commands: [], line: "Gives ffmpeg", hasErrors: false, isReady: true };
+
+        expect(requests).toHaveLength(1);
+        expect(find("[data-tool-add]")?.hasAttribute("disabled")).toBe(true);
+
+        await bring({ tool: toolEditor, toolReview: { ...ready, requested: "an older draft" } });
+        expect(find("[data-tool-add]")?.hasAttribute("disabled")).toBe(true);
+
+        await bring({ tool: toolEditor, toolReview: { ...ready, requested } });
+        expect(find("[data-tool-add]")?.hasAttribute("disabled")).toBe(false);
+        expect(find("[data-toolkit-summary]")?.textContent).toContain("Gives ffmpeg");
     });
 
     it("makes a new tool in the dialog's place and goes back to the toolkit", async () => {

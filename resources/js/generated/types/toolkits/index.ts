@@ -102,6 +102,7 @@ mode: ToolkitEditorMode,
 editor: ToolkitEditorData,
 review?: ToolkitEditorReviewData,
 tool: ToolEditorData,
+toolReview?: ToolReviewData,
 };
 export type CopyToolkitEntryData = {
 readonly name: string,
@@ -114,6 +115,7 @@ mode: ToolkitEditorMode,
 editor: ToolkitEditorData,
 review?: ToolkitEditorReviewData,
 tool: ToolEditorData,
+toolReview?: ToolReviewData,
 };
 export type CreateToolkitEntryData = {
 readonly name: string,
@@ -136,6 +138,7 @@ mode: ToolkitEditorMode,
 editor: ToolkitEditorData,
 review?: ToolkitEditorReviewData,
 tool: ToolEditorData,
+toolReview?: ToolReviewData,
 };
 export type EntryChange = {
 readonly version: number,
@@ -351,22 +354,35 @@ export type TargetObservation = {
 readonly generation: string,
 readonly target: BuildTargetData,
 };
+export type ToolCommandReviewData = {
+readonly name: string,
+readonly problem: string | null,
+};
 export type ToolDefinitionData = {
 readonly step: EntryReferenceData,
 readonly programs: Record<string, string>,
 readonly arguments: string[],
 readonly group: string,
 };
+export type ToolDialog = {
+tool: ToolEditorData,
+review?: ToolReviewData,
+};
 export type ToolEditorData = {
 readonly steps: InstallStepChoiceData[],
 readonly stepPrograms: Record<string, string[]>,
-readonly takenNames: Record<string, string>,
-readonly commandOwners: Record<string, string>,
-readonly baseCommands: string[],
 readonly probe: string,
 readonly saveHref: string,
 readonly toolsHref: string,
 readonly archive: PageActionData,
+};
+export type ToolReviewData = {
+readonly requested: string,
+readonly nameProblem: string | null,
+readonly commands: ToolCommandReviewData[],
+readonly line: string,
+readonly hasErrors: boolean,
+readonly isReady: boolean,
 };
 export type ToolShowPage = {
 reader: RecordReaderData,
@@ -462,6 +478,7 @@ mode: ToolkitEditorMode,
 editor: ToolkitEditorData,
 review?: ToolkitEditorReviewData,
 tool: ToolEditorData,
+toolReview?: ToolReviewData,
 };
 export type ToolkitEditorData = {
 readonly held: string[],

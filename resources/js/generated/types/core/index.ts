@@ -364,6 +364,7 @@ readonly processorPercent: number,
 readonly memoryBytes: number,
 readonly isOfJournal: boolean,
 };
+export type ContainerPurpose = 'agent' | 'driver' | 'sign-in' | 'docker' | 'task';
 export type ContainerResult = {
 readonly exitCode: number | null,
 readonly output: string,
@@ -2300,11 +2301,13 @@ readonly exitCode: number | null,
 readonly workingFolder: string | null,
 readonly startedAt: string | null,
 readonly type: ProcessType,
+readonly source: ProcessSource,
 readonly number: number | null,
 readonly stopRequestedAt: string | null,
 readonly idleMinutes: number | null,
 readonly stopReason: StopReason | null,
 };
+export type ProcessSource = 'shell' | 'moved' | 'tool' | 'journal';
 export type ProcessStage = 'queued' | 'starting' | 'running' | 'stopping' | 'finished' | 'stopped';
 export type ProcessStateData = {
 readonly words: string,
@@ -3358,6 +3361,9 @@ readonly startedAt: number | null,
 readonly stoppedAt: number | null,
 readonly exitCode: number | null,
 readonly isOfSubagent: boolean,
+};
+export type ShippedModelListData = {
+readonly models: string[],
 };
 export type ShorteningTurn = 1 | 2 | 3 | 4;
 export type SignActorPresenceData = {

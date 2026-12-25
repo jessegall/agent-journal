@@ -13,6 +13,7 @@ use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Dto\QueueSlotHolder;
+use App\Engine\Shell\Enums\ProcessSource;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Models\Process;
@@ -216,6 +217,7 @@ final class CommandCardTest extends EngineTestCase
             'working_folder' => null,
             'created_at' => now()->subMinutes(5),
             'type' => $type,
+            'source' => $name->isDefined() ? ProcessSource::Tool : ProcessSource::Shell,
             'started_at' => $status->is(ProcessStatus::Queued) ? null : now()->subMinute()->toDateTimeString(),
             'updated_at' => now(),
             'number' => new None(),

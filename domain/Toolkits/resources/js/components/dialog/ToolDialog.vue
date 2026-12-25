@@ -5,8 +5,9 @@ import PrimaryButton from "@components/button/PrimaryButton.vue";
 import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import { translate } from "@shared/translate";
 import ToolForm from "../tool/ToolForm.vue";
-import { emptyTool, reviewOf, toolValues, type ToolDraft } from "../../composables/toolDraft";
-import type { ToolEditorData } from "@generated/types/toolkits";
+import { emptyTool, toolValues, type ToolDraft } from "../../composables/toolDraft";
+import { useToolReview } from "../../composables/toolReview";
+import type { ToolDialog, ToolEditorData } from "@generated/types/toolkits";
 
 /**
  * A new tool on its own: its form, the line that says what it gives or what to do first, Cancel and Create. The tool
@@ -16,7 +17,7 @@ import type { ToolEditorData } from "@generated/types/toolkits";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    content?: ToolEditorData;
+    content?: ToolDialog;
 }>();
 
 defineOptions({
@@ -35,17 +36,18 @@ const isSaving = ref(false);
 // ----------[ Composables ]----------
 
 const page = usePage();
+const { review, isReady } = useToolReview(draft, () => props.content?.review, "review");
 
 // ----------[ Computed ]----------
 
-const review = computed(() => (props.content && draft.value ? reviewOf(draft.value, props.content) : null));
+const editor = computed(() => props.content?.tool);
 const refusal = computed(() => Object.values(page.props.errors)[0] ?? "");
 const line = computed(() => refusal.value || review.value?.line || "");
 const isBad = computed(() => refusal.value !== "" || review.value?.hasErrors === true);
 
 // ----------[ Watchers ]----------
 
-watch(() => props.content, start, { immediate: true });
+watch(editor, start, { immediate: true });
 
 // ----------[ Methods ]----------
 
@@ -54,11 +56,11 @@ function start(editor: ToolEditorData | undefined): void {
 }
 
 function save(): void {
-    if (!props.content || !draft.value || !review.value?.isReady) return;
+    if (!editor.value || !draft.value || !isReady.value) return;
 
-    const toolsHref = props.content.toolsHref;
+    const toolsHref = editor.value.toolsHref;
 
-    useForm(toolValues(draft.value)).post(props.content.saveHref, {
+    useForm(toolValues(draft.value)).post(editor.value.saveHref, {
         preserveScroll: true,
         preserveState: true,
         onStart: () => (isSaving.value = true),
@@ -79,8 +81,8 @@ function showTools(toolsHref: string): void {
         :title="translate('toolkits.frontend.tool.title')"
         :close-label="translate('core.frontend.words.cancel')"
     >
-        <template v-if="content && draft">
-            <ToolForm v-model="draft" :editor="content" />
+        <template v-if="editor && draft">
+            <ToolForm v-model="draft" :editor="editor" :review="review" />
         </template>
         <template #secondary>
             <p
@@ -93,7 +95,7 @@ function showTools(toolsHref: string): void {
             </p>
         </template>
         <template #actions>
-            <PrimaryButton :disabled="!review?.isReady" :pending="isSaving" data-tool-save @click="save">
+            <PrimaryButton :disabled="!isReady" :pending="isSaving" data-tool-save @click="save">
                 {{ translate("toolkits.frontend.tool.create") }}
             </PrimaryButton>
         </template>

@@ -28,6 +28,22 @@ final class ModelReaderTest extends EngineTestCase
         $this->assertSame(Model::cases(), new CodexAccountProvider()->models());
     }
 
+    public function test_how_much_the_context_of_a_model_holds_is_known_once_codex_listed_it(): void
+    {
+        $this->useCodexWith('gpt-7-sol:900000', 'gpt-7-terra', 'gpt-7-astra:');
+
+        $reader = $this->app->make(ModelReader::class);
+
+        $this->assertSame(900_000, $reader->contextWindowOf('gpt-6.2-sol')->get());
+        $this->assertSame(272_000, $reader->contextWindowOf('gpt-6-luna')->get());
+        $this->assertTrue($reader->contextWindowOf('gpt-7-terra')->isEmpty());
+        $this->assertTrue($reader->contextWindowOf('gpt-7-astra')->isEmpty());
+        $this->assertSame('gpt-7-sol', new CodexAccountProvider()->modelOf('gpt-6.2-sol')->key());
+        $codex = new CodexAccountProvider();
+
+        $this->assertSame([], $codex->compactWindows($codex->modelOf('gpt-7-terra')));
+    }
+
     public function test_the_newest_of_each_family_shows_and_a_new_family_comes_last(): void
     {
         $this->useCodexWith('gpt-6.3-astra', 'gpt-7.10-sol', 'gpt-7.9-sol', 'gpt-6-sol', 'gpt-7-nova', 'gpt-5.5');

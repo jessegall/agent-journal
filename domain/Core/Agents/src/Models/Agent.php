@@ -15,6 +15,7 @@ use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
+use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Casts\DriverCast;
@@ -372,6 +373,8 @@ final class Agent extends RootModel implements
     public function updateWith(UpdateAgentData $data): void
     {
         $this->assertNotNative();
+
+        $this->assertCompactWindowOffered($data);
 
         $this->fillFromData($data);
 
@@ -973,6 +976,23 @@ final class Agent extends RootModel implements
     }
 
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses to compact at a newly chosen size that its driver does not offer for the model it then has.
+     */
+    private function assertCompactWindowOffered(UpdateAgentData $data): void
+    {
+        $provider = $this->provider();
+        $model = $data->chosenModel()->map($provider->modelOf(...))->getOrElse($this->model);
+
+        foreach ($data->chosenCompactWindow() as $window) {
+            $isOffered = in_array($window, [$this->compact_window, ...$provider->compactWindows($model)], true);
+
+            if (! $isOffered) {
+                throw DriverSettingRefused::compactWindowUnavailable($provider->label(), $model->label());
+            }
+        }
+    }
 
     /**
      * Refuses the stop of its processes by any but the agent itself and the agents above it.

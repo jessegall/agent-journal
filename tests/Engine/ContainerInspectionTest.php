@@ -9,6 +9,7 @@ use App\Engine\Docker\DockerClient;
 use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Docker\Exceptions\MountReportInvalid;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\Attributes\EngineTest;
@@ -95,6 +96,27 @@ final class ContainerInspectionTest extends EngineTestCase
 
         $this->assertTrue($running('sha256:wanted')->matchesImageAndStart($wanted));
         $this->assertFalse($running('sha256:other')->matchesImageAndStart($wanted));
+    }
+
+    public function test_the_purpose_of_a_container_does_not_count_so_one_made_without_it_stays(): void
+    {
+        $plain = new ContainerStart(image: 'sha256:wanted', name: 'journal-agent-1', command: ['sleep']);
+
+        $this->assertSame($plain->digest(), $plain->withPurpose(ContainerPurpose::Agent)->digest());
+        $this->assertNotSame($plain->digest(), $plain->asTemporary()->digest());
+    }
+
+    public function test_a_temporary_container_is_a_short_task_unless_its_purpose_says_more(): void
+    {
+        $plain = new ContainerStart(image: 'sha256:wanted', name: 'journal-1', command: ['sleep']);
+        $label = ContainerStart::PURPOSE_LABEL;
+
+        $this->assertSame(ContainerPurpose::Task->value, $plain->asTemporary()->labels[$label]);
+
+        $driver = $plain->withPurpose(ContainerPurpose::Driver)->asTemporary();
+
+        $this->assertSame(ContainerPurpose::Driver->value, $driver->labels[$label]);
+        $this->assertSame(ContainerPurpose::Docker->value, $plain->asDockerDaemonOn('c1')->labels[$label]);
     }
 
     public function test_a_container_with_other_annotations_is_no_match_and_one_of_docker_does_not_count(): void
