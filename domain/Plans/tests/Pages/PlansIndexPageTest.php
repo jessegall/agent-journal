@@ -121,6 +121,17 @@ final class PlansIndexPageTest extends EngineTestCase
             ->where('landing.sections.0.lines.0.action.href', route('plans.show', $plan->id)));
     }
 
+    public function test_a_section_of_the_landing_page_shows_a_few_plans_and_counts_them_all(): void
+    {
+        foreach (range(1, 6) as $_) {
+            $this->plan();
+        }
+
+        $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('landing.sections.0.count', 6)
+            ->has('landing.sections.0.lines', 5));
+    }
+
     public function test_a_plan_item_shows_done_and_testing_tasks_separately(): void
     {
         $plan = $this->plan();
