@@ -29,6 +29,7 @@ final class DocumentRevisionResource extends JournalResource
      * @param  Option<string>  $abstract
      * @param  Option<string>  $body
      * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
      * @param  Option<DocumentResource>  $root
      */
     public function __construct(
@@ -40,6 +41,7 @@ final class DocumentRevisionResource extends JournalResource
         public readonly Option $abstract,
         public readonly Option $body,
         public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
         #[RelatedResourceOf(Document::class)]
         public readonly Option $root,
     ) {}

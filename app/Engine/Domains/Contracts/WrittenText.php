@@ -6,7 +6,6 @@ namespace App\Engine\Domains\Contracts;
 
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
@@ -45,21 +44,16 @@ interface WrittenText
     public function textVersion(): int;
 
     /**
-     * The actor who wrote in it last; none for a text nobody wrote in.
+     * The version with the newest text, which says who wrote in it last and when; none while nobody did.
      *
-     * @return Option<string>
+     * @return Option<TextRevision>
      */
-    public function lastWriterId(): Option;
+    public function findNewestRevision(): Option;
 
     /**
      * Whether the journal wrote it itself, as the texts that come with it, whoever put the update on.
      */
     public function isShipped(): bool;
-
-    /**
-     * When it was changed last.
-     */
-    public function changedAt(): Carbon;
 
     /**
      * Whether only its drafter sees it.

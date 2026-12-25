@@ -29,6 +29,7 @@ final class SkillRevisionResource extends JournalResource
      * @param  string  $body
      * @param  string  $description
      * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
      * @param  Option<SkillResource>  $root
      */
     public function __construct(
@@ -40,6 +41,7 @@ final class SkillRevisionResource extends JournalResource
         public readonly string $body,
         public readonly string $description,
         public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
         #[RelatedResourceOf(Skill::class)]
         public readonly Option $root,
     ) {}

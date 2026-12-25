@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Tests\Pages;
 
+use App\Engine\Records\Commands\HandOverRecord\HandOverRecordCommand;
 use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Documents\Commands\DraftDocument\DraftDocumentCommand;
+use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
+use Domain\Documents\Data\UpdateDocumentData;
+use Domain\Documents\Enums\DocumentStatus;
 use Domain\Documents\Http\Pages\DocumentCommentsPage;
 use Domain\Documents\Http\Pages\DocumentDetailsPage;
 use Domain\Documents\Http\Pages\DocumentHistoryPage;
 use Domain\Documents\Http\Pages\DocumentShowPage;
 use Domain\Documents\Models\Document;
+use Domain\Documents\Resources\DocumentResource;
 use Domain\Documents\Tests\Support\SeedsDocuments;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
@@ -74,6 +79,34 @@ final class DocumentShowPageTest extends EngineTestCase
         $this->assertTrue(Document::query()->findOrFail($document->id)->body->isEmpty());
     }
 
+    public function test_the_time_under_the_title_is_that_of_the_text_and_no_other_change_moves_it(): void
+    {
+        $this->actor();
+
+        $document = $this->document();
+        $written = $this->writtenAt($document);
+        $receiver = $this->newActor();
+
+        $this->travel(1)->hours();
+        $this->dispatch(
+            new UpdateDocumentCommand(
+                $document->id,
+                UpdateDocumentData::fromDocumentStatus(DocumentStatus::Settled),
+            ),
+        );
+
+        $this->assertSame($written, $this->writtenAt($document));
+
+        $this->travel(1)->hours();
+        $this->dispatch(new HandOverRecordCommand("document:{$document->id}", $receiver->actorId(), staysShared: true));
+
+        $this->assertSame($written, $this->writtenAt($document));
+
+        $this->asActor($receiver, fn (): DocumentResource => $this->writeLater($document, 'Newer.'));
+
+        $this->assertSame(now()->toIso8601String(), $this->writtenAt($document));
+    }
+
     public function test_a_text_written_on_an_older_version_comes_back_as_an_error(): void
     {
         $this->actor();
@@ -115,5 +148,13 @@ final class DocumentShowPageTest extends EngineTestCase
         $this->withExceptionHandling();
 
         $this->get('/documents/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
+    }
+
+    /**
+     * The time the page of the document gives its text.
+     */
+    private function writtenAt(DocumentResource $document): string
+    {
+        return $this->get(route('documents.show', $document->id))->inertiaProps('text.authorTime');
     }
 }
