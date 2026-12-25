@@ -7,6 +7,9 @@ namespace App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
+use App\Engine\Drivers\CleanUp\CleanUpAnswer;
+use App\Engine\Drivers\CleanUp\Contracts\AgentCopy;
+use App\Engine\Drivers\CleanUp\Exceptions\CleanUpRefused;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Drivers\Enums\RunLifetime;
@@ -79,4 +82,31 @@ interface Driver extends ProcessHost
      * and the files given to it live there; an agent on the user's machine answers no.
      */
     public static function worksInAgentContainer(): bool;
+
+    /**
+     * Whether the driver can remove what the agent leaves, with the copy of the project it works in, when these loose
+     * files may be lost. A driver with nothing to remove answers yes.
+     *
+     * @param  string  $actorId
+     * @param  AgentCopy  $copy
+     * @param  list<string>  $lostFiles
+     * @return CleanUpAnswer
+     */
+    public function canCleanUp(string $actorId, AgentCopy $copy, array $lostFiles = []): CleanUpAnswer;
+
+    /**
+     * Removes what the agent leaves, once it can.
+     *
+     * @param  string  $actorId
+     * @param  AgentCopy  $copy
+     * @param  list<string>  $lostFiles
+     *
+     * @throws CleanUpRefused with the reasons why it cannot
+     */
+    public function cleanUp(string $actorId, AgentCopy $copy, array $lostFiles = []): void;
+
+    /**
+     * Removes what the agent leaves whatever is lost. Only a user may have it done.
+     */
+    public function forceCleanUp(string $actorId, AgentCopy $copy): void;
 }

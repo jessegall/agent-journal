@@ -77,14 +77,6 @@ final class StorageContentsData extends JournalData
     }
 
     /**
-     * Whether it holds a file that is in no commit, other than those Git ignores.
-     */
-    public function hasUncommittedFiles(): bool
-    {
-        return array_any($this->entries, static fn (StorageEntryData $entry): bool => $entry->type->isUncommitted());
-    }
-
-    /**
      * Whether the folder still holds exactly what its owner agreed to lose.
      */
     public function isAgreed(string $agreedFingerprint): bool

@@ -144,6 +144,7 @@ use Domain\Projects\Support\ProjectCheckRunner;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Support\RunningStorageWork;
+use Domain\Projects\Support\WorktreeCopySource;
 use Override;
 
 /**
@@ -272,6 +273,7 @@ use Override;
         InspectInstallationStorage::class,
         StopIdleProjectDocker::class,
         AbandonedWorktreeCleanup::class,
+        WorktreeCopySource::class,
         EndedTransferCleanup::class,
     ],
 )]

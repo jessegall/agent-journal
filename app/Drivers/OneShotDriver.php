@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers;
 
+use App\Drivers\Concerns\CleansUpContainer;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverListener;
@@ -25,6 +26,8 @@ use Override;
  */
 abstract readonly class OneShotDriver implements LaunchableDriver
 {
+    use CleansUpContainer;
+
     public function __construct(private DriverLauncher $launcher) {}
 
     /**

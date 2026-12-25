@@ -1,0 +1,106 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers\CleanUp;
+
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Drivers\CleanUp\Contracts\AgentCopy;
+use App\Engine\Drivers\CleanUp\Contracts\AgentCopySource;
+use App\Engine\Drivers\CleanUp\Exceptions\CleanUpRefused;
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Options\Option;
+use App\Engine\Sessions\Models\DriverRun;
+
+/**
+ * Has the driver of an agent clean up after it, with the copy of the project that agent works in. An agent whose driver
+ * never ran leaves only that copy.
+ */
+final readonly class AgentCleaner
+{
+    public function __construct(private DriverRegistry $drivers, private Journal $journal) {}
+
+    /**
+     * Whether the driver can clean up after the agent, when these loose files may be lost.
+     *
+     * @param  string  $actorId
+     * @param  list<string>  $lostFiles
+     * @return CleanUpAnswer
+     */
+    public function answerFor(string $actorId, array $lostFiles = []): CleanUpAnswer
+    {
+        $copy = $this->copyOf($actorId);
+
+        return $this->driverOf($actorId)
+            ->map(static fn (Driver $driver): CleanUpAnswer => $driver->canCleanUp($actorId, $copy, $lostFiles))
+            ->getOrCall(static fn (): CleanUpAnswer => new CleanUpAnswer($copy->reasonsToKeep($lostFiles)));
+    }
+
+    /**
+     * Has the driver clean up after the agent.
+     *
+     * @param  string  $actorId
+     * @param  list<string>  $lostFiles
+     *
+     * @throws CleanUpRefused while something keeps the agent
+     */
+    public function cleanUp(string $actorId, array $lostFiles = []): void
+    {
+        $copy = $this->copyOf($actorId);
+
+        foreach ($this->driverOf($actorId) as $driver) {
+            $driver->cleanUp($actorId, $copy, $lostFiles);
+
+            return;
+        }
+
+        new CleanUpAnswer($copy->reasonsToKeep($lostFiles))->assertYes();
+
+        $copy->remove($lostFiles);
+    }
+
+    /**
+     * Has the driver clean up after the agent whatever is lost.
+     */
+    public function forceCleanUp(string $actorId): void
+    {
+        $copy = $this->copyOf($actorId);
+
+        foreach ($this->driverOf($actorId) as $driver) {
+            $driver->forceCleanUp($actorId, $copy);
+
+            return;
+        }
+
+        $copy->removeByForce();
+    }
+
+    /**
+     * The driver of the agent's newest run; none for an agent that never ran.
+     *
+     * @param  string  $actorId
+     * @return Option<Driver>
+     */
+    private function driverOf(string $actorId): Option
+    {
+        return DriverRun::query()->newestOfActors([$actorId])->option()
+            ->map(fn (DriverRun $run): Driver => $this->drivers->driverFor($run->driver));
+    }
+
+    /**
+     * The copy of a project the agent works in, as the domain that made it knows it.
+     */
+    private function copyOf(string $actorId): AgentCopy
+    {
+        $sources = $this->journal->extensions()->implementing(AgentCopySource::class)->make();
+
+        foreach ($sources as $source) {
+            foreach ($source->copyOf($actorId) as $copy) {
+                return $copy;
+            }
+        }
+
+        return new NoCopy();
+    }
+}

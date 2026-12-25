@@ -38,6 +38,7 @@ lib/command-times.sh	resources/terminal/lib/command-times.sh
 lib/connection-check.sh	domain/Terminals/resources/terminal/lib/connection-check.sh
 lib/container-programs.sh	resources/terminal/lib/container-programs.sh
 lib/continue-chat.sh	domain/Terminals/resources/terminal/lib/continue-chat.sh
+lib/copy-state.sh	domain/Projects/resources/checkout/lib/copy-state.sh
 lib/digest.sh	domain/Terminals/resources/terminal/lib/digest.sh
 lib/drivers/claude.sh	resources/terminal-drivers/claude/lib/drivers/claude.sh
 lib/drivers/codex.sh	resources/terminal-drivers/codex/lib/drivers/codex.sh
@@ -71,6 +72,7 @@ lib/start-screen.sh	domain/Terminals/resources/terminal/lib/start-screen.sh
 lib/staying/claude.txt	resources/terminal-drivers/claude/lib/staying/claude.txt
 lib/staying/codex.txt	resources/terminal-drivers/codex/lib/staying/codex.txt
 lib/sweep-containers.sh	resources/terminal/lib/sweep-containers.sh
+lib/sweep-copies.sh	resources/terminal/lib/sweep-copies.sh
 lib/switch-key.sh	domain/Terminals/resources/terminal/lib/switch-key.sh
 lib/terminal-display.sh	domain/Terminals/resources/terminal/lib/terminal-display.sh
 lib/texts.sh	resources/terminal/lib/texts.sh

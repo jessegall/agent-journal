@@ -15,6 +15,7 @@ use Domain\Projects\Contracts\RemoteSettingsSource;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Dto\GitFolder;
+use Domain\Projects\Dto\WorktreeState;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
@@ -47,6 +48,10 @@ final readonly class CheckoutGitRunner
     private const int EXIT_NO_COMMIT = 4;
 
     private const string CHANGED = 'changed ';
+
+    private const string LOOSE = 'loose ';
+
+    private const string UNMERGED = 'unmerged ';
 
     public function __construct(
         private ShortLivedContainerRunner $containers,
@@ -188,7 +193,22 @@ final readonly class CheckoutGitRunner
     {
         $result = $this->run('status', $folder, [], new EnvironmentVariableBag());
 
-        return self::changesOf($result);
+        return self::linesOf($result, self::CHANGED);
+    }
+
+    /**
+     * What only the worktree holds: its loose files, and its commits whose change is on no other branch.
+     *
+     * @param  GitFolder  $worktree
+     * @return WorktreeState
+     *
+     * @throws ProjectRefused when Git could not say it
+     */
+    public function stateOf(GitFolder $worktree): WorktreeState
+    {
+        $result = $this->run('unmerged', $worktree, [], new EnvironmentVariableBag());
+
+        return new WorktreeState(self::linesOf($result, self::LOOSE), self::linesOf($result, self::UNMERGED));
     }
 
     /**
@@ -257,23 +277,24 @@ final readonly class CheckoutGitRunner
     }
 
     /**
-     * The changed files the script printed, one per line; a refusal when Git failed.
+     * What stands behind the word on the lines the script printed that start with it; a refusal when Git failed.
      *
      * @param  ContainerResult  $result
+     * @param  string  $word
      * @return list<string>
      */
-    private static function changesOf(ContainerResult $result): array
+    private static function linesOf(ContainerResult $result, string $word): array
     {
         if (! $result->hasExitedWith(0)) {
             throw ProjectRefused::changesUnread();
         }
 
         $lines = explode("\n", $result->output);
-        $changed = array_filter($lines, str_starts_with(?, self::CHANGED));
+        $found = array_filter($lines, str_starts_with(?, $word));
 
-        $files = array_map(static fn (string $line): string => substr($line, strlen(self::CHANGED)), $changed);
+        $names = array_map(static fn (string $line): string => substr($line, strlen($word)), $found);
 
-        return array_values($files);
+        return array_values($names);
     }
 
     /**
