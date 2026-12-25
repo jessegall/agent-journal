@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http;
 
 use App\Engine\Domains\ActorIds;
+use App\Engine\Domains\Ids;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\Contracts\LinkReader;
@@ -14,7 +15,6 @@ use App\Http\Attributes\DataResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatRecordSource;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
@@ -23,7 +23,6 @@ use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Documents\Events\DocumentEvent;
 use Domain\Documents\Models\Document;
-use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -41,9 +40,8 @@ final readonly class ChatDocumentSource implements ChatRecordSource
     #[Override]
     public function recordIdsIn(string $inboxId): array
     {
-        $agents = $this->agentsIn($inboxId);
-        $actorIds = $agents->map(static fn (AgentContract $agent): string => $agent->actorId)->values()->all();
-        $agentIds = $agents->pluck('id')->values()->all();
+        $actorIds = $this->agentsIn($inboxId, new ActorIds());
+        $agentIds = $this->agentsIn($inboxId, new Ids());
         $linked = $this->links->idsLinkedToAny(Agent::class, $agentIds, Document::class);
         $mentioned = $this->links->idsLinkedTo(RecordReference::to(Inbox::class, $inboxId), Document::class);
         $written = Document::offeredQuery()->writtenBy($actorIds)->pluck('id');
@@ -57,31 +55,28 @@ final readonly class ChatDocumentSource implements ChatRecordSource
     #[Override]
     public function arrivalEventsIn(string $inboxId): array
     {
-        $agents = $this->agentsIn($inboxId);
-
-        $holders = [];
-
-        foreach ($agents as $agent) {
-            $holders[] = RecordReference::toActor($agent->actorId);
-            $holders[] = RecordReference::to(Agent::class, $agent->id);
-        }
+        $actors = array_map(RecordReference::toActor(...), $this->agentsIn($inboxId, new ActorIds()));
+        $agents = array_map(RecordReference::to(Agent::class, ?), $this->agentsIn($inboxId, new Ids()));
+        $holders = [...$actors, ...$agents];
 
         return DataResolver::broadcastNamesAt([DocumentEvent::class, LinkEvent::class], $holders);
     }
 
     /**
-     * The agents in the chat and the subagents started in it.
+     * The ids of the agents in the chat and of the subagents started in it. Only ids are read, as a chat can have started
+     * hundreds.
      *
      * @param  string  $inboxId
-     * @return Collection<int, AgentContract>
+     * @param  Ids|ActorIds  $format  whether it gives the agents or their actors
+     * @return list<string>
      */
-    private function agentsIn(string $inboxId): Collection
+    private function agentsIn(string $inboxId, Ids|ActorIds $format): array
     {
-        $subject = InboxSubject::of($inboxId);
         $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
-        $agents = $this->agents->findMany(AgentFilters::forActors($memberIds));
-        $subagents = $this->agents->findMany(AgentFilters::startedIn($subject));
 
-        return $agents->concat($subagents)->values();
+        return [
+            ...$this->agents->findMany(AgentFilters::forActors($memberIds), $format),
+            ...$this->agents->findMany(AgentFilters::startedIn(InboxSubject::of($inboxId)), $format),
+        ];
     }
 }

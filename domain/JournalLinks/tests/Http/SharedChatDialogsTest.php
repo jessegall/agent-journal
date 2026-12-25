@@ -26,9 +26,9 @@ final class SharedChatDialogsTest extends EngineTestCase
 
         $this->get('/chats/new')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('form.entries', 2)
-            ->where('form.entries.0.label', 'Invite a journal')
+            ->where('form.entries.0.label', 'Invite someone')
             ->where('form.entries.0.dialog.key', DialogReferenceData::to(InviteJournalDialog::class)->key)
-            ->where('form.entries.1.label', 'Join a journal')
+            ->where('form.entries.1.label', 'Join a shared chat')
             ->where('form.entries.1.dialog.key', DialogReferenceData::to(JoinJournalDialog::class)->key));
     }
 

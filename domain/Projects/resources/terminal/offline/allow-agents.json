@@ -48,7 +48,7 @@
                     "input": [
                         "escape"
                     ],
-                    "label": "keep it",
+                    "label": "Cancel",
                     "onSelect": {
                         "type": "cancel",
                         "values": []
@@ -219,7 +219,7 @@
             "input": [
                 "escape"
             ],
-            "label": "keep it",
+            "label": "Cancel",
             "onSelect": {
                 "type": "cancel",
                 "values": []

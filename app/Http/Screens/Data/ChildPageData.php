@@ -24,4 +24,15 @@ final class ChildPageData extends JournalData
         public readonly array $kept,
         public readonly array $dropped,
     ) {}
+
+    /**
+     * The same, with only the kept props that are not among the names.
+     *
+     * @param  list<string>  $names
+     * @return self
+     */
+    public function keepingNoneOf(array $names): self
+    {
+        return new self($this->from, array_values(array_diff($this->kept, $names)), $this->dropped);
+    }
 }

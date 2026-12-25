@@ -3,6 +3,7 @@ import type { DefineComponent } from "vue";
 import { echoLive } from "@inertiajs/core/echo";
 import { journalEcho } from "@shared/echo";
 import { resolvePage } from "@/framework/pages";
+import { ActionResponseMiddleware } from "@/framework/actionResponses";
 import { ChildPageMiddleware } from "@/framework/childPage";
 import { MissingReloadMiddleware } from "@/framework/missingPages";
 import { OpenCardMiddleware } from "@/framework/openCard";
@@ -44,16 +45,16 @@ const developmentMiddleware = import.meta.env.DEV ? [new RequestBurstMiddleware(
 
 const pageReads = new PageReadsMiddleware(() => liveReloads.takeGathered());
 const tabValues = new TabValuesMiddleware();
+const isLive = (): boolean => journalEcho().connectionStatus() === "connected";
+const childPages = new ChildPageMiddleware(isLive, () => pageReads.takeUnread());
 
 tabValues.watchHistory();
 
 // Everything that changes how Inertia's router works, each a small class of its own.
 useRouterMiddleware([
     tabValues,
-    new ChildPageMiddleware(
-        () => journalEcho().connectionStatus() === "connected",
-        () => pageReads.takeUnread(),
-    ),
+    childPages,
+    new ActionResponseMiddleware(isLive, liveReloads, childPages),
     pageReads,
     new OpenDialogMiddleware(),
     new OpenCardMiddleware(),

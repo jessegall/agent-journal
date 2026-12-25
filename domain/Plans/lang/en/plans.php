@@ -43,12 +43,12 @@ return [
 
     'landing.awaiting_approval' => 'Awaiting approval',
     'landing.drafts' => 'Drafts',
-    'landing.ended' => 'Ended',
+    'landing.ended' => 'Done',
     'landing.line' => '{0} :started started|{1} :started started · 1 draft|[2,*] :started started · :count drafts',
     'landing.open' => 'Open',
     'landing.plan_line' => 'Plan :number · :progress',
     'landing.started' => 'Started',
-    'landing.write.label' => 'Write a plan',
+    'landing.write.label' => 'New plan',
     'landing.write.line' => 'Organize tasks into phases',
 
     // ----------[ Mark ]----------
@@ -108,7 +108,7 @@ return [
     'phase.add_task_form.task' => 'Task',
     'phase.add_task_form.title' => 'Add a task to :title',
     'phase.label' => 'Phase :position',
-    'phase.label_now' => 'Phase :position · now',
+    'phase.label_now' => 'Phase :position · Current',
     'phase.progress' => ':done of :total done',
     'phase.task_line_of.text' => 'Task :number · :title',
 
@@ -148,7 +148,7 @@ return [
 
     'status_action.cancel_question' => 'Cancel this plan? Its tasks stay.',
     'status_action.label.cancel_plan' => 'Cancel plan',
-    'status_action.label.finish' => 'Finish',
+    'status_action.label.finish' => 'Mark done',
     'status_action.label.approve' => 'Approve',
     'status_action.label.back_to_draft' => 'Back to draft',
 
@@ -169,7 +169,7 @@ return [
 
     'filters.list.label.all' => 'All',
     'filters.list.label.draft' => 'Draft',
-    'filters.list.label.ended' => 'Ended',
+    'filters.list.label.ended' => 'Done',
     'filters.list.label.started' => 'Started',
 
     // ----------[ Reader ]----------

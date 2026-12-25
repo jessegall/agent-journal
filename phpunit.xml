@@ -100,8 +100,9 @@
         <testsuite name="Screens">
             <directory>tests/Screens</directory>
         </testsuite>
-        <!-- Every page opened from the others, and reloaded one value at a time: run on demand with test:pages. -->
+        <!-- Every page opened from the others, and every action pressed: run on demand with test:pages. -->
         <testsuite name="PageSwitches">
+            <directory>tests/PageActions</directory>
             <directory>tests/PageSwitches</directory>
         </testsuite>
         <!-- The architecture rules, their fixtures and their own tests: run on demand with test:architecture. -->

@@ -129,10 +129,10 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->output.$run->errorOutput);
         $this->assertSame($this->commit, trim(File::get("{$this->folder}/.installed-commit")));
 
-        $backups = File::glob("{$this->folder}/backups/*-".self::INSTALLED.'.sql');
+        $backups = File::glob("{$this->folder}/backups/*-".self::INSTALLED.'.sql.gz');
 
         $this->assertCount(1, $backups);
-        $this->assertStringContainsString('a dump of the database', File::get($backups[0]));
+        $this->assertStringContainsString('a dump of the database', (string) gzdecode(File::get($backups[0])));
 
         $values = File::json("{$this->docker->home}/chart-values.json");
 

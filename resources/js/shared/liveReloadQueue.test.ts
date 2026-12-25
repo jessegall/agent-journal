@@ -3,7 +3,10 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 
 const reload = vi.fn();
 
-vi.mock("./automaticRequests", () => ({ reloadAutomatically: (options: unknown) => reload(options) }));
+vi.mock("./automaticRequests", () => ({
+    forgetStaleNames: vi.fn(),
+    reloadAutomatically: (options: unknown) => reload(options),
+}));
 
 const { liveReloads } = await import("./liveReloadQueue");
 
@@ -111,5 +114,45 @@ describe("liveReloadQueue", () => {
         vi.runOnlyPendingTimers();
 
         expect(reload).toHaveBeenCalledExactlyOnceWith({ only: ["newestEntries", "dock", "cardBadges"] });
+    });
+
+    it("reads nothing a second time that the answer to an action of this tab holds", () => {
+        liveReloads.begin("early");
+        liveReloads.takesOver(["dock"], { cause: "early" });
+        vi.advanceTimersByTime(2000);
+        liveReloads.end("early", ["dock"]);
+
+        // The live update of an action may also come after its answer.
+        liveReloads.takesOver(["dock"], { cause: "early" });
+        vi.runOnlyPendingTimers();
+
+        expect(reload).not.toHaveBeenCalled();
+    });
+
+    it("reads what an action changed that its answer did not bring", () => {
+        liveReloads.begin("lost");
+        liveReloads.takesOver(["dock", "pins"], { cause: "lost" });
+
+        expect(reload).not.toHaveBeenCalled();
+
+        liveReloads.end("lost", ["pins"]);
+
+        expect(reload).toHaveBeenCalledExactlyOnceWith({ only: ["dock"] });
+    });
+
+    it("reads what an action changed beside its answer when the update comes last", () => {
+        liveReloads.begin("window");
+        liveReloads.end("window", ["dock"]);
+        liveReloads.takesOver(["dock", "openConversations.c1.newestEntries"], { cause: "window" });
+        vi.runOnlyPendingTimers();
+
+        expect(reload).toHaveBeenCalledExactlyOnceWith({ only: ["openConversations.c1.newestEntries"] });
+    });
+
+    it("reads what an action of another tab changed", () => {
+        liveReloads.takesOver(["dock"], { cause: "elsewhere" });
+        vi.runOnlyPendingTimers();
+
+        expect(reload).toHaveBeenCalledExactlyOnceWith({ only: ["dock"] });
     });
 });

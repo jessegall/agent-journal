@@ -37,7 +37,7 @@ return [
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Standing instructions for agents',
+    'empty_notice.text' => 'Rules every agent follows',
     'empty_notice.title' => 'No rules yet',
 
     // ----------[ Filters ]----------

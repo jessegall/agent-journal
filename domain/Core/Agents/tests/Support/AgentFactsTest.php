@@ -22,16 +22,16 @@ final class AgentFactsTest extends EngineTestCase
      * @param  bool  $isNative
      * @param  bool  $worksInAgentContainer
      * @param  string  $place
-     * @param  string  $way
+     * @param  string  $way  empty for one that says nothing of it
      */
     #[TestWith([Claude\TerminalDriver::class, false, false, 'local', 'terminal'])]
     #[TestWith([Codex\TerminalDriver::class, false, false, 'local', 'terminal'])]
-    #[TestWith([Claude\PrintDriver::class, false, false, 'local', 'headless'])]
-    #[TestWith([Codex\ExecDriver::class, false, false, 'local', 'headless'])]
+    #[TestWith([Claude\PrintDriver::class, false, false, 'local', ''])]
+    #[TestWith([Codex\ExecDriver::class, false, false, 'local', ''])]
     #[TestWith([Claude\NativeDriver::class, true, false, 'local', 'native'])]
     #[TestWith([Codex\NativeDriver::class, true, false, 'local', 'native'])]
-    #[TestWith([Claude\StreamJsonDriver::class, false, true, 'container', 'headless'])]
-    #[TestWith([Codex\AppServerDriver::class, false, true, 'container', 'headless'])]
+    #[TestWith([Claude\StreamJsonDriver::class, false, true, 'container', ''])]
+    #[TestWith([Codex\AppServerDriver::class, false, true, 'container', ''])]
     #[TestWith([Claude\NativeDriver::class, true, true, 'container', 'native'])]
     #[TestWith([Codex\NativeDriver::class, true, true, 'container', 'native'])]
     public function test_an_agent_says_where_and_how_it_runs(
@@ -47,6 +47,6 @@ final class AgentFactsTest extends EngineTestCase
         $agent->method(PropertyHook::get('worksInAgentContainer'))->willReturn($worksInAgentContainer);
 
         $this->assertSame(__("agents.facts.{$place}"), AgentFacts::placeOf($agent));
-        $this->assertSame(__("agents.facts.{$way}"), AgentFacts::wayOf($agent));
+        $this->assertSame($way === '' ? [] : [__("agents.facts.{$way}")], [...AgentFacts::wayOf($agent)]);
     }
 }

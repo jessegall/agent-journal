@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, usePage } from "@inertiajs/vue3";
-import { computed } from "vue";
+import { computed, watch } from "vue";
 import HealthBar from "@components/health/HealthBar.vue";
 import KeyboardHelp from "@components/shell/KeyboardHelp.vue";
 import AppSidebar from "@components/shell/AppSidebar.vue";
@@ -13,12 +13,18 @@ import SearchPalette from "@components/shell/SearchPalette.vue";
 import ToastRegion from "@components/shell/ToastRegion.vue";
 import { useDocumentTitle } from "@/framework/documentTitle";
 import { useShellShortcuts } from "@/composables/useShellOverlays";
+import { keepPageBefore } from "@shared/pageBefore";
+import { useAppearance } from "@shared/useAppearance";
 import { provideMenuHost } from "@shared/useContextMenu";
 import type { BreadcrumbData, ListFrameData } from "@/generated/types/all";
 
 /**
  * The persistent shell every signed-in page sits in.
  */
+
+// ----------[ Setup ]----------
+
+const NOT_FOUND = "errors/NotFound";
 
 // ----------[ Composables ]----------
 
@@ -27,6 +33,7 @@ const page = usePage<{
     layout?: { title?: string };
     title?: string;
     hasTopBar?: boolean;
+    isFullScreen?: boolean;
     breadcrumbs?: BreadcrumbData[];
 }>();
 
@@ -37,10 +44,22 @@ const documentTitle = useDocumentTitle(() => tabTitle.value);
 const tabTitle = computed(() => page.props.title ?? page.props.frame?.title ?? page.props.layout?.title ?? null);
 const title = computed(() => tabTitle.value ?? page.component);
 
+// ----------[ Watchers ]----------
+
+watch(() => [page.url, title.value], keepWayBack, { immediate: true });
+
 // ----------[ Lifecycle ]----------
 
+useAppearance();
 useShellShortcuts();
 provideMenuHost();
+
+// ----------[ Methods ]----------
+
+function keepWayBack(): void {
+    if (!page.props.isFullScreen && page.component !== NOT_FOUND)
+        keepPageBefore({ label: title.value, href: page.url });
+}
 </script>
 
 <template>
@@ -52,7 +71,9 @@ provideMenuHost();
             <HealthBar />
             <AppUpdateBar />
             <div class="flex min-h-0 flex-1">
-                <AppSidebar :shell="page.props.shell" />
+                <template v-if="!page.props.isFullScreen">
+                    <AppSidebar :shell="page.props.shell" />
+                </template>
                 <div class="relative flex min-w-0 flex-1 flex-col">
                     <template v-if="page.props.hasTopBar">
                         <AppTopbar :title="title" :breadcrumbs="page.props.breadcrumbs ?? []" />

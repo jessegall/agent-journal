@@ -401,6 +401,46 @@ join.head = (args: { user: string | number } | [user: string | number ] | string
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/help'
+*/
+export const help = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: help.url(options),
+    method: 'get',
+})
+
+help.definition = {
+    methods: ["get","head"],
+    url: '/help',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/help'
+*/
+help.url = (options?: RouteQueryOptions) => {
+    return help.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/help'
+*/
+help.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: help.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/help'
+*/
+help.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: help.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/setup'
 */
 export const setup = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({

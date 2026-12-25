@@ -14,6 +14,7 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use Domain\Automation\Actions\SendMessage;
 use Domain\Automation\Commands\AskForAutomation\AskForAutomationCommand;
+use Domain\Automation\Commands\BeginCheck\BeginCheckCommand;
 use Domain\Automation\Commands\ChangeAutomationDraft\ChangeAutomationDraftCommand;
 use Domain\Automation\Commands\CheckAutomationReach\CheckAutomationReachCommand;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
@@ -53,6 +54,8 @@ use Domain\Automation\Http\Pages\AutomationDraftPage;
 use Domain\Automation\Http\Pages\AutomationNewPage;
 use Domain\Automation\Http\Pages\AutomationShowPage;
 use Domain\Automation\Http\Pages\AutomationsIndexPage;
+use Domain\Automation\Instructions\CommandSecondsPlaceholder;
+use Domain\Automation\Instructions\KeptOutputPlaceholder;
 use Domain\Automation\Jobs\PruneAutomationHistories;
 use Domain\Automation\Jobs\StartDueAutomations;
 use Domain\Automation\Jobs\StartDueChecks;
@@ -113,6 +116,7 @@ use Override;
         RunAutomationNowCommand::class,
         RunCheckCommand::class,
         StartDueCheckCommand::class,
+        BeginCheckCommand::class,
         FinishCheckCommand::class,
         TryAutomationRunAgainCommand::class,
         PerformAutomationRunCommand::class,
@@ -165,6 +169,8 @@ use Override;
         AutomationOffer::class,
         AutomationDraftCard::class,
         AutomationMessageMenuExtension::class,
+        CommandSecondsPlaceholder::class,
+        KeptOutputPlaceholder::class,
     ],
 )]
 final readonly class AutomationDomain implements Domain

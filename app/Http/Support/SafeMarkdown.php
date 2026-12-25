@@ -6,15 +6,19 @@ namespace App\Http\Support;
 
 use App\Engine\Options\Some;
 use App\Http\Data\OutlineEntryData;
+use Closure;
 use Illuminate\Support\Str;
 use League\CommonMark\Environment\Environment;
+use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Block\FencedCode;
 use League\CommonMark\Extension\CommonMark\Node\Block\Heading;
 use League\CommonMark\Extension\CommonMark\Node\Block\IndentedCode;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
 use League\CommonMark\Extension\ExternalLink\ExternalLinkExtension;
 use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
 use League\CommonMark\Extension\HeadingPermalink\HeadingPermalinkExtension;
+use League\CommonMark\Node\Block\Document;
 use League\CommonMark\Node\Node;
 use League\CommonMark\Node\StringContainerHelper;
 use League\CommonMark\Parser\MarkdownParser;
@@ -74,15 +78,23 @@ final readonly class SafeMarkdown
 
         foreach ($document->iterator() as $node) {
             if ($node instanceof Heading) {
-                $entries[] = OutlineEntryData::from([
-                    'level' => $node->getLevel(),
-                    'text' => StringContainerHelper::getChildText($node),
-                    'anchor' => (string) $node->data->get('attributes/id'),
-                ]);
+                $entries[] = self::outlineEntryOf($node);
             }
         }
 
         return $entries;
+    }
+
+    /**
+     * The heading of a parsed text with its level, its words and the id it has in the HTML.
+     */
+    public static function outlineEntryOf(Heading $heading): OutlineEntryData
+    {
+        return OutlineEntryData::from([
+            'level' => $heading->getLevel(),
+            'text' => StringContainerHelper::getChildText($heading),
+            'anchor' => (string) $heading->data->get('attributes/id'),
+        ]);
     }
 
     /**
@@ -98,6 +110,52 @@ final readonly class SafeMarkdown
         $paragraphs = self::paragraphsOf($markdown, $lineBreaks);
 
         return self::withJoinedHtml($paragraphs);
+    }
+
+    /**
+     * The parsed text, each of its links led to the address the closure gives for the one written, before a link that
+     * leaves the journal is marked.
+     *
+     * @param  string  $markdown
+     * @param  Closure(string): string  $addressOf
+     * @return Document
+     */
+    public static function documentOf(string $markdown, Closure $addressOf): Document
+    {
+        $environment = self::environment();
+
+        $environment->addEventListener(
+            DocumentParsedEvent::class,
+            static fn (DocumentParsedEvent $parsed) => self::leadLinks($parsed->getDocument(), $addressOf),
+        );
+
+        return new MarkdownParser($environment)->parse($markdown);
+    }
+
+    /**
+     * The safe HTML of pieces of a parsed text.
+     *
+     * @param  iterable<Node>  $nodes
+     * @return string
+     */
+    public static function htmlOfNodes(iterable $nodes): string
+    {
+        return (string) new HtmlRenderer(self::environment())->renderNodes($nodes);
+    }
+
+    /**
+     * Gives every link of the document the address the closure answers for it.
+     *
+     * @param  Document  $document
+     * @param  Closure(string): string  $addressOf
+     */
+    private static function leadLinks(Document $document, Closure $addressOf): void
+    {
+        foreach ($document->iterator() as $node) {
+            if ($node instanceof Link) {
+                $node->setUrl($addressOf($node->getUrl()));
+            }
+        }
     }
 
     /**

@@ -86,7 +86,7 @@ return [
 
     // ----------[ Project Records ]----------
 
-    'project_records.question' => '{1} Where its note goes|[2,*] Where its :count notes go',
+    'project_records.question' => '{1} Move its note to|[2,*] Move its :count notes to',
 
     // ----------[ Reader ]----------
 

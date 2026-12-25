@@ -11,12 +11,14 @@ use Domain\Projects;
 use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\ProjectFilters;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Container\Attributes\Scoped;
 
 /**
  * The projects as other domains reach them.
  *
  * @extends ResourceApi<ProjectContract, ProjectFilters>
  */
+#[Scoped]
 #[Bind(Projects\ProjectsApi::class)]
 interface ProjectsApi extends ResourceApi
 {

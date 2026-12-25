@@ -51,6 +51,7 @@ main() {
     # The one step that decides: from here the new release holds, its files, its images and its mark.
     write_installed_commit "$tip"
     clear_old_versions "$(count_update_hours "$work")h"
+    clear_old_dumps "$folder/backups"
     clear_work "$work"
     print_text update.updated tip "$tip"
     exit 0
@@ -152,7 +153,8 @@ find_script_folder() {
 # The shell code the update shares with the installer, from the release this script belongs to.
 load_libraries() {
     local library
-    for library in settings random installation github-key release lock docker-removal image-cleanup cluster-journal cluster-update jq; do
+    for library in settings random installation github-key release lock docker-removal image-cleanup dumps \
+        cluster-journal cluster-update jq; do
         # shellcheck disable=SC1090
         . "$1/scripts/lib/$library.sh"
     done
@@ -324,7 +326,7 @@ build_images() {
     JOURNAL_GITHUB_KEY=$key docker compose build || abort_update "$1" "$(print_text update.image_not_built)"
 }
 
-# A database dump of what the old release left, kept in the backups folder.
+# A packed database dump of what the old release left, kept in the backups folder.
 back_up_database() {
     local stamp file user database
     stamp=$(date +%Y%m%d-%H%M%S)
@@ -335,6 +337,7 @@ back_up_database() {
     print_text update.backing_up file "$file"
     docker compose exec -T postgres pg_dump -U "${user:-journal}" -d "${database:-journal}" > "$file" ||
         { rm -f "$file"; abort_update "$3" "$(print_text update.backup_failed)"; }
+    pack_dump "$file"
 }
 
 # Runs the new release's migrations in a one-off container of the new image, never from scratch.

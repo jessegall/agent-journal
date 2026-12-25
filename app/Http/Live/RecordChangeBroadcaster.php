@@ -19,7 +19,11 @@ final readonly class RecordChangeBroadcaster
      */
     private const int MOST_CHANNELS = 100;
 
-    public function __construct(private Dispatcher $events, private LiveGroupCollector $pending) {}
+    public function __construct(
+        private Dispatcher $events,
+        private LiveGroupCollector $pending,
+        private RaisedGroupCollector $raised,
+    ) {}
 
     /**
      * Notes the groups the event belongs to and where it happened; they are broadcast once the command's messages are
@@ -27,7 +31,10 @@ final readonly class RecordChangeBroadcaster
      */
     public function handle(BusMessage $event): void
     {
-        $this->pending->add(LiveGroup::broadcastNamesOf($event));
+        $names = LiveGroup::broadcastNamesOf($event);
+
+        $this->pending->add($names);
+        $this->raised->add($names);
     }
 
     /**
@@ -44,7 +51,9 @@ final readonly class RecordChangeBroadcaster
 
         foreach (User::query()->pluck('id')->chunk(self::MOST_CHANNELS) as $userIds) {
             foreach ($groups as $group) {
-                $this->events->dispatch(new RecordsChanged($userIds->map(strval(...))->values()->all(), $group));
+                $receivers = $userIds->map(strval(...))->values()->all();
+
+                $this->events->dispatch(new RecordsChanged($receivers, $group, $this->raised->actionId));
             }
         }
     }

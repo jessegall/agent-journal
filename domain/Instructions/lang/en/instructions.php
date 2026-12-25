@@ -38,11 +38,11 @@ return [
     // ----------[ Actions ]----------
 
     'actions.label' => 'New instructions',
-    'actions.saved' => 'Saved.',
+    'actions.saved' => 'Saved',
     'actions.enable' => 'Enable',
     'actions.disable' => 'Disable',
     'actions.delete_question' => 'Delete these instructions? Agents stop reading them.',
-    'actions.deleted' => 'Instructions deleted.',
+    'actions.deleted' => 'Instructions deleted',
     'actions.download' => 'Download',
     'actions.upload' => 'Upload',
 
@@ -57,7 +57,7 @@ return [
     'upload.label' => 'Markdown files',
     'upload.hint' => 'Each file becomes one instruction named after the file. Up to 100 KB per file.',
     'upload.submit' => 'Upload',
-    'upload.done' => 'Files uploaded.',
+    'upload.done' => 'Files uploaded',
     'upload.not_markdown' => ':file is not a Markdown file. Choose a file that ends in .md.',
     'upload.refused' => ':file was not uploaded: :reason',
 
@@ -65,7 +65,7 @@ return [
 
     'shipped.title' => 'Built-in instructions',
     'shipped.about' => 'Agents read this before your own instructions. It cannot be changed, but a profile can leave it out.',
-    'shipped.subtitle' => 'Agents read the built-in ones before yours.',
+    'shipped.subtitle' => 'Read before yours',
 
     // ----------[ Landing ]----------
 
@@ -78,8 +78,8 @@ return [
 
     // ----------[ Editor ]----------
 
-    'editor.enabled' => 'Agents read it',
-    'editor.audience' => 'For the agents of',
-    'editor.built_in' => 'The built-in ones',
-    'editor.previous' => 'Comes after',
+    'editor.enabled' => 'Enabled',
+    'editor.audience' => 'Applies to',
+    'editor.built_in' => 'Built-in instructions',
+    'editor.previous' => 'After',
 ];

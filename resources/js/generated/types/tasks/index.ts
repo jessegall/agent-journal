@@ -158,6 +158,7 @@ readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 readonly action: PageActionData | null,
 readonly standsInChat?: boolean,
+readonly isActionForWriters: boolean,
 readonly author?: PageLinkData,
 };
 export type TaskCreatedPayload = {
@@ -355,4 +356,3 @@ readonly outcome?: string,
 readonly priority?: number,
 readonly complexity?: number,
 };
-export type WhoseTasks = 'own' | 'subagents' | 'project' | 'others';

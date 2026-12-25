@@ -112,7 +112,7 @@ final class JournalChatConnectionTest extends EngineTestCase
         $this->assertSame(DialogReferenceData::to(InviteJournalDialog::class)->key, $ending['dialog']['key']);
 
         $this->assertSame('You left', $this->connectionOf($here)['ending']['text']);
-        $this->assertSame('Away for 30 days', $this->connectionOf($quiet)['ending']['text']);
+        $this->assertSame('Inactive for 30 days', $this->connectionOf($quiet)['ending']['text']);
         $this->assertNull($this->connectionOf($quiet)['ending']['at']);
     }
 

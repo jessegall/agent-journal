@@ -26,7 +26,7 @@ describe("MissedReplies", () => {
             reply("d", "below"),
         ]);
 
-        expect(control.get("[data-missed-count]").text()).toBe("4 missed");
+        expect(control.get("[data-missed-count]").text()).toBe("4 unread");
         expect(control.get("[data-previous-missed]").text()).toBe("2");
         expect(control.get("[data-next-missed]").text()).toBe("2");
 

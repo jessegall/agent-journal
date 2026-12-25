@@ -19,6 +19,7 @@ write, and where the journal does it itself, so you can read a real example.
 | A setting | a `SettingDeclaration` in `settings()` | `domain/Memory/src/MemoryDomain.php` |
 | A tool for agents | a class on `CommandTool`, `IndexTool` or `JournalTool` | `domain/Rules/src/Mcp/Tools` |
 | Instructions every agent reads | a Markdown file in `resources/instructions` | `domain/Tasks/resources/instructions/tasks.md` |
+| A page in Help | a Markdown file in `resources/help` | `domain/Automation/resources/help/checks.md` |
 | Something an agent knows from its start | an `OverviewSection` | `domain/Rules/src/Overview/RuleOverviewSection.php` |
 | Behaviour that steers an agent | a state | `domain/Skills/src/States/ReadSkillsState.php` |
 | Work that runs every so many minutes | a job with `#[RunEvery]` | `domain/Automation/src/Jobs/StartDueAutomations.php` |

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Menus;
 
 use App\Engine\Options\Option;
+use App\Enums\Icon;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Data\CreationFormData;
 use App\Http\Menus\Actions\OpenSearchMenuActionData;
@@ -64,7 +65,8 @@ final readonly class PageMenu implements LazyMenu
             'search',
             __('core.http.menus.page_menu.search'),
             OpenSearchMenuActionData::from(),
-        );
+            Icon::Search,
+        )->withShortcut(__('core.frontend.shell.app_sidebar.search_shortcut'));
 
         return MenuData::forSubject(self::KEY, $address, [
             ...$groups,

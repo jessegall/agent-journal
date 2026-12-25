@@ -43,14 +43,6 @@ final readonly class ChatEntryCursor
     }
 
     /**
-     * The text of the cursor to the page the position is on.
-     */
-    public static function around(ChronologicalPosition $position): string
-    {
-        return ChatEntryDirection::Around->value.self::SEPARATOR.$position->toText();
-    }
-
-    /**
      * The text of the cursor to the entries newer than the position.
      */
     public static function newerThan(string $position): string

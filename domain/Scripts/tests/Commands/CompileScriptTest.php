@@ -138,6 +138,7 @@ final class CompileScriptTest extends EngineTestCase
         $this->assertThrows(fn () => $this->app->call([new CompileScriptsAgain(), 'handle']), RuntimeException::class);
 
         $this->app->instance(CommandBus::class, $bus);
+        $this->forgetApis();
 
         $this->app->call([new CompileScriptsAgain(), 'handle']);
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Http\Exceptions\RecordHidden;
 use App\Http\Middleware\ActAsSignedInUser;
+use App\Http\Middleware\LimitActionResponse;
 use App\Http\Middleware\HoldRequestsDuringUpdate;
 use App\Http\Middleware\InertiaMiddleware;
 use App\Http\Middleware\KeepSensitiveResponsesPrivate;
@@ -57,6 +58,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(
             append: [
                 ActAsSignedInUser::class,
+                LimitActionResponse::class,
                 LoadChildPage::class,
                 InertiaMiddleware::class,
                 RecordActorSign::class,

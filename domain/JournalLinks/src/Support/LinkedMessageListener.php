@@ -13,6 +13,7 @@ use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
+use Domain\Core\Inboxes\Events\MessageReactionEvent;
 use Domain\Core\Inboxes\Events\MessageReactionRemoved;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageUpdated;
@@ -33,7 +34,9 @@ final readonly class LinkedMessageListener implements EventJobSource
     #[Override]
     public function jobFor(BusMessage $event): Option
     {
-        if (! $event instanceof MessageEvent || ! $this->links->isAnyLinked()) {
+        $isOfMessage = $event instanceof MessageEvent || $event instanceof MessageReactionEvent;
+
+        if (! $isOfMessage || ! $this->links->isAnyLinked()) {
             return new None();
         }
 
@@ -43,10 +46,10 @@ final readonly class LinkedMessageListener implements EventJobSource
     /**
      * The job that keeps what the event brings; none for one the other journal has no use for.
      *
-     * @param  MessageEvent  $event
+     * @param  MessageEvent|MessageReactionEvent  $event
      * @return Option<RecordLinkChange>
      */
-    private static function recordingOf(MessageEvent $event): Option
+    private static function recordingOf(MessageEvent|MessageReactionEvent $event): Option
     {
         return match (true) {
             $event instanceof MessageCreated, $event instanceof MessageUpdated => new Some(
