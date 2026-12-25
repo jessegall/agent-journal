@@ -126,6 +126,11 @@ allow:answering with:question
 allow:answering with:questions
 name:ask	vague: say what is requested or read (a request, a query, a question)
 name:asked	vague: say what was requested
+# Words a user reads on the screen of the domain: Automation says “Ask an agent” and “Ask first”, Terminals says “Ask
+# each time” for an update, and Questions says “Asked” with a question.
+allow:ask domain/Automation/
+allow:ask domain/Terminals/
+allow:asked domain/Questions/
 name:this	vague: a name says which one it means (the current process, the open tab), never "this"
 allow:this tests/Architecture/Support
 name:own	vague: drop it or name the subject (doc 240, owner 52528)
@@ -229,6 +234,17 @@ name:check	vague: a class that refuses bad input is a Validator with validate();
 name:checks	vague: say what they are, as for check (owner 64820, 65104)
 name:checker	vague: a class that refuses bad input is a Validator with validate() (owner 64820, 65104)
 name:checkers	vague: a class that refuses bad input is a Validator with validate() (owner 64820, 65104)
+# A check is a thing a user sees there: “Run check” and “Check fails” of an automation, “Last checks” of a plugin and
+# the “Check” of a tool in an image. The four files of other domains serve such a check. As a verb it stays refused.
+allow:check domain/Automation/
+allow:checks domain/Automation/
+allow:check domain/Plugins/
+allow:checks domain/Plugins/
+allow:check domain/Toolkits/
+allow:check domain/Profiles/src/Support/AgentCheckAddresses
+allow:check domain/Secrets/src/Support/AgentCheckSecrets
+allow:check domain/Secrets/tests/Support/AgentCheckSecretsTest
+allow:check domain/Projects/src/Support/ProjectCheckRunner
 verb:check	an action that refuses bad input validates: say validate, or say what it asserts (owner 64820, 65104)
 name:provenance	not plain: say origin, or where it came from (owner 67936)
 hear
