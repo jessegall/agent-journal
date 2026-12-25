@@ -19,6 +19,17 @@ final class ChatOwnerGroupSourceTest extends EngineTestCase
 {
     use SeedsAssignments;
 
+    public function test_an_agent_without_a_chat_stands_with_the_others_that_have_none(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentOn($this->codexAccount('Agents'));
+        $group = $this->groupsOf($agent)[$agent->actorId];
+
+        $this->assertSame(OwnerGroupRank::WithoutChat, $group->rank);
+        $this->assertTrue($group->isNamedOnRecords($agent->actorId));
+    }
+
     public function test_an_agent_and_its_subagents_stand_under_the_chat_with_the_user(): void
     {
         $user = $this->actor();
@@ -67,17 +78,6 @@ final class ChatOwnerGroupSourceTest extends EngineTestCase
         $this->assertSame("{$older->name} +1", $groups[$newer->actorId]->detail->get());
         $this->assertSame($groups[$newer->actorId], $groups[$older->actorId]);
         $this->assertTrue($groups[$newer->actorId]->isNamedOnRecords($newer->actorId));
-    }
-
-    public function test_an_agent_without_a_chat_stands_with_the_others_that_have_none(): void
-    {
-        $this->actor();
-
-        $agent = $this->agentOn($this->codexAccount('Agents'));
-        $group = $this->groupsOf($agent)[$agent->actorId];
-
-        $this->assertSame(OwnerGroupRank::WithoutChat, $group->rank);
-        $this->assertTrue($group->isNamedOnRecords($agent->actorId));
     }
 
     /**

@@ -42,6 +42,7 @@ final readonly class DocumentDetailsResolver implements PageResolver
 
         $reference = RecordReference::of($document);
         $pills = $this->pills->pillsOf($reference, $this->pills->groupOf($reference));
+        $pillDetails = array_values(EditorDetailData::collect($pills));
 
         return [
             EditorDetailData::text(
@@ -51,7 +52,7 @@ final readonly class DocumentDetailsResolver implements PageResolver
                 __('documents.editor.summary_placeholder'),
             ),
             EditorDetailData::choice('status', __('documents.editor.status'), $document->status->value, $statuses),
-            ...EditorDetailData::collect($pills),
+            ...$pillDetails,
             EditorDetailData::fact('number', __('core.editor.number'), (string) $document->number),
             EditorDetailData::fact('author', __('core.editor.made_by'), $this->names->nameOf($document->actor_id)),
         ];
