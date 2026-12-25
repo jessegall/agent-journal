@@ -55,6 +55,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forCause(string $causeKey)
+ * @method static \App\Engine\Domains\ModelQuery<static> forReason(string $reason)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -302,6 +303,18 @@ final class TurnDelivery extends RootModel implements Prunable
     protected function forCause(Builder $query, string $causeKey): void
     {
         $query->where('cause_key', $causeKey);
+    }
+
+    /**
+     * Limits the deliveries to those that wait for the reason.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $reason
+     */
+    #[Scope]
+    protected function forReason(Builder $query, string $reason): void
+    {
+        $query->waiting()->where('reason', $reason);
     }
 
     /**
