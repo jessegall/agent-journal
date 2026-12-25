@@ -23,6 +23,11 @@ interface AgentAssignmentContract extends ApiRecord
     public string $inboxId { get; }
 
     /**
+     * The digest of the work the request named, which tells a repeated request from one for other work.
+     */
+    public string $inputDigest { get; }
+
+    /**
      * Whose agent the subagent was started as; none for work from before the journal kept this.
      *
      * @var Option<string>

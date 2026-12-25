@@ -6,8 +6,10 @@ namespace Domain\Core\Agents;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ById;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
@@ -26,7 +28,6 @@ use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
-use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Contracts\AgentNotice;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -37,14 +38,15 @@ use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\Dto\SubagentActivity;
-use Domain\Core\Agents\Dto\TurnDeliveryAddress;
 use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Models\TurnDelivery;
+use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Resources\AgentStartResource;
+use Domain\Core\Agents\Resources\TurnDeliveryResource;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentAccountAccess;
@@ -54,6 +56,7 @@ use Domain\Core\Agents\Support\SubagentMessageReader;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Support\SubagentStandingReader;
 use Domain\Core\Agents\Support\TurnMessageReader;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Optional;
@@ -117,31 +120,30 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function findAgentStarts(AgentStartFilters $filters): array
-    {
-        return $filters->recordsOf(AgentStart::query())
-            ->map(static fn (AgentStart $start): AgentStartResource => $start->asResource())
-            ->values()
-            ->all();
+    public function findAgentStarts(
+        AgentStartFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator|array {
+        return $format->read(
+            $filters,
+            AgentStart::query(),
+            static fn (AgentStart $agentStart): AgentStartResource => $agentStart->asResource(),
+        );
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function findWaitingTurnDeliveries(string $inboxId, array $actorIds): Collection
-    {
-        if ($actorIds === []) {
-            return new Collection();
-        }
-
-        return TurnDelivery::query()
-            ->inInbox($inboxId)
-            ->newestWaitingForActors($actorIds)
-            ->get()
-            ->mapWithKeys(static fn (TurnDelivery $delivery): array => [
-                $delivery->actor_id => new TurnDeliveryAddress($delivery->id, $delivery->version),
-            ]);
+    public function findTurnDeliveries(
+        TurnDeliveryFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator|array {
+        return $format->read(
+            $filters,
+            TurnDelivery::query(),
+            static fn (TurnDelivery $turnDelivery): TurnDeliveryResource => $turnDelivery->asResource(),
+        );
     }
 
     /**
@@ -262,13 +264,15 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function previousAssignment(string $parentActorId, string $requestDigest, string $inputDigest): Option
-    {
-        return Agent::query()
-            ->forActorId($parentActorId)
-            ->option()
-            ->flatMap(static fn (Agent $parent): Option => $parent->recallAssignment($requestDigest, $inputDigest))
-            ->map(static fn (AgentAssignment $recalled): AgentAssignmentContract => $recalled->asResource());
+    public function findAssignments(
+        AssignmentFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator|array {
+        return $format->read(
+            $filters,
+            AgentAssignment::query(),
+            static fn (AgentAssignment $agentAssignment): AgentAssignmentResource => $agentAssignment->asResource(),
+        );
     }
 
     /**

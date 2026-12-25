@@ -6,7 +6,6 @@ namespace Domain\Projects\Tests\Exceptions;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -44,7 +43,7 @@ final class FolderPreparingTest extends EngineTestCase
 
     public function test_an_agent_whose_folder_is_being_prepared_writes_nothing_in_the_chat_and_keeps_the_message_unread(): void
     {
-        Queue::fake([PrepareProviderImage::class]);
+        Queue::fake();
 
         $user = $this->actor();
         $project = $this->readyProject();
@@ -53,6 +52,13 @@ final class FolderPreparingTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agentActor]);
         $message = $inboxes->send($inbox->id, 'Run the tests');
+
+        foreach ([0, 39] as $attempt) {
+            $this->app->call([
+                new ReplyToMessage($agentActor->actorId(), $inbox->id, $message->id, $attempt),
+                'handle',
+            ]);
+        }
 
         $this->assertSame([], $this->bodiesWrittenBy($inbox->id, $agentActor->actorId()));
 
@@ -131,7 +137,7 @@ final class FolderPreparingTest extends EngineTestCase
         $this->app->call([new ReplyToMessage($agentActor->actorId(), $inbox->id, $message->id), 'handle']);
 
         $filters = AgentStartFilters::inInbox($inbox->id);
-        $starts = $this->domain(AgentsApi::class)->findAgentStarts($filters);
+        $starts = $this->domain(AgentsApi::class)->findAgentStarts($filters)->values();
         $this->assertCount(1, $starts);
         $statuses = array_map(static fn (StartProgressData $step): StartStepStatus => $step->status, $starts[0]->steps);
 
@@ -166,7 +172,7 @@ final class FolderPreparingTest extends EngineTestCase
         $inboxes->send($inbox->id, 'Run the tests');
 
         $filters = AgentStartFilters::inInbox($inbox->id);
-        $starts = $this->domain(AgentsApi::class)->findAgentStarts($filters);
+        $starts = $this->domain(AgentsApi::class)->findAgentStarts($filters)->values();
         $this->assertCount(1, $starts);
         $start = $starts[0];
 

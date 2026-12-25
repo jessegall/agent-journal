@@ -18,6 +18,7 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\AssignmentFilters;
 use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -26,6 +27,7 @@ use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentChoice;
 use Domain\Core\Agents\Dto\SubagentStartOptions;
+use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Delegation\Contracts\DispatchExtension;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
@@ -77,13 +79,13 @@ final readonly class DispatchAgentHandler extends CommandHandler
 
         $request = DispatchRequest::of($origin, $command->profileId, $data);
 
-        $previousAssignment = $this->agents->previousAssignment(
-            $actor->actorId(),
-            $request->requestDigest,
-            $request->inputDigest,
-        );
+        $ofRequest = AssignmentFilters::ofRequest($actor->actorId(), $request->requestDigest);
 
-        foreach ($previousAssignment as $assignment) {
+        foreach ($this->agents->findAssignments($ofRequest) as $assignment) {
+            if ($assignment->inputDigest !== $request->inputDigest) {
+                throw AgentRefused::keyReused();
+            }
+
             return $this->receiptOf($assignment, $parent);
         }
 
