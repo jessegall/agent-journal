@@ -44,7 +44,7 @@ final class SweepCopiesScriptTest extends EngineTestCase
                     'commits[]='.$this->git($busy, 'log', '-1', '--format=%h %s', 'HEAD~1'),
                 ]),
             ],
-            $this->requests(),
+            $this->requestsAboutCopies(),
         );
 
         $note = $this->git($busy, 'rev-parse', '--absolute-git-dir').'/journal-size';
@@ -67,7 +67,7 @@ final class SweepCopiesScriptTest extends EngineTestCase
         $this->assertDirectoryDoesNotExist("{$copies}/journal-left-2");
         $this->assertDirectoryExists("{$copies}/journal-new-3");
         $this->assertDirectoryExists("{$copies}/journal-ada-1/project");
-        $this->assertSame(['copies=journal/ada-1,journal/new-3'], $this->requests());
+        $this->assertSame(['copies=journal/ada-1,journal/new-3'], $this->requestsAboutCopies());
     }
 
     public function test_a_commit_counts_as_merged_when_its_change_is_on_the_branch_it_came_from(): void
@@ -87,8 +87,8 @@ final class SweepCopiesScriptTest extends EngineTestCase
 
         $this->look(['copiesToRead' => ['journal/ada-1', 'journal/bob-2']]);
 
-        $this->assertStringContainsString('commitCount=0', $this->requests()[1]);
-        $this->assertStringContainsString('commitCount=0', $this->requests()[2]);
+        $this->assertStringContainsString('commitCount=0', $this->requestsAboutCopies()[1]);
+        $this->assertStringContainsString('commitCount=0', $this->requestsAboutCopies()[2]);
     }
 
     public function test_a_copy_goes_with_its_branch_when_it_stands_as_the_journal_read_it(): void
@@ -104,7 +104,7 @@ final class SweepCopiesScriptTest extends EngineTestCase
         $this->assertSame('main', $this->git("{$this->folder}/project", 'branch', '--format=%(refname:short)'));
 
         $changes = $this->changesFile('ada-1', $head);
-        $this->assertSame("removedCopy=journal/ada-1 changes={$changes}", $this->requests()[1]);
+        $this->assertSame("removedCopy=journal/ada-1 changes={$changes}", $this->requestsAboutCopies()[1]);
 
         $this->git("{$this->folder}/project", 'apply', $changes);
         $this->assertSame("a line\n", File::get("{$this->folder}/project/lingering.txt"));
@@ -134,7 +134,7 @@ final class SweepCopiesScriptTest extends EngineTestCase
         $this->assertDirectoryExists($unmerged);
 
         foreach (['ada-1', 'bob-2', 'eve-3'] as $index => $agent) {
-            $this->assertStringStartsWith("kept=1 copy=journal/{$agent} ", $this->requests()[$index + 1]);
+            $this->assertStringStartsWith("kept=1 copy=journal/{$agent} ", $this->requestsAboutCopies()[$index + 1]);
         }
     }
 
