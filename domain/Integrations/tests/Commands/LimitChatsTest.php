@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
-use Domain\Integrations\Commands\NarrowChats\NarrowChatsCommand;
-use Domain\Integrations\Data\NarrowChatsData;
+use Domain\Integrations\Commands\LimitChats\LimitChatsCommand;
+use Domain\Integrations\Data\LimitChatsData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Models\ChatProject;
 use Domain\Integrations\Models\ChatRepository;
@@ -19,8 +19,8 @@ use Domain\Projects\Data\UpdateProjectData;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
-#[CommandTest(NarrowChatsCommand::class)]
-final class NarrowChatsTest extends EngineTestCase
+#[CommandTest(LimitChatsCommand::class)]
+final class LimitChatsTest extends EngineTestCase
 {
     use SeedsChatAccounts;
 
@@ -54,7 +54,7 @@ final class NarrowChatsTest extends EngineTestCase
 
     public function test_a_chosen_chat_reaches_its_project_alone_and_the_others_stay_as_they_are(): void
     {
-        $this->narrow($this->ada, [$this->first]);
+        $this->limit($this->ada, [$this->first]);
 
         $this->assertSame([ChatAccountAccess::Chosen, ChatAccountAccess::All], $this->accesses());
 
@@ -68,32 +68,32 @@ final class NarrowChatsTest extends EngineTestCase
         $shared = $this->chatOf($this->ada, $this->bob);
 
         $this->setIn($shared, ChatAccountAccess::Off);
-        $this->narrow($this->ada, [$this->second, $shared]);
+        $this->limit($this->ada, [$this->second, $shared]);
 
         $this->assertSame([ChatAccountAccess::All, ChatAccountAccess::Chosen], $this->accesses());
         $this->assertSame(0, ChatRepository::query()->listedIn($this->second)->count());
         $this->assertSame(ChatAccountAccess::Off, $this->accessIn($shared));
     }
 
-    public function test_a_chat_with_somebody_else_that_was_opened_wide_is_narrowed_too(): void
+    public function test_a_chat_with_somebody_else_that_was_opened_wide_is_limited_too(): void
     {
         $shared = $this->chatOf($this->ada, $this->bob);
 
         $this->setIn($shared, ChatAccountAccess::All);
-        $this->narrow($this->ada, [$shared]);
+        $this->limit($this->ada, [$shared]);
 
         $this->assertSame(ChatAccountAccess::Chosen, $this->accessIn($shared));
     }
 
     /**
-     * Narrows the chats as the user.
+     * Limits the chats as the user.
      *
      * @param  Actor  $user
      * @param  list<string>  $inboxIds
      */
-    private function narrow(Actor $user, array $inboxIds): void
+    private function limit(Actor $user, array $inboxIds): void
     {
-        $command = new NarrowChatsCommand($this->account->id, NarrowChatsData::new($inboxIds));
+        $command = new LimitChatsCommand($this->account->id, LimitChatsData::new($inboxIds));
 
         $this->asActor($user, fn () => $this->dispatch($command));
     }

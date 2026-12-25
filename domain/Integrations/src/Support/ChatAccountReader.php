@@ -63,19 +63,22 @@ final readonly class ChatAccountReader
         }
 
         $setIds = ChatAccount::query()->forAccount($account->id)->pluck('inbox_id')->all();
+        $ids = array_diff($this->idsOnByThemselves($account), $setIds);
 
-        return array_values(array_diff($this->idsOnByThemselves($account), $setIds));
+        return array_values($ids);
     }
 
     /**
      * What the account still is in the chats that kept it when its user changed it for new ones, by the id of each chat.
      *
-     * @param  IntegrationAccount  $account
+     * @param  string  $accountId
      * @return Collection<string, ChatAccountAccess>
      */
-    public function olderAccesses(IntegrationAccount $account): Collection
+    public function olderAccesses(string $accountId): Collection
     {
-        $kept = ChatAccount::query()->forAccount($account->id)->unchosen()->turnedOn()->pluck('access', 'inbox_id');
+        $kept = ChatAccount::query()->forAccount($accountId)->unchosen()->turnedOn()->pluck('access', 'inbox_id');
+
+        $account = IntegrationAccount::query()->findOrFail($accountId);
 
         return $kept->only($this->idsOnByThemselves($account))->toBase();
     }
@@ -83,12 +86,12 @@ final readonly class ChatAccountReader
     /**
      * The older chats that still open every repository to the account.
      *
-     * @param  IntegrationAccount  $account
+     * @param  string  $accountId
      * @return list<string>
      */
-    public function widerIds(IntegrationAccount $account): array
+    public function widerIds(string $accountId): array
     {
-        return $this->olderAccesses($account)
+        return $this->olderAccesses($accountId)
             ->filter(static fn (ChatAccountAccess $access): bool => $access->is(ChatAccountAccess::All))
             ->keys()
             ->values()
@@ -138,9 +141,11 @@ final readonly class ChatAccountReader
         $memberIds = $chats->flatMap(static fn (InboxContract $chat): array => $chat->memberActorIds());
         $outsiderIds = array_keys($this->origins->originsOf($memberIds->unique()->values()->all()));
 
-        return self::idsOf($chats->reject(
+        $inside = $chats->reject(
             static fn (InboxContract $chat): bool => array_intersect($chat->memberActorIds(), $outsiderIds) !== [],
-        ));
+        );
+
+        return self::idsOf($inside);
     }
 
     /**
@@ -290,9 +295,10 @@ final readonly class ChatAccountReader
             return false;
         }
 
-        $owned = InboxFilters::ownedBy([$account->owner_actor_id])->only($chatId)->withMembers();
+        $filters = InboxFilters::ownedBy([$account->owner_actor_id])->only($chatId)->withMembers();
+        $owned = $this->inboxes->findMany($filters);
 
-        return $this->idsWithoutOutsiders($this->inboxes->findMany($owned)) !== [];
+        return $this->idsWithoutOutsiders($owned) !== [];
     }
 
     /**

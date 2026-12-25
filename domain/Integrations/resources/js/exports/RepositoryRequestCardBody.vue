@@ -19,12 +19,12 @@ defineProps<{
             <RepositoryDecision :decision="card.decision" />
         </div>
     </template>
-    <template v-if="card.decision.answered.length > 0">
-        <ul class="m-0 list-none px-3 pt-0.5 pb-3" data-answered-repositories>
-            <template v-for="item in card.decision.answered" :key="item.repository">
+    <template v-if="card.decision.decided.length > 0">
+        <ul class="m-0 list-none px-3 pt-0.5 pb-3" data-decided-repositories>
+            <template v-for="item in card.decision.decided" :key="item.repository">
                 <li class="flex flex-wrap items-center gap-x-3">
                     <span class="min-w-40 flex-1 text-body wrap-anywhere text-text">{{ item.repository }}</span>
-                    <span class="text-small text-text-3">{{ item.answer }}</span>
+                    <span class="text-small text-text-3">{{ item.decision }}</span>
                 </li>
             </template>
         </ul>

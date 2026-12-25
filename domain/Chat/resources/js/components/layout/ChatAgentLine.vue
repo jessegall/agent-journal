@@ -5,7 +5,7 @@ import ChatAgentBar from "../display/ChatAgentBar.vue";
 import ChatAgentMenu from "../display/ChatAgentMenu.vue";
 import ChatWorkMenu from "./ChatWorkMenu.vue";
 import type { ShownAgentBar } from "../../exports/shownAgentBar";
-import type { PageActionData } from "@/generated/types/core";
+import type { PageActionData } from "@generated/types/core";
 import type { ChatShowPage, ChatWorkOptionData } from "@generated/types/chat";
 
 /**

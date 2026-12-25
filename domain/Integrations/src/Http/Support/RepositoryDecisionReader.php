@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Support;
 
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Data\PageActionData;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Commands\AnswerRepositoryRequest\AnswerRepositoryRequestCommand;
-use Domain\Integrations\Data\AnsweredRepositoryData;
 use Domain\Integrations\Data\RepositoryDecisionData;
 use Domain\Integrations\Data\RequestedRepositoryData;
 use Domain\Integrations\Data\RequestedRepositoryLineData;
@@ -34,25 +36,26 @@ final readonly class RepositoryDecisionReader
     public function decisionOf(RepositoryRequest $request): RepositoryDecisionData
     {
         if (! $this->policy->update($this->current->actor(), $request)) {
-            return new RepositoryDecisionData([], '', []);
+            return RepositoryDecisionData::from([
+                'repositories' => [],
+                'answersForAll' => [],
+                'decided' => [],
+            ]);
         }
 
         $waiting = $request->waitingRepositories();
         $isSingle = count($waiting) === 1;
         $lines = array_map($this->lineOf($request, ?), $waiting);
 
-        $answersForAll = count($waiting) < 2 ? [] : self::answersOf($request, '', '_all');
-        $answered = array_map(self::answeredLineOf(...), $request->answeredRepositories());
-
-        return new RepositoryDecisionData($lines, self::consequenceOf($request, $isSingle), $answersForAll, $answered);
-    }
-
-    /**
-     * One repository with the answer it got.
-     */
-    private static function answeredLineOf(RequestedRepositoryData $repository): AnsweredRepositoryData
-    {
-        return new AnsweredRepositoryData($repository->repository, $repository->answer->label());
+        return RepositoryDecisionData::from([
+            'repositories' => $lines,
+            'consequence' => self::consequenceOf($request, $isSingle),
+            'answersForAll' => match (true) {
+                count($waiting) < 2 => [],
+                default => self::buttonsOf($request),
+            },
+            'decided' => $request->decidedRepositories(),
+        ]);
     }
 
     /**
@@ -70,11 +73,9 @@ final readonly class RepositoryDecisionReader
                 'rights' => __("integrations.repository_request.{$rights}"),
             ]);
 
-        return new RequestedRepositoryLineData(
-            $repository->repository,
-            $line,
-            self::answersOf($request, $repository->repository, ''),
-        );
+        $buttons = self::buttonsOf($request, new Some($repository->repository));
+
+        return new RequestedRepositoryLineData($repository->repository, $line, $buttons);
     }
 
     /**
@@ -102,26 +103,30 @@ final readonly class RepositoryDecisionReader
     }
 
     /**
-     * The answers there are for the repository, or for each that waits when it is empty.
+     * The answers there are for the repository, or for each that waits when none is given.
      *
      * @param  RepositoryRequest  $request
-     * @param  string  $repository
-     * @param  string  $ending  that of the words, such as for all of them
+     * @param  Option<string>  $repository
      * @return list<PageActionData>
      */
-    private static function answersOf(RepositoryRequest $request, string $repository, string $ending): array
+    private static function buttonsOf(RepositoryRequest $request, Option $repository = new None()): array
     {
         $answers = $request->is_for_others
             ? [RepositoryAnswer::Denied, RepositoryAnswer::EveryChat, RepositoryAnswer::OneChat]
             : [RepositoryAnswer::Denied, RepositoryAnswer::OneChat];
 
-        $words = $request->is_for_others ? 'answer_for_others' : 'answer';
+        $named = $repository->map(static fn (string $name): array => ['repository' => $name])->getOrElse([]);
+        $group = $request->is_for_others ? 'answer_for_others' : 'answer';
+        $words = $repository->isDefined() ? $group : "{$group}_all";
 
         return array_map(static fn (RepositoryAnswer $answer): PageActionData => PageActionData::ofCommand(
-            __("integrations.repository_request.{$words}{$ending}.{$answer->value}"),
+            __("integrations.repository_request.{$words}.{$answer->value}"),
             AnswerRepositoryRequestCommand::class,
             $request->id,
-            ['answer' => $answer, 'repository' => $repository],
+            [
+                'answer' => $answer,
+                ...$named,
+            ],
         ), $answers);
     }
 }

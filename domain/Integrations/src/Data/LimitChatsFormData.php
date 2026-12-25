@@ -12,14 +12,14 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The older chats of an account, to choose which ones reach the repository of their project alone.
  */
 #[TypeScript]
-final class NarrowChatsFormData extends JournalData
+final class LimitChatsFormData extends JournalData
 {
     /**
-     * @param  list<NarrowedChatData>  $chats
+     * @param  list<LimitedChatData>  $chats
      * @param  string  $storeHref
      */
     public function __construct(
-        #[DataCollectionOf(NarrowedChatData::class)]
+        #[DataCollectionOf(LimitedChatData::class)]
         public readonly array $chats,
         public readonly string $storeHref,
     ) {}

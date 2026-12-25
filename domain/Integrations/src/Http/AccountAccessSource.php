@@ -13,7 +13,7 @@ use App\Http\Data\PageActionData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\AgentAccessSource;
 use Domain\Chat\Data\AgentAccessLineData;
-use Domain\Integrations\Commands\NarrowChats\NarrowChatsCommand;
+use Domain\Integrations\Commands\LimitChats\LimitChatsCommand;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Http\Support\ChatAccountLineReader;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -23,7 +23,7 @@ use Override;
  * The accounts the agents of a chat work with, so who invites somebody sees what that user reaches through them.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class ChatAgentAccounts implements AgentAccessSource
+final readonly class AccountAccessSource implements AgentAccessSource
 {
     public function __construct(private ChatAccountLineReader $accounts) {}
 
@@ -39,11 +39,11 @@ final readonly class ChatAgentAccounts implements AgentAccessSource
             $access = $this->accounts->accessOf($account, $chatId);
 
             if ($access->isNot(ChatAccountAccess::Off)) {
-                $lines[] = new AgentAccessLineData(
-                    $account->title(),
-                    self::lineOf($access),
-                    self::narrowingOf($account, $access, $chatId, $viewer),
-                );
+                $lines[] = AgentAccessLineData::from([
+                    'title' => $account->title(),
+                    'line' => self::lineOf($access),
+                    'action' => self::limitingOf($account, $access, $chatId, $viewer),
+                ]);
             }
         }
 
@@ -71,7 +71,7 @@ final readonly class ChatAgentAccounts implements AgentAccessSource
      * @param  Actor  $viewer
      * @return Option<PageActionData>
      */
-    private static function narrowingOf(
+    private static function limitingOf(
         IntegrationAccount $account,
         ChatAccountAccess $access,
         string $chatId,
@@ -81,10 +81,10 @@ final readonly class ChatAgentAccounts implements AgentAccessSource
             return new None();
         }
 
-        $label = __('integrations.narrow_chats.action');
+        $label = __('integrations.limit_chats.action');
 
         return new Some(
-            PageActionData::ofCommand($label, NarrowChatsCommand::class, $account->id, ['inboxIds' => [$chatId]]),
+            PageActionData::ofCommand($label, LimitChatsCommand::class, $account->id, ['inboxIds' => [$chatId]]),
         );
     }
 }

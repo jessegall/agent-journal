@@ -9,9 +9,9 @@ use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\DialogRequest;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Integrations\Commands\NarrowChats\NarrowChatsCommand;
-use Domain\Integrations\Data\NarrowChatsFormData;
-use Domain\Integrations\Data\NarrowedChatData;
+use Domain\Integrations\Commands\LimitChats\LimitChatsCommand;
+use Domain\Integrations\Data\LimitChatsFormData;
+use Domain\Integrations\Data\LimitedChatData;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatAccountReader;
 use Domain\Integrations\Support\ChatProjectReader;
@@ -21,12 +21,12 @@ use Override;
 /**
  * The older chats that still open every repository to an account, the newest first.
  *
- * @implements PageResolver<NarrowChatsFormData>
+ * @implements PageResolver<LimitChatsFormData>
  */
-final readonly class NarrowChatsResolver implements PageResolver
+final readonly class LimitChatsResolver implements PageResolver
 {
     /**
-     * How many chats stand in the dialog; those beyond it come once these are narrowed.
+     * How many chats stand in the dialog; those beyond it come once these are limited.
      */
     private const int CHAT_LIMIT = 100;
 
@@ -41,37 +41,40 @@ final readonly class NarrowChatsResolver implements PageResolver
      * {@inheritDoc}
      */
     #[Override]
-    public function resolve(): NarrowChatsFormData
+    public function resolve(): LimitChatsFormData
     {
         $account = IntegrationAccount::query()->findOrFail($this->request->recordId());
-        $ids = $this->chatAccounts->widerIds($account);
+        $ids = $this->chatAccounts->widerIds($account->id);
 
         rsort($ids);
 
         $chats = $this->inboxes->findManyById(array_slice($ids, 0, self::CHAT_LIMIT));
+
         $action = PageActionData::ofCommand(
-            __('integrations.narrow_chats.action'),
-            NarrowChatsCommand::class,
+            __('integrations.limit_chats.action'),
+            LimitChatsCommand::class,
             $account->id,
         );
 
-        return new NarrowChatsFormData(
-            $chats->sortByDesc('id')->map($this->lineOf(...))->values()->all(),
-            $action->href->get(),
-        );
+        $lines = $chats->sortByDesc('id')->map($this->lineOf(...));
+
+        return LimitChatsFormData::from([
+            'chats' => $lines->values()->all(),
+            'storeHref' => $action->href->get(),
+        ]);
     }
 
     /**
      * The chat with the name of its project.
      */
-    private function lineOf(InboxContract $chat): NarrowedChatData
+    private function lineOf(InboxContract $chat): LimitedChatData
     {
         $project = $this->projects->projectOf($chat->id);
 
-        return new NarrowedChatData(
-            $chat->id,
-            $chat->label,
-            $project->map(static fn (ProjectContract $found): string => $found->name),
-        );
+        return LimitedChatData::from([
+            'key' => $chat->id,
+            'name' => $chat->label,
+            'project' => $project->map(static fn (ProjectContract $found): string => $found->name),
+        ]);
     }
 }

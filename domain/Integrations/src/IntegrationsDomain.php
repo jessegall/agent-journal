@@ -48,8 +48,8 @@ use Domain\Integrations\Commands\DeleteRepositoryGrant\DeleteRepositoryGrantComm
 use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChangeCommand;
 use Domain\Integrations\Commands\ForgetRepositoryRefusal\ForgetRepositoryRefusalCommand;
 use Domain\Integrations\Commands\KeepRepositoryRefusal\KeepRepositoryRefusalCommand;
+use Domain\Integrations\Commands\LimitChats\LimitChatsCommand;
 use Domain\Integrations\Commands\ListProjectOfChat\ListProjectOfChatCommand;
-use Domain\Integrations\Commands\NarrowChats\NarrowChatsCommand;
 use Domain\Integrations\Commands\RefuseIntegrationChange\RefuseIntegrationChangeCommand;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
 use Domain\Integrations\Commands\RemoveChatGithubAccounts\RemoveChatGithubAccountsCommand;
@@ -71,9 +71,9 @@ use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCo
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Commands\UpdateRepositoryPublication\UpdateRepositoryPublicationCommand;
+use Domain\Integrations\Http\AccountAccessSource;
 use Domain\Integrations\Http\AccountRecipientReaderExtension;
 use Domain\Integrations\Http\Cards\IntegrationsCard;
-use Domain\Integrations\Http\ChatAgentAccounts;
 use Domain\Integrations\Http\ChatPageAddress;
 use Domain\Integrations\Http\IntegrationChangeCard;
 use Domain\Integrations\Http\IntegrationProposalCard;
@@ -95,12 +95,12 @@ use Domain\Integrations\Http\Pages\Setups\GithubRepositoryPreviewSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubTokenSetupPage;
 use Domain\Integrations\Http\ProjectRepositoryPart;
-use Domain\Integrations\Http\ProjectStartRepositories;
+use Domain\Integrations\Http\ProjectRepositorySource;
 use Domain\Integrations\Http\RepositoryRequestCard;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
 use Domain\Integrations\Jobs\ResumeCloneWork;
-use Domain\Integrations\JournalLinks\SharedChatIntegrations;
+use Domain\Integrations\JournalLinks\SharedChatWorkSource;
 use Domain\Integrations\Listeners\DeleteAccountsOfDeletedUser;
 use Domain\Integrations\Listeners\ListProjectOfChat;
 use Domain\Integrations\Listeners\RemoveChatGithubAccountsOfDeletedUser;
@@ -191,7 +191,7 @@ use Override;
         ChooseProjectGithubAccountCommand::class,
         RemoveChatGithubAccountsCommand::class,
         ListProjectOfChatCommand::class,
-        NarrowChatsCommand::class,
+        LimitChatsCommand::class,
     ],
     tools: [
         CreateIntegrationAccountTool::class,
@@ -235,8 +235,8 @@ use Override;
         ProjectRepositoryPart::class,
         AccountRecipientReaderExtension::class,
         ChatPageAddress::class,
-        ChatAgentAccounts::class,
-        ProjectStartRepositories::class,
+        AccountAccessSource::class,
+        ProjectRepositorySource::class,
         ResumeCloneWork::class,
         ReadActionsGrant::class,
         ActionApprovalGrant::class,
@@ -244,7 +244,7 @@ use Override;
         AutomationAllowanceSource::class,
         AccountServiceSource::class,
         GithubIssueOfferSource::class,
-        SharedChatIntegrations::class,
+        SharedChatWorkSource::class,
         IntegrationChangeCard::class,
         IntegrationProposalCard::class,
         RepositoryRequestCard::class,

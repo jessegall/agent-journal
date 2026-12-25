@@ -5,7 +5,7 @@ import MenuItem from "@components/menu/MenuItem.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
 import PageActionMenuItem from "@components/menu/PageActionMenuItem.vue";
 import Popover from "@components/menu/Popover.vue";
-import type { PageActionData } from "@/generated/types/core";
+import type { PageActionData } from "@generated/types/core";
 import type { ChatWorkOptionData } from "@generated/types/chat";
 import { translate } from "@shared/translate";
 import { useHostedActions } from "@shared/usePageActions";
@@ -22,13 +22,13 @@ const props = defineProps<{
     settings: PageActionData[];
 }>();
 
-// ----------[ Composables ]----------
-
-const { choose } = useHostedActions();
-
 // ----------[ State ]----------
 
 const popover = useTemplateRef<InstanceType<typeof Popover>>("popover");
+
+// ----------[ Composables ]----------
+
+const { choose } = useHostedActions();
 
 // ----------[ Computed ]----------
 

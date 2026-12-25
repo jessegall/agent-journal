@@ -21,7 +21,7 @@ Each chat has a card, **Integrations**, with your accounts and one choice for ea
 
 On the page of an account, **New chats** says what a chat starts with. For GitHub that is **Project only**: the repository of the project you start the chat in stands on its list, and no other. You see it under the message box when you start, with a switch to leave it out.
 
-Chats from before this choice keep what they had. **Narrow** on the same page limits them to their project too.
+Chats from before this choice keep what they had. **Limit** on the same page limits them to their project too.
 
 ## When an agent needs another repository
 

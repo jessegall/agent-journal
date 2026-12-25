@@ -7,13 +7,13 @@ namespace Domain\Integrations\Tests\Http;
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Chat\Data\AgentAccessLineData;
 use Domain\Integrations\Enums\ChatAccountAccess;
-use Domain\Integrations\Http\ChatAgentAccounts;
+use Domain\Integrations\Http\AccountAccessSource;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatAgentAccounts::class)]
-final class ChatAgentAccountsTest extends EngineTestCase
+#[Tests(AccountAccessSource::class)]
+final class AccountAccessSourceTest extends EngineTestCase
 {
     use SeedsChatAccounts;
 
@@ -24,7 +24,7 @@ final class ChatAgentAccountsTest extends EngineTestCase
         $this->seedAda();
     }
 
-    public function test_an_account_that_opens_every_repository_is_named_and_its_user_narrows_it(): void
+    public function test_an_account_that_opens_every_repository_is_named_and_its_user_limits_it(): void
     {
         $chatId = $this->chatOf($this->ada, $this->bob);
 
@@ -41,7 +41,7 @@ final class ChatAgentAccountsTest extends EngineTestCase
         $this->assertTrue($this->accessesFor($this->ada, $chatId)[0]->action->isEmpty());
     }
 
-    public function test_somebody_else_sees_the_account_and_cannot_narrow_it(): void
+    public function test_somebody_else_sees_the_account_and_cannot_limit_it(): void
     {
         $chatId = $this->chatOf($this->ada, $this->bob);
 
@@ -59,6 +59,6 @@ final class ChatAgentAccountsTest extends EngineTestCase
      */
     private function accessesFor(Actor $viewer, string $chatId): array
     {
-        return $this->app->make(ChatAgentAccounts::class)->accessesIn($chatId, $viewer);
+        return $this->app->make(AccountAccessSource::class)->accessesIn($chatId, $viewer);
     }
 }

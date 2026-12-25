@@ -38,6 +38,14 @@ final class RequestedRepositoryData extends JournalData
     }
 
     /**
+     * Whether its user decided about it.
+     */
+    public function isDecided(): bool
+    {
+        return ! $this->isWaiting();
+    }
+
+    /**
      * Whether it is the repository at the address.
      */
     public function isAt(RepositoryAddress $address): bool

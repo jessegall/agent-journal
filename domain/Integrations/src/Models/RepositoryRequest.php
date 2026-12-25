@@ -194,6 +194,17 @@ final class RepositoryRequest extends RootModel
     }
 
     /**
+     * Whether its user allowed a repository in it.
+     */
+    public function holdsAllowed(): bool
+    {
+        return array_any(
+            $this->decidedRepositories(),
+            static fn (RequestedRepositoryData $repository): bool => $repository->answer->isNot(RepositoryAnswer::Denied),
+        );
+    }
+
+    /**
      * Whether the repository at the address is in it.
      */
     public function includes(RepositoryAddress $address): bool
@@ -207,27 +218,18 @@ final class RepositoryRequest extends RootModel
     // ----------[ Getters ]----------
 
     /**
-     * Whether its user allowed a repository in it.
-     */
-    public function holdsAllowed(): bool
-    {
-        return array_any(
-            $this->answeredRepositories(),
-            static fn (RequestedRepositoryData $repository): bool => $repository->answer->isNot(RepositoryAnswer::Denied),
-        );
-    }
-
-    /**
-     * The repositories that were answered.
+     * The repositories the user decided about.
      *
      * @return list<RequestedRepositoryData>
      */
-    public function answeredRepositories(): array
+    public function decidedRepositories(): array
     {
-        return array_values(array_filter(
+        $decided = array_filter(
             iterator_to_array($this->repositories),
-            static fn (RequestedRepositoryData $repository): bool => ! $repository->isWaiting(),
-        ));
+            static fn (RequestedRepositoryData $repository): bool => $repository->isDecided(),
+        );
+
+        return array_values($decided);
     }
 
     /**

@@ -57,20 +57,20 @@ final class RepositoryRequestCardTest extends EngineTestCase
             ->where(self::CARD.'.status', RecordCardStatus::Waiting->value)
             ->where(self::CARD.'.badge.label', __('chat.card_value.waits_for_you'))
             ->where(self::CARD.'.decision.repositories.0.repository', 'acme/shop')
-            ->where(self::CARD.'.decision.answered', []));
+            ->where(self::CARD.'.decision.decided', []));
 
-        $answer = $page->inertiaProps(self::CARD.".decision.repositories.0.answers.{$button}.href");
+        $href = $page->inertiaProps(self::CARD.".decision.repositories.0.answers.{$button}.href");
 
-        $this->post($answer)->assertSessionHasNoErrors();
+        $this->post($href)->assertSessionHasNoErrors();
 
         $this->chatFor($this->ada, $chatId, static fn (AssertableInertia $page) => $page
             ->where(self::CARD.'.status', RecordCardStatus::Ended->value)
             ->where(self::CARD.'.title', __("integrations.repository_request.{$title}"))
             ->where(self::CARD.'.badge.label', $given->label())
             ->where(self::CARD.'.decision.repositories', [])
-            ->where(self::CARD.'.decision.answered', [[
+            ->where(self::CARD.'.decision.decided', [[
                 'repository' => 'acme/shop',
-                'answer' => $given->label(),
+                'decision' => $given->label(),
             ]]));
     }
 

@@ -10,7 +10,7 @@ use Spatie\LaravelData\Attributes\Validation\Min;
 /**
  * The chats that from now on reach the repository of their project alone.
  */
-final class NarrowChatsData extends CommandData
+final class LimitChatsData extends CommandData
 {
     /**
      * @param  list<string>  $inboxIds

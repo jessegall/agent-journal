@@ -63,7 +63,6 @@ onMounted(() => read(""));
 
 // ----------[ Methods ]----------
 
-/** The repository as it is written owner/name, from its name or its address. */
 function nameIn(text: string): string {
     return text
         .trim()
@@ -91,10 +90,6 @@ function read(address: string): void {
     });
 }
 
-/**
- * Looks an address up that is not among all repositories, and again for each other address after it. They are all read
- * again once no address stands there.
- */
 function search(): void {
     const address = words.value.trim();
 

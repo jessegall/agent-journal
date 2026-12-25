@@ -2,20 +2,20 @@
 
 declare(strict_types=1);
 
-namespace Domain\Integrations\Commands\NarrowChats;
+namespace Domain\Integrations\Commands\LimitChats;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Integrations\Data\NarrowChatsData;
+use Domain\Integrations\Data\LimitChatsData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Models\ChatProject;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatAccountReader;
 use Domain\Integrations\Support\ChatProjectReader;
 
-#[Handles(NarrowChatsCommand::class)]
-final readonly class NarrowChatsHandler extends CommandHandler
+#[Handles(LimitChatsCommand::class)]
+final readonly class LimitChatsHandler extends CommandHandler
 {
     public function __construct(private ChatAccountReader $chatAccounts, private ChatProjectReader $projects) {}
 
@@ -26,10 +26,8 @@ final readonly class NarrowChatsHandler extends CommandHandler
     public function handle(
         IntegrationAccount $account,
         Actor $actor,
-        NarrowChatsData $data,
+        LimitChatsData $data,
     ): IntegrationAccount {
-        $account->assertUsedBy($actor);
-
         foreach ($data->inboxIds as $inboxId) {
             if ($this->chatAccounts->accessIn($inboxId, $account)->isNot(ChatAccountAccess::All)) {
                 continue;
@@ -43,7 +41,7 @@ final readonly class NarrowChatsHandler extends CommandHandler
                 }
             }
 
-            $account->setIn($inboxId, ChatAccountAccess::Chosen);
+            $account->limitIn($inboxId, $actor);
         }
 
         return $account;

@@ -56,7 +56,7 @@ final class RepositoryRequestCardData extends RecordCardData
         $userName = $names->nameOf($repositoryRequest->account->owner_actor_id);
 
         $value = match (true) {
-            ! $isWaiting => RecordCardValueData::text(self::answerOf($decision)),
+            ! $isWaiting => RecordCardValueData::text(self::outcomeOf($decision)),
             $decision->repositories !== [] => RecordCardValueData::waitsForViewer(),
             default => RecordCardValueData::text(__('integrations.repository_request.waits_for', ['name' => $userName])),
         };
@@ -82,14 +82,14 @@ final class RepositoryRequestCardData extends RecordCardData
     }
 
     /**
-     * The answer in a word when each repository got the same one, or only that there is one.
+     * What was decided in a word when that is the same for each repository, or only that it was.
      */
-    private static function answerOf(RepositoryDecisionData $decision): string
+    private static function outcomeOf(RepositoryDecisionData $decision): string
     {
-        $answers = array_unique(array_column($decision->answered, 'answer'));
+        $decisions = array_unique(array_column($decision->decided, 'decision'));
 
-        if (count($answers) === 1) {
-            return array_first($answers);
+        if (count($decisions) === 1) {
+            return array_first($decisions);
         }
 
         return __('integrations.repository_request.answered');

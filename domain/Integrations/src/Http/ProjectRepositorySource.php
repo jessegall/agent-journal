@@ -18,6 +18,7 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\ProjectFilters;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -25,7 +26,7 @@ use Override;
  * there. The repository of a project an agent made stays closed until its user opened it in a chat before.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class ProjectStartRepositories implements StartRepositorySource
+final readonly class ProjectRepositorySource implements StartRepositorySource
 {
     public function __construct(private ProjectsApi $projects, private UserReader $users) {}
 
@@ -39,17 +40,18 @@ final readonly class ProjectStartRepositories implements StartRepositorySource
             return [];
         }
 
-        $usedNames = self::namesUsedBy($viewer);
+        $usedLines = ChatRepository::query()->addedBy($viewer->actorId())->distinct()->get(['host', 'owner', 'name']);
         $found = $this->projects->findMany(ProjectFilters::all()->withRepository()->only(...$projects));
         $repositories = [];
 
         foreach ($found as $project) {
             foreach ($project->repositoryAddress()->flatMap(RepositoryAddress::read(...)) as $address) {
                 if ($address->host === IntegrationManifestData::GIT_HOST) {
-                    $name = $address->fullName();
-                    $isOpened = $this->isMadeByUser($project) || in_array($name, $usedNames, true);
-
-                    $repositories[] = new StartRepositoryData($project->id, $name, $isOpened);
+                    $repositories[] = StartRepositoryData::from([
+                        'project' => $project->id,
+                        'name' => $address->fullName(),
+                        'isOpened' => $this->isMadeByUser($project) || self::isAmong($usedLines, $address),
+                    ]);
                 }
             }
         }
@@ -71,20 +73,17 @@ final readonly class ProjectStartRepositories implements StartRepositorySource
     }
 
     /**
-     * The repositories the user put on the list of a chat, written owner/name.
+     * Whether one of the lines of a list names the repository.
      *
-     * @param  Actor  $viewer
-     * @return list<string>
+     * @param  Collection<int, ChatRepository>  $lines
+     * @param  RepositoryAddress  $address
+     * @return bool
      */
-    private static function namesUsedBy(Actor $viewer): array
+    private static function isAmong(Collection $lines, RepositoryAddress $address): bool
     {
-        return ChatRepository::query()
-            ->addedBy($viewer->actorId())
-            ->distinct()
-            ->get(['host', 'owner', 'name'])
-            ->map(static fn (ChatRepository $line): string => "{$line->owner}/{$line->name->getOrElse('')}")
-            ->values()
-            ->all();
+        return $lines->contains(
+            static fn (ChatRepository $line): bool => $line->address()->filter($address->equals(...))->isDefined(),
+        );
     }
 
     /**

@@ -509,6 +509,16 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
+     * Lets the agents of the chat use only the repositories on its list; refused to anyone but its user.
+     */
+    public function limitIn(string $inboxId, Actor $user): ChatAccount
+    {
+        $this->assertUsedBy($user);
+
+        return $this->setIn($inboxId, ChatAccountAccess::Chosen);
+    }
+
+    /**
      * Sets what the agents of the chat may do with the account, as its user chose.
      */
     public function setIn(string $inboxId, ChatAccountAccess $access): ChatAccount

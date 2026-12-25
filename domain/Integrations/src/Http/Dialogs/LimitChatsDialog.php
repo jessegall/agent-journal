@@ -9,8 +9,8 @@ use App\Authorization\Policy;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\StepComponent;
 use App\Http\Dialogs\StepDialog;
-use Domain\Integrations\Data\NarrowChatsFormData;
-use Domain\Integrations\Http\Resolvers\NarrowChatsResolver;
+use Domain\Integrations\Data\LimitChatsFormData;
+use Domain\Integrations\Http\Resolvers\LimitChatsResolver;
 use Domain\Integrations\Models\IntegrationAccount;
 use Override;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
@@ -20,15 +20,15 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * Limits the older chats of an account to the repository of their project, with a tick for each.
  */
 #[TypeScript]
+#[StepComponent('components/account/LimitChatsForm')]
 #[Policy(IntegrationAccount::class, Authorize::Update)]
-#[StepComponent('components/account/NarrowChatsForm')]
-final class NarrowChatsDialog extends StepDialog
+final class LimitChatsDialog extends StepDialog
 {
     /**
      * The chats, each with its project.
      */
-    #[DataResolver(NarrowChatsResolver::class)]
-    public ClosureLazy|NarrowChatsFormData $narrowForm;
+    #[DataResolver(LimitChatsResolver::class)]
+    public ClosureLazy|LimitChatsFormData $limitForm;
 
     /**
      * {@inheritDoc}
@@ -36,6 +36,6 @@ final class NarrowChatsDialog extends StepDialog
     #[Override]
     protected function title(): string
     {
-        return __('integrations.narrow_chats.title');
+        return __('integrations.limit_chats.title');
     }
 }

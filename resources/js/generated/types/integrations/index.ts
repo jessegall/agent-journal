@@ -6,7 +6,7 @@ readonly name: string,
 readonly line: string,
 readonly access: string,
 readonly href: string | null,
-readonly action: PageActionData | null,
+readonly limit: PageActionData | null,
 };
 export type AccountChatsData = {
 readonly newChats: string,
@@ -86,10 +86,6 @@ closeValues: Record<string, string>,
 export type AnswerRepositoryRequestData = {
 readonly answer: RepositoryAnswer,
 readonly repository: string,
-};
-export type AnsweredRepositoryData = {
-readonly repository: string,
-readonly answer: string,
 };
 export type BodyFormat = 'none' | 'json' | 'form';
 export type BranchPickerData = {
@@ -260,6 +256,10 @@ readonly branch: string | null,
 export type CreateRepositoryPublicationData = {
 readonly name: string,
 readonly visibility: RepositoryVisibility,
+};
+export type DecidedRepositoryData = {
+readonly repository: string,
+readonly decision: string,
 };
 export type DescribedServiceData = {
 readonly accountId: string,
@@ -1039,6 +1039,25 @@ export type LeftOutAction = {
 readonly key: string,
 readonly reason: string,
 };
+export type LimitChatsData = {
+readonly inboxIds: string[],
+};
+export type LimitChatsDialog = {
+limitForm: LimitChatsFormData,
+dialogTitle: string,
+step: PageComponentData,
+shownStep: StepProgressData | null,
+closeValues: Record<string, string>,
+};
+export type LimitChatsFormData = {
+readonly chats: LimitedChatData[],
+readonly storeHref: string,
+};
+export type LimitedChatData = {
+readonly key: string,
+readonly name: string,
+readonly project: string | null,
+};
 export type LineChange = 'added' | 'removed' | 'kept';
 export type LinkedKeyData = {
 readonly credential: string,
@@ -1069,25 +1088,6 @@ export type ManifestProblem = 'folder_unreadable' | 'not_regular_file' | 'file_n
 export type ManifestReading = {
 readonly services: Record<string, IntegrationManifestData>,
 readonly diagnostics: ManifestDiagnostic[],
-};
-export type NarrowChatsData = {
-readonly inboxIds: string[],
-};
-export type NarrowChatsDialog = {
-narrowForm: NarrowChatsFormData,
-dialogTitle: string,
-step: PageComponentData,
-shownStep: StepProgressData | null,
-closeValues: Record<string, string>,
-};
-export type NarrowChatsFormData = {
-readonly chats: NarrowedChatData[],
-readonly storeHref: string,
-};
-export type NarrowedChatData = {
-readonly id: string,
-readonly name: string,
-readonly project: string | null,
 };
 export type NewProposal = {
 readonly deciderActorId: string,
@@ -1238,9 +1238,9 @@ readonly commit: string,
 };
 export type RepositoryDecisionData = {
 readonly repositories: RequestedRepositoryLineData[],
-readonly consequence: string,
+readonly consequence: string | null,
 readonly answersForAll: PageActionData[],
-readonly answered: AnsweredRepositoryData[],
+readonly decided: DecidedRepositoryData[],
 };
 export type RepositoryGrantResource = {
 readonly id: string,

@@ -25,7 +25,7 @@ use Override;
  * The integrations the agents of a chat shared with another journal can use there.
  */
 #[RequiresOptionalDomain(JournalLinksDomain::class)]
-final readonly class SharedChatIntegrations implements LinkedWorkSource
+final readonly class SharedChatWorkSource implements LinkedWorkSource
 {
     public function __construct(
         private ChatOwnerAccounts $services,
@@ -42,16 +42,17 @@ final readonly class SharedChatIntegrations implements LinkedWorkSource
     {
         $chats = $this->turns->chatsIn($inboxId);
 
-        return [
-            ...array_map(
-                static fn (IntegrationAccount $account): string => $account->title(),
-                $this->github->accountsFor($chats),
-            ),
-            ...array_map(
-                static fn (DescribedService $service): string => $service->account->service_name,
-                $this->services->usedIn($chats),
-            ),
-        ];
+        $accounts = array_map(
+            static fn (IntegrationAccount $account): string => $account->title(),
+            $this->github->accountsFor($chats),
+        );
+
+        $services = array_map(
+            static fn (DescribedService $service): string => $service->account->service_name,
+            $this->services->usedIn($chats),
+        );
+
+        return [...$accounts, ...$services];
     }
 
     /**

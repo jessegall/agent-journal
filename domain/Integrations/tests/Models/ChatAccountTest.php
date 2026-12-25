@@ -25,7 +25,7 @@ final class ChatAccountTest extends EngineTestCase
     use SeedsIntegrations;
     use SeedsServices;
 
-    private const string NARROW = '2027_02_02_100000_give_new_chats_only_the_repository_of_their_project.php';
+    private const string LIMITED = '2027_02_02_100000_give_new_chats_only_the_repository_of_their_project.php';
 
     private const string COPY = '2027_01_31_100200_copy_what_was_chosen_for_a_chat.php';
 
@@ -112,7 +112,7 @@ final class ChatAccountTest extends EngineTestCase
 
         $this->seedAsCommand(static fn () => ChatAccount::create($github, $chosen, ChatAccountAccess::Off));
 
-        $this->migration(self::NARROW)->up();
+        $this->migration(self::LIMITED)->up();
 
         $accesses = fn (IntegrationAccount $account): array => array_map(
             fn (string $id): string => $this->app->make(ChatAccountReader::class)->accessIn($id, $account->refresh())->value,

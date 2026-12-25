@@ -48,6 +48,6 @@ final class ChatUsersData extends JournalData
         #[DataCollectionOf(ReaderSettingData::class)]
         public readonly array $users,
         #[DataCollectionOf(AgentAccessLineData::class)]
-        public readonly array $accesses = [],
+        public readonly array $accesses,
     ) {}
 }
