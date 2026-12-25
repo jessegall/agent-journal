@@ -17,8 +17,8 @@ final class TypeChecksTest extends EngineTestCase
      * @param  list<string>  $programs
      */
     #[TestWith([['app/Http/Page.php', 'README.md'], ['php']])]
-    #[TestWith([['resources/js/pages/Task.vue'], ['npx']])]
-    #[TestWith([['resources/js/shared/format.ts', 'domain/Tasks/src/Models/Task.php'], ['php', 'npx']])]
+    #[TestWith([['resources/js/pages/Task.vue'], ['node']])]
+    #[TestWith([['resources/js/shared/format.ts', 'domain/Tasks/src/Models/Task.php'], ['php', 'node']])]
     #[TestWith([['resources/terminal/end-commands.sh'], []])]
     public function test_a_change_has_only_the_types_checked_it_can_break(array $files, array $programs): void
     {
