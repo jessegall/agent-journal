@@ -631,6 +631,8 @@ return [
 
     // ----------[ Search Mark ]----------
 
+    'search_mark.chats' => 'in chats',
+    'search_mark.help' => 'in the help',
     'search_mark.journal' => 'in the journal',
     'search_mark.record' => 'in :record',
     'search_mark.record_unknown' => 'in a record',

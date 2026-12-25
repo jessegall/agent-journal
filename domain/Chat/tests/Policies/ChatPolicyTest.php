@@ -27,6 +27,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -90,7 +91,9 @@ final class ChatPolicyTest extends EngineTestCase
         $this->current()->withoutActor(fn (): bool => $policy->view($inbox->id));
     }
 
-    public function test_no_address_of_a_chat_opens_it_for_a_user_who_is_not_in_it(): void
+    #[TestWith([true], 'its pages')]
+    #[TestWith([false], 'its actions')]
+    public function test_no_address_of_a_chat_opens_it_for_a_user_who_is_not_in_it(bool $isPage): void
     {
         $inboxes = $this->domain(InboxesApi::class);
         $chat = $this->openInbox('Private', [$this->actor(), $this->agentActor()]);
@@ -100,11 +103,15 @@ final class ChatPolicyTest extends EngineTestCase
 
         $open = [];
 
-        foreach (Facades\Route::getRoutes()->getRoutes() as $route) {
-            if (! str_starts_with($route->uri(), 'chats/{inbox}')) {
-                continue;
-            }
+        $routes = array_filter(
+            Facades\Route::getRoutes()->getRoutes(),
+            static fn (Route $route): bool => str_starts_with($route->uri(), 'chats/{inbox}')
+                && in_array('GET', $route->methods(), true) === $isPage,
+        );
 
+        $this->assertNotSame([], $routes);
+
+        foreach ($routes as $route) {
             $path = str_replace(['{inbox}', '{message}'], [$chat->id, $message->id], $route->uri());
             $path = preg_replace('/\{\w+\??\}/', $message->id, $path);
             $response = $this->followingRedirects()->call(self::methodOf($route), $path);

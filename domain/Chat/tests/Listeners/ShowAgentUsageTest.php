@@ -81,4 +81,28 @@ final class ShowAgentUsageTest extends EngineTestCase
 
         $this->assertTrue($sent->usage->isDefined());
     }
+
+    public function test_an_open_page_follows_the_context_of_an_agent_without_limits_during_its_turn(): void
+    {
+        $agent = $this->hostOn('claude');
+        $chatId = $this->openInbox('Talk', [$this->actor(), $agent])->id;
+        $run = $this->startChatRun($agent, $chatId);
+
+        $this->play($run, 'claude', 'shell command');
+
+        Event::fake([ChatAgentUsageShown::class]);
+
+        foreach ([40_000, 40_100, 60_000] as $number => $tokens) {
+            $this->play($run, 'claude', 'shell command', changes: [
+                'tool_use_id' => "toolu-{$number}",
+                'journal_context_tokens' => $tokens,
+                'journal_context_window' => 200_000,
+            ]);
+        }
+
+        $sent = Event::dispatched(ChatAgentUsageShown::class)
+            ->map(static fn (array $event): int => $event[0]->usage->get()->context->get()->percent);
+
+        $this->assertSame([20, 30], $sent->all());
+    }
 }

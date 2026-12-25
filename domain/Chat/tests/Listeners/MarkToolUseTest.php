@@ -22,6 +22,7 @@ use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
@@ -75,7 +76,7 @@ final class MarkToolUseTest extends EngineTestCase
                 hookId: self::REQUEST_ID,
                 decision: HookDecision::Neutral,
                 wasStopped: false,
-                isAfterCompaction: false,
+                changesContext: false,
             ),
         );
 
@@ -105,7 +106,7 @@ final class MarkToolUseTest extends EngineTestCase
                 hookId: self::REQUEST_ID,
                 decision: HookDecision::Neutral,
                 wasStopped: false,
-                isAfterCompaction: false,
+                changesContext: false,
             ),
         );
 
@@ -215,7 +216,7 @@ final class MarkToolUseTest extends EngineTestCase
                 hookId: self::REQUEST_ID,
                 decision: HookDecision::Neutral,
                 wasStopped: true,
-                isAfterCompaction: false,
+                changesContext: false,
             ),
         );
 
@@ -277,14 +278,19 @@ final class MarkToolUseTest extends EngineTestCase
         $this->assertSame($rows[0]['href'], $search->hits[0]->href->get());
     }
 
-    public function test_a_search_of_one_record_type_keeps_that_type_when_there_are_no_results(): void
-    {
+    #[TestWith(['task', 'in tasks'])]
+    #[TestWith(['help', 'in the help'])]
+    #[TestWith(['inbox', 'in chats'])]
+    public function test_a_search_of_one_record_type_names_it_as_a_user_knows_it_when_there_are_no_results(
+        string $type,
+        string $place,
+    ): void {
         $runId = $this->workInRun($this->actor(), $this->chatId)->id;
         $this->recordCall($runId, 'PreToolUse', [
             'tool_use_id' => 'toolu_9',
             'tool_input' => [
                 'words' => 'translation',
-                'type' => 'task',
+                'type' => $type,
             ],
         ], self::REQUEST_ID);
         $this->recordCall($runId, 'PostToolUse', [
@@ -294,7 +300,7 @@ final class MarkToolUseTest extends EngineTestCase
 
         $search = ChatMark::query()->inInbox($this->chatId)->sole()->foundSearch()->get();
 
-        $this->assertSame(__('chat.search_mark.type', ['type' => 'tasks']), $search->place);
+        $this->assertSame($place, $search->place);
         $this->assertSame(0, $search->count);
         $this->assertSame([], $search->hits);
     }
@@ -381,7 +387,7 @@ final class MarkToolUseTest extends EngineTestCase
             hookId: self::REQUEST_ID,
             decision: $decision,
             wasStopped: false,
-            isAfterCompaction: false,
+            changesContext: false,
         );
     }
 

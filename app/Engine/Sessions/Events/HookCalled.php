@@ -32,7 +32,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
      * @param  string  $hookId  the id the journal saved the call under
      * @param  HookDecision  $decision
      * @param  bool  $wasStopped  whether someone had asked the run to stop when the call came, also for the prompt that starts its next turn
-     * @param  bool  $isAfterCompaction  whether the call starts a session again right after a compaction
+     * @param  bool  $changesContext  whether the context is another percent full since the call, also right after a compaction
      * @param  Option<string>  $toolName  the tool the call is about; none for a call about no tool
      * @param  Option<ToolType>  $toolType  the sort of that tool
      * @param  Option<ShellCall>  $shell
@@ -63,7 +63,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
         public string $hookId,
         public HookDecision $decision,
         public bool $wasStopped,
-        public bool $isAfterCompaction,
+        public bool $changesContext,
         public Option $toolName = new None(),
         public Option $toolType = new None(),
         public Option $shell = new None(),
