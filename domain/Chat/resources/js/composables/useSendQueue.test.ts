@@ -62,6 +62,14 @@ function openQueue(): ReturnType<typeof useSendQueue> {
     return queue;
 }
 
+it("sends a message beside what is still on its way, so it never cuts off a stop", () => {
+    const queue = openQueue();
+    queue.body.value = "Hello";
+    queue.send(null, (send) => send());
+
+    expect(submissions.at(-1)).toMatchObject({ options: { async: true } });
+});
+
 it("retries an unanswered send with the same values and refuses it only after the last attempt", () => {
     vi.useFakeTimers();
     const queue = openQueue();
