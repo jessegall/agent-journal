@@ -1017,6 +1017,16 @@ final class IntegrationAccount extends RootModel implements
         return IntegrationAccountActionsData::from($this);
     }
 
+    /**
+     * The server its repositories are on; refused for an account of a service without them.
+     */
+    public function repositoryHost(): string
+    {
+        throw_unless($this->isOfGithub(), IntegrationAccountRefused::unavailable());
+
+        return IntegrationManifestData::GIT_HOST;
+    }
+
     // ----------[ Asserts ]----------
 
     /**

@@ -94,7 +94,7 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
         $repository = $address->fullName();
 
         foreach ($accounts as $account) {
-            if ($this->reaches($account, $repository)) {
+            if ($account->repositoryHost() === $address->host && $this->reaches($account, $repository)) {
                 $option = $this->optionOf($repository, $repository);
                 $group = new RepositoryGroupData('found', '', $this->addHrefOf($account), [$option]);
 
@@ -102,7 +102,7 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
             }
         }
 
-        return new ChatRepositoryPickerData([], false, new None(), new Some($repository));
+        return new ChatRepositoryPickerData([], false, new None(), new Some($address->displayName()));
     }
 
     /**

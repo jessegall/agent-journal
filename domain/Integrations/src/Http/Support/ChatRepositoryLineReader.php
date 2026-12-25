@@ -110,7 +110,7 @@ final readonly class ChatRepositoryLineReader
     private function lineOf(ChatRepository $repository, Actor $viewer): ChatRepositoryLineData
     {
         $isWhole = $repository->name->isEmpty();
-        $all = __('integrations.chat_panel.of_owner', ['owner' => $repository->owner]);
+        $all = __('integrations.chat_panel.of_owner', ['owner' => $repository->ownerName()]);
         $name = $repository->name->getOrElse($all);
         $canRemove = $this->policy->delete($viewer, $repository);
         $label = __('integrations.chat_panel.remove', ['repository' => $name]);
@@ -119,7 +119,7 @@ final readonly class ChatRepositoryLineReader
 
         return new ChatRepositoryLineData(
             key: $repository->id,
-            owner: $isWhole ? '' : "{$repository->owner}/",
+            owner: $isWhole ? '' : "{$repository->ownerName()}/",
             name: $name,
             line: $lender->map(fn (IntegrationAccount $account): string => $this->lenderLineOf($repository, $account)),
             note: match (true) {

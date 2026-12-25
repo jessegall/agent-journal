@@ -7,6 +7,7 @@ namespace Domain\Integrations\Models;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Some;
+use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Events\ProjectGithubAccountChosen;
 use Domain\Integrations\Models\Concerns\Api\ProjectGithubAccountRelationApi;
 use Domain\Integrations\Resources\ProjectGithubAccountResource;
@@ -25,13 +26,14 @@ use Override;
  * @property string $project_id
  * @property ClearableOption<string> $account_id
  * @property string $repository
+ * @property string $host
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read IntegrationAccount|null $account
  * @property-read Project $project
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
- * @method static \App\Engine\Domains\ModelQuery<static> forRepository(string $repository)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRepository(\Domain\Integrations\Dto\RepositoryAddress $address)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -62,6 +64,7 @@ final class ProjectGithubAccount extends RootModel
         $chosen = self::query()->forProject($projectId)->option()->getOrCall(static fn (): self => new self());
 
         $chosen->project_id = $projectId;
+        $chosen->host = $account->repositoryHost();
         $chosen->repository = $repository;
 
         $chosen->setAccount($account);
@@ -143,14 +146,17 @@ final class ProjectGithubAccount extends RootModel
     }
 
     /**
-     * Keeps the accounts of the projects at the repository, written owner/name in any case, as GitHub reads it.
+     * Keeps the accounts of the projects at the repository, in any case at GitHub, as it was kept there as it was
+     * written.
      *
      * @param  Builder<self>  $query
-     * @param  string  $repository
+     * @param  RepositoryAddress  $address
      */
     #[Scope]
-    protected function forRepository(Builder $query, string $repository): void
+    protected function forRepository(Builder $query, RepositoryAddress $address): void
     {
-        $query->whereRaw('lower(repository) = ?', [mb_strtolower($repository)]);
+        $column = $address->isAtGithub() ? 'lower(repository)' : 'repository';
+
+        $query->where('host', $address->host)->whereRaw("{$column} = ?", [$address->fullName()]);
     }
 }

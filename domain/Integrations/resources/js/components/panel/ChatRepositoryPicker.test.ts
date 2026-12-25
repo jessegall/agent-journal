@@ -62,4 +62,7 @@ it("looks up each address that is not among all of them, whatever stood there be
     await type("acme/site");
     await type("crash");
     expect(addresses().slice(2)).toEqual(["https://github.com/octocat/Hello-World", "acme/site", ""]);
+
+    await type("git.example.com:3000/group/sub/site");
+    expect(addresses().at(-1)).toBe("git.example.com:3000/group/sub/site");
 });

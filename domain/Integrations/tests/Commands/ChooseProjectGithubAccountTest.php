@@ -6,6 +6,7 @@ namespace Domain\Integrations\Tests\Commands;
 
 use App\Engine\Records\Exceptions\RecordMissing;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
+use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Events\ProjectGithubAccountChosen;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -13,6 +14,7 @@ use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -25,6 +27,12 @@ final class ChooseProjectGithubAccountTest extends EngineTestCase
      * The migration that gives each project the account it came in with.
      */
     private const string MIGRATION = 'domain/Integrations/database/migrations/2027_01_09_170100_create_project_github_accounts_table.php';
+
+    /**
+     * The migration that keeps the server with that account.
+     */
+    private const string SERVER_MIGRATION = 'domain/Integrations/database/migrations/'
+        .'2027_02_02_110000_keep_the_server_of_a_repository.php';
 
     public function test_a_project_gets_another_account_of_the_user_for_the_same_repository(): void
     {
@@ -77,10 +85,23 @@ final class ChooseProjectGithubAccountTest extends EngineTestCase
 
         $migration->up();
 
+        DB::table('project_github_accounts')->update(['repository' => Str::title(self::READABLE_REPOSITORY)]);
+
+        $server = require base_path(self::SERVER_MIGRATION);
+
+        $server->up();
+
         $this->assertDatabaseHas('project_github_accounts', [
             'project_id' => $projectId,
             'account_id' => $kept->account_id,
-            'repository' => self::READABLE_REPOSITORY,
+            'repository' => Str::title(self::READABLE_REPOSITORY),
+            'host' => 'github.com',
         ]);
+
+        foreach (['github.com' => 1, 'git.example.com' => 0] as $host => $count) {
+            $address = RepositoryAddress::on($host, self::READABLE_REPOSITORY)->get();
+
+            $this->assertSame($count, ProjectGithubAccount::query()->forRepository($address)->count(), $host);
+        }
     }
 }

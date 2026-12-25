@@ -120,11 +120,16 @@ final readonly class AccountChatsResolver implements PageResolver
         $names = new Collection();
 
         if ($set->access->is(ChatAccountAccess::Chosen)) {
-            $names = ChatRepository::query()->listedIn($chat->id)->oldest('id')->get()->map(
-                static fn (ChatRepository $line): string => $line->name->getOrElse(
-                    __('integrations.chat_panel.of_owner', ['owner' => $line->owner]),
-                ),
-            );
+            $names = ChatRepository::query()
+                ->listedIn($chat->id)
+                ->onServer($set->account->repositoryHost())
+                ->oldest('id')
+                ->get()
+                ->map(
+                    static fn (ChatRepository $line): string => $line->name->getOrElse(
+                        __('integrations.chat_panel.of_owner', ['owner' => $line->owner]),
+                    ),
+                );
         }
 
         return new AccountChatLineData(

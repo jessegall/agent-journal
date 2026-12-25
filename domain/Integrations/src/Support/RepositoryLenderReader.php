@@ -27,7 +27,7 @@ final readonly class RepositoryLenderReader
     public function lenderOf(ChatRepository $repository): Option
     {
         foreach ($repository->address() as $address) {
-            $uses = ProjectGithubAccount::query()->forRepository($address->fullName())->oldest('id')->get();
+            $uses = ProjectGithubAccount::query()->forRepository($address)->oldest('id')->get();
 
             $accounts = $uses->flatMap(static fn (ProjectGithubAccount $use): array => [...$use->findAccount()]);
             $isOwn = static fn (IntegrationAccount $account): bool => (

@@ -33,7 +33,8 @@ defineEmits<{
 }>();
 
 const SEARCH = translate("integrations.frontend.chat_panel.search");
-const ADDRESS = /^(https?:\/\/|git@|ssh:\/\/)|^[\w.-]+\/[\w.-]+$/;
+const ADDRESS = /^(https?:\/\/|git@|ssh:\/\/)|^[\w.-]+\/[\w.-]+$|^[\w-]+\.[\w.:-]+\/\S+$/;
+const GITHUB = /^(https?:\/\/|git@|ssh:\/\/git@)?github\.com[/:]/;
 
 // ----------[ State ]----------
 
@@ -67,7 +68,7 @@ function nameIn(text: string): string {
     return text
         .trim()
         .toLowerCase()
-        .replace(/^https?:\/\/github\.com\//, "")
+        .replace(GITHUB, "")
         .replace(/\.git$|\/$/, "");
 }
 

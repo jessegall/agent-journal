@@ -73,7 +73,7 @@ final readonly class GitAccountReader
 
         return $this->projects->projectOf($agentId)
             ->flatMap(static fn (string $projectId): Option => ProjectGithubAccount::query()
-                ->forRepository($address->fullName())
+                ->forRepository($address)
                 ->forProject($projectId)
                 ->option())
             ->flatMap(static fn (ProjectGithubAccount $use): Option => $use->findAccount())
@@ -160,7 +160,7 @@ final readonly class GitAccountReader
     private function accountsInOrder(RepositoryAddress $address): Collection
     {
         foreach ($this->services->find(IntegrationManifestData::GITHUB) as $service) {
-            $uses = ProjectGithubAccount::query()->forRepository($address->fullName())->get();
+            $uses = ProjectGithubAccount::query()->forRepository($address)->get();
 
             return IntegrationAccount::query()->approvedFor($service)->newestNumberFirst()->get()
                 ->sortByDesc($uses->contains->isOf(?))
@@ -176,7 +176,7 @@ final readonly class GitAccountReader
      */
     private static function isOfProject(RepositoryAddress $address, IntegrationAccount $account): bool
     {
-        return ProjectGithubAccount::query()->forRepository($address->fullName())->get()->contains->isOf($account);
+        return ProjectGithubAccount::query()->forRepository($address)->get()->contains->isOf($account);
     }
 
     /**

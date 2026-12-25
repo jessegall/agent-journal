@@ -197,6 +197,11 @@ final class IntegrationsCardTest extends EngineTestCase
 
         $this->assertSame(self::READABLE_REPOSITORY, $found['groups'][0]['options'][0]['repository']);
         $this->assertSame('acme/secret', $this->pickerIn($chatId, 'acme/secret')['notReached']);
+
+        // The account reads a repository of this name at GitHub, and nothing on another server.
+        $elsewhere = 'git.example.com/'.self::READABLE_REPOSITORY;
+
+        $this->assertSame($elsewhere, $this->pickerIn($chatId, $elsewhere)['notReached']);
     }
 
     public function test_the_button_is_marked_for_the_owner_alone_while_an_integration_waits_for_a_sign_in(): void

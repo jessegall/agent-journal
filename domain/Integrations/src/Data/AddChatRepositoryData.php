@@ -37,8 +37,7 @@ final class AddChatRepositoryData extends CommandData
      */
     public function address(): RepositoryAddress
     {
-        return RepositoryAddress::read($this->repository)
-            ->orElse(RepositoryAddress::on(self::host(), $this->repository))
+        return RepositoryAddress::typed($this->repository)
             ->filter(static fn (RepositoryAddress $found): bool => $found->host === self::host())
             ->getOrThrow(IntegrationAccountRefused::noAddress());
     }

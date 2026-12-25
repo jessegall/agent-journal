@@ -47,6 +47,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> forWholeOwner(string $host, string $owner)
+ * @method static \App\Engine\Domains\ModelQuery<static> onServer(string $host)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -109,7 +110,8 @@ final class ChatRepository extends RootModel
      */
     public static function createForOwner(string $inboxId, string $actorId, string $host, string $owner): self
     {
-        $repository = self::lineFor($inboxId, $actorId, mb_strtolower($host), mb_strtolower($owner));
+        $address = RepositoryAddress::anyOf($host, $owner);
+        $repository = self::lineFor($inboxId, $actorId, $address->host, $address->owner);
 
         $listed = self::query()->forChat($inboxId)->forWholeOwner($repository->host, $repository->owner)->option();
 
@@ -189,7 +191,7 @@ final class ChatRepository extends RootModel
      */
     public function isForAllOf(string $owner): bool
     {
-        return $this->name->isEmpty() && $this->owner === mb_strtolower($owner);
+        return $this->name->isEmpty() && $this->owner === RepositoryAddress::anyOf($this->host, $owner)->owner;
     }
 
     // ----------[ Getters ]----------
@@ -203,6 +205,14 @@ final class ChatRepository extends RootModel
     {
         return Option::fromOption($this->name)
             ->flatMap(fn (string $name): Option => RepositoryAddress::on($this->host, "{$this->owner}/{$name}"));
+    }
+
+    /**
+     * The owner as a user reads it: alone at GitHub, and with its server elsewhere.
+     */
+    public function ownerName(): string
+    {
+        return RepositoryAddress::anyOf($this->host, $this->owner)->ownerName();
     }
 
     /**
@@ -315,6 +325,18 @@ final class ChatRepository extends RootModel
     protected function named(Builder $query, RepositoryAddress $address): void
     {
         $query->where('host', $address->host)->where('owner', $address->owner)->where('name', $address->name);
+    }
+
+    /**
+     * Keeps what is on the server.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $host
+     */
+    #[Scope]
+    protected function onServer(Builder $query, string $host): void
+    {
+        $query->where('host', $host);
     }
 
     /**

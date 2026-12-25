@@ -9,26 +9,47 @@ use App\Engine\Domains\Concerns\ComparesInstances;
 use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
+use Domain\Integrations\Data\IntegrationManifestData;
+use Illuminate\Support\Str;
 use Override;
 
 /**
- * Where a repository stands: the server, its owner there and its name, in small letters, as capitals make no difference at GitHub.
+ * Where a repository is: its server with the port when that is not the usual one, the path of its owner, and its name.
+ * GitHub reads capitals and small letters as the same, so there it is kept in small letters; elsewhere as it is written.
  */
 final class RepositoryAddress extends JournalDto implements InstanceComparator
 {
     use ComparesInstances;
 
     /**
-     * An address of the web or of SSH: the server, the owner and the name, with nothing after it.
+     * An address of the web: the server, its port and the path.
      */
-    private const string PATTERN = '#^(?:https://(?:[^@/]+@)?|ssh://(?:[^@/]+@)?|[^@/:]+@)([a-z0-9.-]+)(?::\d+)?[/:]'
-        .'([a-z0-9_.-]+)/([a-z0-9_.-]+?)(?:\.git)*/?$#D';
+    private const string WEB_PATTERN = '#^https://(?:[^@/]+@)?([a-z0-9][a-z0-9.-]*)(?::(\d{1,5}))?/(.+)$#Di';
 
     /**
-     * A name that leads somewhere else in an address.
+     * An address of SSH: the server and the path. A port is that of SSH, which the web does not use.
      */
-    private const array STEPS = ['.', '..'];
+    private const string SSH_PATTERN = '#^(?:ssh://(?:[^@/]+@)?|[^@/:]+@)([a-z0-9][a-z0-9.-]*)(?::\d+)?[/:](.+)$#Di';
+
+    /**
+     * One step of a path. A step with a percent sign is refused, as a server may read another path in it.
+     */
+    private const string STEP_PATTERN = '#^[a-z0-9_.~-]+$#Di';
+
+    /**
+     * The steps that lead somewhere else in an address.
+     */
+    private const array MOVING_STEPS = ['.', '..'];
+
+    /**
+     * The port of the web that needs no mention.
+     */
+    private const int USUAL_PORT = 443;
+
+    /**
+     * The most characters of a path, as the tables hold.
+     */
+    private const int LENGTH_LIMIT = 200;
 
     private function __construct(
         public readonly string $host,
@@ -44,17 +65,38 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
      */
     public static function read(string $text): Option
     {
-        if (preg_match(self::PATTERN, mb_strtolower(trim($text)), $matches) !== 1) {
-            return new None();
+        $address = trim($text);
+
+        if (preg_match(self::WEB_PATTERN, $address, $matches) === 1) {
+            [, $host, $port, $path] = $matches;
+
+            return self::at(self::serverOf($host, (int) $port), $path);
         }
 
-        [, $host, $owner, $name] = $matches;
+        if (preg_match(self::SSH_PATTERN, $address, $matches) === 1) {
+            [, $host, $path] = $matches;
 
-        if (array_intersect([$owner, $name], self::STEPS) !== []) {
-            return new None();
+            return self::at(mb_strtolower($host), $path);
         }
 
-        return new Some(new self($host, $owner, $name));
+        return new None();
+    }
+
+    /**
+     * The address as a user types it: a whole one, one without https, or owner/name for GitHub; none for another text.
+     *
+     * @param  string  $text
+     * @return Option<self>
+     */
+    public static function typed(string $text): Option
+    {
+        $address = trim($text);
+        $namesServer = str_contains(Str::before($address, '/'), '.');
+        $withoutScheme = $namesServer
+            ? self::read("https://{$address}")
+            : self::on(IntegrationManifestData::GIT_HOST, $address);
+
+        return self::read($address)->orElse($withoutScheme);
     }
 
     /**
@@ -62,11 +104,11 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
      */
     public static function anyOf(string $host, string $owner): self
     {
-        return new self($host, $owner, '*');
+        return new self($host, self::writtenOn($host, $owner), '*');
     }
 
     /**
-     * The address of a repository written owner/name on the server; none for another text.
+     * The address of a repository on the server by its path, such as owner/name; none for another text.
      *
      * @param  string  $host
      * @param  string  $repository
@@ -90,10 +132,92 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
     }
 
     /**
-     * The repository as a user reads it.
+     * Whether the repository is at GitHub.
+     */
+    public function isAtGithub(): bool
+    {
+        return $this->host === IntegrationManifestData::GIT_HOST;
+    }
+
+    /**
+     * The path of the repository on its server.
      */
     public function fullName(): string
     {
         return "{$this->owner}/{$this->name}";
+    }
+
+    /**
+     * The owner as a user reads it: alone at GitHub, and with its server elsewhere.
+     */
+    public function ownerName(): string
+    {
+        return $this->isAtGithub() ? $this->owner : "{$this->host}/{$this->owner}";
+    }
+
+    /**
+     * The repository as a user reads it: its path at GitHub, and with its server elsewhere.
+     */
+    public function displayName(): string
+    {
+        return "{$this->ownerName()}/{$this->name}";
+    }
+
+    /**
+     * The repository at the path of the server; none for a path that names no single one.
+     *
+     * @param  string  $host
+     * @param  string  $path
+     * @return Option<self>
+     */
+    private static function at(string $host, string $path): Option
+    {
+        $steps = explode('/', Str::chopEnd(self::writtenOn($host, $path), '/'));
+        $name = (string) preg_replace('#(?<=.)(?:\.git)+$#D', '', (string) array_pop($steps));
+        $address = new self($host, implode('/', $steps), $name);
+
+        return Option::when($address->isWhole([...$steps, $name]), $address);
+    }
+
+    /**
+     * The server as its address names it, with the port when that is not the usual one of the web.
+     */
+    private static function serverOf(string $host, int $port): string
+    {
+        $server = mb_strtolower($host);
+        $isUsual = in_array($port, [0, self::USUAL_PORT], true);
+
+        return $isUsual ? $server : "{$server}:{$port}";
+    }
+
+    /**
+     * The path as the server keeps it: in small letters at GitHub, and as it is written elsewhere.
+     */
+    private static function writtenOn(string $host, string $path): string
+    {
+        return $host === IntegrationManifestData::GIT_HOST ? mb_strtolower($path) : $path;
+    }
+
+    /**
+     * Whether the steps lead to one repository: an owner and a name at GitHub, and at least those elsewhere.
+     *
+     * @param  list<string>  $steps
+     * @return bool
+     */
+    private function isWhole(array $steps): bool
+    {
+        $isDeepEnough = $this->isAtGithub() ? count($steps) === 2 : count($steps) >= 2;
+
+        return $isDeepEnough
+            && mb_strlen($this->fullName()) <= self::LENGTH_LIMIT
+            && array_all($steps, self::isStep(...));
+    }
+
+    /**
+     * Whether the text is one step of a path that leads nowhere else.
+     */
+    private static function isStep(string $text): bool
+    {
+        return preg_match(self::STEP_PATTERN, $text) === 1 && ! in_array($text, self::MOVING_STEPS, true);
     }
 }

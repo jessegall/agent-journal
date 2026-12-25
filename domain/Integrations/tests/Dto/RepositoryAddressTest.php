@@ -25,7 +25,49 @@ final class RepositoryAddressTest extends EngineTestCase
         $this->assertSame(['github.com', 'acme/site'], [$address->host, $address->fullName()]);
     }
 
+    #[TestWith(['https://git.example.com/Group/sub/Site.git', 'git.example.com', 'Group/sub/Site'])]
+    #[TestWith(['https://Git.Example.com:443/group/site', 'git.example.com', 'group/site'])]
+    #[TestWith(['https://git.example.com:3000/group/site/', 'git.example.com:3000', 'group/site'])]
+    #[TestWith(['git@git.example.com:group/sub/site.git', 'git.example.com', 'group/sub/site'])]
+    #[TestWith(['ssh://git@git.example.com:2222/group/site', 'git.example.com', 'group/site'])]
+    #[TestWith(['https://dev.example.com/team/shop/_git/site', 'dev.example.com', 'team/shop/_git/site'])]
+    public function test_another_server_keeps_its_port_a_deep_path_and_capitals(
+        string $text,
+        string $host,
+        string $repository,
+    ): void {
+        $address = RepositoryAddress::read($text)->get();
+
+        $this->assertSame([$host, $repository], [$address->host, $address->fullName()]);
+        $this->assertTrue($address->equals(RepositoryAddress::on($host, $repository)->get()));
+    }
+
+    public function test_a_port_and_capitals_make_another_repository_outside_github(): void
+    {
+        $address = RepositoryAddress::read('https://git.example.com/acme/site')->get();
+
+        foreach (['https://git.example.com:3000/acme/site', 'https://git.example.com/Acme/site'] as $other) {
+            $this->assertFalse($address->equals(RepositoryAddress::read($other)->get()), $other);
+        }
+
+        $this->assertFalse(RepositoryAddress::read('https://github.com:8443/acme/site')->get()->isAtGithub());
+    }
+
+    #[TestWith(['Acme/Site', 'acme/site'])]
+    #[TestWith([' github.com/acme/site ', 'acme/site'])]
+    #[TestWith(['git.example.com:3000/group/sub/site', 'git.example.com:3000/group/sub/site'])]
+    #[TestWith(['https://git.example.com/acme/site', 'git.example.com/acme/site'])]
+    public function test_a_user_types_an_address_without_https(string $text, string $name): void
+    {
+        $this->assertSame($name, RepositoryAddress::typed($text)->get()->displayName());
+    }
+
     #[TestWith(['acme/site'])]
+    #[TestWith(['https://git.example.com/site'])]
+    #[TestWith(['https://git.example.com/group/../site'])]
+    #[TestWith(['https://git.example.com/group//site'])]
+    #[TestWith(['https://git.example.com/group/sub%2Fsite'])]
+    #[TestWith(['https://git.example.com/group/my site'])]
     #[TestWith(['http://github.com/acme/site'])]
     #[TestWith(['https://github.com/acme'])]
     #[TestWith(['https://github.com/acme/site/tree/main'])]

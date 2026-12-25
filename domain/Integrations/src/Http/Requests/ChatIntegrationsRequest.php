@@ -8,7 +8,6 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Requests\ChatRequest;
-use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Illuminate\Container\Attributes\Scoped;
 
@@ -23,11 +22,6 @@ final class ChatIntegrationsRequest extends ChatRequest
      */
     public function address(): Option
     {
-        $text = $this->string('address')->trim()->toString();
-        $host = IntegrationManifestData::GIT_HOST;
-
-        return RepositoryAddress::read($text)
-            ->orElse(RepositoryAddress::on($host, $text))
-            ->filter(static fn (RepositoryAddress $address): bool => $address->host === $host);
+        return RepositoryAddress::typed($this->string('address')->toString());
     }
 }
