@@ -100,7 +100,7 @@ final readonly class DraftApprovalReader
             $chats['automation.approval.listens'] = self::chatOf($id);
         }
 
-        foreach (Option::fromArraysValue($definition->input(['to']), 'to') as $id) {
+        foreach ($this->actions->chatReachedByDraft($definition) as $id) {
             $chats['automation.approval.writes'] = self::chatOf($id);
         }
 

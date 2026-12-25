@@ -79,6 +79,15 @@ final readonly class MakeTask implements ChecksActionReach, FillsInInput, LinksR
         ]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function chatField(): Option
+    {
+        return new None();
+    }
+
     #[Override]
     public function leavesHome(ActionData $action, string $makerId): bool
     {

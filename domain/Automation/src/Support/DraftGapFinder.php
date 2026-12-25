@@ -77,7 +77,9 @@ final readonly class DraftGapFinder
             }
         }
 
-        return ['text', 'to'];
+        $chatField = $action->flatMap(static fn (Action $provider): Option => $provider->chatField());
+
+        return ['text', ...$chatField];
     }
 
     /**

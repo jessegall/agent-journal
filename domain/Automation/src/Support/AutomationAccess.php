@@ -130,7 +130,8 @@ final readonly class AutomationAccess
     public function mayReadDefinition(Actor $actor, DraftDefinition $definition): bool
     {
         $trigger = $definition->trigger();
-        $chats = [...$definition->input(['to']), ...array_intersect_key($trigger, ['source' => true])];
+        $sourceId = Option::fromArraysValue($trigger, 'source');
+        $chats = [...$this->actions->chatReachedByDraft($definition), ...$sourceId];
 
         foreach ($chats as $id) {
             if (! $this->places->mayRead($actor, RecordReference::to(Inbox::class, $id))) {

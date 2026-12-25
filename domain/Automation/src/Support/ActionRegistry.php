@@ -7,6 +7,7 @@ namespace Domain\Automation\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\JournalClass;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Attributes\ActionKey;
@@ -35,7 +36,9 @@ final readonly class ActionRegistry
     {
         $action = $this->actionOf($choice->key);
 
-        if (array_key_exists('to', $choice->input) && ! $action instanceof ActsInHome) {
+        $chatId = $this->chatReachedBy($choice->key, $choice->input);
+
+        if ($chatId->isDefined() && ! $action instanceof ActsInHome) {
             throw AutomationRefused::unavailableReach();
         }
 
@@ -71,6 +74,38 @@ final readonly class ActionRegistry
     {
         return Option::fromArraysValue($this->classes(), $key)
             ->map(static fn (JournalClass $class): Action => $class->make());
+    }
+
+    /**
+     * The id of the chat the action reaches with the values; none when it reaches no other one, and while no domain
+     * supplies it.
+     *
+     * @param  string  $key
+     * @param  array<string, string>  $input
+     * @return Option<string>
+     */
+    public function chatReachedBy(string $key, array $input): Option
+    {
+        return $this->available($key)
+            ->flatMap(static fn (Action $action): Option => $action->chatField())
+            ->flatMap(Option::fromArraysValue($input, ?));
+    }
+
+    /**
+     * The id of the chat the draft reaches with the action it names; none when it names none that reaches another chat.
+     *
+     * @param  DraftDefinition  $definition
+     * @return Option<string>
+     */
+    public function chatReachedByDraft(DraftDefinition $definition): Option
+    {
+        foreach ($definition->actionKey() as $key) {
+            $names = DraftGapFinder::inputNames($this->available($key));
+
+            return $this->chatReachedBy($key, $definition->input($names));
+        }
+
+        return None::create();
     }
 
     /**

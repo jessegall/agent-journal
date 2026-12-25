@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Contracts;
 
+use App\Engine\Options\Option;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Dto\Execution;
@@ -18,6 +19,13 @@ interface Action
      * The words a user chooses the action by.
      */
     public function describe(): ActionDescriptionData;
+
+    /**
+     * The name of the value with the id of the chat the work reaches; none for work that reaches no other chat.
+     *
+     * @return Option<string>
+     */
+    public function chatField(): Option;
 
     /**
      * Refuses values the action cannot work with, as an automation is saved with them.
