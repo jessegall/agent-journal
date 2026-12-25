@@ -29,7 +29,7 @@ final readonly class HookReceiptLog
     /**
      * How long an answer is kept, in hours; the hook script gives up long before.
      */
-    private const int KEPT_HOURS = 24;
+    private const int KEPT_HOURS = 1;
 
     public function __construct(private ConnectionInterface $database, private Encrypter $encrypter) {}
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Http\Controllers\RenderPageController;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
@@ -19,6 +19,7 @@ use Tests\Support\SwitchesPages;
 #[EngineTest(RenderPageController::class)]
 final class RenderPageControllerTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsProfiles;
     use SwitchesPages;
 
@@ -38,7 +39,7 @@ final class RenderPageControllerTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor])->id;
+        $chatId = $this->openInbox('Talk', [$actor])->id;
         $chat = route('chats.show', $chatId);
         $activity = route('chats.activity', $chatId);
 
@@ -49,9 +50,8 @@ final class RenderPageControllerTest extends EngineTestCase
     public function test_another_chat_is_sent_with_its_own_conversation(): void
     {
         $actor = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $first = $inboxes->create(label: 'First', members: [$actor])->id;
-        $second = $inboxes->create(label: 'Second', members: [$actor])->id;
+        $first = $this->openInbox('First', [$actor])->id;
+        $second = $this->openInbox('Second', [$actor])->id;
 
         $haystack = $this->assertWholeFrom(
             route('chats.show', $first),

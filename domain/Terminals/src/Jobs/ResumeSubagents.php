@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
+use Domain\Core\Agents\Contracts\AssignmentReader;
 use Domain\Core\Agents\Dto\TextNotice;
-use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -35,7 +35,7 @@ final readonly class ResumeSubagents implements Job, ShouldQueue
     public function handle(AssignmentReader $assignments, TerminalAgentRunner $runner): void
     {
         foreach ($this->cutOffChats() as $chat) {
-            if ($assignments->activeWorkOf($chat->inbox_id, $chat->agent_actor_id)->isEmpty()) {
+            if ($assignments->standingWorkOf($chat->inbox_id, $chat->agent_actor_id)->isEmpty()) {
                 continue;
             }
 

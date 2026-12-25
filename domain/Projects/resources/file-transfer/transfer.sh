@@ -64,8 +64,8 @@ pack_files() {
     rm -f "$existing"
 }
 
-# A public repository over HTTPS only, with no prompt and no stored login, on BRANCH when given, else on its default
-# branch; the commit when the remote has it. WITHOUT_PUSH=yes makes a plain push from the clone go nowhere.
+# A repository over HTTPS, with no prompt and no stored login, on BRANCH when given, else on its default branch; the
+# commit when the remote has it. WITHOUT_PUSH=yes makes a plain push from the clone go nowhere.
 clone_remote() {
     cd "$TARGET"
     if [ -z "${REMOTE:-}" ]; then
@@ -76,20 +76,20 @@ clone_remote() {
     if [ -n "${BRANCH:-}" ]; then
         set -- "$@" --branch "$BRANCH"
     fi
-    git_over https clone "$@" -- "$REMOTE" . || exit 1
+    run_git_over "$(remote_protocols)" clone "$@" -- "$REMOTE" . || exit 1
     if [ "${WITHOUT_PUSH:-}" = yes ]; then
-        git_over https remote set-url --push origin "$NO_PUSH_ADDRESS"
+        run_git_over https remote set-url --push origin "$NO_PUSH_ADDRESS"
     fi
     if [ -n "${COMMIT:-}" ]; then
-        git_over https checkout -q "$COMMIT" 2> /dev/null || :
+        run_git_over https checkout -q "$COMMIT" 2> /dev/null || :
     fi
 }
 
-# The branch names of a public repository over HTTPS, one a line, its default branch first.
+# The branch names of a repository over HTTPS, one a line, its default branch first.
 list_branches() {
     local symbolic heads default
-    symbolic=$(git_over https ls-remote --symref -- "$REMOTE" HEAD) || exit 1
-    heads=$(git_over https ls-remote --heads -- "$REMOTE") || exit 1
+    symbolic=$(run_git_over "$(remote_protocols)" ls-remote --symref -- "$REMOTE" HEAD) || exit 1
+    heads=$(run_git_over "$(remote_protocols)" ls-remote --heads -- "$REMOTE") || exit 1
     default=$(printf '%s\n' "$symbolic" | sed -n 's|^ref: refs/heads/\(.*\)[[:space:]]HEAD$|\1|p')
     if [ -n "$default" ]; then
         printf '%s\n' "$default"
@@ -97,16 +97,26 @@ list_branches() {
     printf '%s\n' "$heads" | sed -n 's|^[^[:space:]]*[[:space:]]refs/heads/||p' | grep -vxF -e "$default" || :
 }
 
+# How Git may reach REMOTE: over HTTPS. The settings in GIT_CONFIG_* lead it to the journal over its own network, which
+# signs in itself; without those no address goes over plain HTTP.
+remote_protocols() {
+    case "${GIT_CONFIG_COUNT:-0} $REMOTE" in
+        '0 '*) echo https ;;
+        *' https://'*) echo https:http ;;
+        *) echo https ;;
+    esac
+}
+
 # The machine's commits beside the journal's own branches, and the current branch moved to them when nothing is lost.
 fetch_history() {
     local head
     cd "$TARGET"
-    git_over file bundle verify -q "$BUNDLE" > /dev/null 2>&1 || { echo "refused bundle"; exit 1; }
-    git_over file fetch -q "$BUNDLE" '+refs/heads/*:refs/incoming/*' || exit 1
+    run_git_over file bundle verify -q "$BUNDLE" > /dev/null 2>&1 || { echo "refused bundle"; exit 1; }
+    run_git_over file fetch -q "$BUNDLE" '+refs/heads/*:refs/incoming/*' || exit 1
     refuse_private_history
     publish_incoming
-    head=$(git_over file bundle list-heads "$BUNDLE" | sed -n 's/^\([^ ]*\) HEAD$/\1/p')
-    [ -n "$head" ] && git_over file merge -q --ff-only "$head" 2> /dev/null || :
+    head=$(run_git_over file bundle list-heads "$BUNDLE" | sed -n 's/^\([^ ]*\) HEAD$/\1/p')
+    [ -n "$head" ] && run_git_over file merge -q --ff-only "$head" 2> /dev/null || :
 }
 
 # A driver's private file, one name to a line in PRIVATE_FILES, or the .journal folder anywhere in the incoming
@@ -114,7 +124,7 @@ fetch_history() {
 # stay as they were.
 refuse_private_history() {
     local names
-    if ! names=$(git_over file log --glob=refs/incoming --format= --name-only); then
+    if ! names=$(run_git_over file log --glob=refs/incoming --format= --name-only); then
         drop_incoming
         echo "unread history"
         exit 1
@@ -129,22 +139,22 @@ refuse_private_history() {
 # The incoming branches thrown away.
 drop_incoming() {
     local reference
-    git_over file for-each-ref --format='%(refname)' refs/incoming | while IFS= read -r reference; do
-        git_over file update-ref -d "$reference"
+    run_git_over file for-each-ref --format='%(refname)' refs/incoming | while IFS= read -r reference; do
+        run_git_over file update-ref -d "$reference"
     done
 }
 
 # The checked incoming branches moved beside the journal's own as the machine's.
 publish_incoming() {
     local reference object
-    git_over file for-each-ref --format='%(refname) %(objectname)' refs/incoming | while read -r reference object; do
-        git_over file update-ref "refs/remotes/machine/${reference#refs/incoming/}" "$object"
-        git_over file update-ref -d "$reference"
+    run_git_over file for-each-ref --format='%(refname) %(objectname)' refs/incoming | while read -r reference object; do
+        run_git_over file update-ref "refs/remotes/machine/${reference#refs/incoming/}" "$object"
+        run_git_over file update-ref -d "$reference"
     done
 }
 
 # Git with no prompt, stored login or hook, reaching only over the protocol named first: https for a remote, file for a bundle.
-git_over() {
+run_git_over() {
     local protocol=$1
     shift
     env HOME=/tmp GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false GIT_ALLOW_PROTOCOL="$protocol" \

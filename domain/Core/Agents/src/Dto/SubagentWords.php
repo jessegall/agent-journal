@@ -83,4 +83,12 @@ final class SubagentWords extends JournalDto
 
         return new self($type, $isBySubagent, messageId: new Some($message->id));
     }
+
+    /**
+     * Whether the agent above the subagent wrote it a message, after the work it started with.
+     */
+    public function isMessageToSubagent(): bool
+    {
+        return $this->type->is(SubagentMessageType::Message) && ! $this->isBySubagent;
+    }
 }

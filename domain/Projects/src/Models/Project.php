@@ -80,10 +80,10 @@ use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\Events\ProjectDockerAccessChanged;
 use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Events\ProjectFolderLinked;
+use Domain\Projects\Events\ProjectGivenToChat;
 use Domain\Projects\Events\ProjectUpdated;
 use Domain\Projects\Events\StorageLockEvent;
 use Domain\Projects\Exceptions\ProjectRefused;
-use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
 use Domain\Projects\Http\Dialogs\CloneRepositoryDialog;
 use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
 use Domain\Projects\Http\Dialogs\GetFilesDialog;
@@ -306,6 +306,16 @@ final class Project extends RootModel implements
         $this->save();
 
         $this->raise(new ProjectDockerAccessChanged($this->id, $this->number));
+    }
+
+    /**
+     * Gives the project to the chat, with the address its repository has now.
+     */
+    public function giveTo(string $inboxId, Actor $user): void
+    {
+        $this->raise(
+            new ProjectGivenToChat($this->id, $this->number, $inboxId, $user->actorId(), $this->cloneAddress()),
+        );
     }
 
     /**
@@ -768,10 +778,18 @@ final class Project extends RootModel implements
      * Clones the project's repository on the branch into a volume, for a project whose files are only on the user's
      * machine; the folder there is not touched. The clone that goes on already when it is requested again; refused
      * without a repository, or once the project has files here.
+     *
+     * @param  VolumeRoom  $room
+     * @param  CloneProjectRepositoryData  $data
+     * @param  Actor  $starter
+     * @param  Option<string>  $connectedAddress  where its repository is on a server the starter connected
+     * @return StorageOperation
      */
     public function startClone(
         VolumeRoom $room,
         CloneProjectRepositoryData $data,
+        Actor $starter,
+        Option $connectedAddress = new None(),
     ): StorageOperation {
         $this->assertWithoutFiles();
 
@@ -781,11 +799,11 @@ final class Project extends RootModel implements
 
         $this->fillFromData($data);
 
-        $this->remote = $this->cloneAddress()->getOrThrow(ProjectRefused::noRepository());
+        $this->remote = $connectedAddress->orElse($this->cloneAddress())->getOrThrow(ProjectRefused::noRepository());
 
         $this->save();
 
-        return $this->startRepository($room);
+        return $this->startRepository($room, $starter);
     }
 
     /**
@@ -809,11 +827,12 @@ final class Project extends RootModel implements
 
     /**
      * Makes a volume for the project's files with a clone of its remote in it, or an empty Git repository without one;
-     * the project's files are there from then on.
+     * the project's files are there from then on. The remote is read as the starter may read it.
      */
-    public function startRepository(VolumeRoom $room): StorageOperation
+    public function startRepository(VolumeRoom $room, Actor $starter): StorageOperation
     {
-        $operation = $this->startVolumeWork(StoragePurpose::Repository, $room, StorageOperationType::PrepareRepository);
+        $type = StorageOperationType::PrepareRepository;
+        $operation = $this->startVolumeWork(StoragePurpose::Repository, $room, $type, new Some($starter->actorId()));
 
         $this->cancelUnusedLink();
 
@@ -1857,17 +1876,26 @@ final class Project extends RootModel implements
 
     /**
      * A new volume storage of the project and the work that fills it, keeping the room it needs on a disk with that space.
+     *
+     * @param  StoragePurpose  $purpose
+     * @param  VolumeRoom  $room
+     * @param  StorageOperationType  $type
+     * @param  Option<string>  $starterActorId  who started it, for work that reads something as that actor
+     * @return StorageOperation
      */
     private function startVolumeWork(
         StoragePurpose $purpose,
         VolumeRoom $room,
         StorageOperationType $type,
+        Option $starterActorId = new None(),
     ): StorageOperation {
         self::assertCapacityFor($room);
 
         $storage = $this->createStorage(CreateProjectStorageData::ofVolume($room->reservationFor($purpose)));
 
-        return $this->createOperation($storage, CreateStorageOperationData::of($type, $room->neededBytes));
+        $data = CreateStorageOperationData::of($type, $room->neededBytes, $starterActorId);
+
+        return $this->createOperation($storage, $data);
     }
 
     /**
@@ -1971,7 +1999,7 @@ final class Project extends RootModel implements
     {
         $address = route('projects.link-script', [
             'code' => $code,
-            ShowProjectLinkScriptController::OPENS => 1,
+            ProjectLink::OPENS_JOURNAL => 1,
         ]);
 
         return ProjectLink::scriptCommand($address);

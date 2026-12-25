@@ -17,11 +17,13 @@ final readonly class ChatStartedInProject implements ChatStartEvent
      * @param  string  $agentActorId
      * @param  string  $project  the project by the value of its choice
      * @param  Option<string>  $folder  the folder by its value, as the project offered it; none for its usual one
+     * @param  bool  $isRepositoryOpened  whether the agents may use the repository of the project
      */
     public function __construct(
         public string $inboxId,
         public string $agentActorId,
         public string $project,
         public Option $folder = new None(),
+        public bool $isRepositoryOpened = true,
     ) {}
 }

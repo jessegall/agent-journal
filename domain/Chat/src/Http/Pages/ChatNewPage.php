@@ -16,6 +16,7 @@ use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Contracts\NewChatEntrySource;
+use Domain\Chat\Contracts\StartRepositorySource;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Data\NewChatEntryData;
@@ -23,6 +24,7 @@ use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Data\NewChatStartData;
 use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Chat\Data\ProjectLocationData;
+use Domain\Chat\Data\StartRepositoryData;
 use Domain\Chat\Http\Requests\NewChatRequest;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ChatTabReader;
@@ -219,6 +221,7 @@ final class ChatNewPage extends PageObject implements Screen
         return NewChatFormData::builder()
             ->name($this->request->requestedName())
             ->projects($projects)
+            ->repositories($this->repositoriesOf($projects))
             ->accounts($accounts->values()->all())
             ->choices($this->choices->offers())
             ->start($this->startOf($projects, $accounts))
@@ -227,6 +230,24 @@ final class ChatNewPage extends PageObject implements Screen
             ->accountDialog(DialogReferenceData::to(AddAccountDialog::class))
             ->sendHref(route('chats.store'))
             ->build();
+    }
+
+    /**
+     * The repository each of the projects opens, from every domain that opens one.
+     *
+     * @param  list<ProjectChoiceData>  $projects
+     * @return list<StartRepositoryData>
+     */
+    private function repositoriesOf(array $projects): array
+    {
+        $values = array_map(self::valueOf(...), $projects);
+        $repositories = [];
+
+        foreach ($this->journal->extensions()->implementing(StartRepositorySource::class)->make() as $source) {
+            array_push($repositories, ...$source->repositoriesOf($values, $this->current->actor()));
+        }
+
+        return $repositories;
     }
 
     /**

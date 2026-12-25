@@ -22,8 +22,6 @@ final class OfferedAction extends JournalDto
      * @param  string  $service  the name of the service
      * @param  IntegrationDefinitionData  $definition
      * @param  IntegrationActionData  $action
-     * @param  Option<string>  $signInReference  none for a public service
-     * @param  string  $signInOwner
      * @param  bool  $needsApproval  whether the owner of the account allows each request
      * @param  Option<string>  $tokenName  what the sign-in calls the one token that is sealed; none for a whole sign-in
      */
@@ -33,8 +31,6 @@ final class OfferedAction extends JournalDto
         public readonly string $service,
         public readonly IntegrationDefinitionData $definition,
         public readonly IntegrationActionData $action,
-        public readonly Option $signInReference,
-        public readonly string $signInOwner,
         public readonly bool $needsApproval,
         public readonly Option $tokenName = new None(),
     ) {}
@@ -45,6 +41,14 @@ final class OfferedAction extends JournalDto
     public function withoutApproval(): self
     {
         return clone ($this, ['needsApproval' => false]);
+    }
+
+    /**
+     * The same action, which waits for its owner each time.
+     */
+    public function withApproval(): self
+    {
+        return clone ($this, ['needsApproval' => true]);
     }
 
     /**

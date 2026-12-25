@@ -1,0 +1,162 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Support;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ModelQuery;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
+use Domain\Integrations\Dto\TurnChats;
+use Domain\Integrations\Enums\ChatAccountAccess;
+use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Models\ChatAccount;
+use Domain\Integrations\Models\DescribedService;
+use Domain\Integrations\Models\IntegrationAccount;
+use Illuminate\Support\Collection;
+
+/**
+ * The connected accounts of described services that belong to the owners of the chats an agent works for, so it works
+ * with what its user connected without a profile naming it.
+ */
+final readonly class ChatOwnerAccountReader
+{
+    public function __construct(
+        private InboxesApi $inboxes,
+        private TurnChatReader $turns,
+        private ChatAccountReader $chatAccounts,
+    ) {}
+
+    /**
+     * The described services the actor may use in the turn it is in, other than its own, each with its account.
+     *
+     * @param  Actor  $actor
+     * @return list<DescribedService>
+     */
+    public function usableNowBy(Actor $actor): array
+    {
+        return $this->usableBy($actor, $this->turns->chatsOf($actor->actorId()));
+    }
+
+    /**
+     * The described services the actor may use in a turn that counts for the chats, other than its own.
+     *
+     * @param  Actor  $actor
+     * @param  TurnChats  $chats
+     * @return list<DescribedService>
+     */
+    public function usableBy(Actor $actor, TurnChats $chats): array
+    {
+        $services = array_filter(
+            $this->usedIn($chats),
+            static fn (DescribedService $service): bool => $service->account->owner_actor_id !== $actor->actorId(),
+        );
+
+        return array_values($services);
+    }
+
+    /**
+     * The accounts the actor may read lists with now: for an agent those that are on in every chat of its turn and any of
+     * its own, and for a user their own.
+     *
+     * @param  Actor  $actor
+     * @return Collection<int, IntegrationAccount>
+     */
+    public function readableNowBy(Actor $actor): Collection
+    {
+        $ofActor = IntegrationAccount::query()->forOwners([$actor->actorId()])->loadingDescribedService()->get();
+        $chats = $this->turns->chatsOf($actor->actorId());
+        $shared = $this->accountsIn($chats)->loadingDescribedService()->get()->filter($this->isWholeIn($chats, ?));
+
+        return $ofActor->concat($shared)->unique('id')->sortByDesc('number')->values()->toBase();
+    }
+
+    /**
+     * The described services an agent can use in a turn that counts for the chats.
+     *
+     * @param  TurnChats  $chats
+     * @return list<DescribedService>
+     */
+    public function usedIn(TurnChats $chats): array
+    {
+        return DescribedService::query()
+            ->forAccounts($this->accountsIn($chats)->withStatus(IntegrationAccountStatus::Connected))
+            ->byName()
+            ->get()
+            ->filter(fn (DescribedService $service): bool => $this->isOnIn($chats, $service->account))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Whether the account is of someone the actor works for now, and used in that chat.
+     */
+    public function includes(Actor $actor, IntegrationAccount $account): bool
+    {
+        return $this->includesIn($this->turns->chatsOf($actor->actorId()), $actor, $account);
+    }
+
+    /**
+     * Whether the account is of someone the actor works for in a turn that counts for the chats, and used there.
+     */
+    public function includesIn(TurnChats $chats, Actor $actor, IntegrationAccount $account): bool
+    {
+        return $account->owner_actor_id !== $actor->actorId()
+            && $this->accountsIn($chats)->whereKey($account->id)->exists()
+            && $this->isOnIn($chats, $account);
+    }
+
+    /**
+     * Whether the agents may do everything with the service without asking, in every chat of the turn.
+     */
+    public function allowsAllIn(TurnChats $chats, DescribedService $service): bool
+    {
+        return $chats->offeringIds !== [] && $this->leastIn($chats, $service->account)->is(ChatAccountAccess::AtOnce);
+    }
+
+    /**
+     * The accounts of the users the offering chats are for, and those somebody else in such a chat turned on there.
+     *
+     * @param  TurnChats  $chats
+     * @return ModelQuery<IntegrationAccount>
+     */
+    private function accountsIn(TurnChats $chats): ModelQuery
+    {
+        $ownerIds = $this->inboxes->findMany(InboxFilters::all()->only($chats->offeringIds))
+            ->flatMap(static fn (InboxContract $chat): array => iterator_to_array($chat->ownerActorId))
+            ->unique()
+            ->values()
+            ->all();
+
+        $chosenIds = ChatAccount::query()->forChats($chats->offeringIds)->turnedOn()->pluck('account_id')->map(strval(...))->values()->all();
+
+        return IntegrationAccount::query()->forOwnersOrIds($ownerIds, $chosenIds);
+    }
+
+    /**
+     * Whether the account is on in every chat of the turn, and in none for the repositories of a list alone, as what a
+     * service lists goes over all of them.
+     */
+    private function isWholeIn(TurnChats $chats, IntegrationAccount $account): bool
+    {
+        return $this->leastIn($chats, $account)->isNotOneOf(ChatAccountAccess::Off, ChatAccountAccess::Chosen);
+    }
+
+    /**
+     * The least that one of the chats of the turn lets its agents do with the account.
+     */
+    private function leastIn(TurnChats $chats, IntegrationAccount $account): ChatAccountAccess
+    {
+        return $this->chatAccounts->leastIn([...$chats->offeringIds, ...$chats->limitingIds], $account);
+    }
+
+    /**
+     * Whether the account is on in every chat of the turn.
+     */
+    private function isOnIn(TurnChats $chats, IntegrationAccount $account): bool
+    {
+        return $this->chatAccounts->isOnIn([...$chats->offeringIds, ...$chats->limitingIds], $account);
+    }
+}

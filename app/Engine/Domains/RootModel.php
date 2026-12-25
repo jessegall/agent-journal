@@ -69,7 +69,7 @@ abstract class RootModel extends DomainModel
 
         return $query->whereKey($ids)
             ->orderBy($query->getModel()->getKeyName())
-            ->lockForUpdate()
+            ->lockForChange()
             ->get()
             ->toBase()
             ->keyBy(static fn (self $root): string => $root->getKey());

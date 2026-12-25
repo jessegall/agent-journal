@@ -10,13 +10,14 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
 use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use Closure;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\FolderReach;
 use Domain\Core\Agents\Support\OutsidePathReader;
+use Domain\Core\Agents\Support\ProjectCopyReader;
 use Domain\Core\Agents\Support\SubagentReach;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 
@@ -27,6 +28,7 @@ final readonly class FolderGuard
 {
     public function __construct(
         private WalkedAgentReader $agents,
+        private ProjectCopyReader $copies,
         private AccountProviderRegistry $providers,
         private SubagentReach $subagentReach,
         private OutsidePathReader $outsidePaths,
@@ -109,11 +111,17 @@ final readonly class FolderGuard
         return $this->agents->agentOf($this->machineActorIdOf($actorId))
             ->filter(static fn (Agent $agent): bool => $agent->parent_id->isDefined() && $agent->isLocal())
             ->flatMap(static fn (): Option => $call->workingFolder())
-            ->map(fn (string $folder): FolderReach => FolderReach::from(
-                $folder,
-                $this->providers->homeCacheFolders(),
-                $this->startFolderOf($actorId),
-            ));
+            ->map($this->reachFrom(?, $actorId));
+    }
+
+    /**
+     * What the agent may use while it works in the folder: the copy around it, or else the folder it started in.
+     */
+    private function reachFrom(string $folder, string $actorId): FolderReach
+    {
+        $workFolder = $this->copies->copyAround($folder)->orElse($this->startFolderOf($actorId));
+
+        return FolderReach::from($folder, $this->providers->homeCacheFolders(), $workFolder);
     }
 
     /**
@@ -122,7 +130,7 @@ final readonly class FolderGuard
     private function machineActorIdOf(string $actorId): string
     {
         return $this->agents->openRunOf($actorId)
-            ->map(static fn (DriverRun $run): string => $run->machineRun()->actor_id)
+            ->map(static fn (DriverRunContract $run): string => $run->machineRun()->actorId)
             ->getOrElse($actorId);
     }
 
@@ -135,7 +143,7 @@ final readonly class FolderGuard
     private function startFolderOf(string $actorId): Option
     {
         return $this->agents->openRunOf($actorId)
-            ->flatMap(static fn (DriverRun $run): Option => $run->machineRun()->working_folder);
+            ->flatMap(static fn (DriverRunContract $run): Option => $run->machineRun()->workingFolder);
     }
 
     /**

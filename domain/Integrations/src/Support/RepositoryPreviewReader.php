@@ -8,6 +8,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\RepositoryBranchData;
 use Domain\Integrations\Data\RepositoryPreviewData;
+use Domain\Integrations\Dto\KeyPermit;
+use Domain\Integrations\Enums\RepositoryRights;
 
 /**
  * Reads what a repository holds now with the token an account keeps sealed.
@@ -21,36 +23,57 @@ final readonly class RepositoryPreviewReader
 
     /**
      * The branch of the repository, its default one when none is given, and the commit at its tip, as GitHub gives them to
-     * the owner of the sealed token.
+     * the account of the permit.
      *
-     * @param  string  $tokenReference
-     * @param  string  $owner
+     * @param  KeyPermit  $permit
      * @param  string  $repository
      * @param  Option<string>  $branch
      * @return RepositoryPreviewData
      */
     public function previewOf(
-        string $tokenReference,
-        string $owner,
+        KeyPermit $permit,
         string $repository,
         Option $branch = new None(),
     ): RepositoryPreviewData {
-        $token = $this->credentials->open($tokenReference, $owner);
+        $token = $this->credentials->open($permit, $this->github->host());
 
         return $this->github->previewOf($token, $repository, $branch);
     }
 
     /**
-     * Every branch of the repository with the commit at its tip, as GitHub gives them to the owner of the sealed token.
+     * What the account of the permit may do with the repository; none when GitHub does not show it to that account.
      *
-     * @param  string  $tokenReference
-     * @param  string  $owner
+     * @param  KeyPermit  $permit
+     * @param  string  $repository
+     * @return Option<RepositoryRights>
+     */
+    public function rightsOf(KeyPermit $permit, string $repository): Option
+    {
+        return $this->github->rightsOf($this->credentials->open($permit, $this->github->host()), $repository);
+    }
+
+    /**
+     * The repositories this one is a fork of, as GitHub gives them to the account of the permit.
+     *
+     * @param  KeyPermit  $permit
+     * @param  string  $repository
+     * @return list<string>
+     */
+    public function originsOf(KeyPermit $permit, string $repository): array
+    {
+        return $this->github->originsOf($this->credentials->open($permit, $this->github->host()), $repository);
+    }
+
+    /**
+     * Every branch of the repository with the commit at its tip, as GitHub gives them to the account of the permit.
+     *
+     * @param  KeyPermit  $permit
      * @param  string  $repository
      * @return list<RepositoryBranchData>
      */
-    public function branchesOf(string $tokenReference, string $owner, string $repository): array
+    public function branchesOf(KeyPermit $permit, string $repository): array
     {
-        $token = $this->credentials->open($tokenReference, $owner);
+        $token = $this->credentials->open($permit, $this->github->host());
 
         return $this->github->branchesOf($token, $repository);
     }

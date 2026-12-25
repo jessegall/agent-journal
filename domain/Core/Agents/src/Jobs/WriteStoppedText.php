@@ -6,7 +6,7 @@ namespace Domain\Core\Agents\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Support\ShownTextKeeper;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -30,10 +30,10 @@ final readonly class WriteStoppedText implements Job, ShouldQueue
      * Writes the text, unless the next turn began meanwhile, which had it written then. The lines that came in since go
      * into the same message, a while later when another process holds the texts now.
      */
-    public function handle(ShownTextKeeper $texts, Dispatcher $jobs): void
+    public function handle(ShownTextKeeper $texts, Dispatcher $jobs, DriverRunStore $runs): void
     {
-        foreach (DriverRun::findById($this->runId) as $run) {
-            if ($run->is_stop_requested) {
+        foreach ($runs->findById($this->runId) as $run) {
+            if ($run->isStopRequested) {
                 $texts->keep($run->origin(), new Some($this->stoppedAt));
             }
 

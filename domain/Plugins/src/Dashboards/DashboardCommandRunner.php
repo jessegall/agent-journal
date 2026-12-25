@@ -49,7 +49,7 @@ final readonly class DashboardCommandRunner
             ->getOrThrow(DashboardRefused::unavailable());
 
         try {
-            return $this->reader->read($this->printedBy($description, $choice));
+            return $this->reader->read($this->printedBy($description, $choice), self::toolsOf($choice));
         } catch (PluginRefused $refused) {
             throw DashboardRefused::refusedWith($refused);
         } catch (ImageBuildFailed) {
@@ -76,6 +76,23 @@ final readonly class DashboardCommandRunner
         }
 
         throw self::failureOf($result);
+    }
+
+    /**
+     * The names of the fields of each tool a button may run, by the id of the tool.
+     *
+     * @param  ProjectPlugin  $choice
+     * @return array<string, list<string>>
+     */
+    private static function toolsOf(ProjectPlugin $choice): array
+    {
+        $fields = [];
+
+        foreach ($choice->tools() as $tool) {
+            $fields[$tool->id] = $tool->fieldNames();
+        }
+
+        return $fields;
     }
 
     /**

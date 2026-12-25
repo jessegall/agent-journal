@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
+use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Pages\Settings\ServicesSettingsPage;
 use Illuminate\Http\Client\ConnectionException;
@@ -118,6 +119,36 @@ final class ServicesSettingsPageTest extends EngineTestCase
         $this->get(route('settings.services'))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('services.agents.0.owner', $this->app->make(ActorNameReader::class)->nameOf($user->actorId()))
             ->etc());
+    }
+
+    public function test_a_container_is_shown_with_what_its_label_says_and_one_without_it_by_its_name(): void
+    {
+        $docker = new SeenDocker();
+
+        foreach (ContainerPurpose::cases() as $purpose) {
+            $docker->startContainer(new ContainerStart('image', "odd-{$purpose->value}", [])->withPurpose($purpose));
+        }
+
+        $docker->startContainer(new ContainerStart('image', 'journal-agent-old', []));
+        $docker->startContainer(new ContainerStart('image', 'journal-login-old', []));
+
+        $this->app->instance(DockerService::class, $docker);
+
+        $this->writeReport(time());
+
+        $this->actingOwner();
+
+        $agents = $this->get(route('settings.services'))->inertiaProps('services.agents');
+
+        $this->assertSame([
+            'odd-agent' => ContainerPurpose::Agent->label(),
+            'odd-driver' => ContainerPurpose::Driver->label(),
+            'odd-sign-in' => ContainerPurpose::SignIn->label(),
+            'odd-docker' => ContainerPurpose::Docker->label(),
+            'odd-task' => ContainerPurpose::Task->label(),
+            'journal-agent-old' => ContainerPurpose::Agent->label(),
+            'journal-login-old' => ContainerPurpose::SignIn->label(),
+        ], array_column($agents, 'purpose', 'container'));
     }
 
     public function test_a_silent_updater_is_named_and_one_that_never_reported_too(): void

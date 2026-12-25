@@ -14,12 +14,15 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
+use Domain\Integrations\Data\AccountChatsData;
 use Domain\Integrations\Data\IntegrationOverviewData;
 use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Events\IntegrationCallEvent;
+use Domain\Integrations\Events\RepositoryRequestEvent;
 use Domain\Integrations\Http\Layouts\IntegrationsPageLayout;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Domain\Integrations\Http\Requests\IntegrationShowRequest;
+use Domain\Integrations\Http\Resolvers\AccountChatsResolver;
 use Domain\Integrations\Http\Resolvers\IntegrationOverviewResolver;
 use Domain\Integrations\Models\IntegrationAccount;
 use Inertia\LiveProp;
@@ -58,7 +61,18 @@ final class IntegrationShowPage extends IntegrationsPageLayout
     public LiveProp|Option $overview;
 
     /**
-     * The reader of a described integration, which shows its overview; the library's record reader for any other.
+     * What the account is in chats, for its user; none for anyone else.
+     *
+     * @var LiveProp|Option<AccountChatsData>
+     */
+    #[DataResolver(
+        AccountChatsResolver::class,
+        reloadSignals: [IntegrationAccountEvent::class, RepositoryRequestEvent::class],
+    )]
+    public LiveProp|Option $chats;
+
+    /**
+     * The reader of a described integration, which shows its overview, or that of any other account.
      *
      * @return Option<PageComponentData>
      */
@@ -66,7 +80,7 @@ final class IntegrationShowPage extends IntegrationsPageLayout
     protected function slotComponent(): Option
     {
         if (Option::fromValue($this->request->account()->describedService)->isEmpty()) {
-            return self::recordReader();
+            return self::relativeComponent('components/reader/AccountReader');
         }
 
         return self::relativeComponent('components/reader/IntegrationReader');

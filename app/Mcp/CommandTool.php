@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Mcp;
 
 use App\Authorization\CommandAuthorizer;
+use App\Authorization\Exceptions\PolicyRefused;
 use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Command;
@@ -13,6 +14,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Data\JournalData;
 use App\Engine\Data\JournalResource;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Exceptions\RecordMissing;
@@ -20,6 +22,7 @@ use App\Engine\Reflection\Reflector;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\Events\ToolRefused;
+use Illuminate\Auth\Access;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -79,15 +82,35 @@ abstract class CommandTool extends JournalTool
 
     /**
      * What a tool answers about a record that is gone or that the actor may not use. A tool with a policy says the same for
-     * both.
+     * both, unless that policy gives a reason.
      */
     private function missingResponseOf(Throwable $failure, CurrentRun $run, Dispatcher $events): Response
     {
+        foreach (self::reasonIn($failure) as $reason) {
+            return $this->refusalOf(PolicyRefused::because($reason), $run, $events);
+        }
+
         if (Reflector::of($this)->hasAttribute(Policy::class)) {
             return Response::error(__('core.policy.unavailable'));
         }
 
         return $this->refusalOf(self::inWords($failure), $run, $events);
+    }
+
+    /**
+     * The reason a policy gave for its refusal; none for a refusal without one and for any other failure.
+     *
+     * @param  Throwable  $failure
+     * @return Option<string>
+     */
+    private static function reasonIn(Throwable $failure): Option
+    {
+        if (! $failure instanceof AuthorizationException) {
+            return None::create();
+        }
+
+        return Option::fromValue($failure->response())
+            ->flatMap(static fn (Access\Response $response): Option => Option::fromValue($response->message()));
     }
 
     /**
@@ -103,7 +126,7 @@ abstract class CommandTool extends JournalTool
     }
 
     /**
-     * Refuses the command unless every policy of the tool allows it.
+     * Refuses the command unless every policy for it allows it.
      */
     private function authorize(Command $command): void
     {
@@ -111,7 +134,7 @@ abstract class CommandTool extends JournalTool
         $authorizer = $app->make(CommandAuthorizer::class);
         $actor = $app->make(CurrentActor::class)->actor();
 
-        foreach (Reflector::of($this)->attributes(Policy::class) as $policy) {
+        foreach ($this->policiesFor($command) as $policy) {
             $authorizer->authorize($command, $policy, $actor);
         }
     }
@@ -161,6 +184,17 @@ abstract class CommandTool extends JournalTool
         $json = json_encode($output, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
 
         return Response::text($json);
+    }
+
+    /**
+     * The policies that decide about the command: those the tool names, unless it takes another one for some calls.
+     *
+     * @param  Command  $command
+     * @return iterable<Policy>
+     */
+    protected function policiesFor(Command $command): iterable
+    {
+        return Reflector::of($this)->attributes(Policy::class);
     }
 
     /**

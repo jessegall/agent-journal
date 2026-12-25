@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Chat\Data\ChatEditedFileData;
@@ -74,6 +75,6 @@ final readonly class ChatFileEditsDataResolver implements PageResolver, PlacedRe
     {
         $subject = $this->request->runSubject();
 
-        return new ChatFileChanges($this->runs->fileChangesOf($subject));
+        return new ChatFileChanges($this->runs->fileChangesOf(DriverRunFilters::bySubjects($subject)));
     }
 }

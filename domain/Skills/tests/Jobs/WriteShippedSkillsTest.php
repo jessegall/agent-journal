@@ -6,7 +6,9 @@ namespace Domain\Skills\Tests\Jobs;
 
 use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
+use App\Engine\Publishing\Contracts\PublishedFileReader;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
+use App\Engine\Updates\Events\UpdateChanged;
 use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
@@ -19,7 +21,9 @@ use Domain\Skills\Exceptions\SkillRefused;
 use Domain\Skills\Jobs\WriteShippedSkills;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Publishing\PinnedSkillReader;
+use Domain\Skills\Publishing\SkillFileSource;
 use Domain\Skills\Shipping\ShippedSkillWriter;
+use Illuminate\Contracts\Events\Dispatcher;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -81,6 +85,41 @@ final class WriteShippedSkillsTest extends EngineTestCase
             [Skill::query()->required()->sole()->id],
             $this->app->make(PinnedSkillReader::class)->requiredSkillIdsOf($agentId),
         );
+    }
+
+    public function test_an_agent_reads_the_new_text_also_when_its_files_still_hold_the_old_one(): void
+    {
+        $this->owner();
+        $this->ship('First.');
+
+        $agentId = $this->agentActor()->actorId();
+        $skill = Skill::query()->sole()->asResource();
+
+        $this->dispatch(new CreatePublicationVersionCommand($agentId, 0, CreatePublicationVersionData::new([])));
+        $this->dispatch(new PublishAgentFilesCommand([$agentId]));
+
+        $published = $this->app->make(PublishedFileReader::class)
+            ->read($agentId, SkillFileSource::pathForFolder($skill->folderName))
+            ->get();
+
+        $this->assertStringContainsString('First.', $published);
+
+        $this->ship('Second.');
+
+        $reading = $this->app->make(PinnedSkillReader::class)
+            ->readingOf($agentId, Skill::query()->sole()->asResource());
+
+        $this->assertSame('Second.', $reading->body);
+    }
+
+    public function test_the_end_of_an_update_writes_the_text_of_the_version_that_runs_now(): void
+    {
+        $this->owner();
+        $this->ship('An older text.');
+
+        $this->app->make(Dispatcher::class)->dispatch(new UpdateChanged());
+
+        $this->assertStringStartsWith('# Memory', Skill::query()->required()->sole()->body);
     }
 
     public function test_nothing_is_written_before_the_journal_has_an_owner(): void

@@ -12,7 +12,7 @@ use Closure;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Support\ContainerCallerReader;
-use Domain\Integrations\Support\FetchKeyStore;
+use Domain\Integrations\Support\FetchKeyKeeper;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use SensitiveParameter;
@@ -29,7 +29,7 @@ final readonly class ActAsGitCaller
         private CurrentActor $current,
         private ActorResolver $actors,
         private ContainerCallerReader $callers,
-        private FetchKeyStore $fetchKeys,
+        private FetchKeyKeeper $fetchKeys,
     ) {}
 
     /**
@@ -57,7 +57,7 @@ final readonly class ActAsGitCaller
     }
 
     /**
-     * The actor the key fetches for; none for a request that pushes. Only the list of branches names its
+     * The agent the key fetches for; none for a request that pushes. Only the list of branches names its
      * service in the query: any other request does what its address says.
      *
      * @param  Request  $request
@@ -76,7 +76,6 @@ final readonly class ActAsGitCaller
             return new None();
         }
 
-        return $this->fetchKeys->actorWith($key)
-            ->map(static fn (string $actorId): ContainerCaller => new ContainerCaller($actorId));
+        return $this->fetchKeys->callerWith($key);
     }
 }

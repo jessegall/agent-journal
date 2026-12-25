@@ -10,6 +10,7 @@ use Domain\Chat\Http\Pages\ChatsIndexPage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
@@ -19,6 +20,7 @@ use Tests\Support\EngineTestCase;
 final class ChatsIndexPageTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     public function test_the_actor_s_inboxes_are_its_chats(): void
     {
@@ -47,7 +49,7 @@ final class ChatsIndexPageTest extends EngineTestCase
         $different = $this->actor();
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$different, $viewer]);
+        $chat = $this->openInbox('Talk', [$different, $viewer]);
 
         $this->asActor($different, fn () => $inboxes->send($chat->id, 'One'));
         $this->asActor($different, fn () => $inboxes->send($chat->id, 'Two'));
@@ -76,10 +78,9 @@ final class ChatsIndexPageTest extends EngineTestCase
     public function test_the_favorites_stand_above_the_other_chats_each_with_its_count(): void
     {
         $viewer = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $favorite = $inboxes->create(label: 'Release', members: [$viewer]);
-        $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
-        $newest = $inboxes->create(label: 'Release notes', members: [$viewer]);
+        $favorite = $this->openInbox('Release', [$viewer]);
+        $chat = $this->openInbox('Talk', [$viewer]);
+        $newest = $this->openInbox('Release notes', [$viewer]);
 
         $this->dispatch(new AddFavoriteChatCommand($favorite->id));
 
@@ -156,8 +157,7 @@ final class ChatsIndexPageTest extends EngineTestCase
     {
         $other = $this->newActor();
         $viewer = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$other, $viewer]);
+        $chat = $this->openInbox('Talk', [$other, $viewer]);
 
         $this->asActor($other, fn () => $this->dispatch(new AddFavoriteChatCommand($chat->id)));
 
@@ -169,12 +169,11 @@ final class ChatsIndexPageTest extends EngineTestCase
     public function test_the_second_page_goes_on_after_the_favorites_with_the_full_counts(): void
     {
         $viewer = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $oldest = $inboxes->create(label: 'Oldest', members: [$viewer]);
-        $favorite = $inboxes->create(label: 'Favorite', members: [$viewer]);
+        $oldest = $this->openInbox('Oldest', [$viewer]);
+        $favorite = $this->openInbox('Favorite', [$viewer]);
 
         foreach (range(1, 49) as $number) {
-            $inboxes->create(label: "Talk {$number}", members: [$viewer]);
+            $this->openInbox("Talk {$number}", [$viewer]);
         }
 
         $this->dispatch(new AddFavoriteChatCommand($favorite->id));
@@ -192,34 +191,33 @@ final class ChatsIndexPageTest extends EngineTestCase
 
     public function test_the_owner_of_the_journal_sees_every_chat_and_finds_it_marked_as_not_theirs(): void
     {
-        $other = $this->newActor();
+        $colleague = $this->newActor();
         $owner = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $mine = $inboxes->create(label: 'Release mine', members: [$owner]);
-        $theirs = $inboxes->create(label: 'Release theirs', members: [$other]);
+        $chatOfOwner = $this->openInbox('Release mine', [$owner]);
+        $chatOfColleague = $this->openInbox('Release theirs', [$colleague]);
 
         User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
-        $this->asActor($other, fn () => $inboxes->send($theirs->id, 'Hello'));
+        $this->asActor($colleague, fn () => $inboxes->send($chatOfColleague->id, 'Hello'));
 
         $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('results.items.0.key', $theirs->id)
+            ->where('results.items.0.key', $chatOfColleague->id)
             ->where('results.items.0.lineType', __('chat.list.others_mark'))
             ->where('results.items.0.count', 0)
-            ->where('results.items.1.key', $mine->id)
+            ->where('results.items.1.key', $chatOfOwner->id)
             ->where('results.items.1.lineType', null));
 
         $this->get('/chats?search=theirs')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
-            ->where('results.items.0.key', $theirs->id));
+            ->where('results.items.0.key', $chatOfColleague->id));
     }
 
     public function test_what_agents_say_among_themselves_is_no_chat_in_the_list(): void
     {
         $owner = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $mine = $inboxes->create(label: 'Release mine', members: [$owner, $this->agentActor()]);
+        $mine = $this->openInbox('Release mine', [$owner, $this->agentActor()]);
 
-        $inboxes->create(label: 'Release work', members: [$this->agentActor(), $this->agentActor()]);
+        $this->openInbox('Release work', [$this->agentActor(), $this->agentActor()]);
 
         User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
 
@@ -232,10 +230,9 @@ final class ChatsIndexPageTest extends EngineTestCase
     {
         $other = $this->newActor();
         $viewer = $this->actor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $mine = $inboxes->create(label: 'Release mine', members: [$viewer]);
+        $mine = $this->openInbox('Release mine', [$viewer]);
 
-        $inboxes->create(label: 'Release theirs', members: [$other]);
+        $this->openInbox('Release theirs', [$other]);
 
         $this->get('/chats?search=release')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
@@ -246,6 +243,6 @@ final class ChatsIndexPageTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        return $this->openInbox('Talk', [$actor]);
     }
 }

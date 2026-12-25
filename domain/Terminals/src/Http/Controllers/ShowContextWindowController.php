@@ -29,7 +29,7 @@ final readonly class ShowContextWindowController
     {
         $run = ActAsDriverRun::runOf($request);
         $provider = $this->providers->ofDriver($run->driver);
-        $window = $this->windows->windowFor($provider, $this->sizes->sizeOfActor($run->actor_id));
+        $window = $this->windows->windowFor($provider, $this->sizes->sizeOfActor($run->actorId));
 
         if ($window === 0) {
             return new Response(status: Response::HTTP_NO_CONTENT);

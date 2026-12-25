@@ -26,6 +26,7 @@ use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Enums\MountType;
 use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
+use App\Engine\Docker\Exceptions\ImageFetchFailed;
 use App\Engine\Docker\ExecOutput;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
@@ -48,6 +49,18 @@ final class SeenDocker implements DockerService
      * What Docker answers when it is asked to mount a folder it does not reach.
      */
     private const string MISSING_SOURCE = '{"message":"invalid mount config for type \\"bind\\": bind source path does not exist: /gone"}';
+
+    /**
+     * The images it was to get from outside, in order.
+     *
+     * @var list<string>
+     */
+    public array $fetchedImages = [];
+
+    /**
+     * Whether it can get those images.
+     */
+    public bool $holdsFetchedImages = true;
 
     /**
      * What every container printed, played from a recording; its driver has exited.
@@ -311,6 +324,19 @@ final class SeenDocker implements DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function fetchImage(string $reference, int $seconds): void
+    {
+        $this->fetchedImages[] = $reference;
+
+        if (! $this->holdsFetchedImages) {
+            throw ImageFetchFailed::unfinished($reference);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function withTemporaryContainer(ContainerStart $start, Closure $work): mixed
     {
         $sources = self::sourcesOf($start->mounts);
@@ -395,10 +421,35 @@ final class SeenDocker implements DockerService
     #[Override]
     public function volumes(string $installationId): array
     {
-        $labels = [VolumeLabel::Installation->value => $installationId];
-        $isOfInstallation = static fn (VolumeInspection $volume): bool => $volume->hasLabels($labels);
+        $isOfInstallation = static fn (VolumeInspection $volume): bool => $volume->isOfInstallation($installationId);
 
         return array_values(array_filter($this->volumes, $isOfInstallation));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function volumesOfOthers(string $installationId): array
+    {
+        // Docker gives only the volumes that carry the label, whatever it says.
+        $isOfOther = static fn (VolumeInspection $volume): bool => array_key_exists(
+            VolumeLabel::Installation->value,
+            $volume->labels,
+        ) && ! $volume->isOfInstallation($installationId);
+
+        return array_values(array_filter($this->volumes, $isOfOther));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function volumesNamed(string $prefix): array
+    {
+        $isNamed = static fn (VolumeInspection $volume): bool => str_starts_with($volume->name, $prefix);
+
+        return array_values(array_filter($this->volumes, $isNamed));
     }
 
     /**

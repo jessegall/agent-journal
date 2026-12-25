@@ -101,6 +101,22 @@ final class ResourcesSettingsPageTest extends EngineTestCase
         );
     }
 
+    public function test_the_memory_of_the_agents_is_that_of_the_container_of_their_service_whatever_its_name(): void
+    {
+        $this->actingOwner();
+
+        $state = "1\trunning\thealthy\t2026-12-15T02:33:51Z\t0";
+
+        $this->writeUpdate('services', "/odd-1\tagent-docker\t{$state}\n/no-agent-docker-1\tapp\t{$state}");
+        $this->writeUpdate('usage', "odd-1\t1.00%\t256MiB / 10GiB\nno-agent-docker-1\t1.00%\t512MiB / 10GiB");
+        $this->writeUpdate('reported', (string) now()->timestamp);
+
+        $this->get(self::PAGE)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('resources.agentsInUse', 256)
+            ->where('resources.servicesInUse', 512)
+            ->etc());
+    }
+
     public function test_apply_stores_what_was_chosen_together_and_tells_the_updater_the_memory_of_agents(): void
     {
         $this->actingOwner();

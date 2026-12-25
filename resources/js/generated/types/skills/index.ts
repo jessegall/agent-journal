@@ -171,6 +171,7 @@ readonly name: string,
 readonly body: string,
 readonly description: string,
 readonly createdAt: string,
+readonly updatedAt: string,
 readonly root: SkillResource | null,
 };
 export type SkillShowPage = {

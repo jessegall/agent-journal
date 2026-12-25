@@ -22,17 +22,19 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\GithubIssueOfferSource;
-use Domain\Integrations\Actions\ProfileActionOffers;
+use Domain\Integrations\Actions\ProfileActionLimit;
 use Domain\Integrations\Actions\ReadActionsGrant;
 use Domain\Integrations\Automation\AccountServiceSource;
 use Domain\Integrations\Automation\AutomationAllowanceSource;
 use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
-use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
+use Domain\Integrations\Commands\AddChatRepository\AddChatRepositoryCommand;
 use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
+use Domain\Integrations\Commands\AnswerOpenedRepositories\AnswerOpenedRepositoriesCommand;
+use Domain\Integrations\Commands\AnswerRepositoryRequest\AnswerRepositoryRequestCommand;
+use Domain\Integrations\Commands\AskForChatRepository\AskForChatRepositoryCommand;
 use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
-use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
-use Domain\Integrations\Commands\ChooseIntegrationReach\ChooseIntegrationReachCommand;
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
+use Domain\Integrations\Commands\ConnectGitServer\ConnectGitServerCommand;
 use Domain\Integrations\Commands\CreateDescribedService\CreateDescribedServiceCommand;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateIntegrationCall\CreateIntegrationCallCommand;
@@ -40,29 +42,41 @@ use Domain\Integrations\Commands\CreateIntegrationChange\CreateIntegrationChange
 use Domain\Integrations\Commands\CreateIntegrationProposal\CreateIntegrationProposalCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
+use Domain\Integrations\Commands\CreateRepositoryRequest\CreateRepositoryRequestCommand;
+use Domain\Integrations\Commands\DeleteAccountsOfUser\DeleteAccountsOfUserCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Commands\DeleteOutdatedIntegrationChange\DeleteOutdatedIntegrationChangeCommand;
+use Domain\Integrations\Commands\DeleteRepositoryGrant\DeleteRepositoryGrantCommand;
 use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChangeCommand;
+use Domain\Integrations\Commands\ForgetRepositoryRefusal\ForgetRepositoryRefusalCommand;
+use Domain\Integrations\Commands\KeepRepositoryRefusal\KeepRepositoryRefusalCommand;
+use Domain\Integrations\Commands\LimitChats\LimitChatsCommand;
+use Domain\Integrations\Commands\ListProjectOfChat\ListProjectOfChatCommand;
 use Domain\Integrations\Commands\RefuseIntegrationChange\RefuseIntegrationChangeCommand;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
 use Domain\Integrations\Commands\RemoveChatGithubAccounts\RemoveChatGithubAccountsCommand;
+use Domain\Integrations\Commands\RemoveChatRepository\RemoveChatRepositoryCommand;
 use Domain\Integrations\Commands\RenameIntegrationAccount\RenameIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewSignIn\RenewSignInCommand;
+use Domain\Integrations\Commands\RestoreChatRepository\RestoreChatRepositoryCommand;
 use Domain\Integrations\Commands\RestoreIntegrationDefinition\RestoreIntegrationDefinitionCommand;
+use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
+use Domain\Integrations\Commands\SetNewChatAccess\SetNewChatAccessCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\StartPushAttempt\StartPushAttemptCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
-use Domain\Integrations\Commands\StopAllowingAllActionsInChat\StopAllowingAllActionsInChatCommand;
-use Domain\Integrations\Commands\StopUsingChatGithubAccount\StopUsingChatGithubAccountCommand;
 use Domain\Integrations\Commands\TryServiceAgain\TryServiceAgainCommand;
+use Domain\Integrations\Commands\TurnOffChatAccount\TurnOffChatAccountCommand;
 use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCommand;
 use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccountCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Commands\UpdateRepositoryPublication\UpdateRepositoryPublicationCommand;
+use Domain\Integrations\Http\AccountAccessSource;
 use Domain\Integrations\Http\AccountRecipientReaderExtension;
 use Domain\Integrations\Http\Cards\IntegrationsCard;
+use Domain\Integrations\Http\ChatPageAddress;
 use Domain\Integrations\Http\IntegrationChangeCard;
 use Domain\Integrations\Http\IntegrationProposalCard;
 use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
@@ -83,10 +97,15 @@ use Domain\Integrations\Http\Pages\Setups\GithubRepositoryPreviewSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubTokenSetupPage;
 use Domain\Integrations\Http\ProjectRepositoryPart;
+use Domain\Integrations\Http\ProjectRepositorySource;
+use Domain\Integrations\Http\RepositoryRequestCard;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
 use Domain\Integrations\Jobs\DeleteOldIntegrationChange;
 use Domain\Integrations\Jobs\ResumeCloneWork;
-use Domain\Integrations\JournalLinks\SharedChatIntegrations;
+use Domain\Integrations\JournalLinks\SharedChatWorkSource;
+use Domain\Integrations\Listeners\DeleteAccountsOfDeletedUser;
+use Domain\Integrations\Listeners\FreeSlotsAtStart;
+use Domain\Integrations\Listeners\ListProjectOfChat;
 use Domain\Integrations\Listeners\RemoveChatGithubAccountsOfDeletedUser;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Integrations\Mcp\Tools\CreateIntegrationAccountTool;
@@ -104,13 +123,22 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationCall;
 use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Models\IntegrationProposal;
-use Domain\Integrations\Support\GithubRemoteSettings;
+use Domain\Integrations\Models\RepositoryRefusal;
+use Domain\Integrations\Models\RepositoryRequest;
+use Domain\Integrations\Services\GithubVersionControl;
+use Domain\Integrations\Services\GitServerVersionControl;
+use Domain\Integrations\Support\ConnectedServerSource;
+use Domain\Integrations\Support\GitRemoteSettings;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\RunningCloneWork;
 use Domain\Integrations\Support\ServiceFileValidator;
+use Domain\Integrations\Support\TransferSlotKeeper;
 use Domain\JournalLinks\JournalLinksDomain;
+use Domain\Notifications\NotificationsDomain;
 use Domain\Profiles\ProfilesDomain;
+use Domain\Projects\Events\ProjectGivenToChat;
 use Domain\Projects\ProjectsDomain;
+use Illuminate\Console\Events\CommandStarting;
 use Illuminate\Container\Container;
 use Override;
 
@@ -124,20 +152,32 @@ use Override;
         'integration_call' => IntegrationCall::class,
         'integration_change' => IntegrationChange::class,
         'integration_proposal' => IntegrationProposal::class,
+        'repository_request' => RepositoryRequest::class,
     ],
     commands: [
-        AllowAllActionsInChatCommand::class,
-        StopAllowingAllActionsInChatCommand::class,
+        ForgetRepositoryRefusalCommand::class,
+        KeepRepositoryRefusalCommand::class,
+        AddChatRepositoryCommand::class,
+        AskForChatRepositoryCommand::class,
+        DeleteRepositoryGrantCommand::class,
+        AnswerRepositoryRequestCommand::class,
+        CreateRepositoryRequestCommand::class,
+        RemoveChatRepositoryCommand::class,
+        RestoreChatRepositoryCommand::class,
+        SetChatAccountCommand::class,
+        SetNewChatAccessCommand::class,
+        TurnOffChatAccountCommand::class,
         CreateIntegrationAccountCommand::class,
+        ConnectGitServerCommand::class,
         UpdateIntegrationAccountCommand::class,
         RenameIntegrationAccountCommand::class,
         RenewConnectCodeCommand::class,
         RenewIntegrationAccountCommand::class,
+        DeleteAccountsOfUserCommand::class,
         DeleteIntegrationAccountCommand::class,
         CreateDescribedServiceCommand::class,
         UpdateDescribedServiceCommand::class,
         RestoreIntegrationDefinitionCommand::class,
-        ChooseIntegrationReachCommand::class,
         TryServiceAgainCommand::class,
         RenewSignInCommand::class,
         CreateIntegrationCallCommand::class,
@@ -158,9 +198,10 @@ use Override;
         UpdateRepositoryPublicationCommand::class,
         StartPushAttemptCommand::class,
         ChooseProjectGithubAccountCommand::class,
-        ChooseChatGithubAccountCommand::class,
         RemoveChatGithubAccountsCommand::class,
-        StopUsingChatGithubAccountCommand::class,
+        ListProjectOfChatCommand::class,
+        AnswerOpenedRepositoriesCommand::class,
+        LimitChatsCommand::class,
     ],
     tools: [
         CreateIntegrationAccountTool::class,
@@ -193,29 +234,37 @@ use Override;
         GithubConnectingSetupPage::class,
     ],
     extensions: [
+        GithubVersionControl::class,
+        GitServerVersionControl::class,
+        ConnectedServerSource::class,
         RunningCloneWork::class,
         GithubSetupOption::class,
         GithubRepositoriesMenu::class,
-        GithubRemoteSettings::class,
+        GitRemoteSettings::class,
         ServiceFileValidator::class,
         RecloneMenuExtension::class,
         PublishProjectMenuExtension::class,
         ProjectGithubAccountMenuExtension::class,
         ProjectRepositoryPart::class,
         AccountRecipientReaderExtension::class,
+        ChatPageAddress::class,
+        AccountAccessSource::class,
+        ProjectRepositorySource::class,
         ResumeCloneWork::class,
         ReadActionsGrant::class,
         ActionApprovalGrant::class,
-        ProfileActionOffers::class,
+        ProfileActionLimit::class,
         AutomationAllowanceSource::class,
         AccountServiceSource::class,
         GithubIssueOfferSource::class,
-        SharedChatIntegrations::class,
+        SharedChatWorkSource::class,
         IntegrationChangeCard::class,
         IntegrationProposalCard::class,
+        RepositoryRequestCard::class,
         DeleteOldIntegrationChange::class,
         IntegrationProposal::class,
         IntegrationCall::class,
+        RepositoryRefusal::class,
     ],
 )]
 final readonly class IntegrationsDomain implements Domain, GithubKeySource
@@ -242,6 +291,7 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
                 ProfilesDomain::class,
                 ChatDomain::class,
                 JournalLinksDomain::class,
+                NotificationsDomain::class,
             ],
         );
     }
@@ -249,7 +299,14 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
     #[Override]
     public function listeners(): array
     {
-        return [ActorLeft::class => [RemoveChatGithubAccountsOfDeletedUser::class]];
+        return [
+            ActorLeft::class => [
+                RemoveChatGithubAccountsOfDeletedUser::class,
+                DeleteAccountsOfDeletedUser::class,
+            ],
+            ProjectGivenToChat::class => [ListProjectOfChat::class],
+            CommandStarting::class => [FreeSlotsAtStart::class],
+        ];
     }
 
     #[Override]
@@ -288,6 +345,27 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
                 __('integrations.settings.calls_kept.description'),
                 IntegrationCall::KEPT_DEFAULT,
                 __('integrations.settings.calls_kept.unit'),
+            ),
+            SettingDeclaration::number(
+                RepositoryRefusal::KEPT,
+                __('integrations.settings.repository_refusals_kept.label'),
+                __('integrations.settings.repository_refusals_kept.description'),
+                RepositoryRefusal::KEPT_DEFAULT,
+                __('integrations.settings.repository_refusals_kept.unit'),
+            ),
+            SettingDeclaration::number(
+                TransferSlotKeeper::PER_AGENT,
+                __('integrations.settings.transfers_per_agent.label'),
+                __('integrations.settings.transfers_per_agent.description'),
+                TransferSlotKeeper::PER_AGENT_DEFAULT,
+                __('integrations.settings.transfers_per_agent.unit'),
+            ),
+            SettingDeclaration::number(
+                TransferSlotKeeper::TOGETHER,
+                __('integrations.settings.transfers_together.label'),
+                __('integrations.settings.transfers_together.description'),
+                TransferSlotKeeper::TOGETHER_DEFAULT,
+                __('integrations.settings.transfers_together.unit'),
             ),
         ];
     }

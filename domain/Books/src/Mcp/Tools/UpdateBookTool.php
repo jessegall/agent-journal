@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Books\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\CommandTool;
 use Domain\Books\Commands\UpdateBook\UpdateBookCommand;
 use Domain\Books\Enums\BookType;
+use Domain\Books\Models\Book;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -17,6 +20,7 @@ use Override;
  */
 #[Name('books_update')]
 #[Description('books.mcp.tools.books_update.description')]
+#[Policy(Book::class, Authorize::Update)]
 final class UpdateBookTool extends CommandTool
 {
     protected string $command = UpdateBookCommand::class;

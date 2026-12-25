@@ -5,6 +5,7 @@ import TitledSection from "@components/display/TitledSection.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import { translate } from "@shared/translate";
 import type { IntegrationShowPage } from "@generated/types/integrations";
+import AccountChats from "./AccountChats.vue";
 import CallLine from "./CallLine.vue";
 import IntegrationFacts from "./IntegrationFacts.vue";
 import OverviewLine from "./OverviewLine.vue";
@@ -17,7 +18,7 @@ import VersionLine from "./VersionLine.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<IntegrationShowPage, "reader" | "overview">>();
+const props = defineProps<Pick<IntegrationShowPage, "reader" | "overview" | "chats">>();
 
 defineOptions({
     inheritAttrs: false,
@@ -33,7 +34,10 @@ const titled = computed(() => ({ ...props.reader, fields: [], sections: [] }));
         <template #main>
             <template v-if="overview">
                 <div class="flex flex-col gap-7 pt-5 pb-7">
-                    <IntegrationFacts :overview="overview" />
+                    <IntegrationFacts :overview="overview" :chats="chats" />
+                    <template v-if="chats">
+                        <AccountChats :chats="chats" />
+                    </template>
                     <TitledSection
                         :title="translate('integrations.frontend.overview.actions')"
                         :count="overview.actions.length"

@@ -23,7 +23,7 @@ use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Pages\ChatProcessPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Tests\Support\SeedsDockItems;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
@@ -33,6 +33,7 @@ use Tests\Support\EngineTestCase;
 final class ChatProcessPageTest extends EngineTestCase
 {
     use SeedsDockItems;
+    use SeedsInbox;
 
     public function test_a_process_that_ended_shows_all_it_printed_and_leads_back_to_the_terminal(): void
     {
@@ -92,7 +93,7 @@ final class ChatProcessPageTest extends EngineTestCase
     {
         $chatId = $this->workingChat();
         $viewer = $this->current()->actor();
-        $secondChat = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$viewer]);
+        $secondChat = $this->openInbox('Other', [$viewer]);
         $elsewhere = $this->commandOf($secondChat->id);
 
         foreach ([(string) Str::ulid(), $elsewhere->id] as $processId) {

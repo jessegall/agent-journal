@@ -43,6 +43,8 @@ use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
 use Domain\Projects\Http\Dialogs\DeleteStorageDialog;
 use Domain\Projects\Http\Dialogs\FolderProjectDialog;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
+use Domain\Tags\Http\Dialogs\JoinTagDialog;
+use Domain\Tags\Http\Dialogs\RenameTagDialog;
 use Domain\Tasks\Http\Dialogs\GiveTaskDialog;
 use Domain\Tasks\Http\Dialogs\MoveTaskDialog;
 use Domain\Toolkits\Http\Dialogs\CopyToolkitDialog;
@@ -79,7 +81,9 @@ final class OpenDialogReaderTest extends EngineTestCase
         ],
         'It decides for itself, as its record is no root record or need not be there.' => [
             MarkDialog::class,
+            JoinTagDialog::class,
             ChatUsersDialog::class,
+            RenameTagDialog::class,
             AddAccountDialog::class,
             ServiceSourceDialog::class,
             ShareRecordDialog::class,

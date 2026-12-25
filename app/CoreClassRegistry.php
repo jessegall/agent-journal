@@ -35,6 +35,7 @@ use App\Engine\Health\Contracts\HealthGauge;
 use App\Engine\Health\Gauges\AgentStepGauge;
 use App\Engine\Health\Gauges\BlockedGauge;
 use App\Engine\Health\Gauges\CommandWaitGauge;
+use App\Engine\Health\Gauges\DatabaseSizeGauge;
 use App\Engine\Health\Gauges\FailedJobGauge;
 use App\Engine\Health\Gauges\LeftCommandGauge;
 use App\Engine\Health\Gauges\MemoryGauge;
@@ -77,6 +78,7 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\CutOffDriverRun\CutOffDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\ForgetAgentSessions\ForgetAgentSessionsCommand;
+use App\Engine\Sessions\Commands\ForgetRunSubjects\ForgetRunSubjectsCommand;
 use App\Engine\Sessions\Commands\LeaveCutOffRun\LeaveCutOffRunCommand;
 use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
@@ -113,9 +115,11 @@ use App\Engine\Shell\Commands\StopIdleProcess\StopIdleProcessCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
 use App\Engine\Shell\Models\Process;
+use App\Engine\States\Commands\ClearStates\ClearStatesCommand;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
+use App\Engine\States\Commands\RestoreRootStates\RestoreRootStatesCommand;
 use App\Engine\SystemLog\Commands\RecordSystemLogEntry\RecordSystemLogEntryCommand;
 use App\Engine\SystemLog\Models\SystemLogEntry;
 use App\Engine\Texts\TextFilesMount;
@@ -170,6 +174,7 @@ use App\Http\Pages\Setups\Join\JoinPage;
 use App\Http\Pages\Users\UsersPage;
 use App\Http\Support\RecordOwnerReaderExtension;
 use App\Http\Support\RecordSharePageGuard;
+use App\Http\TerminalMenus\Files\CopiesFolderFile;
 use App\Http\TerminalMenus\Files\TerminalTextsFile;
 use App\Http\TerminalMenus\Offline\DockerAccessMenu;
 use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
@@ -231,6 +236,7 @@ use Laravel\Mcp\Server\Tool;
     extensions: [
         ...self::MENUS,
         ...self::TERMINAL_MENUS,
+        CopiesFolderFile::class,
         TerminalTextsFile::class,
         InstructionFileSource::class,
         ContainerPlaceholder::class,
@@ -269,6 +275,7 @@ final class CoreClassRegistry
     private const array HEALTH_GAUGES = [
         MemoryGauge::class,
         ProcessorGauge::class,
+        DatabaseSizeGauge::class,
         SecondJournalGauge::class,
         PageGauge::class,
         AgentStepGauge::class,
@@ -305,6 +312,7 @@ final class CoreClassRegistry
         RecordDriverImageCommand::class,
         ReuseRunTokenCommand::class,
         AddRunSubjectCommand::class,
+        ForgetRunSubjectsCommand::class,
         StartFreshSessionCommand::class,
         ForgetAgentSessionsCommand::class,
         CreateLocalAccountCommand::class,
@@ -373,6 +381,8 @@ final class CoreClassRegistry
         ListenHookCommand::class,
         ListenEventCommand::class,
         PushRootStatesCommand::class,
+        RestoreRootStatesCommand::class,
+        ClearStatesCommand::class,
         NotifyUpdateChangeCommand::class,
         RequestFactoryResetCommand::class,
         RequestUninstallCommand::class,

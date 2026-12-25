@@ -40,7 +40,7 @@ final readonly class NameGrammarValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'name-grammar:4';
+        return 'name-grammar:5';
     }
 
     /**
@@ -69,6 +69,7 @@ final readonly class NameGrammarValidator extends CodeValidator
     {
         return [
             base_path('tests/Architecture/Support/NameGrammar.php'),
+            base_path('tests/Architecture/Support/DeclaredNameReader.php'),
             base_path('tests/Architecture/Support/NameVocabulary.php'),
             base_path('tests/Architecture/Support/SqlNameReader.php'),
             base_path(self::FORBIDDEN_WORDS),
@@ -193,6 +194,14 @@ final readonly class NameGrammarValidator extends CodeValidator
                         [
                             'method GreeterTest::test_a_greeting_is_magic() (tests/Fixtures/NameGrammar/GreeterTest.php:14): '
                                 .'holds the forbidden magic (poetry: say what it does)',
+                        ],
+                    ),
+                    new FixtureCase(
+                        'a type names one thing, and a format the records a find gives',
+                        ['tests/Fixtures/NameGrammar/GreetingIds.php', 'tests/Fixtures/NameGrammar/GreetingLabels.php'],
+                        [
+                            'class GreetingLabels (tests/Fixtures/NameGrammar/GreetingLabels.php:10): a type names one thing: the thing it holds or '
+                                .'the role it plays (a validator, a registry), never a plural (labels)',
                         ],
                     ),
                     new FixtureCase(

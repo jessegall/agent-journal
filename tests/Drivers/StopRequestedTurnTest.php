@@ -10,6 +10,7 @@ use App\Drivers\Listeners\StopRequestedTurn;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use Tests\Support\Attributes\ListenerTest;
@@ -21,7 +22,7 @@ final class StopRequestedTurnTest extends AgentContainerTestCase
     {
         $this->workingAgent();
 
-        $run = $this->app->make(DriverRunStore::class)->workingRunOf('inbox:chat')->get();
+        $run = $this->app->make(DriverRunStore::class)->findFirst(DriverRunFilters::bySubjects('inbox:chat')->working())->get();
 
         $this->dispatch(new StopDriverRunCommand($run->id));
 
@@ -47,10 +48,10 @@ final class StopRequestedTurnTest extends AgentContainerTestCase
     {
         $this->workingAgent();
 
-        $run = $this->app->make(DriverRunStore::class)->workingRunOf('inbox:chat')->get();
+        $run = $this->app->make(DriverRunStore::class)->findFirst(DriverRunFilters::bySubjects('inbox:chat')->working())->get();
 
         $this->dispatch(new CreateDriverRunCommand(
-            $run->actor_id,
+            $run->actorId,
             'other',
             DriverRun::hashOf('next-token'),
             StreamJsonDriver::class,

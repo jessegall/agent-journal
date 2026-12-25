@@ -60,7 +60,7 @@ return [
     'frontend.index.column.pages' => 'Pages',
     'frontend.index.column.project' => 'Project',
     'frontend.index.column.writer' => 'Working on it',
-    'frontend.index.help_line' => 'Comes with the journal',
+    'frontend.index.help_line' => 'Built-in',
     'frontend.index.none' => 'No books yet',
     'frontend.index.written' => ':written of :count',
     'frontend.new.about' => 'What it is about',

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
-import { overlayTarget } from "@shared/overlayLayer";
+import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
+import { hasPanelInTopLayer, overlayTarget, showInTopLayer } from "@shared/overlayLayer";
 import { useShortcuts } from "@shared/shortcuts";
 import { translate } from "@shared/translate";
 
@@ -43,13 +43,14 @@ const FIELD = "input:not([disabled]), select:not([disabled]), textarea:not([disa
 // ----------[ State ]----------
 
 const content = useTemplateRef<HTMLElement>("overlay");
+const isAbovePanel = ref(false);
 let opener: HTMLElement | null = null;
 
 // ----------[ Watchers ]----------
 
 watch(
     () => props.open,
-    (isOpen) => (isOpen ? void takeFocus() : giveFocusBack()),
+    (isOpen) => (isOpen ? void show() : giveFocusBack()),
 );
 
 // ----------[ Lifecycle ]----------
@@ -64,7 +65,7 @@ onMounted(() => {
     document.addEventListener("keydown", keepLostFocus);
 
     if (props.open) {
-        void takeFocus();
+        void show();
     }
 });
 
@@ -87,10 +88,18 @@ function giveFocusBack(): void {
     opener = null;
 }
 
-async function takeFocus(): Promise<void> {
+async function show(): Promise<void> {
     opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    // One that opens from a panel goes to the layer of that panel, which no z-index comes above.
+    isAbovePanel.value = props.position !== "pane" && hasPanelInTopLayer();
     await nextTick();
 
+    if (isAbovePanel.value && content.value !== null) showInTopLayer(content.value);
+
+    takeFocus();
+}
+
+function takeFocus(): void {
     const dialog = dialogElement();
     const wanted = props.initialFocus === undefined ? null : dialog?.querySelector<HTMLElement>(props.initialFocus);
 
@@ -152,6 +161,7 @@ function keepFocusInside(event: KeyboardEvent): void {
             <div
                 v-if="open"
                 class="inset-0 flex justify-center"
+                :popover="isAbovePanel ? 'manual' : undefined"
                 :class="[
                     {
                         top: 'fixed z-(--z-dialog) items-start [&>[aria-modal]]:mt-24',
@@ -161,6 +171,8 @@ function keepFocusInside(event: KeyboardEvent): void {
                     {
                         'max-[759px]:items-end max-[759px]:[&>[aria-modal]]:mx-2 max-[759px]:[&>[aria-modal]]:mt-0 max-[759px]:[&>[aria-modal]]:mb-[max(8px,env(safe-area-inset-bottom))]':
                             isSheetOnPhone,
+                        'm-0 h-full max-h-none w-full max-w-none overflow-visible border-0 bg-transparent p-0':
+                            isAbovePanel,
                     },
                 ]"
                 :style="raised ? { zIndex: 'var(--z-dialog-menu)' } : undefined"

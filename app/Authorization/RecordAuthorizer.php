@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Authorization;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Models\User;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Container\Container;
@@ -49,8 +50,30 @@ final class RecordAuthorizer
      */
     private function decide(Actor $actor, Policy $policy, string $recordId): bool
     {
+        if ($this->isOpenToUsers($policy) && $this->isSignedIn($actor)) {
+            return true;
+        }
+
         return $policy->recordWith($recordId)
             ->map(fn (Model $record): bool => $this->gate->forUser($actor)->allows($policy->ability, $record))
             ->getOrElse(true);
+    }
+
+    /**
+     * Whether every user may do everything with the records of the policy, so none has to be read.
+     */
+    private function isOpenToUsers(Policy $policy): bool
+    {
+        return $this->gate->getPolicyFor($policy->model) instanceof OwnedRecordPolicy;
+    }
+
+    /**
+     * Whether the actor is the user who made the request.
+     */
+    private function isSignedIn(Actor $actor): bool
+    {
+        $user = $this->container->make(Request::class)->user();
+
+        return $user instanceof User && $user->actorId() === $actor->actorId();
     }
 }

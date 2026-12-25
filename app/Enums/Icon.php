@@ -56,6 +56,7 @@ enum Icon: string
     case Layers = 'layers';
     case Code = 'code';
     case Restart = 'refresh';
+    case Dashboard = 'dashboard';
     case Start = 'start';
     case Continue = 'arrow';
     case Back = 'back';

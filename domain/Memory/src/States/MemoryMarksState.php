@@ -26,9 +26,15 @@ use Generator;
 final class MemoryMarksState extends ActorState
 {
     /**
-     * The highest context mark the agent passed since its last compaction; 0 before the first.
+     * The highest context mark the agent passed since its session began or was compacted, also when it was left out; 0
+     * before the first.
      */
     public int $highestPercentPassed = 0;
+
+    /**
+     * The last context mark the agent was reminded at since then; 0 before the first.
+     */
+    public int $lastMarkGiven = 0;
 
     public function __construct(
         private readonly ContextMarks $marks,
@@ -38,17 +44,16 @@ final class MemoryMarksState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Starts counting the marks again after a compaction.
+     * Starts counting the marks again: a new session holds nothing yet, and one after a compaction little. One that is
+     * resumed comes in as a hook of its own, and keeps the marks it passed.
      *
-     * @param  HookCall  $call
      * @return list<never>
      */
     #[Hook(HookType::SessionStarted)]
-    public function onSessionStarted(HookCall $call): array
+    public function onSessionStarted(): array
     {
-        if ($call->isAfterCompaction()) {
-            $this->highestPercentPassed = 0;
-        }
+        $this->highestPercentPassed = 0;
+        $this->lastMarkGiven = 0;
 
         return [];
     }
@@ -89,13 +94,19 @@ final class MemoryMarksState extends ActorState
     private function reminderAtMark(HookCall $call): Generator
     {
         foreach ($call->contextPercent() as $percent) {
-            $mark = $this->marks->reachedAt($percent, $call->contextWindow());
+            $mark = $this->marks->chosenAt($percent);
 
             if ($mark <= $this->highestPercentPassed) {
                 return;
             }
 
             $this->highestPercentPassed = $mark;
+
+            if ($this->marks->isTooSoonAfter($this->lastMarkGiven, $mark, $call->contextWindow())) {
+                return;
+            }
+
+            $this->lastMarkGiven = $mark;
 
             yield new ContextLine(__('memory.prompts.write_at_mark', ['percent' => $percent]));
 

@@ -26,6 +26,7 @@ use Domain\Core\Agents\States\ReplyDuringTurnState;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Override;
 
@@ -35,6 +36,7 @@ use Override;
 trait OwesReplies
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     private Actor $agent;
 
@@ -52,7 +54,7 @@ trait OwesReplies
 
         $this->agent = $this->agentActor();
 
-        $this->inboxId = $this->inboxes()->create(label: 'Talk', members: [$this->actor(), $this->agent])->id;
+        $this->inboxId = $this->openInbox('Talk', [$this->actor(), $this->agent])->id;
     }
 
     /**
@@ -78,7 +80,7 @@ trait OwesReplies
      */
     private function startTurnElsewhere(DriverRunType $type = DriverRunType::Turn): void
     {
-        $inbox = $this->inboxes()->create(label: 'Elsewhere', members: [$this->actor(), $this->agent]);
+        $inbox = $this->openInbox('Elsewhere', [$this->actor(), $this->agent]);
 
         $this->startTurnIn($inbox->id, $type);
     }

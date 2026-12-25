@@ -16,3 +16,4 @@ to work out. It is not only for software.
 - Somebody asks for a change? Change that page. Its revisions keep the earlier text.
 - Somebody else reads along or goes on with it? `records_share` and `records_hand_over` take a book with all its pages. A
   comment stands on one page: name it as its type and id, such as `book_page:01J...`.
+- A book of an agent that is not your subagent is for that agent to write in: ask it, or comment on the page.

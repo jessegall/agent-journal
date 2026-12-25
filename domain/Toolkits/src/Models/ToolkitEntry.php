@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Models;
 
+use App\Engine\Actors\Concerns\BelongsToOneActor;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
@@ -65,12 +67,15 @@ use Override;
  * @property ClearableOption<string> $archived_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $actor_id
  * @property-read ToolkitRevision|null $latestRevision
  * @property-read Collection<int, ToolkitRevision> $revisions
  * @property-read int|null $revisions_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> available()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forOrigin(\Domain\Toolkits\Enums\EntryOrigin $origin)
  * @method static \App\Engine\Domains\ModelQuery<static> forType(\Domain\Toolkits\Enums\EntryType $type)
  * @method static \App\Engine\Domains\ModelQuery<static> forTypes(list<\Domain\Toolkits\Enums\EntryType> $types)
@@ -98,10 +103,13 @@ use Override;
 #[Mentionable(['toolkit'], ['name' => ColumnMatch::ExactText])]
 final class ToolkitEntry extends RootModel implements ActionableRecord, ReadableRecord, SearchableRecord
 {
+    use BelongsToOneActor;
     use MatchesWords;
     use ToolkitEntryRelationApi;
 
     public const string WORDS_COLUMN = 'words';
+
+    protected $hidden = ['actor_id'];
 
     /**
      * @var array<string, int>
@@ -109,6 +117,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     protected $attributes = ['version' => 1];
 
     /**
+     * @column actor_id \App\Engine\Options\ClearableOption<string>
      * @column definition \Domain\Toolkits\Data\EntryDefinitionData
      * @column type \Domain\Toolkits\Enums\EntryType
      * @column origin \Domain\Toolkits\Enums\EntryOrigin
@@ -120,6 +129,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     protected function casts(): array
     {
         return [
+            'actor_id' => ClearableOption::class,
             'type' => EntryType::class,
             'origin' => EntryOrigin::class,
             'version' => 'integer',
@@ -131,23 +141,27 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     // ----------[ Constructors ]----------
 
     /**
-     * A new entry of the review at version 1, with its first revision.
+     * A new entry of the actor from the review at version 1, with its first revision.
      */
-    public static function create(EntryReview $review): self
+    public static function create(Actor $actor, EntryReview $review): self
     {
         $entry = new self();
 
-        $entry->assertCreatable($review);
+        $entry->setActor($actor);
 
-        $entry->key = $review->key;
+        $entry->appendFirst($review);
 
-        $entry->type = $review->definition->type;
+        return $entry;
+    }
 
-        $entry->origin = $review->origin;
+    /**
+     * A new entry the journal ships, which belongs to nobody.
+     */
+    public static function createShipped(EntryReview $review): self
+    {
+        $entry = new self();
 
-        $entry->appendRevision($review);
-
-        $entry->raise(new ToolkitEntryCreated($entry->id, $entry->version));
+        $entry->appendFirst($review);
 
         return $entry;
     }
@@ -542,6 +556,28 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Saves the entry at version 1 with the review as its first revision.
+     *
+     * @param  EntryReview  $review
+     *
+     * @throws ToolkitRefused
+     */
+    private function appendFirst(EntryReview $review): void
+    {
+        $this->assertCreatable($review);
+
+        $this->key = $review->key;
+
+        $this->type = $review->definition->type;
+
+        $this->origin = $review->origin;
+
+        $this->appendRevision($review);
+
+        $this->raise(new ToolkitEntryCreated($this->id, $this->version));
+    }
 
     /**
      * Writes the review's name and definition on the entry and keeps them as its revision of the current version.

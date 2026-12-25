@@ -13,6 +13,7 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Publishing\Attributes\Publishes;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Settings\SettingDeclaration;
+use App\Engine\Updates\Events\UpdateChanged;
 use App\Enums\Icon;
 use App\Events\UserCreated;
 use Domain\Chat\ChatDomain;
@@ -139,6 +140,7 @@ final readonly class SkillsDomain implements Domain
         return [
             HookCalled::class => [MarkLoadedSkill::class, ReadLoadedSkill::class],
             UserCreated::class => [AddShippedSkills::class],
+            UpdateChanged::class => [AddShippedSkills::class],
         ];
     }
 

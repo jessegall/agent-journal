@@ -19,6 +19,7 @@ use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Projects\CheckoutSources;
 use Domain\Projects\Contracts\ProjectContract;
@@ -73,6 +74,16 @@ trait RunsPluginChecks
      */
     private function switchedOnPlugin(string $printed): string
     {
+        $this->prepareProject($printed);
+
+        return $this->switchOn($this->stageShipped());
+    }
+
+    /**
+     * Makes the actor the owner of a journal with the project, whose snapshot container prints the text given.
+     */
+    private function prepareProject(string $printed): void
+    {
         $owner = $this->actor();
 
         User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
@@ -91,9 +102,13 @@ trait RunsPluginChecks
         $containers->method('resultWithoutNetwork')->willReturn(new ContainerResult(new Some(0), $printed));
 
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
+    }
 
-        $release = $this->stageShipped();
-
+    /**
+     * The id of the plugin whose release is approved and switched on for the project.
+     */
+    private function switchOn(PluginReleaseResource $release): string
+    {
         $this->dispatch(new ApprovePluginReleaseCommand($release->pluginId, $release->id, $release->digest));
 
         $this->dispatch(

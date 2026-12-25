@@ -12,8 +12,8 @@ use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -22,6 +22,7 @@ use Tests\Support\EngineTestCase;
 final class HandAutomationDraftTest extends EngineTestCase
 {
     use MakesDrafts;
+    use SeedsInbox;
     use UsesAutomationTools;
 
     public function test_the_agent_of_the_chat_is_told_of_the_draft_once_and_the_page_offers_it_no_more(): void
@@ -49,7 +50,7 @@ final class HandAutomationDraftTest extends EngineTestCase
 
     public function test_a_chat_without_an_agent_neither_offers_nor_takes_it(): void
     {
-        $empty = $this->domain(InboxesApi::class)->create('No agent here', $this->actor());
+        $empty = $this->openInbox('No agent here', $this->actor());
         $draft = $this->draftIn(self::chat($empty->id));
 
         $this->get(route('automation_drafts.show', $draft->id))

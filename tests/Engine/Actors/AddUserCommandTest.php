@@ -14,6 +14,7 @@ use App\Engine\Actors\Models\Actor;
 use App\Models\User;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Hash;
 use Override;
 use Tests\Support\Attributes\CommandTest;
@@ -25,6 +26,8 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(ChangeUserRoleCommand::class)]
 final class AddUserCommandTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     private User $owner;
 
     #[Override]
@@ -96,11 +99,11 @@ final class AddUserCommandTest extends EngineTestCase
     {
         $user = $this->add('grace@example.com');
         $inboxes = $this->domain(InboxesApi::class);
-        $own = $inboxes->create(label: 'Own', members: [$user])->id;
+        $inboxId = $this->openInbox('Own', [$user])->id;
 
         $this->as($this->owner, new DeleteUserCommand($user->id));
 
-        $inbox = $inboxes->findMany(InboxFilters::all()->withMembers()->only($own))[$own];
+        $inbox = $inboxes->findMany(InboxFilters::all()->withMembers()->only($inboxId))[$inboxId];
 
         $this->assertContains($this->owner->id, $inbox->memberActorIds());
     }

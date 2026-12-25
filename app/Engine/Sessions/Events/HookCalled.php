@@ -22,7 +22,7 @@ use Override;
  * shell command when the tool is the shell, the folder the run works in, the id the journal saved the call under and
  * what it decided.
  */
-final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, DriverRunShownEvent
+final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, DriverRunShownEvent, DriverRunStateEvent
 {
     /**
      * @param  string  $runId
@@ -32,7 +32,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
      * @param  string  $hookId  the id the journal saved the call under
      * @param  HookDecision  $decision
      * @param  bool  $wasStopped  whether someone had asked the run to stop when the call came, also for the prompt that starts its next turn
-     * @param  bool  $isAfterCompaction  whether the call starts a session again right after a compaction
+     * @param  bool  $changesContext  whether the context is another percent full since the call, also right after a compaction
      * @param  Option<string>  $toolName  the tool the call is about; none for a call about no tool
      * @param  Option<ToolType>  $toolType  the sort of that tool
      * @param  Option<ShellCall>  $shell
@@ -52,7 +52,9 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
      * @param  list<BackgroundEnd>  $backgroundEnds  the ends of background shell commands the driver tells of
      * @param  list<string>  $refusedCallIds  the driver's ids of earlier calls that never ran, as they were refused
      * @param  bool  $changesWhatShows
+     * @param  bool  $changesTurn  whether a turn starts or ends with the call
      * @param  Option<string>  $stoppedBackgroundId  the driver's id of the background work the agent just stopped
+     * @param  bool  $isFailedTool  whether the call reports a tool that failed
      */
     public function __construct(
         public string $runId,
@@ -62,7 +64,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
         public string $hookId,
         public HookDecision $decision,
         public bool $wasStopped,
-        public bool $isAfterCompaction,
+        public bool $changesContext,
         public Option $toolName = new None(),
         public Option $toolType = new None(),
         public Option $shell = new None(),
@@ -82,16 +84,23 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
         public array $backgroundEnds = [],
         public array $refusedCallIds = [],
         public bool $changesWhatShows = false,
+        public bool $changesTurn = false,
         public Option $stoppedBackgroundId = new None(),
+        public bool $isFailedTool = false,
     ) {}
 
     /**
-     * Joins the group of changes that show of the agent only when the call changes what shows; every other group always.
+     * Joins the group of changes that show of the agent only when the call changes what shows, and that of turns only when
+     * a turn starts or ends; every other group always.
      */
     #[Override]
     public function isInGroup(string $group): bool
     {
-        return $group !== DriverRunShownEvent::class || $this->changesWhatShows;
+        return match ($group) {
+            DriverRunShownEvent::class => $this->changesWhatShows,
+            DriverRunStateEvent::class => $this->changesTurn,
+            default => true,
+        };
     }
 
     /**

@@ -8,7 +8,8 @@ use App\Engine\Drivers\Data\CopyLagData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts\AgentContract;
-use Domain\Core\Agents\Support\AgentFactWriter;
+use Domain\Core\Agents\Enums\AgentLocation;
+use Domain\Core\Agents\Enums\DriverHost;
 
 /**
  * What a subagent runs on, in one line.
@@ -63,7 +64,9 @@ final class SubagentFactWriter
      */
     private static function placeOf(AgentContract $agent): array
     {
-        return [AgentFactWriter::placeOf($agent), ...AgentFactWriter::wayOf($agent)];
+        $host = DriverHost::of($agent)->map(static fn (DriverHost $host): string => $host->label());
+
+        return [AgentLocation::of($agent)->label(), ...$host];
     }
 
     /**

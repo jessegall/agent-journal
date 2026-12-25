@@ -23,6 +23,8 @@ final readonly class SetStaleActorsOffline
      */
     public const string OFFLINE_AFTER_MINUTES = 'presence.offline_after_minutes';
 
+    public const int OFFLINE_AFTER_MINUTES_DEFAULT = 15;
+
     public function __construct(
         private CommandBus $commands,
         private Settings $settings,

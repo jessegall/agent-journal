@@ -11,7 +11,8 @@ import { translate } from "@shared/translate";
 import { useDialog } from "@shared/useDialog";
 import ToolkitPickList from "../list/ToolkitPickList.vue";
 import ToolForm from "../tool/ToolForm.vue";
-import { emptyTool, reviewOf, toolValues, type ToolDraft } from "../../composables/toolDraft";
+import { emptyTool, toolValues, type ToolDraft } from "../../composables/toolDraft";
+import { useToolReview } from "../../composables/toolReview";
 import type { CreateToolkitDialog, ToolkitEditorData } from "@generated/types/toolkits";
 
 /**
@@ -72,6 +73,7 @@ let timer: ReturnType<typeof setTimeout> | undefined;
 
 const page = usePage();
 const { reload } = useDialog();
+const { review: toolReview, isReady: isToolReady } = useToolReview(tool, () => props.content?.toolReview, "toolReview");
 
 // ----------[ Computed ]----------
 
@@ -84,7 +86,6 @@ const refusal = computed(() => Object.values(page.props.errors)[0] ?? "");
 const problem = computed(() => review.value?.problem || refusal.value);
 const isToolStep = computed(() => step.value === "tool");
 const title = computed(titleOfStep);
-const toolReview = computed(() => (toolEditor.value && tool.value ? reviewOf(tool.value, toolEditor.value) : null));
 
 const toolkitName = computed(() =>
     name.value.trim()
@@ -155,7 +156,7 @@ function backToToolkit(): void {
 }
 
 function addTool(): void {
-    if (!toolEditor.value || !editor.value || !tool.value || !toolReview.value?.isReady) return;
+    if (!toolEditor.value || !editor.value || !tool.value || !isToolReady.value) return;
 
     const made = { name: tool.value.name.trim(), knownPins: editor.value.picks.map((pick) => pick.pin) };
 
@@ -231,7 +232,7 @@ function save(): void {
             </div>
         </template>
         <template v-if="isToolStep && toolEditor && tool">
-            <ToolForm v-model="tool" :editor="toolEditor" />
+            <ToolForm v-model="tool" :editor="toolEditor" :review="toolReview" />
         </template>
         <template v-else-if="editor">
             <div>
@@ -263,7 +264,7 @@ function save(): void {
                 <GhostButton data-tool-back-button @click="backToToolkit">
                     {{ translate("core.frontend.words.back") }}
                 </GhostButton>
-                <PrimaryButton :disabled="!toolReview?.isReady" :pending="isSaving" data-tool-add @click="addTool">
+                <PrimaryButton :disabled="!isToolReady" :pending="isSaving" data-tool-add @click="addTool">
                     {{ translate("toolkits.frontend.tool.add") }}
                 </PrimaryButton>
             </template>

@@ -14,6 +14,7 @@ use App\Http\Pages\Setups\Data\SetupOptionData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\IntegrationRegistry;
+use Domain\Integrations\Services\GitServerVersionControl;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -75,8 +76,23 @@ final class AddIntegrationDialog extends ChoiceDialog
     {
         return [
             ...array_map(self::optionOf(...), $this->services->all()),
+            self::gitServerOption(),
             ...array_map(self::sourceOptionOf(...), IntegrationSource::cases()),
         ];
+    }
+
+    /**
+     * The card that starts connecting a Git server.
+     */
+    private static function gitServerOption(): SetupOptionData
+    {
+        return SetupOptionData::opening(
+            DialogReferenceData::to(GitServerDialog::class),
+            GitServerVersionControl::KEY,
+            Icon::Branch,
+            __('integrations.git_server.name'),
+            __('integrations.git_server.line'),
+        );
     }
 
     /**

@@ -22,7 +22,7 @@ final readonly class RunTextController
      */
     public function __invoke(RunTextStoreRequest $request): Response
     {
-        $origin = ActAsDriverRun::runOf($request)->origin();
+        $origin = ActAsDriverRun::recordOf($request)->origin();
         $piece = RunTextPieceData::validateAndCreate($request->json()->all());
 
         $this->texts->add($origin, $piece);

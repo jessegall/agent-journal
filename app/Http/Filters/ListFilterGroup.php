@@ -6,6 +6,7 @@ namespace App\Http\Filters;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Filters\Contracts\ListFilter;
 use App\Http\Support\ListPageAddress;
 use BackedEnum;
@@ -19,6 +20,11 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class ListFilterGroup
 {
+    /**
+     * The most choices that stand in the menu itself; a longer group is one line there that opens a list of its own.
+     */
+    private const int MENU_CHOICES_LIMIT = 8;
+
     /**
      * @param  string  $name  the value of the address that holds the choice
      * @param  string  $title
@@ -62,6 +68,21 @@ final readonly class ListFilterGroup
             },
             true,
         );
+    }
+
+    /**
+     * What stands in the field that finds a choice; none for a short group without one, whose choices all stand in the
+     * menu.
+     *
+     * @return Option<string>
+     */
+    public function searchField(): Option
+    {
+        if ($this->searchHint->isEmpty() && count($this->choices) > self::MENU_CHOICES_LIMIT) {
+            return new Some(__('core.list.filter_menu.find'));
+        }
+
+        return $this->searchHint;
     }
 
     /**

@@ -12,6 +12,7 @@ use App\Mcp\JournalServer;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
@@ -32,6 +33,7 @@ use Tests\Support\EngineTestCase;
 final class ReadOverviewToolTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     public function test_it_gives_the_agent_its_instructions_memories_tasks_and_waiting_messages_and_what_to_do_next(): void
     {
@@ -43,7 +45,7 @@ final class ReadOverviewToolTest extends EngineTestCase
         $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Task of the user', brief: 'Do it.')));
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agent]);
+        $inbox = $this->openInbox('Talk', [$user, $agent]);
         $message = $inboxes->send($inbox->id, 'Are you there?');
 
         $this->asActor($agent, function () use ($message): void {

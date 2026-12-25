@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Listeners;
 
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
-use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Jobs\WriteStoppedText;
 use Domain\Core\Agents\Support\ShownTextKeeper;
@@ -32,8 +33,10 @@ final readonly class KeepStoppedText
      */
     public function handle(DriverRunStopRequested $stop): void
     {
-        $endsWithTurn = $this->runs->openRunOfActor($stop->actorId)
-            ->filter(static fn (DriverRun $open): bool => $open->id === $stop->runId && $open->worksInAgentContainer())
+        $filters = DriverRunFilters::byActors($stop->actorId)->open()->withMachineRun();
+
+        $endsWithTurn = $this->runs->findFirst($filters)
+            ->filter(static fn (DriverRunContract $open): bool => $open->id === $stop->runId && $open->worksInAgentContainer())
             ->isDefined();
 
         $origin = new RunOrigin($stop->runId, $stop->actorId, $stop->subject);

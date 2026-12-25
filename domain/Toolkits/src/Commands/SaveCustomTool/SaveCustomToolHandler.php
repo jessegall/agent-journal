@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Commands\SaveCustomTool;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Toolkits\Catalog\EntryReviewer;
@@ -22,9 +23,9 @@ final readonly class SaveCustomToolHandler extends CommandHandler
     /**
      * Saves the tool to the catalogue and puts its toolkit in the image.
      */
-    public function handle(ToolkitImage $image, CustomToolData $data): ToolkitImage
+    public function handle(Actor $actor, ToolkitImage $image, CustomToolData $data): ToolkitImage
     {
-        $toolkit = $this->writeTool($data, $this->drafter, $this->reviewer);
+        $toolkit = $this->writeTool($actor, $data, $this->drafter, $this->reviewer);
 
         $image->addToolkit($toolkit);
 

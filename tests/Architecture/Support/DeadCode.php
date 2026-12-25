@@ -338,6 +338,65 @@ final class DeadCode
     }
 
     /**
+     * Each method of a domain's Api that no other domain calls. A file calls one when it names the contract and calls a
+     * method of that name on an object.
+     *
+     * @param  string  $root
+     * @return list<string>
+     */
+    public static function unusedApiMethodsIn(string $root): array
+    {
+        $files = self::codeFiles($root);
+        $scanned = CodeValidatorRegistry::findingsByFile(new DeadCodeValidator(), $files);
+        $callsByName = [];
+        $findings = [];
+
+        foreach ($files as $file) {
+            foreach ($scanned[$file] as $facts) {
+                foreach ($facts['names'] as $name) {
+                    $callsByName[$name][$file] = $facts['objectCalls'];
+                }
+            }
+        }
+
+        // The engine's own contract holds the finds every Api inherits, which is no Api of a domain.
+        foreach (array_filter($files, str_starts_with(?, "{$root}/domain/")) as $file) {
+            foreach ($scanned[$file] as $facts) {
+                foreach ($facts['declarations'] as [$line, $owner, $method]) {
+                    $isApi = in_array($owner, $facts['apis'], true);
+
+                    if ($isApi && ! self::isCalledOutside($callsByName[$owner] ?? [], $method, $file)) {
+                        $findings[] = "{$file}:{$line}:".class_basename($owner)."::{$method}";
+                    }
+                }
+            }
+        }
+
+        return $findings;
+    }
+
+    /**
+     * Whether a file of another domain than the one that declares the method calls it.
+     *
+     * @param  array<string, list<string>>  $callsByFile
+     * @param  string  $method
+     * @param  string  $declaringFile
+     * @return bool
+     */
+    private static function isCalledOutside(array $callsByFile, string $method, string $declaringFile): bool
+    {
+        $sourceFolder = strstr($declaringFile, '/src/', before_needle: true).'/src/';
+
+        foreach ($callsByFile as $file => $calls) {
+            if (! str_starts_with($file, $sourceFolder) && in_array($method, $calls, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Whether the file was written by hand: a relation trait the journal generates holds every read of its relation,
      * used or not, so its methods are never dead.
      */

@@ -105,18 +105,13 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function create(string $label, Actor|array ...$members): InboxContract
-    {
-        return $this->createWith($label, $members);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function createFor(Actor $owner, string $label, Actor|array ...$members): InboxContract
     {
-        return $this->createWith($label, $members, new Some($owner->actorId()));
+        $actors = ArgumentReader::itemsOf($members);
+        $memberIds = array_map(static fn (Actor $member): string => $member->actorId(), $actors);
+        $ownerId = new Some($owner->actorId());
+
+        return $this->commands->dispatch(new CreateInboxCommand(CreateInboxData::new($label), $memberIds, $ownerId));
     }
 
     /**
@@ -253,6 +248,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
                 $sent->writtenAt,
                 $sent->key,
                 $sent->revision,
+                isOnScreen: $sent->isOnScreen,
             ));
 
         return MessageHeaderData::from($this->commands->dispatch($command));
@@ -393,21 +389,5 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     private function unfiltered(): InboxFilters
     {
         return InboxFilters::all();
-    }
-
-    /**
-     * Creates the inbox with its members, for the owner when it has one.
-     *
-     * @param  string  $label
-     * @param  array<array-key, Actor|list<Actor>>  $members
-     * @param  Option<string>  $ownerId
-     * @return InboxContract
-     */
-    private function createWith(string $label, array $members, Option $ownerId = new None()): InboxContract
-    {
-        $actors = ArgumentReader::itemsOf($members);
-        $memberIds = array_map(static fn (Actor $member): string => $member->actorId(), $actors);
-
-        return $this->commands->dispatch(new CreateInboxCommand(CreateInboxData::new($label), $memberIds, $ownerId));
     }
 }

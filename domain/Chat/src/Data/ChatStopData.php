@@ -6,7 +6,7 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Http\Actions\ReaderActionAddress;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -26,11 +26,11 @@ final class ChatStopData extends JournalData
     /**
      * The way to stop the turn the run works on, and none that comes after it.
      */
-    public static function ofRun(DriverRun $run): self
+    public static function ofRun(DriverRunContract $run): self
     {
-        $turn = $run->current_turn_id->map(static fn (string $id): array => ['turnId' => $id])->getOrElse([]);
+        $turn = $run->currentTurnId->map(static fn (string $id): array => ['turnId' => $id])->getOrElse([]);
         $url = ReaderActionAddress::of(StopDriverRunCommand::class, $run->id, $turn);
 
-        return new self($url, __('chat.stop.label'), $run->is_stop_requested);
+        return new self($url, __('chat.stop.label'), $run->isStopRequested);
     }
 }

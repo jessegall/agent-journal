@@ -77,6 +77,7 @@ final readonly class ChatAutomationReader
         $viewer = $this->current->actor();
         $actions = $this->actions->descriptions();
         $events = $this->triggers->labels();
+        $destinationIds = $this->destinationIdsOf($automations);
         $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($place->id), new ActorIds());
         $names = $this->names->namesOf([...$memberIds, ...self::actorsIn($automations, $actions)]);
 
@@ -86,9 +87,10 @@ final readonly class ChatAutomationReader
             events: $events,
             actions: $actions,
             forms: $this->actions->formsOf(self::actionKeysIn($automations)),
-            places: $this->visiblePlacesOf($viewer, $automations),
+            places: $this->visiblePlacesOf($viewer, $automations, $destinationIds),
             reviews: $this->reviews->reviewsFor($viewer, self::idsOf($automations)),
             checks: $this->checks->displaysOf($viewer, self::idsOf($automations->filter(self::isCheck(...)))),
+            destinationIds: $destinationIds,
             insertedTextNames: $this->insertedTextNames(),
             integrations: $this->standingsFor($place, $automations),
         );
@@ -334,16 +336,15 @@ final readonly class ChatAutomationReader
      *
      * @param  Actor  $viewer
      * @param  Collection<string, covariant AutomationContract>  $automations
+     * @param  array<string, string>  $destinationIds  the chat each writes in, by the id of the automation
      * @return array<string, ChatAutomationPlaceData>
      */
-    private function visiblePlacesOf(Actor $viewer, Collection $automations): array
+    private function visiblePlacesOf(Actor $viewer, Collection $automations, array $destinationIds): array
     {
-        $ids = [];
+        $ids = array_values($destinationIds);
 
         foreach ($automations as $automation) {
-            $destination = Option::fromArraysValue($automation->action->input, 'to');
-
-            array_push($ids, ...$automation->trigger->sourceInbox(), ...$destination);
+            array_push($ids, ...$automation->trigger->sourceInbox());
         }
 
         if ($ids === []) {
@@ -353,5 +354,24 @@ final readonly class ChatAutomationReader
         return $this->inboxes->findMany(InboxFilters::visibleTo($viewer)->only($ids))
             ->map(self::placeOf(...))
             ->all();
+    }
+
+    /**
+     * The id of the other chat each automation writes in, by the id of the automation.
+     *
+     * @param  Collection<string, covariant AutomationContract>  $automations
+     * @return array<string, string>
+     */
+    private function destinationIdsOf(Collection $automations): array
+    {
+        $ids = [];
+
+        foreach ($automations as $automation) {
+            foreach ($this->actions->chatReachedBy($automation->action->key, $automation->action->input) as $chatId) {
+                $ids[$automation->id] = $chatId;
+            }
+        }
+
+        return $ids;
     }
 }

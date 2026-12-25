@@ -242,5 +242,6 @@ readonly number: number,
 readonly name: string,
 readonly body: string,
 readonly createdAt: string,
+readonly updatedAt: string,
 readonly root: UserInstructionResource | null,
 };

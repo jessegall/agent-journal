@@ -14,6 +14,7 @@ set -u
 . "$JOURNAL_BUNDLE/lib/switch-key.sh"
 . "$JOURNAL_BUNDLE/lib/transfer-files.sh"
 . "$JOURNAL_BUNDLE/lib/agent-guides.sh"
+. "$JOURNAL_BUNDLE/lib/copies-folder.sh"
 . "$JOURNAL_BUNDLE/lib/headless.sh"
 . "$JOURNAL_BUNDLE/lib/link-files.sh"
 . "$JOURNAL_BUNDLE/lib/temporary-folder.sh"

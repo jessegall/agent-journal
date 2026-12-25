@@ -33,6 +33,8 @@ use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Http\Dialogs\AccountTokenDialog;
 use Domain\Integrations\Http\Dialogs\AddIntegrationDialog;
 use Domain\Integrations\Http\Dialogs\ChangeReviewDialog;
+use Domain\Integrations\Http\Dialogs\GitServerDialog;
+use Domain\Integrations\Http\Dialogs\LimitChatsDialog;
 use Domain\Integrations\Http\Dialogs\ProposalReadingDialog;
 use Domain\Integrations\Http\Dialogs\ProposalReviewDialog;
 use Domain\Integrations\Http\Dialogs\ReadApprovalDialog;
@@ -55,7 +57,9 @@ use Spatie\LaravelData\Attributes\Hidden;
 #[Dialog(
     AddIntegrationDialog::class,
     ServiceTokenDialog::class,
+    GitServerDialog::class,
     AccountTokenDialog::class,
+    LimitChatsDialog::class,
     ReadApprovalDialog::class,
     ServiceSourceDialog::class,
     ServiceSignInDialog::class,
@@ -327,6 +331,6 @@ abstract class IntegrationsPageLayout extends ListPageLayout
      */
     private function visibleAccounts(): ModelQuery
     {
-        return IntegrationAccount::query()->withDescribedService()->visibleTo($this->current->actor());
+        return IntegrationAccount::query()->loadingDescribedService()->visibleTo($this->current->actor());
     }
 }

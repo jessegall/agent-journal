@@ -14,15 +14,19 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -74,6 +78,25 @@ final class RecordHookCallTest extends EngineTestCase
             static fn (HookCalled $called): bool => $called->isStop()
                 && in_array(LiveGroup::nameOf(DriverRunShownEvent::class), LiveGroup::namesOf($called), true),
         );
+    }
+
+    public function test_only_a_call_that_starts_or_ends_a_turn_changes_how_the_agent_stands(): void
+    {
+        $runId = $this->startRun();
+
+        $this->recordEvents();
+
+        foreach (['UserPromptSubmit', 'SubagentStart', 'Stop'] as $event) {
+            $this->record($runId, $event);
+        }
+
+        foreach (['UserPromptSubmit' => true, 'SubagentStart' => false, 'Stop' => true] as $event => $isExpected) {
+            $this->assertRaised(
+                HookCalled::class,
+                static fn (HookCalled $called): bool => $called->event === $event
+                    && $isExpected === in_array('DriverRunStateEvent', LiveGroup::namesOf($called), true),
+            );
+        }
     }
 
     public function test_a_tool_use_changes_what_shows_of_the_agent_only_when_it_begins_a_turn(): void
@@ -156,32 +179,30 @@ final class RecordHookCallTest extends EngineTestCase
     {
         $runId = $this->startRun();
         $actorId = DriverRun::query()->findOrFail($runId)->actor_id;
-        $runs = $this->app->make(DriverRunStore::class);
 
         $this->record($runId, 'UserPromptSubmit', ['journal_context_percent' => 42]);
         $this->record($runId, 'PreToolUse');
 
-        $this->assertSame(42, $runs->contextPercentOf([$actorId])->get());
+        $this->assertSame(42, $this->contextPercentOf($actorId)->get());
 
         $this->record($runId, 'Stop', ['journal_context_percent' => 57]);
 
-        $this->assertSame(57, $runs->contextPercentOf([$actorId])->get());
+        $this->assertSame(57, $this->contextPercentOf($actorId)->get());
     }
 
     public function test_a_compaction_forgets_the_context_fill_until_the_next_report(): void
     {
         $runId = $this->startRun(DriverRunType::Terminal);
         $actorId = DriverRun::query()->findOrFail($runId)->actor_id;
-        $runs = $this->app->make(DriverRunStore::class);
 
         $this->record($runId, 'PostToolUse', ['journal_context_percent' => 91]);
         $this->record($runId, 'SessionStart', ['source' => 'compact', 'journal_context_percent' => 91]);
 
-        $this->assertTrue($runs->contextPercentOf([$actorId])->isEmpty());
+        $this->assertTrue($this->contextPercentOf($actorId)->isEmpty());
 
         $this->record($runId, 'PreToolUse', ['journal_context_percent' => 23]);
 
-        $this->assertSame(23, $runs->contextPercentOf([$actorId])->get());
+        $this->assertSame(23, $this->contextPercentOf($actorId)->get());
     }
 
     #[TestWith([DriverRunType::Turn, 1])]
@@ -196,7 +217,7 @@ final class RecordHookCallTest extends EngineTestCase
         $this->record($runId, 'UserPromptSubmit', ['journal_context_percent' => 42]);
         $this->dispatch(new EndDriverRunCommand($runId));
 
-        $this->assertCount($known, [...$this->app->make(DriverRunStore::class)->contextPercentOf([$actorId])]);
+        $this->assertCount($known, [...$this->contextPercentOf($actorId)]);
     }
 
     public function test_a_call_about_a_sensitive_journal_tool_keeps_nothing_of_what_it_carried(): void
@@ -311,6 +332,18 @@ final class RecordHookCallTest extends EngineTestCase
         $this->assertCount(1, DriverRun::query()->findOrFail($runId)->subjects());
     }
 
+    public function test_a_terminal_the_journal_wakes_goes_on_with_what_the_turn_before_counted_for(): void
+    {
+        $runId = $this->startRun(DriverRunType::Terminal);
+
+        $this->record($runId, 'UserPromptSubmit');
+        $this->dispatch(new AddRunSubjectCommand($runId, 'another chat'));
+        $this->record($runId, 'Stop');
+        $this->record($runId, 'UserPromptSubmit', ['prompt' => JournalPrompt::of('A process ended.')]);
+
+        $this->assertCount(2, DriverRun::query()->findOrFail($runId)->subjects());
+    }
+
     public function test_a_call_after_a_stop_that_went_through_opens_no_terminal_turn(): void
     {
         $runId = $this->startRun(DriverRunType::Terminal);
@@ -413,7 +446,9 @@ final class RecordHookCallTest extends EngineTestCase
         $stopped = DriverRun::query()->findOrFail($runId);
 
         $this->assertFalse($stopped->isTurnOpen());
-        $this->assertTrue($this->domain(DriverRunStore::class)->hasActiveRunIn($stopped->actor_id, $stopped->subject));
+        $this->assertTrue($this->domain(DriverRunStore::class)->exists(
+            DriverRunFilters::byActors($stopped->actor_id)->forSubjects($stopped->subject)->open(),
+        ));
         $this->assertRaised(DriverRunStopRequested::class);
 
         $this->record($runId, 'UserPromptSubmit');
@@ -558,5 +593,18 @@ final class RecordHookCallTest extends EngineTestCase
         $report = $event->nativeSubagent->filter(static fn (NativeSubagentData $child): bool => $child->key === $key);
 
         return $report->isDefined() && $report->get()->sequence === 3;
+    }
+
+    /**
+     * How full the context of the actor is, as its newest run reported it.
+     *
+     * @param  string  $actorId
+     * @return Option<int>
+     */
+    private function contextPercentOf(string $actorId): Option
+    {
+        return $this->domain(DriverRunStore::class)
+            ->findFirst(DriverRunFilters::byActors($actorId)->reportingContext())
+            ->flatMap(static fn (DriverRunContract $run): Option => $run->contextPercent);
     }
 }

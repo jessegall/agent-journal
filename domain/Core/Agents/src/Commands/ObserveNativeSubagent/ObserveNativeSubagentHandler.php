@@ -6,7 +6,10 @@ namespace Domain\Core\Agents\Commands\ObserveNativeSubagent;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Domains\Ids;
 use App\Engine\Drivers\Data\NativeSubagentData;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\FamilyLink;
@@ -19,6 +22,8 @@ use Spatie\LaravelData\Optional;
 #[Handles(ObserveNativeSubagentCommand::class)]
 final readonly class ObserveNativeSubagentHandler extends CommandHandler
 {
+    public function __construct(private DriverRunStore $runs) {}
+
     /**
      * Records the report on the child it names, creating the child at its first start. Without a report the run ended,
      * which interrupts the children still running in its driver, also when their host is gone; the end of a native
@@ -40,8 +45,7 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
             return;
         }
 
-        $runs = DriverRun::query()->inHostRun($run->id)->get(['id']);
-        $runIds = $runs->map(static fn (DriverRun $childRun): string => $childRun->id)->values()->all();
+        $runIds = $this->runs->findMany(DriverRunFilters::inHostRun($command->runId), new Ids());
         $children = Agent::query()->runningInRuns($runIds)->lockForUpdate()->get();
 
         foreach ($children as $child) {

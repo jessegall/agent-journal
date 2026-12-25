@@ -13,6 +13,7 @@ use App\Engine\Records\RecordReference;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Override;
 use Tests\Engine\Fixtures\KnownOrigins;
 use Tests\Engine\Fixtures\OutsidersDomain;
@@ -25,6 +26,8 @@ use Tests\Support\EngineTestCase;
  */
 trait SeedsOutsiders
 {
+    use SeedsInbox;
+
     /**
      * {@inheritDoc}
      */
@@ -54,12 +57,11 @@ trait SeedsOutsiders
      */
     private function sharedInbox(Actor $guest, Actor ...$members): InboxContract
     {
-        $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create('Talk', ...$members);
+        $inbox = $this->openInbox('Talk', ...$members);
 
         $this->letIn($guest, $inbox->id);
 
-        $inboxes->addMember($inbox->id, $guest->actorId());
+        $this->domain(InboxesApi::class)->addMember($inbox->id, $guest->actorId());
 
         return $inbox;
     }

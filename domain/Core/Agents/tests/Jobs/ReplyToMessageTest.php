@@ -6,9 +6,11 @@ namespace Domain\Core\Agents\Tests\Jobs;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\DockerDriverLauncher;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Drivers\Exceptions\CommandsStillRunning;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Exceptions\TurnBrokenOff;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
@@ -31,8 +33,10 @@ use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Tests\Support\LetsAgentReply;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
+use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
@@ -42,12 +46,14 @@ use Tests\Drivers\ContainerRecordedLauncher;
 use Tests\Engine\Fixtures\FirstImageSource;
 use Tests\Engine\Fixtures\ImageSourcesDomain;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\WorkingLauncher;
 use ValueError;
 
 #[Tests(ReplyToMessage::class)]
 final class ReplyToMessageTest extends AgentContainerTestCase
 {
     use LetsAgentReply;
+    use SeedsInbox;
 
     /**
      * {@inheritDoc}
@@ -74,10 +80,10 @@ final class ReplyToMessageTest extends AgentContainerTestCase
 
     public function test_what_an_agent_says_about_the_answer_of_another_agent_goes_to_its_user(): void
     {
-        $inboxes = $this->domain(InboxesApi::class);
         $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Grace');
         $other = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
-        $sharedId = $inboxes->create(label: 'Fruit', members: [$this->agent, $other])->id;
+        $inboxes = $this->domain(InboxesApi::class);
+        $sharedId = $this->openInbox('Fruit', [$this->agent, $other])->id;
         $queue = Queue::getFacadeRoot();
 
         Queue::fake();
@@ -103,6 +109,35 @@ final class ReplyToMessageTest extends AgentContainerTestCase
 
         $this->assertSame(['apple'], $this->replies());
         $this->assertSame(['Which fruit?'], $this->bodiesWrittenBy($sharedId, $this->agent->actorId()));
+    }
+
+    public function test_an_agent_gets_a_message_it_read_once_more_while_it_owes_the_answer(): void
+    {
+        $job = $this->sendMessage(self::QUESTION);
+        $read = new ReadMessagesCommand([$this->inboxId], [$job->messageId => 1]);
+
+        $this->asActor($this->agent, fn (): mixed => $this->dispatch($read));
+
+        $presented = self::presented($this->inboxId, $job->messageId, self::QUESTION);
+        $recordingOf = fn (string $prompt) => $this->driverShowing(
+            self::RECORDING,
+            self::QUESTION,
+            "{$prompt}\n\n{$presented}",
+        );
+
+        $this->runWith($job, $recordingOf);
+
+        $this->assertSame([], $this->replies());
+
+        $owed = new ReplyToMessage($job->actorId, $job->inboxId, $job->messageId, isOwed: true);
+
+        $this->runWith($owed, $recordingOf);
+
+        $this->assertSame(['apple'], $this->replies());
+
+        $this->runWith($owed, $recordingOf);
+
+        $this->assertSame(['apple'], $this->replies());
     }
 
     public function test_a_first_start_goes_through_its_steps_and_the_next_turn_is_no_first_one(): void
@@ -228,7 +263,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Grace');
         $other = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
         $inboxes = $this->domain(InboxesApi::class);
-        $sharedId = $inboxes->create(label: 'Fruit', members: [$this->agent, $other])->id;
+        $sharedId = $this->openInbox('Fruit', [$this->agent, $other])->id;
 
         Queue::fake();
 
@@ -242,6 +277,42 @@ final class ReplyToMessageTest extends AgentContainerTestCase
 
         $this->assertSame([$reason], $this->bodiesWrittenBy($sharedId, $this->agent->actorId()));
         $this->assertSame(AgentStartStatus::Finished, $this->start()->status);
+    }
+
+    public function test_another_agent_reads_once_which_commands_hold_a_restart_until_other_ones_do(): void
+    {
+        $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Grace');
+        $other = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+        $inboxes = $this->domain(InboxesApi::class);
+        $sharedId = $this->openInbox('Fruit', [$this->agent, $other])->id;
+
+        Queue::fake();
+
+        $server = CommandsStillRunning::named(['the server']);
+        $build = CommandsStillRunning::named(['the build']);
+
+        $this->asActor($other, static fn () => $inboxes->send($sharedId, 'Which fruit?'));
+
+        $first = Queue::pushed(ReplyToMessage::class)->last();
+
+        $this->refuseStart($first, $server);
+        $this->refuseStart($first, $server);
+
+        $this->asActor($other, static fn () => $inboxes->send($sharedId, 'And which colour?'));
+
+        $second = Queue::pushed(ReplyToMessage::class)->last();
+
+        $this->refuseStart($second, $server);
+
+        $this->assertSame([$server->getMessage()], $this->bodiesWrittenBy($sharedId, $this->agent->actorId()));
+
+        $this->refuseStart($first, $build);
+        $this->refuseStart($second, $build);
+
+        $this->assertSame(
+            [$build->getMessage(), $server->getMessage()],
+            $this->bodiesWrittenBy($sharedId, $this->agent->actorId()),
+        );
     }
 
     public function test_why_a_turn_could_not_start_stands_at_the_start_in_the_chat(): void
@@ -316,6 +387,19 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $this->letAgentReply(self::QUESTION, $this->driverPlaying($recorded, $recordedPrompt, ?));
 
         $this->assertSame([__('agents.turns.inbox_turn_runner.reply_with_key')], $this->replies());
+    }
+
+    /**
+     * Runs the reply while the start of the driver is refused.
+     */
+    private function refuseStart(ReplyToMessage $job, DomainRefusal $refusal): void
+    {
+        $recording = $this->driverShowing(self::RECORDING, self::QUESTION, self::QUESTION);
+        $launcher = new WorkingLauncher($recording, static fn (): never => throw $refusal);
+
+        $this->app->instance(DriverLauncher::class, $launcher);
+
+        $this->app->call([$job, 'handle']);
     }
 
     /**

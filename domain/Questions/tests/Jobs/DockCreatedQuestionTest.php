@@ -14,7 +14,7 @@ use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Jobs\DockCreatedQuestion;
@@ -29,12 +29,13 @@ final class DockCreatedQuestionTest extends EngineTestCase
 {
     use RecordsNativeChildren;
     use SeedsChatQuestions;
+    use SeedsInbox;
 
     public function test_the_chat_and_dock_name_the_subagent_who_asked_with_one_batch_per_read(): void
     {
         $host = $this->host();
         $hostActor = $this->app->make(ActorResolver::class)->actorOf($host->actorId);
-        $chat = $this->domain(InboxesApi::class)->create('Talk', $this->actor(), $hostActor);
+        $chat = $this->openInbox('Talk', $this->actor(), $hostActor);
         $hostRun = $this->workInRun($hostActor, $chat->id);
         $hostQuestion = $this->asActor($hostActor, $this->question(...));
         $child = $this->startedChildOf($host, $hostRun->id);
@@ -152,7 +153,7 @@ final class DockCreatedQuestionTest extends EngineTestCase
 
         $this->question();
 
-        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$actor]);
+        $other = $this->openInbox('Other', [$actor]);
 
         $this->get("/chats/{$other->id}")->assertInertia(
             fn (AssertableInertia $page) => $page->has('entries.items', 0),
@@ -162,7 +163,7 @@ final class DockCreatedQuestionTest extends EngineTestCase
     public function test_a_question_requested_from_no_chat_shows_nowhere(): void
     {
         $actor = $this->actor();
-        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$actor]);
+        $other = $this->openInbox('Other', [$actor]);
 
         $this->question();
 
@@ -175,7 +176,7 @@ final class DockCreatedQuestionTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->chatOf($actor);
-        $secondChat = $this->domain(InboxesApi::class)->create(label: 'Second', members: [$actor]);
+        $secondChat = $this->openInbox('Second', [$actor]);
 
         $this->question();
 
@@ -188,7 +189,7 @@ final class DockCreatedQuestionTest extends EngineTestCase
     public function test_a_question_of_no_chat_is_docked_nowhere(): void
     {
         $actor = $this->actor();
-        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$actor]);
+        $other = $this->openInbox('Other', [$actor]);
 
         $this->question();
 

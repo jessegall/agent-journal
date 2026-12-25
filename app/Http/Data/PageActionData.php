@@ -172,7 +172,7 @@ final class PageActionData extends JournalData
      * @param  string  $label
      * @param  class-string<Command>  $command
      * @param  string  $recordId
-     * @param  array<string, string|int|BackedEnum|array<string, string|int>>  $values
+     * @param  array<string, string|int|BackedEnum|array<string, string|int>|list<string>>  $values
      * @return self
      */
     public static function ofCommand(string $label, string $command, string $recordId, array $values = []): self

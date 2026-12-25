@@ -6,6 +6,7 @@ namespace Tests\Engine\States;
 
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunStarted;
+use App\Engine\States\Commands\ClearStates\ClearStatesCommand;
 use App\Engine\States\Listeners\DeliverEventToStateStack;
 use App\Engine\States\Listeners\RootStatePusher;
 use App\Engine\States\Models\ActorFrame;
@@ -50,6 +51,25 @@ final class DeliverEventToStateStackTest extends TestDomainTestCase
         $this->assertContains('boxes.packing', $this->stackTypes($firstId));
         $this->assertContains('boxes.packing', $this->stackTypes($secondId));
         $this->assertSame(['boxes.root'], $this->stackTypes($otherId));
+    }
+
+    public function test_an_event_for_an_actor_whose_stack_was_cleared_gives_it_its_roots_back_first(): void
+    {
+        $clearedId = $this->rootedActorId();
+        $otherId = $this->rootedActorId();
+
+        $this->travel(61)->minutes();
+
+        foreach ([$clearedId, $otherId] as $actorId) {
+            $this->dispatch(new ClearStatesCommand($actorId));
+        }
+
+        $this->app->make(DeliverEventToStateStack::class)->handle(new BoxShared([$clearedId]));
+
+        $this->assertContains('boxes.root', $this->stackTypes($clearedId));
+        $this->assertContains('boxes.packing', $this->stackTypes($clearedId));
+        $this->assertNotContains(ActorFrame::CLEARED, $this->stackTypes($clearedId));
+        $this->assertSame([ActorFrame::CLEARED], $this->stackTypes($otherId));
     }
 
     public function test_an_event_that_names_nobody_reaches_no_stack(): void

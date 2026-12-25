@@ -141,7 +141,7 @@ return [
 
     'clone_repository_dialog.cloning' => 'Cloning the repository…',
     'clone_repository_dialog.submit' => 'Clone',
-    'clone_repository_dialog.unreadable' => 'Could not read the branches. The repository must be public over HTTPS.',
+    'clone_repository_dialog.unreadable' => 'Could not read the branches. The repository must be public, or on a Git server you connected.',
 
     // ----------[ Controllers ]----------
 
@@ -172,7 +172,7 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Give agents a folder or a repository to work in, on this machine or in the journal.',
+    'domain.description' => 'Give agents a folder or a repository to work in, on your computer or in the journal.',
     'domain.title' => 'Projects',
 
     // ----------[ Empty Notice ]----------
@@ -300,7 +300,7 @@ return [
     'mcp.tools.create.description' => 'Creates a project with the next project number, in a folder on the host or cloned from a public Git repository.',
     'mcp.tools.create.folder.description' => 'The full path of its folder on the host; leave it out for a clone of a remote.',
     'mcp.tools.create.name.description' => 'The project\'s name.',
-    'mcp.tools.create.remote.description' => 'The HTTPS address of a public Git repository to clone the project from.',
+    'mcp.tools.create.remote.description' => 'The address of a Git repository to clone the project from: a public one, or one on a Git server that this chat may use.',
     'mcp.tools.delete.description' => 'Deletes a project.',
     'mcp.tools.delete.project.description' => 'The id of the project.',
     'mcp.tools.folder_read.description' => 'Reads a text file in the folder on the user\'s computer. Gives its text and its version, which folder_write asks for.',
@@ -416,14 +416,14 @@ return [
     'pages.setups.local.waiting_label' => 'Waiting for command',
     'pages.setups.new.branch_label' => 'Branch',
     'pages.setups.new.branch_search_label' => 'Search branches',
-    'pages.setups.new.branches_failure' => 'Could not read the branches. Use the HTTPS address of a public repository.',
+    'pages.setups.new.branches_failure' => 'Could not read the branches. Use the address of a public repository, or of one on a Git server you connected.',
     'pages.setups.new.create_label' => 'Create project',
     'pages.setups.new.creating_label' => 'Creating',
     'pages.setups.new.line' => 'The journal keeps its files in a new Git repository. You can publish it to GitHub later.',
     'pages.setups.new.name_hint' => 'Can be changed later',
     'pages.setups.new.name_label' => 'Name',
     'pages.setups.new.reading_branches_label' => 'Reading branches',
-    'pages.setups.new.remote_hint' => 'Optional: the HTTPS address of a public Git repository to clone',
+    'pages.setups.new.remote_hint' => 'Optional: the address of a repository to clone · Public, or on a Git server you connected',
     'pages.setups.new.remote_label' => 'Repository',
     'pages.setups.new.title' => 'Start a new project',
     'pages.setups.ready.line' => 'Add more projects from Projects',
@@ -587,7 +587,7 @@ return [
     'source.git' => 'Git',
     'source.journal' => 'Journal',
     'source.line' => ':type · :location',
-    'source.local' => 'Local',
+    'source.local' => 'Your computer',
     'source.server' => 'Server',
 
     // ----------[ Storage ]----------
@@ -743,6 +743,9 @@ return [
     // ----------[ Unknown Volume ]----------
 
     'unknown_volume.agent_label' => 'Files of :name',
+    'unknown_volume.delete' => 'Delete',
+    'unknown_volume.delete_question' => 'Delete “:name”? What is in it is lost, also for another journal that still uses it.',
+    'unknown_volume.deleted' => 'Deleted',
     'unknown_volume.label' => ':project: :files',
     'unknown_volume.line' => ':fault · created :made_on',
 
@@ -752,6 +755,7 @@ return [
     'volume_fault.label.left_after_work' => 'Finished work · Deleted automatically later',
     'volume_fault.label.not_current' => 'Unsaved work · Review on the project page before deleting',
     'volume_fault.label.not_recorded' => 'No project uses it',
+    'volume_fault.label.other_journal' => 'Made by another journal, or by an earlier install of this one',
     'volume_fault.label.other_labels' => 'Belongs to another project',
 
     // ----------[ Page ]----------

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\ActionReference;
 use Domain\Integrations\Actions\ReadActionsGrant;
@@ -17,10 +19,12 @@ use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCo
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Data\SavedSignInData;
 use Domain\Integrations\Data\ServiceDraftData;
+use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ServiceDraftCache;
 use Domain\Integrations\Support\ServiceReader;
+use Domain\Integrations\Support\UserAccess;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Contracts\Session\Session;
@@ -168,6 +172,27 @@ trait SeedsServices
     }
 
     /**
+     * The permit of the user of the account to open its key.
+     */
+    protected function permitOf(IntegrationAccount $account): KeyPermit
+    {
+        $user = $this->app->make(ActorResolver::class)->actorOf($account->actor_id);
+
+        return $this->app->make(UserAccess::class)->permitFor($user, $account);
+    }
+
+    /**
+     * Checks that the agents of the chat use the account, and those of no other chat.
+     */
+    protected function assertUsedOnlyIn(string $chatId, IntegrationAccount $account): void
+    {
+        $account->refresh();
+
+        $this->assertFalse($account->isOffIn($chatId));
+        $this->assertTrue($account->isOffIn('another chat'));
+    }
+
+    /**
      * The described service of the account, as it is now.
      */
     protected function serviceOf(IntegrationAccount $account): DescribedService
@@ -286,5 +311,16 @@ trait SeedsServices
 
             return $profile->id;
         });
+    }
+
+    /**
+     * Has the agent work in a chat of the owner of the account.
+     */
+    protected function workForOwnerOf(IntegrationAccount $account, Actor $agent): void
+    {
+        $owner = $this->app->make(ActorResolver::class)->actorOf($account->owner_actor_id);
+        $chat = $this->domain(InboxesApi::class)->createFor($owner, 'Weather', [$owner, $agent]);
+
+        $this->workInRun($agent, $chat->id);
     }
 }

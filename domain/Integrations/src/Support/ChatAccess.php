@@ -1,0 +1,259 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Support;
+
+use App\Engine\Actors\Contracts\Actor;
+use Domain\Integrations\Actions\OfferedAction;
+use Domain\Integrations\Actions\OfferedActionReader;
+use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Data\PreparedRequestData;
+use Domain\Integrations\Dto\ContainerCaller;
+use Domain\Integrations\Dto\KeyPermit;
+use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Dto\TurnChats;
+use Domain\Integrations\Exceptions\ActionRefused;
+use Domain\Integrations\Exceptions\IntegrationAccountRefused;
+use Domain\Integrations\Jobs\RequestRefusedRepository;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\IntegrationChange;
+use Illuminate\Contracts\Bus\Dispatcher;
+
+/**
+ * Permits an agent to open a key that every chat its turn counts for allows, as they allow it at that moment.
+ */
+final readonly class ChatAccess
+{
+    public function __construct(
+        private GitAccountReader $gitAccounts,
+        private ChatGithubAccountReader $chatAccounts,
+        private ChatOwnerAccountReader $ownerAccounts,
+        private OfferedActionReader $offers,
+        private ChatAccountReader $onInChats,
+        private TurnChatReader $turns,
+        private Dispatcher $jobs,
+    ) {}
+
+    /**
+     * The permit to read or push the repository with the account.
+     *
+     * @param  ContainerCaller  $caller
+     * @param  RepositoryAddress  $address
+     * @param  string  $accountId
+     * @return KeyPermit
+     *
+     * @throws IntegrationAccountRefused when the turn may not use the account for it
+     */
+    public function permitForRepository(
+        ContainerCaller $caller,
+        RepositoryAddress $address,
+        string $accountId,
+    ): KeyPermit {
+        $allowed = $this->gitAccounts->accountsFor($caller, $address)->find($accountId);
+
+        return KeyPermit::of($allowed->getOrThrow(IntegrationAccountRefused::unavailable()));
+    }
+
+    /**
+     * The permit to call GitHub with the account of the chat.
+     *
+     * @param  ContainerCaller  $caller
+     * @param  string  $accountId
+     * @return KeyPermit
+     *
+     * @throws IntegrationAccountRefused when the turn may not use the account
+     */
+    public function permitForGithub(ContainerCaller $caller, string $accountId): KeyPermit
+    {
+        $allowed = $this->chatAccounts->accountOf($caller)
+            ->filter(static fn (IntegrationAccount $found): bool => $found->id === $accountId);
+
+        return KeyPermit::of($allowed->getOrThrow(IntegrationAccountRefused::unavailable()));
+    }
+
+    /**
+     * The permit to read what GitHub gives about no repository, such as whose login it is.
+     *
+     * @param  ContainerCaller  $caller
+     * @param  string  $accountId
+     * @return KeyPermit
+     *
+     * @throws IntegrationAccountRefused when a chat of the turn opens nothing to the account
+     */
+    public function permitForNoRepository(ContainerCaller $caller, string $accountId): KeyPermit
+    {
+        $allowed = array_find(
+            $this->chatAccounts->accountsWithLentOf($caller),
+            static fn (IntegrationAccount $found): bool => $found->id === $accountId,
+        );
+
+        return KeyPermit::of($allowed ?? throw IntegrationAccountRefused::unavailable());
+    }
+
+    /**
+     * The permit to use the action in the turn the agent is in.
+     *
+     * @param  string  $actorId
+     * @param  OfferedAction  $offer
+     * @return KeyPermit
+     *
+     * @throws ActionRefused when the agent may not use it
+     */
+    public function permitToCall(string $actorId, OfferedAction $offer): KeyPermit
+    {
+        return self::permitOf($this->offers->get($actorId, $offer->reference()));
+    }
+
+    /**
+     * The permit to send the change its user allowed.
+     *
+     * @param  IntegrationChange  $change
+     * @return KeyPermit
+     *
+     * @throws ActionRefused when the agent may no longer use its action
+     */
+    public function permitToSend(IntegrationChange $change): KeyPermit
+    {
+        $offer = $this->offers->getForChange($change);
+
+        try {
+            $chats = $change->inbox_id
+                ->map($this->turns->chatsIn(...))
+                ->getOrCall(fn (): TurnChats => $this->turns->chatsOf($change->actor_id));
+
+            $this->assertReachesIn($change->actor_id, $chats, $offer, $change->request);
+        } catch (IntegrationAccountRefused) {
+            throw ActionRefused::unavailable();
+        }
+
+        return self::permitOf($offer);
+    }
+
+    /**
+     * The permit for work of the agent that counts for the chats, with an account of its own or one of those chats.
+     *
+     * @param  Actor  $agent
+     * @param  TurnChats  $chats
+     * @param  IntegrationAccount  $account
+     * @return KeyPermit
+     *
+     * @throws IntegrationAccountRefused when one of the chats does not allow the account
+     */
+    public function permitForWork(Actor $agent, TurnChats $chats, IntegrationAccount $account): KeyPermit
+    {
+        if (! $account->isOwnedBy($agent) && ! $this->ownerAccounts->includesIn($chats, $agent, $account)) {
+            throw IntegrationAccountRefused::unavailable();
+        }
+
+        return KeyPermit::of($account);
+    }
+
+    /**
+     * The permit to clone the repository for work of the agent that counts for the chats.
+     *
+     * @param  Actor  $agent
+     * @param  TurnChats  $chats
+     * @param  IntegrationAccount  $account
+     * @param  string  $repository  its path on the server of the account
+     * @return KeyPermit
+     *
+     * @throws IntegrationAccountRefused when one of the chats does not open the repository to the account
+     */
+    public function permitToClone(
+        Actor $agent,
+        TurnChats $chats,
+        IntegrationAccount $account,
+        string $repository,
+    ): KeyPermit {
+        $this->assertOpen($agent->actorId(), $chats, $account, $repository);
+
+        return $this->permitForWork($agent, $chats, $account);
+    }
+
+    /**
+     * The permit to see whether an account reaches a repository an agent was refused, before its user gets the request to
+     * allow it. The agent gets nothing of what GitHub answers.
+     */
+    public function permitToLookUp(string $accountId): KeyPermit
+    {
+        $account = IntegrationAccount::query()->findOrFail($accountId);
+
+        return KeyPermit::of($account);
+    }
+
+    /**
+     * Refuses a request to GitHub for a repository that a chat of the agent's turn does not open; one to another service
+     * names no repository.
+     *
+     * @param  string  $actorId
+     * @param  OfferedAction  $offer
+     * @param  PreparedRequestData  $request
+     *
+     * @throws IntegrationAccountRefused
+     */
+    public function assertReaches(string $actorId, OfferedAction $offer, PreparedRequestData $request): void
+    {
+        $this->assertReachesIn($actorId, $this->turns->chatsOf($actorId), $offer, $request);
+    }
+
+    /**
+     * Refuses a request to GitHub for a repository that one of the chats does not open.
+     */
+    private function assertReachesIn(
+        string $agentId,
+        TurnChats $chats,
+        OfferedAction $offer,
+        PreparedRequestData $request,
+    ): void {
+        $account = IntegrationAccount::findById($offer->accountId)->getOrThrow(ActionRefused::unavailable());
+
+        if ($account->provider !== IntegrationManifestData::GITHUB) {
+            return;
+        }
+
+        $repository = implode('/', array_slice(explode('/', $request->target), 2, 2));
+
+        $this->assertOpen($agentId, $chats, $account, $repository);
+    }
+
+    /**
+     * Refuses a repository on the server of the account that one of the chats does not open to it, and has its user asked
+     * for it.
+     */
+    private function assertOpen(
+        string $agentId,
+        TurnChats $chats,
+        IntegrationAccount $account,
+        string $repository,
+    ): void {
+        $chatIds = [...$chats->offeringIds, ...$chats->limitingIds];
+
+        $address = RepositoryAddress::on($account->repositoryHost(), $repository);
+        $isOpen = $address->filter($this->onInChats->opensIn($chatIds, $account, ?))->isDefined();
+
+        if (! $isOpen) {
+            $name = $address->map(static fn (RepositoryAddress $found): string => $found->displayName())
+                ->getOrElse($repository);
+
+            $this->jobs->dispatch(new RequestRefusedRepository($agentId, $chatIds, $name));
+
+            throw IntegrationAccountRefused::notListed($name);
+        }
+    }
+
+    /**
+     * The permit for the account the offered action signs in with.
+     *
+     * @param  OfferedAction  $offer
+     * @return KeyPermit
+     *
+     * @throws ActionRefused when the account is gone
+     */
+    private static function permitOf(OfferedAction $offer): KeyPermit
+    {
+        $account = IntegrationAccount::findById($offer->accountId)->getOrThrow(ActionRefused::unavailable());
+
+        return KeyPermit::of($account);
+    }
+}

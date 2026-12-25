@@ -9,6 +9,7 @@ use Closure;
 use Domain\Integrations\Commands\RenewSignIn\RenewSignInCommand;
 use Domain\Integrations\Data\RenewSignInData;
 use Domain\Integrations\Data\SavedSignInData;
+use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\RemoteMcp\RemoteSignIn;
@@ -38,42 +39,44 @@ final readonly class SignInReader
      * What the action signs in with; empty for a public service.
      *
      * @param  OfferedAction  $offered
+     * @param  KeyPermit  $permit
      * @return SavedSignInData
      *
      * @throws ActionRefused when the sign-in ended, or cannot be read now
      */
-    public function signInOf(OfferedAction $offered): SavedSignInData
+    public function signInOf(OfferedAction $offered, KeyPermit $permit): SavedSignInData
     {
-        if ($offered->signInReference->isEmpty()) {
+        if ($permit->reference->isEmpty()) {
             return SavedSignInData::from(['values' => []]);
         }
 
-        $reference = $offered->signInReference->get();
+        $host = $offered->definition->host();
 
         foreach ($offered->tokenName as $name) {
-            return $this->store->openToken($reference, $offered->signInOwner, $name);
+            return $this->store->openToken($permit, $host, $name);
         }
 
-        $signIn = $this->store->open($reference, $offered->signInOwner);
+        $signIn = $this->store->open($permit, $host);
 
         if (! $signIn->hasExpired()) {
             return $signIn;
         }
 
-        return $this->underLock($offered, fn (): SavedSignInData => $this->renewed($offered));
+        return $this->underLock($offered, fn (): SavedSignInData => $this->renewed($offered, $permit));
     }
 
     /**
      * The sign-in renewed now, for a service that turned the saved one down before it was due to end.
      *
      * @param  OfferedAction  $offered
+     * @param  KeyPermit  $permit
      * @return SavedSignInData
      *
      * @throws ActionRefused when the service no longer renews it
      */
-    public function renewedSignInOf(OfferedAction $offered): SavedSignInData
+    public function renewedSignInOf(OfferedAction $offered, KeyPermit $permit): SavedSignInData
     {
-        return $this->underLock($offered, fn (): SavedSignInData => $this->renewedNow($offered));
+        return $this->underLock($offered, fn (): SavedSignInData => $this->renewedNow($offered, $permit));
     }
 
     /**
@@ -99,43 +102,44 @@ final readonly class SignInReader
      * The sign-in as it is now, renewed unless another request just did.
      *
      * @param  OfferedAction  $offered
+     * @param  KeyPermit  $permit
      * @return SavedSignInData
      *
      * @throws ActionRefused
      */
-    private function renewed(OfferedAction $offered): SavedSignInData
+    private function renewed(OfferedAction $offered, KeyPermit $permit): SavedSignInData
     {
         $account = IntegrationAccount::findById($offered->accountId)
             ->getOrThrow(ActionRefused::unavailable());
 
-        $reference = $account->secret_reference->getOrThrow(ActionRefused::signedOut());
-        $signIn = $this->store->open($reference, $offered->signInOwner);
+        $signIn = $this->store->open($permit->renewedFor($account), $offered->definition->host());
 
         if (! $signIn->hasExpired()) {
             return $signIn;
         }
 
-        return $this->renewedNow($offered);
+        return $this->renewedNow($offered, $permit);
     }
 
     /**
      * The sign-in renewed with its refresh token, sealed and saved.
      *
      * @param  OfferedAction  $offered
+     * @param  KeyPermit  $permit
      * @return SavedSignInData
      *
      * @throws ActionRefused
      */
-    private function renewedNow(OfferedAction $offered): SavedSignInData
+    private function renewedNow(OfferedAction $offered, KeyPermit $permit): SavedSignInData
     {
         $account = IntegrationAccount::findById($offered->accountId)
             ->getOrThrow(ActionRefused::unavailable());
 
         $reference = $account->secret_reference->getOrThrow(ActionRefused::signedOut());
-        $signIn = $this->store->open($reference, $offered->signInOwner);
+        $signIn = $this->store->open($permit->renewedFor($account), $offered->definition->host());
 
         $renewed = $this->remote->renew($offered->definition->destination, $signIn);
-        $sealed = $this->store->seal($renewed, $offered->signInOwner);
+        $sealed = $this->store->seal($renewed, $permit->owner);
 
         $data = RenewSignInData::new($reference, $sealed);
 

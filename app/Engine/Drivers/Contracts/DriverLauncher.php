@@ -24,6 +24,13 @@ use Carbon\CarbonImmutable;
 interface DriverLauncher
 {
     /**
+     * The setting for how many minutes a driver stays open after a turn; 0 for not at all.
+     */
+    public const string OPEN_MINUTES = 'drivers.open_minutes';
+
+    public const int OPEN_MINUTES_DEFAULT = 15;
+
+    /**
      * Starts the driver and connects to it.
      */
     public function start(DriverProcessOptions $start): DriverConnection;

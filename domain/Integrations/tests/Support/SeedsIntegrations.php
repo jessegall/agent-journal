@@ -16,6 +16,7 @@ use Domain\Integrations\Data\CreateRepositoryImportData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Resources\IntegrationAccountResource;
@@ -282,6 +283,20 @@ trait SeedsIntegrations
                 ),
             ),
         );
+    }
+
+    /**
+     * The account, with every repository open to it in each chat where nothing is set for it.
+     */
+    protected function openEverywhere(IntegrationAccountResource $account): IntegrationAccountResource
+    {
+        $this->seedAsCommand(static function () use ($account): void {
+            $record = IntegrationAccount::query()->findOrFail($account->id);
+
+            $record->setInNewChats($record->getOwnerActor(), ChatAccountAccess::All, followingIds: []);
+        });
+
+        return $account;
     }
 
     /**

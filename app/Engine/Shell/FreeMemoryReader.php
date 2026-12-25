@@ -27,6 +27,7 @@ final readonly class FreeMemoryReader
     public function __construct(
         private MachineReader $machine,
         private ReportedMemoryCache $reports,
+        private ExpectedMemoryReader $expected,
         #[Config('journal.on_server')]
         private bool $isOnServer,
     ) {}
@@ -39,14 +40,14 @@ final readonly class FreeMemoryReader
      */
     public function shortageFor(Process $process): Option
     {
-        $needed = $process->expectedBytes() + self::growingBytes();
+        $neededBytes = $this->expectedBytesOf($process) + $this->growingBytes();
 
         if ($process->isJournalWork()) {
-            return $this->serverShortageFor($needed);
+            return $this->serverShortageFor($neededBytes);
         }
 
         if ($this->reports->isShort($process->machineActorId())) {
-            return new Some(new MemoryShortage($needed, 0, isOfComputer: true));
+            return new Some(new MemoryShortage($neededBytes, 0, isOfComputer: true));
         }
 
         // A terminal on another computer than the server runs its commands there, where the server's memory says
@@ -55,7 +56,7 @@ final readonly class FreeMemoryReader
             return new None();
         }
 
-        return $this->serverShortageFor($needed);
+        return $this->serverShortageFor($neededBytes);
     }
 
     /**
@@ -64,7 +65,7 @@ final readonly class FreeMemoryReader
      */
     public function hasCapacityFor(int $bytes): bool
     {
-        return $this->serverShortageFor($bytes + self::growingBytes())->isEmpty();
+        return $this->serverShortageFor($bytes + $this->growingBytes())->isEmpty();
     }
 
     /**
@@ -86,11 +87,19 @@ final readonly class FreeMemoryReader
     /**
      * What the commands that just started will still take.
      */
-    private static function growingBytes(): int
+    private function growingBytes(): int
     {
         return Process::query()->usingQueueSlot()
             ->startedSince(now()->subSeconds(self::GROWING_SECONDS))
-            ->get(['id', 'type', 'is_short', 'journal_work'])
-            ->sum(static fn (Process $process): int => $process->expectedBytes());
+            ->get(['id', 'type', 'is_short', 'journal_work', 'memory_megabytes', 'repeat_key'])
+            ->sum($this->expectedBytesOf(...));
+    }
+
+    /**
+     * What the process will take, as far as that is known.
+     */
+    private function expectedBytesOf(Process $process): int
+    {
+        return $this->expected->bytesFor($process->expectedBytes(), $process->repeat_key);
     }
 }

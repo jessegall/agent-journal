@@ -106,6 +106,27 @@ final class CreateMessageTest extends EngineTestCase
         $this->assertSame([$question->id, $late->id, $answer->id], $order);
     }
 
+    public function test_a_text_that_stood_on_the_screen_stays_above_what_someone_else_sent_after_it(): void
+    {
+        $writer = $this->actor();
+        $reader = $this->agentActor();
+        $inbox = $this->inboxWith($writer, $reader);
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $question = $this->asActor($reader, static fn () => $inboxes->send($inbox->id, 'Will you make it?'));
+        $copy = new MessageCopy(writtenAt: new Some(now()->subMinute()), isOnScreen: true);
+        $shown = $inboxes->send($inbox->id, 'What it wrote before', copy: new Some($copy));
+
+        $order = Inbox::query()->findOrFail($inbox->id)
+            ->messages()
+            ->orderBy('created_at')
+            ->orderBy('id')
+            ->pluck('id')
+            ->all();
+
+        $this->assertSame([$shown->id, $question->id], $order);
+    }
+
     public function test_an_attachment_that_is_no_file_is_refused(): void
     {
         $this->expectException(ValidationException::class);

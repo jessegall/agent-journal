@@ -27,7 +27,7 @@ final readonly class ComponentSectionValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'component-sections:3';
+        return 'component-sections:4';
     }
 
     #[Override]
@@ -98,6 +98,8 @@ final readonly class ComponentSectionValidator extends CodeValidator
                         'a script out of order is found, with what keeps it from being sorted',
                         ['tests/Fixtures/ComponentSections'],
                         [
+                            'tests/Fixtures/ComponentSections/Handed.vue',
+                            'tests/Fixtures/ComponentSections/Handed.vue:11: count uses longWords',
                             'tests/Fixtures/ComponentSections/Mixed.vue',
                             'tests/Fixtures/ComponentSections/Waiting.vue',
                             'tests/Fixtures/ComponentSections/Waiting.vue:10: words uses startWords',

@@ -178,7 +178,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             hookId: $hookCall->id,
             decision: $observed->response->decision,
             wasStopped: $observed->wasStopped,
-            isAfterCompaction: $call->isAfterCompaction(),
+            changesContext: $run->wasChanged('context_percent'),
             turnId: new Some($data->turnId),
             nativeSubagent: $subagents->reportOf($hookCall, $call->payload),
             usageReport: $call->usageReport(),
@@ -191,7 +191,9 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             backgroundEnds: $call->backgroundEnds,
             refusedCallIds: $call->refusedCallIds,
             stoppedBackgroundId: $call->stoppedBackgroundId,
+            isFailedTool: $call->isFailedTool,
             changesWhatShows: self::changesWhatShows($run, $call),
+            changesTurn: $run->wasChanged(['is_in_turn', 'current_turn_id']),
         );
 
         $hookCall->raise($event);

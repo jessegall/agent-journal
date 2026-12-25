@@ -26,6 +26,7 @@ final class StorageOperationResource extends JournalResource implements ImportOp
      * @param  string  $projectId
      * @param  string  $storageId
      * @param  Option<string>  $sourceId
+     * @param  Option<string>  $starterActorId
      * @param  StorageOperationType  $type
      * @param  string  $generation
      * @param  int  $progress
@@ -43,6 +44,7 @@ final class StorageOperationResource extends JournalResource implements ImportOp
         public readonly string $projectId,
         public readonly string $storageId,
         public readonly Option $sourceId,
+        public readonly Option $starterActorId,
         public readonly StorageOperationType $type,
         public readonly string $generation,
         public readonly int $progress,

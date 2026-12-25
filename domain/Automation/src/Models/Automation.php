@@ -57,12 +57,14 @@ use Domain\Automation\Events\AutomationUpdated;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\Concerns\Api\AutomationRelationApi;
 use Domain\Automation\Resources\AutomationResource;
+use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\Reach;
 use Domain\Automation\Support\SaidWordsCache;
 use Domain\Automation\Support\ServiceUseBag;
 use Domain\Automation\Support\SpokenWords;
 use Domain\Automation\Support\Timetable;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -856,6 +858,14 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * Whether it may do its work, so it waits for no approval.
+     */
+    public function permitsWork(): bool
+    {
+        return $this->decision->permitsWork();
+    }
+
+    /**
      * Whether what happened is what the automation waits for, and happened after it was made.
      */
     public function hears(EventRouteData $route, SpokenWords $body): bool
@@ -904,7 +914,10 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     public function reach(): Reach
     {
-        return Reach::of($this->trigger, $this->action, $this->homeReference());
+        $actions = Container::getInstance()->make(ActionRegistry::class);
+        $chatId = $actions->chatReachedBy($this->action->key, $this->action->input);
+
+        return Reach::of($this->trigger, $this->homeReference(), $chatId);
     }
 
     /**

@@ -179,6 +179,20 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertGreaterThan(strpos($this->calls(), 'rollback'), strrpos($this->calls(), 'php artisan up'));
     }
 
+    public function test_a_release_that_did_not_start_leaves_no_images_and_those_of_the_running_one_stay(): void
+    {
+        File::put("{$this->docker->home}/breaks", '');
+
+        $this->docker->run("{$this->folder}/update.sh");
+
+        $calls = implode("\n", $this->docker->calls());
+
+        preg_match_all('#image rm \S*/(app|credentials|web):(\S+)#', $calls, $removed);
+
+        $this->assertSame(['app', 'credentials', 'web'], $removed[1]);
+        $this->assertNotContains(self::INSTALLED, $removed[2]);
+    }
+
     public function test_an_update_asked_for_in_the_journal_runs_and_the_journal_reads_how_it_went(): void
     {
         File::put("{$this->docker->home}/pod/request", "yes\n");

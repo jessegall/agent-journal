@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Commands;
 
 use App\Models\User;
+use Domain\Plugins\Commands\ChangeProjectPluginSettings\ChangeProjectPluginSettingsCommand;
 use Domain\Plugins\Commands\RestoreProjectPlugin\RestoreProjectPluginCommand;
 use Domain\Plugins\Commands\UpdateProjectPlugin\UpdateProjectPluginCommand;
-use Domain\Plugins\Commands\ChangeProjectPluginSettings\ChangeProjectPluginSettingsCommand;
 use Domain\Plugins\Data\RestoreProjectPluginData;
 use Domain\Plugins\Data\UpdateProjectPluginData;
 use Domain\Plugins\Data\UpdateProjectPluginSettingsData;

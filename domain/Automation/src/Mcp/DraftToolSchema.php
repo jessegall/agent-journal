@@ -7,6 +7,9 @@ namespace Domain\Automation\Mcp;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\Action;
+use Domain\Automation\Data\NextTimeData;
+use Domain\Automation\Data\NextTimesData;
+use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Enums\CatchUp;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\RepeatType;
@@ -51,21 +54,41 @@ final readonly class DraftToolSchema
     }
 
     /**
-     * What a tool answers about a draft it made or changed: its id, its version and what is left of it.
+     * What a tool answers about a draft it made or changed: its id, its version, what is left of it and, for a time that
+     * is whole, when it comes next. An agent sees a wrong first day there.
      *
      * @param  AutomationDraftResource  $draft
      * @return array<string, mixed>
      */
     public function receiptOf(AutomationDraftResource $draft): array
     {
+        $definition = new DraftDefinition($draft->fields);
+        $gaps = $this->gaps->in($definition, RecordReference::fromText($draft->place));
+
         return [
             'id' => $draft->id,
             'version' => $draft->version,
-            'left' => $this->gaps->in(
-                new DraftDefinition($draft->fields),
-                RecordReference::fromText($draft->place),
-            ),
+            'left' => $gaps,
+            'upcomingTriggerTimes' => self::upcomingTimesOf($definition, $gaps),
         ];
+    }
+
+    /**
+     * The next times of a draft that waits for a time; none while something of that time is left.
+     *
+     * @param  DraftDefinition  $definition
+     * @param  list<string>  $gaps
+     * @return list<NextTimeData>
+     */
+    private static function upcomingTimesOf(DraftDefinition $definition, array $gaps): array
+    {
+        $isTimeLeft = array_any($gaps, static fn (string $gap): bool => str_starts_with($gap, 'trigger.'));
+
+        if ($isTimeLeft || ! $definition->waitsFor(TriggerType::Time)) {
+            return [];
+        }
+
+        return NextTimesData::ofTrigger(TimeTriggerData::from($definition->trigger()))->times;
     }
 
     /**

@@ -12,6 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Chat\Dto\MarkWriteContext;
 use Domain\Chat\Jobs\ShowChatStep;
 use Domain\Chat\Models\ChatMark;
@@ -35,10 +36,10 @@ final readonly class WriteChatMarkHandler extends CommandHandler
     public function handle(WriteChatMarkCommand $command, Actor $actor, Option $inbox = new None()): Generator
     {
         foreach ($inbox as $chat) {
-            $conditions = new MarkWriteContext(
-                $this->runs->isRunOf($command->write->origin),
-                $this->runs->isUnstoppedRun($command->write->origin),
-            );
+            $filters = DriverRunFilters::ofOrigin($command->write->origin);
+            $isRunKnown = $this->runs->exists($filters);
+            $isRunUnstopped = $this->runs->exists($filters->unstopped());
+            $conditions = new MarkWriteContext($isRunKnown, $isRunUnstopped);
 
             $mark = ChatMark::recordOnce($actor, $chat, $conditions, $command->write);
 

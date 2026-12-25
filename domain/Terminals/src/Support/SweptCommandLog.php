@@ -7,7 +7,8 @@ namespace Domain\Terminals\Support;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Dto\LeftCommand;
@@ -31,6 +32,7 @@ final readonly class SweptCommandLog
         private LeftCommandLog $leftCommands,
         private Repository $cache,
         private LoggerInterface $log,
+        private DriverRunStore $runs,
     ) {}
 
     /**
@@ -84,10 +86,8 @@ final readonly class SweptCommandLog
      */
     public function recordLeft(string $runId, Option $command): void
     {
-        $actorIds = DriverRun::query()->whereKey($runId)->pluck('actor_id');
-
-        foreach ($command as $left) {
-            $actorIds->each($this->leftCommands->record(?, $left));
+        foreach ($this->runs->findById($runId) as $run) {
+            $command->forAll($this->leftCommands->record($run->actorId, ?));
         }
     }
 
@@ -150,8 +150,8 @@ final readonly class SweptCommandLog
      */
     private function agentOf(string $runId): string
     {
-        return DriverRun::query()->whereKey($runId)->option()
-            ->map(fn (DriverRun $run): string => $this->names->nameOf($run->actor_id))
+        return $this->runs->findById($runId)
+            ->map(fn (DriverRunContract $run): string => $this->names->nameOf($run->actorId))
             ->getOrElse('an agent');
     }
 }

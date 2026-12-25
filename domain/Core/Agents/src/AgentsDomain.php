@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents;
 
-use App\Drivers\KeptDriverLauncher;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -16,7 +15,6 @@ use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
 use App\Engine\Drivers\Contracts\StartPreparationEvent;
 use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
 use App\Engine\Drivers\Events\AgentContainerStarted;
-use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Records\Events\RecordShared;
 use App\Engine\Records\Events\RecordTransferred;
 use App\Engine\Sessions\CompactionWindowReader;
@@ -80,6 +78,7 @@ use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
 use Domain\Core\Agents\Jobs\DoneSubagentRetirement;
 use Domain\Core\Agents\Jobs\FailEachLostStart;
 use Domain\Core\Agents\Jobs\FinishedAgentFileCleanup;
+use Domain\Core\Agents\Jobs\FinishedAgentStateCleanup;
 use Domain\Core\Agents\Jobs\InterruptQuietSubagents;
 use Domain\Core\Agents\Jobs\NotifySubagentProgress;
 use Domain\Core\Agents\Jobs\RemoveFolderOfDeletedAccount;
@@ -127,6 +126,7 @@ use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\ElsewhereMessagesState;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\States\LoadedToolsState;
+use Domain\Core\Agents\States\LostCopyState;
 use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Agents\States\ProcessLineState;
 use Domain\Core\Agents\States\PublishedTextState;
@@ -142,6 +142,7 @@ use Domain\Core\Agents\States\SubagentState;
 use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentDriverSource;
+use Domain\Core\Agents\Support\AgentPresence;
 use Domain\Core\Agents\Support\AgentReceiverSource;
 use Domain\Core\Agents\Support\AgentRunWork;
 use Domain\Core\Agents\Support\AgentSubagents;
@@ -152,6 +153,7 @@ use Domain\Core\Agents\Support\NativeParticipantSource;
 use Domain\Core\Agents\Turns\FirstWordsReceiver;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageRead;
+use Domain\Core\Inboxes\Events\MessageReopened;
 use Domain\Core\Inboxes\InboxesDomain;
 use Override;
 
@@ -219,6 +221,7 @@ use Override;
         PublishedTextState::class,
         ReadOverviewState::class,
         LoadedToolsState::class,
+        LostCopyState::class,
         HeldNoticesState::class,
         ScriptPromptState::class,
         SubagentNoticeState::class,
@@ -242,6 +245,7 @@ use Override;
         InterruptQuietSubagents::class,
         DoneSubagentRetirement::class,
         FinishedAgentFileCleanup::class,
+        FinishedAgentStateCleanup::class,
         NotifySubagentProgress::class,
         FailEachLostStart::class,
         RemoveFolderOfDeletedAccount::class,
@@ -259,6 +263,7 @@ use Override;
         FirstWordsReceiver::class,
         AssignmentAnswer::class,
         NativeParticipantSource::class,
+        AgentPresence::class,
         AgentSubagents::class,
         NativeAgentRunner::class,
         AgentUsers::class,
@@ -327,6 +332,7 @@ final readonly class AgentsDomain implements Domain
                 CloseFinishedWork::class,
             ],
             MessageRead::class => [RecordReceivedInstruction::class, AddReadChatToRun::class],
+            MessageReopened::class => [AddReadChatToRun::class],
             MessageCreated::class => [RecordAssignmentMessage::class],
             DriverRunStopRequested::class => [KeepStoppedText::class],
             DriverRunCutOff::class => [FollowCutOffTurn::class],
@@ -368,13 +374,6 @@ final readonly class AgentsDomain implements Domain
                 __('agents.settings.deliveries_kept.unit'),
             ),
             SettingDeclaration::number(
-                SetStaleActorsOffline::OFFLINE_AFTER_MINUTES,
-                __('agents.settings.offline_after.label'),
-                __('agents.settings.offline_after.description'),
-                15,
-                __('agents.settings.offline_after.unit'),
-            ),
-            SettingDeclaration::number(
                 SubagentNoticeState::SILENT_AFTER_MINUTES,
                 __('agents.settings.silent_after.label'),
                 __('agents.settings.silent_after.description'),
@@ -387,13 +386,6 @@ final readonly class AgentsDomain implements Domain
                 __('agents.settings.retire_after.description'),
                 60,
                 __('agents.settings.retire_after.unit'),
-            ),
-            SettingDeclaration::number(
-                KeptDriverLauncher::OPEN_MINUTES,
-                __('agents.settings.open_minutes.label'),
-                __('agents.settings.open_minutes.description'),
-                15,
-                __('agents.settings.open_minutes.unit'),
             ),
             SettingDeclaration::number(
                 ShellLineState::TOOL_USES_BEFORE_CLASSIFYING,

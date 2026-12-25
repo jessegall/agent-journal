@@ -133,8 +133,8 @@ final readonly class PluginUpdateReader
         ]);
 
         $skills = ListChangeData::from([
-            'added' => array_map(ReleaseWords::skillOf(...), $comparison->skills->added),
-            'removed' => array_map(ReleaseWords::skillOf(...), $comparison->skills->removed),
+            'added' => array_map(ReleaseContentsBuilder::skillOf(...), $comparison->skills->added),
+            'removed' => array_map(ReleaseContentsBuilder::skillOf(...), $comparison->skills->removed),
         ]);
 
         $isClearing = array_intersect($comparison->misfitSettings, $comparison->settings->removed) !== [];
@@ -156,7 +156,7 @@ final readonly class PluginUpdateReader
      */
     private static function rightNameOf(string $permission): string
     {
-        return ReleaseWords::rightOf($permission)->label;
+        return ReleaseContentsBuilder::rightOf($permission)->label;
     }
 
     /**
@@ -213,7 +213,7 @@ final readonly class PluginUpdateReader
         return [
             ...PluginFactData::listOf(__('plugins.facts.digest_now'), [$comparison->from->digest]),
             ...PluginFactData::listOf(__('plugins.facts.digest_new'), [$comparison->to->digest]),
-            ...ReleaseWords::originOf($release),
+            ...ReleaseContentsBuilder::originOf($release),
         ];
     }
 }

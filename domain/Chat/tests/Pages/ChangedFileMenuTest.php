@@ -16,13 +16,14 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(ChangedFileMenu::class)]
 final class ChangedFileMenuTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsToolCalls;
 
     public function test_a_file_offers_copy_path_and_actions_to_open_and_close_the_row(): void
@@ -55,7 +56,7 @@ final class ChangedFileMenuTest extends EngineTestCase
      */
     private function changeOf(Actor $actor, int $lines): array
     {
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
 
         $entries = array_map(static fn (int $line): FileChangeEntryData => FileChangeEntryData::from([

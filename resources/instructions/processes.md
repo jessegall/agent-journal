@@ -16,6 +16,8 @@ Use your shell for quick reads such as `ls` and `git status`.
   own, so they do not wait for the long ones.
 - Set `isExternal` for one whose work runs on another machine, such as a deploy, tests on a server or a check at a
   service. It starts at once, as it needs nothing here. A container on this machine is not external.
+- Know that one takes much memory, such as a large build? Give it as `memoryMegabytes`. It counts only the first time: the
+  journal measures what the same command really took, and counts with that from then on.
 - A shell command that takes long moves to the background. It holds no place in the line.
 - What a command leaves running ends with it, also what it started in a container, with `docker exec -d` or with `&`.
   Start what has to stay on as a `server`.

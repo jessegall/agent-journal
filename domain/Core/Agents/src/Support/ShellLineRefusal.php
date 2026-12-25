@@ -30,7 +30,7 @@ final readonly class ShellLineRefusal
     /**
      * A pause of the line itself.
      */
-    private const string SLEEP = '/(?:^|[;&|({\n]|\b(?:do|then|else)\s)\s*sleep\s+(\d+(?:\.\d+)?)([smhd]?)/';
+    private const string SLEEP = '/(?:^|[;&|({\n]|\b(?:do|then|else)\s)\s*+sleep\s+(\d+(?:\.\d+)?)([smhd]?)/';
 
     /**
      * The seconds in each unit sleep takes.
@@ -54,7 +54,7 @@ final readonly class ShellLineRefusal
     {
         $runText = RunText::of($line);
 
-        if (preg_match(self::SLEEP_LOOP, $runText) === 1 || self::pausedSecondsIn($runText) > self::PAUSE_SECONDS) {
+        if (self::mayPauseInLoop($runText) || self::pausedSecondsIn($runText) > self::PAUSE_SECONDS) {
             return Option::fromValue(__('agents.prompts.no_waiting'));
         }
 
@@ -81,11 +81,21 @@ final readonly class ShellLineRefusal
     }
 
     /**
-     * How long the line sleeps in all.
+     * Whether the line sleeps in a loop. A line too long to search counts as one that does, as the guard must see all of it.
+     */
+    private static function mayPauseInLoop(string $text): bool
+    {
+        return str_contains($text, 'sleep') && preg_match(self::SLEEP_LOOP, $text) !== 0;
+    }
+
+    /**
+     * How long the line sleeps in all; without end when it is too long to search.
      */
     private static function pausedSecondsIn(string $text): float
     {
-        preg_match_all(self::SLEEP, $text, $pauses, PREG_SET_ORDER);
+        if (preg_match_all(self::SLEEP, $text, $pauses, PREG_SET_ORDER) === false) {
+            return INF;
+        }
 
         return array_sum(array_map(
             static fn (array $pause): float => (float) $pause[1] * self::UNIT_SECONDS[$pause[2]],

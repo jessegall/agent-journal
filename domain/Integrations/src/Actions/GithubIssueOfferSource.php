@@ -73,8 +73,6 @@ final readonly class GithubIssueOfferSource implements ActionOfferSource
             $account->title(),
             $definition,
             $action,
-            new Some($account->githubReference()),
-            $account->secretOwner(),
             needsApproval: true,
             tokenName: new Some(self::TOKEN),
         );

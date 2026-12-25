@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
 use Domain\Integrations\Commands\RemoveChatGithubAccounts\RemoveChatGithubAccountsCommand;
-use Domain\Integrations\Models\ChatGithubAccount;
+use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
+use Domain\Integrations\Data\SetChatAccountData;
+use Domain\Integrations\Enums\ChatAccountAccess;
+use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -29,14 +31,14 @@ final class RemoveChatGithubAccountsTest extends EngineTestCase
             $account = $this->connectedAccount($owner);
             $chatIds[$name] = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner])->id;
 
-            $this->dispatch(new ChooseChatGithubAccountCommand($account->id, $chatIds[$name]));
+            $this->dispatch(new SetChatAccountCommand($account->id, SetChatAccountData::new($chatIds[$name], ChatAccountAccess::All)));
 
             $ownerIds[$name] = $owner->actorId();
         }
 
         $this->dispatch(new RemoveChatGithubAccountsCommand($ownerIds['gone']));
 
-        $this->assertFalse(ChatGithubAccount::query()->forChat($chatIds['gone'])->exists());
-        $this->assertTrue(ChatGithubAccount::query()->forChat($chatIds['stays'])->exists());
+        $this->assertFalse(ChatAccount::query()->forChat($chatIds['gone'])->exists());
+        $this->assertTrue(ChatAccount::query()->forChat($chatIds['stays'])->exists());
     }
 }

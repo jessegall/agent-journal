@@ -11,8 +11,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Commands\ForgetRunSubjects\ForgetRunSubjectsCommand;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
@@ -139,14 +141,20 @@ final class HeldNoticesState extends ActorState
 
     /**
      * Gives the agent its held notices with the prompt it is sent. Those that need a turn of their own come with a prompt
-     * of the journal itself, once nothing else waits.
+     * of the journal itself, once nothing else waits. A turn for a message starts anew, one for news goes on.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|OnDelivery>
+     * @return Generator<mixed, ContextLine|ForgetRunSubjectsCommand|OnDelivery>
      */
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): Generator
     {
+        if ($call->promptText() === JournalPrompt::of(__('agents.prompts.message_waiting'))) {
+            foreach ($this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open()) as $run) {
+                yield new ForgetRunSubjectsCommand($run->id);
+            }
+        }
+
         $notices = $this->sharedNotices();
 
         if ($notices === [] && JournalPrompt::isGiven((string) $call->promptText())) {
@@ -326,8 +334,8 @@ final class HeldNoticesState extends ActorState
      */
     private function isStopped(): bool
     {
-        return $this->runs->newestRunOf($this->actorId)
-            ->filter(static fn (DriverRun $run): bool => $run->is_stop_requested)
+        return $this->runs->findFirst(DriverRunFilters::byActors($this->actorId))
+            ->filter(static fn (DriverRunContract $run): bool => $run->isStopRequested)
             ->isDefined();
     }
 

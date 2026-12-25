@@ -28,7 +28,7 @@ final readonly class FinishProcessHandler extends CommandHandler
     {
         $process->finish($data);
 
-        if ($process->name->isDefined()) {
+        if ($process->isInBackground()) {
             yield from $this->queue->fill();
         }
     }

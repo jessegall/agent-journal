@@ -21,16 +21,25 @@ final readonly class CheckerDescription
     private const array PRIVATE_NAMES = ['.', '..', '.git', '.journal'];
 
     /**
+     * The key and the files of a checker with an image that names none.
+     */
+    private const string IMAGE_KEY = 'checker';
+
+    private const array IMAGE_FILES = ['**'];
+
+    /**
      * @param  string  $key
      * @param  non-empty-list<string>  $files  the patterns of the files it needs
      * @param  Option<string>  $settingsFile  relative to the project
      * @param  Option<string>  $rulesFile  relative to the package
+     * @param  Option<CheckImage>  $checkImage  the one the plugin brings; none for a checker of the journal
      */
     private function __construct(
         public string $key,
         public array $files,
         public Option $settingsFile = new None(),
         public Option $rulesFile = new None(),
+        public Option $checkImage = new None(),
     ) {}
 
     /**
@@ -44,6 +53,18 @@ final readonly class CheckerDescription
     public static function declared(mixed $declared, array $packageFiles): self
     {
         $fields = is_array($declared) ? $declared : [];
+
+        $checkImage = Option::fromArraysValue($fields, 'image')
+            ->map(static fn (mixed $image): CheckImage => CheckImage::declared($image, $fields['command'] ?? null));
+
+        if ($checkImage->isDefined()) {
+            $fields = [
+                'key' => self::IMAGE_KEY,
+                'files' => self::IMAGE_FILES,
+                ...$fields,
+            ];
+        }
+
         $key = $fields['key'] ?? null;
         $files = array_values((array) ($fields['files'] ?? []));
         $settingsFile = Option::fromArraysValue($fields, 'settings');
@@ -62,7 +83,7 @@ final readonly class CheckerDescription
             throw PluginRefused::invalidChecker();
         }
 
-        return new self($key, $files, $settingsFile, $rulesFile);
+        return new self($key, $files, $settingsFile, $rulesFile, $checkImage);
     }
 
     /**

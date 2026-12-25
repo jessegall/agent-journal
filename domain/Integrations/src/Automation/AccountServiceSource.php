@@ -18,10 +18,10 @@ use Domain\Automation\Dto\ServiceStanding;
 use Domain\Automation\Enums\ServiceState;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Integrations\Commands\ChooseIntegrationReach\ChooseIntegrationReachCommand;
+use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
 use Domain\Integrations\Commands\TryServiceAgain\TryServiceAgainCommand;
 use Domain\Integrations\Enums\CallOutcome;
-use Domain\Integrations\Enums\IntegrationReach;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -114,7 +114,7 @@ final readonly class AccountServiceSource implements ServiceSource
      */
     private function accountsOf(RecordReference $home): ModelQuery
     {
-        return IntegrationAccount::query()->forOwners($this->ownerIdsOf($home))->withDescribedService();
+        return IntegrationAccount::query()->forOwners($this->ownerIdsOf($home))->loadingDescribedService();
     }
 
     /**
@@ -184,7 +184,7 @@ final readonly class AccountServiceSource implements ServiceSource
         $reference = RecordReference::to(IntegrationAccount::class, $account->id);
         $state = self::stateOf($account, $home, $isSilent);
         $href = route('integrations.show', ['integration' => $account->id]);
-        $action = self::actionOn($state, $href, Option::fromValue($service));
+        $action = self::actionOn($state, $href, $home->id, Option::fromValue($service));
 
         return new ServiceStanding(
             $reference->toText(),
@@ -204,33 +204,35 @@ final readonly class AccountServiceSource implements ServiceSource
      *
      * @param  ServiceState  $state
      * @param  string  $href
+     * @param  string  $chatId
      * @param  Option<DescribedService>  $service
      * @return Option<PageActionData>
      */
-    private static function actionOn(ServiceState $state, string $href, Option $service = new None()): Option
+    private static function actionOn(ServiceState $state, string $href, string $chatId, Option $service = new None()): Option
     {
         if ($state->is(ServiceState::SignInNeeded)) {
             return new Some(PageActionData::visit(__('integrations.automation.sign_in'), $href));
         }
 
-        return $service->flatMap(self::serviceActionOn($state, ?));
+        return $service->flatMap(self::serviceActionOn($state, $chatId, ?));
     }
 
     /**
-     * What helps a described service in the state further: using it in every chat of its owner, or trying it again.
+     * What helps a described service in the state further: turning it on in the chat, or trying it again.
      *
      * @param  ServiceState  $state
+     * @param  string  $chatId
      * @param  DescribedService  $service
      * @return Option<PageActionData>
      */
-    private static function serviceActionOn(ServiceState $state, DescribedService $service): Option
+    private static function serviceActionOn(ServiceState $state, string $chatId, DescribedService $service): Option
     {
         if ($state->is(ServiceState::Elsewhere)) {
             $useHere = PageActionData::ofCommand(
                 __('integrations.automation.use_here'),
-                ChooseIntegrationReachCommand::class,
-                $service->id,
-                ['reach' => IntegrationReach::AllChats],
+                SetChatAccountCommand::class,
+                $service->account_id,
+                ['inboxId' => $chatId, 'access' => ChatAccountAccess::NeedsApproval],
             );
 
             return new Some($useHere);
@@ -262,18 +264,10 @@ final readonly class AccountServiceSource implements ServiceSource
         return match (true) {
             $account->isSigningIn() => ServiceState::SigningIn,
             ! $isSignedIn => ServiceState::SignInNeeded,
-            self::isUsedElsewhere($account->describedService, $home) => ServiceState::Elsewhere,
+            $account->describedService !== null && $account->isOffIn($home->id) => ServiceState::Elsewhere,
             $isSilent => ServiceState::NoAnswer,
             default => ServiceState::Connected,
         };
-    }
-
-    /**
-     * Whether the service is used in one chat, and not in this one.
-     */
-    private static function isUsedElsewhere(DescribedService|null $service, RecordReference $home): bool
-    {
-        return $service !== null && $service->inbox_id->reject($home->id)->isDefined();
     }
 
     /**

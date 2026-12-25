@@ -10,7 +10,7 @@ use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\PicksOccurrences;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -20,6 +20,7 @@ final class ResumeAutomationRunTest extends EngineTestCase
 {
     use MakesAutomations;
     use PicksOccurrences;
+    use SeedsInbox;
 
     public function test_the_live_turn_does_the_waiting_work(): void
     {
@@ -67,7 +68,7 @@ final class ResumeAutomationRunTest extends EngineTestCase
     private function startTurn(): RunOrigin
     {
         $actor = $this->current()->actor();
-        $inbox = $this->domain(InboxesApi::class)->create('Talk', $actor);
+        $inbox = $this->openInbox('Talk', $actor);
 
         return $this->workInRun($actor, $inbox->id)->origin();
     }

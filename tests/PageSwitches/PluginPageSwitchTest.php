@@ -59,6 +59,7 @@ final class PluginPageSwitchTest extends PageSwitchTestCase
         $newRelease = $this->stagedImport('2.0.0', ['project.read']);
 
         $this->pluginRecords = [
+            '{inbox}' => $this->chatInProjectOf($choice)->id,
             '{plugin}' => $release->pluginId,
             '{project}' => $choice->projectId,
             '{release}' => $newRelease->id,

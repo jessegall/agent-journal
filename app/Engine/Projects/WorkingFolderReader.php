@@ -56,6 +56,21 @@ final readonly class WorkingFolderReader implements Contracts\WorkingFolderReade
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function projectKeyOf(Actor $actor): Option
+    {
+        foreach ($this->sources() as $source) {
+            foreach ($source->projectKeyFor($actor) as $key) {
+                return new Some($key);
+            }
+        }
+
+        return None::create();
+    }
+
+    /**
      * The folder sources of the enabled domains.
      *
      * @return list<WorkingFolderSource>

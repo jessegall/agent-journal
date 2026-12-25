@@ -7,6 +7,7 @@ namespace App\Http\Actions;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandInput;
+use App\Engine\Data\Attributes\ForgetsNulls;
 use App\Engine\Data\Validation\DataValidator;
 use App\Engine\Domains\Contracts\WrittenText;
 use App\Engine\Options\Option;
@@ -101,15 +102,15 @@ final readonly class PageCommandInput implements CommandInput
     }
 
     /**
-     * The Data made from the form, checked once. Laravel makes null of a field left empty, which is left out here: the
-     * Data says itself what a value it was not given holds.
+     * The Data made from the form, checked once. Laravel makes null of a field left empty, which is left out here, but in
+     * a group that forgets one by it: the Data says itself what a value it was not given holds.
      */
     #[Override]
     public function dataOf(string $class): Data
     {
         $values = self::sentValuesOf([...$this->request->all(), ...$this->emptiedTextsOf($class)]);
 
-        return $this->validator->create($class, $values);
+        return $this->validator->create($class, [...$values, ...$this->groupsWithNullsOf($class)]);
     }
 
     /**
@@ -132,6 +133,26 @@ final readonly class PageCommandInput implements CommandInput
         }
 
         return $emptied;
+    }
+
+    /**
+     * The groups of the form in which null takes a field away, as the form sent them.
+     *
+     * @param  class-string<Data>  $class
+     * @return array<string, array<array-key, mixed>>
+     */
+    private function groupsWithNullsOf(string $class): array
+    {
+        $sent = array_filter($this->request->all(), is_array(...));
+        $groups = [];
+
+        foreach ($this->reflectors->make($class)->properties() as $property) {
+            if (isset($sent[$property->name()]) && $property->hasAttribute(ForgetsNulls::class)) {
+                $groups[$property->name()] = $sent[$property->name()];
+            }
+        }
+
+        return $groups;
     }
 
     /**

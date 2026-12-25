@@ -626,7 +626,10 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $frames = $this->queriesOn('actor_frames', $countRuns);
 
         $this->assertCount(1, $frames, implode("\n", $frames));
-        $this->assertSame([], array_filter($runs, static fn (string $sql): bool => str_contains($sql, 'for update')));
+        $this->assertSame([], array_filter(
+            $runs,
+            static fn (string $sql): bool => str_contains($sql, 'for no key update'),
+        ));
         $this->assertNotSame([], $calls);
         $this->assertSame([], array_filter($calls, static fn (string $sql): bool => str_contains($sql, 'select *')));
     }
@@ -680,8 +683,6 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $this->dispatch(new RecordShellSegmentsCommand(
             $process->actor_id,
             $process->tool_call_id,
-            $process->command,
-            $process->command,
             $segments,
         ));
 

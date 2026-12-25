@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Commands\MoveUserInstruction;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\Enums\PageAccess;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Instructions\Commands\UserInstructionCommand;
@@ -18,7 +19,8 @@ use Domain\Instructions\Resources\UserInstructionResource;
  *
  * @extends UserInstructionCommand<UserInstructionResource>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand]
+#[Policy(UserInstruction::class, Authorize::Update)]
 final readonly class MoveUserInstructionCommand extends UserInstructionCommand
 {
     /**
@@ -28,7 +30,6 @@ final readonly class MoveUserInstructionCommand extends UserInstructionCommand
     public function __construct(
         #[Target(UserInstruction::class)]
         public string $instructionId,
-        #[Target(UserInstruction::class)]
         public Option $previousId = new None(),
     ) {}
 }

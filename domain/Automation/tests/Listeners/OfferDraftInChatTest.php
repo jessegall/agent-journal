@@ -23,7 +23,7 @@ final class OfferDraftInChatTest extends EngineTestCase
     use MakesDrafts;
     use UsesAutomationTools;
 
-    public function test_a_complete_draft_of_an_agent_offers_to_turn_it_on(): void
+    public function test_each_complete_draft_of_an_agent_offers_by_its_name_to_turn_it_on(): void
     {
         [$agent, $home] = $this->workingHome();
 
@@ -35,11 +35,10 @@ final class OfferDraftInChatTest extends EngineTestCase
 
         $this->get(route('chats.show', $home))->assertInertia(static fn (AssertableInertia $page) => $page
             ->has('dock.items', 1)
-            ->where('dock.items.0.card.title', __('automation.draft.turn_it_on'))
-            ->where('dock.items.0.card.line', 'Good morning')
+            ->where('dock.items.0.card.title', __('automation.draft.turn_on_question', ['name' => 'Good morning']))
+            ->where('dock.items.0.card.line', null)
             ->where('dock.items.0.card.actions.0.label', __('automation.run.now'))
             ->where('dock.items.0.card.actions.1.label', __('automation.draft.turn_on')));
-
     }
 
     public function test_a_draft_no_agent_touched_has_no_card(): void

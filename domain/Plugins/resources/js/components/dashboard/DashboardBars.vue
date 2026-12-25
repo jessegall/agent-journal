@@ -51,7 +51,7 @@ const hiddenTotal = computed(() => hidden.value.reduce((total, item) => total + 
                     <component
                         :is="item.open === null ? 'div' : Link"
                         :href="item.open === null ? undefined : linkTo(item.open)"
-                        class="-mx-2 grid h-8 grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto_16px] items-center gap-3 rounded-control px-2 text-body"
+                        class="-mx-2 grid items-center rounded-control px-2 text-body @max-xl:grid-cols-[minmax(0,1fr)_auto_16px] @max-xl:gap-x-2.5 @max-xl:gap-y-1.5 @max-xl:py-2 @xl:h-8 @xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto_16px] @xl:gap-3"
                         :class="{
                             'hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus': item.open !== null,
                         }"
@@ -63,7 +63,7 @@ const hiddenTotal = computed(() => hidden.value.reduce((total, item) => total + 
                                 <span class="flex-none text-small text-text-3">{{ item.note }}</span>
                             </template>
                         </span>
-                        <span aria-hidden="true" class="h-1.5">
+                        <span aria-hidden="true" class="h-1.5 @max-xl:order-last @max-xl:col-span-full">
                             <span
                                 class="block h-full min-w-1 rounded-r-full bg-progress/75"
                                 :style="{ width: barWidth(Math.max(0, item.value), longest) }"
@@ -79,7 +79,7 @@ const hiddenTotal = computed(() => hidden.value.reduce((total, item) => total + 
         </ul>
         <template v-if="hidden.length > 0">
             <BaseButton
-                class="-mx-2 -mt-2 grid h-8 grid-cols-[minmax(0,1fr)_auto_16px] items-center gap-3 rounded-control px-2 text-left text-body text-text-2 hover:bg-hover"
+                class="-mx-2 -mt-2 grid h-8 pointer-coarse:h-11 grid-cols-[minmax(0,1fr)_auto_16px] items-center gap-3 rounded-control px-2 text-left text-body text-text-2 hover:bg-hover"
                 aria-expanded="false"
                 data-dashboard-more
                 @click="isWhole = true"

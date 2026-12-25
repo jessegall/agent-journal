@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Pages;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Http\Resolvers\ChatChoicesResolver;
 use Domain\Chat\Tests\Support\OpensChatWindows;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -15,14 +15,14 @@ use Tests\Support\EngineTestCase;
 final class ChatChoicesResolverTest extends EngineTestCase
 {
     use OpensChatWindows;
+    use SeedsInbox;
 
     public function test_it_lists_the_chats_to_open_and_those_whose_name_holds_the_words(): void
     {
-        $inboxes = $this->domain(InboxesApi::class);
         $viewer = $this->actor();
-        $garden = $inboxes->create(label: 'Garden notes', members: [$viewer]);
+        $garden = $this->openInbox('Garden notes', [$viewer]);
 
-        $inboxes->create(label: 'Mail four', members: [$viewer]);
+        $this->openInbox('Mail four', [$viewer]);
 
         $listed = $this->tabValues('chatChoices')['props']['chatChoices'];
         $found = $this->tabValues('chatChoices', ['findChat' => 'garden'])['props']['chatChoices'];
@@ -33,11 +33,10 @@ final class ChatChoicesResolverTest extends EngineTestCase
 
     public function test_a_chat_the_viewer_pinned_says_so(): void
     {
-        $inboxes = $this->domain(InboxesApi::class);
         $viewer = $this->actor();
-        $pinned = $inboxes->create(label: 'Garden notes', members: [$viewer]);
+        $pinned = $this->openInbox('Garden notes', [$viewer]);
 
-        $inboxes->create(label: 'Mail four', members: [$viewer]);
+        $this->openInbox('Mail four', [$viewer]);
 
         $this->dispatch(new PinChatCommand($pinned->id));
 

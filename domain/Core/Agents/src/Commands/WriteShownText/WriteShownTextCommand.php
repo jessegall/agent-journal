@@ -25,6 +25,7 @@ final readonly class WriteShownTextCommand extends AgentCommand
      * @param  string  $text
      * @param  Option<CarbonInterface>  $writtenAt  none for a text that is written right now
      * @param  Option<string>  $key  the key it is sent under, the same each time until it stands in a message
+     * @param  bool  $isOfStoppedTurn  whether its turn was stopped, so it stays above what was sent after the stop
      */
     public function __construct(
         public string $actorId,
@@ -32,5 +33,6 @@ final readonly class WriteShownTextCommand extends AgentCommand
         public string $text,
         public Option $writtenAt = new None(),
         public Option $key = new None(),
+        public bool $isOfStoppedTurn = false,
     ) {}
 }

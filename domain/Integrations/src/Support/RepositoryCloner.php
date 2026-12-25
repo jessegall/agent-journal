@@ -11,6 +11,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Options\Option;
 use Domain\Integrations\Dto\CloneAttempt;
 use Domain\Integrations\Dto\PushAttempt;
@@ -156,7 +157,7 @@ final readonly class RepositoryCloner
             mounts: [$mount],
         );
 
-        return $this->docker->startContainer($start)->id;
+        return $this->docker->startContainer($start->withPurpose(ContainerPurpose::Task))->id;
     }
 
     /**

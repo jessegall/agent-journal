@@ -264,7 +264,7 @@ final class Tag extends RootModel implements ActionableRecord, PrivateRecord, Re
         }
     }
 
-    // ----------[ Internals ]----------
+    // ----------[ Scopes ]----------
 
     /**
      * {@inheritDoc}
@@ -274,8 +274,6 @@ final class Tag extends RootModel implements ActionableRecord, PrivateRecord, Re
     {
         $query->scopes(['shownTo' => [$viewer]]);
     }
-
-    // ----------[ Scopes ]----------
 
     /**
      * Keeps the tag that goes by the name, however it is spelled.

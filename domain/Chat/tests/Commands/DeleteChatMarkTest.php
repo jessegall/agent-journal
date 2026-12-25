@@ -12,13 +12,15 @@ use Domain\Chat\Events\ChatMarkDeleted;
 use Domain\Chat\Exceptions\ChatMarkRefused;
 use Domain\Chat\Resources\ChatMarkResource;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(DeleteChatMarkCommand::class)]
 final class DeleteChatMarkTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_writer_deletes_its_working_mark(): void
     {
         $chat = $this->chat();
@@ -63,6 +65,6 @@ final class DeleteChatMarkTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        return $this->openInbox('Talk', [$actor]);
     }
 }

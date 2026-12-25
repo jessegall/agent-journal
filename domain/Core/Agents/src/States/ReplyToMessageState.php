@@ -7,11 +7,13 @@ namespace Domain\Core\Agents\States;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
@@ -19,23 +21,32 @@ use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Contracts\TurnQuestionReader;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
-use Domain\Core\Inboxes\Contracts\MessageHeader;
-use Domain\Core\Inboxes\MessageFilters;
-use Domain\Core\Inboxes\MessageHeaders;
-use Domain\Core\Inboxes\Replies\TaggedReply;
+use Domain\Core\Inboxes\Contracts\TaggedReply;
 use Generator;
 use Override;
 
 /**
- * The answer an agent owes at the end of a turn. One to a user's message refuses the stop of a turn elsewhere that took it
- * and leaves it open; one to an agent's message ends with the turn in which it was taken.
+ * The answer an agent owes at the end of a turn. One to a user's message refuses the stop of a turn elsewhere that took
+ * it and leaves it open. One to a message of an agent that needs an answer refuses that stop once, and then gets one turn
+ * more. One to any other message of an agent ends with the turn in which it was taken.
  */
 #[State(Actor::class, 'agents.reply_to_message', uniqueBy: new Some(['inboxId', 'messageId']))]
 final class ReplyToMessageState extends OwedReplyState
 {
+    /**
+     * Whether the end of a turn named the message of an agent that needs an answer.
+     */
+    public bool $isNamed = false;
+
+    /**
+     * Whether the agent gets the message once more, in a turn of its own.
+     */
+    public bool $isGivenAgain = false;
+
     public function __construct(
         private readonly DriverRunStore $runs,
         private readonly TaggedReply $replies,
@@ -63,14 +74,15 @@ final class ReplyToMessageState extends OwedReplyState
         $this->isDone = $this->isTaken
             && ! $this->isCovered
             && ! $this->isGivenBy($call)
-            && ! $this->isOwedToUser();
+            && ! $this->isReplyRequired();
 
         return parent::onPromptSubmitted($call);
     }
 
     /**
      * Keeps the agent working while a user's message that this turn leaves open has no answer; of several only the newest.
-     * The debt to an agent ends with the turn in which its message was taken.
+     * One of an agent that needs an answer does so once, and comes back in a turn of its own when the agent stops all
+     * the same. Any other debt to an agent ends with the turn in which its message was taken.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, StateResponse|OnDelivery>
@@ -78,11 +90,22 @@ final class ReplyToMessageState extends OwedReplyState
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
-        if (! $this->isFollowed && $this->isLeftOpenBy($call)) {
-            yield $this->refusalOf('agents.prompts.reply_elsewhere_before_stop');
+        $isLeftOpen = $this->isLeftOpenBy($call);
+
+        if ($isLeftOpen && $this->isNamed) {
+            yield new OnDelivery($this->giveAgain(...));
+
+            return;
         }
 
-        if (! $this->isCovered && ! $this->isOwedToUser()) {
+        if ($isLeftOpen && ! $this->isFollowed) {
+            $refusal = $this->refusalOf('agents.prompts.reply_elsewhere_before_stop');
+
+            yield $refusal;
+            yield new OnDelivery($this->noteNamed(...), new Some($refusal));
+        }
+
+        if (! $this->isCovered && ! $this->isReplyRequired()) {
             yield new OnDelivery($this->endWithTurn(...));
         }
     }
@@ -90,13 +113,13 @@ final class ReplyToMessageState extends OwedReplyState
     // ----------[ Internals ]----------
 
     /**
-     * Whether the turn ends in another inbox without an answer to this message of a user, which the agent took.
+     * Whether the turn ends in another inbox without the required answer to this message, which the agent took.
      */
     private function isLeftOpenBy(HookCall $call): bool
     {
         return ! $this->isCovered
             && $this->worksElsewhere()
-            && $this->isOwedToUser()
+            && $this->isReplyRequired()
             && $this->hasTakenMessage()
             && ! $this->isNamedInClosingWordsOf($call)
             && ! $this->isRepliedToWith($call);
@@ -107,9 +130,9 @@ final class ReplyToMessageState extends OwedReplyState
      */
     private function isRepliedToWith(HookCall $call): bool
     {
-        return $this->runs->openRunOfActor($this->actorId)
-            ->filter(static fn (DriverRun $open): bool => $open->type->is(DriverRunType::Terminal))
-            ->map(static fn (DriverRun $open): RunOrigin => $open->origin())
+        return $this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open())
+            ->filter(static fn (DriverRunContract $open): bool => $open->type->is(DriverRunType::Terminal))
+            ->map(static fn (DriverRunContract $open): RunOrigin => $open->origin())
             ->flatMap($this->questions->questionAnsweredBy($call, ?))
             ->filter(fn (MessageContract $question): bool => $question->id === $this->messageId)
             ->isDefined();
@@ -121,9 +144,9 @@ final class ReplyToMessageState extends OwedReplyState
     private function worksElsewhere(): bool
     {
         $subject = InboxSubject::of($this->inboxId);
-        $run = $this->runs->openRunOfActor($this->actorId);
+        $run = $this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open());
 
-        return $run->filter(static fn (DriverRun $open): bool => $open->subject !== $subject)->isDefined();
+        return $run->filter(static fn (DriverRunContract $open): bool => $open->subject !== $subject)->isDefined();
     }
 
     /**
@@ -137,14 +160,67 @@ final class ReplyToMessageState extends OwedReplyState
     }
 
     /**
+     * Whether the message is one the agent may not leave without an answer: one of a user, or one of an agent that needs
+     * an answer, until the agent gets that one again.
+     */
+    private function isReplyRequired(): bool
+    {
+        return $this->isOwedToUser() || (! $this->isGivenAgain && $this->isReplyRequested());
+    }
+
+    /**
      * Whether a user wrote the message.
      */
     private function isOwedToUser(): bool
     {
-        $filters = MessageFilters::inInbox($this->inboxId)->only($this->messageId);
-        $headers = $this->inboxes->findMessages($filters, new MessageHeaders());
+        return $this->owedMessage()
+            ->filter(fn (MessageContract $message): bool => $this->triggers->isUser($message->actorId))
+            ->isDefined();
+    }
 
-        return $headers->contains(fn (MessageHeader $message): bool => $this->triggers->isUser($message->actorId));
+    /**
+     * Whether an agent of this journal wrote the message and needs the answer to go on.
+     */
+    private function isReplyRequested(): bool
+    {
+        return $this->owedMessage()
+            ->filter(static fn (MessageContract $message): bool => $message->requestsAnswer)
+            ->filter(fn (MessageContract $message): bool => $this->triggers->isFromHere($message->actorId))
+            ->isDefined();
+    }
+
+    /**
+     * The message the agent owes an answer; none once it was deleted.
+     *
+     * @return Option<MessageContract>
+     */
+    private function owedMessage(): Option
+    {
+        return $this->inboxes->findMessageById($this->messageId);
+    }
+
+    /**
+     * Notes that the end of the turn named the message, when only one refusal is given for it.
+     *
+     * @return list<never>
+     */
+    private function noteNamed(): array
+    {
+        $this->isNamed = ! $this->isOwedToUser();
+
+        return [];
+    }
+
+    /**
+     * Has the agent get the message once more, after which the debt ends with the turn that has it.
+     *
+     * @return Generator<mixed, ReplyToMessage>
+     */
+    private function giveAgain(): Generator
+    {
+        $this->isGivenAgain = true;
+
+        yield new ReplyToMessage($this->actorId, $this->inboxId, $this->messageId, isOwed: true);
     }
 
     /**

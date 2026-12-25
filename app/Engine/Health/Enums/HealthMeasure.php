@@ -24,6 +24,10 @@ enum HealthMeasure: string
     case SecondJournal = 'second-journal';
     case Copies = 'copies';
     case TemporaryFiles = 'temporary-files';
+
+    case ChatFolders = 'chat-folders';
+
+    case Database = 'database';
     case Pages = 'pages';
     case AgentSteps = 'agent-steps';
     case TerminalHooks = 'terminal-hooks';
@@ -46,6 +50,8 @@ enum HealthMeasure: string
             self::SecondJournal => __('core.engine.health.measure.second_journal'),
             self::Copies => __('core.engine.health.measure.copies'),
             self::TemporaryFiles => __('core.engine.health.measure.temporary_files'),
+            self::ChatFolders => __('core.engine.health.measure.chat_folders'),
+            self::Database => __('core.engine.health.measure.database'),
             self::Pages => __('core.engine.health.measure.pages'),
             self::AgentSteps => __('core.engine.health.measure.agent_steps'),
             self::TerminalHooks => __('core.engine.health.measure.terminal_hooks'),
@@ -70,6 +76,8 @@ enum HealthMeasure: string
             self::SecondJournal => __('core.engine.health.alert.second_journal'),
             self::Copies => __('core.engine.health.alert.copies'),
             self::TemporaryFiles => __('core.engine.health.alert.temporary_files'),
+            self::ChatFolders => __('core.engine.health.alert.chat_folders'),
+            self::Database => __('core.engine.health.alert.database'),
             self::Pages => __('core.engine.health.alert.pages'),
             self::AgentSteps => __('core.engine.health.alert.agent_steps'),
             self::TerminalHooks => __('core.engine.health.alert.terminal_hooks'),
@@ -84,7 +92,11 @@ enum HealthMeasure: string
     public function unit(): HealthUnit
     {
         return match ($this) {
-            self::Memory, self::Copies, self::TemporaryFiles => HealthUnit::Bytes,
+            self::Memory,
+            self::Copies,
+            self::TemporaryFiles,
+            self::ChatFolders,
+            self::Database => HealthUnit::Bytes,
             self::Processor => HealthUnit::Percent,
             self::FailedJobs => HealthUnit::PerHour,
             self::TerminalRequests => HealthUnit::PerMinute,

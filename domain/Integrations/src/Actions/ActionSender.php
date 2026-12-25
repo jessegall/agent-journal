@@ -12,6 +12,7 @@ use Closure;
 use Domain\Integrations\Data\ActionOutputData;
 use Domain\Integrations\Data\PreparedRequestData;
 use Domain\Integrations\Data\SavedSignInData;
+use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Enums\ActionMethod;
 use Domain\Integrations\Enums\BodyFormat;
 use Domain\Integrations\Exceptions\ActionRefused;
@@ -53,6 +54,7 @@ final readonly class ActionSender
      * The service's answer to the request.
      *
      * @param  OfferedAction  $offered
+     * @param  KeyPermit  $permit
      * @param  PreparedRequestData  $request
      * @param  Closure(): mixed  $assertStillAllowed  called right before the request leaves
      * @return ActionOutputData
@@ -61,16 +63,17 @@ final readonly class ActionSender
      */
     public function send(
         OfferedAction $offered,
+        KeyPermit $permit,
         PreparedRequestData $request,
         Closure $assertStillAllowed,
     ): ActionOutputData {
-        $signIn = $this->signIns->signInOf($offered);
+        $signIn = $this->signIns->signInOf($offered, $permit);
 
         if ($request->method->is(ActionMethod::Tool)) {
             try {
                 $result = $this->tools->call($offered, $request, $signIn, $assertStillAllowed);
             } catch (ActionRefused $refused) {
-                $signIn = $this->signInAfter($refused, $offered);
+                $signIn = $this->signInAfter($refused, $offered, $permit);
                 $result = $this->tools->call($offered, $request, $signIn, $assertStillAllowed);
             }
 
@@ -89,21 +92,25 @@ final readonly class ActionSender
      *
      * @param  ActionRefused  $refused
      * @param  OfferedAction  $offered
+     * @param  KeyPermit  $permit
      * @return SavedSignInData
      *
      * @throws ActionRefused
      */
-    private function signInAfter(ActionRefused $refused, OfferedAction $offered): SavedSignInData
-    {
+    private function signInAfter(
+        ActionRefused $refused,
+        OfferedAction $offered,
+        KeyPermit $permit,
+    ): SavedSignInData {
         if (! $refused->isSignedOut()) {
             throw $refused;
         }
 
-        if ($offered->signInReference->isEmpty()) {
+        if ($permit->reference->isEmpty()) {
             throw ActionRefused::signInMissing($refused);
         }
 
-        return $this->signIns->renewedSignInOf($offered);
+        return $this->signIns->renewedSignInOf($offered, $permit);
     }
 
     /**

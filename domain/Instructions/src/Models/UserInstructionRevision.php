@@ -27,6 +27,7 @@ use Override;
  * @property string $name
  * @property string $body
  * @property Carbon $created_at
+ * @property Carbon $updated_at
  * @property-read UserInstruction $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -46,11 +47,6 @@ final class UserInstructionRevision extends ChildModel implements TextRevision
     use BelongsToOneActor;
     use HoldsTextVersion;
     use UserInstructionRevisionRelationApi;
-
-    /**
-     * A version is written once, so it has no time of change.
-     */
-    public const string|null UPDATED_AT = null;
 
     // ----------[ Constructors ]----------
 

@@ -74,7 +74,7 @@ function used(entries: ChatEntryListData, newestEntries?: null, place?: Conversa
 
     const made = app.runWithContext(() => scope.run(() => useChatEntries(props)))!;
 
-    return { props, scope, ids: () => made.entries.value.map((shown) => shown.id), ...made };
+    return { props, scope, ids: () => made.shownEntries.value.map((shown) => shown.id), ...made };
 }
 
 function headersOfRead(only: string): Record<string, unknown> | undefined {
@@ -179,7 +179,7 @@ describe("useChatEntries", () => {
         await nextTick();
 
         expect(chat.ids()).toEqual(["e2", "e3"]);
-        expect(chat.entries.value[0].text).toBe("Changed");
+        expect(chat.shownEntries.value[0].text).toBe("Changed");
     });
 
     it("starts again from a whole newest page that does not join the entries shown", async () => {
@@ -233,7 +233,7 @@ describe("useChatEntries", () => {
         channel.take({ inboxId: "c1", entry: entry(2, "Changed") });
         channel.take({ inboxId: "other", entry: entry(3) });
 
-        expect(chat.entries.value.map(({ text }) => text)).toEqual(["Entry 1", "Changed"]);
+        expect(chat.shownEntries.value.map(({ text }) => text)).toEqual(["Entry 1", "Changed"]);
         expect([...chat.arrivedIds.value]).toEqual(["e2"]);
         expect(channel.gather).not.toHaveBeenCalled();
         expect(reload).not.toHaveBeenCalled();

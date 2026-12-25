@@ -129,21 +129,14 @@ return [
     'frontend.tool.add' => 'Add to toolkit',
     'frontend.tool.add_command' => 'Add command',
     'frontend.tool.back_label' => 'Back to the toolkit',
-    'frontend.tool.choose_step' => 'Choose an installer',
     'frontend.tool.command' => 'Command',
-    'frontend.tool.command_needed' => 'At least one command required',
     'frontend.tool.commands' => 'Commands',
     'frontend.tool.commands_hint' => 'Commands agents use and their programs',
     'frontend.tool.create' => 'Create',
-    'frontend.tool.fix' => 'Fix marked fields',
     'frontend.tool.for' => 'For :name',
     'frontend.tool.for_new' => 'For the new toolkit',
-    'frontend.tool.gives' => 'Gives :commands',
-    'frontend.tool.in_base' => ':name is in the base image · Choose another command',
     'frontend.tool.name' => 'Name',
-    'frontend.tool.name_needed' => 'Tool name required',
     'frontend.tool.name_placeholder' => 'ffmpeg',
-    'frontend.tool.name_taken' => ':name already exists · Choose another name',
     'frontend.tool.probe' => 'Check',
     'frontend.tool.probe_hint' => 'Run after installation to check each command',
     'frontend.tool.remove_command' => 'Remove :name',
@@ -151,9 +144,7 @@ return [
     'frontend.tool.step' => 'Installed by',
     'frontend.tool.step_hint' => 'Install programs from the journal or an imported archive',
     'frontend.tool.step_placeholder' => 'Choose an installer',
-    'frontend.tool.taken' => ':name belongs to another tool · Choose another command',
     'frontend.tool.title' => 'New tool',
-    'frontend.tool.twice' => 'Duplicate command :name · Choose another command',
 
     // ----------[ Groups ]----------
 
@@ -252,7 +243,7 @@ return [
 
     'reader.about_base' => 'On every image',
     'reader.about_local' => 'Custom',
-    'reader.about_shipped' => 'Included and updated with the journal',
+    'reader.about_shipped' => 'Built-in · Updated with the journal',
     'reader.base' => 'the base image',
     'reader.check' => 'Check',
     'reader.details' => 'Details',
@@ -372,4 +363,15 @@ return [
 
     'new_agent_image.empty' => 'From the profile',
     'new_agent_image.label' => 'Image',
+
+    // ----------[ Tool Review ]----------
+
+    'tool_review.choose_step' => 'Choose an installer',
+    'tool_review.command_needed' => 'At least one command required',
+    'tool_review.fix' => 'Fix marked fields',
+    'tool_review.gives' => 'Gives :commands',
+    'tool_review.in_base' => ':name is in the base image · Choose another command',
+    'tool_review.name_needed' => 'Tool name required',
+    'tool_review.name_taken' => ':name already exists · Choose another name',
+    'tool_review.twice' => 'Duplicate command :name · Choose another command',
 ];

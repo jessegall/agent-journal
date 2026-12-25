@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Jobs;
 
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Enums\NativeStatus;
 use Domain\Core\Agents\Jobs\InterruptQuietSubagents;
@@ -91,7 +90,7 @@ final class InterruptQuietSubagentsTest extends EngineTestCase
      */
     private function interruptQuiet(): void
     {
-        $this->app->make(InterruptQuietSubagents::class)->handle($this->app->make(CommandBus::class));
+        $this->app->call([$this->app->make(InterruptQuietSubagents::class), 'handle']);
     }
 
     /**

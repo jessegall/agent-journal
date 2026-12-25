@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Plugins\Models\PluginCheckRun;
 use Illuminate\Support\Str;
 
@@ -23,7 +24,7 @@ final readonly class ChangedFileReader
      */
     public function changedBy(string $actorId): array
     {
-        return self::pathsIn($this->runs->changedPathsOfActor($actorId));
+        return self::pathsIn($this->runs->changedPathsOf(DriverRunFilters::byActors($actorId)));
     }
 
     /**

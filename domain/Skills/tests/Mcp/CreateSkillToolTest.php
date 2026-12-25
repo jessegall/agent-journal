@@ -24,4 +24,18 @@ final class CreateSkillToolTest extends EngineTestCase
 
         $this->assertDatabaseHas('skills', ['name' => 'Messages']);
     }
+
+    public function test_an_agent_makes_no_skill_every_agent_must_read(): void
+    {
+        $this->actor();
+
+        JournalServer::tool(CreateSkillTool::class, [
+            'name' => 'Messages',
+            'description' => 'Read before answering messages.',
+            'body' => '# Messages',
+            'required' => true,
+        ])->assertHasErrors();
+
+        $this->assertDatabaseCount('skills', 0);
+    }
 }

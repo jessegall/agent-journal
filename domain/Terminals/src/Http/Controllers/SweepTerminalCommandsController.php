@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Controllers;
 
 use App\Engine\Actors\ActorUserReader;
+use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Shell\EndedCommandReader;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Http\Requests\TerminalCommandsRequest;
@@ -14,8 +15,8 @@ use Domain\Terminals\Support\EndedSubagentReader;
 use Domain\Terminals\Support\FinishedChatReader;
 use Domain\Terminals\Support\IdleAgentReader;
 use Domain\Terminals\Support\MachineCopyRound;
+use Domain\Terminals\Support\MachineSizeCache;
 use Domain\Terminals\Support\SweptCommandLog;
-use Domain\Terminals\Support\TemporarySizeCache;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -32,7 +33,7 @@ final readonly class SweepTerminalCommandsController
         private ContainerNotices $notices,
         private MachineCopyRound $copies,
         private FinishedChatReader $chats,
-        private TemporarySizeCache $temporarySizes,
+        private MachineSizeCache $machineSizes,
         private ActorUserReader $users,
     ) {}
 
@@ -59,13 +60,11 @@ final readonly class SweepTerminalCommandsController
 
         $this->notices->notifyUnused($request->composeProjects());
 
-        $actorId = ActAsDriverRun::runOf($request)->actor_id;
+        $actorId = ActAsDriverRun::runOf($request)->actorId;
 
         $this->recordCopies($request, $actorId);
 
-        foreach ($request->temporaryBytes() as $bytes) {
-            $this->temporarySizes->record($this->users->userIdOf($actorId), $bytes);
-        }
+        $this->recordSizes($request, $actorId);
 
         $copies = $this->copies->chatsOf($actorId, $request->copyBranches());
         $endedRunIds = $this->subagents->endedAmong($request->runIds());
@@ -87,6 +86,20 @@ final readonly class SweepTerminalCommandsController
             'copiesToRead' => $this->copies->pendingBranches($copies),
             'doneChats' => $this->chats->doneAmong($request->chatRunIds(), $request->copyBranches()),
         ]);
+    }
+
+    /**
+     * Keeps what the folders on the machine take, when it measured them.
+     */
+    private function recordSizes(TerminalCommandsRequest $request, string $actorId): void
+    {
+        foreach ($request->temporaryBytes() as $bytes) {
+            $this->machineSizes->record(HealthMeasure::TemporaryFiles, $this->users->userIdOf($actorId), $bytes);
+        }
+
+        foreach ($request->chatFolderBytes() as $bytes) {
+            $this->machineSizes->record(HealthMeasure::ChatFolders, $request->measuredProject(), $bytes);
+        }
     }
 
     /**

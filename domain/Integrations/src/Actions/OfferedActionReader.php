@@ -6,13 +6,14 @@ namespace Domain\Integrations\Actions;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Contracts\Journal;
+use Domain\Integrations\Contracts\ActionLimit;
 use Domain\Integrations\Contracts\ActionOfferSource;
 use Domain\Integrations\Contracts\WorkAllowanceSource;
 use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Dto\WorkAllowance;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Models\IntegrationChange;
-use Domain\Integrations\Support\ChatOwnerAccounts;
+use Domain\Integrations\Support\ChatOwnerAccountReader;
 use Domain\Integrations\Support\TurnChatReader;
 
 /**
@@ -28,7 +29,7 @@ final readonly class OfferedActionReader
 
     public function __construct(
         private Journal $journal,
-        private ChatOwnerAccounts $ownerAccounts,
+        private ChatOwnerAccountReader $ownerAccounts,
         private ActorResolver $actors,
         private TurnChatReader $turns,
     ) {}
@@ -45,7 +46,7 @@ final readonly class OfferedActionReader
     }
 
     /**
-     * Every action the agent may use in a turn that counts for the chats.
+     * Every action the agent may use in a turn that counts for the chats, within what its profile names.
      *
      * @param  TurnChats  $chats
      * @param  string  $actorId
@@ -66,7 +67,7 @@ final readonly class OfferedActionReader
         $allowances = $this->allowancesFor($actorId);
 
         foreach ($this->ownerAccounts->usableBy($agent, $chats) as $service) {
-            $isAllowed = $service->allowsAllIn($chats) || array_any($allowances, $service->isCoveredBy(...));
+            $isAllowed = $this->ownerAccounts->allowsAllIn($chats, $service) || array_any($allowances, $service->isCoveredBy(...));
 
             $helped = $isAllowed
                 ? $service->offersAllowedOutright()
@@ -77,7 +78,13 @@ final readonly class OfferedActionReader
             }
         }
 
-        return array_values($offers);
+        $kept = array_values($offers);
+
+        foreach ($this->journal->extensions()->implementing(ActionLimit::class)->make() as $limit) {
+            $kept = $limit->keep($actorId, $kept);
+        }
+
+        return $kept;
     }
 
     /**
@@ -123,7 +130,7 @@ final readonly class OfferedActionReader
     public function getForChange(IntegrationChange $change): OfferedAction
     {
         $chats = $change->inbox_id
-            ->map(static fn (string $chatId): TurnChats => new TurnChats([$chatId]))
+            ->map($this->turns->chatsIn(...))
             ->getOrCall(fn (): TurnChats => $this->turns->chatsOf($change->actor_id));
 
         return $this->getIn($chats, $change->actor_id, $change->action);

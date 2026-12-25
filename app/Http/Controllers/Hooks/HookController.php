@@ -64,7 +64,7 @@ final readonly class HookController
      */
     public function __invoke(HookStoreRequest $request, string $provider): JsonResponse
     {
-        return new JsonResponse($this->replyTo($request, $provider, ActAsDriverRun::runOf($request)));
+        return new JsonResponse($this->replyTo($request, $provider, ActAsDriverRun::recordOf($request)));
     }
 
     /**

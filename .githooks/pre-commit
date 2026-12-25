@@ -1,11 +1,12 @@
 #!/bin/sh
 # Refuses a commit whose CLAUDE.md holds anything but the import of AGENTS.md, so the guidelines load once, or
-# whose guidelines changed without AGENTS.md, and writes the files made ahead of time, such as the terminal screens and
-# the client's file list, into the commit.
+# whose guidelines changed without AGENTS.md, or that changes a migration servers may have run, and writes the files made
+# ahead of time, such as the terminal screens and the client's file list, into the commit.
 
 main() {
     refuse_filled_claude_file
     refuse_older_guidelines
+    refuse_changed_migrations
     write_pregenerated_files
 }
 
@@ -24,6 +25,32 @@ refuse_older_guidelines() {
     if git diff --cached --quiet -- AGENTS.md; then
         echo "The guidelines changed: make AGENTS.md anew with composer guidelines, and commit both." >&2
         exit 1
+    fi
+}
+
+# A server never runs a migration twice, so one the list of shipped migrations names stays as it was, comments included.
+refuse_changed_migrations() {
+    local file listed
+    git diff --cached --name-only --find-renames --diff-filter=DMR -- '*/migrations/*.php' | while read -r file; do
+        listed=$(listed_digest_of "$(basename "$file")")
+        [ -z "$listed" ] && continue
+        [ "$(git show ":$file" 2>/dev/null | digest_input)" = "$listed" ] && continue
+        echo "$file was shipped: bring it back as it was, and write a new migration." >&2
+        exit 1
+    done || exit 1
+}
+
+# The digest the list has for the migration of this file name; empty for one it does not name.
+listed_digest_of() {
+    git show :tests/Architecture/shipped-migrations.txt 2>/dev/null | sed -n "s/^\([0-9a-f]*\) $1\$/\1/p"
+}
+
+# The SHA-1 of what comes in, by the program this machine has for it.
+digest_input() {
+    if command -v sha1sum > /dev/null 2>&1; then
+        sha1sum | cut -d ' ' -f 1
+    else
+        shasum -a 1 | cut -d ' ' -f 1
     fi
 }
 

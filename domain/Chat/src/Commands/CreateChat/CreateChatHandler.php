@@ -89,7 +89,13 @@ final readonly class CreateChatHandler extends CommandHandler
         $inboxId = $conversation->inbox->id;
 
         foreach ($command->project as $project) {
-            yield new ChatStartedInProject($inboxId, $conversation->agentActorId, $project, $command->data->folder);
+            yield new ChatStartedInProject(
+                $inboxId,
+                $conversation->agentActorId,
+                $project,
+                $command->data->folder,
+                $command->data->isRepositoryOpened,
+            );
         }
 
         foreach ($command->subject as $subject) {

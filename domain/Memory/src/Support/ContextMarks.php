@@ -18,18 +18,35 @@ final readonly class ContextMarks
     public function __construct(private Settings $settings) {}
 
     /**
-     * The highest mark a context this full reached; 0 when it reached none.
-     *
-     * @param  int  $percent
-     * @param  Option<int>  $window  how many tokens the context holds when it is full; every mark counts without it
-     * @return int
+     * The highest mark the user chose that a context this full passed; 0 when it passed none.
      */
-    public function reachedAt(int $percent, Option $window = new None()): int
+    public function chosenAt(int $percent): int
     {
-        $marks = $window->map($this->spacedIn(...))->getOrCall($this->chosen(...));
-        $reached = array_filter($marks, static fn (int $mark): bool => $mark <= $percent);
+        $passed = array_filter($this->chosen(), static fn (int $mark): bool => $mark <= $percent);
 
-        return max([0, ...$reached]);
+        return max([0, ...$passed]);
+    }
+
+    /**
+     * Whether the mark comes too few tokens after the one the agent was given last. Without one, or without a known size,
+     * no mark comes too soon.
+     *
+     * @param  int  $given  the mark given last; 0 for none
+     * @param  int  $mark
+     * @param  Option<int>  $window  how many tokens the context holds when it is full
+     * @return bool
+     */
+    public function isTooSoonAfter(int $given, int $mark, Option $window = new None()): bool
+    {
+        if ($given === 0) {
+            return false;
+        }
+
+        $gap = $this->settings->numberOf(MemoryRootState::TOKENS_BETWEEN_MARKS);
+
+        return $window->map(static fn (int $tokens): float|int => ($mark - $given) * $tokens / 100)
+            ->filter(static fn (float|int $tokensBetween): bool => $tokensBetween < $gap)
+            ->isDefined();
     }
 
     /**
@@ -47,28 +64,5 @@ final readonly class ContextMarks
         sort($marks);
 
         return $marks;
-    }
-
-    /**
-     * The chosen marks without each one that comes too few tokens after the one before it.
-     *
-     * @param  int  $window
-     * @return list<int>
-     */
-    private function spacedIn(int $window): array
-    {
-        $gap = $this->settings->numberOf(MemoryRootState::TOKENS_BETWEEN_MARKS);
-        $spaced = [];
-
-        foreach ($this->chosen() as $mark) {
-            $isFirst = $spaced === [];
-            $tokensAfterLast = ($mark - max([0, ...$spaced])) * $window / 100;
-
-            if ($isFirst || $tokensAfterLast >= $gap) {
-                $spaced[] = $mark;
-            }
-        }
-
-        return $spaced;
     }
 }

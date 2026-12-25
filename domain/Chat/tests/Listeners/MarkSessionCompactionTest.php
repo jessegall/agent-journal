@@ -9,7 +9,7 @@ use App\Engine\Sessions\Events\SessionReplyPrepared;
 use App\Engine\Sessions\PreparedStartRegistry;
 use Domain\Chat\Listeners\MarkSessionCompaction;
 use Domain\Chat\Support\MarkRegistry;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
@@ -17,6 +17,8 @@ use Tests\Support\EngineTestCase;
 #[ListenerTest(MarkSessionCompaction::class)]
 final class MarkSessionCompactionTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     /**
      * The id of the hook call of the session start.
      */
@@ -50,7 +52,7 @@ final class MarkSessionCompactionTest extends EngineTestCase
      */
     private function chat(): string
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
+        return $this->openInbox('Talk', [$this->actor()])->id;
     }
 
     /**

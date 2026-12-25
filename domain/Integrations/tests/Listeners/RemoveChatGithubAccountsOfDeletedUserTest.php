@@ -6,9 +6,11 @@ namespace Domain\Integrations\Tests\Listeners;
 
 use App\Events\ActorLeft;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
+use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
+use Domain\Integrations\Data\SetChatAccountData;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Listeners\RemoveChatGithubAccountsOfDeletedUser;
-use Domain\Integrations\Models\ChatGithubAccount;
+use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
@@ -27,12 +29,12 @@ final class RemoveChatGithubAccountsOfDeletedUserTest extends EngineTestCase
         $account = $this->connectedAccount($owner);
         $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Work', [$owner])->id;
 
-        $this->dispatch(new ChooseChatGithubAccountCommand($account->id, $chatId));
+        $this->dispatch(new SetChatAccountCommand($account->id, SetChatAccountData::new($chatId, ChatAccountAccess::All)));
 
         $left = new ActorLeft($owner->actorId(), $this->newActor()->actorId());
 
         $this->app->make(RemoveChatGithubAccountsOfDeletedUser::class)->handle($left);
 
-        $this->assertFalse(ChatGithubAccount::query()->forChat($chatId)->exists());
+        $this->assertFalse(ChatAccount::query()->forChat($chatId)->exists());
     }
 }

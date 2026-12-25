@@ -63,10 +63,14 @@ function removeItem(position: number): void {
         :hint="setting.description"
         :change-label="setting.isChanged ? settings.changed : undefined"
         start
+        :stacks="control === 'list'"
         :data-setting="setting.key"
     >
         <div class="flex flex-col items-end gap-1.5">
-            <div class="flex min-h-5 items-center gap-2">
+            <div
+                class="flex min-h-5 items-center gap-2"
+                :class="{ 'flex-row-reverse @2xl/page:flex-row': control === 'list' }"
+            >
                 <SettingStatus :status="status" :setting="setting" @reset="resetToDefault" />
                 <SwitchCase :value="control">
                     <template #switch>

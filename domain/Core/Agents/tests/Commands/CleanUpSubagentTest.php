@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Commands;
 
 use Domain\Core\Agents\Commands\CleanUpSubagent\CleanUpSubagentCommand;
+use Domain\Core\Agents\Commands\RecordSubagentMessage\RecordSubagentMessageCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\CleanUpSubagentData;
 use Domain\Core\Agents\Data\UpdateAgentData;
+use Domain\Core\Agents\Dto\SubagentWords;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\AssertsRefusals;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -42,6 +45,46 @@ final class CleanUpSubagentTest extends EngineTestCase
 
         $this->asActor($parent, fn (): string => $this->write($inboxId, 'One route is missing.'));
         $this->assertFalse(Agent::query()->findOrFail($child->id)->is_dismissed);
+    }
+
+    public function test_the_last_words_of_its_own_turn_leave_it_cleaned_up(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+
+        $this->asActor($child, fn (): string => $this->write($inboxId, 'The routes are ready.'));
+        $this->asActor($parent, fn (): mixed => $this->dispatch($this->commandFor($child->id)));
+
+        $words = SubagentWords::message('That was all.', isBySubagent: true);
+
+        $this->dispatch(new RecordSubagentMessageCommand($child->id, $words, InboxSubject::of($inboxId)));
+
+        $this->assertTrue(Agent::query()->findOrFail($child->id)->is_dismissed);
+    }
+
+    public function test_a_thank_you_after_its_answer_does_not_keep_it(): void
+    {
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $reportId = $this->asActor(
+            $child,
+            fn (): string => $this->replyTo($inboxId, 'The routes are ready.', $briefId),
+        );
+
+        $this->asActor($parent, fn (): string => $this->replyTo($inboxId, 'Thank you.', $reportId));
+
+        $this->assertTrue(
+            $this->asActor($parent, fn (): bool => $this->dispatch($this->commandFor($child->id))->isDismissed),
+        );
+    }
+
+    public function test_one_whose_turn_still_runs_is_not_cleaned_up(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+
+        $this->asActor($child, fn (): string => $this->write($inboxId, 'The routes are ready.'));
+        $this->workInRun($child, 'inbox:elsewhere');
+
+        $this->assertRefused(__('agents.clean_up.at_work'), $parent, $this->commandFor($child->id));
     }
 
     public function test_one_that_is_kept_stays_until_it_is_no_longer_kept(): void

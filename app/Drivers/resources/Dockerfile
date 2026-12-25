@@ -37,10 +37,13 @@ RUN chmod 0755 /usr/local/bin/journal-hook
 COPY journal-file-scan.sh /usr/local/bin/journal-file-scan
 RUN chmod 0755 /usr/local/bin/journal-file-scan
 
-# Git reaches GitHub through the journal, which adds the login of the connected account itself; the container never holds it.
+# Git reaches GitHub through the journal, also at an address of SSH. The journal adds the login of the connected account
+# itself; the container never holds it.
 COPY journal-git-credential.sh /usr/local/bin/journal-git-credential
 RUN chmod 0755 /usr/local/bin/journal-git-credential \
     && git config --system url.http://journal:54700/git/github/.insteadOf https://github.com/ \
+    && git config --system --add url.http://journal:54700/git/github/.insteadOf git@github.com: \
+    && git config --system --add url.http://journal:54700/git/github/.insteadOf ssh://git@github.com/ \
     && git config --system credential.http://journal:54700.helper /usr/local/bin/journal-git-credential
 
 # The GitHub command line works through the journal too, with the account chosen in the chat.
@@ -58,9 +61,9 @@ RUN chmod 0755 /usr/local/bin/journal-command-executor /usr/local/bin/journal-li
 COPY journal-process.sh /usr/local/bin/journal-process
 RUN chmod 0755 /usr/local/bin/journal-process
 # Together they end what a command left running, in this container and in those it reached, and read the processor time
-# it uses there.
-COPY end-programs.sh end-orphans.sh container-programs.sh sweep-containers.sh command-times.sh mark-line.sh \
-    /usr/local/share/journal/lib/
+# and the memory it uses there.
+COPY end-programs.sh end-orphans.sh container-programs.sh copies-folder.sh sweep-containers.sh command-times.sh \
+    command-memory.sh mark-line.sh /usr/local/share/journal/lib/
 COPY staying.txt /usr/local/share/journal/lib/staying/driver.txt
 COPY end-commands.sh /usr/local/share/journal/end-commands.sh
 # Stands before the real docker for the commands of the agent and marks what they start in a container.

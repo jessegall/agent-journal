@@ -118,7 +118,7 @@ return [
     'frontend.text.gone' => 'Text no longer in document',
     'frontend.text.list_gone' => 'Removed text',
     'frontend.text.list_text' => 'On the text',
-    'frontend.text.list_whole' => 'On the whole document',
+    'frontend.text.list_whole' => 'On the whole text',
     'frontend.text.new' => 'Comment',
     'frontend.text.next' => 'Next comment',
     'frontend.text.open' => 'Open the comment',
@@ -126,7 +126,7 @@ return [
     'frontend.text.resolved' => 'Resolved',
     'frontend.text.undo' => 'Undo',
     'frontend.text.write_answer' => 'Write a reply',
-    'frontend.text.write_whole' => 'Comment on the whole document',
+    'frontend.text.write_whole' => 'Comment on the whole text',
 
     // ----------[ List Item ]----------
 

@@ -7,16 +7,23 @@ namespace Tests\Engine;
 use App\Engine\Docker\DockerService;
 use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
+use App\Engine\Docker\Exceptions\ImageFetchFailed;
 use App\Engine\Docker\Exceptions\IncompleteDockerReply;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
 #[EngineTest(DockerService::class)]
 final class DockerServiceTest extends EngineTestCase
 {
+    /**
+     * The image the recordings of a fetch name.
+     */
+    private const string FETCHED = 'busybox@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028';
+
     private const string DOCKERFILE = 'domain/Projects/resources/folder-copy/Dockerfile';
 
     public function test_an_image_docker_holds_is_inspected_with_its_platform(): void
@@ -34,6 +41,39 @@ final class DockerServiceTest extends EngineTestCase
         Http::fake(['docker/images/*' => Http::response($this->recording('image-missing.json'), 404)]);
 
         $this->assertTrue($this->docker()->inspectImage('journal-no-such-image:none')->isEmpty());
+    }
+
+    public function test_an_image_is_fetched_by_its_digest_once_and_not_when_docker_holds_it(): void
+    {
+        Http::fake([
+            'docker/images/create*' => Http::response($this->recording('fetch-succeeded.jsonl')),
+            'docker/images/*' => Http::sequence()
+                ->push($this->recording('image-missing.json'), 404)
+                ->whenEmpty(Http::response($this->recording('image-found.json'))),
+        ]);
+
+        $this->docker()->fetchImage(self::FETCHED, 60);
+        $this->docker()->fetchImage(self::FETCHED, 60);
+
+        $fetches = Http::recorded(static fn (Request $request): bool => $request->method() === 'POST');
+
+        $this->assertCount(1, $fetches);
+        $this->assertStringContainsString(rawurlencode(self::FETCHED), $fetches->first()[0]->url());
+    }
+
+    #[TestWith(['fetch-missing.json', 404])]
+    #[TestWith(['build-failed-inside.jsonl', 200])]
+    #[TestWith(['fetch-succeeded.jsonl', 200])]
+    public function test_a_fetch_that_leaves_no_image_is_refused(string $recording, int $status): void
+    {
+        Http::fake([
+            'docker/images/create*' => Http::response($this->recording($recording), $status),
+            'docker/images/*' => Http::response($this->recording('image-missing.json'), 404),
+        ]);
+
+        $this->expectException(ImageFetchFailed::class);
+
+        $this->docker()->fetchImage(self::FETCHED, 60);
     }
 
     public function test_the_machine_names_its_platform_as_an_image_does(): void

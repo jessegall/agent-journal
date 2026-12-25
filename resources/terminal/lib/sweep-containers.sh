@@ -1,13 +1,12 @@
 # Looks through the containers agents started on this machine, for the check of every minute in end-commands.sh. It ends
 # there what belongs to no command that runs, stops the ones nobody uses now, and sends the projects of Docker Compose
 # that run from the copy of an agent. Only a container the journal's docker labelled for one of these chats counts.
+# It uses copies-folder.sh.
 
 # The minutes between two looks at what runs in the containers, as each look starts a shell in every one.
 LOOK_MINUTES=5
 # More seconds than any container runs: what was left there counts however old it is.
 ALL_SECONDS=999999999
-# The folder with the copies of the project the journal made for subagents.
-COPIES="${HOME:-}/.local/share/journal/worktrees"
 # The label with the name of the machine a container was started from.
 MACHINE_LABEL=journal.machine
 # The name of a container for tests.

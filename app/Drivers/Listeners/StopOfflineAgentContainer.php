@@ -6,8 +6,9 @@ namespace App\Drivers\Listeners;
 
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Presence\Events\ActorPresenceWentOffline;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunFilters;
 
 /**
  * Stops an actor's agent container when the actor goes offline.
@@ -22,17 +23,17 @@ final readonly class StopOfflineAgentContainer
      */
     public function handle(ActorPresenceWentOffline $offline): void
     {
-        $runs = $this->runs->newestRunOf($offline->actorId)->filter(self::worksInAgentContainer(...));
+        $runs = $this->runs->findFirst(DriverRunFilters::byActors($offline->actorId)->withMachineRun());
 
-        foreach ($runs as $run) {
-            $this->launcher->stopAgentContainer($run->actor_id);
+        foreach ($runs->filter(self::worksInAgentContainer(...)) as $run) {
+            $this->launcher->stopAgentContainer($run->actorId);
         }
     }
 
     /**
      * Whether the run's agent works in its container.
      */
-    private static function worksInAgentContainer(DriverRun $run): bool
+    private static function worksInAgentContainer(DriverRunContract $run): bool
     {
         return $run->worksInAgentContainer();
     }

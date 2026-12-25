@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Models;
 
+use App\Authorization\WithoutPolicy;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\ClearableOption;
@@ -79,6 +80,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('toolkit_builds')]
+#[WithoutPolicy('A build is only tried again.')]
 final class ToolkitBuild extends RootModel
 {
     use ToolkitBuildRelationApi;

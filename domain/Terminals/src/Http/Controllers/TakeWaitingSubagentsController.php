@@ -27,7 +27,7 @@ final readonly class TakeWaitingSubagentsController
      */
     public function __invoke(TerminalSubagentsRequest $request): JsonResponse
     {
-        $parentActorId = ActAsDriverRun::runOf($request)->actor_id;
+        $parentActorId = ActAsDriverRun::runOf($request)->actorId;
 
         foreach (Option::fromValue($request->string('started')->value()) as $started) {
             $this->subagents->acknowledge($parentActorId, explode(',', $started));

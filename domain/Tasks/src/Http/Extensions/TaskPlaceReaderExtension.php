@@ -8,6 +8,7 @@ use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReaderExtension;
 use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\AwayActorIds;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Projects\Dto\ProjectName;
@@ -20,7 +21,7 @@ use Override;
  */
 final readonly class TaskPlaceReaderExtension implements ReaderExtension
 {
-    public function __construct(private AgentsApi $agents) {}
+    public function __construct(private AgentsApi $agents, private AwayActorIds $away) {}
 
     /**
      * {@inheritDoc}
@@ -79,7 +80,8 @@ final readonly class TaskPlaceReaderExtension implements ReaderExtension
      */
     private function isWaitingFor(string $holderId, Task $task): bool
     {
-        return $task->waitsToBegin() && $this->agents->isAway($holderId);
+        return $task->waitsToBegin()
+            && $this->agents->findMany(AgentFilters::forActors($holderId), $this->away) !== [];
     }
 
     /**

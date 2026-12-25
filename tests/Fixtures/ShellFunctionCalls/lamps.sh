@@ -10,6 +10,7 @@ main() {
 }
 
 turn_on() {
+    lit_lamps=$((lit_lamps + 1))
     # then turn_green would be a comment
     printf 'if make_light; then %s\n' "$1" | jq -R '(read_light)'
 }

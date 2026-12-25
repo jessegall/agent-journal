@@ -35,7 +35,7 @@ final readonly class UnfilledDraftRefuser
      */
     private function refuseDraftsIn(string $inboxId, string $runId): void
     {
-        $startedAt = $this->runs->startOf($runId);
+        $startedAt = $this->runs->findOrFailById($runId)->createdAt;
         $drafts = Draft::query()->waitingInChat($inboxId)->createdBefore($startedAt)->get();
 
         $data = UpdateDraftData::fromDialogDraftStatus(DialogDraftStatus::Refused);

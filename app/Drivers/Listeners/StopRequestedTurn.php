@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Drivers\Listeners;
 
 use App\Drivers\AgentContainer;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 
 /**
@@ -24,19 +25,21 @@ final readonly class StopRequestedTurn
      */
     public function handle(DriverRunStopRequested $requested): void
     {
-        $runs = $this->runs->openRunOfActor($requested->actorId)->filter(
-            static fn (DriverRun $open): bool => $open->id === $requested->runId,
+        $filters = DriverRunFilters::byActors($requested->actorId)->open()->withMachineRun();
+
+        $runs = $this->runs->findFirst($filters)->filter(
+            static fn (DriverRunContract $open): bool => $open->id === $requested->runId,
         );
 
         foreach ($runs->filter(self::worksInAgentContainer(...)) as $run) {
-            $this->processes->stop($run->actor_id, AgentContainer::TURN_PROCESS);
+            $this->processes->stop($run->actorId, AgentContainer::TURN_PROCESS);
         }
     }
 
     /**
      * Whether the run's agent works in its container, where its turn's driver is stopped.
      */
-    private static function worksInAgentContainer(DriverRun $run): bool
+    private static function worksInAgentContainer(DriverRunContract $run): bool
     {
         return $run->worksInAgentContainer();
     }

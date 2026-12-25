@@ -122,29 +122,6 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
     }
 
     /**
-     * Keeps the line an actor's requested command was rewritten to, for a program that runs its commands through the
-     * journal's shell.
-     */
-    public function rememberLine(string $actorId, string $command, string $line): void
-    {
-        $this->cache->put($this->lineKey($actorId, $command), $line, self::KEPT_SECONDS_LIMIT);
-    }
-
-    /**
-     * The line an actor's requested command was rewritten to, or none when it was not rewritten.
-     *
-     * @param  string  $actorId
-     * @param  string  $command
-     * @return Option<string>
-     */
-    public function lineOf(string $actorId, string $command): Option
-    {
-        $line = $this->cache->get($this->lineKey($actorId, $command));
-
-        return Option::fromValue($line);
-    }
-
-    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -289,16 +266,6 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
     private function callKey(string $callId): string
     {
         return "shell-call-segments:{$callId}";
-    }
-
-    /**
-     * The cache key of the line an actor's command was rewritten to.
-     */
-    private function lineKey(string $actorId, string $command): string
-    {
-        $digest = hash('sha256', $command);
-
-        return "shell-line:{$actorId}:{$digest}";
     }
 
     /**

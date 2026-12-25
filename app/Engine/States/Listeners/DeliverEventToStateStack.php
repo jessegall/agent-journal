@@ -9,6 +9,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
+use App\Engine\States\Commands\RestoreRootStates\RestoreRootStatesCommand;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Models\ActorFrame;
@@ -70,7 +71,8 @@ final readonly class DeliverEventToStateStack
     }
 
     /**
-     * The actors named for a state that hold it, asked for all the states at once.
+     * The actors named for a state that hold it, asked for all the states at once. One whose stack was cleared gets its
+     * roots back and counts as a holder.
      *
      * @param  array<string, list<string>>  $namedIds  by the name of the state
      * @return list<string>
@@ -82,12 +84,23 @@ final readonly class DeliverEventToStateStack
         }
 
         $frames = ActorFrame::query()
-            ->forTypes(array_keys($namedIds))
+            ->forTypes([...array_keys($namedIds), ActorFrame::CLEARED])
             ->forActors(array_values(array_unique(array_merge(...array_values($namedIds)))))
             ->get(['actor_id', 'type']);
 
-        return $frames
-            ->filter(static fn (ActorFrame $frame): bool => in_array($frame->actor_id, $namedIds[$frame->type], true))
+        [$cleared, $held] = $frames->partition(static fn (ActorFrame $frame): bool => $frame->isCleared());
+
+        foreach ($cleared as $frame) {
+            $this->commands->dispatch(new RestoreRootStatesCommand($frame->actor_id));
+        }
+
+        $named = $held->filter(
+            static fn (ActorFrame $frame): bool => in_array($frame->actor_id, $namedIds[$frame->type], true),
+        );
+
+        // Merged by place: a collection of models merges by their ids, which were not read.
+        return $named->toBase()
+            ->merge($cleared->all())
             ->map(static fn (ActorFrame $frame): string => $frame->actor_id)
             ->values()
             ->all();

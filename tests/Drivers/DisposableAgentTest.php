@@ -9,6 +9,7 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\DisposableAgent;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
 use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
@@ -87,7 +88,7 @@ final class DisposableAgentTest extends AgentContainerTestCase
 
         $this->assertSame([], $start->environment->entries());
         $this->assertSame([], $start->hosts);
-        $this->assertSame([], $start->labels);
+        $this->assertSame([ContainerStart::PURPOSE_LABEL => ContainerPurpose::Driver->value], $start->labels);
         $this->assertSame('haiku', $this->valueAfter('--model', $start));
         $this->assertSame('low', $this->valueAfter('--effort', $start));
         $this->assertContains('--tools=', $start->command);

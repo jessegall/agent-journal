@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\CleanUp;
 
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -16,7 +17,7 @@ use Domain\Core\Inboxes\InboxFilters;
  */
 final readonly class FinishedAgentReader
 {
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private InboxesApi $inboxes, private DriverRunStore $runs) {}
 
     /**
      * Those of the actors that need their files no more.
@@ -63,9 +64,9 @@ final readonly class FinishedAgentReader
     {
         $inboxIds = [];
 
-        foreach (DriverRun::query()->newestOfActors($actorIds)->get() as $run) {
+        foreach ($this->runs->findMany(DriverRunFilters::newestOfActors($actorIds)) as $run) {
             foreach (InboxSubject::inboxIdOf($run->subject) as $inboxId) {
-                $inboxIds[$run->actor_id] = $inboxId;
+                $inboxIds[$run->actorId] = $inboxId;
             }
         }
 

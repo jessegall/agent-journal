@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Http;
 
 use App\Http\Data\DialogReferenceData;
-use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
+use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
 use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCommand;
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Data\ServiceDraftData;
+use Domain\Integrations\Data\SetChatAccountData;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationProposalStatus;
 use Domain\Integrations\Http\Controllers\ApproveChangeController;
 use Domain\Integrations\Http\Dialogs\ChangeReviewDialog;
@@ -69,18 +71,18 @@ final class ApproveChangeControllerTest extends EngineTestCase
     public function test_a_new_or_changed_action_that_writes_ends_allow_all_and_one_that_reads_does_not(): void
     {
         $this->startChanging();
-        $this->dispatch(new AllowAllActionsInChatCommand($this->serviceOf($this->account)->id, $this->chatId));
+        $this->dispatch(new SetChatAccountCommand($this->account->id, SetChatAccountData::new($this->chatId, ChatAccountAccess::AtOnce)));
         $this->proposeChange(['actions' => ['warnings']])->assertHasNoErrors();
 
         $this->approve($this->changeDraft($this->waitingChange()))->assertSessionHasNoErrors();
 
-        $this->assertSame([$this->chatId], $this->serviceOf($this->account)->allowed_chats);
+        $this->assertTrue($this->serviceOf($this->account)->isAllowedAnywhere());
 
         $this->proposeChange(['actions' => ['createAlert']])->assertHasNoErrors();
 
         $this->approve($this->changeDraft($this->waitingChange()))->assertSessionHasNoErrors();
 
-        $this->assertSame([], $this->serviceOf($this->account)->allowed_chats);
+        $this->assertFalse($this->serviceOf($this->account)->isAllowedAnywhere());
     }
 
     public function test_another_address_asks_the_key_before_the_review(): void

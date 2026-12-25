@@ -86,3 +86,11 @@ services:
         class: Tools\PHPStan\ClearableColumnExtension
         tags:
             - phpstan.broker.propertiesClassReflectionExtension
+    -
+        class: Tools\PHPStan\KeyedCallableRule
+        tags:
+            - phpstan.rules.rule
+    -
+        class: Tools\PHPStan\OptionalColumnPluckRule
+        tags:
+            - phpstan.rules.rule

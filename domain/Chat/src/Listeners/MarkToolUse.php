@@ -11,6 +11,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Enums\Icon;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
@@ -141,21 +142,31 @@ final readonly class MarkToolUse
     }
 
     /**
-     * Gives the line of a finished request what the tool answered, when the tool says that in a few words of its own.
+     * Gives the line of a finished request that the tool failed, or what it answered, when the tool says that in a few
+     * words of its own.
      */
     private function addResult(HookCalled $call, string $toolName): void
     {
-        $summary = $call->response->flatMap(
-            $this->labels->summaryOf($toolName, ?),
-        );
+        if ($call->isFailedTool) {
+            $this->addDetail($call, $toolName, MarkDetailType::Failure, $this->labels->failedWord());
 
-        foreach ($summary as $result) {
-            foreach ($this->runs->requestFor($call)->flatMap(self::markOfToolCall(...)) as $mark) {
-                $search = $this->searchOf($call, $toolName, $mark);
-                $data = UpdateChatMarkData::new(MarkDetailType::Result->value, $result, $search);
+            return;
+        }
 
-                $this->commands->dispatch(new UpdateChatMarkCommand($mark->id, $data));
-            }
+        foreach ($call->response->flatMap($this->labels->summaryOf($toolName, ?)) as $result) {
+            $this->addDetail($call, $toolName, MarkDetailType::Result, $result);
+        }
+    }
+
+    /**
+     * Gives the line of the finished request the detail; nothing without such a line.
+     */
+    private function addDetail(HookCalled $call, string $toolName, MarkDetailType $type, string $value): void
+    {
+        foreach ($this->runs->requestFor($call)->flatMap(self::markOfToolCall(...)) as $mark) {
+            $data = UpdateChatMarkData::new($type->value, $value, $this->searchOf($call, $toolName, $mark));
+
+            $this->commands->dispatch(new UpdateChatMarkCommand($mark->id, $data));
         }
     }
 
@@ -169,9 +180,9 @@ final readonly class MarkToolUse
         }
 
         $requestId = $mark->tool_call_id->get();
-        $tool = $this->runs->toolCallOf($call->subject, ToolType::cases(), $requestId);
+        $filters = DriverRunFilters::bySubjects($call->subject);
 
-        return $tool
+        return $this->runs->toolCallOf($filters, ToolType::cases(), $requestId)
             ->flatMap($this->searches->read(?, $call->response))
             ->getOrCall(Optional::create(...));
     }

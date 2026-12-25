@@ -8,6 +8,7 @@ use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -43,7 +44,8 @@ final readonly class DraftEditorReader
     public function isWriting(AutomationDraft $draft): bool
     {
         return $draft->agent_actor_id
-            ->filter($this->runs->hasActiveRunIn(?, $draft->place))
+            ->map(static fn (string $id): DriverRunFilters => DriverRunFilters::byActors($id)->forSubjects($draft->place))
+            ->filter(fn (DriverRunFilters $runs): bool => $this->runs->exists($runs->open()))
             ->isDefined();
     }
 }

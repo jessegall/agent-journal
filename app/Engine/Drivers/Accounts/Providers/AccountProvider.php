@@ -19,6 +19,7 @@ use App\Engine\Drivers\Contracts\RelayDriver;
 use App\Engine\Drivers\Contracts\TerminalDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\Enums\DeliveryMethod;
+use App\Engine\Machine\Contracts\MachineFileSource;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Container\Container;
@@ -30,7 +31,7 @@ use SensitiveParameter;
  * Whose login an account holds: a provider's driver, its login file and where its driver reads it. Each provider
  * extends it and is stored by its KEY.
  */
-abstract readonly class AccountProvider implements Castable, InstanceComparator
+abstract readonly class AccountProvider implements Castable, InstanceComparator, MachineFileSource
 {
     use ComparesInstances;
 
@@ -107,11 +108,6 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function resourceFolder(): string;
 
     /**
-     * The folder of the files the provider's driver uses in a terminal on the user's machine.
-     */
-    abstract public function terminalFolder(): string;
-
-    /**
      * The guide paths and copy rules this driver contributes to project copies.
      */
     public function projectGuidesFile(): string
@@ -133,13 +129,6 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
      * @return list<string>
      */
     abstract public function openRunFolders(): array;
-
-    /**
-     * The files of the image that a terminal uses too, by their name in the terminal's bundle.
-     *
-     * @return array<string, string>
-     */
-    abstract public function sharedTerminalFiles(): array;
 
     /**
      * The driver an agent on the provider runs on.
@@ -285,6 +274,30 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
      * Whether its driver must be told at the start after how many tokens to compact, as it never says so in its hooks.
      */
     abstract public function needsCompactWindow(): bool;
+
+    /**
+     * After how many tokens its driver can compact the context of the model, the smallest first; nothing when that is not
+     * known.
+     *
+     * @param  DriverModel  $model
+     * @return list<int>
+     */
+    abstract public function compactWindows(DriverModel $model): array;
+
+    /**
+     * The size the driver works with for the chosen one: the largest it takes in place of one that is too large for the
+     * model.
+     */
+    final public function fittingCompactWindow(DriverModel $model, int $chosen): int
+    {
+        $windows = $this->compactWindows($model);
+
+        if ($windows === []) {
+            return $chosen;
+        }
+
+        return min($chosen, max($windows));
+    }
 
     /**
      * The one flag that starts the driver without its own tools that open web pages, as a terminal on a user's machine

@@ -46,6 +46,8 @@ final readonly class ChatAutomationItemFactory
      * @param  array<string, ChatAutomationPlaceData>  $places  the other chats the viewer may read, by their id
      * @param  array<string, ReachReview>  $reviews  by the id of the automation
      * @param  array<string, CheckDisplayData>  $checks  by the id of the automation
+     * @param  array<string, string>  $destinationIds  the id of the chat each automation writes in, by the id of the
+     *                                                 automation; one that writes in no other is missing
      * @param  array<string, string>  $insertedTextNames  the name of each secret by its token
      * @param  array<string, ServiceStanding>  $integrations  by the reference an automation names each with
      */
@@ -58,6 +60,7 @@ final readonly class ChatAutomationItemFactory
         private array $places,
         private array $reviews,
         private array $checks,
+        private array $destinationIds,
         private array $insertedTextNames,
         private array $integrations = [],
     ) {}
@@ -72,7 +75,7 @@ final readonly class ChatAutomationItemFactory
         $trigger = $automation->trigger;
         $check = Option::fromArraysValue($this->checks, $automation->id);
         $sourceId = $trigger->sourceInbox();
-        $destinationId = Option::fromArraysValue($action->input, 'to');
+        $destinationId = Option::fromArraysValue($this->destinationIds, $automation->id);
         $source = $sourceId->flatMap(Option::fromArraysValue($this->places, ?));
         $destination = $destinationId->flatMap(Option::fromArraysValue($this->places, ?));
 

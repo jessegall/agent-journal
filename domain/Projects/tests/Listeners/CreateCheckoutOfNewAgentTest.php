@@ -12,12 +12,15 @@ use Domain\Chat\Models\DockItem;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Data\CreateStorageLockData;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
+use Domain\Projects\Events\ProjectGivenToChat;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Listeners\CreateCheckoutOfNewAgent;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\AllowsFolderAgents;
 use Domain\Projects\Tests\Support\SeedsStorage;
 use Illuminate\Support\Facades\Queue;
@@ -28,6 +31,7 @@ use Tests\Support\EngineTestCase;
 final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 {
     use AllowsFolderAgents;
+    use SeedsInbox;
     use SeedsStorage;
 
     public function test_an_agent_given_a_project_gets_the_folder_it_chose_as_itself(): void
@@ -37,7 +41,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
         $project = $this->readyProject();
         $agent = $this->newActor();
         $agentActorId = $agent->actorId();
-        $inboxId = $this->domain(InboxesApi::class)->create(label: 'Atlas', members: [$agent])->id;
+        $inboxId = $this->openInbox('Atlas', [$agent])->id;
 
         $event = new ChatStartedInProject(
             $inboxId,
@@ -59,13 +63,42 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
     {
         $project = $this->projectWithFolderAgents($this->actor());
         $agent = $this->newActor();
-        $inboxId = $this->domain(InboxesApi::class)->create(label: 'Atlas', members: [$agent])->id;
+        $inboxId = $this->openInbox('Atlas', [$agent])->id;
         $event = new ChatStartedInProject($inboxId, $agent->actorId(), $project->id);
 
         $this->app->call([$this->app->make(CreateCheckoutOfNewAgent::class), 'handle'], ['event' => $event]);
 
         $this->assertSame(0, $project->countCheckouts());
         $this->assertSame($agent->actorId(), $project->folderAgents()->sole()->actor_id);
+    }
+
+    public function test_the_chat_gets_the_project_unless_its_user_kept_the_repository_closed(): void
+    {
+        $project = $this->projectWithFolderAgents($this->actor());
+
+        $this->recordEvents();
+
+        $this->startChatIn($project, isRepositoryOpened: false);
+        $this->assertNotRaised(ProjectGivenToChat::class);
+
+        $this->startChatIn($project, isRepositoryOpened: true);
+        $this->assertRaised(ProjectGivenToChat::class);
+    }
+
+    /**
+     * Starts a chat with a new agent in the project.
+     */
+    private function startChatIn(Project $project, bool $isRepositoryOpened): void
+    {
+        $agent = $this->newActor();
+        $inboxId = $this->openInbox('Atlas', [$agent])->id;
+
+        $this->app->make(CreateCheckoutOfNewAgent::class)->handle(new ChatStartedInProject(
+            $inboxId,
+            $agent->actorId(),
+            $project->id,
+            isRepositoryOpened: $isRepositoryOpened,
+        ));
     }
 
     public function test_a_folder_another_agent_writes_in_keeps_the_chat_and_says_why_in_it(): void
@@ -80,7 +113,7 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 
         $agent = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inboxId = $inboxes->create(label: 'Atlas', members: [$agent])->id;
+        $inboxId = $this->openInbox('Atlas', [$agent])->id;
 
         $event = new ChatStartedInProject(
             $inboxId,
@@ -104,9 +137,8 @@ final class CreateCheckoutOfNewAgentTest extends EngineTestCase
 
         $project = $this->readyProject();
         $agent = $this->newActor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $inboxId = $inboxes->create(label: 'Atlas', members: [$agent])->id;
-        $secondChatId = $inboxes->create(label: 'Other', members: [$agent])->id;
+        $inboxId = $this->openInbox('Atlas', [$agent])->id;
+        $secondChatId = $this->openInbox('Other', [$agent])->id;
 
         $event = new ChatStartedInProject(
             $inboxId,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Models;
 
+use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
@@ -60,12 +61,15 @@ use Override;
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $test_digest
  * @property ClearableOption<string> $test_toolkit
+ * @property ClearableOption<string> $actor_id
  * @property-read Collection<int, ToolkitImageChoice> $choices
  * @property-read int|null $choices_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingSelection(string $selectionDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> builtFrom(string $selectionDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> chosenFor(string $agentActorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> live()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -81,12 +85,15 @@ use Override;
 #[ReloadSignal(ToolkitImageEvent::class, ToolkitBuildEvent::class)]
 final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord
 {
+    use BelongsToOneActor;
     use ToolkitImageRelationApi;
 
     /**
      * What the name of every build of an image starts with.
      */
     private const string BUILD_NAME_PREFIX = 'journal-toolkit-image:';
+
+    protected $hidden = ['actor_id'];
 
     /**
      * @var array<string, ImageStatus|int|string>
@@ -101,6 +108,7 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     ];
 
     /**
+     * @column actor_id \App\Engine\Options\ClearableOption<string>
      * @column toolkits list<string>
      * @column status \Domain\Toolkits\Enums\ImageStatus
      * @column build_pins list<string>
@@ -118,6 +126,7 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     protected function casts(): array
     {
         return [
+            'actor_id' => ClearableOption::class,
             'toolkits' => 'array',
             'status' => ImageStatus::class,
             'version' => 'integer',
@@ -137,10 +146,11 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     /**
      * The image, not built yet.
      */
-    public static function create(CreateToolkitImageData $data): self
+    public static function create(Actor $actor, CreateToolkitImageData $data): self
     {
         $image = new self();
 
+        $image->setActor($actor);
         $image->fillFromData($data);
         $image->save();
 

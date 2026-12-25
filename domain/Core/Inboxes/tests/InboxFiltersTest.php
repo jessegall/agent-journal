@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use Tests\Support\Attributes\Tests;
@@ -20,6 +21,7 @@ use Tests\Support\EngineTestCase;
 final class InboxFiltersTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
+    use SeedsInbox;
 
     public function test_inboxes_are_given_in_the_order_their_ids_are_given(): void
     {
@@ -62,9 +64,9 @@ final class InboxFiltersTest extends EngineTestCase
     public function test_an_actor_finds_only_the_inboxes_it_is_in(): void
     {
         $other = $this->newActor();
-        $foreignInbox = $this->domain(InboxesApi::class)->create(label: 'Theirs', members: [$other]);
+        $foreignInbox = $this->openInbox('Theirs', [$other]);
         $actor = $this->actor();
-        $actorInbox = $this->domain(InboxesApi::class)->create(label: 'Own', members: [$actor]);
+        $actorInbox = $this->openInbox('Own', [$actor]);
         $filters = InboxFilters::forActor($actor);
         $inboxes = $this->domain(InboxesApi::class);
 
@@ -77,7 +79,7 @@ final class InboxFiltersTest extends EngineTestCase
     {
         $member = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $foreign = $inboxes->create(label: 'Theirs', members: [$member]);
+        $foreign = $this->openInbox('Theirs', [$member]);
         $viewer = $this->actor();
 
         $this->asActor($member, static fn () => $inboxes->send($foreign->id, 'Hello'));
@@ -97,8 +99,8 @@ final class InboxFiltersTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $hidden = $inboxes->create(label: 'Hidden', members: [$actor]);
-        $open = $inboxes->create(label: 'Open', members: [$actor]);
+        $hidden = $this->openInbox('Hidden', [$actor]);
+        $open = $this->openInbox('Open', [$actor]);
 
         $inboxes->hide($hidden->id);
 
@@ -114,7 +116,7 @@ final class InboxFiltersTest extends EngineTestCase
 
         $this->travelTo($joinedAt);
 
-        $inbox = $inboxes->create('Talk', $actor);
+        $inbox = $this->openInbox('Talk', $actor);
         $filters = InboxFilters::all()->withMembers()->only($inbox->id);
         $memberInbox = $inboxes->findMany($filters)->sole();
 
@@ -126,9 +128,9 @@ final class InboxFiltersTest extends EngineTestCase
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
 
-        $inboxes->create(label: 'Half done', members: [$actor]);
+        $this->openInbox('Half done', [$actor]);
 
-        $found = $inboxes->create(label: '50% done', members: [$actor]);
+        $found = $this->openInbox('50% done', [$actor]);
         $withUnreadCount = InboxFilters::forActor($actor)->labelContains('% DONE')->withUnreadCount($actor);
 
         $page = $inboxes->findMany(
@@ -144,7 +146,7 @@ final class InboxFiltersTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$actor]);
+        $inbox = $this->openInbox('Talk', [$actor]);
         $found = $inboxes->findMany(InboxFilters::all()->withMembers()->only($inbox->id))->sole();
 
         $this->assertSame([$actor->actorId()], $found->memberActorIds());
@@ -169,7 +171,7 @@ final class InboxFiltersTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $talk = $inboxes->create(label: 'Talk', members: [$actor]);
+        $talk = $this->openInbox('Talk', [$actor]);
         $empty = $this->inbox('Empty');
         $filters = InboxFilters::all()->withMembers()->only($talk->id, $empty->id, 'gone');
 
@@ -190,6 +192,6 @@ final class InboxFiltersTest extends EngineTestCase
 
     private function inbox(string $label): InboxContract
     {
-        return $this->domain(InboxesApi::class)->create(label: $label);
+        return $this->openInbox($label);
     }
 }

@@ -5,6 +5,7 @@ import ChatAgentBar from "../display/ChatAgentBar.vue";
 import ChatAgentMenu from "../display/ChatAgentMenu.vue";
 import ChatWorkMenu from "./ChatWorkMenu.vue";
 import type { ShownAgentBar } from "../../exports/shownAgentBar";
+import type { PageActionData } from "@generated/types/core";
 import type { ChatShowPage, ChatWorkOptionData } from "@generated/types/chat";
 
 /**
@@ -21,6 +22,7 @@ defineProps<{
     usage: ChatShowPage["agentUsage"];
     isStartInSight?: boolean;
     workOptions?: ChatWorkOptionData[];
+    workSettings?: PageActionData[];
 }>();
 </script>
 
@@ -48,7 +50,7 @@ defineProps<{
         </template>
         <template v-if="workOptions?.length">
             <span class="flex flex-none" :class="{ 'ml-auto': !bar.location }">
-                <ChatWorkMenu :options="workOptions" />
+                <ChatWorkMenu :options="workOptions" :settings="workSettings ?? []" />
             </span>
         </template>
         <template v-if="menu">

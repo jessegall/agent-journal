@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import type { TimeTriggerData } from "@generated/types/automation";
 import { translate } from "@shared/translate";
+import { computed } from "vue";
 import { useNextTimes } from "../../composables/useNextTimes";
+import { today } from "../../timeZones";
 import NextTime from "../form/NextTime.vue";
 
 /**
@@ -18,6 +20,13 @@ const props = defineProps<{
 // ----------[ Composables ]----------
 
 const { times } = useNextTimes(() => props.trigger);
+
+// ----------[ Computed ]----------
+
+/** Whether a repeat has yet to come to its first day: the first of the times is then the day it starts. */
+const isStillToStart = computed(
+    () => props.trigger.repeat.type !== "once" && props.trigger.localTime.slice(0, 10) > today(props.trigger.timezone),
+);
 </script>
 
 <template>
@@ -27,7 +36,11 @@ const { times } = useNextTimes(() => props.trigger);
             role="status"
             data-next-times
         >
-            <span class="text-text-2">{{ translate("automation.frontend.repeat.next") }}</span>
+            <span class="text-text-2">
+                {{
+                    translate(isStillToStart ? "automation.frontend.repeat.starts" : "automation.frontend.repeat.next")
+                }}
+            </span>
             <template v-if="times.length === 0">
                 <span data-no-next-time>{{ translate("automation.frontend.repeat.no_next") }}</span>
             </template>

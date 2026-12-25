@@ -23,14 +23,17 @@ defineProps<{
             <template v-for="(item, index) in block.items" :key="index">
                 <DashboardLine
                     :opens="item.open"
-                    columns="h-9 grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,auto)_44px_16px] gap-3"
+                    columns="@max-xl:grid-cols-[minmax(0,1fr)_minmax(0,auto)_44px_16px] @max-xl:gap-x-2.5 @max-xl:gap-y-1.5 @max-xl:py-2 @xl:h-9 @xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_minmax(0,auto)_44px_16px] @xl:gap-3"
                     data-dashboard-progress
                 >
                     <span class="flex min-w-0 items-center gap-1.5 text-text">
                         <span class="truncate" :title="item.label">{{ item.label }}</span>
                         <DashboardSign :tone="item.tone" />
                     </span>
-                    <span aria-hidden="true" class="h-1.5 overflow-hidden rounded-full bg-bar-track">
+                    <span
+                        aria-hidden="true"
+                        class="h-1.5 overflow-hidden rounded-full bg-bar-track @max-xl:order-last @max-xl:col-span-full"
+                    >
                         <span
                             class="block h-full rounded-full bg-progress"
                             :style="{ width: barWidth(Math.min(item.value, item.of), item.of) }"

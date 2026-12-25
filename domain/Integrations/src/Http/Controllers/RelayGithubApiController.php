@@ -7,10 +7,14 @@ namespace Domain\Integrations\Http\Controllers;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\RelayGithubApiRequest;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\ChatAccess;
 use Domain\Integrations\Support\ChatGithubAccountReader;
 use Domain\Integrations\Support\GithubApi\GithubApiGuard;
 use Domain\Integrations\Support\GithubApi\GithubApiRelay;
+use Domain\Integrations\Support\GithubApi\ListedGraphqlRelay;
+use Domain\Integrations\Support\GithubApi\ListedRepositoryRelay;
 use Domain\Integrations\Support\IntegrationSecretReader;
+use Domain\Integrations\Support\TransferSlotKeeper;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -25,12 +29,29 @@ final readonly class RelayGithubApiController
         private GithubApiRelay $relay,
         private ChatGithubAccountReader $accounts,
         private IntegrationSecretReader $credentials,
+        private ChatAccess $access,
+        private ListedRepositoryRelay $listed,
+        private ListedGraphqlRelay $graphql,
+        private TransferSlotKeeper $slots,
     ) {}
+
+    /**
+     * GitHub's response, or why the request is not passed on. It holds a slot among the transfers of the agent, as a
+     * file of a release takes as long as one of Git.
+     */
+    public function __invoke(RelayGithubApiRequest $request): Response
+    {
+        foreach ($this->slots->slotFor($request->caller()) as $slot) {
+            return $slot->during(fn (): Response => $this->responseTo($request));
+        }
+
+        return self::refused(__('integrations.git_relay.busy'));
+    }
 
     /**
      * GitHub's response, or why the request is not passed on.
      */
-    public function __invoke(RelayGithubApiRequest $request): Response
+    private function responseTo(RelayGithubApiRequest $request): Response
     {
         foreach ($this->guard->refusalOf($request) as $refusal) {
             return self::refused($refusal);
@@ -44,7 +65,15 @@ final readonly class RelayGithubApiController
             return self::refused(__('integrations.prompts.github_api.held_back'));
         }
 
-        return self::refused(__('integrations.prompts.github_api.no_account'));
+        try {
+            if ($request->isGraphql()) {
+                return $this->graphql->relay($request);
+            }
+
+            return $this->listed->relay($request);
+        } catch (IntegrationAccountRefused $refused) {
+            return self::refused($refused->getMessage());
+        }
     }
 
     /**
@@ -53,7 +82,8 @@ final readonly class RelayGithubApiController
     private function relayWith(IntegrationAccount $account, RelayGithubApiRequest $request): Response
     {
         try {
-            $token = $this->credentials->open($account->githubReference(), $account->secretOwner());
+            $permit = $this->access->permitForGithub($request->caller(), $account->id);
+            $token = $this->credentials->open($permit, RelayGithubApiRequest::API_HOST);
         } catch (IntegrationAccountRefused $refused) {
             return self::refused($refused->getMessage());
         }

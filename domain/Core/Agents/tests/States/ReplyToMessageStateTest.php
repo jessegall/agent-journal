@@ -9,6 +9,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\JournalPrompt;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
@@ -17,13 +18,17 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\ReplyToMessageState;
 use Domain\Core\Agents\Tests\Support\OwesReplies;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
@@ -31,6 +36,7 @@ use Tests\Support\EngineTestCase;
 final class ReplyToMessageStateTest extends EngineTestCase
 {
     use OwesReplies;
+    use SeedsInbox;
 
     public function test_each_message_a_user_writes_is_an_answer_the_agent_owes(): void
     {
@@ -120,6 +126,64 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->listen(HookType::StopRequested, ToolType::Other);
 
         $this->assertSame(0, $this->owedCountOf($this->agent));
+    }
+
+    public function test_an_answer_an_agent_asked_for_is_named_once_at_the_stop_and_then_gets_one_turn_more(): void
+    {
+        $messageId = $this->requestAsAgent();
+
+        $this->startTurnElsewhere();
+        $this->read($messageId);
+
+        $jobsBefore = Queue::pushed(ReplyToMessage::class)->count();
+        $refused = $this->listen(HookType::StopRequested, ToolType::Other);
+
+        $this->assertSame(HookDecision::Deny, $refused->decision);
+        $this->assertStringContainsString($messageId, $refused->reason->get());
+
+        $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::StopRequested, ToolType::Other)->decision);
+
+        $given = Queue::pushed(ReplyToMessage::class)->slice($jobsBefore)->values();
+
+        $this->assertCount(1, $given);
+        $this->assertSame([$messageId, true], [$given[0]->messageId, $given[0]->isOwed]);
+
+        // The turn that has it once more ends the debt, also without an answer.
+        $this->listen(HookType::StopRequested, ToolType::Other);
+
+        $this->assertSame(0, $this->owedCountOf($this->agent));
+        $this->assertCount($jobsBefore + 1, Queue::pushed(ReplyToMessage::class));
+    }
+
+    public function test_an_answer_an_agent_asked_for_is_owed_no_more_once_it_was_given_or_reacted_to(): void
+    {
+        $this->startTurnElsewhere();
+
+        $repliedId = $this->requestAsAgent();
+        $this->read($repliedId);
+        $this->answer($repliedId);
+
+        $reactedId = $this->requestAsAgent();
+        $this->read($reactedId);
+        $this->asActor(
+            $this->agent,
+            fn (): mixed => $this->inboxes()->addReaction($this->inboxId, $reactedId, Reaction::ThumbsUp),
+        );
+
+        $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::StopRequested, ToolType::Other)->decision);
+        $this->assertSame(0, $this->owedCountOf($this->agent));
+    }
+
+    public function test_an_answer_an_agent_asked_for_stays_owed_over_a_prompt_that_came_between(): void
+    {
+        $messageId = $this->requestAsAgent();
+
+        $this->startTurnElsewhere();
+        $this->read($messageId);
+        $this->listen(HookType::PromptSubmitted, ToolType::Other, ['prompt' => 'Go on.']);
+
+        $this->assertSame(1, $this->owedCountOf($this->agent));
+        $this->assertSame(HookDecision::Deny, $this->listen(HookType::StopRequested, ToolType::Other)->decision);
     }
 
     public function test_a_debt_to_an_agent_ends_at_the_next_prompt_when_nobody_told_of_the_end_of_its_turn(): void
@@ -260,7 +324,7 @@ final class ReplyToMessageStateTest extends EngineTestCase
 
         $members = [$this->current()->actor(), $this->agent];
 
-        $this->inboxId = $this->inboxes()->create(label: 'Talk', members: $members)->id;
+        $this->inboxId = $this->openInbox('Talk', $members)->id;
 
         $this->startTurnElsewhere(DriverRunType::Terminal);
         $this->receivePrompt('<task-notification>done</task-notification>');
@@ -334,5 +398,22 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $state->onEnter();
 
         $this->assertFalse($state->awaitsTurnIn($this->inboxId));
+    }
+
+    /**
+     * Writes a message as another agent of the inbox, which asks for an answer; gives back its id.
+     */
+    private function requestAsAgent(): string
+    {
+        $writer = $this->agentOn($this->codexAccount('Agent'));
+
+        $this->dispatch(new AddInboxMemberCommand($this->inboxId, $writer->actorId()));
+
+        $copy = new Some(new MessageCopy(requestsAnswer: true));
+
+        return $this->asActor(
+            $writer,
+            fn (): string => $this->inboxes()->send($this->inboxId, 'Which one?', copy: $copy)->id,
+        );
     }
 }

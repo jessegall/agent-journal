@@ -21,6 +21,7 @@ final class CreateChatData extends CommandData
      * @param  string  $effort
      * @param  Option<string>  $folder  the folder of the project its agent works in, by its value; none for the usual one
      * @param  class-string<Driver>|Optional  $driver  the driver the agent runs on; the account's chat driver when left out
+     * @param  bool  $isRepositoryOpened  whether the agents may use the repository of the project
      */
     public function __construct(
         #[Max(120)]
@@ -31,6 +32,7 @@ final class CreateChatData extends CommandData
         public readonly string $effort,
         public readonly Option $folder,
         public readonly string|Optional $driver = new Optional(),
+        public readonly bool $isRepositoryOpened = true,
     ) {}
 
     /**
@@ -41,6 +43,7 @@ final class CreateChatData extends CommandData
      * @param  string  $effort
      * @param  string|Option<string>|null  $folder
      * @param  class-string<Driver>|Optional  $driver
+     * @param  bool  $isRepositoryOpened
      * @return static
      */
     public static function new(
@@ -49,6 +52,7 @@ final class CreateChatData extends CommandData
         string $effort,
         string|Option|null $folder = null,
         string|Optional $driver = new Optional(),
+        bool $isRepositoryOpened = true,
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

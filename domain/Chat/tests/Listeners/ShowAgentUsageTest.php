@@ -9,7 +9,7 @@ use Domain\Chat\Listeners\ShowAgentUsage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
@@ -18,13 +18,14 @@ use Tests\Support\EngineTestCase;
 final class ShowAgentUsageTest extends EngineTestCase
 {
     use RecordsNativeChildren;
+    use SeedsInbox;
     use SeedsToolCalls;
 
     public function test_the_open_page_takes_what_the_agent_reports_in_use_from_the_broadcast_itself(): void
     {
         $user = $this->actor();
         $agent = $this->hostOn('claude');
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent])->id;
+        $chatId = $this->openInbox('Talk', [$user, $agent])->id;
         $run = $this->startChatRun($agent, $chatId);
 
         $this->play($run, 'claude', 'shell command', changes: ['tool_use_id' => 'toolu-first']);
@@ -65,7 +66,7 @@ final class ShowAgentUsageTest extends EngineTestCase
     public function test_the_end_of_a_turn_sends_the_context_of_an_agent_without_limits(): void
     {
         $agent = $this->hostOn('claude');
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor(), $agent])->id;
+        $chatId = $this->openInbox('Talk', [$this->actor(), $agent])->id;
         $run = $this->startChatRun($agent, $chatId);
 
         $this->play($run, 'claude', 'shell command');
@@ -79,5 +80,29 @@ final class ShowAgentUsageTest extends EngineTestCase
         $sent = Event::dispatched(ChatAgentUsageShown::class)->sole()[0];
 
         $this->assertTrue($sent->usage->isDefined());
+    }
+
+    public function test_an_open_page_follows_the_context_of_an_agent_without_limits_during_its_turn(): void
+    {
+        $agent = $this->hostOn('claude');
+        $chatId = $this->openInbox('Talk', [$this->actor(), $agent])->id;
+        $run = $this->startChatRun($agent, $chatId);
+
+        $this->play($run, 'claude', 'shell command');
+
+        Event::fake([ChatAgentUsageShown::class]);
+
+        foreach ([40_000, 40_100, 60_000] as $number => $tokens) {
+            $this->play($run, 'claude', 'shell command', changes: [
+                'tool_use_id' => "toolu-{$number}",
+                'journal_context_tokens' => $tokens,
+                'journal_context_window' => 200_000,
+            ]);
+        }
+
+        $sent = Event::dispatched(ChatAgentUsageShown::class)
+            ->map(static fn (array $event): int => $event[0]->usage->get()->context->get()->percent);
+
+        $this->assertSame([20, 30], $sent->all());
     }
 }

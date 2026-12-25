@@ -104,7 +104,7 @@ final class LinkedKeyReaderTest extends EngineTestCase
 
         $request = $this->app->make(ActionRequestBuilder::class)->build($offer->action, ['city' => 'Utrecht']);
 
-        $this->app->make(ActionSender::class)->send($offer, $request, static fn (): bool => true);
+        $this->app->make(ActionSender::class)->send($offer, $this->permitOf($account), $request, static fn (): bool => true);
     }
 
     /**

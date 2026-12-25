@@ -88,13 +88,12 @@ final class AutomationDraftCardData extends RecordCardData
         }
 
         return self::waiting(new self(
-            __('automation.draft.turn_it_on'),
+            __('automation.draft.turn_on_question', ['name' => $draft->name]),
             Icon::Effort,
-            $draft->name,
+            $draft->leftLabel,
             $href,
             [$draft->run, $draft->turnOn->staying()],
             $draft->approvals,
-            new Some($draft->name),
         ));
     }
 

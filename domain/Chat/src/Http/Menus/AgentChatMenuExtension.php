@@ -17,6 +17,7 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
+use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
@@ -76,7 +77,7 @@ final readonly class AgentChatMenuExtension implements MenuExtension
         foreach ($this->screens->childrenOf(ChatPanelPageLayout::class) as $page) {
             $screen = Reflector::of($page)->attribute(ChildScreen::class);
 
-            if (! $screen->isTab) {
+            if (! $screen->isTab && ! self::needsRecord($page)) {
                 $label = __('chat.agent_chat.show_panel', ['panel' => Str::lower($screen->label())]);
 
                 $actions[] = PageActionData::visit($label, route($screen->route, $chat->id));
@@ -84,6 +85,17 @@ final readonly class AgentChatMenuExtension implements MenuExtension
         }
 
         return MenuGroupData::ofActions('chat-panels', $actions);
+    }
+
+    /**
+     * Whether the panel opens for one record of the chat, as its longer address says; no record is named here.
+     *
+     * @param  class-string  $page
+     * @return bool
+     */
+    private static function needsRecord(string $page): bool
+    {
+        return Reflector::of($page)->hasAttribute(ChildAddress::class);
     }
 
     /**

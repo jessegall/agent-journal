@@ -28,10 +28,11 @@ final class BookPageRevisionResource extends JournalResource
      * @param  string  $title
      * @param  Option<string>  $body
      * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
      * @param  Option<BookPageResource>  $root
      */
     public function __construct(
-        public readonly string $id, public readonly string $pageId, public readonly string $actorId, public readonly int $number, public readonly string $title, public readonly Option $body, public readonly Carbon $createdAt, #[RelatedResourceOf(BookPage::class)]
+        public readonly string $id, public readonly string $pageId, public readonly string $actorId, public readonly int $number, public readonly string $title, public readonly Option $body, public readonly Carbon $createdAt, public readonly Carbon $updatedAt, #[RelatedResourceOf(BookPage::class)]
         public readonly Option $root,
     ) {}
 }

@@ -110,7 +110,8 @@ final readonly class ComponentScript
     }
 
     /**
-     * Each statement that runs at once and uses what a later section declares, as "name uses other".
+     * Each statement that would run before what it uses once the script is sorted, as "name uses other". A composable may
+     * call at once what it is handed, so it uses the names in there too.
      *
      * @return list<string>
      */
@@ -125,7 +126,11 @@ final readonly class ComponentScript
                 $isLater = $isLaterSection || $isLaterForm;
 
                 foreach ($isLater ? $other->declared() : [] as $name) {
-                    if ($statement->uses($name)) {
+                    $isHanded = $statement->section->is(ScriptSection::Composables)
+                        && $other->line < $statement->line
+                        && $statement->mentions($name);
+
+                    if ($isHanded || $statement->uses($name)) {
                         $conflicts[] = "{$statement->line}: ".implode(', ', $statement->declared())." uses {$name}";
                     }
                 }

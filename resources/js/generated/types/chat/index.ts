@@ -1,5 +1,10 @@
-import { DriverMarkData, PageActionData, MenuReferenceData, Icon, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, CreationFormData, ReaderSettingData, TextBlockData, UsageData, AccountLimitsData, CardPlace, MenuItemData, DialogReferenceData, FileChangeEntryData, IconStatus, DialogHeight, PageNoticeData, ProcessListData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageComponentData, PageLinkData, CreationOptionData, StateTone, ProcessProgressData, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderPillData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, ReaderTitleExtensionData, DriverTextType } from '../core';
+import { PageActionData, DriverMarkData, MenuReferenceData, Icon, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, CreationFormData, ReaderSettingData, TextBlockData, UsageData, AccountLimitsData, CardPlace, MenuItemData, DialogReferenceData, FileChangeEntryData, IconStatus, DialogHeight, PageNoticeData, ProcessListData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageComponentData, PageLinkData, CreationOptionData, StateTone, ProcessProgressData, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderPillData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, ReaderTitleExtensionData, DriverTextType } from '../core';
 import { AgentStartStatus, StartStepStatus, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
+export type AgentAccessLineData = {
+readonly title: string,
+readonly line: string,
+readonly action: PageActionData | null,
+};
 export type AgentAccountChoiceData = {
 readonly id: string,
 readonly label: string,
@@ -285,6 +290,7 @@ readonly since: string | null,
 readonly waitingIds: string[],
 readonly held: ChatHeldMessageData | null,
 readonly workOptions: ChatWorkOptionData[],
+readonly workSettings: PageActionData[],
 readonly ending: ChatEndingData | null,
 };
 export type ChatConnectionState = 'connected' | 'away' | 'ended';
@@ -1223,6 +1229,7 @@ title: string,
 line: string,
 closeLabel: string,
 readonly users: ReaderSettingData[],
+readonly accesses: AgentAccessLineData[],
 };
 export type ChatWorkOptionData = {
 readonly action: PageActionData,
@@ -1290,6 +1297,7 @@ readonly model: string,
 readonly effort: string,
 readonly folder: string | null,
 readonly driver?: string,
+readonly isRepositoryOpened: boolean,
 };
 export type CreateChatMarkData = {
 readonly type: ChatMarkType,
@@ -1430,7 +1438,7 @@ readonly files: undefined[],
 export type FloatingDockItemsPropsData = {
 floatingDockItems?: DockItemData[],
 };
-export type MarkDetailType = 'given' | 'result' | 'refusal';
+export type MarkDetailType = 'given' | 'result' | 'refusal' | 'failure';
 export type MarkDialogData = {
 readonly id: string,
 readonly facts: ChatMarkDetailData[],
@@ -1495,6 +1503,7 @@ readonly dialog: DialogReferenceData,
 export type NewChatFormData = {
 readonly name: string | null,
 readonly projects: ProjectChoiceData[],
+readonly repositories: StartRepositoryData[],
 readonly accounts: AgentAccountChoiceData[],
 readonly choices: NewAgentChoiceData[],
 readonly start: NewChatStartData,
@@ -1660,6 +1669,11 @@ readonly model?: string,
 readonly effort?: string,
 readonly project?: string,
 readonly profile?: string,
+};
+export type StartRepositoryData = {
+readonly project: string,
+readonly name: string,
+readonly isOpened: boolean,
 };
 export type SubagentActivityData = {
 readonly key: string,

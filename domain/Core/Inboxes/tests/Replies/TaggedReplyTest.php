@@ -95,6 +95,17 @@ final class TaggedReplyTest extends EngineTestCase
         return $this->app->make(TaggedReply::class)->read($words);
     }
 
+    public function test_two_commands_for_one_message_are_one_answer_with_both_texts(): void
+    {
+        $toFirst = '![reply:inbox='.self::INBOX.',message=01JAAAAAAAAAAAAAAAAAAAAAA3] ';
+        $toSecond = '![reply:inbox='.self::INBOX.',message=01JAAAAAAAAAAAAAAAAAAAAAA5] ';
+
+        $words = "{$toFirst}The start.\n\n{$toSecond}Something else.\n{$toFirst}The rest.";
+        $replies = new TaggedReply()->textOf($words)->replies;
+
+        $this->assertSame(["The start.\n\nThe rest.", "Something else.\n"], array_column($replies, 'body'));
+    }
+
     public function test_words_are_split_at_each_command_that_opens_a_line_and_a_command_inside_a_line_stays_words(): void
     {
         $first = '![reply:inbox='.self::INBOX.',message=01JAAAAAAAAAAAAAAAAAAAAAA3] First answer.'."\n";

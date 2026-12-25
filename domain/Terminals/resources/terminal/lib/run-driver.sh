@@ -50,7 +50,7 @@ prepare_chat_folder() {
 # Makes the detached worktree in a folder of the time, named as the project folder is, and prints its path.
 make_copy_folder() {
     local parent copy
-    parent="$HOME/.local/share/journal/worktrees/$(date +%Y%m%d-%H%M%S)"
+    parent="$COPIES/$(date +%Y%m%d-%H%M%S)"
     copy="$parent/$(basename "$JOURNAL_PROJECT_ROOT")"
     mkdir -p "$parent" || return 1
     git -C "$JOURNAL_PROJECT_ROOT" worktree add --detach "$copy" HEAD > /dev/null 2>&1 || return 1

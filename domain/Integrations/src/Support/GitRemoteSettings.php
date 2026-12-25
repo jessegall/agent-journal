@@ -1,0 +1,247 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Support;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\UserActorType;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\DriverRunContract;
+use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Projects\Contracts\RemoteSettingsSource;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Support\Str;
+use Override;
+use SensitiveParameter;
+
+/**
+ * Has the journal's own Git read GitHub and the connected Git servers through the relay, which signs in itself: for an
+ * agent with the accounts it may use, and for a user with their own. The key it gets only reads, for a few minutes.
+ */
+final readonly class GitRemoteSettings implements RemoteSettingsSource
+{
+    private const string GITHUB = 'https://github.com/';
+
+    private const string GITHUB_RELAY = '/git/github/';
+
+    private const string SERVER_RELAY = '/git/server/';
+
+    /**
+     * How the name of a repository may end, which some servers need and others refuse.
+     */
+    private const string ENDING = '.git';
+
+    /**
+     * The name before the key in the login of Git; the relay reads the key alone.
+     */
+    private const string USERNAME = 'journal';
+
+    public function __construct(
+        private FetchKeyKeeper $keys,
+        private WorkingRunReader $runs,
+        private ConnectedServerSource $servers,
+        private ActorResolver $actors,
+        #[Config('journal.docker.journal_origin')]
+        private string $journalOrigin,
+    ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function settingsFor(string $actorId): array
+    {
+        $run = $this->runOf($actorId);
+
+        return [
+            "url.{$this->journalOrigin}".self::GITHUB_RELAY.'.insteadOf' => self::GITHUB,
+            ...$this->settingsOf($this->serversOfAgent($actorId, $run), $this->keys->issueFor($actorId, $run)),
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function settingsForRemote(string $remote, string $actorId): array
+    {
+        $actor = $this->actors->actorOf($actorId);
+        $address = RepositoryAddress::read($remote)->filter($this->isConnectedBy($actor, ?));
+
+        foreach ($address as $found) {
+            return $this->settingsOf([$found->host], $this->keyToRead($found, $actor));
+        }
+
+        return [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addressOf(string $remote, string $actorId): Option
+    {
+        $servers = $this->serversOf($this->actors->actorOf($actorId));
+
+        return RepositoryAddress::read($remote)
+            ->flatMap(self::atServerAmong($servers, ?, $remote))
+            ->map(self::writtenAs($remote, ?));
+    }
+
+    /**
+     * The key to read the repository: with their own accounts for a user, and as far as its chat goes for an agent.
+     */
+    private function keyToRead(RepositoryAddress $address, Actor $actor): string
+    {
+        if (self::isUser($actor)) {
+            return $this->keys->issueForRepository($actor, $address);
+        }
+
+        return $this->keys->issueFor($actor->actorId(), $this->runOf($actor->actorId()));
+    }
+
+    /**
+     * Whether the repository is on a Git server the actor reaches with an account.
+     */
+    private function isConnectedBy(Actor $actor, RepositoryAddress $address): bool
+    {
+        return in_array($address->host, $this->serversOf($actor), true);
+    }
+
+    /**
+     * The Git servers beside GitHub that the actor reaches with an account.
+     *
+     * @param  Actor  $actor
+     * @return list<string>
+     */
+    private function serversOf(Actor $actor): array
+    {
+        if (! self::isUser($actor)) {
+            return $this->serversOfAgent($actor->actorId(), $this->runOf($actor->actorId()));
+        }
+
+        return IntegrationAccount::query()
+            ->onGitServers()
+            ->forActor($actor->actorId())
+            ->get()
+            ->map(static fn (IntegrationAccount $account): string => $account->repositoryHost())
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    /**
+     * The Git servers the chats of the agent's run open to it.
+     *
+     * @param  string  $actorId
+     * @param  Option<DriverRunContract>  $run
+     * @return list<string>
+     */
+    private function serversOfAgent(string $actorId, Option $run = new None()): array
+    {
+        $subjects = $run->map(static fn (DriverRunContract $found): array => $found->subjects())->getOrElse([]);
+
+        return $this->servers->serversFor($actorId, $subjects);
+    }
+
+    /**
+     * The run the agent works in, or its last one.
+     *
+     * @param  string  $actorId
+     * @return Option<DriverRunContract>
+     */
+    private function runOf(string $actorId): Option
+    {
+        return $this->runs->callingRun()->orElse($this->runs->lastRunOf($actorId));
+    }
+
+    /**
+     * The settings that lead Git to the relay for the servers, with the key it signs in with there.
+     *
+     * @param  list<string>  $servers
+     * @param  string  $key
+     * @return array<string, string>
+     */
+    private function settingsOf(array $servers, #[SensitiveParameter] string $key): array
+    {
+        $login = base64_encode(self::USERNAME.":{$key}");
+        $settings = ["http.{$this->journalOrigin}/.extraHeader" => implode(' ', ['Authorization:', 'Basic', $login])];
+
+        foreach ($servers as $server) {
+            $relay = $this->journalOrigin.self::SERVER_RELAY.$server;
+
+            $settings["url.{$relay}/.insteadOf"] = "https://{$server}/";
+        }
+
+        return $settings;
+    }
+
+    /**
+     * The address on the one of the servers it is written for; none when it is for another, or could be for several. An
+     * address of SSH does not say the port of the web, so there the name of the server alone counts.
+     *
+     * @param  list<string>  $servers
+     * @param  RepositoryAddress  $address
+     * @param  string  $remote  as it is written
+     * @return Option<RepositoryAddress>
+     */
+    private static function atServerAmong(array $servers, RepositoryAddress $address, string $remote): Option
+    {
+        if (in_array($address->host, $servers, true)) {
+            return new Some($address);
+        }
+
+        if (self::isWeb($remote)) {
+            return new None();
+        }
+
+        $named = array_values(array_filter($servers, self::isNamedIn($address, ?)));
+
+        if (count($named) !== 1) {
+            return new None();
+        }
+
+        return RepositoryAddress::on($named[0], $address->fullName());
+    }
+
+    /**
+     * Whether the address names the server, which may have a port of its own.
+     */
+    private static function isNamedIn(RepositoryAddress $address, string $server): bool
+    {
+        return Str::before($server, ':') === $address->host;
+    }
+
+    /**
+     * Whether the remote is written as an address of the web.
+     */
+    private static function isWeb(string $remote): bool
+    {
+        return preg_match('#^\s*https?://#i', $remote) === 1;
+    }
+
+    /**
+     * The address on the web, with the ending the name of the repository has in the remote.
+     */
+    private static function writtenAs(string $remote, RepositoryAddress $address): string
+    {
+        if (str_ends_with(rtrim($remote, " /\n"), self::ENDING)) {
+            return $address->webAddress().self::ENDING;
+        }
+
+        return $address->webAddress();
+    }
+
+    /**
+     * Whether the actor is a user of the journal.
+     */
+    private static function isUser(Actor $actor): bool
+    {
+        return new UserActorType()->includes($actor);
+    }
+}

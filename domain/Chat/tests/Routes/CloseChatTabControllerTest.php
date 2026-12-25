@@ -7,16 +7,19 @@ namespace Domain\Chat\Tests\Routes;
 use Domain\Chat\Http\Controllers\CloseChatTabController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(CloseChatTabController::class)]
 final class CloseChatTabControllerTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_viewer_hides_the_chat_from_its_tabs(): void
     {
         $viewer = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$viewer]);
+        $chat = $this->openInbox('Talk', [$viewer]);
 
         $this->from("/chats/{$chat->id}")->post("/chats/{$chat->id}/close")->assertRedirect("/chats/{$chat->id}");
 

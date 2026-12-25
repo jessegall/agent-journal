@@ -10,13 +10,15 @@ use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
 #[ToolTest(DeleteChatMarkTool::class)]
 final class DeleteChatMarkToolTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_mark_goes(): void
     {
         $chat = $this->chat();
@@ -48,6 +50,6 @@ final class DeleteChatMarkToolTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        return $this->openInbox('Talk', [$actor]);
     }
 }

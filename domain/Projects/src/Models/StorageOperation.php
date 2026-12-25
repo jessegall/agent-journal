@@ -51,6 +51,7 @@ use Override;
  * @property ClearableOption<StorageContentsData> $agreed_files
  * @property ClearableOption<string> $source_id
  * @property int $failed_tries
+ * @property ClearableOption<string> $starter_actor_id
  * @property-read Collection<int, ProjectBackup> $backups
  * @property-read int|null $backups_count
  * @property-read Collection<int, ProjectCheckout> $checkouts
@@ -110,6 +111,7 @@ final class StorageOperation extends ChildModel
             'status' => StorageOperationStatus::class,
             'agreed_files' => ClearableOption::asCast(StorageContentsData::class),
             'source_id' => ClearableOption::class,
+            'starter_actor_id' => ClearableOption::class,
             'outcome' => ClearableOption::class,
         ];
     }

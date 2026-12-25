@@ -2,29 +2,33 @@
 import { computed, useTemplateRef } from "vue";
 import ComposerButton from "@components/button/ComposerButton.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
+import MenuSeparator from "@components/menu/MenuSeparator.vue";
+import PageActionMenuItem from "@components/menu/PageActionMenuItem.vue";
 import Popover from "@components/menu/Popover.vue";
+import type { PageActionData } from "@generated/types/core";
 import type { ChatWorkOptionData } from "@generated/types/chat";
 import { translate } from "@shared/translate";
 import { useHostedActions } from "@shared/usePageActions";
 
 /**
  * What the agents here may do in a chat shared with another place: a button with the choice that holds, and both in its
- * menu, each with what it opens to the other place.
+ * menu, each with what it opens to the other place, and below them the way to its settings.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     options: ChatWorkOptionData[];
+    settings: PageActionData[];
 }>();
-
-// ----------[ Composables ]----------
-
-const { choose } = useHostedActions();
 
 // ----------[ State ]----------
 
 const popover = useTemplateRef<InstanceType<typeof Popover>>("popover");
+
+// ----------[ Composables ]----------
+
+const { choose } = useHostedActions();
 
 // ----------[ Computed ]----------
 
@@ -64,6 +68,12 @@ function pick(option: ChatWorkOptionData): void {
                     <span class="block text-small font-normal whitespace-normal text-text-3">{{ option.line }}</span>
                 </template>
             </MenuItem>
+        </template>
+        <template v-if="settings.length > 0">
+            <MenuSeparator />
+            <template v-for="setting in settings" :key="setting.label">
+                <PageActionMenuItem :action="setting" data-chat-work-settings />
+            </template>
         </template>
     </Popover>
 </template>

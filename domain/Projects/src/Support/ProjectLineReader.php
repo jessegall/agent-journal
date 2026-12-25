@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
-use Domain\Projects\Models\Project;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectFolderAgent;
 
@@ -36,16 +38,17 @@ final readonly class ProjectLineReader
     }
 
     /**
-     * A line for each project the agent holds, the one it works in first; none for an agent on a user's own machine.
+     * A line for each project the agent holds, the one it works in first, and one more for each whose newest commits may
+     * be missing; none for an agent on a user's own machine.
      *
      * @param  string  $actorId
      * @return list<string>
      */
     public function linesFor(string $actorId): array
     {
-        $isElsewhere = $this->runs->openRunOfActor($actorId)->filterNot(self::worksInContainer(...))->isDefined();
+        $run = $this->runs->findFirst(DriverRunFilters::byActors($actorId)->open()->withMachineRun());
 
-        if ($isElsewhere) {
+        if ($run->filterNot(self::worksInContainer(...))->isDefined()) {
             return [];
         }
 
@@ -57,9 +60,28 @@ final readonly class ProjectLineReader
 
         foreach (ProjectCheckout::query()->activeOf($actorId)->get() as $checkout) {
             $lines[] = self::lineOf($checkout, $lines === []);
+
+            foreach (self::unreadRemotePromptOf($checkout) as $line) {
+                $lines[] = $line;
+            }
         }
 
         return $lines;
+    }
+
+    /**
+     * The line about newest commits that may be missing; none for a checkout whose repository was read.
+     *
+     * @param  ProjectCheckout  $checkout
+     * @return Option<string>
+     */
+    private static function unreadRemotePromptOf(ProjectCheckout $checkout): Option
+    {
+        if (! $checkout->is_remote_unread) {
+            return new None();
+        }
+
+        return new Some(__('projects.prompts.remote_unread', ['name' => $checkout->project->name]));
     }
 
     /**
@@ -85,7 +107,7 @@ final readonly class ProjectLineReader
     /**
      * Whether the run's agent works in a container of the journal.
      */
-    private static function worksInContainer(DriverRun $run): bool
+    private static function worksInContainer(DriverRunContract $run): bool
     {
         return $run->worksInAgentContainer();
     }

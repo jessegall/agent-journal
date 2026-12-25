@@ -7,15 +7,17 @@ namespace Domain\Core\Inboxes\Replies;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Core\Inboxes\Contracts;
 use Domain\Core\Inboxes\Dto\TaggedReplyBody;
 use Domain\Core\Inboxes\Dto\TaggedReplyText;
 use Illuminate\Support\Str;
+use Override;
 
 /**
  * Reads the reply command at the start of an agent's final words or of any line in them, ![reply:inbox=I,message=M] and
  * one space or line break, and gives the message each answers with the words after it, up to the next command.
  */
-final readonly class TaggedReply
+final readonly class TaggedReply implements Contracts\TaggedReply
 {
     /**
      * The opening of the command.
@@ -28,9 +30,9 @@ final readonly class TaggedReply
     private const string VALUE_PATTERN = '/\A(?:[A-Za-z0-9\-._~]|%[0-9A-Fa-f]{2})+\z/';
 
     /**
-     * The words before the first command that opens a line, and each answer after one; a command that is not written
-     * exactly stays words of the part before it.
+     * {@inheritDoc}
      */
+    #[Override]
     public function textOf(string $words): TaggedReplyText
     {
         $pieces = $this->piecesOf($words);
@@ -39,7 +41,32 @@ final readonly class TaggedReply
         $lead = implode(array_slice($pieces, 0, $first));
         $replies = $this->repliesIn(array_slice($pieces, $first));
 
-        return new TaggedReplyText($lead, $replies);
+        return new TaggedReplyText($lead, self::joinedByMessage($replies));
+    }
+
+    /**
+     * The answers with those to the same message as one, as a message gets one reply of a turn.
+     *
+     * @param  list<TaggedReplyBody>  $replies
+     * @return list<TaggedReplyBody>
+     */
+    private static function joinedByMessage(array $replies): array
+    {
+        $joined = [];
+
+        foreach ($replies as $reply) {
+            $index = array_find_key($joined, $reply->answersWith(...));
+
+            if ($index === null) {
+                $joined[] = $reply;
+
+                continue;
+            }
+
+            $joined[$index] = $joined[$index]->above($reply);
+        }
+
+        return $joined;
     }
 
     /**

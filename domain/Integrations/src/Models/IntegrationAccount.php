@@ -46,8 +46,11 @@ use Domain\Integrations\Data\RenewIntegrationAccountData;
 use Domain\Integrations\Data\RenewSignInData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Dto\IntegrationIdentity;
+use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Dto\SealedGitServer;
 use Domain\Integrations\Dto\SealedIntegration;
 use Domain\Integrations\Dto\SealedIntegrationToken;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Events\ConnectCodeRenewed;
@@ -62,6 +65,8 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\Concerns\Api\IntegrationAccountRelationApi;
 use Domain\Integrations\Resources\IntegrationAccountResource;
+use Domain\Integrations\Services\GitServerVersionControl;
+use Domain\Integrations\Support\ConnectedGitServer;
 use Domain\Integrations\Support\InstallationAddress;
 use Domain\Integrations\Support\ShippedService;
 use Illuminate\Container\Container;
@@ -99,6 +104,8 @@ use Override;
  * @property ClearableOption<string> $name
  * @property ClearableOption<string> $sign_in_refused_at
  * @property ClearableOption<string> $key_token
+ * @property ChatAccountAccess $new_chats
+ * @property ClearableOption<string> $server
  * @property-read Option<string> $connect_command
  * @property-read DescribedService|null $describedService
  * @property-read Collection<int, RepositoryImport> $imports
@@ -117,17 +124,20 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forOwners(list<string> $ownerIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> forOwnersOrIds(list<string> $ownerIds, list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> forProvider(string $provider)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> onGitServers()
+ * @method static \App\Engine\Domains\ModelQuery<static> onServer(string $server)
+ * @method static \App\Engine\Domains\ModelQuery<static> onServerAs(string $server, string $username)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> usedInOneOf(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnCode(string $code)
- * @method static \App\Engine\Domains\ModelQuery<static> withDescribedService()
+ * @method static \App\Engine\Domains\ModelQuery<static> loadingDescribedService()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Integrations\Enums\IntegrationAccountStatus $status)
  *
@@ -175,7 +185,10 @@ final class IntegrationAccount extends RootModel implements
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['status' => IntegrationAccountStatus::Waiting];
+    protected $attributes = [
+        'status' => IntegrationAccountStatus::Waiting,
+        'new_chats' => ChatAccountAccess::NeedsApproval,
+    ];
 
     /**
      * @return array<string, mixed>
@@ -185,9 +198,11 @@ final class IntegrationAccount extends RootModel implements
     {
         return [
             'status' => IntegrationAccountStatus::class,
+            'new_chats' => ChatAccountAccess::class,
             'code_expires_at' => 'datetime',
             'code_digest' => ClearableOption::class,
             'login' => ClearableOption::class,
+            'server' => ClearableOption::class,
             'remote_id' => ClearableOption::class,
             'secret_reference' => ClearableOption::class,
             'connection_hash' => ClearableOption::class,
@@ -254,6 +269,10 @@ final class IntegrationAccount extends RootModel implements
         $account->provider = $service->key;
         $account->connection_hash = $service->connectionHash();
 
+        if ($service->offersProjects()) {
+            $account->new_chats = ChatAccountAccess::Chosen;
+        }
+
         $account->giveNewCode();
 
         foreach ($name as $given) {
@@ -302,7 +321,50 @@ final class IntegrationAccount extends RootModel implements
         return $account;
     }
 
+    /**
+     * A connected account of the actor at a Git server. A new chat reaches only the repository of its project with it.
+     */
+    public static function createOnServer(Actor $actor, SealedGitServer $sealed): self
+    {
+        $account = new self();
+
+        $account->setActor($actor);
+
+        $account->setOwnerActor($actor);
+
+        $account->server = $sealed->server;
+        $account->login = $sealed->username;
+        $account->secret_reference = $sealed->reference;
+        $account->provider = GitServerVersionControl::KEY;
+        $account->status = IntegrationAccountStatus::Connected;
+        $account->new_chats = ChatAccountAccess::Chosen;
+        $account->code_expires_at = now();
+
+        $account->save();
+
+        $account->raise(new IntegrationAccountCreated($account->id, $account->number, $account->actor_id));
+
+        return $account;
+    }
+
     // ----------[ Mutations ]----------
+
+    /**
+     * Puts the sealed copy of a new key in the place of the one it held, and gives back the reference it no longer
+     * uses.
+     */
+    public function takeKeyOf(SealedGitServer $sealed): string
+    {
+        $previous = $this->secret_reference->getOrThrow(IntegrationAccountRefused::notConnected($this->number));
+
+        $this->secret_reference = $sealed->reference;
+
+        $this->save();
+
+        $this->raise(new IntegrationAccountRenewed($this->id, $this->number, $this->actor_id));
+
+        return $previous;
+    }
 
     /**
      * Takes over the name and the sign-in of the service its owner reviewed anew, and gives back the reference it no
@@ -441,7 +503,7 @@ final class IntegrationAccount extends RootModel implements
         $this->assertTakesToken($data);
         $this->assertSameIdentity($sealed->identity);
 
-        $previous = $this->secretReference();
+        $previous = $this->secret_reference->getOrThrow(IntegrationAccountRefused::notConnected($this->number));
 
         $this->login = $sealed->identity->login;
         $this->secret_reference = $sealed->reference;
@@ -484,6 +546,93 @@ final class IntegrationAccount extends RootModel implements
     public static function limitToViewer(ModelQuery $query, Actor $viewer): void
     {
         $query->visibleTo($viewer);
+    }
+
+    /**
+     * Has only the agents of the chat use a new account, each change after its user allowed it.
+     */
+    public function startIn(string $inboxId): void
+    {
+        $this->new_chats = ChatAccountAccess::Off;
+
+        $this->save();
+
+        ChatAccount::create($this, $inboxId, ChatAccountAccess::NeedsApproval);
+
+        $this->noteChatChange();
+    }
+
+    /**
+     * Lets the agents of the chat use only the repositories on its list; refused to anyone but its user.
+     */
+    public function limitIn(string $inboxId, Actor $user): ChatAccount
+    {
+        $this->assertUsedBy($user);
+
+        return $this->setIn($inboxId, ChatAccountAccess::Chosen);
+    }
+
+    /**
+     * Sets what the agents of the chat may do with the account, as its user chose.
+     */
+    public function setIn(string $inboxId, ChatAccountAccess $access): ChatAccount
+    {
+        $set = ChatAccount::create($this, $inboxId, $access);
+
+        $this->noteChatChange();
+
+        return $set;
+    }
+
+    /**
+     * Sets what the account is in a chat that starts from now on. In the chats that follow it until now, and that have
+     * nothing of their own, it stays what it is.
+     *
+     * @param  Actor  $actor
+     * @param  ChatAccountAccess  $access
+     * @param  list<string>  $followingIds
+     */
+    public function setInNewChats(Actor $actor, ChatAccountAccess $access, array $followingIds): void
+    {
+        $this->assertUsedBy($actor);
+
+        throw_unless(in_array($access, $this->chatAccesses(), true), IntegrationAccountRefused::unavailable());
+
+        foreach ($followingIds as $inboxId) {
+            ChatAccount::createUnchosen($this, $inboxId);
+        }
+
+        $this->new_chats = $access;
+
+        $this->save();
+
+        $this->noteChatChange();
+    }
+
+    /**
+     * Notifies every page that shows the account that what it is in a chat changed.
+     */
+    public function noteChatChange(): void
+    {
+        $this->raise(new IntegrationAccountUpdated($this->id, $this->number, $this->actor_id));
+    }
+
+    /**
+     * Has each request wait for the owner again in every chat where agents did everything at once.
+     */
+    public function endOutrightUse(): void
+    {
+        ChatAccount::query()->forAccount($this->id)->setTo(ChatAccountAccess::AtOnce)->update([
+            'access' => ChatAccountAccess::NeedsApproval,
+        ]);
+
+        if ($this->new_chats->is(ChatAccountAccess::AtOnce)) {
+            $this->new_chats = ChatAccountAccess::NeedsApproval;
+
+            $this->save();
+        }
+
+        $this->noteChatChange();
     }
 
     // ----------[ Relations ]----------
@@ -552,6 +701,17 @@ final class IntegrationAccount extends RootModel implements
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the account is off in a chat of its owner: by what is set there, or by what it is in new chats.
+     */
+    public function isOffIn(string $inboxId): bool
+    {
+        return ChatAccount::query()->forAccount($this->id)->forChat($inboxId)->option()
+            ->map(static fn (ChatAccount $set): ChatAccountAccess => $set->access)
+            ->getOrElse($this->new_chats)
+            ->is(ChatAccountAccess::Off);
+    }
+
+    /**
      * Whether the owner may put a new token in the place of the saved one: the account is connected and its reads are
      * approved, or wait for that.
      */
@@ -594,11 +754,51 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
+     * Whether it is an account of GitHub.
+     */
+    public function isOfGithub(): bool
+    {
+        return $this->provider === IntegrationManifestData::GITHUB;
+    }
+
+    /**
+     * Whether agents can work with the account in a chat: one with repositories, or one of a described service.
+     */
+    public function isForAgents(): bool
+    {
+        return $this->keepsRepositories() || $this->describedService !== null;
+    }
+
+    /**
+     * Whether its service keeps repositories: GitHub, or a Git server.
+     */
+    public function keepsRepositories(): bool
+    {
+        return $this->isOfGithub() || $this->server->isDefined();
+    }
+
+    /**
+     * Whether Git can sign in with the account.
+     */
+    public function givesGitAccess(): bool
+    {
+        return $this->canClone() || $this->isConnected() && $this->server->isDefined();
+    }
+
+    /**
      * Whether the account can give Git access for GitHub projects: connected under a file that still grants it.
      */
     public function canClone(): bool
     {
         return $this->isConnected() && $this->approvedService()->filter(self::offersProjects(...))->isDefined();
+    }
+
+    /**
+     * Whether the repository is on the server the account signs in to, which alone gets its key.
+     */
+    public function isOnServerOf(RepositoryAddress $address): bool
+    {
+        return $this->keepsRepositories() && $address->host === $this->repositoryHost();
     }
 
     // ----------[ Getters ]----------
@@ -657,7 +857,15 @@ final class IntegrationAccount extends RootModel implements
      */
     public function secretOwner(): string
     {
-        return "{$this->actor_id}|{$this->provider}";
+        return self::secretOwnerOf($this->actor_id, $this->provider);
+    }
+
+    /**
+     * The name a key of the actor for the service is sealed under.
+     */
+    public static function secretOwnerOf(string $actorId, string $provider): string
+    {
+        return "{$actorId}|{$provider}";
     }
 
     /**
@@ -665,7 +873,7 @@ final class IntegrationAccount extends RootModel implements
      */
     public static function describedSecretOwner(string $actorId, string $accountId): string
     {
-        return "{$actorId}|".self::describedProviderOf($accountId);
+        return self::secretOwnerOf($actorId, self::describedProviderOf($accountId));
     }
 
     /**
@@ -784,6 +992,10 @@ final class IntegrationAccount extends RootModel implements
      */
     public function icon(): Icon
     {
+        if ($this->server->isDefined()) {
+            return Icon::Branch;
+        }
+
         return $this->approvedService()->map(static fn (IntegrationManifestData $service): Icon => $service->icon())
             ->getOrElse(Icon::Connections);
     }
@@ -813,33 +1025,52 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * The reference of the sealed token for a read; refused unless the account's reads are approved.
+     * Where its key is sealed; none for a service that takes none. An account with repositories that Git can no longer
+     * sign in with is refused.
+     *
+     * @return Option<string>
      */
-    public function readReference(): string
+    public function keyReference(): Option
     {
-        $this->assertReadable();
+        if ($this->keepsRepositories()) {
+            $this->assertGivesGitAccess();
+        }
 
-        return $this->secretReference();
+        return Option::fromOption($this->secret_reference);
     }
 
     /**
-     * The reference of the sealed GitHub token, for its own user; refused for anyone else, as if there is no such account.
+     * What can be set for the account in a chat, the least first.
+     *
+     * @return list<ChatAccountAccess>
      */
-    public function githubReferenceFor(Actor $actor): string
+    public function chatAccesses(): array
     {
-        $this->assertUsedBy($actor);
+        if ($this->keepsRepositories()) {
+            return ChatAccountAccess::forRepositories();
+        }
 
-        return $this->githubReference();
+        return ChatAccountAccess::forActions();
     }
 
     /**
-     * The reference of the sealed GitHub token for Git; refused unless the account can clone.
+     * The servers its key may go to: that of its service, and for GitHub also the one with the repositories.
+     *
+     * @return list<string>
      */
-    public function githubReference(): string
+    public function keyHosts(): array
     {
-        $this->assertCanClone();
+        if ($this->server->isDefined()) {
+            return [$this->repositoryHost()];
+        }
 
-        return $this->secretReference();
+        $host = (string) parse_url($this->actionAddress(), PHP_URL_HOST);
+
+        if ($this->provider === IntegrationManifestData::GITHUB) {
+            return [$host, IntegrationManifestData::GIT_HOST];
+        }
+
+        return [$host];
     }
 
     /**
@@ -877,6 +1108,29 @@ final class IntegrationAccount extends RootModel implements
     public function recordActions(): RecordActionsData
     {
         return IntegrationAccountActionsData::from($this);
+    }
+
+    /**
+     * The server its repositories are on; refused for an account of a service without them.
+     */
+    public function repositoryHost(): string
+    {
+        if ($this->isOfGithub()) {
+            return IntegrationManifestData::GIT_HOST;
+        }
+
+        return $this->server->getOrThrow(IntegrationAccountRefused::unavailable());
+    }
+
+    /**
+     * The server its user may open repositories of; refused to anyone else, and while Git cannot sign in with it.
+     */
+    public function serverFor(Actor $user): string
+    {
+        $this->assertUsedBy($user);
+        $this->assertGivesGitAccess();
+
+        return $this->repositoryHost();
     }
 
     // ----------[ Asserts ]----------
@@ -931,6 +1185,14 @@ final class IntegrationAccount extends RootModel implements
         if (! $this->canClone()) {
             throw IntegrationAccountRefused::unavailable();
         }
+    }
+
+    /**
+     * Refuses an account Git cannot sign in with.
+     */
+    public function assertGivesGitAccess(): void
+    {
+        throw_unless($this->givesGitAccess(), IntegrationAccountRefused::unavailable());
     }
 
     /**
@@ -1069,14 +1331,6 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * The reference of the sealed token; refused while the account is not connected.
-     */
-    private function secretReference(): string
-    {
-        return $this->secret_reference->getOrThrow(IntegrationAccountRefused::notConnected($this->number));
-    }
-
-    /**
      * Whether the service's file grants what the account was connected to.
      */
     private function isGrantedFor(IntegrationManifestData $service): bool
@@ -1117,10 +1371,15 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * The service the account is of: the one its owner described with it, or else the one that ships with the journal.
+     * The service the account is of: its Git server, the one its owner described with it, or else the one that ships
+     * with the journal.
      */
     private function connectedService(): ConnectedService
     {
+        if ($this->server->isDefined()) {
+            return new ConnectedGitServer();
+        }
+
         return $this->describedService ?? Container::getInstance()->make(ShippedService::class);
     }
 
@@ -1225,7 +1484,7 @@ final class IntegrationAccount extends RootModel implements
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withDescribedService(Builder $query): void
+    protected function loadingDescribedService(Builder $query): void
     {
         $query->with('describedService');
     }
@@ -1260,6 +1519,42 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
+     * Limits the query to the connected accounts of a Git server.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onGitServers(Builder $query): void
+    {
+        $query->whereNotNull('server')->where('status', IntegrationAccountStatus::Connected);
+    }
+
+    /**
+     * Limits the query to the accounts at the Git server.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $server
+     */
+    #[Scope]
+    protected function onServer(Builder $query, string $server): void
+    {
+        $query->where('server', $server);
+    }
+
+    /**
+     * Limits the query to the accounts signed in to the Git server with the user name.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $server
+     * @param  string  $username
+     */
+    #[Scope]
+    protected function onServerAs(Builder $query, string $server, string $username): void
+    {
+        $query->onServer($server)->where('login', $username);
+    }
+
+    /**
      * Limits the query to the accounts these actors manage.
      *
      * @param  Builder<self>  $query
@@ -1272,19 +1567,18 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Limits the query to the accounts that may be used in one of the chats: every one but that of a described service
-     * that is used in another chat.
+     * Limits the query to the accounts these actors manage, and those with one of the ids.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $inboxIds
+     * @param  list<string>  $ownerIds
+     * @param  list<string>  $ids
      */
     #[Scope]
-    protected function usedInOneOf(Builder $query, array $inboxIds): void
+    protected function forOwnersOrIds(Builder $query, array $ownerIds, array $ids): void
     {
-        $query->whereDoesntHave(
-            'describedService',
-            static fn (Builder $service): Builder => $service->usedInNoneOf($inboxIds),
-        );
+        $query->where(static fn (Builder $either) => $either
+            ->whereIn('owner_actor_id', $ownerIds)
+            ->orWhereIn('id', $ids));
     }
 
     /**

@@ -10,7 +10,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use Carbon\CarbonImmutable;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -54,6 +54,7 @@ use Override;
  * @property string $generation
  * @property ClearableOption<string> $start_commit
  * @property ClearableOption<string> $branch
+ * @property bool $is_remote_unread
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property CheckoutRole $role
@@ -73,9 +74,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forAssignment(string $inboxId)
- * @method static \App\Engine\Domains\ModelQuery<static> forRun(\App\Engine\Sessions\Models\DriverRun $run)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRun(\App\Engine\Sessions\Contracts\DriverRunContract $run)
  * @method static \App\Engine\Domains\ModelQuery<static> forStorage(string $storageId)
- * @method static \App\Engine\Domains\ModelQuery<static> mountedBy(\App\Engine\Sessions\Models\DriverRun $run)
+ * @method static \App\Engine\Domains\ModelQuery<static> mountedBy(\App\Engine\Sessions\Contracts\DriverRunContract $run)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
@@ -107,6 +108,7 @@ final class ProjectCheckout extends RootModel
     protected $attributes = [
         'start_commit' => Option::NONE,
         'branch' => Option::NONE,
+        'is_remote_unread' => false,
         'status' => ProjectCheckoutStatus::Preparing,
         'role' => CheckoutRole::Ordinary,
     ];
@@ -126,6 +128,7 @@ final class ProjectCheckout extends RootModel
             'assignment_inbox_id' => ClearableOption::class,
             'start_commit' => ClearableOption::class,
             'branch' => ClearableOption::class,
+            'is_remote_unread' => 'boolean',
             'chosen_at' => 'immutable_datetime',
         ];
     }
@@ -203,6 +206,8 @@ final class ProjectCheckout extends RootModel
         $this->start_commit = $data->commit;
 
         $this->branch = $data->branch;
+
+        $this->is_remote_unread = $data->isRemoteUnread;
 
         $this->status = ProjectCheckoutStatus::Ready;
 
@@ -467,12 +472,12 @@ final class ProjectCheckout extends RootModel
      * Limits the query to the checkout the run mounted, also when the run or the checkout ended since.
      *
      * @param  Builder<self>  $query
-     * @param  DriverRun  $run
+     * @param  DriverRunContract  $run
      */
     #[Scope]
-    protected function mountedBy(Builder $query, DriverRun $run): void
+    protected function mountedBy(Builder $query, DriverRunContract $run): void
     {
-        $query->whereKey([...$run->folder_key->map(
+        $query->whereKey([...$run->folderKey->map(
             Str::before(?, self::GENERATION_MARK),
         )]);
     }
@@ -481,18 +486,18 @@ final class ProjectCheckout extends RootModel
      * Limits the query to the checkout the run mounted, while it and the files the run mounted are still there.
      *
      * @param  Builder<self>  $query
-     * @param  DriverRun  $run
+     * @param  DriverRunContract  $run
      */
     #[Scope]
-    protected function forRun(Builder $query, DriverRun $run): void
+    protected function forRun(Builder $query, DriverRunContract $run): void
     {
-        if ($run->folder_key->isEmpty()) {
+        if ($run->folderKey->isEmpty()) {
             $query->whereKey([]);
 
             return;
         }
 
-        [$checkoutId, $generation] = explode(self::GENERATION_MARK, $run->folder_key->get());
+        [$checkoutId, $generation] = explode(self::GENERATION_MARK, $run->folderKey->get());
 
         $query
             ->whereKey($checkoutId)

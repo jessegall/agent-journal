@@ -24,14 +24,17 @@ final class PreviewRoundsScriptTest extends EngineTestCase
         $deleted = '01man2y684293d1728s25ysnqv';
         $kept = '01man2y684293d1728s25ysnqw';
 
+        $session = random_bytes(9 * 1024 ** 2);
+
         foreach ([$done => 3, $deleted => 1, $kept => 9] as $run => $megabytes) {
             File::ensureDirectoryExists("{$this->chats}/{$run}/projects");
-            File::put("{$this->chats}/{$run}/projects/one.jsonl", random_bytes($megabytes * 1024 ** 2));
+            File::put("{$this->chats}/{$run}/projects/one.jsonl", substr($session, 0, $megabytes * 1024 ** 2));
         }
 
         File::put("{$this->chats}/{$kept}/auth.json", '{}');
 
         touch("{$this->chats}/{$kept}", time() - 11 * 60);
+        touch("{$this->chats}/{$done}", time() - 11 * 60);
 
         $answer = json_encode([
             'chats' => [
@@ -63,6 +66,7 @@ final class PreviewRoundsScriptTest extends EngineTestCase
         $this->assertStringContainsString('Folders: 3, 4 MB', $output);
         $this->assertStringContainsString('20261221-101500', $output);
         $this->assertMatchesRegularExpression("/3 MB +cleaned-up-subagent +{$done} +Ada\n +1 MB/", $output);
+        $this->assertMatchesRegularExpression("/: 1, 3 MB together\n +3 MB  {$done}.+\n +also in {$kept}/", $output);
         $this->assertMatchesRegularExpression('/1 stay/', $output);
         $this->assertStringContainsString('2 MB  Linus', $output);
         $this->assertStringNotContainsString('Not here', $output);

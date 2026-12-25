@@ -7,6 +7,7 @@ namespace Domain\Integrations\Commands\UpdateRepositoryPublication;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Integrations\Data\UpdateRepositoryPublicationData;
+use Domain\Integrations\Models\ChatProject;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Projects\Contracts\ProjectsApi;
@@ -18,7 +19,7 @@ final readonly class UpdateRepositoryPublicationHandler extends CommandHandler
 
     /**
      * The publication with its new status; once its repository is made, the project's remote is that repository, reached
-     * with the account it was made with.
+     * with the account it was made with, and stands on the list of each chat that was given the project.
      */
     public function handle(
         RepositoryPublication $publication,
@@ -34,6 +35,10 @@ final readonly class UpdateRepositoryPublicationHandler extends CommandHandler
                 $publication->project_id,
                 $publication->repository->get(),
             );
+
+            foreach (ChatProject::query()->forProject($publication->project_id)->get() as $given) {
+                $given->listRepository($remote);
+            }
         }
 
         return $publication;

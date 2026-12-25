@@ -48,6 +48,7 @@ return [
     // ----------[ Agent Compaction ]----------
 
     'agent_compaction.auto' => 'Auto',
+    'agent_compaction.largest' => ':size · Most for this model',
     'agent_compaction.title' => 'Compact at',
     'agent_compaction.window' => ':size',
 
@@ -59,11 +60,6 @@ return [
     // ----------[ Agent Mark ]----------
 
     'agent_mark.line' => ':state · :driver · :model',
-
-    // ----------[ Agent Place ]----------
-
-    'agent_place.container_hint' => 'Runs on the server',
-    'agent_place.local_hint' => 'Runs on your computer',
 
     // ----------[ Archived Notice ]----------
 
@@ -235,6 +231,7 @@ return [
     'frontend.agent_menu.label' => 'Agent',
     'frontend.agent_menu.no_account' => 'No account',
     'frontend.agent_menu.none_found' => 'No matching models',
+    'frontend.users.accesses' => 'Agents work here with',
     'frontend.connection.agents_here' => 'Agents',
     'frontend.connection.away' => 'Offline',
     'frontend.connection.away_since' => 'Offline · since :time',
@@ -244,6 +241,7 @@ return [
     'frontend.list.mark_facts.input' => 'Input',
     'frontend.list.mark_facts.output' => 'Output',
     'frontend.new_chat.placeholder' => 'Start a chat',
+    'frontend.new_chat.repository' => 'Agents may use :name',
     'frontend.new_chat.send' => 'Send',
     'frontend.new_chat.no_account' => 'Add an account to start a chat',
     'frontend.new_chat.start_command' => 'Run in the project folder · Opens chat in terminal',
@@ -634,6 +632,8 @@ return [
 
     // ----------[ Search Mark ]----------
 
+    'search_mark.chats' => 'in chats',
+    'search_mark.help' => 'in the help',
     'search_mark.journal' => 'in the journal',
     'search_mark.record' => 'in :record',
     'search_mark.record_unknown' => 'in a record',

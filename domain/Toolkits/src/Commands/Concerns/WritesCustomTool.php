@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Commands\Concerns;
 
+use App\Engine\Actors\Contracts\Actor;
 use Domain\Toolkits\Catalog\EntryReviewer;
 use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Data\CustomToolData;
@@ -20,6 +21,7 @@ trait WritesCustomTool
     /**
      * Saves the step of the lines first, then the tool on it, then the toolkit of the tool, which it gives back.
      *
+     * @param  Actor  $actor
      * @param  CustomToolData  $data
      * @param  ToolkitDrafter  $drafter
      * @param  EntryReviewer  $reviewer
@@ -27,10 +29,14 @@ trait WritesCustomTool
      *
      * @throws ToolkitRefused
      */
-    private function writeTool(CustomToolData $data, ToolkitDrafter $drafter, EntryReviewer $reviewer): ToolkitEntry
-    {
+    private function writeTool(
+        Actor $actor,
+        CustomToolData $data,
+        ToolkitDrafter $drafter,
+        EntryReviewer $reviewer,
+    ): ToolkitEntry {
         if ($data->toolkit instanceof Optional) {
-            return $this->createTool($data, $drafter, $reviewer);
+            return $this->createTool($actor, $data, $drafter, $reviewer);
         }
 
         $saved = [];
@@ -50,6 +56,7 @@ trait WritesCustomTool
     /**
      * Saves a new tool as new entries and gives back its toolkit.
      *
+     * @param  Actor  $actor
      * @param  CustomToolData  $data
      * @param  ToolkitDrafter  $drafter
      * @param  EntryReviewer  $reviewer
@@ -57,12 +64,16 @@ trait WritesCustomTool
      *
      * @throws ToolkitRefused
      */
-    private function createTool(CustomToolData $data, ToolkitDrafter $drafter, EntryReviewer $reviewer): ToolkitEntry
-    {
+    private function createTool(
+        Actor $actor,
+        CustomToolData $data,
+        ToolkitDrafter $drafter,
+        EntryReviewer $reviewer,
+    ): ToolkitEntry {
         $saved = [];
 
         foreach ($drafter->entriesOfCustomTool($data) as $entry) {
-            $saved[] = ToolkitEntry::create($reviewer->written($entry));
+            $saved[] = ToolkitEntry::create($actor, $reviewer->written($entry));
         }
 
         return array_last($saved);

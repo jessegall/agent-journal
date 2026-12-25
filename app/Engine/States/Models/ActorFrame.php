@@ -13,6 +13,7 @@ use App\Engine\Options\Option;
 use App\Engine\States\Dto\FramePosition;
 use App\Engine\States\Models\Concerns\Api\ActorFrameRelationApi;
 use App\Engine\States\Resources\ActorFrameResource;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -41,6 +42,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> topFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> unchangedSince(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutCleared()
  *
  * @mixin \Eloquent
  */
@@ -49,6 +52,11 @@ final class ActorFrame extends RootModel
 {
     use ActorFrameRelationApi;
     use BelongsToOneActor;
+
+    /**
+     * The type of the one frame of a stack that was cleared. It is the name of no state.
+     */
+    public const string CLEARED = 'states.cleared';
 
     /**
      * @return array<string, string>
@@ -98,6 +106,14 @@ final class ActorFrame extends RootModel
         return self::createAt($actor, $position->depth, $type, $data);
     }
 
+    /**
+     * The only frame of a stack that was cleared.
+     */
+    public static function markCleared(Actor $actor): self
+    {
+        return self::createAt($actor, 0, self::CLEARED, []);
+    }
+
     // ----------[ Mutations ]----------
 
     /**
@@ -122,6 +138,16 @@ final class ActorFrame extends RootModel
     public function parent(): BelongsTo
     {
         return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether it is the frame of a stack that was cleared.
+     */
+    public function isCleared(): bool
+    {
+        return $this->type === self::CLEARED;
     }
 
     // ----------[ Getters ]----------
@@ -205,6 +231,31 @@ final class ActorFrame extends RootModel
     protected function forTypes(Builder $query, array $types): void
     {
         $query->whereIn('type', $types);
+    }
+
+    /**
+     * Limits the frames to the stacks of which none changed since the time.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function unchangedSince(Builder $query, CarbonInterface $time): void
+    {
+        $changed = self::query()->where('updated_at', '>', $time)->select('actor_id');
+
+        $query->whereNotIn('actor_id', $changed);
+    }
+
+    /**
+     * Leaves out the frames that say a stack was cleared.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutCleared(Builder $query): void
+    {
+        $query->where('type', '!=', self::CLEARED);
     }
 
     /**

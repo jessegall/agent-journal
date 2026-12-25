@@ -5,9 +5,50 @@ position: 1200
 
 Connect an outside service such as GitHub, so agents can work with it.
 
-## What agents may do
+## What agents may do in a chat
 
-You allow what an account may read, once. An agent then reads it at once. Anything that changes something is prepared first, and waits as a card in the chat until you allow or refuse it.
+Each chat has a card, **Integrations**, with your accounts and one choice for each. Nobody but you sets yours.
+
+| Choice | What the agents of that chat may do |
+|---|---|
+| **Off** | Nothing with this account. |
+| **Chosen** (GitHub, Git server) | Work with the repositories on the list of the chat, and no others. |
+| **All** (GitHub, Git server) | Work with every repository your account reaches. |
+| **Needs approval** (other services) | Read. Anything that changes something waits as a card until you allow it. |
+| **Without asking** (other services) | Read and change, without a card. |
+
+## New chats
+
+On the page of an account, **New chats** says what a chat starts with. For GitHub and a Git server that is **Project only**: the repository of the project you start the chat in stands on its list, and no other. You see it under the message box when you start, with a switch to leave it out.
+
+Chats from before this choice keep what they had. **Limit** on the same page limits them to their project too.
+
+## When an agent needs another repository
+
+It is refused and goes on with other work. A card in the chat names the repository, with **Deny** and **Allow**. Allow puts that one repository on the list. The agent hears your answer.
+
+## A Git server of your own
+
+**Git server** connects GitLab, Gitea, Forgejo, Bitbucket or any other server that takes a user name and a key over https. Give the address of one repository on it: the journal tries your key there at once. Agents then clone, fetch and push with it, by the same choices as for GitHub.
+
+- The server needs an address on the internet. One on your home network is refused.
+- Your key goes to that server alone, and to no other.
+- **New project** takes the address of a repository on it, and reads that one repository with your key.
+- An address for SSH, such as `git@git.example.com:team/site.git`, works too: the journal reads it over https. A server that only speaks SSH does not work.
+- Is your key replaced? Connect the same server with the same user name again.
+- Issues and merge requests stay on the website of the server: only GitHub has a command line here.
+
+## What the list does not limit
+
+- **Public repositories.** Anyone can read them, so agents can too, without your account.
+- **Files that are already here.** Every agent can open every project in the journal.
+- **An agent in a terminal on your own computer.** It works with the sign-in of that computer.
+
+The card names the rest under **More**.
+
+## What the GitHub command line does with a list
+
+Issues, pull requests, releases, labels, workflows and checks work for the repositories on the list. What looks past them is refused, such as a list of all your repositories or a search without a repository. So are keys and secrets, in every chat.
 
 ## Keys
 

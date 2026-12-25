@@ -33,7 +33,7 @@ it("hands the chosen words to what others offer beside them", async () => {
     const editor = editorWithChosenWords();
     const view = mount(SelectionToolbar, {
         props: { editor },
-        slots: { offers: "<template #offers=\"{ words }\"><b>{{ words }}</b></template>" },
+        slots: { offers: '<template #offers="{ words }"><b>{{ words }}</b></template>' },
     });
     const waitForStill = vi.mocked(editor.on).mock.calls.find(([event]) => event === "selectionUpdate")?.[1];
 

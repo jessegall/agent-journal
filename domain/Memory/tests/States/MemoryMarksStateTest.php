@@ -110,14 +110,54 @@ final class MemoryMarksStateTest extends EngineTestCase
         $this->assertSame($marks, $told);
     }
 
-    public function test_a_compaction_lets_the_same_mark_ask_again(): void
-    {
+    /**
+     * A driver that gives no size of its context gives a rounded percent, so the size worked out from it differs a little
+     * at every call.
+     *
+     * @param  array<int, int>  $tokensAt  the tokens in use, by the percent the driver gives
+     * @param  list<int>  $marks
+     */
+    #[TestWith([[50 => 100_000, 80 => 160_180, 90 => 179_880], [50, 80]])]
+    #[TestWith([[50 => 100_000, 80 => 159_900, 90 => 180_200], [50, 90]])]
+    #[TestWith([[50 => 300_000, 80 => 480_000, 90 => 540_000], [50, 80, 90]])]
+    public function test_a_mark_is_judged_once_from_the_last_reminder_however_the_size_is_rounded(
+        array $tokensAt,
+        array $marks,
+    ): void {
+        $agent = $this->agent();
+        $told = [];
+
+        foreach ($tokensAt as $percent => $tokens) {
+            $payload = [
+                'journal_context_percent' => $percent,
+                'journal_context_tokens' => $tokens,
+            ];
+
+            foreach ([1, 2] as $call) {
+                if ($this->hook($agent, 'PostToolUse', $payload)->context->isDefined()) {
+                    $told[] = $percent;
+                }
+            }
+        }
+
+        $this->assertSame($marks, $told);
+    }
+
+    #[TestWith(['SessionStart', ['source' => 'compact'], true])]
+    #[TestWith(['SessionStart', ['source' => 'startup'], true])]
+    #[TestWith(['SessionStart', ['source' => 'clear'], true])]
+    #[TestWith(['SessionResume', ['source' => 'resume'], false])]
+    public function test_a_mark_asks_again_in_a_context_that_starts_over(
+        string $event,
+        array $payload,
+        bool $asksAgain,
+    ): void {
         $agent = $this->agent();
 
         $this->remember($agent, 'Keep the diff small.', 5);
 
         $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55]);
-        $this->hook($agent, 'SessionStart', ['source' => 'compact']);
+        $this->hook($agent, $event, $payload);
 
         $secondResponse = $this->hook(
             $agent,
@@ -125,7 +165,7 @@ final class MemoryMarksStateTest extends EngineTestCase
             ['journal_context_percent' => 55],
         )->context->getOrElse('');
 
-        $this->assertStringContainsString(self::SAMPLE_55_FULL, $secondResponse);
+        $this->assertSame($asksAgain, str_contains($secondResponse, self::SAMPLE_55_FULL));
     }
 
     public function test_a_due_weighing_holds_the_stop_before_the_work_count_does(): void

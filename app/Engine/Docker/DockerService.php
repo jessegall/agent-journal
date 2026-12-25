@@ -178,6 +178,17 @@ final readonly class DockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function fetchImage(string $reference, int $seconds): void
+    {
+        if (! $this->client->hasImage($reference)) {
+            ExecutionLimit::during($seconds, fn () => $this->client->fetchImage($reference, $seconds));
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function startContainer(ContainerStart $start): Container
     {
         $container = new Container($this->client->createContainer($start->withDigestLabel()), $start->name);
@@ -277,6 +288,28 @@ final readonly class DockerService implements Contracts\DockerService
     public function volumes(string $installationId): array
     {
         return $this->client->listVolumes($installationId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function volumesOfOthers(string $installationId): array
+    {
+        $isOfOther = static fn (VolumeInspection $volume): bool => ! $volume->isOfInstallation($installationId);
+
+        return array_values(array_filter($this->client->listLabelledVolumes(), $isOfOther));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function volumesNamed(string $prefix): array
+    {
+        $isNamed = static fn (VolumeInspection $volume): bool => str_starts_with($volume->name, $prefix);
+
+        return array_values(array_filter($this->client->listVolumesWithName($prefix), $isNamed));
     }
 
     /**

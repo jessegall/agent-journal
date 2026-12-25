@@ -11,6 +11,7 @@ const connected: ChatConnectionData = {
     waitingIds: [],
     held: null,
     workOptions: [],
+    workSettings: [],
     ending: null,
 };
 

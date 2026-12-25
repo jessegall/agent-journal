@@ -22,7 +22,7 @@ use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Models\Plan;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
@@ -44,6 +44,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(RunReaderActionController::class)]
 final class RunReaderActionControllerTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsProfiles;
     use SeedsStorage;
 
@@ -73,7 +74,7 @@ final class RunReaderActionControllerTest extends EngineTestCase
         Agent::query()->where('actor_id', $agent->actorId())->update(['owner_actor_id' => $owner->actorId()]);
 
         $agentId = Agent::query()->where('actor_id', $agent->actorId())->sole()->id;
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$owner, $agent]);
+        $chat = $this->openInbox('Talk', [$owner, $agent]);
         $run = $this->workInRun($agent, $chat->id);
 
         $this->dispatch(new UpdateSettingCommand($setting, 'gpt-6.1-terra'));
@@ -347,7 +348,7 @@ final class RunReaderActionControllerTest extends EngineTestCase
         $first = $this->actor();
         $project = $this->readyProject();
         $profile = $this->profile();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$first]);
+        $chat = $this->openInbox('Talk', [$first]);
         $run = $this->workInRun($first, $chat->id);
 
         $this->post("/chats/{$chat->id}/messages", [

@@ -12,7 +12,7 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
@@ -22,6 +22,7 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(RecordMenu::class)]
 final class RecordMenuTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsProfiles;
 
     public function test_a_document_gives_its_own_actions_and_delete_last(): void
@@ -46,7 +47,7 @@ final class RecordMenuTest extends EngineTestCase
     public function test_an_inbox_its_member_hid_still_gives_its_menu(): void
     {
         $actor = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Notes', members: [$actor]);
+        $inbox = $this->openInbox('Notes', [$actor]);
 
         $this->dispatch(new HideInboxCommand($inbox->id));
 
@@ -56,7 +57,7 @@ final class RecordMenuTest extends EngineTestCase
     public function test_an_inbox_of_others_gives_its_menu_and_a_record_that_is_gone_none(): void
     {
         $member = $this->actor();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Notes', members: [$member]);
+        $inbox = $this->openInbox('Notes', [$member]);
         $stranger = $this->newActor();
 
         $this->assertTrue($this->open("inbox:{$inbox->id}", $stranger)->isDefined());

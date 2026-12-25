@@ -30,9 +30,20 @@ final readonly class CodexAccountProvider extends AccountProvider
     public const string KEY = 'codex';
 
     /**
-     * Prints the names of the models Codex offers, without those of a trial.
+     * Prints the names of the models Codex offers, without those of a trial, each with the size of its context after it.
      */
-    private const string LIST_MODELS = 'codex debug models | jq -r \'.models[] | select(.visibility == "list") | .slug\'';
+    private const string LIST_MODELS = 'codex debug models | jq -r \'.models[] | select(.visibility == "list")'
+        .' | "\(.slug):\(.context_window // "")"\'';
+
+    /**
+     * The most of a model's context, in percent, after which Codex compacts it; it leaves a larger size out without a word.
+     */
+    private const int COMPACTION_PERCENT_LIMIT = 90;
+
+    /**
+     * The step between two sizes to choose from, in tokens.
+     */
+    private const int COMPACT_WINDOW_STEP = 100_000;
 
     /**
      * {@inheritDoc}
@@ -153,9 +164,11 @@ final readonly class CodexAccountProvider extends AccountProvider
     #[Override]
     public function sharedTerminalFiles(): array
     {
+        $folder = $this->resourceFolder();
+
         return [
-            'codex-context-usage.jq' => 'context-usage.jq',
-            'codex-hooks.json' => 'hooks.json',
+            'codex-context-usage.jq' => "{$folder}/context-usage.jq",
+            'codex-hooks.json' => "{$folder}/hooks.json",
         ];
     }
 
@@ -392,6 +405,23 @@ final readonly class CodexAccountProvider extends AccountProvider
     public function needsCompactWindow(): bool
     {
         return false;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function compactWindows(DriverModel $model): array
+    {
+        $most = self::modelReader()->contextWindowOf($model->key())
+            ->map(static fn (int $window): int => intdiv($window * self::COMPACTION_PERCENT_LIMIT, 100))
+            ->getOrElse(0);
+
+        if ($most < self::COMPACT_WINDOW_STEP) {
+            return [];
+        }
+
+        return range(self::COMPACT_WINDOW_STEP, $most, self::COMPACT_WINDOW_STEP);
     }
 
     /**

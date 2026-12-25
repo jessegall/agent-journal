@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use Domain\Integrations\Enums\IntegrationReadiness;
+use Domain\Integrations\Support\GithubSignInLine;
 use Throwable;
 
 /**
@@ -127,6 +128,81 @@ final class IntegrationAccountRefused extends DomainRefusal
     }
 
     /**
+     * Refuses Git an account that is off in the chat, as in one with more than one user where nobody turned it on.
+     */
+    public static function notChosen(string $service = GithubSignInLine::SERVICE_NAME): self
+    {
+        return new self('integration.not_chosen', __('integrations.account_refused.not_chosen', [
+            'service' => $service,
+        ]));
+    }
+
+    /**
+     * Refuses a repository that a project reaches with the account of somebody who did not give it for this chat.
+     */
+    public static function needsAccountOf(string $name, string $repository): self
+    {
+        return new self('integration.needs_account', __('integrations.account_refused.needs_account', [
+            'name' => $name,
+            'repository' => $repository,
+        ]));
+    }
+
+    /**
+     * Refuses a repository the chat does not open, whether it exists or not.
+     */
+    public static function notListed(string $repository): self
+    {
+        return new self('integration.not_listed', __('integrations.account_refused.not_listed', [
+            'repository' => $repository,
+        ]));
+    }
+
+    /**
+     * Refuses the ids of records in a repository the chat does not open, whether they are there or not.
+     */
+    public static function recordsNotListed(): self
+    {
+        return new self('integration.records_not_listed', __('integrations.account_refused.records_not_listed'));
+    }
+
+    /**
+     * Refuses a request to GitHub that cannot be read whole.
+     */
+    public static function unreadable(): self
+    {
+        return new self('integration.unreadable', __('integrations.account_refused.unreadable'));
+    }
+
+    /**
+     * Refuses a question to GitHub that can reach past the repositories a chat opens.
+     */
+    public static function unplaced(string $field): self
+    {
+        return new self('integration.unplaced', __('integrations.account_refused.unplaced', ['field' => $field]));
+    }
+
+    /**
+     * Refuses an account whose login GitHub no longer takes.
+     */
+    public static function signInAgain(string $account): self
+    {
+        return new self('integration.sign_in_again', __('integrations.account_refused.sign_in_again', [
+            'name' => $account,
+        ]));
+    }
+
+    /**
+     * Refuses Git a repository that another chat whose message reached the turn does not open.
+     */
+    public static function heldBack(string $repository): self
+    {
+        return new self('integration.held_back', __('integrations.account_refused.held_back', [
+            'repository' => $repository,
+        ]));
+    }
+
+    /**
      * No GitHub account an agent may use reaches the repository.
      */
     public static function noneReaches(string $repository): self
@@ -177,19 +253,19 @@ final class IntegrationAccountRefused extends DomainRefusal
     }
 
     /**
-     * Somebody who does not own the chat chooses the account its agents work with.
+     * Refuses to set an account in a chat its user may not write in.
      */
-    public static function notChatOwner(): self
+    public static function notInChat(): self
     {
-        return new self('integration.not_own_chat', __('integrations.account_refused.not_own_chat'));
+        return new self('integration.not_in_chat', __('integrations.account_refused.not_in_chat'));
     }
 
     /**
-     * Refuses to use an integration in one chat when it never belonged to one.
+     * Refuses a text that is no address of a repository.
      */
-    public static function withoutChat(): self
+    public static function noAddress(): self
     {
-        return new self('integration.without_chat', __('integrations.account_refused.without_chat'));
+        return new self('integration.no_address', __('integrations.account_refused.no_address'), 'repository');
     }
 
     /**

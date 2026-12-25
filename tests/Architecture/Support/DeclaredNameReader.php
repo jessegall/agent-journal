@@ -24,6 +24,11 @@ use PhpParser\NodeFinder;
 final class DeclaredNameReader
 {
     /**
+     * The types of a form in which a find gives its records.
+     */
+    private const string FORMAT = '/(?:^|\\\\)(?:ResultFormat|LightRecords)$/';
+
+    /**
      * The properties a vendor reads by name, though no type of it declares them.
      */
     private const array VENDOR_PROPERTIES = ['$withoutObjectCaching'];
@@ -70,6 +75,7 @@ final class DeclaredNameReader
                 $isActionClass => 'action',
                 $type instanceof Class_ && array_any($parents, str_ends_with(?, 'Event')) => 'event',
                 $type instanceof Class_ && array_any($parents, str_ends_with(?, 'AgentState')) => 'state',
+                array_any($parents, static fn (string $parent): bool => preg_match(self::FORMAT, $parent) === 1) => 'format',
                 default => 'thing',
             };
 

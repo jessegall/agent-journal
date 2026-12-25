@@ -18,6 +18,7 @@ use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Illuminate\Support\Facades\DB;
+use Override;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -26,6 +27,14 @@ final class CopyToolkitEntryTest extends EngineTestCase
 {
     use SeedsToolkitEntries;
     use UsesTestCatalogs;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actor();
+    }
 
     public function test_a_copy_of_an_older_version_starts_at_one_with_its_pins_and_the_original_keeps_its_version(): void
     {

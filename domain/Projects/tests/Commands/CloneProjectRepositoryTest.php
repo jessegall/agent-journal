@@ -132,6 +132,7 @@ final class CloneProjectRepositoryTest extends EngineTestCase
             'https' => ['https://example.com/ada/atlas.git', 'https://example.com/ada/atlas.git'],
             'https with a sign-in' => ['https://ada:word@example.com/ada/atlas', 'https://example.com/ada/atlas'],
             'ssh' => ['ssh://git@example.com/ada/atlas.git', 'https://example.com/ada/atlas.git'],
+            'ssh with a port' => ['ssh://git@example.com:2222/ada/atlas.git', 'https://example.com/ada/atlas.git'],
             'ssh in short' => ['git@example.com:ada/atlas.git', 'https://example.com/ada/atlas.git'],
         ];
     }

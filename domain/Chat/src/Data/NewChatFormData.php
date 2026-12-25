@@ -22,6 +22,7 @@ final class NewChatFormData extends JournalData
     /**
      * @param  Option<string>  $name  the name the address gave the chat; none for one its first message names
      * @param  list<ProjectChoiceData>  $projects
+     * @param  list<StartRepositoryData>  $repositories  the repository each project opens, of those that open one
      * @param  list<AgentAccountChoiceData>  $accounts
      * @param  list<NewAgentChoiceData>  $choices  what other domains let the user choose for the agent
      * @param  NewChatStartData  $start  what is chosen at first
@@ -34,6 +35,8 @@ final class NewChatFormData extends JournalData
         public readonly Option $name,
         #[DataCollectionOf(ProjectChoiceData::class)]
         public readonly array $projects,
+        #[DataCollectionOf(StartRepositoryData::class)]
+        public readonly array $repositories,
         #[DataCollectionOf(AgentAccountChoiceData::class)]
         public readonly array $accounts,
         #[DataCollectionOf(NewAgentChoiceData::class)]

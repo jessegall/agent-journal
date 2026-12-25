@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import SidebarRow from "@components/shell/SidebarRow.vue";
+import { keyLabel } from "@shared/keyLabel";
 import { translate } from "@shared/translate";
 import { useOpenChats } from "../composables/useOpenChats";
 
@@ -37,7 +38,7 @@ function openChooser(): void {
         icon="float"
         :label="LABEL"
         :is-mini="isMini"
-        :title="`${LABEL}  ${SHORTCUT}`"
+        :title="`${LABEL}  ${keyLabel(SHORTCUT)}`"
         :class="isMini ? 'w-8' : 'max-[760px]:flex-1'"
         aria-haspopup="dialog"
         data-open-chat-button

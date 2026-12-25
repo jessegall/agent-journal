@@ -9,15 +9,15 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Events\DriverRunStateEvent;
 use App\Http\Attributes\DataResolver;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Events\ChatPreferenceEvent;
 use Domain\Chat\Events\DockItemEvent;
-use Domain\Chat\Models\DockItem;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageCountEvent;
 use Domain\Core\Inboxes\Events\InboxEvent;
-use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Collection;
@@ -32,12 +32,16 @@ final readonly class ChatTabReader
      */
     private const array TAB_EVENTS = [
         InboxEvent::class,
-        MessageEvent::class,
         DockItemEvent::class,
+        DriverRunStateEvent::class,
         ChatPreferenceEvent::class,
     ];
 
-    public function __construct(private InboxesApi $inboxes, private ChatAgentMarkReader $agentMarks) {}
+    public function __construct(
+        private InboxesApi $inboxes,
+        private ChatAgentMarkReader $agentMarks,
+        private WaitingChatReader $waiting,
+    ) {}
 
     /**
      * The tabs beside the one of a chat that is not started yet, which stands last.
@@ -72,25 +76,29 @@ final readonly class ChatTabReader
     }
 
     /**
-     * The broadcasts after which the tabs are read again: something happens in the chat of a tab, or the actor gets, opens
-     * or closes a chat.
+     * The broadcasts after which the tabs are read again: something in the chat of a tab changes how it looks, or the actor
+     * gets, opens or closes a chat. The open chat counts no unread messages, so its messages change no tab.
      *
      * @param  Actor  $actor
      * @param  list<ChatTabData>  $tabs
+     * @param  Option<string>  $openInboxId  the chat that is open; none on the page of a new chat
      * @return list<string>
      */
-    public function reloadEventsOf(Actor $actor, array $tabs): array
+    public function reloadEventsOf(Actor $actor, array $tabs, Option $openInboxId = new None()): array
     {
         $chats = [];
 
         foreach ($tabs as $tab) {
             if ($tab->key !== ChatTabData::NEW_CHAT) {
-                $chats[] = RecordReference::to(Inbox::class, $tab->key);
+                $chats[$tab->key] = RecordReference::to(Inbox::class, $tab->key);
             }
         }
 
+        $countedChats = array_diff_key($chats, array_flip([...$openInboxId]));
+
         return [
-            ...DataResolver::broadcastNamesAt(self::TAB_EVENTS, $chats),
+            ...DataResolver::broadcastNamesAt(self::TAB_EVENTS, array_values($chats)),
+            ...DataResolver::broadcastNamesAt([MessageCountEvent::class], array_values($countedChats)),
             DataResolver::broadcastNameAt(InboxEvent::class, RecordReference::toActor($actor->actorId())),
         ];
     }
@@ -107,7 +115,7 @@ final readonly class ChatTabReader
     {
         $inboxIds = $inboxes->map(static fn (InboxContract $inbox): string => $inbox->id)->values()->all();
         $ranks = array_flip($inboxIds);
-        $waitingInboxIds = DockItem::query()->waitingInAny($inboxIds)->pluck('inbox_id')->all();
+        $waitingInboxIds = $this->waiting->idsAmong($inboxIds);
         $agentMarks = $this->agentMarks->marksOf($inboxes);
         $preferences = ChatPreferences::ofChats($actor, $inboxIds);
         $tabs = [];

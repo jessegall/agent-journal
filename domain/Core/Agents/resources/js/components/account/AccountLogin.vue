@@ -3,6 +3,7 @@ import { computed } from "vue";
 import WaitingState from "@components/feedback/WaitingState.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { AddAccountDialog, AddAccountDialogData } from "@generated/types/agents";
+import { translate } from "@shared/translate";
 import OutcomeNotice from "../feedback/OutcomeNotice.vue";
 import AccountLoginSteps from "./AccountLoginSteps.vue";
 
@@ -15,15 +16,19 @@ import AccountLoginSteps from "./AccountLoginSteps.vue";
 const props = defineProps<{
     dialog: AddAccountDialogData;
     login: AddAccountDialog["logins"][number] | undefined;
+    didNotStart?: boolean;
     formId: string;
 }>();
 
 const isSending = defineModel<boolean>("isSending", { required: true });
 const isCodeSent = defineModel<boolean>("isCodeSent", { required: true });
 
+const NOT_STARTED = translate("agents.frontend.account_login.not_started");
+
 // ----------[ Computed ]----------
 
 const stage = computed(() => {
+    if (props.didNotStart) return "failed";
     if (!props.login || props.login.status === "starting") return "starting";
     if (props.login.status === "failed" || props.login.status === "cancelled") return "failed";
 
@@ -41,7 +46,7 @@ const stage = computed(() => {
         </template>
         <template #failed>
             <OutcomeNotice tone="danger" role="alert" :title="dialog.failedTitle">
-                {{ login?.failure }}
+                {{ didNotStart ? NOT_STARTED : login?.failure }}
             </OutcomeNotice>
         </template>
         <template #signingIn>

@@ -31,6 +31,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Messages\AssignmentAnswer;
 use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\AgentStartsReader;
 use Domain\Core\Agents\Support\ContextSizeReader;
@@ -60,6 +61,8 @@ final readonly class InboxTurnRunner
         private AssignmentAnswer $answered,
         private OutsiderReader $outsiders,
         private ContextSizeReader $sizes,
+        private TurnWork $work,
+        private GitServerReader $gitServers,
     ) {}
 
     /**
@@ -114,7 +117,7 @@ final readonly class InboxTurnRunner
 
     /**
      * Keeps the messages waiting for Resume, with why the turn could not start: a user sees it at the start in the chat,
-     * an agent that wrote reads it as the reply.
+     * an agent that wrote reads it as the reply, once for as long as the reason stays the same.
      *
      * @param  string  $actorId
      * @param  string  $inboxId
@@ -126,6 +129,7 @@ final readonly class InboxTurnRunner
     {
         $reason = new Some($failure->reason);
         $observation = self::observationOf($inboxId, $messageIds, TurnDeliveryStatus::Waiting, $reason);
+        $isKnown = self::isKnownReason($actorId, $inboxId, $messageIds, $failure);
 
         $this->record($actorId, $inboxId, $observation);
 
@@ -137,7 +141,9 @@ final readonly class InboxTurnRunner
 
         $this->starts->finish($actorId, $inboxId);
 
-        $this->inboxes->send($inboxId, $failure->reason);
+        if (! $isKnown) {
+            $this->inboxes->send($inboxId, $failure->reason);
+        }
     }
 
     /**
@@ -150,6 +156,7 @@ final readonly class InboxTurnRunner
      * @param  string  $prompt
      * @param  array<string, int>  $versions  the version of each message the prompt holds, by its id; none for a turn
      *                                        about something else, whose reply is a message on its own
+     * @param  bool  $goesOn  whether it goes on with the turn before, which one without messages always does
      */
     public function run(
         string $actorId,
@@ -157,13 +164,16 @@ final readonly class InboxTurnRunner
         SessionSettings $settings,
         string $prompt,
         array $versions,
+        bool $goesOn = false,
     ): void {
         $actor = $this->actors->actorOf($actorId);
         $newestId = Option::fromValue(array_key_last($versions));
         $delivery = $this->deliveryOf($actorId, $inboxId, $settings, $versions);
 
         try {
-            $reply = $this->sessions->request($actor, $settings, $prompt, $delivery);
+            $counted = $settings->countingFor($this->work->addedFor($actorId, $inboxId, array_keys($versions), $goesOn));
+            $reaching = $counted->reaching($this->gitServers->serversFor($actorId, $counted));
+            $reply = $this->sessions->request($actor, $reaching, $prompt, $delivery);
         } catch (AgentGone) {
             return;
         } catch (TurnBrokenOff $broken) {
@@ -183,6 +193,10 @@ final readonly class InboxTurnRunner
         }
 
         foreach ($reply as $reply) {
+            if ($this->texts->hasKept($inboxId, $reply)) {
+                return;
+            }
+
             $origin = new Some($reply->origin);
             $isAfterAnswer = $this->isAfterAnswerOfAgent($inboxId, $newestId, $actor);
             $isUnasked = $isAfterAnswer || $newestId->isEmpty();
@@ -219,6 +233,29 @@ final readonly class InboxTurnRunner
 
             $this->texts->withdraw($reply->origin);
         }
+    }
+
+    /**
+     * Whether one of the messages waits for the same reason already, so the inbox holds it.
+     *
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @param  list<string>  $messageIds
+     * @param  StartFailureData  $failure
+     * @return bool
+     */
+    private static function isKnownReason(
+        string $actorId,
+        string $inboxId,
+        array $messageIds,
+        StartFailureData $failure,
+    ): bool {
+        return TurnDelivery::query()
+            ->forActorId($actorId)
+            ->inInbox($inboxId)
+            ->forReason($failure->reason)
+            ->containingAny($messageIds)
+            ->exists();
     }
 
     /**

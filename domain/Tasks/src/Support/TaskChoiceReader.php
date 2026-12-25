@@ -10,6 +10,7 @@ use App\Http\Support\RecordReceiverReader;
 use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\ProjectFilters;
+use Domain\Projects\ProjectNames;
 
 /**
  * Who a user can give a task to and the projects it can be for, as the options of a form.
@@ -55,8 +56,9 @@ final readonly class TaskChoiceReader
     public function projects(): array
     {
         $options = [CreationOptionData::of(ProjectRecords::NO_PROJECT, __('tasks.project.none'))];
+        $filters = ProjectFilters::all()->limit(self::PROJECT_MAXIMUM);
 
-        foreach ($this->projects->findMany(ProjectFilters::all()->limit(self::PROJECT_MAXIMUM)) as $project) {
+        foreach ($this->projects->findMany($filters, new ProjectNames()) as $project) {
             $options[] = CreationOptionData::of($project->id, $project->name);
         }
 

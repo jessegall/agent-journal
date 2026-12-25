@@ -13,6 +13,7 @@ use App\Engine\Docker\Dto\DockerImage;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -27,16 +28,20 @@ use Domain\Automation\Enums\CheckStatus;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Projects\Contracts\WorkingProjectReader;
+use Domain\Projects\Data\FolderWorkData;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Policies\ProjectPolicy;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
-use Illuminate\Support\Sleep;
 use Override;
 
 /**
@@ -50,9 +55,16 @@ final readonly class ProjectCheckRunner implements CheckRunner
      */
     private const string IMAGE = 'journal-folder-work';
 
+    /**
+     * What a machine gets beside the time of the check itself, to take the command and to say that it ended.
+     */
+    private const int MACHINE_SECONDS = 12;
+
     public function __construct(
         private ProjectPolicy $policy,
         private AgentsApi $agents,
+        private InboxesApi $inboxes,
+        private WorkingProjectReader $workingProjects,
         private FolderWorkQueue $queue,
         private FolderSourceResolver $sources,
         private DockerService $docker,
@@ -97,16 +109,10 @@ final readonly class ProjectCheckRunner implements CheckRunner
             ->all();
         $owners[] = $actor->actorId();
 
-        if ($home->isOf(Inbox::class)) {
-            $current = Project::query()->withAssignment($home->id)->option()->filter($this->mayRun($actor, ?));
-        } else {
-            $current = new None();
-        }
-
         $projects = Project::query()->whereIn('actor_id', $owners)->newestNumberFirst()->limit(100)->get();
         $choices = [];
 
-        foreach ($current as $project) {
+        foreach ($this->projectOf($actor, $home) as $project) {
             $choices[$project->id] = self::choice($project);
         }
 
@@ -117,6 +123,62 @@ final readonly class ProjectCheckRunner implements CheckRunner
         }
 
         return array_values($choices);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function ownChoice(Actor $actor, RecordReference $home): Option
+    {
+        return $this->projectOf($actor, $home)->map(self::choice(...));
+    }
+
+    /**
+     * The project of the chat, which is that of its assignment or the one its agent works in, when the actor may run a
+     * command there.
+     *
+     * @param  Actor  $actor
+     * @param  RecordReference  $home
+     * @return Option<Project>
+     */
+    private function projectOf(Actor $actor, RecordReference $home): Option
+    {
+        if (! $home->isOf(Inbox::class)) {
+            return new None();
+        }
+
+        return Project::query()->withAssignment($home->id)->option()
+            ->orElse($this->workingProjectIn($home->id))
+            ->filter($this->mayRun($actor, ?));
+    }
+
+    /**
+     * The project the agent of the chat works in now, or while it rests the one it has a copy of; none without either.
+     *
+     * @param  string  $inboxId
+     * @return Option<Project>
+     */
+    private function workingProjectIn(string $inboxId): Option
+    {
+        $members = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
+
+        return $this->agents->findFirst(AgentFilters::forActors($members)->undismissed())
+            ->flatMap(fn (AgentContract $agent): Option => $this->workingProjects->projectOf($agent->actorId)
+                ->orElse(self::checkedOutBy($agent->actorId)))
+            ->flatMap(Project::findById(...));
+    }
+
+    /**
+     * The project of the copy the agent works in at its next turn.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
+     */
+    private static function checkedOutBy(string $actorId): Option
+    {
+        return ProjectCheckout::query()->activeOf($actorId)->option()
+            ->map(static fn (ProjectCheckout $checkout): string => $checkout->project_id);
     }
 
     /**
@@ -199,26 +261,28 @@ final readonly class ProjectCheckRunner implements CheckRunner
         }
 
         try {
-            for ($round = 0; $round < (BoundedCheck::SECONDS + 12) * 4; $round++) {
-                foreach ($this->queue->find($key, $id) as $work) {
-                    if ($work->folderMissing) {
-                        return self::missingFolder();
-                    }
+            $work = $this->queue->follow($key, $id, BoundedCheck::SECONDS + self::MACHINE_SECONDS);
 
-                    if ($work->isOver()) {
-                        $output = $this->queue->outputOf($id)->getOrElse('');
-
-                        return $work->exitCode->map(BoundedCheck::resultOf(?, $output))->getOrCall(self::waiting(...));
-                    }
-                }
-
-                Sleep::for(250)->milliseconds();
-            }
+            return $work->filter(static fn (FolderWorkData $found): bool => $found->isOver())
+                ->map(fn (FolderWorkData $ended): CheckResultData => $this->resultOf($ended))
+                ->getOrCall(self::waiting(...));
         } finally {
             $this->queue->stop($key, $id);
         }
+    }
 
-        return self::waiting();
+    /**
+     * What came of a command the machine is done with.
+     */
+    private function resultOf(FolderWorkData $work): CheckResultData
+    {
+        if ($work->folderMissing) {
+            return self::missingFolder();
+        }
+
+        $output = $this->queue->outputOf($work->id)->getOrElse('');
+
+        return $work->exitCode->map(BoundedCheck::resultOf(?, $output))->getOrCall(self::waiting(...));
     }
 
     /**

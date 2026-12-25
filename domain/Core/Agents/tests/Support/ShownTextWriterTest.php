@@ -30,10 +30,12 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Support\ShownTextWriter;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
+use RuntimeException;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -61,6 +63,28 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->assertSame([self::SAMPLE_LINE], $this->bodies());
         $this->assertSame(['It is there.'], $this->app->make(RunTextLog::class)->textsOf($origin));
         $this->assertSame(['text-1' => 21], $this->app->make(RunTextLog::class)->lengthsInMessagesOf($origin));
+    }
+
+    public function test_a_text_whose_write_is_undone_comes_with_the_next_tool_once(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+
+        $this->show($origin, 1, self::SAMPLE_LINE);
+
+        $failing = function () use ($agent): void {
+            $this->toolRequestOf($agent);
+
+            throw new RuntimeException('The walk fails.');
+        };
+
+        $this->assertThrows(static fn () => DB::transaction($failing), RuntimeException::class);
+        $this->assertSame([], $this->bodies());
+
+        $this->toolRequestOf($agent);
+        $this->toolRequestOf($agent);
+
+        $this->assertSame([self::SAMPLE_LINE], $this->bodies());
     }
 
     public function test_a_line_the_driver_tells_of_later_stands_where_it_was_written(): void
@@ -103,6 +127,31 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->assertSame([self::SAMPLE_LINE."\n\nWhat came until its driver was gone."], $this->bodies());
         $this->assertTrue($stoppedAt->isAfter(DB::table('messages')->sole()->created_at));
         $this->assertSame([], $this->app->make(RunTextLog::class)->textsOf($origin));
+    }
+
+    public function test_a_stopped_text_stays_above_the_message_that_was_sent_right_after_the_stop(): void
+    {
+        $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $agent = $this->agentActor();
+        $user = $this->actor();
+        $origin = $this->runIn($agent, $user);
+
+        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->travel(2)->seconds();
+        $this->dispatch(new StopDriverRunCommand($origin->runId));
+
+        $inboxId = InboxSubject::inboxIdOf($origin->subject)->get();
+
+        $this->asActor($user, fn () => $this->domain(InboxesApi::class)->send($inboxId, 'Go on with this.'));
+
+        $this->travel(3)->seconds();
+        $this->dispatch(new EndDriverRunCommand($origin->runId));
+
+        $order = DB::table('messages')->orderBy('created_at')->orderBy('id')->pluck('body')->all();
+
+        // The journal adds that the run ended, as nothing runs behind it here.
+        $this->assertSame([self::SAMPLE_LINE, 'Go on with this.'], array_slice($order, 0, 2));
     }
 
     public function test_a_text_that_comes_in_only_after_the_stop_stands_above_it_too(): void
@@ -178,6 +227,23 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->toolRequestOf($agent);
 
         $this->assertSame([], $this->bodies());
+    }
+
+    public function test_a_report_to_another_agent_takes_the_place_of_every_line_before_it(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->agentActor());
+
+        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->toolRequestOf($agent);
+        $this->show($origin, 2, 'The tests pass.');
+        $this->replyIn($agent, $origin);
+
+        $this->assertSame([], $this->app->make(RunTextLog::class)->textsOf($origin));
+
+        $this->show($origin, 3, 'One thing more.');
+
+        $this->assertSame(['One thing more.'], $this->app->make(RunTextLog::class)->textsOf($origin));
     }
 
     public function test_no_line_is_written_where_someone_of_another_journal_reads_along_also_not_of_a_stopped_turn(): void

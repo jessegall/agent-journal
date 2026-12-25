@@ -6,6 +6,7 @@ namespace Tests\Engine;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
@@ -16,10 +17,12 @@ use App\Engine\Options\Some;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Data\RecordFileChangesData;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\RunOrigin;
@@ -39,14 +42,17 @@ final class DriverRunStoreTest extends EngineTestCase
     {
         $runId = $this->startRun('chat', 'token');
 
-        $working = $this->runs()->workingRunOf('inbox:chat');
-        $subjects = $this->runs()->workingSubjectsOf(['inbox:chat', 'inbox:other']);
+        $working = $this->runs()->findFirst(DriverRunFilters::bySubjects('inbox:chat')->working());
+        $subjects = $this->runs()
+            ->findMany(DriverRunFilters::bySubjects('inbox:chat', 'inbox:other')->working())
+            ->pluck('subject')
+            ->all();
 
         $this->dispatch(new EndDriverRunCommand($runId));
 
         $this->assertSame($runId, $working->get()->id);
         $this->assertSame(['inbox:chat'], $subjects);
-        $this->assertTrue($this->runs()->workingRunOf('inbox:chat')->isEmpty());
+        $this->assertTrue($this->runs()->findFirst(DriverRunFilters::bySubjects('inbox:chat')->working())->isEmpty());
     }
 
     #[WritesRecords('a thousand runs, without which Postgres reads the whole table whatever the index')]
@@ -80,7 +86,7 @@ final class DriverRunStoreTest extends EngineTestCase
 
         $this->dispatch(new EndDriverRunCommand($runId));
 
-        $this->assertTrue($this->runs()->workingRunOf('inbox:chat')->isEmpty());
+        $this->assertTrue($this->runs()->findFirst(DriverRunFilters::bySubjects('inbox:chat')->working())->isEmpty());
     }
 
     public function test_a_headless_turn_that_is_silent_for_long_still_runs_until_its_end(): void
@@ -91,7 +97,7 @@ final class DriverRunStoreTest extends EngineTestCase
         $this->travel(16)->minutes();
         $this->app->make(SetStaleActorsOffline::class)();
 
-        $this->assertTrue($this->runs()->workingRunOf('inbox:chat')->isDefined());
+        $this->assertTrue($this->runs()->findFirst(DriverRunFilters::bySubjects('inbox:chat')->working())->isDefined());
     }
 
     public function test_a_started_run_raises_its_start(): void
@@ -101,6 +107,48 @@ final class DriverRunStoreTest extends EngineTestCase
         $this->startRun('chat', 'token');
 
         $this->assertRaised(DriverRunStarted::class);
+    }
+
+    public function test_the_activity_of_a_run_and_the_run_it_works_in_come_only_when_the_filters_ask_for_them(): void
+    {
+        $hostId = $this->startRun('chat', 'token');
+        $command = new OpenObservedRunCommand($this->newActor()->actorId(), $hostId, 'native-chat', 'key');
+        $observedId = $this->dispatch($command)->id;
+        $filters = DriverRunFilters::all()->only($observedId);
+
+        $bare = $this->runs()->findById($observedId)->get();
+        $whole = $this->runs()->findFirst($filters->withMachineRun()->withActivity())->get();
+
+        $this->assertThrows($bare->machineRun(...), RelationNotSelected::class);
+        $this->assertThrows($bare->hasCalled(...), RelationNotSelected::class);
+        $this->assertSame($hostId, $whole->machineRun()->id);
+        $this->assertFalse($whole->hasCalled());
+        $this->assertTrue($whole->lastActiveAt()->equalTo($whole->updatedAt));
+
+        $this->travel(5)->minutes();
+        $this->recordUnknown($observedId, 'PostToolUse', []);
+
+        $called = $this->runs()->findFirst($filters->withActivity())->get();
+
+        $this->assertTrue($called->hasCalled());
+        $this->assertTrue($called->lastActiveAt()->equalTo(now()->startOfSecond()));
+    }
+
+    public function test_the_newest_run_of_each_actor_about_each_subject_is_read_at_once(): void
+    {
+        [$first, $second] = [$this->newActor()->actorId(), $this->newActor()->actorId()];
+
+        $this->startRunOf($first, 'chat', 'first');
+
+        $newestIds = [
+            $this->startRunOf($first, 'chat', 'second'),
+            $this->startRunOf($second, 'chat', 'third'),
+            $this->startRunOf($second, 'other', 'fourth'),
+        ];
+
+        $filters = DriverRunFilters::newestOfEach([$first, $second], ['inbox:chat', 'inbox:other']);
+
+        $this->assertEqualsCanonicalizing($newestIds, $this->runs()->findMany($filters)->keys()->all());
     }
 
     public function test_a_tool_call_shows_its_result_only_when_its_id_names_one_request_and_one_finish(): void
@@ -122,7 +170,7 @@ final class DriverRunStoreTest extends EngineTestCase
             'tool_response' => 'two',
         ]);
 
-        $calls = $this->runs()->toolCallsOfTypes('inbox:chat', [ToolType::Read]);
+        $calls = $this->runs()->toolCallsOf(DriverRunFilters::bySubjects('inbox:chat'), [ToolType::Read]);
         $actual = array_map(static fn (DriverRunToolCall $call): bool => $call->output->isDefined(), $calls);
 
         $this->assertSame([false, false, true], $actual);
@@ -139,8 +187,10 @@ final class DriverRunStoreTest extends EngineTestCase
 
         $this->changeIn($this->startRunOf($actorId, 'chat', 'second'), 'notes.md', 'docs/new.md');
 
-        $this->assertEqualsCanonicalizing(['notes.md', 'docs/new.md'], $this->runs()->changedPathsOfActor($actorId));
-        $this->assertSame([], $this->runs()->changedPathsOfActor('another'));
+        $ofActor = $this->runs()->changedPathsOf(DriverRunFilters::byActors($actorId));
+
+        $this->assertEqualsCanonicalizing(['notes.md', 'docs/new.md'], $ofActor);
+        $this->assertSame([], $this->runs()->changedPathsOf(DriverRunFilters::byActors('another')));
         $this->assertSame([], $this->runs()->changedPathsSince($since->copy()->addMinute()));
 
         $changed = $this->runs()->changedPathsSince($since);
@@ -156,12 +206,15 @@ final class DriverRunStoreTest extends EngineTestCase
         $actorId = DriverRun::query()->findOrFail($runId)->actor_id;
         $origin = new RunOrigin($runId, $actorId, 'inbox:chat');
 
-        $this->assertTrue($this->runs()->active($origin)->isDefined());
+        $active = DriverRunFilters::ofOrigin($origin)->open()->unstopped()->locked();
+        $elsewhere = DriverRunFilters::ofOrigin(new RunOrigin($runId, $actorId, 'inbox:other'));
+
+        $this->assertTrue($this->runs()->findFirst($active)->isDefined());
 
         $this->dispatch(new StopDriverRunCommand($runId));
 
-        $this->assertTrue($this->runs()->active($origin)->isEmpty());
-        $this->assertTrue($this->runs()->active(new RunOrigin($runId, $actorId, 'inbox:other'))->isEmpty());
+        $this->assertTrue($this->runs()->findFirst($active)->isEmpty());
+        $this->assertTrue($this->runs()->findFirst($elsewhere)->isEmpty());
     }
 
     public function test_a_turn_begins_with_its_run_and_the_next_one_with_the_session_that_resumed(): void
@@ -270,13 +323,13 @@ final class DriverRunStoreTest extends EngineTestCase
 
         DB::enableQueryLog();
 
-        $paths = array_column($this->runs()->fileChangesOfRun($newest), 'path');
+        $paths = array_column($this->runs()->fileChangesOf(DriverRunFilters::all()->only($newest)), 'path');
         $queries = array_column(DB::getQueryLog(), 'query');
         $reads = array_filter($queries, static fn (string $query): bool => str_contains($query, 'driver_run_file_changes'));
 
         $this->assertSame(['second.md'], $paths);
         $this->assertCount(1, $reads);
-        $this->assertSame([], $this->runs()->fileChangesOfRun('gone'));
+        $this->assertSame([], $this->runs()->fileChangesOf(DriverRunFilters::all()->only('gone')));
     }
 
     /**

@@ -16,6 +16,7 @@ use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -26,6 +27,7 @@ use Tests\Support\TimeLimits\TimeLimit;
 final class ReplyTriggerResolverTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
     use SeedsOutsiders;
 
     #[TimeLimit(seconds: 10, reason: 'It fills 51 inboxes, one more than a page of waiting messages holds.')]
@@ -37,7 +39,7 @@ final class ReplyTriggerResolverTest extends EngineTestCase
         $messageIds = [];
 
         foreach (range(1, 51) as $ordinal) {
-            $inbox = $inboxes->create("Talk {$ordinal}", $user, $reader);
+            $inbox = $this->openInbox("Talk {$ordinal}", $user, $reader);
 
             $messageIds[] = $inboxes->send($inbox->id, 'Hello')->id;
         }

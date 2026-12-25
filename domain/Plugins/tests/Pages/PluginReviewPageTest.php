@@ -31,6 +31,44 @@ final class PluginReviewPageTest extends PluginPageTestCase
             ->etc());
     }
 
+    public function test_a_release_that_checks_in_an_image_of_its_own_shows_that_image_before_it_is_approved(): void
+    {
+        $image = 'ghcr.io/someone/checker@sha256:'.str_repeat('a1', 32);
+
+        $staged = $this->stagedImport('1.0.0', ['project.read', 'checks.run', 'checks.run-image'], [
+            'checker' => [
+                'image' => $image,
+                'command' => ['check', '{project}'],
+            ],
+        ]);
+
+        $this->get(self::addressOf($staged))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('review.contents.rights.2.label', __('plugins.rights.own_image'))
+            ->where('review.contents.rights.2.line', $image)
+            ->etc());
+    }
+
+    public function test_a_release_with_a_tool_shows_what_agents_can_do_with_it(): void
+    {
+        $staged = $this->stagedImport('1.0.0', ['project.read', 'tools.run'], [
+            'manifestVersion' => 2,
+            'tools' => [[
+                'id' => 'count',
+                'title' => 'Count words',
+                'description' => 'Counts the words of a text.',
+                'input' => ['type' => 'object', 'properties' => ['text' => ['type' => 'string']]],
+                'runs' => 'now',
+                'command' => ['wc', '{input}'],
+            ]],
+        ]);
+
+        $this->get(self::addressOf($staged))->assertInertia(static fn (AssertableInertia $page) => $page
+            ->has('review.contents.tools', 1)
+            ->where('review.contents.tools.0.title', 'Count words')
+            ->where('review.contents.tools.0.description', 'Counts the words of a text.')
+            ->etc());
+    }
+
     public function test_a_release_from_a_repository_shows_its_branch_and_the_exact_commit(): void
     {
         $commit = str_repeat('a1', 20);

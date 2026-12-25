@@ -41,7 +41,7 @@ return [
 
     'draft.label' => 'Automation',
     'draft.leave_out' => 'Leave out',
-    'draft.turn_it_on' => 'Turn it on?',
+    'draft.turn_on_question' => 'Turn on :name?',
     'draft.delete_question' => 'Delete this draft?',
     'draft.deleted' => 'Draft deleted',
     'draft.fill_in' => 'Fill this in',
@@ -199,6 +199,7 @@ return [
     'frontend.repeat.moved' => 'Daylight saving',
     'frontend.repeat.next' => 'Next',
     'frontend.repeat.no_next' => 'No more runs',
+    'frontend.repeat.starts' => 'Starts',
     'frontend.repeat.type.chosen_days' => 'Custom days',
     'frontend.repeat.type.every_day' => 'Every day',
     'frontend.repeat.type.every_month' => 'Every month',

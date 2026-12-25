@@ -34,7 +34,33 @@ final readonly class PrivateHttpClient implements Contracts\PrivateHttpClient
     public function toPublicUrl(string $url, ResponseSizeLimit $limit, int $seconds): PendingRequest
     {
         $startedAt = hrtime(true);
-        $link = PublicLink::of($url, $this->hosts);
+
+        return $this->requestTo(PublicLink::of($url, $this->hosts), $limit, $seconds, $startedAt);
+    }
+
+    #[Override]
+    public function toPublicServer(string $url, ResponseSizeLimit $limit, int $seconds): PendingRequest
+    {
+        $startedAt = hrtime(true);
+
+        return $this->requestTo(PublicLink::ofServer($url, $this->hosts), $limit, $seconds, $startedAt);
+    }
+
+    /**
+     * A request to the link, tied to the address it was checked at.
+     *
+     * @param  PublicLink  $link
+     * @param  ResponseSizeLimit  $limit
+     * @param  int  $seconds
+     * @param  int  $startedAt  when looking the address up began, in nanoseconds
+     * @return PendingRequest
+     */
+    private function requestTo(
+        PublicLink $link,
+        ResponseSizeLimit $limit,
+        int $seconds,
+        int $startedAt,
+    ): PendingRequest {
         $resolvingSeconds = (hrtime(true) - $startedAt) / 1_000_000_000;
 
         return $this->request()->setHandler(new CurlHandler())->baseUrl($link->url)->withOptions([

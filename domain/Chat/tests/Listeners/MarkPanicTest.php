@@ -12,7 +12,7 @@ use App\Engine\Sessions\Events\HookCalled;
 use Domain\Chat\Listeners\MarkPanic;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
@@ -20,6 +20,7 @@ use Tests\Support\EngineTestCase;
 #[ListenerTest(MarkPanic::class)]
 final class MarkPanicTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsToolCalls;
 
     /**
@@ -55,7 +56,7 @@ final class MarkPanicTest extends EngineTestCase
     private function dispatchCall(Option $reason): string
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+        $chatId = $this->openInbox('Talk', [$user])->id;
 
         $this->app->make(Dispatcher::class)->dispatch(
             new HookCalled(
@@ -66,7 +67,7 @@ final class MarkPanicTest extends EngineTestCase
                 hookId: self::HOOK_ID,
                 decision: HookDecision::Neutral,
                 wasStopped: false,
-                isAfterCompaction: false,
+                changesContext: false,
                 panicReason: $reason,
             ),
         );

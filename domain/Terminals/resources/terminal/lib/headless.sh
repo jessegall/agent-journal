@@ -106,6 +106,7 @@ run_headless() {
     while [ -z "$failure" ] && is_subagent_wanted "$config"; do
         if [ -s "$JOURNAL_DISPLAY_FOLDER/wake-line" ]; then
             mv "$JOURNAL_DISPLAY_FOLDER/wake-line" "$config/prompt"
+            await_journal "$config"
             pull_context_window
             if pull_turn_login; then
                 run_headless_turn "$config" "$model" "$effort" "$session" "$@" || failure=$(read_turn_failure "$config")
@@ -128,6 +129,17 @@ run_headless() {
 is_subagent_wanted() {
     [ -d "$1" ] && [ ! -e "$1/disconnected" ] || return 1
     [ -z "${JOURNAL_PARENT_PID:-}" ] || kill -0 "$JOURNAL_PARENT_PID" 2> /dev/null
+}
+
+# Waits until the journal answers, for ten minutes at most: a driver that finds it away as it starts, such as during an
+# update, goes the whole turn without the tools of the journal. await_journal <chat folder>
+await_journal() {
+    local origin end
+    origin=$(head -n 1 "$JOURNAL_ORIGIN_FILE")
+    end=$(($(date +%s) + 600))
+    until is_journal_reachable "$origin" || ! is_subagent_wanted "$1" || [ "$(date +%s)" -ge "$end" ]; do
+        sleep 1
+    done
 }
 
 # Keeps the login of the subagent's account for one turn in SUBAGENT_LOGIN, as the journal gives it; blank for the user's
@@ -186,8 +198,8 @@ run_headless_turn() {
     [ -n "$stopped" ] || [ "$status" -eq 0 ]
 }
 
-# Runs the driver in the place of this shell, as the first of its own process group: run_in_own_group <command...>
-run_in_own_group() {
+# Runs the driver in the place of this shell, as the first of a new process group: run_in_new_group <command...>
+run_in_new_group() {
     ! command -v setsid > /dev/null 2>&1 || exec setsid "$@"
     exec "$@"
 }
@@ -230,14 +242,17 @@ prepare_subagent_folder() {
     copy=$(print_subagent_copy "$branch")
     if [ ! -d "$copy" ]; then
         mkdir -p "$(dirname "$copy")" || return 1
-        make_subagent_copy "$branch" "$copy" "${2:-}" > /dev/null 2>&1 || return 1
+        make_subagent_copy "$branch" "$copy" "${2:-}" > /dev/null 2>&1 || {
+            rmdir "$(dirname "$copy")" 2> /dev/null
+            return 1
+        }
     fi
     printf '%s\n' "$copy"
 }
 
 print_subagent_copy() {
-    printf '%s/.local/share/journal/worktrees/%s/%s\n' \
-        "$HOME" "$(printf '%s' "$1" | tr / -)" "$(basename "$JOURNAL_PROJECT_ROOT")"
+    printf '%s/%s/%s\n' \
+        "$COPIES" "$(printf '%s' "$1" | tr / -)" "$(basename "$JOURNAL_PROJECT_ROOT")"
 }
 
 # The copy on the branch of its earlier work, or on a new one from the branch its parent works on, else from that of the

@@ -6,6 +6,7 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Engine\Sessions\Events\HookCalled;
@@ -59,7 +60,8 @@ final readonly class ShowAgentTurn
             return;
         }
 
-        $stop = $this->runs->workingRunOf($event->subject)->map(ChatStopData::ofRun(...));
+        $filters = DriverRunFilters::bySubjects($event->subject)->working();
+        $stop = $this->runs->findFirst($filters)->map(ChatStopData::ofRun(...));
 
         $this->events->dispatch(new ChatAgentTurnShown($viewerIds, $event->subject, $stop));
     }

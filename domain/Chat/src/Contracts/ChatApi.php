@@ -92,12 +92,6 @@ interface ChatApi extends DomainApi
     ): StartedConversationData;
 
     /**
-     * Writes the message once in the chat, where it shows the record, as the actor who is acting; nothing when the chat does
-     * not show the record or it was answered there before.
-     */
-    public function writeReply(string $inboxId, RecordReference $record, string $body): void;
-
-    /**
      * Takes the lines that show the records out of the chat, once the records are gone.
      *
      * @param  string  $inboxId

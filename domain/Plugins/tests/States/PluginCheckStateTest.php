@@ -247,7 +247,6 @@ final class PluginCheckStateTest extends EngineTestCase
         $this->changeSettings([], CheckRuns::Manual);
 
         $runs = $this->createMock(DriverRunStore::class);
-        $runs->expects($this->never())->method('fileChangesOfRun');
         $runs->expects($this->never())->method('fileChangesOf');
         $this->app->instance(DriverRunStore::class, $runs);
 

@@ -1,5 +1,5 @@
 # Removes the temporary folders of chats nobody uses any more, for the check in end-commands.sh, and tells the journal how
-# much they hold. It uses temporary-folder.sh.
+# much they and the folders of the chats hold. It uses temporary-folder.sh.
 
 # The minutes a folder stands after its last use, as a chat that goes on finds it again.
 TEMPORARY_KEPT_MINUTES=1440
@@ -41,13 +41,21 @@ remove_temporary_folder() {
     is_temporary_used "$folder" || rm -rf -- "$folder" "$folder.run"
 }
 
-# Tells the journal once an hour how much the folders hold: report_temporary_size <folder of the chats> <origin>
-report_temporary_size() {
-    local root size
-    root=$(print_temporary_root)
-    [ -d "$root" ] && [ -z "$(find "$1/.temporary-measured" -prune -mmin "-$TEMPORARY_MEASURE_MINUTES" 2> /dev/null)" ] ||
-        return 0
+# Sends the journal once an hour how much the temporary folders hold, and how much those of the chats.
+#   send_folder_sizes <folder of the chats> <origin>
+send_folder_sizes() {
+    local root project fields
+    [ -z "$(find "$1/.temporary-measured" -prune -mmin "-$TEMPORARY_MEASURE_MINUTES" 2> /dev/null)" ] || return 0
     : > "$1/.temporary-measured"
-    size=$(du -sk "$root" 2> /dev/null | cut -f 1)
-    [ -z "$size" ] || request_journal "$2" "temporaryKilobytes=$size" > /dev/null
+    root=$(print_temporary_root)
+    project=$(jq -rn --arg folder "${1%/.journal/*}" '$folder | @uri')
+    fields="chatProject=$project&chatKilobytes=$(print_kilobytes "$1")"
+    [ ! -d "$root" ] || fields="$fields&temporaryKilobytes=$(print_kilobytes "$root")"
+    # A journal that did not hear it, such as during an update, hears it at the next look.
+    request_journal "$2" "$fields" > /dev/null || rm -f -- "$1/.temporary-measured"
+}
+
+# What the folder takes, with a file that stands in it under several names counted once.
+print_kilobytes() {
+    du -sk "$1" 2> /dev/null | cut -f 1
 }

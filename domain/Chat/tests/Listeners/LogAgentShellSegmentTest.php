@@ -24,7 +24,7 @@ use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -34,6 +34,7 @@ use Tests\Support\EngineTestCase;
 #[ListenerTest(LogAgentShellSegment::class)]
 final class LogAgentShellSegmentTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsToolCalls;
 
     private const string SEGMENT = '01JSEGMENTAAAAAAAAAAAAAAAA';
@@ -59,7 +60,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
 
         $members = [$this->owner, $this->agent];
 
-        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
+        $this->chatId = $this->openInbox('Talk', $members)->id;
     }
 
     public function test_a_started_command_shows_its_program_with_its_arguments_on_one_line(): void
@@ -151,7 +152,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
         ])];
 
         $this->dispatch(
-            new RecordShellSegmentsCommand($this->agent->actorId(), 'toolu_unknown', 'ls', 'ls', $segments),
+            new RecordShellSegmentsCommand($this->agent->actorId(), 'toolu_unknown', $segments),
         );
 
         $this->dispatch(
@@ -189,8 +190,6 @@ final class LogAgentShellSegmentTest extends EngineTestCase
             new RecordShellSegmentsCommand(
                 $this->agent->actorId(),
                 $request->id,
-                $command,
-                $command,
                 $segments,
                 $isOfSubagent,
             ),

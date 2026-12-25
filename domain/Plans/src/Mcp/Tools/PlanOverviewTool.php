@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
@@ -22,6 +24,7 @@ use Override;
 #[Name('plan_overview')]
 #[UseWords('plans.mcp.tools.overview.done')]
 #[Description('plans.mcp.tools.overview.description')]
+#[Policy(Plan::class, Authorize::Read)]
 final class PlanOverviewTool extends JournalTool
 {
     /**

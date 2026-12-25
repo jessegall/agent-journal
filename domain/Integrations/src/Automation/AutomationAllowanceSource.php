@@ -6,7 +6,6 @@ namespace Domain\Integrations\Automation;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Automation\AutomationDomain;
-use Domain\Automation\Contracts\AutomationApi;
 use Domain\Integrations\Contracts\WorkAllowanceSource;
 use Domain\Integrations\Dto\WorkAllowance;
 use Override;
@@ -17,7 +16,7 @@ use Override;
 #[RequiresOptionalDomain(AutomationDomain::class)]
 final readonly class AutomationAllowanceSource implements WorkAllowanceSource
 {
-    public function __construct(private AutomationApi $automations, private NamedAccountFinder $accounts) {}
+    public function __construct(private WorkAllowanceReader $allowed, private NamedAccountFinder $accounts) {}
 
     /**
      * {@inheritDoc}
@@ -27,7 +26,7 @@ final readonly class AutomationAllowanceSource implements WorkAllowanceSource
     {
         $allowances = [];
 
-        foreach ($this->automations->allowancesOf($actorId) as $allowance) {
+        foreach ($this->allowed->of($actorId) as $allowance) {
             foreach ($this->accounts->idsOf([$allowance->reference]) as $accountId) {
                 $allowances[] = new WorkAllowance($accountId, $allowance->version, $allowance->allowedBy);
             }

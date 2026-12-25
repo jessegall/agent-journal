@@ -1,6 +1,6 @@
 # Looks at the copies of projects the journal made for subagents on this machine, for the check of every minute in
 # end-commands.sh. It sends what a copy holds that is in no other place, and removes one once the journal says so. It uses
-# copy-state.sh and COPIES of sweep-containers.sh.
+# copy-state.sh and copies-folder.sh.
 
 # The folder with the loose files of the copies that were removed.
 CHANGES_FOLDER="${HOME:-}/.local/share/journal/kept-changes"
@@ -12,6 +12,7 @@ NAME_LIMIT=20
 #   sweep_copies <origin>
 sweep_copies() {
     local reply branch branches removal
+    remove_empty_folders
     branches=",$(print_copy_branches)"
     [ "$branches" = , ] || {
         reply=$(request_journal "$1" "copies=${branches#,}")
@@ -24,6 +25,17 @@ sweep_copies() {
         done
     }
     remove_old_changes "$CHANGES_FOLDER"
+}
+
+# Removes the folders that hold no copy, as after one that could not be made; the journal would take them for a copy. One
+# that was made a moment ago is left out, as its copy may just be coming.
+remove_empty_folders() {
+    local folder
+    for folder in "$COPIES"/journal-*/; do
+        [ -n "$(find "${folder%/}" -prune -mmin +10 2> /dev/null)" ] || continue
+        # It removes no folder that holds anything.
+        rmdir "$folder" 2> /dev/null
+    done
 }
 
 # The branches of the copies on this machine, with a comma between them.

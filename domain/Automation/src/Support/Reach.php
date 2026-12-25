@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
-use Domain\Automation\Data\ActionData;
 use Domain\Automation\Data\CheckTriggerData;
 use Domain\Automation\Data\TriggerData;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -32,15 +31,19 @@ final readonly class Reach
     ) {}
 
     /**
-     * The additional records named by the definition.
+     * The records beyond the home: where the trigger listens and the chat its action reaches.
+     *
+     * @param  TriggerData  $trigger
+     * @param  RecordReference  $home
+     * @param  Option<string>  $chatId
+     * @return self
      */
-    public static function of(TriggerData $trigger, ActionData $action, RecordReference $home): self
+    public static function of(TriggerData $trigger, RecordReference $home, Option $chatId = new None()): self
     {
         $source = $trigger->sourceInbox();
-        $destination = Option::fromArraysValue($action->input, 'to');
 
         $source = self::outside($home, $source);
-        $destination = self::outside($home, $destination);
+        $destination = self::outside($home, $chatId);
 
         return new self($home, $source, $destination, $trigger->check());
     }

@@ -7,6 +7,7 @@ namespace App\Engine\Shell\Resources;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use App\Engine\Shell\Enums\ProcessSource;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Enums\StopReason;
@@ -37,6 +38,7 @@ final class ProcessResource extends JournalResource
      * @param  Option<string>  $workingFolder
      * @param  Option<string>  $startedAt
      * @param  ProcessType  $type
+     * @param  ProcessSource  $source
      * @param  Option<int>  $number
      * @param  Option<string>  $stopRequestedAt
      * @param  Option<int>  $idleMinutes
@@ -58,6 +60,7 @@ final class ProcessResource extends JournalResource
         public readonly Option $workingFolder,
         public readonly Option $startedAt,
         public readonly ProcessType $type,
+        public readonly ProcessSource $source,
         public readonly Option $number,
         public readonly Option $stopRequestedAt,
         public readonly Option $idleMinutes,

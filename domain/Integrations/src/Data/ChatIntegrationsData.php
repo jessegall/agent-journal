@@ -11,23 +11,30 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The integrations the agents of a chat may use: those of the chat's owner, and whether the viewer may change them.
+ * What the agents of a chat may use: the accounts with what they may do with each, and the repositories they reach.
  */
 #[TypeScript]
 #[RequiresOptionalDomain(ChatDomain::class)]
 final class ChatIntegrationsData extends JournalData
 {
     /**
-     * @param  string  $ownerName
-     * @param  bool  $isOwner  whether the viewer owns the chat, and so may flip the switches
-     * @param  list<ChatIntegrationData>  $items
+     * @param  list<ChatIntegrationData>  $accounts
+     * @param  bool  $hasRepositories  whether one of the accounts has repositories, so their list is shown
+     * @param  list<ChatRepositoryLineData>  $repositories
+     * @param  string  $emptyNote  what is kept for later while no account uses the list
+     * @param  bool  $canAdd  whether the viewer can put a repository on the list
+     * @param  bool  $isOnMachine  whether an agent works in a terminal on the computer of its user, with the sign-in there
      * @param  string  $manageHref  the Integrations page
      */
     public function __construct(
-        public readonly string $ownerName,
-        public readonly bool $isOwner,
         #[DataCollectionOf(ChatIntegrationData::class)]
-        public readonly array $items,
+        public readonly array $accounts,
+        public readonly bool $hasRepositories,
+        #[DataCollectionOf(ChatRepositoryLineData::class)]
+        public readonly array $repositories,
+        public readonly string $emptyNote,
+        public readonly bool $canAdd,
+        public readonly bool $isOnMachine,
         public readonly string $manageHref,
     ) {}
 }

@@ -30,4 +30,12 @@ final class WhereOutsideAScope extends Model
     {
         $query->where('open', true);
     }
+
+    /**
+     * @param  Builder<self>  $query
+     */
+    private static function keepUsed(Builder $query): void
+    {
+        $query->where('used', true);
+    }
 }

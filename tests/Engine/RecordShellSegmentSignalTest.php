@@ -26,7 +26,7 @@ final class RecordShellSegmentSignalTest extends EngineTestCase
     {
         $actorId = $this->actor()->actorId();
 
-        $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', 'npm test', 'npm test', [WrappedSegmentData::from([
+        $this->dispatch(new RecordShellSegmentsCommand($actorId, 'toolu_1', [WrappedSegmentData::from([
             'id' => self::FIRST_ID,
             'text' => 'make',
         ])]));

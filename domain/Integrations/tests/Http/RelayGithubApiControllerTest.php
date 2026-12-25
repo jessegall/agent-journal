@@ -22,13 +22,18 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Integrations\Commands\ChooseChatGithubAccount\ChooseChatGithubAccountCommand;
+use Domain\Integrations\Commands\AddChatRepository\AddChatRepositoryCommand;
+use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
+use Domain\Integrations\Data\AddChatRepositoryData;
+use Domain\Integrations\Data\SetChatAccountData;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Http\Controllers\RelayGithubApiController;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 use Tests\Support\NamedHostResolver;
@@ -72,6 +77,7 @@ final class RelayGithubApiControllerTest extends EngineTestCase
             ]),
             'api.github.com/repos/octo-test/expired/issues' => Http::response(['message' => 'Bad credentials'], 401),
             'api.github.com/graphql' => Http::response(['data' => []]),
+            'https://api.github.com/' => Http::response(['current_user_url' => 'https://api.github.com/user']),
             'uploads.github.com/*' => Http::response(['id' => 3], 201),
             'files.example/*' => Http::response('the-log'),
         ]);
@@ -88,13 +94,7 @@ final class RelayGithubApiControllerTest extends EngineTestCase
         $this->accountId = $this->connectedAccount($this->owner)->id;
         $this->chatId = $this->domain(InboxesApi::class)->createFor($this->owner, 'Work', [$this->owner, $this->agent])->id;
 
-        $this->run = $this->dispatch(new CreateDriverRunCommand(
-            $this->agent->actorId(),
-            $this->chatId,
-            DriverRun::hashOf(self::TOKEN),
-            driver: StreamJsonDriver::class,
-            workingFolder: None::create(),
-        ));
+        $this->run = $this->startRun(self::TOKEN);
     }
 
     public function test_the_agent_reads_with_the_account_of_its_chat_and_never_sees_the_login(): void
@@ -112,11 +112,26 @@ final class RelayGithubApiControllerTest extends EngineTestCase
             && $sent->url() === 'https://'.self::ISSUES.'?page=1&state=open');
     }
 
-    public function test_a_chat_without_an_account_is_refused_with_where_the_user_chooses_one(): void
+    public function test_a_chat_with_one_user_works_with_their_account_for_its_repositories_without_a_choice(): void
     {
+        $this->githubRequest('GET', self::ISSUES)->assertForbidden();
+
+        $repository = AddChatRepositoryData::new($this->chatId, 'octo-test/hello', isWholeOwner: false);
+
+        $this->asActor($this->owner, fn () => $this->dispatch(
+            new AddChatRepositoryCommand($this->accountId, $repository),
+        ));
+
+        $this->githubRequest('GET', self::ISSUES)->assertOk();
+    }
+
+    public function test_a_shared_chat_without_a_choice_is_refused_with_where_its_owner_makes_one(): void
+    {
+        $this->domain(InboxesApi::class)->addMember($this->chatId, $this->newActor()->actorId());
+
         $this->githubRequest('GET', self::ISSUES)
             ->assertForbidden()
-            ->assertExactJson(['message' => __('integrations.prompts.github_api.no_account')]);
+            ->assertExactJson(['message' => __('integrations.account_refused.not_chosen', ['service' => 'GitHub'])]);
 
         $this->assertNothingReached('/issues');
     }
@@ -138,8 +153,10 @@ final class RelayGithubApiControllerTest extends EngineTestCase
 
         $inboxes = $this->domain(InboxesApi::class);
         $own = $inboxes->createFor($this->owner, 'Mine too', [$this->owner, $this->agent]);
+        $everything = SetChatAccountData::new($own->id, ChatAccountAccess::All);
         $shared = $inboxes->createFor($this->owner, 'Shared', [$this->owner, $this->newActor(), $this->agent]);
 
+        $this->dispatch(new SetChatAccountCommand($this->accountId, $everything));
         $this->dispatch(new AddRunSubjectCommand($this->run->id, InboxSubject::of($own->id)));
         $this->githubRequest('GET', self::ISSUES)->assertOk();
 
@@ -150,10 +167,26 @@ final class RelayGithubApiControllerTest extends EngineTestCase
             ->assertExactJson(['message' => __('integrations.prompts.github_api.held_back')]);
 
         $this->asActor($this->owner, fn () => $this->dispatch(
-            new ChooseChatGithubAccountCommand($this->accountId, $shared->id),
+            new SetChatAccountCommand($this->accountId, SetChatAccountData::new($shared->id, ChatAccountAccess::All)),
         ));
 
         $this->githubRequest('GET', self::ISSUES)->assertOk();
+    }
+
+    #[TestWith(['PATCH', 'repos/octo-test/hello%2Freleases%2F1'])]
+    #[TestWith(['DELETE', 'repos/octo-test/hello%2Fgit%2Frefs%2Fheads%2Fmain'])]
+    #[TestWith(['DELETE', 'repos/octo-test/hello%2Fgit%2Frefs%2Fheads%2Fx/branches/main/protection'])]
+    #[TestWith(['PUT', 'repos/octo-test/hello%2Fcollaborators/labels/ada'])]
+    #[TestWith(['GET', 'repos/octo-test/hello/actions%2Fsecrets'])]
+    public function test_a_chat_that_opens_every_repository_judges_an_address_as_it_is_sent(
+        string $method,
+        string $path,
+    ): void {
+        $this->chooseAccount();
+
+        $this->githubRequest($method, "api.github.com/{$path}", $method === 'GET' ? '' : '{}')->assertForbidden();
+
+        Http::assertNotSent(static fn (Request $sent): bool => str_contains($sent->url(), '/repos/'));
     }
 
     public function test_a_background_process_keeps_the_account_of_the_chat_it_was_started_in_after_the_turn(): void
@@ -165,6 +198,36 @@ final class RelayGithubApiControllerTest extends EngineTestCase
         $this->dispatch(new EndDriverRunCommand($this->run->id));
 
         $this->githubRequest('GET', self::ISSUES, token: self::PROCESS_TOKEN, name: $processId)->assertOk();
+    }
+
+    public function test_a_second_chat_that_reaches_the_turn_closes_its_processes_too_and_no_later_one(): void
+    {
+        $this->chooseAccount();
+
+        $running = $this->startProcess();
+
+        $this->githubRequest('GET', self::ISSUES, token: self::PROCESS_TOKEN, name: $running)->assertOk();
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $shared = $inboxes->createFor($this->owner, 'Shared', [$this->owner, $this->newActor(), $this->agent]);
+
+        $this->dispatch(new AddRunSubjectCommand($this->run->id, InboxSubject::of($shared->id)));
+
+        $startedAfter = $this->startProcess();
+
+        $this->dispatch(new EndDriverRunCommand($this->run->id));
+
+        foreach ([$running, $startedAfter] as $processId) {
+            $this->githubRequest('GET', self::ISSUES, token: self::PROCESS_TOKEN, name: $processId)
+                ->assertForbidden()
+                ->assertExactJson(['message' => __('integrations.prompts.github_api.held_back')]);
+        }
+
+        $this->run = $this->startRun('the-token-of-the-next-turn');
+
+        $ofNextTurn = $this->startProcess();
+
+        $this->githubRequest('GET', self::ISSUES, token: self::PROCESS_TOKEN, name: $ofNextTurn)->assertOk();
     }
 
     public function test_an_issue_is_answered_and_what_nobody_undoes_never_reaches_github(): void
@@ -204,9 +267,29 @@ final class RelayGithubApiControllerTest extends EngineTestCase
 
         $this->githubRequest('POST', 'api.github.com/graphql', $refused)
             ->assertForbidden()
-            ->assertExactJson(['message' => __('integrations.prompts.github_api.mutation_refused', [
-                'names' => 'deleteIssue',
-            ])]);
+            ->assertExactJson([
+                'message' => __('integrations.prompts.github_api.mutation_refused', ['names' => 'deleteIssue']),
+            ]);
+    }
+
+    public function test_a_graphql_request_has_the_length_of_what_is_sent(): void
+    {
+        $this->chooseAccount();
+
+        $this->githubRequest('POST', 'api.github.com/graphql', '{"query":"query UserCurrent{viewer{login}}"}'."\n")
+            ->assertOk();
+
+        Http::assertSent(static fn (Request $sent): bool => str_ends_with($sent->url(), '/graphql')
+            && $sent->header('Content-Length') === [(string) strlen($sent->body())]);
+    }
+
+    public function test_the_start_of_the_api_is_read_as_gh_does_to_look_at_its_login(): void
+    {
+        $this->chooseAccount();
+
+        $this->githubRequest('GET', 'api.github.com/')->assertOk();
+
+        Http::assertSent(static fn (Request $sent): bool => $sent->url() === 'https://api.github.com/');
     }
 
     public function test_a_log_github_keeps_elsewhere_is_read_there_without_the_login(): void
@@ -239,7 +322,9 @@ final class RelayGithubApiControllerTest extends EngineTestCase
 
         $this->githubRequest('GET', 'api.github.com/repos/octo-test/expired/issues')
             ->assertForbidden()
-            ->assertExactJson(['message' => __('integrations.prompts.github_api.sign_in', ['name' => self::FAKE_LOGIN])]);
+            ->assertExactJson([
+                'message' => __('integrations.prompts.github_api.sign_in', ['name' => self::FAKE_LOGIN]),
+            ]);
     }
 
     public function test_a_session_the_journal_does_not_know_reaches_nothing(): void
@@ -256,7 +341,21 @@ final class RelayGithubApiControllerTest extends EngineTestCase
      */
     private function chooseAccount(): void
     {
-        $this->dispatch(new ChooseChatGithubAccountCommand($this->accountId, $this->chatId));
+        $this->dispatch(new SetChatAccountCommand($this->accountId, SetChatAccountData::new($this->chatId, ChatAccountAccess::All)));
+    }
+
+    /**
+     * A turn of the agent in the chat, on the token.
+     */
+    private function startRun(string $token): DriverRunResource
+    {
+        return $this->dispatch(new CreateDriverRunCommand(
+            $this->agent->actorId(),
+            $this->chatId,
+            DriverRun::hashOf($token),
+            driver: StreamJsonDriver::class,
+            workingFolder: None::create(),
+        ));
     }
 
     /**
@@ -302,6 +401,7 @@ final class RelayGithubApiControllerTest extends EngineTestCase
         return $this->call($method, "/git/github/{$address}", server: [
             'HTTP_AUTHORIZATION' => "token {$name}:{$token}",
             'CONTENT_TYPE' => 'application/json; charset=utf-8',
+            ...($body === '' ? [] : ['CONTENT_LENGTH' => (string) strlen($body)]),
         ], content: $body);
     }
 }

@@ -108,7 +108,9 @@ return [
     // ----------[ Facts ]----------
 
     'facts.container' => 'Server',
+    'facts.container_hint' => 'Runs on the server',
     'facts.local' => 'Your computer',
+    'facts.local_hint' => 'Runs on your computer',
     'facts.native' => 'Inside its main agent',
     'facts.terminal' => 'Terminal',
 
@@ -132,6 +134,7 @@ return [
     'frontend.account_connected.title' => ':provider is connected',
     'frontend.account_connected.line' => 'Available to agents',
     'frontend.account_connected.name_hint' => 'To tell accounts apart',
+    'frontend.account_login.not_started' => 'The journal did not answer, so nothing was started.',
     'frontend.account_login.open_again' => 'Reopen sign-in page',
     'frontend.account_agents.more' => 'More agents at work',
     'frontend.account_card.no_limits' => 'No limits reported yet',
@@ -339,15 +342,9 @@ return [
     'settings.retire_after.description' => 'A subagent whose work is merged goes with its copy of the project this long after its report. Its chat stays. With 0 none goes by itself.',
     'settings.retire_after.label' => 'Clean up subagents after',
     'settings.retire_after.unit' => 'minutes',
-    'settings.offline_after.description' => 'An agent that does nothing for this long shows as offline, and the container it worked in stops, if it has one.',
-    'settings.offline_after.label' => 'Offline after',
-    'settings.offline_after.unit' => 'minutes',
     'settings.headless_context.description' => 'A subagent takes the size of its parent. This one counts for Claude without a window when nobody chose a size for it or its parent.',
     'settings.headless_context.label' => 'Compact Claude without a window at',
     'settings.headless_context.unit' => 'tokens',
-    'settings.open_minutes.description' => 'An agent in a container stays ready for this long after its last answer, so your next message starts right away. With 0 it starts anew for each message.',
-    'settings.open_minutes.label' => 'Keep agents ready for',
-    'settings.open_minutes.unit' => 'minutes',
     'settings.reply_within.description' => 'When you write to an agent while it works, it must answer within this many steps. After that its commands and changes wait until it has answered.',
     'settings.reply_within.label' => 'Reply within',
     'settings.reply_within.unit' => 'steps',

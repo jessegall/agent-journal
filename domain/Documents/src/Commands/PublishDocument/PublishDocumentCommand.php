@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Commands\PublishDocument;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
-use App\Engine\Bus\Enums\PageAccess;
 use Domain\Documents\Commands\DocumentCommand;
 use Domain\Documents\Models\Document;
 use Domain\Documents\Resources\DocumentResource;
@@ -16,7 +17,8 @@ use Domain\Documents\Resources\DocumentResource;
  *
  * @extends DocumentCommand<DocumentResource>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand]
+#[Policy(Document::class, Authorize::Update)]
 final readonly class PublishDocumentCommand extends DocumentCommand
 {
     public function __construct(

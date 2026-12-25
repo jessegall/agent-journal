@@ -40,7 +40,7 @@ final class TurnDispatcherRunner extends Command
     }
 
     /**
-     * Starts the workers of ready turns round after round and touches the heartbeat; once stopped, waits for them.
+     * Starts the workers of ready turns round after round and touches the heartbeat; once stopped, ends them.
      */
     public function handle(TurnDispatcher $dispatcher, RecordWorkerHeartbeat $heartbeat): int
     {
@@ -54,7 +54,7 @@ final class TurnDispatcherRunner extends Command
             $this->runRound($dispatcher, $heartbeat);
         }
 
-        $dispatcher->waitForWorkers();
+        $dispatcher->endWorkers();
 
         return self::SUCCESS;
     }

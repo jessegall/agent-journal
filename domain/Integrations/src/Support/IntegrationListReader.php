@@ -24,11 +24,13 @@ final readonly class IntegrationListReader
         private IntegrationRegistry $services,
         private IntegrationSecretReader $credentials,
         private IntegrationClient $client,
+        private WorkAccess $access,
+        private ChatOwnerAccountReader $accounts,
     ) {}
 
     /**
-     * The items of the service's list that hold the words, or all of them without words, read with the actor's
-     * newest account that is ready; refused before any token is opened when the service or the list is not offered, or
+     * The items of the service's list that hold the words, or all of them without words, read with the
+     * newest account that is ready of those the actor may use; refused before any token is opened when the service or the list is not offered, or
      * the account is missing or not ready.
      *
      * @param  Actor  $actor
@@ -43,11 +45,7 @@ final readonly class IntegrationListReader
         $tool = $service->tool($key);
         $missing = IntegrationAccountRefused::missing($service->name);
 
-        $accounts = IntegrationAccount::query()
-            ->forActor($actor->actorId())
-            ->forProvider($provider)
-            ->newestNumberFirst()
-            ->get();
+        $accounts = $this->accounts->readableNowBy($actor)->where('provider', $provider);
 
         $ready = $accounts->first(static fn (IntegrationAccount $found): bool => $found->readiness()->is(
             IntegrationReadiness::Ready,
@@ -55,7 +53,11 @@ final readonly class IntegrationListReader
 
         $account = Option::fromValue($ready ?? $accounts->first())->getOrThrow($missing);
 
-        return $this->itemsOf(IntegrationReadAccess::of($account), $tool, $words);
+        $account->assertReadable();
+
+        $access = IntegrationReadAccess::of($account, $this->access->permitNow($actor, $account));
+
+        return $this->itemsOf($access, $tool, $words);
     }
 
     /**
@@ -68,7 +70,7 @@ final readonly class IntegrationListReader
      */
     public function itemsOf(IntegrationReadAccess $access, IntegrationToolData $tool, Option $words = new None()): array
     {
-        $token = $this->credentials->open($access->tokenReference, $access->tokenOwner);
+        $token = $this->credentials->open($access->permit, $access->service->host);
         $items = $this->client->itemsOf($access->service, $tool, $token);
 
         foreach ($words as $held) {

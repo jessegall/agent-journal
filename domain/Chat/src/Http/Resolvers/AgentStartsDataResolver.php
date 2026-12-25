@@ -25,11 +25,12 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\StartProgressData;
-use Domain\Core\Agents\Dto\TurnDeliveryAddress;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartCause;
 use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Resources\AgentStartResource;
+use Domain\Core\Agents\Resources\TurnDeliveryResource;
+use Domain\Core\Agents\TurnDeliveryFilters;
 use Illuminate\Support\Collection;
 use Override;
 
@@ -61,15 +62,15 @@ final readonly class AgentStartsDataResolver implements PageResolver
 
         $starts = $this->agents->findAgentStarts($filters);
 
-        if ($starts === []) {
+        if ($starts->isEmpty()) {
             return new None();
         }
 
-        $actors = array_map(static fn (AgentStartResource $start): string => $start->actorId, $starts);
-        $agentFilters = AgentFilters::forActors($actors);
+        $actorIds = $starts->pluck('actorId')->values()->all();
+        $agentFilters = AgentFilters::forActors($actorIds);
         $agents = $this->agents->findMany($agentFilters)->keyBy('actorId');
 
-        $known = new Collection($starts)
+        $known = $starts->values()
             ->filter(static fn (AgentStartResource $start): bool => $agents->has($start->actorId))
             ->reject(fn (AgentStartResource $start): bool => $this->standsOnChange($start, $agents[$start->actorId]));
 
@@ -78,7 +79,7 @@ final readonly class AgentStartsDataResolver implements PageResolver
         }
 
         $failed = $known->filter(static fn (AgentStartResource $start): bool => $start->failure->isDefined());
-        $waiting = $this->agents->findWaitingTurnDeliveries($inboxId, $failed->pluck('actorId')->values()->all());
+        $waiting = $this->waitingAmong($failed, $inboxId);
         $isAlone = $known->count() === 1;
 
         $data = $known->map(fn (AgentStartResource $start): AgentStartData => $this->dataOf(
@@ -103,6 +104,25 @@ final readonly class AgentStartsDataResolver implements PageResolver
     }
 
     /**
+     * The delivery that waits for each agent whose start failed, by its actor.
+     *
+     * @param  Collection<int, AgentStartResource>  $failed
+     * @param  string  $inboxId
+     * @return Collection<string, TurnDeliveryResource>
+     */
+    private function waitingAmong(Collection $failed, string $inboxId): Collection
+    {
+        $actorIds = $failed->pluck('actorId')->values()->all();
+
+        if ($actorIds === []) {
+            return new Collection();
+        }
+
+        return $this->agents->findTurnDeliveries(TurnDeliveryFilters::newestWaitingIn($inboxId, $actorIds))
+            ->keyBy('actorId');
+    }
+
+    /**
      * Whether the line of the change the start was to use says why it failed; not for a build, whose output it has no room
      * for.
      */
@@ -120,7 +140,7 @@ final readonly class AgentStartsDataResolver implements PageResolver
      * @param  AgentStartResource  $start
      * @param  AgentContract  $agent
      * @param  bool  $isAlone
-     * @param  Option<TurnDeliveryAddress>  $waiting
+     * @param  Option<TurnDeliveryResource>  $waiting
      * @return AgentStartData
      */
     private function dataOf(
@@ -150,7 +170,7 @@ final readonly class AgentStartsDataResolver implements PageResolver
      * @param  StartFailureData  $failure
      * @param  AgentContract  $agent
      * @param  bool  $isAlone
-     * @param  Option<TurnDeliveryAddress>  $waiting
+     * @param  Option<TurnDeliveryResource>  $waiting
      * @return AgentStartFailureData
      */
     private static function failureOf(
@@ -166,7 +186,7 @@ final readonly class AgentStartsDataResolver implements PageResolver
         }
 
         $tryAgain = $waiting->map(
-            static fn (TurnDeliveryAddress $delivery): PageActionData => PageActionData::ofCommand(
+            static fn (TurnDeliveryResource $delivery): PageActionData => PageActionData::ofCommand(
                 $label,
                 ResumeTurnDeliveryCommand::class,
                 $delivery->id,

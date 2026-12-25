@@ -155,11 +155,7 @@ function closeAfterChoice(event: MouseEvent): void {
 
     const line = item?.closest("[data-setting-line]") ?? null;
 
-    if (
-        item === null ||
-        panel.value?.contains(line) === true ||
-        item.getAttribute("aria-disabled") === "true"
-    ) {
+    if (item === null || panel.value?.contains(line) === true || item.getAttribute("aria-disabled") === "true") {
         return;
     }
 

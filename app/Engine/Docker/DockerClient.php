@@ -22,6 +22,7 @@ use App\Engine\Docker\Dto\ImageSummary;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
+use App\Engine\Docker\Exceptions\ImageFetchFailed;
 use App\Engine\Docker\Exceptions\IncompleteDockerReply;
 use App\Engine\Docker\Support\BuildLineReader;
 use App\Engine\Docker\Support\DockerLogText;
@@ -37,6 +38,7 @@ use GuzzleHttp\Psr7\BufferStream;
 use GuzzleHttp\Psr7\LazyOpenStream;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
@@ -243,6 +245,42 @@ final readonly class DockerClient implements TemporaryFolderSource
     }
 
     /**
+     * Has Docker get the image from where its name points. Its answer is a line for each step, also for an error it met
+     * after it began.
+     *
+     * @param  string  $reference
+     * @param  int  $seconds
+     * @return void
+     *
+     * @throws ImageFetchFailed when Docker reports an error, does not end within the seconds or holds no image after it
+     */
+    public function fetchImage(string $reference, int $seconds): void
+    {
+        try {
+            $response = $this->endpoint()
+                ->timeout($seconds)
+                ->withQueryParameters(['fromImage' => $reference])
+                ->post('images/create');
+        } catch (ConnectionException $lost) {
+            throw ImageFetchFailed::of($reference, $lost->getMessage());
+        }
+
+        if ($response->failed()) {
+            throw ImageFetchFailed::of($reference, (string) $response->json('message'));
+        }
+
+        foreach (self::stepsIn($response->body()) as $step) {
+            foreach ($step->error as $error) {
+                throw ImageFetchFailed::of($reference, $error);
+            }
+        }
+
+        if (! $this->hasImage($reference)) {
+            throw ImageFetchFailed::unfinished($reference);
+        }
+    }
+
+    /**
      * Creates the container under its name without starting it, and returns the id Docker gave it.
      */
     public function createContainer(ContainerStart $start): string
@@ -443,13 +481,43 @@ final readonly class DockerClient implements TemporaryFolderSource
      */
     public function listVolumes(string $installationId): array
     {
-        $label = VolumeLabel::Installation->value."={$installationId}";
-        $filters = json_encode(['label' => [$label]], JSON_THROW_ON_ERROR);
+        return $this->volumesWhere('label', VolumeLabel::Installation->value."={$installationId}");
+    }
+
+    /**
+     * Every volume that carries the label of an installation, whichever that is.
+     *
+     * @return list<VolumeInspection>
+     */
+    public function listLabelledVolumes(): array
+    {
+        return $this->volumesWhere('label', VolumeLabel::Installation->value);
+    }
+
+    /**
+     * Every volume with the text somewhere in its name.
+     *
+     * @param  string  $text
+     * @return list<VolumeInspection>
+     */
+    public function listVolumesWithName(string $text): array
+    {
+        return $this->volumesWhere('name', $text);
+    }
+
+    /**
+     * Every volume Docker finds by one of its filters.
+     *
+     * @param  string  $filter
+     * @param  string  $value
+     * @return list<VolumeInspection>
+     */
+    private function volumesWhere(string $filter, string $value): array
+    {
+        $filters = json_encode([$filter => [$value]], JSON_THROW_ON_ERROR);
         $listed = $this->endpoint()->get('volumes', ['filters' => $filters])->throw()->collect('Volumes');
 
-        $volumes = array_map(VolumeInspection::from(...), $listed->all());
-
-        return array_values($volumes);
+        return array_values(array_map(VolumeInspection::from(...), $listed->all()));
     }
 
     /**
@@ -640,6 +708,21 @@ final readonly class DockerClient implements TemporaryFolderSource
     private function endpointUnder(string $path): PendingRequest
     {
         return $this->endpoint()->baseUrl("http://docker/{$path}");
+    }
+
+    /**
+     * The steps Docker printed, a line for each.
+     *
+     * @param  string  $printed
+     * @return Generator<int, BuildStep>
+     */
+    private static function stepsIn(string $printed): Generator
+    {
+        $lines = explode("\n", trim($printed));
+
+        foreach (array_filter($lines) as $line) {
+            yield from BuildStep::stepsOf($line);
+        }
     }
 
     /**

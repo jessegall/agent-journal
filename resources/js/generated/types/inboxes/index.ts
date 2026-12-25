@@ -144,6 +144,7 @@ readonly key: string | null,
 readonly revision: number,
 readonly writtenAt: undefined | null,
 readonly requestsAnswer: boolean,
+readonly isOnScreen: boolean,
 };
 export type MessageHeaderData = {
 readonly id: string,

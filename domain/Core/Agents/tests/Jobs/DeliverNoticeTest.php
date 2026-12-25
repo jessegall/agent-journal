@@ -11,7 +11,7 @@ use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Drivers\SeenDocker;
@@ -22,6 +22,7 @@ use Tests\Support\EngineTestCase;
 final class DeliverNoticeTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     private Actor $agent;
 
@@ -38,7 +39,7 @@ final class DeliverNoticeTest extends EngineTestCase
         $user = $this->actor();
 
         $this->agent = $this->agentActor();
-        $this->inboxId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $this->agent])->id;
+        $this->inboxId = $this->openInbox('Talk', [$user, $this->agent])->id;
 
         Queue::fake([ReplyToNotice::class]);
     }

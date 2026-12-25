@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
+use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
+use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Engine\Records\Exceptions\RecordMissing;
+use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
@@ -39,6 +42,23 @@ final class RefuseIntegrationProposalTest extends EngineTestCase
         $this->expectExceptionObject(IntegrationProposalRefused::ended());
 
         $this->dispatch(new RefuseIntegrationProposalCommand($proposal->id));
+    }
+
+    public function test_the_agent_reads_of_the_refusal_while_chats_are_switched_off(): void
+    {
+        $proposal = $this->proposal();
+
+        $this->dispatch(new UpdateDomainSwitchCommand('chat', UpdateDomainSwitchData::new(false)));
+        $this->restartDomains();
+        $this->recordEvents();
+
+        $this->dispatch(new RefuseIntegrationProposalCommand($proposal->id));
+
+        $this->assertRaised(
+            AgentNoticeHeld::class,
+            fn (AgentNoticeHeld $notice): bool => $notice->actorId === $this->agent->actorId()
+                && str_contains($notice->text, 'Weather'),
+        );
     }
 
     public function test_the_agent_that_proposed_cannot_decide(): void

@@ -6,6 +6,7 @@ namespace App\Drivers;
 
 use App\Drivers;
 use App\Drivers\Console\AgentImageBuildStarter;
+use App\Drivers\Data\ShippedModelListData;
 use App\Drivers\Jobs\RunDriverUpdate;
 use App\Drivers\Listeners\ClearFilesOfGoneRecord;
 use App\Drivers\Listeners\StopOfflineAgentContainer;
@@ -36,6 +37,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Foundation\Application;
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\ServiceProvider;
 use Override;
 
@@ -76,7 +78,17 @@ final class DriverServiceProvider extends ServiceProvider
 
         $this->app->alias(AccountProviderRegistry::class, Accounts\Contracts\AccountProviderRegistry::class);
 
+        $this->app->singleton(ShippedModelListData::class, $this->shippedModels(...));
+
         $this->bindDockerImplementations();
+    }
+
+    /**
+     * The models of the Codex the journal ships.
+     */
+    private function shippedModels(): ShippedModelListData
+    {
+        return ShippedModelListData::from($this->app->make(Filesystem::class)->json(ShippedModelListData::FILE));
     }
 
     /**

@@ -94,7 +94,13 @@ final class CreateChatTest extends EngineTestCase
 
         $accountId = $this->codexAccount('Work');
 
-        $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high', 'separate-copy');
+        $data = CreateChatData::new(
+            self::LABEL,
+            'gpt-6-luna',
+            'high',
+            'separate-copy',
+            isRepositoryOpened: false,
+        );
 
         $this->dispatch(new CreateChatCommand($accountId, $data, new Some('01JPROJECT')));
 
@@ -104,7 +110,8 @@ final class CreateChatTest extends EngineTestCase
             ChatStartedInProject $event,
         ): bool => $event->agentActorId === $agentActorId
             && $event->project === '01JPROJECT'
-            && $event->folder->select('separate-copy')->isDefined());
+            && $event->folder->select('separate-copy')->isDefined()
+            && ! $event->isRepositoryOpened);
     }
 
     public function test_a_chat_without_a_project_starts_its_agent_nowhere(): void

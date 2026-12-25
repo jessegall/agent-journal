@@ -56,6 +56,25 @@ final class PrepareProjectRepositoryTest extends EngineTestCase
         $this->assertSame('version-6', $clones[0]->environment->valueOf('BRANCH')->get());
     }
 
+    public function test_a_remote_written_for_ssh_is_cloned_on_the_web_for_who_started_it(): void
+    {
+        $project = $this->creatingFrom(
+            CreateProjectData::new('Atlas', true, 'git@git.example.com:octo-test/atlas.git', branch: 'main'),
+        );
+
+        $this->runJob($project);
+
+        $clones = $this->clonesInto($project->allVolumeStorages()->sole()->location);
+
+        $this->assertSame('https://git.example.com/octo-test/atlas.git', $project->fresh()->remote->get());
+        $this->assertSame(
+            'https://git.example.com/octo-test/atlas.git',
+            $clones[0]->environment->valueOf('REMOTE')->get(),
+        );
+        $this->assertFalse($clones[0]->environment->has('GIT_CONFIG_COUNT'));
+        $this->assertSame($project->actor_id, $project->allOperations()->sole()->starter_actor_id->get());
+    }
+
     public function test_a_repository_that_could_not_be_made_fails_the_work_and_the_volume_stays_unready(): void
     {
         $project = $this->creating();

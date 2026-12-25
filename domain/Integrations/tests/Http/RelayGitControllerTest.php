@@ -16,7 +16,9 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Http\Controllers\RelayGitController;
+use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
@@ -32,6 +34,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -81,6 +84,16 @@ final class RelayGitControllerTest extends EngineTestCase
             Request $sent,
         ): bool => $sent->url() === 'https://github.com/octo-test/hello.git/info/refs?service=git-upload-pack'
             && $sent->hasHeader('Authorization', 'Basic '.base64_encode('x-access-token:'.self::FAKE_TOKEN)));
+    }
+
+    public function test_the_repository_that_is_sent_is_the_one_that_was_judged(): void
+    {
+        $agent = $this->agentOfConnectedOwner();
+
+        $this->gitRequest($agent, 'GET', self::DISCOVERY.'?service=git-upload-pack', repository: 'Hello.git.git');
+
+        Http::assertSent(static fn (Request $sent): bool => str_contains($sent->url(), '/octo-test/hello.git/info'));
+        Http::assertNotSent(static fn (Request $sent): bool => str_contains(mb_strtolower($sent->url()), '.git.git'));
     }
 
     public function test_a_push_passes_its_bytes_on_to_github(): void
@@ -292,7 +305,7 @@ final class RelayGitControllerTest extends EngineTestCase
         $agent = $this->agentOfConnectedOwner();
 
         $this->workInProjectOf($this->accountId);
-        $this->namedAccount($this->current()->actor(), 'Newer', self::SECOND_TOKEN);
+        $this->openEverywhere($this->namedAccount($this->current()->actor(), 'Newer', self::SECOND_TOKEN));
 
         $this->gitRequest($agent, 'GET', self::DISCOVERY.'?service=git-upload-pack')->assertOk();
 
@@ -303,7 +316,7 @@ final class RelayGitControllerTest extends EngineTestCase
     {
         $agent = $this->agentOfConnectedOwner();
         $owner = $this->current()->actor();
-        $expired = $this->namedAccount($owner, 'Build checker', self::EXPIRED_TOKEN);
+        $expired = $this->openEverywhere($this->namedAccount($owner, 'Build checker', self::EXPIRED_TOKEN));
 
         $this->workInProjectOf($expired->id, 'octo-test/private');
 
@@ -336,7 +349,7 @@ final class RelayGitControllerTest extends EngineTestCase
     public function test_a_project_s_connection_that_waits_for_approval_is_not_replaced_by_another(): void
     {
         $agent = $this->agentOfConnectedOwner();
-        $waiting = $this->namedAccount($this->current()->actor(), 'Build checker', self::SECOND_TOKEN);
+        $waiting = $this->openEverywhere($this->namedAccount($this->current()->actor(), 'Build checker', self::SECOND_TOKEN));
 
         $this->workInProjectOf($waiting->id, 'octo-test/private');
 
@@ -356,7 +369,7 @@ final class RelayGitControllerTest extends EngineTestCase
     {
         $agent = $this->agentOfConnectedOwner();
 
-        $this->namedAccount($this->current()->actor(), 'Newer', self::EXPIRED_TOKEN);
+        $this->openEverywhere($this->namedAccount($this->current()->actor(), 'Newer', self::EXPIRED_TOKEN));
 
         $this->gitRequest(
             $agent,
@@ -368,6 +381,51 @@ final class RelayGitControllerTest extends EngineTestCase
         $this->gitRequest($agent, 'POST', 'git-receive-pack', 'the-commits', 'private.git')->assertOk();
 
         $this->assertSame([self::EXPIRED_TOKEN, self::FAKE_TOKEN, self::FAKE_TOKEN], $this->tokensGithubGot());
+    }
+
+    #[TestWith(['git-upload-pack'])]
+    #[TestWith(['git-receive-pack'])]
+    public function test_a_repository_that_is_not_on_the_list_of_the_chat_never_gets_the_key(string $service): void
+    {
+        $this->withExceptionHandling();
+
+        $agent = $this->agentOfConnectedOwner();
+        $chat = $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($agent))->sole();
+        $account = IntegrationAccount::query()->findOrFail($this->accountId);
+
+        $this->seedAsCommand(static fn () => ChatAccount::create($account, $chat->id, ChatAccountAccess::Chosen));
+
+        $discovery = self::DISCOVERY."?service={$service}";
+        $refusal = $this->gitRequest($agent, 'GET', $discovery, repository: 'private.git')->assertNotFound();
+
+        $reason = __('integrations.account_refused.not_listed', ['repository' => 'octo-test/private']);
+
+        $this->assertSame("{$reason}\n", $refusal->getContent());
+        $this->gitRequest($agent, 'GET', $discovery)->assertOk();
+        $this->assertSame(['', ''], $this->tokensGithubGot());
+    }
+
+    public function test_in_a_chat_with_somebody_else_git_says_that_its_owner_chooses_an_account(): void
+    {
+        $this->withExceptionHandling();
+
+        $agent = $this->agentOfConnectedOwner();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->findMany(InboxFilters::forActor($agent))->sole();
+
+        $inboxes->addMember($chat->id, $this->newActor()->actorId());
+
+        $refusal = $this->gitRequest(
+            $agent,
+            'GET',
+            self::DISCOVERY.'?service=git-upload-pack',
+            repository: 'private.git',
+        )->assertNotFound();
+
+        $line = __('integrations.account_refused.not_chosen', ['service' => 'GitHub']);
+
+        $this->assertSame("{$line}\n", $refusal->getContent());
+        $this->assertSame([''], $this->tokensGithubGot());
     }
 
     public function test_a_request_without_the_token_of_an_open_run_is_refused(): void
@@ -412,11 +470,11 @@ final class RelayGitControllerTest extends EngineTestCase
         $owner = $this->actor();
         $agent = $this->agentActor();
 
-        $this->accountId = $this->connectedAccount($owner)->id;
+        $this->accountId = $this->openEverywhere($this->connectedAccount($owner))->id;
 
-        $this->inboxWith($owner, $agent);
+        $chat = $this->inboxWith($owner, $agent);
 
-        $this->startRun($agent);
+        $this->startRun($agent, $chat->id);
 
         return $agent;
     }
@@ -465,16 +523,16 @@ final class RelayGitControllerTest extends EngineTestCase
     }
 
     /**
-     * Opens a run of the agent whose token is its own.
+     * Opens a run of the agent in the chat, whose token is its own.
      */
-    private function startRun(Actor $agent): void
+    private function startRun(Actor $agent, string $chatId = 'none'): void
     {
         $tokenHash = DriverRun::hashOf($this->tokenOf($agent));
 
         $this->dispatch(
             new CreateDriverRunCommand(
                 $agent->actorId(),
-                'none',
+                $chatId,
                 $tokenHash,
                 driver: StreamJsonDriver::class,
                 workingFolder: None::create(),
@@ -503,7 +561,7 @@ final class RelayGitControllerTest extends EngineTestCase
     ): TestResponse {
         return $this->call($method, $this->addressOf($operation, $repository), server: [
             'HTTP_AUTHORIZATION' => self::loginOf('journal', $this->tokenOf($agent)),
-            'CONTENT_TYPE' => 'application/x-git-request',
+            'CONTENT_TYPE' => "application/x-{$operation}-request",
             ...$headers,
         ], content: $body);
     }

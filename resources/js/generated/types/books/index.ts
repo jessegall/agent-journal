@@ -108,6 +108,7 @@ readonly ownerGroup: string | null,
 readonly sharedWith: string | null,
 };
 export type BookNewPage = {
+title: string,
 newBook: NewBookData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
@@ -318,6 +319,7 @@ readonly number: number,
 readonly title: string,
 readonly body: string | null,
 readonly createdAt: string,
+readonly updatedAt: string,
 readonly root: BookPageResource | null,
 };
 export type BookPageScope = 'whole' | 'revisions';
@@ -352,7 +354,7 @@ readonly news: BookPageNewsData | null,
 readonly nextNewHref: string | null,
 readonly readHref: string,
 readonly href: string,
-readonly commentsHref: string,
+readonly commentsHref: string | null,
 readonly historyHref: string,
 readonly editHref: string,
 };

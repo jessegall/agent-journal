@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Menus;
 
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Enums\Icon;
 use App\Http\Menus\Actions\CopyTextMenuActionData;
@@ -38,7 +39,7 @@ final readonly class ChangedFileMenu extends ChatItemMenu
     #[Override]
     protected function itemOf(string $chatSubject, string $itemKey): Option
     {
-        return $this->runs->fileChangeOf($chatSubject, $itemKey);
+        return $this->runs->fileChangeOf(DriverRunFilters::bySubjects($chatSubject), $itemKey);
     }
 
     /**

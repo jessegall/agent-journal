@@ -26,7 +26,7 @@ use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\ListPageItemData;
@@ -155,6 +155,11 @@ final class Profile extends RootModel implements
      * The name of the profile the journal ships as the default, chosen first on the New chat page.
      */
     public const string DEFAULT_NAME = 'Coordinator';
+
+    /**
+     * The key the journal ships that profile under.
+     */
+    public const string DEFAULT_KEY = 'main-agent';
 
     /**
      * The most characters a profile's name holds.
@@ -436,7 +441,7 @@ final class Profile extends RootModel implements
      * @param  Actor  $actor
      * @param  Actor  $agent
      * @param  Option<self>  $current  the profile the agent works by
-     * @param  Option<DriverRun>  $newestRun  the newest run of the agent; none when it has not started yet
+     * @param  Option<DriverRunContract>  $newestRun  the newest run of the agent; none when it has not started yet
      */
     public function addAgent(
         Actor $actor,
@@ -519,6 +524,14 @@ final class Profile extends RootModel implements
         }
 
         return app(ActorUserReader::class)->manages($actor, $this->actor_id);
+    }
+
+    /**
+     * Whether it is the profile the journal ships for a new chat.
+     */
+    public function isShippedDefault(): bool
+    {
+        return $this->shipped_key === self::DEFAULT_KEY;
     }
 
     /**

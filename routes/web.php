@@ -12,7 +12,6 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Hooks\FileChangesController;
 use App\Http\Controllers\Hooks\HookController;
 use App\Http\Controllers\Hooks\RunTextController;
-use App\Http\Controllers\Hooks\ShellLineController;
 use App\Http\Controllers\Hooks\ShellLineReportController;
 use App\Http\Controllers\Hooks\ShellSegmentController;
 use App\Http\Controllers\Hooks\ShellSegmentOutputController;
@@ -47,6 +46,7 @@ use App\Http\Controllers\Users\JoinAsUserController;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Http\Middleware\AnswerBeforeDisplays;
 use App\Http\Middleware\FirstAccountGuard;
+use App\Http\Middleware\HookTimeRecorder;
 use App\Http\Middleware\MachineRoute;
 use App\Http\Middleware\OwnerGuard;
 use App\Http\Middleware\PolledRoute;
@@ -141,10 +141,9 @@ Route::withoutMiddleware([
 ])
     ->group(function (): void {
         Route::post('/hooks/{provider}', HookController::class)
-            ->middleware([ActAsDriverRun::class, AnswerBeforeDisplays::class])
+            ->middleware([ActAsDriverRun::class, AnswerBeforeDisplays::class, HookTimeRecorder::class])
             ->name('hooks');
 
-        Route::post('/shell-lines', ShellLineController::class)->middleware(ActAsDriverRun::class)->name('shell-lines');
         Route::post('/shell-segments/line', ShellLineReportController::class)
             ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_CONTAINER)
             ->name('shell-segments.line');

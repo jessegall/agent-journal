@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Books\Commands\MarkBookPageRead;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
-use App\Engine\Bus\Enums\PageAccess;
 use Domain\Books\Commands\BookCommand;
 use Domain\Books\Models\BookPage;
 
@@ -17,7 +18,8 @@ use Domain\Books\Models\BookPage;
  *
  * @extends BookCommand<null>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand]
+#[Policy(BookPage::class, Authorize::Read)]
 final readonly class MarkBookPageReadCommand extends BookCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

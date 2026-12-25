@@ -280,6 +280,7 @@ readonly title: string,
 readonly abstract: string | null,
 readonly body: string | null,
 readonly createdAt: string,
+readonly updatedAt: string,
 readonly root: DocumentResource | null,
 };
 export type DocumentScope = 'abstract' | 'chapters' | 'chapter' | 'lines' | 'whole' | 'revisions';

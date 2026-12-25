@@ -48,9 +48,11 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber, Tempor
         'lib/end-programs.sh',
         'lib/end-orphans.sh',
         'lib/container-programs.sh',
+        'lib/copies-folder.sh',
         'lib/sweep-containers.sh',
         'lib/mark-line.sh',
         'lib/command-times.sh',
+        'lib/command-memory.sh',
         'end-commands.sh',
         'programs/docker',
     ];

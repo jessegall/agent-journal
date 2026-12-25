@@ -20,6 +20,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\Tests;
@@ -32,6 +33,7 @@ final class ResumeCutOffTurnTest extends EngineTestCase
     use PlaysRecordedReplies;
     use ResolvesMessages;
     use SeedsAccounts;
+    use SeedsInbox;
 
     private Actor $agent;
 
@@ -49,7 +51,7 @@ final class ResumeCutOffTurnTest extends EngineTestCase
         $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada');
 
         $this->agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
-        $this->inboxId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $this->agent])->id;
+        $this->inboxId = $this->openInbox('Talk', [$user, $this->agent])->id;
     }
 
     public function test_the_agent_goes_on_once_with_the_line_that_its_turn_was_cut_off(): void

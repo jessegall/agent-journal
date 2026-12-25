@@ -45,6 +45,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
@@ -195,9 +196,16 @@ abstract class EngineTestCase extends TestCase
     {
         $config = $app->make(Repository::class);
 
-        $domains = [...$config->get('journal.domains'), ...$this->extraDomains()];
+        $domains = $config->get('journal.domains');
 
-        $config->set('journal.domains', $domains);
+        // Counts which tests lean on a domain their own does not require; every test does this once the count is done.
+        if (getenv('JOURNAL_OWN_DOMAINS') === 'yes') {
+            $domains = new NeededDomainReader($app)->neededBy(static::class, $domains);
+
+            RefreshDatabaseState::$migrated = true;
+        }
+
+        $config->set('journal.domains', [...$domains, ...$this->extraDomains()]);
     }
 
     /**

@@ -6,8 +6,8 @@ namespace Tests\Architecture\Support;
 
 /**
  * One name the code declares: its declaration type, the name, where it is declared, and whether it names an action (a
- * method returning nothing, a step, command, listener or job), a question, an event, a name a vendor type gives, or an
- * object.
+ * method returning nothing, a step, command, listener or job), a question, an event, a name a vendor type gives, a format of
+ * the records a find gives, or an object.
  */
 final readonly class DeclaredName
 {

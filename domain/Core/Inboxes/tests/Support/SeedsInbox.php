@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use App\Engine\Domains\ArgumentReader;
+use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
+use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -21,7 +23,22 @@ trait SeedsInbox
      */
     protected function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Team', members: $members);
+        return $this->openInbox('Team', $members);
+    }
+
+    /**
+     * A new inbox with this label and the actors as its members.
+     *
+     * @param  string  $label
+     * @param  Actor|list<Actor>  ...$members
+     * @return InboxResource
+     */
+    protected function openInbox(string $label, Actor|array ...$members): InboxResource
+    {
+        $actors = ArgumentReader::itemsOf($members);
+        $memberIds = array_map(static fn (Actor $member): string => $member->actorId(), $actors);
+
+        return $this->dispatch(new CreateInboxCommand(CreateInboxData::new($label), $memberIds));
     }
 
     /**

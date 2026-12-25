@@ -3,14 +3,12 @@
 declare(strict_types=1);
 use App\Http\Middleware\MachineRoute;
 use App\Http\Middleware\SensitiveRoute;
-use Domain\Chat\Http\Middleware\GuardChat;
-use Domain\Integrations\Http\Controllers\AllowAllActionsInChatController;
 use Domain\Integrations\Http\Controllers\ApproveChangeController;
 use Domain\Integrations\Http\Controllers\ApproveServiceController;
-use Domain\Integrations\Http\Controllers\ChooseChatGithubAccountController;
 use Domain\Integrations\Http\Controllers\ChooseGithubAccountSetupController;
 use Domain\Integrations\Http\Controllers\ChooseGithubRepositorySetupController;
 use Domain\Integrations\Http\Controllers\ConnectGithubTokenSetupController;
+use Domain\Integrations\Http\Controllers\ConnectGitServerController;
 use Domain\Integrations\Http\Controllers\CreateRepositoryImportSetupController;
 use Domain\Integrations\Http\Controllers\DeleteIntegrationAccountController;
 use Domain\Integrations\Http\Controllers\FinishRemoteSignInController;
@@ -18,6 +16,7 @@ use Domain\Integrations\Http\Controllers\ReadProposedServiceController;
 use Domain\Integrations\Http\Controllers\ReadServiceController;
 use Domain\Integrations\Http\Controllers\RelayGitController;
 use Domain\Integrations\Http\Controllers\RelayGithubApiController;
+use Domain\Integrations\Http\Controllers\RelayGitServerController;
 use Domain\Integrations\Http\Controllers\RenewConnectCodeController;
 use Domain\Integrations\Http\Controllers\RenewIntegrationAccountController;
 use Domain\Integrations\Http\Controllers\ReviewProposalController;
@@ -27,8 +26,6 @@ use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
 use Domain\Integrations\Http\Controllers\ShowPushCredentialsController;
 use Domain\Integrations\Http\Controllers\StartRemoteSignInController;
 use Domain\Integrations\Http\Controllers\StartSignInAgainController;
-use Domain\Integrations\Http\Controllers\StopAllowingAllActionsInChatController;
-use Domain\Integrations\Http\Controllers\StopUsingChatGithubAccountController;
 use Domain\Integrations\Http\Controllers\StoreIntegrationTokenController;
 use Domain\Integrations\Http\Controllers\StoreServiceSignInController;
 use Domain\Integrations\Http\Controllers\UndoIntegrationVersionController;
@@ -59,7 +56,8 @@ Route::post('/integrations/publications/credentials', ShowPushCredentialsControl
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.publications.credentials');
 
-// Git in an agent's container reaches GitHub here with the token of its run; the journal adds the login itself.
+// Git in an agent's container reaches GitHub and the servers somebody connected here with the token of its run; the
+// journal adds the login itself. What stands in the path is judged and sent by RepositoryAddress alone.
 Route::middleware([ActAsGitCaller::class, 'throttle:120,1,git-relay'])
     ->withoutMiddleware(['auth', PreventRequestForgery::class, ...MachineRoute::BROWSER_MIDDLEWARE])
     ->group(static function (): void {
@@ -78,6 +76,22 @@ Route::middleware([ActAsGitCaller::class, 'throttle:120,1,git-relay'])
             ->where($parts)
             ->defaults(SensitiveRoute::DEFAULT, true)
             ->name('integrations.git.transfer');
+
+        $serverPatterns = [
+            'host' => '[A-Za-z0-9.-]+(?::[0-9]+)?',
+            'path' => '.+',
+            'operation' => $parts['operation'],
+        ];
+
+        Route::get('/git/server/{host}/{path}/{operation}', [RelayGitServerController::class, 'discover'])
+            ->where($serverPatterns)
+            ->defaults(SensitiveRoute::DEFAULT, true)
+            ->name('integrations.git.server.relay');
+
+        Route::post('/git/server/{host}/{path}/{operation}', [RelayGitServerController::class, 'transfer'])
+            ->where($serverPatterns)
+            ->defaults(SensitiveRoute::DEFAULT, true)
+            ->name('integrations.git.server.transfer');
     });
 
 // What the GitHub command line in a container sends to GitHub's own names; the front door writes the name before the
@@ -100,6 +114,11 @@ Route::post('/integrations/{integration}/approve', RenewIntegrationAccountContro
     ->middleware(['signed', 'throttle:20,1'])
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.approve.store');
+
+Route::post('/integrations/git-servers', ConnectGitServerController::class)
+    ->middleware('throttle:20,1')
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('integrations.git-servers.store');
 
 // The address is signed with the service, the waiting account and the reads the page showed.
 Route::post('/integrations/connect/{provider}/{integration?}', StoreIntegrationTokenController::class)
@@ -159,19 +178,3 @@ Route::post('/actions/RenewConnectCodeCommand/{target}', RenewConnectCodeControl
     ->missing(static fn () => throw new NotFoundHttpException());
 Route::post('/actions/DeleteIntegrationAccountCommand/{target}', DeleteIntegrationAccountController::class)
     ->missing(static fn () => throw new NotFoundHttpException());
-
-// The owner of a chat lets its agents do everything with one of their integrations, or makes them ask again.
-Route::post('/chats/{inbox}/integrations/{integration}/allow-all', AllowAllActionsInChatController::class)
-    ->middleware(GuardChat::class.':'.GuardChat::WRITE)
-    ->name('chats.integrations.allow');
-Route::post('/chats/{inbox}/integrations/{integration}/ask-owner', StopAllowingAllActionsInChatController::class)
-    ->middleware(GuardChat::class.':'.GuardChat::WRITE)
-    ->name('chats.integrations.stop');
-
-// The owner of a GitHub account lets the agents of a chat work with it, or takes it from them.
-Route::post('/chats/{inbox}/integrations/{integration}/use-github', ChooseChatGithubAccountController::class)
-    ->middleware(GuardChat::class.':'.GuardChat::WRITE)
-    ->name('chats.integrations.github.use');
-Route::post('/chats/{inbox}/integrations/{integration}/leave-github', StopUsingChatGithubAccountController::class)
-    ->middleware(GuardChat::class.':'.GuardChat::WRITE)
-    ->name('chats.integrations.github.leave');

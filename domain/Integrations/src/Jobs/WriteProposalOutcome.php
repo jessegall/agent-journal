@@ -5,16 +5,14 @@ declare(strict_types=1);
 namespace Domain\Integrations\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
-use Domain\Chat\ChatDomain;
+use Domain\Core\Agents\Dto\RecordNotice;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Support\OutcomeWriter;
 
 /**
  * Writes in the chat what the user decided about a proposal, so its agent goes on with it.
  */
-#[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class WriteProposalOutcome implements Job
 {
     public function __construct(public string $proposalId) {}
@@ -31,7 +29,9 @@ final readonly class WriteProposalOutcome implements Job
                 'name' => $proposal->name,
             ]);
 
-            $outcomes->write($proposal->inbox_id, $proposal->decider_actor_id, $record, $text);
+            $notice = new RecordNotice($proposal->actor_id, $record, $text);
+
+            $outcomes->write($proposal->inbox_id, $proposal->decider_actor_id, $notice);
         }
     }
 }

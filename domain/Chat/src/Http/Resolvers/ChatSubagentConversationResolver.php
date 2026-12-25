@@ -20,6 +20,7 @@ use Domain\Chat\Http\Requests\ChatSubagentRequest;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Events\AgentEvent;
+use Domain\Core\Agents\SubagentMessageContents;
 use Domain\Core\Agents\SubagentMessageFilters;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageEvent;
@@ -45,6 +46,7 @@ final readonly class ChatSubagentConversationResolver implements PageResolver
         private ChatRequest $chat,
         private ChatSubagentRequest $subagent,
         private AgentsApi $agents,
+        private SubagentMessageContents $contents,
         private CurrentActor $current,
         private ChatEntryReader $entries,
         private InboxesApi $inboxes,
@@ -60,8 +62,8 @@ final readonly class ChatSubagentConversationResolver implements PageResolver
     {
         $inbox = $this->chat->record();
         $agent = $this->subagent->record();
-        $messages = $this->agents->findSubagentMessages(SubagentMessageFilters::withSubagent($agent->id));
-        $ids = array_keys($messages);
+        $filters = SubagentMessageFilters::withSubagent($agent->id);
+        $ids = $this->agents->findSubagentMessages($filters, $this->contents)->keys()->values()->all();
 
         if ($ids === []) {
             return [];

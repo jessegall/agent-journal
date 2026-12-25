@@ -7,10 +7,12 @@ namespace Domain\Integrations\Support;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\RepositoryBranchData;
 use Domain\Integrations\Data\RepositoryPreviewData;
 use Domain\Integrations\Dto\ServiceRequest;
+use Domain\Integrations\Enums\RepositoryRights;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
@@ -70,6 +72,14 @@ final readonly class GithubClient
     ) {}
 
     /**
+     * The server the requests go to.
+     */
+    public function host(): string
+    {
+        return $this->github()->host;
+    }
+
+    /**
      * Whether the repository is private and the token reads it.
      */
     public function canReadPrivate(#[SensitiveParameter] string $token, string $repository): bool
@@ -78,6 +88,50 @@ final readonly class GithubClient
         $response = $this->client->get($github, ServiceRequest::record("repos/{$repository}"), $token);
 
         return $response->successful() && ($this->client->objectOf($github, $response)['private'] ?? false) === true;
+    }
+
+    /**
+     * What the token may do with the repository; none when GitHub does not show it.
+     *
+     * @param  string  $token
+     * @param  string  $repository
+     * @return Option<RepositoryRights>
+     */
+    public function rightsOf(#[SensitiveParameter] string $token, string $repository): Option
+    {
+        $github = $this->github();
+        $response = $this->client->get($github, ServiceRequest::record("repos/{$repository}"), $token);
+
+        if (! $response->successful()) {
+            return new None();
+        }
+
+        $canWrite = $this->client->objectOf($github, $response)['permissions']['push'] ?? true;
+
+        return new Some($canWrite === true ? RepositoryRights::Write : RepositoryRights::Read);
+    }
+
+    /**
+     * The repositories this one is a fork of, written owner/name: the one it was made of and the one all of them began
+     * with. Empty for one that is no fork, or that GitHub does not show.
+     *
+     * @param  string  $token
+     * @param  string  $repository
+     * @return list<string>
+     */
+    public function originsOf(#[SensitiveParameter] string $token, string $repository): array
+    {
+        $github = $this->github();
+        $response = $this->client->get($github, ServiceRequest::record("repos/{$repository}"), $token);
+
+        if (! $response->successful()) {
+            return [];
+        }
+
+        $found = $this->client->objectOf($github, $response);
+        $names = [$found['parent']['full_name'] ?? null, $found['source']['full_name'] ?? null];
+
+        return array_values(array_filter($names, is_string(...)));
     }
 
     /**
@@ -169,7 +223,7 @@ final readonly class GithubClient
      * them.
      *
      * @param  string  $token
-     * @return list<array{full_name: string, private: bool, updated_at: string}>
+     * @return list<array{full_name: string, private: bool, updated_at: string, can_push: bool}>
      */
     public function repositoriesOf(#[SensitiveParameter] string $token): array
     {
@@ -184,6 +238,7 @@ final readonly class GithubClient
                 'full_name' => $repository['full_name'],
                 'private' => $repository['private'],
                 'updated_at' => $repository['updated_at'],
+                'can_push' => $repository['permissions']['push'] ?? true,
             ];
         }
 
@@ -328,7 +383,7 @@ final readonly class GithubClient
     /**
      * Refuses a listed repository without a full name, a private flag and the time it was updated.
      *
-     * @phpstan-assert array{full_name: string, private: bool, updated_at: string} $repository
+     * @phpstan-assert array{full_name: string, private: bool, updated_at: string, permissions?: array{push?: bool}} $repository
      *
      * @param  IntegrationManifestData  $github
      * @param  mixed  $repository

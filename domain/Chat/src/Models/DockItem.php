@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
+use App\Authorization\WithoutPolicy;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\ModelQuery;
@@ -70,6 +71,7 @@ use Spatie\LaravelData\Optional;
  */
 #[KeepsNewest(self::KEPT)]
 #[Table('chat_dock_items')]
+#[WithoutPolicy('The model refuses who may not close the card, as a card of the user stays.')]
 final class DockItem extends RootModel implements Prunable
 {
     use DockItemRelationApi;

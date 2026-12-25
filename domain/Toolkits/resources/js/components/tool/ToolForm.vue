@@ -8,26 +8,26 @@ import FieldNote from "@components/form/FieldNote.vue";
 import Icon from "@components/icon/Icon.vue";
 import Select from "@components/form/Select.vue";
 import ToolCommandRow from "./ToolCommandItem.vue";
-import { reviewOf, unusedPrograms, withStep, type ToolDraft } from "../../composables/toolDraft";
+import { unusedPrograms, withStep, type ToolDraft } from "../../composables/toolDraft";
 import { translate } from "@shared/translate";
-import type { ToolEditorData } from "@generated/types/toolkits";
+import type { ToolEditorData, ToolReviewData } from "@generated/types/toolkits";
 
 /**
  * The fields of a new tool: its name, the install step that puts it on an image, the commands agents type with the
- * program of the step each runs, and its check. Each field says at once what is wrong with it.
+ * program of the step each runs, and its check. Each field says what the server found wrong with it.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     editor: ToolEditorData;
+    review: ToolReviewData | null;
 }>();
 
 const draft = defineModel<ToolDraft>({ required: true });
 
 // ----------[ Computed ]----------
 
-const review = computed(() => reviewOf(draft.value, props.editor));
 const unused = computed(() => unusedPrograms(draft.value, props.editor));
 
 const stepChoices = computed(() =>
@@ -86,7 +86,7 @@ function addCommand(): void {
             v-model="name"
             :label="translate('toolkits.frontend.tool.name')"
             :placeholder="translate('toolkits.frontend.tool.name_placeholder')"
-            :error="review.nameError || undefined"
+            :error="review?.nameProblem ?? undefined"
             :maxlength="120"
             data-tool-name
         />
@@ -112,7 +112,7 @@ function addCommand(): void {
                 <template v-for="(command, position) in draft.commands" :key="command.program">
                     <ToolCommandRow
                         :command="command"
-                        :error="review.commandErrors[position] ?? ''"
+                        :error="review?.commands[position]?.problem ?? ''"
                         @rename="renameCommand(position, $event)"
                         @remove="removeCommand(position)"
                     />

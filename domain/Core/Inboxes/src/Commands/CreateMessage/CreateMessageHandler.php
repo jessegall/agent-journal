@@ -12,17 +12,23 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\RunDeliveries;
+use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Support\WriterWork;
 use Generator;
 
 #[Handles(CreateMessageCommand::class)]
 final readonly class CreateMessageHandler extends CommandHandler
 {
-    public function __construct(private CauseReader $causes, private RunDeliveries $deliveries) {}
+    public function __construct(
+        private CauseReader $causes,
+        private RunDeliveries $deliveries,
+        private WriterWork $work,
+    ) {}
 
     /**
      * Creates the actor's message in the inbox with the next number, and looks for the records it names afterwards.
@@ -51,7 +57,9 @@ final readonly class CreateMessageHandler extends CommandHandler
             }
         }
 
-        $message = $inbox->addMessage($actor, $repliesToMessage, $data, $command->writtenAt);
+        $message = $inbox->addMessage($actor, $repliesToMessage, $data, self::shownAt($command, $inbox, $actor));
+
+        $message->keepWork($this->work->subjects());
 
         $answered = $repliesToMessage->flatMap(static fn (Message $given): Option => $given->chain);
 
@@ -72,5 +80,22 @@ final readonly class CreateMessageHandler extends CommandHandler
         yield new MentionLinker($command->inboxId, $message->id);
 
         return $message;
+    }
+
+    /**
+     * Where the message stands between the others; none for the end.
+     *
+     * @param  CreateMessageCommand  $command
+     * @param  Inbox  $inbox
+     * @param  Actor  $actor
+     * @return Option<CarbonInterface>
+     */
+    private static function shownAt(CreateMessageCommand $command, Inbox $inbox, Actor $actor): Option
+    {
+        if ($command->isOnScreen) {
+            return $command->writtenAt;
+        }
+
+        return $command->writtenAt->map($inbox->shownTimeFor($actor, ?));
     }
 }

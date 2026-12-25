@@ -7,8 +7,9 @@ namespace Domain\JournalLinks\States;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
@@ -90,7 +91,7 @@ final class JournalLinksRootState extends ActorState
             return new None();
         }
 
-        return $this->runs->openRunOfActor($this->actorId)
-            ->flatMap(static fn (DriverRun $run): Option => InboxSubject::inboxIdOf($run->subject));
+        return $this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open())
+            ->flatMap(static fn (DriverRunContract $run): Option => InboxSubject::inboxIdOf($run->subject));
     }
 }

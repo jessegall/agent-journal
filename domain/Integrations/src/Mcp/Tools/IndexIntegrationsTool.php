@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Mcp\Tools;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
@@ -13,10 +14,11 @@ use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\JournalTool;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\IntegrationOffer;
+use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\ChatOwnerAccounts;
+use Domain\Integrations\Support\ChatOwnerAccountReader;
 use Domain\Integrations\Support\InstallationAddress;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Collection;
@@ -34,22 +36,20 @@ final class IndexIntegrationsTool extends JournalTool
     public function __construct(
         private readonly IntegrationRegistry $services,
         private readonly InstallationAddress $address,
-        private readonly ChatOwnerAccounts $ownerAccounts,
+        private readonly ChatOwnerAccountReader $ownerAccounts,
         private readonly ActorResolver $actors,
     ) {}
 
     /**
-     * Each service the journal offers with how far the agent's own account is, where a user opens it, and its reads.
+     * Each service the journal offers with how far the account the agent may use is, where a user opens it, and its reads.
      */
     public function handle(CurrentActor $current): Response
     {
-        $actorId = $current->actor()->actorId();
+        $actor = $current->actor();
 
-        $accounts = IntegrationAccount::query()
-            ->withDescribedService()
-            ->forActor($actorId)
-            ->newestNumberFirst()
-            ->get()
+        $accounts = $this->ownerAccounts->readableNowBy($actor)
+            ->concat($this->waitingFor($actor))
+            ->unique('id')
             ->groupBy('provider');
 
         $offers = [];
@@ -58,7 +58,7 @@ final class IndexIntegrationsTool extends JournalTool
             array_push($offers, ...$this->offersOf($service, $accounts->get($service->key, new Collection())));
         }
 
-        foreach ($this->ownerAccounts->usableNowBy($current->actor()) as $service) {
+        foreach ($this->ownerAccounts->usableNowBy($actor) as $service) {
             $offers[] = $this->ownerOfferOf($service->account);
         }
 
@@ -72,6 +72,23 @@ final class IndexIntegrationsTool extends JournalTool
     public function schema(JsonSchema $schema): array
     {
         return [];
+    }
+
+    /**
+     * The accounts the agent asked for that wait for a user to sign in.
+     *
+     * @param  Actor  $actor
+     * @return Collection<int, IntegrationAccount>
+     */
+    private function waitingFor(Actor $actor): Collection
+    {
+        return IntegrationAccount::query()
+            ->loadingDescribedService()
+            ->forActor($actor->actorId())
+            ->withStatus(IntegrationAccountStatus::Waiting)
+            ->newestNumberFirst()
+            ->get()
+            ->toBase();
     }
 
     /**

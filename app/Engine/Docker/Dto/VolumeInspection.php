@@ -59,4 +59,12 @@ final class VolumeInspection extends JournalDto
     {
         return $this->hasLabels([VolumeLabel::Purpose->value => $purpose]);
     }
+
+    /**
+     * Whether the volume carries the label of the installation.
+     */
+    public function isOfInstallation(string $installationId): bool
+    {
+        return $this->hasLabels([VolumeLabel::Installation->value => $installationId]);
+    }
 }

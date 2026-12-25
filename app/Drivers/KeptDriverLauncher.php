@@ -10,17 +10,21 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Contracts\DriverConnection;
+use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\ReuseRunToken\ReuseRunTokenCommand;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Contracts\Settings;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
+use SensitiveParameter;
 
 /**
  * Connects an agent's turn to the driver that stayed open since its last one, or starts one that stays open. One that was
@@ -28,11 +32,6 @@ use Illuminate\Support\Str;
  */
 final readonly class KeptDriverLauncher
 {
-    /**
-     * The setting for how many minutes a driver stays open after a turn; 0 for not at all.
-     */
-    public const string OPEN_MINUTES = 'drivers.open_minutes';
-
     /**
      * The image's own script that holds a driver open.
      */
@@ -63,7 +62,7 @@ final readonly class KeptDriverLauncher
      */
     public function isOn(): bool
     {
-        return $this->settings->numberOf(self::OPEN_MINUTES) > 0;
+        return $this->settings->numberOf(DriverLauncher::OPEN_MINUTES) > 0;
     }
 
     /**
@@ -121,7 +120,7 @@ final readonly class KeptDriverLauncher
             'tokenHash' => DriverRun::hashOf($token),
         ]);
 
-        $openSeconds = $this->settings->numberOf(self::OPEN_MINUTES) * 60;
+        $openSeconds = $this->settings->numberOf(DriverLauncher::OPEN_MINUTES) * 60;
 
         $this->writer->write($this->folderOf($start->actorId, $driver), $start);
 
@@ -187,11 +186,22 @@ final readonly class KeptDriverLauncher
      */
     private function reuseToken(DriverProcessOptions $start, KeptDriverData $driver): void
     {
-        $run = $start->hookToken()->flatMap($this->runs->openRunWithToken(...));
+        $run = $start->hookToken()->flatMap($this->openRunWith(...));
 
         foreach ($run as $open) {
             $this->commands->dispatch(new ReuseRunTokenCommand($open->id, $driver->tokenHash));
         }
+    }
+
+    /**
+     * The run the token was made for, while it has not ended.
+     *
+     * @param  string  $token
+     * @return Option<DriverRunContract>
+     */
+    private function openRunWith(#[SensitiveParameter] string $token): Option
+    {
+        return $this->runs->findFirst(DriverRunFilters::byToken($token)->open());
     }
 
     /**

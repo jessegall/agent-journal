@@ -48,8 +48,11 @@ end_in_containers() {
     return "$outcome"
 }
 
-# Prints how much processor time a command used in containers, in hundredths of a second; 1 when that is not known of
-# each container it reached.
+# What is read of the programs in a container: the time of the processor they used, or the memory they hold.
+MEASURED=time
+
+# Prints how much processor time a command used in containers, in hundredths of a second, or how many kilobytes of memory
+# it holds there; 1 when that is not known of each container it reached.
 #   used_in_containers <folder of the records> <command id>
 used_in_containers() {
     local record used total=0
@@ -221,7 +224,7 @@ print_awake_age_of() {
 used_through_shell() {
     local output="$1" command_id="$2"
     shift 2
-    ask_shell "$output" "print_used_time $command_id" "$@"
+    ask_shell "$output" "print_used_$MEASURED $command_id" "$@"
     if is_container_gone "$output"; then
         echo 0
     else
@@ -254,7 +257,7 @@ call_in_shell() {
     {
         printf 'ASKED_AT=%s\n' "$(date +%s)"
         cat "$JOURNAL_BUNDLE/lib/end-programs.sh" "$JOURNAL_BUNDLE/lib/end-orphans.sh" \
-            "$JOURNAL_BUNDLE/lib/command-times.sh"
+            "$JOURNAL_BUNDLE/lib/command-times.sh" "$JOURNAL_BUNDLE/lib/command-memory.sh"
         printf '%s\n' "$call"
     } | run_within_limit "$output" "$@" sh -s
 }
@@ -287,7 +290,7 @@ used_by_containers() {
     shift 2
     run_within_limit "$output" "$@" ps -q --no-trunc --filter "$label" < /dev/null || return 0
     for container in $(grep -E '^[0-9a-f]{64}$' "$output"); do
-        call_in_shell "$output" print_used_time_of_all "$@" exec -i "$container"
+        call_in_shell "$output" "print_used_${MEASURED}_of_all" "$@" exec -i "$container"
         used=$(sed -n 's/^journal-used=//p' "$output")
         [ -n "$used" ] || return 0
         total=$((${total:-0} + used))

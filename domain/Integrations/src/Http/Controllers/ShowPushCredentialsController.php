@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Controllers;
 use Domain\Integrations\Http\Requests\IntegrationPublicationCredentialsRequest;
 use Domain\Integrations\Http\Support\RepositoryLoginResponder;
 use Domain\Integrations\Models\RepositoryPublication;
+use Domain\Integrations\Support\WorkAccess;
 use Illuminate\Http\Response;
 
 /**
@@ -14,7 +15,7 @@ use Illuminate\Http\Response;
  */
 final readonly class ShowPushCredentialsController
 {
-    public function __construct(private RepositoryLoginResponder $logins) {}
+    public function __construct(private RepositoryLoginResponder $logins, private WorkAccess $access) {}
 
     /**
      * The login lines Git reads; not found for a token of no pushing publication or another repository.
@@ -30,6 +31,6 @@ final readonly class ShowPushCredentialsController
 
         abort_unless($isForRepository, 404);
 
-        return $this->logins->loginOf($publication->account);
+        return $this->logins->loginAt($publication->account->repositoryHost(), $this->access->permitForPublication($publication));
     }
 }

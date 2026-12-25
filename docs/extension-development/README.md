@@ -34,6 +34,7 @@ to know Laravel, and Vue only when you want to draw something yourself. You do n
 | explain it to users and agents | [Help pages](help.md) |
 | give agents tools without code in the journal | [Tools of a plugin](plugin-tools.md) |
 | show numbers and tables on the page of a project | [Dashboard of a plugin](plugin-dashboards.md) |
+| check a project with a program of your own | [Checker of a plugin](plugin-checkers.md) |
 | use what other domains have | [Work with other domains](other-domains.md) |
 | change words, colours or a page of the journal | [Change what is there](change-the-journal.md) |
 | let others install it | [Install, update and take out](install-and-update.md) |

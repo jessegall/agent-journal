@@ -9,8 +9,8 @@ use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Messages\LinkedRecordWriter;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -18,11 +18,11 @@ use Tests\Support\EngineTestCase;
 final class LinkedRecordWriterTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     public function test_a_link_to_a_record_whose_domain_is_off_is_left_out(): void
     {
-        $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$this->actor()]);
+        $inbox = $this->openInbox('Talk', [$this->actor()]);
         $source = RecordReference::to(Inbox::class, $inbox->id)->toText();
 
         $this->dispatch(new CreateLinkCommand($source, 'switched-off:01JAAAAAAAAAAAAAAAAAAAAAAA'));
@@ -34,9 +34,8 @@ final class LinkedRecordWriterTest extends EngineTestCase
 
     public function test_the_records_it_is_about_are_named_by_their_reference_and_other_inboxes_are_not(): void
     {
-        $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$this->actor()]);
-        $other = $inboxes->create(label: 'Private', members: [$this->newActor()]);
+        $inbox = $this->openInbox('Talk', [$this->actor()]);
+        $other = $this->openInbox('Private', [$this->newActor()]);
         $agent = Agent::query()->forActorIds([$this->agentActor()->actorId()])->sole();
         $source = RecordReference::to(Inbox::class, $inbox->id)->toText();
         $about = RecordReference::of($agent)->toText();

@@ -11,6 +11,7 @@ use App\Engine\Domains\TransactionLock;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Data\SessionVersionData;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\AgentActivity;
 use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Shell\Contracts\ProcessReader;
@@ -39,7 +40,7 @@ final readonly class StartFreshSessionHandler extends CommandHandler
         $isTurnFree = TransactionLock::named($this->database, "agent-turn:{$command->agentId}")->tryAcquire();
         $session = AgentSession::query()->lockForUpdate()->findOrFail($command->sessionId);
 
-        $hasOpenRun = $this->runs->openRunOfActor($command->agentId)->isDefined();
+        $hasOpenRun = $this->runs->exists(DriverRunFilters::byActors($command->agentId)->open());
         $processes = $this->processes->runningInBackgroundOf($command->agentId);
         $activity = new AgentActivity($isTurnFree, $hasOpenRun, count($processes));
 

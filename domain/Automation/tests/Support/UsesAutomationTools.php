@@ -10,7 +10,7 @@ use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachComman
 use Domain\Automation\Mcp\Tools\CreateAutomationTool;
 use Domain\Automation\Models\Automation;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
 /**
  * Provides a real agent, its working chat, and a scheduled message.
@@ -18,6 +18,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 trait UsesAutomationTools
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     /**
      * @return array{Actor, string, Actor}
@@ -28,7 +29,7 @@ trait UsesAutomationTools
 
         $user = $this->actor();
         $agent = $this->agentActor();
-        $home = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
+        $home = $this->openInbox('Talk', [$user, $agent]);
 
         $this->workInRun($agent, $home->id);
 
@@ -82,7 +83,7 @@ trait UsesAutomationTools
      */
     private function chatOf(Actor ...$members): string
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Other', members: array_values($members))->id;
+        return $this->openInbox('Other', array_values($members))->id;
     }
 
     /**

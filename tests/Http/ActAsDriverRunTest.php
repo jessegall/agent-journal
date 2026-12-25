@@ -42,7 +42,6 @@ final class ActAsDriverRunTest extends EngineTestCase
         $bodies = [
             '/agent/mcp/v1' => self::LIST_TOOLS,
             '/hooks/claude' => ['hook_event_name' => 'SessionStart'],
-            '/shell-lines' => ['command' => 'ls'],
             '/file-changes' => ['changes' => []],
         ];
 
@@ -65,5 +64,12 @@ final class ActAsDriverRunTest extends EngineTestCase
         $this->dispatch(new CreateDriverRunCommand($this->actor()->actorId(), '01JAAAAAAAAAAAAAAAAAAAAAAA', DriverRun::hashOf(self::TOKEN), driver: StreamJsonDriver::class, workingFolder: None::create()));
 
         $this->withToken(self::TOKEN)->postJson('/hooks/codex', ['hook_event_name' => 'SessionStart'])->assertUnauthorized();
+    }
+
+    public function test_the_shell_of_an_older_codex_image_finds_no_line_and_runs_its_command_as_it_is(): void
+    {
+        $this->withExceptionHandling();
+
+        $this->withToken(self::TOKEN)->postJson('/shell-lines', ['command' => 'ls'])->assertClientError();
     }
 }

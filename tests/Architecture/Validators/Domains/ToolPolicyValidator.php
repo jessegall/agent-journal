@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use App\Authorization\WithoutPolicy;
 use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\Target;
 use Illuminate\Support\Str;
@@ -25,10 +26,11 @@ use Tools\Refactoring\PHP\Support\CodebaseTree;
 
 /**
  * A tool that changes a record with a policy and declares none: its command names a child with a policy, or the root the
- * tool is named after, or a controller with a policy runs the same command. Each fault is "Class<TAB>why".
+ * tool is named after, or a controller with a policy runs the same command. A record of the tool's domain that has no
+ * policy at all says so with #[WithoutPolicy]. Each fault is "Class<TAB>why".
  *
  * @phpstan-type Fact array{
- *     type: 'tool'|'command'|'controller'|'policy',
+ *     type: 'tool'|'command'|'controller'|'policy'|'open',
  *     class: string,
  *     toolName: string,
  *     children: list<string>,
@@ -49,7 +51,7 @@ final readonly class ToolPolicyValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'tool-policies:1';
+        return 'tool-policies:2';
     }
 
     /**
@@ -82,6 +84,10 @@ final readonly class ToolPolicyValidator extends CodeValidator
             if (str_contains($name, '\\Policies\\')) {
                 $facts[] = self::fact('policy', $name, '');
             }
+
+            if (self::attributesNamed($class, ClassNameText::shortName(WithoutPolicy::class)) !== []) {
+                $facts[] = self::fact('open', $name, '');
+            }
         }
 
         return $facts;
@@ -94,7 +100,7 @@ final readonly class ToolPolicyValidator extends CodeValidator
     #[Override]
     public function validate(array $facts): array
     {
-        $byType = ['tool' => [], 'command' => [], 'controller' => [], 'policy' => []];
+        $byType = ['tool' => [], 'command' => [], 'controller' => [], 'policy' => [], 'open' => []];
 
         foreach (array_merge([], ...array_values($facts)) as $fact) {
             $byType[$fact['type']][$fact['class']] = $fact;
@@ -106,7 +112,8 @@ final readonly class ToolPolicyValidator extends CodeValidator
 
         foreach ($byType['tool'] as $tool) {
             $reason = self::changedRecordOf($tool, $byType['command'], $byType['policy'])
-                ?? self::controllerOf($tool, $byType['controller']);
+                ?? self::controllerOf($tool, $byType['controller'])
+                ?? self::undecidedRecordOf($tool, $byType['command'], [...$byType['policy'], ...$byType['open']]);
 
             if ($reason !== null) {
                 $faults[] = ClassNameText::shortName($tool['class'])."\t{$reason}";
@@ -124,11 +131,13 @@ final readonly class ToolPolicyValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Say who may use the tool with #[Policy(Model::class, Authorize::...)], as the page of the record does.';
+        return 'Say who may use the tool with #[Policy(Model::class, Authorize::...)], as the page of the record does. '
+            .'Has the model no policy on purpose? Say why on it with #[WithoutPolicy].';
     }
 
     /**
-     * Which record with a policy the tool changes; null for none.
+     * Which record with a policy the tool changes; null for none. A tool that makes a record only names another one of the
+     * same type, such as the message it answers.
      *
      * @param  Fact  $tool
      * @param  array<string, Fact>  $commands
@@ -148,7 +157,12 @@ final readonly class ToolPolicyValidator extends CodeValidator
             static fn (string $root): bool => str_starts_with($tool['toolName'], self::subjectOf($root)),
         );
 
-        foreach ([...$command['children'], ...$namedRoots] as $record) {
+        $changedChildren = array_filter(
+            $command['children'],
+            static fn (string $child): bool => $tool['toolName'] !== self::subjectOf($child).'create',
+        );
+
+        foreach ([...$changedChildren, ...$namedRoots] as $record) {
             if (isset($policies[self::policyOf($record)])) {
                 return 'changes '.ClassNameText::shortName($record).', which has a policy';
             }
@@ -169,6 +183,31 @@ final readonly class ToolPolicyValidator extends CodeValidator
         foreach ($controllers as $controller) {
             if (in_array($tool['commands'][0], $controller['commands'], true)) {
                 return 'runs the command of '.ClassNameText::shortName($controller['class']).', which has a policy';
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Which record of its own domain the tool changes that has no policy, while the model gives no reason for that; null
+     * for none.
+     *
+     * @param  Fact  $tool
+     * @param  array<string, Fact>  $commands
+     * @param  array<string, Fact>  $decided  the policies, and the models without one on purpose
+     * @return string|null
+     */
+    private static function undecidedRecordOf(array $tool, array $commands, array $decided): string|null
+    {
+        $command = $commands[$tool['commands'][0]] ?? ['children' => [], 'roots' => []];
+        $domain = strstr($tool['class'], '\\Mcp\\', true);
+
+        foreach ([...$command['children'], ...$command['roots']] as $record) {
+            $isOfDomain = strstr($record, '\\Models\\', true) === $domain;
+
+            if ($isOfDomain && ! isset($decided[$record]) && ! isset($decided[self::policyOf($record)])) {
+                return 'changes '.ClassNameText::shortName($record).', which has no policy';
             }
         }
 
@@ -285,7 +324,7 @@ final readonly class ToolPolicyValidator extends CodeValidator
     }
 
     /**
-     * @param  'tool'|'command'|'controller'|'policy'  $type
+     * @param  'tool'|'command'|'controller'|'policy'|'open'  $type
      * @param  string  $class
      * @param  string  $toolName
      * @param  list<string>  $children
@@ -314,8 +353,8 @@ final readonly class ToolPolicyValidator extends CodeValidator
     // ----------[ Tests ]----------
 
     /**
-     * A tool without the policy of its record or of its controller is found; one that declares it, or that changes
-     * something without a policy, is not.
+     * A tool without the policy of its record or of its controller is found, and one whose record has no policy and gives
+     * no reason. One that declares it is not, or one that changes a record without a policy on purpose.
      */
     #[Override]
     public function tests(): CodeValidatorTestCase
@@ -335,6 +374,7 @@ final readonly class ToolPolicyValidator extends CodeValidator
                         [
                             "ApproveDraftTool\truns the command of ApproveDraftController, which has a policy",
                             "DeleteNoteTool\tchanges Note, which has a policy",
+                            "MoveFolderTool\tchanges Folder, which has no policy",
                             "MoveSheetTool\tchanges Sheet, which has a policy",
                         ],
                     ),

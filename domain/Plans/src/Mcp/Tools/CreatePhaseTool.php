@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\CommandTool;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
+use Domain\Plans\Models\Plan;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -13,6 +16,7 @@ use Override;
 
 #[Name('phases_create')]
 #[Description('plans.mcp.tools.create_phase.description')]
+#[Policy(Plan::class, Authorize::Update)]
 final class CreatePhaseTool extends CommandTool
 {
     protected string $command = CreatePhaseCommand::class;

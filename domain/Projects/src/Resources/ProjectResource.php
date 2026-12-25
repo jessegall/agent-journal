@@ -13,6 +13,7 @@ use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\CreatedNotice;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Dto\ImportDestination;
+use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Models\FolderDocker;
 use Domain\Projects\Models\Project;
@@ -166,10 +167,30 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
     #[Override]
     public function isPublishable(): bool
     {
-        $linkRemote = $this->selectedLink()->flatMap(static fn (ProjectLinkResource $link): Option => $link->remote);
-        $hasRemote = $linkRemote->orElse($this->remote)->isDefined();
+        return $this->repositoryVolume()->isDefined()
+            && $this->anyRemote()->isEmpty()
+            && $this->linkedFolder()->isEmpty();
+    }
 
-        return $this->repositoryVolume()->isDefined() && ! $hasRemote && $this->linkedFolder()->isEmpty();
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function repositoryAddress(): Option
+    {
+        return $this->anyRemote()->flatMap(ProjectSource::cloneAddressOf(...));
+    }
+
+    /**
+     * The remote its linked folder reported, or the one it was cloned from.
+     *
+     * @return Option<string>
+     */
+    private function anyRemote(): Option
+    {
+        return $this->selectedLink()
+            ->flatMap(static fn (ProjectLinkResource $link): Option => $link->remote)
+            ->orElse($this->remote);
     }
 
     /**

@@ -45,7 +45,7 @@ final class ApproveServiceControllerTest extends EngineTestCase
 
         $this->assertSame('My weather', $account->service_name);
         $this->assertSame(['forecast'], array_column($this->serviceOf($account)->definition->actions, 'key'));
-        $this->assertSame($this->chatId, $this->serviceOf($account)->inbox_id->get());
+        $this->assertUsedOnlyIn($this->chatId, $account);
         $this->assertTrue($account->secret_reference->isDefined());
         $this->assertSame(IntegrationProposalStatus::Approved, $proposal->fresh()->status);
     }
@@ -66,7 +66,7 @@ final class ApproveServiceControllerTest extends EngineTestCase
             'chosen' => ['isAll' => true],
         ]);
 
-        $this->assertTrue(DescribedService::query()->sole()->inbox_id->isEmpty());
+        $this->assertFalse(DescribedService::query()->sole()->account->isOffIn('another chat'));
     }
 
     /**

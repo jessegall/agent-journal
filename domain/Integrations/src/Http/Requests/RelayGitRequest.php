@@ -6,12 +6,13 @@ namespace Domain\Integrations\Http\Requests;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Http\Requests\Concerns\HasContainerCaller;
 use Domain\Integrations\Http\Requests\Concerns\ResolvesNamedHeaders;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 /**
  * One request of Git in an agent's container for a repository on GitHub: the list of its branches, or a fetch or a push.
@@ -28,7 +29,12 @@ class RelayGitRequest extends GitRequest
     public const string DISCOVERY = 'info/refs';
 
     /**
-     * The headers of Git that GitHub needs; every other header stays here.
+     * How the name of a repository may end.
+     */
+    private const string ENDING = '.git';
+
+    /**
+     * The headers of Git that a server needs; every other header stays here.
      *
      * @var list<string>
      */
@@ -45,13 +51,65 @@ class RelayGitRequest extends GitRequest
     }
 
     /**
-     * The repository the address names, as owner/name.
+     * The repository the request is for; not found for an address that names none, and for one of GitHub on the route
+     * of the other servers.
      */
-    public function repository(): string
+    public function address(): RepositoryAddress
     {
-        $name = Str::chopEnd((string) $this->route('repository'), '.git');
+        $address = RepositoryAddress::on($this->gitHost(), $this->repositoryPath())
+            ->getOrCall(static fn (): never => abort(404));
 
-        return "{$this->route('owner')}/{$name}";
+        abort_if($address->isAtGithub() && $this->isForServer(), 404);
+
+        return $address;
+    }
+
+    /**
+     * Where the repository is requested: built from the address that is judged, with nothing of the request but whether
+     * its name ends in .git, which some servers need and others refuse. GitHub always gets it.
+     */
+    public function remote(): string
+    {
+        $address = $this->address();
+        $remote = $address->webAddress();
+
+        if ($address->isAtGithub() || str_ends_with($this->repositoryPath(), self::ENDING)) {
+            return $remote.self::ENDING;
+        }
+
+        return $remote;
+    }
+
+    /**
+     * The server the route names; GitHub for a route that names none.
+     */
+    private function gitHost(): string
+    {
+        if ($this->isForServer()) {
+            return (string) $this->route('host');
+        }
+
+        return IntegrationManifestData::GIT_HOST;
+    }
+
+    /**
+     * The path of the repository as Git wrote it.
+     */
+    private function repositoryPath(): string
+    {
+        if ($this->isForServer()) {
+            return (string) $this->route('path');
+        }
+
+        return "{$this->route('owner')}/{$this->route('repository')}";
+    }
+
+    /**
+     * Whether the request is for a Git server other than GitHub.
+     */
+    private function isForServer(): bool
+    {
+        return $this->route('host') !== null;
     }
 
     /**
@@ -70,10 +128,27 @@ class RelayGitRequest extends GitRequest
     public function service(): Option
     {
         if ($this->isDiscovery()) {
-            return $this->serviceNamed($this->string('service')->toString(), Request::METHOD_GET);
+            $service = $this->query('service');
+
+            if (! is_string($service)) {
+                return new None();
+            }
+
+            return $this->serviceNamed($service, Request::METHOD_GET);
         }
 
         return $this->serviceNamed($this->operation(), Request::METHOD_POST);
+    }
+
+    /**
+     * Whether what is sent for the fetch or the push is named as Git names it. PHP reads such a request whole before the
+     * journal answers it, and one without a type only while the transfer goes on.
+     */
+    public function isWrittenByGit(): bool
+    {
+        return $this->service()
+            ->filter(fn (GitService $service): bool => $this->header('Content-Type') === $service->requestType())
+            ->isDefined();
     }
 
     /**

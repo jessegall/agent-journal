@@ -20,9 +20,10 @@ trait OpensCards
      * @param  string  $chatId
      * @param  class-string<ChatCard>  $card
      * @param  string|null  $value  the one value to read; the whole card when left out
+     * @param  array<string, string>  $input  what the reload sends along
      * @return array<string, mixed>
      */
-    private function cardIn(string $chatId, string $card, string|null $value = null): array
+    private function cardIn(string $chatId, string $card, string|null $value = null, array $input = []): array
     {
         $key = ChildPlace::of($card)->key;
         $content = [];
@@ -34,7 +35,7 @@ trait OpensCards
             $content = $reload->toArray()['props'][CardObject::CONTENTS][$key];
         };
 
-        $this->get(route('chats.show', $chatId))->assertInertia(
+        $this->get(route('chats.show', ['inbox' => $chatId, ...$input]))->assertInertia(
             static fn (AssertableInertia $page): AssertableInertia => $page
                 ->missing($name)
                 ->reloadOnly($name, $keepContent),

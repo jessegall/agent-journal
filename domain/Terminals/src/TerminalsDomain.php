@@ -64,6 +64,7 @@ use Domain\Terminals\Runners\LocalSubagentRunner;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Domain\Terminals\States\ClosingWordsState;
 use Domain\Terminals\States\TerminalChatState;
+use Domain\Terminals\Support\ChatFolderSizeGauge;
 use Domain\Terminals\Support\MachineCopySource;
 use Domain\Terminals\Support\TemporarySizeGauge;
 use Domain\Terminals\Support\TerminalUpdateOffer;
@@ -120,6 +121,7 @@ use Override;
         EndQuietTerminalRun::class,
         MachineCopySource::class,
         TemporarySizeGauge::class,
+        ChatFolderSizeGauge::class,
         UnsentTextWriter::class,
         TerminalChatCard::class,
     ],

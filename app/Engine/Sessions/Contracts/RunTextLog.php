@@ -70,6 +70,15 @@ interface RunTextLog
     public function noteReply(RunOrigin $origin, array $reported): void;
 
     /**
+     * Notes that the agent sent its report to another agent with a tool: all it wrote before counts as written, also a
+     * text that comes in later, as the lines of its work are no part of the report.
+     *
+     * @param  RunOrigin  $origin
+     * @param  array<string, string>  $reported  by the driver's id of each
+     */
+    public function noteReport(RunOrigin $origin, array $reported): void;
+
+    /**
      * Counts a text that reads as these closing words as written, as they only close an answer sent with a tool. One the
      * driver shows later counts too, until the turn closes with other words.
      */
@@ -115,13 +124,13 @@ interface RunTextLog
     /**
      * Goes through the steps while no one else writes the texts of the run and no new piece comes in, so what the steps
      * read as unwritten still is when they write it. While another writes them it goes through no step: the texts stay
-     * unwritten, for the next one that writes them.
+     * unwritten, for the next one that writes them. Gives back whether it went through the steps.
      *
      * @template TStep
      *
      * @param  RunOrigin  $origin
      * @param  Closure(): iterable<int, TStep>  $steps
-     * @return Generator<int, TStep>
+     * @return Generator<int, TStep, mixed, bool>
      */
     public function whileLocked(RunOrigin $origin, Closure $steps): Generator;
 

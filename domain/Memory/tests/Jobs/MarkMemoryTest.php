@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
@@ -30,6 +30,7 @@ use Tests\Support\EngineTestCase;
 final class MarkMemoryTest extends EngineTestCase
 {
     use OpensMarks;
+    use SeedsInbox;
     use SeedsToolCalls;
 
     private const string SAMPLE_TEXT = 'Run only the domain tests.';
@@ -55,7 +56,7 @@ final class MarkMemoryTest extends EngineTestCase
 
         $members = [$this->user, $this->agent];
 
-        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
+        $this->chatId = $this->openInbox('Talk', $members)->id;
     }
 
     public function test_a_memory_saved_in_a_chat_run_is_marked_once_with_its_number_and_opens_for_everyone_in_the_chat(): void

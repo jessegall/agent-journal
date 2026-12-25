@@ -20,6 +20,7 @@ use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\Dto\VolumeReservation;
 use App\Engine\Docker\Exceptions\ExecStreamFailed;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
+use App\Engine\Docker\Exceptions\ImageFetchFailed;
 use App\Engine\Docker\Exceptions\VolumeRefused;
 use App\Engine\Docker\ExecOutput;
 use App\Engine\Options\Option;
@@ -88,6 +89,18 @@ interface DockerService
      * Whether Docker holds an image of this name.
      */
     public function hasImage(string $name): bool;
+
+    /**
+     * Has Docker get the image from where its name points, unless it holds it already. A name with a digest gives exactly
+     * that image or none.
+     *
+     * @param  string  $reference
+     * @param  int  $seconds
+     * @return void
+     *
+     * @throws ImageFetchFailed when Docker cannot get it within the seconds
+     */
+    public function fetchImage(string $reference, int $seconds): void;
 
     /**
      * Starts a container from the image under the name, and returns the running container.
@@ -223,6 +236,22 @@ interface DockerService
      * @return list<VolumeInspection>
      */
     public function volumes(string $installationId): array;
+
+    /**
+     * Every volume that carries the label of another installation of the journal, such as one that was here before.
+     *
+     * @param  string  $installationId
+     * @return list<VolumeInspection>
+     */
+    public function volumesOfOthers(string $installationId): array;
+
+    /**
+     * Every volume whose name begins so, with or without a label.
+     *
+     * @param  string  $prefix
+     * @return list<VolumeInspection>
+     */
+    public function volumesNamed(string $prefix): array;
 
     /**
      * Makes the empty volume of a reservation, or returns the one it made before; a volume of that name that it did not make is

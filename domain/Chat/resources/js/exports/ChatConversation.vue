@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { router, useForm, useHttp } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, provide, ref, useTemplateRef, watch } from "vue";
-import { isBeingDeleted } from "@shared/askedActions";
 import { translate } from "@shared/translate";
 import PageScroll from "@components/list/PageScroll.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
@@ -94,25 +93,26 @@ const messageLog = useTemplateRef<HTMLElement>("messageLog");
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
 const entriesBox = useTemplateRef<HTMLElement>("entriesBox");
 const startsBlock = useTemplateRef<HTMLElement>("startsBlock");
-
-const opening = useHttp({});
 const stopping = useForm({});
 
 // ----------[ Composables ]----------
 
+const opening = useHttp({});
 const { isWindow, nameOf } = useConversationHost();
-const { entries, generation, arrivedIds, isAtEnd, changeMessage } = useChatEntries(props);
-const shownEntries = computed(() => entries.value.filter((entry) => !isBeingDeleted(entry.id)));
+const { shownEntries, generation, arrivedIds, isAtEnd, changeMessage } = useChatEntries(props);
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
 const activity = useAgentActivity(props);
+
 const queue = useSendQueue({
     chatKey: () => props.conversation.key,
     entries: () => shownEntries.value,
     changeMessage,
     editingKey: () => editingKey.value,
     hasReply: () => reply.value.length > 0,
+    afterStop,
     onSend: () => emit("send"),
 });
+
 const {
     body: draftBody,
     files: draftFiles,
@@ -125,6 +125,7 @@ const {
     sendUnsent,
     dropRefused,
 } = queue;
+
 const { replyingTo, addFiles, putBackRefused, replyTo, takeReply, quote, quoteWords } = useMessageDraft({
     entries: () => shownEntries.value,
     mayWrite: () => props.conversation.mayWrite,
@@ -133,6 +134,7 @@ const { replyingTo, addFiles, putBackRefused, replyTo, takeReply, quote, quoteWo
     focus: focusMessageBox,
     queue,
 });
+
 const { editingKey, isEditing, startEdit, editLast, saveChange, endEdit } = useMessageEdits({
     chatKey: () => props.conversation.key,
     entries: () => shownEntries.value,
@@ -141,6 +143,7 @@ const { editingKey, isEditing, startEdit, editLast, saveChange, endEdit } = useM
     focus: focusMessageBox,
     queue,
 });
+
 const { react } = useMessageReactions(() => props.conversation, changeMessage, focusMessageBox);
 
 const {
@@ -161,6 +164,7 @@ const {
     isAlone: isStartAlone,
     isFading: isStartFading,
 } = useStartShow(startsToShow, () => props.conversation.key);
+
 const { isFileAbove, dropEvents } = useFileDrop(addFiles);
 
 const {
@@ -174,6 +178,7 @@ const {
     openMark,
     readAgain,
 } = useChatMarks({ props, entries: () => shownEntries.value, isAtEnd, messageLog, entriesBox });
+
 const {
     isFollowing,
     followAgain,
@@ -207,31 +212,22 @@ const {
     list: messageLog,
 });
 
-provide(newReplies, newIds);
-provide(
-    mayWriteInChat,
-    computed(() => props.conversation.mayWrite),
-);
-
 // ----------[ Computed ]----------
 
-/** The stop of the agent, which counts as requested from the press on. */
 const shownStop = computed(
     () => props.agentStop && { ...props.agentStop, isRequested: props.agentStop.isRequested || stopping.processing },
 );
+
 const shownAgentBar = computed(() => shownAgentBarOf(props.agentBar, shownStop.value));
-/** The words typed as a new message, which hold no files. */
 const typedWords = computed(() => (isEditing.value || draftFiles.value.length > 0 ? "" : draftBody.value));
-/** Whether the message box stands as it is again after a reload: the browser keeps its words alone. */
 const isDraftKept = computed(() => !isEditing.value && replyingTo.value === null);
-/** Whether a reload would lose files, or a message that did not reach the server. */
+
 const hasUnsaved = computed(
     () => draftFiles.value.length + waitingHere.value.length + refused.value.length > 0 || pending.value !== null,
 );
 
 const turns = computed(() => turnsOf(shownEntries.value, new Date()));
 
-/** The first message the agent did not take yet, which a change it has not run on yet stands above. */
 const firstUntakenId = computed(() => {
     if (props.agentBar.change === null) return undefined;
 
@@ -241,7 +237,6 @@ const firstUntakenId = computed(() => {
         ?.entry.id;
 });
 
-/** Where the change stands when no message in the chat waits: above the one being sent, or else at the end. */
 const changePlace = computed(() => {
     if (props.agentBar.change === null || firstUntakenId.value !== undefined) return null;
 
@@ -288,22 +283,26 @@ watch(isStartAlone, tellOfStartShow, { immediate: true });
 
 // ----------[ Lifecycle ]----------
 
+provide(newReplies, newIds);
+
+provide(
+    mayWriteInChat,
+    computed(() => props.conversation.mayWrite),
+);
+
 useDraft(() => props.conversation.key, draftBody);
 onMounted(openChat);
 
 // ----------[ Methods ]----------
 
-/** Whether the agent has begun to think or answer. */
 function isAnswering(): boolean {
     return thought.value !== "" || reply.value.length > 0;
 }
 
-/** The first start of the chat's agent, which plays from the first frame until the agent answers. */
 function startsToShow(): AgentStartsData | null {
     return isAnswering() ? null : props.agentStarts;
 }
 
-/** Tells the page whether the start show stands alone, so it hides what stands around the chat too. */
 function tellOfStartShow(isAlone: boolean): void {
     emit("startShow", isAlone);
 }
@@ -344,7 +343,6 @@ function tellOfArrivals(): void {
     if (arrived.length > 0) emit("arrive", arrived);
 }
 
-/** Asks the agent to stop, beside whatever else is on its way: a message sent right after it never cuts it off. */
 function stopTurn(): void {
     const stop = props.agentStop;
 
@@ -358,12 +356,17 @@ function stopTurn(): void {
     });
 }
 
+function afterStop(goOn: () => void): void {
+    if (!stopping.processing) return goOn();
+
+    watch(() => stopping.processing, goOn, { once: true });
+}
+
 function authorIdOf(messageId: string): string {
     return shownEntries.value.filter(isMessage).find(({ id }) => id === messageId)?.actorId ?? "";
 }
 
 function landsAnew(entry: ChatEntry): boolean {
-    // A subagent that starts has a moment of its own.
     const isStart = entry.type === "subagent-message" && entry.message.type === "job";
 
     return arrivedIds.value.has(entry.id) && !writtenIds.value.has(entry.id) && !isStart;
@@ -621,6 +624,7 @@ defineExpose({
                     :usage="agentUsage"
                     :is-start-in-sight="areStartsInSight"
                     :work-options="connection?.workOptions"
+                    :work-settings="connection?.workSettings"
                 />
             </template>
         </div>

@@ -112,6 +112,15 @@ final readonly class LoggingDockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function fetchImage(string $reference, int $seconds): void
+    {
+        $this->logged('fetch image', $reference, fn () => $this->docker->fetchImage($reference, $seconds));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function startContainer(ContainerStart $start): Container
     {
         return $this->logged('start container', $start->name, fn () => $this->docker->startContainer($start));
@@ -205,6 +214,24 @@ final readonly class LoggingDockerService implements Contracts\DockerService
     public function volumes(string $installationId): array
     {
         return $this->logged('list volumes', 'daemon', fn () => $this->docker->volumes($installationId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function volumesOfOthers(string $installationId): array
+    {
+        return $this->logged('list volumes', 'daemon', fn () => $this->docker->volumesOfOthers($installationId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function volumesNamed(string $prefix): array
+    {
+        return $this->logged('list volumes', 'daemon', fn () => $this->docker->volumesNamed($prefix));
     }
 
     /**

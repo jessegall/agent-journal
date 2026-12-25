@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Mcp;
 
 use App\Mcp\JournalServer;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Jobs\CloneRepository;
@@ -18,6 +19,7 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(CreateRepositoryImportTool::class)]
 final class CreateRepositoryImportToolTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsIntegrations;
 
     public function test_an_agent_imports_with_the_account_of_the_user_its_chat_is_for(): void
@@ -29,10 +31,12 @@ final class CreateRepositoryImportToolTest extends EngineTestCase
         $this->agentsDisk();
 
         $user = $this->actor();
-        $agent = $this->newActor();
-        $account = $this->connectedAccount($user);
+        $agent = $this->agentActor();
+        $account = $this->openEverywhere($this->connectedAccount($user));
 
-        $this->domain(InboxesApi::class)->createFor($user, 'Garden', [$user, $agent]);
+        $chat = $this->domain(InboxesApi::class)->createFor($user, 'Garden', [$user, $agent]);
+
+        $this->workInRun($agent, $chat->id);
 
         $this->asActor($agent, fn () => JournalServer::tool(CreateRepositoryImportTool::class, [
             'account' => $account->id,

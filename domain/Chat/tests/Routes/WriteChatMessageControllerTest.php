@@ -11,6 +11,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia;
@@ -21,6 +22,7 @@ use Tests\Support\EngineTestCase;
 final class WriteChatMessageControllerTest extends EngineTestCase
 {
     use ResolvesMessages;
+    use SeedsInbox;
 
     public function test_the_message_lands_in_the_chat_as_the_actor(): void
     {
@@ -185,6 +187,6 @@ final class WriteChatMessageControllerTest extends EngineTestCase
     {
         $actor = $this->actor();
 
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        return $this->openInbox('Talk', [$actor]);
     }
 }

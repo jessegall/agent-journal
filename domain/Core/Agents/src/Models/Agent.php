@@ -15,6 +15,7 @@ use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
+use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Casts\DriverCast;
@@ -325,7 +326,9 @@ final class Agent extends RootModel implements
 
         $this->save();
 
-        $this->raise(new SubagentReturned($this->id, $this->actor_id, $this->number, $this->name));
+        $this->raise(
+            new SubagentReturned($this->id, $this->actor_id, $this->number, $this->name, $this->parentActorId()),
+        );
     }
 
     /**
@@ -341,10 +344,8 @@ final class Agent extends RootModel implements
 
         $this->save();
 
-        $parentActorId = $this->findParent()->map(static fn (Agent $parent): string => $parent->actor_id);
-
         $this->raise(
-            new SubagentDismissed($this->id, $this->actor_id, $this->number, $this->name, $parentActorId),
+            new SubagentDismissed($this->id, $this->actor_id, $this->number, $this->name, $this->parentActorId()),
         );
     }
 
@@ -372,6 +373,8 @@ final class Agent extends RootModel implements
     public function updateWith(UpdateAgentData $data): void
     {
         $this->assertNotNative();
+
+        $this->assertCompactWindowOffered($data);
 
         $this->fillFromData($data);
 
@@ -975,6 +978,23 @@ final class Agent extends RootModel implements
     // ----------[ Asserts ]----------
 
     /**
+     * Refuses to compact at a newly chosen size that its driver does not offer for the model it then has.
+     */
+    private function assertCompactWindowOffered(UpdateAgentData $data): void
+    {
+        $provider = $this->provider();
+        $model = $data->chosenModel()->map($provider->modelOf(...))->getOrElse($this->model);
+
+        foreach ($data->chosenCompactWindow() as $window) {
+            $isOffered = in_array($window, [$this->compact_window, ...$provider->compactWindows($model)], true);
+
+            if (! $isOffered) {
+                throw DriverSettingRefused::compactWindowUnavailable($provider->label(), $model->label());
+            }
+        }
+    }
+
+    /**
      * Refuses the stop of its processes by any but the agent itself and the agents above it.
      */
     private function assertStoppableBy(Actor $actor): void
@@ -1063,6 +1083,16 @@ final class Agent extends RootModel implements
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The actor of the agent that started this one; none for an agent a user started.
+     *
+     * @return Option<string>
+     */
+    private function parentActorId(): Option
+    {
+        return $this->findParent()->map(static fn (Agent $parent): string => $parent->actor_id);
+    }
 
     /**
      * Whether the actor is an agent above this one: the one that started it, the one that started that, and so on.

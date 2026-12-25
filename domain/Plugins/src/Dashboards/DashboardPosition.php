@@ -11,11 +11,13 @@ final readonly class DashboardPosition
 {
     /**
      * @param  list<string>  $pages  the keys of every page, which a value may open
+     * @param  array<string, list<string>>  $tools  the fields of each tool of the plugin by its id, which a button may run
      * @param  string  $block  the type of the block it stands in, or that it is outside every block
      * @param  list<int|string>  $steps  the fields and numbers that lead to it
      */
     private function __construct(
         public array $pages,
+        public array $tools,
         public string $block = 'dashboard',
         private array $steps = [],
     ) {}
@@ -24,11 +26,12 @@ final readonly class DashboardPosition
      * The dashboard itself.
      *
      * @param  list<string>  $pages
+     * @param  array<string, list<string>>  $tools
      * @return self
      */
-    public static function start(array $pages): self
+    public static function start(array $pages, array $tools): self
     {
-        return new self($pages);
+        return new self($pages, $tools);
     }
 
     /**
@@ -36,7 +39,7 @@ final readonly class DashboardPosition
      */
     public function at(int|string $step): self
     {
-        return new self($this->pages, $this->block, [...$this->steps, $step]);
+        return new self($this->pages, $this->tools, $this->block, [...$this->steps, $step]);
     }
 
     /**
@@ -44,7 +47,7 @@ final readonly class DashboardPosition
      */
     public function inBlock(string $type): self
     {
-        return new self($this->pages, $type, $this->steps);
+        return new self($this->pages, $this->tools, $type, $this->steps);
     }
 
     /**

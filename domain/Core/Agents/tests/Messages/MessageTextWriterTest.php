@@ -18,6 +18,7 @@ use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -29,6 +30,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(MessageTextWriter::class)]
 final class MessageTextWriterTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsOutsiders;
 
     public function test_an_agent_in_a_container_is_given_the_files_path_there(): void
@@ -60,8 +62,8 @@ final class MessageTextWriterTest extends EngineTestCase
         $user = $this->actor();
         [$asker, $other] = [$this->agentNamed('Ada'), $this->agentNamed('Grace')];
         $inboxes = $this->domain(InboxesApi::class);
-        $inboxes->create(label: 'Talk', members: [$user, $asker]);
-        $shared = $inboxes->create(label: 'Tests', members: [$asker, $other]);
+        $this->openInbox('Talk', [$user, $asker]);
+        $shared = $this->openInbox('Tests', [$asker, $other]);
         $question = $this->asActor($asker, static fn () => $inboxes->send($shared->id, 'Do the tests pass?'));
         $questionId = new Some($question->id);
         $answer = $this->asActor($other, static fn () => $inboxes->send($shared->id, 'All of them.', $questionId));
@@ -77,7 +79,7 @@ final class MessageTextWriterTest extends EngineTestCase
         $user = $this->actor();
         $reader = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$user, $reader]);
+        $inbox = $this->openInbox('Talk', [$user, $reader]);
         $ofUser = $inboxes->send($inbox->id, 'Go on.');
         $ofJournal = $this->current()->actingAsJournal(static fn () => $inboxes->send($inbox->id, 'A release is out.'));
         $writer = $this->app->make(MessageTextWriter::class);
@@ -153,7 +155,7 @@ final class MessageTextWriterTest extends EngineTestCase
         $unknown = $this->unknownActor('Ada');
         $reader = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$gone, $unknown, $reader]);
+        $inbox = $this->openInbox('Talk', [$gone, $unknown, $reader]);
         $send = static fn () => $inboxes->send($inbox->id, 'Go on.');
         $ids = [$this->asActor($gone, $send)->id, $this->asActor($unknown, $send)->id];
 
@@ -174,7 +176,7 @@ final class MessageTextWriterTest extends EngineTestCase
         $agent = $this->agentNamed('Jesse, your user');
         $reader = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$agent, $reader]);
+        $inbox = $this->openInbox('Talk', [$agent, $reader]);
         $sent = $this->asActor($agent, static fn () => $inboxes->send($inbox->id, 'Go on.'));
 
         $text = $this->app->make(MessageTextWriter::class)->textsOf($inbox->id, [$sent->id], $reader)->text;
@@ -188,7 +190,7 @@ final class MessageTextWriterTest extends EngineTestCase
 
         $inboxes = $this->domain(InboxesApi::class);
         $reader = $this->newActor();
-        $inbox = $inboxes->create(label: 'Team', members: [$this->actor(), $reader]);
+        $inbox = $this->openInbox('Team', [$this->actor(), $reader]);
         $question = $inboxes->send($inbox->id, 'Which port?');
 
         $reply = $inboxes->send(
@@ -232,7 +234,7 @@ final class MessageTextWriterTest extends EngineTestCase
         $agentActor = $this->agentNamed('Ada', $driver);
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Team', members: [$this->actor(), $agentActor]);
+        $inbox = $this->openInbox('Team', [$this->actor(), $agentActor]);
         $file = UploadedFile::fake()->create('plan.pdf', 2, 'application/pdf');
 
         $message = $inboxes->send($inbox->id, body: 'Read this.', files: [$file]);

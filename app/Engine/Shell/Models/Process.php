@@ -44,6 +44,7 @@ use App\Engine\Shell\Data\UpdateProcessData;
 use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Dto\ProcessOrigin;
 use App\Engine\Shell\Dto\ProcessReadiness;
+use App\Engine\Shell\Enums\ProcessSource;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Enums\StopReason;
@@ -97,6 +98,7 @@ use Override;
  * @property ClearableOption<string> $stop_requested_at
  * @property ClearableOption<string> $stop_failed_at
  * @property ProcessType $type
+ * @property ProcessSource $source
  * @property ClearableOption<int> $number
  * @property ClearableOption<int> $idle_minutes
  * @property ClearableOption<StopReason> $stop_reason
@@ -105,7 +107,13 @@ use Override;
  * @property ClearableOption<string> $without_reply_since
  * @property ClearableOption<string> $journal_work
  * @property ClearableOption<string> $work_subject
+ * @property list<string> $added_subjects
+ * @property ClearableOption<string> $turn_id
  * @property bool $is_external
+ * @property ClearableOption<int> $memory_bytes
+ * @property bool $is_memory_incomplete
+ * @property ClearableOption<int> $memory_megabytes
+ * @property ClearableOption<string> $repeat_key
  * @property-read DriverRun|null $run
  *
  * @method static \App\Engine\Domains\ModelQuery<static> aheadOf(Process $process)
@@ -121,6 +129,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forWork(\App\Engine\Records\RecordReference $work)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingText(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> inBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> inBackgroundOf(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> inHostRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> inIdOrderAfter(string $id)
@@ -130,6 +139,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> inRunsForOrOfActors(string $subject, list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> inTurnOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> inWorkScope(string $workScopeId)
+ * @method static \App\Engine\Domains\ModelQuery<static> measuredRepeatsOf(string $repeatKey)
  * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundAs(string $runId, string $backgroundId)
  * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundBy(string $runId, string $driverCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundIn(string $runId)
@@ -138,6 +148,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> pendingInTurnOf(DriverRun $run)
  * @method static \App\Engine\Domains\ModelQuery<static> ofToolCalls(list<string> $toolCallIds)
  * @method static \App\Engine\Domains\ModelQuery<static> onMachineOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> pendingInBackground()
@@ -228,6 +239,11 @@ final class Process extends RootModel implements
     public const int OUTPUT_END_CHARACTER_LIMIT = 32768;
 
     /**
+     * The first exit code that says a signal ended a command, as the one of a machine that ran out of memory.
+     */
+    private const int SIGNAL_CODES_FROM = 128;
+
+    /**
      * The columns a reader shows of a process, without its output.
      */
     private const array SHOWN_COLUMNS = [
@@ -244,6 +260,7 @@ final class Process extends RootModel implements
         'exit_code',
         'working_folder',
         'type',
+        'source',
         'stop_requested_at',
         'idle_minutes',
         'stop_reason',
@@ -252,6 +269,7 @@ final class Process extends RootModel implements
         'is_external',
         'journal_work',
         'work_subject',
+        'added_subjects',
         'created_at',
         'updated_at',
     ];
@@ -264,9 +282,12 @@ final class Process extends RootModel implements
     protected $attributes = [
         'status' => ProcessStatus::Running,
         'type' => ProcessType::Command,
+        'source' => ProcessSource::Shell,
         'queue_order' => 0,
         'is_short' => false,
         'is_external' => false,
+        'added_subjects' => '[]',
+        'is_memory_incomplete' => false,
     ];
 
     /**
@@ -286,9 +307,16 @@ final class Process extends RootModel implements
         'native_subagent_key',
         'journal_work',
         'work_subject',
+        'added_subjects',
+        'turn_id',
+        'memory_bytes',
+        'is_memory_incomplete',
+        'memory_megabytes',
+        'repeat_key',
     ];
 
     /**
+     * @column added_subjects list<string>
      * @column stop_reason \App\Engine\Options\ClearableOption<\App\Engine\Shell\Enums\StopReason>
      *
      * @return array<string, string>
@@ -299,9 +327,12 @@ final class Process extends RootModel implements
         return [
             'status' => ProcessStatus::class,
             'type' => ProcessType::class,
+            'source' => ProcessSource::class,
             'run_id' => ClearableOption::class,
             'journal_work' => ClearableOption::class,
             'work_subject' => ClearableOption::class,
+            'added_subjects' => 'array',
+            'turn_id' => ClearableOption::class,
             'started_at' => ClearableOption::class,
             'output' => ClearableOption::class,
             'name' => ClearableOption::class,
@@ -319,6 +350,10 @@ final class Process extends RootModel implements
             'stop_reason' => ClearableOption::asCast(StopReason::class),
             'stopper_actor_id' => ClearableOption::class,
             'number' => ClearableOption::class,
+            'memory_bytes' => ClearableOption::class,
+            'is_memory_incomplete' => 'boolean',
+            'memory_megabytes' => ClearableOption::class,
+            'repeat_key' => ClearableOption::class,
         ];
     }
 
@@ -348,6 +383,7 @@ final class Process extends RootModel implements
     {
         $process = new self();
 
+        $process->source = ProcessSource::Moved;
         $process->tool_call_id = $request->id;
         $process->command = $request->shellCommand()->get();
         $process->name = self::nameOf($request->shellPurpose()->getOrElse($process->command));
@@ -384,6 +420,10 @@ final class Process extends RootModel implements
         $process = new self();
 
         $process->fillFromData($data);
+
+        $process->source = ProcessSource::Tool;
+        $process->repeat_key = self::repeatKeyOf($readiness->projectKey, $data->command);
+
         $process->putInLine();
 
         $process->saveIn($actor, $run);
@@ -401,6 +441,9 @@ final class Process extends RootModel implements
         $process = new self();
 
         $process->fillFromData($data);
+
+        $process->source = ProcessSource::Journal;
+
         $process->putInLine();
         $process->setActor($actor);
         $process->assignNumber();
@@ -413,6 +456,25 @@ final class Process extends RootModel implements
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Has the process count for one more subject, whose message reached the turn that started it.
+     */
+    public function addSubject(string $subject): void
+    {
+        $counted = [
+            ...$this->foundRun()->map(static fn (DriverRun $run): string => $run->subject),
+            ...$this->added_subjects,
+        ];
+
+        if (in_array($subject, $counted, strict: true)) {
+            return;
+        }
+
+        $this->added_subjects = [...$this->added_subjects, $subject];
+
+        $this->save();
+    }
 
     /**
      * Deletes those of the processes that ended, and gives the ids of the ones that went.
@@ -462,6 +524,11 @@ final class Process extends RootModel implements
 
         $this->fillFromData($data);
 
+        foreach ($data->memory as $memory) {
+            $this->memory_bytes = $memory->bytes;
+            $this->is_memory_incomplete = $memory->isIncomplete;
+        }
+
         $status = $this->isStopRequested() ? ProcessStatus::Stopped : ProcessStatus::Finished;
 
         $this->endAs($status);
@@ -473,10 +540,11 @@ final class Process extends RootModel implements
      */
     public function moveToBackground(): void
     {
-        if ($this->name->isDefined() || $this->status->isNot(ProcessStatus::Running)) {
+        if ($this->isInBackground() || ! $this->isRunning()) {
             return;
         }
 
+        $this->source = ProcessSource::Moved;
         $this->name = self::nameOf($this->purpose()->getOrElse($this->command));
 
         $this->assignNumber();
@@ -670,6 +738,14 @@ final class Process extends RootModel implements
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the process runs now: it started, and has not ended.
+     */
+    public function isRunning(): bool
+    {
+        return $this->status->is(ProcessStatus::Running);
+    }
+
+    /**
      * Whether the process runs in a container of an agent, as the run it was started in says.
      */
     public function worksInAgentContainer(): bool
@@ -708,12 +784,20 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Whether the process runs beside the work of its agent, which does not wait for it.
+     */
+    public function isInBackground(): bool
+    {
+        return $this->source->isInBackground();
+    }
+
+    /**
      * Whether the process is a shell command of the agent that its driver moved to the background, not one the agent
      * started there.
      */
     public function isMovedByDriver(): bool
     {
-        return $this->name->isDefined() && $this->queue_order === 0;
+        return $this->source->is(ProcessSource::Moved);
     }
 
     /**
@@ -747,6 +831,15 @@ final class Process extends RootModel implements
     public function isEndedWithRun(): bool
     {
         return $this->isMovedByDriver() && $this->isRunEnded();
+    }
+
+    /**
+     * Whether the process ended without anything that stopped it, such as a user or a machine without memory.
+     */
+    public function isEndedByItself(): bool
+    {
+        return $this->status->is(ProcessStatus::Finished)
+            && $this->exit_code->filter(static fn (int $code): bool => $code < self::SIGNAL_CODES_FROM)->isDefined();
     }
 
     /**
@@ -998,14 +1091,18 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Whose process it is and what it is shown with; none for work of the journal no chat shows.
+     * Whose process it is, what it is shown with and what else its turn counted for; none for work of the journal no chat shows.
      *
      * @return Option<ProcessOrigin>
      */
     public function origin(): Option
     {
         return $this->shownSubject()
-            ->map(fn (string $subject): ProcessOrigin => new ProcessOrigin($this->actor_id, $subject));
+            ->map(fn (string $subject): ProcessOrigin => new ProcessOrigin(
+                $this->actor_id,
+                $subject,
+                $this->added_subjects,
+            ));
     }
 
     /**
@@ -1028,11 +1125,15 @@ final class Process extends RootModel implements
     }
 
     /**
-     * The memory the process counts for before anyone knows what it uses: a test run or a build of an agent that is not
-     * short takes three times that of any other.
+     * The memory the process counts for before anyone knows what it uses: what its agent expects, or else three times as
+     * much for a test run or a build of an agent that is not short as for any other.
      */
     public function expectedBytes(): int
     {
+        foreach ($this->memory_megabytes as $megabytes) {
+            return $megabytes * 1024 ** 2;
+        }
+
         if ($this->isHeavyWork()) {
             return MachineShares::HEAVY_COMMAND_BYTES;
         }
@@ -1115,12 +1216,22 @@ final class Process extends RootModel implements
      */
     private function assertRunning(): void
     {
-        if ($this->status->isNot(ProcessStatus::Running)) {
+        if (! $this->isRunning()) {
             throw ProcessRefused::finished($this->id);
         }
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * What is the same for the same words in the same project; how many blanks stand between two words says nothing.
+     */
+    private static function repeatKeyOf(string $projectKey, string $command): string
+    {
+        $words = preg_replace('/[ \t]+/', ' ', trim($command));
+
+        return hash('sha256', "{$projectKey}\n{$words}");
+    }
 
     /**
      * The name of a process that got none: the start of its description, or of its command.
@@ -1348,8 +1459,10 @@ final class Process extends RootModel implements
         $this->setRun($run);
 
         $this->working_folder = $run->working_folder;
+        $this->added_subjects = $run->added_subjects;
+        $this->turn_id = $run->turnInHandId();
 
-        $isInBackground = $this->name->isDefined();
+        $isInBackground = $this->isInBackground();
 
         if ($isInBackground) {
             $this->assignNumber();
@@ -1399,7 +1512,52 @@ final class Process extends RootModel implements
                 ->where('driver_runs.subject', $subject));
     }
 
+    /**
+     * Limits the processes to those of the run in the turn it is in; one that names no turn counts for each.
+     *
+     * @param  Builder<self>  $query
+     * @param  DriverRun  $run
+     */
+    private static function limitToTurn(Builder $query, DriverRun $run): void
+    {
+        $query->where('run_id', $run->id)->where(static function (Builder $turn) use ($run): void {
+            $turn->whereNull('turn_id');
+
+            foreach ($run->turnInHandId() as $turnId) {
+                $turn->orWhere('turn_id', $turnId);
+            }
+        });
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the processes to the ended ones with the same command in the same project whose memory was measured.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $repeatKey
+     */
+    #[Scope]
+    protected function measuredRepeatsOf(Builder $query, string $repeatKey): void
+    {
+        $query->ended()->where('repeat_key', $repeatKey)->whereNotNull('memory_bytes');
+    }
+
+    /**
+     * Limits the processes to those the turn the run is in started and that did not end, those of its native children
+     * included.
+     *
+     * @param  Builder<self>  $query
+     * @param  DriverRun  $run
+     */
+    #[Scope]
+    protected function pendingInTurnOf(Builder $query, DriverRun $run): void
+    {
+        $query->whereIn('status', ProcessStatus::pending())
+            ->where(static fn (Builder $found) => $found
+                ->whereIn('run_id', DriverRun::query()->where('host_run_id', $run->id)->select('id'))
+                ->orWhere(self::limitToTurn(?, $run)));
+    }
 
     /**
      * Limits the processes to those that ended.
@@ -1476,7 +1634,7 @@ final class Process extends RootModel implements
     protected function holdingWordsIn(Builder $query, array $attributes, string $words): void
     {
         $query->whereNotNull('number')
-            ->select(['id', 'actor_id', 'run_id', 'work_subject', 'number', 'name', 'command'])
+            ->select(['id', 'actor_id', 'run_id', 'work_subject', 'added_subjects', 'number', 'name', 'command'])
             ->with('run');
 
         $query->where(static function (Builder $matches) use ($attributes, $words): void {
@@ -1641,15 +1799,26 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Limits the processes to those an agent started with the tool for it, which wait in line, and not the shell commands
-     * its driver moved to the background.
+     * Limits the processes to those an agent started with the tool for it, or the journal itself, and not the shell
+     * commands of an agent, also when its driver moved them to the background.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function startedByTool(Builder $query): void
     {
-        $query->where('queue_order', '>', 0);
+        $query->whereIn('source', ProcessSource::IN_LINE);
+    }
+
+    /**
+     * Limits the processes to those that run beside the work of their agent.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inBackground(Builder $query): void
+    {
+        $query->where('source', '!=', ProcessSource::Shell);
     }
 
     /**
@@ -1660,7 +1829,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function runningInBackground(Builder $query): void
     {
-        $query->whereNotNull('name')->where('status', ProcessStatus::Running);
+        $query->inBackground()->where('status', ProcessStatus::Running);
     }
 
     /**
@@ -1767,7 +1936,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function movedToBackgroundIn(Builder $query, string $runId): void
     {
-        $query->inHostRun($runId)->runningInBackground()->where('queue_order', 0);
+        $query->inHostRun($runId)->runningInBackground()->where('source', ProcessSource::Moved);
     }
 
     /**
@@ -1821,7 +1990,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function runningInForegroundOf(Builder $query, string $runId): void
     {
-        $query->whereNull('name')->where('run_id', $runId)->where('status', ProcessStatus::Running);
+        $query->where('source', ProcessSource::Shell)->where('run_id', $runId)->where('status', ProcessStatus::Running);
     }
 
     /**
@@ -1926,7 +2095,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function pendingInBackground(Builder $query): void
     {
-        $query->whereNotNull('name')->whereIn('status', ProcessStatus::pending());
+        $query->inBackground()->whereIn('status', ProcessStatus::pending());
     }
 
     /**
@@ -1950,7 +2119,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function inBackgroundOf(Builder $query, string $subject): void
     {
-        $query->whereNotNull('name')->inRunsFor($subject);
+        $query->inBackground()->inRunsFor($subject);
     }
 
     /**

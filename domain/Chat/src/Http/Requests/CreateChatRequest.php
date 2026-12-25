@@ -38,6 +38,7 @@ final class CreateChatRequest extends ChatRequest
             'effort' => ['required', 'string', 'max:16'],
             'folder' => ['nullable', 'string', 'max:32'],
             'project' => ['nullable', 'string', $this->offeredProject(...)],
+            'isRepositoryOpened' => ['boolean'],
             'choices' => ['array'],
             'choices.*' => ['nullable', 'string'],
         ];
@@ -68,6 +69,7 @@ final class CreateChatRequest extends ChatRequest
             $this->string('model')->toString(),
             $this->string('effort')->toString(),
             $this->optionalString('folder'),
+            isRepositoryOpened: $this->boolean('isRepositoryOpened', true),
         );
     }
 

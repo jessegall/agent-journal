@@ -15,17 +15,16 @@ final class IntegrationReadAccess extends JournalDto
 {
     public function __construct(
         public readonly IntegrationManifestData $service,
-        public readonly string $tokenReference,
-        public readonly string $tokenOwner,
+        public readonly KeyPermit $permit,
     ) {}
 
     /**
-     * The access the account gives; refused unless its reads are approved.
+     * The access the permit gives to the account; refused unless its reads are approved.
      */
-    public static function of(IntegrationAccount $account): self
+    public static function of(IntegrationAccount $account, KeyPermit $permit): self
     {
-        $tokenReference = $account->readReference();
+        $account->assertReadable();
 
-        return new self($account->service(), $tokenReference, $account->secretOwner());
+        return new self($account->service(), $permit);
     }
 }

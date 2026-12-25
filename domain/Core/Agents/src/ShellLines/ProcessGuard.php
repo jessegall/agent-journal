@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\ShellLines;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Shell\Parsing\Dto\Argument;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
 use App\Engine\Shell\Parsing\Enums\LineOutcome;
@@ -35,7 +35,7 @@ final readonly class ProcessGuard
     /**
      * Where a command starts in a loop or a block.
      */
-    private const string COMMAND_START = '(?:^|[;&|({\n]|\b(?:do|then|else|xargs|sudo)\s)\s*(?:\S*\/)?';
+    private const string COMMAND_START = '(?:^|[;&|({\n]|\b(?:do|then|else|xargs|sudo)\s)\s*+(?:\S*\/)?';
 
     /**
      * A program in a loop or a block that ends others by their name.
@@ -76,7 +76,7 @@ final readonly class ProcessGuard
     private function isOnUserMachine(string $actorId): bool
     {
         $machineActorId = $this->agents->openRunOf($actorId)
-            ->map(static fn (DriverRun $run): string => $run->machineRun()->actor_id)
+            ->map(static fn (DriverRunContract $run): string => $run->machineRun()->actorId)
             ->getOrElse($actorId);
 
         return $this->agents->agentOf($machineActorId)
@@ -110,8 +110,8 @@ final readonly class ProcessGuard
 
         $text = RunText::of($line);
 
-        return preg_match(self::BLOCK_ENDING_BY_NAME, $text) === 1
-            || (preg_match(self::BLOCK_KILL, $text) === 1 && preg_match(self::SEARCH, $text) === 1);
+        return self::mayHold(self::BLOCK_ENDING_BY_NAME, $text)
+            || (self::mayHold(self::BLOCK_KILL, $text) && self::mayHold(self::SEARCH, $text));
     }
 
     /**
@@ -133,6 +133,14 @@ final readonly class ProcessGuard
         );
 
         return $isEveryProcess
-            || (($isWithoutNumber || $isKnownWhenRun) && preg_match(self::SEARCH, $line->source) === 1);
+            || (($isWithoutNumber || $isKnownWhenRun) && self::mayHold(self::SEARCH, $line->source));
+    }
+
+    /**
+     * Whether the text holds the pattern. One too long to search counts as holding it, as the guard must see all of it.
+     */
+    private static function mayHold(string $pattern, string $text): bool
+    {
+        return preg_match($pattern, $text) !== 0;
     }
 }

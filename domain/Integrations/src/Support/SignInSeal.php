@@ -10,6 +10,7 @@ use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use Domain\Integrations\Data\DescribedServiceData;
 use Domain\Integrations\Data\SavedSignInData;
+use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Dto\SealedIntegration;
 use Domain\Integrations\Exceptions\ActionRefused;
 use SensitiveParameter;
@@ -41,49 +42,51 @@ final readonly class SignInSeal
     }
 
     /**
-     * The sign-in the reference names, with the saved keys it points at filled in.
+     * The sign-in the permit is for, to send to the server, with the saved keys it points at filled in.
      *
-     * @param  string  $reference
-     * @param  string  $owner
+     * @param  KeyPermit  $permit
+     * @param  string  $host
      * @return SavedSignInData
      *
      * @throws ActionRefused when it can no longer be read, or not now
      */
-    public function open(string $reference, string $owner): SavedSignInData
+    public function open(KeyPermit $permit, string $host): SavedSignInData
     {
-        return $this->keys->filledIn(SavedSignInData::from($this->textOf($reference, $owner)));
+        return $this->keys->filledIn(SavedSignInData::from($this->textOf($permit, $host)));
     }
 
     /**
-     * The sign-in with the one token the reference names, as an account of GitHub keeps it.
+     * The sign-in with the one token the permit is for, as an account of GitHub keeps it.
      *
-     * @param  string  $reference
-     * @param  string  $owner
+     * @param  KeyPermit  $permit
+     * @param  string  $host
      * @param  string  $name  the name of the token among the parts of a sign-in
      * @return SavedSignInData
      *
      * @throws ActionRefused when it can no longer be read, or not now
      */
-    public function openToken(string $reference, string $owner, string $name): SavedSignInData
+    public function openToken(KeyPermit $permit, string $host, string $name): SavedSignInData
     {
-        $values = [$name => $this->textOf($reference, $owner)];
+        $values = [$name => $this->textOf($permit, $host)];
 
         return SavedSignInData::from(['values' => $values]);
     }
 
     /**
-     * What is sealed under the reference.
+     * What is sealed for the server.
      *
-     * @param  string  $reference
-     * @param  string  $owner
+     * @param  KeyPermit  $permit
+     * @param  string  $host
      * @return string
      *
      * @throws ActionRefused
      */
-    private function textOf(string $reference, string $owner): string
+    private function textOf(KeyPermit $permit, string $host): string
     {
+        $reference = $permit->referenceFor($host);
+
         try {
-            return $this->secrets->open($reference, $owner);
+            return $this->secrets->open($reference, $permit->owner);
         } catch (SecretUnreadable $failed) {
             throw ActionRefused::signedOut($failed);
         } catch (SecretServiceUnreachable $failed) {

@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Pages;
 
+use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Requests\PanelListRequest;
 use Domain\Autofill\AutofillDomain;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -21,16 +24,21 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\TaskReceivers;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Spatie\LaravelData\Optional;
 use Tests\Support\Attributes\PageTest;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 use Tests\Support\FillsListPages;
 
 #[PageTest(TasksIndexPage::class)]
 final class TasksIndexPageTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use FillsListPages;
+    use SeedsAccounts;
+    use SeedsInbox;
 
     public function test_the_tasks_show_newest_number_first(): void
     {
@@ -44,6 +52,26 @@ final class TasksIndexPageTest extends EngineTestCase
             ->has('results.items', 2)
             ->where('results.items.0.key', $newest->id)
             ->where('results.items.0.line', 'You · Open'));
+    }
+
+    public function test_the_list_the_filter_and_the_form_read_the_chats_of_the_owners_once(): void
+    {
+        Queue::fake();
+
+        $user = $this->actor();
+        $agent = $this->agentActor();
+
+        $this->openInbox('Talk', [$user, $agent]);
+
+        $data = CreateTaskData::new(title: 'Fix the socket', brief: 'It drops.', holder: new Some($agent->actorId()));
+
+        $this->dispatch(new CreateTaskCommand($data));
+
+        $reads = $this->queriesOn('inboxes', fn (): mixed => $this->get('/tasks')->assertOk());
+
+        $memberReads = array_filter($reads, static fn (string $sql): bool => str_contains($sql, 'selected_members'));
+
+        $this->assertCount(1, $memberReads);
     }
 
     public function test_without_autofill_the_landing_page_offers_no_agent(): void

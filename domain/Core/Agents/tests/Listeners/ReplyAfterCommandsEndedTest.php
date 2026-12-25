@@ -22,6 +22,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\CountsDatabaseQueries;
@@ -33,6 +34,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
     use MovesCommandsToBackground;
+    use SeedsInbox;
 
     public function test_the_held_back_turn_starts_once_the_agents_last_command_ended(): void
     {
@@ -63,7 +65,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
         Queue::fake();
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agent]);
+        $inbox = $this->openInbox('Talk', [$user, $agent]);
         $message = $inboxes->send($inbox->id, 'Run the tests');
 
         Queue::assertPushed(ReplyToMessage::class, 1);
@@ -82,7 +84,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
     {
         $agent = $this->agentActor();
 
-        $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $this->openInbox('Talk', [$this->actor(), $agent]);
 
         $runId = $this->workInRun($agent, 'x')->id;
         $payload = ['tool_use_id' => 'call'];
@@ -103,14 +105,14 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
         $user = $this->actor();
         $agent = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $older = $inboxes->create(label: 'Older', members: [$user, $agent]);
+        $older = $this->openInbox('Older', [$user, $agent]);
 
         Queue::fake();
 
         $message = $inboxes->send($older->id, 'Still there?');
 
         foreach (range(1, 21) as $number) {
-            $inboxes->create(label: "Idle {$number}", members: [$user, $agent]);
+            $this->openInbox("Idle {$number}", [$user, $agent]);
         }
 
         $this->app->make(ReplyAfterCommandsEnded::class)->handle($this->endOf($agent));
@@ -128,7 +130,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
         $agent = $this->agentActor();
         $fellow = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Agents', members: [$this->actor(), $fellow]);
+        $inbox = $this->openInbox('Agents', [$this->actor(), $fellow]);
         $question = $inboxes->send($inbox->id, 'Is it done?');
 
         $this->travel(1)->seconds();

@@ -11,6 +11,7 @@ use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -18,12 +19,14 @@ use Tests\Support\EngineTestCase;
 #[Tests(ChatUsersDialog::class)]
 final class ChatUsersDialogTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_another_user_is_invited_gets_another_right_and_is_taken_out_again(): void
     {
         $guest = $this->newActor();
         $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chatId = $inboxes->create(label: 'Talk', members: [$this->current()->actor()])->id;
+        $chatId = $this->openInbox('Talk', [$this->current()->actor()])->id;
 
         $this->assertSame([true, false, false], $this->chosen($chatId));
 
@@ -43,7 +46,7 @@ final class ChatUsersDialogTest extends EngineTestCase
     public function test_someone_who_reads_along_opens_no_such_dialog(): void
     {
         $guest = $this->newActor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
+        $chatId = $this->openInbox('Talk', [$this->actor()])->id;
 
         $this->dispatch(new AddInboxMemberCommand($chatId, $guest->actorId(), InboxAccess::Read));
 

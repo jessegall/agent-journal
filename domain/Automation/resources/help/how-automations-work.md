@@ -16,7 +16,7 @@ An automation starts work in a chat without you: at a time, when a word falls, w
 
 ## What it does
 
-It sends a message to a chat, and the agent there goes to work on it. A domain can add more to choose from, such as making a task.
+It sends a message to a chat, and the agent there goes to work on it. Other parts of the journal can add more to choose from, such as making a task.
 
 ## Say how often at most
 

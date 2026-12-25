@@ -105,7 +105,7 @@ final class CreateCommentTest extends EngineTestCase
     public function test_a_comment_on_a_message_and_its_replies_keep_the_message(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$this->actor()]);
+        $chat = $this->openInbox('Talk', [$this->actor()]);
         $message = $inboxes->send($chat->id, 'Copy the files first.');
         $data = CreateCommentData::new('Which files?', "inbox:{$chat->id}");
 
@@ -119,7 +119,7 @@ final class CreateCommentTest extends EngineTestCase
     public function test_a_comment_on_a_message_is_refused_to_who_may_not_write_in_its_chat(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$this->actor()]);
+        $chat = $this->openInbox('Talk', [$this->actor()]);
         $message = $inboxes->send($chat->id, 'Copy the files first.');
 
         $command = new CreateCommentCommand(
@@ -138,8 +138,8 @@ final class CreateCommentTest extends EngineTestCase
     {
         $user = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$user]);
-        $message = $inboxes->send($inboxes->create(label: 'Work', members: [$user])->id, 'Copy the files first.');
+        $chat = $this->openInbox('Talk', [$user]);
+        $message = $inboxes->send($this->openInbox('Work', [$user])->id, 'Copy the files first.');
 
         foreach (["inbox:{$chat->id}", 'task:01JAAAAAAAAAAAAAAAAAAAAAAA'] as $record) {
             $data = CreateCommentData::new('Which files?', $record)->onMessage($message->id);

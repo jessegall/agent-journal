@@ -47,6 +47,8 @@ trait CountsDatabaseQueries
      */
     private function recordsReadFrom(string $table, Closure $work): int
     {
+        self::pretendToHoldMany($table);
+
         DB::statement('set local enable_seqscan = off');
 
         $before = self::recordsReadSoFarFrom($table);
@@ -58,6 +60,15 @@ trait CountsDatabaseQueries
         DB::statement('set local enable_seqscan = on');
 
         return $read;
+    }
+
+    /**
+     * Has the database plan as for a table with a million rows, until the test ends. For the few a test writes any index
+     * is as good, so it would take another one each time.
+     */
+    private static function pretendToHoldMany(string $table): void
+    {
+        DB::update('update pg_class set reltuples = 1000000, relpages = 1 where oid = ?::regclass', [$table]);
     }
 
     /**

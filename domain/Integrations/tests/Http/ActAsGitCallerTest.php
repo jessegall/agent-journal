@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Http;
 
+use App\Engine\Options\None;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Integrations\Http\Middleware\ActAsGitCaller;
-use Domain\Integrations\Support\FetchKeyStore;
+use Domain\Integrations\Support\FetchKeyKeeper;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
 use Override;
@@ -75,7 +76,7 @@ final class ActAsGitCallerTest extends EngineTestCase
 
     public function test_a_fetch_key_reads_and_never_pushes(): void
     {
-        $key = $this->app->make(FetchKeyStore::class)->issueFor($this->agentActor()->actorId());
+        $key = $this->app->make(FetchKeyKeeper::class)->issueFor($this->agentActor()->actorId(), new None());
         $repository = '/git/github/octo-test/hello.git';
 
         $this->listBranches('journal', $key)->assertOk();
@@ -90,7 +91,7 @@ final class ActAsGitCallerTest extends EngineTestCase
 
     public function test_a_fetch_key_works_for_a_few_minutes(): void
     {
-        $key = $this->app->make(FetchKeyStore::class)->issueFor($this->agentActor()->actorId());
+        $key = $this->app->make(FetchKeyKeeper::class)->issueFor($this->agentActor()->actorId(), new None());
 
         $this->travel(5)->minutes();
 

@@ -4,22 +4,30 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Jobs;
 
+use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
+use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
 use App\Engine\Options\Some;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
+use Domain\Core\Agents\Events\AgentNoticeHeld;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Jobs\WriteQuestionAnswer;
 use Domain\Questions\Models\Question;
+use Domain\Questions\Resources\QuestionResource;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(WriteQuestionAnswer::class)]
 final class WriteQuestionAnswerTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsChatQuestions;
+    use SeedsInbox;
 
     public function test_an_answer_given_anywhere_is_written_once_in_the_chat_of_the_question(): void
     {
@@ -93,13 +101,36 @@ final class WriteQuestionAnswerTest extends EngineTestCase
     public function test_the_answer_to_a_question_of_no_chat_is_written_nowhere(): void
     {
         $actor = $this->actor();
-        $unrelated = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $unrelated = $this->openInbox('Talk', [$actor]);
 
         $question = $this->question();
 
         $this->dispatch(new AnswerQuestionCommand($question->id, AnswerQuestionData::new(answer: 'Postgres')));
 
         $this->assertCount(0, $this->messagesIn($unrelated->id));
+    }
+
+    public function test_the_answer_reaches_the_agent_as_a_notice_while_chats_are_switched_off(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $chat = $this->openInbox('Talk', [$user, $agent]);
+
+        $this->workInRun($agent, $chat->id);
+
+        $question = $this->asActor($agent, fn (): QuestionResource => $this->question());
+
+        $this->dispatch(new UpdateDomainSwitchCommand('chat', UpdateDomainSwitchData::new(false)));
+        $this->restartDomains();
+        $this->recordEvents();
+
+        $this->dispatch(new AnswerQuestionCommand($question->id, AnswerQuestionData::new(answer: 'Postgres')));
+
+        $this->assertRaised(
+            AgentNoticeHeld::class,
+            static fn (AgentNoticeHeld $notice): bool => $notice->actorId === $question->actorId
+                && str_contains($notice->text, 'Postgres'),
+        );
     }
 
     /**

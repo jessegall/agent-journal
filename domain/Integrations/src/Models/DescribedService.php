@@ -10,7 +10,6 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use Domain\Integrations\Actions\ActionReference;
 use Domain\Integrations\Actions\OfferedAction;
@@ -19,12 +18,10 @@ use Domain\Integrations\Data\DescribedServiceData;
 use Domain\Integrations\Data\IntegrationActionData;
 use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\Dto\SealedIntegration;
-use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Dto\WorkAllowance;
-use Domain\Integrations\Enums\IntegrationReach;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Events\IntegrationAccountEvent;
-use Domain\Integrations\Events\IntegrationAccountUpdated;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use Domain\Integrations\Models\Concerns\Api\DescribedServiceRelationApi;
@@ -117,11 +114,11 @@ final class DescribedService extends RootModel implements ConnectedService
 
         $described->definition = $sealed->service->definition;
 
-        foreach ($sealed->service->inboxId as $inboxId) {
-            $described->inbox_id = $inboxId;
-        }
-
         $described->save();
+
+        foreach ($sealed->service->inboxId as $inboxId) {
+            $described->account->startIn($inboxId);
+        }
 
         $described->createVersion($actor, $sealed->service);
 
@@ -156,7 +153,7 @@ final class DescribedService extends RootModel implements ConnectedService
         $this->definition = $sealed->service->definition->replacing($this->definition, $this->version);
 
         if ($this->definition->changesWritesIn($this->version)) {
-            $this->allowed_chats = [];
+            $this->account->endOutrightUse();
         }
 
         $this->save();
@@ -164,47 +161,6 @@ final class DescribedService extends RootModel implements ConnectedService
         $this->createVersion($actor, $sealed->service);
 
         return $this->lockedAccount()->signInTo($sealed);
-    }
-
-    /**
-     * Lets the agents of the chat do everything with the service without asking each time; only its owner may.
-     */
-    public function allowAllIn(string $inboxId, Actor $actor): void
-    {
-        $this->assertOwnedBy($actor);
-
-        $this->allowed_chats = array_values(array_unique([...$this->allowed_chats, $inboxId]));
-
-        $this->saveChange();
-    }
-
-    /**
-     * Makes the agents of the chat request the owner's approval again before anything that does more than read; only
-     * the owner may.
-     */
-    public function stopAllowingAllIn(string $inboxId, Actor $actor): void
-    {
-        $this->assertOwnedBy($actor);
-
-        $this->allowed_chats = array_values(array_diff($this->allowed_chats, [$inboxId]));
-
-        $this->saveChange();
-    }
-
-    /**
-     * Has the agents of its own chat use the service, or those of every chat of its owner; nobody but the owner may.
-     */
-    public function useIn(Actor $actor, IntegrationReach $reach): void
-    {
-        $this->assertOwnedBy($actor);
-
-        if ($reach->is(IntegrationReach::OneChat)) {
-            $this->inbox_id = $this->firstInboxId()->getOrThrow(IntegrationAccountRefused::withoutChat());
-        } else {
-            $this->inbox_id->clear();
-        }
-
-        $this->saveChange();
     }
 
     // ----------[ Relations ]----------
@@ -242,13 +198,12 @@ final class DescribedService extends RootModel implements ConnectedService
     // ----------[ Predicates ]----------
 
     /**
-     * Whether agents may do everything with the service without asking in a turn that counts for the chats: one of the
-     * chats that offer it allows that, and so does every other one that reached the turn.
+     * Whether agents may do everything with the service without asking in at least one chat.
      */
-    public function allowsAllIn(TurnChats $chats): bool
+    public function isAllowedAnywhere(): bool
     {
-        return array_intersect($this->allowed_chats, $chats->offeringIds) !== []
-            && array_diff($chats->limitingIds, $this->allowed_chats) === [];
+        return $this->account->new_chats->is(ChatAccountAccess::AtOnce)
+            || ChatAccount::query()->forAccount($this->account_id)->setTo(ChatAccountAccess::AtOnce)->exists();
     }
 
     /**
@@ -296,25 +251,6 @@ final class DescribedService extends RootModel implements ConnectedService
     public function readinessOf(IntegrationAccount $account): IntegrationReadiness
     {
         return IntegrationReadiness::Connected;
-    }
-
-    /**
-     * The one chat the service belongs to: where it is used, or else where an agent first proposed it; none for one its
-     * owner added alone.
-     *
-     * @return Option<string>
-     */
-    public function firstInboxId(): Option
-    {
-        if ($this->inbox_id->isDefined()) {
-            return Option::fromOption($this->inbox_id);
-        }
-
-        return $this->proposals()
-            ->approved()
-            ->oldest('id')
-            ->option()
-            ->map(static fn (IntegrationProposal $proposal): string => $proposal->inbox_id);
     }
 
     /**
@@ -387,17 +323,16 @@ final class DescribedService extends RootModel implements ConnectedService
      * An action that only reads and takes nothing, to try another sealed sign-in with; none when the service has none
      * that signs in.
      *
-     * @param  string  $reference
      * @return Option<OfferedAction>
      */
-    public function offerToTry(string $reference): Option
+    public function offerToTry(): Option
     {
         $action = array_find(
             $this->definition->actions,
             static fn (IntegrationActionData $action): bool => $action->canTrySignIn(),
         );
 
-        return Option::fromValue($action)->map($this->offerSignedWith(?, new Some($reference)));
+        return Option::fromValue($action)->map($this->offerWaiting(...));
     }
 
     /**
@@ -509,20 +444,6 @@ final class DescribedService extends RootModel implements ConnectedService
     }
 
     /**
-     * Saves where the service may be used and says so.
-     */
-    private function saveChange(): void
-    {
-        $this->save();
-
-        $this->raise(new IntegrationAccountUpdated(
-            $this->account->id,
-            $this->account->number,
-            $this->account->actor_id,
-        ));
-    }
-
-    /**
      * The version with the number; refused when it was not kept.
      */
     private function versionAt(int $number): IntegrationVersion
@@ -538,7 +459,7 @@ final class DescribedService extends RootModel implements ConnectedService
      */
     private function offerOf(IntegrationActionData $action, bool $needsApproval): OfferedAction
     {
-        $offer = $this->offerSignedWith($action, Option::fromOption($this->account->secret_reference));
+        $offer = $this->offerWaiting($action);
 
         if ($needsApproval || ! $action->isRead) {
             return $offer;
@@ -548,21 +469,15 @@ final class DescribedService extends RootModel implements ConnectedService
     }
 
     /**
-     * The action with the sealed sign-in the reference names, which waits for approval.
-     *
-     * @param  IntegrationActionData  $action
-     * @param  Option<string>  $reference
-     * @return OfferedAction
+     * The action, which waits for approval.
      */
-    private function offerSignedWith(IntegrationActionData $action, Option $reference): OfferedAction
+    private function offerWaiting(IntegrationActionData $action): OfferedAction
     {
         return new OfferedAction(
             $this->account_id,
             $this->account->displayName(),
             $this->definition,
             $action,
-            $reference,
-            $this->account->secretOwner(),
             needsApproval: true,
         );
     }
@@ -591,18 +506,6 @@ final class DescribedService extends RootModel implements ConnectedService
     protected function forAccounts(Builder $query, ModelQuery $accounts): void
     {
         $query->whereIn('account_id', $accounts->select('id'));
-    }
-
-    /**
-     * Limits the query to the services that are used in one chat, and not in any of these.
-     *
-     * @param  Builder<self>  $query
-     * @param  list<string>  $inboxIds
-     */
-    #[Scope]
-    protected function usedInNoneOf(Builder $query, array $inboxIds): void
-    {
-        $query->whereNotNull('inbox_id')->whereNotIn('inbox_id', $inboxIds);
     }
 
     /**

@@ -47,6 +47,17 @@ final class NewChatFormDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the repositories set.
+     *
+     * @param  array<mixed>  $repositories
+     * @return self
+     */
+    public function repositories(array $repositories): self
+    {
+        return $this->with('repositories', $repositories);
+    }
+
+    /**
      * The builder with the accounts set.
      *
      * @param  array<mixed>  $accounts

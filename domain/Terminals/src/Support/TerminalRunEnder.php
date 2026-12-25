@@ -7,9 +7,11 @@ namespace Domain\Terminals\Support;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Messages\AssignmentReader;
+use Domain\Core\Agents\Contracts\AssignmentReader;
 use Domain\Terminals\Commands\RecordFailedRestart\RecordFailedRestartCommand;
 use Domain\Terminals\Enums\UpdateFailure;
 use Domain\Terminals\Models\TerminalChat;
@@ -23,6 +25,7 @@ final readonly class TerminalRunEnder
         private CommandBus $commands,
         private AssignmentReader $assignments,
         private AgentsApi $agents,
+        private DriverRunStore $runs,
     ) {}
 
     /**
@@ -30,8 +33,8 @@ final readonly class TerminalRunEnder
      */
     public function end(string $token, string $failure): bool
     {
-        foreach (DriverRun::query()->issuedToken($token)->option() as $run) {
-            $this->tellParent($run, $failure);
+        foreach ($this->runs->findFirst(DriverRunFilters::byToken($token)) as $run) {
+            $this->notifyParent($run, $failure);
 
             $this->endIfOpen($run);
 
@@ -46,7 +49,7 @@ final readonly class TerminalRunEnder
      */
     public function recordFailedRestart(string $token, UpdateFailure $failure): void
     {
-        foreach (DriverRun::query()->issuedToken($token)->option() as $run) {
+        foreach ($this->runs->findFirst(DriverRunFilters::byToken($token)) as $run) {
             foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
                 $this->commands->dispatch(new RecordFailedRestartCommand($chat->id, $failure));
             }
@@ -57,19 +60,19 @@ final readonly class TerminalRunEnder
      * Writes to the parent of a subagent why it could not go on, once for a run and also when its session ended the run
      * first; nothing for one that ended well, or a chat of a user.
      */
-    private function tellParent(DriverRun $run, string $failure): void
+    private function notifyParent(DriverRunContract $run, string $failure): void
     {
         if (Option::fromValue($failure)->isEmpty()) {
             return;
         }
 
         foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
-            foreach ($this->assignments->activeWorkOf($chat->inbox_id, $chat->agent_actor_id) as $work) {
+            foreach ($this->assignments->standingWorkOf($chat->inbox_id, $chat->agent_actor_id) as $work) {
                 $this->agents->reportStoppedWork(
                     $work->id,
                     $run->id,
                     __('terminals.subagent.stopped', ['reason' => $failure]),
-                    $run->hasUnfinishedTurn(),
+                    $chat->driverRun->hasUnfinishedTurn(),
                 );
             }
         }
@@ -78,9 +81,9 @@ final readonly class TerminalRunEnder
     /**
      * Ends the run unless it ended already.
      */
-    private function endIfOpen(DriverRun $run): void
+    private function endIfOpen(DriverRunContract $run): void
     {
-        if ($run->is_ended) {
+        if ($run->isEnded) {
             return;
         }
 

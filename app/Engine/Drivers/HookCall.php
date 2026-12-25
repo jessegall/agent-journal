@@ -183,6 +183,27 @@ final readonly class HookCall
     }
 
     /**
+     * The call without the texts the driver says were written before that moment, such as the closing words of the run
+     * before this one. A text of an unknown time stays.
+     */
+    public function withoutTextsBefore(CarbonInterface $moment): self
+    {
+        $reported = $this->reportedTexts();
+        $texts = array_filter($reported, static fn (mixed $text): bool => ! self::isWrittenBefore($text, $moment));
+
+        if ($texts === $reported) {
+            return $this;
+        }
+
+        return clone ($this, [
+            'payload' => [
+                ...$this->payload,
+                self::TEXTS => array_values($texts),
+            ],
+        ]);
+    }
+
+    /**
      * The call with the background work reported by its driver.
      *
      * @param  bool  $isMovedToBackground
@@ -685,6 +706,16 @@ final readonly class HookCall
         }
 
         return [];
+    }
+
+    /**
+     * Whether the driver says that the text was written before that moment.
+     */
+    private static function isWrittenBefore(mixed $text, CarbonInterface $moment): bool
+    {
+        $secondsAgo = is_array($text) ? $text['secondsAgo'] ?? null : null;
+
+        return is_int($secondsAgo) && now()->subSeconds($secondsAgo)->isBefore($moment);
     }
 
     /**

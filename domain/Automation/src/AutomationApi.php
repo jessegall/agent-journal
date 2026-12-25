@@ -5,14 +5,19 @@ declare(strict_types=1);
 namespace Domain\Automation;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ById;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\DomainApi;
+use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Automation\Commands\ResumeAutomationRun\ResumeAutomationRunCommand;
 use Domain\Automation\Models\Automation;
+use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationResource;
-use Domain\Automation\Support\WorkAllowanceReader;
+use Domain\Automation\Resources\AutomationRunResource;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -25,7 +30,7 @@ final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
      */
     use AccessesResources;
 
-    public function __construct(private CommandBus $commands, private WorkAllowanceReader $allowances) {}
+    public function __construct(private CommandBus $commands) {}
 
     #[Override]
     public function resumeRun(string $runId, int $version, RunOrigin $origin): void
@@ -37,9 +42,15 @@ final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function allowancesOf(string $actorId): array
-    {
-        return $this->allowances->of($actorId);
+    public function findRuns(
+        AutomationRunFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator|array {
+        return $format->read(
+            $filters,
+            AutomationRun::query(),
+            static fn (AutomationRun $automationRun): AutomationRunResource => $automationRun->asResource(),
+        );
     }
 
     /**
@@ -49,7 +60,12 @@ final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
      */
     private function records(): ModelQuery
     {
-        return Automation::offeredQuery();
+        return Automation::query()->withGlobalScope(
+            AutomationFilters::OFFERED,
+            static function (ModelQuery $query): void {
+                $query->scopes(['offered']);
+            },
+        );
     }
 
     /**

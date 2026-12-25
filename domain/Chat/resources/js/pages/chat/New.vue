@@ -12,6 +12,7 @@ import { useNewChat } from "../../composables/useNewChat";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
 import NewChatEntries from "./partials/NewChatEntries.vue";
 import NewChatLine from "./partials/NewChatLine.vue";
+import NewChatRepository from "./partials/NewChatRepository.vue";
 
 /**
  * A new chat: one field for its first message, with where it works and what it runs on inside it. It opens with what your
@@ -37,7 +38,7 @@ const CHAT_FIELDS = defineComponent({
 
 const dialog = useDialog();
 const chat = useNewChat(() => props.form);
-const { values, project, refusal, isAwaitingProject } = chat;
+const { values, project, repository, refusal, isAwaitingProject } = chat;
 
 // ----------[ Computed ]----------
 
@@ -112,6 +113,9 @@ function addAccount(): void {
                     </NewChatComposer>
                 </template>
                 <template #notice>
+                    <template v-if="repository">
+                        <NewChatRepository v-model="values.isRepositoryOpened" :name="repository.name" />
+                    </template>
                     <template v-if="line">
                         <div class="flex flex-col gap-2">
                             <NewChatLine

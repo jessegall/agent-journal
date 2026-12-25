@@ -46,7 +46,7 @@ final class FinishStartAtFirstToolTest extends EngineTestCase
             hookId: 'hook',
             decision: HookDecision::Allow,
             wasStopped: false,
-            isAfterCompaction: false,
+            changesContext: false,
         );
     }
 }

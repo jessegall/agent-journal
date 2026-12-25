@@ -2,9 +2,11 @@
 import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import type { ChatUsersData } from "@generated/types/chat";
+import ChatAccessLines from "./ChatAccessLines.vue";
 
 /**
- * Who a chat is shared with: each other user with the choice of what they may do in it.
+ * Who a chat is shared with: each other user with the choice of what they may do in it, and below them what its agents
+ * work with there.
  */
 
 // ----------[ Setup ]----------
@@ -23,6 +25,9 @@ defineProps<{
                     <ReaderSettingSelect :setting="user" data-chat-user />
                 </template>
             </div>
+            <template v-if="content.accesses.length > 0">
+                <ChatAccessLines :accesses="content.accesses" />
+            </template>
         </template>
     </OpenedDialog>
 </template>

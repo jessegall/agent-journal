@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Codex\AppServerDriver;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -14,14 +18,19 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Enums\Icon;
+use App\Http\Data\DialogReferenceData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Enums\MarkDetailType;
+use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Support\ToolLabelReader;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
+use Inertia\Testing\AssertableInertia;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
@@ -30,6 +39,7 @@ use Tests\Support\EngineTestCase;
 final class MarkToolUseTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
+    use SeedsInbox;
     use SeedsToolCalls;
 
     private string $chatId;
@@ -42,10 +52,39 @@ final class MarkToolUseTest extends EngineTestCase
     {
         parent::setUp();
 
-        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
+        $this->chatId = $this->openInbox('Talk', [$this->actor()])->id;
     }
 
     private const string SEARCH = 'mcp__journal__search';
+
+    private const string DELETE = 'mcp__journal__documents_delete';
+
+    /**
+     * What Claude sends for a tool that failed.
+     */
+    private const array CLAUDE_FAILURE = [
+        'hook_event_name' => 'PostToolUseFailure',
+        'error' => 'Only its maker deletes it.',
+    ];
+
+    /**
+     * What Claude may send beside it for the same tool.
+     */
+    private const array CLAUDE_FINISH = [
+        'hook_event_name' => 'PostToolUse',
+        'tool_response' => 'Error: Only its maker deletes it.',
+    ];
+
+    /**
+     * What Codex sends for a tool of a server that failed.
+     */
+    private const array CODEX_FAILURE = [
+        'hook_event_name' => 'PostToolUse',
+        'tool_response' => [
+            'isError' => true,
+            'content' => [['type' => 'text', 'text' => 'Only its maker deletes it.']],
+        ],
+    ];
 
     private const string SEARCH_RESULT = '[{"key":"task:1"},{"key":"doc:2"}]';
 
@@ -74,7 +113,7 @@ final class MarkToolUseTest extends EngineTestCase
                 hookId: self::REQUEST_ID,
                 decision: HookDecision::Neutral,
                 wasStopped: false,
-                isAfterCompaction: false,
+                changesContext: false,
             ),
         );
 
@@ -104,7 +143,7 @@ final class MarkToolUseTest extends EngineTestCase
                 hookId: self::REQUEST_ID,
                 decision: HookDecision::Neutral,
                 wasStopped: false,
-                isAfterCompaction: false,
+                changesContext: false,
             ),
         );
 
@@ -214,7 +253,7 @@ final class MarkToolUseTest extends EngineTestCase
                 hookId: self::REQUEST_ID,
                 decision: HookDecision::Neutral,
                 wasStopped: true,
-                isAfterCompaction: false,
+                changesContext: false,
             ),
         );
 
@@ -276,14 +315,19 @@ final class MarkToolUseTest extends EngineTestCase
         $this->assertSame($rows[0]['href'], $search->hits[0]->href->get());
     }
 
-    public function test_a_search_of_one_record_type_keeps_that_type_when_there_are_no_results(): void
-    {
+    #[TestWith(['task', 'in tasks'])]
+    #[TestWith(['help', 'in the help'])]
+    #[TestWith(['inbox', 'in chats'])]
+    public function test_a_search_of_one_record_type_names_it_as_a_user_knows_it_when_there_are_no_results(
+        string $type,
+        string $place,
+    ): void {
         $runId = $this->workInRun($this->actor(), $this->chatId)->id;
         $this->recordCall($runId, 'PreToolUse', [
             'tool_use_id' => 'toolu_9',
             'tool_input' => [
                 'words' => 'translation',
-                'type' => 'task',
+                'type' => $type,
             ],
         ], self::REQUEST_ID);
         $this->recordCall($runId, 'PostToolUse', [
@@ -293,7 +337,7 @@ final class MarkToolUseTest extends EngineTestCase
 
         $search = ChatMark::query()->inInbox($this->chatId)->sole()->foundSearch()->get();
 
-        $this->assertSame(__('chat.search_mark.type', ['type' => 'tasks']), $search->place);
+        $this->assertSame($place, $search->place);
         $this->assertSame(0, $search->count);
         $this->assertSame([], $search->hits);
     }
@@ -330,6 +374,50 @@ final class MarkToolUseTest extends EngineTestCase
 
         $this->assertSame($marks, ChatMark::query()->inInbox($this->chatId)->count());
         $this->assertFalse(ChatMark::query()->inInbox($this->chatId)->whereNotNull('search')->exists());
+    }
+
+    /**
+     * @param  class-string<Driver>  $driver
+     * @param  string  $toolName
+     * @param  list<array<string, mixed>>  $finishes  what the driver sends once the tool failed
+     */
+    #[TestWith([StreamJsonDriver::class, self::DELETE, [self::CLAUDE_FAILURE]])]
+    #[TestWith([StreamJsonDriver::class, self::DELETE, [self::CLAUDE_FAILURE, self::CLAUDE_FINISH]])]
+    #[TestWith([StreamJsonDriver::class, self::DELETE, [self::CLAUDE_FINISH, self::CLAUDE_FAILURE]])]
+    #[TestWith([StreamJsonDriver::class, 'Read', [self::CLAUDE_FAILURE]])]
+    #[TestWith([AppServerDriver::class, self::DELETE, [self::CODEX_FAILURE]])]
+    public function test_a_tool_that_failed_says_so_on_its_line_and_opens_with_what_it_answered(
+        string $driver,
+        string $toolName,
+        array $finishes,
+    ): void {
+        $runId = $this->startChatRun($this->current()->actor(), $this->chatId, driver: $driver);
+        $hooks = $this->app->make(AccountProviderRegistry::class)->hooksOfDriver($driver);
+        $request = ['tool_name' => $toolName, 'tool_use_id' => 'toolu_9', 'tool_input' => ['file_path' => 'notes.txt']];
+
+        $this->dispatch(
+            new RecordHookCallCommand(
+                $runId,
+                $hooks->callOf(['hook_event_name' => 'PreToolUse', ...$request]),
+                HookResponse::neutral(),
+            ),
+        );
+
+        $this->assertNotContains($this->failedWord(), $this->detailsOnPage());
+
+        foreach ($finishes as $finish) {
+            $call = $hooks->callOf([...$request, ...$finish]);
+
+            $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+        }
+
+        $this->assertSame($this->failedWord(), $this->detailsOnPage()[0]);
+
+        $mark = ChatMark::query()->inInbox($this->chatId)->sole();
+        $dialog = DialogReferenceData::forRecord(MarkDialog::class, $mark->id);
+
+        $this->assertDialog("/chats/{$this->chatId}", $dialog, fn (AssertableInertia $read) => $read
+            ->where('dialog.output', str_contains(?, 'Only its maker deletes it.')));
     }
 
     public function test_a_finish_whose_id_the_driver_reused_gives_no_mark_a_result(): void
@@ -380,8 +468,28 @@ final class MarkToolUseTest extends EngineTestCase
             hookId: self::REQUEST_ID,
             decision: $decision,
             wasStopped: false,
-            isAfterCompaction: false,
+            changesContext: false,
         );
+    }
+
+    /**
+     * The details the page of the chat shows beside its one step, the first on the line.
+     *
+     * @return list<string>
+     */
+    private function detailsOnPage(): array
+    {
+        $details = $this->get(route('chats.show', $this->chatId))->inertiaProps('entries.items.0.details');
+
+        return array_column($details, 'value');
+    }
+
+    /**
+     * The word beside a step that failed.
+     */
+    private function failedWord(): string
+    {
+        return $this->app->make(ToolLabelReader::class)->failedWord();
     }
 
     /**

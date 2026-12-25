@@ -6,6 +6,7 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Chat\Data\ChatAgentMarkData;
 use Domain\Chat\Enums\ChatAgentStatus;
 use Domain\Core\Agents\AgentFilters;
@@ -52,8 +53,8 @@ final readonly class ChatAgentMarkReader
     {
         $subjects = array_map(InboxSubject::of(...), $agents->keys()->values()->all());
 
-        $workingSubjects = $this->runs->workingSubjectsOf($subjects);
-        $connectedSubjects = $this->runs->connectedSubjectsOf($subjects);
+        $workingSubjects = $this->runs->findMany(DriverRunFilters::bySubjects($subjects)->working())->pluck('subject')->all();
+        $connectedSubjects = $this->runs->findMany(DriverRunFilters::bySubjects($subjects)->open())->pluck('subject')->all();
         $statuses = [];
 
         foreach ($agents as $inboxId => $agent) {
