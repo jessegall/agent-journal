@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
+use App\Authorization\WithoutPolicy;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\UserActorType;
@@ -57,6 +58,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('chat_pins')]
+#[WithoutPolicy('The model refuses an agent a pin of another one.')]
 final class ChatPin extends RootModel
 {
     use BelongsToOneActor;

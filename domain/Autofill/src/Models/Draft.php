@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Autofill\Models;
 
+use App\Authorization\WithoutPolicy;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
@@ -68,6 +69,7 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('drafts')]
+#[WithoutPolicy('The tool takes only a draft that waits in the chat the agent works in.')]
 final class Draft extends RootModel
 {
     use BelongsToOneActor;
