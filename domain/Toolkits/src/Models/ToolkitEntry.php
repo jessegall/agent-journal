@@ -708,7 +708,7 @@ final class ToolkitEntry extends RootModel implements ActionableRecord, Readable
     #[Scope]
     protected function orderedByName(Builder $query): void
     {
-        $query->orderBy('name')->orderBy('key');
+        $query->orderByRaw('lower(name)')->orderBy('key');
     }
 
     /**
