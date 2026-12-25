@@ -43,6 +43,14 @@ final class StartSubagentData extends JournalDto
     }
 
     /**
+     * The same work for the parent with the actor id.
+     */
+    public function under(string $actorId): self
+    {
+        return new self($actorId, $this->profile, $this->role, $this->work);
+    }
+
+    /**
      * The saved fields with the selected parent and profile identified by id.
      *
      * @return array{parent: string, profile: string, role: string, work: string}
