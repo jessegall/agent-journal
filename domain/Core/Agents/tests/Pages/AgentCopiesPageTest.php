@@ -41,7 +41,7 @@ final class AgentCopiesPageTest extends EngineTestCase
             ->has('results.items', 2)
             ->where('results.items.0.key', $large->id)
             ->where('results.items.0.line', static fn (string $line): bool => str_starts_with($line, '2 GB · '))
-            ->where('results.items.0.contextMenu.key', SubagentMenu::KEY)
+            ->where('results.items.0.contextMenu.mark', SubagentMenu::KEY.'/'.$large->id)
             ->where('frame.note', __('agents.pages.copies.total', ['size' => '3 GB']))
             ->where('pendingAction.href', $address));
     }
