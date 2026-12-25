@@ -25,14 +25,14 @@ final class UserInstructionListItemData extends ListPageItemData
         if ($instruction->status->is(InstructionStatus::Active)) {
             $line = "{$number} · {$instruction->stateLabel()}";
 
-            return self::ofWrittenText($instruction, Icon::Book, 'instructions.show', $line);
+            return self::ofWrittenText($instruction, Icon::Journal, 'instructions.show', $line);
         }
 
         $line = self::changeLineOf($instruction)
             ->map(static fn (string $change): string => "{$number} · {$change}")
             ->getOrElse($number);
 
-        return self::ofWrittenText($instruction, Icon::Book, 'instructions.show', $line)
+        return self::ofWrittenText($instruction, Icon::Journal, 'instructions.show', $line)
             ->withIconStatus($instruction->status->iconStatus(), $instruction->status->label());
     }
 
