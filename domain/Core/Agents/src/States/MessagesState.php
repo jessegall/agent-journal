@@ -10,8 +10,8 @@ use App\Engine\Actors\JournalActor;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Enums\DriverRunType;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
@@ -321,8 +321,8 @@ final class MessagesState extends ActorState
         $run = $this->walkedAgents->openRunOf($this->actorId);
 
         $isWorkingElsewhere = $run
-            ->filter(static fn (DriverRun $open): bool => $open->type->is(DriverRunType::Turn))
-            ->filter(static fn (DriverRun $open): bool => $open->subject !== $subject)
+            ->filter(static fn (DriverRunContract $open): bool => $open->type->is(DriverRunType::Turn))
+            ->filter(static fn (DriverRunContract $open): bool => $open->subject !== $subject)
             ->isDefined();
 
         return $isWorkingElsewhere
@@ -338,6 +338,6 @@ final class MessagesState extends ActorState
         $subject = InboxSubject::of($inboxId);
         $run = $this->walkedAgents->openRunOf($this->actorId);
 
-        return $run->filter(static fn (DriverRun $open): bool => $open->subject === $subject)->isDefined();
+        return $run->filter(static fn (DriverRunContract $open): bool => $open->subject === $subject)->isDefined();
     }
 }

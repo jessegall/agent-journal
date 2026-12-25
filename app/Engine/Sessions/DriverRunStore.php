@@ -170,70 +170,9 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
-    public function openRunWithToken(string $token): Option
-    {
-        return DriverRun::query()->withToken($token)->option();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function callsAfter(string $token, int $number): array
     {
-        return $this->openRunWithToken($token)->map(self::callsOf(?, $number))->getOrElse([]);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function runWithToken(string $token): Option
-    {
-        return DriverRun::query()->issuedToken($token)->option();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function openRunOfActor(string $actorId): Option
-    {
-        return DriverRun::query()->openOfActor($actorId)->newestFirst()->option();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function newestRunOf(string $actorId, string|null $subject = null): Option
-    {
-        $query = DriverRun::query()->forActors([$actorId])->newestFirst();
-
-        if ($subject !== null) {
-            $query->withSubject($subject);
-        }
-
-        return $query->option();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function newestRunsOf(array $actorIds, array $subjects): array
-    {
-        $runs = [];
-
-        if ($actorIds === [] || $subjects === []) {
-            return $runs;
-        }
-
-        foreach (DriverRun::query()->newestOfEach($actorIds, $subjects)->get() as $run) {
-            $runs[$run->actor_id][$run->subject] = $run;
-        }
-
-        return $runs;
+        return DriverRun::query()->withToken($token)->option()->map(self::callsOf(?, $number))->getOrElse([]);
     }
 
     /**

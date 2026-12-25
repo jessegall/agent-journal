@@ -10,6 +10,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
@@ -77,7 +78,7 @@ final class ElsewhereMessagesState extends NewMessagesState
     {
         $this->numbers = array_diff_key($this->numbers, $versions);
 
-        foreach ($this->runs->openRunOfActor($this->actorId) as $run) {
+        foreach ($this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open()) as $run) {
             foreach ($this->work->subjectsOf($this->inboxId, array_keys($versions)) as $subject) {
                 yield new AddRunSubjectCommand($run->id, $subject);
             }

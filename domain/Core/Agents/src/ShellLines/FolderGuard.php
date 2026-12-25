@@ -10,7 +10,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
 use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use Closure;
@@ -130,7 +130,7 @@ final readonly class FolderGuard
     private function machineActorIdOf(string $actorId): string
     {
         return $this->agents->openRunOf($actorId)
-            ->map(static fn (DriverRun $run): string => $run->machineRun()->actor_id)
+            ->map(static fn (DriverRunContract $run): string => $run->machineRun()->actorId)
             ->getOrElse($actorId);
     }
 
@@ -143,7 +143,7 @@ final readonly class FolderGuard
     private function startFolderOf(string $actorId): Option
     {
         return $this->agents->openRunOf($actorId)
-            ->flatMap(static fn (DriverRun $run): Option => $run->machineRun()->working_folder);
+            ->flatMap(static fn (DriverRunContract $run): Option => $run->machineRun()->workingFolder);
     }
 
     /**

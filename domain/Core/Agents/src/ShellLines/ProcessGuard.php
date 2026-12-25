@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\ShellLines;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Shell\Parsing\Dto\Argument;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
 use App\Engine\Shell\Parsing\Enums\LineOutcome;
@@ -76,7 +76,7 @@ final readonly class ProcessGuard
     private function isOnUserMachine(string $actorId): bool
     {
         $machineActorId = $this->agents->openRunOf($actorId)
-            ->map(static fn (DriverRun $run): string => $run->machineRun()->actor_id)
+            ->map(static fn (DriverRunContract $run): string => $run->machineRun()->actorId)
             ->getOrElse($actorId);
 
         return $this->agents->agentOf($machineActorId)

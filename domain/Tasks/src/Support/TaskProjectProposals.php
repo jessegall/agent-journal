@@ -40,7 +40,7 @@ final readonly class TaskProjectProposals
                     continue;
                 }
 
-                $places[$run->id] ??= $this->projects->projectOfRun($run);
+                $places[$run->id] ??= $this->projects->projectOfRun($run->asResource());
 
                 $projects[] = $places[$run->id];
             }

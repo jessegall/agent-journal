@@ -64,7 +64,8 @@ final readonly class WakeTerminalDriverController
     {
         $run = ActAsDriverRun::runOf($request);
 
-        $this->lost->endFor($run, $request);
+        $this->lost->endFor($run->id, $request);
+
         $this->times->record($run->actor_id, $request);
 
         for ($second = 0; $second <= self::WAIT_SECONDS; $second++) {

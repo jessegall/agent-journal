@@ -34,7 +34,7 @@ final readonly class ShareNativeCheckoutHandler extends CommandHandler
         }
 
         $location = CheckoutLocation::native($command->occurrence);
-        $owner = ProjectCheckout::query()->forRun($run)->lockForUpdate()->option();
+        $owner = ProjectCheckout::query()->forRun($run->asResource())->lockForUpdate()->option();
 
         return $owner->map(ProjectCheckout::createShare($childActor, ?, $location));
     }

@@ -129,49 +129,6 @@ interface DriverRunStore extends ResourceApi
     public function startOfTurn(string $runId): CarbonInterface;
 
     /**
-     * The run the token was made for, while it has not ended; none for an unknown or an empty token.
-     *
-     * @param  string  $token
-     * @return Option<DriverRun>
-     */
-    public function openRunWithToken(string $token): Option;
-
-    /**
-     * The run the token was made for, also when it has ended: a command it started in the background reports with it later.
-     *
-     * @param  string  $token
-     * @return Option<DriverRun>
-     */
-    public function runWithToken(string $token): Option;
-
-    /**
-     * The newest run of the actor that has not ended; none while the actor runs nothing.
-     *
-     * @param  string  $actorId
-     * @return Option<DriverRun>
-     */
-    public function openRunOfActor(string $actorId): Option;
-
-    /**
-     * The newest run of the actor, ended or not, in the subject when given.
-     *
-     * @param  string  $actorId
-     * @param  string|null  $subject
-     * @return Option<DriverRun>
-     */
-    public function newestRunOf(string $actorId, string|null $subject = null): Option;
-
-    /**
-     * The newest run of each actor about each of the subjects, ended or not, read for all of them at once: by the actor's
-     * id, and then by the subject.
-     *
-     * @param  list<string>  $actorIds
-     * @param  list<string>  $subjects
-     * @return array<string, array<string, DriverRun>>
-     */
-    public function newestRunsOf(array $actorIds, array $subjects): array;
-
-    /**
      * What the agent wrote at the stop of its turn the journal refused last, when nothing came after it in the turn; none
      * otherwise.
      *

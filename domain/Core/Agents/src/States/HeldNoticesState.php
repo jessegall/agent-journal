@@ -12,8 +12,9 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\ForgetRunSubjects\ForgetRunSubjectsCommand;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
@@ -149,7 +150,7 @@ final class HeldNoticesState extends ActorState
     public function onPromptSubmitted(HookCall $call): Generator
     {
         if ($call->promptText() === JournalPrompt::of(__('agents.prompts.message_waiting'))) {
-            foreach ($this->runs->openRunOfActor($this->actorId) as $run) {
+            foreach ($this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open()) as $run) {
                 yield new ForgetRunSubjectsCommand($run->id);
             }
         }
@@ -333,8 +334,8 @@ final class HeldNoticesState extends ActorState
      */
     private function isStopped(): bool
     {
-        return $this->runs->newestRunOf($this->actorId)
-            ->filter(static fn (DriverRun $run): bool => $run->is_stop_requested)
+        return $this->runs->findFirst(DriverRunFilters::byActors($this->actorId))
+            ->filter(static fn (DriverRunContract $run): bool => $run->isStopRequested)
             ->isDefined();
     }
 

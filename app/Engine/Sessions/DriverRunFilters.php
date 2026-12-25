@@ -11,6 +11,7 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonInterface;
 use Override;
+use SensitiveParameter;
 
 /**
  * Which driver runs to read.
@@ -66,6 +67,28 @@ final readonly class DriverRunFilters extends ResourceFilters
     public static function byShellCall(string $callId): self
     {
         return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->forShellCall($callId));
+    }
+
+    /**
+     * The runs the token was made for, also when they ended: a command one started in the background reports with it later.
+     */
+    public static function byToken(#[SensitiveParameter] string $token): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->issuedToken($token));
+    }
+
+    /**
+     * The newest run of each actor about each of the subjects, ended or not.
+     *
+     * @param  list<string>  $actorIds
+     * @param  list<string>  $subjects
+     * @return self
+     */
+    public static function newestOfEach(array $actorIds, array $subjects): self
+    {
+        return self::all()->whereBounded(
+            static fn (ModelQuery $query): ModelQuery => $query->newestOfEach($actorIds, $subjects),
+        );
     }
 
     /**
@@ -147,5 +170,21 @@ final readonly class DriverRunFilters extends ResourceFilters
     public function reportingContextWindow(): self
     {
         return $this->where(static fn (ModelQuery $query): ModelQuery => $query->reportingContextWindow());
+    }
+
+    /**
+     * Gives each run with the run whose container or terminal runs its programs.
+     */
+    public function withMachineRun(): self
+    {
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with('hostRun'));
+    }
+
+    /**
+     * Gives each run with whether its driver made a hook call, and when it was last active.
+     */
+    public function withActivity(): self
+    {
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->withActivity());
     }
 }

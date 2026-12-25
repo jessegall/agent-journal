@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Shell\Data\QueuedAgentData;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
@@ -91,7 +92,7 @@ final readonly class MainAgentReader
      */
     private function newestInboxOf(string $mainActorId): Option
     {
-        return $this->runs->newestRunOf($mainActorId)
-            ->flatMap(static fn (DriverRun $run): Option => InboxSubject::inboxIdOf($run->subject));
+        return $this->runs->findFirst(DriverRunFilters::byActors($mainActorId))
+            ->flatMap(static fn (DriverRunContract $run): Option => InboxSubject::inboxIdOf($run->subject));
     }
 }

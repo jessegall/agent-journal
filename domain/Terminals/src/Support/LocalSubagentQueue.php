@@ -10,6 +10,7 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\WebAccessReader;
 use App\Engine\Files\JournalFilesystem;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunSightingLog;
 use App\Engine\Shell\Contracts\ShellSegmentWriter;
@@ -241,7 +242,7 @@ final readonly class LocalSubagentQueue
         ]);
 
         // A parent whose terminal closed meanwhile has no waiter; its end already finished the subagent's start.
-        foreach ($this->runs->openRunOfActor($parentActorId) as $run) {
+        foreach ($this->runs->findFirst(DriverRunFilters::byActors($parentActorId)->open()) as $run) {
             $this->segments->registerProcess($parentActorId, $start->process, $start->command, $start->key);
 
             $this->processes->addStart($run->id, $start);

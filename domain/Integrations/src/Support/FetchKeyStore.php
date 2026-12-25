@@ -6,6 +6,7 @@ namespace Domain\Integrations\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Integrations\Dto\ContainerCaller;
 use Illuminate\Contracts\Cache\Repository;
@@ -28,7 +29,7 @@ final readonly class FetchKeyStore
      * A new key that reads what the agent may read in the work of the run.
      *
      * @param  string  $actorId
-     * @param  Option<DriverRun>  $run
+     * @param  Option<DriverRunContract>  $run
      * @return string
      */
     public function issueFor(string $actorId, Option $run = new None()): string
@@ -37,8 +38,8 @@ final readonly class FetchKeyStore
 
         $entry = [
             'actorId' => $actorId,
-            'runIds' => [...$run->map(static fn (DriverRun $found): string => $found->id)],
-            'subjects' => $run->map(static fn (DriverRun $found): array => $found->subjects())->getOrElse([]),
+            'runIds' => [...$run->map(static fn (DriverRunContract $found): string => $found->id)],
+            'subjects' => $run->map(static fn (DriverRunContract $found): array => $found->subjects())->getOrElse([]),
         ];
 
         $this->cache->put(self::entryOf($key), $entry, now()->addMinutes(self::MINUTES));

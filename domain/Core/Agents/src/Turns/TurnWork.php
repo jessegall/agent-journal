@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Turns;
 
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Support\ReceivedWork;
 
@@ -50,8 +51,10 @@ final readonly class TurnWork
      */
     private function workBefore(string $actorId, string $inboxId): array
     {
-        return $this->runs->newestRunOf($actorId, InboxSubject::of($inboxId))
-            ->map(static fn (DriverRun $run): array => $run->added_subjects)
+        $filters = DriverRunFilters::byActors($actorId)->forSubjects(InboxSubject::of($inboxId));
+
+        return $this->runs->findFirst($filters)
+            ->map(static fn (DriverRunContract $run): array => $run->addedSubjects)
             ->getOrElse([]);
     }
 }

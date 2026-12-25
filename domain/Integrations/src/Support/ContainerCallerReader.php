@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Dto\ProcessOrigin;
@@ -33,7 +34,7 @@ final readonly class ContainerCallerReader
      */
     public function callerWith(string $name, #[SensitiveParameter] string $token): Option
     {
-        return $this->runs->openRunWithToken($token)
+        return $this->runs->findFirst(DriverRunFilters::byToken($token)->open())
             ->map(self::callerOfRun(...))
             ->orElse($this->segments->actorWithProcessToken($name, $token)->map($this->callerOfProcess($name, ?)));
     }
@@ -41,9 +42,9 @@ final readonly class ContainerCallerReader
     /**
      * The agent of the run, with everything its turn counts for.
      */
-    private static function callerOfRun(DriverRun $run): ContainerCaller
+    private static function callerOfRun(DriverRunContract $run): ContainerCaller
     {
-        return new ContainerCaller($run->actor_id, $run->subjects());
+        return new ContainerCaller($run->actorId, $run->subjects());
     }
 
     /**

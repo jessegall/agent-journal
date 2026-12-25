@@ -7,9 +7,9 @@ namespace Domain\Projects\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
-use Domain\Projects\Models\Project;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectFolderAgent;
 
@@ -46,9 +46,9 @@ final readonly class ProjectLineReader
      */
     public function linesFor(string $actorId): array
     {
-        $isElsewhere = $this->runs->openRunOfActor($actorId)->filterNot(self::worksInContainer(...))->isDefined();
+        $run = $this->runs->findFirst(DriverRunFilters::byActors($actorId)->open()->withMachineRun());
 
-        if ($isElsewhere) {
+        if ($run->filterNot(self::worksInContainer(...))->isDefined()) {
             return [];
         }
 
@@ -107,7 +107,7 @@ final readonly class ProjectLineReader
     /**
      * Whether the run's agent works in a container of the journal.
      */
-    private static function worksInContainer(DriverRun $run): bool
+    private static function worksInContainer(DriverRunContract $run): bool
     {
         return $run->worksInAgentContainer();
     }

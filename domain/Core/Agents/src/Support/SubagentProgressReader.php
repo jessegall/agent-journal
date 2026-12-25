@@ -10,10 +10,11 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Contracts\NativeSubagentReader;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\States\Contracts\KnownFrameReader;
 use Carbon\CarbonImmutable;
@@ -273,22 +274,31 @@ final readonly class SubagentProgressReader
      * The newest run of each child on its work, by the child's actor and the subject of the work.
      *
      * @param  Collection<int, AgentAssignment>  $assignments
-     * @return array<string, array<string, DriverRun>>
+     * @return array<string, array<string, DriverRunContract>>
      */
     private function newestRunsOf(Collection $assignments): array
     {
+        if ($assignments->isEmpty()) {
+            return [];
+        }
+
         $actorIds = $assignments->pluck('child_actor_id')->values()->all();
         $subjects = $assignments->pluck('inbox_id')->map(InboxSubject::of(...))->values()->all();
+        $runs = [];
 
-        return $this->runs->newestRunsOf($actorIds, $subjects);
+        foreach ($this->runs->findMany(DriverRunFilters::newestOfEach($actorIds, $subjects)->withActivity()) as $run) {
+            $runs[$run->actorId][$run->subject] = $run;
+        }
+
+        return $runs;
     }
 
     /**
      * The newest run of the child on the assignment; none when that ended before the newest message came.
      *
      * @param  AgentAssignment  $assignment
-     * @param  array<string, array<string, DriverRun>>  $newestRuns
-     * @return Option<DriverRun>
+     * @param  array<string, array<string, DriverRunContract>>  $newestRuns
+     * @return Option<DriverRunContract>
      */
     private static function runOf(AgentAssignment $assignment, array $newestRuns): Option
     {
@@ -296,7 +306,7 @@ final readonly class SubagentProgressReader
         $run = $newestRuns[$assignment->child_actor_id][InboxSubject::of($assignment->inbox_id)] ?? null;
 
         return Option::fromValue($run)->filter(
-            static fn (DriverRun $run): bool => $run->isActive() || $run->updated_at->greaterThanOrEqualTo($messageAt),
+            static fn (DriverRunContract $run): bool => $run->isActive() || $run->updatedAt->greaterThanOrEqualTo($messageAt),
         );
     }
 
@@ -313,7 +323,7 @@ final readonly class SubagentProgressReader
      *
      * @param  AgentAssignment  $assignment
      * @param  Agent  $child
-     * @param  Option<DriverRun>  $run
+     * @param  Option<DriverRunContract>  $run
      * @param  bool  $mayWait  whether the child waits for a process or a user anywhere
      * @return SubagentProgress
      */
@@ -328,7 +338,7 @@ final readonly class SubagentProgressReader
         $waitingFor = $this->waitingFor($assignment, $child, $subject, $run, $mayWait);
         $status = $this->assignmentStatus($assignment, $run, $waitingFor->isDefined());
 
-        $changedAt = $run->map(static fn (DriverRun $run): CarbonImmutable => $run->lastActiveAt())
+        $changedAt = $run->map(static fn (DriverRunContract $run): CarbonImmutable => $run->lastActiveAt())
             ->getOrElse($messageAt->toImmutable());
 
         return SubagentProgress::ofJournal($assignment, $status, $changedAt, $waitingFor);
@@ -338,7 +348,7 @@ final readonly class SubagentProgressReader
      * The current stage of the assignment, taking the end of the run and its report into account.
      *
      * @param  AgentAssignment  $assignment
-     * @param  Option<DriverRun>  $run
+     * @param  Option<DriverRunContract>  $run
      * @param  bool  $isWaiting
      * @return SubagentStatus
      */
@@ -349,7 +359,7 @@ final readonly class SubagentProgressReader
         }
 
         foreach ($run->filter(self::isInTurn(...)) as $turn) {
-            if ($turn->hasNewestHookCalls()) {
+            if ($turn->hasCalled()) {
                 return SubagentStatus::Running;
             }
 
@@ -366,7 +376,7 @@ final readonly class SubagentProgressReader
                 return SubagentStatus::Running;
             }
 
-            if ($run->get()->is_stop_requested) {
+            if ($run->get()->isStopRequested) {
                 return SubagentStatus::Interrupted;
             }
 
@@ -387,9 +397,9 @@ final readonly class SubagentProgressReader
     /**
      * Whether this run has a turn that can still produce a report, or is a terminal whose first turn is still to come.
      */
-    private static function isInTurn(DriverRun $run): bool
+    private static function isInTurn(DriverRunContract $run): bool
     {
-        return $run->isTurnOpen() || (! $run->is_ended && ! $run->hasNewestHookCalls());
+        return $run->isInTurn || (! $run->isEnded && ! $run->hasCalled());
     }
 
     /**
@@ -398,7 +408,7 @@ final readonly class SubagentProgressReader
      * @param  AgentAssignment  $assignment
      * @param  Agent  $child
      * @param  string  $subject
-     * @param  Option<DriverRun>  $run
+     * @param  Option<DriverRunContract>  $run
      * @param  bool  $mayWait  whether the child waits for a process or a user anywhere
      * @return Option<SubagentWait>
      */
@@ -411,7 +421,7 @@ final readonly class SubagentProgressReader
     ): Option {
         // Nobody starts a subagent of a closed terminal for the news.
         $isClosed = $run
-            ->filter(static fn (DriverRun $last): bool => $last->is_ended && $last->spansItsWork())
+            ->filter(static fn (DriverRunContract $last): bool => $last->isEnded && $last->spansItsWork())
             ->isDefined();
 
         if ($mayWait && $this->isWaitingForProcess($child, $assignment->inbox_id, $isClosed)) {

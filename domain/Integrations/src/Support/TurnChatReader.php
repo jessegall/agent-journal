@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Integrations\Dto\ContainerCaller;
@@ -29,9 +29,9 @@ final readonly class TurnChatReader
     public function chatsOf(string $actorId): TurnChats
     {
         return $this->runs->callingRun()
-            ->filter(static fn (DriverRun $run): bool => $run->actor_id === $actorId)
+            ->filter(static fn (DriverRunContract $run): bool => $run->actorId === $actorId)
             ->orElse($this->runs->lastRunOf($actorId))
-            ->map(fn (DriverRun $run): TurnChats => $this->chatsAmong($actorId, $run->subjects()))
+            ->map(fn (DriverRunContract $run): TurnChats => $this->chatsAmong($actorId, $run->subjects()))
             ->getOrElse(new TurnChats([]));
     }
 

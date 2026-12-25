@@ -90,6 +90,8 @@ use Override;
  * @property bool $is_in_turn
  * @property list<string> $added_subjects
  * @property ClearableOption<int> $context_window
+ * @property-read bool $has_called
+ * @property-read Carbon|null $newest_call_at
  * @property-read Collection<int, DriverRunHookCall> $awaitingSubagentRequests
  * @property-read int|null $awaiting_subagent_requests_count
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
@@ -138,6 +140,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> reportingContext()
  * @method static \App\Engine\Domains\ModelQuery<static> reportingContextWindow()
  * @method static \App\Engine\Domains\ModelQuery<static> toGoOn()
+ * @method static \App\Engine\Domains\ModelQuery<static> withActivity()
  * @method static \App\Engine\Domains\ModelQuery<static> withHookCall(string $hookCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> withSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> withSubjects(list<string> $subjects)
@@ -208,14 +211,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      *
      * @var list<string>
      */
-    protected $hidden = [
-        'host_run_id',
-        'native_key',
-        'times_cut_off',
-        'is_to_go_on',
-        'is_in_turn',
-        'added_subjects',
-    ];
+    protected $hidden = ['native_key', 'times_cut_off', 'is_to_go_on'];
 
     /**
      * @column driver_image \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Data\DriverImageData>
@@ -839,6 +835,16 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     public function newestPrompt(): Option
     {
         return $this->newestHookCalls()->prompts()->option();
+    }
+
+    /**
+     * When the newest hook call came; none without one, and for a run read without its activity.
+     *
+     * @return Option<Carbon>
+     */
+    public function newestCallAt(): Option
+    {
+        return Option::fromValue($this->getAttribute('newest_call_at'));
     }
 
     /**
@@ -1962,6 +1968,23 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     protected function reportingContext(Builder $query): void
     {
         $query->whereNotNull('context_percent');
+    }
+
+    /**
+     * Adds to each run whether it made a hook call, as has_called, and when the newest came, as newest_call_at.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withActivity(Builder $query): void
+    {
+        $query->withExists('hookCalls as has_called')->addSelect([
+            'newest_call_at' => static fn (Query\Builder $calls): Query\Builder => $calls->from('driver_run_hook_calls')
+                ->select('driver_run_hook_calls.created_at')
+                ->whereColumn('driver_run_hook_calls.driver_run_id', 'driver_runs.id')
+                ->orderByDesc('driver_run_hook_calls.number')
+                ->limit(1),
+        ])->withCasts(['newest_call_at' => 'datetime']);
     }
 
     /**

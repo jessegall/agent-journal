@@ -9,8 +9,9 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
@@ -101,9 +102,7 @@ final class SubagentState extends ActorState implements ReplyOwingState
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): Generator
     {
-        $isInInbox = $this->runs->openRunOfActor($this->actorId)->filter($this->isInInbox(...))->isDefined();
-
-        if ($isInInbox) {
+        if ($this->openRunInInbox()->isDefined()) {
             yield new ContextLine(__('agents.prompts.subagent_brief', [
                 'inbox' => $this->inboxId,
                 'message' => $this->owedMessageId,
@@ -121,7 +120,7 @@ final class SubagentState extends ActorState implements ReplyOwingState
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
-        $run = $this->runs->openRunOfActor($this->actorId)->filter($this->isInInbox(...));
+        $run = $this->openRunInInbox();
         $words = trim((string) $call->closingWords());
 
         $owesReport = ! $this->isDone && $this->isTaken && $run->isDefined();
@@ -178,7 +177,7 @@ final class SubagentState extends ActorState implements ReplyOwingState
      * Whether the subagent closed with words, at this stop or at one the journal refused before.
      *
      * @param  string  $words
-     * @param  Option<DriverRun>  $run
+     * @param  Option<DriverRunContract>  $run
      * @return bool
      */
     private function hasClosingWords(string $words, Option $run = new None()): bool
@@ -190,10 +189,10 @@ final class SubagentState extends ActorState implements ReplyOwingState
     /**
      * What the subagent wrote at a stop the journal refused before, in the run.
      *
-     * @param  DriverRun  $run
+     * @param  DriverRunContract  $run
      * @return Option<string>
      */
-    private function wordsOfRefusedStop(DriverRun $run): Option
+    private function wordsOfRefusedStop(DriverRunContract $run): Option
     {
         return $this->runs->wordsOfRefusedStop($run->origin())->filter(
             static fn (string $words): bool => Option::fromValue(trim($words))->isDefined(),
@@ -208,13 +207,25 @@ final class SubagentState extends ActorState implements ReplyOwingState
         return Agent::query()
             ->below($this->actorId)
             ->pluck('actor_id')
-            ->contains(fn (string $actorId): bool => $this->runs->openRunOfActor($actorId)->isDefined());
+            ->contains(fn (string $actorId): bool => $this->runs->exists(DriverRunFilters::byActors($actorId)->open()));
+    }
+
+    /**
+     * The subagent's open run, while that is a turn in the assignment's inbox.
+     *
+     * @return Option<DriverRunContract>
+     */
+    private function openRunInInbox(): Option
+    {
+        $filters = DriverRunFilters::byActors($this->actorId)->open();
+
+        return $this->runs->findFirst($filters)->filter($this->isInInbox(...));
     }
 
     /**
      * Whether the run is a turn in the assignment's inbox.
      */
-    private function isInInbox(DriverRun $run): bool
+    private function isInInbox(DriverRunContract $run): bool
     {
         return $run->subject === InboxSubject::of($this->inboxId);
     }

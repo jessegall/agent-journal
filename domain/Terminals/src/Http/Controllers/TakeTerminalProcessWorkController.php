@@ -113,7 +113,8 @@ final readonly class TakeTerminalProcessWorkController
             $work = new TerminalProcessWorkData([], []);
         }
 
-        $this->lost->endFor($run, $request);
+        $this->lost->endFor($run->id, $request);
+
         $this->times->record($run->actor_id, $request);
         $this->memory->record($run->actor_id, $request);
 

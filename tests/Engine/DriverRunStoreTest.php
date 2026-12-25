@@ -6,6 +6,7 @@ namespace Tests\Engine;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
@@ -16,6 +17,7 @@ use App\Engine\Options\Some;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
@@ -105,6 +107,48 @@ final class DriverRunStoreTest extends EngineTestCase
         $this->startRun('chat', 'token');
 
         $this->assertRaised(DriverRunStarted::class);
+    }
+
+    public function test_the_activity_of_a_run_and_the_run_it_works_in_come_only_when_the_filters_ask_for_them(): void
+    {
+        $hostId = $this->startRun('chat', 'token');
+        $command = new OpenObservedRunCommand($this->newActor()->actorId(), $hostId, 'native-chat', 'key');
+        $observedId = $this->dispatch($command)->id;
+        $filters = DriverRunFilters::all()->only($observedId);
+
+        $bare = $this->runs()->findById($observedId)->get();
+        $whole = $this->runs()->findFirst($filters->withMachineRun()->withActivity())->get();
+
+        $this->assertThrows($bare->machineRun(...), RelationNotSelected::class);
+        $this->assertThrows($bare->hasCalled(...), RelationNotSelected::class);
+        $this->assertSame($hostId, $whole->machineRun()->id);
+        $this->assertFalse($whole->hasCalled());
+        $this->assertTrue($whole->lastActiveAt()->equalTo($whole->updatedAt));
+
+        $this->travel(5)->minutes();
+        $this->recordUnknown($observedId, 'PostToolUse', []);
+
+        $called = $this->runs()->findFirst($filters->withActivity())->get();
+
+        $this->assertTrue($called->hasCalled());
+        $this->assertTrue($called->lastActiveAt()->equalTo(now()->startOfSecond()));
+    }
+
+    public function test_the_newest_run_of_each_actor_about_each_subject_is_read_at_once(): void
+    {
+        [$first, $second] = [$this->newActor()->actorId(), $this->newActor()->actorId()];
+
+        $this->startRunOf($first, 'chat', 'first');
+
+        $newestIds = [
+            $this->startRunOf($first, 'chat', 'second'),
+            $this->startRunOf($second, 'chat', 'third'),
+            $this->startRunOf($second, 'other', 'fourth'),
+        ];
+
+        $filters = DriverRunFilters::newestOfEach([$first, $second], ['inbox:chat', 'inbox:other']);
+
+        $this->assertEqualsCanonicalizing($newestIds, $this->runs()->findMany($filters)->keys()->all());
     }
 
     public function test_a_tool_call_shows_its_result_only_when_its_id_names_one_request_and_one_finish(): void

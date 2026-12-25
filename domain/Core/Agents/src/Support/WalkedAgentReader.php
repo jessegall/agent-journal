@@ -6,8 +6,9 @@ namespace Domain\Core\Agents\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\States\Contracts\CurrentWalk;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Container\Attributes\Scoped;
@@ -29,7 +30,7 @@ final class WalkedAgentReader
     /**
      * The open runs read in the walk, by actor id.
      *
-     * @var array<string, Option<DriverRun>>
+     * @var array<string, Option<DriverRunContract>>
      */
     private array $runs = [];
 
@@ -62,13 +63,15 @@ final class WalkedAgentReader
      * The open run of the actor; none while it has none.
      *
      * @param  string  $actorId
-     * @return Option<DriverRun>
+     * @return Option<DriverRunContract>
      */
     public function openRunOf(string $actorId): Option
     {
         $this->forgetEarlierWalk();
 
-        return $this->runs[$actorId] ??= $this->store->openRunOfActor($actorId);
+        $filters = DriverRunFilters::byActors($actorId)->open()->withMachineRun();
+
+        return $this->runs[$actorId] ??= $this->store->findFirst($filters);
     }
 
     /**

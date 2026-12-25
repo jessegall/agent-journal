@@ -11,6 +11,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonInterface;
 use Domain\Core\Agents\InboxSubject;
@@ -82,7 +83,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forOwnerOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId)
- * @method static \App\Engine\Domains\ModelQuery<static> forRunOrFolder(\App\Engine\Sessions\Models\DriverRun $run)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRunOrFolder(\App\Engine\Sessions\Contracts\DriverRunContract $run)
  * @method static \App\Engine\Domains\ModelQuery<static> goneAt(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> inLinkedFolder()
@@ -90,7 +91,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $id)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> ofRunInTerminal(\App\Engine\Sessions\Models\DriverRun $run)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofRunInTerminal(\App\Engine\Sessions\Contracts\DriverRunContract $run)
  * @method static \App\Engine\Domains\ModelQuery<static> ofSubagentsOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> offlineAfter(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> onBranches(list<string> $branches)
@@ -565,15 +566,15 @@ final class TerminalChat extends RootModel
      * Limits the chats to that of the run, and those of its agent in the same folder.
      *
      * @param  Builder<self>  $query
-     * @param  DriverRun  $run
+     * @param  DriverRunContract  $run
      */
     #[Scope]
-    protected function forRunOrFolder(Builder $query, DriverRun $run): void
+    protected function forRunOrFolder(Builder $query, DriverRunContract $run): void
     {
         $query->where('driver_run_id', $run->id);
 
-        foreach ($run->working_folder as $folder) {
-            $query->orWhere(static fn (Builder $chats): Builder => $chats->forAgentInFolder($run->actor_id, $folder));
+        foreach ($run->workingFolder as $folder) {
+            $query->orWhere(static fn (Builder $chats): Builder => $chats->forAgentInFolder($run->actorId, $folder));
         }
     }
 
@@ -842,10 +843,10 @@ final class TerminalChat extends RootModel
      * Limits the query to the chat the run was in the terminal of: its last run, or an earlier one in the same folder.
      *
      * @param  Builder<self>  $query
-     * @param  DriverRun  $run
+     * @param  DriverRunContract  $run
      */
     #[Scope]
-    protected function ofRunInTerminal(Builder $query, DriverRun $run): void
+    protected function ofRunInTerminal(Builder $query, DriverRunContract $run): void
     {
         $query->where(static fn (Builder $chats): Builder => $chats->forRunOrFolder($run));
     }

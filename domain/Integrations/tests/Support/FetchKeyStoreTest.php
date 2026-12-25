@@ -25,7 +25,7 @@ final class FetchKeyStoreTest extends EngineTestCase
         $agent = $this->agentActor();
         $run = $this->workInRun($agent, 'work');
         $store = $this->app->make(FetchKeyStore::class);
-        $key = $store->issueFor($agent->actorId(), new Some($run));
+        $key = $store->issueFor($agent->actorId(), new Some($run->asResource()));
 
         $this->dispatch(new AddRunSubjectCommand($run->id, InboxSubject::of('garden')));
 

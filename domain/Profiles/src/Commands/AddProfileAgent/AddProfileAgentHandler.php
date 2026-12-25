@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Profiles\Models\Profile;
 
 #[Handles(AddProfileAgentCommand::class)]
@@ -26,7 +27,9 @@ final readonly class AddProfileAgentHandler extends CommandHandler
             return $profile;
         }
 
-        $profile->addAgent($actor, $agentActor, $current, $this->runs->newestRunOf($command->agentActorId));
+        $newestRun = $this->runs->findFirst(DriverRunFilters::byActors($command->agentActorId));
+
+        $profile->addAgent($actor, $agentActor, $current, $newestRun);
 
         return $profile;
     }

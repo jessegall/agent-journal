@@ -7,8 +7,9 @@ namespace Domain\Core\Agents\Support;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\CloseWorkScope\CloseWorkScopeCommand;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Enums\SubagentStatus;
 use Domain\Core\Agents\InboxSubject;
@@ -35,9 +36,9 @@ final readonly class FinishedWorkCloser
         }
 
         $subject = InboxSubject::of($work->inbox_id);
-        $run = $this->runs->newestRunOf($work->child_actor_id, $subject);
+        $run = $this->runs->findFirst(DriverRunFilters::byActors($work->child_actor_id)->forSubjects($subject));
 
-        foreach ($run->flatMap(static fn (DriverRun $newest): Option => $newest->work_scope_id) as $workScopeId) {
+        foreach ($run->flatMap(static fn (DriverRunContract $newest): Option => $newest->workScopeId) as $workScopeId) {
             $this->commands->dispatch(new CloseWorkScopeCommand($workScopeId));
         }
     }

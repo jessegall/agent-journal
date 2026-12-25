@@ -7,7 +7,6 @@ namespace Domain\Terminals\Support;
 use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
@@ -69,16 +68,16 @@ final readonly class LostProcesses
      * Notes what still lives at the terminal and ends the run's processes that no longer do, leaving those whose start
      * still waits to arrive there; without a list from the waiter it ends none.
      */
-    public function endFor(DriverRun $run, Request $request): void
+    public function endFor(string $runId, Request $request): void
     {
         foreach ($this->liveIdsIn($request) as $live) {
             $this->queue->noteRunning($live);
 
-            $this->endUnseen($run->id, $live);
+            $this->endUnseen($runId, $live);
         }
 
         foreach (self::idsIn($request, self::COMMANDS_HEADER) as $live) {
-            $this->endMovedWithout($run->id, $live);
+            $this->endMovedWithout($runId, $live);
         }
     }
 

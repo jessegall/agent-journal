@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunEntrance;
 use App\Engine\Sessions\RunSightingLog;
@@ -31,7 +30,6 @@ final readonly class ActAsDriverRun
     private const string PROVIDER_PARAMETER = 'provider';
 
     public function __construct(
-        private DriverRunStore $runs,
         private RunEntrance $entrance,
         private RunSightingLog $sightings,
     ) {}
@@ -60,7 +58,7 @@ final readonly class ActAsDriverRun
      */
     public function handle(Request $request, Closure $next): HttpFoundation\Response
     {
-        $run = $this->runs->openRunWithToken((string) $request->bearerToken());
+        $run = DriverRun::query()->withToken((string) $request->bearerToken())->option();
         $allowed = $run->filter(self::isOfDriver(?, $request));
 
         foreach ($allowed as $found) {

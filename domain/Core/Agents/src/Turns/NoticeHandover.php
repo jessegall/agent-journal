@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Turns;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Dto\TextNotice;
@@ -66,8 +67,10 @@ final readonly class NoticeHandover
      */
     private function isStopped(TextNotice $notice): bool
     {
-        return $this->runs->newestRunOf($notice->agentActorId, InboxSubject::of($notice->inboxId))
-            ->filter(static fn (DriverRun $run): bool => $run->is_stop_requested)
+        $filters = DriverRunFilters::byActors($notice->agentActorId)->forSubjects(InboxSubject::of($notice->inboxId));
+
+        return $this->runs->findFirst($filters)
+            ->filter(static fn (DriverRunContract $run): bool => $run->isStopRequested)
             ->isDefined();
     }
 }

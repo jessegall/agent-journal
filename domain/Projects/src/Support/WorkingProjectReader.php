@@ -6,8 +6,9 @@ namespace Domain\Projects\Support;
 
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunFilters;
 use Closure;
 use Domain\Projects\Contracts;
 use Domain\Projects\Contracts\WorkingProjectSource;
@@ -59,7 +60,7 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
      * {@inheritDoc}
      */
     #[Override]
-    public function projectOfRun(DriverRun $run): Option
+    public function projectOfRun(DriverRunContract $run): Option
     {
         return $this->elsewhere(static fn (WorkingProjectSource $source): Option => $source->projectIdOfRun($run))
             ->orElse(self::checkoutProjectOf($run))
@@ -69,10 +70,10 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
     /**
      * The project of the folder the run mounted, also when that is gone.
      *
-     * @param  DriverRun  $run
+     * @param  DriverRunContract  $run
      * @return Option<string>
      */
-    private static function checkoutProjectOf(DriverRun $run): Option
+    private static function checkoutProjectOf(DriverRunContract $run): Option
     {
         return ProjectCheckout::query()->mountedBy($run)->option()
             ->map(static fn (ProjectCheckout $checkout): string => $checkout->project_id);
@@ -125,8 +126,8 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
      */
     private function projectOfRunOf(string $actorId): Option
     {
-        return $this->runs->openRunOfActor($actorId)
-            ->flatMap(static fn (DriverRun $run): Option => ProjectCheckout::query()->forRun($run)->option())
+        return $this->runs->findFirst(DriverRunFilters::byActors($actorId)->open())
+            ->flatMap(static fn (DriverRunContract $run): Option => ProjectCheckout::query()->forRun($run)->option())
             ->map(static fn (ProjectCheckout $checkout): string => $checkout->project_id);
     }
 
