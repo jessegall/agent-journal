@@ -46,21 +46,42 @@ final class SearchTool extends JournalTool
     public function __construct(private readonly Search $search, private readonly CurrentActor $current) {}
 
     /**
-     * Finds the records that hold the words where the agent looks, with the places that hold them.
+     * Finds the records that hold the words where the agent looks, with the places that hold them. A search that finds
+     * nothing among the agent's own says how many there are of others.
      */
     public function handle(Request $request, RecordTypeRegistry $records): Response
     {
         $record = Option::fromValue($request->string('record')->toString())->map($records->referenceOf(...));
 
+        $query = $this->queryOf($request, $record);
+
         try {
-            $hits = $this->search->findEverywhere($this->queryOf($request, $record));
+            $hits = $this->search->findEverywhere($query);
         } catch (SearchRefused $refusal) {
             return Response::error($refusal->getMessage());
+        }
+
+        $elsewhere = $hits === [] ? $this->countAmongAll($query) : 0;
+
+        if ($elsewhere > 0) {
+            return Response::text(trans_choice('core.mcp.tools.search.found_elsewhere', $elsewhere));
         }
 
         $shown = $record->isDefined() ? PHP_INT_MAX : self::SHOWN_MATCH_LIMIT;
 
         return Response::json(array_map(self::hitOf(?, $shown), $hits));
+    }
+
+    /**
+     * How many records of everybody hold the words of a search that looked at the records of some.
+     */
+    private function countAmongAll(SearchQuery $query): int
+    {
+        if ($query->whose->is(Whose::All)) {
+            return 0;
+        }
+
+        return count($this->search->findEverywhere($query->amongAll(self::LIMIT_MAXIMUM)));
     }
 
     /**
