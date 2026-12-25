@@ -58,7 +58,7 @@ final class TunnelKeeper implements BackgroundWork
     public function run(): void
     {
         $wanted = JournalTunnel::query()
-            ->chosen()
+            ->turnedOn()
             ->option()
             ->filter(static fn (JournalTunnel $tunnel): bool => $tunnel->isSignedIn());
 

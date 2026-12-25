@@ -18,7 +18,7 @@ final readonly class SignInToTunnelHandler extends CommandHandler
     public function __construct(private TunnelKeySafe $keys) {}
 
     /**
-     * Keeps the sign-in, and erases the key that was there before.
+     * Keeps the sign-in, and erases the key that was there before. The first tunnel someone signs in to goes on at once.
      *
      * @param  SignInToTunnelCommand  $command
      * @param  Actor  $actor
@@ -32,10 +32,28 @@ final readonly class SignInToTunnelHandler extends CommandHandler
 
         $tunnel->signIn($actor, $sealed, $command->signIn);
 
+        $this->useUnlessAnotherIs($tunnel);
+
         foreach ($replaced as $reference) {
             yield new EraseLinkKey($reference);
         }
 
         return $tunnel;
+    }
+
+    /**
+     * Has the journal use the tunnel, unless it uses another one somebody signed in to.
+     */
+    private function useUnlessAnotherIs(JournalTunnel $tunnel): void
+    {
+        foreach (JournalTunnel::query()->chosen()->whereKeyNot($tunnel->id)->get() as $chosen) {
+            if ($chosen->isSignedIn()) {
+                return;
+            }
+
+            $chosen->giveUpPlace();
+        }
+
+        $tunnel->choose();
     }
 }

@@ -17,17 +17,19 @@ final class SectionLinkData extends JournalData
         public readonly string $label,
         public readonly string $href,
         public readonly bool $isCurrent,
+        public readonly bool $needsUser = false,
     ) {}
 
     /**
      * The link to a section.
      */
-    public static function of(string $label, string $href, bool $isCurrent): self
+    public static function of(string $label, string $href, bool $isCurrent, bool $needsUser = false): self
     {
         return self::from([
             'label' => $label,
             'href' => $href,
             'isCurrent' => $isCurrent,
+            'needsUser' => $needsUser,
         ]);
     }
 }

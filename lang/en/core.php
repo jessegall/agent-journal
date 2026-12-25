@@ -757,6 +757,7 @@ return [
     'frontend.words.copy' => 'Copy',
     'frontend.words.delete' => 'Delete',
     'frontend.words.edit' => 'Edit',
+    'frontend.words.needs_you' => 'Needs you',
     'frontend.words.open' => 'Open',
     'frontend.words.remove' => 'Remove',
     'frontend.words.rename' => 'Rename',

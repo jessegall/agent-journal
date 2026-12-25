@@ -10,7 +10,7 @@ use App\Engine\Options\Option;
 use App\Http\Data\PageComponentData;
 
 /**
- * What a domain shows below its own settings on the settings page, for what no plain setting can hold. It belongs to
+ * What a domain shows above its own settings on the settings page, for what no plain setting can hold. It belongs to
  * the section of the domain the class stands in.
  */
 interface DomainSettingsBlock

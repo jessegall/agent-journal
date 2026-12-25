@@ -1,0 +1,59 @@
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import type { TunnelsData } from "@generated/types/journallinks";
+import { translate } from "@shared/translate";
+import AddressUse from "./AddressUse.vue";
+import PublicAddress from "./PublicAddress.vue";
+import TunnelSection from "./TunnelSection.vue";
+import TunnelService from "./TunnelService.vue";
+
+/**
+ * The address other journals reach this one at, the services that can give it one with their sign-in in place, and what
+ * uses the address.
+ */
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    tunnels: TunnelsData;
+}>();
+
+// ----------[ State ]----------
+
+const openService = ref<string | null>(null);
+
+// ----------[ Computed ]----------
+
+const usedService = computed(() => props.tunnels.services.find((service) => service.isUsed));
+
+// ----------[ Methods ]----------
+
+function signInAgain(): void {
+    openService.value = usedService.value?.key ?? null;
+}
+</script>
+
+<template>
+    <div class="flex flex-col gap-7.5 px-settings pt-5.5 pb-16" data-tunnels>
+        <PublicAddress :address="tunnels.address" @sign-in="signInAgain" />
+        <template v-if="tunnels.services.length > 0">
+            <TunnelSection :title="translate('journal-links.frontend.tunnels.service')">
+                <div role="radiogroup" :aria-label="translate('journal-links.frontend.tunnels.service')">
+                    <template v-for="service in tunnels.services" :key="service.key">
+                        <TunnelService
+                            :service="service"
+                            :is-form-open="openService === service.key"
+                            @open="openService = service.key"
+                            @close="openService = null"
+                        />
+                    </template>
+                </div>
+            </TunnelSection>
+        </template>
+        <TunnelSection :title="translate('journal-links.frontend.tunnels.uses')">
+            <template v-for="use in tunnels.uses" :key="use.name">
+                <AddressUse :use="use" />
+            </template>
+        </TunnelSection>
+    </div>
+</template>

@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Settings\SettingDeclaration;
+use App\Http\Attributes\SettingsAddress;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -33,7 +34,9 @@ use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
 use Domain\JournalLinks\Http\Extensions\JournalChatConnection;
 use Domain\JournalLinks\Http\Extensions\SharedChatEntrySource;
 use Domain\JournalLinks\Http\Menus\LeaveChatMenuExtension;
-use Domain\JournalLinks\Http\Settings\AddressSettingsBlock;
+use Domain\JournalLinks\Http\Pages\TunnelsPage;
+use Domain\JournalLinks\Http\Settings\SharedChatsBlock;
+use Domain\JournalLinks\Http\Settings\TunnelsSection;
 use Domain\JournalLinks\Jobs\ExchangeStarter;
 use Domain\JournalLinks\Jobs\QuietLinkSweeper;
 use Domain\JournalLinks\Mcp\Tools\CancelJournalInviteTool;
@@ -84,6 +87,7 @@ use Override;
         RecordTunnelStateCommand::class,
     ],
     states: [JournalLinksRootState::class, OutsiderTurnState::class],
+    pages: [TunnelsPage::class],
     extensions: [
         RemoteActorReader::class,
         LinkedMessageListener::class,
@@ -92,7 +96,8 @@ use Override;
         SharedChatEntrySource::class,
         JournalChatConnection::class,
         LeaveChatMenuExtension::class,
-        AddressSettingsBlock::class,
+        TunnelsSection::class,
+        SharedChatsBlock::class,
         TunnelKeeper::class,
         Tunler::class,
         Ngrok::class,
@@ -105,6 +110,7 @@ use Override;
         LeaveJournalTool::class,
     ],
 )]
+#[SettingsAddress('shared-chats')]
 final readonly class JournalLinksDomain implements Domain
 {
     #[Override]

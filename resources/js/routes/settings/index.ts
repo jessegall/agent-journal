@@ -503,6 +503,46 @@ store.head = (args: { domain: string | number } | [domain: string | number ] | s
     method: 'head',
 })
 
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/tunnels'
+*/
+export const tunnels = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: tunnels.url(options),
+    method: 'get',
+})
+
+tunnels.definition = {
+    methods: ["get","head"],
+    url: '/settings/tunnels',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/tunnels'
+*/
+tunnels.url = (options?: RouteQueryOptions) => {
+    return tunnels.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/tunnels'
+*/
+tunnels.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: tunnels.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/tunnels'
+*/
+tunnels.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: tunnels.url(options),
+    method: 'head',
+})
+
 const settings = {
     systemLog: Object.assign(systemLog, systemLog956ac2),
     processes: Object.assign(processes, processes4c5c32),
@@ -513,6 +553,7 @@ const settings = {
     health: Object.assign(health, healthC4695b),
     domains: Object.assign(domains, domains),
     store: Object.assign(store, store),
+    tunnels: Object.assign(tunnels, tunnels),
 }
 
 export default settings

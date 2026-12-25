@@ -46,6 +46,12 @@ final readonly class Harbor implements Tunnel
     }
 
     #[Override]
+    public function line(): string
+    {
+        return __('test_extension.harbor.line');
+    }
+
+    #[Override]
     public function signInFields(): array
     {
         return [

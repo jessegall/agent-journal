@@ -86,6 +86,7 @@ use SensitiveParameter;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forInbox(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> letInFor(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
@@ -718,6 +719,18 @@ final class JournalLink extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the links these actors have or had with another journal, the newest first.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function letInFor(Builder $query, array $actorIds): void
+    {
+        $query->whereIn('actor_id', $actorIds)->whereNot('state', JournalLinkStatus::Joining)->orderByDesc('id');
+    }
 
     /**
      * Limits the query to the links something may still go over.

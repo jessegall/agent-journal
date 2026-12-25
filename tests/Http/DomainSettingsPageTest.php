@@ -54,6 +54,17 @@ final class DomainSettingsPageTest extends EngineTestCase
             ->etc());
     }
 
+    public function test_the_address_a_domain_had_before_leads_on_to_the_one_it_chose(): void
+    {
+        $this->actor();
+
+        $this->get('/settings/domains/journal-links')->assertRedirect('/settings/domains/shared-chats');
+
+        $this->get('/settings/domains/shared-chats')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('section.title', __('journal-links.domain.title'))
+            ->etc());
+    }
+
     public function test_settings_with_a_group_of_their_own_show_below_the_domains_own_ones(): void
     {
         $this->actor();

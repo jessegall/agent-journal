@@ -25,7 +25,7 @@ use Override;
 
 /**
  * One service that can lead other journals to this one: the sign-in it is opened with, and how it is now. At most one is
- * chosen; without one no tunnel is open.
+ * chosen, and it is open unless it is turned off.
  *
  * @property string $id
  * @property string $provider
@@ -33,6 +33,7 @@ use Override;
  * @property ClearableOption<string> $server
  * @property ClearableOption<string> $key_reference
  * @property bool $is_chosen
+ * @property bool $is_turned_on
  * @property TunnelStatus $state
  * @property ClearableOption<string> $address
  * @property bool $is_address_kept
@@ -50,6 +51,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> turnedOn()
  *
  * @mixin \Eloquent
  */
@@ -69,6 +71,7 @@ final class JournalTunnel extends RootModel
      */
     protected $attributes = [
         'is_chosen' => false,
+        'is_turned_on' => true,
         'state' => TunnelStatus::Starting,
         'is_address_kept' => false,
         'is_key_shared' => true,
@@ -84,6 +87,7 @@ final class JournalTunnel extends RootModel
             'server' => ClearableOption::class,
             'key_reference' => ClearableOption::class,
             'is_chosen' => 'boolean',
+            'is_turned_on' => 'boolean',
             'state' => TunnelStatus::class,
             'address' => ClearableOption::class,
             'is_address_kept' => 'boolean',
@@ -128,14 +132,25 @@ final class JournalTunnel extends RootModel
     public function choose(): void
     {
         $this->is_chosen = true;
+        $this->is_turned_on = true;
 
         $this->startAnew();
     }
 
     /**
-     * Has the tunnel closed. Its key stays for the next time.
+     * Has the tunnel closed, while it stays the one the journal uses.
      */
-    public function close(): void
+    public function turnOff(): void
+    {
+        $this->is_turned_on = false;
+
+        $this->startAnew();
+    }
+
+    /**
+     * Has the journal use another tunnel. The sign-in stays for the next time.
+     */
+    public function giveUpPlace(): void
     {
         $this->is_chosen = false;
 
@@ -179,6 +194,30 @@ final class JournalTunnel extends RootModel
     public function isSignedIn(): bool
     {
         return $this->signed_in_at->isDefined();
+    }
+
+    /**
+     * Whether it only opens again once the user signs in.
+     */
+    public function needsUser(): bool
+    {
+        return $this->state->is(TunnelStatus::Refused);
+    }
+
+    /**
+     * Whether it broke off or never opened, while its program goes on trying.
+     */
+    public function isStopped(): bool
+    {
+        return $this->state->is(TunnelStatus::Stopped);
+    }
+
+    /**
+     * Whether other journals reach this one through it now.
+     */
+    public function isOpen(): bool
+    {
+        return $this->is_chosen && $this->is_turned_on && $this->state->is(TunnelStatus::Open);
     }
 
     /**
@@ -226,7 +265,7 @@ final class JournalTunnel extends RootModel
      */
     public function openAddress(): Option
     {
-        return $this->address->filter(fn (): bool => $this->is_chosen && $this->state->is(TunnelStatus::Open));
+        return $this->address->filter($this->isOpen(...));
     }
 
     /**
@@ -264,7 +303,7 @@ final class JournalTunnel extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Limits the query to the tunnel that is to be open.
+     * Limits the query to the tunnel the journal uses, also while it is turned off.
      *
      * @param  Builder<self>  $query
      */
@@ -272,6 +311,17 @@ final class JournalTunnel extends RootModel
     protected function chosen(Builder $query): void
     {
         $query->where('is_chosen', true);
+    }
+
+    /**
+     * Limits the query to the tunnel that is to be open.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function turnedOn(Builder $query): void
+    {
+        $query->where('is_chosen', true)->where('is_turned_on', true);
     }
 
     /**

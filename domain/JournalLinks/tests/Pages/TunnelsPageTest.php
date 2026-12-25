@@ -1,0 +1,212 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\JournalLinks\Tests\Pages;
+
+use App\Engine\Options\Some;
+use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
+use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
+use Domain\JournalLinks\Commands\CreateJournalInvite\CreateJournalInviteCommand;
+use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
+use Domain\JournalLinks\Data\CreateJournalInviteData;
+use Domain\JournalLinks\Dto\TunnelReading;
+use Domain\JournalLinks\Enums\TunnelStatus;
+use Domain\JournalLinks\Http\Pages\TunnelsPage;
+use Domain\JournalLinks\Models\JournalTunnel;
+use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
+use Illuminate\Support\Collection;
+use Illuminate\Testing\TestResponse;
+use Inertia\Testing\AssertableInertia;
+use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
+
+#[PageTest(TunnelsPage::class)]
+final class TunnelsPageTest extends EngineTestCase
+{
+    use SeedsJournalTunnels;
+
+    private const string ADDRESS = 'https://journal-abc.tunler.example';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['app.url' => 'http://localhost']);
+
+        $this->actingOwner();
+        $this->fakeSecrets();
+    }
+
+    public function test_without_a_sign_in_it_offers_both_services_with_their_forms(): void
+    {
+        $this->page()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('sectionComponent.path', 'components/tunnels/Tunnels')
+            ->where('tunnels.address.state', 'Off')
+            ->where('tunnels.address.address', null)
+            ->where('tunnels.address.actions', [])
+            ->where('tunnels.services.0.name', 'Tunler')
+            ->where('tunnels.services.0.canSignIn', true)
+            ->has('tunnels.services.0.form.fields', 4)
+            ->has('tunnels.services.0.form.pastedKeyFields', 2)
+            ->where('tunnels.services.1.name', 'ngrok')
+            ->where('tunnels.services.1.form.keyPicker.path', 'exports/SecretPicker')
+            ->where('tunnels.uses.0.state', 'Not possible')
+            ->etc());
+    }
+
+    public function test_a_journal_with_a_public_address_of_its_own_needs_no_service(): void
+    {
+        config(['app.url' => 'https://journal.example.com']);
+
+        $this->page()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('tunnels.address.state', 'On')
+            ->where('tunnels.address.note', 'This server')
+            ->where('tunnels.address.address', 'https://journal.example.com')
+            ->where('tunnels.services', [])
+            ->etc());
+    }
+
+    public function test_an_open_tunnel_shows_its_address_and_never_its_key(): void
+    {
+        $tunnel = $this->tunnelIn(TunnelStatus::Open, 'the-key');
+
+        $this->page()
+            ->assertDontSee('the-key')
+            ->assertDontSee($tunnel->key_reference->get())
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('tunnels.address.state', 'On')
+                ->where('tunnels.address.address', self::ADDRESS)
+                ->where('tunnels.address.actions.0.label', 'Turn off')
+                ->whereNot('tunnels.address.since', null)
+                ->where('tunnels.services.0.line', 'tunler.example')
+                ->where('tunnels.services.0.isUsed', true)
+                ->where('tunnels.services.0.isOpen', true)
+                ->where('tunnels.services.0.canSignIn', false)
+                ->etc());
+    }
+
+    /**
+     * @param  TunnelStatus  $status
+     * @param  string  $state
+     * @param  list<string>  $actions
+     * @param  bool  $needsSignIn
+     */
+    #[TestWith([TunnelStatus::Starting, 'Starting', ['Cancel'], false])]
+    #[TestWith([TunnelStatus::Stopped, "Couldn't start", ['Turn off', 'Try again'], false])]
+    #[TestWith([TunnelStatus::Refused, 'Needs you', ['Turn off'], true])]
+    public function test_each_state_shows_what_can_be_done_about_it(
+        TunnelStatus $status,
+        string $state,
+        array $actions,
+        bool $needsSignIn,
+    ): void {
+        $this->tunnelIn($status);
+
+        $this->page()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('tunnels.address.state', $state)
+            ->where('tunnels.address.isWorking', false)
+            ->where('tunnels.address.needsSignIn', $needsSignIn)
+            ->where('tunnels.address.actions', static fn (Collection $shown): bool => (
+                $shown->pluck('label')->all() === $actions
+            ))
+            ->etc());
+    }
+
+    public function test_a_tunnel_that_is_turned_off_stays_the_one_in_use_and_goes_on_again(): void
+    {
+        $this->tunnelIn(TunnelStatus::Open);
+
+        $this->dispatch(new CloseTunnelCommand());
+
+        $this->page()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('tunnels.address.state', 'Off')
+            ->where('tunnels.address.address', self::ADDRESS)
+            ->where('tunnels.address.actions.0.label', 'Turn on')
+            ->where('tunnels.services.0.isUsed', true)
+            ->where('tunnels.services.0.isOpen', false)
+            ->etc());
+
+        $this->dispatch(new ChooseTunnelCommand('tunler'));
+
+        $this->assertTrue(JournalTunnel::query()->turnedOn()->exists());
+    }
+
+    public function test_the_other_service_somebody_signed_in_to_can_be_used_in_its_place(): void
+    {
+        $this->chosenTunnel('ngrok');
+        $this->chosenTunnel('tunler');
+
+        $this->page()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('tunnels.services.0.use', null)
+            ->where('tunnels.services.1.isUsed', false)
+            ->where('tunnels.services.1.use.label', 'Use')
+            ->etc());
+    }
+
+    public function test_what_uses_the_address_shows_whether_it_works_and_only_counts_what_is_of_others(): void
+    {
+        $this->tunnelIn(TunnelStatus::Open);
+
+        $this->dispatch(new CreateJournalInviteCommand(CreateJournalInviteData::new('Delivery days')));
+
+        $this->asActor($this->newActor(), fn () => $this->dispatch(
+            new CreateJournalInviteCommand(CreateJournalInviteData::new('A private matter')),
+        ));
+
+        $this->page()->assertDontSee('A private matter')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('tunnels.uses.0.name', 'Open invites')
+            ->where('tunnels.uses.0.line', 'Delivery days, 1 of someone else')
+            ->where('tunnels.uses.0.state', 'Works')
+            ->etc());
+
+        $this->dispatch(new CloseTunnelCommand());
+
+        $this->page()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('tunnels.uses.0.state', 'Links do not work')
+            ->etc());
+    }
+
+    public function test_only_an_owner_sees_the_page_and_its_link_with_a_mark_when_it_waits(): void
+    {
+        $this->withExceptionHandling();
+        $this->tunnelIn(TunnelStatus::Refused);
+
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('sectionGroups.0.links', static fn (Collection $links): bool => (
+                $links->firstWhere('label', 'Tunnels')['needsUser'] === true
+            ))
+            ->etc());
+
+        $this->actingAs($this->newActor());
+
+        $this->get('/settings/tunnels')->assertNotFound();
+
+        $this->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('sectionGroups.0.links', static fn (Collection $links): bool => (
+                ! $links->pluck('label')->contains('Tunnels')
+            ))
+            ->etc());
+    }
+
+    /**
+     * The tunnel of Tunler in the state, at its address.
+     */
+    private function tunnelIn(TunnelStatus $state, string $key = 'key-of-the-test'): JournalTunnel
+    {
+        $tunnel = $this->chosenTunnel('tunler', $key);
+
+        $this->dispatch(new RecordTunnelStateCommand($tunnel->id, new TunnelReading($state, new Some(self::ADDRESS))));
+
+        return $tunnel->refresh();
+    }
+
+    /**
+     * The page Tunnels.
+     */
+    private function page(): TestResponse
+    {
+        return $this->get('/settings/tunnels');
+    }
+}

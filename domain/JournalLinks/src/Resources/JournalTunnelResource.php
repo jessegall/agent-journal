@@ -28,6 +28,7 @@ final class JournalTunnelResource extends JournalResource
      * @param  Option<string>  $server
      * @param  Option<string>  $keyReference  names the sealed key; it is never sent out
      * @param  bool  $isChosen
+     * @param  bool  $isTurnedOn
      * @param  TunnelStatus  $state
      * @param  Option<string>  $address
      * @param  bool  $isAddressKept
@@ -48,6 +49,7 @@ final class JournalTunnelResource extends JournalResource
         #[Hidden]
         public readonly Option $keyReference,
         public readonly bool $isChosen,
+        public readonly bool $isTurnedOn,
         public readonly TunnelStatus $state,
         public readonly Option $address,
         public readonly bool $isAddressKept,

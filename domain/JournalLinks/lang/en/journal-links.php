@@ -3,14 +3,10 @@
 declare(strict_types=1);
 
 return [
-    // ----------[ Address ]----------
-
-    'address.off' => 'Off',
-
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Public address and shared chats',
-    'domain.title' => 'Tunnels',
+    'domain.description' => 'Chats with other journals',
+    'domain.title' => 'Shared chats',
 
     // ----------[ Ending ]----------
 
@@ -21,22 +17,6 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.address.again' => 'Try again',
-    'frontend.address.changes' => 'New address after every restart',
-    'frontend.address.reached' => 'Public address',
-    'frontend.address.sign_in_again' => 'Sign in again',
-    'frontend.address.since' => 'since :time',
-    'frontend.address.states.not_public' => 'Not public',
-    'frontend.address.states.open' => 'Open',
-    'frontend.address.states.public' => 'Public',
-    'frontend.address.states.refused' => 'Refused',
-    'frontend.address.states.sign_in_needed' => 'Not signed in',
-    'frontend.address.states.starting' => 'Starting',
-    'frontend.address.states.stopped' => 'Stopped',
-    'frontend.address.title' => 'Address',
-    'frontend.address.tunnel' => 'Tunnel',
-    'frontend.address.tunnel_changed' => 'Changed',
-    'frontend.address.tunnel_hint' => 'Only invites and shared chats are public',
     'frontend.invite.breaks' => 'Breaks when the tunnel restarts',
     'frontend.invite.copy' => 'Copy link',
     'frontend.invite.done' => 'Done',
@@ -54,6 +34,18 @@ return [
     'frontend.join.paste' => 'Paste link',
     'frontend.join.send' => 'Join',
     'frontend.join.title' => 'Join a shared chat',
+    'frontend.shared.ask' => 'Ask an owner',
+    'frontend.shared.invited_by' => 'Invited by',
+    'frontend.shared.none' => 'No shared chats',
+    'frontend.shared.no_invites' => 'No new invites',
+    'frontend.shared.title' => 'Shared',
+    'frontend.shared.tunnels' => 'Tunnels',
+    'frontend.tunnels.in_use' => 'In use',
+    'frontend.tunnels.no_address' => 'No public address',
+    'frontend.tunnels.service' => 'Service',
+    'frontend.tunnels.sign_in' => 'Sign in',
+    'frontend.tunnels.since' => 'Since :time',
+    'frontend.tunnels.uses' => 'Uses this address',
     'frontend.until.later' => 'Until :time',
     'frontend.until.today' => 'Until today :time',
     'frontend.until.tomorrow' => 'Until tomorrow :time',
@@ -145,6 +137,7 @@ return [
 
     'ngrok.authtoken' => 'Authtoken',
     'ngrok.authtoken_note' => 'From your ngrok account',
+    'ngrok.line' => 'One address on a free account',
     'ngrok.name' => 'ngrok',
 
     // ----------[ Settings ]----------
@@ -152,6 +145,14 @@ return [
     'settings.invite_hours.description' => '168 hours at most',
     'settings.invite_hours.label' => 'Invites expire after',
     'settings.invite_hours.unit' => 'hours',
+
+    // ----------[ Shared ]----------
+
+    'shared.states.connected' => 'Connected',
+    'shared.states.ended' => 'Ended',
+    'shared.states.offline' => 'Offline',
+    'shared.them' => 'Them',
+    'shared.you' => 'You',
 
     // ----------[ Tunler ]----------
 
@@ -161,6 +162,7 @@ return [
     'tunler.fields.secret' => 'Secret',
     'tunler.fields.server' => 'Server',
     'tunler.fields.username' => 'User name',
+    'tunler.line' => 'Needs a Tunler server',
     'tunler.name' => 'Tunler',
     'tunler.new_account' => 'New account',
     'tunler.notes.master_password' => 'From whoever runs the server',
@@ -180,9 +182,39 @@ return [
 
     // ----------[ Tunnel ]----------
 
-    'tunnel.refused' => 'Refused by :service',
+    'tunnel.refused' => 'Sign-in refused by :service',
     'tunnel.signed_in' => 'Signed in',
     'tunnel.unknown' => 'There is no tunnel :name.',
+
+    // ----------[ Tunnels ]----------
+
+    'tunnels.address_changes' => 'New address after every restart',
+    'tunnels.line' => 'Only invites and shared chats are public',
+    'tunnels.no_service' => 'No service',
+    'tunnels.not_reached' => 'Not reached',
+    'tunnels.states.failed' => 'Couldn\'t start',
+    'tunnels.states.needs-user' => 'Needs you',
+    'tunnels.states.off' => 'Off',
+    'tunnels.states.on' => 'On',
+    'tunnels.states.starting' => 'Starting',
+    'tunnels.this_server' => 'This server',
+    'tunnels.title' => 'Tunnels',
+    'tunnels.try_again' => 'Try again',
+    'tunnels.turn_off' => 'Turn off',
+    'tunnels.turn_on' => 'Turn on',
+    'tunnels.use' => 'Use',
+    'tunnels.uses.hosted.name' => 'Shared chats you started',
+    'tunnels.uses.hosted.stopped' => 'Stopped',
+    'tunnels.uses.invites.name' => 'Open invites',
+    'tunnels.uses.invites.stopped' => 'Links do not work',
+    'tunnels.uses.joined.name' => 'Shared chats you joined',
+    'tunnels.uses.joined.needs_none' => 'Needs no address',
+    'tunnels.uses.new.line' => 'Invite someone to a chat',
+    'tunnels.uses.new.name' => 'New invites',
+    'tunnels.uses.new.stopped' => 'Not possible',
+    'tunnels.uses.others' => ':count of someone else|:count of others',
+    'tunnels.uses.waiting' => 'Waiting',
+    'tunnels.uses.works' => 'Works',
 
     // ----------[ Unnamed ]----------
 

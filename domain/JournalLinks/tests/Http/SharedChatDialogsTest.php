@@ -76,6 +76,6 @@ final class SharedChatDialogsTest extends EngineTestCase
         $dialog = DialogReferenceData::to(InviteJournalDialog::class);
 
         $this->assertDialog('/files', $dialog, fn (AssertableInertia $page) => $page
-            ->where('dialog.settingsHref', route('settings.domains.show', 'journal-links')));
+            ->where('dialog.settingsHref', route('settings.tunnels')));
     }
 }

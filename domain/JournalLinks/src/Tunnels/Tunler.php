@@ -94,6 +94,15 @@ final readonly class Tunler implements PastedKeyService, Tunnel
      * {@inheritDoc}
      */
     #[Override]
+    public function line(): string
+    {
+        return __('journal-links.tunler.line');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function signInFields(): array
     {
         $newAccount = new SignInStepData(

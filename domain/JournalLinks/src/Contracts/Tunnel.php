@@ -17,6 +17,11 @@ use SensitiveParameter;
 interface Tunnel extends OutsideService
 {
     /**
+     * What it takes to have an address there, in a few words.
+     */
+    public function line(): string;
+
+    /**
      * The command that opens the tunnel. It never holds the key, as every program on the machine can read it.
      *
      * @param  TunnelRequest  $request

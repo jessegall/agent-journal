@@ -23,7 +23,7 @@ final readonly class ChooseTunnelHandler extends CommandHandler
 
         foreach (JournalTunnel::query()->chosen()->get() as $chosen) {
             if ($chosen->provider !== $service->key()) {
-                $chosen->close();
+                $chosen->giveUpPlace();
             }
         }
 

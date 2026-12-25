@@ -10,10 +10,9 @@ use App\Engine\Actors\JournalOwners;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DialogComponent;
 use App\Http\Dialogs\Contracts\PageDialog;
-use App\Http\Support\DomainSettingsAddress;
 use Domain\JournalLinks\Data\InviteJournalContentData;
 use Domain\JournalLinks\Data\JournalInviteItemData;
-use Domain\JournalLinks\JournalLinksDomain;
+use Domain\JournalLinks\Http\Settings\TunnelsSection;
 use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Support\InviteAddress;
 use Override;
@@ -29,7 +28,6 @@ final readonly class InviteJournalDialog implements PageDialog
         private CurrentActor $current,
         private JournalOwners $owners,
         private ActorUserReader $users,
-        private JournalLinksDomain $domain,
     ) {}
 
     /**
@@ -41,7 +39,7 @@ final readonly class InviteJournalDialog implements PageDialog
         $actor = $this->current->actor();
         $actorIds = $this->users->idsUnder($actor->actorId());
         $invites = JournalInvite::query()->forActorIds($actorIds)->open()->newestFirst()->get();
-        $settingsHref = Option::when($this->owners->includes($actor), DomainSettingsAddress::of($this->domain));
+        $settingsHref = Option::when($this->owners->includes($actor), route(TunnelsSection::ROUTE));
 
         return InviteJournalContentData::from([
             'title' => __('journal-links.invite.title'),

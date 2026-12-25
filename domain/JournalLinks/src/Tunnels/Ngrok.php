@@ -81,6 +81,15 @@ final readonly class Ngrok implements Tunnel
      * {@inheritDoc}
      */
     #[Override]
+    public function line(): string
+    {
+        return __('journal-links.ngrok.line');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function signInFields(): array
     {
         $label = __('journal-links.ngrok.authtoken');

@@ -14,6 +14,7 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\SectionLinkData;
 use App\Http\Data\SectionLinkGroupData;
+use App\Http\Pages\Contracts\SettingsSection;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Pages\Settings\SettingSearchSectionData;
@@ -82,6 +83,16 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     #[Computed]
     public ClosureLazy|Option $sectionComponent {
         get => DataResolver::lazyReadOf($this->sectionContent(...));
+    }
+
+    /**
+     * What the open section shows between its own content and its settings; none for a section without it.
+     *
+     * @var ClosureLazy|Option<PageComponentData>
+     */
+    #[Computed]
+    public ClosureLazy|Option $sectionBlockComponent {
+        get => DataResolver::lazyReadOf($this->sectionBlock(...));
     }
 
     /**
@@ -197,6 +208,16 @@ abstract class SettingsPageLayout extends PageObject implements Screen
     }
 
     /**
+     * The component the open section shows between its own content and its settings; none by default.
+     *
+     * @return Option<PageComponentData>
+     */
+    protected function sectionBlock(): Option
+    {
+        return None::create();
+    }
+
+    /**
      * The component the open section shows below its settings; none by default.
      *
      * @return Option<PageComponentData>
@@ -234,7 +255,10 @@ abstract class SettingsPageLayout extends PageObject implements Screen
      */
     private function sectionGroupsOf(): array
     {
-        $journalLinks = $this->sectionLinksOf($this->journalSections->all());
+        $journalLinks = [
+            ...$this->sectionLinksOf($this->journalSections->all()),
+            ...array_map($this->addedLinkOf(...), $this->journalSections->added()),
+        ];
         $domainLinks = array_map($this->domainLinkOf(...), $this->domains->switchableByTitle());
         $diagnosticLinks = $this->sectionLinksOf($this->journalSections->diagnostics());
 
@@ -274,6 +298,17 @@ abstract class SettingsPageLayout extends PageObject implements Screen
         $isCurrent = $href === $this->openHref();
 
         return SectionLinkData::of($group->label(), $href, $isCurrent);
+    }
+
+    /**
+     * The link to a section a domain added, marked when it is the open one and when it waits for the user.
+     */
+    private function addedLinkOf(SettingsSection $section): SectionLinkData
+    {
+        $href = route($section->routeName());
+        $isCurrent = $href === $this->openHref();
+
+        return SectionLinkData::of($section->label(), $href, $isCurrent, $section->needsUser());
     }
 
     /**
