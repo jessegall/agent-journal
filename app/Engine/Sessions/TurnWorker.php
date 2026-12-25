@@ -49,10 +49,10 @@ final readonly class TurnWorker
     }
 
     /**
-     * Waits until the worker ends.
+     * Breaks the worker off in the middle of its turn. It is killed, as a worker that is asked to stop first ends its turn.
      */
-    public function waitUntilEnded(): void
+    public function breakOff(): void
     {
-        $this->process->wait();
+        $this->process->signal(SIGKILL);
     }
 }
