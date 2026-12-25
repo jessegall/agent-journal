@@ -285,6 +285,16 @@ final class Book extends RootModel implements AddressedRecord, SearchableRecord,
     }
 
     /**
+     * The pages of the book somebody is writing.
+     *
+     * @return HasMany<BookPage, $this>
+     */
+    public function pagesInWriting(): HasMany
+    {
+        return $this->pages()->beingWritten();
+    }
+
+    /**
      * The pages of the book, in no order.
      *
      * @return HasMany<BookPage, $this>
@@ -385,5 +395,16 @@ final class Book extends RootModel implements AddressedRecord, SearchableRecord,
     protected function withPageCounts(Builder $query): void
     {
         $query->withCount(['pages', 'writtenPages']);
+    }
+
+    /**
+     * Gives each book how many pages it has, are written and are being written, and when one changed last.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withPageFacts(Builder $query): void
+    {
+        $query->withPageCounts()->withCount('pagesInWriting')->withMax('pages', 'updated_at');
     }
 }

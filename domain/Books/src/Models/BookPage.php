@@ -399,6 +399,17 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     }
 
     /**
+     * Keeps the pages somebody is writing.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function beingWritten(Builder $query): void
+    {
+        $query->where('status', BookPageStatus::Writing);
+    }
+
+    /**
      * Gives the pages with only the start of their text, for a list of them.
      *
      * @param  Builder<self>  $query
