@@ -10,8 +10,6 @@ import { computed, useTemplateRef } from "vue";
 
 // ----------[ Setup ]----------
 
-const SIZE_CLASSES = { field: "text-field", body: "text-body leading-[1.45]", inherit: "" };
-
 const props = withDefaults(
     defineProps<{
         rows?: number;
@@ -30,6 +28,8 @@ const props = withDefaults(
 );
 
 const value = defineModel<string>({ default: "" });
+
+const SIZE_CLASSES = { field: "text-field", body: "text-body leading-[1.45]", inherit: "" };
 
 // ----------[ State ]----------
 
