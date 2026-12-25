@@ -30,14 +30,17 @@ final class RestoreBookPageTest extends EngineTestCase
         $restored = $this->dispatch(new RestoreBookPageCommand($page->id, $page->findRevision(1)->get()->id));
 
         $this->assertSame(self::TEXT, $restored->body->get());
+
         $this->assertDatabaseHas('book_page_revisions', [
             'number' => 2,
             'body' => 'Now it fits.',
         ]);
+
         $this->assertDatabaseHas('book_page_revisions', [
             'number' => 3,
             'body' => self::TEXT,
         ]);
+
         $this->assertRaised(BookPageRestored::class);
     }
 }

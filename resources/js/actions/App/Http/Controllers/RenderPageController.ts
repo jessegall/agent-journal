@@ -3708,6 +3708,104 @@ RenderPageController979c8e6ecb48e71dce31b77eefd27ea1.head = (args: { inbox: stri
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/tags'
+*/
+const RenderPageController03220c35e97aa9d8b67b72365cfbc5a1 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController03220c35e97aa9d8b67b72365cfbc5a1.url(options),
+    method: 'get',
+})
+
+RenderPageController03220c35e97aa9d8b67b72365cfbc5a1.definition = {
+    methods: ["get","head"],
+    url: '/tags',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/tags'
+*/
+RenderPageController03220c35e97aa9d8b67b72365cfbc5a1.url = (options?: RouteQueryOptions) => {
+    return RenderPageController03220c35e97aa9d8b67b72365cfbc5a1.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/tags'
+*/
+RenderPageController03220c35e97aa9d8b67b72365cfbc5a1.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController03220c35e97aa9d8b67b72365cfbc5a1.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/tags'
+*/
+RenderPageController03220c35e97aa9d8b67b72365cfbc5a1.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController03220c35e97aa9d8b67b72365cfbc5a1.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/tags/{tag}'
+*/
+const RenderPageController69317890f311a8746a5d059e27ddb0ce = (args: { tag: string | number } | [tag: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController69317890f311a8746a5d059e27ddb0ce.url(args, options),
+    method: 'get',
+})
+
+RenderPageController69317890f311a8746a5d059e27ddb0ce.definition = {
+    methods: ["get","head"],
+    url: '/tags/{tag}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/tags/{tag}'
+*/
+RenderPageController69317890f311a8746a5d059e27ddb0ce.url = (args: { tag: string | number } | [tag: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { tag: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            tag: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        tag: args.tag,
+    }
+
+    return RenderPageController69317890f311a8746a5d059e27ddb0ce.definition.url
+            .replace('{tag}', parsedArgs.tag.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/tags/{tag}'
+*/
+RenderPageController69317890f311a8746a5d059e27ddb0ce.get = (args: { tag: string | number } | [tag: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController69317890f311a8746a5d059e27ddb0ce.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/tags/{tag}'
+*/
+RenderPageController69317890f311a8746a5d059e27ddb0ce.head = (args: { tag: string | number } | [tag: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController69317890f311a8746a5d059e27ddb0ce.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/secrets'
 */
 const RenderPageControllerd10a50b13719683581da590e5cd9201c = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -9163,6 +9261,8 @@ const RenderPageController = {
     '/notes/{note}': RenderPageController90bb6cf0f6f6941cbce7208f85d6a59f,
     '/chats/{inbox}/notes': RenderPageControllera6acc5021534f85fae6446ff545aff91,
     '/chats/{inbox}/notes/{record}': RenderPageController979c8e6ecb48e71dce31b77eefd27ea1,
+    '/tags': RenderPageController03220c35e97aa9d8b67b72365cfbc5a1,
+    '/tags/{tag}': RenderPageController69317890f311a8746a5d059e27ddb0ce,
     '/secrets': RenderPageControllerd10a50b13719683581da590e5cd9201c,
     '/secrets/{secret}': RenderPageController309fc5cd4325e0c29b7342c3ff7b5b07,
     '/notifications': RenderPageControllerd3f40fab60887a2723ab34bfa72648a2,

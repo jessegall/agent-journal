@@ -6,10 +6,10 @@ namespace Domain\Plugins\Tests\Commands;
 
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
+use Domain\Plugins\Commands\ChangeProjectPluginSettings\ChangeProjectPluginSettingsCommand;
 use Domain\Plugins\Commands\RetryPluginCheck\RetryPluginCheckCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\StartWholeRun\StartWholeRunCommand;
-use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSettingsCommand;
 use Domain\Plugins\Contracts\PluginChecker;
 use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Dto\CheckerDescription;
@@ -146,7 +146,7 @@ final class PluginCheckRunsTest extends EngineTestCase
 
         $this->app->instance(CodeCommandmentsChecker::class, $checker);
 
-        $this->dispatch(new UpdateProjectPluginSettingsCommand($pluginId, $choice->id, $data));
+        $this->dispatch(new ChangeProjectPluginSettingsCommand($pluginId, $choice->id, $data));
         $this->dispatch(new StartPluginCheckCommand($pluginId, self::PROJECT));
 
         $this->assertSame([

@@ -24,13 +24,15 @@ const props = defineProps<ProjectDashboardPage>();
 
 const TABS_LABEL = translate("plugins.frontend.dashboard.pages");
 
-provideDashboardLink({ project: props.dashboard.projectId, plugin: props.dashboard.pluginId });
-
 // ----------[ Computed ]----------
 
 const isBusy = computed(() => props.dashboard.busySince !== null);
 const isOld = computed(() => props.dashboard.newerCheckAt !== null);
 const hasNotice = computed(() => !isBusy.value && (props.dashboard.failure !== null || isOld.value));
+
+// ----------[ Lifecycle ]----------
+
+provideDashboardLink({ project: props.dashboard.projectId, plugin: props.dashboard.pluginId });
 </script>
 
 <template>

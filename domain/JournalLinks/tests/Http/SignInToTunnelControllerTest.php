@@ -50,6 +50,7 @@ final class SignInToTunnelControllerTest extends EngineTestCase
     public function test_a_secret_that_is_gone_is_refused(): void
     {
         $this->withExceptionHandling();
+
         $this->actingOwner();
 
         $secret = $this->savedSecret('saved-key');
@@ -101,6 +102,7 @@ final class SignInToTunnelControllerTest extends EngineTestCase
     public function test_only_an_owner_opens_the_journal_to_the_outside(): void
     {
         $this->withExceptionHandling();
+
         $this->actingOwner();
 
         $this->actingAs($this->newActor())

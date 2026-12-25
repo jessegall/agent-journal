@@ -9,6 +9,9 @@ use App\Engine\Search\ModelSearch;
 use App\Engine\Search\Search;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Data\CreateUserInstructionData;
+use Domain\Tags\Commands\TagRecords\TagRecordsCommand;
+use Domain\Tags\Data\TagRecordsData;
+use Domain\Tags\Models\Tag;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Contracts\TasksApi;
 use Domain\Tasks\Data\CreateTaskData;
@@ -57,11 +60,35 @@ final class SearchTest extends EngineTestCase
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix the socket', brief: '')));
         $record = Task::query()->findOrFail($task->id);
 
-        $search = $this->app->make(ModelSearch::class, ['model' => Task::class, 'attributes' => ['title']]);
+        $search = $this->app->make(ModelSearch::class, [
+            'model' => Task::class,
+            'attributes' => ['title'],
+        ]);
 
         [$hit] = $search->find(new SearchQuery('socket', 5));
 
         $this->assertEquals($record->searchHit()->title, $hit->title);
         $this->assertTrue($hit->isNamed);
+    }
+
+    public function test_a_tag_by_that_name_stands_before_the_records_that_hold_the_word(): void
+    {
+        $this->actor();
+
+        $tasks = [];
+
+        foreach (range(1, 3) as $number) {
+            $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: "Stock {$number}", brief: '')));
+
+            $tasks[] = "task:{$task->id}";
+        }
+
+        $this->dispatch(new TagRecordsCommand(TagRecordsData::new([$tasks[0]], ['stock'])));
+
+        $tag = Tag::query()->named('stock')->sole();
+        $hits = $this->app->make(Search::class)->find(new SearchQuery('stock', 3));
+
+        $this->assertSame("tag:{$tag->id}", $hits[0]->record->toText());
+        $this->assertCount(3, $hits);
     }
 }

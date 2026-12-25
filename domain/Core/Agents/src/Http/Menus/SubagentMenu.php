@@ -53,9 +53,7 @@ final readonly class SubagentMenu implements LazyMenu
     #[Override]
     public function open(MenuRequest $request): Option
     {
-        return Agent::findById($request->subject)->flatMap(
-            $this->menuOf(?, $request->actor),
-        );
+        return Agent::findById($request->subject)->flatMap($this->menuOf(?, $request->actor));
     }
 
     /**

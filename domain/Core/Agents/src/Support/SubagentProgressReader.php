@@ -30,6 +30,7 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\WaitingState;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Arr;
 
 /**
  * Reads how far subagents are and what they did: a native child from the runs of its host, a journal subagent from the
@@ -122,7 +123,7 @@ final readonly class SubagentProgressReader
      */
     private static function withoutOver(array $progress): array
     {
-        return array_filter($progress, static fn (SubagentProgress $found): bool => ! $found->status->isOver());
+        return Arr::reject($progress, static fn (SubagentProgress $found): bool => $found->status->isOver());
     }
 
     /**

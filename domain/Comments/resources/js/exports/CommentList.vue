@@ -103,7 +103,12 @@ function showWordsOf(comment: PanelCommentData): void {
 function resolve(comment: PanelCommentData): void {
     if (!comment.resolveHref) return;
 
-    useForm({}).post(comment.resolveHref, { preserveState: true, preserveScroll: true, only: ["comments"] });
+    useForm({}).post(comment.resolveHref, {
+        async: true,
+        preserveState: true,
+        preserveScroll: true,
+        only: ["comments"],
+    });
 }
 
 function stop(): void {
@@ -117,6 +122,7 @@ function send(): void {
     form.transform((values) => ({ ...values, ...quoteValuesOf(quote.value) })).post(
         replied.value?.replyHref ?? props.comments.sendHref,
         {
+            async: true,
             preserveState: true,
             preserveScroll: true,
             only: ["comments"],

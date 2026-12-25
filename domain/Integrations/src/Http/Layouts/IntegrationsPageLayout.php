@@ -21,7 +21,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Data\WayData;
-use App\Http\Dto\ListedService;
+use App\Http\Dto\ListedIntegration;
 use App\Http\Enums\IconStatus;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Support\ListedServiceReader;
@@ -42,7 +42,6 @@ use Domain\Integrations\Http\Dialogs\ServiceSourceDialog;
 use Domain\Integrations\Http\Dialogs\ServiceTokenDialog;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
-use Illuminate\Support\Str;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -141,24 +140,23 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     /**
      * The services whose name holds the words of the search.
      *
-     * @return list<ListedService>
+     * @return list<ListedIntegration>
      */
     private function foundServices(): array
     {
-        $words = $this->searchWords();
+        $services = $this->listedServices->all();
 
-        return array_values(array_filter(
-            $this->listedServices->all(),
-            static fn (ListedService $service): bool => (
-                $words === '' || Str::contains($service->name, $words, ignoreCase: true)
-            ),
-        ));
+        foreach (Option::fromValue($this->searchWords()) as $words) {
+            $services = array_filter($services, static fn (ListedIntegration $service): bool => $service->isNamed($words));
+        }
+
+        return array_values($services);
     }
 
     /**
      * The service as an item of the list.
      */
-    private static function itemOfService(ListedService $service): ListPageItemData
+    private static function itemOfService(ListedIntegration $service): ListPageItemData
     {
         $item = ListPageItemData::atRoute($service->key, $service->name, $service->icon, 'integrations.services.show')
             ->withLine($service->line)

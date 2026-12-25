@@ -1,4 +1,4 @@
-import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, PageComponentData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, TextWordsOfferData } from '../core';
+import { PageActionData, CreationFormData, Icon, IconStatus, MenuReferenceData, PageComponentData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, TextWordsOfferData } from '../core';
 export type CommentActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
@@ -84,6 +84,7 @@ readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
 readonly titleLine?: string[],
+readonly titleExtensions?: ReaderTitleExtensionData[],
 };
 export type CommentReceiptResource = {
 readonly id: string,
@@ -99,6 +100,7 @@ export type CommentResource = {
 readonly id: string,
 readonly actorId: string,
 readonly parentCommentId: string | null,
+readonly messageId: string | null,
 readonly number: number,
 readonly text: string,
 readonly record: string,
@@ -108,7 +110,6 @@ readonly quote: string | null,
 readonly quoteBefore: string | null,
 readonly quoteAfter: string | null,
 readonly quoteStart: number | null,
-readonly messageId: string | null,
 readonly isResolved: boolean,
 readonly parentComment: CommentResource | null,
 readonly replies: CommentResource[],

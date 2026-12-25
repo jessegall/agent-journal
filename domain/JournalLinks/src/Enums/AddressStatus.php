@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Enums\StateTone;
 use Domain\JournalLinks\Models\JournalTunnel;
@@ -39,16 +40,18 @@ enum AddressStatus: string
     /**
      * What the tunnel the journal uses means for its address, or else its own address.
      *
-     * @param  Option<JournalTunnel>  $tunnel
      * @param  PublicAddress  $own
+     * @param  Option<JournalTunnel>  $tunnel
      * @return self
      */
-    public static function of(Option $tunnel, PublicAddress $own): self
+    public static function of(PublicAddress $own, Option $tunnel = new None()): self
     {
+        $withoutTunnel = $own->isPublic() ? self::On : self::Off;
+
         return $tunnel
             ->filter(static fn (JournalTunnel $used): bool => $used->is_turned_on || ! $own->isPublic())
             ->map(self::ofTunnel(...))
-            ->getOrElse($own->isPublic() ? self::On : self::Off);
+            ->getOrElse($withoutTunnel);
     }
 
     /**

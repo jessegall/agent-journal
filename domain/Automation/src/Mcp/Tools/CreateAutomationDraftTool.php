@@ -10,7 +10,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Options\Option;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Data\CreateAutomationDraftData;
-use Domain\Automation\Mcp\AutomationToolFields;
+use Domain\Automation\Mcp\AutomationToolSchema;
 use Domain\Automation\Mcp\DraftTool;
 use Domain\Automation\Mcp\DraftToolSchema;
 use Domain\Automation\Models\AutomationDraft;
@@ -38,7 +38,7 @@ final class CreateAutomationDraftTool extends DraftTool
     {
         return [
             ...$this->fields->schema($schema),
-            'chat' => AutomationToolFields::chat($schema),
+            'chat' => AutomationToolSchema::chat($schema),
             'requestKey' => $schema->string()->max(100)->description(__('automation.mcp.request_key'))->required(),
         ];
     }

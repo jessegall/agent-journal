@@ -22,7 +22,7 @@ use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Resources\AutomationRunResource;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\AutomationAccess;
-use Domain\Automation\Support\CheckRunners;
+use Domain\Automation\Support\CheckRunnerRegistry;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Support\Reach;
 use Domain\Automation\Support\ServiceRegistry;
@@ -42,7 +42,7 @@ final readonly class AutomationToolAccess
         private PlaceAccessRegistry $places,
         private ActionRegistry $actions,
         private AutomationAccess $access,
-        private CheckRunners $checks,
+        private CheckRunnerRegistry $checks,
         private ServiceRegistry $services,
     ) {}
 

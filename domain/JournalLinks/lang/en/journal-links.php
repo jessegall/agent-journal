@@ -202,7 +202,7 @@ return [
     'tunler.refused.try_later' => 'Try again in :count min',
     'tunler.refused.wrong' => 'Wrong',
 
-    // ----------[ Tunnel ]----------
+    // ----------[ Service ]----------
 
     'service.ends_here' => 'Ends here only',
     'service.ends_there' => 'Ends at :service too',
@@ -217,6 +217,9 @@ return [
     'service.states.starting' => 'Starting',
     'service.turn_off' => 'Turn off',
     'service.turn_on' => 'Turn on',
+
+    // ----------[ Tunnel ]----------
+
     'tunnel.refused' => 'Sign-in refused by :service',
     'tunnel.signed_in' => 'Signed in',
     'tunnel.unknown' => 'There is no tunnel :name.',

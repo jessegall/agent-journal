@@ -18,7 +18,7 @@ use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\AutomationAccess;
-use Domain\Automation\Support\CheckRunners;
+use Domain\Automation\Support\CheckRunnerRegistry;
 use Domain\Automation\Support\DraftDefinition;
 use Domain\Automation\Support\DraftGapFinder;
 use Domain\Automation\Support\ServiceRegistry;
@@ -32,7 +32,7 @@ final readonly class DraftApprovalReader
     public function __construct(
         private AutomationAccess $access,
         private ActionRegistry $actions,
-        private CheckRunners $runners,
+        private CheckRunnerRegistry $runners,
         private AutomationHomePages $homes,
         private ServiceRegistry $services,
     ) {}

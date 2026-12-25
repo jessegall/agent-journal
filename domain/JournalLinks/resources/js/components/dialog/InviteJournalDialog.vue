@@ -47,7 +47,7 @@ watch(() => props.content?.label, takeLabel, { immediate: true });
 
 // ----------[ Methods ]----------
 
-function takeLabel(label: string | undefined): void {
+function takeLabel(label: string | null | undefined): void {
     if (form.label === "" && label) form.label = label;
 }
 

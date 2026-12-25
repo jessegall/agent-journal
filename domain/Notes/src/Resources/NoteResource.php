@@ -25,8 +25,8 @@ final class NoteResource extends JournalResource implements ActionNotice, Create
      * @param  string  $id
      * @param  string  $actorId
      * @param  Option<string>  $changedByActorId
-     * @param  int  $number
      * @param  Option<string>  $projectId
+     * @param  int  $number
      * @param  string  $title
      * @param  string  $text
      * @param  Carbon  $createdAt
@@ -36,8 +36,8 @@ final class NoteResource extends JournalResource implements ActionNotice, Create
         public readonly string $id,
         public readonly string $actorId,
         public readonly Option $changedByActorId,
-        public readonly int $number,
         public readonly Option $projectId,
+        public readonly int $number,
         public readonly string $title,
         public readonly string $text,
         public readonly Carbon $createdAt,

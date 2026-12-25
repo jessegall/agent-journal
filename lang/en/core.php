@@ -1259,7 +1259,7 @@ return [
     'terminal_texts.update.docker_needed' => 'Docker is needed: install Docker Desktop or Docker Engine first.',
     'terminal_texts.update.docker_silent' => 'Docker does not answer: start Docker, then run this again.',
     'terminal_texts.update.download_empty' => 'The download holds no commit, so nothing changed.',
-    'terminal_texts.update.download_failed' => 'The branch could not be downloaded, so nothing changed. Retry when the network is back.',
+    'terminal_texts.update.download_failed' => 'The branch could not be downloaded, so nothing changed. Try again when the network is back.',
     'terminal_texts.update.earlier_stopped' => 'An earlier update stopped at: :phase. The installed commit is :commit.',
     'terminal_texts.update.failed' => 'Update failed: :reason',
     'terminal_texts.update.github_needed' => 'The repository of the journal is private, so nothing changed. Connect GitHub under Integrations, with an account that can read it, then update again.',

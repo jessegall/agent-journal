@@ -37,16 +37,19 @@ final class UpdateBookPageTest extends EngineTestCase
             'number' => 1,
             'body' => self::TEXT,
         ]);
+
         $this->assertDatabaseHas('book_page_revisions', [
             'page_id' => $page->id,
             'number' => 2,
             'body' => 'Now it fits.',
         ]);
+
         $this->assertDatabaseHas('book_pages', [
             'id' => $other->id,
             'body' => self::TEXT,
             'text_version' => 1,
         ]);
+
         $this->assertRaised(BookPageUpdated::class);
     }
 

@@ -31,6 +31,7 @@ final readonly class ForgetStoppedText
 
         if (! $this->runs->isUnstoppedRun($origin)) {
             $this->shown->keep($origin);
+
             $this->texts->clear($origin);
         }
     }

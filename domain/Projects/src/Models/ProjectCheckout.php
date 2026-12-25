@@ -73,7 +73,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forAssignment(string $inboxId)
- * @method static \App\Engine\Domains\ModelQuery<static> forOperation(string $operationId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(\App\Engine\Sessions\Models\DriverRun $run)
  * @method static \App\Engine\Domains\ModelQuery<static> forStorage(string $storageId)
  * @method static \App\Engine\Domains\ModelQuery<static> mountedBy(\App\Engine\Sessions\Models\DriverRun $run)
@@ -593,18 +592,6 @@ final class ProjectCheckout extends RootModel
     protected function agentWorktrees(Builder $query): void
     {
         $query->where('mode', FolderMode::Worktree)->notShared();
-    }
-
-    /**
-     * Limits the records to those of the operation.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $operationId
-     */
-    #[Scope]
-    protected function forOperation(Builder $query, string $operationId): void
-    {
-        $query->where('operation_id', $operationId);
     }
 
     /**

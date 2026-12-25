@@ -96,7 +96,7 @@ return [
 
     'reader.added' => 'Added',
     'reader.added_by' => 'Added by',
-    'reader.changed' => 'Changed',
+    'reader.changed' => 'Updated',
     'reader.changed_by' => 'Changed by',
     'reader.meta' => 'Note :number',
     'reader.project' => 'Project',

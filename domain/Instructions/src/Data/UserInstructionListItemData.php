@@ -28,21 +28,25 @@ final class UserInstructionListItemData extends ListPageItemData
             return self::ofWrittenText($instruction, Icon::Book, 'instructions.show', $line);
         }
 
-        $line = implode(' · ', array_filter([$number, self::changeLineOf($instruction)]));
+        $line = self::changeLineOf($instruction)
+            ->map(static fn (string $change): string => "{$number} · {$change}")
+            ->getOrElse($number);
 
         return self::ofWrittenText($instruction, Icon::Book, 'instructions.show', $line)
             ->withIconStatus($instruction->status->iconStatus(), $instruction->status->label());
     }
 
     /**
-     * Which instruction a proposal changes; empty for any other.
+     * Which instruction a proposal changes; none for any other.
+     *
+     * @param  UserInstruction  $instruction
+     * @return Option<string>
      */
-    private static function changeLineOf(UserInstruction $instruction): string
+    private static function changeLineOf(UserInstruction $instruction): Option
     {
         return Option::fromValue($instruction->changedInstruction)
             ->map(static fn (UserInstruction $changed): string => __('instructions.list_item.change', [
                 'number' => $changed->number,
-            ]))
-            ->getOrElse('');
+            ]));
     }
 }

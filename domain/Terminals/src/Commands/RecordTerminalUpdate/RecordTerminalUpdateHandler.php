@@ -30,7 +30,7 @@ final readonly class RecordTerminalUpdateHandler extends CommandHandler
         $this->terminals->note($terminalChat->driver_run_id, $command->state);
 
         if (! $isSame) {
-            yield TerminalUpdateChanged::of($terminalChat);
+            yield TerminalUpdateChanged::of($terminalChat->asResource());
         }
 
         return $terminalChat;

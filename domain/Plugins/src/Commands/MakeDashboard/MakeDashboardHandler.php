@@ -20,11 +20,10 @@ final readonly class MakeDashboardHandler extends CommandHandler
     /**
      * Requests the dashboard of the choice, the first time as a new one.
      *
-     * @param  MakeDashboardCommand  $command
      * @param  ProjectPlugin  $projectPlugin
      * @return Generator<int, RunDashboard, mixed, PluginDashboard>
      */
-    public function handle(MakeDashboardCommand $command, ProjectPlugin $projectPlugin): Generator
+    public function handle(ProjectPlugin $projectPlugin): Generator
     {
         $dashboard = $projectPlugin->dashboard ?? PluginDashboard::createFor($projectPlugin);
 

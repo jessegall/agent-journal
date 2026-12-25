@@ -178,15 +178,15 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
         $this->accept($question)->assertStatus(426)->assertExactJson(['speaks' => [1]]);
     }
 
-    #[TestWith([['key' => 'short']])]
     #[TestWith([['code' => null]])]
     #[TestWith([['members' => []]])]
+    #[TestWith([['key' => 'short']])]
+    #[TestWith([['members' => 'Ada']])]
+    #[TestWith([['journal' => 'Ada']])]
     #[TestWith([['members' => [[
         'id' => '../etc',
         'name' => 'Ada',
     ]]]])]
-    #[TestWith([['members' => 'Ada']])]
-    #[TestWith([['journal' => 'Ada']])]
     public function test_a_question_that_is_not_valid_opens_nothing(array $values): void
     {
         $code = LinkSecret::make();

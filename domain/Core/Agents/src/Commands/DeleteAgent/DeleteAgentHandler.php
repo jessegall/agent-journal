@@ -31,7 +31,7 @@ final readonly class DeleteAgentHandler extends CommandHandler
      */
     public function handle(Agent $agent, DeleteAgentData $data): Generator
     {
-        $ending = $this->ender->commandsFor($agent, StopReason::AgentDeleted);
+        $ending = $this->ender->commandsFor($agent->actor_id, StopReason::AgentDeleted);
 
         $agent->deleteWith($data);
 

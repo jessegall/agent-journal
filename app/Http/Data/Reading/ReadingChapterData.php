@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Data\Reading;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -29,11 +28,11 @@ final class ReadingChapterData extends JournalData
     public function __construct(
         public readonly string $label,
         #[DataCollectionOf(ReadingLinkData::class)]
-        public readonly array $pages = [],
-        public readonly Option $href = new None(),
-        public readonly Option $count = new None(),
-        public readonly bool $isOpen = false,
-        public readonly Option $mark = new None(),
+        public readonly array $pages,
+        public readonly Option $href,
+        public readonly Option $count,
+        public readonly bool $isOpen,
+        public readonly Option $mark,
     ) {}
 
     /**

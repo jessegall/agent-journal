@@ -8,7 +8,7 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Terminals\Http\Controllers\RequestTerminalChatContinuationController;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Support\RestartCodes;
+use Domain\Terminals\Support\RestartCodeStore;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\Tests;
@@ -152,7 +152,7 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $key = $this->folderWithClosedChat();
         $chat = self::closedChat();
         $address = route('terminals.chats.continue', $chat->id);
-        $code = $this->app->make(RestartCodes::class)->give($chat->id);
+        $code = $this->app->make(RestartCodeStore::class)->give($chat->id);
 
         $this->withToken($key)->postJson($address, ['machine' => 'laptop', 'restart' => $code])->assertOk();
 
@@ -167,7 +167,7 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $key = $this->folderWithClosedChat();
         $chat = self::closedChat();
         $address = route('terminals.chats.continue', $chat->id);
-        $code = $this->app->make(RestartCodes::class)->give($chat->id);
+        $code = $this->app->make(RestartCodeStore::class)->give($chat->id);
 
         $this->withExceptionHandling();
         $this->withToken($key)->postJson($address, ['machine' => 'laptop', 'restart' => 'wrong'])->assertForbidden();

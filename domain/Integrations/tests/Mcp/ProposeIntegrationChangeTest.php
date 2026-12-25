@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Mcp;
 
+use Domain\Integrations\Dto\ProposedChange;
 use Domain\Integrations\Enums\IntegrationProposalStatus;
 use Domain\Integrations\Exceptions\IntegrationProposalRefused;
-use Domain\Integrations\Mcp\Tools\CreateIntegrationProposalTool;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Tests\Support\SeedsProposedChanges;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CreateIntegrationProposalTool::class)]
+#[Tests(ProposedChange::class)]
 final class ProposeIntegrationChangeTest extends EngineTestCase
 {
     use SeedsProposedChanges;

@@ -16,6 +16,8 @@ write, and where the journal does it itself, so you can read a real example.
 | A tab beside a chat, a project or a profile | a page with `#[ChildScreen]` | `domain/Documents/src/Http/Pages/ChatDocumentsPage.php` |
 | A floating card in a chat | a class with `#[ChildCard]` | `domain/Integrations/src/Http/Cards/IntegrationsCard.php` |
 | An item in the menu of a record | a `MenuExtension` with `#[ExtendsMenu]` | `domain/Comments/src/Http/Menus/CommentMenuExtension.php` |
+| Something in the line under the title of a record | a `TitleExtension` with a Vue file | `domain/Tags/src/Http/TagLineExtension.php` |
+| A filter in the lists of other domains | a `ListFilterExtension` | `domain/Tags/src/Http/TagFilterExtension.php` |
 | A setting | a `SettingDeclaration` in `settings()` | `domain/Memory/src/MemoryDomain.php` |
 | A tool for agents | a class on `CommandTool`, `IndexTool` or `JournalTool` | `domain/Notes/src/Mcp/Tools` |
 | Instructions every agent reads | a Markdown file in `resources/instructions` | `domain/Tasks/resources/instructions/tasks.md` |

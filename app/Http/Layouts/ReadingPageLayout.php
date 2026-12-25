@@ -6,6 +6,7 @@ namespace App\Http\Layouts;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\Reading\ReadingArticleData;
@@ -237,6 +238,16 @@ abstract class ReadingPageLayout extends PageObject implements Screen
     }
 
     /**
+     * The record those events have to happen in, such as the book the page is of; none for a page that hears of each.
+     *
+     * @return Option<RecordReference>
+     */
+    protected function readingPlace(): Option
+    {
+        return new None();
+    }
+
+    /**
      * The value, read again after each event that changes it; one nothing changes comes with the page alone.
      *
      * @template TValue
@@ -246,11 +257,15 @@ abstract class ReadingPageLayout extends PageObject implements Screen
      */
     private function followed(Closure $read): LiveProp|ClosureLazy
     {
-        if ($this->readingSignals() === []) {
+        $signals = $this->readingSignals();
+
+        if ($signals === []) {
             return DataResolver::lazyReadOf($read);
         }
 
-        return DataResolver::liveReadOf($read, $this->readingSignals());
+        return $this->readingPlace()
+            ->map(DataResolver::liveReadAt($read, $signals, ?))
+            ->getOrCall(static fn (): LiveProp => DataResolver::liveReadOf($read, $signals));
     }
 
     /**

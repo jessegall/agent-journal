@@ -26,6 +26,13 @@ readonly oldAddress: string | null,
 readonly newAddress: string | null,
 };
 export type AddressStatus = 'on' | 'off' | 'starting' | 'failed' | 'needs-user';
+export type AddressUsage = {
+readonly hosted: AddressedChatData[],
+readonly invites: AddressedChatData[],
+readonly joined: AddressedChatData[],
+readonly hostedCount: number,
+readonly endsAt: string | null,
+};
 export type AddressUseData = {
 readonly name: string,
 readonly line: string,
@@ -35,14 +42,7 @@ readonly endsAt: string | null,
 };
 export type AddressedChatData = {
 readonly name: string,
-readonly journal: string,
-};
-export type AddressedChats = {
-readonly hosted: AddressedChatData[],
-readonly invites: AddressedChatData[],
-readonly joined: AddressedChatData[],
-readonly hostedCount: number,
-readonly endsAt: string | null,
+readonly journal: string | null,
 };
 export type ChangeData = {
 readonly number: number,
@@ -102,7 +102,7 @@ readonly address: string,
 readonly isPublic: boolean,
 readonly invites: JournalInviteItemData[],
 readonly settingsHref: string | null,
-readonly label: string,
+readonly label: string | null,
 };
 export type InviteLink = {
 readonly host: string,
@@ -148,11 +148,11 @@ export type JournalLinkResource = {
 readonly id: string,
 readonly inboxId: string | null,
 readonly actorId: string,
+readonly hostLinkId: string | null,
 readonly role: JournalLinkRole,
 readonly state: JournalLinkStatus,
 readonly journalName: string,
 readonly address: string | null,
-readonly hostLinkId: string | null,
 readonly knownTypes: string[],
 readonly lastNumber: number,
 readonly deliveredNumber: number,
@@ -202,11 +202,11 @@ readonly updatedAt: string,
 export type LinkChangeResource = {
 readonly id: string,
 readonly journalLinkId: string,
+readonly messageId: string,
+readonly actorId: string | null,
 readonly number: number,
 readonly type: LinkChangeType,
-readonly messageId: string,
 readonly revision: number,
-readonly actorId: string | null,
 readonly reaction: Reaction | null,
 readonly createdAt: string,
 readonly updatedAt: string,
@@ -358,7 +358,7 @@ readonly signedInBy: string | null,
 readonly keptUntil: string | null,
 readonly signOut: PageActionData | null,
 readonly signOutQuestion: AddressQuestionData | null,
-readonly signOutNote: string,
+readonly signOutNote: string | null,
 readonly tunnelsHref: string,
 };
 export type TunnelReading = {

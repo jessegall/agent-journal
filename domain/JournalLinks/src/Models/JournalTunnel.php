@@ -163,13 +163,25 @@ final class JournalTunnel extends RootModel
     }
 
     /**
-     * Has the service offered for a tunnel or not. Without it the tunnel is closed, and its sign-in stays.
+     * Has the service offered for a tunnel again.
      */
-    public function switchService(bool $isOn): void
+    public function switchServiceOn(): void
     {
-        $this->is_service_on = $isOn;
+        $this->is_service_on = true;
 
-        if (! $isOn && $this->is_chosen && $this->is_turned_on) {
+        $this->save();
+
+        $this->raise(new JournalTunnelChanged($this->id));
+    }
+
+    /**
+     * Has the service offered no longer, which closes its tunnel. The sign-in stays.
+     */
+    public function switchServiceOff(): void
+    {
+        $this->is_service_on = false;
+
+        if ($this->isUsed()) {
             $this->turnOff();
 
             return;
@@ -183,7 +195,7 @@ final class JournalTunnel extends RootModel
     /**
      * Has the journal use another tunnel. The sign-in stays for the next time.
      */
-    public function giveUpPlace(): void
+    public function stopBeingChosen(): void
     {
         $this->is_chosen = false;
 
@@ -212,12 +224,7 @@ final class JournalTunnel extends RootModel
      */
     public function signOut(): void
     {
-        $this->signer_actor_id->clear();
-        $this->key_reference->clear();
-        $this->username->clear();
-        $this->server->clear();
-        $this->own_address->clear();
-        $this->signed_in_at->clear();
+        $this->clearAll($this->signer_actor_id, $this->key_reference, $this->username, $this->server, $this->own_address, $this->signed_in_at);
         $this->is_key_shared = true;
 
         $this->startAnew();
@@ -248,9 +255,9 @@ final class JournalTunnel extends RootModel
     }
 
     /**
-     * Keeps that the owners were told that the tunnel is closed, so they hear it once.
+     * Keeps that the owners were notified of the closed tunnel, so it happens once.
      */
-    public function noteOwnersTold(): void
+    public function noteOwnersNotified(): void
     {
         $this->owners_told_at = now();
 
@@ -282,7 +289,7 @@ final class JournalTunnel extends RootModel
     /**
      * Whether other journals ever reached this one through it.
      */
-    public function hadAddress(): bool
+    public function hasAddress(): bool
     {
         return $this->address->isDefined();
     }
@@ -292,7 +299,7 @@ final class JournalTunnel extends RootModel
      */
     public function isMovedBy(TunnelReading $reading): bool
     {
-        return $this->hadAddress()
+        return $this->hasAddress()
             && $reading->address->isDefined()
             && ! $reading->address->isSameAs($this->address);
     }
@@ -302,7 +309,7 @@ final class JournalTunnel extends RootModel
      */
     public function isClosedSince(CarbonInterface $time): bool
     {
-        return $this->closed_at->filter(static fn (string $at): bool => $time->gte($at))->isDefined();
+        return $this->closed_at->filter($time->gte(?))->isDefined();
     }
 
     /**
@@ -314,11 +321,19 @@ final class JournalTunnel extends RootModel
     }
 
     /**
+     * Whether it is to be open.
+     */
+    public function isUsed(): bool
+    {
+        return $this->is_chosen && $this->is_turned_on;
+    }
+
+    /**
      * Whether other journals reach this one through it now.
      */
     public function isOpen(): bool
     {
-        return $this->is_chosen && $this->is_turned_on && $this->state->is(TunnelStatus::Open);
+        return $this->isUsed() && $this->state->is(TunnelStatus::Open);
     }
 
     /**
@@ -339,16 +354,6 @@ final class JournalTunnel extends RootModel
     public function isAddressTemporary(): bool
     {
         return ! $this->is_address_kept;
-    }
-
-    /**
-     * Whether the service gives the address it gave before, after a new start or since it is known to stay.
-     */
-    private function isGivenAgain(string $address): bool
-    {
-        $isSame = $this->address->select($address)->isDefined();
-
-        return $isSame && ($this->is_address_kept || $this->state->is(TunnelStatus::Starting));
     }
 
     // ----------[ Getters ]----------
@@ -393,13 +398,21 @@ final class JournalTunnel extends RootModel
     // ----------[ Internals ]----------
 
     /**
+     * Whether the service gives the address it gave before, after a new start or since it is known to stay.
+     */
+    private function isGivenAgain(string $address): bool
+    {
+        $isSame = $this->address->select($address)->isDefined();
+
+        return $isSame && ($this->is_address_kept || $this->state->is(TunnelStatus::Starting));
+    }
+
+    /**
      * Has the program of the tunnel start again, however it was before.
      */
     private function startAnew(): void
     {
-        $this->fault->clear();
-        $this->owners_told_at->clear();
-        $this->closed_at->clear();
+        $this->clearAll($this->fault, $this->owners_told_at, $this->closed_at);
         $this->is_renamed = false;
 
         $this->enter(TunnelStatus::Starting);
@@ -455,7 +468,7 @@ final class JournalTunnel extends RootModel
     #[Scope]
     protected function turnedOn(Builder $query): void
     {
-        $query->where('is_chosen', true)->where('is_turned_on', true);
+        $query->chosen()->where('is_turned_on', true);
     }
 
     /**

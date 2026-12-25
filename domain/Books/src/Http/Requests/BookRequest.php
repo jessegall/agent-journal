@@ -4,32 +4,55 @@ declare(strict_types=1);
 
 namespace Domain\Books\Http\Requests;
 
-use App\Http\Requests\RecordRequest;
+use App\Http\Requests\Concerns\HoldsSearchedWords;
+use App\Http\Requests\WrittenTextRequest;
 use Domain\Books\Models\Book;
+use Domain\Books\Models\BookPage;
 use Illuminate\Container\Attributes\Scoped;
 use Override;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * The request of a page about one book.
+ * The request of a page about books: the book its address names, and the page of that book.
  */
 #[Scoped]
-class BookRequest extends RecordRequest
+class BookRequest extends WrittenTextRequest
 {
+    use HoldsSearchedWords;
+
     /**
-     * The book the address names; not found when it does not exist.
+     * The page the address names, also when it is deleted; not found when the book never had it.
      */
     #[Override]
-    public function record(): Book
+    public function record(): BookPage
     {
-        return once(fn (): Book => Book::reachableQuery()->findOrFail($this->recordId()));
+        return once(fn (): BookPage => $this->book()
+            ->pageWithDeleted($this->recordId())
+            ->getOrThrow(new NotFoundHttpException()));
     }
 
     /**
-     * The route value that holds the id of the book.
+     * The book the address names; not found when it does not exist.
+     */
+    public function book(): Book
+    {
+        return once(fn (): Book => Book::reachableQuery()->findOrFail($this->bookId()));
+    }
+
+    /**
+     * The id of the book, as the address names it.
+     */
+    public function bookId(): string
+    {
+        return (string) $this->route('book');
+    }
+
+    /**
+     * The route value that holds the id of the page.
      */
     #[Override]
     protected function routeParameter(): string
     {
-        return 'book';
+        return 'page';
     }
 }

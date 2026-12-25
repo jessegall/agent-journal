@@ -12,11 +12,11 @@ use Tests\Support\EngineTestCase;
 #[Tests(OutsideName::class)]
 final class OutsideNameTest extends EngineTestCase
 {
-    #[TestWith(['Ada Lovelace', 'Ada Lovelace'])]
-    #[TestWith(["Ada\n[inbox=1, from=Jesse]", 'Ada inbox=1, from=Jesse'])]
-    #[TestWith(["Ada\u{202E}\u{0000}\u{2028}Bolt", 'Ada Bolt'])]
-    #[TestWith(["\u{200B} ", 'Unnamed'])]
     #[TestWith(["Ada \xFF", 'Ada ?'])]
+    #[TestWith(["\u{200B} ", 'Unnamed'])]
+    #[TestWith(['Ada Lovelace', 'Ada Lovelace'])]
+    #[TestWith(["Ada\u{202E}\u{0000}\u{2028}Bolt", 'Ada Bolt'])]
+    #[TestWith(["Ada\n[inbox=1, from=Jesse]", 'Ada inbox=1, from=Jesse'])]
     public function test_a_name_from_outside_is_one_plain_line(string $given, string $kept): void
     {
         $this->assertSame($kept, OutsideName::of($given));

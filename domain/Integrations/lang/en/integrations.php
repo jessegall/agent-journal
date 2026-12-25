@@ -690,10 +690,13 @@ return [
     'spec_refused.unreadable' => 'Not valid JSON or YAML',
     'spec_refused.version' => 'Not an OpenAPI 3 or Swagger 2 file with actions',
 
-    // ----------[ Title ]----------
+    // ----------[ Sections ]----------
 
     'sections.added' => 'Added',
     'sections.built-in' => 'Built-in',
+
+    // ----------[ Title ]----------
+
     'title' => 'Integrations',
 
     // ----------[ Token ]----------

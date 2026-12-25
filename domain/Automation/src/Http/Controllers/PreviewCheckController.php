@@ -7,7 +7,7 @@ namespace Domain\Automation\Http\Controllers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use Domain\Automation\Data\CheckResultData;
 use Domain\Automation\Http\Requests\PreviewCheckRequest;
-use Domain\Automation\Support\CheckRunners;
+use Domain\Automation\Support\CheckRunnerRegistry;
 use Illuminate\Auth\Access\AuthorizationException;
 
 /**
@@ -15,7 +15,7 @@ use Illuminate\Auth\Access\AuthorizationException;
  */
 final readonly class PreviewCheckController
 {
-    public function __construct(private CurrentActor $current, private CheckRunners $checks) {}
+    public function __construct(private CurrentActor $current, private CheckRunnerRegistry $checks) {}
 
     /**
      * The result of the check visible to the person running it.

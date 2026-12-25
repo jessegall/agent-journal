@@ -15,6 +15,9 @@ trait BookRelationApi
     use BookProjectApi;
     use BookChaptersApi;
     use BookChaptersInOrderApi;
+    use BookChaptersWithDeletedApi;
+    use BookPagesWithDeletedApi;
+    use BookChaptersWithTextsApi;
     use BookChaptersWithPagesApi;
     use BookChaptersFromLastApi;
     use BookWrittenPagesApi;

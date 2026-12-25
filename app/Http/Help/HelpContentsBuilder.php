@@ -44,10 +44,12 @@ final readonly class HelpContentsBuilder
     public function ofGuide(): ReadingContentsData
     {
         $guide = $this->library->guide();
+
         $opening = ReadingChapterData::from([
             'label' => $guide->opening->title,
             'href' => HelpAddress::of($guide->opening),
         ]);
+
         $chapters = array_map(self::chapterOfGuide(...), $guide->chapters);
 
         return ReadingContentsData::from([

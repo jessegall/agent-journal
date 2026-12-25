@@ -19,13 +19,12 @@ use App\Http\Data\Reading\ReadingMark;
 use App\Http\Support\ReadingText;
 use Domain\Books\Commands\MarkBookPageRead\MarkBookPageReadCommand;
 use Domain\Books\Commands\PutBackBookPage\PutBackBookPageCommand;
-use Domain\Books\Contracts\AskSource;
-use Domain\Books\Data\AskData;
+use Domain\Books\Contracts\WriterChatSource;
 use Domain\Books\Data\BookCoverChapterData;
-use Domain\Books\Data\BookCoverPageData;
 use Domain\Books\Data\BookPageDeletionData;
 use Domain\Books\Data\BookPageStateData;
 use Domain\Books\Data\BookProgressData;
+use Domain\Books\Data\WriterChatData;
 use Domain\Books\Enums\BookPagePanel;
 use Domain\Books\Models\Book;
 use Domain\Books\Models\BookChapter;
@@ -51,17 +50,17 @@ final readonly class BookReader
     ) {}
 
     /**
-     * Whom the viewer can ask about the book; none without a chat with its writer.
+     * The chat of the viewer with the writer of the book; none without one.
      *
      * @param  Book  $book
-     * @return Option<AskData>
+     * @return Option<WriterChatData>
      */
-    public function askAbout(Book $book): Option
+    public function writerChatOf(Book $book): Option
     {
-        $sources = $this->journal->extensions()->implementing(AskSource::class)->make();
+        $sources = $this->journal->extensions()->implementing(WriterChatSource::class)->make();
 
         foreach ($sources as $source) {
-            return $source->askAbout($book);
+            return $source->chatWith($book->actor_id, $this->facts->factsOfOne($book)->writer);
         }
 
         return new None();
@@ -78,7 +77,7 @@ final readonly class BookReader
         $news = $this->news->newsIn($book);
 
         return $book->allChaptersWithPages()->toBase()
-            ->map(static fn (BookChapter $chapter): BookCoverChapterData => BookCoverChapterData::ofChapter($chapter, $news))
+            ->map(BookCoverChapterData::ofChapter(?, $news))
             ->values()
             ->all();
     }
@@ -96,7 +95,7 @@ final readonly class BookReader
         }
 
         return $book->allChaptersWithPages()->toBase()
-            ->map(static fn (BookChapter $chapter): OutlineEntryData => new OutlineEntryData(1, $chapter->title, $chapter->id))
+            ->map(self::outlineEntryOf(...))
             ->values()
             ->all();
     }
@@ -107,12 +106,11 @@ final readonly class BookReader
     public function progressIn(Book $book): BookProgressData
     {
         $newPages = $this->newPagesOf($book);
-        $address = static fn (BookPage $page): string => $page->address();
 
         return BookProgressData::from([
-            'lastReadHref' => $this->news->lastReadIn($book)->map($address),
+            'lastReadHref' => $this->news->lastReadIn($book)->map(self::addressOf(...)),
             'newCount' => count($newPages),
-            'firstNewHref' => Option::fromArraysValue($newPages, 0)->map($address),
+            'firstNewHref' => Option::fromArraysValue($newPages, 0)->map(self::addressOf(...)),
         ]);
     }
 
@@ -124,10 +122,29 @@ final readonly class BookReader
      */
     private function newPagesOf(Book $book): array
     {
-        $news = $this->news->newsIn($book);
-        $hasNews = static fn (BookPage $page): bool => array_key_exists($page->id, $news);
+        $pages = array_column(self::pagesOf($book), null, 'id');
 
-        return array_values(array_filter(self::pagesOf($book), $hasNews));
+        return array_values(array_intersect_key($pages, $this->news->newsIn($book)));
+    }
+
+    /**
+     * Where the page is read.
+     */
+    private static function addressOf(BookPage $page): string
+    {
+        return $page->address();
+    }
+
+    /**
+     * The chapter as a line beside the cover, which leads to where it stands there.
+     */
+    private static function outlineEntryOf(BookChapter $chapter): OutlineEntryData
+    {
+        return OutlineEntryData::from([
+            'level' => 1,
+            'text' => $chapter->title,
+            'anchor' => $chapter->id,
+        ]);
     }
 
     /**
@@ -158,28 +175,30 @@ final readonly class BookReader
      * @param  Option<BookPagePanel>  $panel
      * @return BookPageStateData
      */
-    public function stateOf(BookPage $page, Option $panel): BookPageStateData
+    public function stateOf(BookPage $page, Option $panel = new None()): BookPageStateData
     {
         $values = [$page->book_id, $page->id];
         $facts = $this->facts->factsOfOne($page->book);
+        $news = Option::fromArraysValue($this->news->newsIn($page->book), $page->id);
+        $readHref = ReaderActionAddress::of(MarkBookPageReadCommand::class, $page->id, ReaderActionAddress::QUIET);
 
-        return BookPageStateData::from([
-            'status' => $page->status,
-            'writer' => $facts->writer,
-            'menu' => $facts->menu,
-            'bookTitle' => $page->book->title,
-            'bookHref' => $page->book->address(),
-            'panel' => $panel,
-            'deletion' => $this->deletionOf($page),
-            'ask' => $this->askAbout($page->book),
-            'news' => Option::fromArraysValue($this->news->newsIn($page->book), $page->id),
-            'nextNewHref' => $this->nextNewAfter($page),
-            'readHref' => ReaderActionAddress::of(MarkBookPageReadCommand::class, $page->id, ReaderActionAddress::QUIET),
-            'href' => $page->address(),
-            'commentsHref' => route('books.pages.comments', $values),
-            'historyHref' => route('books.pages.history', $values),
-            'editHref' => route('books.pages.edit', $values),
-        ]);
+        return BookPageStateData::builder()
+            ->status($page->status)
+            ->writer($facts->writer)
+            ->menu($facts->menu)
+            ->bookTitle($page->book->title)
+            ->bookHref($page->book->address())
+            ->panel($panel)
+            ->deletion($this->deletionOf($page))
+            ->writerChat($this->writerChatOf($page->book))
+            ->news($news)
+            ->nextNewHref($this->nextNewAfter($page))
+            ->readHref($readHref)
+            ->href($page->address())
+            ->commentsHref(route('books.pages.comments', $values))
+            ->historyHref(route('books.pages.history', $values))
+            ->editHref(route('books.pages.edit', $values))
+            ->build();
     }
 
     /**
@@ -199,18 +218,34 @@ final readonly class BookReader
     {
         $text = ReadingText::of($page->writtenBody(), static fn (string $address): string => $address);
         $pages = self::pagesOf($book);
-        $at = self::placeOf($page, $pages);
+        $at = self::countBefore($page, $pages);
         $next = $page->deleted_at->isDefined() ? $at : $at + 1;
 
         return ReadingArticleData::from([
             'title' => $page->title,
             'blocks' => $text->blocks,
             'outline' => $text->outline,
-            'chapter' => count($pages) === 1 ? $this->facts->projectNameOf($book) : $page->chapter->title,
+            'chapter' => $this->headingOf($page, count($pages)),
             'summary' => $text->summary,
             'previous' => self::linkAt($pages, $at - 1),
             'next' => self::linkAt($pages, $next),
         ]);
+    }
+
+    /**
+     * What stands above the title of the page: its chapter, or the project of a book of only this page.
+     *
+     * @param  BookPage  $page
+     * @param  int  $pageCount
+     * @return Option<string>
+     */
+    private function headingOf(BookPage $page, int $pageCount): Option
+    {
+        if ($pageCount === 1) {
+            return $this->facts->projectNameOf($page->book);
+        }
+
+        return new Some($page->chapter->title);
     }
 
     /**
@@ -223,7 +258,7 @@ final readonly class BookReader
     {
         return $page->deleted_at->map(function (string $deletedAt) use ($page): BookPageDeletionData {
             $pages = self::pagesOf($page->book);
-            $near = array_slice($pages, max(0, self::placeOf($page, $pages) - 1), self::NEAR_PAGES);
+            $near = array_slice($pages, max(0, self::countBefore($page, $pages) - 1), self::NEAR_PAGES);
 
             return BookPageDeletionData::from([
                 'name' => $page->deleter_id->map($this->names->nameOf(...))->getOrElse(__('books.writer.gone')),
@@ -232,7 +267,7 @@ final readonly class BookReader
                     'page' => $page->id,
                     ...ReaderActionAddress::QUIET,
                 ]),
-                'nearPages' => array_map(BookCoverPageData::ofPage(...), $near),
+                'nearPages' => $near,
             ]);
         });
     }
@@ -244,12 +279,23 @@ final readonly class BookReader
      * @param  list<BookPage>  $pages
      * @return int
      */
-    private static function placeOf(BookPage $page, array $pages): int
+    private static function countBefore(BookPage $page, array $pages): int
     {
-        $place = static fn (BookPage $one): array => [$one->chapter->position, $one->position, $one->id];
-        $before = array_filter($pages, static fn (BookPage $other): bool => $place($other) < $place($page));
+        $positions = array_map(self::positionOf(...), $pages);
+        $position = self::positionOf($page);
 
-        return count($before);
+        return count(array_filter($positions, static fn (array $other): bool => $other < $position));
+    }
+
+    /**
+     * Where the page stands in its book, to compare it with another: its chapter, its position there and its id.
+     *
+     * @param  BookPage  $page
+     * @return list<int|string>
+     */
+    private static function positionOf(BookPage $page): array
+    {
+        return [$page->chapter->position, $page->position, $page->id];
     }
 
     /**
@@ -293,7 +339,7 @@ final readonly class BookReader
      */
     private static function isChanging(ReadingLinkData $page): bool
     {
-        return $page->mark->filterNot(static fn (ReadingMark $mark): bool => $mark === ReadingMark::Planned)->isDefined();
+        return $page->mark->filterNot(static fn (ReadingMark $mark): bool => $mark->is(ReadingMark::Planned))->isDefined();
     }
 
     /**

@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Http\Requests;
 
+use App\Http\Requests\SettingRequest;
 use Illuminate\Container\Attributes\Scoped;
 
-/**
- * An owner of the journal looks at its public address.
- */
 #[Scoped]
-final class TunnelsRequest extends JournalTunnelRequest {}
+final class TunnelsRequest extends SettingRequest {}

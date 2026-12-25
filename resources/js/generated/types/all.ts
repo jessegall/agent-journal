@@ -22,6 +22,7 @@ export * from "./questions";
 export * from "./scripts";
 export * from "./secrets";
 export * from "./skills";
+export * from "./tags";
 export * from "./tasks";
 export * from "./terminals";
 export * from "./toolkits";

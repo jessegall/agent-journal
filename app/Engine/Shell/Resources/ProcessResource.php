@@ -26,6 +26,7 @@ final class ProcessResource extends JournalResource
      * @param  string  $actorId
      * @param  Option<string>  $runId
      * @param  string  $toolCallId
+     * @param  Option<string>  $stopperActorId
      * @param  string  $command
      * @param  Option<string>  $output
      * @param  ProcessStatus  $status
@@ -40,13 +41,13 @@ final class ProcessResource extends JournalResource
      * @param  Option<string>  $stopRequestedAt
      * @param  Option<int>  $idleMinutes
      * @param  Option<StopReason>  $stopReason
-     * @param  Option<string>  $stopperActorId
      */
     public function __construct(
         public readonly string $id,
         public readonly string $actorId,
         public readonly Option $runId,
         public readonly string $toolCallId,
+        public readonly Option $stopperActorId,
         public readonly string $command,
         public readonly Option $output,
         public readonly ProcessStatus $status,
@@ -61,7 +62,6 @@ final class ProcessResource extends JournalResource
         public readonly Option $stopRequestedAt,
         public readonly Option $idleMinutes,
         public readonly Option $stopReason,
-        public readonly Option $stopperActorId,
     ) {}
 
     /**

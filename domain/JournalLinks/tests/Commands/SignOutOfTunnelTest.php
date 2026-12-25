@@ -12,14 +12,14 @@ use Domain\JournalLinks\Commands\SignOutOfTunnel\SignOutOfTunnelCommand;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\FakeSecretStorage;
 
 /**
  * What becomes of a sign-in nobody uses any more, at its service and here.
  */
-#[Tests(SignOutOfTunnelCommand::class)]
+#[CommandTest(SignOutOfTunnelCommand::class)]
 final class SignOutOfTunnelTest extends EngineTestCase
 {
     private const string LOGOUT = 'https://tunler.example/_tunler/logout';
@@ -51,6 +51,7 @@ final class SignOutOfTunnelTest extends EngineTestCase
         $this->assertFalse($this->secrets->holds($reference));
 
         Http::assertSentCount(1);
+
         Http::assertSent(static fn (Request $request): bool => (
             $request->method() === 'POST'
             && $request->url() === self::LOGOUT
@@ -91,6 +92,7 @@ final class SignOutOfTunnelTest extends EngineTestCase
         $this->signedIn('the-new-one', isKeyShared: false);
 
         Http::assertSentCount(1);
+
         Http::assertSent(static fn (Request $request): bool => (
             $request->hasHeader('X-Tunler-Secret', 'the-old-one')
         ));

@@ -38,6 +38,7 @@ use Domain\Notes\Overview\NoteOverviewSection;
 use Domain\Notes\Support\ProjectNoteMover;
 use Domain\Projects\Events\ProjectFolderLinked;
 use Domain\Projects\ProjectsDomain;
+use Domain\Tags\TagsDomain;
 use Override;
 
 /**
@@ -88,7 +89,7 @@ final readonly class NotesDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class, InboxesDomain::class, ProjectsDomain::class],
-            optional: [ChatDomain::class],
+            optional: [ChatDomain::class, TagsDomain::class],
         );
     }
 

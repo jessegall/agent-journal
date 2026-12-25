@@ -300,7 +300,7 @@ final class Plugin extends RootModel
             ->withGrant($data->grantRevision)
             ->with('release')
             ->option()
-            ->getOrCall(static fn (): never => throw PluginRefused::grantMoved($data->grantRevision));
+            ->getOrThrow(PluginRefused::grantMoved($data->grantRevision));
 
         $choice->release->assertDeclares($data->checkKey);
 

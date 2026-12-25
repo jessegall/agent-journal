@@ -56,16 +56,6 @@ final readonly class SubagentCleaner
     }
 
     /**
-     * Cleans up after the subagent whatever is lost.
-     */
-    public function retireByForce(Agent $agent): void
-    {
-        $this->drivers->forceCleanUp($agent->actor_id);
-
-        $agent->dismissByForce();
-    }
-
-    /**
      * What keeps a subagent of any driver.
      *
      * @param  Agent  $agent

@@ -91,6 +91,16 @@ final class BookPageReading extends ChildModel
         return $this->belongsTo(BookPage::class, 'page_id');
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the text of the page changed since its reader saw it.
+     */
+    public function isBehind(BookPage $page): bool
+    {
+        return $this->text_version !== $page->text_version;
+    }
+
     // ----------[ Getters ]----------
 
     /**

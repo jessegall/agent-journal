@@ -23,6 +23,7 @@ use Domain\Questions\QuestionsDomain;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Secrets\SecretsDomain;
 use Domain\Skills\SkillsDomain;
+use Domain\Tags\TagsDomain;
 use Domain\Tasks\TasksDomain;
 use Domain\Terminals\TerminalsDomain;
 use Domain\Toolkits\ToolkitsDomain;
@@ -87,6 +88,7 @@ return [
         TasksDomain::class,
         PlansDomain::class,
         NotesDomain::class,
+        TagsDomain::class,
         SecretsDomain::class,
         NotificationsDomain::class,
         ProjectsDomain::class,
