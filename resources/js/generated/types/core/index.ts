@@ -1972,6 +1972,7 @@ export type ObservedHookCall = {
 readonly call: undefined,
 readonly response: undefined,
 readonly isSensitive: boolean,
+readonly wasStopped: boolean,
 };
 export type OpenSearchMenuActionData = {
 type: string,

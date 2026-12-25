@@ -58,6 +58,21 @@ describe("Popover", () => {
         expect(open.value).toBe(false);
     });
 
+    it("closes once the page goes to another address, and stays at a read of the same one", async () => {
+        const { open, button } = harness();
+        await button.trigger("click");
+        await settle();
+
+        document.dispatchEvent(new CustomEvent("inertia:navigate"));
+        expect(open.value).toBe(true);
+
+        window.history.pushState({}, "", "/chats/one/processes");
+        document.dispatchEvent(new CustomEvent("inertia:navigate"));
+        expect(open.value).toBe(false);
+
+        window.history.pushState({}, "", "/");
+    });
+
     it("closes on a press outside but not on a press inside or on its trigger", async () => {
         const { open, outside, wrapper, button } = harness();
         await button.trigger("click");

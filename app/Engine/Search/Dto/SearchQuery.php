@@ -54,7 +54,10 @@ final class SearchQuery extends JournalDto
      */
     public function amongAll(int $limit): self
     {
-        return clone ($this, ['whose' => Whose::All, 'limit' => $limit]);
+        return clone ($this, [
+            'whose' => Whose::All,
+            'limit' => $limit,
+        ]);
     }
 
     /**

@@ -28,6 +28,7 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Tests\Support\SeedsProposals;
 use Illuminate\Validation\ValidationException;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -151,6 +152,35 @@ final class AccountServiceSourceTest extends EngineTestCase
         $standing = $this->services()->standingsOf($draft->definition()->services(), $this->chat())[$reference];
 
         $this->assertSame(self::reference(IntegrationAccount::query()->sole()), $standing->reference);
+    }
+
+    public function test_a_service_named_before_it_is_connected_is_asked_for_and_used_once_it_is(): void
+    {
+        $this->startProposing();
+
+        $references = $this->services()->referencesFor(['Weather'], $this->chat());
+
+        $draft = $this->draftIn($this->chat()->toText(), [
+            ...self::completeFields(),
+            'integrations' => array_fill_keys($references, []),
+        ]);
+
+        $uses = $draft->definition()->services();
+        $missing = $this->services()->standingsOf($uses, $this->chat())[$references[0]];
+
+        $this->assertSame([ServiceState::NotConnected, 'Weather'], [$missing->state, $missing->name]);
+        $this->assertSame(route('integrations.index'), $missing->action->get()->href->get());
+
+        $this->actingAs($this->user);
+
+        $this->get("/automations/{$draft->id}/draft")->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('draft.integrations.0.state', ServiceState::NotConnected->value)
+            ->where('draft.turnOn.disabledReason', 'Weather is not connected'));
+
+        $account = self::reference($this->weatherAccount($this->user));
+
+        $this->assertSame([$account], $this->services()->referencesFor(['weather'], $this->chat()));
+        $this->assertSame([$account], $this->turnedOn($draft)->services()->references());
     }
 
     public function test_a_service_of_one_chat_is_not_ready_in_another(): void

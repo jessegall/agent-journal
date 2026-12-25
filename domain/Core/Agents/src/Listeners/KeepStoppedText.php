@@ -43,6 +43,7 @@ final readonly class KeepStoppedText
         $stoppedAt = CarbonImmutable::now()->subSecond();
 
         $this->texts->hold(new RunOrigin($stop->runId, $stop->actorId, $stop->subject), $stoppedAt);
+
         $this->jobs->dispatch(new WriteStoppedText($stop->runId, $stoppedAt));
     }
 }

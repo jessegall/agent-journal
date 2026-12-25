@@ -22,6 +22,16 @@ final class ShareRefused extends DomainRefusal
     }
 
     /**
+     * For a record inside another one, such as a page of a book, which is shared with the whole of it.
+     */
+    public static function insideAnother(string $record): self
+    {
+        return new self('share.inside_another', __('core.engine.records.share_refused.inside_another', [
+            'record' => $record,
+        ]));
+    }
+
+    /**
      * For a name no agent goes by.
      */
     public static function unknownAudience(string $name): self

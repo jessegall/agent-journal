@@ -8,15 +8,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Records\RecordTypeRegistry;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
 use Domain\Notes\Exceptions\NoteRefused;
 use Domain\Projects\Contracts\ProjectContract;
+use Domain\Projects\Contracts\ProjectFinder;
 use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
-use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectFilters;
 
 /**
@@ -30,7 +29,7 @@ final readonly class NoteProjectFinder
     private const int PROJECT_MAXIMUM = 500;
 
     public function __construct(
-        private RecordTypeRegistry $types,
+        private ProjectFinder $finder,
         private ProjectsApi $projects,
         private WorkingProjectReader $workingProjects,
     ) {}
@@ -40,9 +39,7 @@ final readonly class NoteProjectFinder
      */
     public function named(string $name): string
     {
-        return $this->projects->findById($this->types->idOf(Project::class, $name))
-            ->map(static fn (ProjectContract $project): string => $project->joinedProjectId->getOrElse($project->id))
-            ->getOrThrow(NoteRefused::projectGone());
+        return $this->finder->idNamed($name)->getOrThrow(NoteRefused::projectGone());
     }
 
     /**

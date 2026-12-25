@@ -146,6 +146,7 @@ final class Note extends RootModel implements
      * @param  Actor  $actor
      * @param  Option<string>  $projectId
      * @param  CreateNoteData  $data
+     * @return self
      */
     public static function create(Actor $actor, Option $projectId, CreateNoteData $data): self
     {

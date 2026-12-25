@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Menus;
 
+use App\Engine\Settings\InstallationName;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\TerminalMenus\Actions\MenuAction;
@@ -12,7 +13,6 @@ use App\Http\TerminalMenus\Enums\MenuTarget;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartMenuTabFrame;
 use Domain\Terminals\Dto\StartSelection;
-use Illuminate\Container\Attributes\Config;
 
 /**
  * Reads the tabs the enabled domains add to the start screen: their items on it, and the bar of tabs each of them shows.
@@ -21,8 +21,7 @@ final readonly class StartMenuTabReader
 {
     public function __construct(
         private ChildScreenRegistry $screens,
-        #[Config('app.name')]
-        private string $journalName,
+        private InstallationName $journalName,
     ) {}
 
     /**
@@ -81,7 +80,7 @@ final readonly class StartMenuTabReader
      */
     private function lineOf(ProjectContract $project): string
     {
-        return "{$this->journalName} · {$project->name}";
+        return "{$this->journalName->value()} · {$project->name}";
     }
 
     /**

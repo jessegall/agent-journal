@@ -10,8 +10,10 @@ use App\Http\Live\RecordsChanged;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\RecordMomentRegistry;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
+use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
 use Domain\Comments\Data\CommentMomentData;
 use Domain\Comments\Data\CreateCommentData;
+use Domain\Comments\Data\UpdateCommentData;
 use Domain\Comments\Http\CommentMoments;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Resources\CommentResource;
@@ -124,6 +126,21 @@ final class CommentMomentsTest extends EngineTestCase
                 ->where('newestEntries.items.0.moment.answer.id', $answer->id)
                 ->where('newestEntries.items.0.moment.answer.writerName', $agent->name())
                 ->where('newestEntries.items.0.moment.answer.text', 'All of them.')));
+    }
+
+    public function test_a_comment_that_was_dealt_with_without_words_says_so(): void
+    {
+        $record = $this->taskOf($this->actor());
+        $asked = $this->dispatch(new CreateCommentCommand(CreateCommentData::new('Close this one.', $record)));
+
+        $this->dispatch(new UpdateCommentCommand($asked->id, UpdateCommentData::new(isResolved: true)));
+
+        $reference = RecordReference::to(Comment::class, $asked->id);
+        $moment = $this->domain(RecordMomentRegistry::class)->momentsOf([$reference])[$reference->toText()];
+
+        $this->assertInstanceOf(CommentMomentData::class, $moment);
+        $this->assertTrue($moment->isResolved);
+        $this->assertTrue($moment->answer->isEmpty());
     }
 
     public function test_a_comment_on_a_message_leads_to_the_message(): void

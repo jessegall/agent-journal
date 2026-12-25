@@ -1,3 +1,4 @@
+import { SCREEN_LANGUAGE } from "@shared/format";
 import { translate } from "@shared/translate";
 
 const MINUTE = 60_000;
@@ -30,7 +31,7 @@ export function resetWords(at: string, now: Date): string {
     const options: Intl.DateTimeFormatOptions =
         span < 7 * DAY ? { weekday: "long" } : { day: "numeric", month: "long" };
 
-    return translate("core.frontend.usage.resets_on", { day: date.toLocaleDateString(undefined, options) });
+    return translate("core.frontend.usage.resets_on", { day: date.toLocaleDateString(SCREEN_LANGUAGE, options) });
 }
 
 /** Whether the moment is over an hour ago. */

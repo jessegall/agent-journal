@@ -4,7 +4,11 @@ const DAY = 86_400_000;
 
 const WEEKDAY_SPAN = 6;
 
-// The one place times are written for the screen, in the viewer's language and time zone.
+/**
+ * The language times and dates are written in on every screen: that of its other words, with the day first and a clock
+ * of 24 hours, as the server writes them. The time zone stays that of the viewer.
+ */
+export const SCREEN_LANGUAGE = "en-GB";
 
 /**
  * A moment's date and time in the viewer's zone, such as 3 Nov 2026, 12:19, or with its seconds, 12:19:07.
@@ -12,15 +16,14 @@ const WEEKDAY_SPAN = 6;
 export function dateTime(at: string, seconds = false): string {
     const timeStyle = seconds ? "medium" : "short";
 
-    return new Date(at).toLocaleString(undefined, { dateStyle: "medium", timeStyle });
+    return new Date(at).toLocaleString(SCREEN_LANGUAGE, { dateStyle: "medium", timeStyle });
 }
 
 /**
- * A moment's time of day in the reader's language, such as 12:19 or 12:19 PM; the language is the browser's unless one
- * is given.
+ * A moment's time of day in the viewer's zone, such as 09:05 or 15:19.
  */
-export function clockTime(at: string, language?: string): string {
-    return new Date(at).toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" });
+export function clockTime(at: string): string {
+    return new Date(at).toLocaleTimeString(SCREEN_LANGUAGE, { hour: "2-digit", minute: "2-digit" });
 }
 
 /**
@@ -121,7 +124,7 @@ export function shortMoment(at: string, now: Date): string {
     if (days === 0) return time;
     if (days <= WEEKDAY_SPAN) return `${weekdayOf(date)} ${time}`;
 
-    return `${date.toLocaleDateString(undefined, { day: "numeric", month: "short" })} ${time}`;
+    return `${date.toLocaleDateString(SCREEN_LANGUAGE, { day: "numeric", month: "short" })} ${time}`;
 }
 
 /**
@@ -171,7 +174,7 @@ export function calendarDaysBetween(first: Date, last: Date): number {
 
 /** The short name of the moment's day of the week, such as Mon. */
 function weekdayOf(date: Date): string {
-    return date.toLocaleDateString(undefined, { weekday: "short" });
+    return date.toLocaleDateString(SCREEN_LANGUAGE, { weekday: "short" });
 }
 
 /** The moment's day and month, such as 12 Dec, with its year only when that is not the year of now. */
@@ -181,5 +184,5 @@ function dateOf(date: Date, now: Date): string {
         ? { day: "numeric", month: "short" }
         : { day: "numeric", month: "short", year: "numeric" };
 
-    return date.toLocaleDateString(undefined, options);
+    return date.toLocaleDateString(SCREEN_LANGUAGE, options);
 }

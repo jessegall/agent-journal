@@ -55,7 +55,7 @@ final readonly class OutsidePathReader
     /**
      * Whether a run of the agent saved the path as its output.
      */
-    private function isOutputOf(string $actorId, string $path): bool
+    public function isOutputOf(string $actorId, string $path): bool
     {
         if (preg_match(self::RUN_FILE, $path, $found) !== 1) {
             return false;

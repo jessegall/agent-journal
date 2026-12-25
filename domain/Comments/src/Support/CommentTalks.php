@@ -54,19 +54,35 @@ final readonly class CommentTalks
      */
     public static function awaitsAnswer(Comment $comment): bool
     {
+        $talk = self::talkOf($comment);
+
+        if ($talk[0]->is_resolved) {
+            return false;
+        }
+
+        return array_all(
+            $talk,
+            static fn (Comment $one): bool => $one->number <= $comment->number || $one->actor_id === $comment->actor_id,
+        );
+    }
+
+    /**
+     * The talk the comment stands in, the one that starts it first; the comment alone when its talk is too long ago.
+     *
+     * @param  Comment  $comment
+     * @return non-empty-list<Comment>
+     */
+    public static function talkOf(Comment $comment): array
+    {
         $record = RecordReference::fromText($comment->record);
 
-        foreach (self::onRecord($record)->open() as $talk) {
+        foreach (self::onRecord($record)->talks as $talk) {
             if (in_array($comment->id, array_column($talk, 'id'), true)) {
-                return array_all(
-                    $talk,
-                    static fn (Comment $one): bool => $one->number <= $comment->number
-                        || $one->actor_id === $comment->actor_id,
-                );
+                return $talk;
             }
         }
 
-        return false;
+        return [$comment];
     }
 
     /**

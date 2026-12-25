@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Http\AppContext\Resolvers;
 
 use App\Engine\Settings\AppEnvironment;
+use App\Engine\Settings\InstallationName;
 use App\Http\AppContext\InstallationData;
 use App\Http\Pages\Contracts\PageResolver;
-use Illuminate\Container\Attributes\Config;
 use Illuminate\Http\Request;
 use Override;
 
@@ -22,8 +22,7 @@ final readonly class InstallationDataResolver implements PageResolver
 
     public function __construct(
         private Request $request,
-        #[Config('app.name')]
-        private string $installationName,
+        private InstallationName $installationName,
         private AppEnvironment $environment,
     ) {}
 
@@ -37,7 +36,7 @@ final readonly class InstallationDataResolver implements PageResolver
         $versionLabel = __('core.app_context.installation.version_label', ['version' => self::VERSION]);
 
         return InstallationData::from([
-            'name' => $this->installationName,
+            'name' => $this->installationName->value(),
             'version' => self::VERSION,
             'versionLabel' => $versionLabel,
             'host' => $host,

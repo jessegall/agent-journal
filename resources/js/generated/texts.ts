@@ -590,6 +590,7 @@ export const texts = {
     "core.frontend.shell.keyboard_help.keyboard_shortcuts": "Keyboard shortcuts",
     "core.frontend.shell.navigation_list.more_pages": "More pages",
     "core.frontend.shell.navigation_list.pages": "Pages",
+    "core.frontend.shell.skip_to_page": "Skip to page",
     "core.frontend.tabs.close": "Close :label",
     "core.frontend.tabs.more": ":count more",
     "core.frontend.text.code_text.code_colors": "Code colors",

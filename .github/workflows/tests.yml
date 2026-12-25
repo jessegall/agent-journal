@@ -5,6 +5,11 @@ on:
         branches:
             - main
     pull_request:
+    workflow_dispatch:
+
+concurrency:
+    group: tests-${{ github.ref }}
+    cancel-in-progress: true
 
 permissions:
     contents: read

@@ -1,3 +1,5 @@
+import { SCREEN_LANGUAGE } from "@shared/format";
+
 /** The time zone of the viewer's own clock. */
 export function viewerZone(): string {
     return Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -24,5 +26,7 @@ export function today(zone: string): string {
 
 /** The name of a day of the week, where 1 is Monday. */
 export function weekdayName(day: number, length: "short" | "long"): string {
-    return new Intl.DateTimeFormat(undefined, { weekday: length, timeZone: "UTC" }).format(Date.UTC(2024, 0, day));
+    return new Intl.DateTimeFormat(SCREEN_LANGUAGE, { weekday: length, timeZone: "UTC" }).format(
+        Date.UTC(2024, 0, day),
+    );
 }
