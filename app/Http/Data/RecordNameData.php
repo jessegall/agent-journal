@@ -21,6 +21,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class RecordNameData extends JournalData
 {
     /**
+     * The signs that would make something else of the words of a link.
+     */
+    private const string MARKDOWN_SIGNS = '\\`*_[]<';
+
+    /**
      * @param  string  $label  such as task 12
      * @param  Option<string>  $href
      */
@@ -58,8 +63,10 @@ final class RecordNameData extends JournalData
      */
     public function toMarkdown(): string
     {
+        $label = addcslashes($this->label, self::MARKDOWN_SIGNS);
+
         return $this->href
-            ->map(fn (string $href): string => "[{$this->label}]({$href})")
+            ->map(static fn (string $href): string => "[{$label}]({$href})")
             ->getOrElse($this->label);
     }
 }
