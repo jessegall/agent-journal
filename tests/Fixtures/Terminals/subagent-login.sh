@@ -65,6 +65,7 @@ PATH="$folder/tools:$PATH"
 print_text() { printf '%s' "$1"; }
 load_values() { printf '%s' '{"driver":"claude","token":"token-of-the-run","loginKey":"key-of-the-launcher"}'; }
 prepare_subagent_folder() { printf '%s\n' "$JOURNAL_PROJECT_ROOT"; }
+is_journal_reachable() { return 0; }
 start_value() { printf '%s\n' "$1" | jq -r --arg name "$2" '.[$name] // ""'; }
 . "$root/resources/terminal/lib/signed-request.sh"
 . "$root/domain/Terminals/resources/terminal/lib/headless.sh"

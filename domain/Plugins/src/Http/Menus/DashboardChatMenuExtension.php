@@ -41,9 +41,10 @@ final readonly class DashboardChatMenuExtension implements MenuExtension
         foreach ($this->inboxes->findFirst($filters) as $inbox) {
             $location = new ChatDashboardLocation($inbox, $this->dashboards);
             $tabs = DashboardTabData::listOf($this->dashboards->choicesIn($inbox), $location);
-            $actions = array_map(self::openingOf(...), $tabs);
 
-            return $menu->withGroup(MenuGroupData::ofActions('dashboards', $actions));
+            if ($tabs !== []) {
+                return $menu->withGroup(MenuGroupData::ofActions('dashboards', array_map(self::openingOf(...), $tabs)));
+            }
         }
 
         return $menu;
