@@ -83,6 +83,12 @@ return [
     'editor.built_in' => 'Built-in instructions',
     'editor.previous' => 'After',
 
+    // ----------[ Refused ]----------
+
+    'refused.decided' => 'Instruction :number is no open proposal, so there is nothing to approve or refuse.',
+    'refused.only_users_approve' => 'Only a user approves instruction :number. No agent follows it until they do.',
+    'refused.only_users_change' => 'Agents follow instruction :number, so only a user deletes it. Ask your user.',
+
     // ----------[ Status ]----------
 
     'status.active' => 'Active',

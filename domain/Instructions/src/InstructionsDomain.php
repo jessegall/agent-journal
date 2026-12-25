@@ -18,11 +18,13 @@ use App\Enums\Icon;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Instructions\Commands\ApproveUserInstruction\ApproveUserInstructionCommand;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Commands\DeleteUserInstruction\DeleteUserInstructionCommand;
 use Domain\Instructions\Commands\DraftUserInstruction\DraftUserInstructionCommand;
 use Domain\Instructions\Commands\MoveUserInstruction\MoveUserInstructionCommand;
 use Domain\Instructions\Commands\PublishUserInstruction\PublishUserInstructionCommand;
+use Domain\Instructions\Commands\RefuseUserInstruction\RefuseUserInstructionCommand;
 use Domain\Instructions\Commands\RestoreUserInstruction\RestoreUserInstructionCommand;
 use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
 use Domain\Instructions\Events\UserInstructionEvent;
@@ -48,10 +50,12 @@ use Override;
 #[Registers(
     models: ['instruction' => UserInstruction::class],
     commands: [
+        ApproveUserInstructionCommand::class,
         CreateUserInstructionCommand::class,
         DraftUserInstructionCommand::class,
         MoveUserInstructionCommand::class,
         PublishUserInstructionCommand::class,
+        RefuseUserInstructionCommand::class,
         RestoreUserInstructionCommand::class,
         UpdateUserInstructionCommand::class,
         DeleteUserInstructionCommand::class,
