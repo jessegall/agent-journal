@@ -8,6 +8,7 @@ use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Publishing\Events\PublicationEvent;
+use App\Engine\Records\RecordReference;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Dto\EditorCommandSet;
@@ -81,6 +82,14 @@ abstract class InstructionEditorPageLayout extends RecordEditorPageLayout
     {
         return Option::fromValue($this->request->record()->changedInstruction)
             ->map(static fn (UserInstruction $changed): string => $changed->writtenBody());
+    }
+
+    #[Override]
+    final protected function textRecords(): array
+    {
+        $changed = Option::fromValue($this->request->record()->changedInstruction)->map(RecordReference::of(...));
+
+        return [...parent::textRecords(), ...$changed];
     }
 
     #[Override]

@@ -108,6 +108,15 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function textRecords(): array
+    {
+        return [RecordReference::of($this->textRequest()->record())];
+    }
+
+    /**
      * The text this one is a change of, which is then only read with what changed marked in it; none for any other.
      *
      * @return Option<string>

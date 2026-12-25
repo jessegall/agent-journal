@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Layouts\Concerns;
 
 use App\Engine\Options\Option;
-use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\EditorVersionData;
 use App\Http\Support\TextVersionReader;
@@ -31,19 +30,7 @@ trait HasTextVersions
     #[Computed]
     #[DataCollectionOf(EditorVersionData::class)]
     public LiveProp|array $versions {
-        get => DataResolver::liveReadOfNamedEvents($this->readVersions(...), $this->versionEvents(...));
-    }
-
-    /**
-     * The events that change this text, worked out when the versions are sent, as they need the text itself.
-     *
-     * @return list<string>
-     */
-    private function versionEvents(): array
-    {
-        $text = RecordReference::of($this->textRequest()->record());
-
-        return DataResolver::broadcastNamesAt($this->reloadSignals(), [$text]);
+        get => DataResolver::liveReadOfNamedEvents($this->readVersions(...), $this->textEvents(...));
     }
 
     /**

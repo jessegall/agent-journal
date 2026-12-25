@@ -142,9 +142,9 @@ final readonly class CodexAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
-    public function runOutputFolders(): array
+    public function openRunFolders(): array
     {
-        return ['sessions'];
+        return ['sessions', 'skills'];
     }
 
     /**

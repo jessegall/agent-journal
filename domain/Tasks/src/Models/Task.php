@@ -92,6 +92,7 @@ use ValueError;
  * @property ClearableOption<string> $project_id
  * @property int $project_changes
  * @property ClearableOption<string> $giver_actor_id
+ * @property ClearableOption<string> $brief_actor_id
  * @property int $holder_revision
  * @property TaskStart $start
  * @property TaskHolding $holding
@@ -218,6 +219,7 @@ final class Task extends RootModel implements
             'holder_actor_id' => ClearableOption::class,
             'holding' => TaskHolding::class,
             'giver_actor_id' => ClearableOption::class,
+            'brief_actor_id' => ClearableOption::class,
             'holder_revision' => 'integer',
             'started_at' => ClearableOption::class,
             'start' => TaskStart::class,
@@ -258,13 +260,21 @@ final class Task extends RootModel implements
     // ----------[ Mutations ]----------
 
     /**
-     * Changes the task by the given values and reports whether it just ended.
+     * Changes the task by the given values and reports whether it just ended. A new brief keeps who wrote it.
+     *
+     * @param  UpdateTaskData  $data
+     * @param  Option<Actor>  $writer  who changes it; none when the journal does
+     * @return bool
      */
-    public function updateWith(UpdateTaskData $data): bool
+    public function updateWith(UpdateTaskData $data, Option $writer = new None()): bool
     {
         $hadEnded = $this->hasEnded();
 
         $this->fillFromData($data, $this->changedValueOf(...));
+
+        if ($this->isDirty('brief')) {
+            $this->brief_actor_id = $writer->map(static fn (Actor $by): string => $by->actorId());
+        }
 
         $this->saveChange();
 
@@ -508,6 +518,14 @@ final class Task extends RootModel implements
     public function isMadeBy(Actor $actor): bool
     {
         return $this->actor_id === $actor->actorId();
+    }
+
+    /**
+     * Whether the actor wrote the brief as it stands: who changed it last, or else who made the task.
+     */
+    public function isBriefedBy(string $actorId): bool
+    {
+        return $this->brief_actor_id->getOrElse($this->actor_id) === $actorId;
     }
 
     /**

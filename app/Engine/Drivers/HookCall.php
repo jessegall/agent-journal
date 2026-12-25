@@ -129,6 +129,7 @@ final readonly class HookCall
      * @param  Option<string>  $hookId  the journal's id for the hook request, if it has one
      * @param  Option<string>  $runId  the driver run the call came from, if known
      * @param  bool  $isToolSearch  whether the tool only finds other tools for the driver, so nothing is done with it yet
+     * @param  list<string>  $filePaths  the files and folders a tool that reads or changes them is given, as named
      */
     public function __construct(
         public string $event,
@@ -148,6 +149,7 @@ final readonly class HookCall
         public Option $hookId = new None(),
         public Option $runId = new None(),
         public bool $isToolSearch = false,
+        public array $filePaths = [],
     ) {}
 
     /**

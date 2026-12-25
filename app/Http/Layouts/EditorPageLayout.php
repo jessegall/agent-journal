@@ -6,6 +6,7 @@ namespace App\Http\Layouts;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\EditorTextData;
@@ -48,7 +49,7 @@ abstract class EditorPageLayout extends PageObject implements Screen
                 return Lazy::closure($this->textOf(...));
             }
 
-            return DataResolver::liveReadOf($this->textOf(...), $this->reloadSignals());
+            return DataResolver::liveReadOfNamedEvents($this->textOf(...), $this->textEvents(...));
         }
     }
 
@@ -159,6 +160,26 @@ abstract class EditorPageLayout extends PageObject implements Screen
      * @return list<class-string>
      */
     abstract protected function reloadSignals(): array;
+
+    /**
+     * The records whose text the page shows, which is read again only for events in these; none for a text without one.
+     *
+     * @return list<RecordReference>
+     */
+    protected function textRecords(): array
+    {
+        return [];
+    }
+
+    /**
+     * The names of the events that change the text, worked out when it is sent, as they need the text itself.
+     *
+     * @return list<string>
+     */
+    final protected function textEvents(): array
+    {
+        return DataResolver::broadcastNamesAt($this->reloadSignals(), $this->textRecords());
+    }
 
     /**
      * The child page whose panel is open; none for the text alone.
