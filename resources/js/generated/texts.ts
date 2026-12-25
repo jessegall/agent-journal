@@ -988,7 +988,7 @@ export const texts = {
     "plugins.frontend.plugin_steps.source": "Source",
     "plugins.frontend.plugin_tools.title": "Tools",
     "plugins.frontend.project.after_edits": "After edits",
-    "plugins.frontend.project.by_hand": "By hand",
+    "plugins.frontend.project.by_hand": "Manual",
     "plugins.frontend.project.check_changes": "Check changes",
     "plugins.frontend.project.check_whole": "Check whole project",
     "plugins.frontend.project.daily": "Daily",
