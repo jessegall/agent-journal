@@ -16,12 +16,10 @@ use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\OfferRecord\OfferRecordCommand;
 use Domain\Chat\Commands\RemoveRecordMarks\RemoveRecordMarksCommand;
-use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\CreateDockItemData;
-use Domain\Chat\Data\ReplyToChatMarkData;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
@@ -113,17 +111,6 @@ final readonly class ChatApi implements Contracts\ChatApi, DomainApi
             setup: $setup,
             message: $message,
         ));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function writeReply(string $inboxId, RecordReference $record, string $body): void
-    {
-        $data = ReplyToChatMarkData::new($body);
-
-        $this->commands->dispatch(new ReplyToChatMarkCommand($inboxId, $record, $data));
     }
 
     /**
