@@ -26,12 +26,12 @@ final class UnpressedActions
             'setup.connect.github.account.repository.choose', 'setup.connect.github.repositories.store',
         ],
         'It answers what is asked with JSON or a file, and shows no page.' => [
-            'automation_checks.preview', 'automation_choices.show', 'automation_times.show', 'run-texts',
+            'chats.read', 'automation_checks.preview', 'automation_choices.show', 'automation_times.show', 'run-texts',
             'scripts.compile', 'scripts.format', 'secrets.open', 'journal-links.exchange', 'journal-links.files.store',
             'plugins.checks.files', 'projects.transfers.store', 'projects.transfers.files', 'projects.transfers.done',
         ],
         'The browser sends it by itself or names what comes back, tested beside its component.' => [
-            'chats.open', 'chats.move', 'chats.read', 'chats.cards.place', 'chats.agent.update', 'drafts.store',
+            'chats.open', 'chats.move', 'chats.cards.place', 'chats.agent.update', 'drafts.store',
             'profiles.update', 'scripts.test-runs.store', 'settings.update', 'settings.reset', 'texts.files.add',
             'UpdateScriptCommand', 'UpdateProfileCommand', 'MoveTaskCommand', 'MoveUserInstructionCommand',
             'MoveAutomationDraftCommand', 'ChangeAutomationDraftCommand', 'UpdateDockItemCommand', 'OpenChatPinCommand',
