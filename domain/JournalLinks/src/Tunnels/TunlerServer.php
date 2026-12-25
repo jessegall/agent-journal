@@ -22,6 +22,8 @@ final readonly class TunlerServer
 
     private const string LOGIN = '/_tunler/login';
 
+    private const string LOGOUT = '/_tunler/logout';
+
     private const string DOMAINS = '/_tunler/domains';
 
     /**
@@ -98,6 +100,25 @@ final readonly class TunlerServer
 
         if (! $response->ok()) {
             throw SignInRefused::at(Tunler::SECRET, __('journal-links.tunler.refused.wrong'));
+        }
+    }
+
+    /**
+     * Has the server forget the secret. One it does not know any more is ended already.
+     *
+     * @throws SignInRefused when the server is not reached
+     */
+    public function endSecret(string $server, #[SensitiveParameter] string $secret): void
+    {
+        $response = $this->send(
+            static fn (PendingRequest $request): Response => $request
+                ->withHeader(self::SECRET, $secret)
+                ->post(self::LOGOUT),
+            $server,
+        );
+
+        if (! $response->successful() && ! $response->unauthorized()) {
+            throw self::refusal(Tunler::SERVER, 'not_reached');
         }
     }
 

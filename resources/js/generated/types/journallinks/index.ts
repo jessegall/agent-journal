@@ -16,12 +16,33 @@ readonly label: string,
 readonly speaks: number[],
 readonly knows: any[],
 };
+export type AddressQuestionData = {
+readonly title: string,
+readonly endsLabel: string,
+readonly ends: AddressedChatData[],
+readonly stays: AddressedChatData[],
+readonly confirm: string,
+readonly oldAddress: string | null,
+readonly newAddress: string | null,
+};
 export type AddressStatus = 'on' | 'off' | 'starting' | 'failed' | 'needs-user';
 export type AddressUseData = {
 readonly name: string,
 readonly line: string,
 readonly state: string,
 readonly tone: StateTone,
+readonly endsAt: string | null,
+};
+export type AddressedChatData = {
+readonly name: string,
+readonly journal: string,
+};
+export type AddressedChats = {
+readonly hosted: AddressedChatData[],
+readonly invites: AddressedChatData[],
+readonly joined: AddressedChatData[],
+readonly hostedCount: number,
+readonly endsAt: string | null,
 };
 export type ChangeData = {
 readonly number: number,
@@ -190,7 +211,7 @@ readonly updatedAt: string,
 readonly root: JournalLinkResource | null,
 };
 export type LinkChangeType = 'message.written' | 'message.deleted' | 'reaction.added' | 'reaction.removed' | 'message.read' | 'link.ended';
-export type LinkEnding = 'here' | 'there' | 'quiet';
+export type LinkEnding = 'here' | 'there' | 'quiet' | 'moved';
 export type LinkFile = {
 readonly id: string,
 readonly name: string,
@@ -276,6 +297,7 @@ readonly address: string | null,
 readonly isWorking: boolean,
 readonly needsSignIn: boolean,
 readonly close: PageActionData | null,
+readonly closeQuestion: AddressQuestionData | null,
 readonly open: PageActionData | null,
 };
 export type RemoteMemberResource = {
@@ -300,6 +322,7 @@ readonly agents: string,
 readonly state: string,
 readonly tone: StateTone,
 readonly endedAt: string | null,
+readonly endsAt: string | null,
 readonly leave: PageActionData | null,
 };
 export type SharedChatsData = {
@@ -337,6 +360,9 @@ readonly isOpen: boolean,
 readonly canSignIn: boolean,
 readonly use: PageActionData | null,
 readonly form: SignInFormData,
+readonly signedInAs: Record<string, string>,
+readonly question: AddressQuestionData | null,
+readonly warning: string | null,
 };
 export type TunnelStatus = 'starting' | 'open' | 'refused' | 'stopped';
 export type TunnelsData = {

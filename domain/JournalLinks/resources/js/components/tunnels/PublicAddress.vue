@@ -8,6 +8,7 @@ import type { PublicAddressData } from "@generated/types/journallinks";
 import { messageTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
+import AskedActionButton from "./AskedActionButton.vue";
 
 /**
  * The address other journals reach this one at, to copy while it works, with how it is now and what can be done about it.
@@ -63,7 +64,7 @@ const note = computed(() => [props.address.note, since.value].filter(Boolean).jo
         <template v-if="address.close || address.open">
             <div class="flex flex-none gap-2 *:flex-1 @2xl/page:*:flex-none">
                 <template v-if="address.close">
-                    <PageActionButton :action="address.close" size="normal" data-address-close />
+                    <AskedActionButton :action="address.close" :question="address.closeQuestion" data-address-close />
                 </template>
                 <template v-if="address.open">
                     <PageActionButton :action="address.open" is-primary size="normal" data-address-open />

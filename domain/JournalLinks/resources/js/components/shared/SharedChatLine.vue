@@ -3,7 +3,8 @@ import { computed } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
 import type { SharedChatData } from "@generated/types/journallinks";
-import { messageTime } from "@shared/format";
+import { dayName, messageTime } from "@shared/format";
+import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
 
 /**
@@ -22,11 +23,14 @@ const now = useNow();
 
 // ----------[ Computed ]----------
 
-const state = computed(() =>
-    props.chat.endedAt === null
-        ? props.chat.state
-        : `${props.chat.state} · ${messageTime(props.chat.endedAt, now.value)}`,
-);
+const moment = computed(() => {
+    if (props.chat.endedAt) return messageTime(props.chat.endedAt, now.value);
+    if (!props.chat.endsAt) return null;
+
+    return translate("journal-links.frontend.shared.ends", { date: dayName(props.chat.endsAt, now.value) });
+});
+
+const state = computed(() => [props.chat.state, moment.value].filter(Boolean).join(" · "));
 </script>
 
 <template>

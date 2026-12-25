@@ -21,6 +21,7 @@ use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
 use Domain\JournalLinks\Commands\CreateJournalInvite\CreateJournalInviteCommand;
 use Domain\JournalLinks\Commands\DropJoining\DropJoiningCommand;
 use Domain\JournalLinks\Commands\EndJournalLink\EndJournalLinkCommand;
+use Domain\JournalLinks\Commands\EndSharedChats\EndSharedChatsCommand;
 use Domain\JournalLinks\Commands\FinishJoining\FinishJoiningCommand;
 use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Commands\MarkLinkAway\MarkLinkAwayCommand;
@@ -30,6 +31,7 @@ use Domain\JournalLinks\Commands\ReceiveExchange\ReceiveExchangeCommand;
 use Domain\JournalLinks\Commands\RecordLinkChange\RecordLinkChangeCommand;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Commands\SignInToTunnel\SignInToTunnelCommand;
+use Domain\JournalLinks\Commands\SignOutOfTunnel\SignOutOfTunnelCommand;
 use Domain\JournalLinks\Commands\StartJoining\StartJoiningCommand;
 use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
 use Domain\JournalLinks\Http\Extensions\JournalChatConnection;
@@ -87,6 +89,8 @@ use Override;
         ChooseTunnelCommand::class,
         CloseTunnelCommand::class,
         SignInToTunnelCommand::class,
+        SignOutOfTunnelCommand::class,
+        EndSharedChatsCommand::class,
         RecordTunnelStateCommand::class,
         NoteOwnersToldCommand::class,
     ],

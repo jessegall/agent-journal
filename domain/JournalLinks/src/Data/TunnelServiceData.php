@@ -27,6 +27,10 @@ final class TunnelServiceData extends JournalData
      * @param  bool  $canSignIn  whether nobody signed in, or the service refused the sign-in
      * @param  Option<PageActionData>  $use  has the journal use it; none while it cannot be
      * @param  SignInFormData  $form
+     * @param  array<string, string>  $signedInAs  what was filled in for the sign-in it has, by the name of the field
+     * @param  Option<AddressQuestionData>  $question  what is asked before the journal goes to it, or before another
+     *                                                 account signs in to the one in use
+     * @param  Option<string>  $warning  what another account ends, for a sign-in that does not say whose it is
      */
     public function __construct(
         public readonly string $key,
@@ -38,5 +42,9 @@ final class TunnelServiceData extends JournalData
         #[WithCastAndTransformer(OptionCast::class, PageActionData::class)]
         public readonly Option $use,
         public readonly SignInFormData $form,
+        public readonly array $signedInAs,
+        #[WithCastAndTransformer(OptionCast::class, AddressQuestionData::class)]
+        public readonly Option $question,
+        public readonly Option $warning,
     ) {}
 }

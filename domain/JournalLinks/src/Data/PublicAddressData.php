@@ -27,6 +27,7 @@ final class PublicAddressData extends JournalData
      * @param  bool  $isWorking
      * @param  bool  $needsSignIn  whether its service has to be signed in to again
      * @param  Option<PageActionData>  $close  turns the tunnel off, or stops it from starting
+     * @param  Option<AddressQuestionData>  $closeQuestion  what is asked before it closes; none while nothing uses it
      * @param  Option<PageActionData>  $open  turns the tunnel on, or tries it again
      */
     public function __construct(
@@ -39,6 +40,8 @@ final class PublicAddressData extends JournalData
         public readonly bool $needsSignIn,
         #[WithCastAndTransformer(OptionCast::class, PageActionData::class)]
         public readonly Option $close,
+        #[WithCastAndTransformer(OptionCast::class, AddressQuestionData::class)]
+        public readonly Option $closeQuestion,
         #[WithCastAndTransformer(OptionCast::class, PageActionData::class)]
         public readonly Option $open,
     ) {}

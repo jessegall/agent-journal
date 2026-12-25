@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import PageActionButton from "@components/button/PageActionButton.vue";
+import { computed, ref } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import ChoiceMark from "@components/form/ChoiceMark.vue";
 import SignInForm from "@components/form/SignInForm.vue";
 import type { TunnelServiceData } from "@generated/types/journallinks";
 import { translate } from "@shared/translate";
 import { useHostedActions } from "@shared/usePageActions";
+import AddressQuestion from "./AddressQuestion.vue";
+import AskedActionButton from "./AskedActionButton.vue";
 
 /**
  * A service that can lead an address to this journal: whose sign-in it has, choosing it in place of the one in use, and
@@ -25,6 +26,12 @@ const emit = defineEmits<{
     close: [];
 }>();
 
+// ----------[ State ]----------
+
+const isSwitching = ref(false);
+const newAccount = ref("");
+const goOn = ref<(() => void) | null>(null);
+
 // ----------[ Composables ]----------
 
 const { choose } = useHostedActions();
@@ -32,15 +39,56 @@ const { choose } = useHostedActions();
 // ----------[ Computed ]----------
 
 const letter = computed(() => props.service.name.charAt(0));
+const isAsked = computed(() => isSwitching.value || goOn.value !== null);
 const isSignInOffered = computed(() => props.service.canSignIn && !props.isFormOpen);
 
 // ----------[ Methods ]----------
 
 function pick(): void {
     if (props.service.isUsed) return;
-    if (props.service.use) return choose(props.service.use);
+    if (!props.service.use) return emit("open");
+    if (props.service.question) return void (isSwitching.value = true);
 
-    emit("open");
+    choose(props.service.use);
+}
+
+function asksFirst(answers: Record<string, string>): boolean {
+    if (!props.service.question) return false;
+
+    return !props.service.isUsed || changedAnswer(answers) !== null;
+}
+
+function changedAnswer(answers: Record<string, string>): string | null {
+    const changed = Object.entries(props.service.signedInAs).find(
+        ([field, before]) => field in answers && plain(answers[field]) !== before,
+    );
+
+    return changed ? plain(answers[changed[0]]) : null;
+}
+
+function plain(answer: string): string {
+    return answer
+        .trim()
+        .toLowerCase()
+        .replace(/^https:\/\//, "")
+        .replace(/\/$/, "");
+}
+
+function ask(answers: Record<string, string>, send: () => void): void {
+    newAccount.value = changedAnswer(answers) ?? "";
+    goOn.value = send;
+}
+
+function confirm(): void {
+    if (goOn.value) goOn.value();
+    else if (props.service.use) choose(props.service.use);
+
+    dismiss();
+}
+
+function dismiss(): void {
+    isSwitching.value = false;
+    goOn.value = null;
 }
 </script>
 
@@ -74,7 +122,7 @@ function pick(): void {
                 </span>
             </template>
             <template v-else-if="service.use">
-                <PageActionButton :action="service.use" size="normal" data-tunnel-use />
+                <AskedActionButton :action="service.use" :question="service.question" data-tunnel-use />
             </template>
             <template v-if="isSignInOffered">
                 <SecondaryButton data-tunnel-sign-in @click="emit('open')">
@@ -83,12 +131,27 @@ function pick(): void {
             </template>
         </div>
         <template v-if="isFormOpen">
-            <SignInForm
-                class="pt-1 pb-5.5 @2xl/page:pl-19"
-                :form="service.form"
-                cancelable
-                @cancel="emit('close')"
-                @done="emit('close')"
+            <div class="flex flex-col gap-3.5 pt-1 pb-5.5 @2xl/page:pl-19">
+                <template v-if="service.warning">
+                    <p class="text-field text-tone-warn" data-tunnel-warning>{{ service.warning }}</p>
+                </template>
+                <SignInForm
+                    :form="service.form"
+                    :asks-first="asksFirst"
+                    cancelable
+                    @ask="ask"
+                    @cancel="emit('close')"
+                    @done="emit('close')"
+                />
+            </div>
+        </template>
+        <template v-if="service.question">
+            <AddressQuestion
+                :open="isAsked"
+                :question="service.question"
+                :name="newAccount"
+                @close="dismiss"
+                @confirm="confirm"
             />
         </template>
     </div>

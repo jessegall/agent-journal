@@ -27,6 +27,7 @@ final class SharedChatData extends JournalData
      * @param  string  $state
      * @param  StateTone  $tone
      * @param  Option<string>  $endedAt
+     * @param  Option<string>  $endsAt  when it ends for good for want of a connection
      * @param  Option<PageActionData>  $leave  none once it ended
      */
     public function __construct(
@@ -38,6 +39,7 @@ final class SharedChatData extends JournalData
         public readonly string $state,
         public readonly StateTone $tone,
         public readonly Option $endedAt,
+        public readonly Option $endsAt,
         #[WithCastAndTransformer(OptionCast::class, PageActionData::class)]
         public readonly Option $leave,
     ) {}

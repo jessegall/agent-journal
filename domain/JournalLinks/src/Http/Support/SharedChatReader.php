@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Http\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use App\Http\Enums\StateTone;
@@ -79,6 +80,7 @@ final readonly class SharedChatReader
                 default => StateTone::Warn,
             },
             'endedAt' => $link->ended_at,
+            'endsAt' => $isHost && $state === 'offline' ? $link->quietEndAt() : new None(),
             'leave' => Option::when(! $hasEnded, PageActionData::post(
                 __('journal-links.leave.label'),
                 route('journal-links.leave', $link->id),

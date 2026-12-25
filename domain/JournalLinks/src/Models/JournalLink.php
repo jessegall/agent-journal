@@ -123,6 +123,11 @@ final class JournalLink extends RootModel
     private const int WAITING_SHOWN = 100;
 
     /**
+     * After how many days without a contact a link ends.
+     */
+    public const int QUIET_DAYS = 30;
+
+    /**
      * How many hours a guest that left goes on telling a host it cannot reach.
      */
     private const int GOODBYE_HOURS = 24;
@@ -488,6 +493,18 @@ final class JournalLink extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * When it ends for good while nothing comes from the other journal; none while it does.
+     *
+     * @return Option<string>
+     */
+    public function quietEndAt(): Option
+    {
+        return $this->last_contact_at
+            ->filter(fn (): bool => $this->state->is(JournalLinkStatus::Away))
+            ->map(static fn (string $at): string => Carbon::parse($at)->addDays(self::QUIET_DAYS)->toJSON());
+    }
 
     /**
      * The first changes that wait for the other journal, the first one first.

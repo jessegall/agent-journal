@@ -15,6 +15,7 @@ use App\Engine\SignIns\Dto\SignInAnswers;
 use App\Engine\SignIns\Dto\SignInDetails;
 use App\Engine\SignIns\Enums\SignInFieldType;
 use App\Engine\SignIns\Exceptions\SignInRefused;
+use Domain\JournalLinks\Contracts\SignInEnder;
 use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Dto\TunlerLogin;
 use Domain\JournalLinks\Dto\TunnelReading;
@@ -29,7 +30,7 @@ use SensitiveParameter;
  * Tunler, which leads a name on a server of the user's own to the door. The name stays with the account that took it
  * first, so the address is the same at each start.
  */
-final readonly class Tunler implements PastedKeyService, Tunnel
+final readonly class Tunler implements PastedKeyService, SignInEnder, Tunnel
 {
     public const string SERVER = 'server';
 
@@ -162,6 +163,15 @@ final readonly class Tunler implements PastedKeyService, Tunnel
         $details = new SignInDetails(new Some($login->username), new Some($server));
 
         return new SignIn($this->servers->secretFor($login), $details, isKeyShared: false);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function end(#[SensitiveParameter] SignIn $signIn): void
+    {
+        $this->servers->endSecret($signIn->details->server->get(), $signIn->key);
     }
 
     /**

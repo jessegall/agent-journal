@@ -30,14 +30,39 @@ const form = {
 
 const use = { label: "Use" } as TunnelServiceData["use"];
 
+const question = {
+    title: "Switch?",
+    endsLabel: "Ends for good",
+    ends: [{ name: "Spring stock", journal: "Supplier" }],
+    stays: [],
+    confirm: "End 1 chat and switch",
+    oldAddress: null,
+    newAddress: null,
+};
+
+const accountForm = {
+    ...form,
+    fields: ["server", "username"].map((name) => ({ ...form.fields[0], name, label: name, type: "text" as const })),
+};
+
 function service(key: string, changes: Partial<TunnelServiceData>): TunnelServiceData {
-    return { key, name: key, line: "", isUsed: false, isOpen: false, canSignIn: false, use: null, form, ...changes };
+    const states = { isUsed: false, isOpen: false, canSignIn: false, use: null, form };
+
+    return { key, name: key, line: "", ...states, signedInAs: {}, question: null, warning: null, ...changes };
+}
+
+async function fillIn(view: ReturnType<typeof show>, answers: Record<string, string>): Promise<void> {
+    for (const [field, answer] of Object.entries(answers)) {
+        await view.get(`[data-sign-in-field="${field}"] input`).setValue(answer);
+    }
+
+    await view.get("[data-sign-in-form]").trigger("submit");
 }
 
 function show(services: TunnelServiceData[], needsSignIn = false) {
     const address = { state: "On", tone: "good" as const, note: "Tunler", since: null, address: "https://a.example" };
     const tunnels: TunnelsData = {
-        address: { ...address, isWorking: !needsSignIn, needsSignIn, close: use, open: null },
+        address: { ...address, isWorking: !needsSignIn, needsSignIn, close: use, closeQuestion: null, open: null },
         services,
         uses: [],
     };
@@ -46,7 +71,11 @@ function show(services: TunnelServiceData[], needsSignIn = false) {
 }
 
 describe("the page Tunnels", () => {
-    beforeEach(() => chosen.mockClear());
+    beforeEach(() => {
+        chosen.mockClear();
+        submitted.length = 0;
+        document.body.innerHTML = "";
+    });
 
     it("opens the form of a service in place, one at a time, and closes it again", async () => {
         const view = show([service("first", { canSignIn: true }), service("second", { canSignIn: true })]);
@@ -80,5 +109,41 @@ describe("the page Tunnels", () => {
         await view.get("[data-address-sign-in]").trigger("click");
 
         expect(view.get('[data-tunnel-service="second"]').find("[data-sign-in-form]").exists()).toBe(true);
+    });
+
+    it("names the chats a switch ends before it does it, and leaves them when it is cancelled", async () => {
+        const view = show([service("first", { isUsed: true }), service("second", { use, question })]);
+
+        await view.get("[data-tunnel-use]").trigger("click");
+
+        expect(document.body.querySelector("[data-question-ends]")?.textContent).toContain("Spring stock");
+
+        document.body.querySelector<HTMLElement>("[data-question-cancel]")?.click();
+
+        expect(chosen).not.toHaveBeenCalled();
+
+        await view.get("[data-tunnel-use]").trigger("click");
+        document.body.querySelector<HTMLElement>("[data-question-confirm]")?.click();
+
+        expect(chosen).toHaveBeenCalledWith(use);
+    });
+
+    it("asks before another account signs in, and not for the same one", async () => {
+        const signedInAs = { server: "tunnel.example", username: "smith" };
+        const used = { isUsed: true, canSignIn: true, form: accountForm, signedInAs, question };
+        const view = show([service("first", used)], true);
+
+        await view.get("[data-address-sign-in]").trigger("click");
+        await fillIn(view, { server: "https://Tunnel.example/", username: "Smith" });
+
+        expect(submitted).toHaveLength(1);
+
+        await fillIn(view, { server: "tunnel.example", username: "river" });
+
+        expect(submitted).toHaveLength(1);
+
+        document.body.querySelector<HTMLElement>("[data-question-confirm]")?.click();
+
+        expect(submitted).toHaveLength(2);
     });
 });

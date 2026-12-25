@@ -9,11 +9,13 @@ use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
 use Domain\JournalLinks\Commands\CreateJournalInvite\CreateJournalInviteCommand;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
+use Domain\JournalLinks\Commands\SignOutOfTunnel\SignOutOfTunnelCommand;
 use Domain\JournalLinks\Data\CreateJournalInviteData;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Http\Pages\TunnelsPage;
 use Domain\JournalLinks\Models\JournalTunnel;
+use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Illuminate\Support\Collection;
 use Illuminate\Testing\TestResponse;
@@ -25,6 +27,7 @@ use Tests\Support\EngineTestCase;
 #[PageTest(TunnelsPage::class)]
 final class TunnelsPageTest extends EngineTestCase
 {
+    use SeedsJournalLinks;
     use SeedsJournalTunnels;
 
     private const string ADDRESS = 'https://journal-abc.tunler.example';
@@ -163,6 +166,74 @@ final class TunnelsPageTest extends EngineTestCase
 
         $this->page()->assertInertia(fn (AssertableInertia $page) => $page
             ->where('tunnels.uses.0.state', 'Links do not work')
+            ->etc());
+    }
+
+    public function test_a_switch_and_turning_off_first_name_the_chats_they_end_or_stop(): void
+    {
+        $owner = $this->actingOwner();
+
+        $this->chosenTunnel('ngrok');
+        $this->tunnelIn(TunnelStatus::Open);
+        $this->hostLink($owner);
+        $this->invite($owner);
+
+        $this->page()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('tunnels.services.1.question.title', 'Switch to ngrok?')
+            ->where('tunnels.services.1.question.endsLabel', 'Ends for good')
+            ->where('tunnels.services.1.question.confirm', 'End 1 chat and switch')
+            ->where('tunnels.services.1.question.oldAddress', self::ADDRESS)
+            ->where('tunnels.services.1.question.ends.0.journal', 'Journal of Ada')
+            ->where('tunnels.services.1.question.ends.1.journal', 'Open invite')
+            ->where('tunnels.address.closeQuestion.confirm', 'Turn off')
+            ->has('tunnels.address.closeQuestion.ends', 2)
+            ->etc());
+    }
+
+    public function test_another_account_at_the_service_in_use_is_asked_about_with_what_it_ends(): void
+    {
+        $owner = $this->actingOwner();
+
+        $this->tunnelIn(TunnelStatus::Refused);
+        $this->hostLink($owner);
+
+        $this->page()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('tunnels.services.0.signedInAs', ['server' => 'tunler.example'])
+            ->where('tunnels.services.0.question.confirm', 'End 1 chat and go on')
+            ->where('tunnels.services.0.warning', 'Another account ends 1 shared chat')
+            ->where('tunnels.address.closeQuestion', null)
+            ->etc());
+    }
+
+    public function test_nothing_is_asked_while_nobody_uses_the_address(): void
+    {
+        $this->chosenTunnel('ngrok');
+        $this->tunnelIn(TunnelStatus::Open);
+
+        $this->page()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('tunnels.services.0.question', null)
+            ->where('tunnels.services.0.warning', null)
+            ->where('tunnels.services.1.question', null)
+            ->where('tunnels.address.closeQuestion', null)
+            ->etc());
+    }
+
+    public function test_after_signing_out_there_is_no_service_and_the_next_one_still_asks_first(): void
+    {
+        $owner = $this->actingOwner();
+
+        $this->tunnelIn(TunnelStatus::Open);
+        $this->hostLink($owner);
+
+        $this->dispatch(new SignOutOfTunnelCommand('tunler'));
+
+        $this->page()->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('tunnels.address.state', 'Off')
+            ->where('tunnels.address.note', 'No service')
+            ->where('tunnels.address.address', null)
+            ->where('tunnels.services.0.canSignIn', true)
+            ->where('tunnels.services.0.isUsed', false)
+            ->where('tunnels.services.1.question.title', 'Switch to ngrok?')
             ->etc());
     }
 

@@ -15,13 +15,18 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
 use Domain\JournalLinks\Contracts\Tunnel;
+use Domain\JournalLinks\Data\AddressQuestionData;
 use Domain\JournalLinks\Data\PublicAddressData;
 use Domain\JournalLinks\Data\TunnelsData;
 use Domain\JournalLinks\Data\TunnelServiceData;
+use Domain\JournalLinks\Dto\AddressedChats;
 use Domain\JournalLinks\Enums\AddressStatus;
+use Domain\JournalLinks\Http\Support\AddressedChatReader;
+use Domain\JournalLinks\Http\Support\AddressQuestions;
 use Domain\JournalLinks\Http\Support\AddressUseReader;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Support\PublicAddress;
+use Domain\JournalLinks\Tunnels\Tunler;
 use Domain\JournalLinks\Tunnels\TunnelFinder;
 use Illuminate\Support\Collection;
 use Override;
@@ -38,6 +43,8 @@ final readonly class TunnelsDataResolver implements PageResolver
         private TunnelFinder $services,
         private SavedKeyReader $savedKeys,
         private AddressUseReader $uses,
+        private AddressedChatReader $chats,
+        private AddressQuestions $questions,
     ) {}
 
     /**
@@ -47,13 +54,15 @@ final readonly class TunnelsDataResolver implements PageResolver
     public function resolve(): TunnelsData
     {
         $tunnels = JournalTunnel::query()->get()->toBase()->keyBy('provider');
-        $used = Option::fromValue($tunnels->firstWhere('is_chosen', true));
+        $chosen = Option::fromValue($tunnels->firstWhere('is_chosen', true));
+        $used = $chosen->filter(static fn (JournalTunnel $tunnel): bool => $tunnel->isSignedIn());
         $status = AddressStatus::of($used, $this->own);
+        $chats = $this->chats->read();
 
         return new TunnelsData(
-            $this->addressOf($used, $status),
-            $this->servicesOf($tunnels, $used),
-            $this->uses->usesOf($status),
+            $this->addressOf($used, $status, $chats),
+            $this->isOwnAddressUsed($used) ? [] : $this->servicesOf($tunnels, $chosen, $chats),
+            $this->uses->usesOf($chats, $status),
         );
     }
 
@@ -62,9 +71,10 @@ final readonly class TunnelsDataResolver implements PageResolver
      *
      * @param  Option<JournalTunnel>  $used
      * @param  AddressStatus  $status
+     * @param  AddressedChats  $chats
      * @return PublicAddressData
      */
-    private function addressOf(Option $used, AddressStatus $status): PublicAddressData
+    private function addressOf(Option $used, AddressStatus $status, AddressedChats $chats): PublicAddressData
     {
         if ($this->isOwnAddressUsed($used)) {
             return PublicAddressData::from([
@@ -89,6 +99,7 @@ final readonly class TunnelsDataResolver implements PageResolver
             'isWorking' => $isWorking,
             'needsSignIn' => $status->is(AddressStatus::NeedsUser),
             'close' => self::closingFrom($status),
+            'closeQuestion' => $this->questions->turningOff($chats)->filter(static fn (): bool => $isWorking),
             'open' => $used->flatMap(static fn (JournalTunnel $tunnel): Option => self::openingFrom($status, $tunnel)),
         ]);
     }
@@ -188,22 +199,21 @@ final readonly class TunnelsDataResolver implements PageResolver
     }
 
     /**
-     * The services in the order they are offered; none for a journal with a public address of its own.
+     * The services in the order they are offered.
      *
      * @param  Collection<string, JournalTunnel>  $tunnels
-     * @param  Option<JournalTunnel>  $used
+     * @param  Option<JournalTunnel>  $chosen
+     * @param  AddressedChats  $chats
      * @return list<TunnelServiceData>
      */
-    private function servicesOf(Collection $tunnels, Option $used): array
+    private function servicesOf(Collection $tunnels, Option $chosen, AddressedChats $chats): array
     {
-        if ($this->isOwnAddressUsed($used)) {
-            return [];
-        }
-
         return array_map(
             fn (Tunnel $service): TunnelServiceData => $this->serviceOf(
                 $service,
                 Option::fromValue($tunnels->get($service->key())),
+                $chosen,
+                $chats,
             ),
             $this->services->all(),
         );
@@ -214,10 +224,16 @@ final readonly class TunnelsDataResolver implements PageResolver
      *
      * @param  Tunnel  $service
      * @param  Option<JournalTunnel>  $tunnel  none while it was never used
+     * @param  Option<JournalTunnel>  $chosen
+     * @param  AddressedChats  $chats
      * @return TunnelServiceData
      */
-    private function serviceOf(Tunnel $service, Option $tunnel): TunnelServiceData
-    {
+    private function serviceOf(
+        Tunnel $service,
+        Option $tunnel,
+        Option $chosen,
+        AddressedChats $chats,
+    ): TunnelServiceData {
         $signedIn = $tunnel->filter(static fn (JournalTunnel $known): bool => $known->isSignedIn());
         $used = $signedIn->filter(static fn (JournalTunnel $known): bool => $known->is_chosen);
         $storeHref = route('journal-tunnels.sign-in', $service->key());
@@ -233,7 +249,70 @@ final readonly class TunnelsDataResolver implements PageResolver
             'use' => $signedIn->filter(static fn (JournalTunnel $known): bool => ! $known->is_chosen)
                 ->map(static fn (JournalTunnel $known): PageActionData => self::opening($known, 'use')),
             'form' => SignInFormData::of($service, $storeHref, $this->savedKeys->picker()),
+            'signedInAs' => $used->map(self::filledInFor(...))->getOrElse([]),
+            'question' => $this->questionOf($service, $tunnel, $chosen, $chats),
+            'warning' => self::warningOf($tunnel, $chats),
         ]);
+    }
+
+    /**
+     * What is asked before the journal goes to the service, or before another account signs in to the one in use. A
+     * sign-in that leaves the journal at the service it uses asks nothing.
+     *
+     * @param  Tunnel  $service
+     * @param  Option<JournalTunnel>  $tunnel
+     * @param  Option<JournalTunnel>  $chosen
+     * @param  AddressedChats  $chats
+     * @return Option<AddressQuestionData>
+     */
+    private function questionOf(Tunnel $service, Option $tunnel, Option $chosen, AddressedChats $chats): Option
+    {
+        return $chosen->flatMap(function (JournalTunnel $current) use ($service, $tunnel, $chats): Option {
+            if ($current->provider === $service->key()) {
+                return $this->questions->changingAccount($chats, $current)->filter($current->isSignedIn(...));
+            }
+
+            $isReady = $tunnel->filter(static fn (JournalTunnel $known): bool => $known->isSignedIn())->isDefined();
+
+            return $this->questions->switching($chats, $current, $service, $tunnel)
+                ->filter(static fn (): bool => $isReady || ! $current->isSignedIn());
+        });
+    }
+
+    /**
+     * What another account at the service the journal uses ends; none while that is nothing.
+     *
+     * @param  Option<JournalTunnel>  $tunnel
+     * @param  AddressedChats  $chats
+     * @return Option<string>
+     */
+    private static function warningOf(Option $tunnel, AddressedChats $chats): Option
+    {
+        return $tunnel
+            ->filter(static fn (JournalTunnel $known): bool => $known->is_chosen && $known->hadAddress())
+            ->filter(static fn (): bool => $chats->hostedCount > 0)
+            ->map(static fn (): string => trans_choice('journal-links.tunnels.question.warning', $chats->hostedCount));
+    }
+
+    /**
+     * What was filled in to sign in, by the name of its field.
+     *
+     * @param  JournalTunnel  $tunnel
+     * @return array<string, string>
+     */
+    private static function filledInFor(JournalTunnel $tunnel): array
+    {
+        $filled = [];
+
+        foreach ($tunnel->username as $username) {
+            $filled[Tunler::USERNAME] = $username;
+        }
+
+        foreach ($tunnel->server as $server) {
+            $filled[Tunler::SERVER] = $server;
+        }
+
+        return $filled;
     }
 
     /**

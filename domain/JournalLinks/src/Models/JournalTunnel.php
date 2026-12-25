@@ -185,6 +185,23 @@ final class JournalTunnel extends RootModel
     }
 
     /**
+     * Closes the tunnel and forgets who signed in and with which key. It keeps its name, so the same account gets the
+     * same address again.
+     */
+    public function signOut(): void
+    {
+        $this->signer_actor_id->clear();
+        $this->key_reference->clear();
+        $this->username->clear();
+        $this->server->clear();
+        $this->own_address->clear();
+        $this->signed_in_at->clear();
+        $this->is_key_shared = true;
+
+        $this->startAnew();
+    }
+
+    /**
      * Keeps how the tunnel is by its program. An address it gives again after a new start counts as one that stays.
      */
     public function follow(TunnelReading $reading): void
@@ -236,6 +253,24 @@ final class JournalTunnel extends RootModel
     public function isNameTaken(): bool
     {
         return $this->fault->filter(static fn (TunnelFault $fault): bool => $fault->is(TunnelFault::NameTaken))->isDefined();
+    }
+
+    /**
+     * Whether other journals ever reached this one through it.
+     */
+    public function hadAddress(): bool
+    {
+        return $this->address->isDefined();
+    }
+
+    /**
+     * Whether the reading gives it another address than the one it had.
+     */
+    public function isMovedBy(TunnelReading $reading): bool
+    {
+        return $this->hadAddress()
+            && $reading->address->isDefined()
+            && ! $reading->address->isSameAs($this->address);
     }
 
     /**
