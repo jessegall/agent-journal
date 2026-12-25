@@ -7,6 +7,7 @@ namespace Tests\PageActions;
 use App\Http\AppContext\Resolvers\MenuReplyResolver;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -73,7 +74,7 @@ final class ActionReloadTest extends PageTestCase
         $lines = [];
 
         foreach ([...self::writtenIn($before), ...$this->actionsOf($before)] as $action) {
-            $key = "{$before['component']} {$action->name()}";
+            $key = "{$before['component']} {$action->name($this->router())}";
 
             if (isset(self::$pressed[$key])) {
                 continue;
@@ -94,7 +95,7 @@ final class ActionReloadTest extends PageTestCase
 
             $lines[] = [
                 'page' => $address,
-                'action' => $action->name(),
+                'action' => $action->name($this->router()),
                 'only' => $action->only,
                 'pageMs' => $pageMs,
                 'pageBytes' => strlen((string) json_encode($before)),
@@ -204,10 +205,15 @@ final class ActionReloadTest extends PageTestCase
         $kinds = [];
 
         foreach ($actions as $action) {
-            $kinds[$action->name()] ??= $action;
+            $kinds[$action->name($this->router())] ??= $action;
         }
 
         return $kinds;
+    }
+
+    private function router(): Router
+    {
+        return $this->app->make(Router::class);
     }
 
     /**

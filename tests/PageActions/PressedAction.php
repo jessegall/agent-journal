@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Tests\PageActions;
 
 use App\Engine\Data\JournalDto;
+use Illuminate\Http\Request;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Str;
 
 /**
@@ -28,16 +30,11 @@ final class PressedAction extends JournalDto
     /**
      * The name of the command or the route the action runs, by which one of a kind is told from the others.
      */
-    public function name(): string
+    public function name(Router $router): string
     {
-        $path = (string) parse_url($this->href, PHP_URL_PATH);
+        $route = $router->getRoutes()->match(Request::create($this->href, Str::upper($this->method)));
+        $command = $route->parameter('command');
 
-        if (Str::startsWith($path, '/actions/')) {
-            return explode('/', $path)[2];
-        }
-
-        $words = array_filter(explode('/', $path), static fn (string $part): bool => ! Str::isUlid($part));
-
-        return Str::upper($this->method).' /'.implode('/', $words);
+        return is_string($command) ? $command : $route->getName() ?? Str::before($route->uri(), '/{');
     }
 }
