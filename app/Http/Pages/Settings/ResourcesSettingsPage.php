@@ -63,21 +63,23 @@ final class ResourcesSettingsPage extends SettingGroupPageLayout
             return $section;
         }
 
+        $others = array_filter($section->settings, static fn (SettingData $setting): bool => ! self::isDrawn($setting));
+
         return SettingGroupData::from([
             'key' => $section->key,
             'title' => $section->title,
             'line' => $this->machineLine(),
-            'settings' => array_values(array_filter($section->settings, self::isNotDrawn(...))),
+            'settings' => array_values($others),
             'settingsLabel' => __('core.pages.settings.resources.between_answers'),
         ]);
     }
 
     /**
-     * Whether the setting stands below the sliders, with a control of its own.
+     * Whether the page draws the setting itself, as a slider or a switch.
      */
-    private static function isNotDrawn(SettingData $setting): bool
+    private static function isDrawn(SettingData $setting): bool
     {
-        return ! in_array($setting->key, self::DRAWN, true);
+        return in_array($setting->key, self::DRAWN, true);
     }
 
     /**
