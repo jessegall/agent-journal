@@ -120,6 +120,23 @@ final readonly class SweptCommandLog
     }
 
     /**
+     * Writes that the copy of a subagent was removed, and where its loose files are kept for a while.
+     *
+     * @param  string  $branch
+     * @param  string  $agentActorId
+     * @param  Option<string>  $changesFile
+     */
+    public function recordRemovedCopy(string $branch, string $agentActorId, Option $changesFile): void
+    {
+        $agent = $this->names->nameOf($agentActorId);
+
+        $this->log->info("Removed the copy of {$agent} with its branch.", [
+            'branch' => $branch,
+            'loose files' => $changesFile->getOrElse('none'),
+        ]);
+    }
+
+    /**
      * The name of the agent of the run.
      */
     private function agentOf(string $runId): string

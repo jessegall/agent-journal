@@ -266,81 +266,6 @@ final class EndCommandsScriptTest extends EngineTestCase
         $launcher->signal(SIGKILL);
     }
 
-    public function test_a_copy_stays_until_its_agent_is_gone_for_good_and_its_work_is_on_another_branch(): void
-    {
-        $this->environment['HOME'] = $this->folder;
-
-        $waiting = $this->copyOf('ada-1');
-        $merged = $this->copyOf('bob-2');
-        $changed = $this->copyOf('eve-3');
-        $unmerged = $this->copyOf('kim-4');
-        $detached = $this->copyOf('max-5');
-
-        File::put("{$changed}/notes.txt", 'work');
-        $this->gitIn($unmerged, 'commit', '--quiet', '--allow-empty', '--message', 'work');
-        $this->gitIn($detached, 'checkout', '--quiet', '--detach');
-        $this->gitIn($detached, 'commit', '--quiet', '--allow-empty', '--message', 'work on no branch');
-
-        $this->answerWith();
-        $this->look('http://journal.test');
-
-        foreach ([$waiting, $merged, $changed, $unmerged, $detached] as $copy) {
-            $this->assertFileExists("{$copy}/vendor/library");
-        }
-
-        $this->answerWith('journal/bob-2', 'journal/eve-3', 'journal/kim-4', 'journal/max-5', 'journal/../project');
-        $this->look('http://journal.test');
-
-        $this->assertFileExists("{$waiting}/vendor/library");
-        $this->assertDirectoryDoesNotExist(dirname($merged));
-        $this->assertFileExists("{$changed}/notes.txt");
-        $this->assertFileExists("{$unmerged}/vendor/library");
-        $this->assertFileExists("{$detached}/vendor/library");
-
-        $this->assertSame(
-            ['journal/ada-1', 'journal/eve-3', 'journal/kim-4', 'journal/max-5', 'main'],
-            explode("\n", $this->gitIn("{$this->folder}/project", 'branch', '--format=%(refname:short)')),
-        );
-
-        $requested = 'copies=journal/ada-1,journal/bob-2,journal/eve-3,journal/kim-4,journal/max-5';
-        $this->assertStringContainsString("{$requested}\n", File::get("{$this->folder}/requests"));
-    }
-
-    /**
-     * Makes the copy of a project an agent has, with a library installed in it that git ignores, and gives its folder.
-     */
-    private function copyOf(string $agent): string
-    {
-        $project = "{$this->folder}/project";
-        $copy = "{$this->folder}/.local/share/journal/worktrees/journal-{$agent}/project";
-
-        if (! File::isDirectory($project)) {
-            File::ensureDirectoryExists($project);
-            File::put("{$project}/.gitignore", "/vendor\n");
-
-            $this->gitIn($project, 'init', '--quiet', '--initial-branch', 'main');
-            $this->gitIn($project, 'add', '.gitignore');
-            $this->gitIn($project, 'commit', '--quiet', '--message', 'start');
-        }
-
-        $this->gitIn($project, 'worktree', 'add', '--quiet', '-b', "journal/{$agent}", $copy);
-
-        File::ensureDirectoryExists("{$copy}/vendor");
-        File::put("{$copy}/vendor/library", '');
-
-        return $copy;
-    }
-
-    /**
-     * Runs git in the folder and gives what it prints.
-     */
-    private function gitIn(string $folder, string ...$words): string
-    {
-        $author = ['-c', 'user.name=Ada', '-c', 'user.email=ada@example.com'];
-
-        return trim(Process::path($folder)->run(['git', ...$author, ...$words])->throw()->output());
-    }
-
     public function test_what_a_lost_command_left_in_a_container_ends_and_the_journal_gets_its_name(): void
     {
         $launcher = $this->openChat();
@@ -444,7 +369,7 @@ final class EndCommandsScriptTest extends EngineTestCase
     }
 
     /**
-     * What the terminal sent of its containers and copies.
+     * What the terminal sent of its containers.
      */
     private function requests(): string
     {
@@ -491,7 +416,7 @@ final class EndCommandsScriptTest extends EngineTestCase
             cat > /dev/null
             for word; do
                 case "\$word" in
-                    run*=* | swept*=* | copies=* | projects=*) printf '%s\\n' "\$word" >> {$this->folder}/requests ;;
+                    run*=* | swept*=* | projects=*) printf '%s\\n' "\$word" >> {$this->folder}/requests ;;
                 esac
             done
             printf '%s' '{$answer}'

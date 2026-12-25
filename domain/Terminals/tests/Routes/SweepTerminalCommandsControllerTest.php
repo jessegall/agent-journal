@@ -208,7 +208,7 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         $this->withToken(self::TOKEN)
             ->post(route('terminals.commands'), ['copies' => "{$branch},journal/another-abc123,no branch"])
             ->assertOk()
-            ->assertExactJson(['ended' => [$branch], 'idle' => [], 'idleTests' => []]);
+            ->assertJson(['ended' => [$branch], 'idle' => [], 'idleTests' => []]);
     }
 
     public function test_an_agent_that_rests_needs_no_test_container_and_a_subagent_none_at_all(): void

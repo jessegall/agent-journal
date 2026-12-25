@@ -1,0 +1,138 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Support;
+
+use App\Engine\Options\Option;
+use Domain\Terminals\Data\CopyRemovalData;
+use Domain\Terminals\Data\CopyStateData;
+use Illuminate\Contracts\Cache\Repository;
+
+/**
+ * Keeps what the copies of subagents on users' machines hold, as those machines said lately, and which of them are to be
+ * removed. The journal cannot reach such a machine: it asks and answers with the round of its terminals.
+ */
+final readonly class MachineCopyLog
+{
+    /**
+     * How long a look at a copy counts. A machine that is off longer has to look again.
+     */
+    private const int STATE_MINUTES = 20;
+
+    /**
+     * How long after a look a machine is asked to look again, as commits get merged without a change in the copy.
+     */
+    private const int LOOK_MINUTES = 10;
+
+    /**
+     * How long a machine that is off has to remove a copy.
+     */
+    private const int REMOVAL_DAYS = 7;
+
+    public function __construct(private Repository $cache) {}
+
+    /**
+     * Notes what the copy on the branch holds.
+     */
+    public function noteState(string $branch, CopyStateData $state): void
+    {
+        $this->cache->put(self::stateKeyOf($branch), $state->toJson(), now()->addMinutes(self::STATE_MINUTES));
+        $this->cache->put(self::lookKeyOf($branch), true, now()->addMinutes(self::LOOK_MINUTES));
+    }
+
+    /**
+     * What the copy on the branch holds; none when no machine looked lately.
+     *
+     * @param  string  $branch
+     * @return Option<CopyStateData>
+     */
+    public function stateOf(string $branch): Option
+    {
+        return Option::fromValue($this->cache->get(self::stateKeyOf($branch)))->map(CopyStateData::from(?));
+    }
+
+    /**
+     * Whether a machine is to look at the copy on the branch now.
+     */
+    public function needsLook(string $branch): bool
+    {
+        return ! $this->cache->has(self::lookKeyOf($branch));
+    }
+
+    /**
+     * Notes that the copy is to be removed.
+     */
+    public function noteRemoval(CopyRemovalData $removal): void
+    {
+        $key = self::removalKeyOf($removal->branch);
+
+        $this->cache->put($key, $removal->toJson(), now()->addDays(self::REMOVAL_DAYS));
+    }
+
+    /**
+     * The removal of the copy on the branch that a machine has to do; none when it stays.
+     *
+     * @param  string  $branch
+     * @return Option<CopyRemovalData>
+     */
+    public function removalOf(string $branch): Option
+    {
+        return Option::fromValue($this->cache->get(self::removalKeyOf($branch)))->map(CopyRemovalData::from(?));
+    }
+
+    /**
+     * Forgets the removal of the copy on the branch, which held something new when a machine was about to remove it.
+     */
+    public function dropRemoval(string $branch): void
+    {
+        $this->cache->forget(self::removalKeyOf($branch));
+    }
+
+    /**
+     * Forgets the removal of the copy on the branch, as its subagent works again; one by force stays.
+     */
+    public function dropRemovalUnlessForced(string $branch): void
+    {
+        foreach ($this->removalOf($branch) as $removal) {
+            if (! $removal->isForced) {
+                $this->dropRemoval($branch);
+            }
+        }
+    }
+
+    /**
+     * Forgets a copy that was removed.
+     */
+    public function forget(string $branch): void
+    {
+        $this->cache->forget(self::stateKeyOf($branch));
+        $this->cache->forget(self::lookKeyOf($branch));
+
+        $this->dropRemoval($branch);
+    }
+
+    /**
+     * The cache key of what the copy on the branch holds.
+     */
+    private static function stateKeyOf(string $branch): string
+    {
+        return "machine-copy-state:{$branch}";
+    }
+
+    /**
+     * The cache key that says a machine looked at the copy on the branch a short while ago.
+     */
+    private static function lookKeyOf(string $branch): string
+    {
+        return "machine-copy-look:{$branch}";
+    }
+
+    /**
+     * The cache key of the removal of the copy on the branch.
+     */
+    private static function removalKeyOf(string $branch): string
+    {
+        return "machine-copy-removal:{$branch}";
+    }
+}

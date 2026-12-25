@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Tests\Support;
+
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\FinishedChatReader;
+use Domain\Terminals\Tests\Concerns\DispatchesLocalSubagents;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(FinishedChatReader::class)]
+final class FinishedChatReaderTest extends EngineTestCase
+{
+    use DispatchesLocalSubagents;
+
+    public function test_the_chat_of_a_subagent_is_done_once_it_was_cleaned_up_with_its_copy(): void
+    {
+        $parent = $this->startedParent();
+
+        $this->dispatchedBy($parent, ['read', 'write']);
+
+        $chat = TerminalChat::query()->whereKeyNot($parent->id)->sole();
+        $branch = $chat->copy_branch->get();
+        $runIds = [$chat->driver_run_id, $parent->driver_run_id];
+        $reader = $this->app->make(FinishedChatReader::class);
+
+        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+        $this->travel(6)->minutes();
+        $this->assertSame([], $reader->doneAmong($runIds, []));
+
+        Agent::query()->forActorId($chat->agent_actor_id)->update(['is_dismissed' => true]);
+        $this->assertSame([], $reader->doneAmong($runIds, [$branch]));
+        $this->assertSame([$chat->driver_run_id], $reader->doneAmong($runIds, []));
+
+        TerminalChat::query()->whereKey($chat->id)->update(['is_connected' => true]);
+        $this->assertSame([], $reader->doneAmong($runIds, []));
+    }
+
+    public function test_the_chat_of_an_agent_a_user_talks_with_is_done_only_once_the_user_deletes_it(): void
+    {
+        $chat = $this->startedParent();
+        $runIds = [$chat->driver_run_id];
+        $reader = $this->app->make(FinishedChatReader::class);
+
+        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+        $this->travel(90)->days();
+        $this->assertSame([], $reader->doneAmong($runIds, []));
+
+        $this->domain(InboxesApi::class)->delete($chat->inbox_id);
+        $this->travel(6)->minutes();
+        $this->assertSame($runIds, $reader->doneAmong($runIds, []));
+    }
+}

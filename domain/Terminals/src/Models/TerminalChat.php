@@ -430,6 +430,15 @@ final class TerminalChat extends RootModel
     }
 
     /**
+     * Whether the program of the chat is gone since the time or longer.
+     */
+    public function isOfflineSince(CarbonInterface $time): bool
+    {
+        return ! $this->is_connected
+            && $this->offline_since->filter(static fn (string $since): bool => $time->gte($since))->isDefined();
+    }
+
+    /**
      * Whether the chat is connected on the run, and not on a later one.
      */
     public function isConnectedOn(string $runId): bool
