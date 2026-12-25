@@ -97,10 +97,13 @@ final class SweepChatsScriptTest extends EngineTestCase
             File::put("{$chat}/auth.json", '{}');
         }
 
-        touch("{$broken}/auth.json", time() - 11 * 60);
-        touch("{$running}/auth.json", time() - 11 * 60);
+        File::ensureDirectoryExists("{$this->folder}/.codex");
+        File::put("{$this->folder}/.codex/auth.json", '{}');
 
         $launcher = $this->runChat(basename($running), "{$this->folder}/project");
+
+        touch($broken, time() - 11 * 60);
+        touch($running, time() - 11 * 60);
 
         $this->look([]);
 
@@ -110,6 +113,25 @@ final class SweepChatsScriptTest extends EngineTestCase
         $this->assertFileExists("{$starting}/auth.json");
 
         $launcher->stop(0);
+    }
+
+    public function test_a_chat_that_is_done_stays_while_only_its_folder_has_the_sign_in(): void
+    {
+        $chat = "{$this->chats}/01man2y684293d1728s25ysnqt";
+
+        File::ensureDirectoryExists($chat);
+        File::put("{$chat}/auth.json", '{}');
+
+        $this->look(['doneChats' => [basename($chat)]]);
+        $this->assertFileExists("{$chat}/auth.json");
+
+        File::ensureDirectoryExists("{$this->folder}/.codex");
+        File::put("{$this->folder}/.codex/auth.json", '{}');
+        File::delete("{$this->chats}/.chats-checked");
+
+        $this->look(['doneChats' => [basename($chat)]]);
+        $this->assertDirectoryDoesNotExist($chat);
+        $this->assertSame('{}', File::get("{$this->folder}/.codex/auth.json"));
     }
 
     public function test_a_copy_a_user_started_a_chat_in_goes_a_day_after_its_last_change(): void

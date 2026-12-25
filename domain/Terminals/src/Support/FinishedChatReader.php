@@ -11,6 +11,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Terminals\Enums\FinishedChatType;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Support\Collection;
 
@@ -36,19 +37,36 @@ final readonly class FinishedChatReader
      */
     public function doneAmong(array $runIds, array $copyBranches): array
     {
+        return array_map(strval(...), array_keys($this->typesAmong($runIds, $copyBranches)));
+    }
+
+    /**
+     * Why each of those runs is done, by its id.
+     *
+     * @param  list<string>  $runIds
+     * @param  list<string>  $copyBranches  the branches of the copies on the machine
+     * @return array<string, FinishedChatType>
+     */
+    public function typesAmong(array $runIds, array $copyBranches): array
+    {
         $runs = DriverRun::query()->whereKey($runIds)->get(['id', 'actor_id', 'subject']);
         $actorIds = $runs->pluck('actor_id')->unique()->values()->all();
-
-        $retainedActorIds = $this->agents->findMany(AgentFilters::forActors($actorIds)->retained(), new ActorIds());
+        $agentIds = $this->agents->findMany(AgentFilters::forActors($actorIds), new ActorIds());
+        $retainedIds = $this->agents->findMany(AgentFilters::forActors($actorIds)->retained(), new ActorIds());
         $inboxIds = $this->existingInboxIdsOf($runs);
+        $types = [];
 
-        return $runs
-            ->whereNotIn('actor_id', $this->busyActorIdsAmong($actorIds, $copyBranches))
-            ->filter(static fn (DriverRun $run): bool => ! in_array($run->actor_id, $retainedActorIds, true)
-                || InboxSubject::inboxIdOf($run->subject)->filterNot($inboxIds->contains(...))->isDefined())
-            ->pluck('id')
-            ->values()
-            ->all();
+        foreach ($runs->whereNotIn('actor_id', $this->busyActorIdsAmong($actorIds, $copyBranches)) as $run) {
+            if (! in_array($run->actor_id, $agentIds, true)) {
+                $types[$run->id] = FinishedChatType::DeletedAgent;
+            } elseif (! in_array($run->actor_id, $retainedIds, true)) {
+                $types[$run->id] = FinishedChatType::CleanedUpSubagent;
+            } elseif (InboxSubject::inboxIdOf($run->subject)->filterNot($inboxIds->contains(...))->isDefined()) {
+                $types[$run->id] = FinishedChatType::DeletedChat;
+            }
+        }
+
+        return $types;
     }
 
     /**

@@ -68,7 +68,7 @@ lib/running-chats.sh	domain/Terminals/resources/terminal/lib/running-chats.sh
 lib/screen-requests.sh	domain/Terminals/resources/terminal/lib/screen-requests.sh
 lib/sessions/claude.sh	resources/terminal-drivers/claude/lib/sessions/claude.sh
 lib/sessions/codex.sh	resources/terminal-drivers/codex/lib/sessions/codex.sh
-lib/sign-ins/codex.txt	resources/terminal-drivers/codex/lib/sign-ins/codex.txt
+lib/sign-ins/codex.sh	resources/terminal-drivers/codex/lib/sign-ins/codex.sh
 lib/signed-request.sh	resources/terminal/lib/signed-request.sh
 lib/start-again.sh	domain/Terminals/resources/terminal/lib/start-again.sh
 lib/start-screen.sh	domain/Terminals/resources/terminal/lib/start-screen.sh
