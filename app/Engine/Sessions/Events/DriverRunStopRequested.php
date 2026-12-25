@@ -11,7 +11,7 @@ use App\Engine\Options\Option;
  * Someone requested that a run's driver stop its turn.
  */
 
-final readonly class DriverRunStopRequested implements DriverRunEvent, DriverRunShownEvent
+final readonly class DriverRunStopRequested implements DriverRunEvent, DriverRunShownEvent, DriverRunStateEvent
 {
     /**
      * @param  string  $runId

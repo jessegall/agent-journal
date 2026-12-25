@@ -22,7 +22,7 @@ use Override;
  * shell command when the tool is the shell, the folder the run works in, the id the journal saved the call under and
  * what it decided.
  */
-final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, DriverRunShownEvent
+final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, DriverRunShownEvent, DriverRunStateEvent
 {
     /**
      * @param  string  $runId
@@ -52,6 +52,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
      * @param  list<BackgroundEnd>  $backgroundEnds  the ends of background shell commands the driver tells of
      * @param  list<string>  $refusedCallIds  the driver's ids of earlier calls that never ran, as they were refused
      * @param  bool  $changesWhatShows
+     * @param  bool  $changesTurn  whether a turn starts or ends with the call
      * @param  Option<string>  $stoppedBackgroundId  the driver's id of the background work the agent just stopped
      */
     public function __construct(
@@ -82,16 +83,22 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
         public array $backgroundEnds = [],
         public array $refusedCallIds = [],
         public bool $changesWhatShows = false,
+        public bool $changesTurn = false,
         public Option $stoppedBackgroundId = new None(),
     ) {}
 
     /**
-     * Joins the group of changes that show of the agent only when the call changes what shows; every other group always.
+     * Joins the group of changes that show of the agent only when the call changes what shows, and that of turns only when
+     * a turn starts or ends; every other group always.
      */
     #[Override]
     public function isInGroup(string $group): bool
     {
-        return $group !== DriverRunShownEvent::class || $this->changesWhatShows;
+        return match ($group) {
+            DriverRunShownEvent::class => $this->changesWhatShows,
+            DriverRunStateEvent::class => $this->changesTurn,
+            default => true,
+        };
     }
 
     /**
