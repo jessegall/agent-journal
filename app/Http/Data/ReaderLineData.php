@@ -72,7 +72,7 @@ final class ReaderLineData extends JournalData
     /**
      * A line about a record as search shows it, the whole of it a link to the record.
      */
-    public static function ofSearchHit(SearchHit $hit): self
+    public static function fromSearchHit(SearchHit $hit): self
     {
         return self::from([
             'text' => $hit->title,

@@ -1,4 +1,28 @@
-import { ReaderSectionData, PageLinkData, PageComponentData, Icon, IconStatus, MenuReferenceData, PageActionData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
+import { PageActionData, CreationFormData, ReaderSectionData, PageLinkData, PageComponentData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, ReaderPillData, TextBlockData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ReaderTitleExtensionData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
+export type AddedTagsData = {
+readonly tags: string[],
+readonly newTags: string[],
+};
+export type CreateTagData = {
+readonly name: string,
+};
+export type JoinChoiceData = {
+readonly id: string,
+readonly name: string,
+readonly key: string,
+readonly count: number,
+readonly joinedCount: number,
+readonly joinHref: string,
+};
+export type JoinTagsData = {
+readonly into: string,
+};
+export type TagActionsData = {
+readonly actions: PageActionData[],
+readonly primaryActions: PageActionData[],
+readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
+};
 export type TagChoiceData = {
 readonly id: string,
 readonly name: string,
@@ -6,6 +30,13 @@ readonly count: number,
 };
 export type TagChoicesPropsData = {
 tagChoices?: TagChoiceData[],
+};
+export type TagDialogData = {
+readonly title: string,
+readonly name: string,
+readonly count: number,
+readonly renameHref: string,
+readonly choices: JoinChoiceData[],
 };
 export type TagGroupData = {
 readonly section: ReaderSectionData,
@@ -23,6 +54,7 @@ readonly name: string,
 readonly href: string,
 readonly removeHref: string,
 };
+export type TagListFilter = 'all' | 'once';
 export type TagListItemData = {
 readonly count: number,
 readonly key: string,
@@ -73,7 +105,8 @@ readonly titleExtensions?: ReaderTitleExtensionData[],
 };
 export type TagRecordsData = {
 readonly records: string[],
-readonly name: string,
+readonly names: string[],
+readonly isNew: boolean,
 };
 export type TagResource = {
 readonly id: string,
@@ -84,6 +117,7 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly taggedRecords: TaggedRecordResource[],
 };
+export type TagSection = 'used' | 'once';
 export type TagShowPage = {
 reader: RecordReaderData,
 groups: TagGroupData[],
@@ -133,4 +167,5 @@ hasTopBar: boolean,
 };
 export type UntagRecordsData = {
 readonly records: string[],
+readonly names: string[],
 };

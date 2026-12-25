@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tags\Data;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
-use Domain\Tags\Dto\TagUse;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Support\TagUseReader;
 use Illuminate\Container\Container;
@@ -24,11 +22,7 @@ final class TagReaderData extends RecordReaderData
     public static function fromTag(Tag $tag): RecordReaderData
     {
         $viewer = Container::getInstance()->make(CurrentActor::class)->actor();
-        $uses = Container::getInstance()->make(TagUseReader::class)->useOf([$tag->id], $viewer);
-
-        $count = Option::fromArraysValue($uses, $tag->id)
-            ->map(static fn (TagUse $use): int => $use->total())
-            ->getOrElse(0);
+        $count = Container::getInstance()->make(TagUseReader::class)->totalOf($tag->id, $viewer);
 
         return self::titled($tag->name)
             ->withIcon(Icon::Tag)

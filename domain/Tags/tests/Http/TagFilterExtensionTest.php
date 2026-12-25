@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tags\Tests\Http;
 
 use Domain\Tags\Http\TagFilterExtension;
+use Domain\Tags\Tests\Support\CountsQueries;
 use Domain\Tags\Tests\Support\SeedsTags;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -15,6 +16,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(TagFilterExtension::class)]
 final class TagFilterExtensionTest extends EngineTestCase
 {
+    use CountsQueries;
     use SeedsTags;
 
     public function test_each_list_offers_the_tags_of_its_records_and_is_limited_to_one(): void
@@ -47,6 +49,22 @@ final class TagFilterExtensionTest extends EngineTestCase
 
         $this->get("/notes?tag={$prices->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 0));
+    }
+
+    public function test_a_list_of_tasks_reads_as_often_with_many_tags_as_with_one(): void
+    {
+        $this->actor();
+        $this->tag('stock', $this->task());
+
+        $this->get('/tasks');
+
+        $before = $this->queryCountOf(fn () => $this->get('/tasks')->assertOk());
+
+        foreach (range(1, 5) as $number) {
+            $this->tag("subject {$number}", $this->task("Task {$number}"));
+        }
+
+        $this->assertSame($before, $this->queryCountOf(fn () => $this->get('/tasks')->assertOk()));
     }
 
     /**

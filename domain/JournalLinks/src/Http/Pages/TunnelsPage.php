@@ -6,6 +6,7 @@ namespace Domain\JournalLinks\Http\Pages;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use App\Http\Layouts\Settings\SettingsPageLayout;
@@ -40,6 +41,7 @@ final class TunnelsPage extends SettingsPageLayout
         JournalTunnelEvent::class,
         JournalInviteEvent::class,
         JournalLinkEvent::class,
+        UpdateEvent::class,
     ])]
     public LiveProp|TunnelsData $tunnels;
 

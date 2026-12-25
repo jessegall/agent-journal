@@ -15,10 +15,12 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\JournalLinks\Commands\AcceptJournalInvite\AcceptJournalInviteCommand;
 use Domain\JournalLinks\Commands\CancelJournalInvite\CancelJournalInviteCommand;
+use Domain\JournalLinks\Commands\CancelTunnelLine\CancelTunnelLineCommand;
 use Domain\JournalLinks\Commands\ChangeLinkWork\ChangeLinkWorkCommand;
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
 use Domain\JournalLinks\Commands\CreateJournalInvite\CreateJournalInviteCommand;
+use Domain\JournalLinks\Commands\CreateTunnelLine\CreateTunnelLineCommand;
 use Domain\JournalLinks\Commands\DropJoining\DropJoiningCommand;
 use Domain\JournalLinks\Commands\EndJournalLink\EndJournalLinkCommand;
 use Domain\JournalLinks\Commands\FinishJoining\FinishJoiningCommand;
@@ -93,6 +95,8 @@ use Override;
         SignInToTunnelCommand::class,
         SignOutOfTunnelCommand::class,
         SwitchTunnelServiceCommand::class,
+        CreateTunnelLineCommand::class,
+        CancelTunnelLineCommand::class,
         RecordTunnelStateCommand::class,
         NoteOwnersNotifiedCommand::class,
     ],

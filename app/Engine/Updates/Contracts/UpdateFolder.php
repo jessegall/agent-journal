@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Updates\Contracts;
 
 use App\Engine\Options\Option;
+use App\Engine\SignIns\Dto\FoundSignIn;
 use App\Engine\Updates;
 use App\Engine\Updates\Dto\ContainerUsage;
 use App\Engine\Updates\Dto\ReportedContainer;
@@ -96,6 +97,13 @@ interface UpdateFolder
      * @return list<SecondJournal>
      */
     public function secondJournals(): array;
+
+    /**
+     * Every sign-in the updater found on this machine, for the journal to take over; none once it stopped reporting.
+     *
+     * @return list<FoundSignIn>
+     */
+    public function signIns(): array;
 
     /**
      * When the updater last reported the containers; none before its first report.

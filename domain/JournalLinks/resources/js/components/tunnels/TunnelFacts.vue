@@ -27,7 +27,9 @@ const now = useNow();
 const signedIn = computed(() => {
     if (props.service.signedInAt === null) return null;
 
-    return [dayName(props.service.signedInAt, now.value), props.service.signedInBy].filter(Boolean).join(" · ");
+    return [dayName(props.service.signedInAt, now.value), props.service.signedInBy, props.service.signedInFrom]
+        .filter(Boolean)
+        .join(" · ");
 });
 
 const kept = computed(() => {

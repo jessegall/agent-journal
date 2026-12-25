@@ -63,6 +63,9 @@ final readonly class TunnelIntegrationReader
             'signedInBy' => $signedIn
                 ->flatMap(static fn (JournalTunnel $known): Option => $known->signer_actor_id)
                 ->map($this->names->nameOf(...)),
+            'signedInFrom' => $signedIn
+                ->filter(static fn (JournalTunnel $known): bool => $known->isFromMachine())
+                ->map(static fn (): string => __('journal-links.machine.from')),
             'keptUntil' => $signedIn->flatMap(
                 self::keptUntil($service, ?),
             ),
@@ -110,7 +113,13 @@ final readonly class TunnelIntegrationReader
 
         $words = $endsThere ? 'journal-links.service.ends_there' : 'journal-links.service.ends_here';
 
-        return __($words, ['service' => $service->name()]);
+        $note = __($words, ['service' => $service->name()]);
+
+        if ($tunnel->isFromMachine()) {
+            return implode(' · ', [__('journal-links.machine.shared'), $note]);
+        }
+
+        return $note;
     }
 
     /**

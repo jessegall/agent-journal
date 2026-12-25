@@ -31,6 +31,7 @@ final class TunnelIntegrationData extends JournalData
      * @param  Option<string>  $server
      * @param  Option<string>  $signedInAt
      * @param  Option<string>  $signedInBy
+     * @param  Option<string>  $signedInFrom  where the sign-in came from; none for the form
      * @param  Option<string>  $keptUntil  until when the service keeps the account while nothing uses it
      * @param  Option<PageActionData>  $signOut
      * @param  Option<AddressQuestionData>  $signOutQuestion
@@ -50,6 +51,7 @@ final class TunnelIntegrationData extends JournalData
         public readonly Option $server,
         public readonly Option $signedInAt,
         public readonly Option $signedInBy,
+        public readonly Option $signedInFrom,
         public readonly Option $keptUntil,
         #[WithCastAndTransformer(OptionCast::class, PageActionData::class)]
         public readonly Option $signOut,

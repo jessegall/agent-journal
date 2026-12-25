@@ -11,11 +11,15 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\ListSectionData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Tags\Enums\TagSection;
 use Domain\Tags\Http\TagLandingReader;
 use Domain\Tags\Models\Tag;
 use Domain\Tags\Support\TagItemBuilder;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -63,6 +67,50 @@ abstract class TagsPageLayout extends ListPageLayout
     final protected function itemsOf(array $records): array
     {
         return $this->items->itemsOf($records, $this->viewer->actor());
+    }
+
+    /**
+     * The tags in use, and those one record has below them.
+     */
+    #[Override]
+    final protected function sections(int $total): array
+    {
+        $onceCount = $this->query()->count($this->filterOnce(...))->getOrElse(0);
+
+        return [
+            ListSectionData::ofRest(TagSection::Used, TagSection::Used->label(), $total - $onceCount),
+            ListSectionData::of(TagSection::Once, TagSection::Once->label(), $onceCount)->folding(),
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @param  Tag  $record
+     * @return Option<TagSection>
+     */
+    #[Override]
+    final protected function sectionOf(object $record): Option
+    {
+        if ($record->tagged_records_count === 1) {
+            return new Some(TagSection::Once);
+        }
+
+        return new Some(TagSection::Used);
+    }
+
+    /**
+     * Keeps the tags one record has, among those the search leaves.
+     *
+     * @param  Builder<covariant Model>  $query
+     */
+    private function filterOnce(Builder $query): void
+    {
+        $query->scopes(['usedOnce']);
+
+        foreach (Option::fromValue($this->searchWords()) as $words) {
+            $query->scopes([$this->searchScope() => [$words]]);
+        }
     }
 
     /**

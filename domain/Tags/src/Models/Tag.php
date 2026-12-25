@@ -16,14 +16,24 @@ use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Http\Attributes\Dialog;
+use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Domain\Tags\Data\CreateTagData;
+use Domain\Tags\Data\TagActionsData;
 use Domain\Tags\Data\TagReaderData;
-use Domain\Tags\Data\TagRecordsData;
 use Domain\Tags\Dto\TaggableType;
 use Domain\Tags\Events\RecordsTagged;
 use Domain\Tags\Events\RecordsUntagged;
+use Domain\Tags\Events\TagDeleted;
 use Domain\Tags\Events\TagEvent;
+use Domain\Tags\Events\TagJoined;
+use Domain\Tags\Events\TagRenamed;
+use Domain\Tags\Exceptions\TagRefused;
+use Domain\Tags\Http\Dialogs\JoinTagDialog;
+use Domain\Tags\Http\Dialogs\RenameTagDialog;
 use Domain\Tags\Models\Concerns\Api\TagRelationApi;
 use Domain\Tags\Resources\TagResource;
 use Domain\Tags\Support\TagKey;
@@ -49,9 +59,12 @@ use Override;
  * @property-read int|null $tagged_records_count
  * @property-read string|null $last_tagged_id
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> alike(string $name)
+ * @method static \App\Engine\Domains\ModelQuery<static> closeTo(string $name)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> hiddenFrom(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> mostUsedFirst(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $name)
@@ -64,6 +77,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> usedIn(\Domain\Tags\Dto\TaggableType $taggable, \Illuminate\Database\Eloquent\Builder<covariant \Illuminate\Database\Eloquent\Model> $recordIds, string $chosenId)
  * @method static \App\Engine\Domains\ModelQuery<static> usedLastFirst(\App\Engine\Actors\Contracts\Actor $viewer)
+ * @method static \App\Engine\Domains\ModelQuery<static> usedOnce()
  *
  * @mixin \Eloquent
  */
@@ -71,7 +85,8 @@ use Override;
 #[Table('tags')]
 #[Searchable('name')]
 #[ReloadSignal(TagEvent::class)]
-final class Tag extends RootModel implements PrivateRecord, ReadableRecord, SearchableRecord
+#[Dialog(RenameTagDialog::class, JoinTagDialog::class)]
+final class Tag extends RootModel implements ActionableRecord, PrivateRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesWords;
@@ -99,13 +114,13 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
     /**
      * A new tag with the name as the actor wrote it.
      */
-    public static function create(Actor $actor, TagRecordsData $data): self
+    public static function create(Actor $actor, CreateTagData $data): self
     {
         $tag = new self();
 
         $tag->setActor($actor);
+        $tag->fillFromData($data);
 
-        $tag->name = $data->name;
         $tag->key = TagKey::of($data->name);
 
         $tag->save();
@@ -142,6 +157,51 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
         $this->raise(new RecordsUntagged($this->id));
     }
 
+    /**
+     * Gives the tag another name, or another spelling of its own.
+     */
+    public function rename(CreateTagData $data): void
+    {
+        $this->assertNameFree($data);
+
+        $this->fillFromData($data);
+
+        $this->key = TagKey::of($data->name);
+
+        $this->save();
+
+        $this->raise(new TagRenamed($this->id));
+    }
+
+    /**
+     * Takes over the records of the other tag, which is deleted. A record that had both has this one once.
+     */
+    public function joinWith(self $gone): void
+    {
+        $moved = $gone->taggedRecords()->withoutTag($this->id)->pluck('id');
+
+        TaggedRecord::queryUnder(self::query()->whereKey($gone->id))
+            ->whereKey($moved)
+            ->update(['tag_id' => $this->id]);
+
+        $gone->delete();
+
+        $this->raise(new TagJoined($this->id));
+    }
+
+    /**
+     * Deletes the tag, which takes it off its records.
+     */
+    #[Override]
+    public function delete(): bool
+    {
+        parent::delete();
+
+        $this->raise(new TagDeleted($this->id));
+
+        return true;
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -169,6 +229,15 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
      * {@inheritDoc}
      */
     #[Override]
+    public function recordActions(): RecordActionsData
+    {
+        return TagActionsData::from($this);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'tags.show', $this->name)->withLine(__('tags.search.line'));
@@ -181,6 +250,18 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
     public function asResource(): TagResource
     {
         return TagResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a name another tag has.
+     */
+    private function assertNameFree(CreateTagData $data): void
+    {
+        foreach (self::query()->named($data->name)->whereKeyNot($this->id)->get() as $namesake) {
+            throw TagRefused::taken($namesake->name);
+        }
     }
 
     // ----------[ Internals ]----------
@@ -206,6 +287,32 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
     protected function named(Builder $query, string $name): void
     {
         $query->where('key', TagKey::of($name));
+    }
+
+    /**
+     * Keeps the tags whose name is another form of this one, such as updates of update.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $name
+     */
+    #[Scope]
+    protected function closeTo(Builder $query, string $name): void
+    {
+        $query->whereIn('key', TagKey::closeTo($name));
+    }
+
+    /**
+     * Keeps the tags whose name holds this one, or is another form of it.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $name
+     */
+    #[Scope]
+    protected function alike(Builder $query, string $name): void
+    {
+        $query->where(static fn (Builder $any): Builder => $any
+            ->scopes(['containingWords' => [$name]])
+            ->orWhereIn('key', TagKey::closeTo($name)));
     }
 
     /**
@@ -239,6 +346,20 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
     }
 
     /**
+     * Keeps the tags without a record the viewer sees.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $viewer
+     */
+    #[Scope]
+    protected function hiddenFrom(Builder $query, Actor $viewer): void
+    {
+        $tagged = TaggedRecord::queryUnder(self::query())->shownTo($viewer);
+
+        $query->whereNotIn('tags.id', $tagged->select('tag_id'));
+    }
+
+    /**
      * Keeps the tags the viewer may open: those with a record the viewer sees, and those nothing has any more.
      *
      * @param  Builder<self>  $query
@@ -269,6 +390,17 @@ final class Tag extends RootModel implements PrivateRecord, ReadableRecord, Sear
             ->select(['tags.*', 'uses.tagged_records_count'])
             ->orderByDesc('uses.tagged_records_count')
             ->orderBy('tags.name');
+    }
+
+    /**
+     * Keeps the tags with one record among those the viewer sees, in a query that counts them.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function usedOnce(Builder $query): void
+    {
+        $query->where('uses.tagged_records_count', 1);
     }
 
     /**

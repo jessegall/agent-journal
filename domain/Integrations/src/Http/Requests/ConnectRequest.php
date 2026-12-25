@@ -7,21 +7,23 @@ namespace Domain\Integrations\Http\Requests;
 use App\Engine\Options\Option;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
- * The connect script's post: the one-time code as the bearer value and the token as its one field.
+ * The connect script's post: the one-time code as the bearer value and the token as its key, with whose it is.
  */
 #[Scoped]
 final class ConnectRequest extends IntegrationRequest
 {
     /**
-     * The token is the one field the script sends.
+     * The token is the key the script sends; the user name is read from GitHub with it.
      *
      * @return array<string, list<string>>
      */
+    #[Override]
     public function rules(): array
     {
-        return ['token' => ['required', 'string', 'max:255']];
+        return ['key' => ['required', 'string', 'max:255']];
     }
 
     /**
@@ -33,10 +35,10 @@ final class ConnectRequest extends IntegrationRequest
     }
 
     /**
-     * The token the script sends.
+     * The token of GitHub the script sends.
      */
-    public function token(): string
+    public function key(): string
     {
-        return $this->string('token')->toString();
+        return $this->string('key')->toString();
     }
 }
