@@ -51,6 +51,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber, Tempor
         'lib/sweep-containers.sh',
         'lib/mark-line.sh',
         'lib/command-times.sh',
+        'lib/command-memory.sh',
         'end-commands.sh',
         'programs/docker',
     ];

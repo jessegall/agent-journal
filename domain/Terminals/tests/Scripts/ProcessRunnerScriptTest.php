@@ -40,7 +40,7 @@ final class ProcessRunnerScriptTest extends EngineTestCase
 
         $script = $this->runnerIn($folder);
         $project = realpath("{$folder}/my project");
-        $command = 'pwd -P; pwd -P > ran-here; echo printed; exit 3';
+        $command = 'pwd -P; pwd -P > ran-here; echo printed; sleep 0.5; exit 3';
 
         $result = Process::input(self::KEY."\n")->run([
             'sh',
@@ -68,7 +68,9 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         $this->assertCount(1, File::allFiles($project));
         $this->assertSame("{$project}\nprinted\n", File::get("{$folder}/chat/processes/process-1.log"));
         $this->assertSame([self::AUTHORIZATION], $requests->pluck('authorization')->unique()->values()->all());
+        $this->assertMatchesRegularExpression('/^[1-9]\d* no$/', $output['memory'] ?? '');
         $this->assertFileDoesNotExist("{$folder}/chat/processes/process-1.log.pid");
+        $this->assertFileDoesNotExist("{$folder}/chat/processes/process-1.log.memory");
     }
 
     public function test_an_end_is_reported_once_nothing_the_command_left_runs_here_or_in_a_container(): void

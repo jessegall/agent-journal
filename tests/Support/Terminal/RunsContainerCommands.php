@@ -29,6 +29,7 @@ trait RunsContainerCommands
         'bundle/lib/share-sessions.sh' => 'resources/terminal/lib/share-sessions.sh',
         'bundle/lib/mark-line.sh' => 'resources/terminal/lib/mark-line.sh',
         'bundle/lib/command-times.sh' => 'resources/terminal/lib/command-times.sh',
+        'bundle/lib/command-memory.sh' => 'resources/terminal/lib/command-memory.sh',
         'bundle/lib/journal-programs.sh' => 'resources/terminal/lib/journal-programs.sh',
         'bundle/lib/signed-request.sh' => 'resources/terminal/lib/signed-request.sh',
         'bundle/lib/left-ends.sh' => 'resources/terminal/lib/left-ends.sh',

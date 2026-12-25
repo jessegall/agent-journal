@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Contracts;
 
 use App\Engine\Options\Option;
+use App\Engine\Shell\Data\UsedMemoryData;
 use App\Engine\Shell\ProcessStartOptions;
 
 /**
@@ -57,6 +58,15 @@ interface ProcessLauncher
      * @return Option<float>
      */
     public function usedSecondsOf(string $actorId, string $processId): Option;
+
+    /**
+     * The most memory all programs of the process held together until a moment ago; none when nothing measured it.
+     *
+     * @param  string  $actorId
+     * @param  string  $processId
+     * @return Option<UsedMemoryData>
+     */
+    public function usedMemoryOf(string $actorId, string $processId): Option;
 
     /**
      * Ends the process with everything it started, also in the containers it reached, and gives whether it is certain

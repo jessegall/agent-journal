@@ -28,4 +28,13 @@ interface WorkingFolderSource
      * @return Option<WorkingFolder>
      */
     public function readableFolderFor(Actor $actor): Option;
+
+    /**
+     * The key of the project the actor works in, whichever copy of it that is; none for an actor that works in
+     * no project.
+     *
+     * @param  Actor  $actor
+     * @return Option<string>
+     */
+    public function projectKeyFor(Actor $actor): Option;
 }

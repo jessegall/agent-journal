@@ -8,6 +8,7 @@ use App\Drivers\Data\TerminalProcessStartData;
 use App\Drivers\Data\TerminalProcessWorkData;
 use App\Drivers\Enums\TerminalWorkType;
 use App\Engine\Options\Option;
+use App\Engine\Shell\Data\UsedMemoryData;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Encryption\Encrypter;
@@ -175,6 +176,15 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
      * {@inheritDoc}
      */
     #[Override]
+    public function keepMemory(string $processId, UsedMemoryData $memory): void
+    {
+        $this->cache->put($this->memoryKey($processId), $memory->toReport(), self::KEPT_SECONDS_LIMIT);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function noteRunning(array $ids): void
     {
         foreach ($ids as $id) {
@@ -214,6 +224,17 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     {
         return Option::fromValue($this->cache->get($this->outputKey($processId)))
             ->map(EscapeRemover::plainTextOf(...));
+    }
+
+    /**
+     * The most memory the process held until its machine last reported it; none when it reported none.
+     *
+     * @param  string  $processId
+     * @return Option<UsedMemoryData>
+     */
+    public function memoryOf(string $processId): Option
+    {
+        return Option::fromValue($this->cache->get($this->memoryKey($processId)))->flatMap(UsedMemoryData::fromReport(...));
     }
 
     /**
@@ -347,6 +368,14 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     private function outputKey(string $processId): string
     {
         return "terminal-process-output:{$processId}";
+    }
+
+    /**
+     * The cache key of the memory a process was reported to hold.
+     */
+    private function memoryKey(string $processId): string
+    {
+        return "terminal-process-memory:{$processId}";
     }
 
     /**

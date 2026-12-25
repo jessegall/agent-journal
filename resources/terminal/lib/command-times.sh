@@ -34,12 +34,16 @@ list_marked_tree() {
 
 # Prints the same of every program of the container but this one, for a container the command runs by itself.
 print_used_time_of_all() {
+    # shellcheck disable=SC2046
+    print_sum_of $(list_process_ids)
+}
+
+# The id of every program of the container but this one.
+list_process_ids() {
     local folder
-    set --
     for folder in /proc/[0-9]*; do
-        [ "${folder##*/}" = "$$" ] || set -- "$@" "${folder##*/}"
+        [ "${folder##*/}" = "$$" ] || printf '%s\n' "${folder##*/}"
     done
-    print_sum_of "$@"
 }
 
 # Adds the time of the programs and of what they started that ended: print_sum_of <process ids...>

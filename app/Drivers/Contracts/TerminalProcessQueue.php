@@ -6,6 +6,7 @@ namespace App\Drivers\Contracts;
 
 use App\Drivers\Data\TerminalProcessStartData;
 use App\Drivers\Data\TerminalProcessWorkData;
+use App\Engine\Shell\Data\UsedMemoryData;
 
 /**
  * Keeps the process starts and stops that wait for the waiter beside a terminal, each for the run whose waiter it is,
@@ -69,4 +70,9 @@ interface TerminalProcessQueue
      * Keeps the end of what the process printed, as its waiter reported it.
      */
     public function keepOutput(string $processId, string $output): void;
+
+    /**
+     * Keeps the most memory the process held until now, as its machine reports it.
+     */
+    public function keepMemory(string $processId, UsedMemoryData $memory): void;
 }

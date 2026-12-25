@@ -294,7 +294,9 @@ final readonly class ProcessSupervisor
         $output = $launcher->outputOf($process->machineActorId(), $process->id)
             ->getOrElse(__('core.engine.shell.unreported_end'));
 
-        $data = FinishProcessData::new($exitCode, $output);
+        $memory = $launcher->usedMemoryOf($process->machineActorId(), $process->id);
+
+        $data = FinishProcessData::new($exitCode, $output, $memory);
 
         return new FinishProcessCommand($process->id, $data);
     }

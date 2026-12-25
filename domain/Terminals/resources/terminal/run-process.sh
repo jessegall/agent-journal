@@ -14,11 +14,13 @@ export JOURNAL_BUNDLE="$BUNDLE"
 . "$BUNDLE/lib/texts.sh"
 . "$BUNDLE/lib/end-programs.sh"
 . "$BUNDLE/lib/container-programs.sh"
+. "$BUNDLE/lib/command-times.sh"
+. "$BUNDLE/lib/command-memory.sh"
 . "$BUNDLE/lib/journal-programs.sh"
 . "$BUNDLE/lib/signed-request.sh"
 
 main() {
-    local origin folder process root key log pid code
+    local origin folder process root key log pid measurer code
     origin=$1
     folder=$2
     process=$3
@@ -54,14 +56,18 @@ main() {
     printf '%s\n' "$pid" > "$log.pid"
     # A stop that came while the command started finds it now.
     [ ! -f "$log.stop" ] || kill -TERM "$pid" 2> /dev/null
+    # Beside the output, as Docker may take long to say what runs in a container.
+    keep_most_memory "$JOURNAL_COMMANDS_FOLDER" "$process" "$pid" "$log.memory" > /dev/null 2>&1 < /dev/null &
+    measurer=$!
     post_output_while_running "$origin" "$process" "$key" "$pid" "$log"
     wait "$pid"
     code=$?
+    kill "$measurer" 2> /dev/null
     end_group "$pid"
     end_until_gone "$JOURNAL_COMMANDS_FOLDER" "$process"
     rm -f -- "$JOURNAL_COMMANDS_FOLDER/$process"
     post_end "$origin" "$process" "$key" "$log" "$code"
-    rm -f -- "$log.pid" "$log.end" "$log.origin" "$log.runner" "$log.stop"
+    rm -f -- "$log.pid" "$log.end" "$log.origin" "$log.runner" "$log.stop" "$log.memory" "$log.memory.next"
 }
 
 log_file() {
@@ -142,7 +148,7 @@ post_start() {
 
 post_output() {
     tail -c "$OUTPUT_BYTES_LIMIT" "$4" > "$4.end" 2> /dev/null || return 0
-    is_taken "$(post_status "$1/shell-segments/$2/output" "$3" "@$4.end" 'text/plain')"
+    is_taken "$(post_status "$1/shell-segments/$2/output" "$3" "@$4.end" 'text/plain' "$4.memory")"
 }
 
 # The end of the output goes before the report of the end, which closes it. Each goes again until the journal takes it,
@@ -154,7 +160,7 @@ post_end() {
     (umask 077 && printf '%s\n%s\n' "$3" "$report" > "$4.exit")
     tail -c "$OUTPUT_BYTES_LIMIT" "$4" > "$4.end" 2> /dev/null
     # A start that is still owed goes once the journal is back, which it is when it took the output.
-    post_until_taken "$1/shell-segments/$2/output" "$3" "@$4.end" 'text/plain' &&
+    post_until_taken "$1/shell-segments/$2/output" "$3" "@$4.end" 'text/plain' "$4.memory" &&
         post_start "$1" "$2" "$3" &&
         post_until_taken "$1/shell-segments/$2" "$3" "$report" 'application/json' &&
         rm -f -- "$4.exit"
@@ -181,10 +187,11 @@ is_taken() {
     return 1
 }
 
-# The status code of a report, or 000 when the journal was not reached.
-#   post_status <address> <key> <body> <type of the body>
+# The status code of a report, or 000 when the journal was not reached. The most memory the command held goes with it.
+#   post_status <address> <key> <body> <type of the body> [<file of that memory>]
 post_status() {
     send_signed "$2" --max-time 10 --connect-timeout 5 --header "Content-Type: $4" --data-binary "$3" \
+        --header "Journal-Memory: $(cat "${5:-}" 2> /dev/null)" \
         --output /dev/null --write-out '%{http_code}' "$1" 2> /dev/null
 }
 
