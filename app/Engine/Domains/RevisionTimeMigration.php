@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Domains;
 
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\Expression;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -26,28 +28,32 @@ final class RevisionTimeMigration extends Migration
         private readonly string $textId,
     ) {}
 
+    /**
+     * Adds the time and fills it for the versions there are.
+     */
     public function up(): void
     {
         Schema::table($this->revisions, static function (Blueprint $table): void {
             $table->timestampTz('updated_at')->nullable();
         });
 
-        DB::statement(<<<SQL
-            update {$this->revisions} revision set updated_at = case
-                when exists (
-                    select from {$this->revisions} newer
-                    where newer.{$this->textId} = revision.{$this->textId} and newer.number > revision.number
-                ) then revision.created_at
-                else text.updated_at
-            end
-            from {$this->texts} text where text.id = revision.{$this->textId}
-            SQL);
+        DB::table($this->revisions)->update(['updated_at' => new Expression('created_at')]);
+
+        DB::table("{$this->revisions} as revision")
+            ->join("{$this->texts} as written", 'written.id', '=', "revision.{$this->textId}")
+            ->whereNotExists(fn (Builder $newer): Builder => $newer->from("{$this->revisions} as newer")
+                ->whereColumn("newer.{$this->textId}", "revision.{$this->textId}")
+                ->whereColumn('newer.number', '>', 'revision.number'))
+            ->updateFrom(['updated_at' => new Expression('written.updated_at')]);
 
         Schema::table($this->revisions, static function (Blueprint $table): void {
             $table->timestampTz('updated_at')->nullable(false)->change();
         });
     }
 
+    /**
+     * Takes the time off again.
+     */
     public function down(): void
     {
         Schema::table($this->revisions, static function (Blueprint $table): void {
