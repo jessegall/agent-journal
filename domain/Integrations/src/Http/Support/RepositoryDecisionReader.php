@@ -73,9 +73,11 @@ final readonly class RepositoryDecisionReader
                 'rights' => __("integrations.repository_request.{$rights}"),
             ]);
 
-        $buttons = self::buttonsOf($request, new Some($repository->repository));
-
-        return new RequestedRepositoryLineData($repository->repository, $line, $buttons);
+        return RequestedRepositoryLineData::from([
+            'repository' => $repository->repository,
+            'line' => $line,
+            'answers' => self::buttonsOf($request, new Some($repository->repository)),
+        ]);
     }
 
     /**
