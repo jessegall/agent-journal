@@ -10,6 +10,7 @@ use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\ActionReference;
 use Domain\Integrations\Actions\ReadActionsGrant;
@@ -310,5 +311,16 @@ trait SeedsServices
 
             return $profile->id;
         });
+    }
+
+    /**
+     * Has the agent work in a chat of the owner of the account.
+     */
+    protected function workForOwnerOf(IntegrationAccount $account, Actor $agent): void
+    {
+        $owner = $this->app->make(ActorResolver::class)->actorOf($account->owner_actor_id);
+        $chat = $this->domain(InboxesApi::class)->createFor($owner, 'Weather', [$owner, $agent]);
+
+        $this->workInRun($agent, $chat->id);
     }
 }

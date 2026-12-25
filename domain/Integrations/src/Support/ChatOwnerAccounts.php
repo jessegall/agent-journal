@@ -13,6 +13,7 @@ use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
+use Illuminate\Support\Collection;
 
 /**
  * The connected accounts of described services that belong to the owners of the chats an agent works for, so it works
@@ -50,6 +51,22 @@ final readonly class ChatOwnerAccounts
             $this->usedIn($chats),
             static fn (DescribedService $service): bool => $service->account->owner_actor_id !== $actor->actorId(),
         ));
+    }
+
+    /**
+     * The accounts the actor may read lists with now: for an agent those that are on in every chat of its turn and any it
+     * owns itself, and for a user their own.
+     *
+     * @param  Actor  $actor
+     * @return Collection<int, IntegrationAccount>
+     */
+    public function readableNowBy(Actor $actor): Collection
+    {
+        $own = IntegrationAccount::query()->forOwners([$actor->actorId()])->withDescribedService()->get();
+        $chats = $this->turns->chatsOf($actor->actorId());
+        $shared = $this->accountsIn($chats)->withDescribedService()->get()->filter($this->isOnIn($chats, ?));
+
+        return $own->concat($shared)->unique('id')->sortByDesc('number')->values()->toBase();
     }
 
     /**

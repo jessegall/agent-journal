@@ -22,7 +22,7 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\GithubIssueOfferSource;
-use Domain\Integrations\Actions\ProfileActionOffers;
+use Domain\Integrations\Actions\ProfileActionLimit;
 use Domain\Integrations\Actions\ReadActionsGrant;
 use Domain\Integrations\Automation\AccountServiceSource;
 use Domain\Integrations\Automation\AutomationAllowanceSource;
@@ -206,7 +206,7 @@ use Override;
         ResumeCloneWork::class,
         ReadActionsGrant::class,
         ActionApprovalGrant::class,
-        ProfileActionOffers::class,
+        ProfileActionLimit::class,
         AutomationAllowanceSource::class,
         AccountServiceSource::class,
         GithubIssueOfferSource::class,

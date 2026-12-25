@@ -14,7 +14,6 @@ use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationChange;
-use Domain\Integrations\Policies\IntegrationAccountPolicy;
 
 /**
  * Permits an agent to open a key that every chat its turn counts for allows, as they allow it at that moment.
@@ -26,7 +25,6 @@ final readonly class ChatAccess
         private ChatGithubAccountReader $chatAccounts,
         private ChatOwnerAccounts $ownerAccounts,
         private OfferedActionReader $offers,
-        private IntegrationAccountPolicy $policy,
     ) {}
 
     /**
@@ -105,7 +103,7 @@ final readonly class ChatAccess
      */
     public function permitForWork(Actor $agent, TurnChats $chats, IntegrationAccount $account): KeyPermit
     {
-        if (! $this->policy->view($agent, $account) && ! $this->ownerAccounts->includesIn($chats, $agent, $account)) {
+        if (! $account->isOwnedBy($agent) && ! $this->ownerAccounts->includesIn($chats, $agent, $account)) {
             throw IntegrationAccountRefused::unavailable();
         }
 
