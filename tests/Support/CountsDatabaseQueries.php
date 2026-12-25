@@ -47,6 +47,8 @@ trait CountsDatabaseQueries
      */
     private function recordsReadFrom(string $table, Closure $work): int
     {
+        // Without facts on what the test wrote, the database guesses which index is best, another one each time.
+        DB::statement("analyze {$table}");
         DB::statement('set local enable_seqscan = off');
 
         $before = self::recordsReadSoFarFrom($table);
