@@ -79,6 +79,30 @@ final class UpdateProfileData extends CommandData
     }
 
     /**
+     * Whether only the addresses differ from the access the profile has, and nothing else is given.
+     */
+    public function changesOnlyAddressesOf(ProfileAccessData $current): bool
+    {
+        if ($this->access instanceof Optional) {
+            return false;
+        }
+
+        $given = [
+            $this->name,
+            $this->driver,
+            $this->model,
+            $this->effort,
+            $this->brief,
+            $this->requirements,
+            $this->excludedInstructions,
+            $this->toolkitImageId,
+        ];
+
+        return array_all($given, static fn (mixed $value): bool => $value instanceof Optional)
+            && $this->access->withAddressesOf($current)->toArray() === $current->toArray();
+    }
+
+    /**
      * Every value of a new profile, as a change.
      */
     public static function fromCreateProfileData(CreateProfileData $data): self

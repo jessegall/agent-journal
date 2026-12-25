@@ -38,7 +38,7 @@ final readonly class ImportToolkitCatalogueHandler extends CommandHandler
 
         foreach ($this->catalogue->reviewInstalledRelease() as $change) {
             if ($change->previous->isEmpty()) {
-                $changed[] = ToolkitEntry::create($change->review);
+                $changed[] = ToolkitEntry::createShipped($change->review);
 
                 continue;
             }

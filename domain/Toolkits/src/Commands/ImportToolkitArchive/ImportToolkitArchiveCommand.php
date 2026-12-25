@@ -8,6 +8,8 @@ use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\SerializedBy;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
+use App\Engine\Bus\Concerns\HasAuthenticatedActor;
+use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Enums\PageAccess;
 use Domain\Toolkits\Models\ToolkitArchive;
 use Domain\Toolkits\Resources\ToolkitArchiveResource;
@@ -20,8 +22,10 @@ use Domain\Toolkits\ToolkitsDomain;
  */
 #[SerializedBy(ToolkitsDomain::class)]
 #[PageCommand(PageAccess::Everyone)]
-final readonly class ImportToolkitArchiveCommand extends Command
+final readonly class ImportToolkitArchiveCommand extends Command implements AuthenticatedCommand
 {
+    use HasAuthenticatedActor;
+
     public function __construct(
         #[Target(ToolkitArchive::class)]
         public string $archiveId,

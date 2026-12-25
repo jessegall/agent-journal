@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Commands\TestCustomTool;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Toolkits\Catalog\EntryReviewer;
@@ -33,13 +34,18 @@ final readonly class TestCustomToolHandler extends CommandHandler
      * drivers the image is built on, as the image's test.
      *
      * @param  TestCustomToolCommand  $command
+     * @param  Actor  $actor
      * @param  ToolkitImage  $image
      * @param  CustomToolData  $data
      * @return Generator<int, RequestToolkitImageBuild, mixed, ToolkitImage>
      */
-    public function handle(TestCustomToolCommand $command, ToolkitImage $image, CustomToolData $data): Generator
-    {
-        $toolkit = $this->writeTool($data, $this->drafter, $this->reviewer);
+    public function handle(
+        TestCustomToolCommand $command,
+        Actor $actor,
+        ToolkitImage $image,
+        CustomToolData $data,
+    ): Generator {
+        $toolkit = $this->writeTool($actor, $data, $this->drafter, $this->reviewer);
         $manifest = $this->manifests->manifestOf($image->toolkitsWith($toolkit));
 
         $image->startTest($manifest, $toolkit);

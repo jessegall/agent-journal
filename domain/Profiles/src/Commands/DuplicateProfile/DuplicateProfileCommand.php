@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\DuplicateProfile;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
-use App\Engine\Bus\Enums\PageAccess;
 use Domain\Profiles\Commands\ProfileCommand;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
@@ -18,7 +19,8 @@ use Domain\Profiles\Resources\ProfileResource;
  *
  * @extends ProfileCommand<ProfileResource>
  */
-#[PageCommand(PageAccess::Everyone)]
+#[PageCommand]
+#[Policy(Profile::class, Authorize::Read)]
 final readonly class DuplicateProfileCommand extends ProfileCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

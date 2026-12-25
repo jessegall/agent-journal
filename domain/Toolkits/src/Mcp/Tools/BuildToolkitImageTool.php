@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
+use Domain\Toolkits\Models\ToolkitImage;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -15,6 +18,7 @@ use Override;
 #[Name('toolkit_images_build')]
 #[UseWords('toolkits.mcp.tools.images_build.done')]
 #[Description('toolkits.mcp.tools.images_build.description')]
+#[Policy(ToolkitImage::class, Authorize::Read)]
 final class BuildToolkitImageTool extends CommandTool
 {
     protected string $command = BuildToolkitImageCommand::class;
