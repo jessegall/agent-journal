@@ -23,7 +23,7 @@ final class FolderFileIndex
     private static array $files = [];
 
     /**
-     * The files under the folder whose base name matches one of the patterns, as DomainFileReader::matching() gives them.
+     * The files under the folder whose base name matches one of the patterns, as DomainFileReader gives them.
      *
      * @param  string  $folder
      * @param  non-empty-list<string>  $patterns
@@ -59,8 +59,12 @@ final class FolderFileIndex
      */
     private static function codeFolderOf(string $folder): string
     {
-        $codeFolders = array_map(base_path(...), self::CODE_FOLDERS);
+        foreach (array_map(base_path(...), self::CODE_FOLDERS) as $codeFolder) {
+            if (str_starts_with($folder, $codeFolder.'/')) {
+                return $codeFolder;
+            }
+        }
 
-        return array_find($codeFolders, static fn (string $each): bool => str_starts_with($folder, $each.'/')) ?? $folder;
+        return $folder;
     }
 }

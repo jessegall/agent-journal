@@ -550,7 +550,9 @@ final class NameGrammar
     {
         $first = $declared->firstWord();
 
-        if ($declared->role === 'state' && str_ends_with($first, 'ing') && ! self::namesEventSubject($declared, $happenings)) {
+        $isGerundState = $declared->role === 'state' && str_ends_with($first, 'ing');
+
+        if ($isGerundState && ! self::namesEventSubject($declared, $happenings)) {
             return "a state says what the agent is to do with the plain verb, not {$first}";
         }
 
