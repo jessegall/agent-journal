@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Concerns;
 
-use App\Engine\Drivers\CleanUp\CleanUpAnswer;
+use App\Engine\Drivers\CleanUp\CleanUpStatus;
 use App\Engine\Drivers\CleanUp\Contracts\AgentCopy;
 use Override;
 
@@ -18,9 +18,9 @@ trait CleansUpCopy
      * {@inheritDoc}
      */
     #[Override]
-    public function canCleanUp(string $actorId, AgentCopy $copy, array $lostFiles = []): CleanUpAnswer
+    public function canCleanUp(string $actorId, AgentCopy $copy, array $lostFiles = []): CleanUpStatus
     {
-        return new CleanUpAnswer($copy->reasonsToKeep($lostFiles));
+        return new CleanUpStatus($copy->blockers($lostFiles));
     }
 
     /**
@@ -29,7 +29,7 @@ trait CleansUpCopy
     #[Override]
     public function cleanUp(string $actorId, AgentCopy $copy, array $lostFiles = []): void
     {
-        $this->canCleanUp($actorId, $copy, $lostFiles)->assertYes();
+        $this->canCleanUp($actorId, $copy, $lostFiles)->assertFree();
 
         $copy->remove($lostFiles);
     }

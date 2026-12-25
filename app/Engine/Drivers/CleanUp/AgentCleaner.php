@@ -26,15 +26,15 @@ final readonly class AgentCleaner
      *
      * @param  string  $actorId
      * @param  list<string>  $lostFiles
-     * @return CleanUpAnswer
+     * @return CleanUpStatus
      */
-    public function answerFor(string $actorId, array $lostFiles = []): CleanUpAnswer
+    public function statusFor(string $actorId, array $lostFiles = []): CleanUpStatus
     {
         $copy = $this->copyOf($actorId);
 
         return $this->driverOf($actorId)
-            ->map(static fn (Driver $driver): CleanUpAnswer => $driver->canCleanUp($actorId, $copy, $lostFiles))
-            ->getOrCall(static fn (): CleanUpAnswer => new CleanUpAnswer($copy->reasonsToKeep($lostFiles)));
+            ->map(static fn (Driver $driver): CleanUpStatus => $driver->canCleanUp($actorId, $copy, $lostFiles))
+            ->getOrCall(static fn (): CleanUpStatus => new CleanUpStatus($copy->blockers($lostFiles)));
     }
 
     /**
@@ -55,7 +55,7 @@ final readonly class AgentCleaner
             return;
         }
 
-        new CleanUpAnswer($copy->reasonsToKeep($lostFiles))->assertYes();
+        new CleanUpStatus($copy->blockers($lostFiles))->assertFree();
 
         $copy->remove($lostFiles);
     }

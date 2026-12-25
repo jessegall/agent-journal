@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Support;
 
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Support\CopyRoomGauge;
+use Domain\Core\Agents\Support\CopySizeGauge;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(CopyRoomGauge::class)]
-final class CopyRoomGaugeTest extends EngineTestCase
+#[Tests(CopySizeGauge::class)]
+final class CopySizeGaugeTest extends EngineTestCase
 {
     use SeedsAccounts;
 
@@ -26,7 +26,7 @@ final class CopyRoomGaugeTest extends EngineTestCase
 
         $this->agentOn($accountId);
 
-        $reading = $this->app->make(CopyRoomGauge::class)->read()->get();
+        $reading = $this->app->make(CopySizeGauge::class)->read()->get();
 
         $this->assertSame(43.0 * 1024 ** 3, $reading->value);
         $this->assertTrue($reading->isOverLimit());

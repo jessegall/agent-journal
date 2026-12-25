@@ -6,13 +6,13 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
 use Domain\Projects\Enums\FolderMode;
-use Domain\Projects\Jobs\MeasureWorktrees;
+use Domain\Projects\Jobs\WorktreeMeasurement;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(MeasureWorktrees::class)]
-final class MeasureWorktreesTest extends EngineTestCase
+#[Tests(WorktreeMeasurement::class)]
+final class WorktreeMeasurementTest extends EngineTestCase
 {
     use SeedsNativeHosts;
 
@@ -57,6 +57,6 @@ final class MeasureWorktreesTest extends EngineTestCase
 
     private function runJob(): void
     {
-        $this->app->call(new MeasureWorktrees()->handle(...));
+        $this->app->call(new WorktreeMeasurement()->handle(...));
     }
 }

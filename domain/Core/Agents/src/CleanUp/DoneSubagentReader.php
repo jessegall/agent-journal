@@ -6,7 +6,6 @@ namespace Domain\Core\Agents\CleanUp;
 
 use App\Engine\Options\Option;
 use Carbon\CarbonInterface;
-use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Support\OpenWorkReader;
@@ -41,23 +40,20 @@ final readonly class DoneSubagentReader
             ->forUndismissedChildren()
             ->withoutKeptChildren()
             ->reportedBefore($quietSince)
-            ->inRandomOrder()
-            ->limit($limit)
-            ->with('parent')
+            ->sampled($limit)
             ->get()
             ->filter($this->isReportRead(...));
 
         $actorIds = $assignments->pluck('child_actor_id')->values()->all();
-        $freeActorIds = array_values(array_diff($actorIds, $this->openWork->actorIdsWithOpenWork($actorIds)));
+        $busyActorIds = $this->openWork->actorIdsWithOpenWork($actorIds);
+        $freeActorIds = array_diff($actorIds, $busyActorIds);
 
-        $children = Agent::query()->forActorIds($freeActorIds)->get();
+        $children = Agent::query()->forActorIds(array_values($freeActorIds))->get();
 
         $progress = $this->progress->progressOf($children);
 
         return $children->filter(
-            static fn (Agent $child): bool => Option::fromArraysValue($progress, $child->id)
-                ->filter(static fn (SubagentProgress $found): bool => $found->isFinished())
-                ->isDefined(),
+            static fn (Agent $child): bool => isset($progress[$child->id]) && $progress[$child->id]->isFinished(),
         )->values();
     }
 

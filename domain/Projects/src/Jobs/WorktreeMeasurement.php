@@ -20,7 +20,7 @@ use Illuminate\Support\Collection;
  * every file.
  */
 #[RunEvery(10)]
-final class MeasureWorktrees implements BusMessage, ShouldQueue
+final class WorktreeMeasurement implements BusMessage, ShouldQueue
 {
     /**
      * How many agents one round takes.
@@ -39,22 +39,37 @@ final class MeasureWorktrees implements BusMessage, ShouldQueue
      */
     public function handle(StorageContentsReader $reader, Repository $cache, Dispatcher $events): void
     {
-        ProjectCheckout::query()
+        $checkoutsByActor = ProjectCheckout::query()
             ->agentWorktrees()
             ->notEnded()
-            ->with('storage')
             ->get()
+            ->load('storage')
             ->toBase()
             ->groupBy('actor_id')
             ->reject(static fn (Collection $checkouts, string $actorId): bool => $cache->has(self::keyOf($actorId)))
-            ->take(self::LIMIT)
-            ->each(static function (Collection $checkouts, string $actorId) use ($reader, $cache, $events): void {
-                $cache->put(self::keyOf($actorId), true, now()->addHours(self::HOURS));
+            ->take(self::LIMIT);
 
-                rescue(static fn () => $events->dispatch(
-                    new AgentCopyMeasured($actorId, new Some(self::sizeOf($checkouts, $reader))),
-                ));
-            });
+        foreach ($checkoutsByActor as $actorId => $checkouts) {
+            $cache->put(self::keyOf($actorId), true, now()->addHours(self::HOURS));
+
+            rescue(static fn () => $events->dispatch(self::measuredCopyOf($actorId, $checkouts, $reader)));
+        }
+    }
+
+    /**
+     * The size of the worktrees of the agent as an event.
+     *
+     * @param  string  $actorId
+     * @param  Collection<int, ProjectCheckout>  $checkouts
+     * @param  StorageContentsReader  $reader
+     * @return AgentCopyMeasured
+     */
+    private static function measuredCopyOf(
+        string $actorId,
+        Collection $checkouts,
+        StorageContentsReader $reader,
+    ): AgentCopyMeasured {
+        return new AgentCopyMeasured($actorId, new Some(self::sizeOf($checkouts, $reader)));
     }
 
     /**

@@ -6,7 +6,7 @@ namespace Domain\Core\Agents\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
-use Domain\Core\Agents\Jobs\RetireDoneSubagents;
+use Domain\Core\Agents\Jobs\DoneSubagentRetirement;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -16,8 +16,8 @@ use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(RetireDoneSubagents::class)]
-final class RetireDoneSubagentsTest extends EngineTestCase
+#[Tests(DoneSubagentRetirement::class)]
+final class DoneSubagentRetirementTest extends EngineTestCase
 {
     use SeedsAssignments;
 
@@ -40,7 +40,7 @@ final class RetireDoneSubagentsTest extends EngineTestCase
         $this->assertGoes($child);
     }
 
-    public function test_one_that_was_heard_of_lately_or_got_new_work_stays(): void
+    public function test_one_that_reported_lately_or_got_new_work_stays(): void
     {
         [$parent, $child, $inboxId, $reportId] = $this->reportedFamily();
 
@@ -82,7 +82,7 @@ final class RetireDoneSubagentsTest extends EngineTestCase
         $this->read($parent, $inboxId, $reportId);
         $this->travel(2)->days();
 
-        $this->dispatch(new UpdateSettingCommand(RetireDoneSubagents::QUIET_MINUTES, 0));
+        $this->dispatch(new UpdateSettingCommand(DoneSubagentRetirement::QUIET_MINUTES, 0));
         $this->assertStays($child);
     }
 
@@ -120,7 +120,7 @@ final class RetireDoneSubagentsTest extends EngineTestCase
      */
     private function isDismissedAfterRound(AgentResource $subagent): bool
     {
-        $this->app->call([new RetireDoneSubagents(), 'handle']);
+        $this->app->call([new DoneSubagentRetirement(), 'handle']);
 
         return Agent::query()->findOrFail($subagent->id)->is_dismissed;
     }

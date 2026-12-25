@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ProcessReader;
@@ -126,7 +127,7 @@ final readonly class SweptCommandLog
      * @param  string  $agentActorId
      * @param  Option<string>  $changesFile
      */
-    public function recordRemovedCopy(string $branch, string $agentActorId, Option $changesFile): void
+    public function recordRemovedCopy(string $branch, string $agentActorId, Option $changesFile = new None()): void
     {
         $agent = $this->names->nameOf($agentActorId);
 

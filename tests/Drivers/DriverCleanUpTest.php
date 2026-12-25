@@ -30,7 +30,7 @@ final class DriverCleanUpTest extends EngineTestCase
 
         foreach ($drivers as $driver) {
             $copy = Mockery::mock(AgentCopy::class);
-            $copy->expects('reasonsToKeep')->with(['lingering.txt'])->andReturn([]);
+            $copy->expects('blockers')->with(['lingering.txt'])->andReturn([]);
             $copy->expects('remove')->with(['lingering.txt']);
 
             $driver->cleanUp(self::ACTOR_ID, $copy, ['lingering.txt']);
@@ -48,10 +48,10 @@ final class DriverCleanUpTest extends EngineTestCase
 
         foreach ($this->drivers() as $driver) {
             $copy = Mockery::mock(AgentCopy::class);
-            $copy->expects('reasonsToKeep')->twice()->andReturn([new CopyUnread()]);
+            $copy->expects('blockers')->twice()->andReturn([new CopyUnread()]);
             $copy->expects('remove')->never();
 
-            $this->assertFalse($driver->canCleanUp(self::ACTOR_ID, $copy)->isYes());
+            $this->assertFalse($driver->canCleanUp(self::ACTOR_ID, $copy)->isFree());
 
             try {
                 $driver->cleanUp(self::ACTOR_ID, $copy);
@@ -74,7 +74,7 @@ final class DriverCleanUpTest extends EngineTestCase
 
             $driver->forceCleanUp(self::ACTOR_ID, $copy);
 
-            $this->assertTrue($driver->canCleanUp(self::ACTOR_ID, new NoCopy())->isYes());
+            $this->assertTrue($driver->canCleanUp(self::ACTOR_ID, new NoCopy())->isFree());
         }
     }
 

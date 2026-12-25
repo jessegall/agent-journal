@@ -32,7 +32,7 @@ final class AbandonedWorktreeCleanup implements BusMessage, ShouldQueue
 
         foreach ($actorIds->unique()->diff($shownActorIds) as $actorId) {
             rescue(static function () use ($cleaner, $actorId): void {
-                if ($cleaner->answerFor($actorId)->isYes()) {
+                if ($cleaner->statusFor($actorId)->isFree()) {
                     $cleaner->cleanUp($actorId);
                 }
             });

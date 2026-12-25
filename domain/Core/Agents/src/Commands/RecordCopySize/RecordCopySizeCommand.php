@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Commands\RecordCopySize;
 
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Commands\AgentCommand;
 use Domain\Core\Agents\Models\Agent;
@@ -25,6 +26,6 @@ final readonly class RecordCopySizeCommand extends AgentCommand
     public function __construct(
         #[Target(Agent::class)]
         public string $agentId,
-        public Option $bytes,
+        public Option $bytes = new None(),
     ) {}
 }

@@ -15,7 +15,7 @@ interface AgentCopy
      * @param  list<string>  $lostFiles
      * @return list<CleanUpReason>
      */
-    public function reasonsToKeep(array $lostFiles): array;
+    public function blockers(array $lostFiles): array;
 
     /**
      * Removes the copy and its branch as they were when the reasons were read. One that changed since then stays.

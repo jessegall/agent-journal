@@ -64,7 +64,7 @@ use Override;
  * @property-read Agent $parent
  * @property-read Actor $parentActor
  *
- * @method static \App\Engine\Domains\ModelQuery<static> answeredSince(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> repliedSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> betweenActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> childIds()
  * @method static \App\Engine\Domains\ModelQuery<static> existingForAgents()
@@ -80,6 +80,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> reportedBefore(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> sampled(int $size)
  * @method static \App\Engine\Domains\ModelQuery<static> withJobStart()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutKeptChildren()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutReport()
@@ -417,7 +418,13 @@ final class AgentAssignment extends RootModel
     #[Scope]
     protected function withoutReport(Builder $query): void
     {
-        $query->whereDoesntHave('messages', self::keepReport(...));
+        $query->whereDoesntHave('messages', static function (Builder $messages): void {
+            $newest = 'select max(newest.number) from messages newest where newest.inbox_id = messages.inbox_id';
+
+            $messages
+                ->whereColumn('messages.actor_id', 'agent_assignments.child_actor_id')
+                ->whereRaw("messages.number = ({$newest})");
+        });
     }
 
     /**
@@ -429,25 +436,21 @@ final class AgentAssignment extends RootModel
     #[Scope]
     protected function reportedBefore(Builder $query, CarbonInterface $time): void
     {
-        $query->whereHas('messages', static function (Builder $messages) use ($time): void {
-            self::keepReport($messages);
-
-            $messages->where('messages.created_at', '<=', $time);
-        });
+        $query
+            ->whereNot(static fn (Builder $work): Builder => $work->withoutReport())
+            ->whereDoesntHave('messages', static fn (Builder $messages): Builder => $messages->writtenSince($time));
     }
 
     /**
-     * Keeps, of the messages of an assignment, the newest of its inbox when the child wrote it.
+     * Takes at most so many of the receipts at random, each with the agent that gave the work.
      *
-     * @param  Builder<Message>  $messages
+     * @param  Builder<self>  $query
+     * @param  int  $size
      */
-    private static function keepReport(Builder $messages): void
+    #[Scope]
+    protected function sampled(Builder $query, int $size): void
     {
-        $newest = 'select max(newest.number) from messages newest where newest.inbox_id = messages.inbox_id';
-
-        $messages
-            ->whereColumn('messages.actor_id', 'agent_assignments.child_actor_id')
-            ->whereRaw("messages.number = ({$newest})");
+        $query->inRandomOrder()->limit($size)->with('parent');
     }
 
     /**
@@ -469,7 +472,7 @@ final class AgentAssignment extends RootModel
      * @param  CarbonInterface  $time
      */
     #[Scope]
-    protected function answeredSince(Builder $query, CarbonInterface $time): void
+    protected function repliedSince(Builder $query, CarbonInterface $time): void
     {
         $query->whereHas('messages', static fn (Builder $messages): Builder => $messages
             ->whereColumn('messages.actor_id', 'agent_assignments.child_actor_id')

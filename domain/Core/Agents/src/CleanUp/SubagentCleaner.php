@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\CleanUp;
 
 use App\Engine\Drivers\CleanUp\AgentCleaner;
-use App\Engine\Drivers\CleanUp\CleanUpAnswer;
+use App\Engine\Drivers\CleanUp\CleanUpStatus;
 use App\Engine\Drivers\CleanUp\Contracts\CleanUpReason;
 use App\Engine\Drivers\CleanUp\Exceptions\CleanUpRefused;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\CleanUp\Reasons\AtWork;
 use Domain\Core\Agents\CleanUp\Reasons\Kept;
@@ -28,13 +29,13 @@ final readonly class SubagentCleaner
      *
      * @param  Agent  $agent
      * @param  list<string>  $lostFiles
-     * @return CleanUpAnswer
+     * @return CleanUpStatus
      */
-    public function answerFor(Agent $agent, array $lostFiles = []): CleanUpAnswer
+    public function statusFor(Agent $agent, array $lostFiles = []): CleanUpStatus
     {
-        $reasons = $this->reasonsToKeep($agent, $this->progressOf($agent));
+        $reasons = $this->blockers($agent, $this->progressOf($agent));
 
-        return $this->drivers->answerFor($agent->actor_id, $lostFiles)->after($reasons);
+        return $this->drivers->statusFor($agent->actor_id, $lostFiles)->after($reasons);
     }
 
     /**
@@ -47,7 +48,7 @@ final readonly class SubagentCleaner
      */
     public function retire(Agent $agent, array $lostFiles = []): void
     {
-        $this->answerFor($agent, $lostFiles)->assertYes();
+        $this->statusFor($agent, $lostFiles)->assertFree();
         $this->drivers->cleanUp($agent->actor_id, $lostFiles);
 
         $agent->dismiss($this->progressOf($agent));
@@ -70,7 +71,7 @@ final readonly class SubagentCleaner
      * @param  Option<SubagentProgress>  $progress
      * @return list<CleanUpReason>
      */
-    private function reasonsToKeep(Agent $agent, Option $progress): array
+    private function blockers(Agent $agent, Option $progress = new None()): array
     {
         $reasons = [];
 

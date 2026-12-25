@@ -14,7 +14,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  * Cleans up after subagents nobody needs any more, once their work is merged.
  */
 #[RunEvery(5)]
-final class RetireDoneSubagents implements BusMessage, ShouldQueue
+final class DoneSubagentRetirement implements BusMessage, ShouldQueue
 {
     /**
      * The minutes a subagent has to be quiet since its report; with 0 none is cleaned up by itself.

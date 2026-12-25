@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Drivers\CleanUp\Contracts\AgentCopy;
-use App\Engine\Drivers\CleanUp\Reasons\LooseFiles;
-use App\Engine\Drivers\CleanUp\Reasons\UnmergedCommits;
+use App\Engine\Drivers\CleanUp\Reasons\LooseFileReason;
+use App\Engine\Drivers\CleanUp\Reasons\UnmergedCommitReason;
 use Domain\Projects\Jobs\RemoveAbandonedWorktree;
 use Domain\Projects\Models\ProjectCheckout;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -32,7 +32,7 @@ final readonly class WorktreeCopy implements AgentCopy
      * {@inheritDoc}
      */
     #[Override]
-    public function reasonsToKeep(array $lostFiles): array
+    public function blockers(array $lostFiles): array
     {
         $files = [];
         $commits = [];
@@ -45,8 +45,8 @@ final readonly class WorktreeCopy implements AgentCopy
         }
 
         return [
-            ...LooseFiles::besides($files, count($files), $lostFiles),
-            ...UnmergedCommits::of($commits, count($commits)),
+            ...LooseFileReason::besides($files, count($files), $lostFiles),
+            ...UnmergedCommitReason::of($commits, count($commits)),
         ];
     }
 

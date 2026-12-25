@@ -77,11 +77,11 @@ use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
+use Domain\Core\Agents\Jobs\DoneSubagentRetirement;
 use Domain\Core\Agents\Jobs\FailEachLostStart;
 use Domain\Core\Agents\Jobs\InterruptQuietSubagents;
 use Domain\Core\Agents\Jobs\NotifySubagentProgress;
 use Domain\Core\Agents\Jobs\ResumeCutOffTurns;
-use Domain\Core\Agents\Jobs\RetireDoneSubagents;
 use Domain\Core\Agents\Listeners\AddReadChatToRun;
 use Domain\Core\Agents\Listeners\CloseFinishedWork;
 use Domain\Core\Agents\Listeners\EndNativeSubagent;
@@ -141,7 +141,7 @@ use Domain\Core\Agents\Support\AgentDriverSource;
 use Domain\Core\Agents\Support\AgentRunWork;
 use Domain\Core\Agents\Support\AgentSubagents;
 use Domain\Core\Agents\Support\AgentUsers;
-use Domain\Core\Agents\Support\CopyRoomGauge;
+use Domain\Core\Agents\Support\CopySizeGauge;
 use Domain\Core\Agents\Support\NativeAgentRunner;
 use Domain\Core\Agents\Support\NativeParticipantSource;
 use Domain\Core\Agents\Turns\FirstWordsReceiver;
@@ -235,14 +235,14 @@ use Override;
     extensions: [
         TurnDelivery::class,
         InterruptQuietSubagents::class,
-        RetireDoneSubagents::class,
+        DoneSubagentRetirement::class,
         NotifySubagentProgress::class,
         FailEachLostStart::class,
         ResumeCutOffTurns::class,
         JournalOverviewSection::class,
         AgentDriverSource::class,
         AgentRunWork::class,
-        CopyRoomGauge::class,
+        CopySizeGauge::class,
         AgentRequestActor::class,
         AgentNamePlaceholder::class,
         AgentReferencePlaceholder::class,
@@ -372,7 +372,7 @@ final readonly class AgentsDomain implements Domain
                 __('agents.settings.silent_after.unit'),
             ),
             SettingDeclaration::number(
-                RetireDoneSubagents::QUIET_MINUTES,
+                DoneSubagentRetirement::QUIET_MINUTES,
                 __('agents.settings.retire_after.label'),
                 __('agents.settings.retire_after.description'),
                 60,

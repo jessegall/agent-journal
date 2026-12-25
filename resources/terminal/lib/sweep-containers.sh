@@ -113,18 +113,18 @@ is_copy_gone() {
 # of a subagent, and the test containers of an agent a user talks with.
 #   clear_unused_containers <folder of the chats> <origin> <lines of print_left_containers>
 clear_unused_containers() {
-    local answer run commands
+    local reply run commands
     [ -n "$3" ] || return 0
-    answer=$(request_journal "$2" "runs=$(printf '%s\n' "$3" | cut -d ' ' -f 1 | sort -u | paste -sd, -)")
-    for run in $(print_answer ended "$answer"); do
+    reply=$(request_journal "$2" "runs=$(printf '%s\n' "$3" | cut -d ' ' -f 1 | sort -u | paste -sd, -)")
+    for run in $(print_answer ended "$reply"); do
         clear_containers "$2" "$run" "$(printf '%s\n' "$3" | sed -n "s/^$run //p")"
     done
-    [ -n "$(print_answer idle "$answer")$(print_answer idleTests "$answer")" ] || return 0
+    [ -n "$(print_answer idle "$reply")$(print_answer idleTests "$reply")" ] || return 0
     commands=$(print_commands_by_container "$1")
-    for run in $(print_answer idle "$answer"); do
+    for run in $(print_answer idle "$reply"); do
         clear_containers "$2" "$run" "$(print_unused_containers "$run" "$3" "$commands" .)"
     done
-    for run in $(print_answer idleTests "$answer"); do
+    for run in $(print_answer idleTests "$reply"); do
         clear_containers "$2" "$run" "$(print_unused_containers "$run" "$3" "$commands" "$TEST_NAME")"
     done
 }

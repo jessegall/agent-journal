@@ -35,7 +35,7 @@ final readonly class SubagentRetirer
      */
     private function retire(Agent $subagent): void
     {
-        if ($this->cleaner->answerFor($subagent)->isYes()) {
+        if ($this->cleaner->statusFor($subagent)->isFree()) {
             $this->commands->dispatch(new RetireSubagentCommand($subagent->id));
         }
     }

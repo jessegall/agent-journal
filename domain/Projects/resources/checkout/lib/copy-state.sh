@@ -12,8 +12,8 @@ SIZE_MINUTES=1440
 read_copy() {
     local output status=0
     output=$(mktemp) || return 1
-    COPY_HEAD=$(git_copy "$1" rev-parse --verify --quiet HEAD) &&
-        git_copy "$1" status --porcelain --no-renames --untracked-files=all -z > "$output" &&
+    COPY_HEAD=$(run_git_in "$1" rev-parse --verify --quiet HEAD) &&
+        run_git_in "$1" status --porcelain --no-renames --untracked-files=all -z > "$output" &&
         COPY_COMMITS=$(print_unmerged "$1" "$2") || status=1
     COPY_FILES=$(tr '\0' '\n' < "$output" | cut -c 4-)
     rm -f -- "$output"
@@ -21,7 +21,7 @@ read_copy() {
 }
 
 # Git in the copy, which starts no program of its settings and takes no lock the agent may wait for.
-git_copy() {
+run_git_in() {
     git -c core.fsmonitor=false --no-optional-locks -C "$@" 2> /dev/null
 }
 
@@ -36,7 +36,7 @@ print_copy_size() {
 #   print_known_copy_size <copy>
 print_known_copy_size() {
     local note
-    note=$(git_copy "$1" rev-parse --absolute-git-dir)/journal-size
+    note=$(run_git_in "$1" rev-parse --absolute-git-dir)/journal-size
     [ -n "$(find "$note" -prune -mmin "-$SIZE_MINUTES" 2> /dev/null)" ] || print_copy_size "$1" > "$note" || return 0
     cat "$note"
 }
@@ -47,15 +47,15 @@ print_known_copy_size() {
 print_unmerged() {
     local copy=$1 branch=$2 root base upstream taken='' commit commits
     root=$(print_project_of "$copy") || return 1
-    base=$(git_copy "$copy" config --get "branch.$branch.journalBase") || base=
+    base=$(run_git_in "$copy" config --get "branch.$branch.journalBase") || base=
     if [ -n "$branch" ]; then
-        commits=$(git_copy "$copy" rev-list HEAD "refs/heads/$branch" --not --exclude="$branch" --branches) || return 1
+        commits=$(run_git_in "$copy" rev-list HEAD "refs/heads/$branch" --not --exclude="$branch" --branches) || return 1
     else
-        commits=$(git_copy "$copy" rev-list HEAD --not --branches) || return 1
+        commits=$(run_git_in "$copy" rev-list HEAD --not --branches) || return 1
     fi
     [ -n "$commits" ] || return 0
-    for upstream in "$base" "$(git_copy "$root" rev-parse --verify --quiet HEAD)"; do
-        [ -z "$upstream" ] || taken="$taken$(git_copy "$copy" cherry "$upstream" HEAD | sed -n 's/^- //p')
+    for upstream in "$base" "$(run_git_in "$root" rev-parse --verify --quiet HEAD)"; do
+        [ -z "$upstream" ] || taken="$taken$(run_git_in "$copy" cherry "$upstream" HEAD | sed -n 's/^- //p')
 "
     done
     for commit in $commits; do
@@ -63,21 +63,21 @@ print_unmerged() {
 $taken" in *"
 $commit
 "*) continue ;; esac
-        is_plain_merge "$copy" "$commit" || git_copy "$copy" log -1 --format='%h %s' "$commit"
+        is_plain_merge "$copy" "$commit" || run_git_in "$copy" log -1 --format='%h %s' "$commit"
     done
 }
 
 # Whether the commit only brings branches together and changes nothing itself: is_plain_merge <copy> <commit>
 is_plain_merge() {
     local changed
-    git_copy "$1" rev-parse --verify --quiet "$2^2" > /dev/null || return 1
-    changed=$(git_copy "$1" diff-tree --cc --name-only --no-commit-id "$2") || return 1
+    run_git_in "$1" rev-parse --verify --quiet "$2^2" > /dev/null || return 1
+    changed=$(run_git_in "$1" diff-tree --cc --name-only --no-commit-id "$2") || return 1
     [ -z "$changed" ]
 }
 
 # The project folder the copy was made from.
 print_project_of() {
-    git_copy "$1" worktree list --porcelain | sed -n '1s/^worktree //p' | grep .
+    run_git_in "$1" worktree list --porcelain | sed -n '1s/^worktree //p' | grep .
 }
 
 # Keeps the loose files of the copy as a patch that names the commit it stands on, and prints its path; prints nothing
@@ -90,9 +90,9 @@ keep_changes() {
     mkdir -p "$3" && chmod 700 "$3" && index=$(mktemp -d) || return 1
     {
         printf 'The loose files of %s, on commit %s\n\n' "$2" "$COPY_HEAD"
-        GIT_INDEX_FILE="$index/index" git_copy "$1" read-tree HEAD &&
-            GIT_INDEX_FILE="$index/index" git_copy "$1" add --all &&
-            GIT_INDEX_FILE="$index/index" git_copy "$1" diff --cached --binary HEAD
+        GIT_INDEX_FILE="$index/index" run_git_in "$1" read-tree HEAD &&
+            GIT_INDEX_FILE="$index/index" run_git_in "$1" add --all &&
+            GIT_INDEX_FILE="$index/index" run_git_in "$1" diff --cached --binary HEAD
     } > "$file" || status=1
     rm -rf -- "$index"
     [ "$status" -eq 0 ] && printf '%s\n' "$file"

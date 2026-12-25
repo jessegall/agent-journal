@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Support;
 
-use App\Engine\Drivers\CleanUp\CleanUpAnswer;
+use App\Engine\Drivers\CleanUp\CleanUpStatus;
 use App\Engine\Drivers\CleanUp\Contracts\AgentCopy;
 use App\Engine\Drivers\CleanUp\Exceptions\CleanUpRefused;
 use App\Engine\Drivers\CleanUp\Reasons\CopyUnread;
-use App\Engine\Drivers\CleanUp\Reasons\LooseFiles;
-use App\Engine\Drivers\CleanUp\Reasons\UnmergedCommits;
+use App\Engine\Drivers\CleanUp\Reasons\LooseFileReason;
+use App\Engine\Drivers\CleanUp\Reasons\UnmergedCommitReason;
 use Domain\Terminals\Data\CopyRemovalData;
 use Domain\Terminals\Data\CopyStateData;
 use Override;
@@ -26,12 +26,12 @@ final readonly class MachineCopy implements AgentCopy
      * {@inheritDoc}
      */
     #[Override]
-    public function reasonsToKeep(array $lostFiles): array
+    public function blockers(array $lostFiles): array
     {
         return $this->log->stateOf($this->branch)
             ->map(static fn (CopyStateData $state): array => [
-                ...LooseFiles::besides($state->files, $state->fileCount, $lostFiles),
-                ...UnmergedCommits::of($state->commits, $state->commitCount),
+                ...LooseFileReason::besides($state->files, $state->fileCount, $lostFiles),
+                ...UnmergedCommitReason::of($state->commits, $state->commitCount),
             ])
             ->getOrElse([new CopyUnread()]);
     }
@@ -45,7 +45,7 @@ final readonly class MachineCopy implements AgentCopy
     public function remove(array $lostFiles): void
     {
         $state = $this->log->stateOf($this->branch)
-            ->getOrThrow(CleanUpRefused::because(new CleanUpAnswer([new CopyUnread()])));
+            ->getOrThrow(CleanUpRefused::because(new CleanUpStatus([new CopyUnread()])));
 
         $this->log->noteRemoval(CopyRemovalData::asRead($this->branch, $state, $lostFiles));
     }

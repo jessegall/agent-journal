@@ -16,6 +16,6 @@ final readonly class RecordCopySizeHandler extends CommandHandler
      */
     public function handle(RecordCopySizeCommand $command, Agent $agent): void
     {
-        $agent->takeRoom($command->bytes);
+        $agent->recordCopySize($command->bytes);
     }
 }

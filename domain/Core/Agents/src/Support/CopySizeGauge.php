@@ -18,7 +18,7 @@ use Override;
  * Reads how much room the copies of projects agents work in take, as each was measured last. Nearly all is what git
  * ignores, such as installed libraries.
  */
-final readonly class CopyRoomGauge implements HealthGauge
+final readonly class CopySizeGauge implements HealthGauge
 {
     /**
      * How many bytes the copies may take together.

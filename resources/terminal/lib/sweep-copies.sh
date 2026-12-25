@@ -11,15 +11,15 @@ NAME_LIMIT=20
 # alone.
 #   sweep_copies <origin>
 sweep_copies() {
-    local answer branch branches removal
+    local reply branch branches removal
     branches=",$(print_copy_branches)"
     [ "$branches" = , ] || {
-        answer=$(request_journal "$1" "copies=${branches#,}")
-        printf '%s' "$answer" | jq -c '.copyRemovals // [] | .[]' 2> /dev/null | while IFS= read -r removal; do
+        reply=$(request_journal "$1" "copies=${branches#,}")
+        printf '%s' "$reply" | jq -c '.copyRemovals // [] | .[]' 2> /dev/null | while IFS= read -r removal; do
             branch=$(printf '%s' "$removal" | jq -r .branch)
             is_named_copy "$branches" "$branch" && remove_copies_on "$1" "$branch" "$removal"
         done
-        for branch in $(print_answer copiesToRead "$answer"); do
+        for branch in $(print_answer copiesToRead "$reply"); do
             is_named_copy "$branches" "$branch" && send_copies_on "$1" "$branch"
         done
     }
@@ -99,7 +99,7 @@ remove_copies_on() {
 remove_copy() {
     local root changes
     read_copy "$2" "$3" && root=$(print_project_of "$2") || return 0
-    if ! may_remove_copy "$4"; then
+    if ! is_copy_removable "$4"; then
         send_copy "$1" "$3" kept=1
         return 0
     fi
@@ -111,8 +111,8 @@ remove_copy() {
         --data-urlencode "changes=$changes" "$1/hooks/journal/terminal-commands" > /dev/null 2>&1
 }
 
-# Whether what read_copy found may be lost: may_remove_copy <removal of the journal>
-may_remove_copy() {
+# Whether what read_copy found may be lost: is_copy_removable <removal of the journal>
+is_copy_removable() {
     printf '%s' "$1" | jq -e --arg head "$COPY_HEAD" --arg files "$COPY_FILES" --arg commits "$COPY_COMMITS" \
         '.isForced or (.head == $head and $commits == "" and (($files | split("\n")) - .files - [""]) == [])' \
         > /dev/null 2>&1

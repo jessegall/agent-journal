@@ -33,9 +33,9 @@ final class SweepChatsScriptTest extends EngineTestCase
 
         $launcher = $this->runChat($working, "{$this->folder}/project");
 
-        $answer = ['doneChats' => [$done, $working, '../project', 'kept.txt']];
+        $reply = ['doneChats' => [$done, $working, '../project', 'kept.txt']];
         $this->copyOf('ada-1');
-        $this->look($answer);
+        $this->look($reply);
 
         $this->assertContains("chats={$done},{$working},{$other}&copies=journal/ada-1", $this->requests());
         $this->assertDirectoryDoesNotExist("{$this->chats}/{$done}");
@@ -45,7 +45,7 @@ final class SweepChatsScriptTest extends EngineTestCase
         $this->assertDirectoryExists("{$this->folder}/project");
 
         File::ensureDirectoryExists("{$this->chats}/{$done}");
-        $this->look($answer);
+        $this->look($reply);
         $this->assertDirectoryExists("{$this->chats}/{$done}");
 
         $launcher->stop(0);

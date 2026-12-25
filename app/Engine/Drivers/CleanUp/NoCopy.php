@@ -16,7 +16,7 @@ final readonly class NoCopy implements AgentCopy
      * {@inheritDoc}
      */
     #[Override]
-    public function reasonsToKeep(array $lostFiles): array
+    public function blockers(array $lostFiles): array
     {
         return [];
     }

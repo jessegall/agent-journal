@@ -7,7 +7,7 @@ namespace App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
-use App\Engine\Drivers\CleanUp\CleanUpAnswer;
+use App\Engine\Drivers\CleanUp\CleanUpStatus;
 use App\Engine\Drivers\CleanUp\Contracts\AgentCopy;
 use App\Engine\Drivers\CleanUp\Exceptions\CleanUpRefused;
 use App\Engine\Drivers\Data\DriverMarkData;
@@ -90,9 +90,9 @@ interface Driver extends ProcessHost
      * @param  string  $actorId
      * @param  AgentCopy  $copy
      * @param  list<string>  $lostFiles
-     * @return CleanUpAnswer
+     * @return CleanUpStatus
      */
-    public function canCleanUp(string $actorId, AgentCopy $copy, array $lostFiles = []): CleanUpAnswer;
+    public function canCleanUp(string $actorId, AgentCopy $copy, array $lostFiles = []): CleanUpStatus;
 
     /**
      * Removes what the agent leaves, once it can.

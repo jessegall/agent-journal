@@ -25,7 +25,8 @@ final readonly class WorktreeCopySource implements AgentCopySource
     #[Override]
     public function copyOf(string $actorId): Option
     {
-        $checkouts = ProjectCheckout::query()->forActor($actorId)->agentWorktrees()->notEnded()->with('storage')->get()
+        $checkouts = ProjectCheckout::query()->forActor($actorId)->agentWorktrees()->notEnded()->get()
+            ->load('storage')
             ->values()
             ->all();
 

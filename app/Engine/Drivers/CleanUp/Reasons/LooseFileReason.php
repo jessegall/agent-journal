@@ -11,7 +11,7 @@ use Override;
 /**
  * Files in the copy that are in no commit, other than those git ignores.
  */
-final readonly class LooseFiles implements CleanUpReason
+final readonly class LooseFileReason implements CleanUpReason
 {
     /**
      * The most of them the text names; it always says how many there are.

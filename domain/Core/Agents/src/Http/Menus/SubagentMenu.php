@@ -99,9 +99,9 @@ final readonly class SubagentMenu implements LazyMenu
             return [];
         }
 
-        $answer = $this->cleaner->answerFor($agent);
+        $status = $this->cleaner->statusFor($agent);
 
-        if ($answer->isYes() && $agent->is_dismissed) {
+        if ($status->isFree() && $agent->is_dismissed) {
             return [];
         }
 
@@ -112,11 +112,11 @@ final readonly class SubagentMenu implements LazyMenu
             ['notice' => __('agents.subagent_menu.cleaned_up', ['name' => $agent->name])],
         );
 
-        if ($answer->isYes()) {
+        if ($status->isFree()) {
             return [self::keepOf($agent), $cleanUp];
         }
 
-        $reasons = implode(' ', $answer->texts());
+        $reasons = implode(' ', $status->texts());
 
         return [self::keepOf($agent), $cleanUp->withDisabledReason($reasons), self::forceOf($agent, $reasons)];
     }

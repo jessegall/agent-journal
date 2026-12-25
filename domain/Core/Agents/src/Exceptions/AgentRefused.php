@@ -22,7 +22,7 @@ final class AgentRefused extends DomainRefusal
     /**
      * Refuses a clean-up requested by an agent that is not above the subagent.
      */
-    public static function cleanUpByOther(string $name): self
+    public static function cleanUpFromOutside(string $name): self
     {
         return new self('agent.clean_up_by_other', __('agents.refused.clean_up_by_other', ['name' => $name]));
     }

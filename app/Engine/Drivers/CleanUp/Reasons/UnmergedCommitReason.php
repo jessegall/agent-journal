@@ -11,7 +11,7 @@ use Override;
 /**
  * Commits whose change is on no other branch.
  */
-final readonly class UnmergedCommits implements CleanUpReason
+final readonly class UnmergedCommitReason implements CleanUpReason
 {
     /**
      * The most of them the text names; it always says how many there are.

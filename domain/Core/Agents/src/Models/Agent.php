@@ -467,7 +467,7 @@ final class Agent extends RootModel implements
      *
      * @param  Option<int>  $bytes
      */
-    public function takeRoom(Option $bytes): void
+    public function recordCopySize(Option $bytes = new None()): void
     {
         $this->copy_bytes = $bytes;
 
@@ -758,6 +758,14 @@ final class Agent extends RootModel implements
         return (bool) $this->getAttribute('has_assignment');
     }
 
+    /**
+     * Whether the actor is an agent above this one: the one that started it, the one that started that, and so on.
+     */
+    private function isBelow(Actor $actor): bool
+    {
+        return self::query()->above($this->actor_id)->forActorId($actor->actorId())->exists();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -947,14 +955,6 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * Whether the actor is an agent above this one: the one that started it, the one that started that, and so on.
-     */
-    private function isBelow(Actor $actor): bool
-    {
-        return self::query()->above($this->actor_id)->forActorId($actor->actorId())->exists();
-    }
-
-    /**
      * The agent's pending processes for the actor that stops them: first those in the line, then those that run.
      *
      * Refuses any but the agent itself and the agents above it.
@@ -987,7 +987,7 @@ final class Agent extends RootModel implements
     public function assertCleanableBy(Actor $actor): void
     {
         if (! new UserActorType()->includes($actor) && ! $this->isBelow($actor)) {
-            throw AgentRefused::cleanUpByOther($this->name);
+            throw AgentRefused::cleanUpFromOutside($this->name);
         }
     }
 
@@ -1419,7 +1419,7 @@ final class Agent extends RootModel implements
     #[Scope]
     protected function wroteSince(Builder $query, CarbonInterface $time): void
     {
-        $query->whereHas('assignment', static fn (Builder $work): Builder => $work->answeredSince($time));
+        $query->whereHas('assignment', static fn (Builder $work): Builder => $work->repliedSince($time));
     }
 
     /**

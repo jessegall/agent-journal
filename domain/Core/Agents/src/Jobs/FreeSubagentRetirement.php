@@ -12,7 +12,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 /**
  * Cleans up after all subagents nobody needs any more at once, as a user asked for it.
  */
-final class RetireFreeSubagents implements BusMessage, ShouldBeUnique, ShouldQueue
+final class FreeSubagentRetirement implements BusMessage, ShouldBeUnique, ShouldQueue
 {
     public int $tries = 1;
 

@@ -137,11 +137,11 @@ trait SweepsCopies
     /**
      * Looks once as a waiter does every minute, with a journal that gives the answer.
      *
-     * @param  array<string, list<string|CopyRemovalData>>  $answer
+     * @param  array<string, list<string|CopyRemovalData>>  $reply
      */
-    private function look(array $answer): void
+    private function look(array $reply): void
     {
-        File::put("{$this->folder}/answer.json", json_encode($answer, JSON_THROW_ON_ERROR));
+        File::put("{$this->folder}/answer.json", json_encode($reply, JSON_THROW_ON_ERROR));
 
         File::put("{$this->folder}/machine/curl", <<<SH
             #!/bin/sh

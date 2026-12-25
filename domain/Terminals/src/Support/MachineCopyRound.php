@@ -73,12 +73,12 @@ final readonly class MachineCopyRound
      * @param  Option<string>  $changesFile
      * @return void
      */
-    public function recordRemoval(string $actorId, string $branch, Option $changesFile): void
+    public function recordRemoval(string $actorId, string $branch, Option $changesFile = new None()): void
     {
         foreach ($this->chatsOf($actorId, [$branch]) as $chat) {
             $this->log->forget($branch);
             $this->sweptLog->recordRemovedCopy($branch, $chat->agent_actor_id, $changesFile);
-            $this->events->dispatch(new AgentCopyMeasured($chat->agent_actor_id, new None()));
+            $this->events->dispatch(new AgentCopyMeasured($chat->agent_actor_id));
         }
     }
 
@@ -91,10 +91,8 @@ final readonly class MachineCopyRound
      */
     public function chatsOf(string $actorId, array $branches): Collection
     {
-        $ownerIds = TerminalChat::query()->forAgent($actorId)->textsOf('owner_id');
-
         return TerminalChat::query()
-            ->whereIn('owner_id', $ownerIds)
+            ->ofOwnerOf($actorId)
             ->onBranches($branches)
             ->get()
             ->toBase()
@@ -133,7 +131,7 @@ final readonly class MachineCopyRound
      * @param  Collection<string, TerminalChat>  $chats
      * @return list<string>
      */
-    public function branchesToRead(Collection $chats): array
+    public function pendingBranches(Collection $chats): array
     {
         $settled = now()->subMinutes(self::SETTLE_MINUTES);
 
@@ -156,7 +154,7 @@ final readonly class MachineCopyRound
             return;
         }
 
-        if ($this->cleaner->answerFor($chat->agent_actor_id)->isYes()) {
+        if ($this->cleaner->statusFor($chat->agent_actor_id)->isFree()) {
             $this->cleaner->cleanUp($chat->agent_actor_id);
         }
     }

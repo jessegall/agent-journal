@@ -8,9 +8,9 @@ use App\Engine\Drivers\CleanUp\Contracts\CleanUpReason;
 use App\Engine\Drivers\CleanUp\Exceptions\CleanUpRefused;
 
 /**
- * Whether an agent can be cleaned up: yes, or no with every reason.
+ * Whether an agent can be cleaned up, with every reason that keeps it.
  */
-final readonly class CleanUpAnswer
+final readonly class CleanUpStatus
 {
     /**
      * @param  list<CleanUpReason>  $reasons
@@ -20,13 +20,13 @@ final readonly class CleanUpAnswer
     /**
      * Whether nothing keeps the agent.
      */
-    public function isYes(): bool
+    public function isFree(): bool
     {
         return $this->reasons === [];
     }
 
     /**
-     * The same answer after the reasons, which come first.
+     * The same status after the reasons, which come first.
      *
      * @param  list<CleanUpReason>  $reasons
      * @return self
@@ -51,9 +51,9 @@ final readonly class CleanUpAnswer
      *
      * @throws CleanUpRefused with every reason
      */
-    public function assertYes(): void
+    public function assertFree(): void
     {
-        if (! $this->isYes()) {
+        if (! $this->isFree()) {
             throw CleanUpRefused::because($this);
         }
     }

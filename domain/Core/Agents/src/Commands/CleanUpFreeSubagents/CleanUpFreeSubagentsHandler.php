@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\Commands\CleanUpFreeSubagents;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
-use Domain\Core\Agents\Jobs\RetireFreeSubagents;
+use Domain\Core\Agents\Jobs\FreeSubagentRetirement;
 use Generator;
 
 #[Handles(CleanUpFreeSubagentsCommand::class)]
@@ -20,6 +20,6 @@ final readonly class CleanUpFreeSubagentsHandler extends CommandHandler
      */
     public function handle(): Generator
     {
-        yield new RetireFreeSubagents();
+        yield new FreeSubagentRetirement();
     }
 }

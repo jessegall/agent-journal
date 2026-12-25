@@ -65,6 +65,6 @@ is_copy_used() {
 # Whether git changed nothing in the copy for a while.
 is_copy_quiet() {
     local index
-    index=$(git_copy "$1" rev-parse --absolute-git-dir)/index
+    index=$(run_git_in "$1" rev-parse --absolute-git-dir)/index
     [ -n "$(find "$index" -prune -mmin "+$QUIET_COPY_MINUTES" 2> /dev/null)" ]
 }

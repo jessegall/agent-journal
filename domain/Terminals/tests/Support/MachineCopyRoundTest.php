@@ -7,8 +7,8 @@ namespace Domain\Terminals\Tests\Support;
 use App\Engine\Drivers\CleanUp\AgentCleaner;
 use App\Engine\Drivers\CleanUp\Exceptions\CleanUpRefused;
 use App\Engine\Drivers\CleanUp\Reasons\CopyUnread;
-use App\Engine\Drivers\CleanUp\Reasons\LooseFiles;
-use App\Engine\Drivers\CleanUp\Reasons\UnmergedCommits;
+use App\Engine\Drivers\CleanUp\Reasons\LooseFileReason;
+use App\Engine\Drivers\CleanUp\Reasons\UnmergedCommitReason;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Models\TerminalChat;
@@ -43,29 +43,29 @@ final class MachineCopyRoundTest extends EngineTestCase
         $this->assertSame([$branch], $this->round($branch)['copiesToRead']);
     }
 
-    public function test_each_thing_that_keeps_a_copy_is_a_reason_of_its_own(): void
+    public function test_a_copy_names_every_reason_that_keeps_it(): void
     {
         $subagent = $this->stoppedWriter();
         $branch = $subagent->copy_branch->get();
 
-        $this->assertEquals([new CopyUnread()], $this->answerFor($subagent));
+        $this->assertEquals([new CopyUnread()], $this->statusFor($subagent));
 
         $this->sendState($branch, ['notes.txt', 'work.txt'], ['abc123 Second step', 'def456 First step']);
-        $reasons = $this->answerFor($subagent);
+        $reasons = $this->statusFor($subagent);
 
-        $this->assertInstanceOf(LooseFiles::class, $reasons[0]);
-        $this->assertInstanceOf(UnmergedCommits::class, $reasons[1]);
+        $this->assertInstanceOf(LooseFileReason::class, $reasons[0]);
+        $this->assertInstanceOf(UnmergedCommitReason::class, $reasons[1]);
         $this->assertStringContainsString('notes.txt, work.txt', $reasons[0]->text());
         $this->assertStringContainsString('Second step', $reasons[1]->text());
 
-        [$loose, $unmerged] = $this->answerFor($subagent, ['notes.txt']);
+        [$loose, $unmerged] = $this->statusFor($subagent, ['notes.txt']);
         $this->assertStringNotContainsString('notes.txt', $loose->text());
-        $this->assertInstanceOf(UnmergedCommits::class, $unmerged);
+        $this->assertInstanceOf(UnmergedCommitReason::class, $unmerged);
 
-        $this->assertCount(1, $this->answerFor($subagent, ['notes.txt', 'work.txt']));
+        $this->assertCount(1, $this->statusFor($subagent, ['notes.txt', 'work.txt']));
 
         $this->travel(21)->minutes();
-        $this->assertEquals([new CopyUnread()], $this->answerFor($subagent));
+        $this->assertEquals([new CopyUnread()], $this->statusFor($subagent));
     }
 
     public function test_the_machine_removes_a_copy_that_was_cleaned_up_until_it_says_so(): void
@@ -178,7 +178,7 @@ final class MachineCopyRoundTest extends EngineTestCase
         $this->sendState($branch);
 
         $this->assertSame([], $this->round($branch)['copiesToRead']);
-        $this->assertEquals([new CopyUnread()], $this->answerFor($subagent));
+        $this->assertEquals([new CopyUnread()], $this->statusFor($subagent));
     }
 
     /**
@@ -202,12 +202,12 @@ final class MachineCopyRoundTest extends EngineTestCase
      *
      * @param  TerminalChat  $subagent
      * @param  list<string>  $lostFiles
-     * @return list<LooseFiles|UnmergedCommits|CopyUnread>
+     * @return list<LooseFileReason|UnmergedCommitReason|CopyUnread>
      */
-    private function answerFor(TerminalChat $subagent, array $lostFiles = []): array
+    private function statusFor(TerminalChat $subagent, array $lostFiles = []): array
     {
         return $this->app->make(AgentCleaner::class)
-            ->answerFor($subagent->agent_actor_id, $lostFiles)
+            ->statusFor($subagent->agent_actor_id, $lostFiles)
             ->reasons;
     }
 

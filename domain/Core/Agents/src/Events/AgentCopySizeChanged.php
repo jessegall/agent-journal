@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Events;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -21,6 +22,6 @@ final readonly class AgentCopySizeChanged implements AgentEvent
         public string $agentId,
         public string $actorId,
         public int $number,
-        public Option $bytes,
+        public Option $bytes = new None(),
     ) {}
 }

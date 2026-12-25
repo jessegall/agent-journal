@@ -75,7 +75,7 @@ final readonly class SweepTerminalCommandsController
             'idle' => $subagents->keys(),
             'idleTests' => $agents->keys(),
             'copyRemovals' => $this->copies->removalsAmong($copies),
-            'copiesToRead' => $this->copies->branchesToRead($copies),
+            'copiesToRead' => $this->copies->pendingBranches($copies),
             'doneChats' => $this->chats->doneAmong($request->chatRunIds(), $request->copyBranches()),
         ]);
     }

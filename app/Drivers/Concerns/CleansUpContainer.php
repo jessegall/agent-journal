@@ -23,7 +23,7 @@ trait CleansUpContainer
     #[Override]
     public function cleanUp(string $actorId, AgentCopy $copy, array $lostFiles = []): void
     {
-        $this->canCleanUp($actorId, $copy, $lostFiles)->assertYes();
+        $this->canCleanUp($actorId, $copy, $lostFiles)->assertFree();
 
         $this->launcher->stopAgentContainer($actorId);
 
