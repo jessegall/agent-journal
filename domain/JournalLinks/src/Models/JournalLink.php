@@ -86,6 +86,7 @@ use SensitiveParameter;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forInbox(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> letInFor(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
@@ -120,6 +121,11 @@ final class JournalLink extends RootModel
      * How many of the newest messages that wait the chat shows as waiting.
      */
     private const int WAITING_SHOWN = 100;
+
+    /**
+     * After how many days without a contact a link ends.
+     */
+    public const int QUIET_DAYS = 30;
 
     /**
      * How many hours a guest that left goes on telling a host it cannot reach.
@@ -489,6 +495,18 @@ final class JournalLink extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * When it ends for good while nothing comes from the other journal; none while it does.
+     *
+     * @return Option<string>
+     */
+    public function quietEndAt(): Option
+    {
+        return $this->last_contact_at
+            ->filter(fn (): bool => $this->state->is(JournalLinkStatus::Away))
+            ->map(static fn (string $at): string => Carbon::parse($at)->addDays(self::QUIET_DAYS)->toJSON());
+    }
+
+    /**
      * The first changes that wait for the other journal, the first one first.
      *
      * @param  int  $limit
@@ -718,6 +736,18 @@ final class JournalLink extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the links these actors have or had with another journal, the newest first.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function letInFor(Builder $query, array $actorIds): void
+    {
+        $query->whereIn('actor_id', $actorIds)->whereNot('state', JournalLinkStatus::Joining)->orderByDesc('id');
+    }
 
     /**
      * Limits the query to the links something may still go over.

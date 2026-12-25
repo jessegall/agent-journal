@@ -15,10 +15,14 @@ use App\Engine\SignIns\Dto\SignInAnswers;
 use App\Engine\SignIns\Dto\SignInDetails;
 use App\Engine\SignIns\Enums\SignInFieldType;
 use App\Engine\SignIns\Exceptions\SignInRefused;
+use App\Enums\Icon;
+use Domain\JournalLinks\Contracts\IdleAccountEnder;
+use Domain\JournalLinks\Contracts\SignInEnder;
 use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Dto\TunlerLogin;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Dto\TunnelRequest;
+use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Illuminate\Support\Str;
 use Override;
@@ -28,7 +32,7 @@ use SensitiveParameter;
  * Tunler, which leads a name on a server of the user's own to the door. The name stays with the account that took it
  * first, so the address is the same at each start.
  */
-final readonly class Tunler implements PastedKeyService, Tunnel
+final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignInEnder, Tunnel
 {
     public const string SERVER = 'server';
 
@@ -56,9 +60,24 @@ final readonly class Tunler implements PastedKeyService, Tunnel
      */
     private const string USERNAME_FORM = '/^[a-z0-9]([a-z0-9._@+-]{0,62}[a-z0-9])?$/D';
 
+    /**
+     * After how many days a server deletes an account, unless whoever runs it chose otherwise.
+     */
+    private const int IDLE_DAYS = 30;
+
     private const string FILE = '/opt/sharing/bin/tunler';
 
     private const string ADDRESS = '~ tunnel up: (https://[a-z0-9.-]+) -> ~i';
+
+    /**
+     * What it prints while the name is open somewhere else, before it tries again.
+     */
+    private const string IN_USE = '/ \(409 .*; reconnecting in /';
+
+    /**
+     * How it ends for a name of another account, or one nobody may have.
+     */
+    private const string NAME_TAKEN = '/^rejected by server: .*\((403|400) /';
 
     /**
      * What it prints when it lost its server, before it tries again.
@@ -88,6 +107,24 @@ final readonly class Tunler implements PastedKeyService, Tunnel
     public function name(): string
     {
         return __('journal-links.tunler.name');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function icon(): Icon
+    {
+        return Icon::Tunler;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function line(): string
+    {
+        return __('journal-links.tunler.line');
     }
 
     /**
@@ -148,6 +185,24 @@ final readonly class Tunler implements PastedKeyService, Tunnel
      * {@inheritDoc}
      */
     #[Override]
+    public function end(#[SensitiveParameter] SignIn $signIn): void
+    {
+        $this->servers->endSecret($signIn->details->server->get(), $signIn->key);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function idleDays(): int
+    {
+        return self::IDLE_DAYS;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function command(TunnelRequest $request): array
     {
         // The inspector would keep every request, with the codes in it.
@@ -180,11 +235,14 @@ final readonly class Tunler implements PastedKeyService, Tunnel
             return new Some(new TunnelReading(TunnelStatus::Refused));
         }
 
-        if (preg_match(self::TRIES_AGAIN, $line) === 1) {
-            return new Some(new TunnelReading(TunnelStatus::Stopped));
-        }
+        $fault = match (1) {
+            preg_match(self::IN_USE, $line) => new Some(TunnelFault::InUse),
+            preg_match(self::NAME_TAKEN, $line) => new Some(TunnelFault::NameTaken),
+            preg_match(self::TRIES_AGAIN, $line) => new Some(TunnelFault::NotReached),
+            default => new None(),
+        };
 
-        return new None();
+        return $fault->map(TunnelReading::closedFor(...));
     }
 
     /**

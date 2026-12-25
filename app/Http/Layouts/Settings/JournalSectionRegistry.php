@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Settings;
 
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Settings\AppEnvironment;
 use App\Engine\Settings\Enums\SettingGroup;
+use App\Http\Pages\Contracts\SettingsSection;
 use App\Http\Support\OwnerCheck;
 
 /**
@@ -14,7 +16,11 @@ use App\Http\Support\OwnerCheck;
  */
 final readonly class JournalSectionRegistry
 {
-    public function __construct(private AppEnvironment $environment, private OwnerCheck $owner) {}
+    public function __construct(
+        private AppEnvironment $environment,
+        private OwnerCheck $owner,
+        private Journal $journal,
+    ) {}
 
     /**
      * Every section the journal shows now.
@@ -37,6 +43,18 @@ final readonly class JournalSectionRegistry
         }
 
         return $sections;
+    }
+
+    /**
+     * The sections the domains add to the journal's own ones, for the user to see.
+     *
+     * @return list<SettingsSection>
+     */
+    public function added(): array
+    {
+        $sections = $this->journal->extensions()->implementing(SettingsSection::class)->make();
+
+        return array_values(array_filter($sections, static fn (SettingsSection $section): bool => $section->isShown()));
     }
 
     /**

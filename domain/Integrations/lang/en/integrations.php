@@ -692,6 +692,8 @@ return [
 
     // ----------[ Title ]----------
 
+    'sections.added' => 'Added',
+    'sections.built-in' => 'Built-in',
     'title' => 'Integrations',
 
     // ----------[ Token ]----------

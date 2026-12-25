@@ -79,7 +79,7 @@ export function useMessageEdits({ chatKey, entries, changeMessage, body, focus, 
         changeMessage(entry.id, { text: body, isEdited: true });
         useForm({ body }).submit(updateMessage({ inbox: chatKey(), message: entry.id }), {
             only: isWindow ? [nameOf("newestEntries")] : [],
-            async: isWindow,
+            async: true,
             preserveScroll: true,
             preserveState: true,
             onError: restore,

@@ -29,7 +29,7 @@ final readonly class TunnelKeySafe
      */
     public function seal(JournalTunnel $tunnel, #[SensitiveParameter] string $key): string
     {
-        return $this->secrets->seal($key, self::ownerOf($tunnel));
+        return $this->secrets->seal($key, self::ownerOf($tunnel->id));
     }
 
     /**
@@ -43,14 +43,29 @@ final readonly class TunnelKeySafe
      */
     public function open(JournalTunnel $tunnel): string
     {
-        return $this->secrets->open($tunnel->key_reference->get(), self::ownerOf($tunnel));
+        return $this->openReference($tunnel->key_reference->get(), $tunnel->id);
+    }
+
+    /**
+     * The key under the reference, which was sealed for the tunnel with the id and may be one it no longer uses.
+     *
+     * @param  string  $reference
+     * @param  string  $tunnelId
+     * @return string
+     *
+     * @throws SecretServiceUnreachable
+     * @throws SecretUnreadable
+     */
+    public function openReference(string $reference, string $tunnelId): string
+    {
+        return $this->secrets->open($reference, self::ownerOf($tunnelId));
     }
 
     /**
      * Whom the key is sealed for: the tunnel itself, as it is of the journal and of no user.
      */
-    private static function ownerOf(JournalTunnel $tunnel): string
+    private static function ownerOf(string $tunnelId): string
     {
-        return RecordReference::to(JournalTunnel::class, $tunnel->id)->toText();
+        return RecordReference::to(JournalTunnel::class, $tunnelId)->toText();
     }
 }

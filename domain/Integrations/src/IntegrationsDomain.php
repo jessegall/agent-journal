@@ -75,6 +75,7 @@ use Domain\Integrations\Http\Pages\IntegrationListPage;
 use Domain\Integrations\Http\Pages\IntegrationProposalPage;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\Http\Pages\IntegrationsIndexPage;
+use Domain\Integrations\Http\Pages\ListedServicePage;
 use Domain\Integrations\Http\Pages\Setups\GithubCommandSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubConnectingSetupPage;
 use Domain\Integrations\Http\Pages\Setups\GithubRepositoriesSetupPage;
@@ -177,6 +178,7 @@ use Override;
     ],
     pages: [
         IntegrationsIndexPage::class,
+        ListedServicePage::class,
         IntegrationsCard::class,
         IntegrationListPage::class,
         IntegrationShowPage::class,

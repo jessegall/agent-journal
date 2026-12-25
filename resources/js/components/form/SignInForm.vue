@@ -11,7 +11,7 @@ import { translate } from "@shared/translate";
 /**
  * The form someone signs in to a service with. A field the service only needs at times comes as a step of its own, once
  * the service asks for it. A key someone made at the service can be pasted in place of it all, when the service takes one.
- * What is typed is never kept by the browser.
+ * What is typed is never kept by the browser. The page around it may have something asked before it is sent.
  */
 
 // ----------[ Types ]----------
@@ -26,11 +26,13 @@ interface SavedKey {
 const props = defineProps<{
     form: SignInFormData;
     cancelable?: boolean;
+    asksFirst?: (answers: Record<string, string>) => boolean;
 }>();
 
 const emit = defineEmits<{
     cancel: [];
     done: [];
+    ask: [answers: Record<string, string>, goOn: () => void];
 }>();
 
 // ----------[ State ]----------
@@ -76,12 +78,20 @@ function savedKeyOf(field: SignInFieldData): SavedKey | null {
 function send(): void {
     if (typed.processing || !isFilled.value) return;
 
+    const answers = answersOf(firstFields.value);
+
+    if (props.asksFirst?.(answers)) return emit("ask", answers, submit);
+
+    submit();
+}
+
+function submit(): void {
     const sentField = laterField.value;
     const fields = sentField ? [...firstFields.value, sentField] : firstFields.value;
 
     typed
         .transform(() => ({
-            answers: Object.fromEntries(fields.map((field) => [field.name, typed.answers[field.name] ?? ""])),
+            answers: answersOf(fields),
             keys: Object.fromEntries(fields.flatMap(tokenOf)),
         }))
         .post(props.form.storeHref, {
@@ -90,6 +100,10 @@ function send(): void {
             onSuccess: finish,
             onError: (refused) => showStepOf(refused, sentField),
         });
+}
+
+function answersOf(fields: SignInFieldData[]): Record<string, string> {
+    return Object.fromEntries(fields.map((field) => [field.name, typed.answers[field.name] ?? ""]));
 }
 
 function tokenOf(field: SignInFieldData): [string, string][] {

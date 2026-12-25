@@ -25,6 +25,7 @@ const content: InviteJournalContentData = {
     isPublic: true,
     invites: [{ id: "01invite", label: "Release planning", expiresAt: TOMORROW, closed: null }],
     settingsHref: null,
+    label: "",
 };
 
 const made: MadeInviteData = {
@@ -106,12 +107,12 @@ describe("inviting a journal", () => {
             ...content,
             isPublic: false,
             invites: [],
-            settingsHref: "/settings/domains/journal-links",
+            settingsHref: "/settings/tunnels",
         });
 
         const link = document.body.querySelector<HTMLAnchorElement>("[data-set-up-tunnel]")!;
 
-        expect(link.getAttribute("href")).toBe("/settings/domains/journal-links");
+        expect(link.getAttribute("href")).toBe("/settings/tunnels");
         expect(link.textContent?.trim()).toBe("Set up a tunnel");
     });
 

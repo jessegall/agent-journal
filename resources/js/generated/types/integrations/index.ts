@@ -807,6 +807,7 @@ readonly tokenReference: string,
 readonly tokenOwner: string,
 };
 export type IntegrationReadiness = 'missing' | 'waiting' | 'changed' | 'connected' | 'approval_needed' | 'ready' | 'sign_in_refused';
+export type IntegrationSection = 'built-in' | 'added';
 export type IntegrationShowPage = {
 reader: RecordReaderData,
 overview: IntegrationOverviewData | null,
@@ -905,6 +906,20 @@ readonly credential: string,
 readonly token: string,
 readonly ownerId: string,
 readonly before: string,
+};
+export type ListedServicePage = {
+reader: RecordReaderData,
+service: Record<string, unknown>,
+results: ListResultsData,
+frame: ListFrameData,
+landing: ListLandingData | null,
+filters: ListFiltersData,
+dialogDraft: DialogDraftData | null,
+pendingAction: PageActionData | null,
+detail: ListDetailData | null,
+selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type ManifestDiagnostic = {
 readonly file: string,

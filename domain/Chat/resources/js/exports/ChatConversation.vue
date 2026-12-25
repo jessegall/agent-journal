@@ -344,6 +344,7 @@ function tellOfArrivals(): void {
     if (arrived.length > 0) emit("arrive", arrived);
 }
 
+/** Asks the agent to stop, beside whatever else is on its way: a message sent right after it never cuts it off. */
 function stopTurn(): void {
     const stop = props.agentStop;
 
@@ -351,7 +352,7 @@ function stopTurn(): void {
 
     stopping.post(stop.url, {
         only: isWindow ? [nameOf("agentStop"), nameOf("agentBar")] : [],
-        async: isWindow,
+        async: true,
         preserveScroll: true,
         preserveState: true,
     });
