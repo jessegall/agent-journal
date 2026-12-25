@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Books\Http\Pages;
 
 use App\Engine\Options\Some;
-use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\EditorTextData;
@@ -39,11 +38,7 @@ final class BookPageEditPage extends BookPagePanelLayout
      */
     #[Computed]
     public LiveProp|EditorTextData $text {
-        get => DataResolver::liveReadAt(
-            $this->textOf(...),
-            $this->reloadSignals(),
-            RecordReference::of($this->request->record()),
-        );
+        get => DataResolver::liveReadOfNamedEvents($this->textOf(...), $this->textEvents(...));
     }
 
     #[Override]
