@@ -108,7 +108,8 @@ jobs:
                   php -d memory_limit=3G vendor/bin/phpstan analyse --error-format=github
 
             # The tests of scripts change the owner of files and end programs, so they run where the journal itself runs: as
-            # root, in the container of development, which has the same programs.
+            # root, in the container of development, which has the same programs. They get a session of their own: what
+            # shares the session of the main program of a container counts as part of it, and is never ended as left over.
             - name: Make the container of development
               if: success() || failure()
               run: docker build --target development --tag journal-development --file .docker/app/Dockerfile .
@@ -119,4 +120,4 @@ jobs:
                   docker run --rm --init --network host --volume "$PWD:/app" \
                       --env DB_HOST --env DB_PORT --env DB_DATABASE --env DB_USERNAME --env DB_PASSWORD --env REDIS_HOST \
                       journal-development \
-                      sh -c 'git config --system --add safe.directory /app && php tests/bin/run-tests.php --processes=4'
+                      sh -c 'git config --system --add safe.directory /app && setsid --wait php tests/bin/run-tests.php --processes=4'
