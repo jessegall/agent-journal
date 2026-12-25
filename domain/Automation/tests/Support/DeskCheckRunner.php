@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
@@ -58,6 +59,15 @@ final readonly class DeskCheckRunner implements CheckRunner
     public function choices(Actor $actor, RecordReference $home): array
     {
         return [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function ownChoice(Actor $actor, RecordReference $home): Option
+    {
+        return new None();
     }
 
     /**

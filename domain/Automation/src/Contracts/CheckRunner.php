@@ -43,6 +43,15 @@ interface CheckRunner
     public function choices(Actor $actor, RecordReference $home): array;
 
     /**
+     * The one of these that belongs to the home record itself, such as the project of a chat; none when it has none.
+     *
+     * @param  Actor  $actor
+     * @param  RecordReference  $home
+     * @return Option<CreationOptionData>
+     */
+    public function ownChoice(Actor $actor, RecordReference $home): Option;
+
+    /**
      * The result of running the command, or whether the folder must be waited for.
      */
     public function run(Actor $actor, RecordReference $target, string $command): CheckResultData;

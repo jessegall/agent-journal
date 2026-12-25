@@ -75,6 +75,24 @@ final readonly class CheckRunnerRegistry
     }
 
     /**
+     * The folder that belongs to the home record itself; none when it has none.
+     *
+     * @param  Actor  $actor
+     * @param  RecordReference  $home
+     * @return Option<CreationOptionData>
+     */
+    public function ownChoice(Actor $actor, RecordReference $home): Option
+    {
+        foreach ($this->all() as $runner) {
+            foreach ($runner->ownChoice($actor, $home) as $choice) {
+                return new Some($choice);
+            }
+        }
+
+        return new None();
+    }
+
+    /**
      * Runs the command through the target's owner.
      */
     public function run(Actor $actor, CheckTriggerData $check): CheckResultData
