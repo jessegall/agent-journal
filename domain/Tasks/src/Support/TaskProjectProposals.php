@@ -7,7 +7,9 @@ namespace Domain\Tasks\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Models\Task;
 use Illuminate\Database\Eloquent\Collection;
@@ -17,7 +19,7 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class TaskProjectProposals
 {
-    public function __construct(private WorkingProjectReader $projects) {}
+    public function __construct(private WorkingProjectReader $projects, private DriverRunStore $runs) {}
 
     /**
      * The proposed project of each task that has a certain one.
@@ -27,8 +29,14 @@ final readonly class TaskProjectProposals
      */
     public function forTasks(Collection $tasks): array
     {
+        if ($tasks->isEmpty()) {
+            return [];
+        }
+
         $actorIds = $tasks->toBase()->pluck('actor_id')->unique()->values()->all();
-        $runs = DriverRun::query()->forActors($actorIds)->get()->groupBy('actor_id');
+        $filters = DriverRunFilters::byActors($actorIds);
+        $openFilters = $filters->openBetween($tasks->min('created_at'), $tasks->max('created_at'));
+        $runs = $this->runs->findMany($openFilters)->groupBy('actorId');
         $places = [];
         $proposals = [];
 
@@ -56,9 +64,9 @@ final readonly class TaskProjectProposals
     /**
      * Whether the run was open when the task was made; one that ended was last changed at its end or later.
      */
-    private static function wasOpenWhenMade(DriverRun $run, Task $task): bool
+    private static function wasOpenWhenMade(DriverRunContract $run, Task $task): bool
     {
-        return $run->created_at <= $task->created_at && (! $run->is_ended || $run->updated_at >= $task->created_at);
+        return $run->createdAt <= $task->created_at && (! $run->isEnded || $run->updatedAt >= $task->created_at);
     }
 
     /**

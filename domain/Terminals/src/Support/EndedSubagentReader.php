@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Domains\ActorIds;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Terminals\Models\TerminalChat;
@@ -21,7 +22,7 @@ final readonly class EndedSubagentReader
      */
     private const int SETTLE_MINUTES = 5;
 
-    public function __construct(private AgentsApi $agents) {}
+    public function __construct(private AgentsApi $agents, private DriverRunStore $runs) {}
 
     /**
      * Those of the runs whose subagent has no program any more, in this run or in a later one.
@@ -35,7 +36,9 @@ final readonly class EndedSubagentReader
             return [];
         }
 
-        $actorIds = DriverRun::query()->whereKey($runIds)->pluck('actor_id', 'id')->all();
+        $actorIds = $this->runs->findManyById($runIds)
+            ->map(static fn (DriverRunContract $run): string => $run->actorId)
+            ->all();
 
         $goneActorIds = TerminalChat::query()
             ->forAgents(array_values(array_unique($actorIds)))

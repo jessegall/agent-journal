@@ -60,7 +60,7 @@ final readonly class SweepTerminalCommandsController
 
         $this->notices->notifyUnused($request->composeProjects());
 
-        $actorId = ActAsDriverRun::runOf($request)->actor_id;
+        $actorId = ActAsDriverRun::runOf($request)->actorId;
 
         $this->recordCopies($request, $actorId);
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Menus;
 
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Resources\DriverRunResource;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Http\TerminalMenus\Data\TerminalMenuItemData;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Projects\Contracts\ProjectContract;
@@ -40,7 +40,7 @@ final readonly class SettingsMenuReader
      * only when that terminal can type.
      */
     public function settingsMenuOf(
-        DriverRunResource $run,
+        DriverRunContract $run,
         bool $isWorking,
         string $switchKey,
         bool $canType,
@@ -79,7 +79,7 @@ final readonly class SettingsMenuReader
     /**
      * The project the run's conversation works in.
      */
-    public function projectOf(DriverRunResource $run): ProjectContract
+    public function projectOf(DriverRunContract $run): ProjectContract
     {
         return $this->projects->findOrFailById(self::chatOfRun($run)->project_id);
     }
@@ -87,7 +87,7 @@ final readonly class SettingsMenuReader
     /**
      * The agent of the run's conversation.
      */
-    public function agentOfRun(DriverRunResource $run): AgentContract
+    public function agentOfRun(DriverRunContract $run): AgentContract
     {
         $chat = self::chatOfRun($run);
 
@@ -137,7 +137,7 @@ final readonly class SettingsMenuReader
     /**
      * The conversation the run belongs to.
      */
-    private static function chatOfRun(DriverRunResource $run): TerminalChat
+    private static function chatOfRun(DriverRunContract $run): TerminalChat
     {
         return TerminalChat::query()->forRun($run->id)->firstOrFail();
     }

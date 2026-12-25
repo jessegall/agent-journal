@@ -60,7 +60,8 @@ final readonly class NotifyJournalDeveloper
      */
     private function notify(RecordReference $alert, string $line): void
     {
-        $filters = AgentFilters::forActors($this->runs->findMany(DriverRunFilters::inTurn(), new ActorIds()));
+        $workingIds = $this->runs->findMany(DriverRunFilters::all()->inTurn(), new ActorIds());
+        $filters = AgentFilters::forActors($workingIds);
 
         foreach ($this->agents->findMany($filters) as $agent) {
             if ($agent->parentId->isEmpty() && $this->developsJournal($agent)) {

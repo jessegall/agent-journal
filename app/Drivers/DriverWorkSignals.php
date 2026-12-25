@@ -10,10 +10,12 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Http\Middleware\ActAsDriverRun;
 use Closure;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Http\Request;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -31,13 +33,15 @@ final readonly class DriverWorkSignals
     ) {}
 
     /**
-     * Gives the waiter the file name and its revision before the controller looks for work.
+     * Gives the waiter that sent the request the file name and its revision, before the controller looks for work.
      *
+     * @param  Request  $request
      * @return Option<string>
      */
-    public function offerFor(DriverRun $run): Option
+    public function offerTo(Request $request): Option
     {
         try {
+            $run = ActAsDriverRun::recordOf($request);
             $offered = $this->offeredSignalOf($run);
 
             if ($offered->isDefined()) {

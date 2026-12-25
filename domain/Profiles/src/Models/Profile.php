@@ -26,7 +26,7 @@ use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\ListPageItemData;
@@ -441,7 +441,7 @@ final class Profile extends RootModel implements
      * @param  Actor  $actor
      * @param  Actor  $agent
      * @param  Option<self>  $current  the profile the agent works by
-     * @param  Option<DriverRun>  $newestRun  the newest run of the agent; none when it has not started yet
+     * @param  Option<DriverRunContract>  $newestRun  the newest run of the agent; none when it has not started yet
      */
     public function addAgent(
         Actor $actor,

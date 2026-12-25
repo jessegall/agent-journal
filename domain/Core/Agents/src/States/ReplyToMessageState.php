@@ -9,10 +9,11 @@ use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
@@ -129,9 +130,9 @@ final class ReplyToMessageState extends OwedReplyState
      */
     private function isRepliedToWith(HookCall $call): bool
     {
-        return $this->runs->openRunOfActor($this->actorId)
-            ->filter(static fn (DriverRun $open): bool => $open->type->is(DriverRunType::Terminal))
-            ->map(static fn (DriverRun $open): RunOrigin => $open->origin())
+        return $this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open())
+            ->filter(static fn (DriverRunContract $open): bool => $open->type->is(DriverRunType::Terminal))
+            ->map(static fn (DriverRunContract $open): RunOrigin => $open->origin())
             ->flatMap($this->questions->questionAnsweredBy($call, ?))
             ->filter(fn (MessageContract $question): bool => $question->id === $this->messageId)
             ->isDefined();
@@ -143,9 +144,9 @@ final class ReplyToMessageState extends OwedReplyState
     private function worksElsewhere(): bool
     {
         $subject = InboxSubject::of($this->inboxId);
-        $run = $this->runs->openRunOfActor($this->actorId);
+        $run = $this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open());
 
-        return $run->filter(static fn (DriverRun $open): bool => $open->subject !== $subject)->isDefined();
+        return $run->filter(static fn (DriverRunContract $open): bool => $open->subject !== $subject)->isDefined();
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Exceptions\ProjectRefused;
@@ -62,7 +63,7 @@ final readonly class SwitchProjectCheckoutController
      */
     private function assertIdle(ProjectCheckout $checkout): void
     {
-        if ($this->runs->openRunOfActor($checkout->actor_id)->isDefined()) {
+        if ($this->runs->exists(DriverRunFilters::byActors($checkout->actor_id)->open())) {
             throw ProjectRefused::agentWorking();
         }
     }

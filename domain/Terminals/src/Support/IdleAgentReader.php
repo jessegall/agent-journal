@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Support;
 
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Shell\Contracts\ProcessReader;
 use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Support\Collection;
@@ -20,7 +21,7 @@ final readonly class IdleAgentReader
      */
     public const int REST_MINUTES = 5;
 
-    public function __construct(private ProcessReader $processes) {}
+    public function __construct(private ProcessReader $processes, private DriverRunStore $runs) {}
 
     /**
      * The chat of each run whose agent rests, in this run or in a later one, by the id of the run.
@@ -30,7 +31,8 @@ final readonly class IdleAgentReader
      */
     public function idleAmong(array $runIds): Collection
     {
-        $actorIds = DriverRun::query()->whereKey($runIds)->pluck('actor_id', 'id');
+        $actorIds = $this->runs->findManyById($runIds)
+            ->map(static fn (DriverRunContract $run): string => $run->actorId);
 
         $chats = TerminalChat::query()
             ->forAgents(array_values($actorIds->unique()->all()))

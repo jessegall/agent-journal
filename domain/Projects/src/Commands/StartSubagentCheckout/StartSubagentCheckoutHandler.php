@@ -61,7 +61,7 @@ final readonly class StartSubagentCheckoutHandler extends CommandHandler
         InboxContract $inbox,
         StartSubagentCheckoutData $data,
     ): Generator {
-        $mounted = ProjectCheckout::query()->forRun($run)->lockForUpdate()->option();
+        $mounted = ProjectCheckout::query()->forRun($run->asResource())->lockForUpdate()->option();
 
         $worksInProject = $run->working_folder->reject(WorkingFolderReader::SCRATCH_FOLDER)->isDefined();
 

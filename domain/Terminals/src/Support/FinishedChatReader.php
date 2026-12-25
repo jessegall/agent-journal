@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Domains\ActorIds;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
@@ -26,7 +27,11 @@ final readonly class FinishedChatReader
      */
     private const int SETTLE_MINUTES = 5;
 
-    public function __construct(private AgentsApi $agents, private InboxesApi $inboxes) {}
+    public function __construct(
+        private AgentsApi $agents,
+        private InboxesApi $inboxes,
+        private DriverRunStore $runs,
+    ) {}
 
     /**
      * Those of the runs whose chat is done. The one of a subagent whose copy still stands on the machine is not.
@@ -49,17 +54,17 @@ final readonly class FinishedChatReader
      */
     public function typesAmong(array $runIds, array $copyBranches): array
     {
-        $runs = DriverRun::query()->whereKey($runIds)->get(['id', 'actor_id', 'subject']);
-        $actorIds = $runs->pluck('actor_id')->unique()->values()->all();
+        $runs = $this->runs->findManyById($runIds);
+        $actorIds = $runs->pluck('actorId')->unique()->values()->all();
         $agentIds = $this->agents->findMany(AgentFilters::forActors($actorIds), new ActorIds());
         $retainedIds = $this->agents->findMany(AgentFilters::forActors($actorIds)->retained(), new ActorIds());
         $inboxIds = $this->existingInboxIdsOf($runs);
         $types = [];
 
-        foreach ($runs->whereNotIn('actor_id', $this->busyActorIdsAmong($actorIds, $copyBranches)) as $run) {
-            if (! in_array($run->actor_id, $agentIds, true)) {
+        foreach ($runs->whereNotIn('actorId', $this->busyActorIdsAmong($actorIds, $copyBranches)) as $run) {
+            if (! in_array($run->actorId, $agentIds, true)) {
                 $types[$run->id] = FinishedChatType::DeletedAgent;
-            } elseif (! in_array($run->actor_id, $retainedIds, true)) {
+            } elseif (! in_array($run->actorId, $retainedIds, true)) {
                 $types[$run->id] = FinishedChatType::CleanedUpSubagent;
             } elseif (InboxSubject::inboxIdOf($run->subject)->filterNot($inboxIds->contains(...))->isDefined()) {
                 $types[$run->id] = FinishedChatType::DeletedChat;
@@ -93,13 +98,13 @@ final readonly class FinishedChatReader
     /**
      * The ids of the inboxes the runs are about that still exist.
      *
-     * @param  Collection<int, DriverRun>  $runs
+     * @param  Collection<string, covariant DriverRunContract>  $runs
      * @return Collection<int, string>
      */
     private function existingInboxIdsOf(Collection $runs): Collection
     {
         $inboxIds = $runs
-            ->flatMap(static fn (DriverRun $run): array => [...InboxSubject::inboxIdOf($run->subject)])
+            ->flatMap(static fn (DriverRunContract $run): array => [...InboxSubject::inboxIdOf($run->subject)])
             ->unique();
 
         return $this->inboxes->findMany(InboxFilters::all()->only($inboxIds->values()->all()))->keys();

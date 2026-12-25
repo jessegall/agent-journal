@@ -20,6 +20,7 @@ use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Models\Process;
@@ -623,11 +624,9 @@ final class ChatMark extends RootModel implements Prunable
      */
     public function toolCallIn(DriverRunStore $runs): Option
     {
-        $subject = InboxSubject::of($this->inbox_id);
+        $filters = DriverRunFilters::bySubjects(InboxSubject::of($this->inbox_id));
 
-        return $this->tool_call_id->flatMap(
-            static fn (string $callId): Option => $runs->toolCallOf($subject, ToolType::cases(), $callId),
-        );
+        return $this->tool_call_id->flatMap($runs->toolCallOf($filters, ToolType::cases(), ?));
     }
 
     /**

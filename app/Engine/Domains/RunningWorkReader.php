@@ -29,7 +29,7 @@ final readonly class RunningWorkReader
      */
     public function lines(): array
     {
-        $actorIds = $this->runs->findMany(DriverRunFilters::inTurn(), new ActorIds());
+        $actorIds = $this->runs->findMany(DriverRunFilters::all()->inTurn(), new ActorIds());
         $names = array_values($this->actorNames->namesOf($actorIds));
         $lines = array_map(self::agentLineOf(...), $names);
 

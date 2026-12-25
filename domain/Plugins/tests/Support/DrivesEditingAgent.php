@@ -14,7 +14,9 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Events\FileChangesRecorded;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -77,9 +79,9 @@ trait DrivesEditingAgent
 
         $runs = $this->createStub(DriverRunStore::class);
 
-        $runs->method('fileChangesOfRun')->willReturnCallback($this->recordedChanges(...));
-        $runs->method('changedPathsOfActor')->willReturnCallback($this->changedPathsOf(...));
-        $runs->method('newestRunOf')->willReturn(new None());
+        $runs->method('fileChangesOf')->willReturnCallback($this->recordedChanges(...));
+        $runs->method('changedPathsOf')->willReturnCallback($this->changedPathsOf(...));
+        $runs->method('findFirst')->willReturn(new None());
 
         $this->app->instance(DriverRunStore::class, $runs);
     }
@@ -202,14 +204,16 @@ trait DrivesEditingAgent
     }
 
     /**
-     * The paths the agent changed, or none for another actor.
+     * The paths the agent changed, or none for the runs of another actor.
      *
-     * @param  string  $actorId
+     * @param  DriverRunFilters  $runs
      * @return list<string>
      */
-    private function changedPathsOf(string $actorId): array
+    private function changedPathsOf(DriverRunFilters $runs): array
     {
-        if ($actorId !== $this->agent->actorId()) {
+        $values = $runs->applyTo(DriverRun::query())->getBindings();
+
+        if (! in_array($this->agent->actorId(), $values, true)) {
             return [];
         }
 

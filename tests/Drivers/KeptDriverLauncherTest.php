@@ -20,6 +20,7 @@ use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Illuminate\Support\Facades\File;
@@ -121,8 +122,8 @@ final class KeptDriverLauncherTest extends EngineTestCase
         $runs = $this->app->make(DriverRunStore::class);
 
         $this->assertSame(
-            $runs->openRunWithToken('token-2')->get()->id,
-            $runs->openRunWithToken('token-1')->get()->id,
+            $runs->findFirst(DriverRunFilters::byToken('token-2')->open())->get()->id,
+            $runs->findFirst(DriverRunFilters::byToken('token-1')->open())->get()->id,
         );
 
         $second->close();
@@ -269,7 +270,7 @@ final class KeptDriverLauncherTest extends EngineTestCase
      */
     private function endRun(string $token): void
     {
-        $run = $this->app->make(DriverRunStore::class)->openRunWithToken($token)->get();
+        $run = $this->app->make(DriverRunStore::class)->findFirst(DriverRunFilters::byToken($token)->open())->get();
 
         $this->dispatch(new EndDriverRunCommand($run->id));
     }

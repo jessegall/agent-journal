@@ -6,15 +6,16 @@ namespace Domain\Core\Inboxes\Support;
 
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Dto\RunOrigin;
-use App\Engine\Sessions\Models\DriverRun;
 
 /**
  * Reads what whoever writes a message now works for.
  */
 final readonly class WriterWork
 {
-    public function __construct(private CurrentRun $run) {}
+    public function __construct(private CurrentRun $run, private DriverRunStore $runs) {}
 
     /**
      * Every subject the turn of the writer counts for, what it began with first; empty for a user and for the journal,
@@ -25,8 +26,8 @@ final readonly class WriterWork
     public function subjects(): array
     {
         return $this->run->origin()
-            ->flatMap(static fn (RunOrigin $origin): Option => DriverRun::findById($origin->runId))
-            ->map(static fn (DriverRun $run): array => $run->subjects())
+            ->flatMap(fn (RunOrigin $origin): Option => $this->runs->findById($origin->runId))
+            ->map(static fn (DriverRunContract $run): array => $run->subjects())
             ->getOrElse([]);
     }
 }

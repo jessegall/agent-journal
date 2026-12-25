@@ -10,8 +10,9 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -130,7 +131,8 @@ final class SubagentResultState extends ActorState
      */
     private function quotes(): Generator
     {
-        $isForSubject = $this->runs->openRunOfActor($this->actorId)->filter($this->isForSubject(...))->isDefined();
+        $openRun = $this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open());
+        $isForSubject = $openRun->filter($this->isForSubject(...))->isDefined();
 
         if (! $isForSubject) {
             return;
@@ -219,7 +221,7 @@ final class SubagentResultState extends ActorState
     /**
      * Whether the run is about the subject the subagents were started in.
      */
-    private function isForSubject(DriverRun $run): bool
+    private function isForSubject(DriverRunContract $run): bool
     {
         return $run->subject === $this->subject;
     }

@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Enums\Icon;
 use App\Http\Menus\Actions\CopyTextMenuActionData;
@@ -47,7 +48,8 @@ final readonly class TerminalCommandMenu extends ChatItemMenu
     #[Override]
     protected function itemOf(string $chatSubject, string $itemKey): Option
     {
-        $call = $this->runs->toolCallOf($chatSubject, ChatTerminalReader::TOOL_TYPES, $itemKey);
+        $filters = DriverRunFilters::bySubjects($chatSubject);
+        $call = $this->runs->toolCallOf($filters, ChatTerminalReader::TOOL_TYPES, $itemKey);
         $process = $this->processes->backgroundProcessOf($chatSubject, $itemKey);
 
         $started = $call->orElse($process);

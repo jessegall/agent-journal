@@ -16,10 +16,11 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
-use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AssignmentFilters;
 use Domain\Core\Agents\Contracts\AgentAssignmentContract;
@@ -175,8 +176,8 @@ final readonly class DispatchAgentHandler extends CommandHandler
      */
     private function placeOf(RunOrigin $origin): RunOrigin
     {
-        return $this->runs->active($origin)
-            ->map(static fn (DriverRun $run): RunOrigin => $run->machineRun()->origin())
+        return $this->activeRunOf($origin)
+            ->map(static fn (DriverRunContract $run): RunOrigin => $run->machineRun()->origin())
             ->getOrElse($origin);
     }
 
@@ -196,8 +197,8 @@ final readonly class DispatchAgentHandler extends CommandHandler
 
         $runner = $this->runners->runnerForSubagentsOf($place->actorId);
 
-        $isAtTerminal = $this->runs->active($place)
-            ->filter(static fn (DriverRun $run): bool => $run->type->is(DriverRunType::Terminal))
+        $isAtTerminal = $this->activeRunOf($place)
+            ->filter(static fn (DriverRunContract $run): bool => $run->type->is(DriverRunType::Terminal))
             ->isDefined();
 
         if ($runner->isEmpty() && $isAtTerminal) {
@@ -303,9 +304,22 @@ final readonly class DispatchAgentHandler extends CommandHandler
      */
     private function worksInProject(RunOrigin $origin): bool
     {
-        return $this->runs->active($origin)
-            ->flatMap(static fn (DriverRun $run): Option => $run->working_folder)
+        return $this->activeRunOf($origin)
+            ->flatMap(static fn (DriverRunContract $run): Option => $run->workingFolder)
             ->reject(WorkingFolderReader::SCRATCH_FOLDER)
             ->isDefined();
+    }
+
+    /**
+     * The run of the origin, locked, while it has not ended and nobody requested it to stop.
+     *
+     * @param  RunOrigin  $origin
+     * @return Option<DriverRunContract>
+     */
+    private function activeRunOf(RunOrigin $origin): Option
+    {
+        $filters = DriverRunFilters::ofOrigin($origin)->open()->unstopped();
+
+        return $this->runs->findFirst($filters->withMachineRun()->locked());
     }
 }

@@ -8,8 +8,9 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions\Attributes\PlaceholderKey;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Support\ProjectFolderSource;
 use Override;
@@ -37,7 +38,7 @@ final readonly class ProjectFolderPlaceholder implements InstructionPlaceholder
     #[Override]
     public function valueFor(Actor $actor): Option
     {
-        $run = $this->runs->openRunOfActor($actor->actorId());
+        $run = $this->runs->findFirst(DriverRunFilters::byActors($actor->actorId())->open()->withMachineRun());
         $machineFolder = $run->filterNot(self::worksInAgentContainer(...))->flatMap(self::workingFolderOf(...));
         $checkout = ProjectCheckout::query()->activeOf($actor->actorId())->option();
         $containerFolder = $checkout->map(static fn (): string => ProjectFolderSource::FOLDER);
@@ -48,7 +49,7 @@ final readonly class ProjectFolderPlaceholder implements InstructionPlaceholder
     /**
      * Whether the run's agent works in its container, where the project lies at the container's own folder.
      */
-    private static function worksInAgentContainer(DriverRun $run): bool
+    private static function worksInAgentContainer(DriverRunContract $run): bool
     {
         return $run->worksInAgentContainer();
     }
@@ -56,11 +57,11 @@ final readonly class ProjectFolderPlaceholder implements InstructionPlaceholder
     /**
      * The folder the run works in on the user's machine; none when it names none.
      *
-     * @param  DriverRun  $run
+     * @param  DriverRunContract  $run
      * @return Option<string>
      */
-    private static function workingFolderOf(DriverRun $run): Option
+    private static function workingFolderOf(DriverRunContract $run): Option
     {
-        return $run->working_folder;
+        return $run->workingFolder;
     }
 }

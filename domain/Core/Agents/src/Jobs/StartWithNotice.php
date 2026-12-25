@@ -7,8 +7,9 @@ namespace Domain\Core\Agents\Jobs;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\TurnQueue;
 use App\Engine\States\ActorState;
 use App\Engine\States\Contracts\KnownFrameReader;
@@ -75,8 +76,10 @@ final readonly class StartWithNotice implements BusMessage, ShouldQueue
      */
     private function isStopped(DriverRunStore $runs): bool
     {
-        return $runs->newestRunOf($this->actorId, InboxSubject::of($this->inboxId))
-            ->filter(static fn (DriverRun $run): bool => $run->is_stop_requested)
+        $filters = DriverRunFilters::byActors($this->actorId)->forSubjects(InboxSubject::of($this->inboxId));
+
+        return $runs->findFirst($filters)
+            ->filter(static fn (DriverRunContract $run): bool => $run->isStopRequested)
             ->isDefined();
     }
 

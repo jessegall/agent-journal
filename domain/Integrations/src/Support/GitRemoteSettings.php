@@ -10,7 +10,7 @@ use App\Engine\Actors\UserActorType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Projects\Contracts\RemoteSettingsSource;
@@ -139,12 +139,12 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
      * The Git servers the chats of the agent's run open to it.
      *
      * @param  string  $actorId
-     * @param  Option<DriverRun>  $run
+     * @param  Option<DriverRunContract>  $run
      * @return list<string>
      */
     private function serversOfAgent(string $actorId, Option $run = new None()): array
     {
-        $subjects = $run->map(static fn (DriverRun $found): array => $found->subjects())->getOrElse([]);
+        $subjects = $run->map(static fn (DriverRunContract $found): array => $found->subjects())->getOrElse([]);
 
         return $this->servers->serversFor($actorId, $subjects);
     }
@@ -153,7 +153,7 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
      * The run the agent works in, or its last one.
      *
      * @param  string  $actorId
-     * @return Option<DriverRun>
+     * @return Option<DriverRunContract>
      */
     private function runOf(string $actorId): Option
     {

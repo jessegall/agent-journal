@@ -7,8 +7,9 @@ namespace Domain\Plugins\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Shell\Commands\CreateJournalProcess\CreateJournalProcessCommand;
 use App\Engine\Shell\Contracts\JournalProcessSupervisor;
 use App\Engine\Shell\Data\CreateJournalProcessData;
@@ -108,6 +109,7 @@ final readonly class CheckLine
             return new None();
         }
 
-        return $this->runs->newestRunOf($run->actor_id)->map(static fn (DriverRun $newest): string => $newest->subject);
+        return $this->runs->findFirst(DriverRunFilters::byActors($run->actor_id))
+            ->map(static fn (DriverRunContract $newest): string => $newest->subject);
     }
 }

@@ -7,7 +7,8 @@ namespace Domain\Core\Agents;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Closure;
 use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Models\Agent;
@@ -23,7 +24,7 @@ use Override;
  */
 final readonly class ClosedWorkActorIds implements ResultFormat
 {
-    public function __construct(private AssignmentReader $assignments) {}
+    public function __construct(private AssignmentReader $assignments, private DriverRunStore $runs) {}
 
     /**
      * {@inheritDoc}
@@ -48,7 +49,7 @@ final readonly class ClosedWorkActorIds implements ResultFormat
     private function isOver(Agent $agent): bool
     {
         if ($agent->isNative()) {
-            return DriverRun::query()->openOfActor($agent->actor_id)->doesntExist();
+            return ! $this->runs->exists(DriverRunFilters::byActors($agent->actor_id)->open());
         }
 
         return AgentAssignment::query()->forChildActor($agent->actor_id)->option()

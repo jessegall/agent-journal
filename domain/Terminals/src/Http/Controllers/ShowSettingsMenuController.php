@@ -24,8 +24,8 @@ final readonly class ShowSettingsMenuController
         $run = ActAsDriverRun::runOf($request);
 
         $menu = $this->reader->settingsMenuOf(
-            $run->asResource(),
-            $run->isTurnOpen(),
+            $run,
+            $run->isInTurn,
             $request->switchKey(),
             $request->canType(),
         );

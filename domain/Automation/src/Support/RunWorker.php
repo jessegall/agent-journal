@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Automation\Contracts\DeferredAction;
 use Domain\Automation\Data\OutcomeData;
@@ -97,12 +98,24 @@ final readonly class RunWorker
         $subject = $execution->home->toText();
         $actorId = $action->actorId($execution->action);
 
-        if ($live->actorId !== $actorId || $live->subject !== $subject || $this->runs->active($live)->isEmpty()) {
+        $isSameWork = $live->actorId === $actorId && $live->subject === $subject;
+
+        if (! $isSameWork || ! $this->isActive($live)) {
             return new None();
         }
 
         $outcome = $this->current->actingAs($actorId, static fn (): OutcomeData => $action->perform($execution));
 
         return new Some($outcome);
+    }
+
+    /**
+     * Whether the run of the origin has not ended and nobody requested it to stop, which stays so while it is locked.
+     */
+    private function isActive(RunOrigin $origin): bool
+    {
+        $filters = DriverRunFilters::ofOrigin($origin)->open()->unstopped()->locked();
+
+        return $this->runs->findFirst($filters)->isDefined();
     }
 }

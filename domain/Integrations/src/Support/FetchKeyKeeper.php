@@ -8,7 +8,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Illuminate\Contracts\Cache\Repository;
@@ -27,13 +28,13 @@ final readonly class FetchKeyKeeper
 
     private const int KEY_LENGTH = 64;
 
-    public function __construct(private Repository $cache) {}
+    public function __construct(private Repository $cache, private DriverRunStore $runs) {}
 
     /**
      * A new key that reads what the agent may read in the work of the run.
      *
      * @param  string  $actorId
-     * @param  Option<DriverRun>  $run
+     * @param  Option<DriverRunContract>  $run
      * @return string
      */
     public function issueFor(string $actorId, Option $run = new None()): string
@@ -42,8 +43,8 @@ final readonly class FetchKeyKeeper
 
         $entry = [
             'actorId' => $actorId,
-            'runIds' => [...$run->map(static fn (DriverRun $found): string => $found->id)],
-            'subjects' => $run->map(static fn (DriverRun $found): array => $found->subjects())->getOrElse([]),
+            'runIds' => [...$run->map(static fn (DriverRunContract $found): string => $found->id)],
+            'subjects' => $run->map(static fn (DriverRunContract $found): array => $found->subjects())->getOrElse([]),
         ];
 
         $this->cache->put(self::entryOf($key), $entry, now()->addMinutes(self::MINUTES));
@@ -77,7 +78,7 @@ final readonly class FetchKeyKeeper
      */
     public function callerWith(#[SensitiveParameter] string $key): Option
     {
-        return Option::fromValue($this->cache->get(self::entryOf($key)))->map(self::callerOf(...));
+        return Option::fromValue($this->cache->get(self::entryOf($key)))->map($this->callerOf(...));
     }
 
     /**
@@ -86,7 +87,7 @@ final readonly class FetchKeyKeeper
      * @param  FetchKeyEntry  $entry
      * @return ContainerCaller
      */
-    private static function callerOf(array $entry): ContainerCaller
+    private function callerOf(array $entry): ContainerCaller
     {
         if (isset($entry['onlyRepository'])) {
             $address = RepositoryAddress::read($entry['onlyRepository'])->get();
@@ -96,7 +97,7 @@ final readonly class FetchKeyKeeper
 
         $subjects = $entry['subjects'];
 
-        foreach (DriverRun::query()->whereKey($entry['runIds'])->get() as $run) {
+        foreach ($this->runs->findManyById($entry['runIds']) as $run) {
             $subjects = [...$subjects, ...$run->subjects()];
         }
 

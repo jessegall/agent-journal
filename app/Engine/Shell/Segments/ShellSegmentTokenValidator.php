@@ -6,7 +6,9 @@ namespace App\Engine\Shell\Segments;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\SegmentOwnerReader;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
@@ -52,8 +54,8 @@ final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
 
         $callerIds = array_unique($actorIds);
 
-        return $this->runs->runWithToken($token)
-            ->filter(static fn (DriverRun $run): bool => array_all($callerIds, self::bringsCallsOf($run, ?)))
+        return $this->runs->findFirst(DriverRunFilters::byToken($token))
+            ->filter(static fn (DriverRunContract $run): bool => array_all($callerIds, self::bringsCallsOf($run, ?)))
             ->isDefined();
     }
 
@@ -76,7 +78,7 @@ final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
      * Whether the calls of the actor come in with the token of the run: its own agent, or a subagent the run's driver
      * started itself.
      */
-    private static function bringsCallsOf(DriverRun $run, string $actorId): bool
+    private static function bringsCallsOf(DriverRunContract $run, string $actorId): bool
     {
         return DriverRun::query()->inHostRun($run->id)->forActorId($actorId)->exists();
     }

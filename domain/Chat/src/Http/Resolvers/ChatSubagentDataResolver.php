@@ -9,9 +9,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\ChatSubagentData;
@@ -89,7 +90,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
      *
      * @param  AgentContract  $agent
      * @param  SubagentProgress  $progress
-     * @param  Option<DriverRun>  $run
+     * @param  Option<DriverRunContract>  $run
      * @return Option<SubagentNowData>
      */
     private function nowOf(
@@ -146,7 +147,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
      *
      * @param  DriverRunToolCall  $call
      * @param  AgentContract  $agent
-     * @param  Option<DriverRun>  $run
+     * @param  Option<DriverRunContract>  $run
      * @return bool
      */
     private static function isCurrentTool(DriverRunToolCall $call, AgentContract $agent, Option $run = new None()): bool
@@ -155,7 +156,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
             return false;
         }
 
-        return $agent->isNative || $run->map(static fn (DriverRun $open): string => $open->id)
+        return $agent->isNative || $run->map(static fn (DriverRunContract $open): string => $open->id)
             ->select($call->request->driverRunId)->isDefined();
     }
 
@@ -164,7 +165,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
      *
      * @param  AgentContract  $agent
      * @param  SubagentProgress  $progress
-     * @return Option<DriverRun>
+     * @return Option<DriverRunContract>
      */
     private function runOf(AgentContract $agent, SubagentProgress $progress): Option
     {
@@ -172,7 +173,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
             return new None();
         }
 
-        return $this->runs->openRunOfActor($agent->actorId);
+        return $this->runs->findFirst(DriverRunFilters::byActors($agent->actorId)->open());
     }
 
     /**
@@ -186,14 +187,14 @@ final readonly class ChatSubagentDataResolver implements PageResolver
     /**
      * The way to stop the run, until a stop has been requested.
      *
-     * @param  Option<DriverRun>  $run
+     * @param  Option<DriverRunContract>  $run
      * @return Option<PageActionData>
      */
     private function stopOf(Option $run = new None()): Option
     {
         return $run
-            ->filterNot(static fn (DriverRun $run): bool => $run->is_stop_requested)
-            ->map(static fn (DriverRun $run): PageActionData => PageActionData::ofCommand(
+            ->filterNot(static fn (DriverRunContract $run): bool => $run->isStopRequested)
+            ->map(static fn (DriverRunContract $run): PageActionData => PageActionData::ofCommand(
                 __('chat.pages.subagents.stop'),
                 StopDriverRunCommand::class,
                 $run->id,

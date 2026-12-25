@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Contracts;
 
 use App\Engine\Domains\Contracts\ApiRecord;
+use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Carbon;
 
 /**
@@ -44,6 +46,11 @@ interface DriverRunContract extends ApiRecord
     public Carbon $createdAt { get; }
 
     /**
+     * When it changed last.
+     */
+    public Carbon $updatedAt { get; }
+
+    /**
      * The turn it is in; none before the first one.
      *
      * @var Option<string>
@@ -59,6 +66,39 @@ interface DriverRunContract extends ApiRecord
      * Whether someone requested it to stop.
      */
     public bool $isStopRequested { get; }
+
+    /**
+     * Whether a turn runs now: a headless run until it ends, and a terminal from a prompt until its stop.
+     */
+    public bool $isInTurn { get; }
+
+    /**
+     * What else reached the turn beside what it works for.
+     *
+     * @var list<string>
+     */
+    public array $addedSubjects { get; }
+
+    /**
+     * The folder it works in; none when it names none.
+     *
+     * @var Option<string>
+     */
+    public Option $workingFolder { get; }
+
+    /**
+     * The folder that was mounted for it; none when none was.
+     *
+     * @var Option<string>
+     */
+    public Option $folderKey { get; }
+
+    /**
+     * The period of work it belongs to; none for a run from before there were any.
+     *
+     * @var Option<string>
+     */
+    public Option $workScopeId { get; }
 
     /**
      * How full its context is, in whole percent; none before its driver reported that.
@@ -78,4 +118,68 @@ interface DriverRunContract extends ApiRecord
      * Where it works: its own id, its actor and its subject.
      */
     public function origin(): RunOrigin;
+
+    /**
+     * Everything the turn counts for: what it works for, first, and what else reached it.
+     *
+     * @return list<string>
+     */
+    public function subjects(): array;
+
+    /**
+     * Whether it has not ended and nobody requested it to stop.
+     */
+    public function isActive(): bool;
+
+    /**
+     * Whether the driver works on a turn now, so its next hook call is soon to come: the turn is open and reported
+     * something in the last minutes.
+     *
+     * @return bool
+     *
+     * @throws RelationNotSelected when its activity was not selected
+     */
+    public function isWorkingOnTurn(): bool;
+
+    /**
+     * Whether it lasts as long as its work, as its driver says, so nothing of the work follows once it ended.
+     */
+    public function spansItsWork(): bool;
+
+    /**
+     * The run whose container or terminal runs the programs of this one: itself, or for a subagent its driver started
+     * itself the run of that driver.
+     *
+     * @return self
+     *
+     * @throws RelationNotSelected when that run was not selected
+     */
+    public function machineRun(): self;
+
+    /**
+     * Whether its agent works in a container: a turn on a driver that runs there, or a subagent of one.
+     *
+     * @return bool
+     *
+     * @throws RelationNotSelected when the run it works in was not selected
+     */
+    public function worksInAgentContainer(): bool;
+
+    /**
+     * Whether its driver made any hook call.
+     *
+     * @return bool
+     *
+     * @throws RelationNotSelected when its activity was not selected
+     */
+    public function hasCalled(): bool;
+
+    /**
+     * When it last showed that its driver lives: a change of its own, or the newest hook call.
+     *
+     * @return CarbonImmutable
+     *
+     * @throws RelationNotSelected when its activity was not selected
+     */
+    public function lastActiveAt(): CarbonImmutable;
 }

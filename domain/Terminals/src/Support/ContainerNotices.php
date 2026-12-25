@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Domains\ActorIds;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Terminals\Dto\ComposeProject;
@@ -29,6 +31,7 @@ final readonly class ContainerNotices
         private SweptCommandLog $log,
         private ActorNameReader $names,
         private Repository $cache,
+        private DriverRunStore $runs,
     ) {}
 
     /**
@@ -43,7 +46,7 @@ final readonly class ContainerNotices
             return;
         }
 
-        $actorIds = DriverRun::query()->whereKey($runId)->textsOf('actor_id');
+        $actorIds = $this->runs->findMany(DriverRunFilters::all()->only($runId), new ActorIds());
 
         $text = __('terminals.containers.stopped', [
             'containers' => implode(' ', $containers),

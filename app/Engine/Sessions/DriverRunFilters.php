@@ -11,6 +11,7 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonInterface;
 use Override;
+use SensitiveParameter;
 
 /**
  * Which driver runs to read.
@@ -69,11 +70,62 @@ final readonly class DriverRunFilters extends ResourceFilters
     }
 
     /**
-     * The runs in the middle of a turn; a terminal that is open between turns is in none.
+     * The runs the token was made for, also when they ended: a command one started in the background reports with it later.
      */
-    public static function inTurn(): self
+    public static function byToken(#[SensitiveParameter] string $token): self
     {
-        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->inTurn());
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->issuedToken($token));
+    }
+
+    /**
+     * The newest run of each actor about each of the subjects, ended or not.
+     *
+     * @param  list<string>  $actorIds
+     * @param  list<string>  $subjects
+     * @return self
+     */
+    public static function newestOfEach(array $actorIds, array $subjects): self
+    {
+        return self::all()->whereBounded(
+            static fn (ModelQuery $query): ModelQuery => $query->newestOfEach($actorIds, $subjects),
+        );
+    }
+
+    /**
+     * The newest run of each actor, ended or not.
+     *
+     * @param  list<string>  $actorIds
+     * @return self
+     */
+    public static function newestOfActors(array $actorIds): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->newestOfActors($actorIds));
+    }
+
+    /**
+     * The run, and those of the subagents its driver started itself.
+     */
+    public static function inHostRun(string $hostRunId): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->inHostRun($hostRunId));
+    }
+
+    /**
+     * The open runs of subagents a driver started itself that sent no call since the time and have no tool running.
+     */
+    public static function observedQuietSince(CarbonInterface $since): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->observedQuietSince($since));
+    }
+
+    /**
+     * The runs that were cut off and still have to go on, the one cut off first at the front.
+     */
+    public static function toGoOn(): self
+    {
+        return self::all()
+            ->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->toGoOn())
+            ->inOrder(static fn (ModelQuery $query): ModelQuery => $query->oldest('id'));
     }
 
     /**
@@ -87,6 +139,23 @@ final readonly class DriverRunFilters extends ResourceFilters
         $named = ArgumentReader::idsOf($subjects);
 
         return $this->where(static fn (ModelQuery $query): ModelQuery => $query->withSubjects($named));
+    }
+
+    /**
+     * Keeps the runs in the middle of a turn; a terminal that is open between turns is in none.
+     */
+    public function inTurn(): self
+    {
+        return $this->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->inTurn());
+    }
+
+    /**
+     * Keeps the runs that were open at some moment between the two times. One that ended was last changed at its end or
+     * later.
+     */
+    public function openBetween(CarbonInterface $start, CarbonInterface $end): self
+    {
+        return $this->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->openBetween($start, $end));
     }
 
     /**
@@ -147,5 +216,29 @@ final readonly class DriverRunFilters extends ResourceFilters
     public function reportingContextWindow(): self
     {
         return $this->where(static fn (ModelQuery $query): ModelQuery => $query->reportingContextWindow());
+    }
+
+    /**
+     * Locks the runs for the rest of the transaction, so none ends or stops meanwhile.
+     */
+    public function locked(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->lockForUpdate());
+    }
+
+    /**
+     * Gives each run with the run whose container or terminal runs its programs.
+     */
+    public function withMachineRun(): self
+    {
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with('hostRun'));
+    }
+
+    /**
+     * Gives each run with whether its driver made a hook call, and when it was last active.
+     */
+    public function withActivity(): self
+    {
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->withActivity());
     }
 }

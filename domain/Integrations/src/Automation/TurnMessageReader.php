@@ -7,9 +7,10 @@ namespace Domain\Integrations\Automation;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\Ids;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Enums\DriverRunType;
-use App\Engine\Sessions\Models\DriverRun;
 use Domain\Automation\AutomationDomain;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
@@ -40,8 +41,8 @@ final readonly class TurnMessageReader
      */
     public function idsOf(string $actorId): array
     {
-        $turn = $this->runs->openRunOfActor($actorId)->filter(
-            static fn (DriverRun $run): bool => $run->type->is(DriverRunType::Turn),
+        $turn = $this->runs->findFirst(DriverRunFilters::byActors($actorId)->open())->filter(
+            static fn (DriverRunContract $run): bool => $run->type->is(DriverRunType::Turn),
         );
 
         foreach ($turn as $run) {
@@ -56,21 +57,21 @@ final readonly class TurnMessageReader
     /**
      * What the agent was handed and what it read in the inbox since the run began.
      *
-     * @param  DriverRun  $run
+     * @param  DriverRunContract  $run
      * @param  string  $inboxId
      * @return list<string>
      */
-    private function idsSince(DriverRun $run, string $inboxId): array
+    private function idsSince(DriverRunContract $run, string $inboxId): array
     {
-        $takenFilters = TurnDeliveryFilters::takenSince($run->created_at, $run->actor_id, $inboxId);
+        $takenFilters = TurnDeliveryFilters::takenSince($run->createdAt, $run->actorId, $inboxId);
 
         $handed = $this->agents->findTurnDeliveries($takenFilters)
             ->flatMap(static fn (TurnDeliveryResource $delivery): array => $delivery->messageIds)
             ->values()
             ->all();
 
-        $reader = $this->actors->actorOf($run->actor_id);
-        $filters = MessageFilters::inInbox($inboxId)->readSince($run->created_at, $reader);
+        $reader = $this->actors->actorOf($run->actorId);
+        $filters = MessageFilters::inInbox($inboxId)->readSince($run->createdAt, $reader);
 
         $read = $this->inboxes->findMessages($filters, new Ids());
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Contracts;
 
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 
 /**
  * Says in which project an agent works, given by a part of the journal that keeps its own places to work, such as a
@@ -29,8 +29,8 @@ interface WorkingProjectSource
     /**
      * The id of the project the run works or worked in there; none for one that worked elsewhere.
      *
-     * @param  DriverRun  $run
+     * @param  DriverRunContract  $run
      * @return Option<string>
      */
-    public function projectIdOfRun(DriverRun $run): Option;
+    public function projectIdOfRun(DriverRunContract $run): Option;
 }

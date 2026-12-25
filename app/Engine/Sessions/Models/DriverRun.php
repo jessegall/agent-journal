@@ -90,6 +90,7 @@ use Override;
  * @property bool $is_in_turn
  * @property list<string> $added_subjects
  * @property ClearableOption<int> $context_window
+ * @property-read Carbon|null $newest_call_at
  * @property-read Collection<int, DriverRunHookCall> $awaitingSubagentRequests
  * @property-read int|null $awaiting_subagent_requests_count
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
@@ -131,6 +132,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> observedQuietSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> onImages(list<string> $digests)
  * @method static \App\Engine\Domains\ModelQuery<static> inFolders(list<string> $folders)
+ * @method static \App\Engine\Domains\ModelQuery<static> openBetween(\Carbon\CarbonInterface $start, \Carbon\CarbonInterface $end)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfNative(string $nativeKey)
  * @method static \App\Engine\Domains\ModelQuery<static> openTurnsStartedBefore(\Carbon\CarbonInterface $started)
@@ -138,6 +140,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> reportingContext()
  * @method static \App\Engine\Domains\ModelQuery<static> reportingContextWindow()
  * @method static \App\Engine\Domains\ModelQuery<static> toGoOn()
+ * @method static \App\Engine\Domains\ModelQuery<static> withActivity()
  * @method static \App\Engine\Domains\ModelQuery<static> withHookCall(string $hookCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> withSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> withSubjects(list<string> $subjects)
@@ -183,12 +186,6 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     private const array WORK_TYPES = [ToolType::Write, ToolType::Shell, ToolType::Subagent, ToolType::Other];
 
     /**
-     * How long an open turn may report nothing before it counts as interrupted: a driver stopped with Escape reports no
-     * stop.
-     */
-    private const int SILENT_TURN_MINUTES = 3;
-
-    /**
      * After how many turns in a row that were cut off the agent waits for its user.
      */
     private const int MOST_CUT_OFFS = 3;
@@ -208,14 +205,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      *
      * @var list<string>
      */
-    protected $hidden = [
-        'host_run_id',
-        'native_key',
-        'times_cut_off',
-        'is_to_go_on',
-        'is_in_turn',
-        'added_subjects',
-    ];
+    protected $hidden = ['native_key', 'times_cut_off', 'is_to_go_on'];
 
     /**
      * @column driver_image \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Data\DriverImageData>
@@ -740,6 +730,14 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * Whether the run was read with its activity.
+     */
+    public function isActivityRead(): bool
+    {
+        return $this->hasAttribute('newest_call_at');
+    }
+
+    /**
      * Whether the run is that of a subagent another run's driver started itself.
      */
     public function isObserved(): bool
@@ -781,19 +779,6 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Whether the driver works on a turn now, so its next hook call is soon to come: the turn is open and reported
-     * something in the last minutes.
-     */
-    public function isWorkingOnTurn(): bool
-    {
-        $silentSince = CarbonImmutable::now()->subMinutes(self::SILENT_TURN_MINUTES);
-
-        return $this->is_in_turn && $this->newestCallMade()
-            ->filter(static fn (DriverRunHookCall $call): bool => $silentSince->isBefore($call->created_at))
-            ->isDefined();
-    }
-
-    /**
      * Whether the run lasts as long as its work, as its driver says, so nothing of the work follows once it ended.
      */
     public function spansItsWork(): bool
@@ -809,14 +794,6 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         return $this->newestReply()
             ->filter(fn (DriverRunHookCall $reply): bool => $this->firstWorkAfter($reply)->isEmpty())
             ->isDefined();
-    }
-
-    /**
-     * Whether the driver of the run has reported anything, so it has started.
-     */
-    public function hasReported(): bool
-    {
-        return $this->hasHookCalls();
     }
 
     // ----------[ Getters ]----------
@@ -839,6 +816,16 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     public function newestPrompt(): Option
     {
         return $this->newestHookCalls()->prompts()->option();
+    }
+
+    /**
+     * When the newest hook call came; none without one, and for a run read without its activity.
+     *
+     * @return Option<Carbon>
+     */
+    public function newestCallAt(): Option
+    {
+        return Option::fromValue($this->getAttribute('newest_call_at'));
     }
 
     /**
@@ -1740,7 +1727,22 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     #[Scope]
     protected function toGoOn(Builder $query): void
     {
-        $query->where('is_to_go_on', true)->oldest('id');
+        $query->where('is_to_go_on', true);
+    }
+
+    /**
+     * Limits the runs to those that were open at some moment between the two times.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $start
+     * @param  CarbonInterface  $end
+     */
+    #[Scope]
+    protected function openBetween(Builder $query, CarbonInterface $start, CarbonInterface $end): void
+    {
+        $query->where('created_at', '<=', $end)->where(static fn (Builder $open): Builder => $open
+            ->where('is_ended', false)
+            ->orWhere('updated_at', '>=', $start));
     }
 
     /**
@@ -1962,6 +1964,23 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     protected function reportingContext(Builder $query): void
     {
         $query->whereNotNull('context_percent');
+    }
+
+    /**
+     * Adds to each run when its newest hook call came, as newest_call_at.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withActivity(Builder $query): void
+    {
+        $query->addSelect([
+            'newest_call_at' => static fn (Query\Builder $calls): Query\Builder => $calls->from('driver_run_hook_calls')
+                ->select('driver_run_hook_calls.created_at')
+                ->whereColumn('driver_run_hook_calls.driver_run_id', 'driver_runs.id')
+                ->orderByDesc('driver_run_hook_calls.number')
+                ->limit(1),
+        ])->withCasts(['newest_call_at' => 'datetime']);
     }
 
     /**
