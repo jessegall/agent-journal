@@ -145,7 +145,7 @@ return [
     'menus.switch_key.title' => 'Switch key',
     'menus.updates.always' => 'Always',
     'menus.updates.ask' => 'Ask each time',
-    'menus.updates.explain' => 'Terminals of this journal take its newest files by themselves',
+    'menus.updates.explain' => 'Terminals update themselves from this journal',
     'menus.updates.explain_restart' => 'Restart when needed · Only while the agent rests',
     'menus.updates.title' => 'Updates',
     'menus.transfer.comparing' => 'Comparing your files',
