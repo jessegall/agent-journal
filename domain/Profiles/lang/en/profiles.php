@@ -216,6 +216,7 @@ return [
     // ----------[ Profile Page ]----------
 
     'profile_page.agents' => '{0} No agents|{1} 1 agent|[2,*] :count agents',
+    'profile_page.subagents' => '{1} 1 subagent|[2,*] :count subagents',
 
     // ----------[ Address Request Card ]----------
 

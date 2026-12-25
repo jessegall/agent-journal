@@ -196,7 +196,7 @@ final class ProfileShowPageTest extends EngineTestCase
         $this->domain(ProfilesApi::class)->addAgent($profile->id, $actorId);
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 1, ['count' => 1])));
+            ->where('pendingAction.label', self::publishLabelFor(trans_choice('core.publishing.review.agents', 1))));
 
         $forRecord = DialogReferenceData::forRecord(
             ProfileReviewDialog::class,
@@ -211,7 +211,7 @@ final class ProfileShowPageTest extends EngineTestCase
         $this->dispatch(new MarkActorOfflineCommand($actorId));
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 1, ['count' => 1])));
+            ->where('pendingAction.label', self::publishLabelFor(trans_choice('core.publishing.review.agents', 1))));
     }
 
     public function test_an_agent_of_a_hidden_profile_is_counted_apart_and_a_failed_delivery_can_be_tried_again(): void
@@ -227,7 +227,7 @@ final class ProfileShowPageTest extends EngineTestCase
         );
 
         $this->get('/skills')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('pendingAction.label', trans_choice('core.publishing.review.publish', 0, ['count' => 0])));
+            ->where('pendingAction.label', self::publishLabelFor(__('core.publishing.review.journal_agents'))));
 
         $this->assertDialog('/skills', DialogReferenceData::to(
             PublicationReviewDialog::class,
@@ -356,5 +356,13 @@ final class ProfileShowPageTest extends EngineTestCase
         $this->dispatch(new ComparePublicationCommand($actorId, 'changed'));
 
         return $actorId;
+    }
+
+    /**
+     * The label of the button that publishes to them.
+     */
+    private static function publishLabelFor(string $who): string
+    {
+        return __('core.publishing.review.publish', ['who' => $who]);
     }
 }

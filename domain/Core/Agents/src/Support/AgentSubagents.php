@@ -25,4 +25,13 @@ final readonly class AgentSubagents implements SubagentSource
     {
         return $this->agents->findMany(AgentFilters::below($actorId), new ActorIds());
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function subagentsAmong(array $actorIds): array
+    {
+        return $this->agents->findMany(AgentFilters::forActors($actorIds)->subagents(), new ActorIds());
+    }
 }
