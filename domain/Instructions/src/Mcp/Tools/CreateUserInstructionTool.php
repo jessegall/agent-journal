@@ -24,7 +24,7 @@ final class CreateUserInstructionTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'name' => $schema->string()->description(__('instructions.mcp.tools.create.name'))->required(),
+            'name' => $schema->string()->description(__('instructions.mcp.tools.create.name')),
             'body' => $schema->string()->description(__('instructions.mcp.tools.create.body'))->required(),
             'enabled' => $schema->boolean()->description(__('instructions.mcp.tools.create.enabled')),
         ];

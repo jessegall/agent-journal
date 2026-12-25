@@ -39,8 +39,10 @@ use Domain\Instructions\Http\Pages\ShippedInstructionShowPage;
 use Domain\Instructions\Instructions\UserInstructionSource;
 use Domain\Instructions\Mcp\Tools\CreateUserInstructionTool;
 use Domain\Instructions\Mcp\Tools\DeleteUserInstructionTool;
+use Domain\Instructions\Mcp\Tools\IndexInstructionsTool;
 use Domain\Instructions\Mcp\Tools\UpdateUserInstructionTool;
 use Domain\Instructions\Models\UserInstruction;
+use Domain\Instructions\Overview\InstructionOverviewSection;
 use Override;
 
 /**
@@ -60,7 +62,7 @@ use Override;
         UpdateUserInstructionCommand::class,
         DeleteUserInstructionCommand::class,
     ],
-    tools: [CreateUserInstructionTool::class, UpdateUserInstructionTool::class, DeleteUserInstructionTool::class],
+    tools: [IndexInstructionsTool::class, CreateUserInstructionTool::class, UpdateUserInstructionTool::class, DeleteUserInstructionTool::class],
     pages: [
         InstructionsIndexPage::class,
         InstructionShowPage::class,
@@ -71,7 +73,7 @@ use Override;
         ShippedInstructionShowPage::class,
         ShippedInstructionDetailsPage::class,
     ],
-    extensions: [UserInstructionSource::class],
+    extensions: [UserInstructionSource::class, InstructionOverviewSection::class],
 )]
 final readonly class InstructionsDomain implements Domain
 {

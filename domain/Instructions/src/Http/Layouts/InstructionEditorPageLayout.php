@@ -6,6 +6,7 @@ namespace Domain\Instructions\Http\Layouts;
 
 use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Publishing\Events\PublicationEvent;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\DialogReferenceData;
@@ -17,6 +18,8 @@ use App\Http\Requests\WrittenTextRequest;
 use Domain\Instructions\Commands\PublishUserInstruction\PublishUserInstructionCommand;
 use Domain\Instructions\Commands\RestoreUserInstruction\RestoreUserInstructionCommand;
 use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
+use Domain\Instructions\Data\UserInstructionActionsData;
+use Domain\Instructions\Enums\InstructionStatus;
 use Domain\Instructions\Events\UserInstructionEvent;
 use Domain\Instructions\Http\Requests\InstructionRequest;
 use Override;
@@ -63,6 +66,12 @@ abstract class InstructionEditorPageLayout extends RecordEditorPageLayout
     #[Override]
     final protected function pendingAction(): Option
     {
+        $instruction = $this->request->record();
+
+        if ($instruction->status->is(InstructionStatus::Proposed)) {
+            return new Some(UserInstructionActionsData::approveAction($instruction));
+        }
+
         return $this->publications->pendingAction(DialogReferenceData::to(PublicationReviewDialog::class));
     }
 

@@ -137,6 +137,11 @@ final class UserInstruction extends RootModel implements
     private const int TITLE_LENGTH = 60;
 
     /**
+     * What the key of each instruction starts with.
+     */
+    private const string KEY_START = 'user/';
+
+    /**
      * The values a new row starts with.
      *
      * @var array<string, mixed>
@@ -215,6 +220,10 @@ final class UserInstruction extends RootModel implements
      */
     public function publish(): void
     {
+        if ($this->body === self::EMPTY_TEXT) {
+            $this->assertTitled();
+        }
+
         $this->drafter_id->clear();
 
         $this->save();
@@ -484,6 +493,10 @@ final class UserInstruction extends RootModel implements
      */
     public function stateLabel(): string
     {
+        if ($this->status->isNot(InstructionStatus::Active)) {
+            return $this->status->label();
+        }
+
         if ($this->is_enabled) {
             return __('instructions.state.enabled');
         }
@@ -507,7 +520,15 @@ final class UserInstruction extends RootModel implements
      */
     public function instructionKey(): string
     {
-        return "user/{$this->id}";
+        return self::KEY_START.$this->id;
+    }
+
+    /**
+     * Whether the key of a piece of instructions is that of one a user or an agent wrote.
+     */
+    public static function isKey(string $key): bool
+    {
+        return str_starts_with($key, self::KEY_START);
     }
 
     // ----------[ Asserts ]----------
@@ -576,6 +597,18 @@ final class UserInstruction extends RootModel implements
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Those with one of the statuses.
+     *
+     * @param  Builder<self>  $query
+     * @param  InstructionStatus  ...$statuses
+     */
+    #[Scope]
+    protected function withStatuses(Builder $query, InstructionStatus ...$statuses): void
+    {
+        $query->whereIn('status', $statuses);
+    }
 
     /**
      * Those that agents follow: approved and switched on.
