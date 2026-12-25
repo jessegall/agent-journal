@@ -100,15 +100,30 @@ final readonly class ShownTextWriter
     }
 
     /**
-     * Lets go of the texts that waited when the call sent a reply in the inbox the current run works in.
+     * Lets go of the texts that waited when the call sent a reply in the inbox the current run works in, and of all of
+     * them when another agent reads there.
      */
     public function dropReplaced(HookCall $call): void
     {
         $origins = $this->run->origin()->filter($this->deliveries->deliveredBy(?, $call));
 
         foreach ($origins as $origin) {
-            $this->texts->noteReply($origin, $call->writtenTexts());
+            if ($this->isReadByAgent($origin)) {
+                $this->texts->noteReport($origin, $call->writtenTexts());
+            } else {
+                $this->texts->noteReply($origin, $call->writtenTexts());
+            }
         }
+    }
+
+    /**
+     * Whether another agent reads in the inbox the run works in.
+     */
+    private function isReadByAgent(RunOrigin $origin): bool
+    {
+        return InboxSubject::inboxIdOf($origin->subject)
+            ->filterNot($this->isWithoutOtherAgents(?, $origin->actorId))
+            ->isDefined();
     }
 
     /**

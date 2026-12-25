@@ -169,6 +169,23 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      * {@inheritDoc}
      */
     #[Override]
+    public function noteReport(RunOrigin $origin, array $reported): void
+    {
+        $this->whileFree($origin, function () use ($origin, $reported): void {
+            $this->keepWaiting($origin, $this->waitingIn($origin)->withReported($reported));
+
+            $this->markWritten($origin, $this->textsOf($origin));
+
+            $now = self::timeOf(CarbonImmutable::now());
+
+            $this->keepWaiting($origin, $this->waitingIn($origin)->afterReport($now));
+        });
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function letGo(RunOrigin $origin, string $closingWords): void
     {
         $this->whileFree($origin, function () use ($origin, $closingWords): void {

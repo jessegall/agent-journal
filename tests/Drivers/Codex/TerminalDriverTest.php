@@ -177,6 +177,31 @@ final class TerminalDriverTest extends EngineTestCase
         $this->assertStringContainsString('model_reasoning_effort = "high"', $launcher->starts[0]->settings->get());
     }
 
+    public function test_the_texts_of_its_rollout_come_with_how_long_ago_they_were_written(): void
+    {
+        $line = static fn (string $id, array $time): string => json_encode([
+            ...$time,
+            'type' => 'response_item',
+            'payload' => [
+                'type' => 'message',
+                'role' => 'assistant',
+                'id' => $id,
+                'content' => [['text' => 'I look.']],
+            ],
+        ], JSON_THROW_ON_ERROR);
+
+        $timed = $line('m1', ['timestamp' => now()->subSeconds(90)->utc()->format('Y-m-d\TH:i:s.v\Z')]);
+        $reader = base_path('app/Drivers/Codex/resources/context-usage.jq');
+
+        $texts = Process::input("{$timed}\n{$line('m2', [])}")
+            ->run(['jq', '-s', '-c', '-f', $reader])
+            ->throw()
+            ->json('texts');
+
+        $this->assertEqualsWithDelta(90, $texts[0]['secondsAgo'], 5);
+        $this->assertSame(['id' => 'm2', 'text' => 'I look.'], $texts[1]);
+    }
+
     public function test_the_driver_on_the_machine_signs_in_with_its_own_login_only(): void
     {
         $this->assertFalse(TerminalDriver::signsInWithHeldAccounts());

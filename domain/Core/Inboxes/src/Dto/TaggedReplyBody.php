@@ -32,4 +32,23 @@ final class TaggedReplyBody extends JournalDto
             'written' => $this->written.$piece,
         ]);
     }
+
+    /**
+     * Whether the other words answer the same message.
+     */
+    public function answersWith(self $other): bool
+    {
+        return $this->inboxId === $other->inboxId && $this->messageId === $other->messageId;
+    }
+
+    /**
+     * The answer with another one to the same message below it.
+     */
+    public function above(self $other): self
+    {
+        return clone ($this, [
+            'body' => rtrim($this->body)."\n\n".ltrim($other->body),
+            'written' => $this->written.$other->written,
+        ]);
+    }
 }

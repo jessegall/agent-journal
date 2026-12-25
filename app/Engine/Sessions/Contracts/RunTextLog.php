@@ -70,6 +70,15 @@ interface RunTextLog
     public function noteReply(RunOrigin $origin, array $reported): void;
 
     /**
+     * Notes that the agent sent its report to another agent with a tool: all it wrote before counts as written, also a
+     * text that comes in later, as the lines of its work are no part of the report.
+     *
+     * @param  RunOrigin  $origin
+     * @param  array<string, string>  $reported  by the driver's id of each
+     */
+    public function noteReport(RunOrigin $origin, array $reported): void;
+
+    /**
      * Counts a text that reads as these closing words as written, as they only close an answer sent with a tool. One the
      * driver shows later counts too, until the turn closes with other words.
      */

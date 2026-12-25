@@ -229,6 +229,23 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->assertSame([], $this->bodies());
     }
 
+    public function test_a_report_to_another_agent_takes_the_place_of_every_line_before_it(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->agentActor());
+
+        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->toolRequestOf($agent);
+        $this->show($origin, 2, 'The tests pass.');
+        $this->replyIn($agent, $origin);
+
+        $this->assertSame([], $this->app->make(RunTextLog::class)->textsOf($origin));
+
+        $this->show($origin, 3, 'One thing more.');
+
+        $this->assertSame(['One thing more.'], $this->app->make(RunTextLog::class)->textsOf($origin));
+    }
+
     public function test_no_line_is_written_where_someone_of_another_journal_reads_along_also_not_of_a_stopped_turn(): void
     {
         $agent = $this->agentActor();
