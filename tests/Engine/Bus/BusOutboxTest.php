@@ -6,10 +6,13 @@ namespace Tests\Engine\Bus;
 
 use App\Engine\Bus\BusOutbox;
 use App\Engine\Bus\LeftMessageSender;
+use App\Engine\Shell\Exceptions\ProcessRefused;
 use Error;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Mockery;
+use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Tests\Engine\Fixtures\Box;
 use Tests\Engine\Fixtures\BoxStocked;
@@ -151,6 +154,28 @@ final class BusOutboxTest extends TestDomainTestCase
         $this->app->call($this->app->make(LeftMessageSender::class)(...));
 
         $this->assertSame(0, DB::table('bus_outbox')->count());
+    }
+
+    public function test_a_message_that_is_refused_is_logged_and_not_sent_again(): void
+    {
+        $this->actor();
+
+        $log = Mockery::spy(LoggerInterface::class);
+
+        $this->app->instance(LoggerInterface::class, $log);
+
+        Event::listen(BoxStocked::class, static fn () => throw ProcessRefused::finished('process-1'));
+
+        $this->app->make(BusOutbox::class)->keep([new BoxStocked('box-1')]);
+
+        $this->travel(2)->minutes();
+        $this->app->call($this->app->make(LeftMessageSender::class)(...));
+
+        $this->assertSame(0, DB::table('bus_outbox')->count());
+
+        $isAboutMessage = static fn (string $text, array $context): bool => $context['message'] === BoxStocked::class;
+
+        $log->shouldHaveReceived('warning')->once()->withArgs($isAboutMessage);
     }
 
     public function test_a_stored_form_that_can_never_be_a_message_again_is_let_go_of(): void

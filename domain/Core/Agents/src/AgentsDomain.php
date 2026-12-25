@@ -127,6 +127,7 @@ use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\ElsewhereMessagesState;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\States\LoadedToolsState;
+use Domain\Core\Agents\States\LostCopyState;
 use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Agents\States\ProcessLineState;
 use Domain\Core\Agents\States\PublishedTextState;
@@ -220,6 +221,7 @@ use Override;
         PublishedTextState::class,
         ReadOverviewState::class,
         LoadedToolsState::class,
+        LostCopyState::class,
         HeldNoticesState::class,
         ScriptPromptState::class,
         SubagentNoticeState::class,
