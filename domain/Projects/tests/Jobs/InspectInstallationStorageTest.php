@@ -65,7 +65,7 @@ final class InspectInstallationStorageTest extends EngineTestCase
         $this->assertCount(4, $docker->volumes);
     }
 
-    public function test_the_docker_of_a_folder_this_journal_does_not_know_is_written_down_and_that_of_its_own_is_not(): void
+    public function test_the_docker_of_an_unknown_folder_is_written_down_and_that_of_a_known_one_is_not(): void
     {
         $this->actor();
 
