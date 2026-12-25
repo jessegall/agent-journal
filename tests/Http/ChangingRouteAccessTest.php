@@ -125,10 +125,12 @@ final class ChangingRouteAccessTest extends EngineTestCase
             'POST credentials/open',
             'POST credentials/seal',
         ],
-        'It changes nothing: it only answers what was sent.' => [
+        'It changes nothing: it only answers what was sent, or names the new address.' => [
             'DELETE agent/mcp/v1',
             'POST automation-times',
             'POST journal-links/preview',
+            'POST rules',
+            'POST rules/{instruction}',
             'POST scripts/compile',
             'POST scripts/{script}/format',
         ],

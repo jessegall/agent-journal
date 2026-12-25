@@ -13,6 +13,7 @@ use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
 use App\Engine\Publishing\PublishedFileReader;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Instructions\Commands\ApproveUserInstruction\ApproveUserInstructionCommand;
 use Domain\Instructions\Commands\CreateUserInstruction\CreateUserInstructionCommand;
 use Domain\Instructions\Commands\DeleteUserInstruction\DeleteUserInstructionCommand;
 use Domain\Instructions\Commands\UpdateUserInstruction\UpdateUserInstructionCommand;
@@ -58,7 +59,7 @@ final class InstructionFileSourceTest extends EngineTestCase
         parent::tearDown();
     }
 
-    public function test_an_agents_edit_waits_for_review_while_a_users_edit_goes_through(): void
+    public function test_an_agents_edit_waits_for_a_user_and_goes_through_by_itself_once_approved(): void
     {
         $this->actor();
 
@@ -66,7 +67,7 @@ final class InstructionFileSourceTest extends EngineTestCase
         $style = $this->piece('style-v1');
         $agent = $this->agentWithFiles();
 
-        $this->asActor($agent, fn () => $this->change($tone, 'tone-v2'));
+        $proposalId = $this->asActor($agent, fn (): string => $this->change($tone, 'tone-v2'));
 
         $this->change($style, 'style-v2');
 
@@ -75,51 +76,45 @@ final class InstructionFileSourceTest extends EngineTestCase
         $this->assertStringContainsString('tone-v1', $this->textInUse($agent, $tone));
         $this->assertStringContainsString('style-v2', $this->textInUse($agent, $style));
 
-        $this->publish($agent, PublicationMode::ByHand);
-
-        $this->assertStringContainsString('tone-v2', $this->textInUse($agent, $tone));
+        $this->dispatch(new ApproveUserInstructionCommand($proposalId));
 
         $this->publish($agent, PublicationMode::Automatically);
 
         $this->assertStringContainsString('tone-v2', $this->textInUse($agent, $tone));
     }
 
-    public function test_a_piece_an_agent_added_stays_out_until_a_user_reviewed_it(): void
+    public function test_a_piece_an_agent_added_stays_out_until_a_user_approved_it(): void
     {
         $this->actor();
 
         $agent = $this->agentWithFiles();
-        $added = $this->asActor($agent, fn () => $this->piece('added'));
+        $added = $this->asActor($agent, fn (): string => $this->piece('added'));
 
-        $this->publish($agent, PublicationMode::Automatically);
+        $this->publish($agent, PublicationMode::ByHand);
 
         $this->assertSame('', $this->textInUse($agent, $added));
 
-        $this->publish($agent, PublicationMode::ByHand);
+        $this->dispatch(new ApproveUserInstructionCommand($added));
+
+        $this->publish($agent, PublicationMode::Automatically);
 
         $this->assertStringContainsString('added', $this->textInUse($agent, $added));
     }
 
-    public function test_a_piece_an_agent_deleted_stays_until_a_user_reviewed_it(): void
+    public function test_a_piece_a_user_deleted_goes(): void
     {
         $this->actor();
 
-        $byAgentInstructionId = $this->piece('kept');
-        $byUserInstructionId = $this->piece('gone');
+        $gone = $this->piece('gone');
         $agent = $this->agentWithFiles();
 
-        $this->asActor($agent, fn () => $this->dispatch(new DeleteUserInstructionCommand($byAgentInstructionId)));
+        $this->assertStringContainsString('gone', $this->textInUse($agent, $gone));
 
-        $this->dispatch(new DeleteUserInstructionCommand($byUserInstructionId));
+        $this->dispatch(new DeleteUserInstructionCommand($gone));
 
         $this->publish($agent, PublicationMode::Automatically);
 
-        $this->assertStringContainsString('kept', $this->textInUse($agent, $byAgentInstructionId));
-        $this->assertSame('', $this->textInUse($agent, $byUserInstructionId));
-
-        $this->publish($agent, PublicationMode::ByHand);
-
-        $this->assertSame('', $this->textInUse($agent, $byAgentInstructionId));
+        $this->assertSame('', $this->textInUse($agent, $gone));
     }
 
     /**
@@ -153,11 +148,11 @@ final class InstructionFileSourceTest extends EngineTestCase
     }
 
     /**
-     * Gives the piece another text.
+     * Gives the piece another text, and gives back the id of what now holds it: of an agent a proposal beside it.
      */
-    private function change(string $id, string $body): void
+    private function change(string $id, string $body): string
     {
-        $this->dispatch(new UpdateUserInstructionCommand($id, UpdateUserInstructionData::new(body: $body)));
+        return $this->dispatch(new UpdateUserInstructionCommand($id, UpdateUserInstructionData::new(body: $body)))->id;
     }
 
     /**

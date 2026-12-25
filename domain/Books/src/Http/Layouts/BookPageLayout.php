@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
+use App\Http\Attributes\DiffersPerPage;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
@@ -16,9 +17,10 @@ use Domain\Books\Data\BookPageStateData;
 use Domain\Books\Data\EditedContentsData;
 use Domain\Books\Enums\BookPagePanel;
 use Domain\Books\Events\BookPageEvent;
-use Domain\Books\Http\Requests\BookPageRequest;
+use Domain\Books\Http\Requests\BookRequest;
 use Domain\Books\Http\Support\BookHitReader;
 use Domain\Books\Models\Book;
+use Domain\Books\Models\BookPage;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
 use Override;
@@ -31,8 +33,8 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class BookPageLayout extends BookReadingPageLayout
 {
-    #[Hidden, FromContainer(BookPageRequest::class)]
-    public BookPageRequest $request;
+    #[Hidden, FromContainer(BookRequest::class)]
+    public BookRequest $request;
 
     #[Hidden, FromContainer(BookHitReader::class)]
     public BookHitReader $hits;
@@ -40,19 +42,19 @@ abstract class BookPageLayout extends BookReadingPageLayout
     /**
      * How far the page is and what is open with it, read again after each change of it.
      */
-    #[Computed]
+    #[Computed, DiffersPerPage]
     public LiveProp|BookPageStateData $pageState {
         get => DataResolver::liveReadAt(
             fn (): BookPageStateData => $this->reader->stateOf($this->request->record(), $this->panel()),
             [BookPageEvent::class],
-            RecordReference::of($this->request->record()),
+            $this->shownPage(),
         );
     }
 
     /**
      * The page as the domains add to it, such as the comments on its words.
      */
-    #[RecordReader(BookPageRequest::class)]
+    #[RecordReader(BookRequest::class)]
     public LiveProp|RecordReaderData $record;
 
     /**
@@ -73,6 +75,14 @@ abstract class BookPageLayout extends BookReadingPageLayout
     }
 
     /**
+     * The page the address names, which its events are heard of.
+     */
+    final protected function shownPage(): RecordReference
+    {
+        return RecordReference::to(BookPage::class, $this->request->recordId());
+    }
+
+    /**
      * What is open with the page; none for the page alone.
      *
      * @return Option<BookPagePanel>
@@ -89,6 +99,15 @@ abstract class BookPageLayout extends BookReadingPageLayout
     final protected function book(): Book
     {
         return $this->request->book();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function bookId(): string
+    {
+        return $this->request->bookId();
     }
 
     /**

@@ -38,6 +38,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'Book',
             'BookChapter',
             'BookPage',
+            'BookPageReading',
             'BookPageRevision',
             'Comment',
             'CommentReceipt',

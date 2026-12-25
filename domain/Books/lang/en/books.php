@@ -118,8 +118,7 @@ return [
     // ----------[ News ]----------
 
     'news.new' => 'New',
-    'news.parts' => '{1} :count new part|[2,*] :count new parts',
-    'news.updated' => 'Updated',
+    'news.parts' => '{0} Updated|{1} :count new part|[2,*] :count new parts',
 
     // ----------[ Page ]----------
 

@@ -24,6 +24,7 @@ use Domain\Books\Commands\CreateBook\CreateBookCommand;
 use Domain\Books\Commands\CreateBookPage\CreateBookPageCommand;
 use Domain\Books\Data\CreateBookData;
 use Domain\Books\Data\CreateBookPageData;
+use Domain\Books\Enums\BookType;
 use Domain\Books\Models\Book;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
@@ -149,6 +150,7 @@ trait MakesPageRecords
             'agents/{agent}' => $this->agentOn($this->codexAccount("Agent {$this->made}"))->id,
             'automations/{automation}' => $this->automation(),
             'automations/{draft}' => $this->automationDraft(),
+            'books/new/{type}' => BookType::FunctionalDesign->value,
             'books/{book}' => $this->book(),
             'books/{book}/pages/{page}' => $this->bookPageIn($records['books/{book}']),
             'chats/{inbox}', 'inboxes/{inbox}' => $this->chat(),
@@ -166,6 +168,7 @@ trait MakesPageRecords
             'comments/{comment}' => $this->comment(),
             'documents/{document}/revisions/{revision}',
             'instructions/{instruction}/revisions/{revision}',
+            'books/{book}/pages/{page}/revisions/{revision}',
             'skills/{skill}/revisions/{revision}' => '1',
             'files/{upload}' => $this->file(),
             'help/guide/{page}' => $this->made % 2 === 0 ? 'pages' : 'records',

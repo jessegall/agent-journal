@@ -146,12 +146,12 @@ final class BookChapter extends ChildModel
     /**
      * Takes the chapter with every page in it out of the book, from where it can be put back.
      */
-    public function takeOut(Actor $actor): void
+    public function removeBy(Actor $actor): void
     {
         $this->markDeleted($actor);
 
         foreach ($this->allPages() as $page) {
-            $page->takeOut($actor);
+            $page->removeBy($actor);
         }
 
         $this->raise(new BookChapterDeleted($this->book_id, $this->id));
@@ -217,7 +217,7 @@ final class BookChapter extends ChildModel
      */
     public function deletedPages(): Collection
     {
-        return $this->pages()->withDeleted()->where('deleted_at', '>=', $this->deleted_at->get())->get();
+        return $this->pages()->deletedSince($this->deleted_at->get())->get();
     }
 
     /**

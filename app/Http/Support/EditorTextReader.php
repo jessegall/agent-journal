@@ -34,16 +34,16 @@ final readonly class EditorTextReader
      * The text as it is now.
      *
      * @param  RootModel&WrittenText  $text
-     * @param  Option<class-string<Command>>  $saveCommand  none for a text that is only read
      * @param  array<string, string>  $placeholders  what can be written between {{ and }}, with what stands there later
+     * @param  Option<class-string<Command>>  $saveCommand  none for a text that is only read
      * @param  Option<PageActionData>  $primaryAction
      * @param  Option<string>  $previousBody  the text it is a change of, for one that shows what changed in it
      * @return EditorTextData
      */
     public function newestOf(
         RootModel&WrittenText $text,
-        Option $saveCommand,
         array $placeholders = [],
+        Option $saveCommand = new None(),
         Option $primaryAction = new None(),
         Option $previousBody = new None(),
     ): EditorTextData {
@@ -51,6 +51,7 @@ final readonly class EditorTextReader
         $writerId = $text->lastWriterId()->getOrElse($this->current->actor()->actorId());
 
         $authorTime = Option::when(! $text->isDraft(), $text->changedAt()->toIso8601String(...));
+        $saveHref = $saveCommand->map(ReaderActionAddress::of(?, $text->id, ReaderActionAddress::QUIET));
 
         return EditorTextData::builder()
             ->key($text->id)
@@ -62,11 +63,7 @@ final readonly class EditorTextReader
             ->authorName($this->writerNameOf($text, $writerId))
             ->authorLine($this->authorLineOf($text, $writerId))
             ->authorTime($authorTime)
-            ->saveHref($saveCommand->map(static fn (string $command): string => ReaderActionAddress::of(
-                $command,
-                $text->id,
-                ReaderActionAddress::QUIET,
-            )))
+            ->saveHref($saveHref)
             ->filesHref(route('texts.files.add', [$reference->type, $reference->id]))
             ->contextMenu(RecordMenu::referenceOf($text))
             ->placeholders($placeholders)

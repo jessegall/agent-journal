@@ -39,7 +39,7 @@ final class NotifyJournalDeveloperTest extends EngineTestCase
             AgentNoticeHeld::class,
             static fn (AgentNoticeHeld $held): bool => $held->actorId === $actorId
                 && str_contains($held->text, HealthMeasure::Memory->alertTitle())
-                && str_contains($held->text, 'Tests (Container: night-test)'),
+                && str_contains($held->text, 'Tests, 3 GB (Container: night-test)'),
         );
     }
 

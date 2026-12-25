@@ -29,7 +29,7 @@ final class BookCoverPageData extends JournalData
         public readonly string $href,
         public readonly BookPageStatus $status,
         public readonly Option $line,
-        public readonly Option $news = new None(),
+        public readonly Option $news,
     ) {}
 
     /**
@@ -48,5 +48,13 @@ final class BookCoverPageData extends JournalData
             'line' => $page->firstSentence(),
             'news' => $news->map(static fn (BookPageNewsData $found): string => $found->label),
         ]);
+    }
+
+    /**
+     * The page without what is new on it.
+     */
+    public static function fromBookPage(BookPage $page): self
+    {
+        return self::ofPage($page);
     }
 }

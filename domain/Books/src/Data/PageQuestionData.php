@@ -11,15 +11,15 @@ use Domain\Chat\ChatDomain;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What the button under chosen words of a page needs to ask the writer of the book about them.
+ * The button under chosen words of a page: it quotes them in the chat with the writer of the book.
  */
 #[TypeScript]
 #[RequiresOptionalDomain(ChatDomain::class)]
-final class AskOfWordsData extends TextWordsOfferData
+final class PageQuestionData extends TextWordsOfferData
 {
     public function __construct(
         PageComponentData $component,
-        public readonly AskData $ask,
+        public readonly WriterChatData $writerChat,
         public readonly string $pageTitle,
     ) {
         parent::__construct($component);
@@ -28,8 +28,8 @@ final class AskOfWordsData extends TextWordsOfferData
     /**
      * The offer on the page with the title.
      */
-    public static function onPage(string $pageTitle, AskData $ask): self
+    public static function onPage(string $pageTitle, WriterChatData $writerChat): self
     {
-        return new self(PageComponentData::ofPage(self::class, 'components/ask/AskOfWords'), $ask, $pageTitle);
+        return new self(PageComponentData::ofPage(self::class, 'components/ask/AskOfWords'), $writerChat, $pageTitle);
     }
 }

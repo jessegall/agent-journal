@@ -412,6 +412,9 @@ final class UpdaterScriptTest extends EngineTestCase
             $haystack,
         );
 
+        $this->assertStringNotContainsString('webshop-tests-1', $haystack);
+        $this->assertStringEqualsFile("{$updates}/outside-usage", "webshop-tests-1\t268.40%\t1.2GiB / 13.7GiB\n");
+
         $this->assertFileExists("{$updates}/reported");
         $this->assertStringEqualsFile("{$updates}/second-journals", "journal-copy\t/projects/journal-copy\t6 hours ago\n");
     }

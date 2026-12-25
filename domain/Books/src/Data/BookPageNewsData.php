@@ -16,12 +16,12 @@ final class BookPageNewsData extends JournalData
     /**
      * @param  string  $label
      * @param  list<int>  $blocks  the positions of the new blocks; none for a page the reader never saw
-     * @param  int  $partCount  how many pieces of the text those blocks make
+     * @param  int  $sectionCount  how many pieces of the text those blocks make
      */
     public function __construct(
         public readonly string $label,
-        public readonly array $blocks = [],
-        public readonly int $partCount = 0,
+        public readonly array $blocks,
+        public readonly int $sectionCount = 0,
     ) {}
 
     /**
@@ -40,18 +40,18 @@ final class BookPageNewsData extends JournalData
      */
     public static function ofChange(array $blocks): self
     {
-        $partCount = 0;
+        $sectionCount = 0;
 
         foreach ($blocks as $at => $block) {
             if ($at === 0 || $blocks[$at - 1] !== $block - 1) {
-                $partCount++;
+                $sectionCount++;
             }
         }
 
         return self::from([
-            'label' => $partCount === 0 ? __('books.news.updated') : trans_choice('books.news.parts', $partCount),
+            'label' => trans_choice('books.news.parts', $sectionCount),
             'blocks' => $blocks,
-            'partCount' => $partCount,
+            'sectionCount' => $sectionCount,
         ]);
     }
 }

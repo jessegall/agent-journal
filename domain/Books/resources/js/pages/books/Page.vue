@@ -90,7 +90,7 @@ function keepAsRead(): void {
             :hides-outline="pageState.panel === 'history'"
         >
             <template v-if="isPlanned" #actions>
-                <PlannedPageActions :edit-href="pageState.editHref" :ask="pageState.ask" />
+                <PlannedPageActions :edit-href="pageState.editHref" :writer-chat="pageState.writerChat" />
             </template>
             <template v-if="isOldVersion && text" #text>
                 <TextChanges :before="text.previousBody ?? ''" :after="text.body" is-reading />

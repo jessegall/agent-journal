@@ -489,13 +489,8 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     public function replyOf(HookCall $call, HookResponse $response): array
     {
         if ($response->decision->is(HookDecision::Stop)) {
-            $stop = [
-                'continue' => false,
-                'stopReason' => $response->reason->get(),
-            ];
-
             return [
-                'stdout' => json_encode($stop, JSON_THROW_ON_ERROR),
+                'stdout' => json_encode($this->stopOf($call, $response->reason->get()), JSON_THROW_ON_ERROR),
                 'exitCode' => 0,
             ];
         }
@@ -517,6 +512,21 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     public function withShownContext(array $reply, HookCall $call, HookResponse $response): array
     {
         return $reply;
+    }
+
+    /**
+     * What ends the turn, as the driver reads it.
+     *
+     * @param  HookCall  $call
+     * @param  string  $reason
+     * @return array<string, mixed>
+     */
+    protected function stopOf(HookCall $call, string $reason): array
+    {
+        return [
+            'continue' => false,
+            'stopReason' => $reason,
+        ];
     }
 
     /**

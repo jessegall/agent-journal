@@ -60,14 +60,16 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
     #[Override]
     public function readingOrderFor(Actor $actor): array
     {
-        $placeholders = $this->placeholders();
-        $pieces = [];
+        return $this->givenAmong($this->piecesFor($actor), $actor);
+    }
 
-        foreach ($this->orderedPiecesFor($actor) as $piece) {
-            $pieces[] = $this->filledFor($piece, $actor, $placeholders);
-        }
-
-        return $pieces;
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function readingOrderOf(InstructionSource $source, Actor $actor): array
+    {
+        return $this->givenAmong($source->instructionsFor($actor), $actor);
     }
 
     /**
@@ -164,20 +166,24 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
     }
 
     /**
-     * The pieces the actor gets after the filters, in reading order, as they are written.
+     * Those of the pieces the actor gets after the filters, in reading order and with the placeholders filled.
      *
+     * @param  list<Instruction>  $pieces
      * @param  Actor  $actor
      * @return list<Instruction>
      */
-    private function orderedPiecesFor(Actor $actor): array
+    private function givenAmong(array $pieces, Actor $actor): array
     {
         $refusedKeys = $this->refusedKeysFor($actor);
+        $placeholders = $this->placeholders();
 
-        return $this->sortedPiecesFor(
-            $actor,
+        $given = self::sorted(
+            $pieces,
             static fn (Instruction $piece): bool => ! self::isSwitchable($piece)
                 || ! in_array($piece->key, $refusedKeys, true),
         );
+
+        return array_map(fn (Instruction $piece): Instruction => $this->filledFor($piece, $actor, $placeholders), $given);
     }
 
     /**
@@ -189,9 +195,19 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
      */
     private function sortedPiecesFor(Actor $actor, Closure $isKept): array
     {
-        $all = $this->piecesFor($actor);
+        return self::sorted($this->piecesFor($actor), $isKept);
+    }
 
-        return collect($all)->filter($isKept)->sort(self::inOrder(...))->values()->all();
+    /**
+     * The pieces the test keeps, in reading order.
+     *
+     * @param  list<Instruction>  $pieces
+     * @param  Closure(Instruction): bool  $isKept
+     * @return list<Instruction>
+     */
+    private static function sorted(array $pieces, Closure $isKept): array
+    {
+        return collect($pieces)->filter($isKept)->sort(self::inOrder(...))->values()->all();
     }
 
     /**
