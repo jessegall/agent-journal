@@ -4834,6 +4834,46 @@ RenderPageControllerf6faaef0967829c9d925c2279fd06067.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations/new'
+*/
+const RenderPageController57ec43d18079c41c793ac671850fadd9 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController57ec43d18079c41c793ac671850fadd9.url(options),
+    method: 'get',
+})
+
+RenderPageController57ec43d18079c41c793ac671850fadd9.definition = {
+    methods: ["get","head"],
+    url: '/automations/new',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations/new'
+*/
+RenderPageController57ec43d18079c41c793ac671850fadd9.url = (options?: RouteQueryOptions) => {
+    return RenderPageController57ec43d18079c41c793ac671850fadd9.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations/new'
+*/
+RenderPageController57ec43d18079c41c793ac671850fadd9.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController57ec43d18079c41c793ac671850fadd9.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations/new'
+*/
+RenderPageController57ec43d18079c41c793ac671850fadd9.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController57ec43d18079c41c793ac671850fadd9.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/automations/{automation}'
 */
 const RenderPageControllerbf7c2538601c2ccf63da98684e2af930 = (args: { automation: string | number } | [automation: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -8411,6 +8451,7 @@ const RenderPageController = {
     '/comments': RenderPageController89f03a1c1a5da1963f637bc35077e7a1,
     '/comments/{comment}': RenderPageController5d64e47052aad5d85efb249d157cd762,
     '/automations': RenderPageControllerf6faaef0967829c9d925c2279fd06067,
+    '/automations/new': RenderPageController57ec43d18079c41c793ac671850fadd9,
     '/automations/{automation}': RenderPageControllerbf7c2538601c2ccf63da98684e2af930,
     '/automations/{draft}/draft': RenderPageController7e23cb9d97f2f1fcaba176335ddeda93,
     '/skills': RenderPageController959dc9a14e4c2e5eec51ea9e4fbd8146,
