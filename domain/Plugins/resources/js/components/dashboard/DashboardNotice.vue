@@ -44,7 +44,7 @@ const lastCheck = computed(() => {
 </script>
 
 <template>
-    <template v-if="dashboard.failure !== null && !isBusy">
+    <template v-if="dashboard.failure && !isBusy">
         <PluginBand
             icon="alert"
             tone="danger"
@@ -52,7 +52,7 @@ const lastCheck = computed(() => {
             :detail="dashboard.failure"
             data-dashboard-failed
         >
-            <template v-if="dashboard.refreshHref !== null">
+            <template v-if="dashboard.refreshHref">
                 <DashboardRefresh
                     :href="dashboard.refreshHref"
                     :label="translate('plugins.frontend.dashboard.try_again')"
@@ -60,9 +60,9 @@ const lastCheck = computed(() => {
             </template>
         </PluginBand>
     </template>
-    <template v-else-if="dashboard.newerCheckAt !== null && !isBusy">
+    <template v-else-if="dashboard.newerCheckAt && !isBusy">
         <PluginBand icon="clock" tone="warn" :title="age" :detail="lastCheck" data-dashboard-old>
-            <template v-if="dashboard.refreshHref !== null">
+            <template v-if="dashboard.refreshHref">
                 <DashboardRefresh :href="dashboard.refreshHref" />
             </template>
         </PluginBand>

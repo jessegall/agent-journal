@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountLimitsData, MenuReferenceData, ReaderSettingData, PageActionData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, IconStatus, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, StartStep, DriverRunToolCall, DriverRunFileChangeResource, ToolType } from '../core';
+import { DriverMarkData, AccountLimitsData, MenuReferenceData, ReaderSettingData, PageActionData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, Icon, IconStatus, RecordReaderData, PagePanelData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, StartStep, DriverRunToolCall, DriverRunFileChangeResource, ToolType } from '../core';
 export type AccountAgentData = {
 readonly name: string,
 readonly href: string,
@@ -147,6 +147,32 @@ readonly effort: string | null,
 readonly workspaceMode: string | null,
 readonly child: AgentResource | null,
 readonly parent: AgentResource | null,
+};
+export type AgentCopiesPage = {
+results: ListResultsData,
+frame: ListFrameData,
+landing: ListLandingData | null,
+filters: ListFiltersData,
+dialogDraft: DialogDraftData | null,
+pendingAction: PageActionData | null,
+detail: ListDetailData | null,
+selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type AgentCopyListItemData = {
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly icon: Icon,
+readonly iconStatus: IconStatus | null,
+readonly iconStatusLabel: string | null,
+readonly contextMenu: MenuReferenceData | null,
+readonly actions: PageActionData[],
+readonly href: string | null,
+readonly isUnread: boolean,
+readonly lineType: string | null,
+readonly section: string | null,
 };
 export type AgentListFilter = 'all' | 'journal' | 'terminal';
 export type AgentListItemData = {
@@ -314,6 +340,13 @@ readonly model?: string,
 readonly effort?: string,
 readonly workspaceMode?: string,
 };
+export type BulkMessageOutcome = {
+readonly sent: SentMessage[],
+readonly leftOut: LeftOutAgent[],
+};
+export type CleanUpSubagentData = {
+readonly lostFiles: string[],
+};
 export type ConnectedAccountData = {
 readonly label: string,
 readonly renameUrl: string,
@@ -361,6 +394,10 @@ readonly messageId: string,
 readonly messageText: string,
 readonly version: number,
 };
+export type LeftOutAgent = {
+readonly agent: string,
+readonly reason: string,
+};
 export type MainAgentStatus = 'working' | 'idle' | 'offline';
 export type MessageBatch = {
 readonly text: string,
@@ -402,6 +439,18 @@ type: string,
 export type ScriptsManifest = {
 readonly scripts: any,
 readonly packageRunner: any | null,
+};
+export type SendMessagesData = {
+readonly body: string,
+readonly to: string[],
+readonly subagents: boolean,
+readonly requestsAnswer: boolean,
+readonly requestKey?: string,
+};
+export type SentMessage = {
+readonly name: string,
+readonly inbox: string,
+readonly number: number,
 };
 export type StartCause = 'first' | 'update' | 'again';
 export type StartConversationData = {
@@ -525,6 +574,7 @@ readonly name?: string,
 readonly model?: string,
 readonly effort?: string,
 readonly compactWindow?: number,
+readonly isKept?: boolean,
 };
 export type UsedChoiceData = {
 readonly accountId: string,

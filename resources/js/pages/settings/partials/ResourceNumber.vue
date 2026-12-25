@@ -24,27 +24,29 @@ const emit = defineEmits<{
 
 // ----------[ State ]----------
 
-const words = ref<string | null>(null);
+const isTyping = ref(false);
+const words = ref("");
 const field = useTemplateRef<HTMLInputElement>("field");
 
 // ----------[ Methods ]----------
 
 async function open(): Promise<void> {
     words.value = props.written;
+    isTyping.value = true;
 
     await nextTick();
     field.value?.select();
 }
 
 function keep(): void {
-    if (words.value !== null && words.value !== props.written) emit("typed", words.value);
+    if (isTyping.value && words.value !== props.written) emit("typed", words.value);
 
-    words.value = null;
+    isTyping.value = false;
 }
 </script>
 
 <template>
-    <template v-if="words === null">
+    <template v-if="!isTyping">
         <BaseButton
             class="-mr-1 h-5 rounded-md px-1 tabular-nums hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus"
             :class="isOver ? 'text-tone-warn' : 'text-text'"
@@ -68,7 +70,7 @@ function keep(): void {
             data-resource-field
             @blur="keep"
             @keydown.enter.prevent="keep"
-            @keydown.esc.stop="words = null"
+            @keydown.esc.stop="isTyping = false"
         />
     </template>
 </template>

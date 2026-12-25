@@ -74,7 +74,7 @@ final class ProjectPageData extends JournalData implements ActionOffer
         public readonly ProjectSectionData|Optional $removal,
         public readonly bool $hasWatchedComputer,
         #[DataCollectionOf(ProjectTabData::class)]
-        public readonly array $tabs = [],
+        public readonly array $tabs,
     ) {}
 
     /**

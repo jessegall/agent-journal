@@ -324,7 +324,11 @@ final class ClosingWordsState extends ActorState
             return $this->bodyOf($chat, $closingWords, $hasJustAnswered);
         }
 
-        return $hasJustAnswered ? '' : $closingWords;
+        if ($hasJustAnswered) {
+            return '';
+        }
+
+        return $closingWords;
     }
 
     /**

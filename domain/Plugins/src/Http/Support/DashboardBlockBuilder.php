@@ -74,7 +74,10 @@ final readonly class DashboardBlockBuilder
      */
     private static function withInner(array $values): array
     {
-        return [...$values, 'blocks' => self::build($values['blocks'])];
+        return [
+            ...$values,
+            'blocks' => self::build($values['blocks']),
+        ];
     }
 
     /**

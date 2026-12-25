@@ -48,6 +48,7 @@ final class OverviewText extends JournalDto
             if ($part instanceof OverviewList && $part->turn->is($turn)) {
                 $shorter = $part->shortenedBy($excess);
                 $excess -= $part->bytes() - $shorter->bytes();
+
                 $parts[] = $shorter;
             } else {
                 $parts[] = $part;
@@ -70,6 +71,10 @@ final class OverviewText extends JournalDto
      */
     private static function textOf(string|OverviewList $part): string
     {
-        return $part instanceof OverviewList ? $part->text() : $part;
+        if ($part instanceof OverviewList) {
+            return $part->text();
+        }
+
+        return $part;
     }
 }

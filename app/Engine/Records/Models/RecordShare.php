@@ -50,6 +50,15 @@ final class RecordShare extends RootModel
     use BelongsToOneActor;
     use NamesRecords;
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return ['audience_type' => AudienceType::class];
+    }
+
     // ----------[ Constructors ]----------
 
     /**
@@ -62,36 +71,6 @@ final class RecordShare extends RootModel
             ->withAudience($audience)
             ->option()
             ->getOrCall(static fn (): self => self::create($actor, $record, $audience));
-    }
-
-    /**
-     * A new share of the record.
-     */
-    private static function create(Actor $actor, RecordReference $record, Audience $audience): self
-    {
-        $share = new self();
-
-        $share->setActor($actor);
-
-        $share->record_type = $record->type;
-        $share->record_id = $record->id;
-        $share->audience_type = $audience->type;
-        $share->audience_id = $audience->id;
-
-        $share->save();
-
-        $share->raise(new RecordShared($share->id, $record->toText(), $actor->actorId(), $audience));
-
-        return $share;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function casts(): array
-    {
-        return ['audience_type' => AudienceType::class];
     }
 
     // ----------[ Mutations ]----------
@@ -135,6 +114,29 @@ final class RecordShare extends RootModel
     public function record(): RecordReference
     {
         return new RecordReference($this->record_type, $this->record_id);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * A new share of the record.
+     */
+    private static function create(Actor $actor, RecordReference $record, Audience $audience): self
+    {
+        $share = new self();
+
+        $share->setActor($actor);
+
+        $share->record_type = $record->type;
+        $share->record_id = $record->id;
+        $share->audience_type = $audience->type;
+        $share->audience_id = $audience->id;
+
+        $share->save();
+
+        $share->raise(new RecordShared($share->id, $record->toText(), $actor->actorId(), $audience));
+
+        return $share;
     }
 
     // ----------[ Scopes ]----------

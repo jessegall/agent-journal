@@ -334,17 +334,15 @@ final class AgentReaderData extends RecordReaderData
         $parent = $agent->findParent();
 
         if ($parent->isEmpty()) {
-            return [
-                ReaderLineData::withLineUnder(__('agents.reader.parent'), __('agents.reader.parent_removed')),
-            ];
+            return [ReaderLineData::withLineUnder(__('agents.reader.parent'), __('agents.reader.parent_removed'))];
         }
 
         $mainAgent = Agent::query()->above($agent->actor_id)->main()->option()
             ->filterNot(static fn (Agent $main): bool => $main->id === $agent->parent_id->getOrElse(''));
 
         return [
-            ...$parent->map(static fn (Agent $found): ReaderLineData => self::wayTo($found, 'agents.reader.parent')),
-            ...$mainAgent->map(static fn (Agent $main): ReaderLineData => self::wayTo($main, 'agents.reader.main_agent')),
+            ...$parent->map(self::wayTo(?, 'agents.reader.parent')),
+            ...$mainAgent->map(self::wayTo(?, 'agents.reader.main_agent')),
         ];
     }
 

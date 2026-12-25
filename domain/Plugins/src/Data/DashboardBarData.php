@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Plugins\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -24,7 +23,7 @@ final class DashboardBarData extends JournalData
     public function __construct(
         public readonly string $label,
         public readonly float|int $value,
-        public readonly Option $note = new None(),
-        public readonly Option $open = new None(),
+        public readonly Option $note,
+        public readonly Option $open,
     ) {}
 }

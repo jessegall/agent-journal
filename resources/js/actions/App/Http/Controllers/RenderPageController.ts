@@ -1540,6 +1540,46 @@ RenderPageController0d7e397564ddf1e4f5234d37d8bd0502.head = (options?: RouteQuer
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/agents/copies'
+*/
+const RenderPageController74582b30ffe13f0384a0120864ef12ef = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController74582b30ffe13f0384a0120864ef12ef.url(options),
+    method: 'get',
+})
+
+RenderPageController74582b30ffe13f0384a0120864ef12ef.definition = {
+    methods: ["get","head"],
+    url: '/agents/copies',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/agents/copies'
+*/
+RenderPageController74582b30ffe13f0384a0120864ef12ef.url = (options?: RouteQueryOptions) => {
+    return RenderPageController74582b30ffe13f0384a0120864ef12ef.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/agents/copies'
+*/
+RenderPageController74582b30ffe13f0384a0120864ef12ef.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController74582b30ffe13f0384a0120864ef12ef.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/agents/copies'
+*/
+RenderPageController74582b30ffe13f0384a0120864ef12ef.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController74582b30ffe13f0384a0120864ef12ef.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/agents/{agent}'
 */
 const RenderPageController50f73b146f88f0eae35ee1cb418e6246 = (args: { agent: string | number } | [agent: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -8638,6 +8678,7 @@ const RenderPageController = {
     '/setup/codes': RenderPageControllercfca07b5735baa0fc71e9ce24e74b463,
     '/setup/done': RenderPageControllere135de2945b3498e14b26cfa54e64adf,
     '/agents': RenderPageController0d7e397564ddf1e4f5234d37d8bd0502,
+    '/agents/copies': RenderPageController74582b30ffe13f0384a0120864ef12ef,
     '/agents/{agent}': RenderPageController50f73b146f88f0eae35ee1cb418e6246,
     '/accounts': RenderPageController577f898b9efe99e2813f63fd231bd8c7,
     '/accounts/sign-in': RenderPageControllerd1f9ecc18f1db3f2394f7f464c916efa,

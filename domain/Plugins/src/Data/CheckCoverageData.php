@@ -37,7 +37,7 @@ final class CheckCoverageData extends JournalData
         public readonly Option $revision,
         public readonly Option $reason,
         #[DataCollectionOf(CheckedLanguageData::class)]
-        public readonly array $languages = [],
+        public readonly array $languages,
     ) {}
 
     /**

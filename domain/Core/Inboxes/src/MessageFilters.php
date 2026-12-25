@@ -33,9 +33,7 @@ final readonly class MessageFilters extends ResourceFilters
      */
     public static function inInbox(string $inboxId): self
     {
-        return self::all()->whereBounded(
-            static fn (ModelQuery $query): ModelQuery => $query->inInbox($inboxId),
-        );
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->inInbox($inboxId));
     }
 
     /**

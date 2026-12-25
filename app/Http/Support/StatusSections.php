@@ -45,6 +45,7 @@ final readonly class StatusSections
         $query->reorder()->orderByRaw("case status{$whens} end", $places);
 
         $sorted = $query->getQuery();
+
         $sorted->orders = [...$sorted->orders ?? [], ...$before->orders ?? []];
 
         $sorted->addBinding($before->getRawBindings()['order'], 'order');
@@ -65,6 +66,7 @@ final readonly class StatusSections
             $group = $status->group();
 
             $groups[$group->position] = $group;
+
             $counts[$group->key] = ($counts[$group->key] ?? 0) + ($totals[$status->value] ?? 0);
         }
 

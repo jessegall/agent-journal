@@ -37,7 +37,7 @@ function onPointerOver(event: PointerEvent): void {
 <template>
     <div ref="root" class="group/text relative" @pointerover="onPointerOver">
         <slot />
-        <template v-if="hovered !== null">
+        <template v-if="hovered">
             <Select
                 v-model="schemeKey"
                 class="absolute w-36 opacity-0 transition-opacity group-hover/text:opacity-100 focus-within:opacity-100"
