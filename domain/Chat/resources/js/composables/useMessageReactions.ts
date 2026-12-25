@@ -24,7 +24,7 @@ export function useMessageReactions(
             preserveScroll: true,
             preserveState: true,
             preserveUrl: true,
-            only: [nameOf("entries")],
+            only: isWindow ? [nameOf("newestEntries")] : [],
             async: isWindow,
             onError: restore,
             onHttpException: restore,

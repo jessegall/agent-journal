@@ -4,35 +4,23 @@ declare(strict_types=1);
 
 namespace Tests\PageSwitches;
 
-use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use App\Http\Controllers\RenderPageController;
-use App\Http\Middleware\ServedRequestRecorder;
 use App\Http\Requests\RecordRequest;
-use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Events\QueryExecuted;
-use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Testing\TestResponse;
 use Inertia\AlwaysProp;
 use Inertia\ResponseFactory;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\EngineTestCase;
 use Tests\Support\PagePropsRecorder;
-use Tests\Support\SwitchesPages;
 
 /**
  * Opens every page from others and proves that what the browser then shows is the same as the page opened whole. The
  * pages come from the routes, so a new page is tested by itself; only a new sort of record in an address needs a maker.
  */
-abstract class PageSwitchTestCase extends EngineTestCase
+abstract class PageSwitchTestCase extends PageTestCase
 {
-    use SwitchesPages;
-
     /**
      * From how many pages one test opens another; a page of a chat takes the longest to open.
      */
@@ -45,69 +33,9 @@ abstract class PageSwitchTestCase extends EngineTestCase
     {
         parent::setUp();
 
-        // A page read is a request logged, which would make the log another one at each visit.
-        $this->withoutMiddleware(ServedRequestRecorder::class);
-
         $this->pageProps = new PagePropsRecorder();
 
         $this->app->instance(ResponseFactory::class, $this->pageProps);
-
-        $this->freezeSecond();
-
-        Storage::fake('uploads');
-
-        // What is made here is only shown: no program, container or service is reached.
-        Queue::fake();
-
-        Http::preventStrayRequests();
-
-    }
-
-    /**
-     * {@inheritDoc}
-     *
-     * What a visit read stays with that visit, and so does the controller its route made, as between two requests of the
-     * server.
-     */
-    #[Override]
-    public function call(
-        $method,
-        $uri,
-        $parameters = [],
-        $cookies = [],
-        $files = [],
-        $server = [],
-        $content = null,
-    ): TestResponse {
-        $this->app->forgetScopedInstances();
-
-        foreach (Option::fromValue($this->app->make(Router::class)->current()) as $previous) {
-            $previous->flushController();
-        }
-
-        return parent::call(
-            $method,
-            $uri,
-            $parameters,
-            $cookies,
-            $files,
-            $server,
-            $content,
-        );
-    }
-
-    /**
-     * The pages this test opens, by address.
-     *
-     * @return iterable<string, array{string}>
-     */
-    final public static function addresses(): iterable
-    {
-        foreach (self::pagesByAddress() as $address => $page) {
-            if (static::opens($address)) {
-                yield $address => [$address];
-            }
-        }
     }
 
     /**
@@ -205,39 +133,12 @@ abstract class PageSwitchTestCase extends EngineTestCase
     }
 
     /**
-     * Whether this test opens the address. Every address is opened by one of the tests.
-     */
-    abstract protected static function opens(string $address): bool;
-
-    /**
-     * Signs in whoever opens the page, with what the page needs beside the records in its address.
-     */
-    abstract protected function openJournal(string $address): void;
-
-    /**
-     * What the address asks beside the records in it; nothing for most.
-     */
-    protected static function queryOf(string $address): string
-    {
-        return '';
-    }
-
-    /**
      * Whether the page can be open while the tested one is opened; two steps of a setup may need another state each.
      */
     protected function canBeShown(string $address): bool
     {
         return true;
     }
-
-    /**
-     * Makes a record for the last part of the address, which holds the values of the parts before it.
-     *
-     * @param  string  $address  up to and with the part, such as documents/{document}
-     * @param  array<string, string>  $records  what was made for the parts before it, by their address
-     * @return string
-     */
-    abstract protected function recordAt(string $address, array $records): string;
 
     /**
      * Asserts that the page is the same opened from each of the others as opened whole. Every record stands before the first
@@ -305,63 +206,5 @@ abstract class PageSwitchTestCase extends EngineTestCase
         }
 
         return $near;
-    }
-
-    /**
-     * The address with a record in each of its open parts, made when none was made for that part yet.
-     *
-     * @param  string  $address
-     * @param  array<string, string>  $records
-     * @return string
-     */
-    protected function addressWith(string $address, array &$records): string
-    {
-        preg_match_all('/\{\w+\}/', $address, $placeholders, PREG_OFFSET_CAPTURE);
-
-        $filled = $address;
-
-        foreach ($placeholders[0] as [$placeholder, $start]) {
-            $prefix = substr($address, 0, $start + strlen($placeholder));
-
-            $records[$prefix] ??= $this->recordAt($prefix, $records);
-
-            $filled = str_replace($placeholder, $records[$prefix], $filled);
-        }
-
-        return "/{$filled}".static::queryOf($address);
-    }
-
-    /**
-     * Every page of the journal by its address, as the routes name them.
-     *
-     * @return array<string, class-string>
-     */
-    final protected static function pagesByAddress(): array
-    {
-        static $pages = [];
-
-        if ($pages !== []) {
-            return $pages;
-        }
-
-        $app = require dirname(__DIR__, 2).'/bootstrap/app.php';
-
-        $app->make(Kernel::class)->bootstrap();
-
-        // This application only reads the routes; each test starts one of its own with its own handlers.
-        restore_error_handler();
-        restore_exception_handler();
-
-        foreach ($app->make(Router::class)->getRoutes() as $route) {
-            $page = $route->defaults[RenderPageController::PAGE] ?? '';
-
-            if ($page !== '') {
-                $pages[$route->uri()] = $page;
-            }
-        }
-
-        ksort($pages);
-
-        return $pages;
     }
 }
