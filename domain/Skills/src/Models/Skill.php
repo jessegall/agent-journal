@@ -394,6 +394,7 @@ final class Skill extends RootModel implements
     /**
      * Whether the skill comes with the journal.
      */
+    #[Override]
     public function isShipped(): bool
     {
         return $this->shipped_key !== null;

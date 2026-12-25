@@ -158,6 +158,7 @@ return [
     'editor.history' => 'History',
     'editor.comments' => 'Comments',
     'editor.details' => 'Details',
+    'editor.journal' => 'Journal',
     'editor.made_by' => 'Made by',
     'editor.now' => 'Now',
     'editor.number' => 'Number',

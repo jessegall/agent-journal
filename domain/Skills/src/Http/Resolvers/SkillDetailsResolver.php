@@ -47,10 +47,12 @@ final readonly class SkillDetailsResolver implements PageResolver
             $details[] = EditorDetailData::fact('folder', __('skills.editor.folder'), $skill->folder_name);
         }
 
+        $author = $skill->isShipped() ? __('core.editor.journal') : $this->names->nameOf($skill->actor_id);
+
         return [
             ...$details,
             EditorDetailData::fact('number', __('core.editor.number'), (string) $skill->number),
-            EditorDetailData::fact('author', __('core.editor.made_by'), $this->names->nameOf($skill->actor_id)),
+            EditorDetailData::fact('author', __('core.editor.made_by'), $author),
         ];
     }
 }
