@@ -17,7 +17,7 @@ trait SortsByValue
      *
      * @param  Builder<covariant Model>  $query
      * @param  literal-string  $column
-     * @param  array<string, int>  $positions  by the value
+     * @param  array<array-key, int>  $positions  by the value
      */
     private static function sortByValue(Builder $query, string $column, array $positions): void
     {
