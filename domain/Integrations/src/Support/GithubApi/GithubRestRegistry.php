@@ -42,7 +42,7 @@ final class GithubRestRegistry
     /**
      * What stands for a part of an address, with what may stand there.
      */
-    private const array PARTS = [
+    private const array OPEN_NAMES = [
         '\{number\}' => '[1-9]\d*',
         '\{name\}' => '[^/\x00-\x1f\x7f]+',
         '\{path\}' => '[^\x00-\x1f\x7f]+',
@@ -99,7 +99,7 @@ final class GithubRestRegistry
         $request = $path === '' ? $method : "{$method} {$path}";
 
         foreach ($this->routes as $written => $route) {
-            $pattern = strtr(preg_quote($written, '#'), self::PARTS);
+            $pattern = strtr(preg_quote($written, '#'), self::OPEN_NAMES);
 
             if (preg_match("#^{$pattern}$#D", $request) === 1) {
                 return new Some($route);

@@ -213,7 +213,7 @@ final readonly class GithubApiRelay
     }
 
     /**
-     * Those headers without the counts of the login, which tell what else was requested with it.
+     * Those headers without the counts of the login, as other work with it shows in those.
      *
      * @param  Response  $response
      * @return array<string, string>

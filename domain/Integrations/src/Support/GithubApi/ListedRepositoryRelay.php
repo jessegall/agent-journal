@@ -35,12 +35,12 @@ final readonly class ListedRepositoryRelay
     private const array SEARCH_VALUES = ['advanced_search', 'order', 'page', 'per_page', 'q', 'sort'];
 
     /**
-     * What may be said of a file of a release.
+     * What a file of a release may be given beside its content.
      */
     private const array FILE_VALUES = ['label', 'name'];
 
     /**
-     * The count of requests an agent sees, whatever was requested with the login: a true one tells of others.
+     * The count of requests an agent sees, whatever was requested with the login: other work shows in a true one.
      */
     private const int SHOWN_LIMIT = 5000;
 
@@ -95,6 +95,7 @@ final readonly class ListedRepositoryRelay
     private function relaySearch(RelayGithubApiRequest $request): Response
     {
         $refused = IntegrationAccountRefused::unplaced($request->githubPath());
+
         $values = self::onlyWith(self::SEARCH_VALUES, $request->addressValues());
         $repositories = Option::fromArraysValue($values, 'q')
             ->flatMap(RepositorySearch::repositoriesIn(...))
@@ -181,9 +182,9 @@ final readonly class ListedRepositoryRelay
      */
     private static function restOf(RelayGithubApiRequest $request): string
     {
-        $parts = array_slice(explode('/', $request->rawPath()), 3);
+        $names = array_slice(explode('/', $request->rawPath()), 3);
 
-        return $parts === [] ? '' : '/'.implode('/', $parts);
+        return $names === [] ? '' : '/'.implode('/', $names);
     }
 
     /**

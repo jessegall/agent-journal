@@ -18,7 +18,6 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Response;
 use SensitiveParameter;
-use stdClass;
 use Symfony\Component\HttpFoundation;
 
 /**
@@ -29,7 +28,7 @@ final readonly class GithubRestExchange
 {
     /**
      * The headers of GitHub the command line gets: the next page, the rights of the login, and when to try again. The
-     * counts of the login are left out, as they tell what else was requested with it.
+     * counts of the login are left out, as other work with it shows in those.
      */
     private const array GIVEN_HEADERS = ['Link', 'Retry-After', 'X-Accepted-OAuth-Scopes', 'X-OAuth-Scopes'];
 
@@ -151,7 +150,7 @@ final readonly class GithubRestExchange
             return $this->fileAt($request, $address);
         }
 
-        if (! self::isSamePlace($request, $address, $client)) {
+        if (! self::isSameAddress($request, $address, $client)) {
             return self::missing();
         }
 
@@ -181,20 +180,20 @@ final readonly class GithubRestExchange
     /**
      * Whether the address is the one of the request in its own repository, by the number GitHub gives that.
      */
-    private static function isSamePlace(GithubRestRequest $request, string $address, PendingRequest $client): bool
+    private static function isSameAddress(GithubRestRequest $request, string $address, PendingRequest $client): bool
     {
         foreach ($request->repository as $repository) {
             if (preg_match(self::NUMBERED, $address, $found) !== 1 || ($found[2] ?? '') !== $request->rest) {
                 return false;
             }
 
-            $own = $client->get("https://api.github.com/repos/{$repository->fullName()}");
+            $named = $client->get("https://api.github.com/repos/{$repository->fullName()}");
 
-            if ($own->redirect() && preg_match(self::NUMBERED, $own->header('Location'), $renamed) === 1) {
+            if ($named->redirect() && preg_match(self::NUMBERED, $named->header('Location'), $renamed) === 1) {
                 return $renamed[1] === $found[1];
             }
 
-            return $own->successful() && (string) $own->json('id') === $found[1];
+            return $named->successful() && (string) $named->json('id') === $found[1];
         }
 
         return false;
@@ -222,9 +221,7 @@ final readonly class GithubRestExchange
      */
     private static function missing(): HttpFoundation\Response
     {
-        $problem = new stdClass();
-        $problem->message = 'Not Found';
-        $problem->status = '404';
+        $problem = (object) ['message' => 'Not Found', 'status' => '404'];
 
         return self::record($problem, HttpFoundation\Response::HTTP_NOT_FOUND);
     }

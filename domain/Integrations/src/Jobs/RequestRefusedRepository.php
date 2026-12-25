@@ -60,8 +60,8 @@ final class RequestRefusedRepository implements Job, ShouldQueue
         foreach (RepositoryAddress::on(IntegrationManifestData::GIT_HOST, $this->repository) as $address) {
             foreach ($this->inboxIds as $inboxId) {
                 foreach ($this->closedAccounts($chatAccounts, $inboxId, $address) as $account) {
-                    // Kept before GitHub is requested, and for a repository that is not there too: the count of requests
-                    // would tell the two apart.
+                    // Kept before GitHub is requested, and for a repository that is not there too: otherwise the count of
+                    // requests differs between the two.
                     $isFirst = $commands->dispatch(new KeepCheckedRepositoryCommand($account->id, $inboxId, $address));
 
                     if (! $isFirst) {

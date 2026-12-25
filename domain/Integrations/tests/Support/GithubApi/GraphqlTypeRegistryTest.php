@@ -54,7 +54,7 @@ final class GraphqlTypeRegistryTest extends EngineTestCase
     public static function commandGroups(): array
     {
         $groups = array_map(
-            static fn (stdClass $command): string => explode(' ', $command->command)[0],
+            static fn (stdClass $command): string => implode(' ', array_slice(explode(' ', $command->command), 0, 2)),
             self::recorded()->commands,
         );
 
@@ -132,7 +132,7 @@ final class GraphqlTypeRegistryTest extends EngineTestCase
     }
 
     /**
-     * The requests of the commands that begin with the word, each once.
+     * The requests of the commands that begin with the words, each once.
      *
      * @param  string  $group
      * @return array<string, array{command: string, method: string, address: string, body: string}>
@@ -142,7 +142,7 @@ final class GraphqlTypeRegistryTest extends EngineTestCase
         $requests = [];
 
         foreach (self::recorded()->commands as $command) {
-            if (! str_starts_with($command->command, "{$group} ")) {
+            if (! str_starts_with("{$command->command} ", "{$group} ")) {
                 continue;
             }
 

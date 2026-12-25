@@ -17,14 +17,22 @@ $fieldsOf = static function (array $schema) use (&$fieldsOf, $found): array {
         return $fieldsOf($found['components']['schemas'][basename($schema['$ref'])]);
     }
 
-    $parts = [...$schema['oneOf'] ?? [], ...$schema['anyOf'] ?? [], ...$schema['allOf'] ?? []];
-    $names = array_merge(array_keys($schema['properties'] ?? []), ...array_map($fieldsOf, $parts));
+    $choices = [...$schema['oneOf'] ?? [], ...$schema['anyOf'] ?? [], ...$schema['allOf'] ?? []];
+    $names = array_merge(array_keys($schema['properties'] ?? []), ...array_map($fieldsOf, $choices));
 
     return array_values(array_unique($names));
 };
 
+$known = array_flip([
+    'get',
+    'post',
+    'put',
+    'patch',
+    'delete',
+]);
+
 foreach ($found['paths'] as $path => $methods) {
-    foreach (array_intersect_key($methods, array_flip(['get', 'post', 'put', 'patch', 'delete'])) as $method => $request) {
+    foreach (array_intersect_key($methods, $known) as $method => $request) {
         $schema = $request['requestBody']['content']['application/json']['schema'] ?? [];
         $fields = $fieldsOf($schema);
 

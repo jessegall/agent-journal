@@ -87,9 +87,9 @@ final class GithubRestRegistryTest extends EngineTestCase
         foreach (array_keys(File::json(self::DOCUMENTED)) as $documented) {
             [$method, $path] = explode(' ', $documented);
             $rest = self::filledIn(ltrim(Str::after($path, self::REPOSITORY), '/'));
-            $isOther = ! str_starts_with("{$path}/", "{$start}/") || in_array($documented, self::FREE, true);
+            $isOutside = ! str_starts_with("{$path}/", "{$start}/") || in_array($documented, self::FREE, true);
 
-            if ($isOther || $registry->routeOf($method, $rest)->isDefined()) {
+            if ($isOutside || $registry->routeOf($method, $rest)->isDefined()) {
                 continue;
             }
 

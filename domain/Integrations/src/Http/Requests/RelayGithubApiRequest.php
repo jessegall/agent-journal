@@ -134,6 +134,8 @@ class RelayGithubApiRequest extends GitRequest
     /**
      * The values in the body, which has to be one record of them when there is one.
      *
+     * @return stdClass
+     *
      * @throws IntegrationAccountRefused for a body that is something else
      */
     public function bodyValues(): stdClass

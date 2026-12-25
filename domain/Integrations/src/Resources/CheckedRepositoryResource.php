@@ -17,13 +17,6 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapInputName(SnakeCaseMapper::class)]
 final class CheckedRepositoryResource extends JournalResource
 {
-    /**
-     * @param  string  $id
-     * @param  string  $accountId
-     * @param  string  $inboxId
-     * @param  string  $repository
-     * @param  Carbon  $createdAt
-     */
     public function __construct(
         public readonly string $id,
         public readonly string $accountId,

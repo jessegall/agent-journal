@@ -21,7 +21,7 @@ use Override;
 
 /**
  * A repository a chat was refused and that GitHub was requested for once with an account, whether it is there or not. So
- * a second refusal costs no request, and the counts at GitHub tell nothing.
+ * a second refusal costs no request, and the counts at GitHub are the same for both.
  *
  * @property string $id
  * @property string $account_id
@@ -55,21 +55,7 @@ final class CheckedRepository extends RootModel implements Prunable
      */
     public const string|null UPDATED_AT = null;
 
-    // ----------[ Constructors ]----------
-
-    /**
-     * Keeps that GitHub is requested for the repository; whether that is the first time.
-     */
-    public static function keep(IntegrationAccount $account, string $inboxId, RepositoryAddress $address): bool
-    {
-        return self::query()->insertOrIgnore([
-            'id' => Str::lower((string) Str::ulid()),
-            'account_id' => $account->id,
-            'inbox_id' => $inboxId,
-            'repository' => $address->fullName(),
-            'created_at' => Carbon::now(),
-        ]) === 1;
-    }
+    // ----------[ Mutations ]----------
 
     /**
      * Forgets it, as GitHub did not say whether the account reaches the repository.
@@ -99,6 +85,22 @@ final class CheckedRepository extends RootModel implements Prunable
     public function inbox(): BelongsTo
     {
         return $this->belongsTo(Inbox::class);
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Keeps that GitHub is requested for the repository; whether that is the first time.
+     */
+    public static function keep(IntegrationAccount $account, string $inboxId, RepositoryAddress $address): bool
+    {
+        return self::query()->insertOrIgnore([
+            'id' => Str::lower((string) Str::ulid()),
+            'account_id' => $account->id,
+            'inbox_id' => $inboxId,
+            'repository' => $address->fullName(),
+            'created_at' => Carbon::now(),
+        ]) === 1;
     }
 
     // ----------[ Getters ]----------
