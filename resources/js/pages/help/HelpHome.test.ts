@@ -11,12 +11,12 @@ it("leads to every subject, and to each part for those who build with how much i
     const view = mount(HelpHome, {
         props: {
             subjects: [{ label: "Tasks", href: "/help/subjects/tasks/start", icon: "todos", note: null }],
-            parts: [{ label: "Tools", href: "/help/tools", icon: "code", note: "160 tools" }],
+            areas: [{ label: "Tools", href: "/help/tools", icon: "code", note: "160 tools" }],
         },
     });
 
     expect(view.get("[data-help-subject]").attributes("href")).toBe("/help/subjects/tasks/start");
-    expect(view.get("[data-help-part]").text()).toBe("Tools160 tools");
+    expect(view.get("[data-help-area]").text()).toBe("Tools160 tools");
 });
 
 it("says that a tool is gone and which ones are close to it", () => {

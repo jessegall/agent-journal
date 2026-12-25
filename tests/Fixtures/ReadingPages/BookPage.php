@@ -27,6 +27,10 @@ final class BookPage extends ReadingPageLayout
 {
     public const string ADDRESS = '/test-book';
 
+    public const string SUMMARY = 'Seven states, and one way between them.';
+
+    public const string SEARCH = 'Search this book';
+
     private const int CHAPTERS = 10;
 
     private const int PAGES = 6;
@@ -55,7 +59,7 @@ final class BookPage extends ReadingPageLayout
     #[Override]
     protected function searchLabel(): Option
     {
-        return new Some('Search this book');
+        return new Some(self::SEARCH);
     }
 
     #[Override]
@@ -87,9 +91,17 @@ final class BookPage extends ReadingPageLayout
     protected function hitGroups(): array
     {
         $words = $this->request->string('words')->toString();
-        $hit = new ReadingHitData("About {$words}", self::ADDRESS.'/2', new None(), new Some(self::nameOf(2)));
+        $hit = new ReadingHitData(self::hitTitleOf($words), self::ADDRESS.'/2', new None(), new Some(self::nameOf(2)));
 
         return [new ReadingHitGroupData('', [$hit])];
+    }
+
+    /**
+     * What the search calls what it finds with the words.
+     */
+    public static function hitTitleOf(string $words): string
+    {
+        return "About {$words}";
     }
 
     private function opened(): int
@@ -126,7 +138,10 @@ final class BookPage extends ReadingPageLayout
             : "Chapter {$chapter}";
     }
 
-    private static function nameOf(int $page): string
+    /**
+     * What the page is called.
+     */
+    public static function nameOf(int $page): string
     {
         return $page === 8
             ? 'When a slot is free on a day with only one mechanic, and a part that still has to be delivered'
@@ -136,11 +151,12 @@ final class BookPage extends ReadingPageLayout
     private static function textOf(int $page): string
     {
         $name = self::nameOf($page);
+        $summary = self::SUMMARY;
 
         return <<<MARKDOWN
             # {$name}
 
-            Seven states, and one way between them.
+            {$summary}
 
             | State | Next |
             |---|---|

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import PartLink from "@components/help/PartLink.vue";
+import AreaLink from "@components/help/AreaLink.vue";
 import SubjectLink from "@components/help/SubjectLink.vue";
 import { translate } from "@shared/translate";
 import type { HelpHomePage } from "@/generated/types/core";
@@ -10,7 +10,7 @@ import type { HelpHomePage } from "@/generated/types/core";
 
 // ----------[ Setup ]----------
 
-defineProps<Pick<HelpHomePage, "subjects" | "parts">>();
+defineProps<Pick<HelpHomePage, "subjects" | "areas">>();
 
 defineOptions({
     inheritAttrs: false,
@@ -37,8 +37,8 @@ defineOptions({
             :aria-label="translate('core.frontend.help.build')"
             class="mt-3.5 grid grid-cols-2 gap-3 max-[760px]:grid-cols-1"
         >
-            <template v-for="part in parts" :key="part.href">
-                <PartLink :link="part" />
+            <template v-for="area in areas" :key="area.href">
+                <AreaLink :link="area" />
             </template>
         </nav>
     </div>

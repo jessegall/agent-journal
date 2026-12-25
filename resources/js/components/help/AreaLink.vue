@@ -18,7 +18,7 @@ defineProps<{
     <Link
         :href="link.href"
         class="flex min-h-17.25 items-center gap-3.5 rounded-card border border-line px-4 py-3 hover:border-border-3 focus-visible:outline-2 focus-visible:outline-focus max-[760px]:min-h-18"
-        data-help-part
+        data-help-area
     >
         <template v-if="link.icon">
             <span class="grid size-8 flex-none place-items-center rounded-control bg-chip text-text">

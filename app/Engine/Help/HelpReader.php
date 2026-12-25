@@ -63,14 +63,14 @@ final readonly class HelpReader
      */
     private function pageOf(HelpFolder $folder, string $name, HelpFrontMatter $frontMatter): HelpPage
     {
-        $place = $frontMatter->valueOf(HelpFrontMatter::PLACE)
+        $position = $frontMatter->valueOf(HelpFrontMatter::POSITION)
             ->filter(ctype_digit(...))
             ->map(intval(...))
-            ->getOrElse(HelpPage::LAST_PLACE);
+            ->getOrElse(HelpPage::LAST_POSITION);
 
         $text = $this->composer->filled($frontMatter->body, $this->current->acting());
 
-        return HelpPage::of($folder->key, $name, $text, $place);
+        return HelpPage::of($folder->key, $name, $text, $position);
     }
 
     /**
@@ -85,10 +85,10 @@ final readonly class HelpReader
     }
 
     /**
-     * Orders two pages by their place, and those with the same place by their name.
+     * Orders two pages by their position, and those with the same position by their name.
      */
     private static function inOrder(HelpPage $first, HelpPage $second): int
     {
-        return [$first->place, $first->name] <=> [$second->place, $second->name];
+        return [$first->position, $first->name] <=> [$second->position, $second->name];
     }
 }

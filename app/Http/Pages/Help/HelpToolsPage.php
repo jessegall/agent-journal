@@ -8,7 +8,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\Help\HelpToolGroupData;
 use App\Http\Data\PageComponentData;
-use App\Http\Enums\HelpPart;
+use App\Http\Enums\HelpArea;
 use App\Http\Help\HelpContentsBuilder;
 use App\Http\Help\HelpToolBuilder;
 use App\Http\Layouts\HelpPageLayout;
@@ -55,7 +55,7 @@ final class HelpToolsPage extends HelpPageLayout
     #[Override]
     public function title(): string
     {
-        return HelpPart::Tools->label();
+        return HelpArea::Tools->label();
     }
 
     /**

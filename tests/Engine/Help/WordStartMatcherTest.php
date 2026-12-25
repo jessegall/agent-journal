@@ -31,6 +31,6 @@ final class WordStartMatcherTest extends TestCase
         $this->assertStringStartsWith('… ', $excerpt);
         $this->assertStringContainsString('kingfisher', $excerpt);
         $this->assertLessThan(strlen($text), strlen($excerpt));
-        $this->assertSame('A short text.', WordStartMatcher::of('king')->excerptOf('A short text.'));
+        $this->assertSame('Short', WordStartMatcher::of('king')->excerptOf('Short'));
     }
 }

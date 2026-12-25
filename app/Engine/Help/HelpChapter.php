@@ -14,4 +14,12 @@ final readonly class HelpChapter
      * @param  non-empty-list<HelpPage>  $pages
      */
     public function __construct(public string $title, public array $pages) {}
+
+    /**
+     * Whether the page stands in the chapter.
+     */
+    public function holds(HelpPage $page): bool
+    {
+        return array_any($this->pages, static fn (HelpPage $held): bool => $held->name === $page->name);
+    }
 }

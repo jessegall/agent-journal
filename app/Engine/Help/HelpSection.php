@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Help;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -23,10 +24,10 @@ final readonly class HelpSection
 
     /**
      * @param  int  $number  which heading of the page it is, 0 for the text above the first
-     * @param  Option<string>  $heading  none for the text above the first heading
      * @param  string  $text
+     * @param  Option<string>  $heading  none for the text above the first heading
      */
-    public function __construct(public int $number, public Option $heading, public string $text) {}
+    public function __construct(public int $number, public string $text, public Option $heading = new None()) {}
 
     /**
      * The words of its heading and its text, as somebody searches them.

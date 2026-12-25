@@ -51,8 +51,8 @@ final class HelpHomePage extends HelpPageLayout
      */
     #[Computed]
     #[DataCollectionOf(ReadingLinkData::class)]
-    public ClosureLazy|array $parts {
-        get => Lazy::closure($this->home->parts(...));
+    public ClosureLazy|array $areas {
+        get => Lazy::closure($this->home->areas(...));
     }
 
     /**

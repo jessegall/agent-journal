@@ -58,11 +58,8 @@ final readonly class HelpGuide
      */
     public function chapterOf(HelpPage $page): Option
     {
-        $holds = static fn (HelpChapter $chapter): bool => array_any(
-            $chapter->pages,
-            static fn (HelpPage $one): bool => $one->name === $page->name,
+        return Option::fromValue(
+            array_find($this->chapters, static fn (HelpChapter $chapter): bool => $chapter->holds($page)),
         );
-
-        return Option::fromValue(array_find($this->chapters, $holds));
     }
 }

@@ -31,16 +31,16 @@ defineProps<{
                 class="block truncate leading-5 text-text max-[760px]:text-[15px]"
                 :class="hit.isName ? 'font-mono text-body' : 'text-card font-medium'"
             >
-                <HighlightedText :text="hit.title" :words="words" place="word-start" />
+                <HighlightedText :text="hit.title" :words="words" match="word-start" />
             </span>
             <template v-if="hit.excerpt">
                 <span class="mt-px block truncate text-body leading-5 text-text-3">
-                    <HighlightedText :text="hit.excerpt" :words="words" place="word-start" />
+                    <HighlightedText :text="hit.excerpt" :words="words" match="word-start" />
                 </span>
             </template>
         </span>
-        <template v-if="hit.place">
-            <span class="max-w-60 flex-none truncate text-small text-text-3 max-[760px]:hidden">{{ hit.place }}</span>
+        <template v-if="hit.owner">
+            <span class="max-w-60 flex-none truncate text-small text-text-3 max-[760px]:hidden">{{ hit.owner }}</span>
         </template>
         <Icon name="chevron" :size="12" class="flex-none text-text-3" />
     </Link>

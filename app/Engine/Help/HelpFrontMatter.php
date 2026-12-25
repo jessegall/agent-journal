@@ -12,9 +12,9 @@ use App\Engine\Options\Option;
 final readonly class HelpFrontMatter
 {
     /**
-     * The word for the place of the page: the lowest comes first, and a subject stands where its first page does.
+     * The word for the position of the page: the lowest comes first, and a subject stands where its first page does.
      */
-    public const string PLACE = 'place';
+    public const string POSITION = 'position';
 
     /**
      * The word for another name of the subject than its folder gives.

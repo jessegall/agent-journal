@@ -31,7 +31,7 @@ const openGroup = defineModel<string>("openGroup", { required: true });
 
 // ----------[ Computed ]----------
 
-const hasParts = computed(() => props.groups.length > 1);
+const hasGroups = computed(() => props.groups.length > 1);
 </script>
 
 <template>
@@ -39,7 +39,7 @@ const hasParts = computed(() => props.groups.length > 1);
         <ReadingState
             icon="search"
             :title="translate('core.frontend.reading.nothing_found')"
-            :about="`“${words.trim()}”`"
+            :detail="`“${words.trim()}”`"
             class="mt-18"
         >
             <SecondaryButton @click="emit('clear')">{{ translate("core.frontend.reading.clear") }}</SecondaryButton>
@@ -47,13 +47,13 @@ const hasParts = computed(() => props.groups.length > 1);
     </template>
     <template v-else>
         <div class="flex flex-col gap-6 max-[760px]:gap-7.5" data-search-hits>
-            <template v-if="hasParts">
+            <template v-if="hasGroups">
                 <HitGroupChips v-model="openGroup" :groups="groups" />
             </template>
             <div :id="id" role="listbox" :aria-label="translate('core.frontend.reading.found')">
                 <template v-for="group in shownGroups" :key="group.label">
                     <div role="group" :aria-label="group.label" class="mb-7 flex flex-col max-[760px]:mb-8">
-                        <template v-if="hasParts">
+                        <template v-if="hasGroups">
                             <p class="m-0 mb-1 text-small leading-4 text-text-3">{{ group.label }}</p>
                         </template>
                         <template v-for="hit in group.hits" :key="hit.href">

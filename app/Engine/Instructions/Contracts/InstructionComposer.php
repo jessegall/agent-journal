@@ -7,6 +7,7 @@ namespace App\Engine\Instructions\Contracts;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions;
 use App\Engine\Instructions\Dto\Instruction;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Bind;
 
@@ -34,7 +35,7 @@ interface InstructionComposer
      * @param  Option<Actor>  $reader
      * @return string
      */
-    public function filled(string $text, Option $reader): string;
+    public function filled(string $text, Option $reader = new None()): string;
 
     /**
      * Refuses a text that holds a placeholder nobody fills, naming those that exist.

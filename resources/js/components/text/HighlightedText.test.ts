@@ -24,7 +24,7 @@ it("shows the text alone while no words are given", () => {
 
 it("marks each of the words only where a word starts with it", () => {
     const text = mount({
-        render: () => h("p", [h(HighlightedText, { text: "Apart, a part. Parts (new)", words: "part new", place: "word-start" })]),
+        render: () => h("p", [h(HighlightedText, { text: "Apart, a part. Parts (new)", words: "part new", match: "word-start" })]),
     });
 
     expect(text.findAll("[data-highlight]").map((hit) => hit.text())).toEqual(["part", "Part", "new"]);

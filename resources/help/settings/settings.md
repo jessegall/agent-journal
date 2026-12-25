@@ -1,5 +1,5 @@
 ---
-place: 1500
+position: 1500
 subject: Settings
 icon: settings
 ---

@@ -20,7 +20,7 @@ export function isInContents(contents: ReadingContentsData | null, path: string)
 
 /** The name of the page at the path, as the contents write it. */
 export function labelIn(contents: ReadingContentsData | null, path: string): string | undefined {
-    const pages = contents?.chapters.flatMap((chapter) => [...chapter.pages, ...ownPageOf(chapter)]) ?? [];
+    const pages = contents?.chapters.flatMap((chapter) => [...chapter.pages, ...chapterPageOf(chapter)]) ?? [];
 
     return pages.find((page) => isPageAt(page.href, path))?.label;
 }
@@ -45,6 +45,6 @@ function overviewOf(contents: ReadingContentsData): ReadingChapterData[] {
     return contents.overview === null ? [] : [contents.overview];
 }
 
-function ownPageOf({ label, href }: ReadingChapterData): Pick<ReadingLinkData, "label" | "href">[] {
+function chapterPageOf({ label, href }: ReadingChapterData): Pick<ReadingLinkData, "label" | "href">[] {
     return href === null ? [] : [{ label, href }];
 }

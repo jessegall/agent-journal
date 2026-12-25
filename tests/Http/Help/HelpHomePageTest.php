@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http\Help;
 
+use App\Engine\Help\HelpLibrary;
 use App\Http\Pages\Help\HelpHomePage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
@@ -25,19 +26,24 @@ final class HelpHomePageTest extends EngineTestCase
             ->where('contents', null)
             ->where('mainComponent.path', 'pages/help/HelpHome')
             ->where('subjects', static fn (Collection $subjects): bool => $subjects->contains('label', 'Tasks'))
-            ->has('parts', 2)
-            ->where('parts.1.href', route('help.tools')));
+            ->has('areas', 2)
+            ->where('areas.1.href', route('help.tools')));
     }
 
     public function test_the_search_finds_the_words_in_every_part_of_the_help(): void
     {
         $this->actor();
 
+        $subject = $this->app->make(HelpLibrary::class)->subjectOf('automation')->get();
+
         $this->get('/help?words=automat')->assertInertia(
             fn (AssertableInertia $page) => $page->reloadOnly('hitGroups', fn (AssertableInertia $reload) => $reload
                 ->has('hitGroups', 3)
-                ->where('hitGroups.0.hits.0.title', 'How automations work')
-                ->where('hitGroups.2.hits', static fn (Collection $hits): bool => $hits->contains('title', 'automations_create'))),
+                ->where('hitGroups.0.hits.0.title', $subject->pages[0]->title)
+                ->where(
+                    'hitGroups.2.hits',
+                    static fn (Collection $hits): bool => $hits->contains('title', 'automations_create'),
+                )),
         );
     }
 }

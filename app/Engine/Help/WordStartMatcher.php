@@ -39,8 +39,11 @@ final readonly class WordStartMatcher
      */
     public function matches(string $text): bool
     {
-        return $this->patterns !== []
-            && array_all($this->patterns, static fn (string $pattern): bool => preg_match($pattern, $text) === 1);
+        if ($this->patterns === []) {
+            return false;
+        }
+
+        return array_all($this->patterns, static fn (string $pattern): bool => preg_match($pattern, $text) === 1);
     }
 
     /**
@@ -48,27 +51,40 @@ final readonly class WordStartMatcher
      */
     public function excerptOf(string $text): string
     {
-        $from = max(0, $this->firstPlaceIn($text) - self::EXCERPT_BEFORE);
-        $start = $from === 0 ? 0 : (int) mb_strpos($text, ' ', $from) + 1;
+        $start = $this->excerptStartIn($text);
         $excerpt = mb_substr($text, $start, self::EXCERPT_LENGTH);
 
         return $start === 0 ? $excerpt : "… {$excerpt}";
     }
 
     /**
+     * Where the piece around the first word starts, at the start of a word; 0 for the start of the text.
+     */
+    private function excerptStartIn(string $text): int
+    {
+        $from = $this->firstPositionIn($text) - self::EXCERPT_BEFORE;
+
+        if ($from <= 0) {
+            return 0;
+        }
+
+        return (int) mb_strpos($text, ' ', $from) + 1;
+    }
+
+    /**
      * Where the first of the words stands in the text, in characters; 0 when none does.
      */
-    private function firstPlaceIn(string $text): int
+    private function firstPositionIn(string $text): int
     {
-        $places = [];
+        $positions = [];
 
         foreach ($this->patterns as $pattern) {
             if (preg_match($pattern, $text, $found, PREG_OFFSET_CAPTURE) === 1) {
-                $places[] = mb_strlen(substr($text, 0, $found[0][1]));
+                $positions[] = mb_strlen(substr($text, 0, $found[0][1]));
             }
         }
 
-        return $places === [] ? 0 : min($places);
+        return $positions === [] ? 0 : min($positions);
     }
 
     /**

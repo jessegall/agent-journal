@@ -17,7 +17,7 @@ withDefaults(
     },
 );
 
-const LOOKS = {
+const STYLES = {
     boxed: "inline-grid h-5.5 min-w-5.5 place-items-center rounded-control border border-border-2 bg-chip px-1.5 text-text-2",
     lined: "inline-grid h-4.75 place-items-center rounded-badge border border-border-2 px-1.25 text-meta text-text-3",
     bare: "text-text-3",
@@ -28,7 +28,7 @@ const LOOKS = {
     <kbd
         :aria-hidden="decorative || undefined"
         class="font-sans text-small"
-        :class="LOOKS[variant]"
+        :class="STYLES[variant]"
     >
         <slot />
     </kbd>

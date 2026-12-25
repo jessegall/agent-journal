@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted } from "vue";
-import { useOwnSearch } from "@/composables/useShellOverlays";
+import { usePageSearch } from "@/composables/useShellOverlays";
 import { hasCommandKey } from "@shared/hasCommandKey";
 import { useShortcuts } from "@shared/shortcuts";
 import { translate } from "@shared/translate";
@@ -26,7 +26,7 @@ export type ReadingKeys = {
 export function useReadingKeys(keys: ReadingKeys, searchLabel: () => string | null): void {
     const group = translate("core.frontend.shared.shortcuts.this_page");
 
-    useOwnSearch(keys.search, () => searchLabel() !== null);
+    usePageSearch(keys.search, () => searchLabel() !== null);
     useShortcuts(
         group,
         [{ keys: ["Ctrl", "K"], does: searchLabel() ?? translate("core.frontend.reading.search") }],

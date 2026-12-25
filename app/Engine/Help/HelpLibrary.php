@@ -9,7 +9,6 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Help\Contracts\HelpSource;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Filesystem\Filesystem;
@@ -87,7 +86,8 @@ final class HelpLibrary
             return $this->guide()->pageNamed($name);
         }
 
-        return $this->subjectOf($segments[0])->flatMap(static fn (HelpSubject $subject): Option => $subject->pageNamed($name));
+        return $this->subjectOf($segments[0])
+            ->flatMap(static fn (HelpSubject $subject): Option => $subject->pageNamed($name));
     }
 
     /**
@@ -103,7 +103,7 @@ final class HelpLibrary
     }
 
     /**
-     * Every subject with a page, by its place and then its name.
+     * Every subject with a page, by its position and then its name.
      *
      * @return list<HelpSubject>
      */
@@ -119,8 +119,8 @@ final class HelpLibrary
 
         usort(
             $subjects,
-            static fn (HelpSubject $first, HelpSubject $second): int => [$first->place(), $first->title]
-                <=> [$second->place(), $second->title],
+            static fn (HelpSubject $first, HelpSubject $second): int => [$first->position(), $first->title]
+                <=> [$second->position(), $second->title],
         );
 
         return $subjects;
@@ -151,7 +151,7 @@ final class HelpLibrary
     {
         $key = basename($path);
 
-        return new HelpFolder($path, $key, Str::headline($key), new None());
+        return new HelpFolder($path, $key, Str::headline($key));
     }
 
     /**
@@ -159,10 +159,11 @@ final class HelpLibrary
      */
     private static function folderOfDomain(Domain $domain): HelpFolder
     {
+        $path = DomainFolder::pathOf($domain).'/'.self::FOLDER;
         $icon = $domain->navigation()->icon();
 
         return new HelpFolder(
-            DomainFolder::pathOf($domain).'/'.self::FOLDER,
+            $path,
             DomainRegistry::keyOf($domain),
             $domain->title(),
             $icon,

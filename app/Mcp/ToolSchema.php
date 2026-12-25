@@ -73,7 +73,10 @@ final readonly class ToolSchema
      */
     public function values(): array
     {
-        return array_values(array_map(strval(...), array_filter($this->listOf('enum'), is_scalar(...))));
+        $allowed = array_filter($this->listOf('enum'), is_scalar(...));
+        $texts = array_map(strval(...), $allowed);
+
+        return array_values($texts);
     }
 
     /**
@@ -116,7 +119,10 @@ final readonly class ToolSchema
             array_push($types, ...$choice->types());
         }
 
-        return array_values(array_unique(array_diff($types, [self::EMPTY])));
+        $filled = array_diff($types, [self::EMPTY]);
+        $unique = array_unique($filled);
+
+        return array_values($unique);
     }
 
     /**

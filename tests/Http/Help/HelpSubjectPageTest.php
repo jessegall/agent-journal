@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http\Help;
 
+use App\Engine\Help\HelpLibrary;
 use App\Http\Pages\Help\HelpSubjectPage;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
@@ -22,9 +23,11 @@ final class HelpSubjectPageTest extends EngineTestCase
     {
         $this->actor();
 
+        $subject = $this->app->make(HelpLibrary::class)->subjectOf('automation')->get();
+
         $this->get('/help/subjects/automation/checks')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('article.title', 'Checks')
-            ->where('article.previous.label', 'How automations work')
+            ->where('article.previous.label', $subject->pages[0]->title)
             ->where('contents.sections.0.isCurrent', true)
             ->where('article.related.0.href', route('help.tools').'#automation'));
     }

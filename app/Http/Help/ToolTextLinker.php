@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Help;
 
-use App\Mcp\ToolCatalog;
+use App\Mcp\ToolCatalogue;
 
 /**
  * Makes what a tool says of itself safe HTML in which the name of another tool is a link to its page.
@@ -16,7 +16,7 @@ final readonly class ToolTextLinker
      */
     private const string NAME = '/\b[a-z]+(?:_[a-z]+)*\b/';
 
-    public function __construct(private ToolCatalog $tools) {}
+    public function __construct(private ToolCatalogue $tools) {}
 
     /**
      * The text as safe HTML, with links to the tools it names.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Help;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 
@@ -23,6 +24,6 @@ final readonly class HelpFolder
         public string $path,
         public string $key,
         public string $title,
-        public Option $icon,
+        public Option $icon = new None(),
     ) {}
 }

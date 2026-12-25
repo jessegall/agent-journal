@@ -17,7 +17,7 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Settings\SettingDeclarationRegistry;
 use App\Http\Layouts\Settings\JournalSectionRegistry;
 use App\Http\Support\DomainSettingsAddress;
-use App\Mcp\ToolCatalog;
+use App\Mcp\ToolCatalogue;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Str;
@@ -43,7 +43,7 @@ final readonly class HelpLinkReader
 
     public function __construct(
         private HelpLibrary $library,
-        private ToolCatalog $tools,
+        private ToolCatalogue $tools,
         private Journal $journal,
         private JournalSectionRegistry $sections,
         private Router $router,
@@ -79,14 +79,17 @@ final readonly class HelpLinkReader
         }
 
         if (preg_match(self::NAMED, $target, $found) === 1) {
-            return $this->namedAddressOf($found[1], $found[2])->map(static fn (string $address): string => $address.$fragment);
+            return $this->namedAddressOf($found[1], $found[2])
+                ->map(static fn (string $address): string => $address.$fragment);
         }
 
         if (preg_match(self::OUTSIDE, $target) === 1) {
             return new Some($written);
         }
 
-        return Option::when($page->subject === HelpGuide::KEY, fn (): string => $this->fileAddressOf($target, $fragment));
+        $isInGuide = $page->subject === HelpGuide::KEY;
+
+        return Option::when($isInGuide, fn (): string => $this->fileAddressOf($target, $fragment));
     }
 
     /**
@@ -152,15 +155,25 @@ final readonly class HelpLinkReader
      */
     private function fileAddressOf(string $file, string $fragment): string
     {
-        $name = $file === HelpGuideReader::OPENING_FILE ? HelpGuide::OPENING : Str::beforeLast($file, '.md');
-
-        foreach ($this->library->guide()->pageNamed($name) as $page) {
+        foreach ($this->library->guide()->pageNamed(self::pageNameOf($file)) as $page) {
             return HelpAddress::of($page).$fragment;
         }
 
         $path = self::pathFromRoot(HelpGuideReader::FOLDER."/{$file}");
 
         return "{$this->repository}/blob/{$this->branch}/{$path}";
+    }
+
+    /**
+     * What the page of a file of the guide is called.
+     */
+    private static function pageNameOf(string $file): string
+    {
+        if ($file === HelpGuideReader::OPENING_FILE) {
+            return HelpGuide::OPENING;
+        }
+
+        return Str::beforeLast($file, '.md');
     }
 
     /**

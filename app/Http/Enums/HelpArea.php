@@ -9,7 +9,7 @@ use App\Enums\Icon;
 /**
  * The three parts of the help, in the order they stand above its contents.
  */
-enum HelpPart: string
+enum HelpArea: string
 {
     case Subjects = 'subjects';
     case Guide = 'guide';
@@ -21,9 +21,9 @@ enum HelpPart: string
     public function label(): string
     {
         return match ($this) {
-            self::Subjects => __('core.http.help.part.subjects'),
-            self::Guide => __('core.http.help.part.guide'),
-            self::Tools => __('core.http.help.part.tools'),
+            self::Subjects => __('core.http.help.area.subjects'),
+            self::Guide => __('core.http.help.area.guide'),
+            self::Tools => __('core.http.help.area.tools'),
         };
     }
 

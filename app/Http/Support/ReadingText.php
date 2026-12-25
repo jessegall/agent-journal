@@ -46,15 +46,15 @@ final readonly class ReadingText
 
     /**
      * @param  string  $title
-     * @param  Option<string>  $summary  as safe HTML
      * @param  list<ReadingBlockData>  $blocks
      * @param  list<OutlineEntryData>  $outline
+     * @param  Option<string>  $summary  as safe HTML
      */
     private function __construct(
         public string $title,
-        public Option $summary,
         public array $blocks,
         public array $outline,
+        public Option $summary = new None(),
     ) {}
 
     /**
@@ -68,11 +68,11 @@ final readonly class ReadingText
     {
         $nodes = iterator_to_array(SafeMarkdown::documentOf($markdown, $addressOf)->children(), false);
         $title = self::titleIn($nodes);
-        $body = $title->isDefined() ? array_slice($nodes, 1) : $nodes;
+        $body = array_slice($nodes, $title->isDefined() ? 1 : 0);
         $summary = self::summaryIn($body);
-        $text = $summary->isDefined() ? array_slice($body, 1) : $body;
+        $text = array_slice($body, $summary->isDefined() ? 1 : 0);
 
-        return new self($title->getOrElse(''), $summary, self::blocksOf($text), self::outlineOf($text));
+        return new self($title->getOrElse(''), self::blocksOf($text), self::outlineOf($text), $summary);
     }
 
     /**
@@ -168,17 +168,17 @@ final readonly class ReadingText
     {
         $codes = [];
 
-        for ($at = $from; $at < count($nodes); $at++) {
-            $node = $nodes[$at];
-            $isNext = $codes === [] || ($node instanceof FencedCode && self::nameOf($node) !== '');
+        foreach (array_slice($nodes, $from) as $node) {
+            $isCode = $node instanceof FencedCode || $node instanceof IndentedCode;
+            $isNamed = self::nameOf($node) !== '';
 
-            if (! $isNext || ! ($node instanceof FencedCode || $node instanceof IndentedCode)) {
+            if (! $isCode || ($codes !== [] && ! $isNamed)) {
                 break;
             }
 
             $codes[] = self::codeOf($node);
 
-            if ($node instanceof IndentedCode || self::nameOf($node) === '') {
+            if (! $isNamed) {
                 break;
             }
         }
@@ -191,22 +191,37 @@ final readonly class ReadingText
      */
     private static function codeOf(FencedCode|IndentedCode $node): ReadingCodeData
     {
-        $isFenced = $node instanceof FencedCode;
-        $language = $isFenced ? strtolower($node->getInfoWords()[0] ?? '') : '';
-        $name = $isFenced ? self::nameOf($node) : '';
+        $language = self::languageOf($node);
 
         return ReadingCodeData::from([
-            'label' => $name === '' ? self::labelOf($language) : $name,
+            'label' => Option::fromValue(self::nameOf($node))->getOrElse(self::labelOf($language)),
             'language' => $language,
             'code' => rtrim($node->getLiteral(), "\n"),
         ]);
     }
 
     /**
-     * The name written after the language of a fenced code, such as Node.js; blank for none.
+     * The language written above a fenced code, such as php; blank for none.
      */
-    private static function nameOf(FencedCode $node): string
+    private static function languageOf(FencedCode|IndentedCode $node): string
     {
+        if ($node instanceof IndentedCode) {
+            return '';
+        }
+
+        return strtolower($node->getInfoWords()[0] ?? '');
+    }
+
+    /**
+     * The name written after the language of a fenced code, such as Node.js; blank for a code without one and for any other
+     * piece.
+     */
+    private static function nameOf(Node $node): string
+    {
+        if (! $node instanceof FencedCode) {
+            return '';
+        }
+
         return implode(' ', array_slice($node->getInfoWords(), 1));
     }
 
@@ -258,12 +273,21 @@ final readonly class ReadingText
      */
     private static function foldOf(array $nodes): ReadingBlockData
     {
-        $first = $nodes[0];
-        $label = $first instanceof HtmlBlock ? trim(strip_tags($first->getLiteral())) : '';
+        $blocks = self::blocksOf(array_slice($nodes, 1, -1));
 
-        return ReadingBlockData::from([
-            'fold' => new ReadingFoldData($label, self::blocksOf(array_slice($nodes, 1, -1))),
-        ]);
+        return ReadingBlockData::from(['fold' => new ReadingFoldData(self::foldLabelOf($nodes[0]), $blocks)]);
+    }
+
+    /**
+     * The words of the summary element in the first line of a fold.
+     */
+    private static function foldLabelOf(Node $line): string
+    {
+        if (! $line instanceof HtmlBlock) {
+            return '';
+        }
+
+        return trim(strip_tags($line->getLiteral()));
     }
 
     /**
@@ -271,7 +295,7 @@ final readonly class ReadingText
      */
     private static function blockOf(Node $node): ReadingBlockData
     {
-        $mark = $node instanceof BlockQuote ? self::noteMarkIn($node) : [];
+        $mark = self::noteMarkIn($node);
 
         if ($mark === []) {
             return ReadingBlockData::from(['html' => SafeMarkdown::htmlOfNodes([$node])]);
@@ -285,16 +309,22 @@ final readonly class ReadingText
     }
 
     /**
-     * The pieces of the first line of a quote that make it a note; none for a plain quote.
+     * The pieces of the first line of a quote that make it a note; none for a plain quote and for anything else.
      *
-     * @param  BlockQuote  $quote
+     * @param  Node  $node
      * @return list<Node>
      */
-    private static function noteMarkIn(BlockQuote $quote): array
+    private static function noteMarkIn(Node $node): array
     {
+        $paragraph = $node->firstChild();
+
+        if (! $node instanceof BlockQuote || $paragraph === null) {
+            return [];
+        }
+
         $line = [];
 
-        foreach ($quote->firstChild()?->children() ?? [] as $piece) {
+        foreach ($paragraph->children() as $piece) {
             $line[] = $piece;
 
             if ($piece instanceof Newline) {

@@ -18,6 +18,8 @@ final class LeafletPage extends ReadingPageLayout
 {
     public const string ADDRESS = '/test-leaflet';
 
+    public const string NAME = 'Bike shop';
+
     #[Override]
     public function title(): string
     {
@@ -27,7 +29,7 @@ final class LeafletPage extends ReadingPageLayout
     #[Override]
     protected function name(): string
     {
-        return 'Bike shop';
+        return self::NAME;
     }
 
     #[Override]
@@ -50,7 +52,7 @@ final class LeafletPage extends ReadingPageLayout
             'summary' => $text->summary,
             'blocks' => $text->blocks,
             'outline' => $text->outline,
-            'chapter' => 'Bike shop',
+            'chapter' => self::NAME,
         ]));
     }
 

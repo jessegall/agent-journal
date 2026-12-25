@@ -53,18 +53,18 @@ final readonly class ToolFieldBuilder
     {
         $held = $schema->item()->getOrElse($schema);
         $choices = array_map($this->choiceOf(...), $held->shapes());
-        $fields = $this->fieldsOf($held);
+        $description = $schema->description()->map($this->texts->htmlOf(...));
 
         return new ToolFieldData(
             $name,
             ToolTypeLabel::of($schema),
             $isRequired,
             $schema->isList(),
-            $schema->description()->map($this->texts->htmlOf(...)),
+            $description,
             $held->values(),
-            $fields,
+            $this->fieldsOf($held),
             $choices,
-            $fields === [] && $choices === [] ? self::exampleOf($held, $schema->description()) : new None(),
+            self::exampleOf($held, $schema),
         );
     }
 
@@ -77,23 +77,23 @@ final readonly class ToolFieldBuilder
     }
 
     /**
-     * What stands for the value: one it allows, the lowest number it takes, or its own words; none for an object without
-     * fields.
+     * What stands for the value the field holds: one it allows, the lowest number it takes, or the words of the field; none
+     * for an object, whose fields each have their own.
      *
-     * @param  ToolSchema  $schema
-     * @param  Option<string>  $description
+     * @param  ToolSchema  $held
+     * @param  ToolSchema  $field
      * @return Option<ToolExampleData>
      */
-    private static function exampleOf(ToolSchema $schema, Option $description): Option
+    private static function exampleOf(ToolSchema $held, ToolSchema $field): Option
     {
-        $values = $schema->values();
+        $values = $held->values();
 
         return match (true) {
-            $schema->isObject() => new None(),
-            $schema->isNumber() => self::literal($values[0] ?? (string) $schema->lowest()),
-            $schema->isSwitch() => self::literal('true'),
+            $held->isObject() => new None(),
+            $held->isNumber() => self::literal($values[0] ?? (string) $held->lowest()),
+            $held->isSwitch() => self::literal('true'),
             $values !== [] => new Some(new ToolExampleData($values[0], ToolExampleType::Value)),
-            default => new Some(new ToolExampleData(self::wordsOf($description), ToolExampleType::Words)),
+            default => new Some(new ToolExampleData(self::wordsOf($field), ToolExampleType::Words)),
         };
     }
 
@@ -110,13 +110,10 @@ final readonly class ToolFieldBuilder
 
     /**
      * What the field says about itself up to its first full stop or colon; dots for a field that says nothing.
-     *
-     * @param  Option<string>  $description
-     * @return string
      */
-    private static function wordsOf(Option $description): string
+    private static function wordsOf(ToolSchema $field): string
     {
-        return $description
+        return $field->description()
             ->map(static fn (string $text): string => rtrim(Str::before(Str::before($text, '. '), ': '), '.'))
             ->getOrElse('…');
     }

@@ -20,7 +20,7 @@ use Laravel\Mcp\Server\Tool;
  * the plugins. It is for a reader, whichever tools they may call. Read once in a request.
  */
 #[Scoped]
-final class ToolCatalog
+final class ToolCatalogue
 {
     /**
      * The key of the tools of the journal itself.
@@ -65,10 +65,12 @@ final class ToolCatalog
      */
     public function groupWith(string $name): Option
     {
-        return Option::fromValue(array_find(
+        $group = array_find(
             $this->groups(),
             static fn (ToolGroup $group): bool => $group->toolNamed($name)->isDefined(),
-        ));
+        );
+
+        return Option::fromValue($group);
     }
 
     /**
@@ -91,7 +93,7 @@ final class ToolCatalog
             ->gather(static fn (ToolGroupSource $source): array => $source->groups());
 
         $groups = [
-            ...$this->groupOwnedBy(JournalClass::ENGINE, self::JOURNAL, __('core.mcp.tool_catalog.journal')),
+            ...$this->groupOwnedBy(JournalClass::ENGINE, self::JOURNAL, __('core.mcp.tool_catalogue.journal')),
             ...$sources,
         ];
 

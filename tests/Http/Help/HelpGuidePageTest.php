@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http\Help;
 
+use App\Engine\Help\HelpLibrary;
 use App\Http\Pages\Help\HelpGuidePage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
@@ -20,9 +21,11 @@ final class HelpGuidePageTest extends EngineTestCase
     {
         $this->actor();
 
+        $guide = $this->app->make(HelpLibrary::class)->guide();
+
         $this->get('/help/guide/overview')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('article.title', 'Developing extensions')
-            ->where('contents.chapters.1.label', 'Start here')
+            ->where('article.title', $guide->opening->title)
+            ->where('contents.chapters.1.label', $guide->chapters[0]->title)
             ->where('article.blocks', static function (Collection $blocks): bool {
                 $html = $blocks->pluck('html')->implode('');
 

@@ -731,11 +731,11 @@
     }
 
     .reading-note :where(p),
-    .reading-part {
+    .reading-fold {
         @apply last:mb-0;
     }
 
-    .reading-part {
+    .reading-fold {
         @apply text-[15px] leading-6.5;
     }
 

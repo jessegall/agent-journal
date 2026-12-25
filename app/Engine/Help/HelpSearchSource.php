@@ -54,8 +54,7 @@ final readonly class HelpSearchSource implements SearchSource
         $hits = [];
 
         foreach ($this->library->pages() as $page) {
-            $isSearched = $query->recordId->filterNot(static fn (string $id): bool => $id === $page->id())->isEmpty();
-            $matches = $isSearched ? self::matchesIn($page, $matcher, $query) : [];
+            $matches = self::matchesIn($page, $matcher, $query);
 
             if ($matches !== []) {
                 $reference = new RecordReference(self::TYPE, $page->id());
@@ -69,7 +68,8 @@ final readonly class HelpSearchSource implements SearchSource
     }
 
     /**
-     * The lines of the page that hold the words, in the attribute the query names or in both.
+     * The lines of the page that hold the words, in the attribute the query names or in both; none for a page it leaves
+     * out.
      *
      * @param  HelpPage  $page
      * @param  WordStartMatcher  $matcher
@@ -78,6 +78,10 @@ final readonly class HelpSearchSource implements SearchSource
      */
     private static function matchesIn(HelpPage $page, WordStartMatcher $matcher, SearchQuery $query): array
     {
+        if (! self::isSearched($page, $query)) {
+            return [];
+        }
+
         $matches = [];
         $attribute = $query->attribute->getOrElse('');
 
@@ -98,5 +102,13 @@ final readonly class HelpSearchSource implements SearchSource
         }
 
         return $matches;
+    }
+
+    /**
+     * Whether the query looks in the page: in every page, or only in the one it names.
+     */
+    private static function isSearched(HelpPage $page, SearchQuery $query): bool
+    {
+        return $query->recordId->filterNot(static fn (string $id): bool => $id === $page->id())->isEmpty();
     }
 }

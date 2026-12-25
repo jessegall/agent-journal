@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Help;
 
+use App\Engine\Domains\DomainFolder;
 use App\Engine\Help\HelpLibrary;
 use App\Engine\Help\HelpSubject;
 use App\Engine\Search\Dto\SearchQuery;
@@ -11,6 +12,7 @@ use App\Engine\Search\Search;
 use App\Engine\Search\SearchHit;
 use Domain\Automation\Dto\BoundedCheck;
 use Domain\TestExtension\TestExtensionDomain;
+use Illuminate\Support\Facades\File;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\EngineTest;
@@ -33,12 +35,12 @@ final class HelpLibraryTest extends EngineTestCase
         $subject = $this->library()->subjectOf('test-extension')->get();
 
         $this->assertSame(__('test_extension.domain.title'), $subject->title);
-        $this->assertSame(['How notes work'], array_column($subject->pages, 'title'));
-        $this->assertSame('A note is one line you keep beside your chats.', $subject->pages[0]->line);
+        $this->assertCount(1, $subject->pages);
+        $this->assertStringStartsWith("# {$subject->pages[0]->title}\n\n{$subject->pages[0]->line}\n", self::notes());
 
         $this->get('/help/subjects/test-extension/notes')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('article.title', 'How notes work')
-            ->where('article.outline.0.text', 'Write a note'));
+            ->where('article.title', $subject->pages[0]->title)
+            ->where('article.outline.0.text', self::isHeading(...)));
     }
 
     public function test_an_agent_finds_the_file_of_the_package_with_its_search(): void
@@ -73,9 +75,9 @@ final class HelpLibraryTest extends EngineTestCase
         $this->actor();
 
         $keys = array_map(static fn (HelpSubject $subject): string => $subject->key, $this->library()->subjects());
-        $ordered = array_values(array_intersect($keys, ['settings', 'tasks', 'processes', 'automation', 'test-extension']));
+        $expected = ['tasks', 'processes', 'automation', 'settings', 'test-extension'];
 
-        $this->assertSame(['tasks', 'processes', 'automation', 'settings', 'test-extension'], $ordered);
+        $this->assertSame($expected, array_values(array_intersect($keys, $expected)));
     }
 
     public function test_an_id_no_page_has_gives_none(): void
@@ -85,6 +87,22 @@ final class HelpLibraryTest extends EngineTestCase
         $this->assertTrue($this->library()->pageOf('tasks/nothing')->isEmpty());
         $this->assertTrue($this->library()->pageOf('nothing')->isEmpty());
         $this->assertSame('Pages', $this->library()->pageOf('guide/pages')->get()->title);
+    }
+
+    /**
+     * The text of the one help file of the package.
+     */
+    private static function notes(): string
+    {
+        return File::get(DomainFolder::pathOf(new TestExtensionDomain()).'/'.HelpLibrary::FOLDER.'/notes.md');
+    }
+
+    /**
+     * Whether the words are a heading in that file.
+     */
+    private static function isHeading(string $words): bool
+    {
+        return str_contains(self::notes(), "\n## {$words}\n");
     }
 
     /**

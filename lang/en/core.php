@@ -1261,14 +1261,14 @@ return [
 
     // ----------[ Http ]----------
 
+    'http.help.area.guide' => 'Extension guide',
+    'http.help.area.subjects' => 'Subjects',
+    'http.help.area.tools' => 'MCP tools',
     'http.help.article.open' => 'Open :subject',
     'http.help.article.tools_of' => 'Tools of :subject',
     'http.help.contents.all_tools' => 'All tools',
     'http.help.contents.domains' => 'Domains',
     'http.help.page_count' => '{1} :count page|[2,*] :count pages',
-    'http.help.part.guide' => 'Extension guide',
-    'http.help.part.subjects' => 'Subjects',
-    'http.help.part.tools' => 'MCP tools',
     'http.help.search' => 'Search help',
     'http.help.title' => 'Help',
     'http.help.tool_count' => '{1} :count tool|[2,*] :count tools',
@@ -1333,7 +1333,7 @@ return [
     'mcp.index_tool.page_size' => 'How many records a page holds, at most 100; 20 when left out.',
     'mcp.journal_server.instructions' => 'The tools of the agent journal.',
     'mcp.journal_server.name' => 'Agent Journal',
-    'mcp.tool_catalog.journal' => 'Journal',
+    'mcp.tool_catalogue.journal' => 'Journal',
     'mcp.tool_changes.input_changed' => 'now :input (:text)',
     'mcp.tool_changes.input_choices' => 'one of :choices',
     'mcp.tool_changes.input_gone' => 'gone :input',

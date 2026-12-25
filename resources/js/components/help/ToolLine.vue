@@ -16,17 +16,17 @@ const props = withDefaults(
     defineProps<{
         tool: HelpToolLineData;
         words?: string;
-        isNarrow?: boolean;
+        isCompact?: boolean;
     }>(),
     {
         words: "",
-        isNarrow: false,
+        isCompact: false,
     },
 );
 
 // ----------[ Computed ]----------
 
-const about = computed(() => {
+const summary = computed(() => {
     const { description } = props.tool;
 
     return props.words.trim() === "" ? firstSentenceOf(description) : excerptAround(description, props.words);
@@ -38,14 +38,14 @@ const about = computed(() => {
         :href="tool.href"
         preserve-state
         class="grid min-h-9.5 items-center gap-x-5 border-b border-line text-body hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus max-[760px]:min-h-15 max-[760px]:grid-cols-[minmax(0,1fr)_auto] max-[760px]:py-2.5"
-        :class="isNarrow ? 'col-span-3 grid-cols-subgrid' : 'grid-cols-[260px_minmax(0,1fr)_auto]'"
+        :class="isCompact ? 'col-span-3 grid-cols-subgrid' : 'grid-cols-[260px_minmax(0,1fr)_auto]'"
         data-tool-line
     >
         <span class="min-w-0 truncate font-mono text-text">
-            <HighlightedText :text="tool.name" :words="words" place="word-start" />
+            <HighlightedText :text="tool.name" :words="words" match="word-start" />
         </span>
         <span class="min-w-0 truncate text-text-3 max-[760px]:col-start-1 max-[760px]:row-start-2">
-            <HighlightedText :text="about" :words="words" place="word-start" />
+            <HighlightedText :text="summary" :words="words" match="word-start" />
         </span>
         <Icon
             name="chevron"

@@ -17,8 +17,8 @@ use App\Http\Data\Reading\ReadingChapterData;
 use App\Http\Data\Reading\ReadingContentsData;
 use App\Http\Data\Reading\ReadingLinkData;
 use App\Http\Data\Reading\ReadingSectionData;
-use App\Http\Enums\HelpPart;
-use App\Mcp\ToolCatalog;
+use App\Http\Enums\HelpArea;
+use App\Mcp\ToolCatalogue;
 use App\Mcp\ToolGroup;
 use Laravel\Mcp\Server\Tool;
 
@@ -27,7 +27,7 @@ use Laravel\Mcp\Server\Tool;
  */
 final readonly class HelpContentsBuilder
 {
-    public function __construct(private HelpLibrary $library, private ToolCatalog $tools) {}
+    public function __construct(private HelpLibrary $library, private ToolCatalogue $tools) {}
 
     /**
      * The subjects, each folding its pages open; one with a single page is a link to it.
@@ -36,7 +36,7 @@ final readonly class HelpContentsBuilder
     {
         $chapters = array_map(self::chapterOfSubject(...), $this->library->subjects());
 
-        return ReadingContentsData::ofChapters($chapters, $this->sectionsBeside(HelpPart::Subjects));
+        return ReadingContentsData::ofChapters($chapters, $this->sectionsBeside(HelpArea::Subjects));
     }
 
     /**
@@ -48,7 +48,7 @@ final readonly class HelpContentsBuilder
         $opening = new ReadingChapterData($guide->opening->title, href: new Some(HelpAddress::of($guide->opening)));
         $chapters = array_map(self::chapterOfGuide(...), $guide->chapters);
 
-        return new ReadingContentsData([$opening, ...$chapters], $this->sectionsBeside(HelpPart::Guide));
+        return new ReadingContentsData([$opening, ...$chapters], $this->sectionsBeside(HelpArea::Guide));
     }
 
     /**
@@ -60,10 +60,11 @@ final readonly class HelpContentsBuilder
     public function ofTools(Option $open = new None()): ReadingContentsData
     {
         $openKey = $open->map(static fn (ToolGroup $group): string => $group->key)->getOrElse('');
+        $chapters = array_map(self::chapterOfTools(?, $openKey), $this->tools->groups());
 
         return new ReadingContentsData(
-            array_map(self::chapterOfTools(?, $openKey), $this->tools->groups()),
-            $this->sectionsBeside(HelpPart::Tools),
+            $chapters,
+            $this->sectionsBeside(HelpArea::Tools),
             new Some(new ReadingChapterData(
                 __('core.http.help.contents.all_tools'),
                 href: new Some(route('help.tools')),
@@ -85,15 +86,17 @@ final readonly class HelpContentsBuilder
     /**
      * The three parts of the help, each with the address of its first page.
      *
-     * @param  HelpPart  $open
+     * @param  HelpArea  $open
      * @return list<ReadingSectionData>
      */
-    private function sectionsBeside(HelpPart $open): array
+    private function sectionsBeside(HelpArea $open): array
     {
         $sections = [];
 
-        foreach (HelpPart::cases() as $part) {
-            $sections[] = new ReadingSectionData($part->label(), $this->addressOf($part), $part->icon(), $part === $open);
+        foreach (HelpArea::cases() as $area) {
+            $href = $this->addressOf($area);
+
+            $sections[] = new ReadingSectionData($area->label(), $href, $area->icon(), $area === $open);
         }
 
         return $sections;
@@ -102,12 +105,12 @@ final readonly class HelpContentsBuilder
     /**
      * Where a part of the help opens.
      */
-    private function addressOf(HelpPart $part): string
+    private function addressOf(HelpArea $area): string
     {
-        return match ($part) {
-            HelpPart::Subjects => $this->addressOfSubjects(),
-            HelpPart::Guide => route(HelpAddress::GUIDE_ROUTE, HelpGuide::OPENING),
-            HelpPart::Tools => route('help.tools'),
+        return match ($area) {
+            HelpArea::Subjects => $this->addressOfSubjects(),
+            HelpArea::Guide => route(HelpAddress::GUIDE_ROUTE, HelpGuide::OPENING),
+            HelpArea::Tools => route('help.tools'),
         };
     }
 
@@ -146,13 +149,8 @@ final readonly class HelpContentsBuilder
      */
     private static function chapterOfTools(ToolGroup $group, string $openKey): ReadingChapterData
     {
-        $links = array_map(
-            static fn (Tool $tool): ReadingLinkData => new ReadingLinkData(
-                $tool->name(),
-                route('help.tools.show', $tool->name()),
-            ),
-            $group->key === $openKey ? $group->tools : [],
-        );
+        $tools = $group->key === $openKey ? $group->tools : [];
+        $links = array_map(self::linkToTool(...), $tools);
 
         return new ReadingChapterData(
             $group->title,
@@ -163,9 +161,17 @@ final readonly class HelpContentsBuilder
     }
 
     /**
+     * The link to the page about the tool, by its name.
+     */
+    private static function linkToTool(Tool $tool): ReadingLinkData
+    {
+        return new ReadingLinkData($tool->name(), route('help.tools.show', $tool->name()));
+    }
+
+    /**
      * The link to the page, by its title.
      */
-    private static function linkTo(HelpPage $page): ReadingLinkData
+    public static function linkTo(HelpPage $page): ReadingLinkData
     {
         return new ReadingLinkData($page->title, HelpAddress::of($page));
     }

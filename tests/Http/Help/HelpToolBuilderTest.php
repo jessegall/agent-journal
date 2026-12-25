@@ -8,7 +8,7 @@ use App\Http\Data\Help\ToolChoiceData;
 use App\Http\Data\Help\ToolFieldData;
 use App\Http\Enums\ToolExampleType;
 use App\Http\Help\HelpToolBuilder;
-use App\Mcp\ToolCatalog;
+use App\Mcp\ToolCatalogue;
 use App\Mcp\ToolSchema;
 use Domain\Automation\Actions\SendMessage;
 use Tests\Support\Attributes\Tests;
@@ -18,7 +18,7 @@ use Tests\Support\EngineTestCase;
  * Every tool has a page made from the tool itself.
  */
 #[Tests(HelpToolBuilder::class)]
-final class ToolPagesTest extends EngineTestCase
+final class HelpToolBuilderTest extends EngineTestCase
 {
     public function test_every_tool_has_a_page_with_what_it_does_and_every_field_of_its_schema(): void
     {
@@ -27,7 +27,7 @@ final class ToolPagesTest extends EngineTestCase
         $builder = $this->app->make(HelpToolBuilder::class);
         $count = 0;
 
-        foreach ($this->app->make(ToolCatalog::class)->groups() as $group) {
+        foreach ($this->app->make(ToolCatalogue::class)->groups() as $group) {
             foreach ($group->tools as $tool) {
                 $page = $builder->toolNamed($tool->name())->get();
                 $count++;
@@ -93,7 +93,10 @@ final class ToolPagesTest extends EngineTestCase
         $check = array_column(array_find($trigger->choices, $isCheck)->fields, null, 'name');
 
         $this->assertSame('text, at most 4,000', $check['command']->typeLabel);
-        $this->assertSame('Where it runs', $check['target']->example->get()->text);
+        $this->assertStringStartsWith(
+            $check['target']->example->get()->text.':',
+            __('automation.check.mcp.target'),
+        );
     }
 
     public function test_another_tool_in_a_description_is_a_link_to_its_page(): void

@@ -12,7 +12,7 @@ import type { IconName } from "@components/icon/Icon.vue";
 defineProps<{
     icon: IconName;
     title: string;
-    about?: string;
+    detail?: string;
     isFault?: boolean;
     isName?: boolean;
 }>();
@@ -27,12 +27,12 @@ defineProps<{
             <Icon :name="icon" :size="18" />
         </span>
         <p class="m-0 text-empty leading-5 text-text">{{ title }}</p>
-        <template v-if="about">
+        <template v-if="detail">
             <p
                 class="m-0 mt-0.5 max-w-[42ch] text-body leading-5 [overflow-wrap:anywhere] text-text-3"
                 :class="{ 'font-mono': isName }"
             >
-                {{ about }}
+                {{ detail }}
             </p>
         </template>
         <div

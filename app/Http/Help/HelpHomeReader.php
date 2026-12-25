@@ -10,15 +10,15 @@ use App\Engine\Help\HelpLibrary;
 use App\Engine\Help\HelpSubject;
 use App\Engine\Options\Some;
 use App\Http\Data\Reading\ReadingLinkData;
-use App\Http\Enums\HelpPart;
-use App\Mcp\ToolCatalog;
+use App\Http\Enums\HelpArea;
+use App\Mcp\ToolCatalogue;
 
 /**
  * Reads what stands on the first page of the help.
  */
 final readonly class HelpHomeReader
 {
-    public function __construct(private HelpLibrary $library, private ToolCatalog $tools) {}
+    public function __construct(private HelpLibrary $library, private ToolCatalogue $tools) {}
 
     /**
      * Every subject as a link to its first page.
@@ -27,14 +27,7 @@ final readonly class HelpHomeReader
      */
     public function subjects(): array
     {
-        return array_map(
-            static fn (HelpSubject $subject): ReadingLinkData => new ReadingLinkData(
-                $subject->title,
-                HelpAddress::of($subject->pages[0]),
-                new Some($subject->icon),
-            ),
-            $this->library->subjects(),
-        );
+        return array_map(self::linkTo(...), $this->library->subjects());
     }
 
     /**
@@ -42,24 +35,34 @@ final readonly class HelpHomeReader
      *
      * @return list<ReadingLinkData>
      */
-    public function parts(): array
+    public function areas(): array
     {
         $pages = count($this->library->guide()->pages());
         $tools = $this->tools->count();
 
         return [
             new ReadingLinkData(
-                HelpPart::Guide->label(),
+                HelpArea::Guide->label(),
                 route(HelpAddress::GUIDE_ROUTE, HelpGuide::OPENING),
-                new Some(HelpPart::Guide->icon()),
+                new Some(HelpArea::Guide->icon()),
                 new Some(trans_choice('core.http.help.page_count', $pages)),
             ),
             new ReadingLinkData(
-                HelpPart::Tools->label(),
+                HelpArea::Tools->label(),
                 route('help.tools'),
-                new Some(HelpPart::Tools->icon()),
+                new Some(HelpArea::Tools->icon()),
                 new Some(trans_choice('core.http.help.tool_count', $tools)),
             ),
         ];
+    }
+
+    /**
+     * The link to the first page about the subject.
+     */
+    private static function linkTo(HelpSubject $subject): ReadingLinkData
+    {
+        $href = HelpAddress::of($subject->pages[0]);
+
+        return new ReadingLinkData($subject->title, $href, new Some($subject->icon));
     }
 }

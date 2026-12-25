@@ -28,9 +28,9 @@ final readonly class HelpSubject
     /**
      * Where it stands among the subjects: where its first page does.
      */
-    public function place(): int
+    public function position(): int
     {
-        return $this->pages[0]->place;
+        return $this->pages[0]->position;
     }
 
     /**

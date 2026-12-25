@@ -63,7 +63,9 @@ final readonly class HelpGuideReader
         $pages = [];
 
         foreach (array_unique($found[1]) as $name) {
-            $pages[] = HelpPage::of(HelpGuide::KEY, $name, $this->textOf($name.HelpReader::EXTENSION));
+            $file = $name.HelpReader::EXTENSION;
+
+            $pages[] = HelpPage::of(HelpGuide::KEY, $name, $this->textOf($file));
         }
 
         return $pages;
@@ -74,6 +76,8 @@ final readonly class HelpGuideReader
      */
     private function textOf(string $file): string
     {
-        return $this->files->get(base_path(self::FOLDER."/{$file}"));
+        $path = base_path(self::FOLDER."/{$file}");
+
+        return $this->files->get($path);
     }
 }

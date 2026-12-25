@@ -86,7 +86,7 @@ function clear(): void {
             <ReadingState
                 icon="search"
                 :title="translate('core.frontend.help.no_tools')"
-                :about="`“${words.trim()}”`"
+                :detail="`“${words.trim()}”`"
                 class="mt-18"
             >
                 <SecondaryButton @click="clear">{{ translate("core.frontend.reading.clear") }}</SecondaryButton>

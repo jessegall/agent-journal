@@ -8,18 +8,18 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Domains\NavigationGroup;
 use App\Engine\Domains\NavigationItem;
-use App\Engine\Help\HelpAddress;
 use App\Engine\Help\HelpChapter;
 use App\Engine\Help\HelpLibrary;
 use App\Engine\Help\HelpPage;
 use App\Engine\Help\HelpSubject;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\Reading\ReadingArticleData;
 use App\Http\Data\Reading\ReadingLinkData;
 use App\Http\Support\ReadingText;
-use App\Mcp\ToolCatalog;
+use App\Mcp\ToolCatalogue;
 use App\Mcp\ToolGroup;
 
 /**
@@ -30,7 +30,7 @@ final readonly class HelpArticleBuilder
     public function __construct(
         private HelpLibrary $library,
         private HelpLinkReader $links,
-        private ToolCatalog $tools,
+        private ToolCatalogue $tools,
         private DomainRegistry $domains,
     ) {}
 
@@ -43,7 +43,7 @@ final readonly class HelpArticleBuilder
             ...array_map(static fn (HelpSubject $each): array => $each->pages, $this->library->subjects()),
         );
 
-        return $this->articleOf($page, new Some($subject->title), $pages, $this->relatedTo($subject));
+        return $this->articleOf($page, $pages, $this->relatedTo($subject), new Some($subject->title));
     }
 
     /**
@@ -54,7 +54,7 @@ final readonly class HelpArticleBuilder
         $guide = $this->library->guide();
         $chapter = $guide->chapterOf($page)->map(static fn (HelpChapter $chapter): string => $chapter->title);
 
-        return $this->articleOf($page, $chapter, $guide->pages(), []);
+        return $this->articleOf($page, $guide->pages(), [], $chapter);
     }
 
     /**
@@ -69,16 +69,22 @@ final readonly class HelpArticleBuilder
      * The page to read under the name of its chapter.
      *
      * @param  HelpPage  $page
-     * @param  Option<string>  $chapter
      * @param  list<HelpPage>  $pages  those it stands among, in the order they are read
      * @param  list<ReadingLinkData>  $related
+     * @param  Option<string>  $chapter
      * @return ReadingArticleData
      */
-    private function articleOf(HelpPage $page, Option $chapter, array $pages, array $related): ReadingArticleData
-    {
+    private function articleOf(
+        HelpPage $page,
+        array $pages,
+        array $related,
+        Option $chapter = new None(),
+    ): ReadingArticleData {
         $text = $this->textOf($page);
         $ids = array_map(static fn (HelpPage $each): string => $each->id(), $pages);
         $at = (int) array_search($page->id(), $ids, true);
+        $previous = self::linkTo($pages, $at - 1);
+        $next = self::linkTo($pages, $at + 1);
 
         return new ReadingArticleData(
             $page->title,
@@ -87,8 +93,8 @@ final readonly class HelpArticleBuilder
             $chapter,
             $text->summary,
             $related,
-            self::linkTo($pages, $at - 1),
-            self::linkTo($pages, $at + 1),
+            $previous,
+            $next,
         );
     }
 
@@ -101,8 +107,7 @@ final readonly class HelpArticleBuilder
      */
     private static function linkTo(array $pages, int $at): Option
     {
-        return Option::fromValue($pages[$at] ?? null)
-            ->map(static fn (HelpPage $page): ReadingLinkData => new ReadingLinkData($page->title, HelpAddress::of($page)));
+        return Option::fromValue($pages[$at] ?? null)->map(HelpContentsBuilder::linkTo(...));
     }
 
     /**
@@ -143,9 +148,11 @@ final readonly class HelpArticleBuilder
      */
     private static function linkToPage(NavigationItem $page, HelpSubject $subject): ReadingLinkData
     {
+        $href = route($page->entryRoute->getOrElse($page->routeName));
+
         return new ReadingLinkData(
             __('core.http.help.article.open', ['subject' => $subject->title]),
-            route($page->entryRoute->getOrElse($page->routeName)),
+            $href,
             new Some(Icon::Continue),
         );
     }

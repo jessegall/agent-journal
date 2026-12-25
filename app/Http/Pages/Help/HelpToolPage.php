@@ -16,7 +16,7 @@ use App\Http\Layouts\HelpPageLayout;
 use App\Http\Requests\HelpToolShowRequest;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
-use App\Mcp\ToolCatalog;
+use App\Mcp\ToolCatalogue;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -38,8 +38,8 @@ final class HelpToolPage extends HelpPageLayout
     #[Hidden, FromContainer(HelpToolBuilder::class)]
     public HelpToolBuilder $tools;
 
-    #[Hidden, FromContainer(ToolCatalog::class)]
-    public ToolCatalog $catalog;
+    #[Hidden, FromContainer(ToolCatalogue::class)]
+    public ToolCatalogue $catalogue;
 
     /**
      * What the tool does and takes; none for a tool that is not there.
@@ -76,7 +76,7 @@ final class HelpToolPage extends HelpPageLayout
     #[Override]
     protected function contents(): Option
     {
-        $group = $this->catalog->groupWith($this->request->toolName());
+        $group = $this->catalogue->groupWith($this->request->toolName());
 
         return new Some($this->contentsBuilder->ofTools($group));
     }
@@ -87,7 +87,7 @@ final class HelpToolPage extends HelpPageLayout
     #[Override]
     protected function mainComponent(): Option
     {
-        $isThere = $this->catalog->groupWith($this->request->toolName())->isDefined();
+        $isThere = $this->catalogue->groupWith($this->request->toolName())->isDefined();
         $component = $isThere ? 'pages/help/HelpTool' : 'pages/help/MissingTool';
 
         return new Some(PageComponentData::ofPage(self::class, $component));
@@ -111,10 +111,8 @@ final class HelpToolPage extends HelpPageLayout
     private function readMissingTool(): Option
     {
         $name = $this->request->toolName();
+        $isMissing = $this->catalogue->groupWith($name)->isEmpty();
 
-        return Option::when(
-            $this->catalog->groupWith($name)->isEmpty(),
-            fn (): MissingToolData => $this->tools->missing($name),
-        );
+        return Option::when($isMissing, fn (): MissingToolData => $this->tools->missing($name));
     }
 }

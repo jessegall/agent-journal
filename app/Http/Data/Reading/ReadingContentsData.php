@@ -47,13 +47,17 @@ final class ReadingContentsData extends JournalData
      */
     public static function ofChapters(array $chapters, array $sections = []): self
     {
-        $pages = array_sum(array_map(static fn (ReadingChapterData $chapter): int => count($chapter->pages), $chapters));
+        $counts = array_map(static fn (ReadingChapterData $chapter): int => count($chapter->pages), $chapters);
+        $pages = array_sum($counts);
 
         if ($pages < self::COUNTED_FROM) {
             return new self($chapters, $sections);
         }
 
-        $counted = array_map(static fn (ReadingChapterData $chapter): ReadingChapterData => $chapter->counted(), $chapters);
+        $counted = array_map(
+            static fn (ReadingChapterData $chapter): ReadingChapterData => $chapter->counted(),
+            $chapters,
+        );
 
         return new self($counted, $sections);
     }

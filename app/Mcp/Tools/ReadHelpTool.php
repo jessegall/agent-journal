@@ -33,10 +33,7 @@ final class ReadHelpTool extends JournalTool
 
         return $library->pageOf($id)
             ->map(static fn (HelpPage $page): Response => Response::text($page->text))
-            ->getOrCall(static fn (): Response => Response::error(__('core.mcp.tools.read_help.unknown', [
-                'page' => $named,
-                'pages' => implode(', ', array_map(static fn (HelpPage $page): string => $page->id(), $library->pages())),
-            ])));
+            ->getOrCall(static fn (): Response => self::unknownPage($named, $library));
     }
 
     /**
@@ -48,5 +45,18 @@ final class ReadHelpTool extends JournalTool
         return [
             'page' => $schema->string()->description(__('core.mcp.tools.read_help.page.description'))->required(),
         ];
+    }
+
+    /**
+     * The answer for an id no page has, with every id there is.
+     */
+    private static function unknownPage(string $named, HelpLibrary $library): Response
+    {
+        $ids = array_map(static fn (HelpPage $page): string => $page->id(), $library->pages());
+
+        return Response::error(__('core.mcp.tools.read_help.unknown', [
+            'page' => $named,
+            'pages' => implode(', ', $ids),
+        ]));
     }
 }

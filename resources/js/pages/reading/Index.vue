@@ -63,15 +63,15 @@ const HITS_ID = useId();
 const contentsChoice = useStoredChoice("reading-contents", ["shown", "hidden"]);
 const { search, cancel } = useSearchReload("hitGroups");
 const { openGroup, shownGroups, activeHref, move, run } = useReadingHits(() => props.hitGroups ?? []);
-const { goingTo, failed } = useReadingVisit((path) => isInContents(props.contents, path));
-const isComingLate = refDebounced(goingTo, SHOWN_LATE_MILLISECONDS);
+const { loadingPath, failed } = useReadingVisit((path) => isInContents(props.contents, path));
+const isComingLate = refDebounced(loadingPath, SHOWN_LATE_MILLISECONDS);
 
 provideReadingPage({ counts, searchAll });
 useReadingKeys({ search: openSearch, previous: goToPrevious, next: goToNext, back: goOneStepBack }, () => props.searchLabel);
 
 // ----------[ Computed ]----------
 
-const currentPath = computed(() => goingTo.value ?? failed.value ?? pathOf(page.url));
+const currentPath = computed(() => loadingPath.value ?? failed.value ?? pathOf(page.url));
 const chapterLabel = computed(() => chapterLabelIn(props.contents, currentPath.value));
 const hasSidebar = computed(() => props.contents !== null && contentsChoice.value === "shown");
 const isSearching = computed(() => words.value.trim() !== "");
@@ -87,7 +87,7 @@ const shows = computed(() => {
     if (isSearching.value) return props.hitGroups === undefined ? "nothing" : "hits";
     if (isPhoneSearchOpen.value) return "nothing";
     if (failed.value !== null) return "fault";
-    if (goingTo.value !== null && isComingLate.value !== null) return "skeleton";
+    if (loadingPath.value !== null && isComingLate.value !== null) return "skeleton";
 
     return props.article === null ? "component" : "article";
 });
@@ -262,7 +262,7 @@ function tryAgain(): void {
                             is-fault
                             class="reading-middle"
                             :title="translate('core.frontend.reading.could_not_load')"
-                            :about="labelIn(contents, currentPath)"
+                            :detail="labelIn(contents, currentPath)"
                         >
                             <SecondaryButton @click="tryAgain">
                                 {{ translate("core.frontend.words.try_again") }}

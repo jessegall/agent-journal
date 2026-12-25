@@ -7,10 +7,10 @@ const isHelpOpen = ref(false);
 const isSearchOpen = ref(false);
 
 /** The searches of the pages that take the search key, the last one counts. */
-const ownSearches = shallowRef<OwnSearch[]>([]);
-const ownSearch = computed(() => ownSearches.value.findLast(({ isOn }) => isOn()));
+const pageSearches = shallowRef<PageSearch[]>([]);
+const pageSearch = computed(() => pageSearches.value.findLast(({ isOn }) => isOn()));
 
-type OwnSearch = { open: () => void; isOn: () => boolean };
+type PageSearch = { open: () => void; isOn: () => boolean };
 
 const FIELD = 'input, textarea, select, [contenteditable=""], [contenteditable="true"]';
 
@@ -25,11 +25,11 @@ export function useShellOverlays() {
 /**
  * Has the search key open the page's own search in place of the palette, while the page is there and has one.
  */
-export function useOwnSearch(open: () => void, isOn: () => boolean): void {
-    const search: OwnSearch = { open, isOn };
+export function usePageSearch(open: () => void, isOn: () => boolean): void {
+    const search: PageSearch = { open, isOn };
 
-    onMounted(() => (ownSearches.value = [...ownSearches.value, search]));
-    onBeforeUnmount(() => (ownSearches.value = ownSearches.value.filter((other) => other !== search)));
+    onMounted(() => (pageSearches.value = [...pageSearches.value, search]));
+    onBeforeUnmount(() => (pageSearches.value = pageSearches.value.filter((other) => other !== search)));
 }
 
 /**
@@ -43,13 +43,13 @@ export function useShellShortcuts(): void {
     useShortcuts(
         anywhere,
         [{ keys: ["Ctrl", "K"], does: translate("core.frontend.use_shell_overlays.every_command_page_and") }],
-        () => ownSearch.value === undefined,
+        () => pageSearch.value === undefined,
     );
     useShortcuts(anywhere, [{ keys: ["?"], does: translate("core.frontend.use_shell_overlays.open_this_help") }]);
 
     function openSearch(): void {
-        if (ownSearch.value === undefined) isSearchOpen.value = true;
-        else ownSearch.value.open();
+        if (pageSearch.value === undefined) isSearchOpen.value = true;
+        else pageSearch.value.open();
     }
 
     function press(event: KeyboardEvent): void {

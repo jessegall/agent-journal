@@ -80,10 +80,10 @@ function linesOf(node: CallNode, depth: number): CallLine[] {
     return framed("{", entries, "}", depth);
 }
 
-function framed(start: string, parts: CallLine[][], end: string, depth: number): CallLine[] {
-    if (parts.length === 0) return [{ depth, pieces: [punctuation(start + end)] }];
+function framed(start: string, blocks: CallLine[][], end: string, depth: number): CallLine[] {
+    if (blocks.length === 0) return [{ depth, pieces: [punctuation(start + end)] }];
 
-    const inner = parts.flatMap((lines, at) => (at < parts.length - 1 ? withComma(lines) : lines));
+    const inner = blocks.flatMap((lines, at) => (at < blocks.length - 1 ? withComma(lines) : lines));
 
     return [{ depth, pieces: [punctuation(start)] }, ...inner, { depth, pieces: [punctuation(end)] }];
 }

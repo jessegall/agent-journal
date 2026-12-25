@@ -16,9 +16,9 @@ use App\Engine\Options\Some;
 use App\Http\Data\OutlineEntryData;
 use App\Http\Data\Reading\ReadingHitData;
 use App\Http\Data\Reading\ReadingHitGroupData;
-use App\Http\Enums\HelpPart;
+use App\Http\Enums\HelpArea;
 use App\Http\Support\SafeMarkdown;
-use App\Mcp\ToolCatalog;
+use App\Mcp\ToolCatalogue;
 use App\Mcp\ToolGroup;
 use Laravel\Mcp\Server\Tool;
 
@@ -32,7 +32,11 @@ final readonly class HelpHitReader
      */
     private const int HEADING_LEVEL = 2;
 
-    public function __construct(private HelpSearch $search, private HelpLibrary $library, private ToolCatalog $tools) {}
+    public function __construct(
+        private HelpSearch $search,
+        private HelpLibrary $library,
+        private ToolCatalogue $tools,
+    ) {}
 
     /**
      * What holds the words in each part of the help, the best first.
@@ -43,11 +47,13 @@ final readonly class HelpHitReader
     public function groupsWith(string $words): array
     {
         $matcher = WordStartMatcher::of($words);
+        $ofSubjects = $this->hitsOf($this->search->inSubjects($words), $matcher);
+        $ofGuide = $this->hitsOf($this->search->inGuide($words), $matcher);
 
         return [
-            new ReadingHitGroupData(HelpPart::Subjects->label(), $this->hitsOf($this->search->inSubjects($words), $matcher)),
-            new ReadingHitGroupData(HelpPart::Guide->label(), $this->hitsOf($this->search->inGuide($words), $matcher)),
-            new ReadingHitGroupData(HelpPart::Tools->label(), $this->toolsWith($matcher)),
+            new ReadingHitGroupData(HelpArea::Subjects->label(), $ofSubjects),
+            new ReadingHitGroupData(HelpArea::Guide->label(), $ofGuide),
+            new ReadingHitGroupData(HelpArea::Tools->label(), $this->toolsWith($matcher)),
         ];
     }
 
@@ -69,17 +75,26 @@ final readonly class HelpHitReader
     private function hitOf(HelpFind $find, WordStartMatcher $matcher): ReadingHitData
     {
         $page = $find->page;
-        $isWhole = $find->section->heading->isEmpty();
         $text = SafeMarkdown::plainTextOf($find->section->prose());
-        $place = $isWhole ? $this->subjectOf($page) : new Some($page->title);
         $title = $find->section->heading->map(SafeMarkdown::plainTextOf(...))->getOrElse($page->title);
+        $href = HelpAddress::of($page).self::fragmentOf($find);
 
-        return new ReadingHitData(
-            $title,
-            HelpAddress::of($page).self::fragmentOf($find),
-            self::excerptOf($text, $matcher),
-            $place,
-        );
+        return new ReadingHitData($title, $href, self::excerptOf($text, $matcher), $this->ownerOf($find));
+    }
+
+    /**
+     * What the hit stands under: the page for a heading in it, or the subject for the page itself.
+     *
+     * @param  HelpFind  $find
+     * @return Option<string>
+     */
+    private function ownerOf(HelpFind $find): Option
+    {
+        if ($find->section->heading->isDefined()) {
+            return new Some($find->page->title);
+        }
+
+        return $this->subjectOf($find->page);
     }
 
     /**
@@ -90,7 +105,8 @@ final readonly class HelpHitReader
      */
     private function subjectOf(HelpPage $page): Option
     {
-        return $this->library->subjectOf($page->subject)->map(static fn (HelpSubject $subject): string => $subject->title);
+        return $this->library->subjectOf($page->subject)
+            ->map(static fn (HelpSubject $subject): string => $subject->title);
     }
 
     /**
@@ -98,12 +114,19 @@ final readonly class HelpHitReader
      */
     private static function fragmentOf(HelpFind $find): string
     {
-        $isHeading = static fn (OutlineEntryData $entry): bool => $entry->level === self::HEADING_LEVEL;
-        $headings = array_values(array_filter(SafeMarkdown::outlineOf($find->page->text), $isHeading));
+        $headings = array_filter(SafeMarkdown::outlineOf($find->page->text), self::isDividing(...));
 
-        return Option::fromValue($headings[$find->section->number - 1] ?? null)
+        return Option::fromValue(array_values($headings)[$find->section->number - 1] ?? null)
             ->map(static fn (OutlineEntryData $heading): string => "#{$heading->anchor}")
             ->getOrElse('');
+    }
+
+    /**
+     * Whether the heading divides its page.
+     */
+    private static function isDividing(OutlineEntryData $entry): bool
+    {
+        return $entry->level === self::HEADING_LEVEL;
     }
 
     /**
@@ -135,10 +158,13 @@ final readonly class HelpHitReader
      */
     private static function hitOfTool(Tool $tool, ToolGroup $group, WordStartMatcher $matcher): ReadingHitData
     {
+        $href = route('help.tools.show', $tool->name());
+        $excerpt = self::excerptOf($tool->description(), $matcher);
+
         return new ReadingHitData(
             $tool->name(),
-            route('help.tools.show', $tool->name()),
-            self::excerptOf($tool->description(), $matcher),
+            $href,
+            $excerpt,
             new Some($group->title),
             isName: true,
         );

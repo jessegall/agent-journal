@@ -22,15 +22,15 @@ const isOpen = ref(false);
 
 // ----------[ Composables ]----------
 
-const PART_ID = useId();
+const SECTION_ID = useId();
 </script>
 
 <template>
-    <div class="rounded-card border border-border-2" data-folded-part>
+    <div class="rounded-card border border-border-2" data-folded-section>
         <BaseButton
             class="flex min-h-11 w-full items-center gap-2.5 rounded-card py-2.5 pr-4.5 pl-3.5 text-left text-[15px] text-text hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
             :aria-expanded="isOpen"
-            :aria-controls="PART_ID"
+            :aria-controls="SECTION_ID"
             @click="isOpen = !isOpen"
         >
             <Icon
@@ -41,8 +41,8 @@ const PART_ID = useId();
             />
             <span class="min-w-0 flex-1">{{ fold.label }}</span>
         </BaseButton>
-        <FoldRegion :id="PART_ID" :is-open="isOpen">
-            <div class="reading-part px-4.5 pt-1 pb-4.5">
+        <FoldRegion :id="SECTION_ID" :is-open="isOpen">
+            <div class="reading-fold px-4.5 pt-1 pb-4.5">
                 <template v-for="(block, index) in fold.blocks" :key="index">
                     <ReadingBlock :block="block" />
                 </template>

@@ -30,7 +30,7 @@ use Tests\Support\EngineTestCase;
  * there.
  */
 #[Tests(HelpLinkReader::class)]
-final class ShippedHelpTest extends EngineTestCase
+final class HelpLinkReaderTest extends EngineTestCase
 {
     /**
      * A link in Markdown, with what it leads to.
@@ -47,17 +47,17 @@ final class ShippedHelpTest extends EngineTestCase
         $this->readAsOwner();
 
         $links = $this->app->make(HelpLinkReader::class);
-        $dead = [];
+        $broken = [];
 
         foreach ($this->pages() as $page) {
             foreach (self::linksOf($page) as $written) {
-                if ($links->findAddressOf($written, $page)->isEmpty() || $this->isDeadPlace($written, $page)) {
-                    $dead[] = "{$page->id()}: {$written}";
+                if ($links->findAddressOf($written, $page)->isEmpty() || $this->isBrokenLink($written, $page)) {
+                    $broken[] = "{$page->id()}: {$written}";
                 }
             }
         }
 
-        $this->assertSame([], $dead);
+        $this->assertSame([], $broken);
     }
 
     public function test_every_code_example_of_every_page_has_a_language_and_a_text(): void
@@ -170,7 +170,7 @@ final class ShippedHelpTest extends EngineTestCase
     /**
      * Whether the link names a heading that is not on the page it leads to, or a file the journal does not have.
      */
-    private function isDeadPlace(string $written, HelpPage $page): bool
+    private function isBrokenLink(string $written, HelpPage $page): bool
     {
         [$target, $anchor] = [...explode('#', $written, 2), ''];
 
@@ -196,8 +196,9 @@ final class ShippedHelpTest extends EngineTestCase
             return $page;
         }
 
-        $name = $target === HelpGuideReader::OPENING_FILE ? HelpGuide::OPENING : Str::beforeLast($target, HelpReader::EXTENSION);
-        $id = str_starts_with($target, 'help:') ? substr($target, 5) : HelpGuide::KEY.HelpPage::SEPARATOR.$name;
+        $file = $target === HelpGuideReader::OPENING_FILE ? HelpGuide::OPENING.HelpReader::EXTENSION : $target;
+        $guideId = HelpGuide::KEY.HelpPage::SEPARATOR.Str::beforeLast($file, HelpReader::EXTENSION);
+        $id = str_starts_with($target, 'help:') ? Str::after($target, ':') : $guideId;
 
         return $this->app->make(HelpLibrary::class)->pageOf($id)->getOrElse(null);
     }
@@ -209,7 +210,10 @@ final class ShippedHelpTest extends EngineTestCase
      */
     private static function anchorsOf(HelpPage $page): array
     {
-        return array_map(static fn (OutlineEntryData $entry): string => $entry->anchor, SafeMarkdown::outlineOf($page->text));
+        return array_map(
+            static fn (OutlineEntryData $entry): string => $entry->anchor,
+            SafeMarkdown::outlineOf($page->text),
+        );
     }
 
     /**

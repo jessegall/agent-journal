@@ -24,7 +24,7 @@ defineOptions({
             <ReadingState
                 icon="code"
                 :title="translate('core.frontend.help.tool_is_gone')"
-                :about="missingTool.name"
+                :detail="missingTool.name"
                 is-name
             >
                 <SecondaryButton :href="missingTool.listHref">
@@ -36,7 +36,7 @@ defineOptions({
             </h2>
             <div class="grid grid-cols-[minmax(128px,max-content)_minmax(0,1fr)_auto] gap-x-5 max-[760px]:block">
                 <template v-for="tool in missingTool.similar" :key="tool.name">
-                    <ToolLine :tool="tool" is-narrow />
+                    <ToolLine :tool="tool" is-compact />
                 </template>
             </div>
         </div>

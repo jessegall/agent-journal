@@ -1,5 +1,5 @@
 ---
-place: 1100
+position: 1100
 ---
 # How automations work
 

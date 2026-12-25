@@ -6,7 +6,7 @@ const UNAVAILABLE = 503;
 
 /** Where a reader is on the way to, and what did not come. */
 export type ReadingVisit = {
-    goingTo: Ref<string | null>;
+    loadingPath: Ref<string | null>;
     failed: Ref<string | null>;
 };
 
@@ -15,16 +15,16 @@ export type ReadingVisit = {
  * that it did not load, in place of the pop-up another visit gets.
  */
 export function useReadingVisit(isReadingPage: (path: string) => boolean): ReadingVisit {
-    const goingTo = ref<string | null>(null);
+    const loadingPath = ref<string | null>(null);
     const failed = ref<string | null>(null);
 
     // An update holds the server for a moment: the visit is sent again by itself.
     let isHeld = false;
 
     function noteFailure(): boolean | undefined {
-        if (goingTo.value === null) return undefined;
+        if (loadingPath.value === null) return undefined;
 
-        failed.value = goingTo.value;
+        failed.value = loadingPath.value;
 
         return false;
     }
@@ -35,7 +35,7 @@ export function useReadingVisit(isReadingPage: (path: string) => boolean): Readi
 
             isHeld = false;
             failed.value = null;
-            goingTo.value = isReadingPage(visit.url.pathname) ? visit.url.pathname : null;
+            loadingPath.value = isReadingPage(visit.url.pathname) ? visit.url.pathname : null;
         }),
         router.on("networkError", noteFailure),
         router.on("httpException", ({ detail: { response } }) => {
@@ -44,11 +44,11 @@ export function useReadingVisit(isReadingPage: (path: string) => boolean): Readi
             return isHeld || response.status < 500 ? undefined : noteFailure();
         }),
         router.on("finish", ({ detail: { visit } }) => {
-            if (!isHeld && visit.url.pathname === goingTo.value) goingTo.value = null;
+            if (!isHeld && visit.url.pathname === loadingPath.value) loadingPath.value = null;
         }),
     ];
 
     onUnmounted(() => stops.forEach((stop) => stop()));
 
-    return { goingTo, failed };
+    return { loadingPath, failed };
 }

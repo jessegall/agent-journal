@@ -1171,6 +1171,7 @@ readonly near: HealthAlertItemData[],
 readonly solved: SolvedAlertData | null,
 readonly href: string,
 };
+export type HelpArea = 'subjects' | 'guide' | 'tools';
 export type HelpGuidePage = {
 title: string,
 isFullScreen: boolean,
@@ -1186,7 +1187,7 @@ hasTopBar: boolean,
 };
 export type HelpHomePage = {
 subjects: ReadingLinkData[],
-parts: ReadingLinkData[],
+areas: ReadingLinkData[],
 title: string,
 isFullScreen: boolean,
 name: string,
@@ -1212,7 +1213,6 @@ hitGroups?: ReadingHitGroupData[],
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type HelpPart = 'subjects' | 'guide' | 'tools';
 export type HelpSubjectPage = {
 title: string,
 isFullScreen: boolean,
@@ -2403,7 +2403,7 @@ export type ReadingHitData = {
 readonly title: string,
 readonly href: string,
 readonly excerpt: string | null,
-readonly place: string | null,
+readonly owner: string | null,
 readonly isName: boolean,
 };
 export type ReadingHitGroupData = {

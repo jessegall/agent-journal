@@ -6,7 +6,7 @@ namespace Domain\Plugins\Tests\Support;
 
 use App\Engine\Help\HelpLibrary;
 use App\Http\Help\HelpToolBuilder;
-use App\Mcp\ToolCatalog;
+use App\Mcp\ToolCatalogue;
 use Domain\Plugins\Support\PluginHelpSource;
 use Illuminate\Filesystem\Filesystem;
 use Override;
@@ -80,7 +80,7 @@ final class PluginHelpSourceTest extends EngineTestCase
     public function test_the_tools_of_a_plugin_stand_under_the_plugin(): void
     {
         $name = self::IMPORTED_KEY.'_count';
-        $group = $this->app->make(ToolCatalog::class)->groupWith($name)->get();
+        $group = $this->app->make(ToolCatalogue::class)->groupWith($name)->get();
         $page = $this->app->make(HelpToolBuilder::class)->toolNamed($name)->get();
 
         $this->assertSame('plugin-'.self::IMPORTED_KEY, $group->key);

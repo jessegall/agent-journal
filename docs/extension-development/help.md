@@ -11,7 +11,7 @@ Put a Markdown file in `resources/help` of your package. That is all: there is n
 
 ```md
 ---
-place: 10
+position: 10
 ---
 # How labels work
 
@@ -34,7 +34,7 @@ What stands between the two lines of dashes says something about the file. You c
 
 | Word | What it does |
 |---|---|
-| `place` | a number: the lowest comes first. The subject stands where its first page does |
+| `position` | a number: the lowest comes first. The subject stands where its first page does |
 | `subject` | another name for the subject than the title of your domain |
 | `icon` | another icon for the subject than the one in the menu |
 

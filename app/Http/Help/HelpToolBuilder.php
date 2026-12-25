@@ -15,7 +15,7 @@ use App\Http\Data\Help\HelpToolGroupData;
 use App\Http\Data\Help\HelpToolLineData;
 use App\Http\Data\Help\MissingToolData;
 use App\Http\Data\Reading\ReadingLinkData;
-use App\Mcp\ToolCatalog;
+use App\Mcp\ToolCatalogue;
 use App\Mcp\ToolGroup;
 use App\Mcp\ToolSchema;
 use Laravel\Mcp\Server\Tool;
@@ -31,7 +31,7 @@ final readonly class HelpToolBuilder
     private const int SIMILAR_LIMIT = 3;
 
     public function __construct(
-        private ToolCatalog $tools,
+        private ToolCatalogue $tools,
         private HelpLibrary $library,
         private ToolFieldBuilder $fields,
         private ToolTextLinker $texts,
@@ -44,15 +44,7 @@ final readonly class HelpToolBuilder
      */
     public function groups(): array
     {
-        return array_map(
-            static fn (ToolGroup $group): HelpToolGroupData => new HelpToolGroupData(
-                $group->key,
-                $group->title,
-                HelpContentsBuilder::addressOfGroup($group),
-                array_map(self::lineOf(...), $group->tools),
-            ),
-            $this->tools->groups(),
-        );
+        return array_map(self::groupDataOf(...), $this->tools->groups());
     }
 
     /**
@@ -73,7 +65,8 @@ final readonly class HelpToolBuilder
      */
     public function missing(string $name): MissingToolData
     {
-        $tools = array_merge(...array_map(static fn (ToolGroup $group): array => $group->tools, $this->tools->groups()));
+        $ofGroups = array_map(static fn (ToolGroup $group): array => $group->tools, $this->tools->groups());
+        $tools = array_merge(...$ofGroups);
 
         usort(
             $tools,
@@ -91,14 +84,22 @@ final readonly class HelpToolBuilder
      */
     private function toolOf(Tool $tool, ToolGroup $group): HelpToolData
     {
+        $description = $this->texts->htmlOf($tool->description());
+        $fields = $this->fields->fieldsOf(ToolSchema::of($tool));
         $related = $this->library->subjectOf($group->key)->map(self::linkTo(...));
 
-        return new HelpToolData(
-            $tool->name(),
-            $this->texts->htmlOf($tool->description()),
-            $this->fields->fieldsOf(ToolSchema::of($tool)),
-            [...$related],
-        );
+        return new HelpToolData($tool->name(), $description, $fields, [...$related]);
+    }
+
+    /**
+     * The group with each of its tools as a line.
+     */
+    private static function groupDataOf(ToolGroup $group): HelpToolGroupData
+    {
+        $href = HelpContentsBuilder::addressOfGroup($group);
+        $lines = array_map(self::lineOf(...), $group->tools);
+
+        return new HelpToolGroupData($group->key, $group->title, $href, $lines);
     }
 
     /**

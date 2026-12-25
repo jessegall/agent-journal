@@ -14,6 +14,7 @@ use App\Engine\Instructions\Contracts\InstructionPlaceholder;
 use App\Engine\Instructions\Contracts\InstructionSource;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\Enums\InstructionSection;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Closure;
 use Override;
@@ -73,7 +74,7 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
      * {@inheritDoc}
      */
     #[Override]
-    public function filled(string $text, Option $reader): string
+    public function filled(string $text, Option $reader = new None()): string
     {
         $placeholders = $this->placeholders();
         $known = $this->filler->withoutUnknown($text, array_keys($placeholders));

@@ -19,14 +19,14 @@ final class ReadingHitData extends JournalData
      * @param  string  $title
      * @param  string  $href
      * @param  Option<string>  $excerpt
-     * @param  Option<string>  $place
+     * @param  Option<string>  $owner
      * @param  bool  $isName  whether the title is a name from code, which shows in its letters
      */
     public function __construct(
         public readonly string $title,
         public readonly string $href,
         public readonly Option $excerpt,
-        public readonly Option $place,
+        public readonly Option $owner,
         public readonly bool $isName = false,
     ) {}
 }

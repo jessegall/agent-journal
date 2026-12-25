@@ -20,11 +20,11 @@ const props = withDefaults(
     defineProps<{
         text: string;
         words?: string;
-        place?: "anywhere" | "word-start";
+        match?: "anywhere" | "word-start";
     }>(),
     {
         words: "",
-        place: "anywhere",
+        match: "anywhere",
     },
 );
 
@@ -46,7 +46,7 @@ const segments = computed(() => {
 function patternOf(words: string): RegExp | null {
     if (words === "") return null;
 
-    return props.place === "anywhere" ? new RegExp(`(${escapedPattern(words)})`, "gi") : wordStartPattern(words);
+    return props.match === "anywhere" ? new RegExp(`(${escapedPattern(words)})`, "gi") : wordStartPattern(words);
 }
 
 function hasText(segment: TextSegment): boolean {

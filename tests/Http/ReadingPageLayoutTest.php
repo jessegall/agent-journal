@@ -30,7 +30,12 @@ final class ReadingPageLayoutTest extends EngineTestCase
 
         $router = $this->domain(Router::class);
 
-        foreach ([BookPage::ADDRESS.'/{page}' => BookPage::class, LeafletPage::ADDRESS => LeafletPage::class] as $address => $page) {
+        $pages = [
+            BookPage::ADDRESS.'/{page}' => BookPage::class,
+            LeafletPage::ADDRESS => LeafletPage::class,
+        ];
+
+        foreach ($pages as $address => $page) {
             $router
                 ->get($address, RenderPageController::class)
                 ->defaults(RenderPageController::PAGE, $page)
@@ -47,13 +52,13 @@ final class ReadingPageLayoutTest extends EngineTestCase
             ->where('isFullScreen', true)
             ->where('hasTopBar', false)
             ->where('back.label', 'Books')
-            ->where('searchLabel', 'Search this book')
+            ->where('searchLabel', BookPage::SEARCH)
             ->has('contents.chapters', 10)
             ->where('contents.chapters.0.count', 6)
-            ->where('article.title', 'Page 7')
-            ->where('article.summary', 'Seven states, and one way between them.')
+            ->where('article.title', BookPage::nameOf(7))
+            ->where('article.summary', BookPage::SUMMARY)
             ->has('article.outline', 2)
-            ->where('article.previous.label', 'Page 6')
+            ->where('article.previous.label', BookPage::nameOf(6))
             ->where('article.next.href', BookPage::ADDRESS.'/8')
             ->missing('hitGroups'));
     }
@@ -64,10 +69,10 @@ final class ReadingPageLayoutTest extends EngineTestCase
 
         $this->get(BookPage::ADDRESS.'/1')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('article.previous', null)
-            ->where('article.next.label', 'Page 2'));
+            ->where('article.next.label', BookPage::nameOf(2)));
 
         $this->get(BookPage::ADDRESS.'/60')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('article.previous.label', 'Page 59')
+            ->where('article.previous.label', BookPage::nameOf(59))
             ->where('article.next', null));
     }
 
@@ -80,7 +85,7 @@ final class ReadingPageLayoutTest extends EngineTestCase
             ->where('contents', null)
             ->where('searchLabel', null)
             ->where('back', null)
-            ->where('article.chapter', 'Bike shop'));
+            ->where('article.chapter', LeafletPage::NAME));
     }
 
     public function test_the_next_page_shows_without_a_reload(): void
@@ -103,6 +108,6 @@ final class ReadingPageLayoutTest extends EngineTestCase
         $shown = $this->openWhole(BookPage::ADDRESS.'/7');
 
         $this->reload($shown, 'hitGroups', BookPage::ADDRESS.'/7?words=part')
-            ->assertJsonPath('props.hitGroups.0.hits.0.title', 'About part');
+            ->assertJsonPath('props.hitGroups.0.hits.0.title', BookPage::hitTitleOf('part'));
     }
 }
