@@ -49,6 +49,8 @@ return [
     'frontend.contents.undo' => 'Undo',
     'frontend.cover.pages' => '{1} :written of :count page|[2,*] :written of :count pages',
     'frontend.cover.all_pages' => '{1} :count page|[2,*] :count pages',
+    'frontend.cover.continue' => 'Continue',
+    'frontend.cover.new' => ':count new',
     'frontend.cover.read' => 'Read',
     'frontend.index.column.book' => 'Book',
     'frontend.index.column.changed' => 'Updated',
@@ -72,10 +74,30 @@ return [
     'frontend.new.title_field' => 'Title',
     'frontend.new.untitled' => 'Untitled',
     'frontend.new.writer' => 'Written by',
+    'frontend.page.next_new' => 'Next new page',
+    'frontend.page.next_part' => 'Next new part',
+    'frontend.page.previous_part' => 'Previous new part',
     'frontend.page.done' => 'Done',
     'frontend.page.write_yourself' => 'Write it yourself',
     'frontend.status.planned' => 'Planned',
     'frontend.status.writing' => 'Writing',
+
+    // ----------[ Card ]----------
+
+    'card.label' => 'Book',
+    'card.line' => 'Book · :pages',
+    'card.pages' => '{1} :written of :count page|[2,*] :written of :count pages',
+
+    // ----------[ Mark ]----------
+
+    'mark.created' => 'Book made',
+    'mark.created_group' => ':count books made',
+
+    // ----------[ News ]----------
+
+    'news.new' => 'New',
+    'news.parts' => '{1} :count new part|[2,*] :count new parts',
+    'news.updated' => 'Updated',
 
     // ----------[ Page ]----------
 

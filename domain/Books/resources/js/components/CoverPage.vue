@@ -5,7 +5,8 @@ import { translate } from "@shared/translate";
 import type { BookCoverPageData } from "@generated/types/books";
 
 /**
- * A page on the cover of a book: its title, its first sentence and, until it is written, how far it is.
+ * A page on the cover of a book: its title, its first sentence and, until it is written, how far it is, or else what is new
+ * on it.
  */
 
 // ----------[ Setup ]----------
@@ -17,9 +18,11 @@ const props = defineProps<{
 // ----------[ Computed ]----------
 
 const isPlanned = computed(() => props.page.status === "planned");
-const status = computed(() =>
-    props.page.status === "written" ? null : translate(`books.frontend.status.${props.page.status}`),
-);
+const status = computed(() => {
+    if (props.page.status === "written") return props.page.news;
+
+    return translate(`books.frontend.status.${props.page.status}`);
+});
 </script>
 
 <template>

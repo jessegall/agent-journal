@@ -38,6 +38,8 @@ use Override;
  * @property int $position
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $deleted_at
+ * @property ClearableOption<string> $deleter_id
  * @property-read Collection<int, BookPage> $pages
  * @property-read int|null $pages_count
  * @property-read Collection<int, BookPage> $pagesFromLast
@@ -51,6 +53,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withDeleted()
  * @method static \App\Engine\Domains\ModelQuery<static> withPages()
  *
  * @mixin \Eloquent

@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Books\Tests\Pages;
 
-use Domain\Books\Models\BookPage;
 use Domain\Books\Http\Pages\BookPageEditPage;
+use Domain\Books\Models\BookPage;
 use Domain\Books\Tests\Support\SeedsBooks;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;

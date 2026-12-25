@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 import { translate } from "@shared/translate";
 import type { BookShowPage } from "@generated/types/books";
 import CoverFacts from "../../components/CoverFacts.vue";
@@ -12,7 +13,7 @@ import CoverPage from "../../components/CoverPage.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<BookShowPage, "facts" | "typeLabel" | "chapters">>();
+const props = defineProps<Pick<BookShowPage, "facts" | "typeLabel" | "chapters" | "progress">>();
 
 defineOptions({
     inheritAttrs: false,
@@ -35,7 +36,21 @@ const firstPage = computed(() => props.chapters.flatMap((chapter) => chapter.pag
         <CoverFacts :facts="facts" class="mt-6" />
         <template v-if="firstPage">
             <div class="mt-6 flex gap-2">
-                <PrimaryButton :href="firstPage.href">{{ translate("books.frontend.cover.read") }}</PrimaryButton>
+                <template v-if="progress.lastReadHref">
+                    <PrimaryButton size="large" :href="progress.lastReadHref">
+                        {{ translate("books.frontend.cover.continue") }}
+                    </PrimaryButton>
+                </template>
+                <template v-else>
+                    <PrimaryButton size="large" :href="firstPage.href">
+                        {{ translate("books.frontend.cover.read") }}
+                    </PrimaryButton>
+                </template>
+                <template v-if="progress.firstNewHref">
+                    <SecondaryButton size="large" :href="progress.firstNewHref" data-first-new-page>
+                        {{ translate("books.frontend.cover.new", { count: progress.newCount }) }}
+                    </SecondaryButton>
+                </template>
             </div>
         </template>
         <template v-for="chapter in chapters" :key="chapter.title">

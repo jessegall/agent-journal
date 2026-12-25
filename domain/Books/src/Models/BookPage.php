@@ -215,6 +215,20 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     }
 
     /**
+     * Keeps the text the actor read, so only what comes later is new to them.
+     */
+    public function markReadBy(Actor $actor): void
+    {
+        foreach ($this->findReadingOf($actor) as $reading) {
+            $reading->keepTextOf($this);
+
+            return;
+        }
+
+        $this->createReading($actor);
+    }
+
+    /**
      * Takes the page out of its book, from where it can be put back.
      */
     public function takeOut(Actor $actor): void
@@ -279,6 +293,16 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
         return $this->hasMany(BookPageRevision::class, 'page_id');
     }
 
+    /**
+     * What each reader of the page saw of it last.
+     *
+     * @return HasMany<BookPageReading, $this>
+     */
+    public function readings(): HasMany
+    {
+        return $this->hasMany(BookPageReading::class, 'page_id');
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -291,6 +315,17 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * What the actor saw of the page last; none for one they never opened.
+     *
+     * @param  Actor  $actor
+     * @return Option<BookPageReading>
+     */
+    private function findReadingOf(Actor $actor): Option
+    {
+        return Option::fromValue($this->readings()->forActor($actor)->first());
+    }
 
     /**
      * Who writes the book of the page.
@@ -437,6 +472,32 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     }
 
     /**
+     * Loads what the actor saw of each page last, and nothing of other readers.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withReadingsOf(Builder $query, Actor $actor): void
+    {
+        $query->with(['readings' => static fn (HasMany $readings): HasMany => $readings->forActor($actor)]);
+    }
+
+    /**
+     * Keeps the pages the actor read, the last read first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function lastReadFirst(Builder $query, Actor $actor): void
+    {
+        $query
+            ->join('book_page_readings', 'book_page_readings.page_id', '=', 'book_pages.id')
+            ->where('book_page_readings.actor_id', $actor->actorId())
+            ->orderByDesc('book_page_readings.updated_at')
+            ->select('book_pages.*');
+    }
+
+    /**
      * Gives the pages with only the start of their text, for a list of them.
      *
      * @param  Builder<self>  $query
@@ -445,7 +506,7 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     protected function withBodyStart(Builder $query): void
     {
         $query
-            ->select(['id', 'book_id', 'chapter_id', 'position', 'title', 'status', 'updated_at'])
+            ->select(['id', 'book_id', 'chapter_id', 'position', 'title', 'status', 'text_version', 'updated_at'])
             ->selectRaw('left(body, ?) as body', [self::BODY_START]);
     }
 }

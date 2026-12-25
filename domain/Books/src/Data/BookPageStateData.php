@@ -20,6 +20,9 @@ final class BookPageStateData extends JournalData
      * @param  BookPageStatus  $status
      * @param  BookWriterData  $writer
      * @param  Option<BookPagePanel>  $panel  what is open with it; none for the page alone
+     * @param  Option<BookPageNewsData>  $news  none for a page its viewer saw as it is
+     * @param  Option<string>  $nextNewHref
+     * @param  string  $readHref  keeps that its viewer read it
      * @param  string  $href
      * @param  string  $commentsHref
      * @param  string  $historyHref
@@ -29,6 +32,9 @@ final class BookPageStateData extends JournalData
         public readonly BookPageStatus $status,
         public readonly BookWriterData $writer,
         public readonly Option $panel,
+        public readonly Option $news,
+        public readonly Option $nextNewHref,
+        public readonly string $readHref,
         public readonly string $href,
         public readonly string $commentsHref,
         public readonly string $historyHref,

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { useHttp } from "@inertiajs/vue3";
+import { computed, onMounted, watch } from "vue";
 import TextChanges from "@components/editor/TextChanges.vue";
 import PageComponent from "@components/layout/PageComponent.vue";
 import ReadingArticle from "@components/reading/ReadingArticle.vue";
@@ -28,11 +29,31 @@ defineOptions({
     inheritAttrs: false,
 });
 
+// ----------[ State ]----------
+
+const reading = useHttp({});
+
 // ----------[ Computed ]----------
 
 const isPlanned = computed(() => props.pageState.status === "planned");
 const isOldVersion = computed(() => props.pageState.panel === "history" && props.text !== undefined);
 const textPart = computed(() => (isOldVersion.value ? undefined : props.record.textPart));
+const newBlocks = computed(() => (isOldVersion.value ? [] : (props.pageState.news?.blocks ?? [])));
+
+// ----------[ Watchers ]----------
+
+watch(() => props.pageState.readHref, keepAsRead);
+
+// ----------[ Lifecycle ]----------
+
+onMounted(keepAsRead);
+
+// ----------[ Methods ]----------
+
+/** Keeps that the page was read; what is new on it stays marked until the page is opened again. */
+function keepAsRead(): void {
+    void reading.post(props.pageState.readHref);
+}
 </script>
 
 <template>
@@ -40,7 +61,7 @@ const textPart = computed(() => (isOldVersion.value ? undefined : props.record.t
         <PageEditor :text="text" :article="article" />
     </template>
     <template v-else>
-        <ReadingArticle :article="article" :progress="pageState.status">
+        <ReadingArticle :article="article" :progress="pageState.status" :new-blocks="newBlocks">
             <template v-if="isPlanned" #actions>
                 <PlannedPageActions :edit-href="pageState.editHref" />
             </template>

@@ -12,6 +12,7 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Books\Data\BookCoverChapterData;
 use Domain\Books\Data\BookFactsData;
+use Domain\Books\Data\BookProgressData;
 use Domain\Books\Http\Layouts\BookReadingPageLayout;
 use Domain\Books\Http\Requests\BookShowRequest;
 use Domain\Books\Http\Support\BookFactsReader;
@@ -60,9 +61,15 @@ final class BookShowPage extends BookReadingPageLayout
     #[Computed]
     #[DataCollectionOf(BookCoverChapterData::class)]
     public ClosureLazy|array $chapters {
-        get => Lazy::closure(fn (): array => BookCoverChapterData::collect(
-            $this->request->record()->allChaptersWithPages()->values()->all(),
-        ));
+        get => Lazy::closure(fn (): array => $this->reader->coverOf($this->book()));
+    }
+
+    /**
+     * Where the viewer was in the book, and how much of it is new to them.
+     */
+    #[Computed]
+    public ClosureLazy|BookProgressData $progress {
+        get => Lazy::closure(fn (): BookProgressData => $this->reader->progressIn($this->book()));
     }
 
     /**

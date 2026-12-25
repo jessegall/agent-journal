@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Books\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Domain\Books\Models\BookChapter;
+use Domain\Books\Models\BookPage;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -26,13 +28,21 @@ final class BookCoverChapterData extends JournalData
     ) {}
 
     /**
-     * The chapter with the pages it was read with.
+     * The chapter with the pages it was read with, each with what is new on it.
+     *
+     * @param  BookChapter  $chapter
+     * @param  array<string, BookPageNewsData>  $news  by the id of the page
+     * @return self
      */
-    public static function fromBookChapter(BookChapter $chapter): self
+    public static function ofChapter(BookChapter $chapter, array $news): self
     {
+        $pages = $chapter->pagesInOrder->toBase()->map(static fn (BookPage $page): BookCoverPageData => (
+            BookCoverPageData::ofPage($page, Option::fromArraysValue($news, $page->id))
+        ));
+
         return self::from([
             'title' => $chapter->title,
-            'pages' => $chapter->pagesInOrder,
+            'pages' => $pages->all(),
         ]);
     }
 }

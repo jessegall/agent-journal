@@ -17,6 +17,7 @@ use Domain\Books\Commands\CreateBookPage\CreateBookPageCommand;
 use Domain\Books\Commands\DeleteBook\DeleteBookCommand;
 use Domain\Books\Commands\DeleteBookChapter\DeleteBookChapterCommand;
 use Domain\Books\Commands\DeleteBookPage\DeleteBookPageCommand;
+use Domain\Books\Commands\MarkBookPageRead\MarkBookPageReadCommand;
 use Domain\Books\Commands\MoveBookChapter\MoveBookChapterCommand;
 use Domain\Books\Commands\MoveBookPage\MoveBookPageCommand;
 use Domain\Books\Commands\MoveBooksOfProject\MoveBooksOfProjectCommand;
@@ -28,6 +29,7 @@ use Domain\Books\Commands\RestoreBookPage\RestoreBookPageCommand;
 use Domain\Books\Commands\UpdateBook\UpdateBookCommand;
 use Domain\Books\Commands\UpdateBookChapter\UpdateBookChapterCommand;
 use Domain\Books\Commands\UpdateBookPage\UpdateBookPageCommand;
+use Domain\Books\Http\BookCard;
 use Domain\Books\Http\Pages\BookNewPage;
 use Domain\Books\Http\Pages\BookPageCommentsPage;
 use Domain\Books\Http\Pages\BookPageEditPage;
@@ -37,6 +39,7 @@ use Domain\Books\Http\Pages\BookPageShowPage;
 use Domain\Books\Http\Pages\BookShowPage;
 use Domain\Books\Http\Pages\BooksIndexPage;
 use Domain\Books\Listeners\JoinBooksOfLinkedProject;
+use Domain\Books\Marks\CreatedBookMark;
 use Domain\Books\Mcp\Tools\CreateBookChapterTool;
 use Domain\Books\Mcp\Tools\CreateBookPageTool;
 use Domain\Books\Mcp\Tools\CreateBookTool;
@@ -53,6 +56,7 @@ use Domain\Books\Mcp\Tools\UpdateBookPageTool;
 use Domain\Books\Mcp\Tools\UpdateBookTool;
 use Domain\Books\Models\Book;
 use Domain\Books\Models\BookPage;
+use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -83,6 +87,7 @@ use Override;
         UpdateBookPageCommand::class,
         ReadBookPageCommand::class,
         RestoreBookPageCommand::class,
+        MarkBookPageReadCommand::class,
         MoveBookPageCommand::class,
         DeleteBookPageCommand::class,
         PutBackBookPageCommand::class,
@@ -103,6 +108,7 @@ use Override;
         MoveBookPageTool::class,
         DeleteBookPageTool::class,
     ],
+    extensions: [BookCard::class, CreatedBookMark::class],
     pages: [
         BooksIndexPage::class,
         BookNewPage::class,
@@ -133,7 +139,7 @@ final readonly class BooksDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class, InboxesDomain::class, ProjectsDomain::class],
-            optional: [CommentsDomain::class],
+            optional: [ChatDomain::class, CommentsDomain::class],
         );
     }
 

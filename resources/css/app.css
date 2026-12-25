@@ -657,6 +657,15 @@
         @apply hidden;
     }
 
+    /* A piece of the text that is new to its reader, with a line in the margin; pieces that follow each other share one. */
+    .reading-text > .new-block {
+        @apply relative before:absolute before:inset-y-0 before:-left-5 before:w-0.5 before:bg-status-working max-[760px]:before:-left-2.5;
+    }
+
+    .reading-text > .new-block:has(+ .new-block) {
+        @apply before:-bottom-13;
+    }
+
     /* A page that is not written yet: a heading that has no words under it is faint, and a cursor stands at the last words. */
     .reading-text.is-unfinished > div:has(> :is(h2, h3)):not(:has(+ div > :not(h2, h3))) {
         @apply [&_:is(h2,h3)]:text-text-3;

@@ -13,17 +13,22 @@ import type { ReadingBlockData } from "@/generated/types/core";
 defineProps<{
     block: ReadingBlockData;
 }>();
+
+defineOptions({
+    inheritAttrs: false,
+});
 </script>
 
 <template>
     <template v-if="block.codes.length > 0">
-        <CodeExample :codes="block.codes" class="reading-code" />
+        <CodeExample v-bind="$attrs" :codes="block.codes" class="reading-code" />
     </template>
     <template v-if="block.fold">
-        <ReadingFold :fold="block.fold" class="reading-code" />
+        <ReadingFold v-bind="$attrs" :fold="block.fold" class="reading-code" />
     </template>
     <template v-if="block.note">
         <aside
+            v-bind="$attrs"
             class="reading-code flex items-start gap-3 rounded-card border border-border-2 px-4.5 py-4 text-text"
             data-reading-note
         >
@@ -32,6 +37,6 @@ defineProps<{
         </aside>
     </template>
     <template v-if="block.html">
-        <div v-html="block.html" />
+        <div v-bind="$attrs" v-html="block.html" />
     </template>
 </template>

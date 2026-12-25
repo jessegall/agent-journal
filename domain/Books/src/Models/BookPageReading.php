@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Books\Models;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ChildModel;
+use App\Engine\Actors\Concerns\BelongsToOneActor;
+use App\Engine\Options\ClearableOption;
+use Domain\Books\Models\Concerns\Api\BookPageReadingRelationApi;
+use Domain\Books\Resources\BookPageReadingResource;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Override;
+
+/**
+ * The text of a page of a book as one reader saw it last.
+ */
+#[Table('book_page_readings')]
+final class BookPageReading extends ChildModel
+{
+    use BelongsToOneActor;
+    use BookPageReadingRelationApi;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return ['body' => ClearableOption::class];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * The first reading of the page by the actor. Made only by its page.
+     */
+    public static function create(BookPage $page, Actor $actor): self
+    {
+        $reading = new self();
+
+        $reading->setActor($actor);
+        $reading->setBookPage($page);
+
+        $reading->keepTextOf($page);
+
+        return $reading;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Keeps the text of the page as it is now as what its reader saw last.
+     */
+    public function keepTextOf(BookPage $page): void
+    {
+        $this->body = $page->body;
+        $this->text_version = $page->text_version;
+
+        $this->touch();
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<BookPage, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(BookPage::class, 'page_id');
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): BookPageReadingResource
+    {
+        return BookPageReadingResource::from($this);
+    }
+}

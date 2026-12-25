@@ -18,6 +18,7 @@ import type { ReadingArticleData } from "@/generated/types/core";
 const props = defineProps<{
     article: ReadingArticleData;
     progress?: "planned" | "writing" | "written";
+    newBlocks?: number[];
 }>();
 
 defineSlots<{
@@ -36,6 +37,13 @@ const text = useTemplateRef<HTMLElement>("text");
 const hasSteps = computed(() => props.article.previous !== null || props.article.next !== null);
 const hasOutline = computed(() => props.article.outline.length > 1 && props.progress !== "planned");
 const hasFooter = computed(() => hasSteps.value || props.article.related.length > 0);
+
+// ----------[ Methods ]----------
+
+/** Whether a new piece of the text starts at the block. */
+function isNewPart(index: number): boolean {
+    return Boolean(props.newBlocks?.includes(index)) && !props.newBlocks?.includes(index - 1);
+}
 </script>
 
 <template>
@@ -60,7 +68,11 @@ const hasFooter = computed(() => hasSteps.value || props.article.related.length 
                     >
                         <slot name="text">
                             <template v-for="(block, index) in article.blocks" :key="index">
-                                <ReadingBlock :block="block" />
+                                <ReadingBlock
+                                    :block="block"
+                                    :class="{ 'new-block': newBlocks?.includes(index) }"
+                                    :data-new-part="isNewPart(index) || undefined"
+                                />
                             </template>
                         </slot>
                     </div>
