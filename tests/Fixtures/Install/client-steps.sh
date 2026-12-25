@@ -28,20 +28,21 @@ keep_brought_jq() {
 # Six clients, the first the oldest: a program runs from the first and the second is the one the command runs. Beside them
 # lie a half copy of two days ago and one of now, and a folder that is no client.
 clear_beside_newer_clients() {
-    local clients=$HOME/.local/share/journal number client running
+    local clients=$HOME/.local/share/journal number client
     for number in 1 2 3 4 5 6; do
         client=$clients/$(printf '%040d' "$number")
         mkdir -p "$client"
-        printf 'sleep 30\n' > "$client/launcher.sh"
         touch -t "20260${number}010000" "$client"
     done
     mkdir -p "$clients/.$(printf '%040d' 7).abcdefgh" "$clients/.$(printf '%040d' 8).abcdefgh" "$clients/worktrees"
     touch -t 202601010000 "$clients/.$(printf '%040d' 7).abcdefgh" "$clients/worktrees"
-    sh "$clients/$(printf '%040d' 1)/launcher.sh" > /dev/null 2>&1 &
-    running=$!
     clear_old_clients "$clients" "$(printf '%040d' 2)"
-    kill "$running"
     ls -A "$clients"
+}
+
+# The programs of a machine where a terminal still runs from the oldest client.
+ps() {
+    printf 'sh %s/.local/share/journal/%040d/launcher.sh\n' "$HOME" 1
 }
 
 # A linked project with one server and an installed client whose launcher says which jq it would run.

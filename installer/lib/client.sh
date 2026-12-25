@@ -35,6 +35,7 @@ install_client() {
 # machine still runs from, as an open terminal keeps its own; and the half copies of installations that broke off.
 clear_old_clients() {
     local clients=$1 commit=$2 programs client kept=0
+    find "$clients" -maxdepth 1 -type d -name '.*.????????' -mmin +1440 -exec rm -rf -- {} + 2> /dev/null || :
     # Without the list of programs nobody knows which are in use, so all stay.
     programs=$(ps -A -ww -o args= 2> /dev/null) && [ -n "$programs" ] || return 0
     # shellcheck disable=SC2012
@@ -45,7 +46,6 @@ clear_old_clients() {
         case $programs in *"/$client/"*) continue ;; esac
         rm -rf -- "${clients:?}/$client"
     done
-    find "$clients" -maxdepth 1 -type d -name '.*.????????' -mmin +1440 -exec rm -rf -- {} + 2> /dev/null
     return 0
 }
 
