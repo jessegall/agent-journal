@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef, watch } from "vue";
+import Textarea from "@components/form/Textarea.vue";
 import LinkedText from "@components/text/LinkedText.vue";
 
 /**
@@ -25,7 +26,7 @@ const emit = defineEmits<{
 
 const words = ref(props.value);
 const isWriting = ref(false);
-const field = useTemplateRef<HTMLTextAreaElement>("field");
+const field = useTemplateRef<InstanceType<typeof Textarea>>("field");
 
 // ----------[ Computed ]----------
 
@@ -79,13 +80,16 @@ function putBack(event: KeyboardEvent): void {
         </div>
     </template>
     <template v-else>
-        <textarea
+        <Textarea
             ref="field"
             v-model="words"
-            rows="1"
+            bare
+            grows
+            size="inherit"
+            :rows="1"
             :aria-label="label"
             :maxlength="maxlength"
-            class="block field-sizing-content w-full resize-none bg-transparent outline-none"
+            class="block w-full"
             @blur="save"
             @keydown.esc.stop="putBack"
         />

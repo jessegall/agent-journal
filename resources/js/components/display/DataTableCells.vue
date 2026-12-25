@@ -27,7 +27,8 @@ defineSlots<{
 
 const FILLING_CLASS =
     "w-full max-w-0 truncate max-[760px]:order-last max-[760px]:max-w-full max-[760px]:min-w-0 max-[760px]:basis-full max-[760px]:px-4";
-const NARROW_CLASS = "max-[760px]:h-auto max-[760px]:py-0.5 max-[760px]:first:flex-1";
+
+const PHONE_CELL_CLASS = "max-[760px]:h-auto max-[760px]:py-0.5 max-[760px]:first:flex-1";
 
 // ----------[ Computed ]----------
 
@@ -40,7 +41,7 @@ const hasFilling = computed(() => props.columns.some((column) => column.fills));
             class="h-8 px-3 whitespace-nowrap first:pl-4 last:pr-4 @2xl/page:first:pl-8 @2xl/page:last:pr-8"
             :class="[
                 column.isNumeric ? 'text-right tabular-nums' : 'text-left',
-                { [FILLING_CLASS]: column.fills, [NARROW_CLASS]: hasFilling },
+                { [FILLING_CLASS]: column.fills, [PHONE_CELL_CLASS]: hasFilling },
             ]"
         >
             <slot :column="column" />

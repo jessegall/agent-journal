@@ -32,9 +32,6 @@ readonly userIds: string[],
 readonly isLocal: boolean,
 };
 export type Action = 'read' | 'write' | 'edit' | 'delete' | 'network' | 'process_control' | 'elevate' | 'version_control' | 'package_install' | 'verification' | 'build';
-export type ActionChange = {
-readonly groups: string[],
-};
 export type ActorFrameResource = {
 readonly id: string,
 readonly actorId: string,

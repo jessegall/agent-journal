@@ -25,8 +25,8 @@ defineSlots<{
 const OPENABLE_ITEM_CLASS =
     "cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
-const NARROW_BLOCK_CLASS = "max-[760px]:block";
-const NARROW_ROW_CLASS = "max-[760px]:flex max-[760px]:flex-wrap max-[760px]:items-center max-[760px]:py-1.5";
+const PHONE_TABLE_CLASS = "max-[760px]:block";
+const PHONE_ITEM_CLASS = "max-[760px]:flex max-[760px]:flex-wrap max-[760px]:items-center max-[760px]:py-1.5";
 
 // ----------[ Computed ]----------
 
@@ -48,7 +48,7 @@ function itemClass(item: Item): string[] {
 </script>
 
 <template>
-    <table class="w-full border-collapse text-body" :class="{ [NARROW_BLOCK_CLASS]: hasFilling }" data-data-table>
+    <table class="w-full border-collapse text-body" :class="{ [PHONE_TABLE_CLASS]: hasFilling }" data-data-table>
         <thead :class="{ 'max-[760px]:hidden': hasFilling }">
             <tr class="border-b border-line">
                 <template v-for="column in columns" :key="column.key">
@@ -62,11 +62,11 @@ function itemClass(item: Item): string[] {
                 </template>
             </tr>
         </thead>
-        <tbody :class="{ [NARROW_BLOCK_CLASS]: hasFilling }">
+        <tbody :class="{ [PHONE_TABLE_CLASS]: hasFilling }">
             <template v-for="item in items" :key="itemKey(item)">
                 <tr
                     class="border-b border-line"
-                    :class="[itemClass(item), { [NARROW_ROW_CLASS]: hasFilling }]"
+                    :class="[itemClass(item), { [PHONE_ITEM_CLASS]: hasFilling }]"
                     :tabindex="itemHref ? 0 : undefined"
                     :aria-current="isOpen?.(item) ? 'true' : undefined"
                     data-data-table-row

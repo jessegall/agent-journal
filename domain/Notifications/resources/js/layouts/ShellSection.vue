@@ -6,7 +6,6 @@ import Popover from "@components/menu/Popover.vue";
 import SidebarRow from "@components/shell/SidebarRow.vue";
 import NotificationList from "../components/layout/NotificationList.vue";
 import { ANCHOR_GAP } from "@/composables/fixedPosition";
-import { useAppContext } from "@/framework/appContext";
 import { useHealth } from "@shared/health";
 import { showToast } from "@shared/toasts";
 import { translate } from "@shared/translate";
@@ -23,11 +22,7 @@ defineProps<{
     isMini?: boolean;
 }>();
 
-const OWN_PAGE = "notifications.index";
-
-/**
- * From the end of the row to the panel, over the edge of the sidebar.
- */
+const NOTIFICATIONS_ROUTE = "notifications.index";
 const PANEL_GAP = 15;
 
 // ----------[ State ]----------
@@ -40,18 +35,15 @@ const seenKeys = new Set<string>();
 
 const page = usePage<NotificationBellPropsData>();
 const health = useHealth();
-const { navigationCurrent } = useAppContext();
 
 // ----------[ Computed ]----------
 
 const bell = computed(() => page.props.notificationBell);
 const unread = computed(() => page.props.unreadNotifications);
 const recent = computed(() => page.props.recentNotificationItems);
-
 const alertCount = computed(() => health.value?.alerts.length ?? 0);
 const count = computed(() => unread.value + alertCount.value);
-
-const isCurrent = computed(() => navigationCurrent.value.includes(OWN_PAGE));
+const isCurrent = computed(() => page.props.navigationCurrent.includes(NOTIFICATIONS_ROUTE));
 
 const label = computed(() => {
     const unreadWords = unread.value === 0 ? null : `${unread.value} ${bell.value.unreadLabel}`;

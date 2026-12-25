@@ -39,10 +39,10 @@ export const RecordNames = Extension.create<RecordNamesOptions>({
     },
 });
 
-function decorationsOf(doc: TextNode, names: RecordNamesByReference): DecorationSet {
+function decorationsOf(text: TextNode, names: RecordNamesByReference): DecorationSet {
     const decorations: Decoration[] = [];
 
-    doc.descendants((node, position) => {
+    text.descendants((node, position) => {
         if (node.type.name === "codeBlock") return false;
 
         for (const written of node.isText ? (node.text ?? "").matchAll(REFERENCE) : []) {
@@ -62,7 +62,7 @@ function decorationsOf(doc: TextNode, names: RecordNamesByReference): Decoration
         return true;
     });
 
-    return DecorationSet.create(doc, decorations);
+    return DecorationSet.create(text, decorations);
 }
 
 function elementOf({ label, href }: RecordNameData): HTMLElement {

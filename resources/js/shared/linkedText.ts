@@ -4,10 +4,10 @@ import { isDifferentSite } from "@shared/externalSite";
 export type TextPiece = { text: string; href?: string };
 
 const WRITTEN_LINK = /(\[[^[\]\n]+\]\(https?:\/\/[^\s()]+\))/;
-const LINK_PARTS = /^\[(.+)\]\((.+)\)$/;
+const LINK_PATTERN = /^\[(.+)\]\((.+)\)$/;
 
 /**
- * A plain text in pieces, with the records it names as links, as the server writes them: [task 12](address). Anything else
+ * A plain text in pieces, with the records it names as links, as the server writes them: [words](address). Anything else
  * that looks like a link stays the words it is.
  */
 export function linkedPieces(text: string): TextPiece[] {
@@ -25,7 +25,7 @@ export function wordsOfLinked(text: string): string {
 }
 
 function pieceOf(written: string): TextPiece {
-    const [, text, href] = LINK_PARTS.exec(written) ?? [];
+    const [, text, href] = LINK_PATTERN.exec(written) ?? [];
 
     return href === undefined || isDifferentSite(href) ? { text: written } : { text, href };
 }

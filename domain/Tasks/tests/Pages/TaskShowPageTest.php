@@ -32,7 +32,7 @@ final class TaskShowPageTest extends EngineTestCase
 {
     private const string OUTCOME = 'Fixed.';
 
-    public function test_the_page_of_a_task_hears_only_of_that_task(): void
+    public function test_the_page_of_a_task_follows_only_that_task(): void
     {
         $task = $this->task();
 

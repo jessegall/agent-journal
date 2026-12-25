@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http;
 
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\RecordNameData;
@@ -23,12 +24,12 @@ final readonly class ChatNameSource implements RecordNameSource
     #[Override]
     public function nameOf(RootModel $record): Option
     {
-        return Option::when(
-            $record instanceof Inbox,
-            static fn (): RecordNameData => new RecordNameData(
-                __('chat.record_name'),
-                new Some(route('chats.show', $record->id)),
-            ),
-        );
+        if (! $record instanceof Inbox) {
+            return new None();
+        }
+
+        $address = route('chats.show', $record->id);
+
+        return new Some(new RecordNameData(__('chat.record_name'), new Some($address)));
     }
 }
