@@ -76,9 +76,9 @@ final readonly class RecordReader implements InjectsPropertyValue
      */
     private static function eventsOf(RootModel $record): array
     {
-        $place = RecordReference::of($record);
+        $reference = RecordReference::of($record);
 
-        return array_map(DataResolver::broadcastNameAt(?, $place), self::reloadSignalsOf($record));
+        return array_map(DataResolver::broadcastNameAt(?, $reference), self::reloadSignalsOf($record));
     }
 
     /**

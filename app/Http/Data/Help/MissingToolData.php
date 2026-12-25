@@ -9,7 +9,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * A tool that is not there any more: the name that was asked for, where all tools are, and those whose name is closest.
+ * A tool that is not there any more: the name in the address, where all tools are, and those whose name is closest.
  */
 #[TypeScript]
 final class MissingToolData extends JournalData

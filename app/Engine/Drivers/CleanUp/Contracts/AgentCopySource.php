@@ -7,7 +7,7 @@ namespace App\Engine\Drivers\CleanUp\Contracts;
 use App\Engine\Options\Option;
 
 /**
- * What a domain adds to the clean-up of agents: it knows the copies of projects in one kind of place.
+ * What a domain adds to the clean-up of agents: the copies of projects in one kind of place.
  */
 interface AgentCopySource
 {

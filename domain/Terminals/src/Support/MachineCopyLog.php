@@ -10,8 +10,8 @@ use Domain\Terminals\Data\CopyStateData;
 use Illuminate\Contracts\Cache\Repository;
 
 /**
- * Keeps what the copies of subagents on users' machines hold, as those machines said lately, and which of them are to be
- * removed. The journal cannot reach such a machine: it asks and answers with the round of its terminals.
+ * Keeps what the copies of subagents on users' machines hold, as those machines sent lately, and which of them are to be
+ * removed. The journal cannot reach such a machine: both ways go with the round of its terminals.
  */
 final readonly class MachineCopyLog
 {

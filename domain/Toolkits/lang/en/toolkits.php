@@ -96,8 +96,6 @@ return [
     'frontend.editor.new_mark' => 'New',
     'frontend.editor.new_tool' => 'New tool',
     'frontend.editor.no_tool' => 'No tool has “:words”',
-    'frontend.editor.none' => 'No matches for “:words”',
-    'frontend.editor.none_to_add' => 'No toolkits to add',
     'frontend.editor.others' => 'Add a tool',
     'frontend.editor.search_tools' => 'Search tools',
     'frontend.editor.take_out' => 'Remove :name',

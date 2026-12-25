@@ -1,8 +1,6 @@
-# Keeps the client files of a journal up to date by themselves, once the user of this computer chose Always for its
+# Keeps the client files of a journal up to date by themselves, once the user of this machine chose Always for its
 # address. They lie apart for each address, so what one journal sends never runs in a terminal of another. The digest
-# comes from the same journal as the files: it proves that they are whole, not that they are honest. What makes them safe
-# is the yes on this computer, the one address, and that this journal runs commands in its terminals already. Needs
-# digest.sh and signed-request.sh.
+# proves that they are whole, not that they are honest. Needs digest.sh and signed-request.sh.
 
 # The most bytes the answer with the files may hold.
 UPDATE_BYTES_LIMIT=8388608
@@ -21,7 +19,7 @@ print_updates_folder() {
         "$(printf '%s' "$1" | tr -c 'A-Za-z0-9' '-')"
 }
 
-# Whether the user chose Always for this very address on this computer: updates_by_itself <origin>
+# Whether the user chose Always for this very address on this machine: updates_by_itself <origin>
 updates_by_itself() {
     [ -n "$1" ] && [ "$(cat "$(print_updates_folder "$1")/always" 2> /dev/null)" = "$1" ]
 }
@@ -49,7 +47,7 @@ action_keep_updates() {
 }
 
 # The client a terminal of the address goes on with: the newest its journal sent, or else the one installed on this
-# computer beside the given one; nothing without either: print_newest_client <origin> <client>
+# machine beside the given one; nothing without either: print_newest_client <origin> <client>
 print_newest_client() {
     local clients newest=
     clients=${2%/*}
@@ -148,7 +146,7 @@ fetch_files() (
     mv "$work/client" "$3/$4" || printf 'unwritten\n'
 )
 
-# Files that run on this computer come over HTTPS, or from this computer itself.
+# Files that run on this machine come over HTTPS, or from this machine itself.
 is_private_address() {
     case "$1" in
         https://* | http://127.0.0.1[:/]* | http://localhost[:/]* | 'http://[::1]'[:/]*) return 0 ;;

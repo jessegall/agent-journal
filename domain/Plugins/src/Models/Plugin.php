@@ -306,7 +306,7 @@ final class Plugin extends RootModel
 
         $choice->release->assertDeclares($data->checkKey);
 
-        $earlier = $this->checkRuns()
+        $unfinishedRuns = $this->checkRuns()
             ->forWorkingFolder($data->workingFolder())
             ->where('check_key', $data->checkKey)
             ->where('actor_id', $actor->actorId())
@@ -314,7 +314,7 @@ final class Plugin extends RootModel
             ->limit(self::STALE_CHECKS_LIMIT)
             ->get();
 
-        foreach ($earlier as $run) {
+        foreach ($unfinishedRuns as $run) {
             $run->cancel();
         }
 

@@ -66,7 +66,6 @@ return [
 
     // ----------[ Invite ]----------
 
-    'invite.created' => 'Invite made',
     'invite.title' => 'Invite someone',
     'invite.withdrawn' => 'Invite withdrawn',
 

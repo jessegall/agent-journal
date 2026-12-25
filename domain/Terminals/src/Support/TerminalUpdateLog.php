@@ -27,7 +27,7 @@ final readonly class TerminalUpdateLog
     }
 
     /**
-     * How the terminal of the run stands, as its last sign said; none for a quiet one.
+     * How the terminal of the run stands, as of its last sign; none for a quiet one.
      *
      * @param  string  $runId
      * @return Option<TerminalUpdateData>

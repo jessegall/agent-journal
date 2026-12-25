@@ -1,5 +1,5 @@
 #!/bin/sh
-# Asks whether the terminals of a journal on this computer take its newest files by themselves, and keeps the answer.
+# Asks whether the terminals of a journal on this machine take its newest files by themselves, and keeps the answer.
 # Only a key press in a terminal gives it. Usage: updates-screen.sh <address of the journal>
 set -u
 

@@ -8,7 +8,7 @@ use Domain\Terminals\Files\TerminalBundle;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Answers the files the journal command runs, as the journal has them now, for a terminal whose user said that it takes
+ * Answers the files the journal command runs, as the journal has them now, for a terminal whose user chose that it takes
  * them by itself. They are those of the public release and hold nothing of a user.
  */
 final readonly class ShowClientFilesController

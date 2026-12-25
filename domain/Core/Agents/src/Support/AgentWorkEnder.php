@@ -12,7 +12,7 @@ use App\Engine\Shell\Models\Process;
 use Domain\Core\Agents\Models\Agent;
 
 /**
- * Knows what ends all work of an agent that goes: its processes, its open runs and its presence, so its container stops.
+ * Gives what ends all work of an agent that goes: its processes, its open runs and its presence, so its container stops.
  */
 final readonly class AgentWorkEnder
 {

@@ -23,9 +23,8 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Str;
 
 /**
- * Leads the links a help page writes to where they open. A page names what it links to by its own name: help:tasks/start,
- * tool:tasks_create, setting:tasks.log_minutes or page:tasks.index. A page of the guide also links to files beside it and
- * to the code of the journal.
+ * Gives the address behind each link of a help page, such as help:tasks/start, tool:tasks_create,
+ * setting:tasks.log_minutes or page:tasks.index. A page of the guide also links to files beside it and to the code.
  */
 final readonly class HelpLinkReader
 {

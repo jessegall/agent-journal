@@ -14,8 +14,7 @@ use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
- * The saved secrets as other domains use them. A find gives them closed; ask only for those of the user the work is
- * for.
+ * The saved secrets as other domains use them. A find gives them closed; read only those of the user the work is for.
  *
  * @extends ResourceApi<SecretContract, SecretFilters>
  */
