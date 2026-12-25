@@ -34,9 +34,7 @@ const drawn = computed(() =>
     props.points.map((point, index) => ({ x: positions.value[index], y: topOf(point.value, scale.value) })),
 );
 
-const line = computed(
-    () => `M${drawn.value.map((point) => `${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join("L")}`,
-);
+const line = computed(() => `M${drawn.value.map((point) => `${point.x.toFixed(2)} ${point.y.toFixed(2)}`).join("L")}`);
 
 const marked = computed(() => {
     const index = pointed.value ?? props.points.length - 1;

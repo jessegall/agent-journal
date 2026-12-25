@@ -50,7 +50,9 @@ function press(): void {
             <template v-if="isBusy">
                 <Spinner size="md" />
                 <span>{{ block.busyWord }}</span>
-                <template v-if="elapsed"><span class="text-text-3">{{ elapsed }}</span></template>
+                <template v-if="elapsed">
+                    <span class="text-text-3">{{ elapsed }}</span>
+                </template>
                 <template v-if="block.stopHref">
                     <SecondaryButton size="touch" data-dashboard-stop @click="send(block.stopHref)">
                         {{ translate("plugins.frontend.dashboard.stop") }}

@@ -37,15 +37,17 @@ const change = computed(() => {
     };
 });
 
-const onlyNumber = computed((): DashboardNumberBlockData => ({
-    type: "number",
-    label: last.value === null ? "" : dayText(last.value.day),
-    value: last.value?.value ?? null,
-    note: null,
-    since: null,
-    tone: null,
-    open: null,
-}));
+const onlyNumber = computed(
+    (): DashboardNumberBlockData => ({
+        type: "number",
+        label: last.value === null ? "" : dayText(last.value.day),
+        value: last.value?.value ?? null,
+        note: null,
+        since: null,
+        tone: null,
+        open: null,
+    }),
+);
 </script>
 
 <template>
@@ -55,7 +57,10 @@ const onlyNumber = computed((): DashboardNumberBlockData => ({
             <span class="font-normal text-text-3">{{ change.since }}</span>
         </template>
         <template v-if="change">
-            <DashboardTrendChart :points="block.points" :label="`${block.title ?? ''} ${change.text} ${change.since}`" />
+            <DashboardTrendChart
+                :points="block.points"
+                :label="`${block.title ?? ''} ${change.text} ${change.since}`"
+            />
         </template>
         <template v-else>
             <DashboardNumber :block="onlyNumber" />
