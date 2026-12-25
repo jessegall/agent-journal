@@ -29,6 +29,7 @@ use Domain\Integrations\Automation\AutomationAllowanceSource;
 use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
 use Domain\Integrations\Commands\AddChatRepository\AddChatRepositoryCommand;
 use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
+use Domain\Integrations\Commands\AnswerOpenedRepositories\AnswerOpenedRepositoriesCommand;
 use Domain\Integrations\Commands\AnswerRepositoryRequest\AnswerRepositoryRequestCommand;
 use Domain\Integrations\Commands\AskForChatRepository\AskForChatRepositoryCommand;
 use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
@@ -191,6 +192,7 @@ use Override;
         ChooseProjectGithubAccountCommand::class,
         RemoveChatGithubAccountsCommand::class,
         ListProjectOfChatCommand::class,
+        AnswerOpenedRepositoriesCommand::class,
         LimitChatsCommand::class,
     ],
     tools: [

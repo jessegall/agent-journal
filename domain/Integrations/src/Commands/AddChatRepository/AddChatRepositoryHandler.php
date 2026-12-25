@@ -9,11 +9,13 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Integrations\Commands\AnswerOpenedRepositories\AnswerOpenedRepositoriesCommand;
 use Domain\Integrations\Data\AddChatRepositoryData;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryGrant;
+use Generator;
 
 #[Handles(AddChatRepositoryCommand::class)]
 final readonly class AddChatRepositoryHandler extends CommandHandler
@@ -23,12 +25,17 @@ final readonly class AddChatRepositoryHandler extends CommandHandler
     /**
      * Puts it there, and gives it to the account when somebody else put it there before; refused in a chat the user may not
      * write in.
+     *
+     * @param  IntegrationAccount  $account
+     * @param  Actor  $actor
+     * @param  AddChatRepositoryData  $data
+     * @return Generator<mixed, AnswerOpenedRepositoriesCommand, mixed, ChatRepository>
      */
     public function handle(
         IntegrationAccount $account,
         Actor $actor,
         AddChatRepositoryData $data,
-    ): ChatRepository {
+    ): Generator {
         $account->assertUsedBy($actor);
         $account->assertCanClone();
 
@@ -43,6 +50,8 @@ final readonly class AddChatRepositoryHandler extends CommandHandler
         if ($line->actor_id !== $actor->actorId()) {
             RepositoryGrant::createForLine($account, $line);
         }
+
+        yield new AnswerOpenedRepositoriesCommand($data->inboxId);
 
         return $line;
     }
