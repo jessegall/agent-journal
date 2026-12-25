@@ -174,10 +174,10 @@ final class BookPageStateDataBuilding extends ValueBuilding
     /**
      * The builder with the comments href set.
      *
-     * @param  string  $commentsHref
+     * @param  Option<string>  $commentsHref
      * @return self
      */
-    public function commentsHref(string $commentsHref): self
+    public function commentsHref(Option $commentsHref): self
     {
         return $this->with('commentsHref', $commentsHref);
     }

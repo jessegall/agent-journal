@@ -52,7 +52,7 @@ const link = computed(() => new URL(props.pageState.href, window.location.origin
             </header>
         </template>
         <template v-if="textPart">
-            <MenuItem :href="pageState.commentsHref">
+            <MenuItem :href="pageState.commentsHref ?? undefined">
                 <template #leading><MenuItemIcon icon="speech" /></template>
                 {{ textPart.title }}
                 <template v-if="textPart.count > 0" #trailing>{{ textPart.count }}</template>
