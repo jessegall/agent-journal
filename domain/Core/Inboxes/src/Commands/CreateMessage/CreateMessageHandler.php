@@ -12,6 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\RunDeliveries;
+use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
@@ -56,11 +57,7 @@ final readonly class CreateMessageHandler extends CommandHandler
             }
         }
 
-        $shownAt = $command->keepsPlace
-            ? $command->writtenAt
-            : $command->writtenAt->map($inbox->shownTimeFor($actor, ?));
-
-        $message = $inbox->addMessage($actor, $repliesToMessage, $data, $shownAt);
+        $message = $inbox->addMessage($actor, $repliesToMessage, $data, self::shownAt($command, $inbox, $actor));
 
         $message->keepWork($this->work->subjects());
 
@@ -83,5 +80,22 @@ final readonly class CreateMessageHandler extends CommandHandler
         yield new MentionLinker($command->inboxId, $message->id);
 
         return $message;
+    }
+
+    /**
+     * Where the message stands between the others; none for the end.
+     *
+     * @param  CreateMessageCommand  $command
+     * @param  Inbox  $inbox
+     * @param  Actor  $actor
+     * @return Option<CarbonInterface>
+     */
+    private static function shownAt(CreateMessageCommand $command, Inbox $inbox, Actor $actor): Option
+    {
+        if ($command->isOnScreen) {
+            return $command->writtenAt;
+        }
+
+        return $command->writtenAt->map($inbox->shownTimeFor($actor, ?));
     }
 }

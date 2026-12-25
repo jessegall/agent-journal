@@ -55,7 +55,7 @@ final class OwnerChatReader
         $unread = array_values(array_diff($actorIds, array_keys($this->mainAgents)));
 
         if ($unread !== []) {
-            $this->mainAgents += self::answersFor($unread, $this->readMainAgents($unread));
+            $this->mainAgents += self::optionsFor($unread, $this->readMainAgents($unread));
         }
 
         return self::definedAmong($this->mainAgents, $actorIds);
@@ -70,11 +70,14 @@ final class OwnerChatReader
     public function chatsOf(array $actorIds): array
     {
         $viewerId = $this->viewer->actor()->actorId();
-        $known = $this->chats[$viewerId] ?? [];
+
+        $this->chats += [$viewerId => []];
+
+        $known = $this->chats[$viewerId];
         $unread = array_values(array_diff($actorIds, array_keys($known)));
 
         if ($unread !== []) {
-            $known += self::answersFor($unread, $this->readChats($unread));
+            $known += self::optionsFor($unread, $this->readChats($unread));
 
             $this->chats[$viewerId] = $known;
         }
@@ -91,11 +94,11 @@ final class OwnerChatReader
      * @param  array<string, T>  $found
      * @return array<string, Option<T>>
      */
-    private static function answersFor(array $actorIds, array $found): array
+    private static function optionsFor(array $actorIds, array $found): array
     {
-        $answers = array_map(static fn (mixed $value): Option => new Some($value), $found);
+        $options = array_map(static fn (mixed $value): Option => new Some($value), $found);
 
-        return $answers + array_fill_keys($actorIds, new None());
+        return $options + array_fill_keys($actorIds, new None());
     }
 
     /**
@@ -111,8 +114,8 @@ final class OwnerChatReader
     {
         $defined = [];
 
-        foreach (array_intersect_key($known, array_fill_keys($actorIds, true)) as $actorId => $answer) {
-            foreach ($answer as $value) {
+        foreach (array_intersect_key($known, array_fill_keys($actorIds, true)) as $actorId => $option) {
+            foreach ($option as $value) {
                 $defined[$actorId] = $value;
             }
         }

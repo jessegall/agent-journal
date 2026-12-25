@@ -81,7 +81,7 @@ final class UnusedParameterRemover extends RefactorTool
                 foreach ($class->getMethods() as $method) {
                     $isKept = $method->stmts === null
                         || UnusedParameterValidator::isFilledByFramework($method)
-                        || UnusedParameterValidator::isAskedByGate($className->getOrElse(''), $method)
+                        || $className->filter(static fn (string $name): bool => UnusedParameterValidator::isCalledByGate($name, $method))->isDefined()
                         || in_array($method->name->toString(), $passed, true)
                         || self::isDeclaredAbove($tree, $class, $method);
 

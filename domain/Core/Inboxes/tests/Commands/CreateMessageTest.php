@@ -114,7 +114,7 @@ final class CreateMessageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
 
         $question = $this->asActor($reader, static fn () => $inboxes->send($inbox->id, 'Will you make it?'));
-        $copy = new MessageCopy(writtenAt: new Some(now()->subMinute()), keepsPlace: true);
+        $copy = new MessageCopy(writtenAt: new Some(now()->subMinute()), isOnScreen: true);
         $shown = $inboxes->send($inbox->id, 'What it wrote before', copy: new Some($copy));
 
         $order = Inbox::query()->findOrFail($inbox->id)

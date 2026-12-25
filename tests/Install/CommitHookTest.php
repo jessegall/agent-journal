@@ -101,7 +101,16 @@ final class CommitHookTest extends EngineTestCase
     {
         $this->git('add', '--all')->throw();
 
-        return $this->git('-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '--quiet', '-m', 'work');
+        return $this->git(
+            '-c',
+            'user.name=Test',
+            '-c',
+            'user.email=test@example.com',
+            'commit',
+            '--quiet',
+            '-m',
+            'work',
+        );
     }
 
     /**

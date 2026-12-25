@@ -747,13 +747,17 @@ final class NameGrammar
     /**
      * A class, interface or enum names one item, never a group: the value it holds (ScopeSource) or the role it plays
      * (ScopeSourceValidator, ResolverRegistry), so its last word is never plural; options, settings and
-     * filters name one set of choices and are kept, and so is a domain's API, which has the name of its domain. A test is judged by its subject, and a trait or an attribute keeps an action word name.
+     * filters name one set of choices and are kept, and so is a domain's API, which has the name of its domain. A format is
+     * named for the records a find gives. A test is judged by its subject, and a trait or an attribute keeps an action word
+     * name.
      */
     private static function pluralTypeFault(DeclaredName $declared): string|null
     {
         $isType = in_array($declared->declarationType, ['class', 'interface', 'enum'], true);
 
-        if (! $isType || str_contains($declared->location, '/Attributes/') || str_ends_with($declared->name, 'Test')) {
+        $isFormat = $declared->role === 'format';
+
+        if (! $isType || $isFormat || str_contains($declared->location, '/Attributes/') || str_ends_with($declared->name, 'Test')) {
             return null;
         }
 

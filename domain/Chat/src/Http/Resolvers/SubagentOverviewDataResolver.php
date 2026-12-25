@@ -58,8 +58,10 @@ final readonly class SubagentOverviewDataResolver implements PageResolver
     public function resolve(): SubagentOverviewData
     {
         $agent = $this->request->record();
+
         $progress = $this->agents->findMany(AgentFilters::all()->only($agent->id), $this->progress)->first()
             ?? throw new NotFoundHttpException();
+
         $inboxId = (string) $this->request->route('inbox');
         $report = $progress->result->map(SafeMarkdown::htmlOf(...));
         $records = $this->work->recordsOf($inboxId, $agent->actorId);

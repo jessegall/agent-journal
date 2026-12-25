@@ -64,7 +64,6 @@ const PAGING_ONLY = ["results"];
 
 const searchWords = ref(props.filters.search?.words ?? "");
 const phoneTab = ref("reader");
-/** The landing page as last sent: a page with a record open comes without it. */
 const lastLanding = shallowRef(props.landing ?? null);
 
 // ----------[ Composables ]----------
@@ -96,16 +95,16 @@ const noMatch = computed<ListNoMatch | null>(() => {
 });
 
 const slotComponent = computed(() => (props.detail ? pageComponent(props.detail.component) : null));
-
 const back = computed(() => ({ href: props.filters.listHref, label: props.frame.title }));
-/** Whether the reader closes at once: the visit goes back to the list alone, or its record is being deleted. */
+
 const isClosingReader = computed(
     () =>
         (visitAddress.value !== null && visitAddress.value === addressOf(props.filters.listHref)) ||
         (props.selectedKey !== null && isBeingDeleted(props.selectedKey)),
 );
+
 const isReaderOpen = computed(() => slotComponent.value !== null && !isClosingReader.value);
-/** Whether the reader is drawn: a closing one stays beside the list until a landing page can take its place. */
+
 const isReaderShown = computed(
     () => isReaderOpen.value || (slotComponent.value !== null && lastLanding.value === null),
 );

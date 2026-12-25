@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Automation;
 
-use Domain\Automation\AutomationDomain;
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\Ids;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Automation\AutomationDomain;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
@@ -62,9 +62,9 @@ final readonly class TurnMessageReader
      */
     private function idsSince(DriverRun $run, string $inboxId): array
     {
-        $taken = TurnDeliveryFilters::takenSince($run->created_at, $run->actor_id, $inboxId);
+        $takenFilters = TurnDeliveryFilters::takenSince($run->created_at, $run->actor_id, $inboxId);
 
-        $handed = $this->agents->findTurnDeliveries($taken)
+        $handed = $this->agents->findTurnDeliveries($takenFilters)
             ->flatMap(static fn (TurnDeliveryResource $delivery): array => $delivery->messageIds)
             ->values()
             ->all();

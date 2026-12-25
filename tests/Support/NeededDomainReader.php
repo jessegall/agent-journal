@@ -14,7 +14,7 @@ use ReflectionClass;
 /**
  * Finds the domains a test of a domain runs with: its own, those it requires, and the optional ones it is marked for.
  */
-final readonly class OwnDomainReader
+final readonly class NeededDomainReader
 {
     public function __construct(private Container $container) {}
 

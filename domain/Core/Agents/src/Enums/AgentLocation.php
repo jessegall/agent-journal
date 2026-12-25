@@ -30,7 +30,11 @@ enum AgentLocation
      */
     public static function of(AgentContract $agent): self
     {
-        return $agent->worksInAgentContainer ? self::Container : self::Machine;
+        if ($agent->worksInAgentContainer) {
+            return self::Container;
+        }
+
+        return self::Machine;
     }
 
     /**

@@ -71,8 +71,8 @@ final readonly class ListFilterGroup
     }
 
     /**
-     * What stands in the field that finds a choice; none for a short group that asks for none, whose choices all stand in
-     * the menu.
+     * What stands in the field that finds a choice; none for a short group without one, whose choices all stand in the
+     * menu.
      *
      * @return Option<string>
      */

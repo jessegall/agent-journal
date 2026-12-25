@@ -50,6 +50,7 @@ const field = useTemplateRef<InstanceType<typeof SearchField>>("field");
 // ----------[ Computed ]----------
 
 const menu = computed(() => listPageMenu(props.frame));
+
 const hasFilterChoices = computed(
     () =>
         props.filters.choices.length > 1 ||

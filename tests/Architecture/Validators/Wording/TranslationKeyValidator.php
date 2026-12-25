@@ -450,7 +450,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
                 $facts[] = self::factOf(self::TRANSLATED, "{$prefixes[0]}.{$name}", "{$path}:{$call->getStartLine()}");
             }
 
-            if (self::isLookupByCase($call)) {
+            if (self::isReadByCase($call)) {
                 $facts[] = self::factOf(self::PREFIX, "{$prefixes[0]}.", $path);
             }
         }
@@ -486,7 +486,7 @@ final readonly class TranslationKeyValidator extends CodeValidator
     /**
      * Whether the call on the screen looks its text up by the value of an enum, such as `$this->item($answer->value)`.
      */
-    private static function isLookupByCase(MethodCall $call): bool
+    private static function isReadByCase(MethodCall $call): bool
     {
         $isCallOnScreen = $call->var instanceof Variable && $call->var->name === 'this';
         $method = $call->name instanceof Identifier ? $call->name->toString() : '';

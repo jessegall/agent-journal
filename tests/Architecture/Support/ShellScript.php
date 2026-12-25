@@ -347,7 +347,7 @@ PATTERN;
                     continue;
                 }
 
-                foreach (array_diff(self::assignedIn($line), $local, $this->answersIn($line)) as $variable) {
+                foreach (array_diff(self::assignedIn($line), $local, $this->resultsIn($line)) as $variable) {
                     $faults[] = "{$function}: sets {$variable}, which is not local; declare it local or set it in main";
                 }
             }
@@ -357,12 +357,12 @@ PATTERN;
     }
 
     /**
-     * The variables a step of a library gives back in, which has no main to set them: each is written in capitals.
+     * The variables a step of a library gives its result back in, which has no main to set them: each is written in capitals.
      *
      * @param  string  $line
      * @return list<string>
      */
-    private function answersIn(string $line): array
+    private function resultsIn(string $line): array
     {
         if (! $this->isLibrary()) {
             return [];

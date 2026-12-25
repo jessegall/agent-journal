@@ -405,19 +405,6 @@ final class Inbox extends RootModel implements
     }
 
     /**
-     * Where a message that arrives late stands: at the moment its writer wrote it, before what they sent since, but never
-     * above a message of someone else, which already stood there without it.
-     */
-    public function shownTimeFor(Actor $writer, CarbonInterface $writtenAt): CarbonInterface
-    {
-        $newest = $this->messages()->writtenByOthersThan($writer)->writtenSince($writtenAt)->max('created_at');
-
-        return Option::fromValue($newest)
-            ->map(Carbon::parse(?))
-            ->getOrElse($writtenAt);
-    }
-
-    /**
      * Adds a message of a member, replying to another one or not, with the files sent with it stored and attached as
      * its uploads; a message that replies to another answers that one for its writer.
      *
@@ -458,15 +445,6 @@ final class Inbox extends RootModel implements
     public function addUpload(Actor $actor, CreateUploadData $data): Upload
     {
         return $this->createUpload($actor, $data);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
-    {
-        $query->visibleTo($viewer);
     }
 
     // ----------[ Relations ]----------
@@ -585,6 +563,19 @@ final class Inbox extends RootModel implements
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * Where a message that arrives late stands: at the moment its writer wrote it, before what they sent since, but never
+     * above a message of someone else, which already stood there without it.
+     */
+    public function shownTimeFor(Actor $writer, CarbonInterface $writtenAt): CarbonInterface
+    {
+        $newest = $this->messages()->writtenByOthersThan($writer)->writtenSince($writtenAt)->max('created_at');
+
+        return Option::fromValue($newest)
+            ->map(Carbon::parse(?))
+            ->getOrElse($writtenAt);
+    }
 
     /**
      * {@inheritDoc}
@@ -739,6 +730,15 @@ final class Inbox extends RootModel implements
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
+    {
+        $query->visibleTo($viewer);
+    }
 
     /**
      * Keeps the inboxes that hold a file.

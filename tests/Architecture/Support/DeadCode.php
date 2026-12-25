@@ -385,10 +385,10 @@ final class DeadCode
      */
     private static function isCalledOutside(array $callsByFile, string $method, string $declaringFile): bool
     {
-        $ownFolder = strstr($declaringFile, '/src/', before_needle: true).'/src/';
+        $sourceFolder = strstr($declaringFile, '/src/', before_needle: true).'/src/';
 
         foreach ($callsByFile as $file => $calls) {
-            if (! str_starts_with($file, $ownFolder) && in_array($method, $calls, true)) {
+            if (! str_starts_with($file, $sourceFolder) && in_array($method, $calls, true)) {
                 return true;
             }
         }

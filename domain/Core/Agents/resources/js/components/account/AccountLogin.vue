@@ -20,10 +20,10 @@ const props = defineProps<{
     formId: string;
 }>();
 
-const NOT_STARTED = translate("agents.frontend.account_login.not_started");
-
 const isSending = defineModel<boolean>("isSending", { required: true });
 const isCodeSent = defineModel<boolean>("isCodeSent", { required: true });
+
+const NOT_STARTED = translate("agents.frontend.account_login.not_started");
 
 // ----------[ Computed ]----------
 

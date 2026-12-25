@@ -200,7 +200,7 @@ abstract class EngineTestCase extends TestCase
 
         // Counts which tests lean on a domain their own does not require; every test does this once the count is done.
         if (getenv('JOURNAL_OWN_DOMAINS') === 'yes') {
-            $domains = new OwnDomainReader($app)->neededBy(static::class, $domains);
+            $domains = new NeededDomainReader($app)->neededBy(static::class, $domains);
 
             RefreshDatabaseState::$migrated = true;
         }

@@ -191,25 +191,25 @@ final class ChatsIndexPageTest extends EngineTestCase
 
     public function test_the_owner_of_the_journal_sees_every_chat_and_finds_it_marked_as_not_theirs(): void
     {
-        $other = $this->newActor();
+        $colleague = $this->newActor();
         $owner = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $mine = $this->openInbox('Release mine', [$owner]);
-        $theirs = $this->openInbox('Release theirs', [$other]);
+        $chatOfOwner = $this->openInbox('Release mine', [$owner]);
+        $chatOfColleague = $this->openInbox('Release theirs', [$colleague]);
 
         User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
-        $this->asActor($other, fn () => $inboxes->send($theirs->id, 'Hello'));
+        $this->asActor($colleague, fn () => $inboxes->send($chatOfColleague->id, 'Hello'));
 
         $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('results.items.0.key', $theirs->id)
+            ->where('results.items.0.key', $chatOfColleague->id)
             ->where('results.items.0.lineType', __('chat.list.others_mark'))
             ->where('results.items.0.count', 0)
-            ->where('results.items.1.key', $mine->id)
+            ->where('results.items.1.key', $chatOfOwner->id)
             ->where('results.items.1.lineType', null));
 
         $this->get('/chats?search=theirs')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
-            ->where('results.items.0.key', $theirs->id));
+            ->where('results.items.0.key', $chatOfColleague->id));
     }
 
     public function test_what_agents_say_among_themselves_is_no_chat_in_the_list(): void

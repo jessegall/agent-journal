@@ -77,7 +77,7 @@ final readonly class UnusedParameterValidator extends CodeValidator
                 $isPassed = in_array($method->name->toString(), CallableMethodReader::passedMethodsOf(NodeIndex::findInstanceOf($file->statements, CallLike::class)), true);
 
                 $isSetElsewhere = self::isFilledByFramework($method)
-                    || self::isAskedByGate($className, $method)
+                    || self::isCalledByGate($className, $method)
                     || self::fillsAnInheritedSignature($file, $className, $method);
 
                 if ($isPassed || $method->stmts === null || $isSetElsewhere) {
@@ -263,9 +263,9 @@ final readonly class UnusedParameterValidator extends CodeValidator
     }
 
     /**
-     * Whether Gate asks the method, which hands it the actor and the record whatever it reads.
+     * Whether Gate calls the method, and hands it the actor and the record whatever it reads.
      */
-    public static function isAskedByGate(string $className, ClassMethod $method): bool
+    public static function isCalledByGate(string $className, ClassMethod $method): bool
     {
         return $method->isPublic() && str_contains($className, self::POLICIES);
     }
