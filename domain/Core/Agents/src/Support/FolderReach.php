@@ -150,7 +150,8 @@ final readonly class FolderReach
     }
 
     /**
-     * The full paths outside the folder in the text of a line the journal does not take apart, such as one with a loop.
+     * The paths in the user's home that stand in the text of a line the journal does not take apart, such as one with a
+     * loop. A path elsewhere often belongs to a container or to the text of a script there.
      *
      * @param  string  $source
      * @param  Closure(string): bool  $isReadable
@@ -158,11 +159,9 @@ final readonly class FolderReach
      */
     private function writtenOutside(string $source, Closure $isReadable): array
     {
-        $roots = implode('|', self::COMPUTER_ROOTS);
-        $start = '(?<![^\s\'"=:;|&<>(])';
-        $rest = '(?:/[^\s\'"`;|&<>()]*)';
+        $home = preg_quote($this->home(), '#');
 
-        preg_match_all("#{$start}(?:~{$rest}|/(?:{$roots})(?![\\w.-]){$rest}?)#", $source, $found);
+        preg_match_all("#(?<![^\\s'\"=:;|&<>(])(?:~|{$home})/[^\\s'\"`;|&<>()$]+#", $source, $found);
 
         return array_values(array_unique(array_filter(
             $found[0],

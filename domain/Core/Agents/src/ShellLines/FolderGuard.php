@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
+use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\FolderReach;
 use Domain\Core\Agents\Support\OutsidePathReader;
@@ -97,8 +98,8 @@ final readonly class FolderGuard
     }
 
     /**
-     * The paths of the line the subagent may not reach. A line that only reads also reaches what the subagent may read
-     * outside its folder.
+     * The paths of the line the subagent may not reach. What its own runs saved is always open to it, and a line that
+     * counts as reading also reaches what it may read outside its folder.
      *
      * @param  string  $actorId
      * @param  ShellLine  $line
@@ -107,22 +108,32 @@ final readonly class FolderGuard
      */
     private function outsideOf(string $actorId, ShellLine $line, FolderReach $reach): array
     {
-        if (! $this->readOnlyLines->includes($line)) {
-            return $reach->outsideOf($line, static fn (): bool => false);
+        $machineActorId = $this->machineActorIdOf($actorId);
+
+        if (! $this->countsAsReading($line)) {
+            return $reach->outsideOf(
+                $line,
+                fn (string $path): bool => $this->outsidePaths->isOutputOf($machineActorId, $path),
+            );
         }
 
         return $reach->outsideOf(
             $line,
-            fn (string $path): bool => $this->outsidePaths->isReadableBy(
-                $this->machineActorIdOf($actorId),
-                $path,
-                $reach,
-            ),
+            fn (string $path): bool => $this->outsidePaths->isReadableBy($machineActorId, $path, $reach),
         );
     }
 
     /**
-     * Whether the line only reads, at paths outside the folder that the subagent may read.
+     * Whether the line counts as one that only reads: it is proven to, or the journal does not take it apart, such as one
+     * with a loop.
+     */
+    private function countsAsReading(ShellLine $line): bool
+    {
+        return $line->outcome->isNot(LineOutcome::Complete) || $this->readOnlyLines->includes($line);
+    }
+
+    /**
+     * Whether the line counts as reading, at paths outside the folder that the subagent may read.
      *
      * @param  string  $actorId
      * @param  ShellLine  $line
@@ -131,6 +142,6 @@ final readonly class FolderGuard
      */
     private function isReadAllowedOutside(string $actorId, ShellLine $line, array $outside): bool
     {
-        return $this->readOnlyLines->includes($line) && $this->subagentReach->letsRead($actorId, $outside);
+        return $this->countsAsReading($line) && $this->subagentReach->letsRead($actorId, $outside);
     }
 }
