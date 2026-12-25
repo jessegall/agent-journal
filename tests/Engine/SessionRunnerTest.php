@@ -30,7 +30,6 @@ use App\Engine\Options\Some;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
-use App\Engine\Sessions\ContextWindowStore;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Exceptions\TurnBrokenOff;
 use App\Engine\Sessions\GitIdentityReader;
@@ -41,6 +40,7 @@ use App\Engine\States\Enums\HookType;
 use App\Models\User;
 use Closure;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\SeenDocker;
@@ -137,28 +137,28 @@ final class SessionRunnerTest extends EngineTestCase
         $account = Account::query()->findOrFail($accountId);
 
         $this->assertSame(18818, $account->currentWeekTokens());
-        $this->assertSame(2, DriverRun::query()->sole()->context_percent->get());
+        // Counted from the size Claude was started with, not from the window of its model, of which it is 1 percent.
+        $this->assertSame(4, DriverRun::query()->sole()->context_percent->get());
         $this->assertSame('Max', $account->subscription->get());
         $this->assertSame(99, $account->usage_limits->toCollection()->sole()->usedPercent);
     }
 
-    public function test_a_turn_starts_with_the_context_size_an_earlier_one_reported_and_keeps_the_size_it_reports(): void
+    #[TestWith([600_000, '600000'])]
+    #[TestWith([0, '400000'])]
+    public function test_claude_starts_with_the_size_of_its_context_and_its_hooks_name_the_same_one(int $chosen, string $size): void
     {
         $recording = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
 
         $this->app->instance(DriverLauncher::class, $recording);
 
-        $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'chat');
-        $windows = $this->app->make(ContextWindowStore::class);
-
-        $windows->keep($settings, 200_000);
+        $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'chat', compactWindow: $chosen);
 
         $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple', PromptDelivery::unfollowed());
 
-        $size = $recording->starts[0]->environment->valueOf(SessionRunner::CONTEXT_WINDOW_VARIABLE);
+        $environment = $recording->starts[0]->environment;
 
-        $this->assertSame('200000', $size->get());
-        $this->assertSame(1_000_000, $windows->windowFor($settings)->get());
+        $this->assertSame($size, $environment->valueOf('CLAUDE_CODE_AUTO_COMPACT_WINDOW')->get());
+        $this->assertSame($size, $environment->valueOf(SessionRunner::CONTEXT_WINDOW_VARIABLE)->get());
     }
 
     public function test_an_agent_commits_under_the_name_of_the_user_of_its_account(): void

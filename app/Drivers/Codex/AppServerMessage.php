@@ -6,6 +6,7 @@ namespace App\Drivers\Codex;
 
 use App\Drivers\JsonLine;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
+use App\Engine\Drivers\ContextUsage;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\Enums\PromptOutcome;
 use App\Engine\Options\None;
@@ -285,24 +286,16 @@ final readonly class AppServerMessage
     }
 
     /**
-     * How full the context is after the thread's last model request, in percent of the model's window; none when the
-     * message names no window.
+     * What the context holds after the thread's last model request, within the window of its model; none when the message
+     * names no window.
      *
-     * @return Option<int>
+     * @return Option<ContextUsage>
      */
-    public function contextPercent(): Option
+    public function contextUsage(): Option
     {
-        return $this->contextWindow()->map(fn (int $window): int => (int) round($this->lastTokens() / $window * 100));
-    }
-
-    /**
-     * How many tokens the context of the thread's model holds; none when the message names no window.
-     *
-     * @return Option<int>
-     */
-    public function contextWindow(): Option
-    {
-        return Option::fromValue($this->line->number(...self::CONTEXT_WINDOW), 0);
+        return Option::fromValue($this->line->number(...self::CONTEXT_WINDOW), 0)->map(
+            fn (int $window): ContextUsage => new ContextUsage($this->lastTokens(), $window),
+        );
     }
 
     /**

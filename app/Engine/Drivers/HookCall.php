@@ -564,6 +564,35 @@ final readonly class HookCall
     }
 
     /**
+     * At how many tokens the agent's context is full: as the driver said, else worked out from the tokens in use and how
+     * full it says that is; none when the call carries neither.
+     *
+     * @return Option<int>
+     */
+    public function contextWindow(): Option
+    {
+        $tokens = Option::fromValue($this->payload[self::CONTEXT_TOKENS] ?? null)->filter(is_int(...));
+        $percent = $this->reportedPercent()->filter(static fn (int $reported): bool => $reported > 0);
+
+        $workedOut = $percent->flatMap(static fn (int $reported): Option => $tokens->map(
+            static fn (int $held): int => intdiv($held * 100, $reported),
+        ));
+
+        return $this->reportedWindow()->orElse($workedOut);
+    }
+
+    /**
+     * At how many tokens the driver says the context is full: the size its user chose or it was started with, or the
+     * window of its model.
+     *
+     * @return Option<int>
+     */
+    public function reportedWindow(): Option
+    {
+        return Option::fromValue($this->payload[self::CONTEXT_WINDOW] ?? null)->filter(is_int(...));
+    }
+
+    /**
      * How much of the account's subscription is used, as the driver reported it when the agent stopped or finished a tool;
      * none at any other moment, or without a report.
      *
@@ -694,9 +723,7 @@ final readonly class HookCall
             return None::create();
         }
 
-        $percent = intdiv($tokens * 100, $window);
-
-        return Some::create($percent);
+        return Some::create(new ContextUsage($tokens, $window)->percent());
     }
 
     /**

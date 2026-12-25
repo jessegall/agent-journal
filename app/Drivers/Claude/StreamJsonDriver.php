@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\FolderScanWatcher;
-use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverListener;
@@ -40,11 +39,6 @@ final readonly class StreamJsonDriver implements LaunchableDriver
         '--replay-user-messages',
     ];
 
-    /**
-     * The environment variable that names after how many tokens Claude compacts its context.
-     */
-    private const string COMPACT_VARIABLE = 'CLAUDE_CODE_AUTO_COMPACT_WINDOW';
-
     public function __construct(private DriverLauncher $launcher) {}
 
     /**
@@ -53,7 +47,7 @@ final readonly class StreamJsonDriver implements LaunchableDriver
     #[Override]
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {
-        $process = self::compactingStartOf($start)->processStart(
+        $process = ClaudeCompaction::appliedTo($start)->processStart(
             ClaudeAccountProvider::KEY,
             self::argumentsFor($start),
         );
@@ -80,20 +74,6 @@ final readonly class StreamJsonDriver implements LaunchableDriver
 
             throw DriverStartRefused::sessionResumeFailed();
         }
-    }
-
-    /**
-     * The start with how many tokens the context holds before Claude compacts it, when the start names that.
-     */
-    private static function compactingStartOf(DriverStartOptions $start): DriverStartOptions
-    {
-        if ($start->compactWindow === 0) {
-            return $start;
-        }
-
-        return $start->withEnvironment(
-            new EnvironmentVariableBag()->with(self::COMPACT_VARIABLE, (string) $start->compactWindow),
-        );
     }
 
     /**

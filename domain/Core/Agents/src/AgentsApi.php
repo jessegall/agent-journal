@@ -50,6 +50,7 @@ use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Support\AgentStartsReader;
+use Domain\Core\Agents\Support\ContextSizeReader;
 use Domain\Core\Agents\Support\SubagentMessageReader;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Support\SubagentStandingReader;
@@ -81,6 +82,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         private AgentStartsReader $starts,
         private SubagentMessageReader $subagentMessages,
         private TurnMessageReader $turnMessages,
+        private ContextSizeReader $sizes,
     ) {}
 
     // ----------[ Agents ]----------
@@ -257,6 +259,15 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
     }
 
     // ----------[ Assignments ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function contextSizeOf(string $actorId): int
+    {
+        return $this->sizes->sizeOf(Agent::query()->forActorId($actorId)->firstOrFail());
+    }
 
     /**
      * {@inheritDoc}

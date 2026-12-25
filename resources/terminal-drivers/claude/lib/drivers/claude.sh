@@ -57,6 +57,10 @@ run_turn() {
     [ -z "$session" ] || set -- --resume "$session" "$@"
     # A chat folder of an older client has none yet.
     [ -f "$config/CLAUDE.md" ] || write_project_instructions "$JOURNAL_PROJECT_ROOT" "$config/CLAUDE.md" || return 1
+    if [ -n "${JOURNAL_CONTEXT_WINDOW:-}" ]; then
+        CLAUDE_CODE_AUTO_COMPACT_WINDOW=$JOURNAL_CONTEXT_WINDOW
+        export CLAUDE_CODE_AUTO_COMPACT_WINDOW
+    fi
     set -- claude --print --verbose --output-format stream-json \
         --setting-sources user --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" \
         --effort "$effort" ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} \

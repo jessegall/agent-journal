@@ -144,6 +144,13 @@ final readonly class MemoryDomain implements Domain
                 [50, 80, 90],
                 __('memory.settings.unit.percent_full'),
             ),
+            SettingDeclaration::number(
+                MemoryRootState::TOKENS_BETWEEN_MARKS,
+                __('memory.settings.label.tokens_between_marks'),
+                __('memory.settings.description.tokens_between_marks'),
+                60_000,
+                __('memory.settings.unit.tokens'),
+            ),
         ];
     }
 

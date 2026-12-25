@@ -64,6 +64,16 @@ final class HeadlessScriptTest extends EngineTestCase
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
+    public function test_each_turn_compacts_at_the_size_the_journal_gives(): void
+    {
+        $turns = $this->turnsOfSubagent(['CONTEXT_WINDOW' => '120000']);
+        $flags = str_replace('--skip -', '--config model_auto_compact_token_limit=120000 --skip -', self::FLAGS);
+
+        $this->assertSame("exec {$flags} < first line", $turns[0]);
+        $this->assertSame("exec resume thread-1 {$flags} < second line", $turns[1]);
+    }
+
+    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_a_turn_the_driver_fails_ends_the_subagent_with_the_error_of_the_driver(): void
     {
         $turns = $this->turnsOfSubagent(['AFTER' => 'failure']);

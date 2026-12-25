@@ -49,6 +49,12 @@ chmod +x "$folder/tools/codex"
 PATH="$folder/tools:$PATH"
 
 print_text() { printf '%s' "$1"; }
+# The journal gives the size of the context, or none, as CONTEXT_WINDOW says.
+JOURNAL_ORIGIN_FILE="$folder/origin"
+JOURNAL_TOKEN=token-of-the-run
+export JOURNAL_ORIGIN_FILE JOURNAL_TOKEN
+: > "$JOURNAL_ORIGIN_FILE"
+send_signed() { printf '%s' "${CONTEXT_WINDOW:-}"; }
 # The script looks once a second; here ten times as often.
 sleep() { command sleep 0.1; }
 . "$root/domain/Terminals/resources/terminal/lib/headless.sh"

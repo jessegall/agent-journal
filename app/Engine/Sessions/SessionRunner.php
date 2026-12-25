@@ -58,7 +58,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     public const string COMMANDS_VARIABLE = 'JOURNAL_COMMANDS';
 
     /**
-     * The variable that holds how many tokens the context of the turn's model holds.
+     * The variable that holds after how many tokens the driver compacts its context.
      */
     public const string CONTEXT_WINDOW_VARIABLE = 'JOURNAL_CONTEXT_WINDOW';
 
@@ -73,7 +73,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         private AgentImageResolver $resolver,
         private Journal $journal,
         private RunTextLog $texts,
-        private ContextWindowStore $windows,
+        private CompactionWindowReader $windows,
         private GitIdentityReader $gitIdentity,
         private WebAccessReader $webAccess,
     ) {}
@@ -119,8 +119,6 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
         $this->recordUsageLimits($settings, $collector);
 
-        $collector->contextWindow->forAll($this->windows->keep($settings, ?));
-
         return $collector->turnReply();
     }
 
@@ -139,7 +137,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         $folder = $this->installer->folderInUseOf($agent);
         $start = $this->imagedStartOf($agent, $settings, $session)->withInstructions($folder);
         $previous = $this->previousImageOf($start, $session);
-        $collector = new TurnCollector();
+        $collector = new TurnCollector($start->compactWindow);
 
         if ($previous->isDefined()) {
             $start = $start->movingSession();
@@ -149,7 +147,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
             if (! $this->runTurn($agent, $start, $settings, $prompt, $delivery, $collector)) {
                 $refused = $previous->get()->withResumeBlock(ImageResumeBlock::ResumeFailed);
                 $fallback = $this->startOnImage($this->driverStartFor($agent, $settings, $session), $refused);
-                $collector = new TurnCollector();
+                $collector = new TurnCollector($start->compactWindow);
 
                 $this->runTurn($agent, $fallback->withInstructions($folder), $settings, $prompt, $delivery, $collector);
             }
@@ -228,15 +226,18 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     }
 
     /**
-     * The start with the size of its model's context, when an earlier turn reported it.
+     * The start with its window in the environment, where the driver's hooks tell the journal at how many tokens the
+     * context is full; a driver that chooses its own window tells it itself.
      */
-    private function sizedStartOf(DriverStartOptions $start, SessionSettings $settings): DriverStartOptions
+    private static function sizedStartOf(DriverStartOptions $start): DriverStartOptions
     {
-        return $this->windows->windowFor($settings)
-            ->map(static fn (int $window): DriverStartOptions => $start->withEnvironment(
-                new EnvironmentVariableBag()->with(self::CONTEXT_WINDOW_VARIABLE, (string) $window),
-            ))
-            ->getOrElse($start);
+        if ($start->compactWindow === 0) {
+            return $start;
+        }
+
+        return $start->withEnvironment(
+            new EnvironmentVariableBag()->with(self::CONTEXT_WINDOW_VARIABLE, (string) $start->compactWindow),
+        );
     }
 
     /**
@@ -255,6 +256,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         $resumedSessionId = $session->map(static fn (AgentSession $kept): string => $kept->provider_session_id);
         $newSessionId = (string) Str::uuid();
         $hasWebTools = $this->webAccess->allowsWeb($agent->actorId());
+        $provider = $this->providers->ofDriver($settings->driver);
 
         return new DriverStartOptions(
             $agent->actorId(),
@@ -266,8 +268,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
             resumedSessionId: $resumedSessionId,
             mounts: $settings->mounts,
             hasDriverTools: $settings->hasDriverTools,
-            compactWindow: $settings->compactWindow,
-            contextWindow: $this->windows->windowFor($settings),
+            compactWindow: $this->windows->windowFor($provider, $settings->compactWindow),
             hasWebTools: $hasWebTools,
         );
     }
@@ -330,7 +331,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         $driverRun = $this->openDriverRun($agent, $settings, $token, $start->driverImage);
         $tokenEnvironment = new EnvironmentVariableBag()->with(DriverStartOptions::TOKEN_VARIABLE, $token);
 
-        $tokenedStart = $this->sizedStartOf($start, $settings)
+        $tokenedStart = self::sizedStartOf($start)
             ->withEnvironment($this->gitIdentity->variablesFor($settings->accountId))
             ->withEnvironment($tokenEnvironment);
 
