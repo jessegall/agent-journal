@@ -95,17 +95,17 @@ final class ReplacedImageCleanerTest extends EngineTestCase
         $this->assertStays($first);
     }
 
-    public function test_builds_from_before_their_name_was_kept_count_as_one_image(): void
+    public function test_a_build_without_a_name_goes_once_nothing_uses_it(): void
     {
         $builds = array_map(fn (int $number): DriverImage => $this->buildOf("web-{$number}", $number), range(1, 3));
 
-        DriverImage::query()->update(['name' => null]);
+        DriverImage::query()->whereKey([$builds[0]->id, $builds[1]->id])->update(['name' => null]);
 
         $this->letHoldsEnd();
         $this->clean();
 
-        $this->assertGone($builds[0]);
-        $this->assertStays($builds[1], $builds[2]);
+        $this->assertGone($builds[0], $builds[1]);
+        $this->assertStays($builds[2]);
     }
 
     public function test_the_image_a_driver_runs_on_now_stays(): void
