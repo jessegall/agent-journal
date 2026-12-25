@@ -9,6 +9,8 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
 use Domain\Profiles\Data\ProfileAccessData;
+use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
+use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\ProjectDockerRunner;
@@ -78,6 +80,20 @@ final class ProjectDockerRunnerTest extends EngineTestCase
 
         $this->assertSame(0, $this->dockerStores()->heldBy('container-1')->count());
         $this->assertSame(1, $this->dockerStores()->count());
+    }
+
+    public function test_a_command_that_ends_the_container_lets_go_of_its_store_as_well(): void
+    {
+        $agent = $this->dockerWriter();
+        $projectId = $this->checkoutOf($agent)->project_id;
+
+        $this->runner()->prepareTurn($this->startOf($agent), 'container-1');
+
+        Project::updating(fn () => $this->runner()->beforeRemoval('container-1'));
+
+        $this->dispatch(new UpdateProjectCommand($projectId, UpdateProjectData::new('Garden planner')));
+
+        $this->assertSame(0, $this->dockerStores()->heldBy('container-1')->count());
     }
 
     public function test_the_writers_agent_container_mounts_its_folders_docker_and_holds_it(): void
