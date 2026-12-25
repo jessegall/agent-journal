@@ -21,6 +21,7 @@ use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\Resources\MemoryResource;
 use Domain\Memory\States\MemoryMarksState;
 use Domain\Memory\States\MemoryRootState;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
@@ -73,6 +74,37 @@ final class MemoryMarksStateTest extends EngineTestCase
 
         $this->assertTrue($response->context->isEmpty());
         $this->assertNotSame(HookDecision::Deny, $this->hook($agent, 'Stop')->decision);
+    }
+
+    public function test_an_agent_without_a_memory_is_told_to_write_down_what_it_must_still_know(): void
+    {
+        $agent = $this->agent();
+
+        $told = $this->hook($agent, 'PostToolUse', ['journal_context_percent' => 80])->context->getOrElse('');
+
+        $this->assertStringContainsString(__('memory.prompts.write_at_mark', ['percent' => 80]), $told);
+        $this->assertStringNotContainsString(__('memory.prompts.weigh_at_mark'), $told);
+        $this->assertNotSame(HookDecision::Deny, $this->hook($agent, 'Stop')->decision);
+    }
+
+    #[TestWith([400_000, ['50', '80']])]
+    #[TestWith([500_000, ['50', '80']])]
+    #[TestWith([600_000, ['50', '80', '90']])]
+    #[TestWith([1_000_000, ['50', '80', '90']])]
+    public function test_a_small_context_has_no_mark_so_late_that_nothing_can_be_written_any_more(int $window, array $marks): void
+    {
+        $agent = $this->agent();
+        $told = [];
+
+        foreach (['50', '80', '90'] as $percent) {
+            $payload = ['journal_context_tokens' => intdiv($window * (int) $percent, 100), 'journal_context_window' => $window];
+
+            if ($this->hook($agent, 'PostToolUse', $payload)->context->isDefined()) {
+                $told[] = $percent;
+            }
+        }
+
+        $this->assertSame($marks, $told);
     }
 
     public function test_a_compaction_lets_the_same_mark_ask_again(): void

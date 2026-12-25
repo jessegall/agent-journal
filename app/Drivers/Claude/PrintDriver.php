@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Drivers\Claude;
 
 use App\Drivers\OneShotDriver;
+use App\Engine\Drivers\Contracts\DriverListener;
+use App\Engine\Drivers\Contracts\RunningDriver;
+use App\Engine\Drivers\DriverStartOptions;
 use Override;
 
 /**
@@ -13,6 +16,15 @@ use Override;
  */
 final readonly class PrintDriver extends OneShotDriver
 {
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
+    {
+        return parent::start(ClaudeCompaction::appliedTo($start), $events);
+    }
+
     #[Override]
     protected static function runClass(): string
     {

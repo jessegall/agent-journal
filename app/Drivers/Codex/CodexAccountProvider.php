@@ -389,6 +389,15 @@ final readonly class CodexAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
+    public function needsCompactWindow(): bool
+    {
+        return false;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function withoutWebFlag(): string
     {
         return '--config='.HookProtocol::WITHOUT_WEB;

@@ -8,7 +8,7 @@ const poll = { start: vi.fn(), stop: vi.fn() };
 const usePoll = vi.fn((..._asked: unknown[]) => poll);
 const reload = vi.fn();
 
-vi.mock("@inertiajs/vue3", () => ({ usePoll, router: { reload } }));
+vi.mock("@inertiajs/vue3", () => ({ usePage: () => ({ url: "/projects/1", props: {} }), usePoll, router: { reload } }));
 
 const { default: ProjectReader } = await import("./ProjectReader.vue");
 
@@ -18,6 +18,7 @@ function sectionsOf(hasWatchedComputer: boolean): ProjectPageData {
     return {
         notices: [],
         ways: [],
+        tabs: [],
         moments: [],
         fields: [],
         removal: {},

@@ -247,6 +247,17 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
+    public function contextWindowOf(string $actorId): Option
+    {
+        $run = DriverRun::query()->forActors([$actorId])->whereNotNull('context_window')->newestFirst()->option();
+
+        return $run->flatMap(static fn (DriverRun $found): Option => $found->context_window);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function newestRunOf(string $actorId, string|null $subject = null): Option
     {
         $query = DriverRun::query()->forActors([$actorId])->newestFirst();

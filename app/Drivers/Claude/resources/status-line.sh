@@ -3,12 +3,18 @@
 # Claude reports them, where the hook relay reads them.
 set -eu
 
-# The model, the effort, the percent and the window of the context, and each limit of the subscription with the length of its window.
-REPORT='{
+# The model, the effort, how full the context is, at how many tokens it is, and each limit of the subscription with the length
+# of its window. Claude counts the percent from the size at which it compacts but names only the window of the model, so that
+# size is read where the user set it; none is told when Claude chooses it itself.
+REPORT='(.model.id // "" | sub("\\[.*$"; "")) as $model
+| ($settings | fromjson? // {}) as $chosen
+| ([$own | tonumber? // null, $chosen.modelSettings[$model].autoCompactWindow?, $chosen.autoCompactWindow?]
+    | map(select(. != null)) | first | numbers // null) as $size
+| {
     model: .model.id,
     effort: .effort.level?,
     percent: .context_window.used_percentage,
-    window: .context_window.context_window_size,
+    window: (if $size == null then null else [$size, .context_window.context_window_size // $size] | min end),
     limits: [
         (.rate_limits.five_hour // empty | . + {minutes: 300}),
         (.rate_limits.seven_day // empty | . + {minutes: 10080})
@@ -17,13 +23,16 @@ REPORT='{
 }'
 
 main() {
-    local input session folder
+    local input session folder settings
     input=$(cat)
     session=$(printf '%s' "$input" | jq -r '.session_id // empty')
     [ -n "$session" ] || return 0
     folder=$(find_context_folder)
     mkdir -p "$folder"
-    printf '%s' "$input" | jq -c "$REPORT" > "$folder/$session.json"
+    settings="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
+    [ -f "$settings" ] || settings=/dev/null
+    printf '%s' "$input" | jq -c --arg own "${CLAUDE_CODE_AUTO_COMPACT_WINDOW:-}" --rawfile settings "$settings" \
+        "$REPORT" > "$folder/$session.json"
 }
 
 # The folder the hook relay reads a session's window from.

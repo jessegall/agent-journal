@@ -19,6 +19,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Drivers\EventRecorder;
 use Tests\Drivers\SecondPromptSender;
 use Tests\Support\Attributes\Tests;
@@ -126,16 +127,27 @@ final class TerminalDriverTest extends EngineTestCase
         $this->assertTrue($launcher->terminals[0]->isClosed);
     }
 
-    public function test_its_status_line_keeps_the_model_the_effort_and_the_window_claude_reports_for_the_relay(): void
+    /**
+     * @param  array<string, mixed>  $settings
+     */
+    #[TestWith([['autoCompactWindow' => 600_000], 600_000])]
+    #[TestWith([['autoCompactWindow' => 600_000, 'modelSettings' => ['claude-opus-5-5' => ['autoCompactWindow' => 800_000]]], 800_000])]
+    #[TestWith([['autoCompactWindow' => 600_000, 'modelSettings' => ['claude-opus-5-5' => ['autoCompactWindow' => 'auto']]], null])]
+    #[TestWith([['autoCompactWindow' => 2_000_000], 1_000_000])]
+    #[TestWith([[], null])]
+    public function test_its_status_line_keeps_the_model_the_effort_and_the_size_the_user_chose_for_the_relay(array $settings, int|null $size): void
     {
         $folder = sys_get_temp_dir().'/context-'.Str::random(8);
         $limits = '"rate_limits":{"five_hour":{"used_percentage":12,"resets_at":1797700000}}';
-        $context = '"context_window":{"used_percentage":42.5,"context_window_size":400000}';
+        $context = '"context_window":{"used_percentage":42.5,"context_window_size":1000000}';
         $model = '"model":{"id":"claude-opus-5-5"},"effort":{"level":"high"}';
         $input = "{\"session_id\":\"session-1\",{$model},{$context},{$limits}}";
         $script = base_path('app/Drivers/Claude/resources/status-line.sh');
 
-        Process::env(['JOURNAL_CONTEXT_FOLDER' => $folder])->input($input)->run(['sh', $script])->throw();
+        File::ensureDirectoryExists($folder);
+        File::put("{$folder}/settings.json", json_encode((object) $settings, JSON_THROW_ON_ERROR));
+
+        Process::env(['JOURNAL_CONTEXT_FOLDER' => $folder, 'CLAUDE_CONFIG_DIR' => $folder])->input($input)->run(['sh', $script])->throw();
 
         $actual = File::json("{$folder}/session-1.json");
 
@@ -143,7 +155,7 @@ final class TerminalDriverTest extends EngineTestCase
             'model' => 'claude-opus-5-5',
             'effort' => 'high',
             'percent' => 42.5,
-            'window' => 400_000,
+            'window' => $size,
             'limits' => [[
                 'window_minutes' => 300,
                 'used_percent' => 12,

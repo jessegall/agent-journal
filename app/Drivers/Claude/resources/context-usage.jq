@@ -1,11 +1,13 @@
 # What the last lines of Claude's transcript tell of its conversation; nothing when no answer is among them.
-#   tokens: what the context holds after the last answer, its input, cache-read and cache-written tokens. Claude reports
-#           its window only to its status line, which keeps it for the hook relay.
+#   tokens: what the context holds after the last answer since it was compacted: its input, cache-read and cache-written
+#           tokens. At how many it is full the status line tells, or the size a headless one was started with.
 #   scheduled: the ids of prompts Claude Code sent itself on a schedule, such as a cron job, which nobody typed.
 #   texts:  what the last answer says so far, each text with its id and how long ago it was written, as Claude itself reports a text only once the whole
 #           answer ends, which is after its first tools.
 [.[] | select(.type == "assistant" and (.isSidechain | not))] as $answers
-| ($answers | map(.message.usage? | select(. != null)) | last) as $usage
+| (map(.type == "system" and .subtype == "compact_boundary") | rindex(true) // -1) as $compacted
+| ([.[$compacted + 1:][] | select(.type == "assistant" and (.isSidechain | not)) | .message.usage? | select(. != null)]
+    | last) as $usage
 | ($answers | last | .message.id) as $id
 | [$answers[]
     | select($id != null and .message.id == $id)

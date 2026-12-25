@@ -64,6 +64,7 @@ run_turn() {
     local config=$1 model=$2 effort=$3 session=$4
     shift 4
     [ "$#" -gt 0 ] || set -- --config 'sandbox_mode="read-only"'
+    [ -z "${JOURNAL_CONTEXT_WINDOW:-}" ] || set -- --config "model_auto_compact_token_limit=$JOURNAL_CONTEXT_WINDOW" "$@"
     set -- --json --skip-git-repo-check --dangerously-bypass-hook-trust --model "$model" \
         --config "model_reasoning_effort=\"$effort\"" ${JOURNAL_WEB_FLAG:+"$JOURNAL_WEB_FLAG"} "$@" -
     [ -z "$session" ] || set -- resume "$session" "$@"
