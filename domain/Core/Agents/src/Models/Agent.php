@@ -376,7 +376,9 @@ final class Agent extends RootModel implements
 
         $this->fillFromData($data);
 
-        $this->assertCompactWindowOffered();
+        if ($this->hasUnavailableCompactWindow()) {
+            throw DriverSettingRefused::compactWindowUnavailable($this->provider()->label(), $this->model->label());
+        }
 
         if (! $this->isDirty()) {
             return;
@@ -703,6 +705,16 @@ final class Agent extends RootModel implements
     // ----------[ Predicates ]----------
 
     /**
+     * Whether it is to compact at a newly chosen size that its driver does not offer for its model.
+     */
+    private function hasUnavailableCompactWindow(): bool
+    {
+        return $this->compact_window !== 0
+            && $this->isDirty('compact_window')
+            && ! in_array($this->compact_window, $this->provider()->compactWindows($this->model), true);
+    }
+
+    /**
      * Whether the agent's own copy lies behind as the lag says, as its driver last reported it.
      */
     public function isBehindBy(CopyLagData $lag): bool
@@ -976,22 +988,6 @@ final class Agent extends RootModel implements
     }
 
     // ----------[ Asserts ]----------
-
-    /**
-     * Refuses to compact at a newly chosen size that its driver does not offer for its model.
-     */
-    private function assertCompactWindowOffered(): void
-    {
-        if ($this->compact_window === 0 || ! $this->isDirty('compact_window')) {
-            return;
-        }
-
-        $provider = $this->provider();
-
-        if (! in_array($this->compact_window, $provider->compactWindows($this->model), true)) {
-            throw DriverSettingRefused::compactWindowUnavailable($provider->label(), $this->model->label());
-        }
-    }
 
     /**
      * Refuses the stop of its processes by any but the agent itself and the agents above it.

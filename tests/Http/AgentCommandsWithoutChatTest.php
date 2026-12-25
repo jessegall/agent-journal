@@ -10,8 +10,10 @@ use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
+#[EngineTest]
 final class AgentCommandsWithoutChatTest extends EngineTestCase
 {
     use SeedsAccounts;

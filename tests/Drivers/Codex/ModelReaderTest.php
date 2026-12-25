@@ -28,7 +28,7 @@ final class ModelReaderTest extends EngineTestCase
         $this->assertSame(Model::cases(), new CodexAccountProvider()->models());
     }
 
-    public function test_a_model_tells_how_much_its_context_holds_once_codex_listed_that(): void
+    public function test_how_much_the_context_of_a_model_holds_is_known_once_codex_listed_it(): void
     {
         $this->useCodexWith('gpt-7-sol:900000', 'gpt-7-terra', 'gpt-7-astra:');
 

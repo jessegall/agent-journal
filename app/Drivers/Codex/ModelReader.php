@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Codex;
 
+use App\Drivers\Data\ShippedModelListData;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\DriverReleaseLog;
 use App\Engine\Options\Option;
@@ -18,7 +19,7 @@ final class ModelReader
 {
     public function __construct(
         private readonly DriverReleaseLog $releases,
-        private readonly ShippedModels $shipped,
+        private readonly ShippedModelListData $shipped,
     ) {}
 
     /**

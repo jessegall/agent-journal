@@ -38,9 +38,11 @@ final class DriverSettingRefused extends DomainRefusal
      */
     public static function compactWindowUnavailable(string $provider, string $model): self
     {
-        return new self('driver.compact_window_unavailable', __(
-            'core.engine.drivers.accounts.setting_refused.compact_window_unavailable',
-            ['provider' => $provider, 'model' => $model],
-        ), 'compactWindow');
+        $message = __('core.engine.drivers.accounts.setting_refused.compact_window_unavailable', [
+            'provider' => $provider,
+            'model' => $model,
+        ]);
+
+        return new self('driver.compact_window_unavailable', $message, 'compactWindow');
     }
 }
