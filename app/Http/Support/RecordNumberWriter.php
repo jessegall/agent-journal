@@ -85,7 +85,9 @@ final readonly class RecordNumberWriter
         $written = [];
 
         foreach ($references as $reference) {
-            foreach (Option::fromArraysValue($names, RecordReference::fromText($reference)->toText()) as $name) {
+            $record = RecordReference::fromText($reference)->toText();
+
+            foreach (Option::fromArraysValue($names, $record) as $name) {
                 $written[$reference] = $name;
             }
         }
