@@ -47,11 +47,10 @@ final readonly class DoneSubagentReader
             ->get()
             ->filter($this->isReportRead(...));
 
-        $busyActorIds = $this->openWork->actorIdsWithOpenWork($assignments->pluck('child_actor_id')->values()->all());
+        $actorIds = $assignments->pluck('child_actor_id')->values()->all();
+        $freeActorIds = array_values(array_diff($actorIds, $this->openWork->actorIdsWithOpenWork($actorIds)));
 
-        $children = new Collection($assignments->pluck('child')->values()->all())
-            ->whereNotIn('actor_id', $busyActorIds)
-            ->values();
+        $children = Agent::query()->forActorIds($freeActorIds)->get();
 
         $progress = $this->progress->progressOf($children);
 

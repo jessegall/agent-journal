@@ -44,9 +44,11 @@ final readonly class CopyRoomGauge implements HealthGauge
             ->limit(self::NAMED_LIMIT)
             ->get()
             ->toBase()
-            ->map(self::causeOf(...));
+            ->map(self::causeOf(...))
+            ->values()
+            ->all();
 
-        return new Some(new HealthReading(HealthMeasure::Copies, $bytes, self::LIMIT, $causes->all()));
+        return new Some(new HealthReading(HealthMeasure::Copies, $bytes, self::LIMIT, $causes));
     }
 
     /**

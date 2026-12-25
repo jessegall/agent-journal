@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Projects\Support;
 
 use App\Engine\Drivers\CleanUp\Contracts\AgentCopySource;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Projects\Models\ProjectCheckout;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Override;
@@ -23,9 +25,14 @@ final readonly class WorktreeCopySource implements AgentCopySource
     #[Override]
     public function copyOf(string $actorId): Option
     {
-        $checkouts = ProjectCheckout::query()->forActor($actorId)->agentWorktrees()->notEnded()->with('storage')->get();
+        $checkouts = ProjectCheckout::query()->forActor($actorId)->agentWorktrees()->notEnded()->with('storage')->get()
+            ->values()
+            ->all();
 
-        return Option::fromValue($checkouts->all())
-            ->map(fn (array $found): WorktreeCopy => new WorktreeCopy($this->jobs, $this->reader, $found));
+        if ($checkouts === []) {
+            return new None();
+        }
+
+        return new Some(new WorktreeCopy($this->jobs, $this->reader, $checkouts));
     }
 }

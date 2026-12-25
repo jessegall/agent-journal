@@ -111,7 +111,7 @@ final readonly class MachineCopyRound
      */
     public function removalsAmong(Collection $chats): array
     {
-        foreach ($this->subagents->unusedCopiesAmong($chats->keys()->all()) as $branch) {
+        foreach ($this->subagents->unusedCopiesAmong($chats->keys()->values()->all()) as $branch) {
             $this->cleanUpAfter($chats[$branch], $branch);
         }
 

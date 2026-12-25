@@ -82,9 +82,8 @@ final readonly class FinishedChatReader
     {
         $inboxIds = $runs
             ->flatMap(static fn (DriverRun $run): array => [...InboxSubject::inboxIdOf($run->subject)])
-            ->unique()
-            ->values();
+            ->unique();
 
-        return $this->inboxes->findMany(InboxFilters::all()->only($inboxIds->all()))->keys();
+        return $this->inboxes->findMany(InboxFilters::all()->only($inboxIds->values()->all()))->keys();
     }
 }
