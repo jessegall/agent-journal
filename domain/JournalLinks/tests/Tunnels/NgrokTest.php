@@ -11,6 +11,7 @@ use App\Engine\SignIns\Dto\SignInAnswers;
 use App\Engine\SignIns\Dto\SignInDetails;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Dto\TunnelRequest;
+use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Tunnels\Ngrok;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -35,7 +36,21 @@ final class NgrokTest extends EngineTestCase
     #[TestWith(['{"lvl":"eror","msg":"session closing","err":"ERR_NGROK_107"}', TunnelStatus::Refused])]
     public function test_a_line_says_how_the_tunnel_is(string $line, TunnelStatus $state): void
     {
-        $this->assertEquals(new Some(new TunnelReading($state)), $this->app->make(Ngrok::class)->read($line));
+        $expected = $state === TunnelStatus::Stopped
+            ? TunnelReading::closedFor(TunnelFault::NotReached)
+            : new TunnelReading($state);
+
+        $this->assertEquals(new Some($expected), $this->app->make(Ngrok::class)->read($line));
+    }
+
+    #[TestWith(['ERROR:  ERR_NGROK_108', TunnelFault::TooMany])]
+    #[TestWith(['{"lvl":"eror","msg":"session closing","err":"ERR_NGROK_121"}', TunnelFault::TooOld])]
+    #[TestWith(['{"lvl":"eror","msg":"failed to start tunnel","err":"ERR_NGROK_334"}', TunnelFault::InUse])]
+    public function test_a_code_of_its_documentation_says_why_it_is_not_open(string $line, TunnelFault $fault): void
+    {
+        $read = $this->app->make(Ngrok::class)->read($line);
+
+        $this->assertEquals(new Some(TunnelReading::closedFor($fault)), $read);
     }
 
     public function test_the_line_with_the_address_opens_the_tunnel(): void

@@ -117,8 +117,7 @@ final readonly class TunnelsDataResolver implements PageResolver
 
         $reason = match (true) {
             ! $tunnel->is_turned_on => new None(),
-            $tunnel->needsUser() => Option::fromValue(__('journal-links.tunnel.refused', ['service' => $service])),
-            $tunnel->isStopped() => Option::fromValue(__('journal-links.tunnels.not_reached')),
+            $tunnel->needsUser(), $tunnel->fault->isDefined() => new Some($tunnel->reasonClosed($service)),
             $tunnel->isOpen() && $tunnel->isAddressTemporary() => Option::fromValue(
                 __('journal-links.tunnels.address_changes'),
             ),

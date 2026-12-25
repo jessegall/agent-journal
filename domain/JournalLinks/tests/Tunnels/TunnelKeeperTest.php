@@ -7,6 +7,7 @@ namespace Domain\JournalLinks\Tests\Tunnels;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
+use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
@@ -181,8 +182,52 @@ final class TunnelKeeperTest extends EngineTestCase
         $keeper->run();
 
         $this->assertSame(TunnelStatus::Refused, $tunnel->refresh()->state);
+        $this->assertSame(TunnelFault::KeyLost, $tunnel->fault->get());
 
         Process::assertNothingRan();
+    }
+
+    public function test_a_name_of_someone_else_is_changed_once_and_then_left_alone_until_the_user_tries_again(): void
+    {
+        $taken = 'rejected by server: domain is owned by another user (403 Forbidden)';
+        $keeper = $this->keeperOf(Process::describe()->errorOutput($taken));
+        $tunnel = $this->chosenTunnel('tunler');
+        $name = $tunnel->name;
+
+        $keeper->run();
+        $keeper->run();
+
+        $renamed = $tunnel->refresh()->name;
+
+        $this->assertNotSame($name, $renamed);
+
+        foreach (range(1, 5) as $minute) {
+            $keeper->run();
+
+            $this->travel(61)->seconds();
+        }
+
+        $this->assertSame($renamed, $tunnel->refresh()->name);
+        $this->assertSame(TunnelFault::NameTaken, $tunnel->fault->get());
+
+        Process::assertRanTimes(static fn (): bool => true, 2);
+
+        $this->dispatch(new ChooseTunnelCommand('tunler'));
+
+        $keeper->run();
+
+        Process::assertRanTimes(static fn (): bool => true, 3);
+    }
+
+    public function test_a_program_that_ends_without_a_word_did_not_start(): void
+    {
+        $keeper = $this->keeperOf(Process::describe());
+        $tunnel = $this->chosenTunnel('tunler');
+
+        $keeper->run();
+        $keeper->run();
+
+        $this->assertSame(TunnelFault::DidNotStart, $tunnel->refresh()->fault->get());
     }
 
     /**

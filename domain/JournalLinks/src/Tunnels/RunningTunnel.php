@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Tunnels;
 
+use App\Engine\Options\Option;
 use Domain\JournalLinks\Dto\TunnelReading;
+use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Illuminate\Contracts\Process\InvokedProcess;
@@ -46,7 +48,9 @@ final readonly class RunningTunnel
             return $newest;
         }
 
-        return new TunnelReading(TunnelStatus::Stopped, $newest->address, $newest->isAddressKept);
+        $fault = $newest->fault->orElse(Option::when($newest->state->is(TunnelStatus::Starting), TunnelFault::DidNotStart));
+
+        return new TunnelReading(TunnelStatus::Stopped, $newest->address, $newest->isAddressKept, $fault);
     }
 
     /**
@@ -60,6 +64,7 @@ final readonly class RunningTunnel
 
         return ! $isStartedAgain
             && $this->tunnel->is($tunnel)
+            && $this->tunnel->name === $tunnel->name
             && $this->tunnel->key_reference->isSameAs($tunnel->key_reference);
     }
 

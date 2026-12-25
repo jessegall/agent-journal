@@ -19,6 +19,7 @@ use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Dto\TunlerLogin;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Dto\TunnelRequest;
+use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Illuminate\Support\Str;
 use Override;
@@ -59,6 +60,16 @@ final readonly class Tunler implements PastedKeyService, Tunnel
     private const string FILE = '/opt/sharing/bin/tunler';
 
     private const string ADDRESS = '~ tunnel up: (https://[a-z0-9.-]+) -> ~i';
+
+    /**
+     * What it prints while the name is open somewhere else, before it tries again.
+     */
+    private const string IN_USE = '/ \(409 .*; reconnecting in /';
+
+    /**
+     * How it ends for a name of another account, or one nobody may have.
+     */
+    private const string NAME_TAKEN = '/^rejected by server: .*\((403|400) /';
 
     /**
      * What it prints when it lost its server, before it tries again.
@@ -189,11 +200,14 @@ final readonly class Tunler implements PastedKeyService, Tunnel
             return new Some(new TunnelReading(TunnelStatus::Refused));
         }
 
-        if (preg_match(self::TRIES_AGAIN, $line) === 1) {
-            return new Some(new TunnelReading(TunnelStatus::Stopped));
-        }
+        $fault = match (1) {
+            preg_match(self::IN_USE, $line) => new Some(TunnelFault::InUse),
+            preg_match(self::NAME_TAKEN, $line) => new Some(TunnelFault::NameTaken),
+            preg_match(self::TRIES_AGAIN, $line) => new Some(TunnelFault::NotReached),
+            default => new None(),
+        };
 
-        return new None();
+        return $fault->map(TunnelReading::closedFor(...));
     }
 
     /**

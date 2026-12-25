@@ -15,6 +15,7 @@ use Carbon\CarbonImmutable;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Dto\TunnelReading;
+use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Override;
@@ -106,14 +107,14 @@ final class TunnelKeeper implements BackgroundWork
 
     /**
      * Whether the program starts now: at once when the user has it start, and otherwise after a rest. A key the service
-     * refused is not tried again.
+     * refused is not tried again, nor is a name of someone else.
      */
     private function isDue(JournalTunnel $tunnel): bool
     {
         return match ($tunnel->state) {
             TunnelStatus::Starting, TunnelStatus::Open => true,
             TunnelStatus::Refused => false,
-            TunnelStatus::Stopped => $this->restsUntil->isPast(),
+            TunnelStatus::Stopped => ! $tunnel->isNameTaken() && $this->restsUntil->isPast(),
         };
     }
 
@@ -133,7 +134,7 @@ final class TunnelKeeper implements BackgroundWork
         try {
             $this->running = new Some($this->starter->start($service, $tunnel));
         } catch (SecretUnreadable) {
-            $this->record($tunnel, TunnelStatus::Refused);
+            $this->report($tunnel, TunnelReading::closedFor(TunnelFault::KeyLost, TunnelStatus::Refused));
         } catch (SecretServiceUnreachable) {
             $this->record($tunnel, TunnelStatus::Stopped);
         }
@@ -147,7 +148,7 @@ final class TunnelKeeper implements BackgroundWork
         $reading = $running->reading();
 
         if ($tunnel->differsFrom($reading)) {
-            $this->commands->dispatch(new RecordTunnelStateCommand($tunnel->id, $reading));
+            $this->report($tunnel, $reading);
         }
 
         if (! $running->isRunning()) {
@@ -182,6 +183,14 @@ final class TunnelKeeper implements BackgroundWork
      */
     private function record(JournalTunnel $tunnel, TunnelStatus $state): void
     {
-        $this->commands->dispatch(new RecordTunnelStateCommand($tunnel->id, new TunnelReading($state)));
+        $this->report($tunnel, new TunnelReading($state));
+    }
+
+    /**
+     * Keeps how the tunnel is.
+     */
+    private function report(JournalTunnel $tunnel, TunnelReading $reading): void
+    {
+        $this->commands->dispatch(new RecordTunnelStateCommand($tunnel->id, $reading));
     }
 }

@@ -25,6 +25,7 @@ use Domain\JournalLinks\Commands\FinishJoining\FinishJoiningCommand;
 use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Commands\MarkLinkAway\MarkLinkAwayCommand;
 use Domain\JournalLinks\Commands\NoteFailedExchange\NoteFailedExchangeCommand;
+use Domain\JournalLinks\Commands\NoteOwnersTold\NoteOwnersToldCommand;
 use Domain\JournalLinks\Commands\ReceiveExchange\ReceiveExchangeCommand;
 use Domain\JournalLinks\Commands\RecordLinkChange\RecordLinkChangeCommand;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
@@ -39,6 +40,7 @@ use Domain\JournalLinks\Http\Settings\SharedChatsBlock;
 use Domain\JournalLinks\Http\Settings\TunnelsSection;
 use Domain\JournalLinks\Jobs\ExchangeStarter;
 use Domain\JournalLinks\Jobs\QuietLinkSweeper;
+use Domain\JournalLinks\Jobs\TellOwnersOfClosedTunnel;
 use Domain\JournalLinks\Mcp\Tools\CancelJournalInviteTool;
 use Domain\JournalLinks\Mcp\Tools\CreateJournalInviteTool;
 use Domain\JournalLinks\Mcp\Tools\IndexJournalInvitesTool;
@@ -55,6 +57,7 @@ use Domain\JournalLinks\Support\RemoteActorReader;
 use Domain\JournalLinks\Tunnels\Ngrok;
 use Domain\JournalLinks\Tunnels\Tunler;
 use Domain\JournalLinks\Tunnels\TunnelKeeper;
+use Domain\Notifications\NotificationsDomain;
 use Override;
 
 /**
@@ -85,6 +88,7 @@ use Override;
         CloseTunnelCommand::class,
         SignInToTunnelCommand::class,
         RecordTunnelStateCommand::class,
+        NoteOwnersToldCommand::class,
     ],
     states: [JournalLinksRootState::class, OutsiderTurnState::class],
     pages: [TunnelsPage::class],
@@ -93,6 +97,7 @@ use Override;
         LinkedMessageListener::class,
         ExchangeStarter::class,
         QuietLinkSweeper::class,
+        TellOwnersOfClosedTunnel::class,
         SharedChatEntrySource::class,
         JournalChatConnection::class,
         LeaveChatMenuExtension::class,
@@ -130,7 +135,7 @@ final readonly class JournalLinksDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class],
-            optional: [ChatDomain::class],
+            optional: [ChatDomain::class, NotificationsDomain::class],
         );
     }
 

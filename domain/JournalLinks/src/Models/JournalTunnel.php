@@ -11,7 +11,9 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\SignIns\Dto\SignIn;
 use App\Engine\SignIns\Dto\SignInDetails;
+use Carbon\CarbonInterface;
 use Domain\JournalLinks\Dto\TunnelReading;
+use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Events\JournalTunnelChanged;
 use Domain\JournalLinks\Events\JournalTunnelEvent;
@@ -43,6 +45,10 @@ use Override;
  * @property ClearableOption<string> $own_address
  * @property bool $is_key_shared
  * @property ClearableOption<string> $signed_in_at
+ * @property ClearableOption<TunnelFault> $fault
+ * @property bool $is_renamed
+ * @property ClearableOption<string> $closed_at
+ * @property ClearableOption<string> $owners_told_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
@@ -75,6 +81,7 @@ final class JournalTunnel extends RootModel
         'state' => TunnelStatus::Starting,
         'is_address_kept' => false,
         'is_key_shared' => true,
+        'is_renamed' => false,
     ];
 
     /**
@@ -97,6 +104,10 @@ final class JournalTunnel extends RootModel
             'own_address' => ClearableOption::class,
             'is_key_shared' => 'boolean',
             'signed_in_at' => ClearableOption::class,
+            'fault' => ClearableOption::asCast(TunnelFault::class),
+            'is_renamed' => 'boolean',
+            'closed_at' => ClearableOption::class,
+            'owners_told_at' => ClearableOption::class,
         ];
     }
 
@@ -115,7 +126,7 @@ final class JournalTunnel extends RootModel
         $tunnel = new self();
 
         $tunnel->provider = $provider;
-        $tunnel->name = 'journal-'.Str::lower(Str::random(self::NAME_LETTERS));
+        $tunnel->name = self::newName();
 
         $tunnel->save();
 
@@ -183,7 +194,30 @@ final class JournalTunnel extends RootModel
             $this->address = $address;
         }
 
+        $this->fault = $reading->fault;
+
+        if ($this->isNameTaken() && ! $this->is_renamed) {
+            $this->is_renamed = true;
+            $this->name = self::newName();
+
+            $this->enter(TunnelStatus::Starting);
+
+            return;
+        }
+
         $this->enter($reading->state);
+    }
+
+    /**
+     * Keeps that the owners were told that the tunnel is closed, so they hear it once.
+     */
+    public function noteOwnersTold(): void
+    {
+        $this->owners_told_at = now();
+
+        $this->save();
+
+        $this->raise(new JournalTunnelChanged($this->id));
     }
 
     // ----------[ Predicates ]----------
@@ -197,19 +231,27 @@ final class JournalTunnel extends RootModel
     }
 
     /**
+     * Whether its name belongs to someone else.
+     */
+    public function isNameTaken(): bool
+    {
+        return $this->fault->filter(static fn (TunnelFault $fault): bool => $fault->is(TunnelFault::NameTaken))->isDefined();
+    }
+
+    /**
+     * Whether it is closed at least since the time.
+     */
+    public function isClosedSince(CarbonInterface $time): bool
+    {
+        return $this->closed_at->filter(static fn (string $at): bool => $time->gte($at))->isDefined();
+    }
+
+    /**
      * Whether it only opens again once the user signs in.
      */
     public function needsUser(): bool
     {
         return $this->state->is(TunnelStatus::Refused);
-    }
-
-    /**
-     * Whether it broke off or never opened, while its program goes on trying.
-     */
-    public function isStopped(): bool
-    {
-        return $this->state->is(TunnelStatus::Stopped);
     }
 
     /**
@@ -227,7 +269,9 @@ final class JournalTunnel extends RootModel
     {
         $address = $reading->address->orElse($this->address);
 
-        return $reading->state->isNot($this->state) || ! $address->isSameAs($this->address);
+        return $reading->state->isNot($this->state)
+            || ! $address->isSameAs($this->address)
+            || ! $reading->fault->isSameAs($this->fault);
     }
 
     /**
@@ -249,6 +293,16 @@ final class JournalTunnel extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * Why the tunnel is closed, as the user reads it, with the name of the service.
+     */
+    public function reasonClosed(string $service): string
+    {
+        return $this->fault
+            ->map(static fn (TunnelFault $fault): string => $fault->label($service))
+            ->getOrElse(__('journal-links.tunnel.refused', ['service' => $service]));
+    }
 
     /**
      * What may be shown of the sign-in.
@@ -284,7 +338,20 @@ final class JournalTunnel extends RootModel
      */
     private function startAnew(): void
     {
+        $this->fault->clear();
+        $this->owners_told_at->clear();
+        $this->closed_at->clear();
+        $this->is_renamed = false;
+
         $this->enter(TunnelStatus::Starting);
+    }
+
+    /**
+     * A name nobody else has.
+     */
+    private static function newName(): string
+    {
+        return 'journal-'.Str::lower(Str::random(self::NAME_LETTERS));
     }
 
     /**
@@ -294,6 +361,14 @@ final class JournalTunnel extends RootModel
     {
         $this->state = $state;
         $this->changed_at = now();
+
+        if ($state->is(TunnelStatus::Open)) {
+            $this->closed_at->clear();
+            $this->owners_told_at->clear();
+            $this->is_renamed = false;
+        } elseif ($this->closed_at->isEmpty()) {
+            $this->closed_at = now();
+        }
 
         $this->save();
 

@@ -12,6 +12,7 @@ use App\Engine\SignIns\Dto\SignInDetails;
 use App\Engine\SignIns\Exceptions\SignInRefused;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Dto\TunnelRequest;
+use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Tunnels\Tunler;
 use Illuminate\Support\Facades\Http;
@@ -23,22 +24,34 @@ use Tests\Support\EngineTestCase;
 final class TunlerTest extends EngineTestCase
 {
     /**
-     * The lines are recorded from the program itself, before a server without a tunnel.
+     * The lines are recorded from the program itself, before its own server and before one without a tunnel.
      */
-    #[TestWith(['06:01:00 control connection lost: EOF; reconnecting in 1s', TunnelStatus::Stopped])]
-    #[TestWith(['06:01:01 502 Bad Gateway; reconnecting in 2s', TunnelStatus::Stopped])]
+    #[TestWith(['06:01:00 control connection lost: EOF; reconnecting in 1s', TunnelFault::NotReached])]
+    #[TestWith(['06:01:01 502 Bad Gateway; reconnecting in 2s', TunnelFault::NotReached])]
     #[TestWith([
         '05:59:39 cannot reach tunler.example: dial tcp: lookup tunler.example: no such host; reconnecting in 1s',
-        TunnelStatus::Stopped,
+        TunnelFault::NotReached,
     ])]
-    #[TestWith(['rejected by server: invalid or missing key (401 Unauthorized)', TunnelStatus::Refused])]
     #[TestWith([
-        'not logged in to tunler.example: run `tunler login <username> --host=tunler.example`',
-        TunnelStatus::Refused,
+        '05:20:16 domain already has an active tunnel (domain already has an active tunnel (409 Conflict)); reconnecting in 1s',
+        TunnelFault::InUse,
     ])]
-    public function test_a_line_says_that_the_tunnel_is_not_open(string $line, TunnelStatus $state): void
+    #[TestWith(['rejected by server: domain is owned by another user (403 Forbidden)', TunnelFault::NameTaken])]
+    #[TestWith(['rejected by server: invalid or reserved domain (400 Bad Request)', TunnelFault::NameTaken])]
+    public function test_a_line_says_why_the_tunnel_is_not_open(string $line, TunnelFault $fault): void
     {
-        $this->assertEquals(new Some(new TunnelReading($state)), $this->app->make(Tunler::class)->read($line));
+        $read = $this->app->make(Tunler::class)->read($line);
+
+        $this->assertEquals(new Some(TunnelReading::closedFor($fault)), $read);
+    }
+
+    #[TestWith(['rejected by server: invalid or expired secret; run `tunler login` (401 Unauthorized)'])]
+    #[TestWith(['not logged in to tunler.example: run `tunler login <username> --host=tunler.example`'])]
+    public function test_a_line_says_that_the_secret_is_refused(string $line): void
+    {
+        $read = $this->app->make(Tunler::class)->read($line);
+
+        $this->assertEquals(new Some(new TunnelReading(TunnelStatus::Refused)), $read);
     }
 
     public function test_the_line_with_the_address_opens_the_tunnel(): void

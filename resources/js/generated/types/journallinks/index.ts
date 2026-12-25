@@ -169,6 +169,10 @@ readonly username: string | null,
 readonly ownAddress: string | null,
 readonly isKeyShared: boolean,
 readonly signedInAt: string | null,
+readonly fault: TunnelFault | null,
+readonly isRenamed: boolean,
+readonly closedAt: string | null,
+readonly ownersToldAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
 };
@@ -312,10 +316,12 @@ readonly username: string,
 readonly password: string,
 readonly masterPassword: string | null,
 };
+export type TunnelFault = 'not-reached' | 'in-use' | 'name-taken' | 'too-many' | 'too-old' | 'did-not-start' | 'key-lost';
 export type TunnelReading = {
 readonly state: TunnelStatus,
 readonly address: string | null,
 readonly isAddressKept: boolean,
+readonly fault: TunnelFault | null,
 };
 export type TunnelRequest = {
 readonly name: string,

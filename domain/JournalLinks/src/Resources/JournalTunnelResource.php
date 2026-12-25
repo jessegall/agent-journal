@@ -7,6 +7,7 @@ namespace Domain\JournalLinks\Resources;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\JournalLinks\Enums\TunnelFault;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -37,6 +38,10 @@ final class JournalTunnelResource extends JournalResource
      * @param  Option<string>  $ownAddress
      * @param  bool  $isKeyShared
      * @param  Option<string>  $signedInAt
+     * @param  Option<TunnelFault>  $fault
+     * @param  bool  $isRenamed
+     * @param  Option<string>  $closedAt
+     * @param  Option<string>  $ownersToldAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      */
@@ -58,6 +63,10 @@ final class JournalTunnelResource extends JournalResource
         public readonly Option $ownAddress,
         public readonly bool $isKeyShared,
         public readonly Option $signedInAt,
+        public readonly Option $fault,
+        public readonly bool $isRenamed,
+        public readonly Option $closedAt,
+        public readonly Option $ownersToldAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
     ) {}
