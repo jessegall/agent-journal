@@ -47,7 +47,9 @@ final readonly class PlanPhasesResolver implements PageResolver, PlacedResolver
         $filters = TaskFilters::all()->notEnded()->except($taskIds)->limit(self::OFFERED_TASK_MAXIMUM);
         $offered = $this->tasks->findMany($filters)->values()->all();
 
-        return PlanPhasesData::fromPhases($phases, $offered, $held->all())->withNamedRecords($this->numbers);
+        $data = PlanPhasesData::fromPhases($phases, $offered, $held->all(), $plan->status);
+
+        return $data->withNamedRecords($this->numbers);
     }
 
     /**

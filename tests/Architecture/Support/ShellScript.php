@@ -45,6 +45,11 @@ final class ShellScript
 
     private const int COMMENT_LINE_LIMIT = 3;
 
+    /**
+     * A sum of a script, whose names are variables.
+     */
+    private const string SUM = '/\$\(\([^()]*\)\)/';
+
     private const string MAIN_CALL = 'main "$@"';
 
     /**
@@ -130,7 +135,7 @@ final class ShellScript
      */
     public function calledFunctions(): array
     {
-        $code = (string) preg_replace(self::CASE_ARM, '', $this->codeWithoutTexts());
+        $code = (string) preg_replace([self::CASE_ARM, self::SUM], '', $this->codeWithoutTexts());
 
         preg_match_all(self::FUNCTION_CALL, $code, $called);
 
@@ -342,13 +347,31 @@ PATTERN;
                     continue;
                 }
 
-                foreach (array_diff(self::assignedIn($line), $local) as $variable) {
+                foreach (array_diff(self::assignedIn($line), $local, $this->answersIn($line)) as $variable) {
                     $faults[] = "{$function}: sets {$variable}, which is not local; declare it local or set it in main";
                 }
             }
         }
 
         return array_values(array_unique($faults));
+    }
+
+    /**
+     * The variables a step of a library gives back in, which has no main to set them: each is written in capitals.
+     *
+     * @param  string  $line
+     * @return list<string>
+     */
+    private function answersIn(string $line): array
+    {
+        if (! $this->isLibrary()) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            self::assignedIn($line),
+            static fn (string $name): bool => $name === strtoupper($name),
+        ));
     }
 
     /**

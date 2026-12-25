@@ -24,6 +24,14 @@ final class FolderSnapshot extends JournalDto
     ) {}
 
     /**
+     * Whether the folder holds nothing. The digest has to say so too, as a listing that was cut off names no entries.
+     */
+    public function isEmpty(): bool
+    {
+        return $this->entries === [] && $this->digest === hash('sha256', '');
+    }
+
+    /**
      * Refuses contents that are not the ones the user agreed to lose.
      */
     public function assertAgreed(string $agreedDigest): void

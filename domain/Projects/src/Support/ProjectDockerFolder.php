@@ -14,7 +14,10 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
  */
 final class ProjectDockerFolder extends JournalDto
 {
-    private const string DAEMON_PREFIX = 'journal-project-docker-';
+    /**
+     * How the name of every such daemon and of its volume begins.
+     */
+    public const string NAME_PREFIX = 'journal-project-docker-';
 
     public function __construct(
         public readonly string $root,
@@ -41,13 +44,22 @@ final class ProjectDockerFolder extends JournalDto
     }
 
     /**
+     * The name of the volume of one generation of a storage.
+     *
+     * @param  string  $storageId
+     * @param  string  $generation
+     */
+    public static function volumeNameOf(string $storageId, string $generation): string
+    {
+        return self::NAME_PREFIX.Str::lower("{$storageId}-{$generation}");
+    }
+
+    /**
      * The name of the daemon's container.
      */
     public function daemonName(): string
     {
-        $key = Str::lower("{$this->storageId}-{$this->generation}");
-
-        return self::DAEMON_PREFIX.$key;
+        return self::volumeNameOf($this->storageId, $this->generation);
     }
 
     /**

@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\PageActionData;
 use App\Http\Dialogs\AgentFilesDialog;
+use Domain\Projects\Commands\DeleteUnusedVolume\DeleteUnusedVolumeCommand;
+use Domain\Projects\Enums\VolumeFault;
 use Domain\Projects\Models\UnusedVolume;
 
 /**
@@ -33,6 +37,24 @@ final class UnusedVolumeListItemData extends ListPageItemData
             $actions[] = AgentFilesDialog::openActionOf($scratchVolumeId);
         }
 
+        if ($volume->fault->is(VolumeFault::OtherJournal)) {
+            $actions[] = self::deletionOf($volume);
+        }
+
         return self::of($volume->id, $volume->label(), Icon::File, $href)->withLine($line)->withActions($actions);
+    }
+
+    /**
+     * Delete for one volume, which asks first, as another journal may still use it.
+     */
+    private static function deletionOf(UnusedVolume $volume): PageActionData
+    {
+        $address = ReaderActionAddress::of(DeleteUnusedVolumeCommand::class, $volume->id, [
+            'notice' => __('projects.unknown_volume.deleted'),
+        ]);
+
+        return PageActionData::post(__('projects.unknown_volume.delete'), $address)
+            ->withConfirm(__('projects.unknown_volume.delete_question', ['name' => $volume->label()]))
+            ->asDangerous();
     }
 }

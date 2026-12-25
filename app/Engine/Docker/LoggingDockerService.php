@@ -211,6 +211,24 @@ final readonly class LoggingDockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function volumesOfOthers(string $installationId): array
+    {
+        return $this->logged('list volumes', 'daemon', fn () => $this->docker->volumesOfOthers($installationId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function volumesNamed(string $prefix): array
+    {
+        return $this->logged('list volumes', 'daemon', fn () => $this->docker->volumesNamed($prefix));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function ensureVolume(VolumeReservation $reservation): VolumeInspection
     {
         return $this->logged('ensure volume', $reservation->name(), fn () => $this->docker->ensureVolume($reservation));

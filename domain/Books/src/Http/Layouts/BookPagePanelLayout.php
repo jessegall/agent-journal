@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Books\Http\Layouts;
 
-use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Requests\WrittenTextRequest;
 use App\Http\Screens\Attributes\ParentPage;

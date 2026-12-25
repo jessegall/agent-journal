@@ -12,14 +12,14 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait AgentRelationApi
 {
-    use AgentAccountApi;
-    use AgentAssignmentApi;
-    use AgentAssignmentsForRequestApi;
-    use AgentChildrenApi;
-    use AgentDeletedNativeChildrenApi;
-    use AgentNativeOccurrenceApi;
     use AgentOpenRunsApi;
-    use AgentParentApi;
-    use AgentPublicationApi;
     use AgentRunsApi;
+    use AgentPublicationApi;
+    use AgentNativeOccurrenceApi;
+    use AgentDeletedNativeChildrenApi;
+    use AgentAccountApi;
+    use AgentAssignmentsForRequestApi;
+    use AgentAssignmentApi;
+    use AgentChildrenApi;
+    use AgentParentApi;
 }

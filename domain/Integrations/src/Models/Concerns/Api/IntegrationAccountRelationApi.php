@@ -12,10 +12,10 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait IntegrationAccountRelationApi
 {
-    use IntegrationAccountDescribedServiceApi;
     use IntegrationAccountImportsApi;
     use IntegrationAccountNewestImportsApi;
-    use IntegrationAccountOwnerActorApi;
     use IntegrationAccountRecentImportsApi;
     use IntegrationAccountWaitingImportsApi;
+    use IntegrationAccountDescribedServiceApi;
+    use IntegrationAccountOwnerActorApi;
 }

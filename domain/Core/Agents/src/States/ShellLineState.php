@@ -8,6 +8,7 @@ use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Hours\HookTimer;
 use App\Engine\Shell\Classifying\Contracts\CommandClassifier;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Contracts\ShellLineReader;
@@ -50,6 +51,7 @@ final class ShellLineState extends ActorState
         private readonly ReadOnlyLines $readOnlyLines,
         private readonly ShellLineRewriter $rewriter,
         private readonly UnknownCommandReader $unknownCommands,
+        private readonly HookTimer $timer,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -92,9 +94,13 @@ final class ShellLineState extends ActorState
      */
     private function reviewShell(HookCall $call, ShellCall $shell): Generator
     {
+        $this->timer->startLine();
+
         $line = $this->reader->read($shell->command, ShellDialect::Bash);
 
         foreach ($this->refusalOf($call, $line) as $reason) {
+            $this->timer->endLine();
+
             yield StateResponse::deny($reason);
 
             return;
@@ -106,6 +112,8 @@ final class ShellLineState extends ActorState
 
         yield from $this->rewriter->rewrite($this->actorId, $call, $shell, $line);
         yield from $this->unknownCommandsOf($line);
+
+        $this->timer->endLine();
     }
 
     /**

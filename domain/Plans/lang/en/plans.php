@@ -116,6 +116,7 @@ return [
     // ----------[ Progress Line ]----------
 
     'progress_line.cancelled' => 'Cancelled',
+    'progress_line.with_status' => ':status · :progress',
     'progress_line.no_tasks' => 'No tasks',
     'progress_line.of_tasks_done' => ':finished_task_count of :task_count tasks done',
     'progress_line.testing' => ':count in testing',

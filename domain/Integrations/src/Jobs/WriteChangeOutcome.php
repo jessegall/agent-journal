@@ -5,16 +5,14 @@ declare(strict_types=1);
 namespace Domain\Integrations\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
-use Domain\Chat\ChatDomain;
+use Domain\Core\Agents\Dto\RecordNotice;
 use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Support\OutcomeWriter;
 
 /**
  * Writes what came of a change in the chat of the agent that prepared it, so it goes on with it.
  */
-#[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class WriteChangeOutcome implements Job
 {
     public function __construct(public string $changeId) {}
@@ -29,8 +27,10 @@ final readonly class WriteChangeOutcome implements Job
 
             $text = __("integrations.change_message.{$change->currentStatus()->value}", ['title' => $change->title]);
 
+            $notice = new RecordNotice($change->actor_id, $record, $text);
+
             foreach ($change->inbox_id as $inboxId) {
-                $outcomes->write($inboxId, $change->getAccount()->owner_actor_id, $record, $text);
+                $outcomes->write($inboxId, $change->getAccount()->owner_actor_id, $notice);
             }
         }
     }
