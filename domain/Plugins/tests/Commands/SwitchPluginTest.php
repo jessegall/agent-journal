@@ -33,7 +33,7 @@ final class SwitchPluginTest extends EngineTestCase
 {
     private const string DIGEST = 'sha256:reviewed';
 
-    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
+    private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';
 
     private const string CHECKOUT = '01JCHECKOUTAAAAAAAAAAAAAAA';
 

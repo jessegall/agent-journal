@@ -11,6 +11,7 @@ use App\Engine\Help\HelpGuide;
 use App\Engine\Help\HelpGuideReader;
 use App\Engine\Help\HelpLibrary;
 use App\Engine\Help\HelpPage;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\SettingDeclaration;
@@ -167,7 +168,7 @@ final readonly class HelpLinkReader
      * @param  Option<string>  $fragment
      * @return string
      */
-    private function fileAddressOf(string $file, Option $fragment): string
+    private function fileAddressOf(string $file, Option $fragment = new None()): string
     {
         foreach ($this->library->guide()->pageNamed(self::pageNameOf($file)) as $page) {
             return implode([HelpAddress::of($page), ...$fragment]);

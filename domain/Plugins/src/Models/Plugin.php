@@ -14,9 +14,7 @@ use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Data\UpdateProjectPluginData;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\WorkingFolder;
-use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\PluginStatus;
-use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginRelationApi;
 use Domain\Plugins\Resources\PluginResource;
@@ -129,7 +127,7 @@ final class Plugin extends RootModel
      */
     public function switchOffFor(string $projectId, int $seenRevision): void
     {
-        foreach ($this->projectPlugins()->where('project_id', $projectId)->lockForUpdate()->get() as $choice) {
+        foreach ($this->projectPlugins()->forProject($projectId)->lockForUpdate()->get() as $choice) {
             $choice->switchOff($seenRevision);
         }
     }
@@ -139,9 +137,9 @@ final class Plugin extends RootModel
      */
     public function forgetProject(string $projectId): void
     {
-        $this->findingTasks()->where('project_id', $projectId)->delete();
-        $this->checkRuns()->where('project_id', $projectId)->delete();
-        $this->projectPlugins()->where('project_id', $projectId)->delete();
+        $this->findingTasks()->forProject($projectId)->delete();
+        $this->checkRuns()->forProject($projectId)->delete();
+        $this->projectPlugins()->forProject($projectId)->delete();
     }
 
     /**
@@ -259,7 +257,7 @@ final class Plugin extends RootModel
      */
     public function stage(StagePluginReleaseData $source, PluginManifest $manifest, string $digest): PluginRelease
     {
-        $known = $this->releases()->where('version', $manifest->version)->first();
+        $known = $this->releases()->forVersion($manifest->version)->first();
 
         if ($known !== null) {
             $known->assertDigest($digest);
@@ -298,8 +296,8 @@ final class Plugin extends RootModel
     {
         $choice = $this->projectPlugins()
             ->forWorkingFolder($data->workingFolder())
-            ->where('state', ProjectPluginState::On)
-            ->where('grant_revision', $data->grantRevision)
+            ->switchedOn()
+            ->withGrant($data->grantRevision)
             ->with('release')
             ->option()
             ->getOrCall(static fn (): never => throw PluginRefused::grantMoved($data->grantRevision));
@@ -308,9 +306,9 @@ final class Plugin extends RootModel
 
         $unfinishedRuns = $this->checkRuns()
             ->forWorkingFolder($data->workingFolder())
-            ->where('check_key', $data->checkKey)
-            ->where('actor_id', $actor->actorId())
-            ->whereIn('state', [CheckRunState::Queued, CheckRunState::Running])
+            ->forCheckKey($data->checkKey)
+            ->forActorId($actor->actorId())
+            ->cancellable()
             ->limit(self::STALE_CHECKS_LIMIT)
             ->get();
 
@@ -347,9 +345,9 @@ final class Plugin extends RootModel
     private function cancelChecksBefore(ProjectPlugin $choice): void
     {
         $stale = $this->checkRuns()
-            ->where('project_id', $choice->project_id)
-            ->whereIn('state', [CheckRunState::Queued, CheckRunState::Running])
-            ->where('grant_revision', '<', $choice->grant_revision)
+            ->forProject($choice->project_id)
+            ->cancellable()
+            ->beforeGrant($choice->grant_revision)
             ->limit(self::STALE_CHECKS_LIMIT)
             ->get();
 

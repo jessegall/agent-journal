@@ -37,7 +37,7 @@ final class PluginCheckRunTest extends EngineTestCase
     use PrunesRecords;
     use StagesPluginReleases;
 
-    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
+    private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';
 
     private const string CHECKOUT = '01JCHECKOUTAAAAAAAAAAAAAAA';
 

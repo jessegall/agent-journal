@@ -48,6 +48,7 @@ use Override;
  * @property ClearableOption<string> $source_revision
  * @property-read Plugin $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forVersion(string $version)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -274,5 +275,17 @@ final class PluginRelease extends ChildModel
                 ->whereColumn('project_plugins.release_id', 'plugin_releases.id'))
             ->whereNotExists(static fn (QueryBuilder $choices): QueryBuilder => $choices->from('project_plugins')
                 ->whereColumn('project_plugins.previous_release_id', 'plugin_releases.id'));
+    }
+
+    /**
+     * Keeps the release of the version.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $version
+     */
+    #[Scope]
+    protected function forVersion(Builder $query, string $version): void
+    {
+        $query->where('version', $version);
     }
 }

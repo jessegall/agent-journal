@@ -7,6 +7,7 @@ namespace Domain\JournalLinks\Data\Contract;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use App\Engine\Records\Attributes\ExternalId;
 use Domain\JournalLinks\Dto\NewRemoteMember;
 use Domain\JournalLinks\Enums\RemoteMemberType;
 use Domain\JournalLinks\Support\OutsideName;
@@ -25,6 +26,7 @@ final class MemberData extends JournalData
      */
     public function __construct(
         #[Regex('/^[0-9A-Za-z]{1,26}$/D')]
+        #[ExternalId('another journal')]
         public readonly string $id,
         public readonly string $name = '',
         #[MapName('kind')]

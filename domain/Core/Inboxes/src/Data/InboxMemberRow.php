@@ -20,6 +20,7 @@ final class InboxMemberRow extends JournalData
         public readonly string $id,
         #[Ulid]
         public readonly string $inboxId,
+        #[Ulid]
         public readonly string $actorId,
         public readonly string $createdAt,
         public readonly bool $isHidden,

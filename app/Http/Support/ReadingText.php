@@ -231,7 +231,7 @@ final readonly class ReadingText
      * @param  Option<string>  $language
      * @return string
      */
-    private static function labelOf(Option $language): string
+    private static function labelOf(Option $language = new None()): string
     {
         return $language->flatMap(CodeLanguage::ofExtension(...))
             ->map(static fn (CodeLanguage $known): string => $known->label())
