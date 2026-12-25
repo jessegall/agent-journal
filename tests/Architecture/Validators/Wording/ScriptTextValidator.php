@@ -31,6 +31,11 @@ final readonly class ScriptTextValidator extends CodeValidator
     private const float SENTENCE_MIN_WORD_SHARE = 0.6;
 
     /**
+     * The start of a statement for the database, which no user reads.
+     */
+    private const string DATABASE_STATEMENT = '/^(?:ALTER|CREATE|DROP|GRANT) [A-Z]+ |^(?:SELECT|INSERT INTO|DELETE FROM|UPDATE) /';
+
+    /**
      * The words of the comment that lets the line under it write its own text: one that runs before any of the
      * journal's files, the texts among them, are on the machine.
      */
@@ -44,7 +49,7 @@ final readonly class ScriptTextValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'script-texts:2';
+        return 'script-texts:3';
     }
 
     /**
@@ -159,10 +164,14 @@ final readonly class ScriptTextValidator extends CodeValidator
     }
 
     /**
-     * Whether a quoted text reads as a sentence: enough words, and mostly words.
+     * Whether a quoted text reads as a sentence: enough words, mostly words, and no statement for the database.
      */
     private static function isSentence(string $text): bool
     {
+        if (preg_match(self::DATABASE_STATEMENT, trim($text)) === 1) {
+            return false;
+        }
+
         $tokens = array_values(array_filter(explode(' ', trim($text)), static fn (string $token): bool => $token !== ''));
         $words = array_filter($tokens, self::isWord(...));
         $wordCount = count($words);
@@ -205,7 +214,7 @@ final readonly class ScriptTextValidator extends CodeValidator
                         ["{$folder}/bad.sh:5", "{$folder}/bad.sh:9"],
                     ),
                     new FixtureCase(
-                        'a script that looks its texts up, with code and comments in quotes, passes',
+                        'a script that looks its texts up, with code, statements for the database and comments in quotes, passes',
                         ["{$folder}/good.sh"],
                         [],
                     ),

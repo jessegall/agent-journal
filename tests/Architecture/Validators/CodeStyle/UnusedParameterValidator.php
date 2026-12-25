@@ -11,6 +11,7 @@ use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
+use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -30,6 +31,17 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class UnusedParameterValidator extends CodeValidator
 {
+    /**
+     * The functions that read the variables of a method by their names: all of them, or those it names as texts.
+     */
+    private const string EVERY_VARIABLE = 'get_defined_vars';
+
+    private const string NAMED_VARIABLES = 'compact';
+
+    /**
+     * The namespace of the policies, whose methods Gate calls with the actor and the record.
+     */
+    private const string POLICIES = '\\Policies\\';
 
     // ----------[ Rule ]----------
 
@@ -39,7 +51,7 @@ final readonly class UnusedParameterValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'unused-parameter:2';
+        return 'unused-parameter:3';
     }
 
     /**
@@ -64,7 +76,11 @@ final readonly class UnusedParameterValidator extends CodeValidator
             foreach ($class->getMethods() as $method) {
                 $isPassed = in_array($method->name->toString(), CallableMethodReader::passedMethodsOf(NodeIndex::findInstanceOf($file->statements, CallLike::class)), true);
 
-                if ($isPassed || $method->stmts === null || self::isFilledByFramework($method) || self::fillsAnInheritedSignature($file, $className, $method)) {
+                $isSetElsewhere = self::isFilledByFramework($method)
+                    || self::isAskedByGate($className, $method)
+                    || self::fillsAnInheritedSignature($file, $className, $method);
+
+                if ($isPassed || $method->stmts === null || $isSetElsewhere) {
                     continue;
                 }
 
@@ -215,15 +231,15 @@ final readonly class UnusedParameterValidator extends CodeValidator
     }
 
     /**
-     * Whether the framework fills the parameters by their types or places: a listener's handle, a state's on<Moment> hook
-     * or the action of a controller.
+     * Whether the framework fills the parameters by their types or places: a listener's handle, a state's on<Moment>
+     * hook, the action of a controller or what a middleware does once the answer is sent.
      */
     public static function isFilledByFramework(ClassMethod $method): bool
     {
         $name = $method->name->toString();
         $isHook = self::regexMatch('/^on[A-Z]/', $name) === 1;
 
-        return $isHook || $name === '__invoke' || ($name === 'handle' && count($method->params) === 1);
+        return $isHook || in_array($name, ['__invoke', 'terminate'], true) || ($name === 'handle' && count($method->params) === 1);
     }
 
     /**
@@ -237,30 +253,56 @@ final readonly class UnusedParameterValidator extends CodeValidator
             return true;
         }
 
-        $reads = NodeIndex::findInstanceOf($method->stmts ?? [], Variable::class);
-
-        if (self::readsEveryVariable($method)) {
+        if (self::callsOf($method, self::EVERY_VARIABLE) !== [] || in_array($name, self::compactedIn($method), true)) {
             return true;
         }
 
-        return array_filter($reads, static fn (Variable $read): bool => $read->name === $name) !== [];
+        $reads = NodeIndex::findInstanceOf($method->stmts ?? [], Variable::class);
+
+        return array_any($reads, static fn (Variable $read): bool => $read->name === $name);
     }
 
     /**
-     * Whether the method hands on all its variables at once with get_defined_vars().
+     * Whether Gate asks the method, which hands it the actor and the record whatever it reads.
      */
-    private static function readsEveryVariable(ClassMethod $method): bool
+    public static function isAskedByGate(string $className, ClassMethod $method): bool
     {
-        $findInstance = NodeIndex::findInstanceOf($method->stmts ?? [], FuncCall::class);
-
-        return array_any(
-            $findInstance,
-            static fn (FuncCall $call): bool => $call->name instanceof Name && $call->name->getLast() === 'get_defined_vars',
-        );
+        return $method->isPublic() && str_contains($className, self::POLICIES);
     }
 
     /**
-     * Whether a parent class or an interface of the class declares the method, so its signature is not the class's own.
+     * The names of the variables the method hands on with compact().
+     *
+     * @param  ClassMethod  $method
+     * @return list<string>
+     */
+    private static function compactedIn(ClassMethod $method): array
+    {
+        $names = NodeIndex::findInstanceOf(self::callsOf($method, self::NAMED_VARIABLES), String_::class);
+
+        return array_map(static fn (String_ $name): string => $name->value, $names);
+    }
+
+    /**
+     * The calls of the function in the method's body.
+     *
+     * @param  ClassMethod  $method
+     * @param  string  $function
+     * @return list<FuncCall>
+     */
+    private static function callsOf(ClassMethod $method, string $function): array
+    {
+        $calls = NodeIndex::findInstanceOf($method->stmts ?? [], FuncCall::class);
+
+        return array_values(array_filter(
+            $calls,
+            static fn (FuncCall $call): bool => $call->name instanceof Name && $call->name->getLast() === $function,
+        ));
+    }
+
+    /**
+     * Whether a parent class, an interface or a trait of the class declares the method, so its signature is not the
+     * class's own.
      */
     private static function fillsAnInheritedSignature(ParsedFile $file, string $className, ClassMethod $method): bool
     {
@@ -272,7 +314,7 @@ final readonly class UnusedParameterValidator extends CodeValidator
     }
 
     /**
-     * Whether the class's parent or one of its interfaces has the method.
+     * Whether the class's parent, one of its interfaces or one of its traits has the method.
      *
      * @param  Reflector<object>  $class
      * @param  string  $methodName
@@ -283,6 +325,7 @@ final readonly class UnusedParameterValidator extends CodeValidator
         $above = [
             ...$class->parent()->map(static fn (Reflector $parent): array => [$parent])->getOrElse([]),
             ...$class->interfaces(),
+            ...$class->traits(),
         ];
 
         return array_filter($above, static fn (Reflector $type): bool => $type->hasMethod($methodName)) !== [];
@@ -309,6 +352,11 @@ final readonly class UnusedParameterValidator extends CodeValidator
                         'a parameter a method never reads is found, and a promoted one or one an interface asks for is not',
                         ['tests/Fixtures/UnusedParameters'],
                         ["18\tShelfCounter::labelOf \$width", "12\tShelfLabel::labelOf \$width"],
+                    ),
+                    new FixtureCase(
+                        'a parameter handed on by its name, and one a trait, Gate or the framework asks for, are left alone',
+                        ['tests/Fixtures/UnusedParameterCallers'],
+                        ["32\tShelfRow::plainOf \$shelf"],
                     ),
                 ];
             }

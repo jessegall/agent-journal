@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use Illuminate\Database\Eloquent\Model;
+use PhpParser\Node\Identifier;
+use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
+use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -50,6 +53,11 @@ final class ModelClassReader
         .'insert(OrIgnore)?\(|foreach|->delete\(/';
 
     /**
+     * The types of a query a method is handed.
+     */
+    private const array QUERY_TYPES = ['Builder', 'ModelQuery'];
+
+    /**
      * The models the file declares.
      *
      * @param  ParsedFile  $file
@@ -60,6 +68,21 @@ final class ModelClassReader
         return array_values(
             array_filter(NodeIndex::findInstanceOf($file->statements, Class_::class), self::isModel(...)),
         );
+    }
+
+    /**
+     * Whether the method only narrows a query it is handed: static, with the query first, and nothing to give back.
+     */
+    public static function narrowsHandedQuery(ClassMethod $method): bool
+    {
+        $handed = ($method->params[0] ?? null)?->type;
+        $returned = $method->returnType;
+
+        return $method->isStatic()
+            && $handed instanceof Name
+            && in_array($handed->getLast(), self::QUERY_TYPES, true)
+            && $returned instanceof Identifier
+            && $returned->toLowerString() === 'void';
     }
 
     /**
