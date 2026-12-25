@@ -19,7 +19,7 @@ final class RevisionTimeMigration extends Migration
 {
     /**
      * @param  string  $revisions  the table with the versions
-     * @param  string  $texts  the table with the records the versions are of
+     * @param  literal-string  $texts  the table with the records the versions are of
      * @param  string  $textId  the column of a version that names its record
      */
     public function __construct(
@@ -39,12 +39,12 @@ final class RevisionTimeMigration extends Migration
 
         DB::table($this->revisions)->update(['updated_at' => new Expression('created_at')]);
 
-        DB::table("{$this->revisions} as revision")
-            ->join("{$this->texts} as written", 'written.id', '=', "revision.{$this->textId}")
-            ->whereNotExists(fn (Builder $newer): Builder => $newer->from("{$this->revisions} as newer")
+        DB::table($this->revisions, 'revision')
+            ->join($this->texts, "{$this->texts}.id", '=', "revision.{$this->textId}")
+            ->whereNotExists(fn (Builder $newer): Builder => $newer->from($this->revisions, 'newer')
                 ->whereColumn("newer.{$this->textId}", "revision.{$this->textId}")
                 ->whereColumn('newer.number', '>', 'revision.number'))
-            ->updateFrom(['updated_at' => new Expression('written.updated_at')]);
+            ->updateFrom(['updated_at' => new Expression("{$this->texts}.updated_at")]);
 
         Schema::table($this->revisions, static function (Blueprint $table): void {
             $table->timestampTz('updated_at')->nullable(false)->change();
