@@ -164,6 +164,7 @@ final class ListedGraphqlRelayTest extends EngineTestCase
             .'{ clientMutationId } }', ['i' => ['U_bob']])->assertOk();
 
         $this->assertCount(1, $this->sentQueries());
+        $this->assertCount(2, $this->requestsWithKey());
     }
 
     public function test_a_pull_request_from_the_branch_of_somebody_else_is_refused(): void

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support\GithubApi;
 
 use App\Engine\Http\Exceptions\PublicAddressRefused;
+use App\Engine\Options\Option;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\GraphqlReach;
 use Domain\Integrations\Dto\KeyPermit;
@@ -55,13 +56,34 @@ final readonly class ListedGraphqlRelay
     }
 
     /**
-     * Sends the request with the account that reaches all of it, and checks what comes back.
+     * GitHub's response with the first account that reaches all of the request.
      */
     private function responseTo(RelayGithubApiRequest $request, ListedGraphqlRequest $graphql): Response
     {
-        $account = $this->accountFor($request, $graphql->reach);
-        $repositories = $this->repositoriesOf($request, $account, $graphql->reach);
+        foreach ($this->accountsFor($request->caller(), $graphql->reach) as $account) {
+            foreach ($this->repositoriesOf($request, $account, $graphql->reach) as $repositories) {
+                return $this->send($request, $graphql, $account, $repositories);
+            }
+        }
 
+        throw IntegrationAccountRefused::recordsNotListed();
+    }
+
+    /**
+     * Sends the request with the account, and checks what comes back.
+     *
+     * @param  RelayGithubApiRequest  $request
+     * @param  ListedGraphqlRequest  $graphql
+     * @param  IntegrationAccount  $account
+     * @param  list<RepositoryAddress>  $repositories
+     * @return Response
+     */
+    private function send(
+        RelayGithubApiRequest $request,
+        ListedGraphqlRequest $graphql,
+        IntegrationAccount $account,
+        array $repositories,
+    ): Response {
         $this->assertBranches($request->caller(), $account, $graphql->reach->branchOwners, $repositories);
 
         $permit = $this->permitFor($request->caller(), $account, $repositories);
@@ -72,75 +94,57 @@ final readonly class ListedGraphqlRelay
             throw IntegrationAccountRefused::signInAgain($account->shortName());
         }
 
-        $names = array_map(static fn (RepositoryAddress $repository): string => $repository->fullName(), $repositories);
-        $text = $response->successful() ? GraphqlResponse::checked($response->body(), $names) : $response->body();
+        if (! $response->successful()) {
+            return GithubApiRelay::responseWith($response, $response->body());
+        }
 
-        return GithubApiRelay::responseWith($response, $text);
+        $names = array_map(
+            static fn (RepositoryAddress $repository): string => $repository->fullName(),
+            $repositories,
+        );
+
+        return GithubApiRelay::responseWith($response, GraphqlResponse::checked($response->body(), $names));
     }
 
     /**
-     * The account for all the request reaches: one that opens every repository it names, or else the newest that opens
-     * those of its ids, or the newest that is on for a request about no repository.
+     * The accounts to try: the one that opens every repository the request names, or else all that are on in the turn.
+     *
+     * @param  ContainerCaller  $caller
+     * @param  GraphqlReach  $reach
+     * @return non-empty-list<IntegrationAccount>
+     *
+     * @throws IntegrationAccountRefused when there is none
      */
-    private function accountFor(RelayGithubApiRequest $request, GraphqlReach $reach): IntegrationAccount
+    private function accountsFor(ContainerCaller $caller, GraphqlReach $reach): array
     {
         if ($reach->repositories !== []) {
-            return $this->accounts->accountFor($request->caller(), $reach->repositories);
+            return [$this->accounts->accountFor($caller, $reach->repositories)];
         }
 
-        $accounts = $this->chatAccounts->accountsWithLentOf($request->caller());
+        $accounts = $this->chatAccounts->accountsWithLentOf($caller);
 
-        throw_if($accounts === [], IntegrationAccountRefused::notChosen());
-
-        foreach ($accounts as $account) {
-            if ($this->reachesAll($request, $account, $reach)) {
-                return $account;
-            }
-        }
-
-        throw IntegrationAccountRefused::recordsNotListed();
+        return $accounts !== [] ? $accounts : throw IntegrationAccountRefused::notChosen();
     }
 
     /**
-     * Whether the chats open to the account every repository the request reaches.
-     */
-    private function reachesAll(
-        RelayGithubApiRequest $request,
-        IntegrationAccount $account,
-        GraphqlReach $reach,
-    ): bool {
-        try {
-            $this->repositoriesOf($request, $account, $reach);
-
-            return true;
-        } catch (IntegrationAccountRefused) {
-            return false;
-        }
-    }
-
-    /**
-     * Every repository the request reaches, by its name or by the id of a record in it, once the chats open all of them to
-     * the account.
+     * Every repository the request reaches, by its name or by the id of a record in it; none when the chats do not open
+     * one of them to the account.
      *
      * @param  RelayGithubApiRequest  $request
      * @param  IntegrationAccount  $account
      * @param  GraphqlReach  $reach
-     * @return list<RepositoryAddress>
+     * @return Option<list<RepositoryAddress>>
      */
     private function repositoriesOf(
         RelayGithubApiRequest $request,
         IntegrationAccount $account,
         GraphqlReach $reach,
-    ): array {
-        $found = $this->records->repositoriesOf($request, $account, $reach);
+    ): Option {
+        $opens = $this->accounts->opens($request->caller(), ?, $account);
 
-        foreach ($found as $repository) {
-            if (! $this->accounts->opens($request->caller(), $repository, $account)) {
-                throw IntegrationAccountRefused::recordsNotListed();
-            }
-        }
-
-        return [...$reach->repositories, ...$found];
+        return $this->records->repositoriesOf($request, $account, $reach)
+            ->filter(static fn (array $found): bool => array_all($found, $opens))
+            ->map(static fn (array $found): array => [...$reach->repositories, ...$found]);
     }
 
     /**
