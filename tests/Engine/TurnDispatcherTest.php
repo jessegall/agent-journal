@@ -18,8 +18,10 @@ use Illuminate\Queue\RedisQueue;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\WritesMachineFiles;
@@ -312,6 +314,23 @@ final class TurnDispatcherTest extends EngineTestCase
         $this->assertSame([], $waiting->agents());
 
         $queue->clear(null);
+    }
+
+    #[TestWith([3, 3], 'turns that end by themselves')]
+    #[TestWith([1000, 80], 'turns that would hold up the new ones')]
+    public function test_a_dispatcher_that_stops_waits_twenty_seconds_for_its_turns_at_most(int $runs, int $looks): void
+    {
+        Sleep::fake(syncWithCarbon: true);
+        Process::fake(['*' => Process::describe()->runsFor($runs)]);
+
+        $this->turns->pending = 2;
+
+        $dispatcher = $this->dispatcher();
+
+        $dispatcher->dispatch(self::ignoreOutput(...));
+        $dispatcher->endWorkers();
+
+        Sleep::assertSleptTimes($looks);
     }
 
     public function test_turns_the_workers_of_a_stopped_dispatcher_had_claimed_go_back_in_line(): void

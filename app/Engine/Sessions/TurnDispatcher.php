@@ -14,6 +14,7 @@ use Illuminate\Contracts\Queue;
 use Illuminate\Process;
 use Illuminate\Queue\LuaScripts;
 use Illuminate\Queue\RedisQueue;
+use Illuminate\Support\Sleep;
 
 /**
  * Starts a worker process for each turn ready on the turns queue, one turn per worker, never more running at once than
@@ -33,6 +34,16 @@ final class TurnDispatcher
         '--timeout=0',
         '--sleep=0',
     ];
+
+    /**
+     * How long a dispatcher that stops waits for its turns, within the grace compose.yaml gives the service.
+     */
+    private const int GRACE_SECONDS = 20;
+
+    /**
+     * How long it sleeps between two looks at them.
+     */
+    private const int LOOK_MILLISECONDS = 250;
 
     /**
      * The workers started that may still run.
@@ -74,7 +85,7 @@ final class TurnDispatcher
     public function dispatch(callable $writeOutput): void
     {
         $this->round++;
-        $this->workers = array_values(array_filter($this->workers, self::isRunning(...)));
+        $this->workers = $this->runningWorkers();
 
         if ($this->isHeldByUpdate()) {
             return;
@@ -171,15 +182,32 @@ final class TurnDispatcher
     }
 
     /**
-     * Waits until every worker started has ended.
+     * Gives the turns that still run a moment to end by themselves, and breaks off the others, as no new turn starts
+     * meanwhile: the next dispatcher puts those back in line.
      */
-    public function waitForWorkers(): void
+    public function endWorkers(): void
     {
-        foreach ($this->workers as $worker) {
-            $worker->waitUntilEnded();
+        $end = CarbonImmutable::now()->addSeconds(self::GRACE_SECONDS);
+
+        while ($this->runningWorkers() !== [] && $end->isFuture()) {
+            Sleep::for(self::LOOK_MILLISECONDS)->milliseconds();
+        }
+
+        foreach ($this->runningWorkers() as $worker) {
+            $worker->breakOff();
         }
 
         $this->workers = [];
+    }
+
+    /**
+     * The workers that did not end yet.
+     *
+     * @return list<TurnWorker>
+     */
+    private function runningWorkers(): array
+    {
+        return array_values(array_filter($this->workers, self::isRunning(...)));
     }
 
     /**
