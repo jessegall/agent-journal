@@ -19,6 +19,7 @@ const props = defineProps<{
     article: ReadingArticleData;
     progress?: "planned" | "writing" | "written";
     newBlocks?: number[];
+    hidesOutline?: boolean;
 }>();
 
 defineSlots<{
@@ -35,7 +36,7 @@ const text = useTemplateRef<HTMLElement>("text");
 // ----------[ Computed ]----------
 
 const hasSteps = computed(() => props.article.previous !== null || props.article.next !== null);
-const hasOutline = computed(() => props.article.outline.length > 1 && props.progress !== "planned");
+const hasOutline = computed(() => props.article.outline.length > 1 && props.progress !== "planned" && !props.hidesOutline);
 const hasFooter = computed(() => hasSteps.value || props.article.related.length > 0);
 
 // ----------[ Methods ]----------
@@ -63,7 +64,7 @@ function isNewPart(index: number): boolean {
                     <slot name="actions" />
                     <div
                         class="reading-text"
-                        :class="{ 'is-unfinished': progress !== undefined && progress !== 'written' }"
+                        :class="{ 'is-unfinished': progress !== undefined && progress !== 'written', 'mt-4!': $slots.text }"
                         :data-progress="progress"
                     >
                         <slot name="text">

@@ -15,6 +15,8 @@ interface ReadBlock {
 }
 
 const BLANK_LINE = "\n\n";
+/** The words that make a quote a note, which only do so on a line of their own. */
+const NOTE_LINE = /^> \[!NOTE\] /;
 const LINE_END = /[ \t]*\n[ \t]*/g;
 const REPLACEABLE = /\\([\\`*_[\]~])|&(lt|gt|amp|quot);|\[(https?:\/\/[^\s\]]+)\]\(([^\s)]+)\)/g;
 const ENTITIES: Record<string, string> = { lt: "<", gt: ">", amp: "&", quot: '"' };
@@ -119,7 +121,7 @@ export class MarkdownText {
         const content = node.toJSON() as JSONContent;
         const written = this.manager.serialize({ type: "doc", content: [content] }).trim();
 
-        return this.simplestOf(written);
+        return this.simplestOf(written).replace(NOTE_LINE, "> [!NOTE]\n> ");
     }
 
     private simplestOf(written: string): string {

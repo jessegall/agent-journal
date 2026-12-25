@@ -13,12 +13,12 @@ import PhoneContentsEditor from "@components/reading/PhoneContentsEditor.vue";
 import ReadingContent from "@components/reading/ReadingContent.vue";
 import ReadingSearch from "@components/reading/ReadingSearch.vue";
 import SearchHits from "@components/reading/SearchHits.vue";
-import { chapterLabelIn, hasOnePage, isInContents, labelIn, pagePathOf } from "@components/reading/contents";
+import { chapterLabelIn, hasOnePage, isInContents, labelIn } from "@components/reading/contents";
 import { provideReadingPage, type ReadingPage } from "@/composables/readingPage";
-import { useGonePage } from "@/composables/useGonePage";
 import { useReadingHits } from "@/composables/useReadingHits";
 import { useReadingKeys } from "@/composables/useReadingKeys";
 import { useReadingVisit } from "@/composables/useReadingVisit";
+import { useShownContents } from "@/composables/useShownContents";
 import { useAppContext } from "@/framework/appContext";
 import { home } from "@/routes";
 import { pageBefore } from "@shared/pageBefore";
@@ -69,14 +69,13 @@ const contentsChoice = useStoredChoice("reading-contents", ["shown", "hidden"]);
 const { search, cancel } = useSearchReload("hitGroups");
 const { openGroup, shownGroups, activeHref, move, run } = useReadingHits(() => props.hitGroups ?? []);
 const { loadingPath, isLate, failed } = useReadingVisit((path) => isInContents(props.contents, path));
-const { shownContents, gonePath } = useGonePage(
+const { shownContents, currentPath, gonePath } = useShownContents(
     () => props.contents,
-    () => currentPath.value,
+    () => loadingPath.value ?? failed.value ?? pathOf(page.url),
 );
 
 // ----------[ Computed ]----------
 
-const currentPath = computed(() => pagePathOf(props.contents, loadingPath.value ?? failed.value ?? pathOf(page.url)));
 const chapterLabel = computed(() => chapterLabelIn(shownContents.value, currentPath.value));
 const hasSidebar = computed(() => props.contents !== null && contentsChoice.value === "shown" && !isFolded.value);
 const isSearching = computed(() => words.value.trim() !== "");

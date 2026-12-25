@@ -36,7 +36,7 @@ const firstPage = computed(() => props.chapters.flatMap((chapter) => chapter.pag
     <div class="min-[761px]:pt-4" :class="isLong ? 'reading-columns' : 'mx-auto max-w-200'" data-book-cover>
         <div class="min-w-0">
             <template v-if="typeLabel">
-                <p class="m-0 mb-2.5 text-body leading-5 font-medium text-text-2">{{ typeLabel }}</p>
+                <p class="m-0 mb-2.5 text-body leading-5 font-medium text-text-2 max-[760px]:hidden">{{ typeLabel }}</p>
             </template>
             <h1 class="reading-title">{{ facts.title }}</h1>
             <template v-if="facts.summary">

@@ -17,7 +17,7 @@ defineProps<{
         class="absolute grid place-items-center rounded-field border px-3 text-center text-body leading-4.5 text-balance"
         :class="[
             step.isQuestion ? 'border-text-3 font-medium text-text' : 'border-border-3 text-text-2',
-            { 'border-dashed': step.isEnd },
+            step.isEnd ? 'border-dashed' : 'bg-raised',
         ]"
         data-diagram-step
     >

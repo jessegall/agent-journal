@@ -759,6 +759,15 @@
         @apply text-text-3;
     }
 
+    /* A note while it is written, as the page draws it. */
+    .reading-text .note-quote {
+        @apply relative mt-6 mb-7 rounded-card border border-border-2 py-4 pr-4.5 pl-11.5 text-[15px] leading-6 text-text;
+    }
+
+    .reading-text .note-quote > :last-child {
+        @apply mb-0;
+    }
+
     .reading-text .tiptap :where(pre) {
         @apply mt-6 mb-7 overflow-x-auto rounded-card border border-border-2 px-4.5 py-4 font-mono text-field leading-6;
     }

@@ -12,11 +12,11 @@ const { default: Index } = await import("./Index.vue");
 let view: VueWrapper;
 
 function link(label: string, href: string): ReadingLinkData {
-    return { label, href, icon: null, note: null };
+    return { label, href, icon: null, note: null, mark: null };
 }
 
 function chapter(label: string, pages: ReadingLinkData[]): ReadingChapterData {
-    return { label, pages, href: null, count: pages.length, isOpen: false };
+    return { label, pages, href: null, count: pages.length, isOpen: false, mark: null };
 }
 
 const BOOK: ReadingPageLayout = {
@@ -49,6 +49,8 @@ const BOOK: ReadingPageLayout = {
         next: null,
     },
     mainComponent: null,
+    bar: null,
+    contentsEditor: null,
     breadcrumbs: [],
     hasTopBar: false,
 };
@@ -83,6 +85,22 @@ it("draws the page with its contents, the open chapter unfolded and the open pag
         "Minutes on a day",
         "Parts first",
     ]);
+});
+
+it("keeps the page that is read in the contents, struck through, when somebody deletes it meanwhile", async () => {
+    open();
+
+    const chapters = BOOK.contents?.chapters ?? [];
+    const [shop, booking] = chapters;
+
+    await view.setProps({
+        contents: { ...BOOK.contents!, chapters: [shop, { ...booking, pages: booking.pages.slice(0, 1) }] },
+    });
+
+    const gone = view.get("[data-contents-sidebar] [aria-current=page]");
+
+    expect(gone.text()).toBe("When a slot is free");
+    expect(gone.find(".line-through").exists()).toBe(true);
 });
 
 it("folds and unfolds a chapter", async () => {

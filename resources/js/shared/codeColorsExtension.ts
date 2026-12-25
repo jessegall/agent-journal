@@ -77,7 +77,8 @@ function decorationsOf(doc: TextNode, grammars: Grammars | null): DecorationSet 
     doc.descendants((node, position) => {
         if (node.type.name !== "codeBlock") return true;
 
-        const parser = grammars[String(node.attrs.language ?? "").toLowerCase()];
+        const [language] = String(node.attrs.language ?? "").toLowerCase().split(" ");
+        const parser = grammars[language];
 
         if (parser !== undefined) decorations.push(...colorsOf(node.textContent, parser, position + 1));
 

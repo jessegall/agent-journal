@@ -20,7 +20,7 @@ defineProps<{
 </script>
 
 <template>
-    <div class="mx-auto max-w-150 pt-[calc(30dvh-60px)]" data-gone-page>
+    <div class="mx-auto max-w-150 pt-[calc(30dvh-80px)]" data-gone-page>
         <ReadingState
             icon="page"
             :title="translate('books.frontend.page.gone')"

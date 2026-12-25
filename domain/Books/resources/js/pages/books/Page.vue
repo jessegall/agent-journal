@@ -83,7 +83,12 @@ function keepAsRead(): void {
         <PageEditor :text="text" :article="article" />
     </template>
     <template v-else>
-        <ReadingArticle :article="article" :progress="pageState.status" :new-blocks="newBlocks">
+        <ReadingArticle
+            :article="article"
+            :progress="pageState.status"
+            :new-blocks="newBlocks"
+            :hides-outline="pageState.panel === 'history'"
+        >
             <template v-if="isPlanned" #actions>
                 <PlannedPageActions :edit-href="pageState.editHref" :ask="pageState.ask" />
             </template>

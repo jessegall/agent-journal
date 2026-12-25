@@ -17,7 +17,7 @@ defineProps<{
 </script>
 
 <template>
-    <div class="flex flex-wrap items-center gap-x-5.5 gap-y-2 text-body text-text-2" data-cover-facts>
+    <div class="flex flex-wrap items-center gap-x-5.5 gap-y-2 max-[760px]:gap-x-4 text-body text-text-2" data-cover-facts>
         <template v-if="facts.project">
             <span class="inline-flex items-center gap-2">
                 <Icon name="folder" :size="14" />
@@ -29,6 +29,6 @@ defineProps<{
             {{ pagesInWords(facts) }}
         </span>
         <BookWriter :writer="facts.writer" />
-        <span class="tabular-nums">{{ timeOrDate(facts.changedAt, new Date()) }}</span>
+        <span class="tabular-nums max-[760px]:hidden">{{ timeOrDate(facts.changedAt, new Date()) }}</span>
     </div>
 </template>

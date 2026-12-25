@@ -1,17 +1,16 @@
 // @vitest-environment happy-dom
 import { expect, it } from "vitest";
+import { readingChapter, readingContents, readingLink } from "@shared/testing/readingContents";
 import type { ReadingContentsData } from "@/generated/types/core";
 import { hasOnePage, pagePathOf } from "./contents";
 
 function contentsOf(...hrefs: string[]): ReadingContentsData {
-    const pages = hrefs.map((href) => ({ label: href, href }));
-
-    return {
-        chapters: [{ label: "Bookings", pages, href: null, isOpen: false }],
-        sections: [],
-        overview: null,
-        hasNames: false,
-    };
+    return readingContents(
+        readingChapter(
+            "Bookings",
+            hrefs.map((href) => readingLink(href, href)),
+        ),
+    );
 }
 
 it("finds the page again at the address of something beside it", () => {

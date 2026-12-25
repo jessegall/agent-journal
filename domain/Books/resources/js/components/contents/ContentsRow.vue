@@ -53,11 +53,11 @@ function pressKey(event: KeyboardEvent): void {
         class="relative flex items-center gap-1.5 rounded-control text-body"
         :class="[
             line.isChapter
-                ? 'mt-2 h-9.5 font-medium text-text first:mt-0 max-[760px]:h-13.5'
-                : 'h-8.75 pl-5 text-text-2 max-[760px]:h-12 max-[760px]:pl-4',
+                ? 'mt-2 h-9.5 font-medium text-text first:mt-0 max-[760px]:mt-2.5 max-[760px]:h-15'
+                : 'h-8.75 pl-5 text-text-2 max-[760px]:h-12 max-[760px]:pl-2.5',
             {
                 'z-10 -rotate-1 border border-border-3 bg-raised shadow-(--shadow-window)': isDragged,
-                'max-[760px]:text-[15px]': true,
+                'max-[760px]:text-[16px]': true,
             },
         ]"
         :style="isDragged ? { transform: `translateY(${dragOffset}px)` } : undefined"
@@ -65,7 +65,7 @@ function pressKey(event: KeyboardEvent): void {
         @keydown="pressKey"
     >
         <BaseButton
-            class="grid h-7 w-5 flex-none cursor-grab touch-none place-items-center rounded-control text-text-4 hover:text-text-2 focus-visible:outline-2 focus-visible:outline-focus max-[760px]:h-11 max-[760px]:w-7"
+            class="grid h-7 w-5 flex-none cursor-grab touch-none place-items-center rounded-control text-text-4 hover:text-text-2 focus-visible:outline-2 focus-visible:outline-focus max-[760px]:h-11 max-[760px]:w-11"
             :aria-label="translate('books.frontend.contents.drag', { title })"
             aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
             data-contents-grip

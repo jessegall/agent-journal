@@ -8,13 +8,13 @@ vi.mock("@inertiajs/vue3", async () => (await import("@shared/testing/inertiaPag
 const { default: ContentsList } = await import("./ContentsList.vue");
 
 function group(label: string, key: string, count: number): ReadingChapterData {
-    return { label, pages: [], href: `/help/tools#${key}`, count, isOpen: false };
+    return { label, pages: [], href: `/help/tools#${key}`, count, isOpen: false, mark: null };
 }
 
 const CONTENTS: ReadingContentsData = {
     chapters: [group("Agents", "agents", 5), group("Tasks", "tasks", 9)],
     sections: [],
-    overview: { label: "All tools", pages: [], href: "/help/tools", count: 14, isOpen: false },
+    overview: { label: "All tools", pages: [], href: "/help/tools", count: 14, isOpen: false, mark: null },
     chaptersLabel: "Domains",
     hasNames: true,
 };

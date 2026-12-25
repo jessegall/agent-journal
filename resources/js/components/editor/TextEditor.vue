@@ -10,13 +10,13 @@ import { TextFiles } from "@shared/textFiles";
 import { TEXT_EXTENSIONS } from "@shared/textExtensions";
 import { CodeColors } from "@shared/codeColorsExtension";
 import CodeText from "@components/text/CodeText.vue";
-import { DiagramDrawings } from "./diagramDrawings";
 import EditorToolbar from "./EditorToolbar.vue";
 import InsertMenu from "./InsertMenu.vue";
 import PlaceholderMenu from "./PlaceholderMenu.vue";
 import RecordLinkMenu from "./RecordLinkMenu.vue";
 import SelectionToolbar from "./SelectionToolbar.vue";
 import TextChanges from "./TextChanges.vue";
+import { READING_LOOK } from "./readingLook";
 import { useTextFiles } from "./useTextFiles";
 
 /**
@@ -60,7 +60,7 @@ const editor = useEditor({
     extensions: [
         ...TEXT_EXTENSIONS,
         CodeColors,
-        ...(props.isReading ? [DiagramDrawings] : []),
+        ...(props.isReading ? READING_LOOK : []),
         MarkedWords,
         RecordNames.configure({ names: () => props.recordNames ?? {} }),
         Placeholder.configure({ placeholder: props.bodyPlaceholder }),
@@ -152,7 +152,7 @@ defineExpose({
 </script>
 
 <template>
-    <div class="mx-auto w-full max-w-180" data-text-editor>
+    <div class="mx-auto w-full max-w-180 min-w-0" data-text-editor>
         <slot name="above" />
         <textarea
             ref="heading"

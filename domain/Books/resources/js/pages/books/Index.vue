@@ -37,7 +37,7 @@ const isNarrowed = computed(
     () =>
         Boolean(props.filters.search?.words) ||
         props.filters.groups.some((group) => !group.choices[0].isCurrent) ||
-        props.results.pager.currentPage < props.results.pager.lastPage,
+        props.results.pager.page < props.results.pager.lastPage,
 );
 
 const shownHelp = computed(() => (isNarrowed.value ? null : props.helpBook));
