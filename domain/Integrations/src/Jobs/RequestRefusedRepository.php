@@ -20,7 +20,7 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryRequest;
 use Domain\Integrations\Support\ChatAccess;
 use Domain\Integrations\Support\ChatAccountReader;
-use Domain\Integrations\Support\RepositoryPreviewReader;
+use Domain\Integrations\Support\VersionControlFinder;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -37,7 +37,7 @@ final class RequestRefusedRepository implements Job, ShouldQueue
      *
      * @param  string  $agentId
      * @param  list<string>  $inboxIds
-     * @param  string  $repository  written owner/name
+     * @param  string  $repository  as a user reads it, with its server unless that is GitHub
      */
     public function __construct(
         public readonly string $agentId,
@@ -55,12 +55,12 @@ final class RequestRefusedRepository implements Job, ShouldQueue
         CurrentActor $current,
         ChatAccountReader $chatAccounts,
         ChatAccess $access,
-        RepositoryPreviewReader $previews,
+        VersionControlFinder $services,
     ): void {
-        foreach (RepositoryAddress::on(IntegrationManifestData::GIT_HOST, $this->repository) as $address) {
+        foreach (RepositoryAddress::typed($this->repository) as $address) {
             foreach ($this->inboxIds as $inboxId) {
                 foreach ($this->closedAccounts($chatAccounts, $inboxId, $address) as $account) {
-                    // Kept before GitHub is requested, and for a repository that is not there too: otherwise the count of
+                    // Kept before the service is requested, and for a repository that is not there too: otherwise the count of
                     // requests differs between the two.
                     $isFirst = $commands->dispatch(new KeepRepositoryRefusalCommand($account->id, $inboxId, $address));
 
@@ -69,7 +69,9 @@ final class RequestRefusedRepository implements Job, ShouldQueue
                     }
 
                     try {
-                        $rights = $previews->rightsOf($access->permitToLookUp($account->id), $this->repository);
+                        $permit = $access->permitToLookUp($account->id);
+
+                        $rights = $services->get($permit->provider)->rightsOf($permit, $address);
                     } catch (DomainRefusal) {
                         $commands->dispatch(new ForgetRepositoryRefusalCommand($account->id, $inboxId, $address));
 
@@ -91,7 +93,7 @@ final class RequestRefusedRepository implements Job, ShouldQueue
     }
 
     /**
-     * The accounts of GitHub that are on in the chat for chosen repositories and not for this one.
+     * The accounts on the server of the repository that are on in the chat for chosen ones and not for this one.
      *
      * @param  ChatAccountReader  $chatAccounts
      * @param  string  $inboxId
@@ -107,6 +109,7 @@ final class RequestRefusedRepository implements Job, ShouldQueue
             ->forProvider(IntegrationManifestData::GITHUB)
             ->get()
             ->filter(static fn (IntegrationAccount $account): bool => $account->canClone()
+                && $account->isOnServerOf($address)
                 && $chatAccounts->accessIn($inboxId, $account)->is(ChatAccountAccess::Chosen)
                 && ! $chatAccounts->opensIn([$inboxId], $account, $address))
             ->values()

@@ -172,6 +172,24 @@ final class GitAccountReaderTest extends EngineTestCase
         $this->assertUsed([$this->accountId], $this->choiceIn($limited, $wide));
     }
 
+    public function test_an_account_of_github_is_never_tried_at_another_server(): void
+    {
+        $chatId = $this->chatOf($this->ada);
+        $account = IntegrationAccount::query()->findOrFail($this->accountId);
+
+        $this->set($chatId, ChatAccountAccess::All);
+        $this->assertUsed([$this->accountId], $this->choiceIn($chatId));
+
+        foreach (['git.example.com/acme/shop', 'https://github.com:8443/acme/shop'] as $text) {
+            $address = RepositoryAddress::typed($text)->get();
+
+            $this->seedAsCommand(fn () => ChatRepository::create($chatId, $this->ada->actorId(), $address));
+            $this->seedAsCommand(static fn () => RepositoryGrant::create($account, $address));
+
+            $this->assertUsed([], $this->choiceFor($address, $chatId));
+        }
+    }
+
     public function test_an_agent_that_works_in_no_chat_gets_no_account(): void
     {
         $this->chatOf($this->ada);
@@ -208,13 +226,21 @@ final class GitAccountReaderTest extends EngineTestCase
     }
 
     /**
-     * What Git may use for a repository in a turn that counts for the chats.
+     * What Git may use for a repository of GitHub in a turn that counts for the chats.
      */
     private function choiceIn(string ...$chatIds): GitAccountChoice
     {
+        return $this->choiceFor(RepositoryAddress::on('github.com', 'acme/shop')->get(), ...$chatIds);
+    }
+
+    /**
+     * What Git may use for the repository in a turn that counts for the chats.
+     */
+    private function choiceFor(RepositoryAddress $address, string ...$chatIds): GitAccountChoice
+    {
         $caller = new ContainerCaller($this->agent->actorId(), array_map(InboxSubject::of(...), array_values($chatIds)));
 
-        return $this->app->make(GitAccountReader::class)->accountsFor($caller, 'acme/shop');
+        return $this->app->make(GitAccountReader::class)->accountsFor($caller, $address);
     }
 
     /**

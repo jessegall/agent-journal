@@ -31,6 +31,6 @@ final readonly class ShowPushCredentialsController
 
         abort_unless($isForRepository, 404);
 
-        return $this->logins->loginOf($this->access->permitForPublication($publication));
+        return $this->logins->loginAt($publication->account->repositoryHost(), $this->access->permitForPublication($publication));
     }
 }

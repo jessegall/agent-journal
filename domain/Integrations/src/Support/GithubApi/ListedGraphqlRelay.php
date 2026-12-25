@@ -188,6 +188,6 @@ final readonly class ListedGraphqlRelay
             return $this->access->permitForNoRepository($caller, $account->id);
         }
 
-        return $this->access->permitForRepository($caller, $repositories[0]->fullName(), $account->id);
+        return $this->access->permitForRepository($caller, $repositories[0], $account->id);
     }
 }

@@ -9,7 +9,6 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\ChatDomain;
@@ -29,8 +28,8 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Policies\ChatRepositoryPolicy;
 use Domain\Integrations\Support\GithubRepositoryReader;
-use Domain\Integrations\Support\RepositoryPreviewReader;
 use Domain\Integrations\Support\UserAccess;
+use Domain\Integrations\Support\VersionControlFinder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Override;
@@ -51,7 +50,7 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
         private ChatRepositoryPolicy $policy,
         private UserAccess $access,
         private GithubRepositoryReader $repositories,
-        private RepositoryPreviewReader $previews,
+        private VersionControlFinder $services,
     ) {}
 
     /**
@@ -76,10 +75,10 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
                 $isCutOff = $isCutOff || $this->repositories->isCutOff($permit);
             }
         } catch (DomainRefusal $refusal) {
-            return new ChatRepositoryPickerData($groups, false, new Some($refusal->getMessage()), new None());
+            return ChatRepositoryPickerData::failed($groups, $refusal->getMessage());
         }
 
-        return new ChatRepositoryPickerData($groups, $isCutOff, new None(), new None());
+        return ChatRepositoryPickerData::ofGroups($groups, $isCutOff);
     }
 
     /**
@@ -94,26 +93,26 @@ final readonly class ChatRepositoryPickerResolver implements PageResolver
         $repository = $address->fullName();
 
         foreach ($accounts as $account) {
-            if ($account->repositoryHost() === $address->host && $this->reaches($account, $repository)) {
+            if ($account->isOnServerOf($address) && $this->reaches($account, $address)) {
                 $option = $this->optionOf($repository, $repository);
                 $group = new RepositoryGroupData('found', '', $this->addHrefOf($account), [$option]);
 
-                return new ChatRepositoryPickerData([$group], false, new None(), new None());
+                return ChatRepositoryPickerData::ofGroups([$group]);
             }
         }
 
-        return new ChatRepositoryPickerData([], false, new None(), new Some($address->displayName()));
+        return ChatRepositoryPickerData::notReached($address->displayName());
     }
 
     /**
-     * Whether GitHub shows the repository to the account.
+     * Whether the service shows the repository to the account.
      */
-    private function reaches(IntegrationAccount $account, string $repository): bool
+    private function reaches(IntegrationAccount $account, RepositoryAddress $address): bool
     {
         try {
             $permit = $this->access->permitFor($this->current->actor(), $account);
 
-            return $this->previews->rightsOf($permit, $repository)->isDefined();
+            return $this->services->get($permit->provider)->rightsOf($permit, $address)->isDefined();
         } catch (DomainRefusal) {
             return false;
         }

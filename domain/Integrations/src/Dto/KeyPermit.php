@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\IntegrationAccount;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * Lets whoever holds it open the key of one account, and send it to the servers of that account's service alone.
@@ -17,12 +18,15 @@ final class KeyPermit extends JournalDto
 {
     /**
      * @param  string  $accountId
+     * @param  string  $provider  the short name of the service the key is of
      * @param  Option<string>  $reference  where the key is sealed; none for a service that takes no key
      * @param  string  $owner  who the key was sealed for
      * @param  list<string>  $hosts  the servers the key may go to
      */
     private function __construct(
+        #[Ulid]
         public readonly string $accountId,
+        public readonly string $provider,
         public readonly Option $reference,
         public readonly string $owner,
         public readonly array $hosts,
@@ -33,7 +37,13 @@ final class KeyPermit extends JournalDto
      */
     public static function of(IntegrationAccount $account): self
     {
-        return new self($account->id, $account->keyReference(), $account->secretOwner(), $account->keyHosts());
+        return new self(
+            $account->id,
+            $account->provider,
+            $account->keyReference(),
+            $account->secretOwner(),
+            $account->keyHosts(),
+        );
     }
 
     /**
@@ -41,7 +51,13 @@ final class KeyPermit extends JournalDto
      */
     public static function toTry(IntegrationAccount $account, string $reference): self
     {
-        return new self($account->id, new Some($reference), $account->secretOwner(), $account->keyHosts());
+        return new self(
+            $account->id,
+            $account->provider,
+            new Some($reference),
+            $account->secretOwner(),
+            $account->keyHosts(),
+        );
     }
 
     /**

@@ -49,15 +49,17 @@ final readonly class ChatOwnerAccountReader
      */
     public function usableBy(Actor $actor, TurnChats $chats): array
     {
-        return array_values(array_filter(
+        $services = array_filter(
             $this->usedIn($chats),
             static fn (DescribedService $service): bool => $service->account->owner_actor_id !== $actor->actorId(),
-        ));
+        );
+
+        return array_values($services);
     }
 
     /**
-     * The accounts the actor may read lists with now: for an agent those that are on in every chat of its turn and any it
-     * owns itself, and for a user their own.
+     * The accounts the actor may read lists with now: for an agent those that are on in every chat of its turn and any of
+     * its own, and for a user their own.
      *
      * @param  Actor  $actor
      * @return Collection<int, IntegrationAccount>
@@ -115,7 +117,7 @@ final readonly class ChatOwnerAccountReader
     }
 
     /**
-     * The accounts of the people the offering chats are for, and those somebody else in such a chat turned on there.
+     * The accounts of the users the offering chats are for, and those somebody else in such a chat turned on there.
      *
      * @param  TurnChats  $chats
      * @return ModelQuery<IntegrationAccount>

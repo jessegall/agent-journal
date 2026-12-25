@@ -8,8 +8,9 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\GitAccountChoice;
+use Domain\Integrations\Dto\GitLogin;
+use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\IntegrationGitRelayRequest;
@@ -20,7 +21,7 @@ use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatAccess;
 use Domain\Integrations\Support\GitAccountReader;
 use Domain\Integrations\Support\GitHttpRelay;
-use Domain\Integrations\Support\IntegrationSecretReader;
+use Domain\Integrations\Support\GitLoginReader;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Cache\Repository;
 use Symfony\Component\HttpFoundation\Response;
@@ -38,7 +39,7 @@ final readonly class RelayGitController
 
     public function __construct(
         private GitHttpRelay $relay,
-        private IntegrationSecretReader $credentials,
+        private GitLoginReader $logins,
         private GitAccountReader $accounts,
         private ChatAccess $access,
         private CurrentActor $current,
@@ -88,7 +89,7 @@ final readonly class RelayGitController
 
         $account = $this->accountsFor($request)->find($keptId)->getOrCall(static fn (): never => abort(404));
 
-        return $this->relay->relay($request, $service, new Some($this->tokenOf($account, $request)));
+        return $this->relay->relay($request, $service, new Some($this->loginOf($account, $request)));
     }
 
     /**
@@ -124,7 +125,7 @@ final readonly class RelayGitController
     private function relayWith(IntegrationAccount $account, RelayGitRequest $request, GitService $service): Option
     {
         try {
-            $response = $this->relay->relay($request, $service, new Some($this->tokenOf($account, $request)));
+            $response = $this->relay->relay($request, $service, new Some($this->loginOf($account, $request)));
         } catch (IntegrationAccountRefused $refused) {
             report($refused);
 
@@ -146,7 +147,7 @@ final readonly class RelayGitController
         $agentId = $request->caller()->actorId;
 
         $this->jobs->dispatch(
-            new RequestRefusedRepository($agentId, $accounts->closedInboxIds, $request->repository()),
+            new RequestRefusedRepository($agentId, $accounts->closedInboxIds, $request->address()->displayName()),
         );
     }
 
@@ -155,17 +156,17 @@ final readonly class RelayGitController
      */
     private function accountsFor(RelayGitRequest $request): GitAccountChoice
     {
-        return $this->accounts->accountsFor($request->caller(), $request->repository());
+        return $this->accounts->accountsFor($request->caller(), $request->address());
     }
 
     /**
-     * The token the account keeps sealed, for the repository of the request.
+     * What Git signs in with for the account, for the repository of the request.
      */
-    private function tokenOf(IntegrationAccount $account, RelayGitRequest $request): string
+    private function loginOf(IntegrationAccount $account, RelayGitRequest $request): GitLogin
     {
-        $permit = $this->access->permitForRepository($request->caller(), $request->repository(), $account->id);
+        $permit = $this->access->permitForRepository($request->caller(), $request->address(), $account->id);
 
-        return $this->credentials->open($permit, IntegrationManifestData::GIT_HOST);
+        return $this->logins->loginAt($request->address()->host, $permit);
     }
 
     /**
@@ -181,7 +182,9 @@ final readonly class RelayGitController
      */
     private function keyOf(RelayGitRequest $request, GitService $service): string
     {
-        return "integrations.git.{$this->current->actor()->actorId()}.{$request->repository()}.{$service->value}";
+        $repository = $request->address()->displayName();
+
+        return "integrations.git.{$this->current->actor()->actorId()}.{$repository}.{$service->value}";
     }
 
     /**
@@ -209,9 +212,9 @@ final readonly class RelayGitController
         GitService $service,
     ): Response {
         $refusal = $accounts->refusal
-            ->orElse($accounts->ofProject->map(self::refusalFor(?, $request->repository(), $service)))
+            ->orElse($accounts->ofProject->map(self::refusalFor(?, $request->address(), $service)))
             ->getOrCall(static fn (): IntegrationAccountRefused => IntegrationAccountRefused::noneReaches(
-                $request->repository(),
+                $request->address()->displayName(),
             ));
 
         return new Response($refusal->getMessage()."\n", Response::HTTP_NOT_FOUND, [
@@ -225,13 +228,13 @@ final readonly class RelayGitController
      */
     private static function refusalFor(
         IntegrationAccount $account,
-        string $repository,
+        RepositoryAddress $address,
         GitService $service,
     ): IntegrationAccountRefused {
         if ($service->is(GitService::ReceivePack)) {
-            return IntegrationAccountRefused::cannotPush($account->shortName(), $repository);
+            return IntegrationAccountRefused::cannotPush($account->shortName(), $address->displayName());
         }
 
-        return IntegrationAccountRefused::cannotRead($account->shortName(), $repository);
+        return IntegrationAccountRefused::cannotRead($account->shortName(), $address->displayName());
     }
 }

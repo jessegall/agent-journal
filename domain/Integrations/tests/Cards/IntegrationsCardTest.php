@@ -88,9 +88,9 @@ final class IntegrationsCardTest extends EngineTestCase
     }
 
     /**
-     * @param  list<string>  $owners  what stands before each name on the list
+     * @param  list<string|null>  $owners  what stands before each name on the list, if anything does
      */
-    #[TestWith([ChatAccountAccess::All, [''], false])]
+    #[TestWith([ChatAccountAccess::All, [null], false])]
     #[TestWith([ChatAccountAccess::Chosen, ['acme/'], true])]
     #[TestWith([ChatAccountAccess::Off, [], false])]
     public function test_the_card_shows_the_list_of_the_chat_only_while_an_account_uses_it(

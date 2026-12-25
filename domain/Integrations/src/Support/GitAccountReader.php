@@ -37,26 +37,21 @@ final readonly class GitAccountReader
     ) {}
 
     /**
-     * The accounts for the repository, written owner/name, and why none may be used when there is one that could.
+     * The accounts for the repository, and why none may be used when there is one that could.
      */
-    public function accountsFor(ContainerCaller $caller, string $repository): GitAccountChoice
+    public function accountsFor(ContainerCaller $caller, RepositoryAddress $address): GitAccountChoice
     {
         $chats = $this->turns->chatsOfCaller($caller);
-        $addresses = RepositoryAddress::on(IntegrationManifestData::GIT_HOST, $repository);
 
         if ($chats->offeringIds === []) {
             return new GitAccountChoice([]);
         }
 
-        foreach ($addresses as $address) {
-            foreach ($this->openAccountOfProject($caller->actorId, $chats, $address) as $account) {
-                return new GitAccountChoice($this->approvedOnly($account), ofProject: new Some($account));
-            }
-
-            return $this->choiceAmong($this->accountsInOrder($address), $chats, $address);
+        foreach ($this->openAccountOfProject($caller->actorId, $chats, $address) as $account) {
+            return new GitAccountChoice($this->approvedOnly($account), ofProject: new Some($account));
         }
 
-        return new GitAccountChoice([]);
+        return $this->choiceAmong($this->accountsInOrder($address), $chats, $address);
     }
 
     /**
@@ -77,6 +72,7 @@ final readonly class GitAccountReader
                 ->forProject($projectId)
                 ->option())
             ->flatMap(static fn (ProjectGithubAccount $use): Option => $use->findAccount())
+            ->filter(static fn (IntegrationAccount $account): bool => $account->isOnServerOf($address))
             ->filter($this->chatAccounts->opensIn($chatIds, ?, $address));
     }
 
@@ -116,13 +112,13 @@ final readonly class GitAccountReader
         }
 
         if ($open->isNotEmpty()) {
-            $refusal = IntegrationAccountRefused::heldBack($address->fullName());
+            $refusal = IntegrationAccountRefused::heldBack($address->displayName());
 
             return GitAccountChoice::refused($refusal, $chats->limitingIds);
         }
 
         if ($accounts->contains($this->chatAccounts->isOnIn($chats->offeringIds, ?))) {
-            $refusal = IntegrationAccountRefused::notListed($address->fullName());
+            $refusal = IntegrationAccountRefused::notListed($address->displayName());
 
             return GitAccountChoice::refused($refusal, [...$chats->offeringIds, ...$chats->limitingIds]);
         }
@@ -145,14 +141,14 @@ final readonly class GitAccountReader
         foreach ($accounts->diff($near)->filter(self::isOfProject($address, ?)) as $account) {
             $owner = $this->actors->actorOf($account->owner_actor_id);
 
-            return new Some(IntegrationAccountRefused::needsAccountOf($owner->name(), $address->fullName()));
+            return new Some(IntegrationAccountRefused::needsAccountOf($owner->name(), $address->displayName()));
         }
 
         return Option::when($near->isNotEmpty(), IntegrationAccountRefused::notChosen());
     }
 
     /**
-     * Every connected account of GitHub in the order they are tried.
+     * Every connected account on the server of the repository, in the order they are tried.
      *
      * @param  RepositoryAddress  $address
      * @return Collection<int, IntegrationAccount>
@@ -163,6 +159,7 @@ final readonly class GitAccountReader
             $uses = ProjectGithubAccount::query()->forRepository($address)->get();
 
             return IntegrationAccount::query()->approvedFor($service)->newestNumberFirst()->get()
+                ->filter(static fn (IntegrationAccount $account): bool => $account->isOnServerOf($address))
                 ->sortByDesc($uses->contains->isOf(?))
                 ->values()
                 ->toBase();

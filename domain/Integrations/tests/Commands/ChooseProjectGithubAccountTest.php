@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(ChooseProjectGithubAccountCommand::class)]
@@ -74,6 +75,7 @@ final class ChooseProjectGithubAccountTest extends EngineTestCase
         $this->dispatch(new ChooseProjectGithubAccountCommand($account->id, $projectId));
     }
 
+    #[WritesRecords('the account of a project as an older version kept it')]
     public function test_a_project_from_before_the_choice_keeps_the_account_it_came_in_with(): void
     {
         $projectId = $this->failedImport()->projectId->get();

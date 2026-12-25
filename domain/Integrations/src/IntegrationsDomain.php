@@ -123,6 +123,7 @@ use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Models\RepositoryRefusal;
 use Domain\Integrations\Models\RepositoryRequest;
+use Domain\Integrations\Services\GithubVersionControl;
 use Domain\Integrations\Support\GithubRemoteSettings;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\RunningCloneWork;
@@ -226,6 +227,7 @@ use Override;
         GithubConnectingSetupPage::class,
     ],
     extensions: [
+        GithubVersionControl::class,
         RunningCloneWork::class,
         GithubSetupOption::class,
         GithubRepositoriesMenu::class,

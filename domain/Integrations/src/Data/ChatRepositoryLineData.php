@@ -20,7 +20,7 @@ final class ChatRepositoryLineData extends JournalData
 {
     /**
      * @param  string  $key
-     * @param  string  $owner  what stands softer before the name, such as "acme/"
+     * @param  Option<string>  $owner  what stands softer before the name, such as "acme/"
      * @param  string  $name
      * @param  Option<string>  $line  the account it is reached with, when that says something
      * @param  Option<string>  $note  why it is there, or since when
@@ -30,7 +30,7 @@ final class ChatRepositoryLineData extends JournalData
      */
     public function __construct(
         public readonly string $key,
-        public readonly string $owner,
+        public readonly Option $owner,
         public readonly string $name,
         public readonly Option $line,
         public readonly Option $note,

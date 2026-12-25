@@ -77,7 +77,7 @@ final class RepositoryRefusal extends RootModel implements Prunable
             'id' => Str::lower((string) Str::ulid()),
             'account_id' => $account->id,
             'inbox_id' => $inboxId,
-            'repository' => $address->fullName(),
+            'repository' => $address->displayName(),
             'created_at' => Carbon::now(),
         ]) === 1;
     }
@@ -153,7 +153,7 @@ final class RepositoryRefusal extends RootModel implements Prunable
     ): void {
         $query->where('account_id', $account->id)
             ->where('inbox_id', $inboxId)
-            ->where('repository', $address->fullName());
+            ->where('repository', $address->displayName());
     }
 
     /**

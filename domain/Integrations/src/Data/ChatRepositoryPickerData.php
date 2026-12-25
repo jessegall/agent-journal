@@ -6,7 +6,9 @@ namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Chat\ChatDomain;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -31,4 +33,36 @@ final class ChatRepositoryPickerData extends JournalData
         public readonly Option $failure,
         public readonly Option $notReached,
     ) {}
+
+    /**
+     * The repositories by group, and whether there are more than these.
+     *
+     * @param  list<RepositoryGroupData>  $groups
+     * @param  bool  $isCutOff
+     * @return self
+     */
+    public static function ofGroups(array $groups, bool $isCutOff = false): self
+    {
+        return new self($groups, $isCutOff, new None(), new None());
+    }
+
+    /**
+     * The groups that could be read, and why the others could not.
+     *
+     * @param  list<RepositoryGroupData>  $groups
+     * @param  string  $failure
+     * @return self
+     */
+    public static function failed(array $groups, string $failure): self
+    {
+        return new self($groups, false, new Some($failure), new None());
+    }
+
+    /**
+     * No repository, as no account of the viewer reaches the one at the address.
+     */
+    public static function notReached(string $repository): self
+    {
+        return new self([], false, new None(), new Some($repository));
+    }
 }

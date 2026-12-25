@@ -9,6 +9,7 @@ use App\Engine\Http\Contracts\PrivateHttpClient;
 use App\Engine\Http\Exceptions\StreamLimitExceeded;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Integrations\Dto\GitLogin;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Http\Requests\RelayGitRequest;
 use GuzzleHttp\Psr7\Utils;
@@ -25,16 +26,6 @@ use Symfony\Component\HttpFoundation;
 final readonly class GitHttpRelay
 {
     /**
-     * The one address a request goes to.
-     */
-    private const string GITHUB = 'https://github.com';
-
-    /**
-     * The username GitHub takes with a token as password.
-     */
-    private const string USERNAME = 'x-access-token';
-
-    /**
      * What stands for the account of a request that is sent without a login.
      */
     public const string ANYONE = 'anyone';
@@ -50,23 +41,23 @@ final readonly class GitHttpRelay
     ) {}
 
     /**
-     * GitHub's answer to the request of Git, with the login of the token, or as anyone without one.
+     * The answer of the repository's server to the request of Git, with the login, or as anyone without one.
      *
      * @param  RelayGitRequest  $request
      * @param  GitService  $service
-     * @param  Option<string>  $token
+     * @param  Option<GitLogin>  $login
      * @return HttpFoundation\Response
      */
     public function relay(
         RelayGitRequest $request,
         GitService $service,
-        #[SensitiveParameter] Option $token = new None(),
+        #[SensitiveParameter] Option $login = new None(),
     ): HttpFoundation\Response {
         if ((int) $request->header('Content-Length') > self::UPLOAD_LIMIT) {
             return self::tooLarge();
         }
 
-        $client = $this->clientFor($request, $service, $token);
+        $client = $this->clientFor($request, $service, $login);
 
         try {
             $response = $this->stream->withinLimit(fn (): Response => $this->send($client, $request, $service));
@@ -97,13 +88,13 @@ final readonly class GitHttpRelay
      *
      * @param  RelayGitRequest  $request
      * @param  GitService  $service
-     * @param  Option<string>  $token
+     * @param  Option<GitLogin>  $login
      * @return PendingRequest
      */
     private function clientFor(
         RelayGitRequest $request,
         GitService $service,
-        #[SensitiveParameter] Option $token = new None(),
+        #[SensitiveParameter] Option $login = new None(),
     ): PendingRequest {
         $headers = [
             ...$request->passedHeaders(),
@@ -121,8 +112,8 @@ final readonly class GitHttpRelay
             ->timeout(GithubResponseStream::SECONDS_LIMIT)
             ->withOptions($options);
 
-        foreach ($token as $password) {
-            return $client->withBasicAuth(self::USERNAME, $password);
+        foreach ($login as $given) {
+            return $client->withBasicAuth($given->username, $given->password);
         }
 
         return $client;
@@ -133,7 +124,8 @@ final readonly class GitHttpRelay
      */
     private function send(PendingRequest $client, RelayGitRequest $request, GitService $service): Response
     {
-        $repository = self::GITHUB.'/'.$request->repository().'.git';
+        $address = $request->address();
+        $repository = "https://{$address->host}/{$address->fullName()}.git";
 
         if ($request->isDiscovery()) {
             return self::discover($client, $repository, $service);

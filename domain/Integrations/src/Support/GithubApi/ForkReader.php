@@ -52,7 +52,7 @@ final readonly class ForkReader
             throw $refused;
         }
 
-        $permit = $this->access->permitForRepository($caller, $fork->fullName(), $accountId);
+        $permit = $this->access->permitForRepository($caller, $fork, $accountId);
         $origins = $this->repositories->originsOf($permit, $fork->fullName());
 
         if (! in_array($repository->fullName(), array_map(mb_strtolower(...), $origins), true)) {

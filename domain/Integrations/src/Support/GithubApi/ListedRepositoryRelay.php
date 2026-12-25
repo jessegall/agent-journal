@@ -106,7 +106,7 @@ final readonly class ListedRepositoryRelay
         $account = $this->accounts->accountFor($request->caller(), $repositories);
         $address = self::withValues(self::API.'/search/issues', $values);
         $route = new GithubRestRoute(GithubRestRegistry::ISSUES);
-        $permit = $this->access->permitForRepository($request->caller(), $repositories[0]->fullName(), $account->id);
+        $permit = $this->access->permitForRepository($request->caller(), $repositories[0], $account->id);
         $response = $this->send(new GithubRestRequest($route, 'GET', $address), $account, $permit);
 
         if (! $response->isSuccessful()) {
@@ -189,7 +189,7 @@ final readonly class ListedRepositoryRelay
         RepositoryPath $path,
         IntegrationAccount $account,
     ): KeyPermit {
-        return $this->access->permitForRepository($request->caller(), $path->address->fullName(), $account->id);
+        return $this->access->permitForRepository($request->caller(), $path->address, $account->id);
     }
 
     /**

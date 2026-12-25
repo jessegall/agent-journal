@@ -39,7 +39,7 @@ final readonly class ChatAccess
      * The permit to read or push the repository with the account.
      *
      * @param  ContainerCaller  $caller
-     * @param  string  $repository
+     * @param  RepositoryAddress  $address
      * @param  string  $accountId
      * @return KeyPermit
      *
@@ -47,10 +47,10 @@ final readonly class ChatAccess
      */
     public function permitForRepository(
         ContainerCaller $caller,
-        string $repository,
+        RepositoryAddress $address,
         string $accountId,
     ): KeyPermit {
-        $allowed = $this->gitAccounts->accountsFor($caller, $repository)->find($accountId);
+        $allowed = $this->gitAccounts->accountsFor($caller, $address)->find($accountId);
 
         return KeyPermit::of($allowed->getOrThrow(IntegrationAccountRefused::unavailable()));
     }
@@ -155,7 +155,7 @@ final readonly class ChatAccess
      * @param  Actor  $agent
      * @param  TurnChats  $chats
      * @param  IntegrationAccount  $account
-     * @param  string  $repository  written owner/name
+     * @param  string  $repository  its path on the server of the account
      * @return KeyPermit
      *
      * @throws IntegrationAccountRefused when one of the chats does not open the repository to the account
@@ -218,7 +218,8 @@ final readonly class ChatAccess
     }
 
     /**
-     * Refuses a repository of GitHub that one of the chats does not open to the account, and has its user asked for it.
+     * Refuses a repository on the server of the account that one of the chats does not open to it, and has its user asked
+     * for it.
      */
     private function assertOpen(
         string $agentId,
@@ -228,14 +229,16 @@ final readonly class ChatAccess
     ): void {
         $chatIds = [...$chats->offeringIds, ...$chats->limitingIds];
 
-        $isOpen = RepositoryAddress::on(IntegrationManifestData::GIT_HOST, $repository)
-            ->filter($this->onInChats->opensIn($chatIds, $account, ?))
-            ->isDefined();
+        $address = RepositoryAddress::on($account->repositoryHost(), $repository);
+        $isOpen = $address->filter($this->onInChats->opensIn($chatIds, $account, ?))->isDefined();
 
         if (! $isOpen) {
-            $this->jobs->dispatch(new RequestRefusedRepository($agentId, $chatIds, $repository));
+            $name = $address->map(static fn (RepositoryAddress $found): string => $found->displayName())
+                ->getOrElse($repository);
 
-            throw IntegrationAccountRefused::notListed($repository);
+            $this->jobs->dispatch(new RequestRefusedRepository($agentId, $chatIds, $name));
+
+            throw IntegrationAccountRefused::notListed($name);
         }
     }
 

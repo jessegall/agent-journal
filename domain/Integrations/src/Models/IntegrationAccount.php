@@ -46,6 +46,7 @@ use Domain\Integrations\Data\RenewIntegrationAccountData;
 use Domain\Integrations\Data\RenewSignInData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Dto\IntegrationIdentity;
+use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Dto\SealedIntegration;
 use Domain\Integrations\Dto\SealedIntegrationToken;
 use Domain\Integrations\Enums\ChatAccountAccess;
@@ -723,6 +724,14 @@ final class IntegrationAccount extends RootModel implements
     public function canClone(): bool
     {
         return $this->isConnected() && $this->approvedService()->filter(self::offersProjects(...))->isDefined();
+    }
+
+    /**
+     * Whether the repository is on the server the account signs in to, which alone gets its key.
+     */
+    public function isOnServerOf(RepositoryAddress $address): bool
+    {
+        return $this->isOfGithub() && $address->host === $this->repositoryHost();
     }
 
     // ----------[ Getters ]----------

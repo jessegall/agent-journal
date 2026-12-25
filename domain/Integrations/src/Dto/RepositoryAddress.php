@@ -9,6 +9,7 @@ use App\Engine\Domains\Concerns\ComparesInstances;
 use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Parsing\MatchRemover;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Illuminate\Support\Str;
 use Override;
@@ -35,6 +36,11 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
      * One step of a path. A step with a percent sign is refused, as a server may read another path in it.
      */
     private const string STEP_PATTERN = '#^[a-z0-9_.~-]+$#Di';
+
+    /**
+     * The steps of a path with an owner and a name, which is all GitHub has.
+     */
+    private const int FEWEST_STEPS = 2;
 
     /**
      * The steps that lead somewhere else in an address.
@@ -91,12 +97,8 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
     public static function typed(string $text): Option
     {
         $address = trim($text);
-        $namesServer = str_contains(Str::before($address, '/'), '.');
-        $withoutScheme = $namesServer
-            ? self::read("https://{$address}")
-            : self::on(IntegrationManifestData::GIT_HOST, $address);
 
-        return self::read($address)->orElse($withoutScheme);
+        return self::read($address)->orElse(self::withoutScheme($address));
     }
 
     /**
@@ -152,7 +154,11 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
      */
     public function ownerName(): string
     {
-        return $this->isAtGithub() ? $this->owner : "{$this->host}/{$this->owner}";
+        if ($this->isAtGithub()) {
+            return $this->owner;
+        }
+
+        return "{$this->host}/{$this->owner}";
     }
 
     /**
@@ -161,6 +167,21 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
     public function displayName(): string
     {
         return "{$this->ownerName()}/{$this->name}";
+    }
+
+    /**
+     * The address in a text without https: one that begins with a server, or else the path of one at GitHub.
+     *
+     * @param  string  $text
+     * @return Option<self>
+     */
+    private static function withoutScheme(string $text): Option
+    {
+        if (str_contains(Str::before($text, '/'), '.')) {
+            return self::read("https://{$text}");
+        }
+
+        return self::on(IntegrationManifestData::GIT_HOST, $text);
     }
 
     /**
@@ -173,7 +194,7 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
     private static function at(string $host, string $path): Option
     {
         $steps = explode('/', Str::chopEnd(self::writtenOn($host, $path), '/'));
-        $name = (string) preg_replace('#(?<=.)(?:\.git)+$#D', '', (string) array_pop($steps));
+        $name = MatchRemover::remove('#(?<=.)(?:\.git)+$#D', (string) array_pop($steps));
         $address = new self($host, implode('/', $steps), $name);
 
         return Option::when($address->isWhole([...$steps, $name]), $address);
@@ -187,7 +208,11 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
         $server = mb_strtolower($host);
         $isUsual = in_array($port, [0, self::USUAL_PORT], true);
 
-        return $isUsual ? $server : "{$server}:{$port}";
+        if ($isUsual) {
+            return $server;
+        }
+
+        return "{$server}:{$port}";
     }
 
     /**
@@ -195,7 +220,11 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
      */
     private static function writtenOn(string $host, string $path): string
     {
-        return $host === IntegrationManifestData::GIT_HOST ? mb_strtolower($path) : $path;
+        if ($host === IntegrationManifestData::GIT_HOST) {
+            return mb_strtolower($path);
+        }
+
+        return $path;
     }
 
     /**
@@ -206,9 +235,10 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
      */
     private function isWhole(array $steps): bool
     {
-        $isDeepEnough = $this->isAtGithub() ? count($steps) === 2 : count($steps) >= 2;
+        $count = count($steps);
 
-        return $isDeepEnough
+        return $count >= self::FEWEST_STEPS
+            && ($count === self::FEWEST_STEPS || ! $this->isAtGithub())
             && mb_strlen($this->fullName()) <= self::LENGTH_LIMIT
             && array_all($steps, self::isStep(...));
     }

@@ -79,7 +79,7 @@ final readonly class ListedAccountReader
      */
     public function opens(ContainerCaller $caller, RepositoryAddress $repository, string $accountId): bool
     {
-        return $this->accounts->accountsFor($caller, $repository->fullName())->find($accountId)->isDefined();
+        return $this->accounts->accountsFor($caller, $repository)->find($accountId)->isDefined();
     }
 
     /**
@@ -93,11 +93,11 @@ final readonly class ListedAccountReader
      */
     private function accountsOf(ContainerCaller $caller, RepositoryAddress $repository): array
     {
-        $choice = $this->accounts->accountsFor($caller, $repository->fullName());
+        $choice = $this->accounts->accountsFor($caller, $repository);
 
         if ($choice->closedInboxIds !== []) {
             $this->jobs->dispatch(
-                new RequestRefusedRepository($caller->actorId, $choice->closedInboxIds, $repository->fullName()),
+                new RequestRefusedRepository($caller->actorId, $choice->closedInboxIds, $repository->displayName()),
             );
         }
 
@@ -130,7 +130,7 @@ final readonly class ListedAccountReader
         IntegrationAccount $account,
     ): Option {
         try {
-            $permit = $this->access->permitForRepository($caller, $repository->fullName(), $account->id);
+            $permit = $this->access->permitForRepository($caller, $repository, $account->id);
 
             return $this->previews->rightsOf($permit, $repository->fullName());
         } catch (IntegrationAccountRefused $refused) {

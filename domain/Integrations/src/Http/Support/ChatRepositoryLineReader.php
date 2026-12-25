@@ -53,7 +53,7 @@ final readonly class ChatRepositoryLineReader
     {
         return array_map(static fn (IntegrationAccount $account): ChatRepositoryLineData => new ChatRepositoryLineData(
             key: $account->id,
-            owner: '',
+            owner: new None(),
             name: __('integrations.chat_panel.all_repositories'),
             line: Option::when($isNamed, __('integrations.chat_panel.as', ['account' => $account->shortName()])),
             note: new Some(__('integrations.chat_panel.new_ones_too')),
@@ -112,6 +112,7 @@ final readonly class ChatRepositoryLineReader
         $isWhole = $repository->name->isEmpty();
         $all = __('integrations.chat_panel.of_owner', ['owner' => $repository->ownerName()]);
         $name = $repository->name->getOrElse($all);
+        $owner = Option::when(! $isWhole, "{$repository->ownerName()}/");
         $canRemove = $this->policy->delete($viewer, $repository);
         $label = __('integrations.chat_panel.remove', ['repository' => $name]);
         $lender = $this->lenders->lenderOf($repository);
@@ -119,7 +120,7 @@ final readonly class ChatRepositoryLineReader
 
         return new ChatRepositoryLineData(
             key: $repository->id,
-            owner: $isWhole ? '' : "{$repository->ownerName()}/",
+            owner: $owner,
             name: $name,
             line: $lender->map(fn (IntegrationAccount $account): string => $this->lenderLineOf($repository, $account)),
             note: match (true) {
@@ -224,7 +225,7 @@ final readonly class ChatRepositoryLineReader
         return $this->projects->findManyById($givenIds)
             ->map(static fn (ProjectContract $project): ChatRepositoryLineData => new ChatRepositoryLineData(
                 key: $project->id,
-                owner: '',
+                owner: new None(),
                 name: $project->name,
                 line: new Some(__('integrations.chat_panel.no_repository')),
                 note: new Some(__('integrations.chat_panel.project')),

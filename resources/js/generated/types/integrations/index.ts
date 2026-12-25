@@ -147,6 +147,7 @@ readonly access: ChatAccountAccess,
 readonly isChosen: boolean,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly account: IntegrationAccountResource | null,
 };
 export type ChatIntegrationData = {
 readonly key: string,
@@ -178,7 +179,7 @@ readonly updatedAt: string,
 };
 export type ChatRepositoryLineData = {
 readonly key: string,
-readonly owner: string,
+readonly owner: string | null,
 readonly name: string,
 readonly line: string | null,
 readonly note: string | null,
@@ -292,6 +293,10 @@ readonly accounts: undefined[],
 readonly refusal: undefined | null,
 readonly closedInboxIds: string[],
 readonly ofProject: undefined | null,
+};
+export type GitLogin = {
+readonly username: string,
+readonly password: string,
 };
 export type GitService = 'git-upload-pack' | 'git-receive-pack';
 export type GithubAccountsDialog = {
@@ -1031,6 +1036,7 @@ hasTopBar: boolean,
 };
 export type KeyPermit = {
 readonly accountId: string,
+readonly provider: string,
 readonly reference: string | null,
 readonly owner: string,
 readonly hosts: string[],
@@ -1126,6 +1132,7 @@ readonly id: string,
 readonly projectId: string,
 readonly accountId: string | null,
 readonly repository: string,
+readonly host: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly account: IntegrationAccountResource | null,
@@ -1251,6 +1258,7 @@ readonly owner: string,
 readonly name: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly account: IntegrationAccountResource | null,
 };
 export type RepositoryGroupData = {
 readonly key: string,
@@ -1352,6 +1360,7 @@ readonly repositories: RequestedRepositoryData[],
 readonly endedAt: undefined | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly account: IntegrationAccountResource | null,
 };
 export type RepositoryVisibility = 'private' | 'public';
 export type RequestedRepositoryData = {

@@ -46,14 +46,14 @@ class RelayGitRequest extends GitRequest
     }
 
     /**
-     * The repository the address names, as owner/name; not found for an address that names none.
+     * The repository the request is for; not found for an address that names none.
      */
-    public function repository(): string
+    public function address(): RepositoryAddress
     {
         return RepositoryAddress::on(
             IntegrationManifestData::GIT_HOST,
             "{$this->route('owner')}/{$this->route('repository')}",
-        )->getOrCall(static fn (): never => abort(404))->fullName();
+        )->getOrCall(static fn (): never => abort(404));
     }
 
     /**

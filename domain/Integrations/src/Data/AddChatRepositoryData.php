@@ -10,6 +10,7 @@ use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * What comes on the list of a chat: an address or owner/name, or the name of an owner for every repository there.
@@ -17,6 +18,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 final class AddChatRepositoryData extends CommandData
 {
     public function __construct(
+        #[Ulid]
         public readonly string $inboxId,
         #[Trimmed]
         #[Filled, Max(300)]

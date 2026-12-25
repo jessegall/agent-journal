@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Support;
 
-use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\KeyPermit;
-use Domain\Integrations\Support\IntegrationSecretReader;
+use Domain\Integrations\Support\GitLoginReader;
 use Illuminate\Http\Response;
 
 /**
@@ -14,20 +13,15 @@ use Illuminate\Http\Response;
  */
 final readonly class RepositoryLoginResponder
 {
-    /**
-     * The name GitHub takes beside a token.
-     */
-    private const string USERNAME = 'x-access-token';
-
-    public function __construct(private IntegrationSecretReader $credentials) {}
+    public function __construct(private GitLoginReader $logins) {}
 
     /**
      * The username and password lines, never kept on the way.
      */
-    public function loginOf(KeyPermit $permit): Response
+    public function loginAt(string $host, KeyPermit $permit): Response
     {
-        $token = $this->credentials->open($permit, IntegrationManifestData::GIT_HOST);
-        $body = 'username='.self::USERNAME."\npassword={$token}\n";
+        $login = $this->logins->loginAt($host, $permit);
+        $body = "username={$login->username}\npassword={$login->password}\n";
 
         return new Response($body, 200, [
             'Content-Type' => 'text/plain',
