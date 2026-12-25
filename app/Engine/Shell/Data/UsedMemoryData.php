@@ -23,7 +23,7 @@ final class UsedMemoryData extends JournalData
      * @param  int  $bytes
      * @param  bool  $isIncomplete  whether a part of its work was done where the machine cannot measure it
      */
-    public function __construct(public readonly int $bytes, public readonly bool $isIncomplete = false) {}
+    public function __construct(public readonly int $bytes, public readonly bool $isIncomplete) {}
 
     /**
      * What the report of a machine says; none for one that says nothing, or that nothing was held.
