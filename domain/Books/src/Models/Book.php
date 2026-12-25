@@ -1,0 +1,371 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Books\Models;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Attributes\SequenceNumber;
+use App\Engine\Domains\Concerns\MatchesNumber;
+use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Records\Attributes\ListedByOwner;
+use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Records\Concerns\TransfersToActor;
+use App\Engine\Records\Contracts\TransferableRecord;
+use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\SearchHit;
+use App\Http\Pages\Contracts\AddressedRecord;
+use Domain\Books\Data\BookChapterData;
+use Domain\Books\Data\CreateBookData;
+use Domain\Books\Data\CreateBookPageData;
+use Domain\Books\Data\UpdateBookData;
+use Domain\Books\Enums\BookType;
+use Domain\Books\Events\BookCreated;
+use Domain\Books\Events\BookDeleted;
+use Domain\Books\Events\BookEvent;
+use Domain\Books\Events\BookMoved;
+use Domain\Books\Events\BookUpdated;
+use Domain\Books\Exceptions\BookRefused;
+use Domain\Books\Models\Concerns\Api\BookRelationApi;
+use Domain\Books\Resources\BookResource;
+use Domain\Core\Inboxes\Attributes\Mentionable;
+use Domain\Core\Inboxes\Enums\ColumnMatch;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Override;
+
+/**
+ * A book: pages in chapters, which a user and an agent write together and read as one whole. The root of the Books
+ * domain. It belongs to who writes it.
+ *
+ * @property string $id
+ * @property string $actor_id
+ * @property int $number
+ * @property string $title
+ * @property ClearableOption<string> $summary
+ * @property BookType $type
+ * @property ClearableOption<string> $project_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, BookChapter> $chapters
+ * @property-read int|null $chapters_count
+ * @property-read Collection<int, BookChapter> $chaptersFromLast
+ * @property-read int|null $chapters_from_last_count
+ * @property-read Collection<int, BookChapter> $chaptersInOrder
+ * @property-read int|null $chapters_in_order_count
+ * @property-read Collection<int, BookPage> $pages
+ * @property-read int|null $pages_count
+ * @property-read Collection<int, BookPage> $writtenPages
+ * @property-read int|null $written_pages_count
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withPageCounts()
+ *
+ * @mixin \Eloquent
+ */
+#[ListedByOwner]
+#[Table('books')]
+#[SequenceNumber('number')]
+#[Searchable('title', 'summary')]
+#[ReloadSignal(BookEvent::class)]
+#[Mentionable(['book'], [
+    'number' => ColumnMatch::Number,
+    'title' => ColumnMatch::CloseText,
+])]
+final class Book extends RootModel implements AddressedRecord, SearchableRecord, TransferableRecord
+{
+    use BookRelationApi;
+    use MatchesNumber;
+    use MatchesWords;
+    use TransfersToActor;
+
+    protected const string WORDS_COLUMN = 'title';
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'summary' => ClearableOption::class,
+            'project_id' => ClearableOption::class,
+            'type' => BookType::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * A new book with the next book number and its first chapters. One that starts empty has one page to write on.
+     *
+     * @param  Actor  $actor  who writes it
+     * @param  Option<string>  $projectId
+     * @param  CreateBookData  $data
+     * @return self
+     */
+    public static function create(Actor $actor, Option $projectId, CreateBookData $data): self
+    {
+        $book = new self();
+
+        $book->setActor($actor);
+        $book->fillFromData($data);
+        $book->setProject($projectId);
+
+        $book->save();
+        $book->raise(new BookCreated($book->id, $book->number));
+        $book->addFirstChapters($actor, $data);
+
+        return $book;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Changes the book by the given values and raises its update event.
+     */
+    public function updateWith(UpdateBookData $data): void
+    {
+        $this->fillFromData($data);
+
+        $this->save();
+
+        $this->raise(new BookUpdated($this->id, $this->number));
+    }
+
+    /**
+     * Has the book be about the project from now on, or about none.
+     *
+     * @param  Option<string>  $projectId
+     */
+    public function moveTo(Option $projectId = new None()): void
+    {
+        $this->setProject($projectId);
+
+        $this->save();
+
+        $this->raise(new BookMoved($this->id, $this->number));
+    }
+
+    /**
+     * Adds a chapter right after the other one, or at the end when there is none.
+     *
+     * @param  BookChapterData  $data
+     * @param  Option<BookChapter>  $previous
+     * @return BookChapter
+     */
+    public function addChapter(BookChapterData $data, Option $previous = new None()): BookChapter
+    {
+        return $this->createChapter($data, $previous->orElse($this->firstChaptersFromLast()));
+    }
+
+    /**
+     * Puts the page in the chapter, right after the other page or before all others when there is none.
+     *
+     * @param  BookPage  $page
+     * @param  Option<BookChapter>  $chapter  none for the chapter of the other page, or else for the one it stands in
+     * @param  Option<BookPage>  $previous
+     */
+    public function movePage(BookPage $page, Option $chapter = new None(), Option $previous = new None()): void
+    {
+        $this->assertHolds($page);
+        $previous->forAll($this->assertHolds(...));
+
+        $chapterId = $chapter->map(static fn (BookChapter $chosen): string => $chosen->id)
+            ->orElse($previous->map(static fn (BookPage $other): string => $other->chapter_id))
+            ->getOrElse($page->chapter_id);
+
+        $page->moveIn($this->getChapter($chapterId), $previous);
+    }
+
+    /**
+     * Deletes the book with every page of it, so the files and the comments of each go too.
+     */
+    #[Override]
+    public function delete(): bool
+    {
+        foreach ($this->allPages() as $page) {
+            $page->delete();
+        }
+
+        $deleted = (bool) parent::delete();
+
+        $this->raise(new BookDeleted($this->id, $this->number));
+
+        return $deleted;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The chapters of the book.
+     *
+     * @return HasMany<BookChapter, $this>
+     */
+    public function chapters(): HasMany
+    {
+        return $this->hasMany(BookChapter::class);
+    }
+
+    /**
+     * The chapters of the book in their order.
+     *
+     * @return HasMany<BookChapter, $this>
+     */
+    public function chaptersInOrder(): HasMany
+    {
+        return $this->chapters()->inOrder();
+    }
+
+    /**
+     * The chapters of the book, the last first.
+     *
+     * @return HasMany<BookChapter, $this>
+     */
+    public function chaptersFromLast(): HasMany
+    {
+        return $this->chapters()->lastFirst();
+    }
+
+    /**
+     * The pages of the book that are written.
+     *
+     * @return HasMany<BookPage, $this>
+     */
+    public function writtenPages(): HasMany
+    {
+        return $this->pages()->finished();
+    }
+
+    /**
+     * The pages of the book, in no order.
+     *
+     * @return HasMany<BookPage, $this>
+     */
+    public function pages(): HasMany
+    {
+        return $this->hasMany(BookPage::class);
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function searchHit(): SearchHit
+    {
+        $hit = SearchHit::of($this, 'books.show', "#{$this->number} {$this->title}");
+
+        return $this->summary->map($hit->withLine(...))->getOrElse($hit);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function address(): string
+    {
+        return route('books.show', $this->id);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function openLabel(): string
+    {
+        return __('books.addressed_record.open_label');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): BookResource
+    {
+        return BookResource::from($this);
+    }
+
+    // ----------[ Asserts ]----------
+
+    /**
+     * Refuses a page of another book.
+     */
+    private function assertHolds(BookPage $page): void
+    {
+        if ($page->book_id !== $this->id) {
+            throw BookRefused::pageElsewhere($page->title);
+        }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Adds the chapters the book starts with, and a page to one that starts empty.
+     */
+    private function addFirstChapters(Actor $actor, CreateBookData $data): void
+    {
+        foreach ($data->chapterTitles() as $title) {
+            $chapter = $this->addChapter(BookChapterData::new($title));
+
+            if ($data->startsEmpty()) {
+                $chapter->addPage($actor, CreateBookPageData::new($this->title));
+            }
+        }
+    }
+
+    /**
+     * Sets the project of the book; none leaves it without one.
+     *
+     * @param  Option<string>  $projectId
+     */
+    private function setProject(Option $projectId = new None()): void
+    {
+        $this->project_id = $projectId->getOrElse(null);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the books about the project.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $projectId
+     */
+    #[Scope]
+    protected function forProject(Builder $query, string $projectId): void
+    {
+        $query->where('project_id', $projectId);
+    }
+
+    /**
+     * Counts the pages of each book into pages_count, and those that are written into written_pages_count.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withPageCounts(Builder $query): void
+    {
+        $query->withCount(['pages', 'writtenPages']);
+    }
+}

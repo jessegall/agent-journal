@@ -1,0 +1,207 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Books\Models;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ChildModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Domain\Books\Data\BookChapterData;
+use Domain\Books\Data\CreateBookPageData;
+use Domain\Books\Events\BookChapterCreated;
+use Domain\Books\Events\BookChapterDeleted;
+use Domain\Books\Events\BookChapterMoved;
+use Domain\Books\Events\BookChapterUpdated;
+use Domain\Books\Models\Concerns\Api\BookChapterRelationApi;
+use Domain\Books\Models\Concerns\StandsInOrder;
+use Domain\Books\Resources\BookChapterResource;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Override;
+
+/**
+ * A chapter of a book, holding pages in order.
+ *
+ * @property string $id
+ * @property string $book_id
+ * @property string $title
+ * @property int $position
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, BookPage> $pages
+ * @property-read int|null $pages_count
+ * @property-read Collection<int, BookPage> $pagesFromLast
+ * @property-read int|null $pages_from_last_count
+ * @property-read Collection<int, BookPage> $pagesInOrder
+ * @property-read int|null $pages_in_order_count
+ * @property-read Book $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> inOrder()
+ * @method static \App\Engine\Domains\ModelQuery<static> lastFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('book_chapters')]
+final class BookChapter extends ChildModel
+{
+    use BookChapterRelationApi;
+    use StandsInOrder;
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * A new chapter right after the other one, or the first when there is none. Made only by its book.
+     *
+     * @param  Book  $book
+     * @param  BookChapterData  $data
+     * @param  Option<BookChapter>  $previous
+     * @return self
+     */
+    public static function create(Book $book, BookChapterData $data, Option $previous = new None()): self
+    {
+        $chapter = new self();
+
+        $chapter->setBook($book);
+        $chapter->fillFromData($data);
+        $chapter->standAfter($book->chapters()->getQuery(), $previous);
+
+        $chapter->save();
+        $chapter->raise(new BookChapterCreated($book->id, $chapter->id));
+
+        return $chapter;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Gives the chapter the new title.
+     */
+    public function updateWith(BookChapterData $data): void
+    {
+        $this->fillFromData($data);
+
+        $this->save();
+
+        $this->raise(new BookChapterUpdated($this->book_id, $this->id));
+    }
+
+    /**
+     * Puts the chapter right after the other one, or before all others when there is none.
+     *
+     * @param  Book  $book
+     * @param  Option<self>  $previous
+     */
+    public function moveAfter(Book $book, Option $previous = new None()): void
+    {
+        $this->standAfter($book->chapters()->getQuery(), $previous);
+
+        $this->save();
+
+        $this->raise(new BookChapterMoved($this->book_id, $this->id));
+    }
+
+    /**
+     * Adds a page right after the other one, or at the end of the chapter when there is none.
+     *
+     * @param  Actor  $actor
+     * @param  CreateBookPageData  $data
+     * @param  Option<BookPage>  $previous
+     * @return BookPage
+     */
+    public function addPage(Actor $actor, CreateBookPageData $data, Option $previous = new None()): BookPage
+    {
+        return BookPage::create($this, $actor, $data, $previous->orElse($this->firstPagesFromLast()));
+    }
+
+    /**
+     * Deletes the chapter with every page in it, so the files and the comments of each go too.
+     */
+    #[Override]
+    public function delete(): bool
+    {
+        foreach ($this->allPages() as $page) {
+            $page->delete();
+        }
+
+        $deleted = (bool) parent::delete();
+
+        $this->raise(new BookChapterDeleted($this->book_id, $this->id));
+
+        return $deleted;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<Book, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(Book::class, 'book_id');
+    }
+
+    /**
+     * The pages of the chapter.
+     *
+     * @return HasMany<BookPage, $this>
+     */
+    public function pages(): HasMany
+    {
+        return $this->hasMany(BookPage::class, 'chapter_id');
+    }
+
+    /**
+     * The pages of the chapter in their order.
+     *
+     * @return HasMany<BookPage, $this>
+     */
+    public function pagesInOrder(): HasMany
+    {
+        return $this->pages()->inOrder();
+    }
+
+    /**
+     * The pages of the chapter, the last first.
+     *
+     * @return HasMany<BookPage, $this>
+     */
+    public function pagesFromLast(): HasMany
+    {
+        return $this->pages()->lastFirst();
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * The page of the chapter when it is the only one and has the title of the chapter, so the two read as one.
+     *
+     * @return Option<BookPage>
+     */
+    public function onlyPageOfItsName(): Option
+    {
+        if ($this->pagesInOrder->count() !== 1) {
+            return new None();
+        }
+
+        return Option::fromValue($this->pagesInOrder->first())
+            ->filter(fn (BookPage $page): bool => $page->title === $this->title);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): BookChapterResource
+    {
+        return BookChapterResource::from($this);
+    }
+}

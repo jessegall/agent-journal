@@ -1,0 +1,29 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Books\Tests\Mcp;
+
+use App\Mcp\JournalServer;
+use Domain\Books\Mcp\Tools\DeleteBookChapterTool;
+use Domain\Books\Tests\Support\SeedsBooks;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
+
+#[ToolTest(DeleteBookChapterTool::class)]
+final class DeleteBookChapterToolTest extends EngineTestCase
+{
+    use SeedsBooks;
+
+    public function test_a_chapter_of_another_book_is_not_found(): void
+    {
+        $this->actor();
+        $book = $this->book();
+        $chapter = ['chapter' => $this->chapterId($book, 'A booking')];
+
+        JournalServer::tool(DeleteBookChapterTool::class, ['book' => $this->book()->id, ...$chapter])->assertHasErrors();
+        JournalServer::tool(DeleteBookChapterTool::class, ['book' => $book->id, ...$chapter])->assertHasNoErrors();
+
+        $this->assertSame(['The workbench'], array_keys($this->contentsOf($book)));
+    }
+}
