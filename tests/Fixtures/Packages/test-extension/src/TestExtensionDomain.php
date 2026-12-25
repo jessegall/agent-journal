@@ -12,10 +12,12 @@ use App\Engine\Domains\NavigationItem;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Chat\ChatDomain;
+use Domain\JournalLinks\JournalLinksDomain;
 use Domain\Scripts\ScriptsDomain;
 use Domain\TestExtension\Commands\CreateTestNote\CreateTestNoteCommand;
 use Domain\TestExtension\Http\Pages\NotesIndexPage;
 use Domain\TestExtension\Models\Note;
+use Domain\TestExtension\Tunnels\Harbor;
 use Override;
 
 /**
@@ -25,6 +27,7 @@ use Override;
     models: ['test-note' => Note::class],
     commands: [CreateTestNoteCommand::class],
     pages: [NotesIndexPage::class],
+    extensions: [Harbor::class],
     disables: [ScriptsDomain::class],
 )]
 final readonly class TestExtensionDomain implements Domain, SharedPropsProvider
@@ -44,7 +47,7 @@ final readonly class TestExtensionDomain implements Domain, SharedPropsProvider
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(required: [ChatDomain::class]);
+        return new DependencyDeclaration(required: [ChatDomain::class], optional: [JournalLinksDomain::class]);
     }
 
     #[Override]

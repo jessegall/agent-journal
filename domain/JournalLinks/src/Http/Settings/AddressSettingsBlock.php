@@ -12,13 +12,15 @@ use App\Engine\Options\Some;
 use App\Engine\SignIns\SavedKeyReader;
 use App\Http\Data\PageComponentData;
 use App\Http\Pages\Contracts\DomainSettingsBlock;
+use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Data\AddressSettingsData;
-use Domain\JournalLinks\Data\TunnelAccessData;
 use Domain\JournalLinks\Data\TunnelChoiceData;
+use Domain\JournalLinks\Data\TunnelSignInData;
 use Domain\JournalLinks\Enums\AddressStatus;
 use Domain\JournalLinks\Events\JournalTunnelEvent;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Support\PublicAddress;
+use Domain\JournalLinks\Tunnels\TunnelFinder;
 use Override;
 
 /**
@@ -31,6 +33,7 @@ final readonly class AddressSettingsBlock implements DomainSettingsBlock
         private JournalOwners $owners,
         private PublicAddress $address,
         private SavedKeyReader $savedKeys,
+        private TunnelFinder $services,
     ) {}
 
     /**
@@ -75,7 +78,7 @@ final readonly class AddressSettingsBlock implements DomainSettingsBlock
             'address' => $this->address->written(),
             'state' => AddressStatus::ofPublicAddress($this->address),
             'chosen' => TunnelChoiceData::OFF,
-            'choices' => TunnelChoiceData::choices(),
+            'choices' => TunnelChoiceData::choicesOf($this->services->all()),
         ]);
     }
 
@@ -86,16 +89,19 @@ final readonly class AddressSettingsBlock implements DomainSettingsBlock
     {
         $status = AddressStatus::ofTunnel($tunnel);
         $address = $tunnel->address->filter(static fn (): bool => $status->hasAddress());
-        $access = TunnelAccessData::ofTunnel($tunnel, $this->savedKeys->picker());
+        $picker = $this->savedKeys->picker();
+
+        $signIn = $this->services->find($tunnel->provider)
+            ->map(static fn (Tunnel $service): TunnelSignInData => TunnelSignInData::to($service, $tunnel, $picker));
 
         return AddressSettingsData::from([
             'address' => $address->getOrCall($this->address->written(...)),
             'state' => $status,
             'changedAt' => $tunnel->changed_at,
             'isTemporary' => $tunnel->isAddressTemporary(),
-            'chosen' => $tunnel->provider->value,
-            'choices' => TunnelChoiceData::choices(),
-            'access' => $access,
+            'chosen' => $tunnel->provider,
+            'choices' => TunnelChoiceData::choicesOf($this->services->all()),
+            'signIn' => $signIn,
         ]);
     }
 }

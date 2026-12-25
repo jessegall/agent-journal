@@ -165,7 +165,6 @@ return [
     'frontend.proposal_review.name' => 'Name',
     'frontend.proposal_review.reach' => 'Used in',
     'frontend.proposal_review.refuse' => 'Deny',
-    'frontend.sign_in_form.remove_secret' => 'Remove secret',
 
     // ----------[ Change Message ]----------
 

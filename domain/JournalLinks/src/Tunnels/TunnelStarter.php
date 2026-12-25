@@ -6,6 +6,9 @@ namespace Domain\JournalLinks\Tunnels;
 
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
+use App\Engine\SignIns\Dto\SignIn;
+use Domain\JournalLinks\Contracts\Tunnel;
+use Domain\JournalLinks\Dto\TunnelRequest;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Illuminate\Process\Factory;
 
@@ -21,31 +24,30 @@ final readonly class TunnelStarter
 
     public function __construct(
         private Factory $processes,
-        private TunnelClientFinder $clients,
         private TunnelKeySafe $keys,
     ) {}
 
     /**
-     * Starts the program and gives it to follow.
+     * Starts the program of the service and gives it to follow.
      *
+     * @param  Tunnel  $service
      * @param  JournalTunnel  $tunnel
      * @return RunningTunnel
      *
      * @throws SecretServiceUnreachable
      * @throws SecretUnreadable
      */
-    public function start(JournalTunnel $tunnel): RunningTunnel
+    public function start(Tunnel $service, JournalTunnel $tunnel): RunningTunnel
     {
-        $client = $this->clients->clientOf($tunnel->provider);
-
-        $lines = new TunnelLineReader($client);
+        $request = new TunnelRequest($tunnel->name, TunnelDoor::ADDRESS, $tunnel->signInDetails());
+        $lines = new TunnelLineReader($service, $request->signIn->address);
 
         $process = $this->processes->newPendingProcess()
-            ->env($this->environmentFor($client, $tunnel))
+            ->env($this->environmentFor($service, $tunnel))
             ->path(self::FOLDER)
             ->forever()
             ->quietly()
-            ->start($client->command($tunnel), $lines->record(...));
+            ->start($service->command($request), $lines->record(...));
 
         return new RunningTunnel($process, $lines, $tunnel);
     }
@@ -53,20 +55,20 @@ final readonly class TunnelStarter
     /**
      * What the program gets in its environment, the key of the tunnel included.
      *
-     * @param  TunnelClient  $client
+     * @param  Tunnel  $service
      * @param  JournalTunnel  $tunnel
      * @return array<string, string|false>
      *
      * @throws SecretServiceUnreachable
      * @throws SecretUnreadable
      */
-    private function environmentFor(TunnelClient $client, JournalTunnel $tunnel): array
+    private function environmentFor(Tunnel $service, JournalTunnel $tunnel): array
     {
-        $key = $this->keys->open($tunnel);
+        $signIn = new SignIn($this->keys->open($tunnel), $tunnel->signInDetails(), $tunnel->is_key_shared);
 
         return [
             ...self::clearedSettings(),
-            ...$client->environment($tunnel, $key),
+            ...$service->environment($signIn),
             'HOME' => self::FOLDER,
         ];
     }

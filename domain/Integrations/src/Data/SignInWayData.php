@@ -52,7 +52,7 @@ final class SignInWayData extends JournalData
                 static fn (SignInFieldData $field): SignInFieldData => SignInFieldData::from([
                     'name' => $field->name,
                     'label' => __('integrations.service_sign_in.or_token'),
-                    'isSecret' => $field->isSecret,
+                    'type' => $field->type,
                 ]),
                 $way->fields,
             ),

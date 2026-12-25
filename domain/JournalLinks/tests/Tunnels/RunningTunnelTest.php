@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Tunnels;
 
 use App\Engine\Options\Some;
-use Domain\JournalLinks\Data\UpdateTunnelAccessData;
-use Domain\JournalLinks\Enums\TunnelProvider;
+use App\Engine\SignIns\Dto\SignIn;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Domain\JournalLinks\Tunnels\RunningTunnel;
-use Domain\JournalLinks\Tunnels\TunlerClient;
+use Domain\JournalLinks\Tunnels\Tunler;
 use Domain\JournalLinks\Tunnels\TunnelLineReader;
 use Illuminate\Process\FakeInvokedProcess;
 use Illuminate\Process\FakeProcessDescription;
@@ -57,15 +56,16 @@ final class RunningTunnelTest extends EngineTestCase
     public function test_it_serves_no_tunnel_that_is_opened_with_something_else(): void
     {
         $tunnel = $this->tunnel();
+        $owner = $this->current()->actor();
         $running = $this->running($this->process(Process::describe()->runsFor(5)), $tunnel);
 
         $this->assertTrue($running->serves($tunnel));
 
-        $moved = JournalTunnel::of(TunnelProvider::Tunler);
+        $moved = JournalTunnel::of('tunler');
 
-        $access = UpdateTunnelAccessData::new(server: new Some('other.example'));
+        $signIn = new SignIn('another-key');
 
-        $this->seedAsCommand(static fn () => $moved->updateAccess($access));
+        $this->seedAsCommand(static fn () => $moved->signIn($owner, 'another-reference', $signIn));
 
         $this->assertFalse($running->serves($moved));
     }
@@ -79,7 +79,7 @@ final class RunningTunnelTest extends EngineTestCase
 
         $this->fakeSecrets();
 
-        return $this->chosenTunnel(TunnelProvider::Tunler);
+        return $this->chosenTunnel('tunler');
     }
 
     /**
@@ -95,7 +95,7 @@ final class RunningTunnelTest extends EngineTestCase
      */
     private function running(FakeInvokedProcess $process, JournalTunnel $tunnel): RunningTunnel
     {
-        $lines = new TunnelLineReader($this->app->make(TunlerClient::class));
+        $lines = new TunnelLineReader($this->app->make(Tunler::class));
 
         $process->withOutputHandler($lines->record(...));
 

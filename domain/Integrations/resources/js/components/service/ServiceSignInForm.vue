@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import KeyField from "./KeyField.vue";
 import ReplacedText from "./ReplacedText.vue";
 import ServiceForm from "./ServiceForm.vue";
 import StepButtons from "@components/layout/StepButtons.vue";
@@ -10,6 +9,7 @@ import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import CopyableText from "@components/display/CopyableText.vue";
 import Field from "@components/form/Field.vue";
+import KeyField from "@components/form/KeyField.vue";
 import Select from "@components/form/Select.vue";
 import { translate } from "@shared/translate";
 import { useDialog } from "@shared/useDialog";
@@ -52,7 +52,12 @@ const { close } = useDialog();
 
 // ----------[ Computed ]----------
 
-const ways = computed(() => props.signInForm.ways.map((offered) => ({ value: offered.key, label: offered.label })));
+const ways = computed(() =>
+    props.signInForm.ways.map((offered) => ({
+        value: offered.key,
+        label: offered.label,
+    })),
+);
 const way = computed(() => props.signInForm.ways.find((offered) => offered.key === form.choice));
 const isPageReady = computed(() => !props.signInForm.givenClient || page.client.trim() !== "");
 
@@ -94,7 +99,11 @@ function skip(): void {
 }
 
 function refuse(): void {
-    refusal.post(props.signInForm.refuseHref!, { preserveScroll: true, preserveState: true, onSuccess: close });
+    refusal.post(props.signInForm.refuseHref!, {
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: close,
+    });
 }
 
 function openPage(): void {
@@ -139,7 +148,7 @@ function openPage(): void {
             </Field>
         </template>
         <template v-for="field in way?.fields" :key="field.name">
-            <template v-if="field.isSecret">
+            <template v-if="field.type === 'key'">
                 <KeyField
                     v-model="form.values[field.name]"
                     v-model:saved="savedKeys[field.name]"

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Tests\Http;
 
-use App\Engine\Options\Option;
-use Domain\JournalLinks\Enums\TunnelProvider;
-use Domain\JournalLinks\Http\Controllers\UpdateTunnelAccessController;
+use Domain\JournalLinks\Http\Controllers\SignInToTunnelController;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tunnels\TunnelKeySafe;
 use Domain\Secrets\Commands\DeleteSecret\DeleteSecretCommand;
@@ -14,8 +12,8 @@ use Domain\Secrets\Tests\Support\SeedsSecrets;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(UpdateTunnelAccessController::class)]
-final class UpdateTunnelAccessControllerTest extends EngineTestCase
+#[Tests(SignInToTunnelController::class)]
+final class SignInToTunnelControllerTest extends EngineTestCase
 {
     use SeedsSecrets;
 
@@ -26,16 +24,13 @@ final class UpdateTunnelAccessControllerTest extends EngineTestCase
         $this->fakeSecrets();
     }
 
-    public function test_an_owner_gives_the_server_and_the_key(): void
+    public function test_an_owner_signs_in_with_what_was_typed(): void
     {
         $this->actingOwner();
 
-        $this->post($this->address(), ['server' => 'tunler.example.com', 'key' => 'typed-key'])->assertRedirect();
+        $this->post($this->address(), ['answers' => ['authtoken' => 'typed-key']])->assertSessionHasNoErrors();
 
-        $tunnel = JournalTunnel::of(TunnelProvider::Tunler);
-
-        $this->assertSame('tunler.example.com', $tunnel->server->get());
-        $this->assertSame('typed-key', $this->keyOf($tunnel));
+        $this->assertSame('typed-key', $this->keyOf(JournalTunnel::of('ngrok')));
     }
 
     public function test_a_saved_secret_of_the_owner_becomes_the_key(): void
@@ -44,9 +39,9 @@ final class UpdateTunnelAccessControllerTest extends EngineTestCase
 
         $token = $this->savedSecret('saved-key')->token();
 
-        $this->post($this->address(), ['secret' => $token])->assertRedirect();
+        $this->post($this->address(), ['keys' => ['authtoken' => $token]])->assertSessionHasNoErrors();
 
-        $this->assertSame('saved-key', $this->keyOf(JournalTunnel::of(TunnelProvider::Tunler)));
+        $this->assertSame('saved-key', $this->keyOf(JournalTunnel::of('ngrok')));
     }
 
     public function test_a_secret_that_is_gone_is_refused(): void
@@ -58,9 +53,10 @@ final class UpdateTunnelAccessControllerTest extends EngineTestCase
 
         $this->dispatch(new DeleteSecretCommand($secret->id));
 
-        $this->post($this->address(), ['secret' => $secret->token()])->assertSessionHasErrors('key');
+        $this->post($this->address(), ['keys' => ['authtoken' => $secret->token()]])
+            ->assertSessionHasErrors('authtoken');
 
-        $this->assertTrue($this->savedTunnel()->isEmpty());
+        $this->assertDatabaseCount('journal_tunnels', 0);
     }
 
     public function test_a_refused_value_stands_below_its_field_and_is_not_repeated(): void
@@ -68,7 +64,7 @@ final class UpdateTunnelAccessControllerTest extends EngineTestCase
         $this->withExceptionHandling();
         $this->actingOwner();
 
-        $this->post($this->address(), ['key' => 'two words'])->assertSessionHasErrors('key');
+        $this->post($this->address(), ['answers' => ['authtoken' => 'two words']])->assertSessionHasErrors('authtoken');
 
         $this->assertStringNotContainsString('two words', json_encode(session()->all(), JSON_THROW_ON_ERROR));
     }
@@ -78,27 +74,19 @@ final class UpdateTunnelAccessControllerTest extends EngineTestCase
         $this->withExceptionHandling();
         $this->actingOwner();
 
-        $this->actingAs($this->newActor())->post($this->address(), ['key' => 'typed-key'])->assertForbidden();
+        $this->actingAs($this->newActor())
+            ->post($this->address(), ['answers' => ['authtoken' => 'typed-key']])
+            ->assertForbidden();
 
-        $this->assertTrue($this->savedTunnel()->isEmpty());
+        $this->assertDatabaseCount('journal_tunnels', 0);
     }
 
     /**
-     * Where the access of Tunler is sent.
+     * Where the sign-in of ngrok is sent.
      */
     private function address(): string
     {
-        return route('journal-tunnels.update', TunnelProvider::Tunler);
-    }
-
-    /**
-     * The tunnel of Tunler, once something of it was kept.
-     *
-     * @return Option<JournalTunnel>
-     */
-    private function savedTunnel(): Option
-    {
-        return JournalTunnel::query()->forProvider(TunnelProvider::Tunler)->option();
+        return route('journal-tunnels.sign-in', 'ngrok');
     }
 
     /**

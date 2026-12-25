@@ -11,7 +11,6 @@ use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Data\CreateJournalInviteData;
 use Domain\JournalLinks\Data\MadeInviteData;
 use Domain\JournalLinks\Dto\TunnelReading;
-use Domain\JournalLinks\Enums\TunnelProvider;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\JournalTunnel;
@@ -39,7 +38,7 @@ final class InviteAddressTest extends EngineTestCase
     {
         config(['app.url' => 'http://localhost']);
 
-        $this->openTunnel(TunnelProvider::Tunler);
+        $this->openTunnel('tunler');
 
         $made = $this->made();
 
@@ -51,7 +50,7 @@ final class InviteAddressTest extends EngineTestCase
     {
         config(['app.url' => 'https://journal.example']);
 
-        $this->openTunnel(TunnelProvider::Tunler);
+        $this->openTunnel('tunler');
 
         $this->assertStringStartsWith(self::TUNNEL, $this->made()->link);
 
@@ -64,7 +63,7 @@ final class InviteAddressTest extends EngineTestCase
     {
         config(['app.url' => 'http://localhost']);
 
-        $this->openTunnel(TunnelProvider::Ngrok);
+        $this->openTunnel('ngrok');
 
         $this->assertTrue($this->made()->isTemporary);
     }
@@ -73,7 +72,7 @@ final class InviteAddressTest extends EngineTestCase
     {
         config(['app.url' => 'http://localhost']);
 
-        $tunnel = $this->openTunnel(TunnelProvider::Tunler);
+        $tunnel = $this->openTunnel('tunler');
 
         $this->dispatch(new RecordTunnelStateCommand($tunnel->id, new TunnelReading(TunnelStatus::Stopped)));
 
@@ -83,10 +82,10 @@ final class InviteAddressTest extends EngineTestCase
     /**
      * A tunnel of the service that is open.
      */
-    private function openTunnel(TunnelProvider $provider): JournalTunnel
+    private function openTunnel(string $provider): JournalTunnel
     {
         $tunnel = $this->chosenTunnel($provider);
-        $reading = new TunnelReading(TunnelStatus::Open, new Some(self::TUNNEL));
+        $reading = new TunnelReading(TunnelStatus::Open, new Some(self::TUNNEL), $provider === 'tunler');
 
         $this->dispatch(new RecordTunnelStateCommand($tunnel->id, $reading));
 

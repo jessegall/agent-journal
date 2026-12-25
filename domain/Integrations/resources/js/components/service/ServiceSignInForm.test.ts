@@ -39,7 +39,13 @@ vi.mock("@components/layout/PageComponent.vue", () => ({
 
 const { default: ServiceSignInForm } = await import("./ServiceSignInForm.vue");
 
-const tokenField = { name: "token", label: "Token", isSecret: true, isAskedLater: false, note: null };
+const tokenField = {
+    name: "token",
+    label: "Token",
+    type: "key",
+    note: null,
+    laterStep: null,
+};
 
 const signInForm = {
     addressLabel: "Address",
@@ -76,7 +82,10 @@ describe("ServiceSignInForm", () => {
 
         expect(post).toHaveBeenCalledWith(
             "/sign-in",
-            expect.objectContaining({ choice: "token", keys: { token: "[[secret:1]]" } }),
+            expect.objectContaining({
+                choice: "token",
+                keys: { token: "[[secret:1]]" },
+            }),
         );
 
         await shown.get("[data-remove-saved-key]").trigger("click");

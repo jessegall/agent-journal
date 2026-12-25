@@ -7,10 +7,15 @@ namespace Domain\JournalLinks\Tunnels;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\SignIns\Data\SignInFieldData;
+use App\Engine\SignIns\Dto\SignIn;
+use App\Engine\SignIns\Dto\SignInAnswers;
+use App\Engine\SignIns\Enums\SignInFieldType;
+use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Dto\NgrokLogEntry;
 use Domain\JournalLinks\Dto\TunnelReading;
+use Domain\JournalLinks\Dto\TunnelRequest;
 use Domain\JournalLinks\Enums\TunnelStatus;
-use Domain\JournalLinks\Models\JournalTunnel;
 use Illuminate\Support\Str;
 use Override;
 use SensitiveParameter;
@@ -19,8 +24,10 @@ use SensitiveParameter;
  * Ngrok, which leads an address of its own to the door. What it prints is never repeated: it writes a key it refuses
  * out in full.
  */
-final readonly class NgrokClient implements TunnelClient
+final readonly class Ngrok implements Tunnel
 {
+    private const string KEY = 'authtoken';
+
     private const string FILE = '/opt/sharing/bin/ngrok';
 
     private const string SETTINGS = 'resources/tunnels/ngrok.yml';
@@ -56,7 +63,46 @@ final readonly class NgrokClient implements TunnelClient
      * {@inheritDoc}
      */
     #[Override]
-    public function command(JournalTunnel $tunnel): array
+    public function key(): string
+    {
+        return 'ngrok';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function name(): string
+    {
+        return __('journal-links.ngrok.name');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function signInFields(): array
+    {
+        $label = __('journal-links.ngrok.authtoken');
+        $note = new Some(__('journal-links.ngrok.authtoken_note'));
+
+        return [new SignInFieldData(self::KEY, $label, SignInFieldType::Key, $note)];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function signIn(#[SensitiveParameter] SignInAnswers $answers): SignIn
+    {
+        return new SignIn($answers->keyOf(self::KEY));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function command(TunnelRequest $request): array
     {
         $settings = dirname(__DIR__, 2).'/'.self::SETTINGS;
 
@@ -64,7 +110,7 @@ final readonly class NgrokClient implements TunnelClient
         return [
             self::FILE,
             'http',
-            TunnelDoor::ADDRESS,
+            $request->door,
             "--config={$settings}",
             '--inspect=false',
             '--log=stdout',
@@ -76,9 +122,9 @@ final readonly class NgrokClient implements TunnelClient
      * {@inheritDoc}
      */
     #[Override]
-    public function environment(JournalTunnel $tunnel, #[SensitiveParameter] string $key): array
+    public function environment(#[SensitiveParameter] SignIn $signIn): array
     {
-        return ['NGROK_AUTHTOKEN' => $key];
+        return ['NGROK_AUTHTOKEN' => $signIn->key];
     }
 
     /**

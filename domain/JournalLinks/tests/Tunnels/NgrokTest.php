@@ -6,20 +6,20 @@ namespace Domain\JournalLinks\Tests\Tunnels;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\SignIns\Dto\SignIn;
+use App\Engine\SignIns\Dto\SignInAnswers;
+use App\Engine\SignIns\Dto\SignInDetails;
 use Domain\JournalLinks\Dto\TunnelReading;
-use Domain\JournalLinks\Enums\TunnelProvider;
+use Domain\JournalLinks\Dto\TunnelRequest;
 use Domain\JournalLinks\Enums\TunnelStatus;
-use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
-use Domain\JournalLinks\Tunnels\NgrokClient;
+use Domain\JournalLinks\Tunnels\Ngrok;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(NgrokClient::class)]
-final class NgrokClientTest extends EngineTestCase
+#[Tests(Ngrok::class)]
+final class NgrokTest extends EngineTestCase
 {
-    use SeedsJournalTunnels;
-
     /**
      * The first line is recorded from the program without a network; the others have the messages and codes that stand
      * in the program and its documentation.
@@ -35,7 +35,7 @@ final class NgrokClientTest extends EngineTestCase
     #[TestWith(['{"lvl":"eror","msg":"session closing","err":"ERR_NGROK_107"}', TunnelStatus::Refused])]
     public function test_a_line_says_how_the_tunnel_is(string $line, TunnelStatus $state): void
     {
-        $this->assertEquals(new Some(new TunnelReading($state)), $this->app->make(NgrokClient::class)->read($line));
+        $this->assertEquals(new Some(new TunnelReading($state)), $this->app->make(Ngrok::class)->read($line));
     }
 
     public function test_the_line_with_the_address_opens_the_tunnel(): void
@@ -43,7 +43,7 @@ final class NgrokClientTest extends EngineTestCase
         $line = '{"lvl":"info","msg":"started tunnel","addr":"http://web:54707","url":"https://3f9a.ngrok.example"}';
         $address = new Some('https://3f9a.ngrok.example');
 
-        $read = $this->app->make(NgrokClient::class)->read($line);
+        $read = $this->app->make(Ngrok::class)->read($line);
 
         $this->assertEquals(new Some(new TunnelReading(TunnelStatus::Open, $address)), $read);
     }
@@ -56,24 +56,25 @@ final class NgrokClientTest extends EngineTestCase
     #[TestWith([''])]
     public function test_any_other_line_says_nothing(string $line): void
     {
-        $this->assertEquals(new None(), $this->app->make(NgrokClient::class)->read($line));
+        $this->assertEquals(new None(), $this->app->make(Ngrok::class)->read($line));
     }
 
-    public function test_the_command_leads_only_to_the_door_and_never_holds_the_key(): void
+    public function test_the_command_leads_only_to_the_door_and_the_key_stands_in_the_environment(): void
     {
-        $this->actingOwner();
+        $ngrok = $this->app->make(Ngrok::class);
 
-        $this->fakeSecrets();
-
-        $tunnel = $this->chosenTunnel(TunnelProvider::Ngrok);
-        $client = $this->app->make(NgrokClient::class);
-
-        $command = $client->command($tunnel);
+        $command = $ngrok->command(new TunnelRequest('journal-abc', 'web:54707', new SignInDetails()));
         $settings = array_find($command, str_starts_with(?, '--config='));
 
         $this->assertContains('web:54707', $command);
         $this->assertFileExists(substr((string) $settings, strlen('--config=')));
-        $this->assertStringNotContainsString('the-key', implode(' ', $command));
-        $this->assertSame(['NGROK_AUTHTOKEN' => 'the-key'], $client->environment($tunnel, 'the-key'));
+        $this->assertSame(['NGROK_AUTHTOKEN' => 'the-key'], $ngrok->environment(new SignIn('the-key')));
+    }
+
+    public function test_it_signs_in_with_one_key(): void
+    {
+        $signIn = $this->app->make(Ngrok::class)->signIn(new SignInAnswers(['authtoken' => ' 2abc_theKey ']));
+
+        $this->assertSame('2abc_theKey', $signIn->key);
     }
 }

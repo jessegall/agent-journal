@@ -15,7 +15,7 @@ use Domain\JournalLinks\Http\Controllers\LeaveJournalLinkController;
 use Domain\JournalLinks\Http\Controllers\PreviewJournalController;
 use Domain\JournalLinks\Http\Controllers\PreviewJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\ShowJournalInviteController;
-use Domain\JournalLinks\Http\Controllers\UpdateTunnelAccessController;
+use Domain\JournalLinks\Http\Controllers\SignInToTunnelController;
 use Domain\JournalLinks\Http\Middleware\ActAsJournalLinkMiddleware;
 use Domain\JournalLinks\Http\Middleware\ContractSizeMiddleware;
 use Domain\JournalLinks\Support\LinkSecret;
@@ -39,10 +39,10 @@ Route::post('/journal-links/preview', PreviewJournalController::class)
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('journal-links.preview');
 Route::post('/journal-links/{link}/leave', LeaveJournalLinkController::class)->name('journal-links.leave');
-Route::post('/journal-tunnels/{provider}', UpdateTunnelAccessController::class)
+Route::post('/journal-tunnels/{provider}/sign-in', SignInToTunnelController::class)
     ->middleware('throttle:60,1,journal-tunnels')
     ->defaults(SensitiveRoute::DEFAULT, true)
-    ->name('journal-tunnels.update');
+    ->name('journal-tunnels.sign-in');
 
 // Another journal, or a person it gave a link to, calls these signed in nowhere. Its text is read as it was sent.
 Route::withoutMiddleware([

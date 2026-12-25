@@ -7,6 +7,7 @@ namespace Domain\Integrations\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Engine\SignIns\Data\SignInFieldData;
+use App\Engine\SignIns\Enums\SignInFieldType;
 use Domain\Integrations\Enums\SignInType;
 use Domain\Integrations\OpenApi\SpecificationNode;
 use SensitiveParameter;
@@ -85,7 +86,7 @@ final class SignInCredentialData extends JournalData
 
             return [
                 new SignInFieldData($this->name.self::USER, $user),
-                new SignInFieldData($this->name.self::PASSWORD, $password, isSecret: true),
+                new SignInFieldData($this->name.self::PASSWORD, $password, SignInFieldType::Key),
             ];
         }
 
@@ -93,7 +94,7 @@ final class SignInCredentialData extends JournalData
             'name' => $this->field->getOrElse($this->name),
         ]);
 
-        return [new SignInFieldData($this->name, $label, isSecret: true)];
+        return [new SignInFieldData($this->name, $label, SignInFieldType::Key)];
     }
 
     /**

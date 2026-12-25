@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\TestExtension\Tunnels;
+
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\SignIns\Data\SignInFieldData;
+use App\Engine\SignIns\Dto\SignIn;
+use App\Engine\SignIns\Dto\SignInAnswers;
+use App\Engine\SignIns\Dto\SignInDetails;
+use App\Engine\SignIns\Enums\SignInFieldType;
+use App\Engine\SignIns\Exceptions\SignInRefused;
+use Domain\JournalLinks\Contracts\Tunnel;
+use Domain\JournalLinks\Dto\TunnelReading;
+use Domain\JournalLinks\Dto\TunnelRequest;
+use Domain\JournalLinks\Enums\TunnelStatus;
+use Domain\JournalLinks\JournalLinksDomain;
+use Override;
+use SensitiveParameter;
+
+/**
+ * A made-up tunnel, whose user has one address at it that never changes.
+ */
+#[RequiresOptionalDomain(JournalLinksDomain::class)]
+final readonly class Harbor implements Tunnel
+{
+    /**
+     * The one pin it lets in.
+     */
+    private const string PIN = '4711';
+
+    #[Override]
+    public function key(): string
+    {
+        return 'harbor';
+    }
+
+    #[Override]
+    public function name(): string
+    {
+        return __('test_extension.harbor.name');
+    }
+
+    #[Override]
+    public function signInFields(): array
+    {
+        return [
+            new SignInFieldData('berth', __('test_extension.harbor.berth')),
+            new SignInFieldData('pin', __('test_extension.harbor.pin'), SignInFieldType::Password),
+        ];
+    }
+
+    #[Override]
+    public function signIn(#[SensitiveParameter] SignInAnswers $answers): SignIn
+    {
+        $berth = $answers->valueOf('berth');
+
+        if ($answers->valueOf('pin') !== self::PIN) {
+            throw SignInRefused::at('pin', __('test_extension.harbor.wrong_pin'));
+        }
+
+        $address = new Some("https://{$berth}.harbor.example");
+
+        return new SignIn("key-of-{$berth}", new SignInDetails(new Some($berth), address: $address));
+    }
+
+    #[Override]
+    public function command(TunnelRequest $request): array
+    {
+        return ['harbor', 'open', $request->door];
+    }
+
+    #[Override]
+    public function environment(#[SensitiveParameter] SignIn $signIn): array
+    {
+        return ['HARBOR_KEY' => $signIn->key];
+    }
+
+    #[Override]
+    public function read(#[SensitiveParameter] string $line): Option
+    {
+        if ($line === 'the harbor is open') {
+            return new Some(new TunnelReading(TunnelStatus::Open));
+        }
+
+        return new None();
+    }
+}

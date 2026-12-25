@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Domain\JournalLinks\Commands\UpdateTunnelAccess;
+namespace Domain\JournalLinks\Commands\SignInToTunnel;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\JournalLinks\Jobs\EraseLinkKey;
@@ -11,25 +12,25 @@ use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tunnels\TunnelKeySafe;
 use Generator;
 
-#[Handles(UpdateTunnelAccessCommand::class)]
-final readonly class UpdateTunnelAccessHandler extends CommandHandler
+#[Handles(SignInToTunnelCommand::class)]
+final readonly class SignInToTunnelHandler extends CommandHandler
 {
     public function __construct(private TunnelKeySafe $keys) {}
 
     /**
-     * Keeps what was given, and erases the key that was there before a new one.
+     * Keeps the sign-in, and erases the key that was there before.
      *
-     * @param  UpdateTunnelAccessCommand  $command
+     * @param  SignInToTunnelCommand  $command
+     * @param  Actor  $actor
      * @return Generator<mixed, EraseLinkKey, mixed, JournalTunnel>
      */
-    public function handle(UpdateTunnelAccessCommand $command): Generator
+    public function handle(SignInToTunnelCommand $command, Actor $actor): Generator
     {
         $tunnel = JournalTunnel::of($command->provider);
+        $replaced = $tunnel->key_reference;
+        $sealed = $this->keys->seal($tunnel, $command->signIn->key);
 
-        $sealed = $command->data->key->map($this->keys->seal($tunnel, ?));
-        $replaced = $tunnel->key_reference->filter(static fn (): bool => $sealed->isDefined());
-
-        $tunnel->updateAccess($command->data, $sealed);
+        $tunnel->signIn($actor, $sealed, $command->signIn);
 
         foreach ($replaced as $reference) {
             yield new EraseLinkKey($reference);

@@ -33,7 +33,7 @@ const emit = defineEmits<{
 const value = defineModel<string>({ default: "" });
 const saved = defineModel<SavedKey | null>("saved", { default: null });
 
-const REMOVE_LABEL = translate("integrations.frontend.sign_in_form.remove_secret");
+const REMOVE_LABEL = translate("core.frontend.sign_in.remove_secret");
 
 // ----------[ Methods ]----------
 

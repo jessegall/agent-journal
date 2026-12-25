@@ -5,7 +5,6 @@ declare(strict_types=1);
 return [
     // ----------[ Address ]----------
 
-    'address.no_secret' => 'Secret not found',
     'address.off' => 'Off',
 
     // ----------[ Domain ]----------
@@ -24,19 +23,14 @@ return [
 
     'frontend.address.again' => 'Try again',
     'frontend.address.changes' => 'New address after every restart',
-    'frontend.address.key' => 'Key',
-    'frontend.address.key_refused' => 'Refused by :service',
-    'frontend.address.key_saved' => 'Saved',
     'frontend.address.reached' => 'Public address',
-    'frontend.address.server' => 'Server',
-    'frontend.address.server_hint' => 'Runs :service',
+    'frontend.address.sign_in_again' => 'Sign in again',
     'frontend.address.since' => 'since :time',
-    'frontend.address.states.key_needed' => 'Key needed',
     'frontend.address.states.not_public' => 'Not public',
     'frontend.address.states.open' => 'Open',
     'frontend.address.states.public' => 'Public',
     'frontend.address.states.refused' => 'Refused',
-    'frontend.address.states.server_needed' => 'Server needed',
+    'frontend.address.states.sign_in_needed' => 'Not signed in',
     'frontend.address.states.starting' => 'Starting',
     'frontend.address.states.stopped' => 'Stopped',
     'frontend.address.title' => 'Address',
@@ -147,6 +141,12 @@ return [
 
     'messages.file' => 'File: :name',
 
+    // ----------[ Ngrok ]----------
+
+    'ngrok.authtoken' => 'Authtoken',
+    'ngrok.authtoken_note' => 'From your ngrok account',
+    'ngrok.name' => 'ngrok',
+
     // ----------[ Settings ]----------
 
     'settings.invite_hours.description' => '168 hours at most',
@@ -155,12 +155,18 @@ return [
     'settings.name.description' => 'Name others see in shared chats',
     'settings.name.label' => 'Name of this journal',
 
+    // ----------[ Tunler ]----------
+
+    'tunler.name' => 'Tunler',
+    'tunler.secret' => 'Secret',
+    'tunler.server' => 'Server',
+    'tunler.server_note' => 'From whoever runs it',
+
     // ----------[ Tunnel ]----------
 
-    'tunnel.key_hints.ngrok' => 'Authtoken',
-    'tunnel.key_hints.tunler' => 'Account key',
-    'tunnel.providers.ngrok' => 'ngrok',
-    'tunnel.providers.tunler' => 'Tunler',
+    'tunnel.refused' => 'Refused by :service',
+    'tunnel.signed_in' => 'Signed in',
+    'tunnel.unknown' => 'There is no tunnel :name.',
 
     // ----------[ Unnamed ]----------
 

@@ -25,14 +25,9 @@ enum AddressStatus: string
     case NotPublic = 'not-public';
 
     /**
-     * A tunnel is chosen, and the server it runs through is missing.
+     * A tunnel is chosen, and nobody signed in to its service.
      */
-    case ServerNeeded = 'server-needed';
-
-    /**
-     * A tunnel is chosen, and its key is missing.
-     */
-    case KeyNeeded = 'key-needed';
+    case SignInNeeded = 'sign-in-needed';
 
     case Starting = 'starting';
     case Open = 'open';
@@ -56,12 +51,8 @@ enum AddressStatus: string
      */
     public static function ofTunnel(JournalTunnel $tunnel): self
     {
-        if ($tunnel->isWithoutServer()) {
-            return self::ServerNeeded;
-        }
-
-        if ($tunnel->isWithoutKey()) {
-            return self::KeyNeeded;
+        if (! $tunnel->isSignedIn()) {
+            return self::SignInNeeded;
         }
 
         return match ($tunnel->state) {
