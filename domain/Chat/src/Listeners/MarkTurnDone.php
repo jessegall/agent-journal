@@ -7,6 +7,7 @@ namespace Domain\Chat\Listeners;
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
@@ -56,6 +57,6 @@ final readonly class MarkTurnDone
     private function isDone(TurnReplyWritten $written): bool
     {
         return $written->origin->subject === InboxSubject::of($written->inboxId)
-            && $this->runs->isUnstoppedRun($written->origin);
+            && $this->runs->exists(DriverRunFilters::ofOrigin($written->origin)->unstopped());
     }
 }

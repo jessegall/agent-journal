@@ -7,7 +7,10 @@ namespace Domain\Chat\Listeners;
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\DisplayDelivery;
+use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Events\ProcessCreated;
@@ -42,7 +45,7 @@ final readonly class MarkProcessOfChat
             return;
         }
 
-        foreach ($this->runs->originOfProcess($created->processId) as $origin) {
+        foreach ($this->originOf($created->processId) as $origin) {
             $this->delivery->attempt(self::class, fn () => $this->mark($origin, $created->processId));
         }
     }
@@ -59,5 +62,17 @@ final readonly class MarkProcessOfChat
         foreach ($this->marks->commandOf($source, MarkRegistry::PROCESS, $content) as $command) {
             $this->commands->dispatch($command);
         }
+    }
+
+    /**
+     * Where the run that made the shell call works; none for a process of no run.
+     *
+     * @param  string  $callId
+     * @return Option<RunOrigin>
+     */
+    private function originOf(string $callId): Option
+    {
+        return $this->runs->findFirst(DriverRunFilters::byShellCall($callId))
+            ->map(static fn (DriverRunContract $run): RunOrigin => $run->origin());
     }
 }

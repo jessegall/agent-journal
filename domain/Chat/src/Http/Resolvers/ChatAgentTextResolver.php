@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\RunOrigin;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\ChatAgentTextData;
@@ -37,8 +38,8 @@ final readonly class ChatAgentTextResolver implements PageResolver
     {
         $subject = InboxSubject::of($this->chat->record()->id);
 
-        return $this->runs->workingRunOf($subject)
-            ->map(static fn (DriverRun $run): RunOrigin => $run->origin())
+        return $this->runs->findFirst(DriverRunFilters::bySubjects($subject)->working())
+            ->map(static fn (DriverRunContract $run): RunOrigin => $run->origin())
             ->flatMap($this->feed->textOf(...));
     }
 }

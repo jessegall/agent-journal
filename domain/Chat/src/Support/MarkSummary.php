@@ -43,7 +43,7 @@ final readonly class MarkSummary
     /**
      * The details the mark's line and dialog show: the safe words its action wrote beside it, the few
      * words of a request that are no secret, what a tool answered in its own few words, and a refusal as a plain line; any
-     * other detail is left out.
+     * other detail is left out. That the tool failed comes first, as a line has room for one detail.
      *
      * @param  ChatMarkResource  $mark
      * @return list<ChatMarkDetailData>
@@ -61,10 +61,16 @@ final readonly class MarkSummary
 
         foreach ($mark->details as $detail) {
             foreach (Option::fromValue(MarkDetailType::tryFrom($detail->label)) as $type) {
-                $details[] = ChatMarkDetailData::from([
+                $shown = ChatMarkDetailData::from([
                     'label' => $type->label(),
                     'value' => $this->publicValueOf($type, $detail->value),
                 ]);
+
+                if ($type->is(MarkDetailType::Failure)) {
+                    array_unshift($details, $shown);
+                } else {
+                    $details[] = $shown;
+                }
             }
         }
 
@@ -72,16 +78,16 @@ final readonly class MarkSummary
     }
 
     /**
-     * What anyone in the chat reads of the detail: what a tool was given or gave back in a few words, or that the request
-     * was refused.
+     * What anyone in the chat reads of the detail: what a tool was given or gave back in a few words, that it failed, or
+     * that the request was refused.
      */
     private function publicValueOf(MarkDetailType $type, string $value): string
     {
-        if ($type->is(MarkDetailType::Refusal)) {
-            return __('chat.mark_summary.request_refused');
-        }
-
-        return $this->previews->title($value);
+        return match ($type) {
+            MarkDetailType::Refusal => __('chat.mark_summary.request_refused'),
+            MarkDetailType::Failure => $this->labels->failedWord(),
+            default => $this->previews->title($value),
+        };
     }
 
     /**

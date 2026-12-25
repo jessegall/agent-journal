@@ -28,6 +28,7 @@ final class UserInstructionRevisionResource extends JournalResource
      * @param  string  $name
      * @param  string  $body
      * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
      * @param  Option<UserInstructionResource>  $root
      */
     public function __construct(
@@ -38,6 +39,7 @@ final class UserInstructionRevisionResource extends JournalResource
         public readonly string $name,
         public readonly string $body,
         public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
         #[RelatedResourceOf(UserInstruction::class)]
         public readonly Option $root,
     ) {}

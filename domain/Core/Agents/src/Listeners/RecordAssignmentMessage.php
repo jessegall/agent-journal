@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\Commands\RecordSubagentMessage\RecordSubagentMessageCommand;
 use Domain\Core\Agents\Dto\SubagentWords;
 use Domain\Core\Agents\InboxSubject;
@@ -46,7 +47,8 @@ final readonly class RecordAssignmentMessage
     private function record(AgentAssignment $work, MessageCreated $created): void
     {
         $filters = MessageFilters::inInbox($created->inboxId)->only([$created->messageId]);
-        $isWorking = $this->runs->hasActiveRunIn($work->child_actor_id, InboxSubject::of($work->inbox_id));
+        $runFilters = DriverRunFilters::byActors($work->child_actor_id)->forSubjects(InboxSubject::of($work->inbox_id));
+        $isWorking = $this->runs->exists($runFilters->open());
         $message = $this->inboxes->findMessages($filters, new MessageHeaders())->sole();
         $words = SubagentWords::inInbox($work, $message, $isWorking);
 

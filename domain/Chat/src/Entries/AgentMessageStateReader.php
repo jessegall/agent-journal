@@ -7,6 +7,7 @@ namespace Domain\Chat\Entries;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Chat\Data\AgentMessageStateData;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -50,7 +51,10 @@ final readonly class AgentMessageStateReader
     public function statesOf(array $inboxIds): array
     {
         $subjects = array_map(static fn (string $inboxId): string => InboxSubject::of($inboxId), $inboxIds);
-        $working = $this->runs->workingActorsOf($subjects);
+        $working = $this->runs->findMany(DriverRunFilters::bySubjects($subjects)->working())
+            ->pluck('actorId', 'subject')
+            ->all();
+
         $states = [];
         $idle = [];
 

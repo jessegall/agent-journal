@@ -28,6 +28,7 @@ use Override;
  * @property string $title
  * @property ClearableOption<string> $body
  * @property Carbon $created_at
+ * @property Carbon $updated_at
  * @property-read BookPage $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -47,11 +48,6 @@ final class BookPageRevision extends ChildModel implements TextRevision
     use BelongsToOneActor;
     use BookPageRevisionRelationApi;
     use HoldsTextVersion;
-
-    /**
-     * A version is written once, so it has no time of change.
-     */
-    public const string|null UPDATED_AT = null;
 
     /**
      * {@inheritDoc}

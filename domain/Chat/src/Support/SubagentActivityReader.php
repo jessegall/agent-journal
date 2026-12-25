@@ -161,7 +161,7 @@ final readonly class SubagentActivityReader
             'isRawCommand' => $isCommand && $newest->purpose->isEmpty(),
             'names' => $groupNames,
             'canOpenCall' => $canOpenCall,
-            'failure' => self::failureOf($newest),
+            'failure' => $this->failureOf($newest),
             'startedAt' => $startedAt,
             'finishedAt' => $finishedAt,
         ]);
@@ -272,9 +272,17 @@ final readonly class SubagentActivityReader
     private static function canGroup(DriverRunToolCall $newer, DriverRunToolCall $older): bool
     {
         $areFiles = self::isFileCall($newer) && self::isFileCall($older);
-        $areWell = self::failureOf($newer)->isEmpty() && self::failureOf($older)->isEmpty();
+        $hasProblem = self::hasProblem($newer) || self::hasProblem($older);
 
-        return $areFiles && $areWell && self::isChange($newer) === self::isChange($older);
+        return $areFiles && ! $hasProblem && self::isChange($newer) === self::isChange($older);
+    }
+
+    /**
+     * Whether the call was refused or failed.
+     */
+    private static function hasProblem(DriverRunToolCall $call): bool
+    {
+        return $call->isRefused() || $call->hasFailed;
     }
 
     /**
@@ -307,13 +315,13 @@ final readonly class SubagentActivityReader
      * @param  DriverRunToolCall  $call
      * @return Option<string>
      */
-    private static function failureOf(DriverRunToolCall $call): Option
+    private function failureOf(DriverRunToolCall $call): Option
     {
         if ($call->isRefused()) {
             return new Some(__('chat.pages.subagents.did.refused'));
         }
 
-        return Option::when($call->hasFailed, static fn (): string => __('chat.pages.subagents.did.failed'));
+        return Option::when($call->hasFailed, $this->labels->failedWord(...));
     }
 
     /**

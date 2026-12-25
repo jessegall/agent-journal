@@ -6,8 +6,9 @@ namespace Domain\Plugins\Support;
 
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\InboxSubject;
 
 /**
@@ -25,7 +26,9 @@ final readonly class ReviewStopper
      */
     public function stopOf(string $inboxId): Option
     {
-        return $this->runs->workingRunOf(InboxSubject::of($inboxId))
-            ->map(static fn (DriverRun $run): StopDriverRunCommand => new StopDriverRunCommand($run->id));
+        $subject = InboxSubject::of($inboxId);
+
+        return $this->runs->findFirst(DriverRunFilters::bySubjects($subject)->working())
+            ->map(static fn (DriverRunContract $run): StopDriverRunCommand => new StopDriverRunCommand($run->id));
     }
 }

@@ -94,6 +94,36 @@ final class UpdateDocumentTest extends EngineTestCase
         ]);
     }
 
+    public function test_a_user_who_goes_on_writing_stays_in_one_revision(): void
+    {
+        $document = $this->document();
+
+        foreach (['First.', 'Second.', 'Third.'] as $body) {
+            $this->travel(20)->minutes();
+            $this->write($document, $body);
+        }
+
+        $this->assertDatabaseCount('document_revisions', 1);
+    }
+
+    public function test_another_change_of_the_document_does_not_make_its_revision_new_again(): void
+    {
+        $document = $this->document();
+
+        $this->travel(25)->minutes();
+        $this->dispatch(
+            new UpdateDocumentCommand(
+                $document->id,
+                UpdateDocumentData::fromDocumentStatus(DocumentStatus::Settled),
+            ),
+        );
+
+        $this->travel(10)->minutes();
+        $this->write($document, 'Later.');
+
+        $this->assertDatabaseCount('document_revisions', 2);
+    }
+
     public function test_a_text_written_on_an_older_version_is_refused_and_changes_nothing(): void
     {
         $document = $this->document();

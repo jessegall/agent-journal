@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\Data\ChatAgentActivityData;
@@ -49,7 +50,7 @@ final class ClearAgentActivityTest extends EngineTestCase
 
         $this->startChatRun($agent, $chatId, 'next');
 
-        $newest = $runs->newestOriginOf($agent->actorId(), $subject)->get();
+        $newest = $runs->findFirst(DriverRunFilters::byActors($agent->actorId())->forSubjects($subject))->get()->origin();
 
         $this->assertSame([], $feed->recentOf($newest));
         $this->assertCount(1, $feed->recentOf($secondOrigin));

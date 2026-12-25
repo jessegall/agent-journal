@@ -48,9 +48,16 @@ final readonly class EditorTextReader
         Option $previousBody = new None(),
     ): EditorTextData {
         $reference = RecordReference::of($text);
-        $writerId = $text->lastWriterId()->getOrElse($this->current->actor()->actorId());
+        $newest = $text->findNewestRevision();
 
-        $authorTime = Option::when(! $text->isDraft(), $text->changedAt()->toIso8601String(...));
+        $writerId = $newest
+            ->map(static fn (TextRevision $revision): string => $revision->actor_id)
+            ->getOrElse($this->current->actor()->actorId());
+
+        $authorTime = $newest
+            ->filterNot(static fn (): bool => $text->isDraft())
+            ->map(static fn (TextRevision $revision): string => $revision->updated_at->toIso8601String());
+
         $saveHref = $saveCommand->map(ReaderActionAddress::of(?, $text->id, ReaderActionAddress::QUIET));
 
         return EditorTextData::builder()

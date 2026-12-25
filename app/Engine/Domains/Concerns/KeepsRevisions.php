@@ -16,7 +16,6 @@ use App\Engine\Texts\TextFileDisk;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Spatie\LaravelData\Optional;
 
@@ -87,24 +86,6 @@ trait KeepsRevisions
     }
 
     /**
-     * When the record was changed last.
-     */
-    public function changedAt(): Carbon
-    {
-        return $this->updated_at;
-    }
-
-    /**
-     * The actor who wrote in it last; none for a text nobody wrote in.
-     *
-     * @return Option<string>
-     */
-    public function lastWriterId(): Option
-    {
-        return $this->findNewestRevision()->map(static fn (TextRevision $revision): string => $revision->actor_id);
-    }
-
-    /**
      * Whether the journal wrote it itself; no text is, unless its record says so.
      */
     public function isShipped(): bool
@@ -120,6 +101,16 @@ trait KeepsRevisions
         return $this->findNewestRevision()
             ->map(static fn (TextRevision $revision): int => $revision->number)
             ->getOrElse(0);
+    }
+
+    /**
+     * The version with the newest text, which says who wrote in it last and when; none while nobody did.
+     *
+     * @return Option<TRevision>
+     */
+    public function findNewestRevision(): Option
+    {
+        return Option::fromValue($this->revisions()->newestNumberFirst()->first());
     }
 
     /**
@@ -222,23 +213,13 @@ trait KeepsRevisions
     }
 
     /**
-     * The version with the newest text.
-     *
-     * @return Option<TRevision>
-     */
-    private function findNewestRevision(): Option
-    {
-        return Option::fromValue($this->revisions()->newestNumberFirst()->first());
-    }
-
-    /**
      * Whether the actor is a user who is still writing the version.
      */
     private function isRecent(TextRevision $revision, Actor $actor): bool
     {
         $isOfActor = $revision->actor_id === $actor->actorId();
 
-        $isFresh = $this->updated_at->isAfter(now()->subMinutes(self::REVISION_MINUTES));
+        $isFresh = $revision->updated_at->isAfter(now()->subMinutes(self::REVISION_MINUTES));
 
         return $isOfActor && $isFresh && new UserActorType()->includes($actor);
     }

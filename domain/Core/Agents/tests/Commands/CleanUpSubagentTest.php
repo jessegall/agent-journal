@@ -61,6 +61,22 @@ final class CleanUpSubagentTest extends EngineTestCase
         $this->assertTrue(Agent::query()->findOrFail($child->id)->is_dismissed);
     }
 
+    public function test_a_thank_you_after_its_answer_does_not_keep_it(): void
+    {
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $reportId = $this->asActor(
+            $child,
+            fn (): string => $this->replyTo($inboxId, 'The routes are ready.', $briefId),
+        );
+
+        $this->asActor($parent, fn (): string => $this->replyTo($inboxId, 'Thank you.', $reportId));
+
+        $this->assertTrue(
+            $this->asActor($parent, fn (): bool => $this->dispatch($this->commandFor($child->id))->isDismissed),
+        );
+    }
+
     public function test_one_whose_turn_still_runs_is_not_cleaned_up(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
