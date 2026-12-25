@@ -30,6 +30,7 @@ use Domain\Books\Commands\UpdateBook\UpdateBookCommand;
 use Domain\Books\Commands\UpdateBookChapter\UpdateBookChapterCommand;
 use Domain\Books\Commands\UpdateBookPage\UpdateBookPageCommand;
 use Domain\Books\Http\BookCard;
+use Domain\Books\Http\BookPageNameSource;
 use Domain\Books\Http\ChatAskSource;
 use Domain\Books\Http\PageAskOffer;
 use Domain\Books\Http\Pages\BookNewPage;
@@ -112,6 +113,7 @@ use Override;
     ],
     extensions: [
         BookCard::class,
+        BookPageNameSource::class,
         CreatedBookMark::class,
         ChatAskSource::class,
         PageAskOffer::class,
