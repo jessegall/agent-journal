@@ -27,8 +27,9 @@ sweep_chats() {
     done
 }
 
-# Removes the folder, with the temporary one, once the journal has the end and the output of every process of the chat. One something still runs
-# in stays until a later look, as does a link; it fails for one that stays: remove_chat <chat folder> <origin>
+# Removes the folder, with the temporary one, once the journal has the end and the output of every process of the chat.
+# One something still runs in stays until a later look, as does a link; it fails for one that stays.
+#   remove_chat <chat folder> <origin>
 remove_chat() {
     local file
     [ -d "$1" ] && [ ! -L "$1" ] || return 1

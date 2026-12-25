@@ -146,7 +146,7 @@ copy_driver_session() {
 }
 
 # Links the session an earlier run of a chat was last in into the new chat folder, and prints its id. That run is over, so
-# nothing else writes in it: # copy_run_session <config> <earlier chat folder> <folder>
+# nothing else writes in it: copy_run_session <config> <earlier chat folder> <folder>
 copy_run_session() {
     local from to
     # shellcheck disable=SC2012
