@@ -132,6 +132,7 @@ return [
     'frontend.account_connected.title' => ':provider is connected',
     'frontend.account_connected.line' => 'Available to agents',
     'frontend.account_connected.name_hint' => 'To tell accounts apart',
+    'frontend.account_login.not_started' => 'The journal did not answer, so nothing was started.',
     'frontend.account_login.open_again' => 'Reopen sign-in page',
     'frontend.account_agents.more' => 'More agents at work',
     'frontend.account_card.no_limits' => 'No limits reported yet',

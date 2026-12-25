@@ -46,6 +46,7 @@ const isSendingCode = ref(false);
 const isCodeSent = ref(false);
 const followedLoginId = ref<string | null>(RUNNING?.id ?? null);
 const isStarting = ref(false);
+const didNotStart = ref(false);
 let signInTab: Window | null = null;
 
 const loginForm = useForm({
@@ -69,12 +70,14 @@ const login = computed(() => props.logins.find((candidate) => candidate.id === f
 const isConnected = computed(() => login.value?.status === "connected" || step.value === "connected");
 const shownStep = computed(() => (isConnected.value ? "connected" : step.value));
 const connectedAccount = computed(() => props.connectedAccounts[0] ?? null);
+/** Whether the last try to start a sign-in never reached the journal, or was refused by it. */
+const isUnstarted = computed(() => didNotStart.value && !isStarting.value);
 const isConnecting = computed(() => isCodeSent.value && login.value?.status === "waiting");
 
 const nextStep = computed(() => {
     if (shownStep.value === "connected") return "finish";
     if (shownStep.value === "choose") return "continue";
-    if (login.value?.status === "failed" || login.value?.status === "cancelled") return "tryAgain";
+    if (isUnstarted.value || login.value?.status === "failed" || login.value?.status === "cancelled") return "tryAgain";
 
     return login.value?.status === "waiting" && login.value.challengeCode === null ? "sendCode" : "none";
 });
@@ -124,9 +127,11 @@ function startLogin(): void {
     const tab = chosen.value?.opensSignInPage ? openSignInTab(props.dialog.openingText) : null;
 
     isStarting.value = true;
+    didNotStart.value = true;
     loginForm.post(props.dialog.loginUrl, {
         preserveScroll: true,
         onStart: () => followNextLogin(tab),
+        onSuccess: () => (didNotStart.value = false),
         onFinish: () => (isStarting.value = false),
     });
 }
@@ -160,8 +165,14 @@ function finish(): void {
     nameForm.post(account.renameUrl, { preserveScroll: true, onSuccess: () => emit("done") });
 }
 
+function tryAgain(): void {
+    if (isUnstarted.value) startLogin();
+    else chooseAgain();
+}
+
 function chooseAgain(): void {
     cancelRunningLogin();
+    didNotStart.value = false;
     isCodeSent.value = false;
     followedLoginId.value = null;
     step.value = props.dialog.isRenewal ? "login" : "choose";
@@ -201,6 +212,7 @@ function cancelRunningLogin(): void {
                         v-model:is-code-sent="isCodeSent"
                         :dialog="dialog"
                         :login="login"
+                        :did-not-start="isUnstarted"
                         :form-id="FORM_ID"
                     />
                 </template>
@@ -226,7 +238,7 @@ function cancelRunningLogin(): void {
                     </PrimaryButton>
                 </template>
                 <template #tryAgain>
-                    <PrimaryButton data-try-again @click="chooseAgain">{{ dialog.tryAgainLabel }}</PrimaryButton>
+                    <PrimaryButton data-try-again @click="tryAgain">{{ dialog.tryAgainLabel }}</PrimaryButton>
                 </template>
                 <template #sendCode>
                     <PrimaryButton type="submit" :form="FORM_ID" :pending="isSendingCode">

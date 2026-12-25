@@ -122,6 +122,26 @@ describe("AccountSignIn", () => {
         view.unmount();
     });
 
+    it("says so when the sign-in could not start, and tries again with the same provider", async () => {
+        const view = mount(AccountSignIn, {
+            props: { dialog, logins: [] as (typeof waitingLogin)[], connectedAccounts: [] },
+            attachTo: document.body,
+        });
+        post.mockImplementation((_url: string, options: { onStart?: () => void; onFinish?: () => void }) => {
+            options.onStart?.();
+            options.onFinish?.();
+        });
+
+        await pressButton(dialog.continueLabel);
+
+        expect(document.body.querySelector("[role=alert]")?.textContent).toContain(dialog.failedTitle);
+
+        await pressButton(dialog.tryAgainLabel);
+
+        expect(post).toHaveBeenCalledTimes(2);
+        view.unmount();
+    });
+
     it("goes on with the sign-in its address names, and starts again after one that failed", async () => {
         const view = mount(AccountSignIn, {
             props: { dialog, logins: [waitingLogin], connectedAccounts: [] },
