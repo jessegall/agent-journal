@@ -110,7 +110,7 @@ final class RequestRefusedRepository implements Job, ShouldQueue
         RepositoryPreviewReader $previews,
     ): Option {
         try {
-            return $previews->rightsOf($access->permitToCheck($account), $this->repository);
+            return $previews->rightsOf($access->permitToLookUp($account), $this->repository);
         } catch (DomainRefusal) {
             return new None();
         }

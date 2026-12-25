@@ -41,6 +41,7 @@ use Domain\Integrations\Commands\CreateIntegrationProposal\CreateIntegrationProp
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
 use Domain\Integrations\Commands\CreateRepositoryRequest\CreateRepositoryRequestCommand;
+use Domain\Integrations\Commands\DeleteAccountsOfUser\DeleteAccountsOfUserCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Commands\DeleteOutdatedIntegrationChange\DeleteOutdatedIntegrationChangeCommand;
 use Domain\Integrations\Commands\DeleteRepositoryGrant\DeleteRepositoryGrantCommand;
@@ -155,6 +156,7 @@ use Override;
         RenameIntegrationAccountCommand::class,
         RenewConnectCodeCommand::class,
         RenewIntegrationAccountCommand::class,
+        DeleteAccountsOfUserCommand::class,
         DeleteIntegrationAccountCommand::class,
         CreateDescribedServiceCommand::class,
         UpdateDescribedServiceCommand::class,

@@ -58,6 +58,14 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
     }
 
     /**
+     * An address that stands for any repository of the owner, by a name no repository has.
+     */
+    public static function anyOf(string $host, string $owner): self
+    {
+        return new self($host, $owner, '*');
+    }
+
+    /**
      * The address of a repository written owner/name on the server; none for another text.
      *
      * @param  string  $host

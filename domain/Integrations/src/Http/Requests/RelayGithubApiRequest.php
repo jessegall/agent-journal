@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Requests;
 
 use App\Engine\Options\Option;
+use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\Concerns\HasContainerCaller;
 use Domain\Integrations\Http\Requests\Concerns\ResolvesNamedHeaders;
 use Illuminate\Container\Attributes\Scoped;
@@ -128,6 +129,67 @@ class RelayGithubApiRequest extends GitRequest
     }
 
     /**
+     * The words of a search; none when there are none.
+     *
+     * @return Option<string>
+     *
+     * @throws IntegrationAccountRefused for an address whose values can be read in more than one way
+     */
+    public function searchedWords(): Option
+    {
+        return Option::fromArraysValue($this->addressValues(), 'q');
+    }
+
+    /**
+     * What a change is given, in its address and in its body, which has to be a record of values when there is one.
+     *
+     * @return array<array-key, mixed>
+     *
+     * @throws IntegrationAccountRefused for a body that is something else, or a value that is given twice
+     */
+    public function changedValues(): array
+    {
+        $content = trim($this->getContent());
+        $values = json_decode($content === '' ? '[]' : $content, associative: true);
+        $given = $this->addressValues();
+
+        if (! is_array($values) || array_intersect_key($given, $values) !== []) {
+            throw IntegrationAccountRefused::unreadable();
+        }
+
+        return [...$given, ...$values];
+    }
+
+    /**
+     * The values in the address by their names, as they are written there. PHP reads some names in another way than
+     * GitHub, so one it could mistake is refused.
+     *
+     * @return array<string, string>
+     *
+     * @throws IntegrationAccountRefused for such a name, or one that is given twice
+     */
+    private function addressValues(): array
+    {
+        $values = [];
+
+        foreach (explode('&', $this->server->getString('QUERY_STRING')) as $pair) {
+            $name = urldecode(Str::before($pair, '='));
+
+            if ($pair === '') {
+                continue;
+            }
+
+            if (str_contains($pair, ';') || preg_match('/^\w+$/D', $name) !== 1 || array_key_exists($name, $values)) {
+                throw IntegrationAccountRefused::unreadable();
+            }
+
+            $values[$name] = urldecode(Str::after($pair, '='));
+        }
+
+        return $values;
+    }
+
+    /**
      * The headers GitHub gets.
      *
      * @return array<string, string>
@@ -146,10 +208,12 @@ class RelayGithubApiRequest extends GitRequest
     }
 
     /**
-     * The part of the address after GitHub's name, as it was written.
+     * The part of the address after GitHub's name, as it was written; empty for the start of the API.
      */
     private function rawPath(): string
     {
-        return Str::after($this->getPathInfo(), "/{$this->githubHost()}/");
+        $path = Str::after($this->getPathInfo(), "/{$this->githubHost()}");
+
+        return Str::chopStart($path, '/');
     }
 }

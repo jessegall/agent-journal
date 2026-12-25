@@ -11,6 +11,8 @@ use Domain\Integrations\Support\ChatAccess;
 use Domain\Integrations\Support\ChatGithubAccountReader;
 use Domain\Integrations\Support\GithubApi\GithubApiGuard;
 use Domain\Integrations\Support\GithubApi\GithubApiRelay;
+use Domain\Integrations\Support\GithubApi\ListedGraphqlRelay;
+use Domain\Integrations\Support\GithubApi\ListedRepositoryRelay;
 use Domain\Integrations\Support\IntegrationSecretReader;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -27,6 +29,8 @@ final readonly class RelayGithubApiController
         private ChatGithubAccountReader $accounts,
         private IntegrationSecretReader $credentials,
         private ChatAccess $access,
+        private ListedRepositoryRelay $listed,
+        private ListedGraphqlRelay $graphql,
     ) {}
 
     /**
@@ -42,15 +46,19 @@ final readonly class RelayGithubApiController
             return $this->relayWith($account, $request);
         }
 
-        if ($this->accounts->isLimited($request->caller())) {
-            return self::refused(__('integrations.prompts.github_api.limited'));
-        }
-
         if ($this->accounts->isHeldBack($request->caller())) {
             return self::refused(__('integrations.prompts.github_api.held_back'));
         }
 
-        return self::refused(__('integrations.prompts.github_api.no_account'));
+        try {
+            if ($request->isGraphql()) {
+                return $this->graphql->relay($request);
+            }
+
+            return $this->listed->relay($request);
+        } catch (IntegrationAccountRefused $refused) {
+            return self::refused($refused->getMessage());
+        }
     }
 
     /**

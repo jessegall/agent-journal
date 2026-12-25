@@ -77,7 +77,7 @@ abstract class ChildModel extends DomainModel
         return new static()->newQuery()
             ->where($link->getForeignKeyName(), $root->getAttribute($link->getOwnerKeyName()))
             ->whereKey($id)
-            ->lockForUpdate()
+            ->lockForChange()
             ->firstOrFail();
     }
 

@@ -7,6 +7,8 @@ namespace Tests\Engine;
 use App\Engine\Bus\LockedRootRegistry;
 use App\Engine\Bus\Middleware\ResolveBindingsMiddleware;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Support\Facades\DB;
+use Tests\Engine\Fixtures\Book;
 use Tests\Engine\Fixtures\Box;
 use Tests\Engine\Fixtures\FindBookCommand;
 use Tests\Engine\Fixtures\NameReadersCommand;
@@ -63,5 +65,22 @@ final class ResolveBindingsMiddlewareTest extends TestDomainTestCase
 
         $this->assertSame($second, $roots->findOrFail(Box::class, $second)->getKey());
         $this->assertTrue($roots->find(Box::class, 'gone')->isEmpty());
+    }
+
+    public function test_a_held_root_or_child_lets_a_row_through_that_only_refers_to_it(): void
+    {
+        $this->actor();
+
+        $box = $this->dispatch(new StockBoxCommand('Fiction'));
+        $book = $this->dispatch(new ShelveBookCommand($box->id, 'Dune'));
+
+        DB::enableQueryLog();
+
+        $held = Box::lockMany([$box->id])->sole();
+        Book::findLockedUnder($held, $book->id);
+
+        foreach (array_column(DB::getQueryLog(), 'query') as $query) {
+            $this->assertStringEndsWith('for no key update', $query);
+        }
     }
 }

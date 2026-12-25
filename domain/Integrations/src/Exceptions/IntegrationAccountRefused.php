@@ -156,6 +156,40 @@ final class IntegrationAccountRefused extends DomainRefusal
     }
 
     /**
+     * Refuses the ids of records in a repository the chat does not open, whether they are there or not.
+     */
+    public static function recordsNotListed(): self
+    {
+        return new self('integration.records_not_listed', __('integrations.account_refused.records_not_listed'));
+    }
+
+    /**
+     * Refuses a request to GitHub that cannot be read whole.
+     */
+    public static function unreadable(): self
+    {
+        return new self('integration.unreadable', __('integrations.prompts.github_api.unreadable'));
+    }
+
+    /**
+     * Refuses a question to GitHub that can reach past the repositories a chat opens.
+     */
+    public static function unplaced(string $field): self
+    {
+        return new self('integration.unplaced', __('integrations.account_refused.unplaced', ['field' => $field]));
+    }
+
+    /**
+     * Refuses an account whose login GitHub no longer takes.
+     */
+    public static function signInAgain(string $account): self
+    {
+        return new self('integration.sign_in_again', __('integrations.prompts.github_api.sign_in', [
+            'name' => $account,
+        ]));
+    }
+
+    /**
      * Refuses Git a repository that another chat whose message reached the turn does not open.
      */
     public static function heldBack(string $repository): self
