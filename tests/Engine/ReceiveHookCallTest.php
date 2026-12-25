@@ -178,7 +178,7 @@ final class ReceiveHookCallTest extends EngineTestCase
         $this->assertCount(1, $agentReads, implode("\n", $agentReads));
     }
 
-    public function test_an_answer_no_hook_asks_for_any_more_is_let_go_after_a_day(): void
+    public function test_an_answer_no_hook_asks_for_any_more_is_let_go_after_an_hour(): void
     {
         $this->actor();
 
@@ -187,17 +187,17 @@ final class ReceiveHookCallTest extends EngineTestCase
             new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('a-token'), StreamJsonDriver::class),
         );
 
-        foreach (['yesterday', 'today'] as $key) {
+        foreach (['long ago', 'just now'] as $key) {
             $call = HookCall::ofHookType(HookType::PromptSubmitted);
 
             $this->dispatch(new ReceiveHookCallCommand($run->id, $call, new Some(HookRequest::of($key, 'the prompt'))));
 
-            $this->travel(13)->hours();
+            $this->travel(40)->minutes();
         }
 
         $this->app->make(HookReceiptLog::class)->deleteOld();
 
-        $this->assertSame(['today'], DB::table('hook_receipts')->pluck('request_key')->all());
+        $this->assertSame(['just now'], DB::table('hook_receipts')->pluck('request_key')->all());
     }
 
     /**
