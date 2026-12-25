@@ -34,9 +34,9 @@ final readonly class ShowConnectScriptController
 
         $address = $this->address->route('integrations.connect');
 
-        return $this->responses->script(
-            new MachineLogin($this->line, GithubSignInLine::SERVICE_NAME, $address, $code),
-        );
+        $login = new MachineLogin($this->line, GithubSignInLine::SERVICE_NAME, $address, $code);
+
+        return $this->responses->script($login);
     }
 
     /**

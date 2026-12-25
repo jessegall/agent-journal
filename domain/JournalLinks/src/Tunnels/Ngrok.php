@@ -141,7 +141,7 @@ final readonly class Ngrok implements SignInLine, Tunnel
     #[Override]
     public function script(): string
     {
-        return dirname(__DIR__, 2).'/resources/sign-ins/ngrok.sh';
+        return dirname(__DIR__, 2).'/resources/sign-ins/lib/ngrok.sh';
     }
 
     /**

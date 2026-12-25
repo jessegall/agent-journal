@@ -266,6 +266,7 @@ final class JournalTunnel extends RootModel
         $this->own_address = $signIn->details->address;
         $this->signed_in_at = now();
         $this->origin = $signIn->origin;
+
         $this->clearCode();
 
         $this->startAnew();
@@ -278,8 +279,10 @@ final class JournalTunnel extends RootModel
     public function signOut(): void
     {
         $this->clearAll($this->signer_actor_id, $this->key_reference, $this->username, $this->server, $this->own_address, $this->signed_in_at);
+
         $this->is_key_shared = true;
         $this->origin = SignInOrigin::Form;
+
         $this->clearCode();
 
         $this->startAnew();
@@ -329,6 +332,14 @@ final class JournalTunnel extends RootModel
     public function isSignedIn(): bool
     {
         return $this->signed_in_at->isDefined();
+    }
+
+    /**
+     * Whether its sign-in was taken over from the machine of a user, who goes on using it there.
+     */
+    public function isFromMachine(): bool
+    {
+        return $this->isSignedIn() && $this->origin->is(SignInOrigin::Machine);
     }
 
     /**
@@ -484,6 +495,7 @@ final class JournalTunnel extends RootModel
     private function startAnew(): void
     {
         $this->clearAll($this->fault, $this->owners_told_at, $this->closed_at);
+
         $this->is_renamed = false;
 
         $this->enter(TunnelStatus::Starting);
@@ -508,6 +520,7 @@ final class JournalTunnel extends RootModel
         if ($state->is(TunnelStatus::Open)) {
             $this->closed_at->clear();
             $this->owners_told_at->clear();
+
             $this->is_renamed = false;
         } elseif ($this->closed_at->isEmpty()) {
             $this->closed_at = now();

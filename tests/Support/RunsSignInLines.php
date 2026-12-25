@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 
 /**
- * Runs the script behind the line that takes a sign-in over, in a home folder of the test and with an answer in place
+ * Runs the script behind the line that takes a sign-in over, in a home folder of the test and with a reply in place
  * of a terminal.
  */
 trait RunsSignInLines
@@ -27,21 +27,21 @@ trait RunsSignInLines
     }
 
     /**
-     * Runs the script with the answer to its question. What it sends is kept in the home folder: the arguments of curl,
+     * Runs the script with the reply to its question. What it sends is kept in the home folder: the arguments of curl,
      * the header with the code and the body.
      *
      * @param  string  $script
-     * @param  string  $answer
+     * @param  string  $reply
      * @param  string  $programs  shell functions in place of programs of the machine
      * @return ProcessResult
      */
-    private function runLine(string $script, string $answer = 'y', string $programs = ''): ProcessResult
+    private function runLine(string $script, string $reply = 'y', string $programs = ''): ProcessResult
     {
         $home = $this->homeFolder();
 
-        File::put("{$home}/answer", "{$answer}\n");
+        File::put("{$home}/reply", "{$reply}\n");
 
-        $asked = str_replace(['< /dev/tty', '> /dev/tty'], ["< {$home}/answer", "> {$home}/question"], $script);
+        $asked = str_replace(['< /dev/tty', '> /dev/tty'], ["< {$home}/reply", "> {$home}/question"], $script);
 
         $curl = <<<SH
             curl() {

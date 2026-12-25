@@ -26,11 +26,11 @@ final readonly class ShowTunnelLineController
     public function __invoke(TunnelLineShowRequest $request): Response
     {
         $tunnel = $request->tunnel();
-        $service = $this->services->getWithLine($tunnel->provider);
+        $service = $this->services->withLine($tunnel->provider);
         $address = route('journal-tunnels.line.sign-in');
 
-        return $this->responses->script(
-            new MachineLogin($service, $service->name(), $address, $request->code(), $tunnel->machine_number),
-        );
+        $login = new MachineLogin($service, $service->name(), $address, $request->code(), $tunnel->machine_number);
+
+        return $this->responses->script($login);
     }
 }

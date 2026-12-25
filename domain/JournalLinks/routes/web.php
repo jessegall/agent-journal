@@ -19,6 +19,7 @@ use Domain\JournalLinks\Http\Controllers\ShowTunnelLineController;
 use Domain\JournalLinks\Http\Controllers\SignInToTunnelController;
 use Domain\JournalLinks\Http\Controllers\TakeTunnelSignInController;
 use Domain\JournalLinks\Http\Middleware\ActAsJournalLinkMiddleware;
+use Domain\JournalLinks\Http\Middleware\ActForTunnelLineMiddleware;
 use Domain\JournalLinks\Http\Middleware\ContractSizeMiddleware;
 use Domain\JournalLinks\Support\LinkSecret;
 use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
@@ -46,7 +47,7 @@ Route::post('/journal-tunnels/{provider}/sign-in', SignInToTunnelController::cla
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('journal-tunnels.sign-in');
 
-// Another journal, a person it gave a link to, or a line in the terminal of an owner calls these signed in nowhere. Its text is read as it was sent.
+// Another journal, a user it gave a link to, or a line in the terminal of an owner calls these signed in nowhere. Its text is read as it was sent.
 Route::withoutMiddleware([
     'auth',
     PreventRequestForgery::class,
@@ -57,12 +58,16 @@ Route::withoutMiddleware([
     ->group(function (): void {
         Route::get('/journal-tunnels/line/{code}', ShowTunnelLineController::class)
             ->where('code', '[0-9a-f]{12}')
-            ->middleware('throttle:30,1,journal-tunnel-line')
+            ->middleware(['throttle:30,1,journal-tunnel-line', ActForTunnelLineMiddleware::class])
             ->defaults(SensitiveRoute::DEFAULT, true)
             ->name('journal-tunnels.line');
 
         Route::post('/journal-tunnels/line', TakeTunnelSignInController::class)
-            ->middleware(['throttle:20,1,journal-tunnel-line-sign-in', ContractSizeMiddleware::class.':64'])
+            ->middleware([
+                'throttle:20,1,journal-tunnel-line-sign-in',
+                ContractSizeMiddleware::class.':64',
+                ActForTunnelLineMiddleware::class,
+            ])
             ->defaults(SensitiveRoute::DEFAULT, true)
             ->name('journal-tunnels.line.sign-in');
 

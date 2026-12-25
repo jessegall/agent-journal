@@ -53,6 +53,10 @@ return [
     'frontend.service.state' => 'State',
     'frontend.service.used_by' => 'Used by',
     'frontend.service.username' => 'User name',
+    'frontend.machine.answer' => 'Answer',
+    'frontend.machine.found' => 'Found on your computer',
+    'frontend.machine.run' => 'Run this in a terminal on your computer',
+    'frontend.machine.waiting' => 'Waiting for your computer · :count min',
     'frontend.tunnels.back' => 'Back to chat',
     'frontend.tunnels.back.ready' => 'The address is ready',
     'frontend.tunnels.back.title' => 'Invite someone',
@@ -156,6 +160,11 @@ return [
 
     // ----------[ Ngrok ]----------
 
+    'machine.cancel' => 'Cancel',
+    'machine.from' => 'From your computer',
+    'machine.key' => ':service key',
+    'machine.shared' => 'Shared with your computer',
+    'machine.use' => 'Use it',
     'ngrok.authtoken' => 'Authtoken',
     'ngrok.authtoken_note' => 'From your ngrok account',
     'ngrok.line' => 'One address on a free account',

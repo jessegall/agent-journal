@@ -6,6 +6,7 @@ namespace App\Engine\Updates;
 
 use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
+use App\Engine\SignIns\Dto\FoundSignIn;
 use App\Engine\Updates\Dto\ContainerUsage;
 use App\Engine\Updates\Dto\ReportedContainer;
 use App\Engine\Updates\Dto\SecondJournal;
@@ -234,6 +235,25 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
         }
 
         return $journals;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function signIns(): array
+    {
+        if (! $this->isReporting()) {
+            return [];
+        }
+
+        $signIns = [];
+
+        foreach ($this->reportLines('sign-ins') as $line) {
+            array_push($signIns, ...FoundSignIn::ofLine($line));
+        }
+
+        return $signIns;
     }
 
     /**

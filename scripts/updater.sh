@@ -10,6 +10,7 @@ set -eu
 . "$(dirname "$0")/lib/github-key.sh"
 . "$(dirname "$0")/lib/docker-memory.sh"
 . "$(dirname "$0")/lib/service-report.sh"
+. "$(dirname "$0")/lib/found-sign-ins.sh"
 . "$(dirname "$0")/../installer/lib/cluster.sh"
 
 main() {
@@ -49,6 +50,7 @@ run_round() {
     write_services "$folder" "$updates"
     divide_memory "$folder" "$updates"
     write_docker_alone "$folder" "$updates"
+    write_sign_ins "$folder" "$updates"
     ! runs_in_cluster "$folder" || share_updates_folder "$folder" "$updates"
     if [ -f "$updates/uninstall" ]; then
         run_uninstall "$folder" "$updates"
@@ -195,6 +197,13 @@ run_factory_reset() {
 # does not answer reads the status when its pages are next loaded.
 notify_update() {
     (cd "$1" && run_in_app php artisan journal:update-reported) > /dev/null 2>&1 || :
+}
+
+# Writes which sign-ins this machine has, and notifies the journal when they changed. The machine of a
+# cluster is of no user, so it does not look there.
+write_sign_ins() {
+    ! runs_in_cluster "$1" || return 0
+    ! write_found_sign_ins "$1" "$2" || notify_update "$1"
 }
 
 # After an update, clears what the build left when the journal's setting says so; the next update then builds anew.

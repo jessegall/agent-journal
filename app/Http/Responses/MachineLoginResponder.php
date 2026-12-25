@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Responses;
 
 use App\Engine\SignIns\Dto\MachineLogin;
-use App\Engine\SignIns\MachineLogins;
+use App\Engine\SignIns\MachineLoginWriter;
 use Illuminate\Http\Response;
 
 /**
@@ -15,14 +15,14 @@ final readonly class MachineLoginResponder
 {
     private const string PLAIN_TEXT = 'text/plain';
 
-    public function __construct(private MachineLogins $logins) {}
+    public function __construct(private MachineLoginWriter $writer) {}
 
     /**
-     * The script that asks first and then sends the sign-in, which nothing on the way may keep.
+     * The script behind the line, which nothing on the way may keep.
      */
     public function script(MachineLogin $login): Response
     {
-        return new Response($this->logins->scriptFor($login), Response::HTTP_OK, [
+        return new Response($this->writer->write($login), Response::HTTP_OK, [
             'Content-Type' => self::PLAIN_TEXT,
             'Cache-Control' => 'no-store',
         ]);

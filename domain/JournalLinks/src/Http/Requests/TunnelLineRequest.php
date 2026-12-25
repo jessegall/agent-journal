@@ -4,30 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Http\Requests;
 
-use App\Engine\Actors\ActorResolver;
-use App\Engine\Actors\JournalOwners;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * A request of the terminal in which someone takes a sign-in over. It comes with no session: its one-time code is its
- * only way in, and counts while whoever got it is still an owner.
+ * A request of the terminal in which an owner takes a sign-in over. It has no session, only the one-time code of its line.
  */
 #[Scoped]
-abstract class TunnelLineRequest extends FormRequest
+abstract class TunnelLineRequest extends JournalTunnelRequest
 {
     /**
-     * Whether whoever got the code may still sign the journal in.
+     * The one-time code; empty without one.
      */
-    public function authorize(ActorResolver $actors, JournalOwners $owners): bool
-    {
-        return $this->tunnel()->code_actor_id
-            ->flatMap($actors->findActor(...))
-            ->filter($owners->includes(...))
-            ->isDefined();
-    }
+    abstract public function code(): string;
 
     /**
      * The tunnel that waits for the machine with the code.
@@ -36,9 +26,4 @@ abstract class TunnelLineRequest extends FormRequest
     {
         return JournalTunnel::query()->waitingOnCode($this->code())->option()->getOrThrow(new NotFoundHttpException());
     }
-
-    /**
-     * The one-time code; empty without one.
-     */
-    abstract public function code(): string;
 }

@@ -20,7 +20,7 @@ final readonly class GithubSignInLine implements SignInLine
     #[Override]
     public function script(): string
     {
-        return dirname(__DIR__, 2).'/resources/terminal/github-sign-in.sh';
+        return dirname(__DIR__, 2).'/resources/terminal/lib/github-sign-in.sh';
     }
 
     /**

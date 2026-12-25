@@ -1,4 +1,4 @@
-import { StateTone, SignInOrigin, PageActionData, SignInDetails, Icon, SignInFormData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData, PagePanelData, BreadcrumbData } from '../core';
+import { StateTone, PageActionData, SignInOrigin, SignInDetails, Icon, SignInFormData, SettingGroupData, SectionLinkGroupData, PageComponentData, SettingSearchSectionData, PagePanelData, BreadcrumbData } from '../core';
 import { Reaction, InboxResource } from '../inboxes';
 export type AcceptRequestData = {
 readonly code: string,
@@ -80,6 +80,11 @@ readonly id: string,
 readonly name: string,
 readonly size: number,
 readonly type: string,
+};
+export type FoundSignInData = {
+readonly line: string,
+readonly answers: Record<string, string>,
+readonly use: PageActionData,
 };
 export type IncomingMark = {
 readonly sharedId: string,
@@ -235,6 +240,12 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly root: JournalLinkResource | null,
 };
+export type MachineLineData = {
+readonly command: string,
+readonly question: string,
+readonly expiresAt: string,
+readonly cancel: PageActionData,
+};
 export type MadeInviteData = {
 readonly id: string,
 readonly label: string,
@@ -359,6 +370,7 @@ readonly username: string | null,
 readonly server: string | null,
 readonly signedInAt: string | null,
 readonly signedInBy: string | null,
+readonly signedInFrom: string | null,
 readonly keptUntil: string | null,
 readonly signOut: PageActionData | null,
 readonly signOutQuestion: AddressQuestionData | null,
@@ -387,6 +399,9 @@ readonly canSignIn: boolean,
 readonly use: PageActionData | null,
 readonly form: SignInFormData,
 readonly signedInAs: Record<string, string>,
+readonly found: FoundSignInData[],
+readonly machineLine: MachineLineData | null,
+readonly signedInAt: string | null,
 readonly question: AddressQuestionData | null,
 readonly warning: string | null,
 };

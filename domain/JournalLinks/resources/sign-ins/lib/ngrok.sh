@@ -1,5 +1,5 @@
 # The sign-in of the ngrok program on this machine. The journal puts it in the line someone runs to take it over; the
-# updater only lists it. Sourced after resources/sign-ins/config-folder.sh.
+# updater only lists it. Sourced after resources/sign-ins/lib/config-folder.sh.
 
 # One line when there is a key, with a user name and a server that are both empty: ngrok keeps neither.
 list_sign_ins() {

@@ -4,25 +4,22 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Http\Controllers;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\SignIns\MachineLogins;
+use App\Engine\SignIns\SignInAnswerReader;
 use App\Http\Responses\MachineLoginResponder;
 use Domain\JournalLinks\Commands\SignInToTunnel\SignInToTunnelCommand;
 use Domain\JournalLinks\Http\Requests\TunnelLineSignInRequest;
-use Domain\JournalLinks\Resources\JournalTunnelResource;
 use Domain\JournalLinks\Tunnels\TunnelFinder;
 use Illuminate\Http\Response;
 
 /**
- * Signs in to the service of a tunnel with what the script found on a machine, as whoever got the line.
+ * Signs in to the service of a tunnel with what the script found on a machine, as the user who got the line.
  */
 final readonly class TakeTunnelSignInController
 {
     public function __construct(
         private CommandBus $commands,
-        private CurrentActor $current,
-        private MachineLogins $logins,
+        private SignInAnswerReader $answers,
         private MachineLoginResponder $responses,
         private TunnelFinder $services,
     ) {}
@@ -32,16 +29,12 @@ final readonly class TakeTunnelSignInController
      */
     public function __invoke(TunnelLineSignInRequest $request): Response
     {
-        $tunnel = $request->tunnel();
-        $service = $this->services->getWithLine($tunnel->provider);
-        $answers = $this->logins->answersFrom($service, $request->key(), $request->details());
+        $service = $this->services->withLine($request->tunnel()->provider);
+        $answers = $this->answers->readFromMachine($service, $request->key(), $request->details());
 
-        $command = new SignInToTunnelCommand($service->key(), $service->signIn($answers)->takenOver());
+        $signIn = $service->signIn($answers)->takenOver();
 
-        $this->current->actingAs(
-            $tunnel->code_actor_id->get(),
-            fn (): JournalTunnelResource => $this->commands->dispatch($command),
-        );
+        $this->commands->dispatch(new SignInToTunnelCommand($service->key(), $signIn));
 
         return $this->responses->taken();
     }

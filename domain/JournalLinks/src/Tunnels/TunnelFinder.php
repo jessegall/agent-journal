@@ -62,7 +62,7 @@ final readonly class TunnelFinder
      *
      * @throws TunnelUnknown
      */
-    public function getWithLine(string $provider): Tunnel&SignInLine
+    public function withLine(string $provider): Tunnel&SignInLine
     {
         $service = $this->get($provider);
 

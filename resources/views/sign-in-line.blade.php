@@ -65,8 +65,8 @@ Authorization: Bearer {!! $code !!}
 CODE
 }
 
-@foreach ($parts as $part)
-{!! $part !!}
+@foreach ($scripts as $functions)
+{!! $functions !!}
 @endforeach
 
 main "$@"

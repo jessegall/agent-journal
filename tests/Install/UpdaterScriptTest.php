@@ -416,6 +416,30 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertStringEqualsFile("{$updates}/second-journals", "journal-copy\t/projects/journal-copy\t6 hours ago\n");
     }
 
+    public function test_a_round_reports_whose_sign_ins_programs_keep_here_and_notifies_the_journal_of_a_change(): void
+    {
+        $this->docker = RecordedDocker::fromFile(dirname(__DIR__).'/Recordings/Docker/services-reported.json');
+
+        $folder = $this->installation();
+
+        $this->keepTunlerSignIn($folder);
+
+        $notices = fn (): int => count(array_filter(
+            $this->docker->calls(),
+            str_contains(?, 'journal:update-reported'),
+        ));
+
+        $this->round();
+
+        $before = $notices();
+
+        $this->assertStringEqualsFile("{$folder}/storage/installation/updates/sign-ins", "tunler\t1\tada\ta.example\n");
+
+        $this->round();
+
+        $this->assertSame($before, $notices());
+    }
+
     #[TestWith(['2147483648', true])]
     #[TestWith(['134217728', false], 'less than the agents use now')]
     #[TestWith(['all of it', false], 'no number')]
@@ -519,6 +543,21 @@ final class UpdaterScriptTest extends EngineTestCase
         file_put_contents("{$folder}/update.sh", ": > ran\necho ".self::NEWEST." > .installed-commit\n");
 
         return $folder;
+    }
+
+    /**
+     * The tunler program of the machine keeps a sign-in, and the installation has the part that knows the program.
+     */
+    private function keepTunlerSignIn(string $folder): void
+    {
+        $files = new Filesystem();
+        $settings = "{$this->world()->home}/.config/tunler";
+
+        $files->copyDirectory(base_path('domain/JournalLinks/resources'), "{$folder}/domain/JournalLinks/resources");
+        $files->copyDirectory(base_path('resources/sign-ins'), "{$folder}/resources/sign-ins");
+
+        $files->ensureDirectoryExists($settings);
+        $files->put("{$settings}/config.json", '{"hosts": {"a.example": {"user": "ada", "secret": "the-secret"}}}');
     }
 
     /**

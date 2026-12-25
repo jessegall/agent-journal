@@ -165,10 +165,7 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
         $server = self::serverNameIn($answers);
 
         if ($answers->find(self::SECRET)->isDefined()) {
-            $isNamed = $answers->find(self::USERNAME)->isDefined();
-            $username = $isNamed ? new Some(self::usernameIn($answers)) : new None();
-
-            return $this->signInWithSecret($server, $answers->keyOf(self::SECRET), $username);
+            return $this->signInWithSecret($server, $answers);
         }
 
         $login = new TunlerLogin(
@@ -209,7 +206,7 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
     #[Override]
     public function script(): string
     {
-        return dirname(__DIR__, 2).'/resources/sign-ins/tunler.sh';
+        return dirname(__DIR__, 2).'/resources/sign-ins/lib/tunler.sh';
     }
 
     /**
@@ -280,21 +277,20 @@ final readonly class Tunler implements IdleAccountEnder, PastedKeyService, SignI
      * Signs in with a secret that was made at the server, which goes on working wherever else it is used.
      *
      * @param  string  $server
-     * @param  string  $secret
-     * @param  Option<string>  $username  none when nobody said whose it is
+     * @param  SignInAnswers  $answers
      * @return SignIn
      *
      * @throws SignInRefused
      */
-    private function signInWithSecret(
-        string $server,
-        #[SensitiveParameter] string $secret,
-        Option $username,
-    ): SignIn {
-        $this->servers->assertAnswersAt($server);
-        $this->servers->assertTakes($server, $secret);
+    private function signInWithSecret(string $server, #[SensitiveParameter] SignInAnswers $answers): SignIn
+    {
+        $key = $answers->keyOf(self::SECRET);
+        $username = $answers->find(self::USERNAME)->map(static fn (): string => self::usernameIn($answers));
 
-        return new SignIn($secret, new SignInDetails($username, new Some($server)));
+        $this->servers->assertAnswersAt($server);
+        $this->servers->assertTakes($server, $key);
+
+        return new SignIn($key, new SignInDetails($username, new Some($server)));
     }
 
     /**

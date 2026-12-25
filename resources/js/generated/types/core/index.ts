@@ -1018,6 +1018,12 @@ export type FolderSnapshot = {
 readonly entries: FolderEntry[],
 readonly digest: string,
 };
+export type FoundSignIn = {
+readonly service: string,
+readonly number: number,
+readonly username: string | null,
+readonly server: string | null,
+};
 export type FramePosition = {
 readonly depth: number,
 };

@@ -1,5 +1,5 @@
 # The sign-ins of the tunler program on this machine. The journal puts it in the line someone runs to take one over; the
-# updater only lists them. Sourced after resources/sign-ins/config-folder.sh.
+# updater only lists them. Sourced after resources/sign-ins/lib/config-folder.sh.
 
 # One line for each: the user name and the server, with a tab between them.
 list_sign_ins() {

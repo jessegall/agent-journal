@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Requests;
 use App\Engine\Options\Option;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Illuminate\Container\Attributes\Scoped;
+use Override;
 
 /**
  * The connect script's post: the one-time code as the bearer value and the token as its key, with whose it is.
@@ -19,6 +20,7 @@ final class ConnectRequest extends IntegrationRequest
      *
      * @return array<string, list<string>>
      */
+    #[Override]
     public function rules(): array
     {
         return ['key' => ['required', 'string', 'max:255']];

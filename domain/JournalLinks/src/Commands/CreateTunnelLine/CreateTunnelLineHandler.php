@@ -20,7 +20,7 @@ final readonly class CreateTunnelLineHandler extends CommandHandler
      */
     public function handle(CreateTunnelLineCommand $command, Actor $actor): void
     {
-        $service = $this->services->getWithLine($command->provider);
+        $service = $this->services->withLine($command->provider);
 
         JournalTunnel::of($service->key())->waitForMachine($actor, $command->number);
     }
