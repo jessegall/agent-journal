@@ -216,13 +216,16 @@ final readonly class CheckoutGitRunner
     /**
      * How many bytes the folder or volume takes, with all that Git ignores in it.
      *
+     * @param  GitFolder  $folder
+     * @return int
+     *
      * @throws ProjectRefused when it could not be read
      */
     public function sizeOf(GitFolder $folder): int
     {
         $result = $this->run('size', $folder, [], new EnvironmentVariableBag());
 
-        return (int) implode('', self::linesOf($result, self::SIZE));
+        return (int) implode(self::linesOf($result, self::SIZE));
     }
 
     /**

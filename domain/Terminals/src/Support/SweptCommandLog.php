@@ -87,7 +87,7 @@ final readonly class SweptCommandLog
         $actorIds = DriverRun::query()->whereKey($runId)->pluck('actor_id');
 
         foreach ($command as $left) {
-            $actorIds->each(fn (string $actorId) => $this->leftCommands->record($actorId, $left));
+            $actorIds->each($this->leftCommands->record(?, $left));
         }
     }
 

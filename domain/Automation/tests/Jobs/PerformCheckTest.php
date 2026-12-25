@@ -29,6 +29,7 @@ final class PerformCheckTest extends EngineTestCase
         $attempt = $this->attemptOf($check);
 
         $this->travel(20)->minutes();
+
         $this->startDueChecks();
 
         $work = function () use ($check, $attempt): CheckResultData {
@@ -68,6 +69,7 @@ final class PerformCheckTest extends EngineTestCase
         Queue::assertPushed(PerformCheck::class, 1);
 
         $this->travel(BoundedCheck::RESERVATION_SECONDS_LIMIT - BoundedCheck::LOCK_SECONDS_LIMIT)->seconds();
+
         $this->startDueChecks();
 
         Queue::assertPushed(PerformCheck::class, 2);
@@ -96,6 +98,7 @@ final class PerformCheckTest extends EngineTestCase
         $check = $this->automationOn($trigger);
 
         $this->travel(5)->minutes();
+
         $this->startDueChecks();
 
         return $check;

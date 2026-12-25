@@ -478,7 +478,10 @@ final readonly class DockerClient
      */
     public function removeContainer(string $containerId): void
     {
-        $response = $this->containers()->withQueryParameters(['force' => 'true', 'v' => 'true'])->delete($containerId);
+        $response = $this->containers()->withQueryParameters([
+            'force' => 'true',
+            'v' => 'true',
+        ])->delete($containerId);
 
         if ($response->notFound()) {
             return;

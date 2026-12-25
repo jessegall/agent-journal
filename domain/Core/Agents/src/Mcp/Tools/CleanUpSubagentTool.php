@@ -16,8 +16,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('agents_clean_up')]
-#[UseWords('agents.mcp.tools.clean_up.done')]
 #[Policy(Agent::class, Authorize::Update)]
+#[UseWords('agents.mcp.tools.clean_up.done')]
 #[Description('agents.mcp.tools.clean_up.description')]
 final class CleanUpSubagentTool extends CommandTool
 {

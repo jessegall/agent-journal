@@ -87,7 +87,9 @@ final class SubagentFacts
     {
         return $agent->copyLag
             ->filter(static fn (CopyLagData $lag): bool => $lag->isBehind())
-            ->map(static fn (CopyLagData $lag): string => __('chat.pages.subagents.behind', ['count' => $lag->commits]));
+            ->map(static fn (CopyLagData $lag): string => __('chat.pages.subagents.behind', [
+                'count' => $lag->commits,
+            ]));
     }
 
     /**

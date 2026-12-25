@@ -45,6 +45,7 @@ final readonly class SweepTerminalCommandsController
 
         foreach ($request->clearedRunId() as $runId) {
             $this->log->recordContainers($runId, $request->stoppedContainers(), $request->removedContainers());
+
             $this->notices->notifyStopped($runId, $request->stoppedContainers());
         }
 

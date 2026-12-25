@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Documents\Http;
 
 use App\Engine\Domains\ActorIds;
-use App\Engine\Domains\Ids;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Domains\Ids;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\Events\LinkEvent;
@@ -57,9 +57,8 @@ final readonly class ChatDocumentSource implements ChatRecordSource
     {
         $actors = array_map(RecordReference::toActor(...), $this->agentsIn($inboxId, new ActorIds()));
         $agents = array_map(RecordReference::to(Agent::class, ?), $this->agentsIn($inboxId, new Ids()));
-        $holders = [...$actors, ...$agents];
 
-        return DataResolver::broadcastNamesAt([DocumentEvent::class, LinkEvent::class], $holders);
+        return DataResolver::broadcastNamesAt([DocumentEvent::class, LinkEvent::class], [...$actors, ...$agents]);
     }
 
     /**
