@@ -50,7 +50,7 @@ abstract class BookPagePanelLayout extends BookPageLayout
      */
     final protected function textEvents(): array
     {
-        return DataResolver::broadcastNamesAt([BookPageEvent::class], [RecordReference::of($this->request->record())]);
+        return DataResolver::broadcastNamesAt([BookPageEvent::class], [$this->shownPage()]);
     }
 
     /**

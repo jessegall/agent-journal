@@ -6,6 +6,7 @@ namespace Domain\Books\Http\Layouts;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Http\Data\Reading\ReadingLinkData;
 use App\Http\Layouts\ReadingPageLayout;
 use Domain\Books\Events\BookEvent;
@@ -30,12 +31,26 @@ abstract class BookReadingPageLayout extends ReadingPageLayout
     abstract protected function book(): Book;
 
     /**
+     * The id of that book, as the address names it.
+     */
+    abstract protected function bookId(): string;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
     final protected function readingSignals(): array
     {
         return [BookEvent::class, BookPageEvent::class];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    final protected function readingPlace(): Option
+    {
+        return new Some(RecordReference::to(Book::class, $this->bookId()));
     }
 
     /**

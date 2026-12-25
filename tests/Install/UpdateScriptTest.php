@@ -571,7 +571,7 @@ final class UpdateScriptTest extends EngineTestCase
         $run = $this->update();
 
         $this->assertSame(1, $run->exitCode);
-        $this->assertStringContainsString('Retry', $run->errorOutput);
+        $this->assertStringContainsString('Try again', $run->errorOutput);
         $this->assertSame($this->installedCommit, $this->commitFile());
 
         $this->assertSame([self::SAMPLE_DETAILS_FORMAT_SERVERVERSION], array_slice($this->docker()->calls(), $calls));

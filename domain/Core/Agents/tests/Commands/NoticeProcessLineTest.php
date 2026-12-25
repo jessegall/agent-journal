@@ -27,7 +27,7 @@ final class NoticeProcessLineTest extends EngineTestCase
         $this->dispatch(new NoticeProcessLineCommand(
             [
                 $this->waitingAgent($child->actorId, 12),
-                $this->waitingAgent($child->actorId, 5, new Some('a63b')),
+                $this->waitingAgent($child->actorId, 5, new Some('01mabcdefghjkmnpqrstvwxyza')),
                 $this->waitingAgent($stranger->actorId, 30),
             ],
             [

@@ -36,7 +36,15 @@ class BookPageRequest extends WrittenTextRequest
      */
     public function book(): Book
     {
-        return once(fn (): Book => Book::reachableQuery()->findOrFail((string) $this->route('book')));
+        return once(fn (): Book => Book::reachableQuery()->findOrFail($this->bookId()));
+    }
+
+    /**
+     * The id of the book, as the address names it.
+     */
+    public function bookId(): string
+    {
+        return (string) $this->route('book');
     }
 
     /**

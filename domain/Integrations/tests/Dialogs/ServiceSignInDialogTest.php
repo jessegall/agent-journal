@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Dialogs;
 
+use App\Engine\SignIns\Enums\SignInFieldType;
 use App\Http\Data\DialogReferenceData;
 use Domain\Integrations\Http\Dialogs\ServiceSignInDialog;
 use Domain\Integrations\Tests\Support\SeedsServices;
@@ -28,7 +29,7 @@ final class ServiceSignInDialogTest extends EngineTestCase
 
         $values = $this->assertDialog(route('integrations.index'), $dialog, static fn (AssertableInertia $page) => $page
             ->has('dialog.signInForm.ways', 1)
-            ->where('dialog.signInForm.ways.0.fields.0.isSecret', true)
+            ->where('dialog.signInForm.ways.0.fields.0.type', SignInFieldType::Key->value)
             ->where('dialog.signInForm.skipLabel', null));
 
         $content = json_encode($values, JSON_THROW_ON_ERROR);

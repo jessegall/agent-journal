@@ -519,7 +519,8 @@ final class UserInstruction extends RootModel implements
         $title = $this->shownTitle();
         $text = trim($this->body) === $title ? "# {$title}" : "# {$title}\n\n{$this->body}";
 
-        return Instruction::ofUser($this->instructionKey(), $text, $this->text_actor_id, $this->position);
+        // Agents follow it on the word of a user, so its text counts as a user's, also when an agent wrote it.
+        return Instruction::ofUser($this->instructionKey(), $text, new None(), $this->position);
     }
 
     /**
@@ -528,14 +529,6 @@ final class UserInstruction extends RootModel implements
     public function instructionKey(): string
     {
         return self::KEY_START.$this->id;
-    }
-
-    /**
-     * Whether the key of a piece of instructions is that of one a user or an agent wrote.
-     */
-    public static function isKey(string $key): bool
-    {
-        return str_starts_with($key, self::KEY_START);
     }
 
     // ----------[ Asserts ]----------
