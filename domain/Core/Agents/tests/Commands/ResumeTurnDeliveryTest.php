@@ -14,7 +14,7 @@ use Domain\Core\Agents\Events\TurnDeliveryResumed;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\TurnDelivery;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\CommandTest;
@@ -23,6 +23,8 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(ResumeTurnDeliveryCommand::class)]
 final class ResumeTurnDeliveryTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     /**
      * The inbox the messages were sent to, once it is made.
      */
@@ -96,6 +98,6 @@ final class ResumeTurnDeliveryTest extends EngineTestCase
      */
     private function inboxId(): string
     {
-        return $this->inboxId ??= $this->domain(InboxesApi::class)->create('Deliveries')->id;
+        return $this->inboxId ??= $this->openInbox('Deliveries')->id;
     }
 }

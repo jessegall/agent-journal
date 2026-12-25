@@ -8,6 +8,7 @@ use App\Mcp\JournalServer;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -23,10 +24,12 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(PlanOverviewTool::class)]
 final class PlanOverviewToolTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_plan_comes_with_its_messages_its_comments_and_the_title_and_status_of_each_task_but_no_task_brief(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$this->actor()]);
+        $chat = $this->openInbox('Talk', [$this->actor()]);
         $message = $inboxes->send($chat->id, 'Please ship it this week.');
 
         $plan = $this->dispatch(new CreatePlanCommand(

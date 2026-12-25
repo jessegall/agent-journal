@@ -6,20 +6,23 @@ namespace Domain\Chat\Tests\Routes;
 
 use Domain\Chat\Http\Controllers\MoveChatTabController;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(MoveChatTabController::class)]
 final class MoveChatTabControllerTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_tab_dropped_beside_a_deleted_chat_goes_back_with_the_reason(): void
     {
         $this->withExceptionHandling();
 
         $viewer = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create('Talk', $viewer);
-        $deleted = $inboxes->create('Gone', $viewer);
+        $chat = $this->openInbox('Talk', $viewer);
+        $deleted = $this->openInbox('Gone', $viewer);
 
         $inboxes->delete($deleted->id);
 

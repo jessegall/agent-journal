@@ -12,13 +12,14 @@ use Domain\Chat\Listeners\ClearAgentActivity;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
 
 #[ListenerTest(ClearAgentActivity::class)]
 final class ClearAgentActivityTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsToolCalls;
 
     public function test_a_new_run_shows_nothing_of_the_last_and_leaves_another_agent_s_activity(): void
@@ -29,7 +30,7 @@ final class ClearAgentActivityTest extends EngineTestCase
 
         $members = [$owner, $agent, $other];
 
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
+        $chatId = $this->openInbox('Talk', $members)->id;
         $subject = InboxSubject::of($chatId);
         $feed = $this->app->make(AgentActivityFeed::class);
         $runs = $this->app->make(DriverRunStore::class);

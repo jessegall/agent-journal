@@ -40,7 +40,7 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -56,6 +56,7 @@ final class AgentShowPageTest extends EngineTestCase
     use RecordsNativeChildren;
     use SeedsAccounts;
     use SeedsAssignments;
+    use SeedsInbox;
 
     public function test_the_agent_shows_beside_the_list(): void
     {
@@ -217,7 +218,7 @@ final class AgentShowPageTest extends EngineTestCase
             'message-1',
         ], TurnDeliveryStatus::Waiting, Option::fromValue('The folder is not ready.'));
 
-        $inboxId = $this->domain(InboxesApi::class)->create('Deliveries', $actor)->id;
+        $inboxId = $this->openInbox('Deliveries', $actor)->id;
 
         $this->dispatch(new RecordTurnDeliveryCommand($agent->actorId(), $inboxId, $observation));
 

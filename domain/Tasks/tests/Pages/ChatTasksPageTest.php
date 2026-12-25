@@ -23,6 +23,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
@@ -49,6 +50,7 @@ final class ChatTasksPageTest extends EngineTestCase
 {
     use ReadsPanelLists;
     use RecordsNativeChildren;
+    use SeedsInbox;
     use SeedsToolCalls;
 
     public function test_the_tab_lists_the_docked_tasks_each_opening_in_the_panel(): void
@@ -88,7 +90,7 @@ final class ChatTasksPageTest extends EngineTestCase
     {
         $user = $this->actor();
         $host = $this->host();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $host])->id;
+        $chatId = $this->openInbox('Talk', [$user, $host])->id;
 
         $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('currentTask', null));
@@ -117,7 +119,7 @@ final class ChatTasksPageTest extends EngineTestCase
     {
         $user = $this->actor();
         $host = $this->host();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $host])->id;
+        $chatId = $this->openInbox('Talk', [$user, $host])->id;
         $runId = $this->startChatRun($host, $chatId, driver: TerminalDriver::class);
 
         $this->play($runId, 'claude', 'subagent launch');
@@ -162,7 +164,7 @@ final class ChatTasksPageTest extends EngineTestCase
     {
         $host = $this->host();
         $members = [$this->actor(), $host];
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
+        $chatId = $this->openInbox('Talk', $members)->id;
         $page = OpenChatPage::open($this, route('chats.tasks', ['inbox' => $chatId]));
 
         $this->assertNotContains(
@@ -201,7 +203,7 @@ final class ChatTasksPageTest extends EngineTestCase
     public function test_the_tab_lists_the_tasks_made_or_named_in_the_chat_also_without_a_card(): void
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+        $chatId = $this->openInbox('Talk', [$user])->id;
 
         $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Elsewhere')));
 
@@ -223,7 +225,7 @@ final class ChatTasksPageTest extends EngineTestCase
     public function test_the_tasks_stand_in_the_groups_of_their_status_with_the_ended_ones_folded(): void
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+        $chatId = $this->openInbox('Talk', [$user])->id;
 
         $this->workInRun($user, $chatId);
 
@@ -260,7 +262,7 @@ final class ChatTasksPageTest extends EngineTestCase
     public function test_a_group_shows_its_first_tasks_and_a_live_read_keeps_the_older_ones_that_were_loaded(): void
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+        $chatId = $this->openInbox('Talk', [$user])->id;
 
         $this->workInRun($user, $chatId);
 
@@ -296,7 +298,7 @@ final class ChatTasksPageTest extends EngineTestCase
         $this->freezeSecond();
 
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+        $chatId = $this->openInbox('Talk', [$user])->id;
 
         $this->workInRun($user, $chatId);
 
@@ -338,7 +340,7 @@ final class ChatTasksPageTest extends EngineTestCase
         $this->freezeSecond();
 
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+        $chatId = $this->openInbox('Talk', [$user])->id;
 
         $this->workInRun($user, $chatId);
 
@@ -355,7 +357,7 @@ final class ChatTasksPageTest extends EngineTestCase
     public function test_only_the_shown_tasks_are_read_whole_and_ten_times_as_many_take_no_more_queries(): void
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+        $chatId = $this->openInbox('Talk', [$user])->id;
 
         $this->addTasks($user, $chatId, 18);
 
@@ -373,7 +375,7 @@ final class ChatTasksPageTest extends EngineTestCase
 
     public function test_the_tab_is_empty_for_a_chat_without_tasks(): void
     {
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
+        $chatId = $this->openInbox('Talk', [$this->actor()])->id;
 
         $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items.items', 0));
@@ -486,7 +488,7 @@ final class ChatTasksPageTest extends EngineTestCase
     private function dockedChat(): array
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+        $chatId = $this->openInbox('Talk', [$user])->id;
 
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Socket', brief: 'It drops.')));
 

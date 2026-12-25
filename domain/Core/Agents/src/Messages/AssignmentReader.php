@@ -8,6 +8,8 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\Option;
 use App\Engine\States\ActorState;
 use App\Engine\States\Contracts\KnownFrameReader;
+use Domain\Core\Agents\Contracts;
+use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
@@ -16,11 +18,12 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
+use Override;
 
 /**
  * The work a parent gave a subagent, and whether it still stands between the two agents it was given between.
  */
-final readonly class AssignmentReader
+final readonly class AssignmentReader implements Contracts\AssignmentReader
 {
     public function __construct(
         private InboxesApi $inboxes,
@@ -56,6 +59,16 @@ final readonly class AssignmentReader
     {
         return AgentAssignment::query()->forInbox($inboxId)->forChildActor($childActorId)->option()
             ->filter(fn (AgentAssignment $work): bool => $this->isActive($work->asResource()));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function standingWorkOf(string $inboxId, string $childActorId): Option
+    {
+        return $this->activeWorkOf($inboxId, $childActorId)
+            ->map(static fn (AgentAssignment $work): AgentAssignmentContract => $work->asResource());
     }
 
     /**

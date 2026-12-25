@@ -19,7 +19,7 @@ use Domain\Chat\Enums\MarkDetailType;
 use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
 use Override;
 use Tests\Support\Attributes\ListenerTest;
@@ -30,6 +30,7 @@ use Tests\Support\EngineTestCase;
 final class MarkToolUseTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
+    use SeedsInbox;
     use SeedsToolCalls;
 
     private string $chatId;
@@ -42,7 +43,7 @@ final class MarkToolUseTest extends EngineTestCase
     {
         parent::setUp();
 
-        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
+        $this->chatId = $this->openInbox('Talk', [$this->actor()])->id;
     }
 
     private const string SEARCH = 'mcp__journal__search';

@@ -21,7 +21,7 @@ use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use Override;
 use Tests\Support\Attributes\Tests;
@@ -31,6 +31,7 @@ use Tests\Support\EngineTestCase;
 final class MarkRegistryTest extends EngineTestCase
 {
     use OpensMarks;
+    use SeedsInbox;
     use SeedsToolCalls;
 
     private Actor $user;
@@ -48,7 +49,7 @@ final class MarkRegistryTest extends EngineTestCase
         parent::setUp();
 
         $this->user = $this->actor();
-        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->user])->id;
+        $this->chatId = $this->openInbox('Talk', [$this->user])->id;
 
         $runId = $this->startChatRun($this->user, $this->chatId);
 

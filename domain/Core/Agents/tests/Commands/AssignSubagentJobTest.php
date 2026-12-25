@@ -9,6 +9,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Enums\SubagentMessageType;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\SubagentMessage;
+use Domain\Core\Agents\SubagentMessageContents;
 use Domain\Core\Agents\SubagentMessageFilters;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Facades\Queue;
@@ -44,6 +45,7 @@ final class AssignSubagentJobTest extends EngineTestCase
 
         $content = $this->domain(AgentsApi::class)->findSubagentMessages(
             SubagentMessageFilters::all()->only([$job->id]),
+            $this->app->make(SubagentMessageContents::class),
         )[$job->id];
 
         $this->assertSame('Read the routes.', $content->text->get());

@@ -13,6 +13,7 @@ use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Policies\IntegrationAccountPolicy;
@@ -23,6 +24,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(ChatOwnerAccounts::class)]
 final class ChatOwnerAccountsTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsProposals;
 
     public function test_an_integration_of_this_chat_is_used_by_who_is_in_it_and_by_a_subagent_whose_work_shows_there(): void
@@ -59,7 +61,7 @@ final class ChatOwnerAccountsTest extends EngineTestCase
     {
         $account = $this->approvedIntegration(IntegrationReach::AllChats);
         $agent = $this->newActor();
-        $garden = $this->domain(InboxesApi::class)->create(label: 'Garden', members: [$this->user, $agent]);
+        $garden = $this->openInbox('Garden', [$this->user, $agent]);
 
         $this->assertFalse($this->isUsable($agent, $account));
 
@@ -100,7 +102,7 @@ final class ChatOwnerAccountsTest extends EngineTestCase
     {
         $agent = $this->newActor();
 
-        $garden = $this->domain(InboxesApi::class)->create(label: 'Garden', members: [$this->user, $agent]);
+        $garden = $this->openInbox('Garden', [$this->user, $agent]);
 
         $this->workInRun($agent, $garden->id);
 

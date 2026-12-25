@@ -7,7 +7,7 @@ namespace Domain\Chat\Tests\Http\Layouts;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Chat\Http\Layouts\ChatRecordsPanelPageLayout;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Models\Document;
@@ -22,6 +22,7 @@ use Tests\Support\SwitchesPages;
 #[Tests(ChatRecordsPanelPageLayout::class)]
 final class ChatRecordsPanelPageLayoutTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SwitchesPages;
 
     #[TestWith(['chats.documents', 'chats.tasks'])]
@@ -58,7 +59,7 @@ final class ChatRecordsPanelPageLayoutTest extends EngineTestCase
      */
     private function chatWithADocumentAndATask(): array
     {
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
+        $chatId = $this->openInbox('Talk', [$this->actor()])->id;
 
         $document = $this->dispatch(
             new CreateDocumentCommand(CreateDocumentData::new(title: 'Notes', abstract: 'Short.', body: 'Text.')),

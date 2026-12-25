@@ -9,7 +9,7 @@ use App\Engine\Sessions\Events\DriverRunCutOff;
 use Domain\Chat\Listeners\MarkCutOffRun;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
 use Override;
 use Tests\Support\Attributes\ListenerTest;
@@ -18,6 +18,7 @@ use Tests\Support\EngineTestCase;
 #[ListenerTest(MarkCutOffRun::class)]
 final class MarkCutOffRunTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsToolCalls;
 
     private string $chatId;
@@ -33,7 +34,7 @@ final class MarkCutOffRunTest extends EngineTestCase
         parent::setUp();
 
         $this->user = $this->actor();
-        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->user])->id;
+        $this->chatId = $this->openInbox('Talk', [$this->user])->id;
     }
 
     public function test_a_turn_that_goes_on_after_it_was_cut_off_draws_one_restarted_mark(): void

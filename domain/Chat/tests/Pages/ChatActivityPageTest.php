@@ -13,7 +13,7 @@ use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Support\ToolLabelReader;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Contracts\Events\Dispatcher;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
@@ -22,12 +22,13 @@ use Tests\Support\EngineTestCase;
 #[PageTest(ChatActivityPage::class)]
 final class ChatActivityPageTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsToolCalls;
 
     public function test_the_activity_panel_lists_the_journal_tools_and_subagent_attempts_newest_first(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
 
         $this->useTool($runId, 'mcp__journal__tasks_create', ToolType::Journal, 'Fix the socket');
@@ -48,7 +49,7 @@ final class ChatActivityPageTest extends EngineTestCase
     public function test_a_journal_tool_shows_its_whole_input_and_output_like_any_other_tool(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
 
         $this->finishTool(
@@ -71,7 +72,7 @@ final class ChatActivityPageTest extends EngineTestCase
     public function test_a_journal_tool_that_refused_its_call_shows_as_refused_with_its_reason(): void
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
         $reason = 'tasks-refused';
         $origin = new RunOrigin($runId, $actor->actorId(), InboxSubject::of($chat->id));

@@ -19,6 +19,7 @@ use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades;
@@ -33,6 +34,7 @@ use Tests\Support\EngineTestCase;
 final class ChatPolicyTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     public function test_nobody_may_view_or_write_a_missing_chat(): void
     {
@@ -59,7 +61,7 @@ final class ChatPolicyTest extends EngineTestCase
     {
         $guest = $this->actor();
         $this->actingOwner();
-        $inbox = $this->domain(InboxesApi::class)->create('Empty');
+        $inbox = $this->openInbox('Empty');
         $policy = $this->app->make(ChatPolicy::class);
 
         $this->assertTrue($policy->view($inbox->id));
@@ -71,7 +73,7 @@ final class ChatPolicyTest extends EngineTestCase
     public function test_what_agents_say_among_themselves_opens_only_for_the_user_they_work_for(): void
     {
         $user = $this->actor();
-        $talk = $this->domain(InboxesApi::class)->create('Between agents', members: [$this->agentActor()]);
+        $talk = $this->openInbox('Between agents', [$this->agentActor()]);
         $policy = $this->app->make(ChatPolicy::class);
 
         $this->assertTrue($policy->isVisibleTo($user, $talk->id));
@@ -80,7 +82,7 @@ final class ChatPolicyTest extends EngineTestCase
 
     public function test_an_empty_inbox_still_requires_an_acting_viewer(): void
     {
-        $inbox = $this->domain(InboxesApi::class)->create('Empty');
+        $inbox = $this->openInbox('Empty');
         $policy = $this->app->make(ChatPolicy::class);
 
         $this->expectException(ActorMissing::class);
@@ -91,7 +93,7 @@ final class ChatPolicyTest extends EngineTestCase
     public function test_no_address_of_a_chat_opens_it_for_a_user_who_is_not_in_it(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Private', members: [$this->actor(), $this->agentActor()]);
+        $chat = $this->openInbox('Private', [$this->actor(), $this->agentActor()]);
         $message = $inboxes->send($chat->id, 'Only for me');
 
         $this->withExceptionHandling()->actingAs($this->newActor());
@@ -118,7 +120,7 @@ final class ChatPolicyTest extends EngineTestCase
     public function test_someone_invited_to_read_along_reads_and_changes_nothing_until_they_may_take_part(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Private', members: [$this->actor()]);
+        $chat = $this->openInbox('Private', [$this->actor()]);
         $message = $inboxes->send($chat->id, 'Hello');
         $guest = $this->newActor();
 
@@ -144,7 +146,7 @@ final class ChatPolicyTest extends EngineTestCase
     public function test_nobody_lets_themselves_in_or_changes_a_chat_by_a_button_address(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Private', members: [$this->actor()]);
+        $chat = $this->openInbox('Private', [$this->actor()]);
         $guest = $this->newActor();
 
         $this->post(
@@ -177,7 +179,7 @@ final class ChatPolicyTest extends EngineTestCase
         $owner = $this->actor();
         $member = $this->newActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Shared', members: [$owner, $member]);
+        $chat = $this->openInbox('Shared', [$owner, $member]);
 
         $this->withExceptionHandling()->actingAs($member);
         $this->current()->actAs($member);
@@ -202,8 +204,7 @@ final class ChatPolicyTest extends EngineTestCase
         $owner = $this->actor();
         $member = $this->newActor();
         $agentActor = $this->agentActor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Shared', members: [$owner, $member, $agentActor]);
+        $chat = $this->openInbox('Shared', [$owner, $member, $agentActor]);
         $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agentActor->actorId()))->sole();
         Agent::query()->whereKey($agent->id)->update(['owner_actor_id' => $owner->actorId()]);
         $renaming = ReaderActionAddress::of(RenameInboxCommand::class, $chat->id, ['label' => 'Ours']);
@@ -229,7 +230,7 @@ final class ChatPolicyTest extends EngineTestCase
         $user = $this->actor();
         $agentActor = $this->agentActor();
 
-        $this->domain(InboxesApi::class)->create(label: 'Private', members: [$user, $agentActor]);
+        $this->openInbox('Private', [$user, $agentActor]);
 
         $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($agentActor->actorId()))->sole();
         $change = ReaderActionAddress::of(UpdateAgentCommand::class, $agent->id, ['compactWindow' => 500_000]);
@@ -243,7 +244,7 @@ final class ChatPolicyTest extends EngineTestCase
     {
         Storage::fake('uploads');
 
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Private', members: [$this->actor()]);
+        $chat = $this->openInbox('Private', [$this->actor()]);
 
         $this->post("/chats/{$chat->id}/messages", [
             'body' => 'Look',
@@ -260,7 +261,7 @@ final class ChatPolicyTest extends EngineTestCase
     public function test_the_search_finds_a_chat_and_its_messages_for_its_members_alone(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Private', members: [$this->actor()]);
+        $chat = $this->openInbox('Private', [$this->actor()]);
 
         $inboxes->send($chat->id, 'Only the zeppelin knows');
 

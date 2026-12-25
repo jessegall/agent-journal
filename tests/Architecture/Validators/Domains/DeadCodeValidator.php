@@ -18,6 +18,7 @@ use PhpParser\Node\Scalar\String_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Function_;
+use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Namespace_;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\Stmt\Use_;
@@ -31,13 +32,14 @@ use Tests\Support\TimeLimits\TimeLimit;
 
 /**
  * What one file gives the dead code check: the types it declares, every class it names, the members it calls, the
- * public methods and functions it declares, its artisan signature, the event each listener listens to, its route names,
- * config keys, settings and component paths. DeadCode judges them across files and reads the non-PHP files beside them.
+ * methods it calls on an object, the public methods and functions it declares, the contracts of an Api, its artisan
+ * signature, the event each listener listens to, its route names, config keys, settings and component paths. DeadCode
+ * judges them across files and reads the non-PHP files beside them.
  *
  * @phpstan-type DeadCodeFacts array{types: list<string>, names: list<string>, members: list<string>,
- *     declarations: list<array{int, string, string}>, isTypeScript: bool, artisan: array<string, string>,
- *     listeners: array<string, string>, routes: list<string>, config: list<string>, components: list<string>,
- *     settings: array<string, string>}
+ *     objectCalls: list<string>, declarations: list<array{int, string, string}>, apis: list<string>,
+ *     isTypeScript: bool, artisan: array<string, string>, listeners: array<string, string>, routes: list<string>,
+ *     config: list<string>, components: list<string>, settings: array<string, string>}
  *
  * @extends CodeValidator<DeadCodeFacts>
  */
@@ -49,7 +51,7 @@ final readonly class DeadCodeValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'dead-code:1';
+        return 'dead-code:2';
     }
 
     /**
@@ -71,6 +73,7 @@ final readonly class DeadCodeValidator extends CodeValidator
     {
         $statements = $file->writtenStatements;
         $types = [];
+        $apis = [];
         $declarations = [];
         $artisan = [];
         $listeners = [];
@@ -87,7 +90,11 @@ final readonly class DeadCodeValidator extends CodeValidator
 
             $types[] = $type;
 
-            // A domain's API is a public way in for other domains, so a method of it that nothing calls yet is not dead.
+            if ($class instanceof Interface_ && array_any($class->extends, self::isDomainApi(...))) {
+                $apis[] = $type;
+            }
+
+            // The contract of an Api declares its methods, so they are judged there and not in the class behind it.
             $isDomainApi = $class instanceof Class_ && array_any($class->implements, self::isDomainApi(...));
 
             foreach ($class->attrGroups as $group) {
@@ -148,7 +155,9 @@ final readonly class DeadCodeValidator extends CodeValidator
                 'types' => $types,
                 'names' => self::namesIn($statements),
                 'members' => array_values(array_unique($members)),
+                'objectCalls' => self::objectCallsIn($statements),
                 'declarations' => $declarations,
+                'apis' => $apis,
                 'isTypeScript' => $isTypeScript,
                 'artisan' => $artisan,
                 'listeners' => $listeners,
@@ -171,6 +180,25 @@ final readonly class DeadCodeValidator extends CodeValidator
         self::regexMatchAll('/(?:->|::|\?->)(\w+)|[\'"](\w+)[\'"]/', $code, $matches);
 
         $names = array_filter([...$matches[1], ...$matches[2]], self::isNotEmpty(...));
+
+        return array_values(array_unique($names));
+    }
+
+    /**
+     * The name of every method one file calls on an object.
+     *
+     * @param  list<Node>  $statements
+     * @return list<string>
+     */
+    private static function objectCallsIn(array $statements): array
+    {
+        $names = [];
+
+        foreach (NodeIndex::findInstanceOf($statements, MethodCall::class) as $call) {
+            if ($call->name instanceof Identifier) {
+                $names[] = $call->name->toString();
+            }
+        }
 
         return array_values(array_unique($names));
     }
@@ -412,17 +440,18 @@ final readonly class DeadCodeValidator extends CodeValidator
     }
 
     /**
-     * Whether the interface is the engine's contract of a domain's API.
+     * Whether the interface is the engine's contract of a domain's Api, or one that extends it.
      */
     private static function isDomainApi(Name $interface): bool
     {
-        return self::fullNameOf($interface) === DomainApi::class;
+        return ParsedFile::matchesType(self::fullNameOf($interface), DomainApi::class);
     }
 
     // ----------[ Tests ]----------
 
     /**
-     * Its own tests, for what its fixtures cannot say: which public methods count as declared.
+     * Its own tests, for what its fixtures cannot say: which public methods count as declared, and which of an Api's
+     * have a caller.
      */
     #[Override]
     public function tests(): CodeValidatorTestCase
@@ -437,6 +466,24 @@ final readonly class DeadCodeValidator extends CodeValidator
                 $this->assertNoResults(array_keys($findings['classes']), 'Delete it: ');
                 $this->assertNoResults(array_keys($findings['commands']), 'Give it a way in, or delete it: ');
                 $this->assertNoResults($findings['frontend'], 'Delete it, or use it: ');
+            }
+
+            #[TimeLimit(seconds: 60, reason: 'It reads every file of the project.')]
+            public function test_another_domain_calls_every_method_of_an_api(): void
+            {
+                $unused = DeadCode::unusedApiMethodsIn(base_path());
+
+                $this->assertNoResults($unused, 'No other domain calls it, so delete it: ');
+            }
+
+            public function test_a_method_of_an_api_is_dead_when_only_its_own_domain_and_tests_call_it(): void
+            {
+                $contract = base_path('tests/Fixtures/DeadCode/domain/Lamps/src/Contracts/LampsApi.php');
+
+                $this->assertSame(
+                    ["{$contract}:16:LampsApi::create"],
+                    DeadCode::unusedApiMethodsIn(base_path('tests/Fixtures/DeadCode')),
+                );
             }
 
             public function test_a_method_of_a_domain_api_is_never_declared_as_dead_and_other_methods_are(): void

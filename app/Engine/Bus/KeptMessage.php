@@ -34,6 +34,16 @@ final readonly class KeptMessage
     }
 
     /**
+     * The class of the message, by which a log names it.
+     *
+     * @return class-string<BusMessage>
+     */
+    public function type(): string
+    {
+        return $this->message::class;
+    }
+
+    /**
      * Sends the message under what its command ran under, and goes on as before once it is sent.
      *
      * @param  Closure(BusMessage): void  $send

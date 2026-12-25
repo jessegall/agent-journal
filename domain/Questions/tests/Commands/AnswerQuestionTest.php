@@ -19,6 +19,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
@@ -38,6 +39,7 @@ final class AnswerQuestionTest extends EngineTestCase
 {
     use AutomatesChats;
     use RecordsNativeChildren;
+    use SeedsInbox;
 
     public function test_the_answer_ends_the_question(): void
     {
@@ -94,7 +96,7 @@ final class AnswerQuestionTest extends EngineTestCase
     {
         $host = $this->host();
         $hostActor = $this->app->make(ActorResolver::class)->actorOf($host->actorId);
-        $chat = $this->domain(InboxesApi::class)->create('Talk', $this->actor(), $hostActor);
+        $chat = $this->openInbox('Talk', $this->actor(), $hostActor);
         $hostRunId = $this->workInRun($hostActor, $chat->id)->id;
         $child = $this->startedChildOf($host, $hostRunId);
         $childRun = $this->observedRunOf($child, $hostRunId);

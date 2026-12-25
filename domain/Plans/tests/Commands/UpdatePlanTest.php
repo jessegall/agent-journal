@@ -11,7 +11,7 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -40,6 +40,7 @@ use Tests\Support\EngineTestCase;
 final class UpdatePlanTest extends EngineTestCase
 {
     use SeedsAssignments;
+    use SeedsInbox;
     use StartsPlans;
 
     private const string SAMPLE_SHIP_IT = 'Ship it';
@@ -106,7 +107,7 @@ final class UpdatePlanTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $inbox = $this->domain(InboxesApi::class)->create('Release', $user, $agent);
+        $inbox = $this->openInbox('Release', $user, $agent);
         $plan = $this->planOf($agent);
 
         Queue::fake([StartWithNotice::class]);

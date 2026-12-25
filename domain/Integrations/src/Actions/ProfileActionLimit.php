@@ -6,19 +6,19 @@ namespace Domain\Integrations\Actions;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Integrations\Contracts\ActionLimit;
-use Domain\Profiles\Contracts\ProfilesApi;
-use Domain\Profiles\ProfileFilters;
+use Domain\Profiles\Contracts\AgentAccessReader;
 use Domain\Profiles\ProfilesDomain;
 use Override;
 
 /**
- * Keeps an agent to the actions its profile names of an integration. An integration its profile names nothing of is not
- * limited, and one that is named as asking first always waits for the owner of its account.
+ * Keeps an agent to the actions each profile that holds it names of an integration, its own and those of the agents above
+ * it in the same driver. An integration a profile names nothing of is not limited by that profile, and an action that is
+ * named as asking first always waits for the owner of its account.
  */
 #[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class ProfileActionLimit implements ActionLimit
 {
-    public function __construct(private ProfilesApi $profiles) {}
+    public function __construct(private AgentAccessReader $profiles) {}
 
     /**
      * {@inheritDoc}
@@ -26,13 +26,12 @@ final readonly class ProfileActionLimit implements ActionLimit
     #[Override]
     public function keep(string $actorId, array $offers): array
     {
-        foreach ($this->profiles->findFirst(ProfileFilters::forAgent($actorId)) as $profile) {
-            $asking = $profile->grantedValues(ActionApprovalGrant::KEY, OfferedActionReader::TOOL);
-            $reading = $profile->grantedValues(ReadActionsGrant::KEY, OfferedActionReader::TOOL);
+        $access = $this->profiles->accessOf($actorId);
+        $reading = $access->grantsOfEach(ReadActionsGrant::KEY);
 
-            $kept = array_filter($offers, self::isNamed(?, [...$asking, ...$reading]));
-
-            return array_values(array_map(self::asNamed(?, $asking), $kept));
+        foreach ($access->grantsOfEach(ActionApprovalGrant::KEY) as $place => $asking) {
+            $kept = array_filter($offers, self::isNamed(?, [...$asking, ...$reading[$place]]));
+            $offers = array_values(array_map(self::asNamed(?, $asking), $kept));
         }
 
         return $offers;

@@ -106,22 +106,6 @@ final class ProfileAccessData extends JournalData
     }
 
     /**
-     * What is chosen of the grant with the key; empty when the journal tool that uses it is refused.
-     *
-     * @param  string  $key
-     * @param  string  $journalTool
-     * @return list<string>
-     */
-    public function grantedValues(string $key, string $journalTool): array
-    {
-        if ($this->refusalOfJournalTool($journalTool)->isDefined()) {
-            return [];
-        }
-
-        return $this->chosenOf($key);
-    }
-
-    /**
      * What is chosen of the grant with the key, also while no agent can use it.
      *
      * @param  string  $key

@@ -15,7 +15,7 @@ use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Resources\AgentResource;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -24,6 +24,7 @@ use Tests\Support\EngineTestCase;
 final class AgentChatMenuExtensionTest extends EngineTestCase
 {
     use SeedsDockItems;
+    use SeedsInbox;
 
     public function test_an_agent_without_a_chat_leads_with_the_page_that_starts_one(): void
     {
@@ -41,11 +42,11 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
 
         $agent = $this->agent();
 
-        $this->domain(InboxesApi::class)->create(label: 'Earlier talk', members: [$actor, $agent]);
+        $this->openInbox('Earlier talk', [$actor, $agent]);
 
         $this->travel(1)->minutes();
 
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $agent]);
+        $chat = $this->openInbox('Talk', [$actor, $agent]);
 
         $panels = array_column(array_column($this->panelsOf($agent->id)['items'] ?? [], 'action'), 'page');
 
@@ -95,7 +96,7 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
     {
         $this->travel(1)->minutes();
 
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $other])->id;
+        return $this->openInbox('Talk', [$actor, $other])->id;
     }
 
     /**

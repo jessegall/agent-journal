@@ -16,8 +16,8 @@ use Domain\Automation\Http\Pages\AutomationShowPage;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Inertia\Testing\AssertableInertia;
@@ -28,11 +28,12 @@ use Tests\Support\EngineTestCase;
 final class AutomationShowPageTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     public function test_opening_the_rule_loads_its_chat_and_its_existing_history_and_delete_actions(): void
     {
         $viewer = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create('Release', $viewer);
+        $chat = $this->openInbox('Release', $viewer);
         $automation = $this->automationIn($chat->id);
         $url = route('automations.show', $automation->id);
 
@@ -65,7 +66,7 @@ final class AutomationShowPageTest extends EngineTestCase
     public function test_a_hidden_rule_has_no_reader_or_history(): void
     {
         $maker = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create('Private', $maker);
+        $chat = $this->openInbox('Private', $maker);
         $automation = $this->automationIn($chat->id);
 
         $this->actor();
@@ -78,7 +79,7 @@ final class AutomationShowPageTest extends EngineTestCase
     public function test_an_event_rule_shows_the_saved_task_action_in_the_reader(): void
     {
         $viewer = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create('Release', $viewer);
+        $chat = $this->openInbox('Release', $viewer);
         $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Website')));
         $place = RecordReference::to(Inbox::class, $chat->id);
         $trigger = EventTriggerData::from(['key' => 'tasks.completed']);
@@ -105,7 +106,7 @@ final class AutomationShowPageTest extends EngineTestCase
     public function test_editing_from_the_reader_keeps_the_selected_rule_and_its_list_filter(): void
     {
         $viewer = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create('Release', $viewer);
+        $chat = $this->openInbox('Release', $viewer);
         $rule = $this->automationIn($chat->id);
 
         $url = route('automations.show', [
@@ -139,9 +140,8 @@ final class AutomationShowPageTest extends EngineTestCase
     {
         $viewer = $this->actor();
         $agent = $this->agentActor();
-        $inboxes = $this->domain(InboxesApi::class);
-        $home = $inboxes->create('Release', [$viewer, $agent]);
-        $destination = $inboxes->create('Office', [$viewer, $agent]);
+        $home = $this->openInbox('Release', [$viewer, $agent]);
+        $destination = $this->openInbox('Office', [$viewer, $agent]);
 
         $this->workInRun($agent, $home->id);
 

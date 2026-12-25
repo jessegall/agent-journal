@@ -7,15 +7,17 @@ namespace Domain\Core\Inboxes\Replies;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Core\Inboxes\Contracts;
 use Domain\Core\Inboxes\Dto\TaggedReplyBody;
 use Domain\Core\Inboxes\Dto\TaggedReplyText;
 use Illuminate\Support\Str;
+use Override;
 
 /**
  * Reads the reply command at the start of an agent's final words or of any line in them, ![reply:inbox=I,message=M] and
  * one space or line break, and gives the message each answers with the words after it, up to the next command.
  */
-final readonly class TaggedReply
+final readonly class TaggedReply implements Contracts\TaggedReply
 {
     /**
      * The opening of the command.
@@ -28,9 +30,9 @@ final readonly class TaggedReply
     private const string VALUE_PATTERN = '/\A(?:[A-Za-z0-9\-._~]|%[0-9A-Fa-f]{2})+\z/';
 
     /**
-     * The words before the first command that opens a line, and each answer after one; a command that is not written
-     * exactly stays words of the part before it.
+     * {@inheritDoc}
      */
+    #[Override]
     public function textOf(string $words): TaggedReplyText
     {
         $pieces = $this->piecesOf($words);

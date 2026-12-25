@@ -38,6 +38,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
 use Tests\Engine\Fixtures\BoxValidationState;
 use Tests\Support\Attributes\StateTest;
@@ -47,6 +48,7 @@ use Tests\Support\EngineTestCase;
 final class HeldNoticesStateTest extends EngineTestCase
 {
     use RecordsNativeChildren;
+    use SeedsInbox;
     use SeedsOutsiders;
 
     private const string INBOX_ID = '01JBBBBBBBBBBBBBBBBBBBBBBB';
@@ -169,7 +171,7 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $agent = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $inbox = $this->openInbox('Talk', [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
 
         $data = HoldAgentNoticeData::new("message:{$message->id}", 'A message waits for you.', $inbox->id, 1);
@@ -200,7 +202,7 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $agent = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create('Talk', $this->actor(), $agent);
+        $inbox = $this->openInbox('Talk', $this->actor(), $agent);
         $message = $inboxes->send($inbox->id, 'Hello');
         $filters = MessageFilters::inInbox($inbox->id)->unreadBy($agent);
         $source = "message:{$message->id}";
@@ -232,7 +234,7 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $agent = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $inbox = $this->openInbox('Talk', [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
 
         $data = HoldAgentNoticeData::new("message:{$message->id}", 'A message waits for you.', $inbox->id, 1);
@@ -254,7 +256,7 @@ final class HeldNoticesStateTest extends EngineTestCase
 
         $agent = $this->agentActor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
+        $inbox = $this->openInbox('Talk', [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
 
         $data = HoldAgentNoticeData::new("message:{$message->id}", 'A message waits for you.', $inbox->id, 1);

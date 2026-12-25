@@ -27,6 +27,7 @@ use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
@@ -45,6 +46,7 @@ use Tests\Support\EngineTestCase;
 final class ChatEntriesDataResolverTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     /**
      * Enough messages for three pages.
@@ -400,7 +402,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
      */
     private function chatWith(Actor ...$actors): string
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: array_values($actors))->id;
+        return $this->openInbox('Talk', array_values($actors))->id;
     }
 
     /**

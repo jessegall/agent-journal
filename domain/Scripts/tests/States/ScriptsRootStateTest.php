@@ -19,6 +19,7 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Notifications\Tests\Support\ResolvesNotifications;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
@@ -53,6 +54,7 @@ final class ScriptsRootStateTest extends EngineTestCase
     use ResolvesMessages;
     use ResolvesNotifications;
     use SeedsAccounts;
+    use SeedsInbox;
 
     private const string SAMPLE_READ_THE_DIFF = 'Read the diff.';
 
@@ -92,7 +94,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->createReplyScript();
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Handover', members: [$user, $writer, $reader]);
+        $inbox = $this->openInbox('Handover', [$user, $writer, $reader]);
 
         $this->asActor(
             $writer,
@@ -125,7 +127,7 @@ final class ScriptsRootStateTest extends EngineTestCase
         );
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Handover', members: [$writer, $reader]);
+        $inbox = $this->openInbox('Handover', [$writer, $reader]);
         $message = $inboxes->send($inbox->id, self::SAMPLE_TASK);
         $filters = MessageFilters::inInbox($inbox->id)->only($message->id)->seenBy($reader);
 
@@ -147,7 +149,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             ),
         );
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Handover', members: [$user, $reader]);
+        $inbox = $this->openInbox('Handover', [$user, $reader]);
 
         $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK);
 
@@ -180,9 +182,9 @@ final class ScriptsRootStateTest extends EngineTestCase
             new CreateScriptCommand(None::create(), CreateScriptData::new(name: self::URGENT_SCRIPT, source: $source)),
         );
 
-        $shared = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$writer, $colleague]);
+        $shared = $this->openInbox('Team', [$writer, $colleague]);
 
-        $elsewhere = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$colleague, $outsider]);
+        $elsewhere = $this->openInbox('Other', [$colleague, $outsider]);
 
         $this->asActor(
             $colleague,
@@ -211,7 +213,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'How it works', source: $source)),
         );
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'New', members: [$starter, $member]);
+        $inbox = $this->openInbox('New', [$starter, $member]);
 
         $this->domain(InboxesApi::class)->send($inbox->id, self::SAMPLE_TASK);
 
@@ -224,7 +226,7 @@ final class ScriptsRootStateTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'New', members: [$user, $agent]);
+        $inbox = $this->openInbox('New', [$user, $agent]);
         $source = "USE Journal.Inboxes.Commands\nUSE Journal.Inboxes.Events\n\nGLOBAL SCOPE Journal.Actors.Scope.User\n\nON MessageCreated AS event\n  REQUIRE event.authorId IS actor.id\n  DISPATCH CreateMessage(inboxId: event.inboxId, body: \"".self::HOW_IT_WORKS."\")\nEND\n";
 
         $script = $this->asActor($agent, fn (): ScriptResource => $this->dispatch(
@@ -267,7 +269,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Agents only', source: $source)),
         );
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$user, $colleague]);
+        $inbox = $this->openInbox('Team', [$user, $colleague]);
 
         $this->asActor(
             $colleague,
@@ -291,7 +293,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             ),
         );
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$user, $colleague]);
+        $inbox = $this->openInbox('Team', [$user, $colleague]);
 
         $this->asActor(
             $colleague,
@@ -322,7 +324,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             ),
         );
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$colleague, $outsider]);
+        $inbox = $this->openInbox('Other', [$colleague, $outsider]);
 
         $this->asActor(
             $colleague,
@@ -342,7 +344,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Finished messages', source: $source)),
         );
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$writer, $colleague]);
+        $inbox = $this->openInbox('Team', [$writer, $colleague]);
 
         $unfinished = self::TODO_BODY;
         $finished = self::SAMPLE_TASK;
@@ -454,7 +456,7 @@ final class ScriptsRootStateTest extends EngineTestCase
             ),
         );
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$user, $agent]);
+        $inbox = $this->openInbox('Team', [$user, $agent]);
 
         $this->workInRun($agent, $inbox->id);
 
@@ -513,7 +515,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->dispatch(new CreateScriptCommand(None::create(), CreateScriptData::new(name: 'Ping', source: $source)));
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Echo', members: [$writer, $first, $second]);
+        $inbox = $this->openInbox('Echo', [$writer, $first, $second]);
 
         $this->domain(InboxesApi::class)->send($inbox->id, 'start');
 
@@ -747,7 +749,7 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->createReplyScript();
 
-        $inbox = $this->domain(InboxesApi::class)->create(label: 'Private', members: [$user, $writer]);
+        $inbox = $this->openInbox('Private', [$user, $writer]);
 
         $this->asActor(
             $writer,

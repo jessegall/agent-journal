@@ -8,17 +8,20 @@ use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Mcp\Tools\RemoveMessageReactionTool;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
 #[ToolTest(RemoveMessageReactionTool::class)]
 final class RemoveMessageReactionToolTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_the_tool_removes_the_reaction(): void
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
-        $inbox = $inboxes->create(label: 'Team', members: [$actor]);
+        $inbox = $this->openInbox('Team', [$actor]);
         $message = $inboxes->send($inbox->id, 'Hello');
 
         $inboxes->addReaction($inbox->id, $message->id, Reaction::ThumbsUp);

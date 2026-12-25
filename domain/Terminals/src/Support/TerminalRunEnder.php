@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Messages\AssignmentReader;
+use Domain\Core\Agents\Contracts\AssignmentReader;
 use Domain\Terminals\Commands\RecordFailedRestart\RecordFailedRestartCommand;
 use Domain\Terminals\Enums\UpdateFailure;
 use Domain\Terminals\Models\TerminalChat;
@@ -64,7 +64,7 @@ final readonly class TerminalRunEnder
         }
 
         foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
-            foreach ($this->assignments->activeWorkOf($chat->inbox_id, $chat->agent_actor_id) as $work) {
+            foreach ($this->assignments->standingWorkOf($chat->inbox_id, $chat->agent_actor_id) as $work) {
                 $this->agents->reportStoppedWork(
                     $work->id,
                     $run->id,

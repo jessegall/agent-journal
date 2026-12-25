@@ -14,6 +14,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
@@ -22,12 +23,13 @@ use Tests\Support\EngineTestCase;
 final class ResultFormatsTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     public function test_ids_read_one_column_in_the_order_asked_and_build_no_record(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $first = $inboxes->create('First', $this->actor())->id;
-        $second = $inboxes->create('Second', $this->actor())->id;
+        $first = $this->openInbox('First', $this->actor())->id;
+        $second = $this->openInbox('Second', $this->actor())->id;
 
         Inbox::retrieved(fn () => $this->fail('A record was built.'));
         DB::enableQueryLog();
@@ -83,7 +85,7 @@ final class ResultFormatsTest extends EngineTestCase
 
         $this->assertFalse($inboxes->exists(InboxFilters::all()));
 
-        $id = $inboxes->create('Talk', $this->actor())->id;
+        $id = $this->openInbox('Talk', $this->actor())->id;
 
         $this->assertTrue($inboxes->exists(InboxFilters::all()));
         $this->assertTrue($inboxes->exists(InboxFilters::all()->only($id)));

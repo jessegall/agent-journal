@@ -22,6 +22,27 @@ final readonly class Maker
         return $this->shelf->create(room: $room, title: 'Maps');
     }
 
+    public function lookedUp(): Book
+    {
+        $shelf = $this->make(Shelf::class);
+
+        return $shelf->create('Letters');
+    }
+
+    public function stillRead(): string
+    {
+        $shelf = $this->make(Shelf::class);
+
+        $shelf->create('Letters');
+
+        return $shelf->titleOf('letters');
+    }
+
+    private function make(string $class): Shelf
+    {
+        return new $class();
+    }
+
     private function keep(NewShelf $shelf): Book
     {
         return new Book();

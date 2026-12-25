@@ -10,6 +10,7 @@ use App\Mcp\JournalServer;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Http\ChatDocumentSource;
@@ -27,6 +28,7 @@ final class ChatDocumentsPageTest extends EngineTestCase
 {
     use CountsDatabaseQueries;
     use SeedsAccounts;
+    use SeedsInbox;
 
     public function test_the_tab_lists_the_docked_documents_each_opening_in_the_panel(): void
     {
@@ -49,7 +51,7 @@ final class ChatDocumentsPageTest extends EngineTestCase
 
     public function test_the_tab_is_empty_for_a_chat_without_docked_documents(): void
     {
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
+        $chatId = $this->openInbox('Talk', [$this->actor()])->id;
 
         $this->get(route('chats.documents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items.items', 0));
@@ -70,7 +72,7 @@ final class ChatDocumentsPageTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent])->id;
+        $chatId = $this->openInbox('Talk', [$user, $agent])->id;
 
         $unused = $this->document('Unused');
         $read = $this->document('Read');
@@ -95,9 +97,8 @@ final class ChatDocumentsPageTest extends EngineTestCase
         $user = $this->actor();
         $accountId = $this->codexAccount('Agents');
         $agents = [$this->agentOn($accountId), $this->agentOn($accountId), $this->agentOn($accountId)];
-        $inboxes = $this->domain(InboxesApi::class);
-        $ofOne = $inboxes->create(label: 'One', members: [$user, $agents[0]])->id;
-        $ofThree = $inboxes->create(label: 'Three', members: [$user, ...$agents])->id;
+        $ofOne = $this->openInbox('One', [$user, $agents[0]])->id;
+        $ofThree = $this->openInbox('Three', [$user, ...$agents])->id;
         $source = $this->app->make(ChatDocumentSource::class);
 
         $this->assertSameSize(
@@ -138,7 +139,7 @@ final class ChatDocumentsPageTest extends EngineTestCase
     private function dockedChat(): array
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+        $chatId = $this->openInbox('Talk', [$user])->id;
 
         $document = $this->dispatch(
             new CreateDocumentCommand(CreateDocumentData::new(title: 'Notes', abstract: 'Short.', body: 'Text.')),

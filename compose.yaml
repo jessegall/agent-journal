@@ -30,6 +30,8 @@ services:
         labels:
             journal.role: Web app
         restart: unless-stopped
+        # A request may run 30 seconds and goes on after its answer, so an install lets it end.
+        stop_grace_period: 35s
         # A server has no source folder mounted over the image (compose.override.yaml is the Mac's), so the
         # journal's settings come from .env as the environment; the sign-in runner never gets them.
         env_file:

@@ -19,6 +19,7 @@ use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\Contracts\ToolIndex;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\JournalLinks\Commands\ChangeLinkWork\ChangeLinkWorkCommand;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Policies\JournalLinkPolicy;
@@ -35,6 +36,7 @@ use Tests\Support\EngineTestCase;
 final class OnlyTalkTest extends EngineTestCase
 {
     use RecordsNativeChildren;
+    use SeedsInbox;
     use SeedsJournalLinks;
 
     private Actor $user;
@@ -105,7 +107,7 @@ final class OnlyTalkTest extends EngineTestCase
 
     public function test_a_turn_about_other_work_is_free(): void
     {
-        $other = $this->domain(InboxesApi::class)->create('Work', $this->actor(), $this->agent);
+        $other = $this->openInbox('Work', $this->actor(), $this->agent);
 
         $this->workOn($other->id);
 
@@ -114,7 +116,7 @@ final class OnlyTalkTest extends EngineTestCase
 
     public function test_a_turn_about_other_work_only_talks_once_a_message_of_that_chat_was_read_in_it(): void
     {
-        $other = $this->domain(InboxesApi::class)->create('Work', $this->actor(), $this->agent);
+        $other = $this->openInbox('Work', $this->actor(), $this->agent);
 
         $this->workOn($other->id);
 

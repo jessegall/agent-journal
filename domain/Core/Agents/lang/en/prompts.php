@@ -142,6 +142,10 @@ return [
 
     'outside_own_folder' => 'Refused: :paths lies outside your own folder :folder. Search and read only inside it, with paths in it. Your user can allow reading outside it in the settings of the chat.',
 
+    // ----------[ Copy Anew ]----------
+
+    'copy_anew' => 'Your copy of the project was cleaned up after your report, and you work in a new one now. Loose files and what git ignores, such as files in storage, are gone, also those you remember.',
+
     // ----------[ Copy Behind ]----------
 
     'copy_behind' => '{1} Your copy misses 1 commit of :base.|[2,*] Your copy misses :count commits of :base.',
@@ -153,6 +157,10 @@ return [
     // ----------[ Copy Behind None ]----------
 
     'copy_behind_none' => 'None touches a file you changed. Merge :base before you finish.',
+
+    // ----------[ Subagent Copy Anew ]----------
+
+    'subagent_copy_anew' => 'The copy of :name was cleaned up after its report, so it works in a new one. Its loose files, and what git ignores, are gone; it reads so too. Does a copy have to stay? Set isKept with agents_update.',
 
     // ----------[ Subagent Copy Behind ]----------
 

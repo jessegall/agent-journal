@@ -9,6 +9,7 @@ use Domain\Core\Agents\Enums\SubagentMessageType;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Listeners\RecordAssignmentMessage;
 use Domain\Core\Agents\Models\SubagentMessage;
+use Domain\Core\Agents\SubagentMessageContents;
 use Domain\Core\Agents\SubagentMessageFilters;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
@@ -75,9 +76,9 @@ final class RecordAssignmentMessageTest extends EngineTestCase
 
         $this->asActor($parent, fn () => $this->dispatch(new DeleteMessageCommand($inboxId, $messageId)));
 
-        $this->assertSame(
-            [],
-            $this->domain(AgentsApi::class)->findSubagentMessages(SubagentMessageFilters::all()->only([$kept->id])),
-        );
+        $contents = $this->app->make(SubagentMessageContents::class);
+        $filters = SubagentMessageFilters::all()->only([$kept->id]);
+
+        $this->assertEmpty($this->domain(AgentsApi::class)->findSubagentMessages($filters, $contents));
     }
 }

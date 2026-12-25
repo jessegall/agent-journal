@@ -502,7 +502,7 @@ final class Process extends RootModel implements
      */
     public function moveToBackground(): void
     {
-        if ($this->name->isDefined() || $this->status->isNot(ProcessStatus::Running)) {
+        if ($this->name->isDefined() || ! $this->isRunning()) {
             return;
         }
 
@@ -697,6 +697,14 @@ final class Process extends RootModel implements
     }
 
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the process runs now: it started, and has not ended.
+     */
+    public function isRunning(): bool
+    {
+        return $this->status->is(ProcessStatus::Running);
+    }
 
     /**
      * Whether the process runs in a container of an agent, as the run it was started in says.
@@ -1148,7 +1156,7 @@ final class Process extends RootModel implements
      */
     private function assertRunning(): void
     {
-        if ($this->status->isNot(ProcessStatus::Running)) {
+        if (! $this->isRunning()) {
             throw ProcessRefused::finished($this->id);
         }
     }

@@ -82,7 +82,7 @@ final class ChatAccountTest extends EngineTestCase
      */
     private function chatOf(Actor $user): string
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+        return $this->domain(InboxesApi::class)->createFor($user, 'Talk', [$user])->id;
     }
 
     /**

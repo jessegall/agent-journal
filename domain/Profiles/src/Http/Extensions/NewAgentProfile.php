@@ -55,7 +55,7 @@ final readonly class NewAgentProfile implements NewAgentChoice
     public function offer(): NewAgentChoiceData
     {
         $profiles = Profile::query()->offered()->mainAgentFirst()->limit(self::LIMIT)->get();
-        $shipped = $profiles->first(static fn (Profile $profile): bool => $profile->asResource()->isShippedDefault());
+        $shipped = $profiles->first(static fn (Profile $profile): bool => $profile->isShippedDefault());
 
         return NewAgentChoiceData::from([
             'key' => $this->key(),

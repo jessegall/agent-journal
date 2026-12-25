@@ -10,6 +10,7 @@ use App\Engine\Drivers\CleanUp\Contracts\CleanUpReason;
 use App\Engine\Drivers\CleanUp\Exceptions\CleanUpRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\CleanUp\Reasons\AtWork;
 use Domain\Core\Agents\CleanUp\Reasons\Kept;
 use Domain\Core\Agents\Dto\SubagentProgress;
@@ -66,7 +67,10 @@ final readonly class SubagentCleaner
     {
         $reasons = [];
 
-        if ($progress->filter(static fn (SubagentProgress $found): bool => $found->status->isOver())->isEmpty()) {
+        $isDone = $progress->filter(static fn (SubagentProgress $found): bool => $found->status->isOver())->isDefined();
+
+        // Its last turn may go on for a while after its report.
+        if (! $isDone || DriverRun::query()->openOfActor($agent->actor_id)->inTurn()->exists()) {
             $reasons[] = new AtWork();
         }
 

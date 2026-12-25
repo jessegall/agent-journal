@@ -9,13 +9,14 @@ use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Mcp\Tools\DeleteAutomationTool;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
 #[ToolTest(DeleteAutomationTool::class)]
 final class DeleteAutomationToolTest extends EngineTestCase
 {
+    use SeedsInbox;
     use UsesAutomationTools;
 
     public function test_an_agent_removes_an_automation_it_can_use_in_its_chat(): void
@@ -37,7 +38,7 @@ final class DeleteAutomationToolTest extends EngineTestCase
     {
         [$agent] = $this->workingHome();
         $automation = $this->createdBy($agent);
-        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$agent]);
+        $other = $this->openInbox('Other', [$agent]);
 
         $this->workInRun($agent, $other->id);
 

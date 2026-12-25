@@ -33,6 +33,7 @@ use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
@@ -48,6 +49,7 @@ use ValueError;
 final class ReplyToMessageTest extends AgentContainerTestCase
 {
     use LetsAgentReply;
+    use SeedsInbox;
 
     /**
      * {@inheritDoc}
@@ -74,10 +76,10 @@ final class ReplyToMessageTest extends AgentContainerTestCase
 
     public function test_what_an_agent_says_about_the_answer_of_another_agent_goes_to_its_user(): void
     {
-        $inboxes = $this->domain(InboxesApi::class);
         $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Grace');
         $other = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
-        $sharedId = $inboxes->create(label: 'Fruit', members: [$this->agent, $other])->id;
+        $inboxes = $this->domain(InboxesApi::class);
+        $sharedId = $this->openInbox('Fruit', [$this->agent, $other])->id;
         $queue = Queue::getFacadeRoot();
 
         Queue::fake();
@@ -228,7 +230,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Grace');
         $other = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
         $inboxes = $this->domain(InboxesApi::class);
-        $sharedId = $inboxes->create(label: 'Fruit', members: [$this->agent, $other])->id;
+        $sharedId = $this->openInbox('Fruit', [$this->agent, $other])->id;
 
         Queue::fake();
 

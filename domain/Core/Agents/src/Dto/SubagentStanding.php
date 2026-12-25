@@ -14,22 +14,22 @@ use Domain\Core\Agents\Models\NativeOccurrence;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
- * How a subagent of a list stands, read for all of them at once: its status, and the facts that change whenever what is
- * shown of it does.
+ * How a subagent of a list stands, read for all of them at once: its status, and a digest that changes whenever what
+ * is shown of it does.
  */
 final class SubagentStanding extends JournalDto
 {
     /**
      * @param  string  $agentId
      * @param  SubagentStatus  $status
-     * @param  list<mixed>  $facts
+     * @param  string  $digest
      * @param  Option<SubagentProgress>  $progress  none for one that is over for sure, whose progress nobody read
      */
     public function __construct(
         #[Ulid]
         public readonly string $agentId,
         public readonly SubagentStatus $status,
-        public readonly array $facts,
+        public readonly string $digest,
         public readonly Option $progress,
     ) {}
 
@@ -49,7 +49,7 @@ final class SubagentStanding extends JournalDto
             $endedAt,
         ];
 
-        return new self($agent->id, $progress->status, $facts, new Some($progress));
+        return new self($agent->id, $progress->status, self::digestOf($facts), new Some($progress));
     }
 
     /**
@@ -59,7 +59,7 @@ final class SubagentStanding extends JournalDto
     {
         $facts = [...array_values($agent->getAttributes()), $occurrence->updated_at->getTimestamp()];
 
-        return new self($agent->id, SubagentStatus::ofNative($occurrence->status), $facts, new None());
+        return new self($agent->id, SubagentStatus::ofNative($occurrence->status), self::digestOf($facts), new None());
     }
 
     /**
@@ -67,6 +67,19 @@ final class SubagentStanding extends JournalDto
      */
     public static function ofReported(Agent $agent): self
     {
-        return new self($agent->id, SubagentStatus::Finished, array_values($agent->getAttributes()), new None());
+        $digest = self::digestOf(array_values($agent->getAttributes()));
+
+        return new self($agent->id, SubagentStatus::Finished, $digest, new None());
+    }
+
+    /**
+     * The digest of the facts what is shown of a subagent is made of.
+     *
+     * @param  list<mixed>  $facts
+     * @return string
+     */
+    private static function digestOf(array $facts): string
+    {
+        return hash('sha256', json_encode($facts, JSON_THROW_ON_ERROR));
     }
 }

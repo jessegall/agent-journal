@@ -16,6 +16,7 @@ use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\KeptWork;
 use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -23,6 +24,7 @@ use Tests\Support\EngineTestCase;
 final class CreateInboxTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsInbox;
 
     public function test_an_inbox_is_made_with_its_first_members(): void
     {
@@ -87,6 +89,6 @@ final class CreateInboxTest extends EngineTestCase
 
     private function inboxWith(Actor ...$members): InboxResource
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Team', members: $members);
+        return $this->openInbox('Team', $members);
     }
 }

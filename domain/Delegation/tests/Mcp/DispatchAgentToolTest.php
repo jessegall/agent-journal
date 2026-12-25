@@ -16,6 +16,7 @@ use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Enums\SubagentType;
+use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Delegation\Exceptions\DelegationRefused;
@@ -224,6 +225,28 @@ final class DispatchAgentToolTest extends EngineTestCase
             ...$arguments,
             'requestKey' => 'review-again',
         ])->assertHasNoErrors();
+    }
+
+    public function test_a_key_that_is_used_again_for_other_work_is_refused_and_starts_nobody(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+
+        $arguments = [
+            'profile' => $this->readerProfile(),
+            'role' => 'Ada',
+            'work' => self::WORK,
+            'requestKey' => 'review',
+        ];
+
+        $this->dispatchAs($host, $runId, $arguments)->assertHasNoErrors();
+
+        $this->dispatchAs($host, $runId, [
+            ...$arguments,
+            'work' => 'Write the manual.',
+        ])->assertHasErrors([AgentRefused::keyReused()->getMessage()]);
+
+        $this->assertDatabaseCount('agent_assignments', 1);
     }
 
     public function test_a_storage_refusal_after_the_subagent_was_started_leaves_no_agent_or_message(): void

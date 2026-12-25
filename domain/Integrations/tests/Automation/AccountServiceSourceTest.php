@@ -16,8 +16,8 @@ use Domain\Automation\Support\DraftGapFinder;
 use Domain\Automation\Support\ServiceRegistry;
 use Domain\Automation\Tests\Support\MakesDrafts;
 use Domain\Chat\Support\RecordCardRegistry;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Automation\AccountServiceSource;
 use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
@@ -36,6 +36,7 @@ use Tests\Support\EngineTestCase;
 final class AccountServiceSourceTest extends EngineTestCase
 {
     use MakesDrafts;
+    use SeedsInbox;
     use SeedsProposals;
 
     public function test_an_automation_uses_a_service_of_the_owner_of_its_chat_and_of_nobody_else(): void
@@ -251,7 +252,7 @@ final class AccountServiceSourceTest extends EngineTestCase
     {
         $chat = $this->asActor(
             $actor,
-            fn () => $this->domain(InboxesApi::class)->create('Other', $actor),
+            fn () => $this->openInbox('Other', $actor),
         );
 
         return RecordReference::to(Inbox::class, $chat->id);

@@ -24,7 +24,7 @@ final class ChatRepositoryTest extends EngineTestCase
         $user = $this->actor();
 
         $this->userId = $user->actorId();
-        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Work', members: [$user])->id;
+        $this->chatId = $this->domain(InboxesApi::class)->createFor($user, 'Work', [$user])->id;
     }
 
     public function test_a_repository_stands_once_on_the_list_and_covers_itself_alone(): void

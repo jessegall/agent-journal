@@ -12,6 +12,7 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\SubagentProgresses;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
@@ -25,6 +26,7 @@ final readonly class AgentMessageStateReader
         private DriverRunStore $runs,
         private ActorResolver $actors,
         private AgentsApi $agents,
+        private SubagentProgresses $progress,
         private InboxesApi $inboxes,
     ) {}
 
@@ -88,9 +90,7 @@ final readonly class AgentMessageStateReader
      */
     private function finishedAmong(array $inboxIds): array
     {
-        $filters = InboxFilters::all()->withMembers()->only($inboxIds);
-
-        $members = $this->inboxes->findMany($filters)
+        $members = $this->inboxes->findMany(InboxFilters::all()->withMembers()->only($inboxIds))
             ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds());
 
         $actorIds = $members->flatten()->unique()->values()->all();
@@ -99,8 +99,9 @@ final readonly class AgentMessageStateReader
             return [];
         }
 
-        $agents = $this->agents->findMany(AgentFilters::forActors($actorIds));
-        $progress = $this->agents->subagentProgressOf($agents->pluck('id')->values()->all());
+        $filters = AgentFilters::forActors($actorIds);
+        $agents = $this->agents->findMany($filters);
+        $progress = $this->agents->findMany($filters, $this->progress);
 
         $finishedActorIds = $agents
             ->filter(

@@ -7,6 +7,7 @@ import MenuItemSub from "@components/menu/MenuItemSub.vue";
 import MenuSubmenu from "@components/menu/MenuSubmenu.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import KeyboardKey from "@components/text/KeyboardKey.vue";
+import { keyLabel } from "@shared/keyLabel";
 import { linkOf } from "@shared/usePageActions";
 import { chosenStateOf } from "@shared/menuActions";
 import type { MenuItemData, PageMenuActionData } from "@/generated/types/core";
@@ -103,7 +104,7 @@ const shownCase = computed(() => {
                 <template v-if="hasLeading" #leading><MenuItemIcon :icon="item.icon" /></template>
                 {{ item.label }}
                 <template v-if="item.shortcut" #trailing>
-                    <KeyboardKey decorative>{{ item.shortcut }}</KeyboardKey>
+                    <KeyboardKey decorative>{{ keyLabel(item.shortcut) }}</KeyboardKey>
                 </template>
             </MenuItem>
         </template>

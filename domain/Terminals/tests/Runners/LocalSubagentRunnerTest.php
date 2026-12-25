@@ -34,6 +34,7 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
@@ -60,6 +61,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
     use ReadsOverview;
     use RecordsNativeChildren;
     use ResolvesMessages;
+    use SeedsInbox;
     use SeedsToolkitImages;
 
     /**
@@ -673,7 +675,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         foreach (range(1, 21) as $number) {
             $this->travel(1)->seconds();
 
-            $this->domain(InboxesApi::class)->create(label: "Subagent {$number}", members: [$agent]);
+            $this->openInbox("Subagent {$number}", [$agent]);
         }
 
         $receipt = $this->dispatchedBy($parent);

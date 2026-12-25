@@ -13,6 +13,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordTypeRegistry;
 use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\ClosedWorkActorIds;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Tasks\Exceptions\TaskRefused;
@@ -33,6 +34,7 @@ final readonly class TaskReceivers
         private ActorResolver $actors,
         private UserActorType $users,
         private AgentsApi $agents,
+        private ClosedWorkActorIds $closedWork,
         private WorkerAccess $workers,
     ) {}
 
@@ -80,7 +82,7 @@ final readonly class TaskReceivers
      */
     private function assertSubagentMayGet(AgentContract $subagent, AgentContract $parent, Actor $giver): void
     {
-        if ($this->agents->isWorkOver($subagent->actorId)) {
+        if ($this->agents->findMany(AgentFilters::all()->only($subagent->id), $this->closedWork) !== []) {
             throw TaskRefused::receiverDone($subagent->name);
         }
 

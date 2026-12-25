@@ -6,7 +6,7 @@ namespace Domain\Profiles\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Mcp\JournalServer;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
 use Domain\Profiles\Models\AddressRequest;
@@ -22,6 +22,7 @@ use Tests\Support\EngineTestCase;
  */
 trait SeedsAddressRequests
 {
+    use SeedsInbox;
     use SeedsProfiles;
 
     /**
@@ -63,9 +64,7 @@ trait SeedsAddressRequests
      */
     protected function chatWith(Actor $agent): string
     {
-        return $this->domain(InboxesApi::class)
-            ->create(label: 'Server', members: [$this->owner, $agent])
-            ->id;
+        return $this->openInbox('Server', [$this->owner, $agent])->id;
     }
 
     /**

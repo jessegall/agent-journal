@@ -24,6 +24,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
@@ -36,6 +37,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(NewestChatEntriesDataResolver::class)]
 final class NewestChatEntriesDataResolverTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_read_without_a_cursor_brings_the_whole_newest_page_and_a_cursor(): void
     {
         $chatId = $this->chat();
@@ -213,7 +216,7 @@ final class NewestChatEntriesDataResolverTest extends EngineTestCase
     {
         $viewer = $this->current()->acting()->getOrCall($this->actor(...));
 
-        return $this->domain(InboxesApi::class)->create('Talk', [$viewer, ...$others])->id;
+        return $this->openInbox('Talk', [$viewer, ...$others])->id;
     }
 
     /**

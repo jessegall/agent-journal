@@ -18,8 +18,8 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Resources\AgentResource;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\Commands\CloneProjectRepository\CloneProjectRepositoryCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\StartSubagentCheckout\StartSubagentCheckoutCommand;
@@ -51,6 +51,7 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(StartSubagentCheckoutCommand::class)]
 final class StartSubagentCheckoutTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsLinks;
     use SeedsNativeHosts;
 
@@ -261,7 +262,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
      */
     private function terminalRunOn(Actor $actor, Project $project): string
     {
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
         $inbox = RecordReference::to(Inbox::class, $chat->id);
 
         $this->dispatch(
@@ -334,7 +335,7 @@ final class StartSubagentCheckoutTest extends EngineTestCase
      */
     private function assignmentInbox(Actor $child): string
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Ada', members: [$child])->id;
+        return $this->openInbox('Ada', [$child])->id;
     }
 
     /**

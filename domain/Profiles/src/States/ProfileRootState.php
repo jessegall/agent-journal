@@ -19,7 +19,7 @@ use Domain\Profiles\Enums\AddressRequestStatus;
 use Domain\Profiles\Events\AddressRequestDecided;
 use Domain\Profiles\Jobs\HandAddressDecision;
 use Domain\Profiles\Models\AddressRequest;
-use Domain\Profiles\Support\HoldingProfiles;
+use Domain\Profiles\Support\AgentAccessReader;
 use Generator;
 
 /**
@@ -31,7 +31,7 @@ final class ProfileRootState extends ActorState
 {
     public function __construct(
         private readonly StateBuilder $states,
-        private readonly HoldingProfiles $profiles,
+        private readonly AgentAccessReader $access,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -45,10 +45,8 @@ final class ProfileRootState extends ActorState
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): iterable
     {
-        foreach ($this->profiles->holding((string) $this->actorId) as $profile) {
-            foreach ($profile->access->refusalOf($call) as $reason) {
-                return [StateResponse::deny($reason)];
-            }
+        foreach ($this->access->accessOf((string) $this->actorId)->refusalOf($call) as $reason) {
+            return [StateResponse::deny($reason)];
         }
 
         if ($call->toolType->is(ToolType::Subagent)) {

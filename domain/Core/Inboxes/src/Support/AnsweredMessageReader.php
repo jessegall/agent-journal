@@ -8,22 +8,21 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Core\Inboxes\Contracts;
 use Domain\Core\Inboxes\Contracts\AnsweredMessageSource;
+use Override;
 
 /**
  * Finds which message an agent answers when it names none, as the enabled domains say, such as a subagent its brief.
  */
-final readonly class AnsweredMessageReader
+final readonly class AnsweredMessageReader implements Contracts\AnsweredMessageReader
 {
     public function __construct(private Journal $journal) {}
 
     /**
-     * The id of the message the writer answers in the inbox; none when what it writes there answers nothing.
-     *
-     * @param  string  $inboxId
-     * @param  string  $writerId
-     * @return Option<string>
+     * {@inheritDoc}
      */
+    #[Override]
     public function answeredBy(string $inboxId, string $writerId): Option
     {
         foreach ($this->journal->extensions()->implementing(AnsweredMessageSource::class)->make() as $source) {

@@ -6,7 +6,7 @@ namespace Domain\Automation\Tests\Routes;
 
 use Domain\Automation\Enums\CheckStatus;
 use Domain\Automation\Http\Controllers\PreviewCheckController;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -16,10 +16,12 @@ use Tests\Support\EngineTestCase;
 #[Tests(PreviewCheckController::class)]
 final class PreviewCheckControllerTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     public function test_a_preview_reports_an_unavailable_folder_without_saving_or_triggering_an_automation(): void
     {
         $actor = $this->actor();
-        $home = $this->domain(InboxesApi::class)->create(label: 'Website', members: [$actor]);
+        $home = $this->openInbox('Website', [$actor]);
         $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Website')));
 
         $response = $this->postJson('/automation-checks/preview', [
@@ -38,7 +40,7 @@ final class PreviewCheckControllerTest extends EngineTestCase
         $this->actor();
         $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Private site')));
         $viewer = $this->actor();
-        $home = $this->domain(InboxesApi::class)->create(label: 'Website', members: [$viewer]);
+        $home = $this->openInbox('Website', [$viewer]);
 
         $this->assertThrows(fn () => $this->postJson('/automation-checks/preview', [
             'place' => "inbox:{$home->id}",

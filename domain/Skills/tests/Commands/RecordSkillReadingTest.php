@@ -10,7 +10,7 @@ use App\Mcp\JournalServer;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\OpensMarks;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Commands\RecordSkillReading\RecordSkillReadingCommand;
@@ -31,6 +31,7 @@ use Tests\Support\EngineTestCase;
 final class RecordSkillReadingTest extends EngineTestCase
 {
     use OpensMarks;
+    use SeedsInbox;
     use SeedsToolCalls;
 
     private const string BODY = '# Messages';
@@ -56,7 +57,7 @@ final class RecordSkillReadingTest extends EngineTestCase
 
         $members = [$this->user, $this->agent];
 
-        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
+        $this->chatId = $this->openInbox('Talk', $members)->id;
     }
 
     public function test_a_read_in_a_chat_run_is_marked_once_with_the_skill_s_name_and_opens_its_body(): void

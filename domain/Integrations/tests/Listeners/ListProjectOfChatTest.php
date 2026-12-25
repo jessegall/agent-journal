@@ -23,7 +23,7 @@ final class ListProjectOfChatTest extends EngineTestCase
     public function test_a_project_puts_its_repository_on_the_list_and_one_without_is_remembered(): void
     {
         $user = $this->actor();
-        $chatId = $this->domain(InboxesApi::class)->create(label: 'Work', members: [$user])->id;
+        $chatId = $this->domain(InboxesApi::class)->createFor($user, 'Work', [$user])->id;
         $give = function (string $name, Option $repository) use ($user, $chatId): string {
             $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: $name)));
 

@@ -29,6 +29,7 @@ use Domain\Books\Enums\BookPagePanel;
 use Domain\Books\Models\Book;
 use Domain\Books\Models\BookChapter;
 use Domain\Books\Models\BookPage;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -47,6 +48,7 @@ final readonly class BookReader
         private BookNewsReader $news,
         private Journal $journal,
         private ActorNameReader $names,
+        private Router $routes,
     ) {}
 
     /**
@@ -169,6 +171,21 @@ final readonly class BookReader
     }
 
     /**
+     * The address of a page with its comments; none while the domain that keeps them is off.
+     *
+     * @param  list<string>  $values
+     * @return Option<string>
+     */
+    private function commentsHrefOf(array $values): Option
+    {
+        if (! $this->routes->has('books.pages.comments')) {
+            return new None();
+        }
+
+        return new Some(route('books.pages.comments', $values));
+    }
+
+    /**
      * How far the page is, who writes its book and what is open with it.
      *
      * @param  BookPage  $page
@@ -195,7 +212,7 @@ final readonly class BookReader
             ->nextNewHref($this->nextNewAfter($page))
             ->readHref($readHref)
             ->href($page->address())
-            ->commentsHref(route('books.pages.comments', $values))
+            ->commentsHref($this->commentsHrefOf($values))
             ->historyHref(route('books.pages.history', $values))
             ->editHref(route('books.pages.edit', $values))
             ->build();

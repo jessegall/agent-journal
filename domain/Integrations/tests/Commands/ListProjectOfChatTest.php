@@ -18,7 +18,7 @@ final class ListProjectOfChatTest extends EngineTestCase
     public function test_the_same_project_twice_stands_once_on_the_list(): void
     {
         $user = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Work', members: [$user]);
+        $chat = $this->domain(InboxesApi::class)->createFor($user, 'Work', [$user]);
         $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Site')));
         $address = new Some('https://github.com/acme/site');
 

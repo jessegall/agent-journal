@@ -12,6 +12,7 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\SubagentMessageContent;
 use Domain\Core\Agents\Enums\SubagentMessageType;
+use Domain\Core\Agents\SubagentMessageContents;
 use Domain\Core\Agents\SubagentMessageFilters;
 use Illuminate\Support\Collection;
 
@@ -20,7 +21,11 @@ use Illuminate\Support\Collection;
  */
 final readonly class SubagentTalkReader
 {
-    public function __construct(private AgentsApi $agents, private SubagentStateReader $states) {}
+    public function __construct(
+        private AgentsApi $agents,
+        private SubagentStateReader $states,
+        private SubagentMessageContents $contents,
+    ) {}
 
     /**
      * What was written, by the id of its mark; one whose message or subagent is gone is left out, and so is an
@@ -37,14 +42,12 @@ final readonly class SubagentTalkReader
             return [];
         }
 
-        $contents = array_filter(
-            $this->agents->findSubagentMessages(
-                SubagentMessageFilters::all()->only(
-                    $shown->map(static fn (ChatMark $mark): string => $mark->subagentMessageId())->values()->all(),
-                ),
-            ),
-            static fn (SubagentMessageContent $content): bool => $content->type->isNot(SubagentMessageType::End),
-        );
+        $messageIds = $shown->map(static fn (ChatMark $mark): string => $mark->subagentMessageId())->values()->all();
+        $filters = SubagentMessageFilters::all()->only($messageIds);
+
+        $contents = $this->agents->findSubagentMessages($filters, $this->contents)
+            ->reject(static fn (SubagentMessageContent $content): bool => $content->type->is(SubagentMessageType::End))
+            ->all();
 
         $agentIds = array_map(static fn (SubagentMessageContent $content): string => $content->agentId, $contents);
         $filters = AgentFilters::all()->only(array_values(array_unique($agentIds)));

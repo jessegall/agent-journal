@@ -25,7 +25,7 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
-use Domain\Core\Inboxes\Replies\TaggedReply;
+use Domain\Core\Inboxes\Contracts\TaggedReply;
 use Generator;
 use Override;
 

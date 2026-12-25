@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Profiles\Support;
 
 use App\Engine\Drivers\Contracts\WebAccess;
-use Domain\Profiles\Models\Profile;
 use Override;
 
 /**
@@ -13,7 +12,7 @@ use Override;
  */
 final readonly class ProfileWebAccess implements WebAccess
 {
-    public function __construct(private HoldingProfiles $profiles) {}
+    public function __construct(private AgentAccessReader $access) {}
 
     /**
      * {@inheritDoc}
@@ -21,9 +20,6 @@ final readonly class ProfileWebAccess implements WebAccess
     #[Override]
     public function allowsWeb(string $actorId): bool
     {
-        return array_all(
-            $this->profiles->holding($actorId),
-            static fn (Profile $profile): bool => $profile->access->allowsWeb(),
-        );
+        return $this->access->accessOf($actorId)->allowsWeb();
     }
 }

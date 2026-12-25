@@ -6,6 +6,7 @@ namespace Domain\Tasks\Tests\Mcp;
 
 use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Domain\Tasks\Models\Task;
 use Inertia\Testing\AssertableInertia;
@@ -15,6 +16,8 @@ use Tests\Support\EngineTestCase;
 #[ToolTest(CreateTaskTool::class)]
 final class CreateTaskToolTest extends EngineTestCase
 {
+    use SeedsInbox;
+
     private const string SAMPLE_FIX_THE_SOCKET = 'Fix the socket';
 
     public function test_a_task_is_created(): void
@@ -35,7 +38,7 @@ final class CreateTaskToolTest extends EngineTestCase
     public function test_a_task_made_of_messages_and_its_messages_show_each_other(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
-        $chat = $inboxes->create(label: 'Talk', members: [$this->actor()]);
+        $chat = $this->openInbox('Talk', [$this->actor()]);
         $message = $inboxes->send($chat->id, 'The socket drops');
 
         JournalServer::tool(CreateTaskTool::class, [

@@ -20,7 +20,7 @@ use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Enums\ChatTerminalPrompt;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\ReloadRequest;
@@ -31,6 +31,7 @@ use Tests\Support\EngineTestCase;
 #[PageTest(ChatTerminalPage::class)]
 final class ChatTerminalPageTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsToolCalls;
 
     public function test_the_terminal_lists_the_commands_and_the_files_read_newest_last_each_with_its_prompt(): void
@@ -158,7 +159,7 @@ final class ChatTerminalPageTest extends EngineTestCase
     private function chatWithRun(): array
     {
         $actor = $this->actor();
-        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $chat = $this->openInbox('Talk', [$actor]);
 
         return [$chat->id, $this->startChatRun($actor, $chat->id)];
     }

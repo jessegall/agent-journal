@@ -21,7 +21,7 @@ use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Resources\DockItemResource;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
@@ -33,12 +33,14 @@ use Domain\Tasks\Models\Task;
 
 trait SeedsDockItems
 {
+    use SeedsInbox;
+
     /**
      * A chat of the signed-in actor, by its id.
      */
     private function dockChat(): string
     {
-        return $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
+        return $this->openInbox('Talk', [$this->actor()])->id;
     }
 
     /**

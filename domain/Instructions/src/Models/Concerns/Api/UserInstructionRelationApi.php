@@ -12,6 +12,7 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait UserInstructionRelationApi
 {
+    use UserInstructionChangedInstructionApi;
     use UserInstructionRevisionsApi;
     use UserInstructionTextActorApi;
 }

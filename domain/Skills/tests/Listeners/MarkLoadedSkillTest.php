@@ -10,7 +10,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Skills\Listeners\MarkLoadedSkill;
 use Domain\Skills\Marks\LoadedSkillMark;
 use Override;
@@ -20,6 +20,7 @@ use Tests\Support\EngineTestCase;
 #[ListenerTest(MarkLoadedSkill::class)]
 final class MarkLoadedSkillTest extends EngineTestCase
 {
+    use SeedsInbox;
     use SeedsToolCalls;
 
     /**
@@ -40,7 +41,7 @@ final class MarkLoadedSkillTest extends EngineTestCase
         parent::setUp();
 
         $this->agent = $this->actor();
-        $this->chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->agent])->id;
+        $this->chatId = $this->openInbox('Talk', [$this->agent])->id;
     }
 
     public function test_a_skill_claude_loads_itself_stands_in_the_chat_as_its_only_line(): void
