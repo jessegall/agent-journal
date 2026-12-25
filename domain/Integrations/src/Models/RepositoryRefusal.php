@@ -10,6 +10,7 @@ use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Models\Concerns\Api\RepositoryRefusalRelationApi;
 use Domain\Integrations\Resources\RepositoryRefusalResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -42,6 +43,8 @@ use Override;
 #[Table('repository_refusals')]
 final class RepositoryRefusal extends RootModel implements Prunable
 {
+    use RepositoryRefusalRelationApi;
+
     /**
      * The key of the setting that holds how many are kept.
      */
