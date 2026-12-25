@@ -405,7 +405,7 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
 3. Run only affected tests, as “Which tests to run” below says. In a plan, run them at phase end. `composer test:affected` checks changed files against architecture rules too. `AffectedTestPicker` normally caps selection at 50 PHP test methods and skips `tests/Screens`. Compare the selected tests with your list. Run missed ones with `composer test:run -- <files>`.
 4. For a page, layout or anything they read, also run `composer test:pages`. Run it before installation too. For a new kind of route record, add its example to `PageSwitchTest`. `PageSwitchTestCase` compares switches with full visits and checks that reloading no page value runs no page query. Reload each value alone. For terminal menus or their scripts run `composer test:screens`.
 5. Fix each cause. For a slow test, find the slow work. For example, replace repeated scans in validators with the shared index. Keep the time limit. Advance the clock or await the actual event. Never wait out real time. Rerun failed tests, including slow ones, by file and method with `--filter=method`. For example, use `composer test:run -- domain/Toolkits/tests/Mcp/BuildToolkitImageToolTest.php --filter=without_toolkits`.
-6. Run `vendor/bin/pint --dirty --format agent` on changed PHP before a commit outside a plan or at phase end. Run PHPStan with `composer types:check` at phase end. Recheck affected behaviour after fixes.
+6. Run `vendor/bin/pint --dirty --format agent` on changed PHP before a commit outside a plan or at phase end. `composer test:affected` checks the types. Recheck affected behaviour after fixes.
 7. Read the diff and search for remaining callers. Remove dead code, replaced paths and obsolete tests. Keep lines within 120 characters. Follow section 17 for calls, spacing, imports, comments and Laravel conventions.
 8. Say what now holds in the commit message. Report the evidence and any gaps. For example, “The Files tab loads edit details only when opened.”
 
@@ -413,9 +413,13 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
 
 | When | Tests | How |
 |---|---|---|
-| A change, also before installing it in your own journal | Only the affected ones | One process, one run at a time |
+| While you work | Only the test files you touched | A run of their own, with `isShort`, so they do not wait behind long ones |
+| A change is done, also before installing it in your own journal | The affected ones, with the types and the code rules | `composer test:affected`, once |
 | Publishing something new for everyone | The whole suite | One process, when no other agent tests |
 
+- `composer test:affected` is all a change needs: the affected tests, the code rules of the changed files, the types of PHP
+  and, when a screen changed, those of the screens. Never run the types or the code rules apart. In a new worktree run
+  `sh tools/types-memory.sh` once first: it copies what PHPStan remembers from another checkout, so it checks only what differs.
 - Never run the whole suite to feel safe. When a change touches so much that you doubt what it affects, name the affected folders and run those.
 - Tests always run in one process: `--parallel` only with `--processes=1`. Several agents work on this machine, and
   their hooks wait for the same processor.

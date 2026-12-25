@@ -195,7 +195,8 @@ final readonly class LiteralSentenceAssertionScan extends CodeValidator
      */
     private static function isArranged(string $sentence, array $arranged): bool
     {
-        foreach ($arranged as $text) {
+        // A test may write bytes that are no text, which no pattern can hold.
+        foreach (array_filter($arranged, static fn (string $text): bool => mb_check_encoding($text, 'UTF-8')) as $text) {
             $quoted = str_replace(self::VALUE, '.+', preg_quote($text, '/'));
             $pattern = '/^'.self::regexReplace(self::PLACEHOLDER, '.+', $quoted).'$/su';
 
