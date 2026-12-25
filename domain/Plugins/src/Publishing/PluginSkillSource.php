@@ -94,7 +94,7 @@ final readonly class PluginSkillSource implements YieldingFileSource
      */
     private function skillsOf(PluginRelease $release, string $key): Generator
     {
-        foreach ($this->packages->packageOf($release) as $package) {
+        foreach ($release->usableDigest()->flatMap($this->packages->packageOf(...)) as $package) {
             foreach ($package->manifest->skills() as $path) {
                 $name = self::folderNameOf($key, $path);
                 $target = PublicationPath::of(PublicationRoot::DriverHome, "skills/{$name}/SKILL.md");

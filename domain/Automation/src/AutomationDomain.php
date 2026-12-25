@@ -53,8 +53,8 @@ use Domain\Automation\Http\Pages\AutomationDraftPage;
 use Domain\Automation\Http\Pages\AutomationNewPage;
 use Domain\Automation\Http\Pages\AutomationShowPage;
 use Domain\Automation\Http\Pages\AutomationsIndexPage;
-use Domain\Automation\Instructions\CheckOutputPlaceholder;
-use Domain\Automation\Instructions\CheckSecondsPlaceholder;
+use Domain\Automation\Instructions\CommandSecondsPlaceholder;
+use Domain\Automation\Instructions\KeptOutputPlaceholder;
 use Domain\Automation\Jobs\PruneAutomationHistories;
 use Domain\Automation\Jobs\StartDueAutomations;
 use Domain\Automation\Jobs\StartDueChecks;
@@ -167,8 +167,8 @@ use Override;
         AutomationOffer::class,
         AutomationDraftCard::class,
         AutomationMessageMenuExtension::class,
-        CheckSecondsPlaceholder::class,
-        CheckOutputPlaceholder::class,
+        CommandSecondsPlaceholder::class,
+        KeptOutputPlaceholder::class,
     ],
 )]
 final readonly class AutomationDomain implements Domain

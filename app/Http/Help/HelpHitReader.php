@@ -18,8 +18,8 @@ use App\Http\Data\Reading\ReadingHitData;
 use App\Http\Data\Reading\ReadingHitGroupData;
 use App\Http\Enums\HelpArea;
 use App\Http\Support\SafeMarkdown;
-use App\Mcp\ToolCatalogue;
 use App\Mcp\ToolGroup;
+use App\Mcp\ToolGroupCollector;
 use Laravel\Mcp\Server\Tool;
 
 /**
@@ -35,7 +35,7 @@ final readonly class HelpHitReader
     public function __construct(
         private HelpSearch $search,
         private HelpLibrary $library,
-        private ToolCatalogue $tools,
+        private ToolGroupCollector $tools,
     ) {}
 
     /**
@@ -47,12 +47,12 @@ final readonly class HelpHitReader
     public function groupsWith(string $words): array
     {
         $matcher = WordStartMatcher::of($words);
-        $ofSubjects = $this->hitsOf($this->search->inSubjects($words), $matcher);
-        $ofGuide = $this->hitsOf($this->search->inGuide($words), $matcher);
+        $subjectHits = $this->hitsOf($this->search->inSubjects($words), $matcher);
+        $guideHits = $this->hitsOf($this->search->inGuide($words), $matcher);
 
         return [
-            new ReadingHitGroupData(HelpArea::Subjects->label(), $ofSubjects),
-            new ReadingHitGroupData(HelpArea::Guide->label(), $ofGuide),
+            new ReadingHitGroupData(HelpArea::Subjects->label(), $subjectHits),
+            new ReadingHitGroupData(HelpArea::Guide->label(), $guideHits),
             new ReadingHitGroupData(HelpArea::Tools->label(), $this->toolsWith($matcher)),
         ];
     }
@@ -66,7 +66,7 @@ final readonly class HelpHitReader
      */
     private function hitsOf(array $found, WordStartMatcher $matcher): array
     {
-        return array_map(fn (HelpFind $find): ReadingHitData => $this->hitOf($find, $matcher), $found);
+        return array_map($this->hitOf(?, $matcher), $found);
     }
 
     /**
@@ -77,7 +77,7 @@ final readonly class HelpHitReader
         $page = $find->page;
         $text = SafeMarkdown::plainTextOf($find->section->prose());
         $title = $find->section->heading->map(SafeMarkdown::plainTextOf(...))->getOrElse($page->title);
-        $href = HelpAddress::of($page).self::fragmentOf($find);
+        $href = implode([HelpAddress::of($page), ...self::fragmentOf($find)]);
 
         return new ReadingHitData($title, $href, self::excerptOf($text, $matcher), $this->ownerOf($find));
     }
@@ -110,15 +110,17 @@ final readonly class HelpHitReader
     }
 
     /**
-     * Where the part starts on its page; blank for the text above the first heading.
+     * Where the part starts on its page; none for the text above the first heading.
+     *
+     * @param  HelpFind  $find
+     * @return Option<string>
      */
-    private static function fragmentOf(HelpFind $find): string
+    private static function fragmentOf(HelpFind $find): Option
     {
         $headings = array_filter(SafeMarkdown::outlineOf($find->page->text), self::isDividing(...));
 
-        return Option::fromValue(array_values($headings)[$find->section->number - 1] ?? null)
-            ->map(static fn (OutlineEntryData $heading): string => "#{$heading->anchor}")
-            ->getOrElse('');
+        return Option::fromArraysValue(array_values($headings), $find->section->number - 1)
+            ->map(static fn (OutlineEntryData $heading): string => "#{$heading->anchor}");
     }
 
     /**
@@ -161,13 +163,7 @@ final readonly class HelpHitReader
         $href = route('help.tools.show', $tool->name());
         $excerpt = self::excerptOf($tool->description(), $matcher);
 
-        return new ReadingHitData(
-            $tool->name(),
-            $href,
-            $excerpt,
-            new Some($group->title),
-            isName: true,
-        );
+        return new ReadingHitData($tool->name(), $href, $excerpt, new Some($group->title), isName: true);
     }
 
     /**

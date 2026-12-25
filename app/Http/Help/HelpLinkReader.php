@@ -17,7 +17,7 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Settings\SettingDeclarationRegistry;
 use App\Http\Layouts\Settings\JournalSectionRegistry;
 use App\Http\Support\DomainSettingsAddress;
-use App\Mcp\ToolCatalogue;
+use App\Mcp\ToolGroupCollector;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Str;
@@ -37,13 +37,13 @@ final readonly class HelpLinkReader
     /**
      * A link that names what it leads to, with the word before it.
      */
-    private const string NAMED = '/^(help|tool|setting|page):(.+)$/';
+    private const string NAMED = '/^(help|tool|setting|page):([^#]+)/';
 
     private const string OUTSIDE = '/^[a-z]+:/';
 
     public function __construct(
         private HelpLibrary $library,
-        private ToolCatalogue $tools,
+        private ToolGroupCollector $tools,
         private Journal $journal,
         private JournalSectionRegistry $sections,
         private Router $router,
@@ -71,25 +71,36 @@ final readonly class HelpLinkReader
      */
     public function findAddressOf(string $written, HelpPage $page): Option
     {
-        [$target, $anchor] = [...explode('#', $written, 2), ''];
-        $fragment = $anchor === '' ? '' : '#'.self::ANCHOR_PREFIX.$anchor;
+        $fragment = self::fragmentOf($written);
 
-        if ($target === '') {
-            return new Some($fragment);
+        if (str_starts_with($written, '#')) {
+            return $fragment;
         }
 
-        if (preg_match(self::NAMED, $target, $found) === 1) {
+        if (preg_match(self::NAMED, $written, $found) === 1) {
             return $this->namedAddressOf($found[1], $found[2])
-                ->map(static fn (string $address): string => $address.$fragment);
+                ->map(static fn (string $address): string => implode([$address, ...$fragment]));
         }
 
-        if (preg_match(self::OUTSIDE, $target) === 1) {
+        if (preg_match(self::OUTSIDE, $written) === 1) {
             return new Some($written);
         }
 
         $isInGuide = $page->subject === HelpGuide::KEY;
 
-        return Option::when($isInGuide, fn (): string => $this->fileAddressOf($target, $fragment));
+        return Option::when($isInGuide, fn (): string => $this->fileAddressOf(Str::before($written, '#'), $fragment));
+    }
+
+    /**
+     * The heading of the page the link leads to; none for a link to a whole page.
+     *
+     * @param  string  $written
+     * @return Option<string>
+     */
+    private static function fragmentOf(string $written): Option
+    {
+        return Option::fromArraysValue(explode('#', $written, 2), 1)
+            ->map(static fn (string $anchor): string => '#'.self::ANCHOR_PREFIX.$anchor);
     }
 
     /**
@@ -152,11 +163,15 @@ final readonly class HelpLinkReader
     /**
      * The address of a file a page of the guide links to: another page of the guide, or a file of the journal where its code
      * is kept.
+     *
+     * @param  string  $file
+     * @param  Option<string>  $fragment
+     * @return string
      */
-    private function fileAddressOf(string $file, string $fragment): string
+    private function fileAddressOf(string $file, Option $fragment): string
     {
         foreach ($this->library->guide()->pageNamed(self::pageNameOf($file)) as $page) {
-            return HelpAddress::of($page).$fragment;
+            return implode([HelpAddress::of($page), ...$fragment]);
         }
 
         $path = self::pathFromRoot(HelpGuideReader::FOLDER."/{$file}");

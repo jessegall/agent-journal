@@ -21,15 +21,17 @@ final class HelpGuideReaderTest extends EngineTestCase
         $names = array_map(static fn (HelpPage $page): string => $page->name, $guide->pages());
 
         $files = array_map(
-            static fn (string $path): string => basename($path, HelpReader::EXTENSION),
+            basename(?, HelpReader::EXTENSION),
             File::glob(base_path(HelpGuideReader::FOLDER.'/*'.HelpReader::EXTENSION)),
         );
 
         $this->assertSame(HelpGuide::OPENING, $names[0]);
+
         $this->assertEqualsCanonicalizing(
             array_values(array_diff($files, ['README'])),
             array_slice($names, 1),
         );
+
         $this->assertStringContainsString("\n## {$guide->chapters[0]->title}\n", $guide->opening->text);
         $this->assertSame('how-it-fits', $guide->chapters[0]->pages[0]->name);
     }

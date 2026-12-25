@@ -54,7 +54,11 @@ final readonly class WordStartMatcher
         $start = $this->excerptStartIn($text);
         $excerpt = mb_substr($text, $start, self::EXCERPT_LENGTH);
 
-        return $start === 0 ? $excerpt : "… {$excerpt}";
+        if ($start === 0) {
+            return $excerpt;
+        }
+
+        return "… {$excerpt}";
     }
 
     /**
@@ -84,7 +88,11 @@ final readonly class WordStartMatcher
             }
         }
 
-        return $positions === [] ? 0 : min($positions);
+        if ($positions === []) {
+            return 0;
+        }
+
+        return min($positions);
     }
 
     /**

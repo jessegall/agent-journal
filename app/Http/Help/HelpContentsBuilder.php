@@ -18,8 +18,8 @@ use App\Http\Data\Reading\ReadingContentsData;
 use App\Http\Data\Reading\ReadingLinkData;
 use App\Http\Data\Reading\ReadingSectionData;
 use App\Http\Enums\HelpArea;
-use App\Mcp\ToolCatalogue;
 use App\Mcp\ToolGroup;
+use App\Mcp\ToolGroupCollector;
 use Laravel\Mcp\Server\Tool;
 
 /**
@@ -27,7 +27,7 @@ use Laravel\Mcp\Server\Tool;
  */
 final readonly class HelpContentsBuilder
 {
-    public function __construct(private HelpLibrary $library, private ToolCatalogue $tools) {}
+    public function __construct(private HelpLibrary $library, private ToolGroupCollector $tools) {}
 
     /**
      * The subjects, each folding its pages open; one with a single page is a link to it.
@@ -59,8 +59,7 @@ final readonly class HelpContentsBuilder
      */
     public function ofTools(Option $open = new None()): ReadingContentsData
     {
-        $openKey = $open->map(static fn (ToolGroup $group): string => $group->key)->getOrElse('');
-        $chapters = array_map(self::chapterOfTools(?, $openKey), $this->tools->groups());
+        $chapters = array_map(self::chapterOfTools(?, $open), $this->tools->groups());
 
         return new ReadingContentsData(
             $chapters,
@@ -146,15 +145,20 @@ final readonly class HelpContentsBuilder
 
     /**
      * The group of tools with how many it holds, and its tools when it is the open one.
+     *
+     * @param  ToolGroup  $group
+     * @param  Option<ToolGroup>  $open
+     * @return ReadingChapterData
      */
-    private static function chapterOfTools(ToolGroup $group, string $openKey): ReadingChapterData
+    private static function chapterOfTools(ToolGroup $group, Option $open): ReadingChapterData
     {
-        $tools = $group->key === $openKey ? $group->tools : [];
-        $links = array_map(self::linkToTool(...), $tools);
+        $isOpen = $open->map($group->equals(...))->getOrElse(false);
+        $tools = $isOpen ? $group->tools : [];
+        $pages = array_map(self::linkToTool(...), $tools);
 
         return new ReadingChapterData(
             $group->title,
-            $links,
+            $pages,
             new Some(self::addressOfGroup($group)),
             new Some(count($group->tools)),
         );

@@ -46,6 +46,7 @@ final readonly class HelpReader
 
             $title = $frontMatter->valueOf(HelpFrontMatter::SUBJECT)->getOrElse($title);
             $icon = $named->flatMap(self::iconNamed(...))->orElse($icon);
+
             $pages[] = $this->pageOf($folder, basename($path, self::EXTENSION), $frontMatter);
         }
 

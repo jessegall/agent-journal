@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import ToolCall from "@components/help/ToolCall.vue";
-import ToolField from "@components/help/ToolField.vue";
+import ToolFields from "@components/help/ToolFields.vue";
 import RelatedLinks from "@components/reading/RelatedLinks.vue";
 import { provideToolShapes } from "@/composables/toolShapes";
 import { translate } from "@shared/translate";
@@ -25,14 +25,17 @@ defineOptions({
 
 const { outcome, copy } = useCopy();
 
-provideToolShapes();
-
 // ----------[ Computed ]----------
 
 const isCopied = computed(() => outcome.value === "copied");
+
 const copyLabel = computed(() =>
     translate(isCopied.value ? "core.frontend.display.copyable_text.copied" : "core.frontend.words.copy"),
 );
+
+// ----------[ Lifecycle ]----------
+
+provideToolShapes();
 </script>
 
 <template>
@@ -53,17 +56,7 @@ const copyLabel = computed(() =>
                 />
             </header>
             <div class="tool-columns mt-8">
-                <section class="min-w-0">
-                    <h2 class="m-0 flex h-7 items-center gap-1.5 text-card font-semibold text-text">
-                        {{ translate("core.frontend.help.fields") }}
-                        <span class="text-body font-normal text-text-3 tabular-nums">{{ tool.fields.length }}</span>
-                    </h2>
-                    <ul class="m-0 flex list-none flex-col p-0">
-                        <template v-for="field in tool.fields" :key="field.name">
-                            <ToolField :field="field" parent-path="" />
-                        </template>
-                    </ul>
-                </section>
+                <ToolFields :fields="tool.fields" class="min-w-0" />
                 <ToolCall :fields="tool.fields" class="min-w-0" />
             </div>
             <template v-if="tool.related.length > 0">

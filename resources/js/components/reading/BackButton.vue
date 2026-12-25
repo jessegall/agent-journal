@@ -3,6 +3,7 @@ import { Link } from "@inertiajs/vue3";
 import Icon from "@components/icon/Icon.vue";
 import KeyboardKey from "@components/text/KeyboardKey.vue";
 import type { PageBefore } from "@shared/pageBefore";
+import { translate } from "@shared/translate";
 
 /**
  * The one way out of a reading page: back to where the reader was, by name, with the key that does the same.
@@ -23,6 +24,8 @@ defineProps<{
     >
         <Icon name="chevron-back" :size="13" />
         <span class="min-w-0 truncate">{{ page.label }}</span>
-        <KeyboardKey variant="lined" decorative class="ml-0.5 max-[760px]:hidden">Esc</KeyboardKey>
+        <KeyboardKey variant="lined" decorative class="ml-0.5 max-[760px]:hidden">
+            {{ translate("core.frontend.reading.escape_key") }}
+        </KeyboardKey>
     </Link>
 </template>

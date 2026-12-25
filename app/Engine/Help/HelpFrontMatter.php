@@ -29,6 +29,11 @@ final readonly class HelpFrontMatter
     private const string BLOCK = '/\A---\n(.*?)\n---\n+/s';
 
     /**
+     * A word and its value on a line; a word without a value says nothing.
+     */
+    private const string LINE = '/^([^:\n]+):\h*(\S.*?)\h*$/m';
+
+    /**
      * @param  array<string, string>  $values
      * @param  string  $body  the text below it
      */
@@ -43,15 +48,9 @@ final readonly class HelpFrontMatter
             return new self([], $text);
         }
 
-        $values = [];
+        preg_match_all(self::LINE, $found[1], $lines);
 
-        foreach (explode("\n", $found[1]) as $line) {
-            $segments = explode(':', $line, 2);
-
-            $values[trim($segments[0])] = trim($segments[1] ?? '');
-        }
-
-        return new self($values, substr($text, strlen($found[0])));
+        return new self(array_combine($lines[1], $lines[2]), substr($text, strlen($found[0])));
     }
 
     /**
@@ -62,6 +61,6 @@ final readonly class HelpFrontMatter
      */
     public function valueOf(string $word): Option
     {
-        return Option::fromArraysValue($this->values, $word)->filter(static fn (string $value): bool => $value !== '');
+        return Option::fromArraysValue($this->values, $word);
     }
 }

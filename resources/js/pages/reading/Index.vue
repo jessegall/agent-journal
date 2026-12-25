@@ -1,21 +1,16 @@
 <script setup lang="ts">
 import { router, usePage } from "@inertiajs/vue3";
-import { refDebounced } from "@vueuse/core";
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
-import PageComponent from "@components/layout/PageComponent.vue";
 import BackButton from "@components/reading/BackButton.vue";
 import ContentsSheet from "@components/reading/ContentsSheet.vue";
 import ContentsSidebar from "@components/reading/ContentsSidebar.vue";
 import PhoneBar from "@components/reading/PhoneBar.vue";
-import ReadingArticle from "@components/reading/ReadingArticle.vue";
+import ReadingContent from "@components/reading/ReadingContent.vue";
 import ReadingSearch from "@components/reading/ReadingSearch.vue";
-import ReadingSkeleton from "@components/reading/ReadingSkeleton.vue";
-import ReadingState from "@components/reading/ReadingState.vue";
 import SearchHits from "@components/reading/SearchHits.vue";
 import { chapterLabelIn, isInContents, labelIn } from "@components/reading/contents";
-import SwitchCase from "@components/tabs/SwitchCase.vue";
 import { provideReadingPage, type ReadingPage } from "@/composables/readingPage";
 import { useReadingHits } from "@/composables/useReadingHits";
 import { useReadingKeys } from "@/composables/useReadingKeys";
@@ -44,7 +39,6 @@ defineOptions({
 });
 
 const TEXT_ID = "reading-text";
-const SHOWN_LATE_MILLISECONDS = 150;
 
 // ----------[ State ]----------
 
@@ -63,11 +57,7 @@ const HITS_ID = useId();
 const contentsChoice = useStoredChoice("reading-contents", ["shown", "hidden"]);
 const { search, cancel } = useSearchReload("hitGroups");
 const { openGroup, shownGroups, activeHref, move, run } = useReadingHits(() => props.hitGroups ?? []);
-const { loadingPath, failed } = useReadingVisit((path) => isInContents(props.contents, path));
-const isComingLate = refDebounced(loadingPath, SHOWN_LATE_MILLISECONDS);
-
-provideReadingPage({ counts, searchAll });
-useReadingKeys({ search: openSearch, previous: goToPrevious, next: goToNext, back: goOneStepBack }, () => props.searchLabel);
+const { loadingPath, isLate, failed } = useReadingVisit((path) => isInContents(props.contents, path));
 
 // ----------[ Computed ]----------
 
@@ -79,15 +69,13 @@ const isCover = computed(() => props.searchLabel !== null && props.contents === 
 const hasPageSearch = computed(() => isCover.value || isPhoneSearchOpen.value);
 const activeHitId = computed(() => (activeHref.value === undefined ? undefined : `${HITS_ID}-${activeHref.value}`));
 
-const backPage = computed(
-    () => props.back ?? pageBefore() ?? { label: installation.value.name, href: home().url },
-);
+const backPage = computed(() => props.back ?? pageBefore() ?? { label: installation.value.name, href: home().url });
 
 const shows = computed(() => {
     if (isSearching.value) return props.hitGroups === undefined ? "nothing" : "hits";
     if (isPhoneSearchOpen.value) return "nothing";
     if (failed.value !== null) return "fault";
-    if (loadingPath.value !== null && isComingLate.value !== null) return "skeleton";
+    if (isLate.value) return "skeleton";
 
     return props.article === null ? "component" : "article";
 });
@@ -100,6 +88,14 @@ watch(currentPath, () => (isContentsSheetOpen.value = false));
 watch(words, (typed) => {
     if (typed.trim() === "") cancel();
 });
+
+// ----------[ Lifecycle ]----------
+
+provideReadingPage({ counts, searchAll });
+useReadingKeys(
+    { search: openSearch, previous: goToPrevious, next: goToNext, back: goOneStepBack },
+    () => props.searchLabel,
+);
 
 // ----------[ Methods ]----------
 
@@ -150,7 +146,6 @@ function searchAll(typed: string): void {
     openSearch();
 }
 
-/** Opens a link in the text in place, so the contents beside it stay as they are. */
 function followLink(event: MouseEvent): void {
     const url = pressedJournalLink(event);
 
@@ -188,7 +183,7 @@ function tryAgain(): void {
                         ref="sideSearch"
                         v-model="words"
                         :label="searchLabel"
-                        shortcut="Ctrl K"
+                        :shortcut="translate('core.frontend.shell.app_sidebar.search_shortcut')"
                         :controls="HITS_ID"
                         :active-descendant="activeHitId"
                         @move="move"
@@ -243,7 +238,15 @@ function tryAgain(): void {
                         @search="searchTyped"
                     />
                 </template>
-                <SwitchCase :value="shows">
+                <ReadingContent
+                    v-bind="$attrs"
+                    :shows="shows"
+                    :article="article"
+                    :main-component="mainComponent"
+                    :chapter="chapterLabel"
+                    :page-label="labelIn(contents, currentPath)"
+                    @try-again="tryAgain"
+                >
                     <template #hits>
                         <SearchHits
                             :id="HITS_ID"
@@ -256,31 +259,7 @@ function tryAgain(): void {
                             @clear="closeSearch"
                         />
                     </template>
-                    <template #fault>
-                        <ReadingState
-                            icon="alert"
-                            is-fault
-                            class="reading-middle"
-                            :title="translate('core.frontend.reading.could_not_load')"
-                            :detail="labelIn(contents, currentPath)"
-                        >
-                            <SecondaryButton @click="tryAgain">
-                                {{ translate("core.frontend.words.try_again") }}
-                            </SecondaryButton>
-                        </ReadingState>
-                    </template>
-                    <template #skeleton><ReadingSkeleton :chapter="chapterLabel" /></template>
-                    <template #article>
-                        <template v-if="article">
-                            <ReadingArticle :key="article.title" :article="article" />
-                        </template>
-                    </template>
-                    <template #component>
-                        <template v-if="mainComponent">
-                            <PageComponent :named="mainComponent" v-bind="$attrs" />
-                        </template>
-                    </template>
-                </SwitchCase>
+                </ReadingContent>
             </main>
         </div>
         <template v-if="contents">

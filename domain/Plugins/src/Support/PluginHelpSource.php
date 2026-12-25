@@ -32,11 +32,15 @@ final readonly class PluginHelpSource implements HelpSource
         $folders = [];
 
         foreach ($this->plugins->plugins() as $plugin) {
-            foreach ($this->packages->packageOf($plugin->release)->filter(self::hasHelp(...)) as $package) {
+            $package = $plugin->release->usableDigest()
+                ->flatMap($this->packages->packageOf(...))
+                ->filter(self::hasHelp(...));
+
+            foreach ($package as $usable) {
                 $folders[] = new HelpFolder(
-                    "{$package->folder}/".rtrim(self::FOLDER, '/'),
-                    PluginToolGroupSource::keyOf($plugin->root),
-                    $package->manifest->name,
+                    "{$usable->folder}/".rtrim(self::FOLDER, '/'),
+                    PluginToolGroupSource::keyOf($plugin->root->key),
+                    $usable->manifest->name,
                     new Some(Icon::Plug),
                 );
             }
@@ -50,9 +54,6 @@ final readonly class PluginHelpSource implements HelpSource
      */
     private static function hasHelp(PluginPackage $package): bool
     {
-        return array_any(
-            $package->manifest->files,
-            static fn (string $file): bool => str_starts_with($file, self::FOLDER),
-        );
+        return array_any($package->manifest->files, str_starts_with(?, self::FOLDER));
     }
 }

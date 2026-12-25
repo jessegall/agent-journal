@@ -9,25 +9,25 @@ use App\Engine\Instructions\Attributes\PlaceholderKey;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use Domain\Automation\Data\CheckResultData;
+use Domain\Automation\Dto\BoundedCheck;
 use Illuminate\Support\Number;
 use Override;
 
 /**
- * How many characters of what a check printed are kept.
+ * How many seconds the command of a check may take.
  */
-#[PlaceholderKey('automations.check_output')]
-final readonly class CheckOutputPlaceholder implements InstructionPlaceholder
+#[PlaceholderKey('automations.check_seconds')]
+final readonly class CommandSecondsPlaceholder implements InstructionPlaceholder
 {
     #[Override]
     public function description(): string
     {
-        return __('automation.instructions.check_output');
+        return __('automation.instructions.check_seconds');
     }
 
     #[Override]
     public function valueFor(Actor $actor): Option
     {
-        return new Some((string) Number::format(CheckResultData::OUTPUT_LIMIT));
+        return new Some((string) Number::format(BoundedCheck::SECONDS));
     }
 }

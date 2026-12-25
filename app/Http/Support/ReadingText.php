@@ -45,13 +45,11 @@ final readonly class ReadingText
     private const int HEADING_LEVEL = 2;
 
     /**
-     * @param  string  $title
      * @param  list<ReadingBlockData>  $blocks
      * @param  list<OutlineEntryData>  $outline
      * @param  Option<string>  $summary  as safe HTML
      */
     private function __construct(
-        public string $title,
         public array $blocks,
         public array $outline,
         public Option $summary = new None(),
@@ -67,29 +65,24 @@ final readonly class ReadingText
     public static function of(string $markdown, Closure $addressOf): self
     {
         $nodes = iterator_to_array(SafeMarkdown::documentOf($markdown, $addressOf)->children(), false);
-        $title = self::titleIn($nodes);
-        $body = array_slice($nodes, $title->isDefined() ? 1 : 0);
+        $body = array_slice($nodes, self::hasTitle($nodes) ? 1 : 0);
         $summary = self::summaryIn($body);
         $text = array_slice($body, $summary->isDefined() ? 1 : 0);
 
-        return new self($title->getOrElse(''), self::blocksOf($text), self::outlineOf($text), $summary);
+        return new self(self::blocksOf($text), self::outlineOf($text), $summary);
     }
 
     /**
-     * The words of the heading the text opens with; none for a text that opens with something else.
+     * Whether the text opens with a heading that is its title.
      *
      * @param  list<Node>  $nodes
-     * @return Option<string>
+     * @return bool
      */
-    private static function titleIn(array $nodes): Option
+    private static function hasTitle(array $nodes): bool
     {
         $first = $nodes[0] ?? null;
 
-        if (! $first instanceof Heading || $first->getLevel() !== 1) {
-            return new None();
-        }
-
-        return new Some(StringContainerHelper::getChildText($first));
+        return $first instanceof Heading && $first->getLevel() === 1;
     }
 
     /**
@@ -170,7 +163,7 @@ final readonly class ReadingText
 
         foreach (array_slice($nodes, $from) as $node) {
             $isCode = $node instanceof FencedCode || $node instanceof IndentedCode;
-            $isNamed = self::nameOf($node) !== '';
+            $isNamed = self::nameOf($node)->isDefined();
 
             if (! $isCode || ($codes !== [] && ! $isNamed)) {
                 break;
@@ -194,45 +187,56 @@ final readonly class ReadingText
         $language = self::languageOf($node);
 
         return ReadingCodeData::from([
-            'label' => Option::fromValue(self::nameOf($node))->getOrElse(self::labelOf($language)),
+            'label' => self::nameOf($node)->getOrElse(self::labelOf($language)),
             'language' => $language,
             'code' => rtrim($node->getLiteral(), "\n"),
         ]);
     }
 
     /**
-     * The language written above a fenced code, such as php; blank for none.
+     * The language written above a fenced code, such as php; none for a code without one.
+     *
+     * @param  FencedCode|IndentedCode  $node
+     * @return Option<string>
      */
-    private static function languageOf(FencedCode|IndentedCode $node): string
+    private static function languageOf(FencedCode|IndentedCode $node): Option
     {
         if ($node instanceof IndentedCode) {
-            return '';
+            return new None();
         }
 
-        return strtolower($node->getInfoWords()[0] ?? '');
+        return Option::fromArraysValue($node->getInfoWords(), 0)->map(strtolower(...));
     }
 
     /**
-     * The name written after the language of a fenced code, such as Node.js; blank for a code without one and for any other
+     * The name written after the language of a fenced code, such as Node.js; none for a code without one and for any other
      * piece.
+     *
+     * @param  Node  $node
+     * @return Option<string>
      */
-    private static function nameOf(Node $node): string
+    private static function nameOf(Node $node): Option
     {
         if (! $node instanceof FencedCode) {
-            return '';
+            return new None();
         }
 
-        return implode(' ', array_slice($node->getInfoWords(), 1));
+        return Option::fromValue(implode(' ', array_slice($node->getInfoWords(), 1)));
     }
 
     /**
-     * The name of the language as people write it; the word itself for one the journal does not know.
+     * The name of the language as people write it; the word itself for one the journal does not know, and blank for
+     * none.
+     *
+     * @param  Option<string>  $language
+     * @return string
      */
-    private static function labelOf(string $language): string
+    private static function labelOf(Option $language): string
     {
-        return CodeLanguage::ofExtension($language)
+        return $language->flatMap(CodeLanguage::ofExtension(...))
             ->map(static fn (CodeLanguage $known): string => $known->label())
-            ->getOrElse($language);
+            ->orElse($language)
+            ->getOrElse('');
     }
 
     /**
@@ -332,8 +336,12 @@ final readonly class ReadingText
             }
         }
 
-        $words = implode('', array_map(StringContainerHelper::getChildText(...), $line));
+        $words = implode(array_map(StringContainerHelper::getChildText(...), $line));
 
-        return $words === self::NOTE_MARK ? $line : [];
+        if ($words === self::NOTE_MARK) {
+            return $line;
+        }
+
+        return [];
     }
 }

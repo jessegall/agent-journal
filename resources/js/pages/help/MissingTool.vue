@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import SecondaryButton from "@components/button/SecondaryButton.vue";
 import ToolLine from "@components/help/ToolLine.vue";
 import ReadingState from "@components/reading/ReadingState.vue";
+import StateButton from "@components/reading/StateButton.vue";
 import { translate } from "@shared/translate";
 import type { HelpToolPage } from "@/generated/types/core";
 
@@ -27,9 +27,9 @@ defineOptions({
                 :detail="missingTool.name"
                 is-name
             >
-                <SecondaryButton :href="missingTool.listHref">
+                <StateButton :href="missingTool.listHref">
                     {{ translate("core.frontend.help.all_tools") }}
-                </SecondaryButton>
+                </StateButton>
             </ReadingState>
             <h2 class="m-0 mt-7.5 mb-0.75 text-small leading-5 font-normal text-text-3">
                 {{ translate("core.frontend.help.close_to_it") }}

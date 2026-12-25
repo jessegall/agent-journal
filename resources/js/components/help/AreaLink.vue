@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import Icon from "@components/icon/Icon.vue";
+import IconTile from "@components/icon/IconTile.vue";
 import type { ReadingLinkData } from "@/generated/types/core";
 
 /**
@@ -21,9 +22,7 @@ defineProps<{
         data-help-area
     >
         <template v-if="link.icon">
-            <span class="grid size-8 flex-none place-items-center rounded-control bg-chip text-text">
-                <Icon :name="link.icon" :size="15" />
-            </span>
+            <IconTile class="size-8! rounded-control! text-text!"><Icon :name="link.icon" :size="15" /></IconTile>
         </template>
         <span class="min-w-0 flex-1">
             <span class="block truncate text-body leading-5 font-medium text-text max-[760px]:text-[15px]">

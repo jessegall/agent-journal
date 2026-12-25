@@ -14,7 +14,7 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(ReadingText::class)]
 final class ReadingTextTest extends EngineTestCase
 {
-    public function test_the_first_heading_is_the_title_and_the_paragraph_below_it_the_line_that_sums_it_up(): void
+    public function test_the_title_is_left_out_and_the_paragraph_below_it_is_the_line_that_sums_it_up(): void
     {
         $text = self::read(<<<'MARKDOWN'
             # Checks
@@ -28,9 +28,9 @@ final class ReadingTextTest extends EngineTestCase
             ### Of a project
             MARKDOWN);
 
-        $this->assertSame('Checks', $text->title);
         $this->assertSame('A check runs <code>npm test</code>.', $text->summary->get());
         $this->assertSame('<p>It runs again.</p>', $text->blocks[0]->html->get());
+
         $this->assertSame(['Write a check'], array_map(
             static fn (OutlineEntryData $entry): string => $entry->text,
             $text->outline,
@@ -41,7 +41,6 @@ final class ReadingTextTest extends EngineTestCase
     {
         $text = self::read("- One\n- Two");
 
-        $this->assertSame('', $text->title);
         $this->assertTrue($text->summary->isEmpty());
         $this->assertCount(1, $text->blocks);
     }
@@ -66,7 +65,7 @@ final class ReadingTextTest extends EngineTestCase
 
         $this->assertSame([[], ['Node.js', 'PHP'], ['JSON']], array_map(self::labelsOf(...), $text->blocks));
         $this->assertSame('composer test', $text->blocks[1]->codes[1]->code);
-        $this->assertSame('sh', $text->blocks[1]->codes[1]->language);
+        $this->assertSame('sh', $text->blocks[1]->codes[1]->language->get());
     }
 
     public function test_a_marked_quote_is_a_note_and_another_stays_a_quote(): void

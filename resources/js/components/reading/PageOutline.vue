@@ -15,21 +15,22 @@ const props = defineProps<{
     entries: OutlineEntryData[];
 }>();
 
+const TITLE = translate("core.frontend.reading.on_this_page");
+
 // ----------[ Composables ]----------
 
 const { current, goTo } = useCurrentHeading(() => outline.value);
 
 // ----------[ Computed ]----------
 
-const title = translate("core.frontend.reading.on_this_page");
-const outline = computed(() => ({ title, entries: props.entries }));
+const outline = computed(() => ({ title: TITLE, entries: props.entries }));
 </script>
 
 <template>
-    <nav :aria-label="title" class="text-body" data-page-outline>
+    <nav :aria-label="TITLE" class="text-body" data-page-outline>
         <p class="m-0 flex h-7 items-center gap-2 text-text-3">
             <Icon name="list" :size="13" />
-            {{ title }}
+            {{ TITLE }}
         </p>
         <ol class="m-0 mt-1.5 ml-1.25 flex list-none flex-col border-l border-line">
             <template v-for="entry in entries" :key="entry.anchor">

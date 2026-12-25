@@ -8,7 +8,6 @@ use App\Mcp\Contracts\ToolGroupSource;
 use App\Mcp\ToolGroup;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Mcp\DeclaredTool;
-use Domain\Plugins\Models\Plugin;
 use Override;
 
 /**
@@ -37,7 +36,7 @@ final readonly class PluginToolGroupSource implements ToolGroupSource
             if ($tools !== []) {
                 $manifest = PluginManifest::of($plugin->release->manifest);
 
-                $groups[] = ToolGroup::of(self::keyOf($plugin->root), $manifest->name, $tools);
+                $groups[] = ToolGroup::of(self::keyOf($plugin->root->key), $manifest->name, $tools);
             }
         }
 
@@ -45,10 +44,10 @@ final readonly class PluginToolGroupSource implements ToolGroupSource
     }
 
     /**
-     * What the plugin is called in an address of the help.
+     * What the plugin with the key is called in an address of the help.
      */
-    public static function keyOf(Plugin $plugin): string
+    public static function keyOf(string $key): string
     {
-        return self::PREFIX.$plugin->key;
+        return self::PREFIX.$key;
     }
 }

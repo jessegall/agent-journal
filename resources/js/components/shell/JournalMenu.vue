@@ -35,6 +35,8 @@ const VISITING: MenuPageActions = {
     },
 };
 
+// ----------[ State ]----------
+
 const JOURNAL = new MenuBinding({ key: "journal", subject: "" });
 
 // ----------[ Composables ]----------
@@ -104,8 +106,9 @@ function holdsHealth(item: MenuItemData): boolean {
                 <template v-if="!isMini">
                     <span
                         class="line-clamp-2 min-w-0 text-body leading-4 font-semibold [overflow-wrap:anywhere] max-[760px]:text-[15px] max-[760px]:leading-[18px]"
-                        >{{ installation.name }}</span
                     >
+                        {{ installation.name }}
+                    </span>
                     <Icon name="caret" :size="14" class="flex-none text-text-3" />
                 </template>
             </template>

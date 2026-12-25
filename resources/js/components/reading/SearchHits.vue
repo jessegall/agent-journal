@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import BaseButton from "@components/button/BaseButton.vue";
-import SecondaryButton from "@components/button/SecondaryButton.vue";
 import HitGroupChips from "@components/reading/HitGroupChips.vue";
 import ReadingState from "@components/reading/ReadingState.vue";
-import SearchHit from "@components/reading/SearchHit.vue";
+import SearchHitGroup from "@components/reading/SearchHitGroup.vue";
+import StateButton from "@components/reading/StateButton.vue";
 import type { ShownHitGroup } from "@/composables/useReadingHits";
 import { translate } from "@shared/translate";
 import type { ReadingHitGroupData } from "@/generated/types/core";
@@ -42,7 +41,7 @@ const hasGroups = computed(() => props.groups.length > 1);
             :detail="`“${words.trim()}”`"
             class="mt-18"
         >
-            <SecondaryButton @click="emit('clear')">{{ translate("core.frontend.reading.clear") }}</SecondaryButton>
+            <StateButton @click="emit('clear')">{{ translate("core.frontend.reading.clear") }}</StateButton>
         </ReadingState>
     </template>
     <template v-else>
@@ -52,27 +51,14 @@ const hasGroups = computed(() => props.groups.length > 1);
             </template>
             <div :id="id" role="listbox" :aria-label="translate('core.frontend.reading.found')">
                 <template v-for="group in shownGroups" :key="group.label">
-                    <div role="group" :aria-label="group.label" class="mb-7 flex flex-col max-[760px]:mb-8">
-                        <template v-if="hasGroups">
-                            <p class="m-0 mb-1 text-small leading-4 text-text-3">{{ group.label }}</p>
-                        </template>
-                        <template v-for="hit in group.hits" :key="hit.href">
-                            <SearchHit
-                                :id="`${id}-${hit.href}`"
-                                :hit="hit"
-                                :words="words"
-                                :is-active="hit.href === activeHref"
-                            />
-                        </template>
-                        <template v-if="group.moreCount > 0">
-                            <BaseButton
-                                class="mt-1 flex h-8 items-center self-start text-body text-text-2 hover:text-text focus-visible:outline-2 focus-visible:outline-focus max-[760px]:h-11 max-[760px]:text-[14px]"
-                                @click="openGroup = group.label"
-                            >
-                                {{ translate("core.frontend.reading.more", { count: group.moreCount }) }}
-                            </BaseButton>
-                        </template>
-                    </div>
+                    <SearchHitGroup
+                        :list-id="id"
+                        :group="group"
+                        :words="words"
+                        :has-label="hasGroups"
+                        :active-href="activeHref"
+                        @show-all="openGroup = group.label"
+                    />
                 </template>
             </div>
         </div>

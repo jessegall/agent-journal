@@ -4,15 +4,20 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
+use App\Engine\Domains\Concerns\ComparesInstances;
+use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Options\Option;
 use Laravel\Mcp\Server\Tool;
+use Override;
 
 /**
  * The tools that belong together: those of one domain, of the journal itself or of one plugin, in the order of their
  * names.
  */
-final readonly class ToolGroup
+final readonly class ToolGroup implements InstanceComparator
 {
+    use ComparesInstances;
+
     /**
      * @param  string  $key  what it is called in an address, such as automation
      * @param  string  $title
@@ -35,6 +40,15 @@ final readonly class ToolGroup
         usort($sorted, static fn (Tool $first, Tool $second): int => $first->name() <=> $second->name());
 
         return new self($key, $title, $sorted);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function equals(InstanceComparator $other): bool
+    {
+        return $other instanceof self && $this->key === $other->key;
     }
 
     /**

@@ -57,7 +57,7 @@ A name that is not there opens the first page of the help. So test your pages: r
 
 A number you copy into a text is wrong as soon as the code changes. Write a placeholder instead, such as
 `{{ automations.check_seconds }}`. Make one of your own with a class on `InstructionPlaceholder`, in `extensions:` of
-your domain. A complete example is `domain/Automation/src/Instructions/CheckSecondsPlaceholder.php`.
+your domain. A complete example is `domain/Automation/src/Instructions/CommandSecondsPlaceholder.php`.
 
 ## A page needs no list of your tools
 

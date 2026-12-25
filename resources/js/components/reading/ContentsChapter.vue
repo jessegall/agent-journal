@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import ChapterPages from "@components/reading/ChapterPages.vue";
 import ContentsLink from "@components/reading/ContentsLink.vue";
 import FoldRegion from "@components/layout/FoldRegion.vue";
 import { isInChapter, isPageAt } from "@components/reading/contents";
@@ -35,7 +36,6 @@ const fold = computed(() => {
 });
 
 const isCurrentPage = computed(() => isPageAt(props.chapter.href, props.currentPath));
-
 const hasPages = computed(() => props.chapter.pages.length > 0);
 const count = computed(() => (fold.value === "open" ? undefined : props.chapter.count));
 
@@ -60,18 +60,7 @@ function press(): void {
         />
         <template v-if="hasPages">
             <FoldRegion :is-open="isOpen">
-                <ul class="m-0 mt-0.5 mb-2 ml-[11px] flex list-none flex-col gap-px border-l border-line pl-2">
-                    <template v-for="page in chapter.pages" :key="page.href">
-                        <li>
-                            <ContentsLink
-                                :label="page.label"
-                                :href="page.href"
-                                :is-current="isPageAt(page.href, currentPath)"
-                                :is-name="hasNames"
-                            />
-                        </li>
-                    </template>
-                </ul>
+                <ChapterPages :pages="chapter.pages" :current-path="currentPath" :has-names="hasNames" />
             </FoldRegion>
         </template>
     </li>

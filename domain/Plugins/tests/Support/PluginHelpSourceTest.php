@@ -6,7 +6,7 @@ namespace Domain\Plugins\Tests\Support;
 
 use App\Engine\Help\HelpLibrary;
 use App\Http\Help\HelpToolBuilder;
-use App\Mcp\ToolCatalogue;
+use App\Mcp\ToolGroupCollector;
 use Domain\Plugins\Support\PluginHelpSource;
 use Illuminate\Filesystem\Filesystem;
 use Override;
@@ -29,7 +29,11 @@ final class PluginHelpSourceTest extends EngineTestCase
         'id' => 'count',
         'title' => 'Count words',
         'description' => 'Counts the words of a text.',
-        'input' => ['type' => 'object', 'properties' => ['text' => ['type' => 'string']], 'required' => ['text']],
+        'input' => [
+            'type' => 'object',
+            'properties' => ['text' => ['type' => 'string']],
+            'required' => ['text'],
+        ],
         'runs' => 'now',
         'command' => ['sh', 'tools/count.sh', '{input}'],
     ];
@@ -47,6 +51,7 @@ final class PluginHelpSourceTest extends EngineTestCase
         $disk = new Filesystem();
 
         $disk->ensureDirectoryExists($folder);
+
         $disk->put("{$folder}/counting.md", "# Counting words\n\nLets an agent count.\n\nFill in {{ nothing.known }}.\n");
 
         $release = $this->approvedImport($owner, self::VERSION, ['project.read', 'tools.run'], [
@@ -56,6 +61,7 @@ final class PluginHelpSourceTest extends EngineTestCase
         ]);
 
         $this->switchedOn($owner, $release, self::PROJECT);
+
         $this->actingAs($owner);
     }
 
@@ -80,7 +86,7 @@ final class PluginHelpSourceTest extends EngineTestCase
     public function test_the_tools_of_a_plugin_stand_under_the_plugin(): void
     {
         $name = self::IMPORTED_KEY.'_count';
-        $group = $this->app->make(ToolCatalogue::class)->groupWith($name)->get();
+        $group = $this->app->make(ToolGroupCollector::class)->groupWith($name)->get();
         $page = $this->app->make(HelpToolBuilder::class)->toolNamed($name)->get();
 
         $this->assertSame('plugin-'.self::IMPORTED_KEY, $group->key);

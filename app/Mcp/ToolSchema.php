@@ -199,7 +199,7 @@ final readonly class ToolSchema
      */
     private static function ofValue(mixed $value): self
     {
-        return new self(is_array($value) ? $value : (array) $value);
+        return new self((array) $value);
     }
 
     /**

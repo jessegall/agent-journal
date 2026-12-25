@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import CloseButton from "@components/button/CloseButton.vue";
 import Sheet from "@components/dialog/Sheet.vue";
+import BarFooter from "@components/layout/BarFooter.vue";
 import BackButton from "@components/reading/BackButton.vue";
-import ContentsLink from "@components/reading/ContentsLink.vue";
+import ContentsGroup from "@components/reading/ContentsGroup.vue";
 import ContentsList from "@components/reading/ContentsList.vue";
 import type { PageBefore } from "@shared/pageBefore";
 import { translate } from "@shared/translate";
@@ -15,7 +17,7 @@ import type { OutlineEntryData, ReadingContentsData } from "@/generated/types/co
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     isOpen: boolean;
     name: string;
     contents: ReadingContentsData;
@@ -28,11 +30,15 @@ const emit = defineEmits<{
     close: [];
 }>();
 
+// ----------[ Computed ]----------
+
+const headings = computed(() => props.outline.map(({ text }) => ({ label: text })));
+
 // ----------[ Methods ]----------
 
-function goTo(anchor: string): void {
+function goTo(index: number): void {
     emit("close");
-    document.getElementById(anchor)?.scrollIntoView({ block: "start" });
+    document.getElementById(props.outline[index].anchor)?.scrollIntoView({ block: "start" });
 }
 </script>
 
@@ -48,17 +54,11 @@ function goTo(anchor: string): void {
                     <p class="m-0 px-2 pt-1.5 pb-1 text-body text-text-3">
                         {{ translate("core.frontend.reading.on_this_page") }}
                     </p>
-                    <ul class="m-0 mb-2.5 flex list-none flex-col border-b border-line pb-1.5">
-                        <template v-for="entry in outline" :key="entry.anchor">
-                            <li><ContentsLink :label="entry.text" @click="goTo(entry.anchor)" /></li>
-                        </template>
-                    </ul>
+                    <ContentsGroup :lines="headings" @choose="goTo" />
                 </template>
                 <ContentsList :contents="contents" :current-path="currentPath" :label="name" />
             </div>
-            <footer class="flex h-13 flex-none items-center border-t border-line px-2.5">
-                <BackButton :page="backPage" />
-            </footer>
+            <BarFooter class="px-2.5"><BackButton :page="backPage" /></BarFooter>
         </div>
     </Sheet>
 </template>

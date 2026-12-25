@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Automation\Mcp;
 
 use Closure;
-use Domain\Automation\Actions\SendMessage;
 use Domain\Automation\Contracts\Action;
 use Domain\Automation\Contracts\ActsInHome;
 use Domain\Automation\Contracts\ConfiguresAction;
@@ -111,14 +110,15 @@ final class AutomationToolFields
     }
 
     /**
-     * The shape of each action, that of a message first.
+     * The shape of each action, those that send to a chat first.
      */
     private function actionSchema(JsonSchema $schema): AnyOfType
     {
         $actions = $this->actions->all();
+        $messages = array_filter($actions, static fn (Action $action): bool => $action->describe()->sendsToChat);
         $choices = [];
 
-        foreach ([SendMessage::KEY => $actions[SendMessage::KEY], ...$actions] as $key => $action) {
+        foreach ([...$messages, ...$actions] as $key => $action) {
             $input = $schema->object($this->inputOf($action, $schema))->withoutAdditionalProperties();
 
             $choices[] = $schema->object([

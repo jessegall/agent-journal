@@ -80,7 +80,7 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
         $known = $this->filler->withoutUnknown($text, array_keys($placeholders));
 
         return $reader
-            ->map(fn (Actor $actor): string => $this->filler->fill($known, $actor, $placeholders))
+            ->map($this->filler->fill($known, ?, $placeholders))
             ->getOrElse($this->filler->withoutPlaceholders($text));
     }
 

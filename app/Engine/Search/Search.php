@@ -53,15 +53,15 @@ final readonly class Search
         $query->assertWithin($this->attributes());
 
         $sources = $this->sources();
-        $type = $query->type->getOrElse('');
+        $requested = $query->type->flatMap(Option::fromArraysValue($sources, ?));
 
-        if (array_key_exists($type, $sources)) {
-            return array_slice($sources[$type]->find($query), 0, $query->limit);
+        if ($requested->isDefined()) {
+            return array_slice($requested->get()->find($query), 0, $query->limit);
         }
 
         $records = $this->find($query);
 
-        if ($type !== '') {
+        if ($query->type->isDefined()) {
             return $records;
         }
 

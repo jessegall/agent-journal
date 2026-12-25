@@ -42,9 +42,7 @@ final class ReadHelpTool extends JournalTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return [
-            'page' => $schema->string()->description(__('core.mcp.tools.read_help.page.description'))->required(),
-        ];
+        return ['page' => $schema->string()->description(__('core.mcp.tools.read_help.page.description'))->required()];
     }
 
     /**

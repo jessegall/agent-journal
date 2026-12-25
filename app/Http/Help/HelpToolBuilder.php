@@ -15,8 +15,8 @@ use App\Http\Data\Help\HelpToolGroupData;
 use App\Http\Data\Help\HelpToolLineData;
 use App\Http\Data\Help\MissingToolData;
 use App\Http\Data\Reading\ReadingLinkData;
-use App\Mcp\ToolCatalogue;
 use App\Mcp\ToolGroup;
+use App\Mcp\ToolGroupCollector;
 use App\Mcp\ToolSchema;
 use Laravel\Mcp\Server\Tool;
 
@@ -31,7 +31,7 @@ final readonly class HelpToolBuilder
     private const int SIMILAR_LIMIT = 3;
 
     public function __construct(
-        private ToolCatalogue $tools,
+        private ToolGroupCollector $tools,
         private HelpLibrary $library,
         private ToolFieldBuilder $fields,
         private ToolTextLinker $texts,
@@ -97,9 +97,9 @@ final readonly class HelpToolBuilder
     private static function groupDataOf(ToolGroup $group): HelpToolGroupData
     {
         $href = HelpContentsBuilder::addressOfGroup($group);
-        $lines = array_map(self::lineOf(...), $group->tools);
+        $tools = array_map(self::lineOf(...), $group->tools);
 
-        return new HelpToolGroupData($group->key, $group->title, $href, $lines);
+        return new HelpToolGroupData($group->key, $group->title, $href, $tools);
     }
 
     /**

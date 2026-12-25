@@ -63,6 +63,7 @@ final class CheckResultData extends JournalData
             126, 127 => CheckStatus::CouldNotRun,
             default => CheckStatus::Failing,
         };
+
         $reason = match ($code) {
             126 => __('automation.check.reason.not_executable'),
             127 => __('automation.check.reason.command_missing'),

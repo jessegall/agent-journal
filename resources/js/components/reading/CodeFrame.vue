@@ -23,6 +23,7 @@ const { outcome, copy } = useCopy();
 // ----------[ Computed ]----------
 
 const isCopied = computed(() => outcome.value === "copied");
+
 const copyLabel = computed(() =>
     translate(isCopied.value ? "core.frontend.display.copyable_text.copied" : "core.frontend.words.copy"),
 );
@@ -46,8 +47,6 @@ const copyLabel = computed(() =>
                 <IconButton :icon="isCopied ? 'tick' : 'copy'" :label="copyLabel" @click="copy(props.text)" />
             </span>
         </figcaption>
-        <div class="px-3.5 py-2 max-[760px]:px-4">
-            <slot />
-        </div>
+        <slot />
     </figure>
 </template>

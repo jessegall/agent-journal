@@ -2,6 +2,7 @@
 import { computed, useTemplateRef } from "vue";
 import CodeFrame from "@components/reading/CodeFrame.vue";
 import CodeTab from "@components/reading/CodeTab.vue";
+import ColoredCode from "@components/text/ColoredCode.vue";
 import { useCodeColoring } from "@shared/useCodeColors";
 import { chooseStored, useStoredChoice } from "@shared/useStoredChoice";
 import type { ReadingCodeData } from "@/generated/types/core";
@@ -18,6 +19,8 @@ const props = defineProps<{
 
 const LANGUAGE_CHOICE = "reading-language";
 
+// ----------[ State ]----------
+
 const element = useTemplateRef<HTMLElement>("element");
 
 // ----------[ Composables ]----------
@@ -27,15 +30,17 @@ const language = useStoredChoice(
     props.codes.map(({ label }) => label),
 );
 
-useCodeColoring(
-    () => element.value,
-    () => chosenCode().code,
-);
-
 // ----------[ Computed ]----------
 
 const shown = computed(chosenCode);
 const hasLanguages = computed(() => props.codes.length > 1);
+
+// ----------[ Lifecycle ]----------
+
+useCodeColoring(
+    () => element.value,
+    () => chosenCode().code,
+);
 
 // ----------[ Methods ]----------
 
@@ -56,11 +61,13 @@ function chosenCode(): ReadingCodeData {
                     />
                 </template>
             </template>
-            <pre
+            <ColoredCode
                 :key="shown.label"
-                class="m-0 overflow-x-auto border-0 bg-transparent font-mono text-body leading-[22px] text-inherit"
+                class="m-0 px-3.5 py-2 text-body leading-[22px] max-[760px]:px-4"
                 tabindex="0"
-            ><code :class="shown.language ? `language-${shown.language}` : undefined" v-text="shown.code" /></pre>
+                :code="shown.code"
+                :language="shown.language"
+            />
         </CodeFrame>
     </div>
 </template>

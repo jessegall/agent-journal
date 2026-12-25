@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Help;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Mcp\ToolSchema;
 use Illuminate\Support\Number;
 
@@ -25,10 +27,10 @@ final readonly class ToolTypeLabel
         }
 
         $words = $schema->item()
-            ->map(static fn (ToolSchema $item): string => self::listOf($item))
+            ->map(self::listOf(...))
             ->getOrElse(self::wordsOf($schema));
 
-        return $words.self::limitsOf($schema);
+        return implode([$words, ...self::limitsOf($schema)]);
     }
 
     /**
@@ -75,21 +77,24 @@ final readonly class ToolTypeLabel
     }
 
     /**
-     * The limits behind a comma; blank for a field without one.
+     * The limits behind a comma; none for a field without one.
+     *
+     * @param  ToolSchema  $schema
+     * @return Option<string>
      */
-    private static function limitsOf(ToolSchema $schema): string
+    private static function limitsOf(ToolSchema $schema): Option
     {
         $lowest = self::limitOf($schema, ['minimum', 'minLength', 'minItems']);
         $highest = self::limitOf($schema, ['maximum', 'maxLength', 'maxItems']);
 
         return match (true) {
-            $lowest->isDefined() && $highest->isDefined() => __('core.http.help.tool_type.between', [
+            $lowest->isDefined() && $highest->isDefined() => new Some(__('core.http.help.tool_type.between', [
                 'lowest' => $lowest->get(),
                 'highest' => $highest->get(),
-            ]),
-            $lowest->isDefined() => __('core.http.help.tool_type.at_least', ['count' => $lowest->get()]),
-            $highest->isDefined() => __('core.http.help.tool_type.at_most', ['count' => $highest->get()]),
-            default => '',
+            ])),
+            $lowest->isDefined() => new Some(__('core.http.help.tool_type.at_least', ['count' => $lowest->get()])),
+            $highest->isDefined() => new Some(__('core.http.help.tool_type.at_most', ['count' => $highest->get()])),
+            default => new None(),
         };
     }
 

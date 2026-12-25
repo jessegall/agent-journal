@@ -11,14 +11,14 @@ use App\Engine\Help\HelpSubject;
 use App\Engine\Options\Some;
 use App\Http\Data\Reading\ReadingLinkData;
 use App\Http\Enums\HelpArea;
-use App\Mcp\ToolCatalogue;
+use App\Mcp\ToolGroupCollector;
 
 /**
  * Reads what stands on the first page of the help.
  */
 final readonly class HelpHomeReader
 {
-    public function __construct(private HelpLibrary $library, private ToolCatalogue $tools) {}
+    public function __construct(private HelpLibrary $library, private ToolGroupCollector $tools) {}
 
     /**
      * Every subject as a link to its first page.

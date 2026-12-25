@@ -13,7 +13,7 @@ use App\Mcp\ToolGroup;
 interface ToolGroupSource
 {
     /**
-     * The groups of tools it knows that hold one.
+     * Its groups of tools, each with one tool or more.
      *
      * @return list<ToolGroup>
      */

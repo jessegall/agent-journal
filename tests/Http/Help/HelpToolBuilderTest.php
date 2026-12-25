@@ -8,7 +8,7 @@ use App\Http\Data\Help\ToolChoiceData;
 use App\Http\Data\Help\ToolFieldData;
 use App\Http\Enums\ToolExampleType;
 use App\Http\Help\HelpToolBuilder;
-use App\Mcp\ToolCatalogue;
+use App\Mcp\ToolGroupCollector;
 use App\Mcp\ToolSchema;
 use Domain\Automation\Actions\SendMessage;
 use Tests\Support\Attributes\Tests;
@@ -27,16 +27,18 @@ final class HelpToolBuilderTest extends EngineTestCase
         $builder = $this->app->make(HelpToolBuilder::class);
         $count = 0;
 
-        foreach ($this->app->make(ToolCatalogue::class)->groups() as $group) {
+        foreach ($this->app->make(ToolGroupCollector::class)->groups() as $group) {
             foreach ($group->tools as $tool) {
                 $page = $builder->toolNamed($tool->name())->get();
                 $count++;
 
                 $this->assertNotSame('', $page->description, $tool->name());
+
                 $this->assertEqualsCanonicalizing(
                     array_keys(ToolSchema::of($tool)->fields()),
                     array_column($page->fields, 'name'),
                 );
+
                 $this->assertSame([], self::emptyFieldsOf($page->fields), $tool->name());
             }
         }
@@ -89,12 +91,13 @@ final class HelpToolBuilderTest extends EngineTestCase
         $this->actor();
 
         $trigger = array_column($this->fieldsOf('automations_create'), null, 'name')['trigger'];
-        $isCheck = static fn (ToolChoiceData $shape): bool => $shape->label === 'check';
-        $check = array_column(array_find($trigger->choices, $isCheck)->fields, null, 'name');
+        $hasCommand = static fn (ToolChoiceData $shape): bool => $shape->label === 'check';
+        $fields = array_column(array_find($trigger->choices, $hasCommand)->fields, null, 'name');
 
-        $this->assertSame('text, at most 4,000', $check['command']->typeLabel);
+        $this->assertSame('text, at most 4,000', $fields['command']->typeLabel);
+
         $this->assertStringStartsWith(
-            $check['target']->example->get()->text.':',
+            $fields['target']->example->get()->text.':',
             __('automation.check.mcp.target'),
         );
     }

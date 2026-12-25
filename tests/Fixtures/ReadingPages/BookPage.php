@@ -16,6 +16,7 @@ use App\Http\Data\Reading\ReadingLinkData;
 use App\Http\Layouts\ReadingPageLayout;
 use App\Http\Support\ReadingText;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -74,10 +75,11 @@ final class BookPage extends ReadingPageLayout
     protected function article(): Option
     {
         $opened = $this->opened();
-        $text = ReadingText::of(self::textOf($opened), static fn (string $address): string => $address);
+        $markdown = self::textOf($opened);
+        $text = ReadingText::of($markdown, static fn (string $address): string => $address);
 
         return new Some(ReadingArticleData::from([
-            'title' => $text->title,
+            'title' => Str::match('/^# (.+)$/m', $markdown),
             'summary' => $text->summary,
             'blocks' => $text->blocks,
             'outline' => $text->outline,

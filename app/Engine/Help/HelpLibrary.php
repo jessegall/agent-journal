@@ -79,15 +79,7 @@ final class HelpLibrary
      */
     public function pageOf(string $id): Option
     {
-        $segments = explode(HelpPage::SEPARATOR, $id, 2);
-        $name = $segments[1] ?? '';
-
-        if ($segments[0] === HelpGuide::KEY) {
-            return $this->guide()->pageNamed($name);
-        }
-
-        return $this->subjectOf($segments[0])
-            ->flatMap(static fn (HelpSubject $subject): Option => $subject->pageNamed($name));
+        return Option::fromValue(array_find($this->pages(), static fn (HelpPage $page): bool => $page->id() === $id));
     }
 
     /**
@@ -162,11 +154,6 @@ final class HelpLibrary
         $path = DomainFolder::pathOf($domain).'/'.self::FOLDER;
         $icon = $domain->navigation()->icon();
 
-        return new HelpFolder(
-            $path,
-            DomainRegistry::keyOf($domain),
-            $domain->title(),
-            $icon,
-        );
+        return new HelpFolder($path, DomainRegistry::keyOf($domain), $domain->title(), $icon);
     }
 }

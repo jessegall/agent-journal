@@ -15,7 +15,7 @@ const VARIABLE = /^\w+=[^\s"'`$]*(?=\s)/;
 const SEPARATOR = /^(&&|\|\|?|;)/;
 
 /**
- * The grammar of a shell, which also tells the command of each line from the words behind it.
+ * The grammar of a shell, which also marks the command of each line apart from the words behind it.
  */
 export const shellCommands: StreamParser<ShellState> = {
     ...shell,

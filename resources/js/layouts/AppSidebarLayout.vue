@@ -56,9 +56,9 @@ provideMenuHost();
 
 // ----------[ Methods ]----------
 
-/** Keeps the page as the one a reading page leads back to, unless it was not there. */
 function keepWayBack(): void {
-    if (!page.props.isFullScreen && page.component !== NOT_FOUND) keepPageBefore({ label: title.value, href: page.url });
+    if (!page.props.isFullScreen && page.component !== NOT_FOUND)
+        keepPageBefore({ label: title.value, href: page.url });
 }
 </script>
 

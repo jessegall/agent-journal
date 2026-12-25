@@ -1,12 +1,16 @@
 import { router } from "@inertiajs/vue3";
-import { onUnmounted, ref, type Ref } from "vue";
+import { refDebounced } from "@vueuse/core";
+import { computed, onUnmounted, ref, type Ref } from "vue";
 import { opensPage } from "@shared/childPage";
 
 const UNAVAILABLE = 503;
 
-/** Where a reader is on the way to, and what did not come. */
+const LATE_MILLISECONDS = 150;
+
+/** Where a reader is on the way to, whether that takes long enough to show it, and what did not come. */
 export type ReadingVisit = {
     loadingPath: Ref<string | null>;
+    isLate: Ref<boolean>;
     failed: Ref<string | null>;
 };
 
@@ -17,6 +21,8 @@ export type ReadingVisit = {
 export function useReadingVisit(isReadingPage: (path: string) => boolean): ReadingVisit {
     const loadingPath = ref<string | null>(null);
     const failed = ref<string | null>(null);
+    const pathBefore = refDebounced(loadingPath, LATE_MILLISECONDS);
+    const isLate = computed(() => loadingPath.value !== null && pathBefore.value !== null);
 
     // An update holds the server for a moment: the visit is sent again by itself.
     let isHeld = false;
@@ -50,5 +56,5 @@ export function useReadingVisit(isReadingPage: (path: string) => boolean): Readi
 
     onUnmounted(() => stops.forEach((stop) => stop()));
 
-    return { loadingPath, failed };
+    return { loadingPath, isLate, failed };
 }

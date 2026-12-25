@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import CallLine from "@components/help/CallLine.vue";
 import { callLines, callText } from "@components/help/toolCall";
 import CodeFrame from "@components/reading/CodeFrame.vue";
 import CodeTab from "@components/reading/CodeTab.vue";
@@ -9,8 +10,7 @@ import { useStoredChoice } from "@shared/useStoredChoice";
 import type { ToolFieldData } from "@/generated/types/core";
 
 /**
- * An example call of a tool, with the fields a call needs or with all of them, in the shapes the reader chose. What only
- * says what to fill in is grey.
+ * An example call of a tool, with the fields a call needs or with all of them, in the shapes the reader chose.
  */
 
 // ----------[ Setup ]----------
@@ -18,14 +18,6 @@ import type { ToolFieldData } from "@/generated/types/core";
 const props = defineProps<{
     fields: ToolFieldData[];
 }>();
-
-const TONES = {
-    punctuation: "",
-    key: "text-tone-commit",
-    value: "text-tone-good",
-    literal: "text-tone-warn",
-    words: "text-text-3",
-};
 
 // ----------[ Composables ]----------
 
@@ -52,13 +44,9 @@ const lines = computed(() => callLines(props.fields, { isWhole: extent.value ===
                     @choose="extent = 'all'"
                 />
             </template>
-            <div class="py-0.5 font-mono text-small leading-5" tabindex="0">
+            <div class="px-3.5 py-2.5 font-mono text-small leading-5 max-[760px]:px-4" tabindex="0">
                 <template v-for="(line, at) in lines" :key="at">
-                    <div class="call-line" :style="{ '--depth': line.depth }">
-                        <template v-for="(piece, position) in line.pieces" :key="position">
-                            <span :class="TONES[piece.tone]">{{ piece.text }}</span>
-                        </template>
-                    </div>
+                    <CallLine :line="line" />
                 </template>
             </div>
         </CodeFrame>

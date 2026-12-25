@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, useTemplateRef, watch } from "vue";
-import SecondaryButton from "@components/button/SecondaryButton.vue";
+import CountedHeading from "@components/help/CountedHeading.vue";
 import ToolLine from "@components/help/ToolLine.vue";
 import ReadingSearch from "@components/reading/ReadingSearch.vue";
 import ReadingState from "@components/reading/ReadingState.vue";
+import StateButton from "@components/reading/StateButton.vue";
 import { useReadingPage } from "@/composables/readingPage";
 import { translate } from "@shared/translate";
 import { holdsWordStarts } from "@shared/wordStart";
@@ -70,13 +71,19 @@ function clear(): void {
 
 <template>
     <div class="-mt-2 flex flex-col max-[760px]:mt-0" data-help-tools>
-        <ReadingSearch ref="search" v-model="words" size="medium" :label="translate('core.frontend.help.find_a_tool')" />
+        <ReadingSearch
+            ref="search"
+            v-model="words"
+            size="medium"
+            :label="translate('core.frontend.help.find_a_tool')"
+        />
         <template v-for="group in shownGroups" :key="group.key">
             <section :id="group.key" class="scroll-mt-6 pt-7.25">
-                <h2 class="m-0 mb-1.25 flex h-5 items-center gap-1.5 text-body font-medium text-text">
-                    {{ group.title }}
-                    <span class="font-normal text-text-3 tabular-nums">{{ group.tools.length }}</span>
-                </h2>
+                <CountedHeading
+                    class="mb-1.25! h-5 text-body font-medium"
+                    :title="group.title"
+                    :count="group.tools.length"
+                />
                 <template v-for="tool in group.tools" :key="tool.name">
                     <ToolLine :tool="tool" :words="words" />
                 </template>
@@ -89,10 +96,10 @@ function clear(): void {
                 :detail="`“${words.trim()}”`"
                 class="mt-18"
             >
-                <SecondaryButton @click="clear">{{ translate("core.frontend.reading.clear") }}</SecondaryButton>
-                <SecondaryButton @click="page?.searchAll(words)">
+                <StateButton @click="clear">{{ translate("core.frontend.reading.clear") }}</StateButton>
+                <StateButton @click="page?.searchAll(words)">
                     {{ translate("core.frontend.help.search_all") }}
-                </SecondaryButton>
+                </StateButton>
             </ReadingState>
         </template>
     </div>

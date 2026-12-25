@@ -9,33 +9,25 @@ use App\Engine\Help\HelpPage;
 use App\Engine\Help\HelpSection;
 use App\Engine\Options\Some;
 use Illuminate\Support\Str;
-use PHPUnit\Framework\TestCase;
 use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(HelpPage::class)]
-final class HelpPageTest extends TestCase
+final class HelpPageTest extends EngineTestCase
 {
-    /**
-     * A line that sums a page up.
-     */
-    private const string LINE = 'A task is one piece of work.';
-
-    public function test_the_first_heading_is_the_title_and_the_paragraph_below_it_the_line(): void
+    public function test_the_first_heading_is_the_title(): void
     {
-        $line = str_replace(' of ', "\nof ", self::LINE);
-        $page = HelpPage::of('tasks', 'start', "# Start a task\n\n{$line}\n\n## First\n\nText.\n");
+        $page = HelpPage::of('tasks', 'start', "# Start a task\n\nA task is work.\n\n## First\n\nText.\n");
 
         $this->assertSame('tasks/start', $page->id());
         $this->assertSame('Start a task', $page->title);
-        $this->assertSame(self::LINE, $page->line);
     }
 
-    public function test_a_page_without_a_heading_is_called_as_its_file_and_a_list_is_no_line(): void
+    public function test_a_page_without_a_heading_is_called_as_its_file(): void
     {
         $page = HelpPage::of('tasks', 'start-a-task', "- one\n- two\n");
 
         $this->assertSame(Str::headline('start-a-task'), $page->title);
-        $this->assertSame('', $page->line);
     }
 
     public function test_a_heading_divides_the_page_and_a_line_in_a_code_example_does_not(): void
@@ -48,6 +40,7 @@ final class HelpPageTest extends TestCase
             ['', 'First', 'Second'],
             array_map(static fn (HelpSection $section): string => $section->heading->getOrElse(''), $sections),
         );
+
         $this->assertStringContainsString('## no heading', $sections[1]->text);
     }
 

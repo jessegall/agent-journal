@@ -6,11 +6,11 @@ namespace Tests\Engine\Help;
 
 use App\Engine\Help\WordStartMatcher;
 use PHPUnit\Framework\Attributes\TestWith;
-use PHPUnit\Framework\TestCase;
 use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
 
 #[EngineTest(WordStartMatcher::class)]
-final class WordStartMatcherTest extends TestCase
+final class WordStartMatcherTest extends EngineTestCase
 {
     #[TestWith(['proc', 'A process runs', true])]
     #[TestWith(['cess', 'A process runs', false])]

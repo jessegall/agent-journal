@@ -42,7 +42,7 @@ final readonly class HelpMenuExtension implements MenuExtension
         return $this->subjectKey()
             ->flatMap($this->library->subjectOf(...))
             ->map(self::itemFor(...))
-            ->map(static fn (MenuItemData $item): MenuData => $menu->withItemIn(PageMenu::SEARCH, $item))
+            ->map($menu->withItemIn(PageMenu::SEARCH, ?))
             ->getOrElse($menu);
     }
 
@@ -56,6 +56,7 @@ final readonly class HelpMenuExtension implements MenuExtension
     {
         $route = $this->request->route();
         $page = $route->defaults[RenderPageController::PAGE] ?? null;
+
         $owned = array_find(
             $this->journal->pages()->all(),
             static fn (JournalClass $class): bool => $class->name === $page,

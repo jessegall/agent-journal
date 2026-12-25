@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import ContentsChapter from "@components/reading/ContentsChapter.vue";
+import ContentsGroup from "@components/reading/ContentsGroup.vue";
 import ContentsLink from "@components/reading/ContentsLink.vue";
 import { countedAs, isInChapter } from "@components/reading/contents";
 import type { ReadingChapterData, ReadingContentsData } from "@/generated/types/core";
@@ -53,19 +54,7 @@ function toggle({ label }: ReadingChapterData): void {
 <template>
     <nav :aria-label="label" class="flex flex-col" data-contents-list>
         <template v-if="contents.sections.length > 0">
-            <ul class="m-0 mb-2.5 flex list-none flex-col gap-px border-b border-line pb-2.5">
-                <template v-for="section in contents.sections" :key="section.href">
-                    <li>
-                        <ContentsLink
-                            :label="section.label"
-                            :href="section.href"
-                            :icon="section.icon"
-                            :is-strong="section.isCurrent"
-                            is-quiet
-                        />
-                    </li>
-                </template>
-            </ul>
+            <ContentsGroup :lines="contents.sections" is-quiet />
         </template>
         <template v-if="contents.overview">
             <ContentsLink

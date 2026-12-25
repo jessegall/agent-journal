@@ -19,8 +19,8 @@ use App\Enums\Icon;
 use App\Http\Data\Reading\ReadingArticleData;
 use App\Http\Data\Reading\ReadingLinkData;
 use App\Http\Support\ReadingText;
-use App\Mcp\ToolCatalogue;
 use App\Mcp\ToolGroup;
+use App\Mcp\ToolGroupCollector;
 
 /**
  * Makes a page of the help ready to read: its text with its links led to where they open, and what belongs beside it.
@@ -30,7 +30,7 @@ final readonly class HelpArticleBuilder
     public function __construct(
         private HelpLibrary $library,
         private HelpLinkReader $links,
-        private ToolCatalogue $tools,
+        private ToolGroupCollector $tools,
         private DomainRegistry $domains,
     ) {}
 

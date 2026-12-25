@@ -9,6 +9,7 @@ use App\Engine\Options\Some;
 use App\Http\Data\Reading\ReadingArticleData;
 use App\Http\Layouts\ReadingPageLayout;
 use App\Http\Support\ReadingText;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -48,7 +49,7 @@ final class LeafletPage extends ReadingPageLayout
         $text = ReadingText::of($markdown, static fn (string $address): string => $address);
 
         return new Some(ReadingArticleData::from([
-            'title' => $text->title,
+            'title' => Str::match('/^# (.+)$/m', $markdown),
             'summary' => $text->summary,
             'blocks' => $text->blocks,
             'outline' => $text->outline,

@@ -2385,8 +2385,8 @@ readonly isOpen: boolean,
 };
 export type ReadingCodeData = {
 readonly label: string,
-readonly language: string,
 readonly code: string,
+readonly language: string | null,
 };
 export type ReadingContentsData = {
 readonly chapters: ReadingChapterData[],

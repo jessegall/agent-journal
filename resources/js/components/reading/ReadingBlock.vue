@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import CodeExample from "@components/reading/CodeExample.vue";
-import FoldedSection from "@components/reading/FoldedSection.vue";
+import ReadingFold from "@components/reading/ReadingFold.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { ReadingBlockData } from "@/generated/types/core";
 
@@ -20,7 +20,7 @@ defineProps<{
         <CodeExample :codes="block.codes" class="reading-code" />
     </template>
     <template v-if="block.fold">
-        <FoldedSection :fold="block.fold" class="reading-code" />
+        <ReadingFold :fold="block.fold" class="reading-code" />
     </template>
     <template v-if="block.note">
         <aside

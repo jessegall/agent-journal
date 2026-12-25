@@ -528,6 +528,7 @@ export const texts = {
     "core.frontend.reading.clear": "Clear",
     "core.frontend.reading.contents": "Contents",
     "core.frontend.reading.could_not_load": "Couldn't load",
+    "core.frontend.reading.escape_key": "Esc",
     "core.frontend.reading.found": "Found",
     "core.frontend.reading.go_to_text": "Go to text",
     "core.frontend.reading.hide_contents": "Hide contents",

@@ -24,19 +24,20 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(HelpLibrary::class)]
 final class HelpLibraryTest extends EngineTestCase
 {
-    public function test_one_file_in_a_package_is_a_subject_of_the_help_with_its_title_and_its_line(): void
+    public function test_one_file_in_a_package_is_a_subject_of_the_help_with_its_title(): void
     {
         $this->artisan('migrate', [
             '--path' => new TestExtensionDomain()->migrations(),
             '--realpath' => true,
         ]);
+
         $this->actor();
 
         $subject = $this->library()->subjectOf('test-extension')->get();
 
         $this->assertSame(__('test_extension.domain.title'), $subject->title);
         $this->assertCount(1, $subject->pages);
-        $this->assertStringStartsWith("# {$subject->pages[0]->title}\n\n{$subject->pages[0]->line}\n", self::notes());
+        $this->assertStringStartsWith("# {$subject->pages[0]->title}\n", self::notes());
 
         $this->get('/help/subjects/test-extension/notes')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('article.title', $subject->pages[0]->title)
@@ -59,9 +60,9 @@ final class HelpLibraryTest extends EngineTestCase
     {
         $this->actor();
 
-        $checks = $this->library()->pageOf('automation/checks')->get();
+        $filled = $this->library()->pageOf('automation/checks')->get();
 
-        $this->assertStringContainsString('gets '.BoundedCheck::SECONDS.' seconds', $checks->text);
+        $this->assertStringContainsString('gets '.BoundedCheck::SECONDS.' seconds', $filled->text);
 
         foreach ($this->library()->subjects() as $subject) {
             foreach ($subject->pages as $page) {

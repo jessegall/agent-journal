@@ -57,7 +57,9 @@ function clear(): void {
 
 // ----------[ Exports ]----------
 
-defineExpose({ focus: () => field.value?.focus() });
+defineExpose({
+    focus: () => field.value?.focus(),
+});
 </script>
 
 <template>

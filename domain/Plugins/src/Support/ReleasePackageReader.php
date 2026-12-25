@@ -7,7 +7,6 @@ namespace Domain\Plugins\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use Domain\Plugins\Models\PluginRelease;
 use Illuminate\Filesystem\Filesystem;
 
 /**
@@ -18,20 +17,20 @@ final readonly class ReleasePackageReader
     public function __construct(private PluginReleaseDisk $releases, private Filesystem $disk) {}
 
     /**
-     * The files of the release; none when it is not approved, its files are gone or they changed since.
+     * The files of the release with the digest; none when they are gone or changed since.
      *
-     * @param  PluginRelease  $release
+     * @param  string  $digest
      * @return Option<PluginPackage>
      */
-    public function packageOf(PluginRelease $release): Option
+    public function packageOf(string $digest): Option
     {
-        if (! $release->isUsable() || ! $this->releases->holds($release->digest)) {
+        if (! $this->releases->holds($digest)) {
             return new None();
         }
 
-        $package = PluginPackage::of($this->releases->folderOf($release->digest), $this->disk);
+        $package = PluginPackage::of($this->releases->folderOf($digest), $this->disk);
 
-        if (! hash_equals($release->digest, $package->digest($this->disk))) {
+        if (! hash_equals($digest, $package->digest($this->disk))) {
             return new None();
         }
 

@@ -16,11 +16,11 @@ use Illuminate\Container\Attributes\Scoped;
 use Laravel\Mcp\Server\Tool;
 
 /**
- * Every tool an agent can have here, in groups: those of each domain that runs, those of the journal itself, and those of
- * the plugins. It is for a reader, whichever tools they may call. Read once in a request.
+ * Collects every tool an agent can have here in groups, those of each domain that runs, of the journal itself and of the
+ * plugins, for a reader, whichever tools they may call. It does so once in a request.
  */
 #[Scoped]
-final class ToolCatalogue
+final class ToolGroupCollector
 {
     /**
      * The key of the tools of the journal itself.
@@ -93,7 +93,7 @@ final class ToolCatalogue
             ->gather(static fn (ToolGroupSource $source): array => $source->groups());
 
         $groups = [
-            ...$this->groupOwnedBy(JournalClass::ENGINE, self::JOURNAL, __('core.mcp.tool_catalogue.journal')),
+            ...$this->groupOwnedBy(JournalClass::ENGINE, self::JOURNAL, __('core.mcp.tool_groups.journal')),
             ...$sources,
         ];
 

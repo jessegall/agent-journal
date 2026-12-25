@@ -57,8 +57,8 @@ final readonly class HelpSearchSource implements SearchSource
             $matches = self::matchesIn($page, $matcher, $query);
 
             if ($matches !== []) {
-                $reference = new RecordReference(self::TYPE, $page->id());
-                $hit = new SearchHit($reference, $page->title, HelpAddress::of($page));
+                $record = new RecordReference(self::TYPE, $page->id());
+                $hit = new SearchHit($record, $page->title, HelpAddress::of($page));
 
                 $hits[] = $hit->withMatches($matches, self::TITLE);
             }
@@ -83,13 +83,12 @@ final readonly class HelpSearchSource implements SearchSource
         }
 
         $matches = [];
-        $attribute = $query->attribute->getOrElse('');
 
-        if ($attribute !== self::TEXT && $matcher->matches($page->title)) {
+        if (self::isRequested(self::TITLE, $query) && $matcher->matches($page->title)) {
             $matches[] = new SearchMatch(self::TITLE, 1, $page->title, new None());
         }
 
-        if ($attribute === self::TITLE) {
+        if (! self::isRequested(self::TEXT, $query)) {
             return $matches;
         }
 
@@ -105,10 +104,18 @@ final readonly class HelpSearchSource implements SearchSource
     }
 
     /**
+     * Whether the query looks in the attribute: in both, or only in the one it names.
+     */
+    private static function isRequested(string $attribute, SearchQuery $query): bool
+    {
+        return $query->attribute->getOrElse($attribute) === $attribute;
+    }
+
+    /**
      * Whether the query looks in the page: in every page, or only in the one it names.
      */
     private static function isSearched(HelpPage $page, SearchQuery $query): bool
     {
-        return $query->recordId->filterNot(static fn (string $id): bool => $id === $page->id())->isEmpty();
+        return $query->recordId->getOrElse($page->id()) === $page->id();
     }
 }

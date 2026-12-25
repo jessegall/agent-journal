@@ -144,6 +144,7 @@ final class HelpLinkReaderTest extends EngineTestCase
     private function helpFiles(): array
     {
         $ending = '/*'.HelpReader::EXTENSION;
+
         $folders = array_map(
             static fn (Domain $domain): string => DomainFolder::pathOf($domain).'/'.HelpLibrary::FOLDER,
             $this->app->make(Journal::class)->domains()->make(),

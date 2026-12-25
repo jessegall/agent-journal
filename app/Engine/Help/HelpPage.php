@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace App\Engine\Help;
 
+use App\Engine\Domains\Concerns\ComparesInstances;
+use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Parsing\MatchRemover;
 use Illuminate\Support\Str;
+use Override;
 
 /**
- * One page of the help, as its Markdown file writes it: its first heading is its title, and the paragraph below that the
- * line that sums it up.
+ * One page of the help, as its Markdown file writes it: its first heading is its title.
  */
-final readonly class HelpPage
+final readonly class HelpPage implements InstanceComparator
 {
+    use ComparesInstances;
+
     /**
      * What stands between the subject and the name of a page in its id.
      */
@@ -27,11 +32,6 @@ final readonly class HelpPage
 
     private const string TITLE = '/\A# (.+)\n*/';
 
-    /**
-     * What a piece of Markdown opens with that is no paragraph, such as a list or a table.
-     */
-    private const string NO_PARAGRAPH = '/\A(#|>|\||`{3}|<|[-*] |\d+\. )/';
-
     private const string CODE_EDGE = '```';
 
     private const string HEADING = '## ';
@@ -40,7 +40,6 @@ final readonly class HelpPage
      * @param  string  $subject  the key of the subject it is about
      * @param  string  $name  what it is called in an address
      * @param  string  $title
-     * @param  string  $line  what sums it up; blank for a page without such a line
      * @param  string  $text  the whole Markdown text, its title too
      * @param  int  $position  where it stands in the contents, the lowest first
      */
@@ -48,7 +47,6 @@ final readonly class HelpPage
         public string $subject,
         public string $name,
         public string $title,
-        public string $line,
         public string $text,
         public int $position,
     ) {}
@@ -60,7 +58,7 @@ final readonly class HelpPage
     {
         $title = self::titleIn($text)->getOrElse(Str::headline($name));
 
-        return new self($subject, $name, $title, self::lineIn($text), $text, $position);
+        return new self($subject, $name, $title, $text, $position);
     }
 
     /**
@@ -69,6 +67,15 @@ final readonly class HelpPage
     public function id(): string
     {
         return $this->subject.self::SEPARATOR.$this->name;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function equals(InstanceComparator $other): bool
+    {
+        return $other instanceof self && $this->id() === $other->id();
     }
 
     /**
@@ -93,6 +100,7 @@ final readonly class HelpPage
             }
 
             $sections[] = new HelpSection(count($sections), implode("\n", $lines), $heading);
+
             $heading = new Some(self::headingOf($line));
             $lines = [];
         }
@@ -110,21 +118,7 @@ final readonly class HelpPage
     {
         preg_match(self::TITLE, $text, $found);
 
-        return Option::fromValue(trim($found[1] ?? ''));
-    }
-
-    /**
-     * What sums the text up: the paragraph it opens with; blank for one that opens with something else.
-     */
-    private static function lineIn(string $text): string
-    {
-        $opening = trim(Str::before(ltrim(self::bodyOf($text)), "\n\n"));
-
-        if (preg_match(self::NO_PARAGRAPH, $opening) === 1) {
-            return '';
-        }
-
-        return Str::squish($opening);
+        return Option::fromArraysValue($found, 1)->map(trim(...));
     }
 
     /**
@@ -132,7 +126,7 @@ final readonly class HelpPage
      */
     private static function bodyOf(string $text): string
     {
-        return (string) preg_replace(self::TITLE, '', $text);
+        return MatchRemover::remove(self::TITLE, $text);
     }
 
     /**

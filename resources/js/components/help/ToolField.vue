@@ -41,6 +41,12 @@ const chosenLabel = computed({
     get: () => shape.value?.label ?? "",
     set: (label) => (shapes.value = { ...shapes.value, [path.value]: label }),
 });
+
+// ----------[ Methods ]----------
+
+function toggle(): void {
+    if (folds.value) isOpen.value = !isOpen.value;
+}
 </script>
 
 <template>
@@ -50,19 +56,18 @@ const chosenLabel = computed({
                 <span class="min-w-0 font-mono text-body [overflow-wrap:anywhere] text-text max-[760px]:text-[14px]">
                     {{ field.name }}
                 </span>
-                <template v-if="folds">
-                    <BaseButton
-                        :aria-expanded="isOpen"
-                        class="flex items-center gap-1.5 text-small text-text-3 hover:text-text focus-visible:outline-2 focus-visible:outline-focus max-[760px]:text-body"
-                        @click="isOpen = !isOpen"
-                    >
-                        {{ field.typeLabel }}
+                <component
+                    :is="folds ? BaseButton : 'span'"
+                    :aria-expanded="folds ? isOpen : undefined"
+                    class="flex items-center gap-1.5 text-small text-text-3 max-[760px]:text-body"
+                    :class="{ 'hover:text-text focus-visible:outline-2 focus-visible:outline-focus': folds }"
+                    @click="toggle"
+                >
+                    {{ field.typeLabel }}
+                    <template v-if="folds">
                         <Icon name="chevron" :size="10" :class="{ 'rotate-90': isOpen }" />
-                    </BaseButton>
-                </template>
-                <template v-else>
-                    <span class="text-small text-text-3 max-[760px]:text-body">{{ field.typeLabel }}</span>
-                </template>
+                    </template>
+                </component>
                 <template v-if="field.isRequired">
                     <span class="ml-auto flex-none text-small font-medium text-text max-[760px]:text-body">
                         {{ translate("core.frontend.help.required") }}
@@ -90,7 +95,9 @@ const chosenLabel = computed({
         </div>
         <template v-if="innerFields.length > 0">
             <FoldRegion :is-open="areInnerShown">
-                <ul class="m-0 ml-1.25 flex list-none flex-col border-l border-border-2 p-0 pl-3.5 max-[760px]:ml-0.75 max-[760px]:pl-2.5">
+                <ul
+                    class="m-0 ml-1.25 flex list-none flex-col border-l border-border-2 p-0 pl-3.5 max-[760px]:ml-0.75 max-[760px]:pl-2.5"
+                >
                     <template v-for="inner in innerFields" :key="`${shape?.label}-${inner.name}`">
                         <ToolField :field="inner" :parent-path="path" />
                     </template>

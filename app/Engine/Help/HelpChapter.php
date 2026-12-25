@@ -20,6 +20,6 @@ final readonly class HelpChapter
      */
     public function holds(HelpPage $page): bool
     {
-        return array_any($this->pages, static fn (HelpPage $held): bool => $held->name === $page->name);
+        return array_any($this->pages, $page->equals(...));
     }
 }

@@ -6,6 +6,7 @@ namespace App\Engine\Help;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Parsing\MatchRemover;
 
 /**
  * A part of a help page: what stands above its first heading, or one heading with the text below it.
@@ -15,7 +16,7 @@ final readonly class HelpSection
     /**
      * What a reader does not read as words: the code examples, the mark of a note and the tags of a part that folds.
      */
-    private const array UNREAD = ['/^(```|~~~).*?^\1\h*$/ms', '/\[!NOTE\]/', '~</?(?:details|summary)>~'];
+    private const string UNREAD = '%^(```|~~~).*?^\1\h*$|\[!NOTE\]|</?(?:details|summary)>%ms';
 
     /**
      * A link with its words apart from its address.
@@ -34,7 +35,7 @@ final readonly class HelpSection
      */
     public function words(): string
     {
-        return "{$this->heading->getOrElse('')}\n{$this->prose()}";
+        return implode("\n", [...$this->heading, $this->prose()]);
     }
 
     /**
@@ -42,6 +43,6 @@ final readonly class HelpSection
      */
     public function prose(): string
     {
-        return (string) preg_replace(self::LINK, '$1', (string) preg_replace(self::UNREAD, '', $this->text));
+        return (string) preg_replace(self::LINK, '$1', MatchRemover::remove(self::UNREAD, $this->text));
     }
 }
