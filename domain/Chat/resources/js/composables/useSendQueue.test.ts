@@ -41,7 +41,7 @@ afterEach(() => vi.useRealTimers());
 
 const openChat = ref(chat);
 
-function openQueue(): ReturnType<typeof useSendQueue> {
+function openQueue(afterStop = (goOn: () => void): void => goOn()): ReturnType<typeof useSendQueue> {
     let queue!: ReturnType<typeof useSendQueue>;
 
     mount(
@@ -52,6 +52,7 @@ function openQueue(): ReturnType<typeof useSendQueue> {
                 changeMessage: vi.fn(),
                 editingKey: () => null,
                 hasReply: () => false,
+                afterStop,
                 onSend: vi.fn(),
             });
 
@@ -68,6 +69,20 @@ it("sends a message beside what is still on its way, so it never cuts off a stop
     queue.send(null, (send) => send());
 
     expect(submissions.at(-1)).toMatchObject({ options: { async: true } });
+});
+
+it("shows a message at once, and sends it as it reads then once the stop before it has arrived", () => {
+    let arrive = (): void => {};
+    const queue = openQueue((goOn) => (arrive = goOn));
+    queue.body.value = "Go on";
+    queue.send(null, (send) => send());
+
+    expect(queue.pendingHere.value?.body).toBe("Go on");
+    expect(submissions).toHaveLength(0);
+
+    arrive();
+
+    expect(submissions).toMatchObject([{ values: { body: "Go on" } }]);
 });
 
 it("retries an unanswered send with the same values and refuses it only after the last attempt", () => {
