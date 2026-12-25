@@ -58,7 +58,9 @@ final class IndexIntegrationActionsToolTest extends EngineTestCase
         $this->offer($agent, reads: []);
 
         $inboxes = $this->domain(InboxesApi::class);
-        $inboxes->createFor($starter, 'Weather', [$agent, $joiner, $starter]);
+        $chat = $inboxes->createFor($starter, 'Weather', [$agent, $joiner, $starter]);
+
+        $this->workInRun($agent, $chat->id);
 
         $this->asActor($agent, fn () => JournalServer::tool(IndexIntegrationActionsTool::class)
             ->assertSee('forecast')
@@ -86,7 +88,9 @@ final class IndexIntegrationActionsToolTest extends EngineTestCase
         $agent = $this->newActor();
 
         $this->weatherAccount($starter);
-        $this->domain(InboxesApi::class)->createFor($starter, 'Weather', [$agent, $starter]);
+        $chat = $this->domain(InboxesApi::class)->createFor($starter, 'Weather', [$agent, $starter]);
+
+        $this->workInRun($agent, $chat->id);
         $this->dispatch(new UpdateDomainSwitchCommand('profiles', UpdateDomainSwitchData::new(false)));
         $this->restartDomains();
 

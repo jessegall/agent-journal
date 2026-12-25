@@ -60,6 +60,7 @@ final readonly class InboxTurnRunner
         private AssignmentAnswer $answered,
         private OutsiderReader $outsiders,
         private ContextSizeReader $sizes,
+        private TurnWork $work,
     ) {}
 
     /**
@@ -150,6 +151,7 @@ final readonly class InboxTurnRunner
      * @param  string  $prompt
      * @param  array<string, int>  $versions  the version of each message the prompt holds, by its id; none for a turn
      *                                        about something else, whose reply is a message on its own
+     * @param  bool  $goesOn  whether it goes on with the turn before, which one without messages always does
      */
     public function run(
         string $actorId,
@@ -157,13 +159,15 @@ final readonly class InboxTurnRunner
         SessionSettings $settings,
         string $prompt,
         array $versions,
+        bool $goesOn = false,
     ): void {
         $actor = $this->actors->actorOf($actorId);
         $newestId = Option::fromValue(array_key_last($versions));
         $delivery = $this->deliveryOf($actorId, $inboxId, $settings, $versions);
 
         try {
-            $reply = $this->sessions->request($actor, $settings, $prompt, $delivery);
+            $counted = $settings->countingFor($this->work->addedFor($actorId, $inboxId, array_keys($versions), $goesOn));
+            $reply = $this->sessions->request($actor, $counted, $prompt, $delivery);
         } catch (AgentGone) {
             return;
         } catch (TurnBrokenOff $broken) {

@@ -57,6 +57,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         $chain = $this->causes->causeInRun($actor, $command->runId, self::chainsOf([$repliesToMessage, ...$named]));
 
         self::keepChain($writtenReplies, $chain);
+        self::keepWork($writtenReplies, $run);
 
         $body = $this->turnBodyOf($tagged, $named, $writtenReplies);
 
@@ -71,6 +72,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         $message = $inbox->addTurnReply($actor, $run, $repliesToMessage, $reply);
 
         self::keepChain([$message], $chain);
+        self::keepWork([$message], $run);
 
         yield from self::mentionsOf([...$writtenReplies, $message]);
 
@@ -107,6 +109,21 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
                 if ($message->wasRecentlyCreated) {
                     $message->keepChain($cause);
                 }
+            }
+        }
+    }
+
+    /**
+     * Keeps with each of the messages every subject the turn counted for.
+     *
+     * @param  array<array-key, Message>  $messages
+     * @param  DriverRun  $run
+     */
+    private static function keepWork(array $messages, DriverRun $run): void
+    {
+        foreach ($messages as $message) {
+            if ($message->wasRecentlyCreated) {
+                $message->keepWork($run->subjects());
             }
         }
     }

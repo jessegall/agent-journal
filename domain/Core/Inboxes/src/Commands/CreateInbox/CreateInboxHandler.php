@@ -11,6 +11,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Support\NewInboxOwner;
 use Domain\Core\Inboxes\Support\OutsiderPlaces;
+use Domain\Core\Inboxes\Support\WriterWork;
 
 #[Handles(CreateInboxCommand::class)]
 final readonly class CreateInboxHandler extends CommandHandler
@@ -18,6 +19,7 @@ final readonly class CreateInboxHandler extends CommandHandler
     public function __construct(
         private OutsiderPlaces $places,
         private NewInboxOwner $owners,
+        private WriterWork $work,
     ) {}
 
     /**
@@ -33,6 +35,8 @@ final readonly class CreateInboxHandler extends CommandHandler
         $this->places->assertNoneOf($members);
 
         $inbox = Inbox::create($data, $command->ownerId->orElse($this->owners->among($command->memberIds)));
+
+        $inbox->keepWork($this->work->subjects());
 
         foreach ($members as $member) {
             $inbox->addMember($member);

@@ -152,6 +152,7 @@ use Domain\Core\Agents\Support\NativeParticipantSource;
 use Domain\Core\Agents\Turns\FirstWordsReceiver;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageRead;
+use Domain\Core\Inboxes\Events\MessageReopened;
 use Domain\Core\Inboxes\InboxesDomain;
 use Override;
 
@@ -327,6 +328,7 @@ final readonly class AgentsDomain implements Domain
                 CloseFinishedWork::class,
             ],
             MessageRead::class => [RecordReceivedInstruction::class, AddReadChatToRun::class],
+            MessageReopened::class => [AddReadChatToRun::class],
             MessageCreated::class => [RecordAssignmentMessage::class],
             DriverRunStopRequested::class => [KeepStoppedText::class],
             DriverRunCutOff::class => [FollowCutOffTurn::class],

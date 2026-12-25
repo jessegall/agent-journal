@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Support;
 
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Integrations\Support\FetchKeyStore;
 use Domain\Integrations\Support\GithubRemoteSettings;
@@ -20,14 +21,18 @@ final class GithubRemoteSettingsTest extends EngineTestCase
     {
         $this->actor();
 
-        $agentId = $this->agentActor()->actorId();
+        $agent = $this->agentActor();
+        $agentId = $agent->actorId();
+
+        $this->workInRun($agent, 'work');
+
         $settings = $this->app->make(GithubRemoteSettings::class)->settingsFor($agentId);
         $login = base64_decode(Str::after($settings['http.http://journal:54700/.extraHeader'], 'Basic '), strict: true);
 
         $this->assertSame('https://github.com/', $settings['url.http://journal:54700/git/github/.insteadOf']);
-        $this->assertSame(
-            $agentId,
-            $this->app->make(FetchKeyStore::class)->actorWith(Str::after((string) $login, ':'))->get(),
-        );
+        $caller = $this->app->make(FetchKeyStore::class)->callerWith(Str::after((string) $login, ':'))->get();
+
+        $this->assertSame($agentId, $caller->actorId);
+        $this->assertSame([InboxSubject::of('work')], $caller->subjects);
     }
 }

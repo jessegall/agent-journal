@@ -13,6 +13,7 @@ use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Support\RepositoryPreviewReader;
+use Domain\Integrations\Support\UserAccess;
 use Domain\Projects\Contracts\ProjectsApi;
 use Generator;
 
@@ -22,6 +23,7 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
     public function __construct(
         private RepositoryPreviewReader $previews,
         private ProjectsApi $projects,
+        private UserAccess $access,
     ) {}
 
     /**
@@ -42,8 +44,7 @@ final readonly class StartRepositoryReimportHandler extends CommandHandler
             ->getOrElse($import->account);
 
         $preview = $this->previews->previewOf(
-            $account->githubReference(),
-            $account->secretOwner(),
+            $this->access->permitForProject($actor, $account, $projectId),
             $import->repository,
             new Some($import->branch),
         );

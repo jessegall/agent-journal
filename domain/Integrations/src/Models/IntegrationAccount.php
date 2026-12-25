@@ -441,7 +441,7 @@ final class IntegrationAccount extends RootModel implements
         $this->assertTakesToken($data);
         $this->assertSameIdentity($sealed->identity);
 
-        $previous = $this->secretReference();
+        $previous = $this->secret_reference->getOrThrow(IntegrationAccountRefused::notConnected($this->number));
 
         $this->login = $sealed->identity->login;
         $this->secret_reference = $sealed->reference;
@@ -813,33 +813,33 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * The reference of the sealed token for a read; refused unless the account's reads are approved.
+     * Where its key is sealed; none for a service that takes none. A GitHub account no longer approved is refused.
+     *
+     * @return Option<string>
      */
-    public function readReference(): string
+    public function keyReference(): Option
     {
-        $this->assertReadable();
+        if ($this->provider === IntegrationManifestData::GITHUB) {
+            $this->assertCanClone();
+        }
 
-        return $this->secretReference();
+        return Option::fromOption($this->secret_reference);
     }
 
     /**
-     * The reference of the sealed GitHub token, for its own user; refused for anyone else, as if there is no such account.
+     * The servers its key may go to: that of its service, and for GitHub also the one with the repositories.
+     *
+     * @return list<string>
      */
-    public function githubReferenceFor(Actor $actor): string
+    public function keyHosts(): array
     {
-        $this->assertUsedBy($actor);
+        $host = (string) parse_url($this->actionAddress(), PHP_URL_HOST);
 
-        return $this->githubReference();
-    }
+        if ($this->provider === IntegrationManifestData::GITHUB) {
+            return [$host, IntegrationManifestData::GIT_HOST];
+        }
 
-    /**
-     * The reference of the sealed GitHub token for Git; refused unless the account can clone.
-     */
-    public function githubReference(): string
-    {
-        $this->assertCanClone();
-
-        return $this->secretReference();
+        return [$host];
     }
 
     /**
@@ -1066,14 +1066,6 @@ final class IntegrationAccount extends RootModel implements
         } catch (UniqueConstraintViolationException $taken) {
             self::assertNotTaken($service, $taken);
         }
-    }
-
-    /**
-     * The reference of the sealed token; refused while the account is not connected.
-     */
-    private function secretReference(): string
-    {
-        return $this->secret_reference->getOrThrow(IntegrationAccountRefused::notConnected($this->number));
     }
 
     /**

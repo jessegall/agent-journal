@@ -87,7 +87,7 @@ final readonly class CutOffTurnRunner
         $written = $this->writer->textsOf($inboxId, $waitingIds, $this->actors->actorOf($actorId));
         $line = __('agents.prompts.cut_off');
 
-        $this->runner->run($actorId, $inboxId, $settings, trim("{$line}\n\n{$written->text}"), $written->versions);
+        $this->runner->run($actorId, $inboxId, $settings, trim("{$line}\n\n{$written->text}"), $written->versions, goesOn: true);
     }
 
     /**

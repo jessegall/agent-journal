@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Menus;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -21,6 +22,7 @@ use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\GithubRepositoryReader;
+use Domain\Integrations\Support\UserAccess;
 use Override;
 
 /**
@@ -42,7 +44,7 @@ final readonly class GithubRepositoriesMenu implements LazyMenu
      */
     private const string ACCOUNTS = 'accounts';
 
-    public function __construct(private GithubRepositoryReader $repositories) {}
+    public function __construct(private GithubRepositoryReader $repositories, private UserAccess $access) {}
 
     /**
      * {@inheritDoc}
@@ -61,7 +63,7 @@ final readonly class GithubRepositoriesMenu implements LazyMenu
             return new None();
         }
 
-        $menu = MenuData::forSubject(self::KEY, self::SUBJECT, [$this->groupOf($accounts)]);
+        $menu = MenuData::forSubject(self::KEY, self::SUBJECT, [$this->groupOf($request->actor, $accounts)]);
 
         return new Some($menu->withGroup(self::connectGroup()));
     }
@@ -69,16 +71,17 @@ final readonly class GithubRepositoriesMenu implements LazyMenu
     /**
      * The repositories of the one account, or each account with its repositories behind it when there are several.
      *
+     * @param  Actor  $user
      * @param  non-empty-list<IntegrationAccount>  $accounts
      * @return MenuGroupData
      */
-    private function groupOf(array $accounts): MenuGroupData
+    private function groupOf(Actor $user, array $accounts): MenuGroupData
     {
         if (count($accounts) === 1) {
-            return MenuGroupData::items($accounts[0]->id, $this->itemsOf($accounts[0]));
+            return MenuGroupData::items($accounts[0]->id, $this->itemsOf($user, $accounts[0]));
         }
 
-        return MenuGroupData::items(self::ACCOUNTS, array_map($this->submenuOf(...), $accounts));
+        return MenuGroupData::items(self::ACCOUNTS, array_map($this->submenuOf($user, ?), $accounts));
     }
 
     /**
@@ -95,23 +98,25 @@ final readonly class GithubRepositoriesMenu implements LazyMenu
     /**
      * The account by its name, with its repositories behind it.
      */
-    private function submenuOf(IntegrationAccount $account): MenuItemData
+    private function submenuOf(Actor $user, IntegrationAccount $account): MenuItemData
     {
-        return MenuItemData::options($account->id, $account->shortName(), $this->itemsOf($account), Icon::Github);
+        $repositories = $this->itemsOf($user, $account);
+
+        return MenuItemData::options($account->id, $account->shortName(), $repositories, Icon::Github);
     }
 
     /**
      * The repositories the account reads, the last changed first; one item that says why when GitHub did not list them.
      *
+     * @param  Actor  $user
      * @param  IntegrationAccount  $account
      * @return list<MenuItemData>
      */
-    private function itemsOf(IntegrationAccount $account): array
+    private function itemsOf(Actor $user, IntegrationAccount $account): array
     {
         try {
             $repositories = $this->repositories->repositoriesOf(
-                $account->githubReference(),
-                $account->secretOwner(),
+                $this->access->permitFor($user, $account),
             );
         } catch (DomainRefusal $refused) {
             report($refused);

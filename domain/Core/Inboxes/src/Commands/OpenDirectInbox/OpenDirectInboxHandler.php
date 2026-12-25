@@ -13,6 +13,7 @@ use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Support\NewInboxOwner;
 use Domain\Core\Inboxes\Support\OutsiderPlaces;
+use Domain\Core\Inboxes\Support\WriterWork;
 
 #[Handles(OpenDirectInboxCommand::class)]
 final readonly class OpenDirectInboxHandler extends CommandHandler
@@ -21,6 +22,7 @@ final readonly class OpenDirectInboxHandler extends CommandHandler
         private OutsiderPlaces $places,
         private ActorNameReader $names,
         private NewInboxOwner $owners,
+        private WriterWork $work,
     ) {}
 
     /**
@@ -44,6 +46,8 @@ final readonly class OpenDirectInboxHandler extends CommandHandler
             ->getOrCall(function () use ($members, $actor, $other): Inbox {
                 $data = CreateInboxData::new($this->labelFor($actor, $other));
                 $inbox = Inbox::create($data, $this->owners->among([$actor->actorId(), $other->actorId()]));
+
+                $inbox->keepWork($this->work->subjects());
 
                 foreach ($members as $member) {
                     $inbox->addMember($member);

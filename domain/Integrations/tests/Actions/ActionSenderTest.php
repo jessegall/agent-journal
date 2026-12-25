@@ -97,7 +97,7 @@ final class ActionSenderTest extends EngineTestCase
         $offer = $this->serviceOf($account)->offer(new ActionReference($account->id, 1, $key), false)->get();
         $request = $this->app->make(ActionRequestBuilder::class)->build($offer->action, $arguments);
 
-        return $this->app->make(ActionSender::class)->send($offer, $request, $assertStillAllowed);
+        return $this->app->make(ActionSender::class)->send($offer, $this->permitOf($account), $request, $assertStillAllowed);
     }
 
     /**

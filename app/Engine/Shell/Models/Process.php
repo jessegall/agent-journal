@@ -429,7 +429,10 @@ final class Process extends RootModel implements
      */
     public function addSubject(string $subject): void
     {
-        $counted = [...$this->foundRun()->map(static fn (DriverRun $run): string => $run->subject), ...$this->added_subjects];
+        $counted = [
+            ...$this->foundRun()->map(static fn (DriverRun $run): string => $run->subject),
+            ...$this->added_subjects,
+        ];
 
         if (in_array($subject, $counted, strict: true)) {
             return;
@@ -1431,6 +1434,23 @@ final class Process extends RootModel implements
                 ->where('driver_runs.subject', $subject));
     }
 
+    /**
+     * Limits the processes to those of the run in the turn it is in; one that names no turn counts for each.
+     *
+     * @param  Builder<self>  $query
+     * @param  DriverRun  $run
+     */
+    private static function limitToTurn(Builder $query, DriverRun $run): void
+    {
+        $query->where('run_id', $run->id)->where(static function (Builder $turn) use ($run): void {
+            $turn->whereNull('turn_id');
+
+            foreach ($run->turnInHandId() as $turnId) {
+                $turn->orWhere('turn_id', $turnId);
+            }
+        });
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -1443,14 +1463,10 @@ final class Process extends RootModel implements
     #[Scope]
     protected function pendingInTurnOf(Builder $query, DriverRun $run): void
     {
-        $turnId = $run->turnInHandId()->getOrElse('');
-
         $query->whereIn('status', ProcessStatus::pending())
             ->where(static fn (Builder $found) => $found
                 ->whereIn('run_id', DriverRun::query()->where('host_run_id', $run->id)->select('id'))
-                ->orWhere(static fn (Builder $own) => $own
-                    ->where('run_id', $run->id)
-                    ->where(static fn (Builder $turn) => $turn->whereNull('turn_id')->orWhere('turn_id', $turnId))));
+                ->orWhere(self::limitToTurn(?, $run)));
     }
 
     /**

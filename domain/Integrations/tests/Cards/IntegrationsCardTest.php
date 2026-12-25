@@ -31,6 +31,8 @@ final class IntegrationsCardTest extends EngineTestCase
         $account = $this->weatherAccount($owner);
         $chatId = $this->domain(InboxesApi::class)->createFor($owner, 'Weather', [$owner, $agent])->id;
 
+        $this->workInRun($agent, $chatId);
+
         $shown = $this->cardIn($chatId, IntegrationsCard::class)['integrations'];
 
         $this->assertSame($owner->name(), $shown['ownerName']);

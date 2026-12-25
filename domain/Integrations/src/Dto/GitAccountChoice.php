@@ -7,6 +7,7 @@ namespace Domain\Integrations\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 
 /**
@@ -17,10 +18,12 @@ final class GitAccountChoice extends JournalDto
     /**
      * @param  list<IntegrationAccount>  $accounts
      * @param  Option<IntegrationAccount>  $ofProject  the account the agent's project was given for the repository
+     * @param  Option<IntegrationAccountRefused>  $refusal  why an account close by may not be used
      */
     public function __construct(
         public readonly array $accounts,
         public readonly Option $ofProject = new None(),
+        public readonly Option $refusal = new None(),
     ) {}
 
     /**

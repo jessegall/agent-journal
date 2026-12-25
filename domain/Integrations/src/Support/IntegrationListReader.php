@@ -24,6 +24,7 @@ final readonly class IntegrationListReader
         private IntegrationRegistry $services,
         private IntegrationSecretReader $credentials,
         private IntegrationClient $client,
+        private WorkAccess $access,
     ) {}
 
     /**
@@ -55,7 +56,11 @@ final readonly class IntegrationListReader
 
         $account = Option::fromValue($ready ?? $accounts->first())->getOrThrow($missing);
 
-        return $this->itemsOf(IntegrationReadAccess::of($account), $tool, $words);
+        $account->assertReadable();
+
+        $access = IntegrationReadAccess::of($account, $this->access->permitNow($actor, $account));
+
+        return $this->itemsOf($access, $tool, $words);
     }
 
     /**
@@ -68,7 +73,7 @@ final readonly class IntegrationListReader
      */
     public function itemsOf(IntegrationReadAccess $access, IntegrationToolData $tool, Option $words = new None()): array
     {
-        $token = $this->credentials->open($access->tokenReference, $access->tokenOwner);
+        $token = $this->credentials->open($access->permit, $access->service->host);
         $items = $this->client->itemsOf($access->service, $tool, $token);
 
         foreach ($words as $held) {
