@@ -34,7 +34,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 * @see \App\Http\Controllers\Users\ChangeUserRoleController::__invoke
 * @route '/users/{user}/role'
 */
-export const role = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const role = (args: { user: string | number | { id: string | number } } | [user: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: role.url(args, options),
     method: 'post',
 })
@@ -48,7 +48,7 @@ role.definition = {
 * @see \App\Http\Controllers\Users\ChangeUserRoleController::__invoke
 * @route '/users/{user}/role'
 */
-role.url = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
+role.url = (args: { user: string | number | { id: string | number } } | [user: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { user: args }
     }
@@ -80,7 +80,7 @@ role.url = (args: { user: string | { id: string } } | [user: string | { id: stri
 * @see \App\Http\Controllers\Users\ChangeUserRoleController::__invoke
 * @route '/users/{user}/role'
 */
-role.post = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+role.post = (args: { user: string | number | { id: string | number } } | [user: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: role.url(args, options),
     method: 'post',
 })
@@ -89,7 +89,7 @@ role.post = (args: { user: string | { id: string } } | [user: string | { id: str
 * @see \App\Http\Controllers\Users\DeleteUserController::__invoke
 * @route '/users/{user}/delete'
 */
-export const deleteMethod = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+export const deleteMethod = (args: { user: string | number | { id: string | number } } | [user: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: deleteMethod.url(args, options),
     method: 'post',
 })
@@ -103,7 +103,7 @@ deleteMethod.definition = {
 * @see \App\Http\Controllers\Users\DeleteUserController::__invoke
 * @route '/users/{user}/delete'
 */
-deleteMethod.url = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
+deleteMethod.url = (args: { user: string | number | { id: string | number } } | [user: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { user: args }
     }
@@ -135,7 +135,7 @@ deleteMethod.url = (args: { user: string | { id: string } } | [user: string | { 
 * @see \App\Http\Controllers\Users\DeleteUserController::__invoke
 * @route '/users/{user}/delete'
 */
-deleteMethod.post = (args: { user: string | { id: string } } | [user: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+deleteMethod.post = (args: { user: string | number | { id: string | number } } | [user: string | number | { id: string | number } ] | string | number | { id: string | number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: deleteMethod.url(args, options),
     method: 'post',
 })

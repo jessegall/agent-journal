@@ -56,10 +56,10 @@ final class CommentShowPageTest extends EngineTestCase
         $answer = $this->dispatch(new CreateCommentCommand($data, new Some($comment->id)));
         $address = route('documents.show', $document->id)."#comment-{$comment->id}";
 
-        foreach ([$comment, $answer] as $shown) {
+        foreach ([$comment, $answer] as $position => $shown) {
             $this->get("/comments/{$shown->id}")->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('reader.fields.0.value', 'How to install')
-                ->where('reader.fields.0.href', $address)
+                ->where("reader.fields.{$position}.value", 'How to install')
+                ->where("reader.fields.{$position}.href", $address)
                 ->where('reader.sectionPart.recordHref', $address)
                 ->where('reader.sectionPart.comments.comments.0.quote', 'the files')
                 ->where('reader.sectionPart.comments.comments.1.key', $answer->id));
