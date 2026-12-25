@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Http\Support\FirstColorScript;
 use Closure;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Foundation\Vite;
@@ -21,7 +22,11 @@ final readonly class SecurityHeaderMiddleware
      */
     private const int HTTPS_SECONDS = 31536000;
 
-    public function __construct(private Vite $vite, private Filesystem $files) {}
+    public function __construct(
+        private Vite $vite,
+        private Filesystem $files,
+        private FirstColorScript $firstColors,
+    ) {}
 
     /**
      * Answers the request with the headers; an answer with a policy of its own, such as a file somebody gave, keeps it.
@@ -65,7 +70,7 @@ final readonly class SecurityHeaderMiddleware
     }
 
     /**
-     * What a page at the host may load. The editor and the terminal write their styles into the page themselves.
+     * What a page at the host may load, with the lines that choose its colours as the only script in the page itself. The editor and the terminal write their styles into the page themselves.
      */
     private function policyFor(string $host): string
     {
@@ -73,6 +78,7 @@ final readonly class SecurityHeaderMiddleware
 
         return implode('; ', [
             "default-src {$journal}",
+            "script-src {$journal} {$this->firstColors->policySource()}",
             "style-src {$journal} 'unsafe-inline'",
             "img-src {$journal} data: blob:",
             "font-src {$journal} data:",
