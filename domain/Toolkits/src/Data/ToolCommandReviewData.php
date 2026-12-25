@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -21,6 +20,6 @@ final class ToolCommandReviewData extends JournalData
      */
     public function __construct(
         public readonly string $name,
-        public readonly Option $problem = new None(),
+        public readonly Option $problem,
     ) {}
 }
