@@ -25,6 +25,7 @@ final class ListFiltersData extends JournalData
      * @param  string  $removeLabel
      * @param  string  $clearHref  the list with no filter on
      * @param  list<ListFilterGroupData>  $groups  what else the list is narrowed by, each with one choice on
+     * @param  Option<ListOwnerFilterData>  $owners  the chats it can be narrowed to; none for records that belong to nobody
      */
     public function __construct(
         public readonly string $listHref,
@@ -37,6 +38,7 @@ final class ListFiltersData extends JournalData
         public readonly string $clearHref,
         #[DataCollectionOf(ListFilterGroupData::class)]
         public readonly array $groups,
+        public readonly Option $owners = new None(),
     ) {}
 
     /**
@@ -48,6 +50,7 @@ final class ListFiltersData extends JournalData
      * @param  Option<PageNoticeData>  $noneHere
      * @param  string|null  $clearHref  the list with no filter on; the first choice when nothing else narrows it
      * @param  list<ListFilterGroupData>  $groups
+     * @param  Option<ListOwnerFilterData>  $owners
      * @return self
      */
     public static function ofChoices(
@@ -57,6 +60,7 @@ final class ListFiltersData extends JournalData
         Option $noneHere = new None(),
         string|null $clearHref = null,
         array $groups = [],
+        Option $owners = new None(),
     ): self {
         return self::from([
             'listHref' => $listHref,
@@ -67,6 +71,7 @@ final class ListFiltersData extends JournalData
             'removeLabel' => __('core.list.filter_menu.remove'),
             'clearHref' => $clearHref ?? $choices[0]->href ?? $listHref,
             'groups' => $groups,
+            'owners' => $owners,
         ]);
     }
 }

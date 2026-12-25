@@ -3,6 +3,7 @@ import type {
     ListSearchData,
     ListFiltersData,
     ListFrameData,
+    ListGroupData,
     ListLandingData,
     ListPageItemData,
     ListPagePagerData,
@@ -19,6 +20,7 @@ export type ListPageGiven = Partial<ListFrameData> & {
     pager?: ListPagePagerData;
     total?: number;
     sections?: ListSectionData[];
+    groups?: ListGroupData[];
     isBlank?: boolean;
     selectedKey?: string | null;
     listHref?: string;
@@ -52,6 +54,8 @@ export function listPageLayout(given: ListPageGiven = {}): {
             total: given.total ?? items.length,
             isBlank: given.isBlank ?? false,
             sections: given.sections ?? [],
+            groups: given.groups ?? [],
+            found: null,
         },
         frame: {
             title: given.title ?? "Rows",
@@ -66,6 +70,7 @@ export function listPageLayout(given: ListPageGiven = {}): {
             listHref: given.listHref ?? "/rows",
             choices: given.filters ?? [],
             groups: [],
+            owners: null,
             clearHref: given.filters?.[0]?.href ?? "",
             search: given.search ?? null,
             noneHere: null,

@@ -19,8 +19,24 @@ vi.mock("@inertiajs/vue3", () => ({
 const { default: PluginsPage } = await import("./Index.vue");
 
 const SECTIONS: ListSectionData[] = [
-    { key: "needs_you", label: "Needs you", total: 1, isRest: false, isFolding: false, isFolded: false },
-    { key: "installed", label: "Installed", total: 1, isRest: false, isFolding: false, isFolded: false },
+    {
+        key: "needs_you",
+        label: "Needs you",
+        total: 1,
+        isRest: false,
+        isFolding: false,
+        isFolded: false,
+        hiddenGroupCount: 0,
+    },
+    {
+        key: "installed",
+        label: "Installed",
+        total: 1,
+        isRest: false,
+        isFolding: false,
+        isFolded: false,
+        hiddenGroupCount: 0,
+    },
 ];
 
 const SEARCH = {
@@ -47,6 +63,8 @@ function plugin(label: string, section: string, step: PluginListItemData["step"]
         isUnread: false,
         lineType: null,
         section,
+        ownerGroup: null,
+        sharedWith: null,
         version: "1.0.0",
         projects: "1 project",
         state: { label: "Passed", tone: "good" },

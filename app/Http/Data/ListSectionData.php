@@ -11,7 +11,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 /**
  * One of the lists on a list page: its key, the name in its heading, how many items it holds on all pages together,
  * whether it holds the rest, which needs no heading when it stands alone, whether a user can fold it, and whether it
- * starts folded.
+ * starts folded, and how many of its groups it leaves out until a user asks for them.
  */
 #[TypeScript]
 final class ListSectionData extends JournalData
@@ -23,6 +23,7 @@ final class ListSectionData extends JournalData
         public readonly bool $isRest,
         public readonly bool $isFolding = false,
         public readonly bool $isFolded = false,
+        public readonly int $hiddenGroupCount = 0,
     ) {}
 
     /**
@@ -54,6 +55,14 @@ final class ListSectionData extends JournalData
             'isFolding' => true,
             'isFolded' => $group->isFolded,
         ]);
+    }
+
+    /**
+     * The list without some of its groups.
+     */
+    public function hidingGroups(int $count): self
+    {
+        return clone ($this, ['hiddenGroupCount' => $count]);
     }
 
     /**

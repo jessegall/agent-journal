@@ -455,6 +455,7 @@ final class Document extends RootModel implements
             'title',
             'abstract',
             'status',
+            'actor_id',
             'drafter_id',
         ]);
     }

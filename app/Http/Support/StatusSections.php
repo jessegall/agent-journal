@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Support;
 
+use App\Engine\Domains\RecordTally;
 use App\Http\Data\ListItemGroupData;
 use App\Http\Data\ListSectionData;
 use App\Http\Pages\Contracts\ListedStatus;
@@ -53,30 +54,64 @@ final readonly class StatusSections
     /**
      * The sections in their order, each with how many records it holds.
      *
-     * @param  array<string, int>  $totals  how many records there are of each status
+     * @param  list<RecordTally>  $tallies  how many records there are, counted by their status first
      * @return list<ListSectionData>
      */
-    public function sectionsOf(array $totals): array
+    public function sectionsOf(array $tallies): array
+    {
+        $counts = [];
+
+        foreach ($tallies as $tally) {
+            $key = $this->keyOf((string) $tally->values[0]);
+
+            $counts[$key] = ($counts[$key] ?? 0) + $tally->total;
+        }
+
+        return array_map(
+            static fn (ListItemGroupData $group): ListSectionData => ListSectionData::ofGroup(
+                $group,
+                $counts[$group->key] ?? 0,
+            ),
+            $this->groups(),
+        );
+    }
+
+    /**
+     * The keys of the sections in their order.
+     *
+     * @return list<string>
+     */
+    public function keys(): array
+    {
+        return array_column($this->groups(), 'key');
+    }
+
+    /**
+     * The groups of the statuses in their order, each once.
+     *
+     * @return list<ListItemGroupData>
+     */
+    private function groups(): array
     {
         $groups = [];
-        $counts = [];
 
         foreach ($this->type::cases() as $status) {
             $group = $status->group();
 
             $groups[$group->position] = $group;
-            $counts[$group->key] = ($counts[$group->key] ?? 0) + ($totals[$status->value] ?? 0);
         }
 
         ksort($groups);
 
-        return array_map(
-            static fn (ListItemGroupData $group): ListSectionData => ListSectionData::ofGroup(
-                $group,
-                $counts[$group->key],
-            ),
-            array_values($groups),
-        );
+        return array_values($groups);
+    }
+
+    /**
+     * The key of the section the records of the status stand in.
+     */
+    public function keyOf(string $status): string
+    {
+        return $this->type::from($status)->group()->key;
     }
 
     /**

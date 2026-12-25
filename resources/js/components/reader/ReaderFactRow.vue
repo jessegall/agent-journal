@@ -7,15 +7,16 @@ import MenuItem from "@components/menu/MenuItem.vue";
 import Popover from "@components/menu/Popover.vue";
 import ReaderFieldList from "@components/reader/ReaderFieldList.vue";
 import ReaderPartMenu from "@components/reader/ReaderPartMenu.vue";
+import ReaderPill from "@components/reader/ReaderPill.vue";
 import ReaderLines from "@components/reader/ReaderLines.vue";
 import SettingMenu from "@components/reader/SettingMenu.vue";
-import { shownFieldsOf } from "@components/reader/readerFacts";
+import { READER_BUTTON, shownFieldsOf } from "@components/reader/readerFacts";
 import { useCurrentHeading } from "@/composables/useCurrentHeading";
 import { translate } from "@shared/translate";
 import type { RecordReaderData } from "@/generated/types/core";
 
 /**
- * The facts of a record in a narrow reader, under its title: a button for each setting, its outline and each of its fact
+ * The facts of a record in a narrow reader, under its title: a button for whose it is and each setting, its outline and each of its fact
  * sections, and its few fields below them; many fields wait behind a button of their own. A record with an outline
  * keeps the row in sight while you read.
  */
@@ -25,9 +26,6 @@ import type { RecordReaderData } from "@/generated/types/core";
 const props = defineProps<{
     reader: RecordReaderData;
 }>();
-
-const BUTTON =
-    "inline-flex h-7 items-center gap-1.5 rounded-button border border-border-2 bg-bg px-2.5 text-field text-text hover:bg-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus aria-expanded:bg-sel pointer-coarse:h-8";
 
 const INDENTS = ["", "pl-3.5", "pl-7", "pl-10.5"];
 const FEW_FIELDS = 4;
@@ -43,6 +41,7 @@ const hasManyFields = computed(() => fields.value.length > FEW_FIELDS);
 
 const hasButtons = computed(
     () =>
+        props.reader.pills.length > 0 ||
         props.reader.settings.length > 0 ||
         props.reader.outline !== undefined ||
         props.reader.factSections.length > 0 ||
@@ -80,6 +79,9 @@ function iconOf(index: number): IconName | undefined {
             :class="reader.outline ? 'sticky top-0 z-2 py-2.5' : 'pt-3 pb-3.5'"
             data-reader-fact-row
         >
+            <template v-for="pill in reader.pills" :key="pill.title">
+                <ReaderPill :pill="pill" />
+            </template>
             <template v-for="setting in reader.settings" :key="setting.title">
                 <SettingMenu :setting="setting" />
             </template>
@@ -88,7 +90,7 @@ function iconOf(index: number): IconName | undefined {
                     :label="reader.outline.title"
                     align="left"
                     :keeps-mounted="false"
-                    :trigger-class="BUTTON"
+                    :trigger-class="READER_BUTTON"
                     sheet-on-phone
                     data-outline-menu
                 >
@@ -108,7 +110,7 @@ function iconOf(index: number): IconName | undefined {
                 <Popover :label="panel.title" sheet-on-phone>
                     <template #trigger="{ open, toggle, panelId }">
                         <BaseButton
-                            :class="BUTTON"
+                            :class="READER_BUTTON"
                             aria-haspopup="dialog"
                             :aria-expanded="open"
                             :aria-controls="panelId"
@@ -135,7 +137,7 @@ function iconOf(index: number): IconName | undefined {
                 </Popover>
             </template>
             <template v-if="reader.textPart">
-                <ReaderPartMenu :part="reader.textPart" :button-class="BUTTON" />
+                <ReaderPartMenu :part="reader.textPart" :button-class="READER_BUTTON" />
             </template>
         </div>
     </template>

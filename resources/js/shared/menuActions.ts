@@ -2,6 +2,7 @@ import type {
     AppearanceMenuActionData,
     CopyTextMenuActionData,
     CreationFormData,
+    FoldGroupsMenuActionData,
     FullScreenMenuActionData,
     KeyboardHelpMenuActionData,
     MenuActionData,
@@ -139,6 +140,12 @@ export type ExpandableControls = { isExpanded: boolean; toggle: () => void };
 /** The capability of a component that shows all or fewer lines. */
 export const expandable = menuCapability<ExpandableControls>("expandable");
 
+/** What a list with groups lends: opening or folding every one of them. */
+export type GroupFoldControls = { setAll: (isOpen: boolean) => void };
+
+/** The capability of a group of a list that folds with the others. */
+export const foldingGroups = menuCapability<GroupFoldControls>("folding-groups");
+
 /** Whether an item shows for the binding: one with a display condition only while the window or the bound component matches it. */
 export function isItemShown(item: MenuItemData, binding: MenuBinding): boolean {
     if (!item.display) return true;
@@ -179,7 +186,7 @@ export class MenuExecutorRegistry {
     }
 }
 
-/** The executors core gives: a page action, a text to copy, an edit of a text, the search, a kept choice, the colour scheme, full screen and the keyboard help. */
+/** The executors core gives: a page action, a text to copy, an edit of a text, the search, a kept choice, the colour scheme, the groups of a list, full screen and the keyboard help. */
 export const coreExecutors = {
     page: {
         execute: (action: PageMenuActionData, context: Execution) =>
@@ -202,6 +209,10 @@ export const coreExecutors = {
         execute: (action: AppearanceMenuActionData) => chooseAppearance(action.scheme as Appearance),
         isChosen: (action: AppearanceMenuActionData) => isAppearanceChosen(action.scheme),
     },
+    "fold-groups": {
+        execute: (action: FoldGroupsMenuActionData, context: Execution) =>
+            context.binding.require(foldingGroups).setAll(action.isOpen),
+    },
     "full-screen": {
         execute: (action: FullScreenMenuActionData) => toggleFullScreen(),
     },
@@ -215,6 +226,7 @@ export const coreExecutors = {
     "open-search": Executor<OpenSearchMenuActionData>;
     "stored-choice": Executor<StoredChoiceMenuActionData>;
     appearance: Executor<AppearanceMenuActionData>;
+    "fold-groups": Executor<FoldGroupsMenuActionData>;
     "full-screen": Executor<FullScreenMenuActionData>;
     "keyboard-help": Executor<KeyboardHelpMenuActionData>;
 };

@@ -112,6 +112,7 @@ return [
 
     // ----------[ Landing ]----------
 
+    'landing.count' => '{1} :count document|[2,*] :count documents',
     'landing.way_line' => 'Write a document',
 
     // ----------[ Addressed Record ]----------

@@ -1,0 +1,256 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Support;
+
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Enums\Icon;
+use App\Http\Data\PageActionData;
+use App\Http\Dto\OwnerGroup;
+use App\Http\Dto\OwnerGroupAgent;
+use App\Http\Enums\OwnerGroupRank;
+use App\Http\Pages\Contracts\OwnerGroupSource;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
+use Illuminate\Support\Collection;
+use Override;
+
+/**
+ * Puts the records of an agent under the chat of its main agent: the one it was last written in, when it has several.
+ * Those of an agent without a chat, or a deleted one that is in none any more, stand together.
+ */
+final readonly class ChatOwnerGroups implements OwnerGroupSource
+{
+    private const string WITHOUT_CHAT = 'no-chat';
+
+    public function __construct(
+        private AgentsApi $agents,
+        private InboxesApi $inboxes,
+        private DriverRegistry $drivers,
+        private ActorNameReader $names,
+        private CurrentActor $viewer,
+    ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function groupsOf(array $actorIds): array
+    {
+        if ($actorIds === []) {
+            return [];
+        }
+
+        $mainAgents = $this->mainAgentsOf($actorIds);
+        $gone = $this->names->namesOf(array_values(array_diff($actorIds, array_keys($mainAgents))));
+
+        $mainActorIds = [
+            ...array_map(static fn (AgentContract $agent): string => $agent->actorId, $mainAgents),
+            ...array_combine(array_keys($gone), array_keys($gone)),
+        ];
+
+        $agents = array_column($mainAgents, null, 'actorId');
+        $chats = $this->chatsOf(array_values(array_unique($mainActorIds)));
+        $groups = $this->groupsOfChats($chats, $agents, $gone);
+        $withoutChat = self::withoutChat();
+
+        return array_map(
+            static fn (string $id): OwnerGroup => Option::fromArraysValue($chats, $id)
+                ->map(static fn (InboxContract $chat): OwnerGroup => $groups[$chat->id])
+                ->getOrElse($withoutChat),
+            $mainActorIds,
+        );
+    }
+
+    /**
+     * The group of each chat, by its id: of the agents in it, the one with the lowest number, and of a deleted one only
+     * when no other is left.
+     *
+     * @param  array<string, InboxContract>  $chats  the chat of each main agent, by the id of its actor
+     * @param  array<string, AgentContract>  $agents  by the id of their actor
+     * @param  array<string, string>  $gone  the names of the deleted ones, by the id of their actor
+     * @return array<string, OwnerGroup>
+     */
+    private function groupsOfChats(array $chats, array $agents, array $gone): array
+    {
+        $groups = [];
+
+        foreach (new Collection($chats)->groupBy(static fn (InboxContract $chat): string => $chat->id, true) as $inChat) {
+            $chat = $inChat->first();
+            $present = new Collection($agents)->intersectByKeys($inChat)->sortBy('number')->values();
+            $moreCount = $inChat->count() - 1;
+
+            $groups[$chat->id] = $present->isEmpty()
+                ? self::groupOfGone($chat, (string) $inChat->keys()->first(), $gone)
+                : $this->groupOfAgent($chat, $present[0], $moreCount);
+        }
+
+        return $groups;
+    }
+
+    /**
+     * The main agent above each actor, or the agent itself, by the id of the actor; an actor that is no agent any more
+     * is left out.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, AgentContract>
+     */
+    private function mainAgentsOf(array $actorIds): array
+    {
+        $owners = $this->agents->findMany(AgentFilters::forActors($actorIds));
+        $known = $owners->all();
+        $missing = self::parentIdsMissingFrom($known);
+
+        while ($missing !== []) {
+            $parents = $this->agents->findMany(AgentFilters::all()->only($missing))->all();
+            $known = [...$known, ...$parents];
+            $missing = $parents === [] ? [] : self::parentIdsMissingFrom($known);
+        }
+
+        return $owners
+            ->mapWithKeys(static fn (AgentContract $agent): array => [
+                $agent->actorId => self::mainAgentAbove($agent, $known),
+            ])
+            ->all();
+    }
+
+    /**
+     * The parents of the agents that are not among them yet.
+     *
+     * @param  array<string, AgentContract>  $agents
+     * @return list<string>
+     */
+    private static function parentIdsMissingFrom(array $agents): array
+    {
+        $missing = [];
+
+        foreach ($agents as $agent) {
+            foreach ($agent->parentId as $parentId) {
+                if (! array_key_exists($parentId, $agents)) {
+                    $missing[$parentId] = $parentId;
+                }
+            }
+        }
+
+        return array_values($missing);
+    }
+
+    /**
+     * The agent no other started, above the agent or itself.
+     *
+     * @param  AgentContract  $agent
+     * @param  array<string, AgentContract>  $agents
+     * @return AgentContract
+     */
+    private static function mainAgentAbove(AgentContract $agent, array $agents): AgentContract
+    {
+        $parent = $agent->parentId->flatMap(static fn (string $id): Option => Option::fromArraysValue($agents, $id));
+
+        return $parent
+            ->map(static fn (AgentContract $above): AgentContract => self::mainAgentAbove($above, $agents))
+            ->getOrElse($agent);
+    }
+
+    /**
+     * The chat each actor was last written in, by the id of the actor, of those the viewer may see.
+     *
+     * @param  list<string>  $actorIds
+     * @return array<string, InboxContract>
+     */
+    private function chatsOf(array $actorIds): array
+    {
+        $filters = InboxFilters::visibleTo($this->viewer->actor())
+            ->withAnyOf($actorIds)
+            ->withUsers()
+            ->withMembers()
+            ->lastWrittenFirst();
+
+        $chats = [];
+
+        foreach ($this->inboxes->findMany($filters) as $chat) {
+            foreach (array_intersect($chat->memberActorIds(), $actorIds) as $actorId) {
+                $chats[$actorId] ??= $chat;
+            }
+        }
+
+        return $chats;
+    }
+
+    /**
+     * The records of the agent and its subagents, under its chat, with how many more agents have records there.
+     */
+    private function groupOfAgent(InboxContract $chat, AgentContract $agent, int $moreCount): OwnerGroup
+    {
+        $detail = $moreCount === 0
+            ? $agent->name
+            : __('chat.owner_groups.more', ['name' => $agent->name, 'count' => $moreCount]);
+
+        return new OwnerGroup(
+            key: $chat->id,
+            label: $chat->label,
+            rank: OwnerGroupRank::Chat,
+            icon: Icon::Speech,
+            detail: new Some($detail),
+            mark: new Some($this->drivers->markOf($agent->driver)),
+            agent: new Some(new OwnerGroupAgent($agent->actorId, $agent->name)),
+            actions: [
+                self::openChat($chat),
+                PageActionData::visit(__('chat.owner_groups.open_agent'), route('agents.show', $agent->id))
+                    ->withIcon(Icon::Agents),
+            ],
+        );
+    }
+
+    /**
+     * The records of a deleted agent, under the chat it is still in.
+     *
+     * @param  InboxContract  $chat
+     * @param  string  $actorId
+     * @param  array<string, string>  $names  by the id of the actor
+     * @return OwnerGroup
+     */
+    private static function groupOfGone(InboxContract $chat, string $actorId, array $names): OwnerGroup
+    {
+        return new OwnerGroup(
+            key: $chat->id,
+            label: $chat->label,
+            rank: OwnerGroupRank::Chat,
+            icon: Icon::Agents,
+            detail: new Some(__('chat.owner_groups.deleted', ['name' => $names[$actorId]])),
+            agent: new Some(new OwnerGroupAgent($actorId, $names[$actorId])),
+            isGone: true,
+            actions: [self::openChat($chat)],
+        );
+    }
+
+    /**
+     * The action that opens the chat.
+     */
+    private static function openChat(InboxContract $chat): PageActionData
+    {
+        return PageActionData::visit(__('chat.owner_groups.open_chat'), route('chats.show', $chat->id))
+            ->withIcon(Icon::Speech);
+    }
+
+    /**
+     * The records of every agent without a chat, each of which names its agent.
+     */
+    private static function withoutChat(): OwnerGroup
+    {
+        return new OwnerGroup(
+            key: self::WITHOUT_CHAT,
+            label: __('chat.owner_groups.without_chat'),
+            rank: OwnerGroupRank::WithoutChat,
+            icon: Icon::Speech,
+        );
+    }
+}

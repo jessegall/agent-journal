@@ -20,6 +20,7 @@ enum Icon: string
     case React = 'smile';
     case Flag = 'flag';
     case Todos = 'todos';
+    case Filter = 'filter';
     case Lines = 'lines';
     case Documents = 'document';
     case Report = 'report';
@@ -39,6 +40,7 @@ enum Icon: string
     case Settings = 'settings';
     case Agents = 'agents';
     case User = 'user';
+    case Unassigned = 'unassigned';
     case IdCard = 'id-card';
     case Book = 'book';
     case Project = 'folder';
@@ -73,6 +75,8 @@ enum Icon: string
     case Favorite = 'star';
     case Users = 'users';
     case Close = 'close';
+    case Fold = 'chevron';
+    case Unfold = 'chevron-down';
     case Tab = 'tab';
     case Plug = 'plug';
     case Power = 'power';

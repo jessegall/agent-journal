@@ -97,6 +97,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> holdingUploads()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> lastOpenedFirst(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> lastWrittenFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -895,6 +896,21 @@ final class Inbox extends RootModel implements
     protected function newestFirst(Builder $query): void
     {
         $query->orderByDesc('created_at')->orderByDesc('id');
+    }
+
+    /**
+     * Orders the inboxes by their newest message, the last written first; one without a message stands last.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function lastWrittenFirst(Builder $query): void
+    {
+        $newest = Relation::noConstraints($this->messages(...))->getQuery()
+            ->whereColumn('messages.inbox_id', 'inboxes.id')
+            ->selectRaw("coalesce(max(messages.created_at), '-infinity')");
+
+        $query->orderByDesc($newest)->orderByDesc('id');
     }
 
     /**

@@ -5,7 +5,8 @@ import type { PanelListSize } from "@shared/usePanelListView";
 
 /**
  * One row of a list: a lead slot, its title and subline or the words slot instead, and a trail of fixed-width cells that
- * line up from row to row, with room at its end for its menu and one button. A row that opens is the pointer target
+ * line up from row to row, with room at its end for its menu, or only under the
+ * pointer, and one button. A row that opens is the pointer target
  * while its link stays the keyboard's control; in a listbox it is an option.
  */
 
@@ -22,6 +23,7 @@ const props = withDefaults(
         bare?: boolean;
         isInset?: boolean;
         hasMenu?: boolean;
+        hasHoverMenu?: boolean;
         hasButton?: boolean;
         size?: PanelListSize;
     }>(),
@@ -34,6 +36,7 @@ const props = withDefaults(
         opens: false,
         isInset: false,
         hasMenu: false,
+        hasHoverMenu: false,
         hasButton: false,
         size: "normal",
     },
@@ -64,6 +67,8 @@ const padding = computed(() => {
     if (props.variant === "panel") return undefined;
     if (props.isInset) return "px-6";
     if (props.hasButton) return "pr-19.5 pl-2 pointer-coarse:pr-23";
+
+    if (props.hasHoverMenu) return "px-2 group-hover/item:pr-11.5 pointer-coarse:pr-11.5";
 
     return props.hasMenu ? "pr-11.5 pl-2" : "px-2";
 });

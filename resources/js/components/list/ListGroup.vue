@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import GroupLabel from "@components/list/GroupLabel.vue";
-import { translate } from "@shared/translate";
+import WaitingCount from "@components/list/WaitingCount.vue";
 import type { PanelListSize } from "@shared/usePanelListView";
 
 /**
@@ -83,19 +83,7 @@ const isHeading = computed(() => props.variant !== "panel" && !props.isFolding);
             {{ count }}
         </span>
         <template v-if="!isOpen && waitingCount > 0">
-            <span
-                class="relative ml-auto flex items-center gap-1 text-small text-tone-warn tabular-nums"
-                :title="translate('core.frontend.layout.child_card_button.needs_you')"
-                data-list-group-waiting
-            >
-                <span
-                    class="grid size-3.5 place-items-center rounded-full bg-tone-warn text-[10px] leading-none font-bold text-bg"
-                    aria-hidden="true"
-                >
-                    !
-                </span>
-                {{ waitingCount }}
-            </span>
+            <WaitingCount class="relative ml-auto" :count="waitingCount" />
         </template>
         <template v-if="isFolding">
             <span

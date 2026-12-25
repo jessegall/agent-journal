@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Support;
 
-use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Actors\JournalOwners;
 use App\Http\Data\CreationOptionData;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentsApi;
+use App\Http\Support\RecordReceiverReader;
 use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\ProjectFilters;
@@ -20,26 +17,19 @@ use Domain\Projects\ProjectFilters;
 final readonly class TaskChoices
 {
     /**
-     * The most agents a form offers, the newest ones.
-     */
-    private const int AGENT_MAXIMUM = 200;
-
-    /**
      * The most projects a form offers, the newest ones.
      */
     private const int PROJECT_MAXIMUM = 500;
 
     public function __construct(
         private CurrentActor $current,
-        private AgentsApi $agents,
+        private RecordReceiverReader $receivers,
         private ProjectsApi $projects,
-        private ActorUserReader $users,
-        private JournalOwners $owners,
     ) {}
 
     /**
-     * The user, anyone, and each agent of the user no other agent started; for an owner of the journal those of every
-     * user.
+     * The user, anyone, and each agent of the user no other agent started, with its chat beside its name; for an owner of
+     * the journal those of every user.
      *
      * @return list<CreationOptionData>
      */
@@ -50,8 +40,8 @@ final readonly class TaskChoices
             self::optionOf(TaskReceivers::ANYONE, __('tasks.holder.anyone')),
         ];
 
-        foreach ($this->agents->findMany($this->offeredAgents()->limit(self::AGENT_MAXIMUM)) as $agent) {
-            $options[] = self::optionOf($agent->actorId, $agent->name);
+        foreach ($this->receivers->all() as $agent) {
+            $options[] = self::optionOf($agent->actorId, implode(' · ', [$agent->name, ...$agent->chat]));
         }
 
         return $options;
@@ -79,20 +69,6 @@ final readonly class TaskChoices
     public function viewerId(): string
     {
         return $this->current->actor()->actorId();
-    }
-
-    /**
-     * The main agents the user may give a task to.
-     */
-    private function offeredAgents(): AgentFilters
-    {
-        $filters = AgentFilters::main()->listed();
-
-        if ($this->owners->includes($this->current->actor())) {
-            return $filters;
-        }
-
-        return $filters->ownedBy($this->users->userIdOf($this->viewerId()));
     }
 
     /**

@@ -36,6 +36,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofRecord(\App\Engine\Records\RecordReference $record)
+ * @method static \App\Engine\Domains\ModelQuery<static> ofRecords(string $type, list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> ofTypeWithAny(string $type, non-empty-list<\App\Engine\Records\Dto\Audience> $audiences)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withAudience(\App\Engine\Records\Dto\Audience $audience)
@@ -125,6 +126,14 @@ final class RecordShare extends RootModel
         return new RecordReference($this->record_type, $this->record_id);
     }
 
+    /**
+     * With whom the record is shared.
+     */
+    public function audience(): Audience
+    {
+        return $this->audience_type->audienceOf($this->audience_id);
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -137,6 +146,19 @@ final class RecordShare extends RootModel
     protected function ofRecord(Builder $query, RecordReference $record): void
     {
         $query->where('record_type', $record->type)->where('record_id', $record->id);
+    }
+
+    /**
+     * Limits the shares to those of the records of the type, the first shared first.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $type
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function ofRecords(Builder $query, string $type, array $ids): void
+    {
+        $query->where('record_type', $type)->whereIn('record_id', $ids)->orderBy('id');
     }
 
     /**

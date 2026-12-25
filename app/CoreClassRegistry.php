@@ -59,7 +59,10 @@ use App\Engine\Publishing\Commands\UpdateAgentPublication\UpdateAgentPublication
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\Records\Commands\EndRecordShare\EndRecordShareCommand;
+use App\Engine\Records\Commands\HandOverRecord\HandOverRecordCommand;
+use App\Engine\Records\Commands\HandOverRecordsOf\HandOverRecordsOfCommand;
 use App\Engine\Records\Commands\ShareRecord\ShareRecordCommand;
+use App\Engine\Records\Commands\ShareRecordWithOnly\ShareRecordWithOnlyCommand;
 use App\Engine\Records\Commands\TransferRecord\TransferRecordCommand;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Models\RequestLogEntry;
@@ -117,9 +120,11 @@ use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
 use App\Engine\Updates\Commands\RequestUninstall\RequestUninstallCommand;
 use App\Engine\Updates\Commands\RequestUpdate\RequestUpdateCommand;
 use App\Http\Menus\CodeBlockMenu;
+use App\Http\Menus\ListGroupMenu;
 use App\Http\Menus\PageMenu;
 use App\Http\Menus\PanelMenu;
 use App\Http\Menus\RecordMenu;
+use App\Http\Menus\RecordShareMenuExtension;
 use App\Http\Menus\SetupMenu;
 use App\Http\Menus\TextMenu;
 use App\Http\Pages\Login\AppCodeChallengePage;
@@ -151,6 +156,8 @@ use App\Http\Pages\Setups\FirstAccount\ScanSetupPage;
 use App\Http\Pages\Setups\FirstAccount\WelcomeSetupPage;
 use App\Http\Pages\Setups\Join\JoinPage;
 use App\Http\Pages\Users\UsersPage;
+use App\Http\Support\RecordOwnerReaderExtension;
+use App\Http\Support\RecordSharePageGuard;
 use App\Http\TerminalMenus\Files\TerminalTextsFile;
 use App\Http\TerminalMenus\Offline\DockerAccessMenu;
 use App\Http\TerminalMenus\Offline\ExistingInstallMenu;
@@ -217,6 +224,8 @@ use Laravel\Mcp\Server\Tool;
         JournalToolsPlaceholder::class,
         TextFilesMount::class,
         ...self::PRUNABLE,
+        RecordSharePageGuard::class,
+        RecordOwnerReaderExtension::class,
         HealthMeter::class,
         ...self::HEALTH_GAUGES,
     ],
@@ -271,6 +280,9 @@ final class CoreClassRegistry
         ShareRecordCommand::class,
         EndRecordShareCommand::class,
         TransferRecordCommand::class,
+        ShareRecordWithOnlyCommand::class,
+        HandOverRecordCommand::class,
+        HandOverRecordsOfCommand::class,
         RecordAgentSessionCommand::class,
         RecordDriverImageCommand::class,
         ReuseRunTokenCommand::class,
@@ -417,6 +429,8 @@ final class CoreClassRegistry
         SetupMenu::class,
         PageMenu::class,
         PanelMenu::class,
+        ListGroupMenu::class,
+        RecordShareMenuExtension::class,
         CodeBlockMenu::class,
         TextMenu::class,
     ];

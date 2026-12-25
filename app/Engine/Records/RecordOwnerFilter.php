@@ -7,6 +7,7 @@ namespace App\Engine\Records;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\SubagentSource;
 use App\Engine\Domains\Journal;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ListedByOwner;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Enums\Whose;
@@ -125,6 +126,47 @@ final readonly class RecordOwnerFilter
         if (! $isOwned) {
             throw ShareRefused::notYours($record->toText());
         }
+    }
+
+    /**
+     * The actor that has the record; none for one nobody has, or whose type belongs to nobody.
+     *
+     * @param  RecordReference  $record
+     * @return Option<string>
+     */
+    public function ownerIdOf(RecordReference $record): Option
+    {
+        $class = $this->types->classOf($record->type);
+
+        return Reflector::of($class)->findAttribute(ListedByOwner::class)->flatMap(
+            static fn (ListedByOwner $listed): Option => Option::fromValue(
+                $class::query()->whereKey($record->id)->toBase()->value($listed->column),
+            ),
+        );
+    }
+
+    /**
+     * The ids of the records of the type the actor has itself, as far as who acts now may see them; none for a type whose
+     * records belong to nobody.
+     *
+     * @param  string  $type
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function idsOwnedBy(string $type, string $actorId): array
+    {
+        $class = $this->types->classOf($type);
+
+        $owned = Reflector::of($class)->findAttribute(ListedByOwner::class)
+            ->map(static fn (ListedByOwner $listed): array => $class::query()
+                ->where($listed->column, $actorId)
+                ->orderBy('id')
+                ->pluck('id')
+                ->map(static fn (string $id): RecordReference => new RecordReference($type, $id))
+                ->all())
+            ->getOrElse([]);
+
+        return array_column($this->types->withoutHidden($class, $owned), 'id');
     }
 
     /**

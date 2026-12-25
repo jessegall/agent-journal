@@ -86,6 +86,7 @@ const SUBAGENT: ChatSubagentData = {
         menu: null,
         fields: [],
         settings: [],
+        pills: [],
         hasFoldedBody: false,
         textBlocks: [],
         sections: [],
@@ -162,6 +163,7 @@ function task(key: string, isFinished: boolean): PanelItemData {
         contextMenu: null,
         isOutputLeftOut: false,
         settings: [],
+        pills: [],
         group: { key: "status", label: "", isFolded: isFinished },
     } as unknown as PanelItemData;
 }

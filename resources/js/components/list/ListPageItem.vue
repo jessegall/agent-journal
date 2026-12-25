@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SharedLine from "@components/text/SharedLine.vue";
 import TypeLine from "@components/text/TypeLine.vue";
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
@@ -49,6 +50,7 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                 :selected="selected"
                 :dim="dim"
                 :has-menu="item.contextMenu !== null"
+                :has-hover-menu="item.contextMenu !== null && item.sharedWith !== null"
                 :has-button="Boolean($slots.button)"
                 :data-context-menu="item.contextMenu?.mark"
             >
@@ -63,7 +65,11 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                 </template>
                 <template #title>{{ item.label }}</template>
                 <template #subline>
-                    <slot name="subline"><TypeLine :type="item.lineType" :text="item.line" /></slot>
+                    <slot name="subline">
+                        <SharedLine :shared-with="item.sharedWith" :has-menu="item.contextMenu !== null">
+                            <TypeLine :type="item.lineType" :text="item.line" />
+                        </SharedLine>
+                    </slot>
                 </template>
                 <template v-if="$slots.trail || offersActions" #trail>
                     <slot name="trail">
@@ -80,7 +86,7 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
         <template v-if="item.contextMenu">
             <HoverItemMenu
                 class="right-2"
-                :class="{ 'opacity-100': selected }"
+                :class="{ 'opacity-100': selected && item.sharedWith === null }"
                 :mark="item.contextMenu.mark"
                 :subject="item.label"
             />
