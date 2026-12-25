@@ -63,6 +63,7 @@ function removeItem(position: number): void {
         :hint="setting.description"
         :change-label="setting.isChanged ? settings.changed : undefined"
         start
+        :stacks="control === 'list'"
         :data-setting="setting.key"
     >
         <div class="flex flex-col items-end gap-1.5">

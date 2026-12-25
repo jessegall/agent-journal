@@ -7,6 +7,7 @@ import { useShellOverlays } from "@/composables/useShellOverlays";
 import { useSidebar } from "@/composables/useSidebar";
 import type { ShellData } from "@/generated/types/all";
 import { sectionsFor } from "@layouts/domainSections";
+import { keyLabel } from "@shared/keyLabel";
 import { translate } from "@shared/translate";
 import ConnectionIndicator from "./ConnectionIndicator.vue";
 import JournalMenu from "./JournalMenu.vue";
@@ -41,7 +42,7 @@ const { isSearchOpen } = useShellOverlays();
 
 const sections = computed(() => sectionsFor("shell", props.shell.menuOwners));
 const footerSections = computed(() => sectionsFor("shell-footer", props.shell.menuOwners));
-const searchHint = computed(() => `${props.shell.searchLabel}  ${SEARCH_SHORTCUT}`);
+const searchHint = computed(() => `${props.shell.searchLabel}  ${keyLabel(SEARCH_SHORTCUT)}`);
 
 // ----------[ Watchers ]----------
 

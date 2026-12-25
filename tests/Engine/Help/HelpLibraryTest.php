@@ -10,6 +10,7 @@ use App\Engine\Help\HelpSubject;
 use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\Search;
 use App\Engine\Search\SearchHit;
+use App\Engine\Texts\TextSection;
 use Domain\Automation\Dto\BoundedCheck;
 use Domain\TestExtension\TestExtensionDomain;
 use Illuminate\Support\Facades\File;
@@ -67,6 +68,19 @@ final class HelpLibraryTest extends EngineTestCase
         foreach ($this->library()->subjects() as $subject) {
             foreach ($subject->pages as $page) {
                 $this->assertStringNotContainsString('{{', $page->text, $page->id());
+            }
+        }
+    }
+
+    public function test_no_page_opens_a_quote_with_a_mark_the_reader_does_not_know(): void
+    {
+        $this->actor();
+
+        foreach ($this->library()->subjects() as $subject) {
+            foreach ($subject->pages as $page) {
+                $text = preg_replace('/'.TextSection::NOTE_MARK.'/', '', $page->text);
+
+                $this->assertDoesNotMatchRegularExpression('/^> \[!/m', $text, $page->id());
             }
         }
     }

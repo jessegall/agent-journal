@@ -3,6 +3,7 @@ import { useTemplateRef } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import SearchField from "@components/form/SearchField.vue";
 import KeyboardKey from "@components/text/KeyboardKey.vue";
+import { keyLabel } from "@shared/keyLabel";
 import { translate } from "@shared/translate";
 
 /**
@@ -87,7 +88,7 @@ defineExpose({
             <IconButton icon="close" size="sm" :label="translate('core.frontend.reading.clear')" @click="clear" />
         </template>
         <template v-else-if="shortcut">
-            <KeyboardKey variant="lined" decorative class="max-[760px]:hidden">{{ shortcut }}</KeyboardKey>
+            <KeyboardKey variant="lined" decorative class="max-[760px]:hidden">{{ keyLabel(shortcut) }}</KeyboardKey>
         </template>
     </div>
 </template>

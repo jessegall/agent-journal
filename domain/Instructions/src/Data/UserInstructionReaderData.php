@@ -19,7 +19,7 @@ final class UserInstructionReaderData extends RecordReaderData
     public static function fromUserInstruction(UserInstruction $instruction): RecordReaderData
     {
         return self::titled($instruction->name)
-            ->withIcon(Icon::Book)
+            ->withIcon(Icon::Journal)
             ->withSubtitle($instruction->stateLabel())
             ->withMarkdownBody($instruction->body);
     }

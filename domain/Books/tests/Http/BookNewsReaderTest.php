@@ -43,13 +43,29 @@ final class BookNewsReaderTest extends EngineTestCase
 
         $body = "It fits.\n\nOne.\n\n## Later\n\nThree.\n\nTwo.\n\nFour.";
 
-        $this->dispatch(new UpdateBookPageCommand($read->id, UpdateBookPageData::new(body: $body)));
+        $this->asActor(
+            $this->newActor(),
+            fn () => $this->dispatch(new UpdateBookPageCommand($read->id, UpdateBookPageData::new(body: $body))),
+        );
 
         $news = $this->newsIn($book);
 
         $this->assertSame([$read->id], array_keys($news));
         $this->assertSame([1, 2, 4], $news[$read->id]->blocks);
         $this->assertSame(2, $news[$read->id]->sectionCount);
+    }
+
+    public function test_what_a_reader_wrote_themselves_is_not_new_to_them(): void
+    {
+        $this->actor();
+
+        $book = $this->book();
+        $page = $this->page($book, 'Bookings', 'Slots');
+
+        $this->dispatch(new MarkBookPageReadCommand($page->id));
+        $this->dispatch(new UpdateBookPageCommand($page->id, UpdateBookPageData::new(body: "It fits.\n\nThree.")));
+
+        $this->assertSame([], $this->newsIn($book));
     }
 
     public function test_a_page_that_came_after_the_first_look_at_the_book_is_new(): void

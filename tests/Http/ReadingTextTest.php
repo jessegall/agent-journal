@@ -8,6 +8,7 @@ use App\Http\Data\OutlineEntryData;
 use App\Http\Data\Reading\ReadingBlockData;
 use App\Http\Data\Reading\ReadingCodeData;
 use App\Http\Support\ReadingText;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
@@ -68,12 +69,17 @@ final class ReadingTextTest extends EngineTestCase
         $this->assertSame('sh', $text->blocks[1]->codes[1]->language->get());
     }
 
-    public function test_a_marked_quote_is_a_note_and_another_stays_a_quote(): void
+    #[TestWith(['NOTE'])]
+    #[TestWith(['TIP'])]
+    #[TestWith(['IMPORTANT'])]
+    #[TestWith(['WARNING'])]
+    #[TestWith(['CAUTION'])]
+    public function test_a_marked_quote_is_a_note_and_another_stays_a_quote(string $mark): void
     {
-        $text = self::read(<<<'MARKDOWN'
+        $text = self::read(<<<MARKDOWN
             - Before
 
-            > [!NOTE]
+            > [!{$mark}]
             > A check gets 30 seconds.
 
             > Said by somebody.

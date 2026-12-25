@@ -77,6 +77,25 @@ final class RecordHookCallTest extends EngineTestCase
         );
     }
 
+    public function test_only_a_call_that_starts_or_ends_a_turn_changes_how_the_agent_stands(): void
+    {
+        $runId = $this->startRun();
+
+        $this->recordEvents();
+
+        foreach (['UserPromptSubmit', 'SubagentStart', 'Stop'] as $event) {
+            $this->record($runId, $event);
+        }
+
+        foreach (['UserPromptSubmit' => true, 'SubagentStart' => false, 'Stop' => true] as $event => $isExpected) {
+            $this->assertRaised(
+                HookCalled::class,
+                static fn (HookCalled $called): bool => $called->event === $event
+                    && $isExpected === in_array('DriverRunStateEvent', LiveGroup::namesOf($called), true),
+            );
+        }
+    }
+
     public function test_a_tool_use_changes_what_shows_of_the_agent_only_when_it_begins_a_turn(): void
     {
         $runId = $this->startRun();

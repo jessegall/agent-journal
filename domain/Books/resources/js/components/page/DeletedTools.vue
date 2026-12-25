@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { useForm } from "@inertiajs/vue3";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import { timeOrDate } from "@shared/format";
 import { translate } from "@shared/translate";
 import type { BookPageDeletionData } from "@generated/types/books";
+import { usePutBack } from "../../composables/usePutBack";
 
 /**
  * What stands above a page that somebody deleted while it was read, on a phone in a card below it: who did and when, the way to put it back, and to go on.
@@ -18,15 +18,9 @@ const props = defineProps<{
     nextHref: string | null;
 }>();
 
-// ----------[ State ]----------
+// ----------[ Composables ]----------
 
-const form = useForm({});
-
-// ----------[ Methods ]----------
-
-function putBack(): void {
-    form.post(props.deletion.putBackHref, { preserveState: true, preserveScroll: true });
-}
+const { form, putBack } = usePutBack(() => props.deletion);
 </script>
 
 <template>

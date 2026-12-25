@@ -6,17 +6,22 @@ import ReadingState from "@components/reading/ReadingState.vue";
 import { timeOrDate } from "@shared/format";
 import { translate } from "@shared/translate";
 import type { BookPageDeletionData } from "@generated/types/books";
+import { usePutBack } from "../../composables/usePutBack";
 
 /**
- * What a link to a deleted page leads to: that it is gone, who deleted it, and the pages that stand close to it.
+ * What a link to a deleted page leads to: that it is gone, who deleted it, the way to put it back, and the pages that stand close to it.
  */
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     deletion: BookPageDeletionData;
     bookHref: string;
 }>();
+
+// ----------[ Composables ]----------
+
+const { form, putBack } = usePutBack(() => props.deletion);
 </script>
 
 <template>
@@ -30,6 +35,9 @@ defineProps<{
                 )
             "
         >
+            <StateButton :pending="form.processing" data-put-back @click="putBack">
+                {{ translate("books.frontend.page.put_back") }}
+            </StateButton>
             <StateButton :href="bookHref">{{ translate("core.frontend.reading.contents") }}</StateButton>
         </ReadingState>
         <template v-if="deletion.nearPages.length > 0">

@@ -2,6 +2,7 @@
 import { computed, useId } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import type { ScriptVersionData } from "@generated/types/scripts";
+import { fullDayTime } from "@shared/format";
 
 /**
  * One version in the Versions tab: its number, who saved it and when, and, when open, its text with the lines that are
@@ -27,6 +28,7 @@ const textId = useId();
 
 // ----------[ Computed ]----------
 
+const savedTime = computed(() => props.version.savedAt && fullDayTime(props.version.savedAt, new Date()));
 const lines = computed(() => {
     const before = new Set(props.version.sourceBefore?.split("\n") ?? []);
 
@@ -46,7 +48,7 @@ const lines = computed(() => {
             >
                 <span class="text-body font-semibold">{{ title }}</span>
                 <span class="max-w-full truncate text-small text-text-3">
-                    {{ version.savedBy }} · {{ version.savedAt }}
+                    {{ [version.savedBy, savedTime].filter(Boolean).join(" · ") }}
                 </span>
             </BaseButton>
             <template v-if="version.isCurrent">

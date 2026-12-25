@@ -110,14 +110,21 @@ final class MemoryMarksStateTest extends EngineTestCase
         $this->assertSame($marks, $told);
     }
 
-    public function test_a_compaction_lets_the_same_mark_ask_again(): void
-    {
+    #[TestWith(['SessionStart', ['source' => 'compact'], true])]
+    #[TestWith(['SessionStart', ['source' => 'startup'], true])]
+    #[TestWith(['SessionStart', ['source' => 'clear'], true])]
+    #[TestWith(['SessionResume', ['source' => 'resume'], false])]
+    public function test_a_mark_asks_again_in_a_context_that_starts_over(
+        string $event,
+        array $payload,
+        bool $asksAgain,
+    ): void {
         $agent = $this->agent();
 
         $this->remember($agent, 'Keep the diff small.', 5);
 
         $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55]);
-        $this->hook($agent, 'SessionStart', ['source' => 'compact']);
+        $this->hook($agent, $event, $payload);
 
         $secondResponse = $this->hook(
             $agent,
@@ -125,7 +132,7 @@ final class MemoryMarksStateTest extends EngineTestCase
             ['journal_context_percent' => 55],
         )->context->getOrElse('');
 
-        $this->assertStringContainsString(self::SAMPLE_55_FULL, $secondResponse);
+        $this->assertSame($asksAgain, str_contains($secondResponse, self::SAMPLE_55_FULL));
     }
 
     public function test_a_due_weighing_holds_the_stop_before_the_work_count_does(): void
