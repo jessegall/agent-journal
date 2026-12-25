@@ -23,7 +23,7 @@ final readonly class BookHitReader
      */
     public function groupWith(Book $book, string $words): ReadingHitGroupData
     {
-        $pages = $book->pagesInReadingOrder()->map(self::searched(...))->all();
+        $pages = $book->pagesInReadingOrder()->map(self::searched(...))->values()->all();
 
         return ReadingHitGroupData::from([
             'label' => $book->title,

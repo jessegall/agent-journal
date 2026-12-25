@@ -217,7 +217,7 @@ function tryAgain(): void {
                 <template v-if="contentsEditor" #name-end>
                     <EditContentsButton v-model="isEditingContents" />
                 </template>
-                <template v-if="isEditingContents && contentsEditor" #editor>
+                <template v-if="isEditingContents && contentsEditor && !isPhone" #editor>
                     <PageComponent :named="contentsEditor" v-bind="$attrs" />
                 </template>
                 <template v-if="searchLabel && !isEditingContents" #search>
