@@ -36,6 +36,17 @@ final class ModelQuery extends Builder
     }
 
     /**
+     * Holds the rows for a change by the running command: another one that changes them waits for it. A new row that only
+     * refers to one of them goes on, where lockForUpdate() makes it wait, and two commands then wait for each other.
+     *
+     * @return $this
+     */
+    public function lockForChange(): static
+    {
+        return $this->lock('for no key update');
+    }
+
+    /**
      * What the records hold in a column of text, such as their ids, in their order.
      *
      * @param  string  $column

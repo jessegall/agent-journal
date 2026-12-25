@@ -1,4 +1,35 @@
-import { DriverMarkData, BreadcrumbData, Icon, IconStatus, MenuReferenceData, PageActionData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, StateTone } from '../core';
+import { WordsOfferData, MessageExtensionData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatStopData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, MissedReplyData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatAgentUsageData, ChatConnectionData, ChatConversationData } from '../chat';
+import { ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, DriverMarkData, Icon, IconStatus, MenuReferenceData, PageActionData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, StateTone } from '../core';
+export type ChatDashboardPage = {
+dashboard: ProjectDashboardData,
+wordsOffers: WordsOfferData[],
+messageExtensions: MessageExtensionData[],
+chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
+layout: ChatLayoutData,
+cards: ChildCardData[],
+cardBadges: Record<string, ChildCardBadgeData>,
+cardContents?: Record<string, Record<string, unknown> | undefined>,
+panel: PagePanelData,
+openPanel: ChatPanelData | null,
+agentBar: ChatAgentBarData,
+agentStop: ChatStopData | null,
+agentStarts: AgentStartsData | null,
+entries: ChatEntryListData,
+newestEntries: ChatEntryChangesData | null,
+missedReplies: MissedReplyData[],
+agentMessageStates: AgentMessageStateData[],
+subagentStates: SubagentStateData[],
+agentActivity: ChatAgentActivityData[],
+agentText: ChatAgentTextData | null,
+dock: ChatDockData,
+agentMenu: ChatAgentMenuData | null,
+agentUsage: ChatAgentUsageData | null,
+connection: ChatConnectionData | null,
+conversation: ChatConversationData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type CheckCoverageData = {
 readonly checked: string[],
 readonly skipped: SkippedRuleData[],
@@ -39,10 +70,23 @@ readonly order: DashboardBarOrder,
 export type DashboardBlockData = {
 type: DashboardBlockType,
 };
-export type DashboardBlockType = 'row' | 'card' | 'heading' | 'text' | 'number' | 'bars' | 'progress' | 'table' | 'list' | 'facts' | 'code' | 'file' | 'unsupported';
+export type DashboardBlockType = 'row' | 'card' | 'heading' | 'text' | 'number' | 'bars' | 'progress' | 'table' | 'list' | 'facts' | 'code' | 'file' | 'trend' | 'button' | 'unsupported';
+export type DashboardButtonBlockData = {
+type: 'button',
+readonly label: string,
+readonly key: string,
+readonly status: DashboardButtonStatus,
+readonly busyWord: string,
+readonly pressHref: string,
+readonly since: string | null,
+readonly stopHref: string | null,
+readonly endedAt: string | null,
+readonly text: string | null,
+};
+export type DashboardButtonStatus = 'rest' | 'busy' | 'done' | 'failed';
 export type DashboardCardBlockData = {
 type: 'card',
-readonly blocks: (DashboardSideBySideBlockData| DashboardCardBlockData| DashboardHeadingBlockData| DashboardTextBlockData| DashboardNumberBlockData| DashboardBarsBlockData| DashboardProgressBlockData| DashboardTableBlockData| DashboardListBlockData| DashboardFactsBlockData| DashboardCodeBlockData| DashboardFileBlockData| DashboardUnsupportedBlockData)[],
+readonly blocks: (DashboardSideBySideBlockData| DashboardCardBlockData| DashboardHeadingBlockData| DashboardTextBlockData| DashboardNumberBlockData| DashboardBarsBlockData| DashboardProgressBlockData| DashboardTableBlockData| DashboardListBlockData| DashboardFactsBlockData| DashboardCodeBlockData| DashboardFileBlockData| DashboardTrendBlockData| DashboardButtonBlockData| DashboardUnsupportedBlockData)[],
 readonly title: string | null,
 };
 export type DashboardCodeBlockData = {
@@ -76,6 +120,9 @@ export type DashboardHeadingBlockData = {
 type: 'heading',
 readonly text: string,
 };
+export type DashboardHistoryData = {
+readonly numbers: Record<string, Record<string, number>>,
+};
 export type DashboardListBlockData = {
 type: 'list',
 readonly items: DashboardListItemData[],
@@ -96,6 +143,10 @@ readonly since: string | null,
 readonly tone: DashboardTone | null,
 readonly open: string | null,
 };
+export type DashboardPointData = {
+readonly day: string,
+readonly value: number,
+};
 export type DashboardProgressBlockData = {
 type: 'progress',
 readonly items: DashboardProgressData[],
@@ -110,7 +161,7 @@ readonly open: string | null,
 };
 export type DashboardSideBySideBlockData = {
 type: 'row',
-readonly blocks: (DashboardSideBySideBlockData| DashboardCardBlockData| DashboardHeadingBlockData| DashboardTextBlockData| DashboardNumberBlockData| DashboardBarsBlockData| DashboardProgressBlockData| DashboardTableBlockData| DashboardListBlockData| DashboardFactsBlockData| DashboardCodeBlockData| DashboardFileBlockData| DashboardUnsupportedBlockData)[],
+readonly blocks: (DashboardSideBySideBlockData| DashboardCardBlockData| DashboardHeadingBlockData| DashboardTextBlockData| DashboardNumberBlockData| DashboardBarsBlockData| DashboardProgressBlockData| DashboardTableBlockData| DashboardListBlockData| DashboardFactsBlockData| DashboardCodeBlockData| DashboardFileBlockData| DashboardTrendBlockData| DashboardButtonBlockData| DashboardUnsupportedBlockData)[],
 };
 export type DashboardTabData = {
 readonly label: string,
@@ -129,6 +180,12 @@ type: 'text',
 readonly html: string,
 };
 export type DashboardTone = 'neutral' | 'good' | 'warn' | 'danger';
+export type DashboardTrendBlockData = {
+type: 'trend',
+readonly points: DashboardPointData[],
+readonly title: string | null,
+readonly isLessBetter: boolean,
+};
 export type DashboardUnsupportedBlockData = {
 type: 'unsupported',
 };
@@ -759,14 +816,24 @@ title: string,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type PressedButtonData = {
+readonly id: string,
+readonly key: string,
+readonly startedAt: string,
+readonly checkRunId: string | null,
+readonly endedAt: string | null,
+readonly text: string | null,
+readonly hasFailed: boolean,
+};
 export type ProjectDashboardData = {
-readonly projectId: string,
-readonly pluginId: string,
 readonly pluginName: string,
+readonly projectName: string,
+readonly href: string,
+readonly wideHref: string,
 readonly tabs: DashboardTabData[],
 readonly title: string | null,
-readonly parent: BreadcrumbData | null,
-readonly blocks: (DashboardSideBySideBlockData| DashboardCardBlockData| DashboardHeadingBlockData| DashboardTextBlockData| DashboardNumberBlockData| DashboardBarsBlockData| DashboardProgressBlockData| DashboardTableBlockData| DashboardListBlockData| DashboardFactsBlockData| DashboardCodeBlockData| DashboardFileBlockData| DashboardUnsupportedBlockData)[],
+readonly parents: BreadcrumbData[],
+readonly blocks: (DashboardSideBySideBlockData| DashboardCardBlockData| DashboardHeadingBlockData| DashboardTextBlockData| DashboardNumberBlockData| DashboardBarsBlockData| DashboardProgressBlockData| DashboardTableBlockData| DashboardListBlockData| DashboardFactsBlockData| DashboardCodeBlockData| DashboardFileBlockData| DashboardTrendBlockData| DashboardButtonBlockData| DashboardUnsupportedBlockData)[],
 readonly madeAt: string | null,
 readonly newerCheckAt: string | null,
 readonly busySince: string | null,
@@ -938,6 +1005,10 @@ readonly minutes: ReviewTime,
 export type StateLabelData = {
 readonly label: string,
 readonly tone: StateTone,
+};
+export type ToolOutcome = {
+readonly text: string,
+readonly hasFailed: boolean,
 };
 export type UpdateProjectPluginData = {
 readonly reviewedDigest: string,

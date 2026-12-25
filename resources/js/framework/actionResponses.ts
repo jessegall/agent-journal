@@ -77,7 +77,12 @@ export class ActionResponseMiddleware implements RouterMiddleware {
      * Makes the response the page to show, and gives what it says of the live props.
      */
     private takeResponse(page: Page, shown: string): ActionResponse {
-        if (page.component !== usePage().component) return NOTHING;
+        if (page.component !== usePage().component) {
+            // The page came whole, and the next action would take this note for one of its own.
+            delete page.props.childPage;
+
+            return NOTHING;
+        }
 
         // The viewer went to another page of the same sort meanwhile, which the response says nothing of.
         if (shownAddress() !== shown) {

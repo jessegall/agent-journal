@@ -16,11 +16,13 @@ use Domain\Plugins\Exceptions\DashboardRefused;
 final readonly class BlockShape
 {
     /**
-     * The most characters of a title or a label, of a note beside it, of a text and of code.
+     * The most characters of a title or a label, of a note beside it, of a button, of a text and of code.
      */
     public const int LABEL_LIMIT = 120;
 
     private const int NOTE_LIMIT = 200;
+
+    private const int BUTTON_LIMIT = 40;
 
     private const int TEXT_LIMIT = 20_000;
 
@@ -115,6 +117,16 @@ final readonly class BlockShape
             DashboardBlockType::File => [
                 'path' => BlockField::path(),
                 'line' => BlockField::lineNumber()->optional(),
+            ],
+            DashboardBlockType::Trend => [
+                ...$title,
+                'of' => BlockField::name(),
+                'lessIsBetter' => BlockField::switch()->optional(),
+            ],
+            DashboardBlockType::Button => [
+                'label' => BlockField::text(self::BUTTON_LIMIT),
+                'tool' => BlockField::tool(),
+                'fields' => BlockField::anything()->optional(),
             ],
             DashboardBlockType::Unsupported => [],
         };

@@ -498,6 +498,21 @@ final class ProjectPlugin extends ChildModel
     }
 
     /**
+     * The tool of the project's release with this id; none while the plugin is off.
+     *
+     * @param  string  $id
+     * @return Option<PluginToolDescription>
+     */
+    public function toolWith(string $id): Option
+    {
+        $tools = $this->isOn() ? $this->tools() : [];
+
+        return Option::fromValue(
+            array_find($tools, static fn (PluginToolDescription $tool): bool => $tool->id === $id),
+        );
+    }
+
+    /**
      * What an owner approved for the reviews of its checks; none while the plugin is off, and none once its grant is
      * another revision than the owner saw.
      *

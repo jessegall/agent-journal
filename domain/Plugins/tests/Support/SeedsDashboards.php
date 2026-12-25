@@ -8,6 +8,7 @@ use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Options\Some;
+use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginDashboard;
 use Domain\Plugins\Resources\ProjectPluginResource;
@@ -28,14 +29,32 @@ trait SeedsDashboards
     protected array $started = [];
 
     /**
-     * The plugin with a dashboard, switched on for a project with a folder.
+     * The plugin with a dashboard and two tools a button of it can run, switched on for a project with a folder.
      *
      * @param  array<string, mixed>  $fields  in place of those of the dashboard
      */
     protected function choiceWithDashboard(array $fields = []): ProjectPluginResource
     {
-        $release = $this->approvedImport($this->owner, '1.0.0', ['project.read', 'checks.run', 'dashboard.show'], [
+        $release = $this->approvedImport($this->owner, '1.0.0', ['project.read', 'checks.run', 'dashboard.show', 'tools.run'], [
             'manifestVersion' => 2,
+            'tools' => [
+                [
+                    'id' => 'check',
+                    'title' => 'Check',
+                    'description' => 'Checks the project.',
+                    'input' => ['type' => 'object'],
+                    'runs' => 'process',
+                    'command' => ['commandments', 'check', '{project}'],
+                ],
+                [
+                    'id' => 'explain',
+                    'title' => 'Explain',
+                    'description' => 'Explains a rule.',
+                    'input' => ['type' => 'object', 'properties' => ['rule' => ['type' => 'string']]],
+                    'runs' => 'now',
+                    'command' => ['sh', 'tools/explain.sh', '{input}'],
+                ],
+            ],
             'dashboard' => [
                 'title' => 'Words',
                 'command' => ['sh', 'tools/dashboard.sh', '{input}'],
@@ -82,6 +101,29 @@ trait SeedsDashboards
                 ],
             ],
         ])));
+    }
+
+    /**
+     * A plugin with two tools that shows the blocks on its dashboard.
+     *
+     * @param  list<array<string, mixed>>  $blocks
+     * @return ProjectPluginResource
+     */
+    protected function choiceWithButtons(array $blocks): ProjectPluginResource
+    {
+        $choice = $this->choiceWithDashboard();
+
+        $this->commandEnds(new ContainerResult(new Some(0), (string) json_encode([
+            'version' => 1,
+            'start' => 'overview',
+            'pages' => ['overview' => ['title' => 'Overview', 'blocks' => $blocks]],
+        ])));
+
+        $this->dispatch(new MakeDashboardCommand($choice->pluginId, $choice->id));
+
+        $this->started = [];
+
+        return $choice;
     }
 
     /**

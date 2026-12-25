@@ -20,6 +20,13 @@ export function showInTopLayer(element: HTMLElement): void {
 }
 
 /**
+ * Whether a panel stands open in the browser's top layer, where only what opens in that layer too comes above it.
+ */
+export function hasPanelInTopLayer(): boolean {
+    return [...document.querySelectorAll("[data-popover-panel]")].some((panel) => panel.matches(":popover-open"));
+}
+
+/**
  * Takes an element out of the browser's top layer.
  */
 export function hideFromTopLayer(element: HTMLElement): void {

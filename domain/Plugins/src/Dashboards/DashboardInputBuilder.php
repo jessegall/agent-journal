@@ -6,13 +6,15 @@ namespace Domain\Plugins\Dashboards;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Plugins\Data\DashboardHistoryData;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginFinding;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Projects\Contracts\ProjectsApi;
 
 /**
- * Builds what the command of a dashboard gets to read: the name of the project and the newest result of its check.
+ * Builds what the command of a dashboard gets to read: the name of the project, the newest result of its check and the
+ * numbers its earlier dashboards kept.
  */
 final readonly class DashboardInputBuilder
 {
@@ -33,10 +35,12 @@ final readonly class DashboardInputBuilder
     public function inputFor(ProjectPlugin $choice, Option $run = new None()): array
     {
         $project = $this->projects->findById($choice->project_id);
+        $history = $choice->dashboard->kept_numbers ?? DashboardHistoryData::from();
 
         return [
             'project' => $project->map(static fn (object $found): string => $found->name)->getOrElse(null),
             'check' => $run->map(self::resultOf(...))->getOrElse(null),
+            'kept' => (object) $history->numbers,
         ];
     }
 

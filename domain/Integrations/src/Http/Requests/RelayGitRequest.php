@@ -6,12 +6,13 @@ namespace Domain\Integrations\Http\Requests;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Http\Requests\Concerns\HasContainerCaller;
 use Domain\Integrations\Http\Requests\Concerns\ResolvesNamedHeaders;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 /**
  * One request of Git in an agent's container for a repository on GitHub: the list of its branches, or a fetch or a push.
@@ -45,13 +46,14 @@ class RelayGitRequest extends GitRequest
     }
 
     /**
-     * The repository the address names, as owner/name.
+     * The repository the address names, as owner/name; not found for an address that names none.
      */
     public function repository(): string
     {
-        $name = Str::chopEnd((string) $this->route('repository'), '.git');
-
-        return "{$this->route('owner')}/{$name}";
+        return RepositoryAddress::on(
+            IntegrationManifestData::GIT_HOST,
+            "{$this->route('owner')}/{$this->route('repository')}",
+        )->getOrCall(static fn (): never => abort(404))->fullName();
     }
 
     /**

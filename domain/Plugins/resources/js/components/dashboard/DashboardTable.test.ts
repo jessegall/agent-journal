@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { nextTick } from "vue";
 import type { DashboardTableBlockData } from "@generated/types/plugins";
 
 const visit = vi.fn();
@@ -67,6 +68,22 @@ describe("DashboardTable", () => {
         await view.get('[data-dashboard-sort="sins"]').trigger("click");
 
         expect(firstCells(view)[0]).toBe("app/File0.php");
+    });
+
+    it("sorts by the column chosen in the menu where there is no room for columns, and names it", async () => {
+        const view = mount(DashboardTable, { props: { block: tableOf(12) }, attachTo: document.body });
+        const button = view.get("[data-dashboard-sort-menu] button");
+
+        expect(button.text()).toBe("Sort");
+
+        await button.trigger("click");
+        document.querySelector<HTMLElement>('[data-dashboard-sort-by="sins"]')?.click();
+        await nextTick();
+
+        expect(button.text()).toBe("Sins");
+        expect(firstCells(view)[0]).toBe("app/File11.php");
+        expect(view.get("[data-dashboard-table-lines] li").text()).toContain("app/File11.php");
+        view.unmount();
     });
 
     it("opens the page of the entry that is pressed, and nothing for one without a page", async () => {

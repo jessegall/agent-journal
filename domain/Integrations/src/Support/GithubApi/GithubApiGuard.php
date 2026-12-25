@@ -46,14 +46,14 @@ final readonly class GithubApiGuard
         '(issues|pulls)/comments/\d+/reactions/\d+',
         'pulls/\d+/requested_reviewers',
         'releases/assets/\d+',
-        'git/refs/heads/.+',
+        'git/refs/heads(/|%2F).+',
     ];
 
     /**
      * What nobody reads through the journal: keys, secrets, and the addresses GitHub calls or writes to.
      */
     private const string HIDDEN_PATHS = '#^(repos/[^/]+/[^/]+|repositories/\d+|orgs/[^/]+|organizations/\d+|user)/'
-        .'((actions|codespaces|dependabot)/(organization-)?secrets|environments/[^/]+/secrets|keys|hooks|gpg_keys|ssh_signing_keys|emails)(/|$)#i';
+        .'((actions|codespaces|dependabot)/(organization-)?secrets|environments/.+/secrets|keys|hooks|gpg_keys|ssh_signing_keys|emails)(/|$)#i';
 
     /**
      * The changes a GraphQL request may make.
@@ -109,24 +109,28 @@ final readonly class GithubApiGuard
             return self::refusalOfGraphql($request);
         }
 
-        $path = $request->githubPath();
-        $isStart = $path === '' && $request->isReading();
-        $isPlain = $isStart || array_intersect(explode('/', $path), ['', '.', '..']) === [];
-
-        if ($isPlain && $this->isAllowed($request, $path)) {
+        if ($request->githubPath()->filter(self::isAllowed($request, ?))->isDefined()) {
             return new None();
         }
 
         return new Some(__('integrations.prompts.github_api.refused', [
             'method' => $request->method(),
-            'path' => $path,
+            'path' => $request->shownPath(),
         ]));
     }
 
     /**
-     * Whether the request may go to the path.
+     * Whether the request may go to the path, by each way a server can read it.
      */
-    private function isAllowed(RelayGithubApiRequest $request, string $path): bool
+    private static function isAllowed(RelayGithubApiRequest $request, GithubPath $path): bool
+    {
+        return self::isAllowedAt($request, $path->written()) && self::isAllowedAt($request, $path->decoded());
+    }
+
+    /**
+     * Whether the request may go to the path as it reads here.
+     */
+    private static function isAllowedAt(RelayGithubApiRequest $request, string $path): bool
     {
         if ($request->isUpload()) {
             return $request->isMethod('POST') && self::isIn(['releases/\d+/assets'], $path);

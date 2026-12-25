@@ -23,7 +23,7 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
      * An address of the web or of SSH: the server, the owner and the name, with nothing after it.
      */
     private const string PATTERN = '#^(?:https://(?:[^@/]+@)?|ssh://(?:[^@/]+@)?|[^@/:]+@)([a-z0-9.-]+)(?::\d+)?[/:]'
-        .'([a-z0-9_.-]+)/([a-z0-9_.-]+?)(?:\.git)?/?$#D';
+        .'([a-z0-9_.-]+)/([a-z0-9_.-]+?)(?:\.git)*/?$#D';
 
     /**
      * A name that leads somewhere else in an address.
@@ -55,6 +55,14 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
         }
 
         return new Some(new self($host, $owner, $name));
+    }
+
+    /**
+     * An address that stands for any repository of the owner, by a name no repository has.
+     */
+    public static function anyOf(string $host, string $owner): self
+    {
+        return new self($host, $owner, '*');
     }
 
     /**

@@ -44,12 +44,35 @@ final readonly class ChatGithubAccountReader
     }
 
     /**
-     * Whether the turn has an account, but only for the repositories on the list of a chat.
+     * Every account that is on in all the chats of the turn, for some repositories or for all, the newest first.
+     *
+     * @param  ContainerCaller  $caller
+     * @return list<IntegrationAccount>
      */
-    public function isLimited(ContainerCaller $caller): bool
+    public function accountsOf(ContainerCaller $caller): array
     {
-        return $this->accountOf($caller)->isEmpty()
-            && $this->accountsIn($this->turns->chatsOfCaller($caller)) !== [];
+        return $this->accountsIn($this->turns->chatsOfCaller($caller));
+    }
+
+    /**
+     * Those accounts, and after them the ones somebody lent for a repository on the list of every chat of the turn.
+     *
+     * @param  ContainerCaller  $caller
+     * @return list<IntegrationAccount>
+     */
+    public function accountsWithLentOf(ContainerCaller $caller): array
+    {
+        $chats = $this->turns->chatsOfCaller($caller);
+
+        if ($chats->offeringIds === []) {
+            return [];
+        }
+
+        $lent = $this->chatAccounts->lentIn([...$chats->offeringIds, ...$chats->limitingIds]);
+
+        $accounts = array_column([...$this->accountsIn($chats), ...$lent], null, 'id');
+
+        return array_values($accounts);
     }
 
     /**

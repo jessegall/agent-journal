@@ -8,9 +8,9 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Bus\Exceptions\DomainRefusal;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use Domain\Integrations\Commands\CreateRepositoryRequest\CreateRepositoryRequestCommand;
+use Domain\Integrations\Commands\ForgetRepositoryRefusal\ForgetRepositoryRefusalCommand;
+use Domain\Integrations\Commands\KeepRepositoryRefusal\KeepRepositoryRefusalCommand;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\RequestedRepositoryData;
 use Domain\Integrations\Dto\RepositoryAddress;
@@ -60,20 +60,38 @@ final class RequestRefusedRepository implements Job, ShouldQueue
         foreach (RepositoryAddress::on(IntegrationManifestData::GIT_HOST, $this->repository) as $address) {
             foreach ($this->inboxIds as $inboxId) {
                 foreach ($this->closedAccounts($chatAccounts, $inboxId, $address) as $account) {
-                    foreach ($this->rightsOf($account, $access, $previews) as $rights) {
-                        $repository = RequestedRepositoryData::waiting($address, $rights->is(RepositoryRights::Write));
-                        $command = new CreateRepositoryRequestCommand($account->id, $inboxId, $repository);
+                    // Kept before GitHub is requested, and for a repository that is not there too: otherwise the count of
+                    // requests differs between the two.
+                    $isFirst = $commands->dispatch(new KeepRepositoryRefusalCommand($account->id, $inboxId, $address));
 
-                        $current->actingAs($this->agentId, static fn (): mixed => $commands->dispatch($command));
+                    if (! $isFirst) {
+                        continue;
                     }
+
+                    try {
+                        $rights = $previews->rightsOf($access->permitToLookUp($account->id), $this->repository);
+                    } catch (DomainRefusal) {
+                        $commands->dispatch(new ForgetRepositoryRefusalCommand($account->id, $inboxId, $address));
+
+                        continue;
+                    }
+
+                    if ($rights->isEmpty() || RepositoryRequest::wasMade($account, $inboxId, $address)) {
+                        continue;
+                    }
+
+                    $isWriter = $rights->get()->is(RepositoryRights::Write);
+                    $repository = RequestedRepositoryData::waiting($address, $isWriter);
+                    $command = new CreateRepositoryRequestCommand($account->id, $inboxId, $repository);
+
+                    $current->actingAs($this->agentId, static fn (): mixed => $commands->dispatch($command));
                 }
             }
         }
     }
 
     /**
-     * The accounts of GitHub that are on in the chat for chosen repositories and not for this one, and whose user got no
-     * request for it there yet.
+     * The accounts of GitHub that are on in the chat for chosen repositories and not for this one.
      *
      * @param  ChatAccountReader  $chatAccounts
      * @param  string  $inboxId
@@ -90,29 +108,8 @@ final class RequestRefusedRepository implements Job, ShouldQueue
             ->get()
             ->filter(static fn (IntegrationAccount $account): bool => $account->canClone()
                 && $chatAccounts->accessIn($inboxId, $account)->is(ChatAccountAccess::Chosen)
-                && ! $chatAccounts->opensIn([$inboxId], $account, $address)
-                && ! RepositoryRequest::wasMade($account, $inboxId, $address))
+                && ! $chatAccounts->opensIn([$inboxId], $account, $address))
             ->values()
             ->all();
-    }
-
-    /**
-     * What the account may do with the repository; none when it does not reach it, or GitHub does not answer.
-     *
-     * @param  IntegrationAccount  $account
-     * @param  ChatAccess  $access
-     * @param  RepositoryPreviewReader  $previews
-     * @return Option<RepositoryRights>
-     */
-    private function rightsOf(
-        IntegrationAccount $account,
-        ChatAccess $access,
-        RepositoryPreviewReader $previews,
-    ): Option {
-        try {
-            return $previews->rightsOf($access->permitToCheck($account), $this->repository);
-        } catch (DomainRefusal) {
-            return new None();
-        }
     }
 }

@@ -34,6 +34,10 @@ return [
     'account_refused.needs_account' => ':repository needs the GitHub account of :name, who did not give it for this chat. Go on with other work, or ask your user to press Ask beside it, under Integrations in the chat.',
     'account_refused.no_address' => 'Give a repository as owner/name, or its address at GitHub.',
     'account_refused.none_reaches' => 'No GitHub connection reaches :repository. Connect a GitHub account that does.',
+    'account_refused.unreadable' => 'The journal could not read this GraphQL request whole, so nothing was sent. Write its changes out, without a fragment in them, and give long texts as variables, never between three quotes.',
+    'account_refused.sign_in_again' => 'GitHub no longer takes the login of :name. Your user connects that account again under Integrations.',
+    'account_refused.unplaced' => 'Your user chose which repositories this chat uses, and :field can reach past them, so nothing was sent to GitHub. Ask less, name one of those repositories, or go on with other work.',
+    'account_refused.records_not_listed' => 'GitHub has no such record in the repositories your user chose for this chat, and nothing of another one is shown. Look it up again in one of them.',
     'account_refused.not_listed' => 'This chat may not use :repository. If your user’s account reaches it, they were asked to allow it. Go on with other work.',
     'account_refused.not_in_chat' => 'You cannot write in this chat.',
     'account_refused.not_answering' => ':provider is not answering right now. Try again in a moment.',
@@ -406,6 +410,14 @@ return [
     'account_chats.other' => ':count other chat|:count other chats',
     'account_chats.project_only' => 'Project only',
 
+    // ----------[ Github Words ]----------
+
+    'github_words.a_pull_request' => 'a PullRequest',
+    'github_words.an_issue' => 'an Issue',
+    'github_words.either' => 'an issue or pull request',
+    'github_words.not_found' => 'Not Found',
+    'github_words.unresolved' => 'Could not resolve to :subject with the number of :number.',
+
     // ----------[ Chat Access ]----------
 
     'chat_access.all' => 'All',
@@ -734,6 +746,9 @@ return [
     'settings.calls_kept.description' => 'The newest calls agents made of integrations. Older ones are deleted.',
     'settings.calls_kept.label' => 'Integration calls kept',
     'settings.calls_kept.unit' => 'calls',
+    'settings.repository_refusals_kept.description' => 'The refused repositories the journal looked up once at GitHub. Older ones are deleted, and looked up again when an agent asks for them.',
+    'settings.repository_refusals_kept.label' => 'Refused repositories kept',
+    'settings.repository_refusals_kept.unit' => 'repositories',
     'settings.proposals_kept.description' => 'The newest proposals that were denied, expired or replaced. Older ones are deleted.',
     'settings.proposals_kept.label' => 'Closed proposals kept',
     'settings.proposals_kept.unit' => 'proposals',

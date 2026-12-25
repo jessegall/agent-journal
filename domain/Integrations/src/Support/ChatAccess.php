@@ -73,6 +73,25 @@ final readonly class ChatAccess
     }
 
     /**
+     * The permit to read what GitHub gives about no repository, such as whose login it is.
+     *
+     * @param  ContainerCaller  $caller
+     * @param  string  $accountId
+     * @return KeyPermit
+     *
+     * @throws IntegrationAccountRefused when a chat of the turn opens nothing to the account
+     */
+    public function permitForNoRepository(ContainerCaller $caller, string $accountId): KeyPermit
+    {
+        $allowed = array_find(
+            $this->chatAccounts->accountsWithLentOf($caller),
+            static fn (IntegrationAccount $found): bool => $found->id === $accountId,
+        );
+
+        return KeyPermit::of($allowed ?? throw IntegrationAccountRefused::unavailable());
+    }
+
+    /**
      * The permit to use the action in the turn the agent is in.
      *
      * @param  string  $actorId
@@ -153,11 +172,13 @@ final readonly class ChatAccess
     }
 
     /**
-     * The permit to see whether an account reaches a repository an agent was refused, before its user is asked to allow
-     * it. The agent gets nothing of what GitHub answers.
+     * The permit to see whether an account reaches a repository an agent was refused, before its user gets the request to
+     * allow it. The agent gets nothing of what GitHub answers.
      */
-    public function permitToCheck(IntegrationAccount $account): KeyPermit
+    public function permitToLookUp(string $accountId): KeyPermit
     {
+        $account = IntegrationAccount::query()->findOrFail($accountId);
+
         return KeyPermit::of($account);
     }
 

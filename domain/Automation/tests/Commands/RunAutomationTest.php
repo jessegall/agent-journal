@@ -68,7 +68,7 @@ final class RunAutomationTest extends EngineTestCase
         $queries = array_column(DB::getQueryLog(), 'query');
 
         $lock = array_find_key($queries, static fn (string $query): bool => str_contains($query, '"automations"')
-            && str_ends_with($query, 'for update'));
+            && str_ends_with($query, 'for no key update'));
 
         $insert = array_find_key($queries, static fn (string $query): bool => str_starts_with(
             $query,

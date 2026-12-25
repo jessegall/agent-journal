@@ -5,11 +5,17 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Requests;
 
 use App\Engine\Options\Option;
+use Domain\Integrations\Dto\GithubJson;
+use Domain\Integrations\Dto\SentFile;
+use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\Concerns\HasContainerCaller;
 use Domain\Integrations\Http\Requests\Concerns\ResolvesNamedHeaders;
+use Domain\Integrations\Support\GithubApi\GithubPath;
+use GuzzleHttp\Psr7\Utils;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use stdClass;
 
 /**
  * One request of the GitHub command line in an agent's container, for GitHub's API or for the files of a release.
@@ -64,7 +70,8 @@ class RelayGithubApiRequest extends GitRequest
      */
     public function address(): string
     {
-        $address = "https://{$this->githubHost()}/{$this->rawPath()}";
+        $path = $this->githubPath()->getOrThrow(IntegrationAccountRefused::unplaced($this->shownPath()));
+        $address = "https://{$this->githubHost()}/{$path->written()}";
 
         if ($this->isGraphql()) {
             return $address;
@@ -76,11 +83,23 @@ class RelayGithubApiRequest extends GitRequest
     }
 
     /**
-     * What the request is for, such as repos/owner/name/issues, without the marks an address needs.
+     * What the request is for, such as repos/owner/name/issues; none for an address that can be read in more ways.
+     *
+     * @return Option<GithubPath>
      */
-    public function githubPath(): string
+    public function githubPath(): Option
     {
-        return rawurldecode($this->rawPath());
+        return GithubPath::read($this->rawPath());
+    }
+
+    /**
+     * What the request is for, as a refusal names it.
+     */
+    public function shownPath(): string
+    {
+        return $this->githubPath()
+            ->map(static fn (GithubPath $path): string => $path->written())
+            ->getOrElse(rawurlencode($this->rawPath()));
     }
 
     /**
@@ -104,7 +123,7 @@ class RelayGithubApiRequest extends GitRequest
      */
     public function isGraphql(): bool
     {
-        return ! $this->isUpload() && $this->githubPath() === self::GRAPHQL;
+        return ! $this->isUpload() && $this->shownPath() === self::GRAPHQL;
     }
 
     /**
@@ -124,7 +143,60 @@ class RelayGithubApiRequest extends GitRequest
      */
     public function graphqlBody(): string
     {
-        return json_encode(json_decode($this->getContent(), flags: JSON_THROW_ON_ERROR), JSON_THROW_ON_ERROR);
+        return GithubJson::read($this->getContent())->text();
+    }
+
+    /**
+     * The values in the body, which has to be one record of them when there is one.
+     *
+     * @return stdClass
+     *
+     * @throws IntegrationAccountRefused for a body that is something else
+     */
+    public function bodyValues(): stdClass
+    {
+        $content = Option::fromValue($this->getContent())->filter(filled(...))->getOrElse('{}');
+
+        return GithubJson::read($content)->record()->getOrThrow(IntegrationAccountRefused::unreadable());
+    }
+
+    /**
+     * The file of a release in the body, read while it is sent on.
+     */
+    public function sentFile(): SentFile
+    {
+        return new SentFile(
+            Utils::streamFor($this->getContent(asResource: true)),
+            (string) $this->header('Content-Type', 'application/octet-stream'),
+            (int) $this->header('Content-Length'),
+        );
+    }
+
+    /**
+     * The values in the address by their names, as they are written there. PHP reads some names in another way than
+     * GitHub, so one it could mistake is refused.
+     *
+     * @return array<string, string>
+     *
+     * @throws IntegrationAccountRefused for such a name, or one that is given twice
+     */
+    public function addressValues(): array
+    {
+        $values = [];
+        $pairs = explode('&', $this->server->getString('QUERY_STRING'));
+
+        foreach (array_filter($pairs, filled(...)) as $pair) {
+            $name = urldecode(Str::before($pair, '='));
+            $isPlain = ! str_contains($pair, ';') && preg_match('/^[a-z_]\w*$/iD', $name) === 1;
+
+            if (! $isPlain || array_key_exists($name, $values)) {
+                throw IntegrationAccountRefused::unreadable();
+            }
+
+            $values[$name] = urldecode(Str::after($pair, '='));
+        }
+
+        return $values;
     }
 
     /**
@@ -146,10 +218,12 @@ class RelayGithubApiRequest extends GitRequest
     }
 
     /**
-     * The part of the address after GitHub's name, as it was written.
+     * The part of the address after GitHub's name, as it was written; empty for the start of the API.
      */
     private function rawPath(): string
     {
-        return Str::after($this->getPathInfo(), "/{$this->githubHost()}/");
+        $path = Str::after($this->getPathInfo(), "/{$this->githubHost()}");
+
+        return Str::chopStart($path, '/');
     }
 }

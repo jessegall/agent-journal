@@ -62,6 +62,7 @@ final class GithubApiGuardTest extends EngineTestCase
             ['GET', 'api.github.com/organizations/9/actions/secrets'],
             ['POST', 'api.github.com/repos/a/b/pulls/8/codespaces'],
             ['GET', 'api.github.com/repos/a/b/actions/secrets'],
+            ['GET', 'api.github.com/repos/a/b/environments/c%2Fd/secrets'],
             ['GET', 'api.github.com/user/emails'],
             ['PUT', 'api.github.com/repos/a/b/collaborators/c'],
             ['PUT', 'api.github.com/repos/a/b/branches/main/protection'],

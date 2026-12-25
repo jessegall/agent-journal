@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Support;
 
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Models\User;
+use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\RunReach;
@@ -15,6 +18,7 @@ use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
+use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
 use Domain\Projects\Tests\Support\SeedsLinks;
@@ -27,6 +31,7 @@ trait SeedsPluginPages
 {
     use SeedsAgentProjects;
     use SeedsImportedReleases;
+    use SeedsInbox;
     use SeedsLinks;
 
     protected User $owner;
@@ -63,6 +68,26 @@ trait SeedsPluginPages
         $this->agentWithProjects($project);
 
         return $project;
+    }
+
+    /**
+     * A chat of the owner whose agent works in the project of the choice.
+     */
+    protected function chatInProjectOf(ProjectPluginResource $choice): InboxResource
+    {
+        $agent = $this->newActor();
+        $working = $this->createStub(WorkingProjectReader::class);
+
+        $working->method('projectOf')->willReturnCallback(
+            static fn (string $actorId): Option => Option::when(
+                $actorId === $agent->actorId(),
+                static fn (): string => $choice->projectId,
+            ),
+        );
+
+        $this->app->instance(WorkingProjectReader::class, $working);
+
+        return $this->inboxWith($this->owner, $agent);
     }
 
     /**

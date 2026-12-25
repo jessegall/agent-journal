@@ -1,0 +1,80 @@
+auth status
+issue list -R acme/site
+issue list -R acme/site --state all --label bug --assignee ada --limit 5
+issue list -R acme/site --search "is:open crash"
+issue list -R acme/site --json ALL
+issue view 7 -R acme/site
+issue view 7 -R acme/site --comments
+issue view 7 -R acme/site --json ALL
+issue status -R acme/site
+issue create -R acme/site --title Title --body Body
+issue create -R acme/site --title Title --body Body --label name --assignee ada --milestone text
+issue edit 7 -R acme/site --title Title --add-label name --add-assignee ada
+issue comment 7 -R acme/site --body Hello
+issue close 7 -R acme/site --comment Done
+issue reopen 7 -R acme/site
+issue develop 7 -R acme/site --list
+pr list -R acme/site
+pr list -R acme/site --state merged --author ada --base main
+pr list -R acme/site --head feature
+pr list -R acme/site --search "is:open crash"
+pr list -R acme/site --json ALL
+pr view 7 -R acme/site
+pr view 7 -R acme/site --comments
+pr view 7 -R acme/site --json ALL
+pr view feature -R acme/site
+pr status -R acme/site
+pr checks 7 -R acme/site
+pr diff 7 -R acme/site
+pr create -R acme/site --head feature --base main --title Title --body Body
+pr create -R acme/site --head feature --base main --title Title --body Body --draft --label name --assignee ada --reviewer ada
+pr edit 7 -R acme/site --title Title --add-label name --add-reviewer ada
+pr comment 7 -R acme/site --body Hello
+pr review 7 -R acme/site --approve
+pr review 7 -R acme/site --request-changes --body No
+pr merge 7 -R acme/site --squash
+pr merge 7 -R acme/site --squash --auto
+pr merge 7 -R acme/site --squash --delete-branch
+pr close 7 -R acme/site
+pr reopen 7 -R acme/site
+pr ready 7 -R acme/site
+pr ready 7 -R acme/site --undo
+pr update-branch 7 -R acme/site
+repo view acme/site
+repo view acme/site --json ALL
+label list -R acme/site
+label create new -R acme/site --color aaaaaa
+label edit name -R acme/site --color bbbbbb
+release list -R acme/site
+release view -R acme/site
+release view v1 -R acme/site
+release view v1 -R acme/site --json ALL
+release create v2 -R acme/site --title Two --notes Notes
+release upload v1 ../a.txt -R acme/site --clobber
+release download v1 -R acme/site --dir ../got --clobber
+release edit v1 -R acme/site --notes New
+run list -R acme/site
+run list -R acme/site --workflow ci.yml --branch main
+run view 11 -R acme/site
+run view 11 -R acme/site --log
+run view 11 -R acme/site --log-failed
+run view --job 31 -R acme/site
+run view 11 -R acme/site --json ALL
+run rerun 11 -R acme/site
+run rerun 11 -R acme/site --failed
+run cancel 11 -R acme/site
+run download 11 -R acme/site --dir ../dist
+workflow list -R acme/site
+workflow view ci.yml -R acme/site
+workflow view ci.yml -R acme/site --yaml
+workflow run ci.yml -R acme/site --ref main
+cache list -R acme/site
+ruleset list -R acme/site
+ruleset view 4 -R acme/site
+ruleset check main -R acme/site
+search issues crash --repo acme/site
+search prs crash --repo acme/site
+api repos/acme/site/issues
+api repos/acme/site/pulls/7
+api user
+api rate_limit

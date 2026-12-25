@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, onMounted, watch } from "vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import type { AutomationDraftData, ChatAutomationChoicesData } from "@generated/types/automation";
 import { translate } from "@shared/translate";
 import type { ActionChange, IntegrationsChange, TriggerChange } from "../../composables/draftFields";
 import type { useDraftChanges } from "../../composables/useDraftChanges";
 import { useOthersChanges } from "../../composables/useOthersChanges";
+import { viewerZone } from "../../timeZones";
 import ApprovalSection from "../fields/ApprovalSection.vue";
 import DoFields from "../fields/DoFields.vue";
 import FieldSection from "../fields/FieldSection.vue";
@@ -17,7 +18,7 @@ import WritingMark from "./WritingMark.vue";
 
 /**
  * Every value of a draft, changed where it stands and saved by itself. What somebody else changed last is marked, with a
- * way back.
+ * way back. A time an agent left without its zone gets the zone that shows, which is that of the viewer.
  */
 
 // ----------[ Setup ]----------
@@ -45,7 +46,25 @@ const writing = computed(() => {
     return props.draft.left.some((field) => field.startsWith("trigger")) ? "trigger" : "action";
 });
 
+const lacksZone = computed(() => {
+    const { type: when, localTime, timezone } = fields.value.trigger ?? {};
+
+    return when === "time" && Boolean(localTime) && !timezone && !props.draft.isWriting;
+});
+
+// ----------[ Watchers ]----------
+
+watch(lacksZone, fillZone);
+
+// ----------[ Lifecycle ]----------
+
+onMounted(fillZone);
+
 // ----------[ Methods ]----------
+
+function fillZone(): void {
+    if (lacksZone.value) change({ trigger: { timezone: viewerZone() } });
+}
 
 function changeTrigger(trigger: TriggerChange): void {
     change({ trigger });

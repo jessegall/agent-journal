@@ -39,7 +39,11 @@ final readonly class ChatAccountReader
             return $this->accessNobodyChose($chatId, $account, $set);
         }
 
-        return $this->isWriter($chatId, $account) ? $set->get()->access : ChatAccountAccess::Off;
+        if ($this->isWriter($chatId, $account)) {
+            return $set->get()->access;
+        }
+
+        return ChatAccountAccess::Off;
     }
 
     /**
@@ -92,7 +96,32 @@ final readonly class ChatAccountReader
      */
     public function opensIn(array $chatIds, IntegrationAccount $account, RepositoryAddress $address): bool
     {
-        return array_all($chatIds, fn (string $chatId): bool => $this->opens($chatId, $account, $address));
+        return array_all($chatIds, $this->opens(?, $account, $address));
+    }
+
+    /**
+     * The accounts whose users gave them for something on the list of every one of the chats, each once.
+     *
+     * @param  non-empty-list<string>  $chatIds
+     * @return list<IntegrationAccount>
+     */
+    public function lentIn(array $chatIds): array
+    {
+        $lines = ChatRepository::query()->listedIn($chatIds[0])->get()
+            ->map(static fn (ChatRepository $line): RepositoryAddress => $line->address()
+                ->getOrElse(RepositoryAddress::anyOf($line->host, $line->owner)));
+
+        $lent = [];
+
+        $grants = RepositoryGrant::query()->holdingIn($chatIds[0])->get()->load('account');
+
+        foreach ($grants as $grant) {
+            if ($lines->push($grant->address())->contains($this->opensIn($chatIds, $grant->account, ?))) {
+                $lent[$grant->account_id] = $grant->account;
+            }
+        }
+
+        return array_values($lent);
     }
 
     /**
@@ -151,13 +180,9 @@ final readonly class ChatAccountReader
     {
         $found = array_map($this->accessIn(?, $account), $chatIds);
 
-        $least = array_find($account->chatAccesses(), static fn (ChatAccountAccess $access): bool => in_array(
-            $access,
-            $found,
-            true,
-        ));
+        $isFound = in_array(?, $found, true);
 
-        return $least ?? ChatAccountAccess::Off;
+        return array_find($account->chatAccesses(), $isFound) ?? ChatAccountAccess::Off;
     }
 
     /**

@@ -157,6 +157,15 @@ final readonly class BlockField
     }
 
     /**
+     * The id of a tool of the same plugin.
+     */
+    public static function tool(): self
+    {
+        return self::fitting(static fn (mixed $value, DashboardPosition $position): bool => is_string($value)
+            && isset($position->tools[$value]));
+    }
+
+    /**
      * Numbers, each by its name.
      */
     public static function numbersByName(int $limit): self

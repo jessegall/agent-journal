@@ -31,6 +31,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 use Tests\Support\NamedHostResolver;
@@ -74,6 +75,7 @@ final class RelayGithubApiControllerTest extends EngineTestCase
             ]),
             'api.github.com/repos/octo-test/expired/issues' => Http::response(['message' => 'Bad credentials'], 401),
             'api.github.com/graphql' => Http::response(['data' => []]),
+            'https://api.github.com/' => Http::response(['current_user_url' => 'https://api.github.com/user']),
             'uploads.github.com/*' => Http::response(['id' => 3], 201),
             'files.example/*' => Http::response('the-log'),
         ]);
@@ -119,7 +121,7 @@ final class RelayGithubApiControllerTest extends EngineTestCase
 
         $this->githubRequest('GET', self::ISSUES)
             ->assertForbidden()
-            ->assertExactJson(['message' => __('integrations.prompts.github_api.no_account')]);
+            ->assertExactJson(['message' => __('integrations.account_refused.not_chosen')]);
 
         $this->assertNothingReached('/issues');
     }
@@ -159,6 +161,22 @@ final class RelayGithubApiControllerTest extends EngineTestCase
         $this->githubRequest('GET', self::ISSUES)->assertOk();
     }
 
+    #[TestWith(['PATCH', 'repos/octo-test/hello%2Freleases%2F1'])]
+    #[TestWith(['DELETE', 'repos/octo-test/hello%2Fgit%2Frefs%2Fheads%2Fmain'])]
+    #[TestWith(['DELETE', 'repos/octo-test/hello%2Fgit%2Frefs%2Fheads%2Fx/branches/main/protection'])]
+    #[TestWith(['PUT', 'repos/octo-test/hello%2Fcollaborators/labels/ada'])]
+    #[TestWith(['GET', 'repos/octo-test/hello/actions%2Fsecrets'])]
+    public function test_a_chat_that_opens_every_repository_judges_an_address_as_it_is_sent(
+        string $method,
+        string $path,
+    ): void {
+        $this->chooseAccount();
+
+        $this->githubRequest($method, "api.github.com/{$path}", $method === 'GET' ? '' : '{}')->assertForbidden();
+
+        Http::assertNotSent(static fn (Request $sent): bool => str_contains($sent->url(), '/repos/'));
+    }
+
     public function test_a_background_process_keeps_the_account_of_the_chat_it_was_started_in_after_the_turn(): void
     {
         $this->chooseAccount();
@@ -175,6 +193,7 @@ final class RelayGithubApiControllerTest extends EngineTestCase
         $this->chooseAccount();
 
         $running = $this->startProcess();
+
         $this->githubRequest('GET', self::ISSUES, token: self::PROCESS_TOKEN, name: $running)->assertOk();
 
         $inboxes = $this->domain(InboxesApi::class);
@@ -195,6 +214,7 @@ final class RelayGithubApiControllerTest extends EngineTestCase
         $this->run = $this->startRun('the-token-of-the-next-turn');
 
         $ofNextTurn = $this->startProcess();
+
         $this->githubRequest('GET', self::ISSUES, token: self::PROCESS_TOKEN, name: $ofNextTurn)->assertOk();
     }
 
@@ -235,9 +255,29 @@ final class RelayGithubApiControllerTest extends EngineTestCase
 
         $this->githubRequest('POST', 'api.github.com/graphql', $refused)
             ->assertForbidden()
-            ->assertExactJson(['message' => __('integrations.prompts.github_api.mutation_refused', [
-                'names' => 'deleteIssue',
-            ])]);
+            ->assertExactJson([
+                'message' => __('integrations.prompts.github_api.mutation_refused', ['names' => 'deleteIssue']),
+            ]);
+    }
+
+    public function test_a_graphql_request_has_the_length_of_what_is_sent(): void
+    {
+        $this->chooseAccount();
+
+        $this->githubRequest('POST', 'api.github.com/graphql', '{"query":"query UserCurrent{viewer{login}}"}'."\n")
+            ->assertOk();
+
+        Http::assertSent(static fn (Request $sent): bool => str_ends_with($sent->url(), '/graphql')
+            && $sent->header('Content-Length') === [(string) strlen($sent->body())]);
+    }
+
+    public function test_the_start_of_the_api_is_read_as_gh_does_to_look_at_its_login(): void
+    {
+        $this->chooseAccount();
+
+        $this->githubRequest('GET', 'api.github.com/')->assertOk();
+
+        Http::assertSent(static fn (Request $sent): bool => $sent->url() === 'https://api.github.com/');
     }
 
     public function test_a_log_github_keeps_elsewhere_is_read_there_without_the_login(): void
@@ -270,7 +310,9 @@ final class RelayGithubApiControllerTest extends EngineTestCase
 
         $this->githubRequest('GET', 'api.github.com/repos/octo-test/expired/issues')
             ->assertForbidden()
-            ->assertExactJson(['message' => __('integrations.prompts.github_api.sign_in', ['name' => self::FAKE_LOGIN])]);
+            ->assertExactJson([
+                'message' => __('integrations.prompts.github_api.sign_in', ['name' => self::FAKE_LOGIN]),
+            ]);
     }
 
     public function test_a_session_the_journal_does_not_know_reaches_nothing(): void
@@ -347,6 +389,7 @@ final class RelayGithubApiControllerTest extends EngineTestCase
         return $this->call($method, "/git/github/{$address}", server: [
             'HTTP_AUTHORIZATION' => "token {$name}:{$token}",
             'CONTENT_TYPE' => 'application/json; charset=utf-8',
+            ...($body === '' ? [] : ['CONTENT_LENGTH' => (string) strlen($body)]),
         ], content: $body);
     }
 }

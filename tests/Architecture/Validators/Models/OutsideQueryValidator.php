@@ -76,6 +76,7 @@ final readonly class OutsideQueryValidator extends CodeValidator
         'readAll',
         'readInChunks',
         'lockForUpdate',
+        'lockForChange',
         'locked',
         'sharedLock',
         'getModels',

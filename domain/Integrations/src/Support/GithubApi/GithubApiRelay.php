@@ -34,6 +34,13 @@ final readonly class GithubApiRelay
         'X-Accepted-OAuth-Scopes',
         'X-GitHub-Request-Id',
         'X-OAuth-Scopes',
+        ...self::COUNTS,
+    ];
+
+    /**
+     * The headers that count what was requested with the login.
+     */
+    private const array COUNTS = [
         'X-RateLimit-Limit',
         'X-RateLimit-Remaining',
         'X-RateLimit-Reset',
@@ -73,6 +80,50 @@ final readonly class GithubApiRelay
         }
 
         return $this->stream->passOn($response, self::givenHeadersOf($response));
+    }
+
+    /**
+     * GitHub's whole response to a GraphQL request with this body, with the login of the token and headers of the journal.
+     *
+     * @param  RelayGithubApiRequest  $request
+     * @param  string  $token
+     * @param  string  $body
+     * @return Response
+     *
+     * @throws ConnectionException
+     */
+    public function graphqlResponseTo(
+        RelayGithubApiRequest $request,
+        #[SensitiveParameter] string $token,
+        string $body,
+    ): Response {
+        $client = $this->http->request()
+            ->withHeaders([
+                'Accept' => 'application/json',
+                'Accept-Encoding' => 'identity',
+                'Content-Type' => 'application/json',
+                'User-Agent' => 'gh/journal',
+                ...array_intersect_key($request->passedHeaders(), ['GraphQL-Features' => true]),
+            ])
+            ->withToken($token)
+            ->timeout(GithubResponseStream::SECONDS_LIMIT)
+            ->withOptions(['decode_content' => false]);
+
+        return $this->stream->withinLimit(
+            static fn (): Response => self::postGraphql($client, $request->address(), $body),
+        );
+    }
+
+    /**
+     * The response to a GraphQL request with this text instead of the one GitHub gave, and without the counts of the login.
+     */
+    public static function responseWith(Response $response, string $text): HttpFoundation\Response
+    {
+        return new HttpFoundation\Response($text, $response->status(), [
+            ...self::givenHeadersWithoutCounts($response),
+            'Content-Type' => 'application/json; charset=utf-8',
+            'Cache-Control' => 'no-store',
+        ]);
     }
 
     /**
@@ -130,17 +181,23 @@ final readonly class GithubApiRelay
         }
 
         if ($request->isGraphql()) {
-            $body = $request->graphqlBody();
-
-            return $client->withHeader('Content-Length', (string) strlen($body))
-                ->withBody($body)
-                ->post($request->address());
+            return self::postGraphql($client, $request->address(), $request->graphqlBody());
         }
 
         $body = new BoundedStream(Utils::streamFor($request->getContent(true)), self::UPLOAD_LIMIT);
 
         return $client->withBody($body, (string) $request->header('Content-Type'))
             ->send($request->method(), $request->address());
+    }
+
+    /**
+     * Sends a GraphQL request with its body, whose length stands in the place of the one the command line gave.
+     */
+    private static function postGraphql(PendingRequest $client, string $address, string $body): Response
+    {
+        return $client->replaceHeaders(['Content-Length' => (string) strlen($body)])
+            ->withBody($body)
+            ->post($address);
     }
 
     /**
@@ -160,5 +217,16 @@ final readonly class GithubApiRelay
         }
 
         return $headers;
+    }
+
+    /**
+     * Those headers without the counts of the login, as other work with it shows in those.
+     *
+     * @param  Response  $response
+     * @return array<string, string>
+     */
+    private static function givenHeadersWithoutCounts(Response $response): array
+    {
+        return array_diff_key(self::givenHeadersOf($response), array_flip(self::COUNTS));
     }
 }

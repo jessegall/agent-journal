@@ -3,6 +3,10 @@
 A plugin can show a dashboard on the page of each project it is on for. It prints JSON, and the journal draws that in its
 own style. No code of the plugin runs in the journal or in the browser.
 
+It also opens beside a chat whose agent works in the project, from the three dots of the chat, and on a phone. There is
+room for one column there: blocks of a `row` stand below each other, and a table shows its first column with the others
+below it. So put what names a row in the first column.
+
 ## Declare it
 
 ```json
@@ -43,11 +47,16 @@ becomes the path of a JSON file:
         "findings": [
             {"rule": "long-line", "path": "docs/start.md", "line": 4, "text": "130 characters", "isNew": true}
         ]
+    },
+    "kept": {
+        "words": {"2026-12-23": 1497, "2026-12-24": 1511}
     }
 }
 ```
 
 `check` is the newest check of this plugin in the project, with at most 20,000 findings, and `null` before the first one.
+
+`kept` holds the numbers the earlier dashboards of the project kept, by their name and day.
 
 `{project}` becomes the folder of the project, read only: the copy which that check read. It needs a `checker` and the
 permission `project.read` too, and gives "No check yet" until a check ran.
@@ -98,7 +107,8 @@ It is never made while a page loads. When the command fails, the last good dashb
 ```
 
 A dashboard has pages, each with a key of its own such as `file/start`. `open` goes to a page, and `parent` is where the
-way back leads. `keep` names numbers the journal keeps with the date, at most 20.
+way back leads. `keep` names numbers the journal keeps with the date, at most 20. It keeps one a day, the last of that day,
+for 100 days. A `trend` draws one of them.
 
 | Block | Fields |
 |---|---|
@@ -114,10 +124,15 @@ way back leads. `keep` names numbers the journal keeps with the date, at most 20
 | `facts` | `title`, `items` with `label`, `value`, `type` |
 | `code` | `title`, `text`, `firstLine`, `marked`: the numbers of the lines that matter |
 | `file` | `path`, `line`: a file of the project, which opens in the journal |
+| `trend` | `title`, `of`: the name of a number in `keep`; `lessIsBetter` |
+| `button` | `label`, `tool`: the `id` of a tool of the same plugin; `fields` for that tool |
 
 - **`type`** of a column or a fact is `text`, `number`, `date` or `path`; text when it is left out.
 - **`tone`** is `neutral`, `good`, `warn` or `danger`, and shows as a small sign. There are no colours to choose.
 - **`order`** is `value` for the highest first, which it is when left out, or `given` for your own order.
+- **A button** shows to who may start a check. A tool that runs as a check starts one, and the dashboard is made again
+  after it. What any other tool prints shows as text below the button. As the first block of a page it stands beside the
+  title.
 - **A date** is a day, such as `2026-12-24`. The journal writes it out, so never print "today": tomorrow that is wrong.
 
 ## Limits
@@ -125,7 +140,8 @@ way back leads. `keep` names numbers the journal keeps with the date, at most 20
 - 1 MB of JSON and 500 pages.
 - 200 blocks on a page, at most four deep in each other.
 - 1,000 rows in a table, with at most 12 columns, and 1,000 items in any other list.
-- 120 characters in a title or a label, 200 in a note, 500 in a value, 20,000 in a text and 100,000 in code.
+- 120 characters in a title or a label, 200 in a note, 500 in a value, 20,000 in a text, 100,000 in code and
+  40 in a button.
 
 A block of a type the journal does not know shows as "Not supported", and the others still show. Anything else that is
 wrong refuses the whole dashboard, and the last good one stays. The refusal names the block and where it stands, such as

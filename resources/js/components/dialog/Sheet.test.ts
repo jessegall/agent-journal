@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import Sheet from "@components/dialog/Sheet.vue";
 
@@ -68,5 +68,29 @@ describe("Sheet", () => {
 
         expect(document.body.querySelector('[role="dialog"]')).toBeNull();
         expect(document.activeElement).toBe(opener);
+    });
+
+    it("goes to the layer of the panel it opens from, and to no layer without one", async () => {
+        const shown: Element[] = [];
+        Object.assign(HTMLElement.prototype, {
+            showPopover(this: HTMLElement) {
+                shown.push(this);
+            },
+        });
+
+        sheet();
+        await flushPromises();
+        expect(shown).toHaveLength(0);
+
+        const panel = document.createElement("div");
+        panel.dataset.popoverPanel = "";
+        panel.matches = () => true;
+        document.body.append(panel);
+
+        sheet();
+        await flushPromises();
+        expect(shown).toHaveLength(1);
+        expect(shown[0].getAttribute("popover")).toBe("manual");
+        expect(shown[0].querySelector('[role="dialog"]')).not.toBeNull();
     });
 });

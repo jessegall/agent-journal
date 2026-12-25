@@ -41,6 +41,8 @@ final class DashboardInputBuilderTest extends PluginPageTestCase
             ],
         ], $input['check']['findings']);
 
+        $this->assertEquals((object) [], $input['kept']);
+
         $this->assertNull($builder->inputFor($this->storedChoice($choice), new None())['check']);
     }
 }

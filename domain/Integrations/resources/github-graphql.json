@@ -1,0 +1,516 @@
+{
+    "AutoMergeRequest": {
+        "replaced": {
+            "authorEmail": "__typename"
+        },
+        "values": ["commitBody", "commitHeadline", "enabledAt", "mergeMethod"],
+        "links": {
+            "enabledBy": "Login"
+        }
+    },
+    "Blob": {
+        "values": ["byteSize", "id", "isBinary", "isTruncated", "oid", "text"]
+    },
+    "BranchProtectionRule": {
+        "values": ["id", "pattern", "requiresApprovingReviews", "requiresStatusChecks", "requiresStrictStatusChecks"]
+    },
+    "ChangedFile": {
+        "values": ["additions", "changeType", "deletions", "path", "viewerViewedState"]
+    },
+    "Check": {
+        "narrowed": {
+            "CheckRun": "CheckRun",
+            "StatusContext": "StatusContext"
+        }
+    },
+    "CheckRun": {
+        "values": ["completedAt", "conclusion", "databaseId", "detailsUrl", "id", "isRequired", "name", "startedAt", "status", "summary", "text", "title", "url"],
+        "links": {
+            "checkSuite": "CheckSuite"
+        }
+    },
+    "CheckSuite": {
+        "values": ["conclusion", "createdAt", "id", "status", "updatedAt", "url"],
+        "links": {
+            "workflowRun": "WorkflowRun"
+        }
+    },
+    "Checks": {
+        "values": ["checkRunCount", "statusContextCount", "totalCount"],
+        "links": {
+            "checkRunCountsByState": "StateCount",
+            "nodes": "Check",
+            "pageInfo": "PageInfo",
+            "statusContextCountsByState": "StateCount"
+        }
+    },
+    "CodeOfConduct": {
+        "values": ["key", "name", "url"]
+    },
+    "Commit": {
+        "values": ["abbreviatedOid", "additions", "authoredDate", "changedFilesIfAvailable", "committedDate", "deletions", "id", "message", "messageBody", "messageHeadline", "oid", "url"],
+        "links": {
+            "author": "GitAuthor",
+            "authors": "GitAuthor*",
+            "committer": "GitAuthor",
+            "file": "TreeEntry",
+            "history": "Commit*",
+            "parents": "Commit*",
+            "statusCheckRollup": "StatusCheckRollup",
+            "tree": "Tree"
+        }
+    },
+    "Comparison": {
+        "values": ["aheadBy", "behindBy", "status"]
+    },
+    "ContactLink": {
+        "values": ["about", "name", "url"]
+    },
+    "Count": {
+        "values": ["totalCount"]
+    },
+    "Found": {
+        "narrowed": {
+            "Issue": "Issue",
+            "PullRequest": "PullRequest"
+        }
+    },
+    "FundingLink": {
+        "values": ["platform", "url"]
+    },
+    "GitAuthor": {
+        "values": ["avatarUrl", "date", "email", "name"],
+        "links": {
+            "user": "Login"
+        }
+    },
+    "GitObject": {
+        "values": ["abbreviatedOid", "id", "oid"],
+        "narrowed": {
+            "Blob": "Blob",
+            "Commit": "Commit",
+            "Tree": "Tree"
+        }
+    },
+    "Issue": {
+        "values": ["activeLockReason", "authorAssociation", "body", "closed", "closedAt", "createdAt", "databaseId", "fullDatabaseId", "id", "isPinned", "locked", "number", "resourcePath", "state", "stateReason", "title", "updatedAt", "url"],
+        "links": {
+            "assignedActors": "Login*",
+            "assignees": "Login*",
+            "author": "Login",
+            "blockedBy": "WorkLink*",
+            "blocking": "WorkLink*",
+            "closedByPullRequestsReferences": "WorkLink*",
+            "comments": "IssueComment*",
+            "issueType": "IssueType",
+            "labels": "Label*",
+            "linkedBranches": "LinkedBranch*",
+            "milestone": "Milestone",
+            "parent": "WorkLink",
+            "projectCards": "ProjectItem*",
+            "projectItems": "ProjectItem*",
+            "reactionGroups": "ReactionGroup",
+            "repository": "RepositoryLink",
+            "subIssues": "WorkLink*",
+            "subIssuesSummary": "SubIssuesSummary"
+        }
+    },
+    "IssueComment": {
+        "values": ["authorAssociation", "body", "createdAt", "databaseId", "fullDatabaseId", "id", "includesCreatedEdit", "isMinimized", "minimizedReason", "updatedAt", "url", "viewerDidAuthor"],
+        "links": {
+            "author": "Login",
+            "issue": "WorkLink",
+            "pullRequest": "WorkLink",
+            "reactionGroups": "ReactionGroup",
+            "repository": "RepositoryLink"
+        }
+    },
+    "IssueTemplate": {
+        "values": ["about", "body", "filename", "name", "title"]
+    },
+    "IssueType": {
+        "values": ["color", "description", "id", "name"]
+    },
+    "Label": {
+        "values": ["color", "createdAt", "description", "id", "isDefault", "name", "updatedAt", "url"]
+    },
+    "Language": {
+        "values": ["color", "name"]
+    },
+    "LanguagePlace": {
+        "values": ["size"],
+        "links": {
+            "node": "Language"
+        }
+    },
+    "Languages": {
+        "links": {
+            "edges": "LanguagePlace",
+            "nodes": "Language"
+        }
+    },
+    "License": {
+        "values": ["key", "name", "nickname", "spdxId", "url"]
+    },
+    "LinkedBranch": {
+        "values": ["id"],
+        "links": {
+            "ref": "RefLink"
+        }
+    },
+    "Login": {
+        "values": ["avatarUrl", "databaseId", "id", "login", "name", "resourcePath", "slug", "url"],
+        "links": {
+            "organization": "Login"
+        },
+        "narrowed": {
+            "Actor": "Login",
+            "Bot": "Login",
+            "EnterpriseUserAccount": "Login",
+            "Mannequin": "Login",
+            "Organization": "Login",
+            "Team": "Login",
+            "User": "Login"
+        }
+    },
+    "Milestone": {
+        "values": ["closed", "closedAt", "createdAt", "description", "dueOn", "id", "number", "progressPercentage", "state", "title", "updatedAt", "url"]
+    },
+    "Node": {
+        "values": ["id"],
+        "narrowed": {
+            "CheckRun": "CheckRun",
+            "Issue": "Issue",
+            "IssueComment": "IssueComment",
+            "Label": "Label",
+            "Milestone": "Milestone",
+            "PullRequest": "PullRequest",
+            "PullRequestReview": "Review",
+            "PullRequestReviewComment": "ReviewComment",
+            "PullRequestReviewThread": "ReviewThread",
+            "Release": "Release",
+            "Repository": "Repository"
+        }
+    },
+    "PageInfo": {
+        "values": ["endCursor", "hasNextPage", "hasPreviousPage", "startCursor"]
+    },
+    "Payload": {
+        "values": ["clientMutationId"],
+        "links": {
+            "actor": "Login",
+            "assignable": "WorkLink",
+            "comment": "ReviewComment",
+            "commentEdge": "IssueComment+",
+            "issue": "Issue",
+            "issueComment": "IssueComment",
+            "label": "Label",
+            "labelable": "WorkLink",
+            "linkedBranch": "LinkedBranch",
+            "pullRequest": "PullRequest",
+            "pullRequestReview": "Review",
+            "reaction": "Reaction",
+            "requestedReviewers": "Login*",
+            "subject": "WorkLink",
+            "thread": "ReviewThread"
+        }
+    },
+    "Project": {
+        "values": ["body", "closed", "id", "name", "number", "resourcePath", "state", "title", "url"]
+    },
+    "ProjectColumn": {
+        "values": ["name"]
+    },
+    "ProjectItem": {
+        "values": ["id"],
+        "links": {
+            "column": "ProjectColumn",
+            "fieldValueByName": "ProjectValue",
+            "project": "Project"
+        }
+    },
+    "ProjectValue": {
+        "values": ["name", "optionId"],
+        "narrowed": {
+            "ProjectV2ItemFieldSingleSelectValue": "ProjectValue"
+        }
+    },
+    "PullCommit": {
+        "values": ["abbreviatedOid", "additions", "authoredDate", "changedFilesIfAvailable", "committedDate", "deletions", "id", "message", "messageBody", "messageHeadline", "oid", "url"],
+        "links": {
+            "author": "GitAuthor",
+            "authors": "GitAuthor*",
+            "committer": "GitAuthor",
+            "statusCheckRollup": "StatusCheckRollup"
+        }
+    },
+    "PullRequest": {
+        "values": ["activeLockReason", "additions", "authorAssociation", "baseRefName", "baseRefOid", "body", "changedFiles", "closed", "closedAt", "createdAt", "databaseId", "deletions", "fullDatabaseId", "headRefName", "headRefOid", "id", "isCrossRepository", "isDraft", "isInMergeQueue", "isMergeQueueEnabled", "locked", "maintainerCanModify", "mergeStateStatus", "mergeable", "merged", "mergedAt", "number", "permalink", "resourcePath", "reviewDecision", "state", "title", "updatedAt", "url", "viewerCanMergeAsAdmin", "viewerCanUpdate"],
+        "links": {
+            "assignedActors": "Login*",
+            "assignees": "Login*",
+            "author": "Login",
+            "autoMergeRequest": "AutoMergeRequest",
+            "baseRef": "Ref",
+            "baseRepository": "RepositoryLink",
+            "closingIssuesReferences": "WorkLink*",
+            "comments": "IssueComment*",
+            "commits": "PullRequestCommit*",
+            "files": "ChangedFile*",
+            "headRef": "RefLink",
+            "headRepository": "RepositoryLink",
+            "headRepositoryOwner": "Login",
+            "labels": "Label*",
+            "latestReviews": "Review*",
+            "mergeCommit": "PullCommit",
+            "mergedBy": "Login",
+            "milestone": "Milestone",
+            "potentialMergeCommit": "PullCommit",
+            "projectCards": "ProjectItem*",
+            "projectItems": "ProjectItem*",
+            "reactionGroups": "ReactionGroup",
+            "repository": "RepositoryLink",
+            "reviewRequests": "ReviewRequest*",
+            "reviewThreads": "ReviewThread*",
+            "reviews": "Review*",
+            "statusCheckRollup": "StatusCheckRollup"
+        }
+    },
+    "PullRequestCommit": {
+        "values": ["id", "url"],
+        "links": {
+            "commit": "PullCommit"
+        }
+    },
+    "PullRequestTemplate": {
+        "values": ["body", "filename"]
+    },
+    "Query": {
+        "links": {
+            "__schema": "Schema",
+            "__type": "Schema",
+            "node": "Node",
+            "nodes": "Node",
+            "repository": "Repository",
+            "search": "Found*",
+            "viewer": "Login"
+        }
+    },
+    "Reaction": {
+        "values": ["content", "createdAt", "id"],
+        "links": {
+            "user": "Login"
+        }
+    },
+    "ReactionGroup": {
+        "values": ["content", "createdAt", "viewerHasReacted"],
+        "links": {
+            "users": "Count"
+        }
+    },
+    "Ref": {
+        "values": ["id", "name", "prefix"],
+        "links": {
+            "branchProtectionRule": "BranchProtectionRule",
+            "compare": "Comparison",
+            "repository": "RepositoryLink",
+            "target": "GitObject"
+        }
+    },
+    "RefLink": {
+        "values": ["id", "name", "prefix"],
+        "links": {
+            "repository": "RepositoryLink"
+        }
+    },
+    "Release": {
+        "values": ["createdAt", "databaseId", "description", "id", "immutable", "isDraft", "isLatest", "isPrerelease", "name", "publishedAt", "resourcePath", "tagName", "updatedAt", "url"],
+        "links": {
+            "author": "Login",
+            "releaseAssets": "ReleaseAsset*"
+        }
+    },
+    "ReleaseAsset": {
+        "values": ["contentType", "createdAt", "digest", "downloadCount", "downloadUrl", "id", "name", "size", "updatedAt", "url"]
+    },
+    "Repository": {
+        "values": ["archivedAt", "createdAt", "databaseId", "deleteBranchOnMerge", "description", "diskUsage", "forkCount", "hasDiscussionsEnabled", "hasIssuesEnabled", "hasProjectsEnabled", "hasWikiEnabled", "homepageUrl", "id", "isArchived", "isBlankIssuesEnabled", "isEmpty", "isFork", "isInOrganization", "isMirror", "isPrivate", "isSecurityPolicyEnabled", "isTemplate", "isUserConfigurationRepository", "mergeCommitAllowed", "mirrorUrl", "name", "nameWithOwner", "openGraphImageUrl", "pushedAt", "rebaseMergeAllowed", "resourcePath", "securityPolicyUrl", "squashMergeAllowed", "sshUrl", "stargazerCount", "updatedAt", "url", "usesCustomOpenGraphImage", "viewerCanAdminister", "viewerDefaultMergeMethod", "viewerHasStarred", "viewerPermission", "viewerSubscription", "visibility"],
+        "links": {
+            "assignableUsers": "Login*",
+            "codeOfConduct": "CodeOfConduct",
+            "collaborators": "Login*",
+            "contactLinks": "ContactLink",
+            "defaultBranchRef": "Ref",
+            "fundingLinks": "FundingLink",
+            "issue": "Issue",
+            "issueOrPullRequest": "Work",
+            "issueTemplates": "IssueTemplate",
+            "issueTypes": "IssueType*",
+            "issues": "Issue*",
+            "label": "Label",
+            "labels": "Label*",
+            "languages": "Languages",
+            "latestRelease": "Release",
+            "licenseInfo": "License",
+            "mentionableUsers": "Login*",
+            "milestone": "Milestone",
+            "milestones": "Milestone*",
+            "object": "GitObject",
+            "owner": "Login",
+            "parent": "RepositoryLink",
+            "primaryLanguage": "Language",
+            "projects": "Project*",
+            "projectsV2": "Project*",
+            "pullRequest": "PullRequest",
+            "pullRequestTemplates": "PullRequestTemplate",
+            "pullRequests": "PullRequest*",
+            "ref": "Ref",
+            "refs": "Ref*",
+            "release": "Release",
+            "releases": "Release*",
+            "repositoryTopics": "RepositoryTopic*",
+            "rulesets": "Ruleset*",
+            "templateRepository": "RepositoryLink",
+            "watchers": "Count"
+        }
+    },
+    "RepositoryLink": {
+        "replaced": {
+            "description": "url"
+        },
+        "values": [
+            "databaseId", "hasIssuesEnabled", "hasWikiEnabled", "id", "isFork", "isPrivate", "name", "nameWithOwner",
+            "resourcePath", "sshUrl", "url", "viewerPermission"
+        ],
+        "links": {
+            "defaultBranchRef": "RefLink",
+            "owner": "Login"
+        },
+        "narrowed": {
+            "Repository": "RepositoryLink"
+        }
+    },
+    "RepositoryTopic": {
+        "links": {
+            "topic": "Topic"
+        }
+    },
+    "Review": {
+        "values": ["authorAssociation", "body", "createdAt", "databaseId", "fullDatabaseId", "id", "state", "submittedAt", "updatedAt", "url"],
+        "links": {
+            "author": "Login",
+            "comments": "ReviewComment*",
+            "commit": "PullCommit",
+            "pullRequest": "WorkLink",
+            "reactionGroups": "ReactionGroup"
+        },
+        "narrowed": {
+            "PullRequestReview": "Review"
+        }
+    },
+    "ReviewComment": {
+        "values": ["authorAssociation", "body", "createdAt", "databaseId", "diffHunk", "fullDatabaseId", "id", "isMinimized", "line", "minimizedReason", "originalLine", "originalStartLine", "outdated", "path", "startLine", "state", "updatedAt", "url"],
+        "links": {
+            "author": "Login",
+            "commit": "PullCommit",
+            "pullRequest": "WorkLink",
+            "pullRequestReview": "Review",
+            "reactionGroups": "ReactionGroup",
+            "replyTo": "ReviewComment"
+        },
+        "narrowed": {
+            "PullRequestReviewComment": "ReviewComment"
+        }
+    },
+    "ReviewRequest": {
+        "values": ["asCodeOwner", "id"],
+        "links": {
+            "requestedReviewer": "Login"
+        }
+    },
+    "ReviewThread": {
+        "values": ["diffSide", "id", "isCollapsed", "isOutdated", "isResolved", "line", "originalLine", "originalStartLine", "path", "startDiffSide", "startLine", "subjectType", "viewerCanReply", "viewerCanResolve"],
+        "links": {
+            "comments": "ReviewComment*",
+            "pullRequest": "WorkLink",
+            "resolvedBy": "Login"
+        },
+        "narrowed": {
+            "PullRequestReviewThread": "ReviewThread"
+        }
+    },
+    "Ruleset": {
+        "values": ["databaseId", "enforcement", "id", "name", "target"],
+        "links": {
+            "rules": "Count",
+            "source": "RulesetSource"
+        }
+    },
+    "RulesetSource": {
+        "narrowed": {
+            "Organization": "Login",
+            "Repository": "RepositoryLink"
+        }
+    },
+    "StateCount": {
+        "values": ["count", "state"]
+    },
+    "StatusCheckRollup": {
+        "values": ["state"],
+        "links": {
+            "contexts": "Checks"
+        }
+    },
+    "StatusContext": {
+        "values": ["context", "createdAt", "description", "id", "isRequired", "state", "targetUrl"],
+        "links": {
+            "creator": "Login"
+        }
+    },
+    "SubIssuesSummary": {
+        "values": ["completed", "percentCompleted", "total"]
+    },
+    "Topic": {
+        "values": ["name"]
+    },
+    "Tree": {
+        "values": ["id", "oid"],
+        "links": {
+            "entries": "TreeEntry"
+        }
+    },
+    "TreeEntry": {
+        "values": ["extension", "mode", "name", "oid", "path", "size", "type"],
+        "links": {
+            "object": "GitObject"
+        }
+    },
+    "Work": {
+        "narrowed": {
+            "Issue": "Issue",
+            "PullRequest": "PullRequest"
+        }
+    },
+    "WorkLink": {
+        "replaced": {
+            "title": "url"
+        },
+        "values": ["id", "number", "resourcePath", "state", "stateReason", "url"],
+        "links": {
+            "repository": "RepositoryLink"
+        },
+        "narrowed": {
+            "Issue": "WorkLink",
+            "PullRequest": "WorkLink"
+        }
+    },
+    "Workflow": {
+        "values": ["databaseId", "id", "name", "url"]
+    },
+    "WorkflowRun": {
+        "values": ["createdAt", "databaseId", "event", "id", "runNumber", "updatedAt", "url"],
+        "links": {
+            "workflow": "Workflow"
+        }
+    }
+}

@@ -32,8 +32,8 @@ export type PanelVisitState = {
  * Opens, switches and closes the panel beside a page the moment the viewer asks for it, before the server answers: a
  * visit to an address below the page's own is one to its panel. The page keeps its state and its place on such a visit,
  * also on one by the browser's back button, and one that fails is told in the panel. A visit to another page of the open
- * record keeps the record too: it only learns which of its pages was asked for. Where a page was opened from is kept, for
- * Back.
+ * record keeps the record too: it only learns which of its pages was asked for. One to another part of the open panel, which
+ * its query names, keeps the panel as it stands. Where a page was opened from is kept, for Back.
  */
 export function usePanelVisit(
     panel: () => PagePanelData,
@@ -70,6 +70,11 @@ export function usePanelVisit(
             const from = addressToReturnTo();
 
             if (next === null) {
+                if (differsOnlyInQuery(asked.url)) {
+                    asked.preserveState = true;
+                    asked.preserveScroll = true;
+                }
+
                 forget();
 
                 return;
@@ -111,7 +116,7 @@ export function usePanelVisit(
      * would be drawn anew and without what came in since.
      */
     function visitThroughHistory(url: URL): boolean {
-        if (panelVisitTo(url, "") === null) return false;
+        if (panelVisitTo(url, "") === null && !differsOnlyInQuery(url)) return false;
 
         router.visit(url, { replace: true });
 
@@ -143,6 +148,13 @@ export function usePanelVisit(
         failed.value = true;
 
         return false;
+    }
+
+    /** Whether the address is that of the open panel with another query, such as a page of a dashboard. */
+    function differsOnlyInQuery(url: URL): boolean {
+        const shown = new URL(page.url, window.location.origin);
+
+        return panel().openKey !== undefined && url.pathname === shown.pathname && url.search !== shown.search;
     }
 
     function panelVisitTo(url: URL, id: string): PanelVisit | null {
@@ -199,10 +211,16 @@ function isAtOrBelow(path: string, parent: string): boolean {
 }
 
 function closedPanel(panel: PagePanelData): PagePanelData {
-    return { ...panel, openKey: undefined, heading: undefined, backHref: undefined };
+    return { ...panel, openKey: undefined, heading: undefined, backHref: undefined, hasCustomHeader: false };
 }
 
 /** The panel with the page open; one whose page is not named has no name yet either. */
 function openedPanel(panel: PagePanelData, page: ChildScreenTabData | undefined): PagePanelData {
-    return { ...panel, openKey: page?.key ?? "", heading: page?.label ?? "", backHref: undefined };
+    return {
+        ...panel,
+        openKey: page?.key ?? "",
+        heading: page?.label ?? "",
+        backHref: undefined,
+        hasCustomHeader: false,
+    };
 }

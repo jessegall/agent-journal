@@ -83,6 +83,16 @@ interface ShortLivedContainerRunner
     ): ContainerResult;
 
     /**
+     * The same as followedResultOfBuild for a container of an image Docker already holds.
+     *
+     * @param  ContainerStart  $start
+     * @param  int  $secondsLimit
+     * @param  Closure(string): bool  $goesOn
+     * @return ContainerResult
+     */
+    public function followedResultOf(ContainerStart $start, int $secondsLimit, Closure $goesOn): ContainerResult;
+
+    /**
      * Runs a check in a container of an image Docker already holds, without network and with its logs bounded: its exit
      * code, none when it still ran at the limit; what it printed goes to the receiver, also when it timed out.
      *
