@@ -35,6 +35,7 @@ use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\Enums\StorageType;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Policies\ProjectPolicy;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -148,7 +149,7 @@ final readonly class ProjectCheckRunner implements CheckRunner
     }
 
     /**
-     * The project the agent of the chat works in now; none when it works in none.
+     * The project the agent of the chat works in now, or while it rests the one it has a copy of; none without either.
      *
      * @param  string  $inboxId
      * @return Option<Project>
@@ -158,8 +159,21 @@ final readonly class ProjectCheckRunner implements CheckRunner
         $members = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
 
         return $this->agents->findFirst(AgentFilters::forActors($members)->undismissed())
-            ->flatMap(fn (AgentContract $agent): Option => $this->workingProjects->projectOf($agent->actorId))
+            ->flatMap(fn (AgentContract $agent): Option => $this->workingProjects->projectOf($agent->actorId)
+                ->orElse(self::checkedOutBy($agent->actorId)))
             ->flatMap(Project::findById(...));
+    }
+
+    /**
+     * The project of the copy the agent works in at its next turn.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
+     */
+    private static function checkedOutBy(string $actorId): Option
+    {
+        return ProjectCheckout::query()->activeOf($actorId)->option()
+            ->map(static fn (ProjectCheckout $checkout): string => $checkout->project_id);
     }
 
     /**

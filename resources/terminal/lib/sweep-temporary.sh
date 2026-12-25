@@ -51,7 +51,8 @@ send_folder_sizes() {
     project=$(jq -rn --arg folder "${1%/.journal/*}" '$folder | @uri')
     fields="chatProject=$project&chatKilobytes=$(print_kilobytes "$1")"
     [ ! -d "$root" ] || fields="$fields&temporaryKilobytes=$(print_kilobytes "$root")"
-    request_journal "$2" "$fields" > /dev/null
+    # A journal that did not hear it, such as during an update, hears it at the next look.
+    request_journal "$2" "$fields" > /dev/null || rm -f -- "$1/.temporary-measured"
 }
 
 # What the folder takes, with a file that stands in it under several names counted once.

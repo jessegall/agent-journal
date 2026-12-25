@@ -121,7 +121,7 @@ trait SweepsCopies
     }
 
     /**
-     * Each request the machine sent to the journal about copies, its fields with a space between them.
+     * Each request the machine sent to the journal, its fields with a space between them.
      *
      * @return list<string>
      */
@@ -131,11 +131,17 @@ trait SweepsCopies
             return [];
         }
 
-        return File::lines("{$this->folder}/requests")
-            ->filter()
-            ->reject(static fn (string $request): bool => str_starts_with($request, 'chatProject='))
-            ->values()
-            ->all();
+        return File::lines("{$this->folder}/requests")->filter()->values()->all();
+    }
+
+    /**
+     * The requests about copies, without the one that says how much the folders hold.
+     *
+     * @return list<string>
+     */
+    private function requestsAboutCopies(): array
+    {
+        return array_values(preg_grep('/^chatProject=/', $this->requests(), PREG_GREP_INVERT));
     }
 
     /**
@@ -160,6 +166,7 @@ trait SweepsCopies
                 esac
             done
             [ -z "\$line" ] || printf '%s\\n' "\${line# }" >> {$this->folder}/requests
+            [ -z "\${AWAY:-}" ] || exit 22
             case " \$* " in
                 *' --write-out '*) printf '%s' "\${STATUS:-503}" ;;
                 *) cat {$this->folder}/answer.json ;;
