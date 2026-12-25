@@ -18,6 +18,7 @@ use Tests\Fixtures\DockCards\Bookmark;
     DeskAccess::class,
     WriteNote::class,
     DeskCalledSource::class,
+    DeskCheckRunner::class,
 ])]
 final readonly class DesksDomain implements Domain
 {

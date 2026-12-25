@@ -14,6 +14,7 @@ use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use Domain\Automation\Actions\SendMessage;
 use Domain\Automation\Commands\AskForAutomation\AskForAutomationCommand;
+use Domain\Automation\Commands\BeginCheck\BeginCheckCommand;
 use Domain\Automation\Commands\ChangeAutomationDraft\ChangeAutomationDraftCommand;
 use Domain\Automation\Commands\CheckAutomationReach\CheckAutomationReachCommand;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
@@ -113,6 +114,7 @@ use Override;
         RunAutomationNowCommand::class,
         RunCheckCommand::class,
         StartDueCheckCommand::class,
+        BeginCheckCommand::class,
         FinishCheckCommand::class,
         TryAutomationRunAgainCommand::class,
         PerformAutomationRunCommand::class,

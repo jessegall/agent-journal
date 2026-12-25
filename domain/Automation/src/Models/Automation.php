@@ -37,6 +37,7 @@ use Domain\Automation\Data\SwitchAutomationData;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Data\UpdateAutomationData;
+use Domain\Automation\Dto\BoundedCheck;
 use Domain\Automation\Dto\DraftedAutomation;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\CatchUp;
@@ -152,11 +153,6 @@ final class Automation extends RootModel implements ApiRecordProvider
      * What the request key of a press on Run now starts with.
      */
     private const string RUN_NOW = 'after:';
-
-    /**
-     * After this many minutes a lost check worker can be replaced.
-     */
-    private const int CHECK_LEASE_MINUTES = 10;
 
     /**
      * The values a new row starts with.
@@ -608,13 +604,23 @@ final class Automation extends RootModel implements ApiRecordProvider
         $id = (string) Str::ulid();
 
         $this->check_attempt = $id;
-        $this->check_at = CarbonImmutable::now()->addMinutes(self::CHECK_LEASE_MINUTES);
 
-        $this->save();
-
-        $this->raise(new AutomationUpdated($this->id, $this->place));
+        $this->reserveCheck();
 
         return new Some($id);
+    }
+
+    /**
+     * Counts the reservation from now, as the job of the attempt begins; the time it stood in the line is no time of the
+     * check. Nothing changes for an attempt that was replaced.
+     *
+     * @param  string  $attempt
+     */
+    public function beginCheck(string $attempt): void
+    {
+        if ($this->check_attempt->select($attempt)->isDefined()) {
+            $this->reserveCheck();
+        }
     }
 
     /**
@@ -957,7 +963,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     {
         return $this->check_at->filter(fn (): bool => $this->check_attempt->isDefined())
             ->map(static fn (string $at): string => CarbonImmutable::parse($at)
-                ->subMinutes(self::CHECK_LEASE_MINUTES)->toIso8601String());
+                ->subSeconds(BoundedCheck::RESERVATION_SECONDS_LIMIT)->toIso8601String());
     }
 
     /**
@@ -1199,6 +1205,18 @@ final class Automation extends RootModel implements ApiRecordProvider
         if ($this->status->isNot(AutomationStatus::Off)) {
             $this->turnOn();
         }
+    }
+
+    /**
+     * Keeps the check for its attempt from now until a lost job may be replaced.
+     */
+    private function reserveCheck(): void
+    {
+        $this->check_at = CarbonImmutable::now()->addSeconds(BoundedCheck::RESERVATION_SECONDS_LIMIT);
+
+        $this->save();
+
+        $this->raise(new AutomationUpdated($this->id, $this->place));
     }
 
     /**
