@@ -115,16 +115,16 @@ read_facts() {
     eval "$(jq -r "$HOOK_FACTS" "$1" 2> /dev/null)"
 }
 
-# Puts all that was found about the hook in its payload in one go: the files beside it named with-<what>, the size of the
-# model's context as an earlier turn told it, the branch, and what the driver reports elsewhere.
+# Puts all that was found about the hook in its payload in one go: the files beside it named with-<what>, the branch, and
+# what the driver reports elsewhere. A context is full at the size the driver was started with, or at the window its own
+# reader found when that is smaller.
 merge_facts() {
     set -- "$1" "$(find_reported_window)" "$(read_branch)" "$1".with-*
     local payload=$1 reported=$2 branch=$3
     shift 3
     [ -f "$1" ] || shift
     jq -s --arg window "${JOURNAL_CONTEXT_WINDOW:-}" --arg branch "$branch" --rawfile reported "${reported:-/dev/null}" '
-        ($window | tonumber? // null) as $known
-        | (if $known == null then {} else {journal_context_window: $known} end) + (reduce .[] as $facts ({}; . + $facts))
+        (reduce .[] as $facts ({}; . + $facts))
         + ($reported | fromjson? // {} | {
               journal_context_percent: .percent,
               journal_context_window: .window,
@@ -132,7 +132,9 @@ merge_facts() {
               journal_effort: .effort,
               journal_usage_limits: .limits
           } | with_entries(select(.value != null)))
-        + (if $branch == "" then {} else {journal_branch: $branch} end)' "$payload" "$@" > "$payload.merged" 2> /dev/null &&
+        + (if $branch == "" then {} else {journal_branch: $branch} end)
+        | ([.journal_context_window, ($window | tonumber? // null)] | map(select(. != null)) | min) as $full
+        | if $full == null then . else .journal_context_window = $full end' "$payload" "$@" > "$payload.merged" 2> /dev/null &&
         mv "$payload.merged" "$payload" || :
 }
 

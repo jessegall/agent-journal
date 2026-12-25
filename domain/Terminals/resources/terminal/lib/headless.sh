@@ -54,7 +54,7 @@ start_apart() (
     export JOURNAL_PARENT_PID
     unset JOURNAL_SEGMENT JOURNAL_COMMANDS_FOLDER
     unset JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_DISPLAY_FOLDER JOURNAL_SESSION_FILE JOURNAL_CONTEXT_USAGE_READER \
-        JOURNAL_MENU_FOLDER JOURNAL_MENU_OWNER
+        JOURNAL_MENU_FOLDER JOURNAL_MENU_OWNER JOURNAL_CONTEXT_WINDOW
     forget_driver_sessions
     shorten_subagents_log
     # A Mac has no setsid; its shell makes the process group itself.
@@ -106,6 +106,7 @@ run_headless() {
     while [ -z "$failure" ] && is_subagent_wanted "$config"; do
         if [ -s "$JOURNAL_DISPLAY_FOLDER/wake-line" ]; then
             mv "$JOURNAL_DISPLAY_FOLDER/wake-line" "$config/prompt"
+            pull_context_window
             if pull_turn_login; then
                 run_headless_turn "$config" "$model" "$effort" "$session" "$@" || failure=$(read_turn_failure "$config")
                 session=$(read_turn_session "$config" "$session")
@@ -138,6 +139,17 @@ pull_turn_login() {
         send_signed_lines "$JOURNAL_TOKEN" --fail --max-time 20 --retry 5 --retry-delay 2 --retry-connrefused \
         "$(head -n 1 "$JOURNAL_ORIGIN_FILE")/terminal/sessions/login") || return 1
     [ -z "$SUBAGENT_LOGIN" ] || [ -n "$(print_login_value token)" ]
+}
+
+# Keeps in JOURNAL_CONTEXT_WINDOW after how many tokens this turn compacts its context: the size of its parent, which the
+# user may have changed since the last turn; blank when the driver chooses. The driver is started with it and its hooks name
+# it to the journal. Without an answer the last one stays.
+pull_context_window() {
+    local window
+    window=$(send_signed "$JOURNAL_TOKEN" --fail --max-time 20 --retry 5 --retry-delay 2 --retry-connrefused --request POST \
+        "$(head -n 1 "$JOURNAL_ORIGIN_FILE")/terminal/sessions/context-window") || return 0
+    JOURNAL_CONTEXT_WINDOW=$window
+    export JOURNAL_CONTEXT_WINDOW
 }
 
 # One value of the login of this turn, or nothing: print_login_value <token|refusal>

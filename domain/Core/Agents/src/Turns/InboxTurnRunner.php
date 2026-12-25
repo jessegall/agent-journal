@@ -33,6 +33,7 @@ use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\AgentStartsReader;
+use Domain\Core\Agents\Support\ContextSizeReader;
 use Domain\Core\Agents\Support\OutsiderReader;
 use Domain\Core\Agents\Support\OwnerInboxReader;
 use Domain\Core\Agents\Support\ShownTextKeeper;
@@ -58,6 +59,7 @@ final readonly class InboxTurnRunner
         private AssignmentReader $assignments,
         private AssignmentAnswer $answered,
         private OutsiderReader $outsiders,
+        private ContextSizeReader $sizes,
     ) {}
 
     /**
@@ -287,7 +289,7 @@ final readonly class InboxTurnRunner
         $this->access->assertMayGoOn($agent);
 
         $folder = $this->folders->folderOf($agent);
-        $settings = $agent->sessionSettingsFor($folder, $inboxId);
+        $settings = $agent->sessionSettingsFor($folder, $inboxId, $this->sizes->sizeOf($agent));
 
         $steps = $this->sessions->stepsOf($agent, $settings);
 

@@ -6,7 +6,6 @@ namespace Domain\Memory\States;
 
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
-use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -16,10 +15,12 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StartWithHook;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Memory\Models\Memory;
+use Domain\Memory\Support\ContextMarks;
 use Generator;
 
 /**
- * Has an agent weigh its memories when its context passes a mark, once per mark until the next compaction.
+ * Has an agent write down what it must still know and weigh its memories when its context passes a mark, once per mark
+ * until the next compaction.
  */
 #[State(AgentActorType::class, 'memory.marks', uniqueBy: new Some([]))]
 final class MemoryMarksState extends ActorState
@@ -30,7 +31,7 @@ final class MemoryMarksState extends ActorState
     public int $highestPercentPassed = 0;
 
     public function __construct(
-        private readonly Settings $settings,
+        private readonly ContextMarks $marks,
         private readonly StateBuilder $states,
     ) {}
 
@@ -53,7 +54,7 @@ final class MemoryMarksState extends ActorState
     }
 
     /**
-     * Requests a weighing when the prompt passes a new mark.
+     * Reminds the agent when the prompt passes a new mark.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|StartWithHook>
@@ -61,11 +62,11 @@ final class MemoryMarksState extends ActorState
     #[Hook(HookType::PromptSubmitted)]
     public function onPromptSubmitted(HookCall $call): Generator
     {
-        yield from $this->weighingAtMark($call);
+        yield from $this->reminderAtMark($call);
     }
 
     /**
-     * Requests a weighing when the tool passes a new mark.
+     * Reminds the agent when the tool passes a new mark.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|StartWithHook>
@@ -73,55 +74,43 @@ final class MemoryMarksState extends ActorState
     #[Hook(HookType::ToolFinished, includesSubagents: false)]
     public function onToolFinished(HookCall $call): Generator
     {
-        yield from $this->weighingAtMark($call);
+        yield from $this->reminderAtMark($call);
     }
 
     // ----------[ Internals ]----------
 
     /**
-     * The request to weigh and the weighing state, when the call's context passed a new mark.
+     * The request to write down what the agent must still know once the call's context passed a new mark, and to weigh its
+     * memories when it has some.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|StartWithHook>
      */
-    private function weighingAtMark(HookCall $call): Generator
+    private function reminderAtMark(HookCall $call): Generator
     {
         foreach ($call->contextPercent() as $percent) {
-            $mark = $this->markReachedAt($percent);
+            $mark = $this->marks->reachedAt($percent, $call->contextWindow());
 
-            if ($this->isNewMark($mark)) {
-                $this->highestPercentPassed = $mark;
+            if ($mark <= $this->highestPercentPassed) {
+                return;
+            }
 
-                $child = $this->states->build(WeighMemoriesState::class, [], $this->actorId);
+            $this->highestPercentPassed = $mark;
 
-                yield new ContextLine(__('memory.prompts.weigh_at_mark', ['percent' => $percent]));
-                yield new StartWithHook($child);
+            yield new ContextLine(__('memory.prompts.write_at_mark', ['percent' => $percent]));
+
+            if ($this->holdsMemory()) {
+                yield new ContextLine(__('memory.prompts.weigh_at_mark'));
+                yield new StartWithHook($this->states->build(WeighMemoriesState::class, [], $this->actorId));
             }
         }
     }
 
     /**
-     * The highest mark the percent reached; 0 when it reached none.
+     * Whether the agent holds a memory that can fade, so has one to weigh.
      */
-    private function markReachedAt(int $percent): int
+    private function holdsMemory(): bool
     {
-        $marks = $this->settings->listOf(MemoryRootState::WEIGH_AT_CONTEXT_PERCENTS);
-        $reached = 0;
-
-        foreach ($marks as $mark) {
-            if ($mark > 0 && $mark <= $percent) {
-                $reached = max($reached, $mark);
-            }
-        }
-
-        return $reached;
-    }
-
-    /**
-     * Whether the mark is higher than the agent passed before, while it holds a memory to weigh.
-     */
-    private function isNewMark(int $mark): bool
-    {
-        return $mark > $this->highestPercentPassed && Memory::query()->forActor($this->actorId)->active()->exists();
+        return Memory::query()->forActor($this->actorId)->active()->exists();
     }
 }
