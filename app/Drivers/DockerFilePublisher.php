@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Engine\Files\JournalFilesystem;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Publishing\Contracts\AgentFile;
 use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
+use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Support\Str;
 use Override;
@@ -20,6 +22,13 @@ use Override;
 final readonly class DockerFilePublisher implements FilePublisher
 {
     private const string CURRENT_LINK = 'current';
+
+    private const string VERSIONS_FOLDER = 'versions';
+
+    /**
+     * How long a version stays at least after it was written, in seconds: another delivery may be about to select it.
+     */
+    private const int KEPT_SECONDS_LIMIT = 3_600;
 
     public function __construct(
         private JournalFilesystem $files,
@@ -38,11 +47,16 @@ final readonly class DockerFilePublisher implements FilePublisher
         foreach ($files as $file) {
             $this->writeFile($versionFolder, $file);
         }
+
+        if ($this->files->isDirectory($versionFolder)) {
+            $this->files->touch($versionFolder);
+        }
     }
 
     /**
      * Points the actor's current link at the version in one rename, so a turn reads all of one version or of the other;
-     * each delivery makes its own new link, and a link that did not move in is refused.
+     * each delivery makes its own new link, and a link that did not move in is refused. Versions older than the one
+     * before go then.
      */
     #[Override]
     public function select(string $actorId, string $digest): void
@@ -50,10 +64,22 @@ final readonly class DockerFilePublisher implements FilePublisher
         $current = $this->folderOf($actorId).'/'.self::CURRENT_LINK;
         $target = self::versionFolderOf($digest);
         $next = "{$current}.".Str::random(12);
+        $previous = $this->files->isDirectory($current) ? $this->files->linkTarget($current) : new None();
 
         $this->files->link($target, $next);
 
         $this->moveLink($next, $current, $target, $digest);
+
+        $this->deleteVersionsExcept($actorId, [$target, $previous->getOrElse($target)]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function delete(string $actorId): void
+    {
+        $this->files->deleteDirectory($this->folderOf($actorId));
     }
 
     /**
@@ -81,7 +107,26 @@ final readonly class DockerFilePublisher implements FilePublisher
      */
     private static function versionFolderOf(string $digest): string
     {
-        return "versions/{$digest}";
+        return self::VERSIONS_FOLDER."/{$digest}";
+    }
+
+    /**
+     * Deletes the agent's versions that were written long enough ago, but for the ones named.
+     *
+     * @param  string  $actorId
+     * @param  list<string>  $kept  their folders, relative to the actor's folder
+     */
+    private function deleteVersionsExcept(string $actorId, array $kept): void
+    {
+        $oldest = CarbonImmutable::now()->subSeconds(self::KEPT_SECONDS_LIMIT)->getTimestamp();
+
+        foreach ($this->files->directories($this->folderOf($actorId).'/'.self::VERSIONS_FOLDER) as $path) {
+            $isKept = in_array(self::versionFolderOf(basename($path)), $kept, true);
+
+            if (! $isKept && $this->files->lastModified($path) < $oldest) {
+                $this->files->deleteDirectory($path);
+            }
+        }
     }
 
     /**

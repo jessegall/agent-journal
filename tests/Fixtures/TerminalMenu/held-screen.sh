@@ -54,8 +54,8 @@ run_two_screens() {
     local saved
     saved=$(stty -g < /dev/tty)
     [ "${HELD:-no}" = no ] || hold_menu
-    enter_menu && restore_menu "$saved" "$(mktemp -d)"
-    enter_menu && restore_menu "$saved" "$(mktemp -d)"
+    enter_menu && restore_menu "$saved" "$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")"
+    enter_menu && restore_menu "$saved" "$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")"
     release_menu
 }
 
@@ -63,16 +63,16 @@ run_two_screens() {
 run_slow_screens() {
     local saved
     saved=$(stty -g < /dev/tty)
-    enter_menu && restore_menu "$saved" "$(mktemp -d)"
+    enter_menu && restore_menu "$saved" "$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")"
     sleep 0.3
-    enter_menu && restore_menu "$saved" "$(mktemp -d)"
+    enter_menu && restore_menu "$saved" "$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")"
 }
 
 # One screen, then the script stops, as a step that fails does.
 stop_between_screens() {
     local saved
     saved=$(stty -g < /dev/tty)
-    enter_menu && restore_menu "$saved" "$(mktemp -d)"
+    enter_menu && restore_menu "$saved" "$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")"
     exit 3
 }
 
@@ -81,14 +81,14 @@ stop_between_screens() {
 hand_over_a_spinner() {
     local saved drawn spinner state
     saved=$(stty -g < /dev/tty)
-    drawn=$(mktemp -d)
+    drawn=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
     : > "$drawn/drawn"
     state='{"screen":{"waitingText":"Loading","sections":[{"type":"list","key":"l","items":[{"key":"a","label":"Alpha","line":null}]}]},"focus":"a","result":{"key":"a"}}'
     hold_menu
     spin_chosen "$state" "24 80" no dark "$drawn" 0
     spinner=$(sed -n 1p "$(print_spinner_file)")
     keep_work_folder
-    enter_menu && restore_menu "$saved" "$(mktemp -d)"
+    enter_menu && restore_menu "$saved" "$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")"
     if kill -0 "$spinner" 2> /dev/null; then printf 'running\n'; else printf 'ended\n'; fi > "$HOME/result"
     kill "$spinner" 2> /dev/null || :
     release_menu

@@ -21,8 +21,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One page of the guide for those who build extensions.
  */
 #[TypeScript]
-#[Route('/help/guide/{page}', 'help.guide.show', ['auth'])]
 #[PageRequest(HelpGuideShowRequest::class)]
+#[Route('/help/guide/{page}', 'help.guide.show', ['auth'])]
 final class HelpGuidePage extends HelpPageLayout
 {
     #[Hidden, FromContainer(HelpContentsBuilder::class)]

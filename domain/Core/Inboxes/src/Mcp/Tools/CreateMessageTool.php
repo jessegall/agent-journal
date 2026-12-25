@@ -24,8 +24,8 @@ use Override;
 
 #[WritesMessage]
 #[AlwaysAvailable]
-#[SafeWithOutsiders(onlyOnThatChat: true)]
 #[Name('messages_create')]
+#[SafeWithOutsiders(onlyOnThatChat: true)]
 #[UseWords('inboxes.mcp.tools.create_message.done')]
 #[Description('inboxes.mcp.tools.create_message.description')]
 final class CreateMessageTool extends CommandTool

@@ -145,6 +145,7 @@ interface ProviderHookProtocol
      * Whether something the driver started itself, such as a monitor, still runs beside the turn that stopped.
      *
      * @param  array<string, mixed>  $payload  what the driver told as the turn stopped
+     * @return bool
      */
     public static function runsBesideTurn(array $payload): bool;
 }

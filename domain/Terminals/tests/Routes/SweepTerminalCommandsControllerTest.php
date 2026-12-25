@@ -25,6 +25,7 @@ use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Http\Controllers\SweepTerminalCommandsController;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\TemporarySizeCache;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalSubagents;
 use Illuminate\Support\Str;
 use Mockery;
@@ -205,6 +206,21 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
 
         $log->shouldHaveReceived('info')->once()
             ->with(Mockery::type('string'), ['folder' => '20261221-101500/my project']);
+    }
+
+    public function test_what_the_temporary_files_take_is_kept_for_the_user_of_the_machine(): void
+    {
+        $this->startedParent();
+
+        foreach (['2048', 'many'] as $size) {
+            $this->withToken(self::TOKEN)
+                ->post(route('terminals.commands'), ['temporaryKilobytes' => $size])
+                ->assertOk();
+
+            $sizes = $this->app->make(TemporarySizeCache::class)->all();
+
+            $this->assertSame([(int) $size * 1024], array_values($sizes));
+        }
     }
 
     public function test_a_copy_is_no_longer_needed_once_its_subagent_was_deleted(): void

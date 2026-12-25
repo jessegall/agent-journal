@@ -17,11 +17,11 @@ use Laravel\Mcp\Server\Attributes\Name;
 
 #[WritesMessage]
 #[AlwaysAvailable]
-#[SafeWithOutsiders(onlyOnThatChat: true)]
 #[Name('message_reactions_add')]
+#[Policy(Inbox::class, Authorize::Read)]
+#[SafeWithOutsiders(onlyOnThatChat: true)]
 #[UseWords('inboxes.mcp.tools.add_message_reaction.done')]
 #[Description('inboxes.mcp.tools.add_message_reaction.description')]
-#[Policy(Inbox::class, Authorize::Read)]
 final class AddMessageReactionTool extends MessageReactionTool
 {
     protected string $command = AddMessageReactionCommand::class;

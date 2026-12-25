@@ -30,9 +30,9 @@ use Tests\Support\Attributes\Tests;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
-#[ToolTest(StartPluginCheckTool::class)]
-#[Tests(ReadPluginCheckTool::class)]
 #[Tests(IndexPluginsTool::class)]
+#[Tests(ReadPluginCheckTool::class)]
+#[ToolTest(StartPluginCheckTool::class)]
 final class PluginCheckToolsTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -85,7 +85,7 @@ has_user() {
 
 # The client's screen about the folder and the journal's address; ends as the screen does.
 show_for_folder() (
-    values=$(mktemp) || exit 1
+    values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || exit 1
     # shellcheck disable=SC2064
     trap "rm -f -- '$values'" EXIT
     jq -n --arg folder "$2" --arg journal "$3" '{folder: $folder, journal: $journal}' > "$values" || exit 1
@@ -132,7 +132,7 @@ choose_server() {
 # The client's screen of the linked journals, one row each; prints the name chosen, and nothing on Esc.
 show_servers() {
     local folder=$1 work status=0
-    work=$(mktemp -d) || return 1
+    work=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     cp "$JOURNAL_BUNDLE/offline/choose-server.json" "$work/screen.json" &&
         list_linked_names "$folder" | jq -R -s --arg project "$(basename "${folder%/.journal}")" \
             '{project: $project, servers: [split("\n")[] | select(. != "") | {name: .}]}' > "$work/values.json" ||

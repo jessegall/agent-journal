@@ -29,7 +29,7 @@ offer_leftover_logins_removal() {
 # Shows the folders and asks whether to remove them; ends with 0 only when Remove is chosen.
 confirm_leftover_logins_removal() {
     local values status=0
-    values=$(mktemp) || return 1
+    values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     printf '%s\n' "$1" | jq -R -s --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" \
         '{project: $project, folders: [split("\n")[] | select(. != "") | {folder: .}]}' > "$values" &&
         run_screen "$JOURNAL_BUNDLE/offline/leftover-logins.json" "$values" < /dev/tty 2> /dev/tty || status=1

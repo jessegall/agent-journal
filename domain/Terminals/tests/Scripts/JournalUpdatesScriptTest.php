@@ -59,10 +59,12 @@ final class JournalUpdatesScriptTest extends EngineTestCase
 
         $this->assertCount(1, $this->calls());
         $this->assertSame("{$digest}\n", File::get("{$this->folder()}/current"));
+
         $this->assertFileEquals(
             base_path('domain/Terminals/resources/terminal/wait-for-work.sh'),
             "{$this->folder()}/{$digest}/wait-for-work.sh",
         );
+
         $this->assertSame("https://example.test/journal\n", File::get("{$this->folder()}/{$digest}/repository"));
         $this->assertSame([], File::glob("{$this->folder()}/{lock,failed,.fetched*}", GLOB_BRACE));
     }
@@ -75,8 +77,8 @@ final class JournalUpdatesScriptTest extends EngineTestCase
     }
 
     #[TestWith(['not_chosen'])]
-    #[TestWith(['other_address'])]
     #[TestWith(['taken_back'])]
+    #[TestWith(['other_address'])]
     public function test_nothing_is_fetched_without_the_yes_for_this_address(string $step): void
     {
         $this->assertSame('', $this->perform($step));
@@ -92,14 +94,17 @@ final class JournalUpdatesScriptTest extends EngineTestCase
         $this->assertCount(1, $this->calls());
     }
 
-    #[TestWith(['../outside'])]
     #[TestWith(['/outside'])]
     #[TestWith(["lib/a\nb"])]
-    #[TestWith(['lib/.hidden'])]
+    #[TestWith(['../outside'])]
     #[TestWith(['repository'])]
+    #[TestWith(['lib/.hidden'])]
     public function test_a_file_with_an_unsafe_name_refuses_them_all(string $name): void
     {
-        $this->journalHas(['launcher.sh' => 'true', $name => 'text']);
+        $this->journalHas([
+            'launcher.sh' => 'true',
+            $name => 'text',
+        ]);
 
         $this->perform('refused');
 

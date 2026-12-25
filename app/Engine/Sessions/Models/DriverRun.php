@@ -107,6 +107,7 @@ use Override;
  * @property-read int|null $refused_stops_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> active()
+ * @method static \App\Engine\Domains\ModelQuery<static> changedSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActors(list<string> $actorIds)
@@ -1773,6 +1774,18 @@ final class DriverRun extends RootModel
     protected function forActors(Builder $query, array $actorIds): void
     {
         $query->whereIn('actor_id', $actorIds);
+    }
+
+    /**
+     * Limits the runs to those in which something happened since the time.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $since
+     */
+    #[Scope]
+    protected function changedSince(Builder $query, CarbonInterface $since): void
+    {
+        $query->where('updated_at', '>=', $since);
     }
 
     /**

@@ -13,6 +13,7 @@ use App\Engine\Domains\NavigationSection;
 use App\Enums\Icon;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Toolkits\Archives\ArchiveInspector;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
 use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
@@ -40,7 +41,9 @@ use Domain\Toolkits\Http\Pages\ToolkitEntryShowPage;
 use Domain\Toolkits\Http\Pages\ToolkitsIndexPage;
 use Domain\Toolkits\Http\Pages\ToolShowPage;
 use Domain\Toolkits\Http\Pages\ToolsPage;
+use Domain\Toolkits\Images\ReleaseFileDownloader;
 use Domain\Toolkits\Images\RunningToolkitWork;
+use Domain\Toolkits\Images\ToolkitImageBuilder;
 use Domain\Toolkits\Images\ToolkitImageSource;
 use Domain\Toolkits\Jobs\ToolkitBuildRecovery;
 use Domain\Toolkits\Jobs\ToolkitCatalogueRefresh;
@@ -118,6 +121,9 @@ use Override;
         ToolkitCatalogueRefresh::class,
         ToolkitBuildRecovery::class,
         NewAgentImage::class,
+        ReleaseFileDownloader::class,
+        ArchiveInspector::class,
+        ToolkitImageBuilder::class,
     ],
 )]
 final readonly class ToolkitsDomain implements Domain

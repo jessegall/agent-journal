@@ -12,7 +12,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Toolkits\Exceptions\ToolkitBuildPending;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
-use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Support\ToolkitChoiceReader;
 use Override;
@@ -73,15 +72,9 @@ final readonly class ToolkitImageSource implements AgentImageSource
     #[Override]
     public function protectedImages(array $digests): array
     {
-        $images = [];
+        $newest = $this->programs->newestGoodImagesOf($this->liveDigests());
 
-        foreach (ToolkitBuild::query()->forSelections($this->liveDigests())->publishing($digests)->get() as $build) {
-            foreach ($build->publishedImage() as $image) {
-                $images[$image->imageDigest] = $image->imageDigest;
-            }
-        }
-
-        return array_values($images);
+        return array_values(array_unique(array_intersect($newest, $digests)));
     }
 
     /**

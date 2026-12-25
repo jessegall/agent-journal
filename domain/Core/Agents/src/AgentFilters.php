@@ -152,6 +152,14 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
+     * The agents somebody still needs: those shown in the lists, and those their agent keeps.
+     */
+    public function retained(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->retained());
+    }
+
+    /**
      * The agents that changed most recently first.
      */
     public function recentlyChanged(): self

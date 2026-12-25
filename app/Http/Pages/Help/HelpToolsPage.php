@@ -28,8 +28,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * Every tool an agent can have, in the groups they belong to.
  */
 #[TypeScript]
-#[Route('/help/tools', 'help.tools', ['auth'])]
 #[PageRequest(HelpToolIndexRequest::class)]
+#[Route('/help/tools', 'help.tools', ['auth'])]
 final class HelpToolsPage extends HelpPageLayout
 {
     #[Hidden, FromContainer(HelpContentsBuilder::class)]

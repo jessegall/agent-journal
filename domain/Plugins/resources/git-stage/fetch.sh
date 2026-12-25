@@ -7,7 +7,7 @@
 # MAX_TOTAL_BYTES; unreachable when the fetch failed. Nothing is printed of a package that is refused.
 set -eu
 
-WORK=$(mktemp -d)
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
 
 main() {
     local refusal fetched

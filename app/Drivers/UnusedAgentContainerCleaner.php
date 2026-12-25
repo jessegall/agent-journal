@@ -6,9 +6,6 @@ namespace App\Drivers;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Contracts\DriverLauncher;
-use App\Engine\Presence\Contracts\PresenceReader;
-use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Sessions\TurnLock;
 use Carbon\CarbonImmutable;
 
 /**
@@ -25,12 +22,12 @@ final readonly class UnusedAgentContainerCleaner
     public function __construct(
         private DockerService $docker,
         private DriverLauncher $launcher,
-        private PresenceReader $presences,
-        private TurnLock $lock,
+        private IdleAgentWork $idleAgents,
     ) {}
 
     /**
      * Stops the containers nobody uses, each while its agent's turn lock is held, so no new turn can start in between.
+     * One that fails holds up no other.
      */
     public function __invoke(): void
     {
@@ -41,36 +38,11 @@ final readonly class UnusedAgentContainerCleaner
                 continue;
             }
 
-            foreach ($container->actorId()->filter($this->isUnused(...)) as $actorId) {
-                $this->stopContainerOf($actorId);
+            foreach ($container->actorId()->filter($this->idleAgents->isIdle(...)) as $actorId) {
+                $stop = fn () => $this->launcher->stopAgentContainer($actorId);
+
+                rescue(fn () => $this->idleAgents->run($actorId, $stop));
             }
         }
-    }
-
-    /**
-     * Stops the agent's container when nobody uses it still while its turn lock is held. One that fails holds up no
-     * other.
-     */
-    private function stopContainerOf(string $actorId): void
-    {
-        if (! $this->lock->hasTaken($actorId)) {
-            return;
-        }
-
-        try {
-            if ($this->isUnused($actorId)) {
-                rescue(fn () => $this->launcher->stopAgentContainer($actorId));
-            }
-        } finally {
-            $this->lock->release($actorId);
-        }
-    }
-
-    /**
-     * Whether the agent is offline and has no run open.
-     */
-    private function isUnused(string $actorId): bool
-    {
-        return ! $this->presences->isOnline($actorId) && DriverRun::query()->openOfActor($actorId)->doesntExist();
     }
 }

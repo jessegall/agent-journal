@@ -219,6 +219,15 @@ class JournalFilesystem extends Filesystem implements Contracts\JournalFilesyste
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function touch(string $path): void
+    {
+        touch($path);
+    }
+
+    /**
      * The value PHP gave, or none when it gave false for a failure.
      *
      * @template T

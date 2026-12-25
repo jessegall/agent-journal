@@ -175,7 +175,7 @@ final readonly class SubagentProgressReader
         }
 
         return self::subjectOf($agent)
-            ->map(fn (string $subject): array => $this->runs->fileChangesOfActor($agent->actorId, $subject))
+            ->map($this->runs->fileChangesOfActor($agent->actorId, ?))
             ->getOrElse([]);
     }
 
@@ -193,7 +193,7 @@ final readonly class SubagentProgressReader
         }
 
         return self::subjectOf($agent)->flatMap(
-            fn (string $subject): Option => $this->runs->toolCallOfActor($agent->actorId, $subject, $requestId),
+            $this->runs->toolCallOfActor($agent->actorId, ?, $requestId),
         );
     }
 
@@ -241,6 +241,7 @@ final readonly class SubagentProgressReader
     {
         $agentIds = $agents->pluck('id')->values()->all();
         $byId = $agents->keyBy('id');
+
         $assignments = AgentAssignment::query()
             ->forChildren($agentIds)
             ->withJobStart()

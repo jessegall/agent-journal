@@ -10,7 +10,7 @@ show_start_screen() {
     local origin=$1 key=$2 address=$3 folder refresher status posted START_FOLDER
     has_menu_terminal || return 0
     require_safe_origin "$origin"
-    folder=$(mktemp -d) || exit 1
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || exit 1
     fetch_screen "$origin" "$key" "$address" "$folder/screen.json" 20 || stop_for_first_screen "$?"
     cp "$folder/screen.json" "$folder/good.json"
     printf '{"read":0}\n' > "$folder/values.json"
@@ -110,7 +110,7 @@ choose_driver_session() {
     local folder choice=
     load_driver "$1" || return 1
     command -v list_driver_sessions > /dev/null || return 1
-    folder=$(mktemp -d) || return 1
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     if list_driver_sessions "$JOURNAL_PROJECT_ROOT" > "$folder/values.json"; then
         cp "$JOURNAL_BUNDLE/offline/driver-sessions.json" "$folder/screen.json"
         choice=$(run_one_screen "$folder/screen.json" "$folder/values.json" < /dev/tty 2> /dev/tty) || choice=
@@ -189,7 +189,7 @@ start_value() {
 read_start_values() {
     local origin=$1 key=$2 address=$3 driver=$4 model=$5 effort=$6 file status=0 values
     require_safe_origin "$origin"
-    file=$(mktemp) || return 1
+    file=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     fetch_screen "$origin" "$key" "$address" "$file" 20 || status=$?
     values=$(jq -c '.values' "$file" 2> /dev/null) || values=
     rm -f -- "$file"

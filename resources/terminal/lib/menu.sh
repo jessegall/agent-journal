@@ -235,7 +235,7 @@ keep_typed() {
 # does not answer.
 show_fetched_screen() {
     local action=$1 typed=${2:+$2.typed} folder status=0
-    folder=$(mktemp -d) || return 3
+    folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || return 3
     if [ "$(printf '%s\n' "$action" | jq -r .type)" = post_choice ]; then
         post_choice "$JOURNAL_ORIGIN" "$JOURNAL_SCREEN_KEY" "$(action_value "$action" address)" \
             "$(action_value "$action" screen)" "$(action_value "$action" button)" "$MENU_OPEN" "$folder/screen.json" "$typed" || status=$?
@@ -282,7 +282,7 @@ keep_focus() {
 open_page() {
     local address values
     address=$(action_value "$1" address)
-    values=$(mktemp) || return 3
+    values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 3
     jq -n --arg address "$address" --arg project "$(basename "${JOURNAL_PROJECT_ROOT:-$PWD}")" \
         '{address: $address, project: $project}' > "$values"
     if run_one_screen "$JOURNAL_BUNDLE/browser/open-page.json" "$values" < /dev/tty > /dev/null 2> /dev/tty; then
@@ -451,7 +451,7 @@ fill_screen() {
 # one by one, Enter goes on where the screen offers it, and a screen of work waits until the work says it is finished.
 show_screen_plainly() {
     local screen=$1 values=${2:-} shown status=0
-    shown=$(mktemp) || return 1
+    shown=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 1
     if [ -n "$values" ]; then
         jq --argjson state "$(cat "$values")" -f "$JOURNAL_BUNDLE/screen-fill.jq" "$screen" > "$shown" || status=1
     else
@@ -678,7 +678,7 @@ show_line() {
 # Shows why work did not happen, on the failure screen with its title, until Esc.
 show_failure() {
     local values
-    values=$(mktemp) || return 0
+    values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 0
     jq -n --arg title "$1" --arg message "$2" --arg project "$(basename "${JOURNAL_PROJECT_ROOT:-}")" \
         '{title: $title, message: $message, project: $project}' > "$values" &&
         run_one_screen "$JOURNAL_BUNDLE/offline/failure.json" "$values" < /dev/tty > /dev/null 2> /dev/tty

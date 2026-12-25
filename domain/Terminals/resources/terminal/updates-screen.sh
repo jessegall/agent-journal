@@ -24,7 +24,7 @@ main() {
         exit 1
     fi
     keep_work_folder
-    values=$(mktemp) || exit 1
+    values=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || exit 1
     write_choices "$1" > "$values" && run_screen "$JOURNAL_BUNDLE/offline/updates.json" "$values" || status=$?
     return "$status"
 }

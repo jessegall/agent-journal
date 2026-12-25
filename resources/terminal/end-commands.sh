@@ -42,9 +42,13 @@ main() {
             # Last, as a copy with many files takes a while.
             if [ -n "${3:-}" ]; then
                 sweep_copies "$3"
-                if claim_look_at_chats "$2"; then
+                # A list without this script itself is not whole, so it cannot tell that a chat ended.
+                if [ -n "$(parent_of "$PROCESSES" "$$")" ] && claim_look_at_chats "$2"; then
+                    release_left_sign_ins "$2"
                     sweep_chats "$2" "$3"
                     sweep_dated_copies "$2" "$3"
+                    sweep_temporary_folders
+                    report_temporary_size "$2" "$3"
                 fi
             fi
             rmdir "$2/.commands-check"
@@ -57,6 +61,9 @@ main() {
 load_sweepers() {
     . "$JOURNAL_BUNDLE/lib/copy-state.sh"
     . "$JOURNAL_BUNDLE/lib/sweep-copies.sh"
+    . "$JOURNAL_BUNDLE/lib/left-ends.sh"
+    . "$JOURNAL_BUNDLE/lib/temporary-folder.sh"
+    . "$JOURNAL_BUNDLE/lib/sweep-temporary.sh"
     . "$JOURNAL_BUNDLE/lib/sweep-chats.sh"
 }
 
@@ -173,15 +180,6 @@ print_names() {
     printf '%s\n' "$2" | while IFS= read -r file; do
         case "$file" in "$1"/*) printf '%s\n' "${file##*/}" ;; esac
     done
-}
-
-# Whether the journal command of the chat still runs, or the waiter beside its driver.
-is_chat_running() {
-    local pid
-    pid=$(jq -r '.pid // empty' "$2/running.json" 2> /dev/null)
-    [ -z "$pid" ] || ! printf '%s\n' "$1" | grep "^$pid .*launcher\.sh" > /dev/null || return 0
-    pid=$(cat "$2/wake.lock/pid" 2> /dev/null)
-    [ -n "$pid" ] && printf '%s\n' "$1" | grep "^$pid .*wait-for-work\.sh" > /dev/null
 }
 
 # Whether the program that waits for the command is there: the one before a part of a shell line, the shell of a line

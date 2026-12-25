@@ -33,6 +33,9 @@ final readonly class RestartCodes
     /**
      * Refuses a code that was not given to the terminal of the chat, ran out or was used.
      *
+     * @param  string  $terminalChatId
+     * @param  string  $code
+     *
      * @throws RestartRefused
      */
     public function assertGiven(string $terminalChatId, string $code): void

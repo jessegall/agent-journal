@@ -279,7 +279,10 @@ final readonly class ReadingText
     {
         $blocks = self::blocksOf(array_slice($nodes, 1, -1));
 
-        return ReadingBlockData::from(['fold' => new ReadingFoldData(self::foldLabelOf($nodes[0]), $blocks)]);
+        return ReadingBlockData::from(['fold' => ReadingFoldData::from([
+            'label' => self::foldLabelOf($nodes[0]),
+            'blocks' => $blocks,
+        ])]);
     }
 
     /**

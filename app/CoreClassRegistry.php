@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App;
 
+use App\Drivers\AgentImageBuilder;
+use App\Drivers\DisposableAgent;
 use App\Engine\Actors\Commands\AddUser\AddUserCommand;
 use App\Engine\Actors\Commands\ChangeUserRole\ChangeUserRoleCommand;
 use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
@@ -11,6 +13,7 @@ use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Actors\Commands\DeleteUser\DeleteUserCommand;
 use App\Engine\Actors\Commands\JoinAsUser\JoinAsUserCommand;
 use App\Engine\Bus\Command;
+use App\Engine\Docker\DockerClient;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
 use App\Engine\Drivers\Accounts\Commands\CancelAccountLogin\CancelAccountLoginCommand;
@@ -24,6 +27,7 @@ use App\Engine\Drivers\Accounts\Commands\ShowAccountLoginChallenge\ShowAccountLo
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Commands\SubmitAccountLoginCode\SubmitAccountLoginCodeCommand;
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
+use App\Engine\Files\Jobs\TemporaryFolderCleaner;
 use App\Engine\Health\Commands\IgnoreHealthAlert\IgnoreHealthAlertCommand;
 use App\Engine\Health\Commands\RecordHealth\RecordHealthCommand;
 use App\Engine\Health\Commands\ResumeHealthAlert\ResumeHealthAlertCommand;
@@ -72,6 +76,7 @@ use App\Engine\Sessions\Commands\CloseWorkScope\CloseWorkScopeCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\CutOffDriverRun\CutOffDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\ForgetAgentSessions\ForgetAgentSessionsCommand;
 use App\Engine\Sessions\Commands\LeaveCutOffRun\LeaveCutOffRunCommand;
 use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
@@ -237,6 +242,10 @@ use Laravel\Mcp\Server\Tool;
         RecordOwnerReaderExtension::class,
         HealthMeter::class,
         ...self::HEALTH_GAUGES,
+        TemporaryFolderCleaner::class,
+        AgentImageBuilder::class,
+        DisposableAgent::class,
+        DockerClient::class,
     ],
 )]
 final class CoreClassRegistry
@@ -297,6 +306,7 @@ final class CoreClassRegistry
         ReuseRunTokenCommand::class,
         AddRunSubjectCommand::class,
         StartFreshSessionCommand::class,
+        ForgetAgentSessionsCommand::class,
         CreateLocalAccountCommand::class,
         DeleteAccountCommand::class,
         ShareAccountCommand::class,

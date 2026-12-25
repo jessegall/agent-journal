@@ -37,7 +37,7 @@ end_left_here() {
 # Other agents of the project use the same Docker, each from a container of its own.
 end_left_in_project() {
     local all run left
-    all=$(mktemp) || return 0
+    all=$(mktemp "${TMPDIR:-/tmp}/journal.XXXXXX") || return 0
     print_containers "$all" "label=$MACHINE_LABEL=$(uname -n)"
     end_left_in_containers "$1" "$all" | while read -r run left; do
         printf '%s\n' "$left"

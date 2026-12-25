@@ -116,13 +116,13 @@ final class TerminalCommandsRequest extends HookRequest
     {
         return Option::fromValue($this->string('head')->value())
             ->filter(static fn (string $head): bool => preg_match(self::COMMIT, $head) === 1)
-            ->map(fn (string $head): CopyStateData => new CopyStateData(
-                head: $head,
-                files: $this->namesUnder('files'),
-                fileCount: $this->integer('fileCount'),
-                commits: $this->namesUnder('commits'),
-                commitCount: $this->integer('commitCount'),
-            ));
+            ->map(fn (string $head): CopyStateData => CopyStateData::from([
+                'head' => $head,
+                'files' => $this->namesUnder('files'),
+                'fileCount' => $this->integer('fileCount'),
+                'commits' => $this->namesUnder('commits'),
+                'commitCount' => $this->integer('commitCount'),
+            ]));
     }
 
     /**
@@ -133,6 +133,16 @@ final class TerminalCommandsRequest extends HookRequest
     public function copyBytes(): Option
     {
         return Option::fromValue($this->integer('bytes'))->filter(static fn (int $bytes): bool => $bytes > 0);
+    }
+
+    /**
+     * How many bytes the temporary files of agents on the machine take; none when it did not measure them.
+     *
+     * @return Option<int>
+     */
+    public function temporaryBytes(): Option
+    {
+        return Option::when($this->has('temporaryKilobytes'), max(0, $this->integer('temporaryKilobytes')) * 1024);
     }
 
     /**
@@ -287,7 +297,7 @@ final class TerminalCommandsRequest extends HookRequest
         $names = array_filter($this->array($name), is_string(...));
 
         return array_map(
-            static fn (string $text): string => Str::limit($text, self::NAME_LENGTH_LIMIT),
+            Str::limit(?, self::NAME_LENGTH_LIMIT),
             array_slice(array_values($names), 0, self::NAME_LIMIT),
         );
     }

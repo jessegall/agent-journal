@@ -26,6 +26,7 @@ final class ForceSubagentCleanUpTest extends EngineTestCase
         Queue::fake();
 
         $launcher = Mockery::spy(DriverLauncher::class);
+
         $this->app->instance(DriverLauncher::class, $launcher);
 
         [$parent, $child, $inboxId] = $this->assignedFamily();

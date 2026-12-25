@@ -120,8 +120,12 @@ final readonly class RunTextLog implements Contracts\RunTextLog
             $texts = $this->textsOf($origin);
             $writtenAt = $this->firstWrittenAtOf($origin)->orElse($reportedAt)->map(self::timeOf(...));
             $waiting = $this->waitingIn($origin);
+            $rests = $waiting->openOf($this->restsIn($origin));
 
-            $this->keepWaiting($origin, $waiting->afterTool($isWork, $texts, $writtenAt, $now));
+            $this->keepWaiting(
+                $origin,
+                $waiting->withStaying($rests, $writtenAt)->afterTool($isWork, $texts, $writtenAt, $now),
+            );
         });
     }
 
@@ -398,6 +402,21 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         }
 
         return $unwritten;
+    }
+
+    /**
+     * What is left of each text whose start stands in a message already, as someone else wrote while the agent did: no
+     * reply takes the place of half a text.
+     *
+     * @param  RunOrigin  $origin
+     * @return list<string>
+     */
+    private function restsIn(RunOrigin $origin): array
+    {
+        $started = array_filter($this->lengthsInMessagesOf($origin));
+        $rests = array_intersect_key($this->unwrittenIn($origin), $started);
+
+        return array_values(array_filter($rests, self::isWritten(...)));
     }
 
     /**
