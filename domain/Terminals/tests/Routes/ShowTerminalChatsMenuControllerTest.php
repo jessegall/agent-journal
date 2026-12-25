@@ -40,6 +40,24 @@ final class ShowTerminalChatsMenuControllerTest extends EngineTestCase
         $this->assertSame(__('terminals.menus.chats.open_elsewhere'), $items[0]['detail']);
     }
 
+    public function test_a_conversation_named_after_its_project_shows_the_name_of_its_agent(): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $this->startChat($key, 'first-token', 'Grace', 'a1b2c3');
+
+        $chat = TerminalChat::query()->sole();
+        $projectName = DB::table('projects')->where('id', $chat->project_id)->value('name');
+
+        DB::table('inboxes')->where('id', $chat->inbox_id)->update(['label' => $projectName]);
+
+        $name = DB::table('agents')->where('actor_id', $chat->agent_actor_id)->value('name');
+        $items = $this->withToken($key)->getJson(self::CHATS_ADDRESS)->json('sections.1.items');
+
+        $this->assertNotSame($projectName, $name);
+        $this->assertSame([$name], array_column($items, 'label'));
+    }
+
     public function test_a_conversation_whose_chat_was_deleted_leaves_the_others_on_the_list(): void
     {
         $key = $this->linkedFolderKey($this->actor());

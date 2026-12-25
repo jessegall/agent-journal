@@ -7,6 +7,8 @@ namespace Domain\Instructions\Commands\DeleteUserInstruction;
 use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Concerns\HasAuthenticatedActor;
+use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Bus\Enums\PageAccess;
 use App\Engine\Bus\Enums\PageOutcome;
 use Domain\Instructions\Commands\UserInstructionCommand;
@@ -19,8 +21,10 @@ use Domain\Instructions\Models\UserInstruction;
  */
 #[Atomic]
 #[PageCommand(PageAccess::Everyone, PageOutcome::List)]
-final readonly class DeleteUserInstructionCommand extends UserInstructionCommand
+final readonly class DeleteUserInstructionCommand extends UserInstructionCommand implements AuthenticatedCommand
 {
+    use HasAuthenticatedActor;
+
     public function __construct(
         #[Target(UserInstruction::class)]
         public string $instructionId,

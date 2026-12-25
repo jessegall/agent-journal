@@ -61,6 +61,11 @@ final class FactCache
     private const string CHECKOUT_MARK = '@checkout@';
 
     /**
+     * The stored form of an empty list of facts.
+     */
+    private const string NO_FACTS = 'a:0:{}';
+
+    /**
      * The start of each scan's hash of facts: one Redis hash per version of a scan, one field per version of a file,
      * named by the file's fingerprint, so checkouts with another version of a file each keep their own facts.
      */
@@ -80,6 +85,8 @@ final class FactCache
 
     private static Repository|null $repository = null;
 
+    private static string|null $checkoutFolder = null;
+
     private static VersionLimit|null $fileVersions = null;
 
     private static VersionLimit|null $scanVersions = null;
@@ -95,14 +102,14 @@ final class FactCache
      * The facts of each file for each scan, or null for a file whose version has none stored; one HMGET per scan, all
      * sent in one pipeline.
      *
-     * @param  array<string, array<string, string>>  $fingerprints  by scan identity, then by the file's checkout path
-     * @return array<string, array<string, list<mixed>|null>> by scan identity, then by the file's checkout path
+     * @param  array<string, array<string, string>>  $fingerprints  by scan identity, then by the file's path
+     * @return array<string, array<string, list<mixed>|null>> by scan identity, then by the path given
      */
     public static function many(array $fingerprints): array
     {
         self::useVersions(
             array_keys($fingerprints),
-            array_values(array_unique(array_merge(...array_map(array_values(...), array_values($fingerprints))))),
+            array_merge(...array_map(array_values(...), array_values($fingerprints))),
         );
 
         $fieldsByScan = self::fieldsOf($fingerprints);
@@ -291,8 +298,10 @@ final class FactCache
      */
     private static function forgetFiles(PhpRedisConnection $redis, array $identities, array $fingerprints): void
     {
-        $treeKeys = array_merge(...array_map(ParsedTreeCache::keysOf(...), $fingerprints));
-        $keys = array_map(static fn (string $key): string => self::PREFIX.$key, $treeKeys);
+        $keys = array_map(
+            static fn (string $fingerprint): string => self::PREFIX.ParsedTreeCache::keyOf($fingerprint),
+            $fingerprints,
+        );
 
         $redis->pipeline(static function ($pipe) use ($identities, $fingerprints, $keys): void {
             $pipe->unlink($keys);
@@ -313,6 +322,11 @@ final class FactCache
     {
         if (! is_string($field)) {
             return null;
+        }
+
+        // Most rules keep nothing of most files.
+        if ($field === self::NO_FACTS) {
+            return [];
         }
 
         $serialized = self::withFolderOf($field, self::CHECKOUT_MARK, self::checkoutFolder());
@@ -421,7 +435,7 @@ final class FactCache
      */
     private static function checkoutFolder(): string
     {
-        return dirname(__DIR__, 3);
+        return self::$checkoutFolder ??= dirname(__DIR__, 3);
     }
 
     /**

@@ -7,7 +7,6 @@ namespace Tests\Architecture\Support;
 use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
-use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
@@ -24,7 +23,7 @@ final class ValueClassFindingReader
      */
     public static function locationsIn(string $scan, array $folders): array
     {
-        $findings = CodeValidatorRegistry::findings($scan, DomainFileReader::in($folders));
+        $findings = CodeValidatorRegistry::findings($scan, $folders);
         $locations = self::locationsOf($findings);
 
         sort($locations);

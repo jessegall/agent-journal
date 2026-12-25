@@ -74,7 +74,7 @@ You get a record to read, such as a `TaskContract`, and never the model. Some Ap
 **An `Option`** is what the journal uses in place of `null`. A `foreach` over it runs once, or not at all, as above.
 Other ways: `->map(…)`, `->getOrElse('…')` and `->isDefined()`.
 
-There are domains without an Api, such as Rules. Then nothing of it is meant for others, except its events.
+There are domains without an Api, such as Notes. Then nothing of it is meant for others, except its events.
 
 ## Add to another domain
 

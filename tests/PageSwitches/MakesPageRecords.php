@@ -56,8 +56,6 @@ use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
-use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
-use Domain\Rules\Data\CreateRuleData;
 use Domain\Scripts\Tests\Support\SeedsScripts;
 use Domain\Secrets\Commands\CreateSecret\CreateSecretCommand;
 use Domain\Secrets\Data\CreateSecretData;
@@ -180,7 +178,6 @@ trait MakesPageRecords
             'notifications/{notification}' => $this->notificationFor($this->viewer()->actorId())->id,
             'profiles/{profile}' => $this->profile()->id,
             'projects/{project}', 'tasks/projects/{project}' => $this->project(),
-            'rules/{rule}' => $this->rule(),
             'scripts/{script}' => $this->script()->id,
             'scripts/{script}/chat/{inbox}' => $this->scriptChat($records['scripts/{script}']),
             'secrets/{secret}' => $this->secret(),
@@ -406,13 +403,6 @@ trait MakesPageRecords
         $data = CreateCommentData::new(text: "This needs a test {$this->made}.", record: "task:{$this->task()}");
 
         return $this->dispatch(new CreateCommentCommand($data))->id;
-    }
-
-    private function rule(): string
-    {
-        $data = CreateRuleData::new(text: "Write plain English {$this->made}.");
-
-        return $this->dispatch(new CreateRuleCommand($data))->id;
     }
 
     private function project(): string

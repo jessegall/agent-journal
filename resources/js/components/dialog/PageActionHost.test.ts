@@ -32,7 +32,7 @@ const { provideActionScope } = await import("@shared/usePageActions");
 const action: PageActionData = {
     label: "Delete",
     icon: null,
-    href: "/rules/1",
+    href: "/notes/1",
     dialog: null,
     options: [],
     isDrafted: false,
@@ -104,7 +104,7 @@ describe("PageActionHost", () => {
     });
 
     it("draws an action that only goes to its address as a link", () => {
-        expect(draw({ method: "get" }).get("a").attributes("href")).toBe("/rules/1");
+        expect(draw({ method: "get" }).get("a").attributes("href")).toBe("/notes/1");
     });
 
     it("posts an action at once and keeps the page as it is", async () => {
@@ -113,7 +113,7 @@ describe("PageActionHost", () => {
             .trigger("click");
 
         expect(visit).toHaveBeenCalledWith(
-            "/rules/1",
+            "/notes/1",
             expect.objectContaining({
                 method: "post",
                 only: ["results"],

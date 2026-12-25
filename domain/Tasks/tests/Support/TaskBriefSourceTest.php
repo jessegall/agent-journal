@@ -13,6 +13,7 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\TaskBriefSource;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -51,14 +52,14 @@ final class TaskBriefSourceTest extends EngineTestCase
         $change('Read /Users/ada/notes.');
         $this->assertSame(['Read /Users/ada/notes.'], $this->briefsFor($holder));
 
-        $this->asActor($holder, fn (): Task => $this->taskOf($holder));
+        $this->asActor($holder, fn (): TaskResource => $this->taskOf($holder));
         $this->assertSame(['Read /Users/ada/notes.'], $this->briefsFor($holder));
     }
 
     /**
      * A task of the holder that the actor of now makes.
      */
-    private function taskOf(Actor $holder): Task
+    private function taskOf(Actor $holder): TaskResource
     {
         $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Build it', brief: self::BRIEF)));
 

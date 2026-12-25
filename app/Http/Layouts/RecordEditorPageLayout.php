@@ -93,6 +93,25 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
      * {@inheritDoc}
      */
     #[Override]
+    protected function textRecords(): array
+    {
+        return [RecordReference::of($this->textRequest()->record())];
+    }
+
+    /**
+     * The text this one is a change of, which is then only read with what changed marked in it; none for any other.
+     *
+     * @return Option<string>
+     */
+    protected function changedText(): Option
+    {
+        return new None();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     final protected function textOf(): EditorTextData
     {
         $text = $this->textRequest()->record();
@@ -101,9 +120,12 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
             return $this->texts->versionOf($text, $this->textRequest()->revision(), $this->commands()->restore);
         }
 
-        $saveCommand = Option::when(! $this->isLocked(), $this->commands()->update);
+        $changedText = $this->changedText();
+        $isWritable = ! $this->isLocked() && $changedText->isEmpty();
+        $saveCommand = Option::when($isWritable, $this->commands()->update);
+        $action = $this->primaryAction($text->id);
 
-        return $this->texts->newestOf($text, $saveCommand, $this->placeholders(), $this->primaryAction($text->id));
+        return $this->texts->newestOf($text, $saveCommand, $this->placeholders(), $action, $changedText);
     }
 
     /**

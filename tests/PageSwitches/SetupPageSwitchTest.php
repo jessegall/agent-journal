@@ -35,10 +35,10 @@ final class SetupPageSwitchTest extends PageSwitchTestCase
         $this->fakeSecrets();
         $this->fakeGithub();
 
-        $this->agentsDisk();
+        $docker = $this->agentsDisk();
 
         // Bound and not given as one object, as each visit forgets what the visit before it made.
-        $this->app->bind(DockerService::class, SeenDocker::class);
+        $this->app->bind(DockerService::class, static fn (): SeenDocker => $docker);
 
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
 

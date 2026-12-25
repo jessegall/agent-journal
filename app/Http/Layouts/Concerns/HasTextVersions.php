@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Layouts\Concerns;
 
 use App\Engine\Options\Option;
-use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\EditorVersionData;
 use App\Http\Support\TextVersionReader;
@@ -31,11 +30,7 @@ trait HasTextVersions
     #[Computed]
     #[DataCollectionOf(EditorVersionData::class)]
     public LiveProp|array $versions {
-        get => DataResolver::liveReadAt(
-            $this->readVersions(...),
-            $this->reloadSignals(),
-            RecordReference::of($this->textRequest()->record()),
-        );
+        get => DataResolver::liveReadOfNamedEvents($this->readVersions(...), $this->textEvents(...));
     }
 
     /**

@@ -39,8 +39,8 @@ When the journal asks, take each memory and go down this ladder. Stop at the fir
 
 1. **Is it no longer true, or is it done?** Remove it with `memories_delete`.
 2. **Is it a fact every agent of the project needs?** It is a note: write it with `notes_create` and remove the memory.
-3. **Must it hold forever, for every agent?** It is a rule: propose it with `rules_create`. Keep the memory, weighed
-   9, until the user approved the rule. Then remove the memory.
+3. **Must it hold forever, for every agent?** It is an instruction: propose it with `instructions_create`. Keep the
+   memory, weighed 9, until the user approved the instruction. Then remove the memory.
 4. **Is it too big for a few sentences?** A memory is at most 1,000 characters. An agreement with the user, a
    decision with its reasons or a list of steps goes whole in a document (`documents_create`), and the memory only names
    it: "Agreement with the user on the memory skill: document 12." Then weigh that memory by the steps below.

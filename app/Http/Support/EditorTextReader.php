@@ -37,6 +37,7 @@ final readonly class EditorTextReader
      * @param  Option<class-string<Command>>  $saveCommand  none for a text that is only read
      * @param  array<string, string>  $placeholders  what can be written between {{ and }}, with what stands there later
      * @param  Option<PageActionData>  $primaryAction
+     * @param  Option<string>  $previousBody  the text it is a change of, for one that shows what changed in it
      * @return EditorTextData
      */
     public function newestOf(
@@ -44,6 +45,7 @@ final readonly class EditorTextReader
         Option $saveCommand,
         array $placeholders = [],
         Option $primaryAction = new None(),
+        Option $previousBody = new None(),
     ): EditorTextData {
         $reference = RecordReference::of($text);
         $writerId = $text->lastWriterId()->getOrElse($this->current->actor()->actorId());
@@ -53,6 +55,7 @@ final readonly class EditorTextReader
         return EditorTextData::builder()
             ->key($text->id)
             ->title($text->writtenTitle())
+            ->shownTitle($text->shownTitle())
             ->titleName(TextColumns::of($text)->title)
             ->body($text->writtenBody())
             ->textVersion($text->textVersion())
@@ -69,6 +72,7 @@ final readonly class EditorTextReader
             ->placeholders($placeholders)
             ->recordNames($this->numbers->namesIn($text->writtenBody()))
             ->primaryAction($primaryAction)
+            ->previousBody($previousBody)
             ->build();
     }
 
@@ -98,6 +102,7 @@ final readonly class EditorTextReader
         return EditorTextData::builder()
             ->key($revision->id)
             ->title($revision->writtenTitle())
+            ->shownTitle($text->shownTitle())
             ->titleName(TextColumns::of($text)->title)
             ->body($revision->writtenBody())
             ->textVersion($text->textVersion())
