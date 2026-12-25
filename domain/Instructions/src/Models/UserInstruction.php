@@ -427,8 +427,6 @@ final class UserInstruction extends RootModel implements
         return $this->belongsTo(Models\Actor::class);
     }
 
-    // ----------[ Predicates ]----------
-
     // ----------[ Getters ]----------
 
     /**
