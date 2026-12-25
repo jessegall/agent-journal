@@ -165,4 +165,39 @@ final class AgentRefused extends DomainRefusal
     {
         return new self('agent.key_reused', __('agents.refused.key_reused'));
     }
+
+    /**
+     * Refuses a message to several agents that names both agents and all subagents, or neither.
+     */
+    public static function recipientsUnclear(): self
+    {
+        return new self('agent.recipients_unclear', __('agents.refused.recipients_unclear'));
+    }
+
+    /**
+     * Refuses a message to more agents than one call may wake.
+     */
+    public static function tooManyRecipients(int $count, int $limit): self
+    {
+        return new self('agent.too_many_recipients', __('agents.refused.too_many_recipients', [
+            'count' => $count,
+            'limit' => $limit,
+        ]));
+    }
+
+    /**
+     * Refuses a message to the subagents of someone who is no agent.
+     */
+    public static function withoutSubagents(): self
+    {
+        return new self('agent.without_subagents', __('agents.refused.without_subagents'));
+    }
+
+    /**
+     * Refuses a message to several agents for one that was dismissed.
+     */
+    public static function messageToDismissed(): self
+    {
+        return new self('agent.message_to_dismissed', __('agents.refused.message_to_dismissed'));
+    }
 }

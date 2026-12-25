@@ -19,8 +19,9 @@ final readonly class OpenTaskSource implements OpenWorkSource
     #[Override]
     public function actorIdsWithOpenWork(array $actorIds): array
     {
-        return Task::query()->notEnded()->heldByAnyOf($actorIds)->distinct()->pluck('holder_actor_id')
-            ->map(strval(...))
+        return Task::query()->notEnded()->heldByAnyOf($actorIds)->holderIds()
+            ->toBase()
+            ->pluck('holder_actor_id')
             ->values()
             ->all();
     }

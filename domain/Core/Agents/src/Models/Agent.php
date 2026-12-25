@@ -48,6 +48,7 @@ use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use Carbon\CarbonInterface;
 use Domain\Core\Agents\Data\AgentActionsData;
 use Domain\Core\Agents\Data\AgentListItemData;
 use Domain\Core\Agents\Data\AgentReaderData;
@@ -167,10 +168,12 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withCopy()
  * @method static \App\Engine\Domains\ModelQuery<static> withNativeKey(string $nativeKey)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withWork()
  * @method static \App\Engine\Domains\ModelQuery<static> withoutParent()
  * @method static \App\Engine\Domains\ModelQuery<static> working()
  * @method static \App\Engine\Domains\ModelQuery<static> workingOn(list<string> $driverKeys)
  * @method static \App\Engine\Domains\ModelQuery<static> workingOrAmong(list<string> $waitingActorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> wroteSince(\Carbon\CarbonInterface $time)
  *
  * @mixin \Eloquent
  */
@@ -1393,6 +1396,29 @@ final class Agent extends RootModel implements
     protected function startedBy(Builder $query, Agent $parent): void
     {
         $query->where('parent_id', $parent->id);
+    }
+
+    /**
+     * Limits the query to the subagents the journal gave work, so to none of a program itself.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withWork(Builder $query): void
+    {
+        $query->whereHas('assignment');
+    }
+
+    /**
+     * Limits the query to the subagents that wrote about their work after the time.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function wroteSince(Builder $query, CarbonInterface $time): void
+    {
+        $query->whereHas('assignment', static fn (Builder $work): Builder => $work->answeredSince($time));
     }
 
     /**

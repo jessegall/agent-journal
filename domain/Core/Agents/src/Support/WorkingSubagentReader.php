@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Support;
+
+use App\Engine\Domains\ModelQuery;
+use Carbon\CarbonImmutable;
+use Domain\Core\Agents\Models\Agent;
+use Illuminate\Database\Eloquent\Collection;
+
+/**
+ * Reads which subagents an agent started itself are still at work: those that start, work or wait, and those that stopped
+ * with work left, such as a blocked task. A subagent of a program itself is never among them.
+ */
+final readonly class WorkingSubagentReader
+{
+    /**
+     * How many days one whose work is over still counts as heard of lately.
+     */
+    private const int RECENT_DAYS = 1;
+
+    public function __construct(private SubagentProgressReader $progress, private OpenWorkReader $openWork) {}
+
+    /**
+     * Those at work, the oldest first.
+     *
+     * @return Collection<int, Agent>
+     */
+    public function atWorkFor(Agent $parent): Collection
+    {
+        $children = self::childrenOf($parent);
+        $busyActorIds = $this->openWork->actorIdsWithOpenWork($children->clone()->textsOf('actor_id'));
+        $atWorkIds = array_keys($this->progress->atWorkAmong($children));
+
+        return $children->clone()->forActorIds($busyActorIds)->get()
+            ->merge($children->clone()->whereKey($atWorkIds)->get())
+            ->sortBy('id')
+            ->values();
+    }
+
+    /**
+     * Those that wrote lately and are not among the ones at work, the oldest first.
+     *
+     * @param  Agent  $parent
+     * @param  Collection<int, Agent>  $atWork
+     * @return Collection<int, Agent>
+     */
+    public function recentlyDoneFor(Agent $parent, Collection $atWork): Collection
+    {
+        return self::childrenOf($parent)
+            ->wroteSince(CarbonImmutable::now()->subDays(self::RECENT_DAYS))
+            ->whereKeyNot($atWork->modelKeys())
+            ->oldest('id')
+            ->get();
+    }
+
+    /**
+     * The subagents the agent gave work itself that still stand in the lists.
+     *
+     * @return ModelQuery<Agent>
+     */
+    private static function childrenOf(Agent $parent): ModelQuery
+    {
+        return Agent::query()->startedBy($parent)->withWork()->undismissed();
+    }
+}
