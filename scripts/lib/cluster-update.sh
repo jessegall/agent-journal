@@ -32,6 +32,7 @@ run_cluster_update() {
     swap_in_candidate "$work"
     write_installed_commit "$commit"
     remove_cluster_images "$installed"
+    clear_old_dumps "$folder/backups"
     clear_work "$work"
     print_text update.updated tip "$commit"
 }
@@ -53,7 +54,7 @@ add_tools() {
     printf '%s\n' "${1:+$1:}$PATH"
 }
 
-# A dump of the database as the old release left it, kept in the backups folder.
+# A packed dump of the database as the old release left it, kept in the backups folder.
 back_up_cluster_database() {
     local file
     file=$1/$(date +%Y%m%d-%H%M%S)-$2.sql
@@ -63,6 +64,7 @@ back_up_cluster_database() {
         rm -f -- "$file"
         abort_cluster_update "$(print_text update.backup_failed)"
     }
+    pack_dump "$file"
 }
 
 # Migrates the database and starts the new release: a copy of the app beside the one that runs first, and then the pod with
