@@ -51,7 +51,7 @@ final readonly class DocumentDetailsResolver implements PageResolver
                 __('documents.editor.summary_placeholder'),
             ),
             EditorDetailData::choice('status', __('documents.editor.status'), $document->status->value, $statuses),
-            ...array_map(EditorDetailData::pill(...), $pills),
+            ...EditorDetailData::collect($pills),
             EditorDetailData::fact('number', __('core.editor.number'), (string) $document->number),
             EditorDetailData::fact('author', __('core.editor.made_by'), $this->names->nameOf($document->actor_id)),
         ];

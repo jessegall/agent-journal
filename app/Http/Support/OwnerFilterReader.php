@@ -11,6 +11,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\AudienceReader;
 use App\Http\Dto\ChosenOwnerGroup;
 use App\Http\Dto\OwnerFilter;
+use App\Http\Dto\OwnerGroup;
 use App\Http\Dto\OwnerGroupTally;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -74,11 +75,14 @@ final readonly class OwnerFilterReader
      */
     private function chosenOf(OwnerGroupTally $choice): ChosenOwnerGroup
     {
-        $ownerIds = array_map(static fn (array $values): string => $values[0] ?? OwnerGroupReader::NOBODY, $choice->values());
+        $ownerIds = array_map(
+            static fn (array $values): string => $values[0] ?? OwnerGroupReader::NOBODY,
+            $choice->values(),
+        );
 
-        foreach ($choice->group->agent->filter(static fn (): bool => ! $choice->group->isGone) as $agent) {
+        foreach ($choice->group->agent->filterNot(static fn (): bool => $choice->group->isGone) as $agent) {
             $audiences = $this->audiences->audiencesOf($agent->actorId);
-            $sharedGroup = new Some(OwnerGroupReader::sharedWith($agent));
+            $sharedGroup = new Some(OwnerGroup::sharedWith($agent));
 
             return new ChosenOwnerGroup($choice->group, $ownerIds, $audiences, $sharedGroup);
         }

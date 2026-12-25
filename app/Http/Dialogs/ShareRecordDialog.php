@@ -49,7 +49,7 @@ final readonly class ShareRecordDialog implements PageDialog
             'line' => $this->records->titleOf($text),
             'searchLabel' => __('core.receivers.find_agent'),
             'emptyLabel' => __('core.receivers.none_found'),
-            'groups' => $this->choices->audiences($this->owners->ownerIdOf($record)->getOrElse(''), $shared),
+            'groups' => $this->choices->audiences($shared, $this->owners->ownerIdOf($record)),
             'action' => ReaderActionAddress::withoutRecord(ShareRecordWithOnlyCommand::class, [
                 'record' => $text,
                 ...ReaderActionAddress::QUIET,

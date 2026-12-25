@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
+use App\Http\Dto\OwnerGroup;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -37,4 +38,23 @@ final class ReaderPillData extends JournalData
         public readonly Option $mark,
         public readonly Option $emptyLabel,
     ) {}
+
+    /**
+     * The chat a record stands in, with the ways to it before what else can be done.
+     *
+     * @param  OwnerGroup  $chat
+     * @param  list<PageActionData>  $actions
+     * @return self
+     */
+    public static function ofChat(OwnerGroup $chat, array $actions): self
+    {
+        return self::from([
+            'title' => __('core.list.owner_filter.title'),
+            'actions' => [...$chat->actions, ...$actions],
+            'value' => $chat->label,
+            'detail' => $chat->detail,
+            'icon' => $chat->icon,
+            'mark' => $chat->mark,
+        ]);
+    }
 }

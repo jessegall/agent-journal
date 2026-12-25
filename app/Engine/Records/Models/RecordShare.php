@@ -33,11 +33,11 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRecords(string $type, list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> havingAudience(\App\Engine\Records\Dto\Audience $audience)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofRecord(\App\Engine\Records\RecordReference $record)
- * @method static \App\Engine\Domains\ModelQuery<static> ofRecords(string $type, list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> ofTypeWithAny(string $type, non-empty-list<\App\Engine\Records\Dto\Audience> $audiences)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> recordIdsWithAny(string $type, non-empty-list<\App\Engine\Records\Dto\Audience> $audiences)
@@ -157,7 +157,7 @@ final class RecordShare extends RootModel
      * @param  list<string>  $ids
      */
     #[Scope]
-    protected function ofRecords(Builder $query, string $type, array $ids): void
+    protected function forRecords(Builder $query, string $type, array $ids): void
     {
         $query->where('record_type', $type)->whereIn('record_id', $ids)->orderBy('id');
     }

@@ -48,7 +48,7 @@ final class DocumentsIndexPageTest extends EngineTestCase
         $this->document();
 
         $queries = $this->queriesOn('documents', fn (): mixed => $this->get('/documents')->assertOk());
-        $lists = array_filter($queries, static fn (string $query): bool => str_contains($query, 'order by "number"'));
+        $lists = array_filter($queries, str_contains(?, 'order by "number"'));
 
         $this->assertNotEmpty($lists);
 
@@ -119,11 +119,13 @@ final class DocumentsIndexPageTest extends EngineTestCase
         [$parent, $child] = $this->assignedFamily();
         $other = $this->agentOn($this->codexAccount('Others'));
         $chat = $this->domain(InboxesApi::class)->createFor($user, 'Spring stock', [$user, $parent]);
+
         $this->domain(InboxesApi::class)->createFor($user, 'Delivery days', [$user, $other]);
 
         $ofUser = $this->written();
         $ofChild = $this->asActor($child, $this->written(...));
         $ofSecond = $this->asActor($other, $this->written(...));
+
         $this->asActor($other, $this->written(...));
 
         $this->share($ofUser, $parent);
@@ -156,6 +158,7 @@ final class DocumentsIndexPageTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentOn($this->codexAccount('Agents'));
+
         $this->domain(InboxesApi::class)->createFor($user, 'Spring stock', [$user, $agent]);
 
         $document = $this->asActor($agent, $this->written(...));
@@ -170,10 +173,12 @@ final class DocumentsIndexPageTest extends EngineTestCase
     {
         $user = $this->actor();
         $agent = $this->agentOn($this->codexAccount('Agents'));
+
         $this->domain(InboxesApi::class)->createFor($user, 'Winter sale', [$user, $agent]);
 
         $this->asActor($agent, $this->written(...));
         $this->asActor($agent, $this->written(...));
+
         $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new()));
 
         $this->get('/documents')->assertInertia(fn (AssertableInertia $page) => $page
@@ -187,6 +192,7 @@ final class DocumentsIndexPageTest extends EngineTestCase
     public function test_a_search_says_how_many_it_found_in_how_many_groups(): void
     {
         $this->actor();
+
         $this->document();
 
         $this->get('/documents?search=zzz')->assertInertia(
@@ -210,7 +216,10 @@ final class DocumentsIndexPageTest extends EngineTestCase
         $this->assertSharedWith(__('core.list.shared_with.one', ['name' => $first->name]));
 
         $this->share($document, $this->agentOn($accountId));
-        $this->assertSharedWith(__('core.list.shared_with.more', ['name' => $first->name, 'count' => 1]));
+        $this->assertSharedWith(__('core.list.shared_with.more', [
+            'name' => $first->name,
+            'count' => 1,
+        ]));
     }
 
     /**

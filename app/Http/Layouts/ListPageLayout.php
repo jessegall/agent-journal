@@ -58,7 +58,7 @@ use App\Http\Support\GroupedListReader;
 use App\Http\Support\ListPageAddress;
 use App\Http\Support\OwnerFilterReader;
 use App\Http\Support\OwnerLandingReader;
-use App\Http\Support\StatusSections;
+use App\Http\Support\StatusSectionReader;
 use BackedEnum;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -341,29 +341,30 @@ abstract class ListPageLayout extends PageObject implements Screen
         }
 
         return $this->statusSections()->map(
-            static fn (StatusSections $sections): BackedEnum => $sections->sectionOf($record),
+            static fn (StatusSectionReader $sections): BackedEnum => $sections->sectionOf($record),
         );
     }
 
     /**
      * The sections by the status of the records; none for a page that names no status.
      *
-     * @return Option<StatusSections>
+     * @return Option<StatusSectionReader>
      */
     private function statusSections(): Option
     {
-        return $this->statusType()->map(static fn (string $type): StatusSections => new StatusSections($type));
+        return $this->statusType()
+            ->map(static fn (string $type): StatusSectionReader => new StatusSectionReader($type));
     }
 
     /**
      * The sections with how many records the chosen filters leave in each.
      *
-     * @param  StatusSections  $sections
+     * @param  StatusSectionReader  $sections
      * @return list<ListSectionData>
      */
-    private function countedSectionsOf(StatusSections $sections): array
+    private function countedSectionsOf(StatusSectionReader $sections): array
     {
-        return $sections->sectionsOf($this->listQuery()->tallies([StatusSections::COLUMN], $this->filter(...)));
+        return $sections->sectionsOf($this->listQuery()->tallies([StatusSectionReader::COLUMN], $this->filter(...)));
     }
 
     /**
@@ -1082,12 +1083,13 @@ abstract class ListPageLayout extends PageObject implements Screen
 
         $unfiltered = [ListPageAddress::PAGE, ListPageAddress::CHAT, ...$this->filterGroupNames()];
         $clearHref = $this->address->linkWith(array_fill_keys($unfiltered, null));
+        $noneHere = $this->noneHereNotice(array_values($choices));
 
         return ListFiltersData::ofChoices(
             $listHref,
             $choices[ListPageAddress::FILTER] ?? [],
             $this->listSearch(),
-            $this->noneHereNotice(array_values($choices)),
+            $noneHere,
             $clearHref,
             $groups,
             $this->ownerFilter()->map($this->ownerFilterData(...)),

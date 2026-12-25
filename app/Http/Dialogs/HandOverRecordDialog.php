@@ -46,7 +46,7 @@ final readonly class HandOverRecordDialog implements PageDialog
             'line' => $this->records->titleOf($text),
             'searchLabel' => __('core.receivers.find_chat'),
             'emptyLabel' => __('core.receivers.none_found'),
-            'groups' => $this->choices->receivers($ownerId->getOrElse('')),
+            'groups' => $this->choices->receivers($ownerId),
             'action' => ReaderActionAddress::withoutRecord(HandOverRecordCommand::class, [
                 'record' => $text,
                 'notice' => __('core.receivers.hand_over.done'),

@@ -1271,6 +1271,7 @@ return [
     'list.owner_groups.unassigned' => 'Unassigned',
     'list.owner_groups.unfold_all' => 'Unfold all',
     'list.owner_groups.users' => 'Users',
+    'list.owner_groups.without_chat' => 'No chat',
     'list.owner_groups.you' => 'You',
     'list.owner_landing.chats' => '{1} :count chat|[0,*] :count chats',
     'list.owner_landing.found' => ':count found',

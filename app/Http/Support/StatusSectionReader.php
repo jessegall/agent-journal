@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * The sections of a list page whose records have a status: one for each group the status gives.
  */
-final readonly class StatusSections
+final readonly class StatusSectionReader
 {
     /**
      * The column that holds the status of a record.
@@ -60,21 +60,30 @@ final readonly class StatusSections
      */
     public function sectionsOf(array $tallies): array
     {
-        $counts = [];
+        $sections = [];
 
-        foreach ($tallies as $tally) {
-            $key = $this->keyOf((string) $tally->values[0]);
-
-            $counts[$key] = ($counts[$key] ?? 0) + $tally->total;
+        foreach ($this->groups() as $group) {
+            $sections[] = ListSectionData::ofGroup($group, $this->totalIn($group->key, $tallies));
         }
 
-        return array_map(
-            static fn (ListItemGroupData $group): ListSectionData => ListSectionData::ofGroup(
-                $group,
-                $counts[$group->key] ?? 0,
-            ),
-            $this->groups(),
+        return $sections;
+    }
+
+    /**
+     * How many of the counted records stand in the section.
+     *
+     * @param  string  $key
+     * @param  list<RecordTally>  $tallies
+     * @return int
+     */
+    private function totalIn(string $key, array $tallies): int
+    {
+        $inSection = array_filter(
+            $tallies,
+            fn (RecordTally $tally): bool => $this->keyOf((string) $tally->values[0]) === $key,
         );
+
+        return array_sum(array_column($inSection, 'total'));
     }
 
     /**

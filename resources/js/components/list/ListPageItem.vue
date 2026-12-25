@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import SharedLine from "@components/text/SharedLine.vue";
-import TypeLine from "@components/text/TypeLine.vue";
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
 import HoverItemMenu from "@components/list/HoverItemMenu.vue";
 import ListItem from "@components/list/ListItem.vue";
 import ListItemActions from "@components/list/ListItemActions.vue";
 import ListItemIcon from "@components/list/ListItemIcon.vue";
+import ListPageItemLine from "@components/list/ListPageItemLine.vue";
 import type { ListPageItemData } from "@/generated/types/core";
 
 /**
@@ -66,9 +65,7 @@ const offersActions = computed(() => props.item.contextMenu !== null || props.it
                 <template #title>{{ item.label }}</template>
                 <template #subline>
                     <slot name="subline">
-                        <SharedLine :shared-with="item.sharedWith" :has-menu="item.contextMenu !== null">
-                            <TypeLine :type="item.lineType" :text="item.line" />
-                        </SharedLine>
+                        <ListPageItemLine :item="item" />
                     </slot>
                 </template>
                 <template v-if="$slots.trail || offersActions" #trail>

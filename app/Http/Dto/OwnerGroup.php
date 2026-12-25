@@ -4,18 +4,23 @@ declare(strict_types=1);
 
 namespace App\Http\Dto;
 
+use App\Engine\Domains\Concerns\ComparesInstances;
+use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Enums\OwnerGroupRank;
+use Override;
 
 /**
  * What the records of some actors stand under in a list: a chat with the agent in it, or a group such as the users.
  */
-final readonly class OwnerGroup
+final readonly class OwnerGroup implements InstanceComparator
 {
+    use ComparesInstances;
+
     /**
      * @param  string  $key
      * @param  string  $label
@@ -38,6 +43,79 @@ final readonly class OwnerGroup
         public Option $mark = new None(),
         public Option $agent = new None(),
     ) {}
+
+    /**
+     * What others shared with the agent, each record naming where it comes from.
+     */
+    public static function sharedWith(OwnerGroupAgent $agent): self
+    {
+        $label = __('core.list.shared_with.one', ['name' => $agent->name]);
+
+        return new self('shared', $label, OwnerGroupRank::Shared, Icon::Invite);
+    }
+
+    /**
+     * What nobody has yet.
+     */
+    public static function unassigned(): self
+    {
+        $label = __('core.list.owner_groups.unassigned');
+
+        return new self('unassigned', $label, OwnerGroupRank::Unassigned, Icon::Unassigned);
+    }
+
+    /**
+     * What users have, each record naming its own.
+     */
+    public static function ofUsers(): self
+    {
+        return new self('users', __('core.list.owner_groups.users'), OwnerGroupRank::Users, Icon::User);
+    }
+
+    /**
+     * What belongs to agents without a chat, each record naming its own.
+     */
+    public static function withoutChat(): self
+    {
+        $label = __('core.list.owner_groups.without_chat');
+
+        return new self('no-chat', $label, OwnerGroupRank::WithoutChat, Icon::Speech);
+    }
+
+    /**
+     * What belongs to owners that are in no enabled domain.
+     */
+    public static function ofOthers(): self
+    {
+        return new self('others', __('core.list.owner_groups.others'), OwnerGroupRank::WithoutChat, Icon::Agents);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function equals(InstanceComparator $other): bool
+    {
+        return $other instanceof self && $other->key === $this->key;
+    }
+
+    /**
+     * Whether it is a chat.
+     */
+    public function isChat(): bool
+    {
+        return $this->rank->is(OwnerGroupRank::Chat);
+    }
+
+    /**
+     * The name of the chat; none for a group that is no chat.
+     *
+     * @return Option<string>
+     */
+    public function chatName(): Option
+    {
+        return Option::when($this->isChat(), $this->label);
+    }
 
     /**
      * Whether the records of the actor name it, as the group does not.

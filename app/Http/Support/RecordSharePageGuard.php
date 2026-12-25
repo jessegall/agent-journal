@@ -12,6 +12,7 @@ use App\Engine\Records\Commands\RecordShareCommand;
 use App\Engine\Records\Commands\ShareRecordWithOnly\ShareRecordWithOnlyCommand;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
+use App\Engine\Reflection\Reflector;
 use App\Http\Contracts\PageCommandGuard;
 use App\Models\User;
 use Override;
@@ -29,7 +30,7 @@ final readonly class RecordSharePageGuard implements PageCommandGuard
     #[Override]
     public function guards(string $command): bool
     {
-        return is_subclass_of($command, RecordShareCommand::class);
+        return Reflector::matchesType($command, RecordShareCommand::class);
     }
 
     /**

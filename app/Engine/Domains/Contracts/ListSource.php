@@ -53,8 +53,8 @@ interface ListSource
     public function tallies(array $columns, callable $filter): array;
 
     /**
-     * The records the filter leaves in each of the slices, by the number of their group; none where the source
-     * cannot say.
+     * The records the filter leaves in each of the slices, by the number of their group; an empty list
+     * for a group without any.
      *
      * @param  GroupSliceTable  $slices
      * @param  callable(Builder<covariant Model>): void  $filter

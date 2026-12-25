@@ -26,17 +26,17 @@ final readonly class ShownRecordReader
     }
 
     /**
-     * The title of the record of the text, as its list shows it.
+     * The title of the record of the text, as its list shows it; one that stands in no list is not found.
      */
     public function titleOf(string $text): string
     {
         $record = $this->recordOf($text);
 
-        if ($record instanceof ListedRecord) {
-            return $record->toListItem()->label;
+        if (! $record instanceof ListedRecord) {
+            throw new NotFoundHttpException();
         }
 
-        return '';
+        return $record->toListItem()->label;
     }
 
     /**

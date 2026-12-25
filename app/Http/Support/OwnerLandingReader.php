@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Support;
 
 use App\Engine\Domains\Contracts\ListSource;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Dto\ChosenOwnerGroup;
 use App\Http\Dto\OwnerGroup;
-use App\Http\Enums\OwnerGroupRank;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -75,7 +75,7 @@ final readonly class OwnerLandingReader
             'label' => $group->label,
         ];
 
-        if ($group->rank === OwnerGroupRank::Chat) {
+        if ($group->isChat()) {
             return __('core.list.owner_landing.in_chat', $values);
         }
 
@@ -101,6 +101,7 @@ final readonly class OwnerLandingReader
     ): ReaderSectionData {
         $page = $source->paginate(self::LAST_CHANGED, static function (Builder $query) use ($filter): void {
             $filter($query);
+
             $query->reorder()->latest('updated_at')->latest('id');
         });
 
@@ -112,13 +113,9 @@ final readonly class OwnerLandingReader
             }
         }
 
+        $items = $itemsOf($records);
         $chatNames = $this->chatNamesOf($records, $ownerColumn);
-
-        $lines = array_map(
-            static fn (ListPageItemData $item, string $chatName): ReaderLineData => self::lineOf($item, $chatName),
-            $itemsOf($records),
-            $chatNames,
-        );
+        $lines = array_map(self::lineOf(...), $items, $chatNames);
 
         return ReaderSectionData::from([
             'title' => __('core.list.owner_landing.last_changed'),
@@ -127,11 +124,11 @@ final readonly class OwnerLandingReader
     }
 
     /**
-     * The chat each record stands under, in the order of the records; blank for one that stands under none.
+     * The chat each record stands under, in the order of the records; none for one that stands under no chat.
      *
      * @param  list<Model>  $records
      * @param  string  $ownerColumn
-     * @return list<string>
+     * @return list<Option<string>>
      */
     private function chatNamesOf(array $records, string $ownerColumn): array
     {
@@ -142,28 +139,23 @@ final readonly class OwnerLandingReader
 
         $groups = $this->ownerGroups->groupsOf($ownerIds);
 
-        return array_map(static fn (string $ownerId): string => self::chatNameOf($groups[$ownerId]), $ownerIds);
+        return array_map(static fn (string $ownerId): Option => $groups[$ownerId]->chatName(), $ownerIds);
     }
 
     /**
-     * The name of the chat; blank for a group that is none.
+     * The record as a line that opens it when it has an address, with its chat before what stands under its name in the
+     * list.
+     *
+     * @param  ListPageItemData  $item
+     * @param  Option<string>  $chatName
+     * @return ReaderLineData
      */
-    private static function chatNameOf(OwnerGroup $group): string
+    private static function lineOf(ListPageItemData $item, Option $chatName = new None()): ReaderLineData
     {
-        if ($group->rank === OwnerGroupRank::Chat) {
-            return $group->label;
-        }
+        $words = implode(' · ', [...$chatName, ...$item->line]);
 
-        return '';
-    }
-
-    /**
-     * The record as a line that opens it, with its chat before what stands under its name in the list.
-     */
-    private static function lineOf(ListPageItemData $item, string $chatName): ReaderLineData
-    {
-        $words = [...Option::fromValue($chatName), ...$item->line];
-
-        return ReaderLineData::linkingTo($item->label, implode(' · ', $words), $item->href->getOrElse(''));
+        return $item->href
+            ->map(ReaderLineData::linkingTo($item->label, $words, ?))
+            ->getOrElse(ReaderLineData::withLineUnder($item->label, $words));
     }
 }

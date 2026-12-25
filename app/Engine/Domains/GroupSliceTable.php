@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Domains\Concerns\JoinsGroupSlices;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Query;
-use Illuminate\Database\Query\JoinClause;
 
 /**
  * The slices of a list as a table the database reads, which finds the first records of each group by the values they have
@@ -15,6 +14,8 @@ use Illuminate\Database\Query\JoinClause;
  */
 final readonly class GroupSliceTable
 {
+    use JoinsGroupSlices;
+
     /**
      * @param  list<literal-string>  $columns
      * @param  list<GroupSlice>  $slices
@@ -36,7 +37,7 @@ final readonly class GroupSliceTable
 
         $largestSize = max(array_column($this->slices, 'size'));
 
-        $numbered = $this->joinTo($query)
+        $numbered = self::joinSlices($query->toBase(), $this->columns, $this->slices)
             ->select([$query->qualifyColumn('id'), 'list_slices.list_group', 'list_slices.list_size'])
             ->groupLimit($largestSize, 'list_slices.list_group');
 
@@ -49,34 +50,12 @@ final readonly class GroupSliceTable
     }
 
     /**
-     * The query with the slice of each record beside it, without the records that stand in none.
+     * An empty list for the number of each group.
      *
-     * @param  Builder<covariant Model>  $query
-     * @return Query\Builder
+     * @return array<int, list<never>>
      */
-    private function joinTo(Builder $query): Query\Builder
+    public function emptyGroups(): array
     {
-        $base = $query->toBase();
-
-        return $base->joinSub($this->tableFor($base), 'list_slices', function (JoinClause $join): void {
-            foreach ($this->columns as $position => $column) {
-                $join->whereRaw("{$column} is not distinct from list_slices.list_values->>?::int", [$position]);
-            }
-        });
-    }
-
-    /**
-     * The slices as rows of the database, read from one binding.
-     */
-    private function tableFor(Query\Builder $query): Query\Builder
-    {
-        $slices = json_encode($this->slices, JSON_THROW_ON_ERROR);
-        $source = $query->raw('jsonb_array_elements(?::jsonb) as slice');
-
-        return $query->newQuery()
-            ->selectRaw("(slice->>'group')::int as list_group, (slice->>'size')::int as list_size")
-            ->selectRaw("slice->'values' as list_values")
-            ->from($source)
-            ->addBinding($slices, 'from');
+        return array_fill_keys(array_column($this->slices, 'group'), []);
     }
 }

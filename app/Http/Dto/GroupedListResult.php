@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * @template TRecord of Model
  */
-final readonly class GroupedList
+final readonly class GroupedListResult
 {
     /**
      * @param  int  $total

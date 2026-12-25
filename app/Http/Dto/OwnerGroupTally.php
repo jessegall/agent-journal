@@ -8,7 +8,6 @@ use App\Engine\Domains\RecordTally;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
-use App\Http\Enums\OwnerGroupRank;
 use App\Http\Support\OwnerGroupReader;
 
 /**
@@ -82,7 +81,7 @@ final readonly class OwnerGroupTally
      */
     public function isChat(): bool
     {
-        return $this->group->rank === OwnerGroupRank::Chat;
+        return $this->group->isChat();
     }
 
     /**

@@ -30,8 +30,6 @@ use Override;
  */
 final readonly class ChatOwnerGroupSource implements OwnerGroupSource
 {
-    private const string WITHOUT_CHAT = 'no-chat';
-
     public function __construct(
         private AgentsApi $agents,
         private InboxesApi $inboxes,
@@ -51,8 +49,7 @@ final readonly class ChatOwnerGroupSource implements OwnerGroupSource
         }
 
         $mainAgents = $this->mainAgentsOf($actorIds);
-        $goneIds = array_values(array_diff($actorIds, array_keys($mainAgents)));
-        $gone = $this->names->namesOf($goneIds);
+        $gone = $this->goneNamesOf($actorIds, $mainAgents);
         $mainActorIds = self::mainActorIdsOf($mainAgents, $gone);
 
         $chats = $this->chatsOf(array_values(array_unique($mainActorIds)));
@@ -60,7 +57,7 @@ final readonly class ChatOwnerGroupSource implements OwnerGroupSource
         $groups = [];
 
         foreach ($mainActorIds as $actorId => $mainActorId) {
-            $groups[$actorId] = self::withoutChat();
+            $groups[$actorId] = OwnerGroup::withoutChat();
 
             foreach (Option::fromArraysValue($chats, $mainActorId) as $chat) {
                 $groups[$actorId] = $groupByChat[$chat->id];
@@ -68,6 +65,20 @@ final readonly class ChatOwnerGroupSource implements OwnerGroupSource
         }
 
         return $groups;
+    }
+
+    /**
+     * The names of the actors that are no agent any more, by the id of the actor.
+     *
+     * @param  list<string>  $actorIds
+     * @param  array<string, AgentContract>  $mainAgents
+     * @return array<string, string>
+     */
+    private function goneNamesOf(array $actorIds, array $mainAgents): array
+    {
+        $goneIds = array_diff($actorIds, array_keys($mainAgents));
+
+        return $this->names->namesOf(array_values($goneIds));
     }
 
     /**
@@ -173,8 +184,8 @@ final readonly class ChatOwnerGroupSource implements OwnerGroupSource
      */
     private static function mainAgentAbove(AgentContract $agent, array $agents): AgentContract
     {
-        return $agent->parentId->flatMap(static fn (string $id): Option => Option::fromArraysValue($agents, $id))
-            ->map(static fn (AgentContract $above): AgentContract => self::mainAgentAbove($above, $agents))
+        return $agent->parentId->flatMap(Option::fromArraysValue($agents, ?))
+            ->map(self::mainAgentAbove(?, $agents))
             ->getOrElse($agent);
     }
 
@@ -268,18 +279,5 @@ final readonly class ChatOwnerGroupSource implements OwnerGroupSource
     {
         return PageActionData::visit(__('chat.owner_groups.open_chat'), route('chats.show', $chat->id))
             ->withIcon(Icon::Speech);
-    }
-
-    /**
-     * The records of every agent without a chat, each of which names its agent.
-     */
-    private static function withoutChat(): OwnerGroup
-    {
-        return new OwnerGroup(
-            key: self::WITHOUT_CHAT,
-            label: __('chat.owner_groups.without_chat'),
-            rank: OwnerGroupRank::WithoutChat,
-            icon: Icon::Speech,
-        );
     }
 }

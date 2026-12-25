@@ -15,7 +15,6 @@ use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderPillData;
 use App\Http\Dto\OwnerGroup;
-use App\Http\Enums\OwnerGroupRank;
 use App\Http\Menus\RecordShareMenuExtension;
 
 /**
@@ -59,29 +58,13 @@ final readonly class RecordOwnerPillReader
         }
 
         $chat = $group
-            ->filter(static fn (OwnerGroup $of): bool => $of->rank === OwnerGroupRank::Chat)
-            ->map(static fn (OwnerGroup $of): ReaderPillData => self::chatPill($of, array_slice($actions, 1)));
+            ->filter(static fn (OwnerGroup $of): bool => $of->isChat())
+            ->map(static fn (OwnerGroup $of): ReaderPillData => ReaderPillData::ofChat(
+                $of,
+                array_slice($actions, 1),
+            ));
 
         return [...$chat, $this->sharedPill($record, array_slice($actions, 0, 1))];
-    }
-
-    /**
-     * The chat the record stands in, with the ways to it and the way to another one.
-     *
-     * @param  OwnerGroup  $group
-     * @param  list<PageActionData>  $actions
-     * @return ReaderPillData
-     */
-    private static function chatPill(OwnerGroup $group, array $actions): ReaderPillData
-    {
-        return ReaderPillData::from([
-            'title' => __('core.list.owner_filter.title'),
-            'actions' => [...$group->actions, ...$actions],
-            'value' => $group->label,
-            'detail' => $group->detail,
-            'icon' => $group->icon,
-            'mark' => $group->mark,
-        ]);
     }
 
     /**
@@ -93,7 +76,7 @@ final readonly class RecordOwnerPillReader
      */
     private function sharedPill(RecordReference $record, array $actions): ReaderPillData
     {
-        $shared = RecordShare::query()->ofRecords($record->type, [$record->id])->get()
+        $shared = RecordShare::query()->forRecords($record->type, [$record->id])->get()
             ->map(static fn (RecordShare $share): Audience => $share->audience())
             ->values()
             ->all();

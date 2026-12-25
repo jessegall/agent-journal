@@ -16,7 +16,7 @@ use Domain\Projects\ProjectFilters;
 use Domain\Tasks\Commands\ChooseTaskProjects\ChooseTaskProjectsCommand;
 use Domain\Tasks\Data\ChooseTaskProjectsData;
 use Domain\Tasks\Models\Task;
-use Domain\Tasks\Support\TaskChoices;
+use Domain\Tasks\Support\TaskChoiceReader;
 use Domain\Tasks\Support\TaskProjectProposals;
 use Illuminate\Support\Str;
 use Override;
@@ -40,7 +40,7 @@ final readonly class ChooseTaskProjectsDialog extends FormDialog
     public function __construct(
         private TaskProjectProposals $proposals,
         private ProjectsApi $projects,
-        private TaskChoices $choices,
+        private TaskChoiceReader $choices,
     ) {}
 
     /**

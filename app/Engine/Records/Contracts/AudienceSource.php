@@ -7,7 +7,7 @@ namespace App\Engine\Records\Contracts;
 use App\Engine\Records\Dto\Audience;
 
 /**
- * Tells to which audiences an actor belongs beside itself, such as the project it works in.
+ * Gives the audiences an actor belongs to beside itself, such as the project it works in.
  */
 interface AudienceSource
 {
@@ -27,7 +27,7 @@ interface AudienceSource
     public function offered(): array;
 
     /**
-     * The names of the audiences this source knows, by the id of each.
+     * The names of the audiences, by the id of each; one that is no audience of this source is left out.
      *
      * @param  list<Audience>  $audiences
      * @return array<string, string>

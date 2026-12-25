@@ -33,7 +33,7 @@ use Tests\Support\EngineTestCase;
  * Sharing a record and handing it over from a page: who each dialog offers, and what choosing them does.
  */
 #[EngineTest(ShareRecordDialog::class)]
-final class RecordReceiversDialogTest extends EngineTestCase
+final class ShareRecordDialogTest extends EngineTestCase
 {
     use SeedsAssignments;
 
@@ -43,6 +43,7 @@ final class RecordReceiversDialogTest extends EngineTestCase
     {
         [$owner, $other] = $this->agentsInChats();
         $record = $this->documentOf($owner);
+
         $this->dispatch(new ShareRecordCommand($record, Audience::ofActor($other->actorId)));
 
         $content = $this->assertDialog(
@@ -67,6 +68,7 @@ final class RecordReceiversDialogTest extends EngineTestCase
         [$owner] = $this->agentsInChats();
         [, $child] = $this->assignedFamily();
         $record = $this->documentOf($owner);
+
         $this->dispatch(new ShareRecordCommand($record, Audience::ofActor($child->actorId)));
 
         $content = $this->assertDialog(
@@ -86,11 +88,13 @@ final class RecordReceiversDialogTest extends EngineTestCase
         [$owner, $first] = $this->agentsInChats();
         $second = $this->agentOn($this->codexAccount('More'));
         $record = $this->documentOf($owner);
+
         $this->dispatch(new ShareRecordCommand($record, Audience::ofActor($first->actorId)));
 
         $this->runFromPage(ShareRecordWithOnlyCommand::class, ['record' => $record], [
             'audiences' => ["actor:{$second->actorId}"],
         ]);
+
         $this->assertSame([$second->actorId], $this->sharedWith($record));
 
         $this->runFromPage(ShareRecordWithOnlyCommand::class, ['record' => $record], ['audiences' => []]);
@@ -124,6 +128,7 @@ final class RecordReceiversDialogTest extends EngineTestCase
     {
         [$gone, $other] = $this->agentsInChats();
         $records = [$this->documentOf($gone), $this->documentOf($gone)];
+
         $this->dispatch(new DeleteAgentCommand($gone->id, DeleteAgentData::new()));
 
         $content = $this->assertDialog(
@@ -149,6 +154,7 @@ final class RecordReceiversDialogTest extends EngineTestCase
         ]);
 
         $this->withExceptionHandling()->post($address, ['receiver' => $other->actorId])->assertNotFound();
+
         $this->assertSame($user->actorId(), $this->ownerOf($record));
     }
 
@@ -159,6 +165,7 @@ final class RecordReceiversDialogTest extends EngineTestCase
         $address = ReaderActionAddress::withoutRecord(HandOverRecordCommand::class, ['record' => $missing]);
 
         $this->assertDialogNotFound(self::PAGE, DialogReferenceData::forRecord(ShareRecordDialog::class, $missing));
+
         $this->withExceptionHandling()->post($address, ['receiver' => $other->actorId])->assertNotFound();
     }
 

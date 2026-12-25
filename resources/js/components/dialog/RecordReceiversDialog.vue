@@ -3,7 +3,7 @@ import { computed, ref, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import OpenedDialog from "@components/dialog/OpenedDialog.vue";
-import ReceiverChoiceItem from "@components/dialog/ReceiverChoiceItem.vue";
+import ReceiverChoiceGroup from "@components/dialog/ReceiverChoiceGroup.vue";
 import Checkbox from "@components/form/Checkbox.vue";
 import SearchField from "@components/form/SearchField.vue";
 import type { ReceiverChoiceData, RecordReceiversData } from "@/generated/types/core";
@@ -51,7 +51,6 @@ watch(() => props.content, takeChosen, { immediate: true });
 
 // ----------[ Methods ]----------
 
-/** Takes who is chosen from what was read, but not while a newer choice is on its way. */
 function takeChosen(content: RecordReceiversData | undefined): void {
     if (isSaving.value) return;
 
@@ -100,23 +99,12 @@ function send(): void {
                 </div>
                 <div class="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
                     <template v-for="group in groups" :key="group.title">
-                        <div
-                            :role="content.takesSeveral ? 'group' : 'radiogroup'"
-                            :aria-label="group.title"
-                            data-receiver-group
-                        >
-                            <p class="m-0 px-2 pt-2 pb-1 text-small text-text-3" aria-hidden="true">
-                                {{ group.title }}
-                            </p>
-                            <template v-for="choice in group.choices" :key="choice.value">
-                                <ReceiverChoiceItem
-                                    :choice="choice"
-                                    :is-chosen="chosen.includes(choice.value)"
-                                    :takes-several="content.takesSeveral"
-                                    @choose="choose(choice.value)"
-                                />
-                            </template>
-                        </div>
+                        <ReceiverChoiceGroup
+                            :group="group"
+                            :chosen="chosen"
+                            :takes-several="content.takesSeveral"
+                            @choose="choose"
+                        />
                     </template>
                     <template v-if="groups.length === 0">
                         <p class="m-0 px-2 py-3 text-field text-text-3" data-no-receivers>{{ content.emptyLabel }}</p>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import Icon from "@components/icon/Icon.vue";
+import FoldChevron from "@components/list/FoldChevron.vue";
 import GroupLabel from "@components/list/GroupLabel.vue";
 import WaitingCount from "@components/list/WaitingCount.vue";
 import type { PanelListSize } from "@shared/usePanelListView";
@@ -37,7 +37,6 @@ const HEIGHTS = { compact: "h-7", normal: "h-8", large: "h-9" };
 
 // ----------[ Computed ]----------
 
-// A button names itself, so a heading around it is up to the list.
 const isHeading = computed(() => props.variant !== "panel" && !props.isFolding);
 </script>
 
@@ -86,12 +85,7 @@ const isHeading = computed(() => props.variant !== "panel" && !props.isFolding);
             <WaitingCount class="relative ml-auto" :count="waitingCount" />
         </template>
         <template v-if="isFolding">
-            <span
-                class="relative ml-auto text-text-3 [[data-list-group-waiting]+&]:ml-1.5 transition-transform duration-(--duration-hover) motion-reduce:transition-none"
-                :class="{ 'rotate-90': isOpen }"
-            >
-                <Icon name="chevron" :size="12" />
-            </span>
+            <FoldChevron class="ml-auto [[data-list-group-waiting]+&]:ml-1.5" :is-open="isOpen" />
         </template>
     </component>
 </template>

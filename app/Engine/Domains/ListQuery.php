@@ -74,7 +74,7 @@ final readonly class ListQuery implements ListSource
             ->selectRaw('count(*) as total, max(id) as newest_id')
             ->groupBy($columns)
             ->get()
-            ->map(static fn (object $row): RecordTally => self::tallyOf($columns, get_object_vars($row)))
+            ->map(static fn (object $counted): RecordTally => self::tallyOf($columns, get_object_vars($counted)))
             ->values()
             ->all();
     }
@@ -86,7 +86,7 @@ final readonly class ListQuery implements ListSource
     public function firstOfEach(GroupSliceTable $slices, callable $filter): array
     {
         $groupById = $slices->groupNumbersIn($this->narrowedBy($filter));
-        $first = [];
+        $first = $slices->emptyGroups();
 
         foreach ((clone $this->query)->whereKey(array_keys($groupById))->get() as $record) {
             $first[$groupById[$record->getKey()]][] = $record;
@@ -96,17 +96,17 @@ final readonly class ListQuery implements ListSource
     }
 
     /**
-     * The count in a row of the database.
+     * The count the database gives for one combination of values, which come first.
      *
      * @param  list<string>  $columns
-     * @param  array<string, mixed>  $row
+     * @param  array<string, mixed>  $counted
      * @return RecordTally
      */
-    private static function tallyOf(array $columns, array $row): RecordTally
+    private static function tallyOf(array $columns, array $counted): RecordTally
     {
-        $values = array_map(static fn (string $column): string|null => $row[$column], $columns);
+        $values = array_values(array_slice($counted, 0, count($columns)));
 
-        return new RecordTally($values, (int) $row['total'], $row['newest_id']);
+        return new RecordTally($values, (int) $counted['total'], $counted['newest_id']);
     }
 
     /**

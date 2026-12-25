@@ -572,7 +572,6 @@ return [
     'owner_groups.more' => ':name +:count',
     'owner_groups.open_agent' => 'Open agent',
     'owner_groups.open_chat' => 'Open chat',
-    'owner_groups.without_chat' => 'No chat',
 
     // ----------[ Pages ]----------
 

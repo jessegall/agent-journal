@@ -14,7 +14,7 @@ use Domain\Projects\ProjectFilters;
 /**
  * Who a user can give a task to and the projects it can be for, as the options of a form.
  */
-final readonly class TaskChoices
+final readonly class TaskChoiceReader
 {
     /**
      * The most projects a form offers, the newest ones.

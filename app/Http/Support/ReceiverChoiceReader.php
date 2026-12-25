@@ -7,6 +7,8 @@ namespace App\Http\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\Contracts\UserReader;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\AudienceReader;
 use App\Engine\Records\Dto\Audience;
 use App\Enums\Icon;
@@ -29,43 +31,37 @@ final readonly class ReceiverChoiceReader
     /**
      * Who a record can go to: each agent by its chat, then each user. The one that has it is left out.
      *
-     * @param  string  $ownerId
+     * @param  Option<string>  $ownerId
      * @return list<ReceiverGroupData>
      */
-    public function receivers(string $ownerId): array
+    public function receivers(Option $ownerId = new None()): array
     {
         $chats = array_map(self::chatChoice(...), $this->agentsBeside($ownerId));
         $users = [];
 
         foreach ($this->users->all() as $user) {
-            if ($user->actorId() !== $ownerId) {
+            if ($ownerId->select($user->actorId())->isEmpty()) {
                 $users[] = $this->userChoice($user);
             }
         }
 
-        return self::groupsWithChoices([
-            [__('core.receivers.chats'), $chats],
-            [__('core.receivers.users'), $users],
-        ]);
+        return self::groupsWithChoices([[__('core.receivers.chats'), $chats], [__('core.receivers.users'), $users]]);
     }
 
     /**
      * Who a record can be shared with: each project whole, then each agent by its name, and at the end who finds it
      * already but is not offered, such as a subagent. The one that has it is left out.
      *
-     * @param  string  $ownerId
      * @param  list<Audience>  $shared  with whom it is shared now
+     * @param  Option<string>  $ownerId
      * @return list<ReceiverGroupData>
      */
-    public function audiences(string $ownerId, array $shared): array
+    public function audiences(array $shared, Option $ownerId = new None()): array
     {
         $offered = $this->audiences->offered();
         $names = $this->audiences->namesOf([...$offered, ...$shared]);
 
-        $projects = array_map(
-            static fn (Audience $project): ReceiverChoiceData => self::audienceChoice($project, $names),
-            $offered,
-        );
+        $projects = array_map(self::audienceChoice(?, $names), $offered);
 
         $agents = array_map(self::agentChoice(...), $this->agentsBeside($ownerId));
         $known = array_column([...$projects, ...$agents], 'value');
@@ -142,15 +138,15 @@ final readonly class ReceiverChoiceReader
     /**
      * Every agent but the one that has the record.
      *
-     * @param  string  $ownerId
+     * @param  Option<string>  $ownerId
      * @return list<RecordReceiver>
      */
-    private function agentsBeside(string $ownerId): array
+    private function agentsBeside(Option $ownerId = new None()): array
     {
         $agents = [];
 
         foreach ($this->receivers->all() as $agent) {
-            if ($agent->actorId !== $ownerId) {
+            if ($ownerId->select($agent->actorId)->isEmpty()) {
                 $agents[] = $agent;
             }
         }
@@ -165,7 +161,9 @@ final readonly class ReceiverChoiceReader
     {
         $choice = ReceiverChoiceData::withIcon($user->actorId(), $user->name(), Icon::User);
 
-        if ($user->actorId() === $this->current->actor()->actorId()) {
+        $viewerId = $this->current->actor()->actorId();
+
+        if ($user->actorId() === $viewerId) {
             return $choice->withDetail(__('core.list.owner_groups.you'));
         }
 

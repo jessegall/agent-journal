@@ -7,7 +7,7 @@ namespace App\Http\Pages\Contracts;
 use App\Http\Dto\RecordReceiver;
 
 /**
- * Tells which agents the viewer can give a record to or share one with.
+ * Gives the agents a viewer can give a record to or share one with.
  */
 interface RecordReceiverSource
 {

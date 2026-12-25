@@ -32,6 +32,7 @@ const { choose } = useHostedActions();
 // ----------[ Computed ]----------
 
 const look = computed(() => (props.isLine ? LINE_VALUE : `${READER_BUTTON} max-w-full min-w-0`));
+
 const label = computed(() =>
     props.pill.value ? `${props.pill.title}: ${props.pill.value}` : (props.pill.emptyLabel ?? props.pill.title),
 );

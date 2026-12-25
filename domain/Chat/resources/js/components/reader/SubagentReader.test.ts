@@ -14,7 +14,7 @@ import type {
     SubagentActivityData,
     SubagentOverviewData,
 } from "@generated/types/chat";
-import type { ChildScreenTabData, PanelItemData } from "@/generated/types/core";
+import type { ChildScreenTabData, PanelItemData } from "@generated/types/core";
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: { shell }, url: "/chats/1/subagents/2" }),

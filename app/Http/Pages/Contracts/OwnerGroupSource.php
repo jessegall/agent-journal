@@ -7,12 +7,12 @@ namespace App\Http\Pages\Contracts;
 use App\Http\Dto\OwnerGroup;
 
 /**
- * Tells under what the records of an actor stand on a list page, such as the chat it works in.
+ * Gives what the records of an actor stand under on a list page, such as the chat it works in.
  */
 interface OwnerGroupSource
 {
     /**
-     * The group of each actor, by the id of the actor; one this source knows nothing about is left out.
+     * The group of each actor, by the id of the actor; one without a group here is left out.
      *
      * @param  list<string>  $actorIds
      * @return array<string, OwnerGroup>

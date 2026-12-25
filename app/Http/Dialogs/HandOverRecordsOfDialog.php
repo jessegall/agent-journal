@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Dialogs;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Options\Some;
 use App\Engine\Records\Commands\HandOverRecordsOf\HandOverRecordsOfCommand;
 use App\Engine\Records\RecordOwnerFilter;
 use App\Engine\Records\RecordReference;
@@ -49,7 +50,7 @@ final readonly class HandOverRecordsOfDialog implements PageDialog
             'line' => $this->names->nameOf($left->id),
             'searchLabel' => __('core.receivers.find_chat'),
             'emptyLabel' => __('core.receivers.none_found'),
-            'groups' => $this->choices->receivers($left->id),
+            'groups' => $this->choices->receivers(new Some($left->id)),
             'action' => ReaderActionAddress::withoutRecord(HandOverRecordsOfCommand::class, [
                 'type' => $left->type,
                 'owner' => $left->id,

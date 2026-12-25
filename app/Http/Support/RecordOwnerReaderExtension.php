@@ -8,6 +8,7 @@ use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Contracts\TransferableRecord;
 use App\Engine\Records\Events\RecordShareEvent;
 use App\Engine\Records\RecordReference;
+use App\Engine\Reflection\Reflector;
 use App\Http\Data\RecordReaderData;
 use App\Http\Dto\OwnerGroup;
 use App\Http\Menus\RecordShareMenuExtension;
@@ -40,7 +41,9 @@ final readonly class RecordOwnerReaderExtension implements ReaderExtension
         $shown = $reader->withPills($this->pills->pillsOf($record, $group));
         $isGone = $group->map(static fn (OwnerGroup $of): bool => $of->isGone)->getOrElse(false);
 
-        if (! $isGone || ! is_subclass_of($this->records->classOf($record->type), TransferableRecord::class)) {
+        $type = $this->records->classOf($record->type);
+
+        if (! $isGone || ! Reflector::matchesType($type, TransferableRecord::class)) {
             return $shown;
         }
 

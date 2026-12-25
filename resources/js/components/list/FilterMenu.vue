@@ -41,7 +41,6 @@ const triggerLook = computed(() =>
 
 // ----------[ Methods ]----------
 
-/** The choices of each filter, of which the first is the one that filters nothing. */
 function everyChoice(): Pick<PageLinkData, "label" | "isCurrent">[][] {
     const { choices, groups, owners } = props.filters;
 

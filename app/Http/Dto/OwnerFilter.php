@@ -41,7 +41,7 @@ final readonly class OwnerFilter
     public function isChosen(OwnerGroupTally $choice): bool
     {
         return $this->chosen
-            ->filter(static fn (ChosenOwnerGroup $chosen): bool => $chosen->group->key === $choice->group->key)
+            ->filter(static fn (ChosenOwnerGroup $chosen): bool => $chosen->group->equals($choice->group))
             ->isDefined();
     }
 }

@@ -43,6 +43,7 @@ type HeadingLine = {
     isOpen: boolean;
     waitingCount: number;
 };
+
 type GroupLine = {
     key: string;
     group: ListGroupData;
@@ -52,6 +53,7 @@ type GroupLine = {
     isOpen: boolean;
     waitingCount: number;
 };
+
 type ItemLine = { key: string; item: ListPageItemData; isUnderBand: boolean };
 type MoreLine = { key: string; moreOf: string; label: string };
 type Line = HeadingLine | GroupLine | ItemLine | MoreLine;
@@ -68,19 +70,18 @@ const props = defineProps<{
 
 const RESULTS = "results";
 const HEADING = { role: "heading", "aria-level": 2 };
+const LIST_PATH = props.listHref.split("?")[0];
 
 // ----------[ Composables ]----------
 
 const [list, setMotion] = useAutoAnimate<HTMLElement>(LIST_MOTION);
-const listPath = props.listHref.split("?")[0];
-const { isOpen, setOpen } = useGroupFolds(`list-section.${listPath}`, () => props.results.sections);
-const groupFolds = useGroupFolds(`list-group.${listPath}`, () => props.results.groups);
+const { isOpen, setOpen } = useGroupFolds(`list-section.${LIST_PATH}`, () => props.results.sections);
+const groupFolds = useGroupFolds(`list-group.${LIST_PATH}`, () => props.results.groups);
 const { showMore } = useListPages(RESULTS);
 
 // ----------[ Computed ]----------
 
 const remaining = computed(() => props.results.items.filter((item) => !isBeingDeleted(item.key)));
-
 const sections = computed(() => itemsBySection(remaining.value, props.results.sections));
 
 const lines = computed(() => {
@@ -187,7 +188,6 @@ function foldAll(isEveryOpen: boolean): void {
     for (const { key } of props.results.groups) groupFolds.setOpen(key, isEveryOpen);
 }
 
-// The items of a section by status share that status, so all of them wait or none does, on the other pages too.
 function waitsForSomebody(item: ListPageItemData): boolean {
     return item.iconStatus !== null && CORNER_MARKS[item.iconStatus] === "waiting";
 }

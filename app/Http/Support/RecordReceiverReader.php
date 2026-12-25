@@ -6,7 +6,6 @@ namespace App\Http\Support;
 
 use App\Engine\Domains\Journal;
 use App\Http\Dto\RecordReceiver;
-use App\Http\Enums\OwnerGroupRank;
 use App\Http\Pages\Contracts\RecordReceiverSource;
 
 /**
@@ -35,8 +34,8 @@ final readonly class RecordReceiverReader
         foreach ($receivers as $receiver) {
             $group = $groups[$receiver->actorId];
 
-            if ($group->rank === OwnerGroupRank::Chat) {
-                $receiver = $receiver->inChat($group->label);
+            foreach ($group->chatName() as $chatName) {
+                $receiver = $receiver->inChat($chatName);
             }
 
             $known[] = $receiver;

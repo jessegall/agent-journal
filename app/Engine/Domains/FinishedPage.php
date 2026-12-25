@@ -67,7 +67,7 @@ final readonly class FinishedPage implements ListSource
     #[Override]
     public function firstOfEach(GroupSliceTable $slices, callable $filter): array
     {
-        return [];
+        return $slices->emptyGroups();
     }
 
     /**

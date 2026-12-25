@@ -137,7 +137,7 @@ final class PlansIndexPageTest extends EngineTestCase
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.label', "Plan {$plan->number} · Ship it")
-            ->where('results.items.0.line', '1 of 2 tasks done')
+            ->where('results.items.0.line', 'Tester · 1 of 2 tasks done')
             ->where('results.items.0.progress.done', 1)
             ->where('results.items.0.progress.testing', 1)
             ->where('results.items.0.progress.total', 2));
@@ -167,7 +167,7 @@ final class PlansIndexPageTest extends EngineTestCase
         ]);
 
         $this->get('/plans')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('results.items.0.line', $line));
+            ->where('results.items.0.line', "Tester · {$line}"));
 
         $this->get("/plans/{$plan->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.facts.0', $line)

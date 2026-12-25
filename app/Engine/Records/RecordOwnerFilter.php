@@ -14,7 +14,7 @@ use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Enums\Whose;
 use App\Engine\Records\Exceptions\ShareRefused;
 use App\Engine\Records\Models\RecordShare;
-use App\Engine\Reflection\Reflector;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -27,6 +27,7 @@ final readonly class RecordOwnerFilter
         private Journal $journal,
         private RecordTypeRegistry $types,
         private AudienceReader $audiences,
+        private ReflectorFactory $reflectors,
     ) {}
 
     /**
@@ -39,7 +40,7 @@ final readonly class RecordOwnerFilter
      */
     public function limit(Builder $query, Whose $whose, string $actorId): void
     {
-        foreach (Reflector::of($query->getModel()::class)->findAttribute(ListedByOwner::class) as $listed) {
+        foreach ($this->reflectors->make($query->getModel()::class)->findAttribute(ListedByOwner::class) as $listed) {
             $this->limitListed($query, $whose, $actorId, $listed);
         }
     }
@@ -114,7 +115,7 @@ final readonly class RecordOwnerFilter
     {
         $query = $this->types->classOf($record->type)::query()->whereKey($record->id);
 
-        $listed = Reflector::of($query->getModel()::class)->findAttribute(ListedByOwner::class)
+        $listed = $this->reflectors->make($query->getModel()::class)->findAttribute(ListedByOwner::class)
             ->getOrThrow(ShareRefused::foundByAll($record->toText()));
 
         if (User::query()->whereKey($actor->actorId())->exists()) {
@@ -138,7 +139,7 @@ final readonly class RecordOwnerFilter
     {
         $class = $this->types->classOf($record->type);
 
-        foreach (Reflector::of($class)->findAttribute(ListedByOwner::class) as $listed) {
+        foreach ($this->reflectors->make($class)->findAttribute(ListedByOwner::class) as $listed) {
             $ownerId = $class::query()->whereKey($record->id)->toBase()->value($listed->column);
 
             return Option::fromValue($ownerId);
@@ -160,7 +161,7 @@ final readonly class RecordOwnerFilter
         $class = $this->types->classOf($type);
         $owned = [];
 
-        foreach (Reflector::of($class)->findAttribute(ListedByOwner::class) as $listed) {
+        foreach ($this->reflectors->make($class)->findAttribute(ListedByOwner::class) as $listed) {
             foreach ($class::query()->where($listed->column, $actorId)->orderBy('id')->pluck('id') as $id) {
                 $owned[] = new RecordReference($type, $id);
             }

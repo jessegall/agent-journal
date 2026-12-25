@@ -3,6 +3,7 @@ import { computed } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import DriverIcon from "@components/icon/DriverIcon.vue";
 import Icon from "@components/icon/Icon.vue";
+import FoldChevron from "@components/list/FoldChevron.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import WaitingCount from "@components/list/WaitingCount.vue";
 import type { ListGroupData } from "@/generated/types/core";
@@ -96,11 +97,6 @@ const nameTone = computed(() => (props.group.isGone ? "text-text-2" : "text-text
             <WaitingCount class="relative mr-3" :count="waitingCount" />
         </template>
         <span class="relative text-small text-text-3 tabular-nums" data-group-count>{{ group.total }}</span>
-        <span
-            class="relative ml-2 text-text-3 transition-transform duration-(--duration-hover) motion-reduce:transition-none"
-            :class="{ 'rotate-90': isOpen }"
-        >
-            <Icon name="chevron" :size="12" />
-        </span>
+        <FoldChevron class="ml-2" :is-open="isOpen" />
     </div>
 </template>

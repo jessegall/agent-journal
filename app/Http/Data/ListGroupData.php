@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace App\Http\Data;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
+use App\Http\Data\Builders\ListGroupDataBuilder;
 use App\Http\Dto\OwnerGroupTally;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\ListGroupMenu;
@@ -19,8 +21,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * holds, how many of them it does not show yet, and its menu.
  */
 #[TypeScript]
+#[Buildable]
 final class ListGroupData extends JournalData
 {
+    use ListGroupDataBuilder;
+
     /**
      * @param  string  $key
      * @param  Option<string>  $section  the key of the section it stands in; none on a page without sections
@@ -71,20 +76,22 @@ final class ListGroupData extends JournalData
     ): self {
         $group = $tally->group;
 
-        return self::from([
-            'key' => $tally->key(),
-            'section' => $tally->section,
-            'label' => $group->label,
-            'detail' => $group->detail,
-            'icon' => $group->icon,
-            'mark' => $group->mark,
-            'total' => $tally->total(),
-            'hiddenCount' => max(0, $tally->total() - $size),
-            'isFolded' => $isFolded,
-            'isGone' => $group->isGone,
-            'hasHead' => $hasHead,
-            'menu' => ListGroupMenu::ofGroup($tally->key(), $group),
-            'handOver' => $handOver,
-        ]);
+        $menu = ListGroupMenu::ofGroup($tally->key(), $group);
+
+        return self::builder()
+            ->key($tally->key())
+            ->section($tally->section)
+            ->label($group->label)
+            ->detail($group->detail)
+            ->icon($group->icon)
+            ->mark($group->mark)
+            ->total($tally->total())
+            ->hiddenCount(max(0, $tally->total() - $size))
+            ->isFolded($isFolded)
+            ->isGone($group->isGone)
+            ->hasHead($hasHead)
+            ->menu($menu)
+            ->handOver($handOver)
+            ->build();
     }
 }

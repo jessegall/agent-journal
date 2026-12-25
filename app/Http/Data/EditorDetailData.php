@@ -66,7 +66,7 @@ final class EditorDetailData extends JournalData
     /**
      * Something with actions of its own, such as the chat of the text.
      */
-    public static function pill(ReaderPillData $pill): self
+    public static function fromReaderPillData(ReaderPillData $pill): self
     {
         return self::from([
             'name' => $pill->title,

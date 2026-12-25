@@ -38,15 +38,11 @@ final readonly class RecordShareMenuExtension implements MenuExtension
     #[Override]
     public function addTo(MenuData $menu, MenuRequest $request): MenuData
     {
-        $actions = RecordReference::findInText($request->subject)
+        return RecordReference::findInText($request->subject)
             ->map($this->actionsFor(...))
-            ->getOrElse([]);
-
-        if ($actions === []) {
-            return $menu;
-        }
-
-        return $menu->withGroup(MenuGroupData::ofActions('share', $actions));
+            ->filterNot(static fn (array $actions): bool => $actions === [])
+            ->map(static fn (array $actions): MenuData => $menu->withGroup(MenuGroupData::ofActions('share', $actions)))
+            ->getOrElse($menu);
     }
 
     /**
@@ -61,7 +57,7 @@ final readonly class RecordShareMenuExtension implements MenuExtension
             ->filter(static fn (string $class): bool => Reflector::of($class)->hasAttribute(ListedByOwner::class))
             ->map(static fn (string $class): array => [
                 self::share($record),
-                ...Option::when(is_subclass_of($class, TransferableRecord::class), self::handOver($record)),
+                ...Option::when(Reflector::matchesType($class, TransferableRecord::class), self::handOver($record)),
             ])
             ->getOrElse([]);
     }

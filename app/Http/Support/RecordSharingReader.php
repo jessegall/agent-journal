@@ -25,7 +25,7 @@ final readonly class RecordSharingReader
      */
     public function wordsOf(string $type, array $recordIds): array
     {
-        $shares = RecordShare::query()->ofRecords($type, $recordIds)->get();
+        $shares = RecordShare::query()->forRecords($type, $recordIds)->get();
 
         if ($shares->isEmpty()) {
             return [];
