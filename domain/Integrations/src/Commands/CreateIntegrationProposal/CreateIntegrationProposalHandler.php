@@ -20,7 +20,7 @@ use Domain\Integrations\Jobs\DockNewIntegrationProposal;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationProposal;
-use Domain\Integrations\Support\ChatOwnerAccounts;
+use Domain\Integrations\Support\ChatOwnerAccountReader;
 use Domain\Integrations\Support\InstallationAddress;
 use Domain\Integrations\Support\OutsideText;
 use Domain\Integrations\Support\ProposalDeciderReader;
@@ -38,7 +38,7 @@ final readonly class CreateIntegrationProposalHandler extends CommandHandler
         private ProposalDeciderReader $deciders,
         private ProposedServiceReader $services,
         private InstallationAddress $address,
-        private ChatOwnerAccounts $accounts,
+        private ChatOwnerAccountReader $accounts,
     ) {}
 
     /**

@@ -329,6 +329,6 @@ abstract class IntegrationsPageLayout extends ListPageLayout
      */
     private function visibleAccounts(): ModelQuery
     {
-        return IntegrationAccount::query()->withDescribedService()->visibleTo($this->current->actor());
+        return IntegrationAccount::query()->loadingDescribedService()->visibleTo($this->current->actor());
     }
 }

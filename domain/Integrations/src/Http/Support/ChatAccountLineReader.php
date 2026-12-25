@@ -56,7 +56,7 @@ final readonly class ChatAccountLineReader
 
         return IntegrationAccount::query()
             ->forOwners($memberIds)
-            ->withDescribedService()
+            ->loadingDescribedService()
             ->orderBy('number')
             ->get()
             ->filter(static fn (IntegrationAccount $account): bool => $account->isForAgents())

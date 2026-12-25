@@ -21,7 +21,7 @@ use Illuminate\Support\Collection;
  * The connected accounts of described services that belong to the owners of the chats an agent works for, so it works
  * with what its user connected without a profile naming it.
  */
-final readonly class ChatOwnerAccounts
+final readonly class ChatOwnerAccountReader
 {
     public function __construct(
         private InboxesApi $inboxes,
@@ -64,11 +64,11 @@ final readonly class ChatOwnerAccounts
      */
     public function readableNowBy(Actor $actor): Collection
     {
-        $own = IntegrationAccount::query()->forOwners([$actor->actorId()])->withDescribedService()->get();
+        $ofActor = IntegrationAccount::query()->forOwners([$actor->actorId()])->loadingDescribedService()->get();
         $chats = $this->turns->chatsOf($actor->actorId());
-        $shared = $this->accountsIn($chats)->withDescribedService()->get()->filter($this->isWholeIn($chats, ?));
+        $shared = $this->accountsIn($chats)->loadingDescribedService()->get()->filter($this->isWholeIn($chats, ?));
 
-        return $own->concat($shared)->unique('id')->sortByDesc('number')->values()->toBase();
+        return $ofActor->concat($shared)->unique('id')->sortByDesc('number')->values()->toBase();
     }
 
     /**

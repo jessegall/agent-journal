@@ -114,7 +114,7 @@ final readonly class AccountServiceSource implements ServiceSource
      */
     private function accountsOf(RecordReference $home): ModelQuery
     {
-        return IntegrationAccount::query()->forOwners($this->ownerIdsOf($home))->withDescribedService();
+        return IntegrationAccount::query()->forOwners($this->ownerIdsOf($home))->loadingDescribedService();
     }
 
     /**

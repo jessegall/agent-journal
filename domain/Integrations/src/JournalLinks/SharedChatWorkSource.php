@@ -15,7 +15,7 @@ use Domain\Integrations\Contracts\ChatAddress;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatGithubAccountReader;
-use Domain\Integrations\Support\ChatOwnerAccounts;
+use Domain\Integrations\Support\ChatOwnerAccountReader;
 use Domain\Integrations\Support\TurnChatReader;
 use Domain\JournalLinks\Contracts\LinkedWorkSource;
 use Domain\JournalLinks\JournalLinksDomain;
@@ -28,7 +28,7 @@ use Override;
 final readonly class SharedChatWorkSource implements LinkedWorkSource
 {
     public function __construct(
-        private ChatOwnerAccounts $services,
+        private ChatOwnerAccountReader $services,
         private ChatGithubAccountReader $github,
         private TurnChatReader $turns,
         private Journal $journal,

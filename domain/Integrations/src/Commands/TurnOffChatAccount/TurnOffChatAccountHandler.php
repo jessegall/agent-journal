@@ -6,6 +6,7 @@ namespace Domain\Integrations\Commands\TurnOffChatAccount;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Models\ChatAccount;
 
 #[Handles(TurnOffChatAccountCommand::class)]
@@ -16,8 +17,6 @@ final readonly class TurnOffChatAccountHandler extends CommandHandler
      */
     public function handle(ChatAccount $chatAccount): ChatAccount
     {
-        $chatAccount->turnOff();
-
-        return $chatAccount;
+        return $chatAccount->account->setIn($chatAccount->inbox_id, ChatAccountAccess::Off);
     }
 }

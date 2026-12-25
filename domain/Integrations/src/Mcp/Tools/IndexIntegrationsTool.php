@@ -18,7 +18,7 @@ use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\ChatOwnerAccounts;
+use Domain\Integrations\Support\ChatOwnerAccountReader;
 use Domain\Integrations\Support\InstallationAddress;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Collection;
@@ -36,7 +36,7 @@ final class IndexIntegrationsTool extends JournalTool
     public function __construct(
         private readonly IntegrationRegistry $services,
         private readonly InstallationAddress $address,
-        private readonly ChatOwnerAccounts $ownerAccounts,
+        private readonly ChatOwnerAccountReader $ownerAccounts,
         private readonly ActorResolver $actors,
     ) {}
 
@@ -83,7 +83,7 @@ final class IndexIntegrationsTool extends JournalTool
     private function waitingFor(Actor $actor): Collection
     {
         return IntegrationAccount::query()
-            ->withDescribedService()
+            ->loadingDescribedService()
             ->forActor($actor->actorId())
             ->withStatus(IntegrationAccountStatus::Waiting)
             ->newestNumberFirst()

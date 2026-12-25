@@ -13,7 +13,7 @@ use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Dto\WorkAllowance;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Models\IntegrationChange;
-use Domain\Integrations\Support\ChatOwnerAccounts;
+use Domain\Integrations\Support\ChatOwnerAccountReader;
 use Domain\Integrations\Support\TurnChatReader;
 
 /**
@@ -29,7 +29,7 @@ final readonly class OfferedActionReader
 
     public function __construct(
         private Journal $journal,
-        private ChatOwnerAccounts $ownerAccounts,
+        private ChatOwnerAccountReader $ownerAccounts,
         private ActorResolver $actors,
         private TurnChatReader $turns,
     ) {}

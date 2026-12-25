@@ -17,12 +17,12 @@ use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Policies\IntegrationAccountPolicy;
-use Domain\Integrations\Support\ChatOwnerAccounts;
+use Domain\Integrations\Support\ChatOwnerAccountReader;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(ChatOwnerAccounts::class)]
-final class ChatOwnerAccountsTest extends EngineTestCase
+#[Tests(ChatOwnerAccountReader::class)]
+final class ChatOwnerAccountReaderTest extends EngineTestCase
 {
     use SeedsInbox;
     use SeedsProposals;
@@ -115,7 +115,7 @@ final class ChatOwnerAccountsTest extends EngineTestCase
     private function isUsable(Actor $actor, IntegrationAccount $account): bool
     {
         $isUsable = $this->app->make(IntegrationAccountPolicy::class)->use($actor, $account);
-        $found = array_column($this->app->make(ChatOwnerAccounts::class)->usableNowBy($actor), 'account_id');
+        $found = array_column($this->app->make(ChatOwnerAccountReader::class)->usableNowBy($actor), 'account_id');
 
         $this->assertSame($isUsable, in_array($account->id, $found, true));
 

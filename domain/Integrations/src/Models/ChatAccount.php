@@ -101,21 +101,6 @@ final class ChatAccount extends RootModel
         return $kept;
     }
 
-    // ----------[ Mutations ]----------
-
-    /**
-     * Turns the account off in the chat, as its user or the owner of the chat chose.
-     */
-    public function turnOff(): void
-    {
-        $this->access = ChatAccountAccess::Off;
-        $this->is_chosen = true;
-
-        $this->save();
-
-        $this->account->noteChatChange();
-    }
-
     // ----------[ Relations ]----------
 
     /**

@@ -129,7 +129,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnCode(string $code)
- * @method static \App\Engine\Domains\ModelQuery<static> withDescribedService()
+ * @method static \App\Engine\Domains\ModelQuery<static> loadingDescribedService()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Integrations\Enums\IntegrationAccountStatus $status)
  *
@@ -506,6 +506,8 @@ final class IntegrationAccount extends RootModel implements
         $this->save();
 
         ChatAccount::create($this, $inboxId, ChatAccountAccess::NeedsApproval);
+
+        $this->noteChatChange();
     }
 
     /**
@@ -577,6 +579,8 @@ final class IntegrationAccount extends RootModel implements
 
             $this->save();
         }
+
+        $this->noteChatChange();
     }
 
     // ----------[ Relations ]----------
@@ -1351,7 +1355,7 @@ final class IntegrationAccount extends RootModel implements
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function withDescribedService(Builder $query): void
+    protected function loadingDescribedService(Builder $query): void
     {
         $query->with('describedService');
     }

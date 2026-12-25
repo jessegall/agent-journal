@@ -28,7 +28,7 @@ final readonly class ChatAccess
     public function __construct(
         private GitAccountReader $gitAccounts,
         private ChatGithubAccountReader $chatAccounts,
-        private ChatOwnerAccounts $ownerAccounts,
+        private ChatOwnerAccountReader $ownerAccounts,
         private OfferedActionReader $offers,
         private ChatAccountReader $onInChats,
         private TurnChatReader $turns,

@@ -9,7 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\UserActorType;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\ChatOwnerAccounts;
+use Domain\Integrations\Support\ChatOwnerAccountReader;
 
 /**
  * A connection gives its data to the actor it is for, and is changed by its owner alone.
@@ -17,7 +17,7 @@ use Domain\Integrations\Support\ChatOwnerAccounts;
 final class IntegrationAccountPolicy
 {
     public function __construct(
-        private ChatOwnerAccounts $accounts,
+        private ChatOwnerAccountReader $accounts,
         private JournalOwners $owners,
         private ActorUserReader $users,
     ) {}

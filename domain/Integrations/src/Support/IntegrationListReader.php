@@ -25,7 +25,7 @@ final readonly class IntegrationListReader
         private IntegrationSecretReader $credentials,
         private IntegrationClient $client,
         private WorkAccess $access,
-        private ChatOwnerAccounts $accounts,
+        private ChatOwnerAccountReader $accounts,
     ) {}
 
     /**
