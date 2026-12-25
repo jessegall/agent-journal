@@ -4,12 +4,12 @@ import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { h, render } from "vue";
 import Icon from "@components/icon/Icon.vue";
 
-/** What a quote opens with to be a note, with the room after it. */
-const NOTE = /^\[!NOTE\]\s*/;
+/** What a quote opens with to be a note, one of the five marks GitHub knows, with the room after it. */
+const NOTE = /^\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/;
 
 /**
- * Shows each quote of a text in the editor that opens with [!NOTE] as the note it is on the page, without those words. They
- * stay in the text.
+ * Shows each quote of a text in the editor that opens with a mark such as [!NOTE] as the note it is on the page, without the
+ * mark. It stays in the text.
  */
 export const NoteQuotes = Extension.create({
     name: "noteQuotes",
