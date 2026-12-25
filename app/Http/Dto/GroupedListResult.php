@@ -18,20 +18,64 @@ final readonly class GroupedListResult
 {
     /**
      * @param  int  $total
+     * @param  list<list<TRecord>>  $records  those of each group, in the order of the groups
      * @param  list<ListSectionData>  $sections
      * @param  list<ListGroupData>  $groups  in the order they stand
-     * @param  list<list<TRecord>>  $records  those of each group, in the order of the groups
      * @param  array<string, string>  $ownerNames  whose each record is, by its id; not there where the group says so
      * @param  array<string, string>  $sharings  the words on who finds each record as well, by its id
      */
     public function __construct(
         public int $total,
-        public array $sections,
-        public array $groups,
         private array $records,
-        private array $ownerNames,
-        private array $sharings,
+        public array $sections = [],
+        public array $groups = [],
+        private array $ownerNames = [],
+        private array $sharings = [],
     ) {}
+
+    /**
+     * The list with the sections its groups stand in.
+     *
+     * @param  list<ListSectionData>  $sections
+     * @return self<TRecord>
+     */
+    public function withSections(array $sections): self
+    {
+        return clone ($this, ['sections' => $sections]);
+    }
+
+    /**
+     * The list with its groups, one for each list of records.
+     *
+     * @param  list<ListGroupData>  $groups  in the order they stand
+     * @return self<TRecord>
+     */
+    public function withGroups(array $groups): self
+    {
+        return clone ($this, ['groups' => $groups]);
+    }
+
+    /**
+     * The list with whose each record is.
+     *
+     * @param  array<string, string>  $ownerNames  by the id of the record; not there where the group says so
+     * @return self<TRecord>
+     */
+    public function withOwnerNames(array $ownerNames): self
+    {
+        return clone ($this, ['ownerNames' => $ownerNames]);
+    }
+
+    /**
+     * The list with the words on who finds each record as well.
+     *
+     * @param  array<string, string>  $sharings  by the id of the record
+     * @return self<TRecord>
+     */
+    public function withSharings(array $sharings): self
+    {
+        return clone ($this, ['sharings' => $sharings]);
+    }
 
     /**
      * Every record it shows, group by group.

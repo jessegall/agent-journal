@@ -101,19 +101,13 @@ final readonly class GroupedListReader
         $owners = $this->ownerGroups->groupsOf(array_map(OwnerGroupReader::ownerOf(...), $tallies));
         $all = self::groupsOf($tallies, self::groupOfEachOwner($owners, $chosen), $sections);
         $shown = $this->shownOf($all, $total);
-        $sizes = $this->sizesOf($shown, $total);
+        $records = array_values($source->firstOfEach($this->sliceTableOf($columns, $shown, $total), $filter));
 
-        $slices = new GroupSliceTable($columns, self::slicesOf($shown, $sizes));
-        $records = array_values($source->firstOfEach($slices, $filter));
-
-        return new GroupedListResult(
-            $total,
-            self::sectionsOf($tallies, $all, $shown, $sections),
-            $this->groupDataOf($shown, $sizes, $records, $total > self::SHORT_LIST && $sections->isEmpty(), $chosen),
-            $records,
-            $this->ownerNamesOf($shown, $records, $ownerColumn, $owners),
-            $this->sharingsOf($records),
-        );
+        return new GroupedListResult($total, $records)
+            ->withSections(self::sectionsOf($tallies, $all, $shown, $sections))
+            ->withGroups($this->groupDataOf($shown, $total, $records, $sections, $chosen))
+            ->withOwnerNames($this->ownerNamesOf($shown, $records, $ownerColumn, $owners))
+            ->withSharings($this->sharingsOf($records));
     }
 
     /**
@@ -241,26 +235,18 @@ final readonly class GroupedListReader
     }
 
     /**
-     * How many records of each group the list shows at most: all of a short list.
+     * How many records of the group the list shows at most: all of a short list.
      *
-     * @param  list<OwnerGroupTally>  $groups
+     * @param  OwnerGroupTally  $group
      * @param  int  $total  how many records the list holds
-     * @return list<int>
+     * @return int
      */
-    private function sizesOf(array $groups, int $total): array
+    private function sizeOf(OwnerGroupTally $group, int $total): int
     {
         if ($total <= self::SHORT_LIST) {
-            return array_map(static fn (): int => $total, $groups);
+            return $total;
         }
 
-        return array_map($this->sizeOf(...), $groups);
-    }
-
-    /**
-     * How many records of the group a long list shows.
-     */
-    private function sizeOf(OwnerGroupTally $group): int
-    {
         return self::FIRST_SIZE + self::NEXT_SIZE * ($this->request->pageCountOf($group->key()) - 1);
     }
 
@@ -268,19 +254,20 @@ final readonly class GroupedListReader
      * The groups as the page draws them. A chosen chat needs no head within a section, as the page says which one it is.
      *
      * @param  list<OwnerGroupTally>  $groups
-     * @param  list<int>  $sizes
+     * @param  int  $total  how many records the list holds
      * @param  list<list<Model>>  $records  those of each group
-     * @param  bool  $startsFolded  whether all but the first chats start folded
+     * @param  Option<StatusSectionReader>  $sections
      * @param  Option<ChosenOwnerGroup>  $chosen
      * @return list<ListGroupData>
      */
     private function groupDataOf(
         array $groups,
-        array $sizes,
+        int $total,
         array $records,
-        bool $startsFolded,
+        Option $sections = new None(),
         Option $chosen = new None(),
     ): array {
+        $startsFolded = $total > self::SHORT_LIST && $sections->isEmpty() && $chosen->isEmpty();
         $chatCount = 0;
         $data = [];
 
@@ -293,8 +280,8 @@ final readonly class GroupedListReader
 
             $data[] = ListGroupData::of(
                 $group,
-                size: $sizes[$position],
-                isFolded: $startsFolded && $chosen->isEmpty() && ! $startsOpen,
+                size: $this->sizeOf($tally, $total),
+                isFolded: $startsFolded && ! $startsOpen,
                 hasHead: ! $isChosen || $tally->section->isEmpty(),
                 handOver: $handOver,
             );
@@ -357,21 +344,24 @@ final readonly class GroupedListReader
     /**
      * The records the list shows of each group, once for every owner and status in it.
      *
+     * @param  non-empty-list<literal-string>  $columns
      * @param  list<OwnerGroupTally>  $groups
-     * @param  list<int>  $sizes
-     * @return list<GroupSlice>
+     * @param  int  $total  how many records the list holds
+     * @return GroupSliceTable
      */
-    private static function slicesOf(array $groups, array $sizes): array
+    private function sliceTableOf(array $columns, array $groups, int $total): GroupSliceTable
     {
         $slices = [];
 
         foreach ($groups as $position => $group) {
+            $size = $this->sizeOf($group, $total);
+
             foreach ($group->values() as $values) {
-                $slices[] = new GroupSlice($position, $sizes[$position], $values);
+                $slices[] = new GroupSlice($position, $size, $values);
             }
         }
 
-        return $slices;
+        return new GroupSliceTable($columns, $slices);
     }
 
     /**
