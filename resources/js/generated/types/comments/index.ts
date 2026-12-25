@@ -126,6 +126,13 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type CommentTalkData = {
+readonly comments: CommentPanelData,
+readonly recordHref: string | null,
+readonly component: PageComponentData,
+readonly link: string | null,
+readonly actionKey: string,
+};
 export type CommentsIndexPage = {
 results: ListResultsData,
 frame: ListFrameData,

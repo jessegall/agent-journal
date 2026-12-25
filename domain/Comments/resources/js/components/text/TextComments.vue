@@ -11,7 +11,7 @@ import { useMediaMatch } from "@shared/useMediaMatch";
 import { quotedWordsOf } from "../../commentQuotes";
 import { talksOf, type CommentTalk } from "../../commentTalks";
 import { useCardPlace } from "../../composables/useCardPlace";
-import { openedKey, placedKeys } from "../../openComment";
+import { askedKey, openedKey, placedKeys } from "../../openComment";
 import {
     clearMarks,
     drawMarks,
@@ -95,7 +95,7 @@ const draft = computed({
 watch([talks, written, () => props.text, () => props.source], markText, { flush: "post", immediate: true });
 watch(() => props.text, listenTo, { immediate: true });
 watch(chosen, followChoice, { flush: "post" });
-watch(cardKey, showCard, { flush: "post" });
+watch([cardKey, () => props.text], ([key]) => showCard(key), { flush: "post" });
 watch(card, followSize, { flush: "post" });
 
 watch(openedKey, (key) => {
@@ -106,6 +106,7 @@ watch(openedKey, (key) => {
 // ----------[ Lifecycle ]----------
 
 onMounted(() => {
+    openedKey.value = askedKey() ?? openedKey.value;
     document.addEventListener("pointerdown", pressOutside, true);
     document.addEventListener("keydown", pressKey, true);
 });
