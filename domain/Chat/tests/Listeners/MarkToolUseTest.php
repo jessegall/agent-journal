@@ -76,7 +76,7 @@ final class MarkToolUseTest extends EngineTestCase
                 hookId: self::REQUEST_ID,
                 decision: HookDecision::Neutral,
                 wasStopped: false,
-                isAfterCompaction: false,
+                changesContext: false,
             ),
         );
 
@@ -106,7 +106,7 @@ final class MarkToolUseTest extends EngineTestCase
                 hookId: self::REQUEST_ID,
                 decision: HookDecision::Neutral,
                 wasStopped: false,
-                isAfterCompaction: false,
+                changesContext: false,
             ),
         );
 
@@ -216,7 +216,7 @@ final class MarkToolUseTest extends EngineTestCase
                 hookId: self::REQUEST_ID,
                 decision: HookDecision::Neutral,
                 wasStopped: true,
-                isAfterCompaction: false,
+                changesContext: false,
             ),
         );
 
@@ -387,7 +387,7 @@ final class MarkToolUseTest extends EngineTestCase
             hookId: self::REQUEST_ID,
             decision: $decision,
             wasStopped: false,
-            isAfterCompaction: false,
+            changesContext: false,
         );
     }
 

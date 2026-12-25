@@ -67,7 +67,7 @@ final class MarkPanicTest extends EngineTestCase
                 hookId: self::HOOK_ID,
                 decision: HookDecision::Neutral,
                 wasStopped: false,
-                isAfterCompaction: false,
+                changesContext: false,
                 panicReason: $reason,
             ),
         );
