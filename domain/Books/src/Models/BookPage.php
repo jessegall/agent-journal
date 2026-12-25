@@ -238,7 +238,7 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     /**
      * Takes the page out of its book, from where it can be put back.
      */
-    public function takeOut(Actor $actor): void
+    public function removeBy(Actor $actor): void
     {
         $this->markDeleted($actor);
 
@@ -331,7 +331,7 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
      */
     private function findReadingOf(Actor $actor): Option
     {
-        return Option::fromValue($this->readings()->forActor($actor)->first());
+        return $this->readings()->forActor($actor)->option();
     }
 
     /**
@@ -436,7 +436,11 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
 
         $end = mb_strpos($words, '. ');
 
-        return $end === false ? $words : mb_substr($words, 0, $end + 1);
+        if ($end === false) {
+            return $words;
+        }
+
+        return mb_substr($words, 0, $end + 1);
     }
 
     /**
@@ -479,9 +483,43 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     }
 
     /**
+     * Keeps only the pages that were deleted at the time or later.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function deletedSince(Builder $query, string $time): void
+    {
+        $query->withoutGlobalScope(self::KEPT)->where('deleted_at', '>=', $time);
+    }
+
+    /**
+     * Keeps the pages of the book.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forBook(Builder $query, Book $book): void
+    {
+        $query->where('book_id', $book->id);
+    }
+
+    /**
+     * Leaves out the pages that are still to come.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function started(Builder $query): void
+    {
+        $query->whereNot('status', BookPageStatus::Planned);
+    }
+
+    /**
      * Loads what the actor saw of each page last, and nothing of other readers.
      *
      * @param  Builder<self>  $query
+     * @param  Actor  $actor
      */
     #[Scope]
     protected function withReadingsOf(Builder $query, Actor $actor): void
@@ -493,6 +531,7 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
      * Keeps the pages the actor read, the last read first.
      *
      * @param  Builder<self>  $query
+     * @param  Actor  $actor
      */
     #[Scope]
     protected function lastReadFirst(Builder $query, Actor $actor): void

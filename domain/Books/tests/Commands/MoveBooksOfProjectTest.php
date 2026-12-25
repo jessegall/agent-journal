@@ -32,10 +32,12 @@ final class MoveBooksOfProjectTest extends EngineTestCase
             'id' => $moved,
             'project_id' => $destination,
         ]);
+
         $this->assertDatabaseHas('books', [
             'id' => $kept,
             'project_id' => $other,
         ]);
+
         $this->assertRaised(BookMoved::class);
     }
 

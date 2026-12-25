@@ -39,6 +39,7 @@ final class PutBackBookChapterTest extends EngineTestCase
             'Bookings' => ['Slots'],
             'Workbench' => [],
         ], $this->contentsOf($book));
+
         $this->assertRaised(BookChapterPutBack::class);
     }
 }

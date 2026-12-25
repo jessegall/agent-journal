@@ -80,10 +80,12 @@ final class BookNewsReader
      */
     private function readNewsIn(Book $book): array
     {
-        $pages = $book->pages()->withBodyStart()
+        $pages = BookPage::query()->forBook($book)
+            ->started()
+            ->withBodyStart()
             ->withReadingsOf($this->current->actor())
-            ->whereNot('status', BookPageStatus::Planned)
             ->get();
+
         $readings = $this->readingsOf($pages);
         $openedAt = $readings->min('created_at');
         $changed = [];
@@ -92,10 +94,14 @@ final class BookNewsReader
         foreach ($pages as $page) {
             $reading = $readings->get($page->id);
 
-            if ($reading === null && $page->updated_at > $openedAt && $openedAt !== null) {
+            if ($reading !== null) {
+                $changed = [...$changed, ...$reading->isBehind($page) ? [$page->id] : []];
+
+                continue;
+            }
+
+            if ($openedAt !== null && $page->updated_at > $openedAt) {
                 $news[$page->id] = BookPageNewsData::ofNewPage();
-            } elseif ($reading !== null && $reading->text_version !== $page->text_version) {
-                $changed[] = $page->id;
             }
         }
 
@@ -128,13 +134,10 @@ final class BookNewsReader
      */
     private static function newBlocksOf(BookPage $page, BookPageReading $reading): array
     {
-        $seen = self::blocksOf($reading->body->getOrElse(''));
-        $new = array_filter(
-            self::blocksOf($page->writtenBody()),
-            static fn (string $block): bool => ! in_array($block, $seen, true),
-        );
+        $seen = $reading->body->map(self::blocksOf(...))->getOrElse([]);
+        $blocks = self::blocksOf($page->writtenBody());
 
-        return array_keys($new);
+        return array_keys(array_diff($blocks, $seen));
     }
 
     /**

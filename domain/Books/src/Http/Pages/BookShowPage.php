@@ -45,7 +45,7 @@ final class BookShowPage extends BookReadingPageLayout
 
     #[Computed]
     public ClosureLazy|BookFactsData $facts {
-        get => Lazy::closure(fn (): BookFactsData => $this->factsReader->factsOfOne($this->request->record()));
+        get => Lazy::closure(fn (): BookFactsData => $this->factsReader->factsOfOne($this->request->book()));
     }
 
     /**
@@ -55,7 +55,7 @@ final class BookShowPage extends BookReadingPageLayout
      */
     #[Computed]
     public ClosureLazy|Option $typeLabel {
-        get => Lazy::closure(fn (): Option => $this->request->record()->type->label());
+        get => Lazy::closure(fn (): Option => $this->request->book()->type->label());
     }
 
     /**
@@ -102,7 +102,7 @@ final class BookShowPage extends BookReadingPageLayout
     #[Override]
     public function title(): string
     {
-        return $this->request->record()->title;
+        return $this->request->book()->title;
     }
 
     /**
@@ -111,7 +111,7 @@ final class BookShowPage extends BookReadingPageLayout
     #[Override]
     protected function book(): Book
     {
-        return $this->request->record();
+        return $this->request->book();
     }
 
     /**

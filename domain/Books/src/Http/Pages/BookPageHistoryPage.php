@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Books\Http\Pages;
 
+use App\Engine\Options\Some;
+use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Layouts\Concerns\HasTextVersions;
 use App\Http\Screens\Attributes\ChildScreen;
@@ -18,15 +20,18 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * The versions of a page of a book beside its newest text.
  */
 #[TypeScript]
-#[ChildScreen('history', 'books.pages.history', 'core.editor.history', Icon::Clock, 20)]
 #[PageRequest(BookPageHistoryRequest::class)]
+#[ChildScreen('history', 'books.pages.history', 'core.editor.history', Icon::Clock, 20)]
 final class BookPageHistoryPage extends BookPagePanelLayout
 {
     use HasTextVersions;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
-    protected function openPanel(): BookPagePanel
+    protected function panel(): Option
     {
-        return BookPagePanel::History;
+        return new Some(BookPagePanel::History);
     }
 }

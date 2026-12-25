@@ -29,7 +29,7 @@ final class BookCoverPageData extends JournalData
         public readonly string $href,
         public readonly BookPageStatus $status,
         public readonly Option $line,
-        public readonly Option $news = new None(),
+        public readonly Option $news,
     ) {}
 
     /**

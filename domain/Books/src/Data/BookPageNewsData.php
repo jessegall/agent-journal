@@ -20,7 +20,7 @@ final class BookPageNewsData extends JournalData
      */
     public function __construct(
         public readonly string $label,
-        public readonly array $blocks = [],
+        public readonly array $blocks,
         public readonly int $partCount = 0,
     ) {}
 
@@ -49,7 +49,7 @@ final class BookPageNewsData extends JournalData
         }
 
         return self::from([
-            'label' => $partCount === 0 ? __('books.news.updated') : trans_choice('books.news.parts', $partCount),
+            'label' => trans_choice('books.news.parts', $partCount),
             'blocks' => $blocks,
             'partCount' => $partCount,
         ]);

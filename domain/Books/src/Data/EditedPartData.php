@@ -54,7 +54,10 @@ final class EditedPartData extends JournalData
     public static function fromBookChapter(BookChapter $chapter): self
     {
         $book = $chapter->book_id;
-        $named = ['chapter' => $chapter->id, ...ReaderActionAddress::QUIET];
+        $named = [
+            'chapter' => $chapter->id,
+            ...ReaderActionAddress::QUIET,
+        ];
 
         return self::from([
             'id' => $chapter->id,
@@ -75,7 +78,10 @@ final class EditedPartData extends JournalData
     {
         $book = $page->book_id;
         $quiet = ReaderActionAddress::QUIET;
-        $named = ['page' => $page->id, ...$quiet];
+        $named = [
+            'page' => $page->id,
+            ...$quiet,
+        ];
 
         $after = [
             'chapter' => $page->chapter_id,
@@ -91,7 +97,6 @@ final class EditedPartData extends JournalData
             'deleteHref' => ReaderActionAddress::of(DeleteBookPageCommand::class, $page->id, $quiet),
             'putBackHref' => ReaderActionAddress::of(PutBackBookPageCommand::class, $book, $named),
             'addPageHref' => ReaderActionAddress::of(CreateBookPageCommand::class, $book, $after),
-            'pages' => [],
         ]);
     }
 }

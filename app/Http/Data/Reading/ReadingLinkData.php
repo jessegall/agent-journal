@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Http\Data\Reading;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -27,8 +26,8 @@ final class ReadingLinkData extends JournalData
     public function __construct(
         public readonly string $label,
         public readonly string $href,
-        public readonly Option $icon = new None(),
-        public readonly Option $note = new None(),
-        public readonly Option $mark = new None(),
+        public readonly Option $icon,
+        public readonly Option $note,
+        public readonly Option $mark,
     ) {}
 }

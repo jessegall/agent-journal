@@ -7,14 +7,13 @@ namespace Domain\Books\Http\Requests;
 use App\Engine\Options\Option;
 use Domain\Books\Enums\BookType;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The request of the page that makes a book.
  */
 #[Scoped]
-final class BookNewRequest extends FormRequest
+final class BookNewRequest extends BookRequest
 {
     /**
      * The page has no input of its own to check.

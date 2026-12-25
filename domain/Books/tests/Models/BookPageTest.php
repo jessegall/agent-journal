@@ -75,6 +75,7 @@ final class BookPageTest extends EngineTestCase
         $this->actor();
 
         $page = $this->page($this->book(), 'Bookings', 'Slots', 'It **fits**, or it does not fit.');
+
         $comment = [
             'record' => "book_page:{$page->id}",
             'text' => 'Which day?',
@@ -84,6 +85,7 @@ final class BookPageTest extends EngineTestCase
             ...$comment,
             'quote' => 'It fits',
         ])->assertHasNoErrors();
+
         JournalServer::tool(CreateCommentTool::class, $comment)->assertHasNoErrors();
 
         JournalServer::tool(CreateCommentTool::class, [

@@ -172,7 +172,7 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
     /**
      * Has the book be about the project from now on.
      */
-    public function moveTo(ProjectContract $project): void
+    public function assignProject(ProjectContract $project): void
     {
         $this->setProject($project);
 
@@ -218,7 +218,7 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function putBackPage(string $pageId): BookPage
     {
-        $page = $this->pageWithDeleted($pageId)->getOrThrow(BookRefused::partGone());
+        $page = $this->pageWithDeleted($pageId)->getOrThrow(BookRefused::entryGone());
 
         if ($page->chapter->deleted_at->isDefined()) {
             $page->chapter->putBack();
@@ -234,7 +234,7 @@ final class Book extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function putBackChapter(string $chapterId): BookChapter
     {
-        $chapter = $this->chapters()->withDeleted()->find($chapterId) ?? throw BookRefused::partGone();
+        $chapter = $this->chapters()->withDeleted()->find($chapterId) ?? throw BookRefused::entryGone();
 
         foreach ($chapter->deletedPages() as $page) {
             $page->putBack();

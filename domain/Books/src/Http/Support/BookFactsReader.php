@@ -67,9 +67,11 @@ final readonly class BookFactsReader
      */
     private static function startOf(Book $book): string
     {
-        return $book->pages_count === 1
-            ? route('books.pages.show', [$book->id, $book->getAttribute('pages_max_id')])
-            : $book->address();
+        if ($book->pages_count !== 1) {
+            return $book->address();
+        }
+
+        return route('books.pages.show', [$book->id, $book->getAttribute('pages_max_id')]);
     }
 
     /**

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Books\Http\Pages;
 
+use App\Engine\Options\Some;
+use App\Engine\Options\Option;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Screens\Attributes\ChildScreen;
@@ -19,14 +21,17 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * A page of a book with the comments on it.
  */
 #[TypeScript]
+#[PageRequest(BookPageCommentsRequest::class)]
 #[RequiresOptionalDomain(CommentsDomain::class)]
 #[ChildScreen('comments', 'books.pages.comments', 'core.editor.comments', Icon::Speech, 10)]
-#[PageRequest(BookPageCommentsRequest::class)]
 final class BookPageCommentsPage extends BookPagePanelLayout
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
-    protected function openPanel(): BookPagePanel
+    protected function panel(): Option
     {
-        return BookPagePanel::Comments;
+        return new Some(BookPagePanel::Comments);
     }
 }

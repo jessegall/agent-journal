@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Books\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Enums\Icon;
 
 /**
@@ -71,7 +69,7 @@ enum BookType: string
      */
     public function label(): Option
     {
-        return $this->is(self::Empty) ? new None() : new Some($this->title());
+        return Option::when($this->isNot(self::Empty), $this->title(...));
     }
 
     /**
