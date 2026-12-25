@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts;
 
-use App\Engine\Domains\Contracts\WrittenText;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;

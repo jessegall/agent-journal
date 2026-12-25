@@ -63,8 +63,12 @@ use Override;
  * @property int $text_version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $deleted_at
+ * @property ClearableOption<string> $deleter_id
  * @property-read Book $book
  * @property-read BookChapter $chapter
+ * @property-read Collection<int, BookPageReading> $readings
+ * @property-read int|null $readings_count
  * @property-read Collection<int, BookPageRevision> $revisions
  * @property-read int|null $revisions_count
  *
@@ -74,11 +78,14 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> lastFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> lastReadFirst(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withBodyStart()
+ * @method static \App\Engine\Domains\ModelQuery<static> withDeleted()
+ * @method static \App\Engine\Domains\ModelQuery<static> withReadingsOf(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutText()
  * @method static \App\Engine\Domains\ModelQuery<static> written()
  *

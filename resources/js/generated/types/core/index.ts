@@ -362,6 +362,7 @@ readonly container: string,
 readonly holdsAgents: boolean,
 readonly processorPercent: number,
 readonly memoryBytes: number,
+readonly isOfJournal: boolean,
 };
 export type ContainerResult = {
 readonly exitCode: number | null,
