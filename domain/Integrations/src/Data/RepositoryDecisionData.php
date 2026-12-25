@@ -10,7 +10,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What the user of an account decides on the card of refused repositories. Anyone else gets no names.
+ * What the user of an account decides on the card of refused repositories, and what they decided. Anyone else gets no names.
  */
 #[TypeScript]
 final class RepositoryDecisionData extends JournalData
@@ -20,6 +20,7 @@ final class RepositoryDecisionData extends JournalData
      *                                                           nothing waits any more
      * @param  string  $consequence  what allowing does
      * @param  list<PageActionData>  $answersForAll  none for a single repository
+     * @param  list<AnsweredRepositoryData>  $answered  those that wait no more
      */
     public function __construct(
         #[DataCollectionOf(RequestedRepositoryLineData::class)]
@@ -27,5 +28,7 @@ final class RepositoryDecisionData extends JournalData
         public readonly string $consequence,
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $answersForAll,
+        #[DataCollectionOf(AnsweredRepositoryData::class)]
+        public readonly array $answered = [],
     ) {}
 }

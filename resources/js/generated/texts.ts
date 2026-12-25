@@ -757,6 +757,8 @@ export const texts = {
     "integrations.frontend.chat_panel.not_limited.line": "Files here, forks",
     "integrations.frontend.chat_panel.not_limited.linked": "Linked issues",
     "integrations.frontend.chat_panel.not_limited.linked_line": "Their titles show",
+    "integrations.frontend.chat_panel.not_limited.public": "Public repositories",
+    "integrations.frontend.chat_panel.not_limited.public_line": "Anyone can read them",
     "integrations.frontend.chat_panel.not_limited.renamed": "A new repository with an old name",
     "integrations.frontend.chat_panel.not_limited.renamed_line": "Counts as the old one",
     "integrations.frontend.chat_panel.not_limited.terminals": "Agents in a terminal on your computer",

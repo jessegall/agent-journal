@@ -9,6 +9,7 @@ use App\Http\Data\PageActionData;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Commands\AnswerRepositoryRequest\AnswerRepositoryRequestCommand;
+use Domain\Integrations\Data\AnsweredRepositoryData;
 use Domain\Integrations\Data\RepositoryDecisionData;
 use Domain\Integrations\Data\RequestedRepositoryData;
 use Domain\Integrations\Data\RequestedRepositoryLineData;
@@ -28,7 +29,7 @@ final readonly class RepositoryDecisionReader
     ) {}
 
     /**
-     * The repositories that wait, with their answers; none for anyone but the user of the account.
+     * The repositories that wait, with their answers, and those that got one; none for anyone but the user of the account.
      */
     public function decisionOf(RepositoryRequest $request): RepositoryDecisionData
     {
@@ -40,10 +41,18 @@ final readonly class RepositoryDecisionReader
         $isSingle = count($waiting) === 1;
         $lines = array_map($this->lineOf($request, ?), $waiting);
 
-        return new RepositoryDecisionData($lines, self::consequenceOf($request, $isSingle), match (true) {
-            count($waiting) < 2 => [],
-            default => self::answersOf($request, '', '_all'),
-        });
+        $answersForAll = count($waiting) < 2 ? [] : self::answersOf($request, '', '_all');
+        $answered = array_map(self::answeredLineOf(...), $request->answeredRepositories());
+
+        return new RepositoryDecisionData($lines, self::consequenceOf($request, $isSingle), $answersForAll, $answered);
+    }
+
+    /**
+     * One repository with the answer it got.
+     */
+    private static function answeredLineOf(RequestedRepositoryData $repository): AnsweredRepositoryData
+    {
+        return new AnsweredRepositoryData($repository->repository, $repository->answer->label());
     }
 
     /**

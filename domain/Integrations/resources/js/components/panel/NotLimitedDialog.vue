@@ -36,6 +36,10 @@ const LINES: { name: string; line: string }[] = [
         line: translate("integrations.frontend.chat_panel.not_limited.files_line"),
     },
     {
+        name: translate("integrations.frontend.chat_panel.not_limited.public"),
+        line: translate("integrations.frontend.chat_panel.not_limited.public_line"),
+    },
+    {
         name: translate("integrations.frontend.chat_panel.not_limited.forks"),
         line: translate("integrations.frontend.chat_panel.not_limited.forks_line"),
     },

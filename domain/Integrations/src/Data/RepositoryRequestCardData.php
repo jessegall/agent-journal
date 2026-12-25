@@ -56,14 +56,18 @@ final class RepositoryRequestCardData extends RecordCardData
         $userName = $names->nameOf($repositoryRequest->account->owner_actor_id);
 
         $value = match (true) {
-            ! $isWaiting => RecordCardValueData::text(__('integrations.repository_request.answered')),
+            ! $isWaiting => RecordCardValueData::text(self::answerOf($decision)),
             $decision->repositories !== [] => RecordCardValueData::waitsForViewer(),
             default => RecordCardValueData::text(__('integrations.repository_request.waits_for', ['name' => $userName])),
         };
 
-        $title = $repositoryRequest->is_for_others
-            ? __('integrations.repository_request.asked', ['name' => $names->nameOf($repositoryRequest->actor_id)])
-            : __('integrations.repository_request.title');
+        $title = match (true) {
+            $repositoryRequest->is_for_others => __('integrations.repository_request.asked', [
+                'name' => $names->nameOf($repositoryRequest->actor_id),
+            ]),
+            $repositoryRequest->holdsAllowed() => __('integrations.repository_request.title_allowed'),
+            default => __('integrations.repository_request.title'),
+        };
 
         $card = new self(
             $repositoryRequest->account->service_name,
@@ -75,5 +79,19 @@ final class RepositoryRequestCardData extends RecordCardData
         );
 
         return $card->withValue($value);
+    }
+
+    /**
+     * The answer in a word when each repository got the same one, or only that there is one.
+     */
+    private static function answerOf(RepositoryDecisionData $decision): string
+    {
+        $answers = array_unique(array_column($decision->answered, 'answer'));
+
+        if (count($answers) === 1) {
+            return array_first($answers);
+        }
+
+        return __('integrations.repository_request.answered');
     }
 }

@@ -17,4 +17,12 @@ enum RepositoryAnswer: string
     case OneChat = 'one_chat';
     case EveryChat = 'every_chat';
     case Denied = 'denied';
+
+    /**
+     * The answer in a word, as a card names it afterwards.
+     */
+    public function label(): string
+    {
+        return __("integrations.repository_request.given.{$this->value}");
+    }
 }

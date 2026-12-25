@@ -87,6 +87,10 @@ export type AnswerRepositoryRequestData = {
 readonly answer: RepositoryAnswer,
 readonly repository: string,
 };
+export type AnsweredRepositoryData = {
+readonly repository: string,
+readonly answer: string,
+};
 export type BodyFormat = 'none' | 'json' | 'form';
 export type BranchPickerData = {
 label: string,
@@ -204,13 +208,6 @@ readonly removedAt: undefined | null,
 readonly removedByActorId: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
-};
-export type CheckedRepositoryResource = {
-readonly id: string,
-readonly accountId: string,
-readonly inboxId: string,
-readonly repository: string,
-readonly createdAt: string,
 };
 export type CloneAttempt = {
 readonly containerName: string,
@@ -357,6 +354,12 @@ layout: SetupStepLayoutData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type GithubJson = {
+readonly value: any,
+};
+export type GithubPath = {
+readonly names: string[],
+};
 export type GithubProjectDialog = {
 commandHref: string,
 commandStep: NextStepData,
@@ -426,8 +429,7 @@ export type GithubRestRequest = {
 readonly route: GithubRestRoute,
 readonly method: string,
 readonly address: string,
-readonly repository: RepositoryAddress | null,
-readonly rest: string,
+readonly path: RepositoryPath | null,
 readonly accept: string,
 readonly values: Record<string, unknown>,
 readonly file: SentFile | null,
@@ -512,6 +514,7 @@ readonly selections: GraphqlSelection[],
 readonly position: number,
 readonly opening: number,
 readonly isRenamed: boolean,
+readonly shownAs: string,
 };
 export type GraphqlType = {
 readonly values: string[],
@@ -1237,6 +1240,7 @@ export type RepositoryDecisionData = {
 readonly repositories: RequestedRepositoryLineData[],
 readonly consequence: string,
 readonly answersForAll: PageActionData[],
+readonly answered: AnsweredRepositoryData[],
 };
 export type RepositoryGrantResource = {
 readonly id: string,
@@ -1284,7 +1288,7 @@ readonly isListed: boolean,
 };
 export type RepositoryPath = {
 readonly address: RepositoryAddress,
-readonly rest: string,
+readonly rest: GithubPath,
 };
 export type RepositoryPickerData = {
 searchLabel: string,
@@ -1314,6 +1318,13 @@ readonly updatedAt: string,
 readonly account: IntegrationAccountResource | null,
 };
 export type RepositoryPublicationStatus = 'creating' | 'pushing' | 'published' | 'failed';
+export type RepositoryRefusalResource = {
+readonly id: string,
+readonly accountId: string,
+readonly inboxId: string,
+readonly repository: string,
+readonly createdAt: string,
+};
 export type RepositoryRequestCardData = {
 readonly decision: RepositoryDecisionData,
 readonly label: string,

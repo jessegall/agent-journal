@@ -207,6 +207,30 @@ final class RepositoryRequest extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * Whether its user allowed a repository in it.
+     */
+    public function holdsAllowed(): bool
+    {
+        return array_any(
+            $this->answeredRepositories(),
+            static fn (RequestedRepositoryData $repository): bool => $repository->answer->isNot(RepositoryAnswer::Denied),
+        );
+    }
+
+    /**
+     * The repositories that were answered.
+     *
+     * @return list<RequestedRepositoryData>
+     */
+    public function answeredRepositories(): array
+    {
+        return array_values(array_filter(
+            iterator_to_array($this->repositories),
+            static fn (RequestedRepositoryData $repository): bool => ! $repository->isWaiting(),
+        ));
+    }
+
+    /**
      * The repositories that wait for an answer.
      *
      * @return list<RequestedRepositoryData>

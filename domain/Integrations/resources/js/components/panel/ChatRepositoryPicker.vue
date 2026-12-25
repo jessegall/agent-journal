@@ -47,13 +47,7 @@ const place = usePanelListPlace();
 
 // ----------[ Computed ]----------
 
-const query = computed(() =>
-    words.value
-        .trim()
-        .toLowerCase()
-        .replace(/^https?:\/\/github\.com\//, "")
-        .replace(/\.git$|\/$/, ""),
-);
+const query = computed(() => nameIn(words.value));
 
 const groups = computed(() =>
     (props.picker?.groups ?? [])
@@ -68,6 +62,15 @@ const isEmpty = computed(() => props.picker !== undefined && !isLooking.value &&
 onMounted(() => read(""));
 
 // ----------[ Methods ]----------
+
+/** The repository as it is written owner/name, from its name or its address. */
+function nameIn(text: string): string {
+    return text
+        .trim()
+        .toLowerCase()
+        .replace(/^https?:\/\/github\.com\//, "")
+        .replace(/\.git$|\/$/, "");
+}
 
 function matches(option: RepositoryOptionData): boolean {
     if (query.value === "") return true;
@@ -88,15 +91,22 @@ function read(address: string): void {
     });
 }
 
-/** Looks an address up that none of the read repositories has, and reads them all again once it is gone. */
+/**
+ * Looks an address up that is not among all repositories, and again for each other address after it. They are all read
+ * again once no address stands there.
+ */
 function search(): void {
-    const isUnknown = ADDRESS.test(words.value.trim()) && groups.value.length === 0;
+    const address = words.value.trim();
 
-    if (isUnknown) {
-        read(words.value.trim());
-    } else if (lookedUp.value !== "") {
-        read("");
+    if (!ADDRESS.test(address)) {
+        if (lookedUp.value !== "") read("");
+
+        return;
     }
+
+    const isRead = lookedUp.value === "" ? groups.value.length > 0 : nameIn(lookedUp.value) === query.value;
+
+    if (!isRead) read(address);
 }
 
 function flip(group: RepositoryGroupData, option: RepositoryOptionData): void {

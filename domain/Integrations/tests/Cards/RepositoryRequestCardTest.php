@@ -10,11 +10,13 @@ use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Integrations\Commands\CreateRepositoryRequest\CreateRepositoryRequestCommand;
 use Domain\Integrations\Data\RequestedRepositoryData;
 use Domain\Integrations\Dto\RepositoryAddress;
+use Domain\Integrations\Enums\RepositoryAnswer;
 use Domain\Integrations\Http\RepositoryRequestCard;
 use Domain\Integrations\Tests\Support\SeedsChatAccounts;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -39,8 +41,13 @@ final class RepositoryRequestCardTest extends EngineTestCase
         $this->seedAda();
     }
 
-    public function test_the_chat_shows_the_repository_that_waits_and_that_it_was_answered_after_a_deny(): void
-    {
+    #[TestWith([0, RepositoryAnswer::Denied, 'title'])]
+    #[TestWith([1, RepositoryAnswer::OneChat, 'title_allowed'])]
+    public function test_the_chat_shows_the_repository_that_waits_and_what_was_answered(
+        int $button,
+        RepositoryAnswer $given,
+        string $title,
+    ): void {
         $chatId = $this->chatOf($this->ada);
 
         $this->requestAsAgent($chatId, 'acme/shop');
@@ -49,16 +56,22 @@ final class RepositoryRequestCardTest extends EngineTestCase
             ->where(self::CARD.'.title', __('integrations.repository_request.title'))
             ->where(self::CARD.'.status', RecordCardStatus::Waiting->value)
             ->where(self::CARD.'.badge.label', __('chat.card_value.waits_for_you'))
-            ->where(self::CARD.'.decision.repositories.0.repository', 'acme/shop'));
+            ->where(self::CARD.'.decision.repositories.0.repository', 'acme/shop')
+            ->where(self::CARD.'.decision.answered', []));
 
-        $deny = $page->inertiaProps(self::CARD.'.decision.repositories.0.answers.0.href');
+        $answer = $page->inertiaProps(self::CARD.".decision.repositories.0.answers.{$button}.href");
 
-        $this->post($deny)->assertSessionHasNoErrors();
+        $this->post($answer)->assertSessionHasNoErrors();
 
         $this->chatFor($this->ada, $chatId, static fn (AssertableInertia $page) => $page
             ->where(self::CARD.'.status', RecordCardStatus::Ended->value)
-            ->where(self::CARD.'.badge.label', __('integrations.repository_request.answered'))
-            ->where(self::CARD.'.decision.repositories', []));
+            ->where(self::CARD.'.title', __("integrations.repository_request.{$title}"))
+            ->where(self::CARD.'.badge.label', $given->label())
+            ->where(self::CARD.'.decision.repositories', [])
+            ->where(self::CARD.'.decision.answered', [[
+                'repository' => 'acme/shop',
+                'answer' => $given->label(),
+            ]]));
     }
 
     public function test_another_reader_of_the_chat_sees_for_whom_it_waits_and_no_answers(): void

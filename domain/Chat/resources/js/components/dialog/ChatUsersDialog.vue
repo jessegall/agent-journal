@@ -28,7 +28,9 @@ defineProps<{
             </div>
             <template v-if="content.accesses.length > 0">
                 <section class="px-4 pb-4" data-chat-accesses>
-                    <h3 class="m-0 text-small font-normal text-text-3">{{ translate("chat.frontend.users.accesses") }}</h3>
+                    <h3 class="m-0 text-small font-normal text-text-3">
+                        {{ translate("chat.frontend.users.accesses") }}
+                    </h3>
                     <ul class="m-0 list-none p-0">
                         <template v-for="access in content.accesses" :key="access.title">
                             <li class="flex items-center gap-3 border-b border-line py-2" data-chat-access>
