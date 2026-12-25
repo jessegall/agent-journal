@@ -7,10 +7,9 @@ namespace Domain\Integrations\Tests\Http;
 use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
-use Illuminate\Support\Facades\Process;
-use Illuminate\Support\Str;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tests\Support\RunsSignInLines;
 
 #[Tests(ShowConnectScriptController::class)]
 final class ShowConnectScriptControllerTest extends EngineTestCase
@@ -20,6 +19,7 @@ final class ShowConnectScriptControllerTest extends EngineTestCase
      */
     private const string BEARER = 'Authorization: Bearer ';
 
+    use RunsSignInLines;
     use SeedsIntegrations;
 
     public function test_a_waiting_code_gets_the_script_that_posts_to_the_connect_route(): void
@@ -40,13 +40,24 @@ final class ShowConnectScriptControllerTest extends EngineTestCase
         $account = $this->waitingAccount($this->actor());
         $script = (string) $this->get(route('integrations.script', $this->codeOf($account->id)))->getContent();
 
-        $withoutQuestions = Str::replaceLast('main "$@"', 'send_token || report_failure', $script);
-        $commands = 'gh() { echo a-token; }'.PHP_EOL.'curl() { cat > /dev/null; return 22; }'.PHP_EOL;
+        $programs = 'gh() { [ "$1" = auth ] && echo a-token || echo octocat; }'.PHP_EOL.'curl() { cat > /dev/null; return 22; }';
 
-        $result = Process::input($commands.$withoutQuestions)->run('sh');
+        $result = $this->runLine($script, programs: $programs);
 
         $this->assertSame(1, $result->exitCode());
         $this->assertStringNotContainsString('a-token', $result->output().$result->errorOutput());
+    }
+
+    public function test_the_script_sends_the_token_of_the_github_cli_after_a_yes(): void
+    {
+        $account = $this->waitingAccount($this->actor());
+        $script = (string) $this->get(route('integrations.script', $this->codeOf($account->id)))->getContent();
+
+        $result = $this->runLine($script, programs: 'gh() { [ "$1" = auth ] && echo a-token || echo octocat; }');
+
+        $this->assertSame(0, $result->exitCode(), $result->errorOutput());
+        $this->assertSame('a-token', $this->homeFile('body'));
+        $this->assertStringContainsString('octocat', $this->homeFile('question'));
     }
 
     public function test_the_command_is_one_short_line_with_the_code(): void

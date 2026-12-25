@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
+use App\Engine\SignIns\Dto\MachineLogin;
+use App\Http\Responses\MachineLoginResponder;
 use Domain\Integrations\Http\Requests\IntegrationScriptRequest;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\GithubSignInLine;
 use Domain\Integrations\Support\InstallationAddress;
 use Illuminate\Http\Response;
-use Illuminate\View\Factory;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -16,10 +18,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class ShowConnectScriptController
 {
-    private const string VIEW = 'resources/views/github-handover-script.blade.php';
-
     public function __construct(
-        private Factory $views,
+        private MachineLoginResponder $responses,
+        private GithubSignInLine $line,
         private InstallationAddress $address,
     ) {}
 
@@ -31,17 +32,11 @@ final readonly class ShowConnectScriptController
         IntegrationAccount::query()->waitingOnCode($code)->option()->filter(self::allowsCommandLine(...))
             ->getOrThrow(new NotFoundHttpException());
 
-        $data = [
-            'connectAddress' => $this->address->route('integrations.connect'),
-            'code' => $code,
-        ];
+        $address = $this->address->route('integrations.connect');
 
-        $script = $this->views->file(dirname(__DIR__, 3).'/'.self::VIEW, $data)->render();
+        $login = new MachineLogin($this->line, GithubSignInLine::SERVICE_NAME, $address, $code);
 
-        return new Response($script, 200, [
-            'Content-Type' => 'text/plain',
-            'Cache-Control' => 'no-store',
-        ]);
+        return $this->responses->script($login);
     }
 
     /**

@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\SignIns\Data\SignInFormData;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -30,6 +31,9 @@ final class TunnelServiceData extends JournalData
      * @param  Option<PageActionData>  $use  has the journal use it; none while it cannot be
      * @param  SignInFormData  $form
      * @param  array<string, string>  $signedInAs  what was filled in for the sign-in it has, by the name of the field
+     * @param  list<FoundSignInData>  $found  the sign-ins on the machine of the user that can be taken over
+     * @param  Option<MachineLineData>  $machineLine  the line that takes one over; none while it is not waited for
+     * @param  Option<string>  $signedInAt
      * @param  Option<AddressQuestionData>  $question  what is asked before the journal goes to it, or before another
      *                                                 account signs in to the one in use
      * @param  Option<string>  $warning  what another account ends, for a sign-in that does not say whose it is
@@ -46,6 +50,11 @@ final class TunnelServiceData extends JournalData
         public readonly Option $use,
         public readonly SignInFormData $form,
         public readonly array $signedInAs,
+        #[DataCollectionOf(FoundSignInData::class)]
+        public readonly array $found,
+        #[WithCastAndTransformer(OptionCast::class, MachineLineData::class)]
+        public readonly Option $machineLine,
+        public readonly Option $signedInAt,
         #[WithCastAndTransformer(OptionCast::class, AddressQuestionData::class)]
         public readonly Option $question,
         public readonly Option $warning,

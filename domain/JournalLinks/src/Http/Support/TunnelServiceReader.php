@@ -26,6 +26,7 @@ final readonly class TunnelServiceReader
     public function __construct(
         private SavedKeyReader $savedKeys,
         private AddressQuestionReader $questions,
+        private MachineSignInReader $machine,
     ) {}
 
     /**
@@ -62,6 +63,9 @@ final readonly class TunnelServiceReader
                 ->map(self::opening(?, 'use')),
             'form' => SignInFormData::of($service, $storeHref, $this->savedKeys->picker()),
             'signedInAs' => $used->map(self::filledInFor(...))->getOrElse([]),
+            'found' => $this->machine->found($service),
+            'machineLine' => $this->machine->line($service, $tunnel),
+            'signedInAt' => $signedIn->flatMap(static fn (JournalTunnel $known): Option => $known->signed_in_at),
             'question' => $this->questionOf($service, $chats, $tunnel, $chosen),
             'warning' => self::warningOf($chats, $tunnel),
         ]);

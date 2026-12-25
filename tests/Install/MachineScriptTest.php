@@ -56,6 +56,26 @@ final class MachineScriptTest extends EngineTestCase
         $this->assertNotSame('', $this->updateFile('reported'));
     }
 
+    public function test_a_round_reports_whose_sign_ins_programs_keep_here_and_never_a_key(): void
+    {
+        $this->openMachine('services-reported', hasApp: false);
+
+        $files = $this->app->make(Filesystem::class);
+        $files->ensureDirectoryExists("{$this->docker->home}/.config/tunler");
+        $files->copyDirectory(base_path('domain/JournalLinks/resources'), "{$this->docker->home}/domain/JournalLinks/resources");
+        $files->copyDirectory(base_path('resources/sign-ins'), "{$this->docker->home}/resources/sign-ins");
+
+        $files->put(
+            "{$this->docker->home}/.config/tunler/config.json",
+            '{"hosts": {"a.example": {"user": "ada", "secret": "the-secret"}}}',
+        );
+
+        $run = $this->round();
+
+        $this->assertSame(0, $run->exitCode, $run->errorOutput);
+        $this->assertSame("tunler\t1\tada\ta.example\n", $this->updateFile('sign-ins'));
+    }
+
     public function test_without_an_app_that_takes_an_amount_nothing_is_reported_and_a_request_does_nothing(): void
     {
         $this->openMachine('docker-resized', hasApp: false);

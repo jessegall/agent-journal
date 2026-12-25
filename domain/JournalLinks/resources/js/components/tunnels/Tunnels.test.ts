@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { TunnelsData, TunnelServiceData } from "@generated/types/journallinks";
+import type { FoundSignInData, TunnelsData, TunnelServiceData } from "@generated/types/journallinks";
 import type { SubmittedForm } from "@shared/testing/inertiaForms";
 
 const submitted: SubmittedForm[] = vi.hoisted(() => []);
@@ -29,6 +29,7 @@ const form = {
 };
 
 const use = { label: "Use" } as TunnelServiceData["use"];
+const takeOver = { label: "Use it" } as FoundSignInData["use"];
 
 const question = {
     title: "Switch?",
@@ -55,6 +56,9 @@ function service(key: string, changes: Partial<TunnelServiceData>): TunnelServic
         line: "",
         ...states,
         signedInAs: {},
+        found: [],
+        machineLine: null,
+        signedInAt: null,
         question: null,
         warning: null,
         ...changes,
@@ -156,5 +160,76 @@ describe("the page Tunnels", () => {
         document.body.querySelector<HTMLElement>("[data-question-confirm]")?.click();
 
         expect(submitted).toHaveLength(2);
+    });
+
+    it("takes a sign-in of the computer over beside the form, and asks first when that ends chats", async () => {
+        const found = [{ line: "smith · b.example", answers: { username: "smith" }, use: takeOver }];
+        const view = show([
+            service("first", { canSignIn: true, found }),
+            service("second", { canSignIn: true, found, question }),
+        ]);
+
+        await view.findAll("[data-tunnel-sign-in]")[0].trigger("click");
+
+        expect(view.find("[data-sign-in-form]").exists()).toBe(true);
+
+        await view.get("[data-found-use]").trigger("click");
+
+        expect(chosen).toHaveBeenCalledWith(takeOver);
+
+        chosen.mockClear();
+
+        await view.get('[data-tunnel-service="second"] [data-tunnel-sign-in]').trigger("click");
+        await view.get("[data-found-use]").trigger("click");
+
+        expect(chosen).not.toHaveBeenCalled();
+
+        document.body.querySelector<HTMLElement>("[data-question-confirm]")?.click();
+
+        expect(chosen).toHaveBeenCalledWith(takeOver);
+    });
+
+    it("shows the line in place of the form until it runs out", async () => {
+        const line = { command: "curl -fsSL a | sh", question: "Use your key? [y/N]", cancel: use as never };
+        const later = new Date(Date.now() + 9.5 * 60_000).toISOString();
+        const past = new Date(Date.now() - 1000).toISOString();
+
+        const view = show([
+            service("first", { canSignIn: true, machineLine: { ...line, expiresAt: later } }),
+            service("second", { canSignIn: true, machineLine: { ...line, expiresAt: past } }),
+        ]);
+
+        await view.findAll("[data-tunnel-sign-in]")[0].trigger("click");
+
+        expect(view.get("[data-machine-question]").text()).toBe("Use your key? [y/N]");
+        expect(view.find("[data-sign-in-form]").exists()).toBe(false);
+
+        await view.get("[data-machine-cancel]").trigger("click");
+
+        expect(chosen).toHaveBeenCalledWith(use);
+
+        await view.get('[data-tunnel-service="second"] [data-tunnel-sign-in]').trigger("click");
+
+        expect(view.find("[data-sign-in-form]").exists()).toBe(true);
+    });
+
+    it("offers only the form on a phone, which has no terminal", async () => {
+        const matches = vi
+            .spyOn(window, "matchMedia")
+            .mockImplementation(
+                (query) =>
+                    Object.assign(new EventTarget(), { matches: query === "(pointer: coarse)", media: query }) as never,
+            );
+
+        const found = [{ line: "smith · b.example", answers: {}, use: takeOver }];
+        const view = show([service("first", { canSignIn: true, found })]);
+
+        await view.get("[data-tunnel-sign-in]").trigger("click");
+        await view.vm.$nextTick();
+
+        expect(view.find("[data-found-sign-in]").exists()).toBe(false);
+        expect(view.find("[data-sign-in-form]").exists()).toBe(true);
+
+        matches.mockRestore();
     });
 });

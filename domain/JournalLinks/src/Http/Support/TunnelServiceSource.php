@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Http\Support;
 
 use App\Engine\Options\Option;
+use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\Data\PageComponentData;
 use App\Http\Dto\ListedIntegration;
 use App\Http\Pages\Contracts\ListedServiceSource;
@@ -84,7 +85,7 @@ final readonly class TunnelServiceSource implements ListedServiceSource
     #[Override]
     public function reloadSignals(): array
     {
-        return [JournalTunnelEvent::class, JournalLinkEvent::class, JournalInviteEvent::class];
+        return [JournalTunnelEvent::class, JournalLinkEvent::class, JournalInviteEvent::class, UpdateEvent::class];
     }
 
     /**

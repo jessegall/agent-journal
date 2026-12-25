@@ -6,6 +6,7 @@ namespace Domain\JournalLinks\Tunnels;
 
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Option;
+use App\Engine\SignIns\Contracts\SignInLine;
 use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Exceptions\TunnelUnknown;
 
@@ -51,5 +52,24 @@ final readonly class TunnelFinder
     public function get(string $provider): Tunnel
     {
         return $this->find($provider)->getOrThrow(TunnelUnknown::named($provider));
+    }
+
+    /**
+     * The service with the short name, whose sign-in can be taken over from a machine.
+     *
+     * @param  string  $provider
+     * @return Tunnel&SignInLine
+     *
+     * @throws TunnelUnknown
+     */
+    public function withLine(string $provider): Tunnel&SignInLine
+    {
+        $service = $this->get($provider);
+
+        if (! $service instanceof SignInLine) {
+            throw TunnelUnknown::named($provider);
+        }
+
+        return $service;
     }
 }

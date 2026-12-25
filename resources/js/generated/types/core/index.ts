@@ -1018,6 +1018,12 @@ export type FolderSnapshot = {
 readonly entries: FolderEntry[],
 readonly digest: string,
 };
+export type FoundSignIn = {
+readonly service: string,
+readonly number: number,
+readonly username: string | null,
+readonly server: string | null,
+};
 export type FramePosition = {
 readonly depth: number,
 };
@@ -1719,6 +1725,13 @@ export type MachineDivision = {
 readonly totalBytes: number,
 readonly serviceBytes: number,
 readonly freeBytes: number,
+};
+export type MachineLogin = {
+readonly service: undefined,
+readonly serviceName: string,
+readonly address: string,
+readonly code: string,
+readonly number: number,
 };
 export type MachineMemory = {
 readonly totalBytes: number,
@@ -3328,6 +3341,7 @@ export type SignIn = {
 readonly key: string,
 readonly details: SignInDetails,
 readonly isKeyShared: boolean,
+readonly origin: SignInOrigin,
 };
 export type SignInAnswers = {
 readonly values: Record<string, string>,
@@ -3351,6 +3365,7 @@ readonly pastedKeyFields: SignInFieldData[],
 readonly storeHref: string,
 readonly keyPicker: PageComponentData | null,
 };
+export type SignInOrigin = 'form' | 'machine';
 export type SignInStepData = {
 readonly title: string,
 readonly submit: string,
