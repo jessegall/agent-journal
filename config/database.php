@@ -237,6 +237,20 @@ return [
             'backoff_cap' => env('REDIS_BACKOFF_CAP', 1000),
         ],
 
+        // One look at whether Redis answers at all: it takes a second at most, and tries nothing twice.
+        'probe' => [
+            'url' => env('REDIS_URL'),
+            'host' => env('REDIS_HOST', '127.0.0.1'),
+            'username' => env('REDIS_USERNAME'),
+            'password' => env('REDIS_PASSWORD'),
+            'port' => env('REDIS_PORT', '6379'),
+            'timeout' => 0.5,
+            'read_timeout' => 0.5,
+            'max_retries' => 0,
+            // A connection from before a restart of Redis is made anew at once.
+            'command_retries' => 1,
+        ],
+
     ],
 
 ];

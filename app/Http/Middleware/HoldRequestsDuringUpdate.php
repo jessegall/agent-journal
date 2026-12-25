@@ -4,22 +4,26 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Engine\Updates\Enums\HoldStatus;
+use App\Engine\Updates\RedisProbe;
 use App\Engine\Updates\UpdateHold;
+use App\Engine\Updates\WaitingRequestLimit;
 use Closure;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Benchmark;
 use Illuminate\Support\Sleep;
 use Override;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
 /**
- * Lets a request wait while an update holds the journal and serves it once the hold ends, in place of refusing it;
- * a request on an app the update stops is sent back to the front door, which passes it to the new app. One that carries
- * a password or a key is refused at once.
+ * Lets a request wait while an update holds the journal or Redis restarts, and serves it after that. A request on an app
+ * the update stops is sent back to the front door, which passes it to the new app, and one that carries a password or a
+ * key is refused at once.
  */
 final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
 {
@@ -47,6 +51,8 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
     public function __construct(
         Application $app,
         private readonly UpdateHold $hold,
+        private readonly RedisProbe $redis,
+        private readonly WaitingRequestLimit $waiting,
         #[Config('octane.max_execution_time')]
         private readonly int $requestSeconds,
         private readonly Router $router,
@@ -64,15 +70,19 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
             return parent::handle($request, $next);
         }
 
-        $this->assertNotSensitive($request);
+        $status = $this->look();
 
-        $this->waitForUpdate();
+        if ($status->isNot(HoldStatus::Open)) {
+            $this->assertNotSensitive($request);
 
-        if ($this->app->maintenanceMode()->active() && $this->goesBack($request)) {
-            return $this->sendBack($request);
+            $status = $this->waitWhile($status);
         }
 
-        return parent::handle($request, $next);
+        return match ($status) {
+            HoldStatus::Open => parent::handle($request, $next),
+            HoldStatus::Held => $this->goesBack($request) ? $this->sendBack($request) : parent::handle($request, $next),
+            HoldStatus::WithoutRedis => $this->refuseForNow($request),
+        };
     }
 
     /**
@@ -95,31 +105,82 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
      */
     private function assertNotSensitive(Request $request): void
     {
-        if ($this->app->maintenanceMode()->active() && SensitiveRoute::isAheadOf($request, $this->router)) {
+        if (SensitiveRoute::isAheadOf($request, $this->router)) {
             throw new ServiceUnavailableHttpException();
         }
     }
 
     /**
-     * Waits until the app is back, the new version takes the requests over, or the request may wait no longer.
+     * Whether the journal can serve a request now.
      */
-    private function waitForUpdate(): void
+    private function look(): HoldStatus
     {
-        $waited = 0;
-
-        while ($this->isHeld($waited)) {
-            Sleep::for(self::LOOK_INTERVAL)->milliseconds();
-
-            $waited += self::LOOK_INTERVAL;
-        }
+        // Redis first: on some servers it is what knows whether an update holds the journal.
+        return match (true) {
+            ! $this->redis->isReady() => HoldStatus::WithoutRedis,
+            $this->app->maintenanceMode()->active() => HoldStatus::Held,
+            default => HoldStatus::Open,
+        };
     }
 
     /**
-     * Whether a request that waited so many milliseconds waits on.
+     * Waits while the journal cannot serve the request, and gives what it found last. Without Redis only so many
+     * requests wait, as each keeps the app from serving another.
      */
-    private function isHeld(int $waited): bool
+    private function waitWhile(HoldStatus $status): HoldStatus
     {
-        return $waited < $this->waitLimit() && $this->app->maintenanceMode()->active() && ! $this->hold->isHandedOver();
+        if ($status->isNot(HoldStatus::WithoutRedis)) {
+            return $this->waitOn($status);
+        }
+
+        foreach ($this->waiting->take() as $lock) {
+            try {
+                return $this->waitOn($status);
+            } finally {
+                $lock->close();
+            }
+        }
+
+        return $status;
+    }
+
+    /**
+     * Waits until the journal serves requests again, the new version takes them over, or the request waited too long.
+     */
+    private function waitOn(HoldStatus $status): HoldStatus
+    {
+        $waited = 0;
+
+        while ($status->isNot(HoldStatus::Open) && $this->mayWait($waited)) {
+            Sleep::for(self::LOOK_INTERVAL)->milliseconds();
+
+            [$status, $lookTime] = Benchmark::value($this->look(...));
+
+            $waited += self::LOOK_INTERVAL + (int) $lookTime;
+        }
+
+        return $status;
+    }
+
+    /**
+     * Whether a request that waited so many milliseconds may wait on.
+     */
+    private function mayWait(int $waited): bool
+    {
+        return $waited < $this->waitLimit() && ! $this->hold->isHandedOver();
+    }
+
+    /**
+     * Has the caller come back in a moment: a tool of an agent, and a request on an app the update stops, goes to the
+     * same address again, and anyone else hears that the journal is unavailable.
+     */
+    private function refuseForNow(Request $request): Response
+    {
+        if ($this->goesBack($request)) {
+            return $this->sendBack($request);
+        }
+
+        throw new ServiceUnavailableHttpException(self::SECONDS_UNTIL_RETRY);
     }
 
     /**
