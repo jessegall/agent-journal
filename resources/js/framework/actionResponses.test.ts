@@ -155,6 +155,23 @@ describe("an action that names no props", () => {
         expect(follower.end).toHaveBeenCalledExactlyOnceWith(expect.any(String), ["live"]);
     });
 
+    test("leaves a page of another component it goes to live, also after the next action", async () => {
+        const childPage = { from: "/shelves/1", kept: [], dropped: ["books"] };
+        const room = {
+            component: "room/Index",
+            url: "/rooms/1",
+            version: "1",
+            props: { errors: {}, live: "live of the room", books: "books of the room", childPage },
+            liveProps: { live: LIVE, books: LIVE },
+        };
+
+        await (await press()).answer(room);
+        await (await press()).answer({ ...room, props: { errors: {} }, liveProps: {} });
+
+        expect(shown()).toEqual({ live: "live of the room", books: "books of the room" });
+        expect(Object.keys(usePage().liveProps ?? {}).sort()).toEqual(["books", "live"]);
+    });
+
     test("keeps what the page it goes to left out, as it did not change", async () => {
         const childPage = { from: "/shelves/1", kept: ["books"], dropped: [] };
 
