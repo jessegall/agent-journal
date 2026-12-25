@@ -5,9 +5,6 @@ declare(strict_types=1);
 namespace Tests\Engine\Records;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\RootModel;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordOwnerAccess;
 use Domain\Core\Agents\Commands\ForceSubagentCleanUp\ForceSubagentCleanUpCommand;
@@ -53,27 +50,17 @@ final class RecordOwnerAccessTest extends EngineTestCase
 
         $this->assertTrue($this->allows($user, $agent));
         $this->assertTrue($this->allows($user, $this->newActor()));
-        $this->assertTrue($this->allowsForOwner($user, new None()));
-        $this->assertFalse($this->allowsForOwner($agent, new None()));
+        $this->assertTrue($this->access()->allowsChange($user));
+        $this->assertFalse($this->access()->allowsChange($agent));
     }
 
     private function allows(Actor $actor, Actor $owner): bool
     {
-        return $this->allowsForOwner($actor, new Some($owner->actorId()));
+        return $this->access()->allowsChange($actor, new Some($owner->actorId()));
     }
 
-    /**
-     * Whether the actor may change a record of the owner.
-     *
-     * @param  Actor  $actor
-     * @param  Option<string>  $ownerId
-     */
-    private function allowsForOwner(Actor $actor, Option $ownerId): bool
+    private function access(): RecordOwnerAccess
     {
-        $record = $this->createStub(RootModel::class);
-
-        $record->method('ownerActorId')->willReturn($ownerId);
-
-        return $this->app->make(RecordOwnerAccess::class)->allowsChange($actor, $record);
+        return $this->app->make(RecordOwnerAccess::class);
     }
 }

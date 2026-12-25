@@ -6,6 +6,7 @@ namespace App\Authorization;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordOwnerAccess;
 use Illuminate\Auth\Access\Response;
 
@@ -30,11 +31,13 @@ abstract readonly class OwnedRecordPolicy
      */
     public function update(Actor $actor, RootModel $record): Response
     {
-        if ($this->access->allowsChange($actor, $record)) {
+        $owner = $this->ownerIdOf($record);
+
+        if ($this->access->allowsChange($actor, $owner)) {
             return Response::allow();
         }
 
-        foreach ($record->ownerActorId() as $ownerId) {
+        foreach ($owner as $ownerId) {
             $reason = $this->prompt->textFor($this->wholeOf($record), $ownerId);
 
             return Response::deny($reason);
@@ -49,6 +52,17 @@ abstract readonly class OwnedRecordPolicy
     public function delete(Actor $actor, RootModel $record): Response
     {
         return $this->update($actor, $record);
+    }
+
+    /**
+     * The actor the record belongs to; none for one that belongs to nobody.
+     *
+     * @param  RootModel  $record
+     * @return Option<string>
+     */
+    protected function ownerIdOf(RootModel $record): Option
+    {
+        return $record->ownerActorId();
     }
 
     /**
