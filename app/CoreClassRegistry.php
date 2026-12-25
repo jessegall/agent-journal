@@ -35,6 +35,7 @@ use App\Engine\Health\Contracts\HealthGauge;
 use App\Engine\Health\Gauges\AgentStepGauge;
 use App\Engine\Health\Gauges\BlockedGauge;
 use App\Engine\Health\Gauges\CommandWaitGauge;
+use App\Engine\Health\Gauges\DatabaseSizeGauge;
 use App\Engine\Health\Gauges\FailedJobGauge;
 use App\Engine\Health\Gauges\LeftCommandGauge;
 use App\Engine\Health\Gauges\MemoryGauge;
@@ -270,6 +271,7 @@ final class CoreClassRegistry
     private const array HEALTH_GAUGES = [
         MemoryGauge::class,
         ProcessorGauge::class,
+        DatabaseSizeGauge::class,
         SecondJournalGauge::class,
         PageGauge::class,
         AgentStepGauge::class,

@@ -8,6 +8,7 @@ use App\Drivers\Claude\HookProtocol;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
@@ -25,7 +26,7 @@ use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Http\Controllers\SweepTerminalCommandsController;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Support\TemporarySizeCache;
+use Domain\Terminals\Support\MachineSizeCache;
 use Domain\Terminals\Tests\Concerns\DispatchesLocalSubagents;
 use Illuminate\Support\Str;
 use Mockery;
@@ -217,10 +218,25 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
                 ->post(route('terminals.commands'), ['temporaryKilobytes' => $size])
                 ->assertOk();
 
-            $sizes = $this->app->make(TemporarySizeCache::class)->all();
+            $sizes = $this->app->make(MachineSizeCache::class)->allOf(HealthMeasure::TemporaryFiles);
 
             $this->assertSame([(int) $size * 1024], array_values($sizes));
         }
+    }
+
+    public function test_what_the_folders_of_chats_take_is_kept_for_each_project_of_a_machine(): void
+    {
+        $this->startedParent();
+
+        foreach (['/home/ada/shop' => '2048', '/home/ada/site' => '1'] as $project => $size) {
+            $this->withToken(self::TOKEN)
+                ->post(route('terminals.commands'), ['chatProject' => $project, 'chatKilobytes' => $size])
+                ->assertOk();
+        }
+
+        $sizes = $this->app->make(MachineSizeCache::class)->allOf(HealthMeasure::ChatFolders);
+
+        $this->assertSame(['/home/ada/shop' => 2048 * 1024, '/home/ada/site' => 1024], $sizes);
     }
 
     public function test_a_copy_is_no_longer_needed_once_its_subagent_was_deleted(): void

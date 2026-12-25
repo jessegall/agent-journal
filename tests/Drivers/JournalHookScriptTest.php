@@ -310,7 +310,7 @@ final class JournalHookScriptTest extends EngineTestCase
         preg_match('/JOURNAL_HOOK_SECONDS:-(\d+)/', $script, $ours);
         preg_match_all('/journal-hook \w+ PreToolUse",\s*"timeout": (\d+)/', $settings, $theirs);
 
-        $this->assertCount(2, $theirs[1]);
+        $this->assertCount(3, $theirs[1]);
 
         $this->assertLessThanOrEqual(min(array_map(intval(...), $theirs[1])) - 60, (int) $ours[1]);
     }

@@ -80,6 +80,7 @@ use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
 use Domain\Core\Agents\Jobs\DoneSubagentRetirement;
 use Domain\Core\Agents\Jobs\FailEachLostStart;
 use Domain\Core\Agents\Jobs\FinishedAgentFileCleanup;
+use Domain\Core\Agents\Jobs\FinishedAgentStateCleanup;
 use Domain\Core\Agents\Jobs\InterruptQuietSubagents;
 use Domain\Core\Agents\Jobs\NotifySubagentProgress;
 use Domain\Core\Agents\Jobs\RemoveFolderOfDeletedAccount;
@@ -108,6 +109,7 @@ use Domain\Core\Agents\Listeners\RecordReceivedInstruction;
 use Domain\Core\Agents\Listeners\RecordUsageReport;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Agents\Listeners\ReplyAfterPreparation;
+use Domain\Core\Agents\Listeners\RestoreStatesOfReader;
 use Domain\Core\Agents\Mcp\Tools\AwaitProcessTool;
 use Domain\Core\Agents\Mcp\Tools\CleanUpSubagentTool;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
@@ -245,6 +247,7 @@ use Override;
         InterruptQuietSubagents::class,
         DoneSubagentRetirement::class,
         FinishedAgentFileCleanup::class,
+        FinishedAgentStateCleanup::class,
         NotifySubagentProgress::class,
         FailEachLostStart::class,
         RemoveFolderOfDeletedAccount::class,
@@ -331,7 +334,7 @@ final readonly class AgentsDomain implements Domain
             ],
             MessageRead::class => [RecordReceivedInstruction::class, AddReadChatToRun::class],
             MessageReopened::class => [AddReadChatToRun::class],
-            MessageCreated::class => [RecordAssignmentMessage::class],
+            MessageCreated::class => [RestoreStatesOfReader::class, RecordAssignmentMessage::class],
             DriverRunStopRequested::class => [KeepStoppedText::class],
             DriverRunCutOff::class => [FollowCutOffTurn::class],
             RecordShared::class => [NoticeSharedRecord::class],
