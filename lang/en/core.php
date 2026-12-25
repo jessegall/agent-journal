@@ -1416,6 +1416,7 @@ return [
     'mcp.tools.learn_shell_classification.done' => 'Explained a command',
     'mcp.tools.learn_shell_classification.segment.description' => 'The command as the journal showed it.',
     'mcp.tools.read_help.description' => 'Reads a page of the help of the journal, the same one its users read. Find the page with search, or read what a page links to: help:tasks/start is the page tasks/start.',
+    'mcp.tools.read_help.done' => 'Read the help',
     'mcp.tools.read_help.page.description' => 'The id of the page, such as automation/checks or guide/pages.',
     'mcp.tools.read_help.unknown' => 'The help has no page :page. It has: :pages.',
     'mcp.tools.read_process.description' => 'Reads how far a process from processes_start is, with its queue place with what runs now, its running time or who stopped it and why, its exit code and its last lines.',
