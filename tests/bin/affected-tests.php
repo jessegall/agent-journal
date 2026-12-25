@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Contracts\Console\Kernel;
+use Tests\Architecture\Support\ChangedCode;
 use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Architecture\TestCase;
 use Tests\Support\AffectedTests\AffectedTestPicker;
@@ -105,6 +106,7 @@ if ($files === []) {
 }
 
 $environment[TestCase::CHANGED_FILES] = implode("\n", $files);
+$environment[ChangedCode::LINES] = (string) json_encode(changedLinesOf($root, $base ?? 'HEAD', $files), JSON_FORCE_OBJECT);
 $traced = withChangedConfig(withChangedPackages($files, $root, $base ?? 'HEAD'), $root, $base ?? 'HEAD');
 $selection = new AffectedTestPicker($root)->for($traced);
 
@@ -234,6 +236,34 @@ function changedProofsOf(array $files): string
     }
 
     return '|proves_itself.*"('.implode('|', $names).')"';
+}
+
+/**
+ * The first and last line of each part of the files that differs from the base; a file git does not know yet or that
+ * does not differ is left out, so all of it is judged.
+ *
+ * @param  list<string>  $files
+ * @return array<string, list<array{int, int}>>
+ */
+function changedLinesOf(string $root, string $base, array $files): array
+{
+    $gitCommand = implode(' ', array_map(escapeshellarg(...), ProjectNameReader::projectGit()));
+    $paths = implode(' ', array_map(escapeshellarg(...), $files));
+    $ranges = [];
+    $file = null;
+
+    exec($gitCommand.' -C '.escapeshellarg($root).' diff -U0 '.escapeshellarg($base)." -- {$paths} 2>/dev/null", $lines);
+
+    foreach ($lines as $line) {
+        if (str_starts_with($line, '+++ ')) {
+            $file = str_starts_with($line, '+++ b/') ? substr($line, 6) : null;
+        } elseif ($file !== null && preg_match('/^@@ .* \+(\d+)(?:,(\d+))? @@/', $line, $part) === 1) {
+            $first = (int) $part[1];
+            $ranges[$file][] = [$first, $first + max(1, (int) ($part[2] ?? 1)) - 1];
+        }
+    }
+
+    return $ranges;
 }
 
 /**
