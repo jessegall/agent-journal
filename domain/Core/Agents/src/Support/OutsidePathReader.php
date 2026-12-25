@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Projects\PrivatePathRule;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\Contracts\WorkTextSource;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -65,7 +66,7 @@ final readonly class OutsidePathReader
         }
 
         return in_array($found['folder'], $this->providers->openRunFolders(), true)
-            && $this->runs->isRunOfActor($found['run'], $actorId);
+            && $this->runs->exists(DriverRunFilters::byActors($actorId)->only($found['run']));
     }
 
     /**

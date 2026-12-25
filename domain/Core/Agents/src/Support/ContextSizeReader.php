@@ -7,7 +7,9 @@ namespace Domain\Core\Agents\Support;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\Contracts;
 use Domain\Core\Agents\Models\Agent;
 use Override;
@@ -59,7 +61,9 @@ final readonly class ContextSizeReader implements Contracts\ContextSizeReader
             return $size;
         }
 
-        return $this->runs->contextWindowOf($parent->actor_id)->getOrElse(0);
+        return $this->runs->findFirst(DriverRunFilters::byActors($parent->actor_id)->reportingContextWindow())
+            ->flatMap(static fn (DriverRunContract $run): Option => $run->contextWindow)
+            ->getOrElse(0);
     }
 
     /**

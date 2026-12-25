@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Contracts;
 
+use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\HookCalled;
@@ -21,10 +23,12 @@ use Illuminate\Container\Attributes\Scoped;
 /**
  * The way into the driver runs from outside the engine: the runs that work for one subject, and the tool calls and
  * file changes they hold, the newest first.
+ *
+ * @extends ResourceApi<DriverRunContract, DriverRunFilters>
  */
 #[Scoped]
 #[Bind(Sessions\DriverRunStore::class)]
-interface DriverRunStore
+interface DriverRunStore extends ResourceApi
 {
     /**
      * The tools of the types the runs of the subject used, such as the commands they ran, the newest first, each with
@@ -120,35 +124,9 @@ interface DriverRunStore
     public function fileChangeOf(string $subject, string $changeId): Option;
 
     /**
-     * The run the process ran in, with its actor and the record it worked for; none for a process that is gone.
-     *
-     * @param  string  $processId
-     * @return Option<RunOrigin>
-     */
-    public function originOfProcess(string $processId): Option;
-
-    /**
-     * When the run started.
-     */
-    public function startOf(string $runId): CarbonInterface;
-
-    /**
      * When the newest turn of the run began, in whole seconds as the records of the journal keep their time.
      */
     public function startOfTurn(string $runId): CarbonInterface;
-
-    /**
-     * Whether the actor has a run in the subject that has not ended, also one whose turn was stopped.
-     */
-    public function hasActiveRunIn(string $actorId, string $subject): bool;
-
-    /**
-     * The run whose turn works for the subject now; none when no turn runs.
-     *
-     * @param  string  $subject
-     * @return Option<DriverRun>
-     */
-    public function workingRunOf(string $subject): Option;
 
     /**
      * The run the token was made for, while it has not ended; none for an unknown or an empty token.
@@ -175,23 +153,6 @@ interface DriverRunStore
     public function openRunOfActor(string $actorId): Option;
 
     /**
-     * How full the context of these actors is, in whole percent, as their newest run reported it; none when none did, or
-     * when it was a terminal that is closed.
-     *
-     * @param  list<string>  $actorIds
-     * @return Option<int>
-     */
-    public function contextPercentOf(array $actorIds): Option;
-
-    /**
-     * At how many tokens the context of the actor is full, as its newest run that said so told; none when none did.
-     *
-     * @param  string  $actorId
-     * @return Option<int>
-     */
-    public function contextWindowOf(string $actorId): Option;
-
-    /**
      * The newest run of the actor, ended or not, in the subject when given.
      *
      * @param  string  $actorId
@@ -211,34 +172,6 @@ interface DriverRunStore
     public function newestRunsOf(array $actorIds, array $subjects): array;
 
     /**
-     * The first run in a terminal that began about one of the subjects at or after the time.
-     *
-     * @param  list<string>  $subjects
-     * @param  CarbonInterface  $since
-     * @return Option<DriverRun>
-     */
-    public function firstTerminalRunForSubjects(array $subjects, CarbonInterface $since): Option;
-
-    /**
-     * Where the run that made a shell call works: the run of the saved tool request, or of the background process, of
-     * that id; none for an id the journal does not know.
-     *
-     * @param  string  $callId
-     * @return Option<RunOrigin>
-     */
-    public function originOfCall(string $callId): Option;
-
-    /**
-     * Whether the origin names a run of that actor in that subject, stopped, ended or not.
-     */
-    public function isRunOf(RunOrigin $origin): bool;
-
-    /**
-     * Whether the run is one of the actor, in any subject, stopped, ended or not.
-     */
-    public function isRunOfActor(string $runId, string $actorId): bool;
-
-    /**
      * What the agent wrote at the stop of its turn the journal refused last, when nothing came after it in the turn; none
      * otherwise.
      *
@@ -254,20 +187,6 @@ interface DriverRunStore
      * @return Option<DriverRunHookCallResource>
      */
     public function newestPromptOf(RunOrigin $origin): Option;
-
-    /**
-     * Whether the origin names a run of that actor in that subject that nobody requested to stop, ended or not.
-     */
-    public function isUnstoppedRun(RunOrigin $origin): bool;
-
-    /**
-     * Where the actor's newest run in the subject works; none when the actor never ran there.
-     *
-     * @param  string  $actorId
-     * @param  string  $subject
-     * @return Option<RunOrigin>
-     */
-    public function newestOriginOf(string $actorId, string $subject): Option;
 
     /**
      * The run a request came from, locked, while it has not ended and nobody requested it to stop; none for any other.
@@ -310,42 +229,4 @@ interface DriverRunStore
      * @return array<string, list<string>>
      */
     public function changedPathsSince(CarbonInterface $since): array;
-
-    /**
-     * The actors with an open run: a turn, or a terminal that may be idle between turns.
-     *
-     * @return list<string>
-     */
-    public function actorIdsWithOpenRun(): array;
-
-    /**
-     * The actors in the middle of a turn now: a terminal that is open between turns counts as idle.
-     *
-     * @return list<string>
-     */
-    public function workingActorIds(): array;
-
-    /**
-     * The actor whose turn works now for each of these subjects that has one, by subject.
-     *
-     * @param  list<string>  $subjects
-     * @return array<string, string>
-     */
-    public function workingActorsOf(array $subjects): array;
-
-    /**
-     * The subjects among these that a turn works for now.
-     *
-     * @param  list<string>  $subjects
-     * @return list<string>
-     */
-    public function workingSubjectsOf(array $subjects): array;
-
-    /**
-     * The subjects among these with a run that did not end, such as a chat whose terminal is connected.
-     *
-     * @param  list<string>  $subjects
-     * @return list<string>
-     */
-    public function connectedSubjectsOf(array $subjects): array;
 }

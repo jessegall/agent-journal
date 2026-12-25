@@ -235,6 +235,46 @@ describe("opening another page", () => {
     });
 });
 
+describe("a visit that is stopped before it leaves", () => {
+    /** As a card does that opens over the page in place of its own. */
+    async function openCard(): Promise<void> {
+        const stopListening = router.on("before", (event) => {
+            if (event.detail.visit.url.pathname === "/shelves/1/card") event.preventDefault();
+        });
+
+        router.visit("/shelves/1/card");
+        stopListening();
+        await settle();
+    }
+
+    test("holds back nothing the journal reads by itself", async () => {
+        await openCard();
+        await start(() => reloadAutomatically({ only: ["live"] }));
+
+        expect(askedFor()).toEqual(["/shelves/1 live"]);
+    });
+
+    test("has what it cancelled read again", async () => {
+        const live = await start(() => reloadAutomatically({ only: ["live"] }));
+
+        await openCard();
+
+        expect(live.isCancelled).toBe(true);
+        expect(askedFor()).toEqual(["/shelves/1 live", "/shelves/1 live"]);
+    });
+
+    test("leaves the page alone that is on its way", async () => {
+        const opened = await openNotes();
+
+        await openCard();
+        await start(() => reloadAutomatically({ only: ["live"] }));
+        expect(asked).toHaveLength(1);
+
+        await opened.answer(notes());
+        expect(askedFor().slice(1)).toEqual(["/shelves/1/notes live"]);
+    });
+});
+
 describe("saving something on the page shown", () => {
     const save = (): Promise<Asked> => start(() => router.post("/shelves/1/books", { title: "New" }));
 

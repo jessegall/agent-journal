@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\ChatAgentActivityData;
@@ -40,10 +43,11 @@ final readonly class ChatAgentActivityDataResolver implements PageResolver
         $subject = InboxSubject::of($inbox->id);
         $agent = $this->chatAgents->agentOf($inbox);
 
-        $origin = $agent->flatMap(
-            fn (AgentContract $found): Option => $this->runs->newestOriginOf($found->actorId, $subject),
-        );
-
-        return $origin->map($this->feed->recentOf(...))->getOrElse([]);
+        return $agent
+            ->map(static fn (AgentContract $found): DriverRunFilters => DriverRunFilters::byActors($found->actorId))
+            ->flatMap(fn (DriverRunFilters $runs): Option => $this->runs->findFirst($runs->forSubjects($subject)))
+            ->map(static fn (DriverRunContract $run): RunOrigin => $run->origin())
+            ->map($this->feed->recentOf(...))
+            ->getOrElse([]);
     }
 }

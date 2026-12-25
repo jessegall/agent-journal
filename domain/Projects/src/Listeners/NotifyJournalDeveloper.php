@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Listeners;
 
+use App\Engine\Domains\ActorIds;
 use App\Engine\Health\Data\HealthCauseData;
 use App\Engine\Health\Data\HealthFactData;
 use App\Engine\Health\Dto\MeasureState;
@@ -13,6 +14,7 @@ use App\Engine\Health\Models\HealthAlert;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -58,7 +60,7 @@ final readonly class NotifyJournalDeveloper
      */
     private function notify(RecordReference $alert, string $line): void
     {
-        $filters = AgentFilters::forActors($this->runs->workingActorIds());
+        $filters = AgentFilters::forActors($this->runs->findMany(DriverRunFilters::inTurn(), new ActorIds()));
 
         foreach ($this->agents->findMany($filters) as $agent) {
             if ($agent->parentId->isEmpty() && $this->developsJournal($agent)) {

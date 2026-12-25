@@ -299,10 +299,14 @@ final readonly class HookPayload
     }
 
     /**
-     * Everything the tool answered, as JSON text.
+     * Everything the tool answered, as JSON text; for a tool that failed what it says of that.
      */
     public function responseJson(): string
     {
+        if ($this->isToolFailure()) {
+            return $this->line->jsonText(self::ERROR);
+        }
+
         return $this->line->jsonText(self::TOOL_RESPONSE);
     }
 

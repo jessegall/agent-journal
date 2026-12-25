@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\Contracts\RunningWorkSource;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 
 /**
  * The work going on now that an update waits for: every agent that works in a turn, and the work of each domain.
@@ -28,7 +29,7 @@ final readonly class RunningWorkReader
      */
     public function lines(): array
     {
-        $actorIds = $this->runs->workingActorIds();
+        $actorIds = $this->runs->findMany(DriverRunFilters::inTurn(), new ActorIds());
         $names = array_values($this->actorNames->namesOf($actorIds));
         $lines = array_map(self::agentLineOf(...), $names);
 

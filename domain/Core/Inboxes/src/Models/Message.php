@@ -41,6 +41,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -84,6 +85,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> answering(string $messageId)
  * @method static \App\Engine\Domains\ModelQuery<static> causedAndReadSince(\App\Engine\Actors\Contracts\Actor $actor, \Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> changedSince(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> closingMessageOf(string $column)
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> followingUp()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -111,6 +113,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenAfter(\App\Engine\Domains\ChronologicalPosition $after)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenBefore(\App\Engine\Domains\ChronologicalPosition $before)
+ * @method static \App\Engine\Domains\ModelQuery<static> writtenByColumn(string $column)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenByOthersThan(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenFrom(\Carbon\CarbonInterface $start)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenSince(\Carbon\CarbonInterface $since)
@@ -569,6 +572,17 @@ final class Message extends ChildModel implements ApiRecordProvider
     // ----------[ Predicates ]----------
 
     /**
+     * Whether it only closes the message it answers, such as with a thank-you: that is an answer itself, and neither of
+     * the two requests one.
+     */
+    public function closes(self $replied): bool
+    {
+        return ! $this->requests_answer
+            && ! $replied->requests_answer
+            && $replied->replies_to_message_id->isDefined();
+    }
+
+    /**
      * Whether the actor answered the message before the turn that was given this message.
      *
      * @param  Actor  $actor
@@ -863,6 +877,39 @@ final class Message extends ChildModel implements ApiRecordProvider
         $query->whereHas('repliesToMessage', static fn (Builder $quoted): Builder => $quoted
             ->replying()
             ->orWhere('requests_answer', true));
+    }
+
+    /**
+     * Limits the messages to those whose writer the other table of the query names in the column.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $column  such as agent_assignments.parent_actor_id
+     */
+    #[Scope]
+    protected function writtenByColumn(Builder $query, string $column): void
+    {
+        $query->whereColumn($query->qualifyColumn('actor_id'), $column);
+    }
+
+    /**
+     * Limits the messages to those that only close an answer of the writer the column names, as neither of the two
+     * requests one.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $column
+     */
+    #[Scope]
+    protected function closingMessageOf(Builder $query, string $column): void
+    {
+        $query->where('messages.requests_answer', false)->where(
+            $column,
+            '=',
+            static fn (Query\Builder $replied): Query\Builder => $replied->from('messages as replied')
+                ->select('replied.actor_id')
+                ->whereColumn('replied.id', 'messages.replies_to_message_id')
+                ->whereNotNull('replied.replies_to_message_id')
+                ->where('replied.requests_answer', false),
+        );
     }
 
     /**

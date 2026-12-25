@@ -90,3 +90,7 @@ services:
         class: Tools\PHPStan\KeyedCallableRule
         tags:
             - phpstan.rules.rule
+    -
+        class: Tools\PHPStan\OptionalColumnPluckRule
+        tags:
+            - phpstan.rules.rule

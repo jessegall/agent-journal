@@ -46,6 +46,9 @@ final class UserInstructionTest extends EngineTestCase
             'target_id' => self::newId(),
         ]);
 
+        // The versions of an instruction got their time of change after this migration.
+        Schema::dropColumns('user_instruction_revisions', 'updated_at');
+
         $this->migration()->up();
 
         $moved = DB::table('user_instructions')->whereIn('id', [$active, $proposed, $refused])

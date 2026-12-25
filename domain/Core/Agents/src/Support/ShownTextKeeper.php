@@ -13,6 +13,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Data\StoppedTextData;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnReply;
 use Carbon\CarbonImmutable;
@@ -123,7 +124,7 @@ final readonly class ShownTextKeeper
      */
     public function hasKept(string $inboxId, TurnReply $reply): bool
     {
-        if ($this->runs->isUnstoppedRun($reply->origin)) {
+        if ($this->runs->exists(DriverRunFilters::ofOrigin($reply->origin)->unstopped())) {
             return false;
         }
 

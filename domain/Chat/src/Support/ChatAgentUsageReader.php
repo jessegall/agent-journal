@@ -6,7 +6,9 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Http\Data\AccountLimitsData;
 use App\Http\Data\UsageData;
 use Domain\Chat\Data\ChatAgentUsageData;
@@ -27,7 +29,7 @@ final readonly class ChatAgentUsageReader
      */
     public function usageOf(AgentContract $agent): Option
     {
-        $context = $this->runs->contextPercentOf([$agent->actorId])->map(UsageData::ofContext(...));
+        $context = $this->contextPercentOf($agent)->map(UsageData::ofContext(...));
         $accountLimits = Account::findById($agent->accountId)->flatMap(AccountLimitsData::ofAccount(...));
         $usage = ChatAgentUsageData::from([
             'context' => $context,
@@ -35,5 +37,17 @@ final readonly class ChatAgentUsageReader
         ]);
 
         return Option::when($usage->isReported(), static fn (): ChatAgentUsageData => $usage);
+    }
+
+    /**
+     * How full the context of the agent is, as its newest run reported it.
+     *
+     * @param  AgentContract  $agent
+     * @return Option<int>
+     */
+    private function contextPercentOf(AgentContract $agent): Option
+    {
+        return $this->runs->findFirst(DriverRunFilters::byActors($agent->actorId)->reportingContext())
+            ->flatMap(static fn (DriverRunContract $run): Option => $run->contextPercent);
     }
 }

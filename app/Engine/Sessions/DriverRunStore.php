@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
+use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\ResourceStore;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
@@ -17,7 +19,7 @@ use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
-use App\Engine\Shell\Models\Process;
+use App\Engine\Sessions\Resources\DriverRunResource;
 use Carbon\CarbonInterface;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Collection;
@@ -29,6 +31,11 @@ use Override;
  */
 final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog, ResourceStore
 {
+    /**
+     * @use AccessesResources<DriverRun, DriverRunResource, DriverRunFilters>
+     */
+    use AccessesResources;
+
     /**
      * The most runs, tool calls and file changes one read gives.
      */
@@ -148,25 +155,6 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
-    public function originOfProcess(string $processId): Option
-    {
-        return self::runOfProcess($processId)
-            ->map(static fn (DriverRun $run): RunOrigin => $run->origin());
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function startOf(string $runId): CarbonInterface
-    {
-        return DriverRun::query()->findOrFail($runId)->created_at;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function startOfTurn(string $runId): CarbonInterface
     {
         $calls = DriverRunHookCall::queryUnder(DriverRun::query()->whereKey($runId));
@@ -175,25 +163,7 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
 
         return $firstCall
             ->flatMap(static fn (DriverRunHookCall $call): Option => Option::fromValue($call->created_at))
-            ->getOrCall(fn (): CarbonInterface => $this->startOf($runId));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function hasActiveRunIn(string $actorId, string $subject): bool
-    {
-        return DriverRun::query()->forOrigin($actorId, $subject)->notEnded()->exists();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function workingRunOf(string $subject): Option
-    {
-        return DriverRun::query()->withSubject($subject)->working()->option();
+            ->getOrCall(static fn (): CarbonInterface => DriverRun::query()->findOrFail($runId)->created_at);
     }
 
     /**
@@ -236,28 +206,6 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
-    public function contextPercentOf(array $actorIds): Option
-    {
-        $run = DriverRun::query()->forActors($actorIds)->holdingContext()->reportingContext()->newestFirst()->option();
-
-        return $run->flatMap(static fn (DriverRun $found): Option => $found->context_percent);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function contextWindowOf(string $actorId): Option
-    {
-        $run = DriverRun::query()->forActors([$actorId])->whereNotNull('context_window')->newestFirst()->option();
-
-        return $run->flatMap(static fn (DriverRun $found): Option => $found->context_window);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function newestRunOf(string $actorId, string|null $subject = null): Option
     {
         $query = DriverRun::query()->forActors([$actorId])->newestFirst();
@@ -292,43 +240,6 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
-    public function firstTerminalRunForSubjects(array $subjects, CarbonInterface $since): Option
-    {
-        return DriverRun::query()->withSubjects($subjects)->inTerminalSince($since)->oldest('id')->option();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function originOfCall(string $callId): Option
-    {
-        return DriverRun::query()->withHookCall($callId)->option()->orElse(self::runOfProcess($callId))
-            ->map(static fn (DriverRun $run): RunOrigin => $run->origin());
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function isRunOf(RunOrigin $origin): bool
-    {
-        return DriverRun::query()->whereKey($origin->runId)->forOrigin($origin->actorId, $origin->subject)->exists();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function isRunOfActor(string $runId, string $actorId): bool
-    {
-        return DriverRun::query()->whereKey($runId)->forActors([$actorId])->exists();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function wordsOfRefusedStop(RunOrigin $origin): Option
     {
         return DriverRun::findById($origin->runId)
@@ -346,29 +257,6 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
         return DriverRun::findById($origin->runId)
             ->flatMap(static fn (DriverRun $run): Option => $run->newestPrompt())
             ->map(static fn (DriverRunHookCall $prompt): DriverRunHookCallResource => $prompt->asResource());
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function isUnstoppedRun(RunOrigin $origin): bool
-    {
-        return DriverRun::query()
-            ->whereKey($origin->runId)
-            ->forOrigin($origin->actorId, $origin->subject)
-            ->notStopRequested()
-            ->exists();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function newestOriginOf(string $actorId, string $subject): Option
-    {
-        return $this->newestRunOf($actorId, $subject)
-            ->map(static fn (DriverRun $run): RunOrigin => $run->origin());
     }
 
     /**
@@ -453,62 +341,6 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     }
 
     /**
-     * Whether a run that has not ended works in one of the folders.
-     *
-     * @param  list<string>  $folders
-     * @return bool
-     */
-    public function hasOpenRunIn(array $folders): bool
-    {
-        return DriverRun::query()->openInFolders($folders)->exists();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function actorIdsWithOpenRun(): array
-    {
-        return DriverRun::query()->notEnded()->pluck('actor_id')->unique()->values()->all();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function workingActorIds(): array
-    {
-        return DriverRun::query()->inTurn()->pluck('actor_id')->unique()->values()->all();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function workingActorsOf(array $subjects): array
-    {
-        return DriverRun::query()->withSubjects($subjects)->working()->pluck('actor_id', 'subject')->all();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function workingSubjectsOf(array $subjects): array
-    {
-        return DriverRun::query()->withSubjects($subjects)->working()->pluck('subject')->values()->all();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function connectedSubjectsOf(array $subjects): array
-    {
-        return DriverRun::query()->withSubjects($subjects)->notEnded()->pluck('subject')->values()->all();
-    }
-
-    /**
      * The runs of the subject, the newest first.
      *
      * @param  string  $subject
@@ -587,15 +419,20 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     }
 
     /**
-     * The run the process ran in; none for work of the journal itself, or a process that is gone.
-     *
-     * @param  string  $processId
-     * @return Option<DriverRun>
+     * {@inheritDoc}
      */
-    private static function runOfProcess(string $processId): Option
+    #[Override]
+    private function records(): ModelQuery
     {
-        return Process::query()->withoutOutput()->whereKey($processId)->option()
-            ->flatMap(static fn (Process $process): Option => $process->run_id)
-            ->flatMap(DriverRun::findById(...));
+        return DriverRun::query();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    private function unfiltered(): DriverRunFilters
+    {
+        return DriverRunFilters::all();
     }
 }

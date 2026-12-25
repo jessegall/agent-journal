@@ -9,6 +9,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -19,7 +21,9 @@ use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
 /**
@@ -34,13 +38,14 @@ trait SeedsAssignments
      * A parent and its journal subagent started about a task, with the parent's brief as the first message of their
      * inbox: the parent, the child, the inbox's id and the brief's id.
      *
+     * @param  Option<AgentResource>  $subagent  one on Codex when left out
      * @return array{AgentResource, AgentResource, string, string}
      */
-    private function assignedFamily(): array
+    private function assignedFamily(Option $subagent = new None()): array
     {
         $accountId = $this->codexAccount('Agents');
         $parent = $this->agentOn($accountId);
-        $child = $this->agentOn($accountId);
+        $child = $subagent->getOrCall(fn (): AgentResource => $this->agentOn($accountId));
         $inbox = $this->openInbox('Routes', [$parent, $child]);
 
         $data = AssignmentReceiptData::new(
@@ -77,6 +82,16 @@ trait SeedsAssignments
     private function write(string $inboxId, string $body): string
     {
         return $this->domain(InboxesApi::class)->send($inboxId, $body)->id;
+    }
+
+    /**
+     * Replies to the message in the inbox as the actor signed in, and gives the id of the reply.
+     */
+    private function replyTo(string $inboxId, string $body, string $messageId, bool $isReplyRequested = false): string
+    {
+        $data = CreateMessageData::new($body)->withAnswerRequested($isReplyRequested);
+
+        return $this->dispatch(new CreateMessageCommand($inboxId, $data, new Some($messageId)))->id;
     }
 
     /**

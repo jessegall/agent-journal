@@ -302,15 +302,16 @@ final class AgentAssignment extends RootModel
     }
 
     /**
-     * What the child wrote last; none while the newest message of the inbox is not its own.
+     * What the child reported: the newest message of the inbox when it is its own, or its message that the giver only
+     * closed, such as with a thank-you; none while the newest message gives it something to do.
      *
      * @return Option<string>
      */
     public function result(): Option
     {
         return Option::fromValue($this->newestMessage)
-            ->filter(fn (Message $newest): bool => $newest->actor_id === $this->child_actor_id)
-            ->map(static fn (Message $newest): string => $newest->body);
+            ->flatMap($this->reportIn(...))
+            ->map(static fn (Message $report): string => $report->body);
     }
 
     /**
@@ -342,6 +343,36 @@ final class AgentAssignment extends RootModel
         if ($inputDigest !== $this->input_digest) {
             throw AgentRefused::keyReused();
         }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The report the message is, or the one it closes; none for any other message.
+     *
+     * @param  Message  $newest
+     * @return Option<Message>
+     */
+    private function reportIn(Message $newest): Option
+    {
+        if ($newest->actor_id === $this->child_actor_id) {
+            return new Some($newest);
+        }
+
+        return Option::fromValue($newest->repliesToMessage)
+            ->filter(fn (Message $report): bool => $report->actor_id === $this->child_actor_id)
+            ->filter(fn (Message $report): bool => $this->isGivenBy($newest->actor_id) && $newest->closes($report));
+    }
+
+    /**
+     * Limits the messages to those of the giver that only close a report of the child.
+     *
+     * @param  Builder<Message>  $messages
+     * @return void
+     */
+    private static function closingReport(Builder $messages): void
+    {
+        $messages->closingMessageOf('agent_assignments.child_actor_id')->writtenByColumn('agent_assignments.parent_actor_id');
     }
 
     // ----------[ Scopes ]----------
@@ -422,8 +453,10 @@ final class AgentAssignment extends RootModel
             $newest = 'select max(newest.number) from messages newest where newest.inbox_id = messages.inbox_id';
 
             $messages
-                ->whereColumn('messages.actor_id', 'agent_assignments.child_actor_id')
-                ->whereRaw("messages.number = ({$newest})");
+                ->whereRaw("messages.number = ({$newest})")
+                ->where(static fn (Builder $reporting): Builder => $reporting
+                    ->whereColumn('messages.actor_id', 'agent_assignments.child_actor_id')
+                    ->orWhere(self::closingReport(...)));
         });
     }
 

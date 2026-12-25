@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Listeners;
 
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Contracts\RunTextLog;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use Domain\Core\Agents\Support\ShownTextKeeper;
@@ -29,7 +30,7 @@ final readonly class ForgetStoppedText
     {
         $origin = new RunOrigin($ended->runId, $ended->actorId, $ended->subject);
 
-        if (! $this->runs->isUnstoppedRun($origin)) {
+        if (! $this->runs->exists(DriverRunFilters::ofOrigin($origin)->unstopped())) {
             $this->shown->keep($origin);
 
             $this->texts->clear($origin);
