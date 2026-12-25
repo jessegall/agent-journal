@@ -39,7 +39,14 @@ final class LineVariableResolver
     {
         $resolver = new self($line->source);
 
-        return clone ($line, ['segments' => array_map($resolver->resolveSegment(...), $line->segments)]);
+        return new ShellLine(
+            source: $line->source,
+            dialect: $line->dialect,
+            outcome: $line->outcome,
+            segments: array_map($resolver->resolveSegment(...), $line->segments),
+            diagnostic: $line->diagnostic,
+            compoundRedirects: $line->compoundRedirects,
+        );
     }
 
     /**
@@ -47,19 +54,21 @@ final class LineVariableResolver
      */
     private function resolveSegment(CommandSegment $segment): CommandSegment
     {
-        $resolved = clone ($segment, [
-            'assignments' => array_map($this->resolveArgument(...), $segment->assignments),
-            'program' => $segment->program->map($this->resolveArgument(...)),
-            'arguments' => array_merge(...array_map($this->wordsOf(...), $segment->arguments)),
-            'redirects' => array_map($this->resolveRedirect(...), $segment->redirects),
-        ]);
+        $resolved = new CommandSegment(
+            span: $segment->span,
+            assignments: array_map($this->resolveArgument(...), $segment->assignments),
+            program: $segment->program->map($this->resolveArgument(...)),
+            arguments: array_merge(...array_map($this->wordsOf(...), $segment->arguments)),
+            redirects: array_map($this->resolveRedirect(...), $segment->redirects),
+            join: $segment->join,
+        );
 
         $isDeclaration = $resolved->programName()->filter(in_array(?, self::DECLARATIONS, true))->isDefined();
 
         if ($resolved->program->isEmpty()) {
             $this->assign($segment->assignments, $resolved->assignments);
         } elseif ($isDeclaration) {
-            $this->assign($segment->arguments, $resolved->arguments);
+            $this->assign($segment->arguments, array_map($this->resolveArgument(...), $segment->arguments));
         }
 
         return $resolved;
@@ -115,7 +124,13 @@ final class LineVariableResolver
      */
     private function resolveRedirect(Redirect $redirect): Redirect
     {
-        return clone ($redirect, ['target' => $this->resolveArgument($redirect->target)]);
+        return new Redirect(
+            type: $redirect->type,
+            descriptor: $redirect->descriptor,
+            target: $this->resolveArgument($redirect->target),
+            span: $redirect->span,
+            hereDocument: $redirect->hereDocument,
+        );
     }
 
     /**
@@ -123,7 +138,7 @@ final class LineVariableResolver
      */
     private function resolveArgument(Argument $argument): Argument
     {
-        return clone ($argument, ['values' => array_map($this->resolveValue(...), $argument->values)]);
+        return new Argument($argument->span, array_map($this->resolveValue(...), $argument->values));
     }
 
     /**
@@ -132,7 +147,13 @@ final class LineVariableResolver
     private function resolveValue(ArgumentValue $value): ArgumentValue
     {
         if ($value->type->isNot(ArgumentValueType::Parameter)) {
-            return clone ($value, ['values' => array_map($this->resolveValue(...), $value->values)]);
+            return new ArgumentValue(
+                type: $value->type,
+                span: $value->span,
+                values: array_map($this->resolveValue(...), $value->values),
+                tokens: $value->tokens,
+                text: $value->text,
+            );
         }
 
         $name = trim($value->span->slice($this->source), '${}');
