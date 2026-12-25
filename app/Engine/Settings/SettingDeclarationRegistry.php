@@ -42,6 +42,8 @@ final class SettingDeclarationRegistry
         #[Config('journal.developer.hot_reload')]
         private readonly bool $isHotReloadOn,
         private readonly MachineShares $shares,
+        #[Config('app.name')]
+        private readonly string $installedName,
     ) {}
 
     /**
@@ -124,6 +126,14 @@ final class SettingDeclarationRegistry
         $commandsAtOnce = $this->shares->commandsAtOnce()->getOrElse(ProcessQueue::DEFAULT_LIMIT);
 
         return [
+            SettingDeclaration::text(
+                InstallationName::SETTING,
+                __('core.engine.settings.declaration_registry.engine_settings.journal_name'),
+                __('core.engine.settings.declaration_registry.engine_settings.journal_name_description'),
+                SettingGroup::System,
+                $this->installedName,
+                '',
+            ),
             SettingDeclaration::switch(
                 UpdateFolder::AUTOMATIC,
                 __('core.engine.settings.declaration_registry.engine_settings.update_automatically'),

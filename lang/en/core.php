@@ -373,6 +373,8 @@ return [
     'engine.settings.declaration_registry.engine_settings.show_context_description' => 'A Claude Code terminal shows every line the journal adds to the context of its agent. Agents in a container are not affected.',
     'engine.settings.declaration_registry.engine_settings.system_log_kept' => 'Log entries kept',
     'engine.settings.declaration_registry.engine_settings.system_log_kept_description' => 'Only the newest entries are kept. Older ones are deleted.',
+    'engine.settings.declaration_registry.engine_settings.journal_name' => 'Name',
+    'engine.settings.declaration_registry.engine_settings.journal_name_description' => 'Shown in the sidebar, terminals and shared chats',
     'engine.settings.declaration_registry.engine_settings.update_automatically' => 'Update automatically',
     'engine.settings.declaration_registry.engine_settings.update_description' => 'The journal installs the newest version of its branch by itself, at most once an hour, when no agent is working.',
     'engine.settings.group.developer.label' => 'Developer',
