@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\FolderFileIndex;
 
 /**
  * The Models folders of app and every domain, and the PHP files in them.
@@ -43,6 +44,6 @@ final class ModelFileList
      */
     public static function all(): array
     {
-        return self::$files ??= DomainFileReader::in(self::folders(base_path()));
+        return self::$files ??= FolderFileIndex::phpFilesIn(self::folders(base_path()));
     }
 }

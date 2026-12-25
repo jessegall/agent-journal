@@ -11,13 +11,12 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
 use PhpParser\ParserFactory;
-use Tests\Support\ScanCache\Exceptions\ParsedTwice;
 use Tests\Support\ScanCache\Exceptions\ParseFailed;
 
 /**
  * The one place a PHP file of this project is parsed: each file's tree is kept on Redis, in the store the scan facts
  * share, keyed by its path in its checkout and its code, so every scan, test, refactor tool, parallel worker, checkout and container reads the
- * tree made once; parsing code any process parsed before, while its tree is kept, throws ParsedTwice.
+ * tree made once. A full store lets go of old trees: such a file is parsed again.
  */
 final class ParsedTreeCache
 {
@@ -28,12 +27,6 @@ final class ParsedTreeCache
     private const string KEY_PREFIX = 'tree:';
 
     /**
-     * The start of the mark a parse leaves in the shared store, by the file's fingerprint, so no process parses the same
-     * version of the file again.
-     */
-    private const string PARSED_PREFIX = 'parsed:';
-
-    /**
      * How long a tree is kept: a tree of code that no longer exists drops out by itself.
      */
     private const int TREE_SECONDS = 24 * 3600;
@@ -41,14 +34,7 @@ final class ParsedTreeCache
     /**
      * How many trees are looked up together.
      */
-    private const int FILES_PER_LOOKUP = 1000;
-
-    /**
-     * The content hashes this process parsed.
-     *
-     * @var array<string, true>
-     */
-    private static array $parsed = [];
+    private const int FILES_PER_READ = 1000;
 
     private static int $parseCount = 0;
 
@@ -125,13 +111,6 @@ final class ParsedTreeCache
             return $cached;
         }
 
-        $parsedMark = self::PARSED_PREFIX.$digest;
-        $isParsedBefore = isset(self::$parsed[$digest]) || FactCache::repository()->has($parsedMark);
-
-        if ($isParsedBefore) {
-            return self::treeStoredSince($key) ?? throw ParsedTwice::for($path);
-        }
-
         self::$parseCount++;
 
         $parsed = microtime(true);
@@ -139,15 +118,9 @@ final class ParsedTreeCache
 
         WalkTimer::add('tree parses', $parsed);
 
-        // A file counts as read only once it parsed: one that failed may be read again after it is fixed.
-        self::$parsed[$digest] = true;
-
         $treeWrite = microtime(true);
 
         FactCache::repository()->put($key, $statements, self::TREE_SECONDS);
-
-        // The mark follows the tree, so another process that sees the mark finds the tree.
-        FactCache::repository()->put($parsedMark, true, self::TREE_SECONDS);
         FactCache::useFileVersion($digest);
 
         WalkTimer::add('cached tree writes', $treeWrite);
@@ -156,32 +129,11 @@ final class ParsedTreeCache
     }
 
     /**
-     * The keys of what is kept of a version of a file: its tree and the mark of its parse.
-     *
-     * @return list<string>
+     * The key of the tree of a version of a file.
      */
-    public static function keysOf(string $digest): array
+    public static function keyOf(string $digest): string
     {
-        return [self::KEY_PREFIX.$digest, self::PARSED_PREFIX.$digest];
-    }
-
-    /**
-     * The tree another process, such as a run of another checkout, stored after this one looked for it.
-     *
-     * @return list<Stmt>|null
-     */
-    private static function treeStoredSince(string $key): array|null
-    {
-        $tree = FactCache::repository()->get($key);
-
-        if (! is_array($tree)) {
-            return null;
-        }
-
-        /**
-         * @var list<Stmt> $tree
-         */
-        return $tree;
+        return self::KEY_PREFIX.$digest;
     }
 
     /**
@@ -198,14 +150,14 @@ final class ParsedTreeCache
 
         $before = self::$parseCount;
 
-        foreach (array_chunk($codes, self::FILES_PER_LOOKUP, true) as $chunk) {
+        foreach (array_chunk($codes, self::FILES_PER_READ, true) as $chunk) {
             $paths = array_keys($chunk);
             $digests = array_map(FileFingerprint::ofFileCode(...), $paths, array_values($chunk));
             $keys = array_map(static fn (string $digest): string => self::KEY_PREFIX.$digest, $digests);
 
-            foreach (FactCache::areKept($keys) as $place => $isKept) {
+            foreach (FactCache::areKept($keys) as $position => $isKept) {
                 if (! $isKept) {
-                    self::raw($paths[$place], $chunk[$paths[$place]]);
+                    self::raw($paths[$position], $chunk[$paths[$position]]);
                 }
             }
         }

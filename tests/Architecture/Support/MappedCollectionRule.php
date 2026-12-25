@@ -11,7 +11,6 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Contracts\BaseData;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
 use Tests\Architecture\Validators\CodeStyle\MappedCollectionScan;
-use Tests\Support\ScanCache\DomainFileReader;
 
 /**
  * A value class hydrates the items of a #[DataCollectionOf] property itself; a list mapped item by item into one is
@@ -28,7 +27,7 @@ final class MappedCollectionRule
      */
     public static function in(array $folders): array
     {
-        $findings = CodeValidatorRegistry::findings(MappedCollectionScan::class, DomainFileReader::in($folders));
+        $findings = CodeValidatorRegistry::findings(MappedCollectionScan::class, $folders);
         $locations = array_values(
             array_map(self::locationOf(...), array_filter($findings, self::fillsCollection(...))),
         );

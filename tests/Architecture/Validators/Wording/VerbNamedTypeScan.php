@@ -227,7 +227,7 @@ final readonly class VerbNamedTypeScan extends CodeValidator
              */
             private function verbNamedIn(array $folders): array
             {
-                $found = CodeValidatorRegistry::findings(VerbNamedTypeScan::class, DomainFileReader::in($folders));
+                $found = CodeValidatorRegistry::findings(VerbNamedTypeScan::class, $folders);
 
                 sort($found);
 
