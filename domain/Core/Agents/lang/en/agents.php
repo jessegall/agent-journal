@@ -6,16 +6,16 @@ return [
     // ----------[ Account ]----------
 
     'account.audience.everyone' => 'Everyone',
-    'account.audience.shared_by' => 'You, by :name',
+    'account.audience.shared_by' => 'Shared by :name',
     'account.audience.you' => 'You',
     'account.consequence_of' => 'Agents continue using :label',
     'account.consequence_of.get_or_else' => 'Agents wait for another :label account',
     'account.local' => 'On your own machine',
-    'account.users.allowed' => 'Can use it',
+    'account.users.allowed' => 'Can use',
     'account.users.available_to' => 'Available to',
     'account.users.chosen' => 'Chosen users',
     'account.users.everyone' => 'Everyone',
-    'account.users.not_allowed' => 'Cannot use it',
+    'account.users.not_allowed' => 'Can\'t use',
     'account.removal_of.with_confirm' => 'Delete :label? :consequence',
     'account.removed' => 'Account deleted',
     'account.signed_in' => 'Signed in',
@@ -27,15 +27,15 @@ return [
     'account_form.fields.label.account' => 'Account',
     'account_form.fields.label.effort' => 'Effort',
     'account_form.fields.label.model' => 'Model',
-    'account_form.label' => 'Change driver',
+    'account_form.label' => 'Change account or model',
 
     // ----------[ Accounts ]----------
 
     'accounts.add_line' => 'Claude or Codex, with your own plan',
     'accounts.title' => 'Accounts',
     'accounts.way_line' => 'Sign in with Claude or Codex',
-    'accounts.agents' => '{0} None working, :all in all|[1,*] :count working, :all in all',
-    'accounts.no_agents' => 'None yet',
+    'accounts.agents' => '{0} 0 working · :all total|[1,*] :count working · :all total',
+    'accounts.no_agents' => 'No agents',
     'accounts.empty' => 'No accounts yet · Add one to start agents',
 
     // ----------[ Actions ]----------
@@ -45,7 +45,7 @@ return [
     'actions.deleted' => 'Agent deleted',
     'actions.force_delete' => 'Delete anyway',
     'actions.go_offline' => 'Go offline',
-    'actions.go_offline_question' => 'Take :name offline? What it runs now stops.',
+    'actions.go_offline_question' => 'Take :name offline? Running work stops.',
     'actions.gone_offline' => 'Agent offline',
     'actions.open' => 'Open agent',
 
@@ -98,17 +98,16 @@ return [
 
     // ----------[ Facts ]----------
 
-    'facts.container' => 'Container',
-    'facts.headless' => 'Headless',
-    'facts.local' => 'Local',
-    'facts.native' => 'Native',
+    'facts.container' => 'Server',
+    'facts.local' => 'Your computer',
+    'facts.native' => 'Inside its main agent',
     'facts.terminal' => 'Terminal',
 
     // ----------[ Filters ]----------
 
     'filters.list.label.all' => 'All',
-    'filters.list.label.journal' => 'Journal',
-    'filters.list.label.terminal' => 'Local',
+    'filters.list.label.journal' => 'Server',
+    'filters.list.label.terminal' => 'Your computer',
 
     // ----------[ From Agent ]----------
 
@@ -123,18 +122,18 @@ return [
     'frontend.account_card.agents' => 'Agents',
     'frontend.account_connected.title' => ':provider is connected',
     'frontend.account_connected.line' => 'Available to agents',
-    'frontend.account_connected.name_hint' => 'Distinguish your accounts',
-    'frontend.account_login.open_again' => 'Open it again',
+    'frontend.account_connected.name_hint' => 'To tell accounts apart',
+    'frontend.account_login.open_again' => 'Reopen sign-in page',
     'frontend.account_agents.more' => 'More agents at work',
     'frontend.account_card.no_limits' => 'No limits reported yet',
     'frontend.starts.hide_output' => 'Hide the output',
-    'frontend.starts.kept' => 'Message kept',
+    'frontend.starts.kept' => 'Message saved',
     'frontend.starts.minutes' => ':minutes min',
     'frontend.starts.show_output' => 'Show the output',
     'frontend.starts.status.done' => 'done',
-    'frontend.starts.status.failed' => 'did not work',
+    'frontend.starts.status.failed' => 'failed',
     'frontend.starts.status.running' => 'now',
-    'frontend.starts.status.waiting' => 'not yet',
+    'frontend.starts.status.waiting' => 'waiting',
 
     // ----------[ Instructions ]----------
 
@@ -217,7 +216,7 @@ return [
     'pages.account_sign_in.opening_text' => 'Opening the sign-in page…',
     'pages.account_sign_in.title' => 'Sign in',
     'pages.setups.accounts.another_label' => 'Connect another account',
-    'pages.setups.accounts.build_connected_layout.line' => 'Your account for server agents',
+    'pages.setups.accounts.build_connected_layout.line' => 'Agents on the server use this account',
     'pages.setups.accounts.build_connected_layout.title' => 'Account connected',
     'pages.setups.accounts.connected_state' => 'Signed in',
     'pages.setups.accounts.continue_label' => 'Continue',
@@ -231,34 +230,35 @@ return [
 
     // ----------[ Reader ]----------
 
-    'reader.body' => 'Send :name a message · Other model: Change driver',
-    'reader.delivery' => 'Delivery',
-    'reader.delivery_failed' => 'Files not delivered · The current ones stay',
-    'reader.family' => 'Family',
+    'reader.body' => 'Send :name a message',
+    'reader.delivery' => 'Instructions and skills',
+    'reader.delivery_failed' => 'Update failed · Previous files stay',
+    'reader.family' => 'Subagents',
     'reader.files' => 'Files',
     'reader.files_in_use' => 'Instructions and skills',
-    'reader.files_waiting' => 'Waiting to publish',
+    'reader.files_waiting' => 'Update waiting',
     'reader.main_agent' => 'Main agent',
     'reader.native_body' => 'Run by its parent agent · View only',
     'reader.runs_on' => 'Runs on',
-    'reader.own_folder' => 'Own folder',
-    'reader.own_folder_note' => 'Work outside a project',
-    'reader.parent' => 'Parent',
+    'reader.own_folder' => 'Personal folder',
+    'reader.own_folder_note' => 'Files outside projects',
+    'reader.parent' => 'Started by',
     'reader.parent_removed' => 'Deleted',
     'reader.resume' => 'Resume',
     'reader.session_commands' => 'Commands: :names',
-    'reader.image_version_changed' => 'On the previous image · New one is older',
-    'reader.image_version_unknown' => 'On the previous image · Program version not checked',
-    'reader.image_resume_failed' => 'On the previous image · Could not continue there',
+    'reader.image_version_changed' => 'Uses the previous image · New one has an older version',
+    'reader.image_version_unknown' => 'Uses the previous image · Version not checked',
+    'reader.image_resume_failed' => 'Uses the previous image · Could not switch',
     'reader.session_used' => 'Last used :time',
     'reader.sessions' => 'Sessions',
-    'reader.start_fresh' => 'Start fresh',
-    'reader.start_fresh_confirm' => 'Start fresh on :driver? It forgets its current work. Chats and files stay.',
+    'reader.start_fresh' => 'New session',
+    'reader.start_fresh_confirm' => 'Start a new session on :driver? It forgets its current work. Chats and files '
+        .'stay.',
     'reader.version' => 'Version :number',
-    'reader.waiting' => 'Waiting',
+    'reader.waiting' => 'Not delivered yet',
     'reader.waiting_messages' => '{1} 1 message|[2,*] :count messages',
     'reader.waiting_reason' => 'Agent failed to start',
-    'reader.waiting_uncertain' => 'May have arrived already · Look in the chat first',
+    'reader.waiting_uncertain' => 'May have arrived · Check the chat',
 
     // ----------[ Reader Effort ]----------
 
@@ -271,7 +271,7 @@ return [
     // ----------[ Refused ]----------
 
     'refused.account_unusable' => ':name cannot work on :account where it works now. Choose another account.',
-    'refused.busy' => ':name is busy. :reason Delete it with force to end its work.',
+    'refused.busy' => ':name is busy. :reason Choose Delete anyway to stop its work.',
     'refused.cannot_dismiss' => 'Only a subagent whose work is over can be dismissed.',
     'refused.command_argument' => 'This waits for a process, not for a command.',
     'refused.cut_off_too_often' => 'My work was cut off three times in a row. Send me a message to go on.',
@@ -284,7 +284,7 @@ return [
     'refused.running_in_host' => ':name is still working for its parent agent. Stop the parent first, then delete it.',
     'refused.stop_of_processes' => 'Only :name itself or an agent above it can stop its processes.',
     'refused.subject_without_inbox' => 'A turn about an inbox names the inbox.',
-    'refused.turn_broken' => 'Something went wrong and the agent stopped. The error is in the system log.',
+    'refused.turn_broken' => 'Agent stopped on an error · See the system log',
 
     // ----------[ Request Actor ]----------
 
@@ -298,9 +298,9 @@ return [
     // ----------[ Settings ]----------
 
     'settings.description' => 'When an agent runs a command the journal does not know, it must say what the command does within this many steps.',
-    'settings.label' => 'Explain unknown commands within',
+    'settings.label' => 'Explain unknown commands after',
     'settings.silent_after.description' => 'A parent agent hears when its subagent does nothing for this long on its work.',
-    'settings.silent_after.label' => 'Subagent silent after',
+    'settings.silent_after.label' => 'Subagent inactive after',
     'settings.silent_after.unit' => 'minutes',
     'settings.offline_after.description' => 'An agent that does nothing for this long shows as offline, and the container it worked in stops, if it has one.',
     'settings.offline_after.label' => 'Offline after',
@@ -309,18 +309,18 @@ return [
     'settings.open_minutes.label' => 'Keep agents ready for',
     'settings.open_minutes.unit' => 'minutes',
     'settings.reply_within.description' => 'When you write to an agent while it works, it must answer within this many steps. After that its commands and changes wait until it has answered.',
-    'settings.reply_within.label' => 'Answer your message within',
+    'settings.reply_within.label' => 'Reply within',
     'settings.reply_within.unit' => 'steps',
     'settings.unit' => 'steps',
-    'settings.asks_about_own_scripts.label' => 'Check own scripts',
+    'settings.asks_about_own_scripts.label' => 'Suggest existing commands',
     'settings.asks_about_own_scripts.description' => 'Reminds an agent once to look for an existing command.',
-    'settings.own_script_lines.label' => 'Own script from',
+    'settings.own_script_lines.label' => 'Suggest for scripts from',
     'settings.own_script_lines.description' => 'Shorter programs inside a command give no reminder.',
     'settings.own_script_lines.unit' => 'lines',
-    'settings.outsider_turns.label' => 'Turns for another journal',
+    'settings.outsider_turns.label' => 'Replies in shared chats',
     'settings.outsider_turns.description' => 'How often in an hour messages from another journal may start an agent. What comes above it waits for you.',
     'settings.outsider_turns.unit' => 'per hour',
-    'settings.deliveries_kept.label' => 'Deliveries kept',
+    'settings.deliveries_kept.label' => 'Delivery history',
     'settings.deliveries_kept.description' => 'The journal keeps for each message when an agent got it. Only the newest are kept; the messages always stay.',
     'settings.deliveries_kept.unit' => 'deliveries',
 
@@ -348,7 +348,7 @@ return [
     'subagent_status.label.waiting' => 'Waiting',
     'subagent_status.wait.agent' => 'Waiting for :name',
     'subagent_status.wait.process' => 'Waiting for a process',
-    'subagent_status.wait.user' => 'Waiting for a user',
+    'subagent_status.wait.user' => 'Needs you',
 
     // ----------[ Title ]----------
 
@@ -361,9 +361,9 @@ return [
     'starts.description.several' => 'Only the first time in this chat · Each answers when ready',
     'starts.description.several_updated' => 'New programs after an update · Only once',
     'starts.description.update' => 'New programs after an update · Only once',
-    'starts.doing.container' => 'Preparing its workspace',
+    'starts.doing.container' => 'Preparing the folder',
     'starts.doing.driver' => 'Starting',
-    'starts.doing.image' => 'Installing its programs',
+    'starts.doing.image' => 'Installing tools',
     'starts.doing.project' => 'Copying the project',
     'starts.doing.prompt' => 'Reading your message',
     'starts.failed.container' => 'Could not prepare its workspace',
@@ -377,7 +377,7 @@ return [
     'starts.failure.signed_out' => 'Account signed out · Sign in and try again',
     'starts.few_minutes' => 'a few minutes',
     'starts.ready' => 'Ready',
-    'starts.steps.container' => 'Prepare its workspace',
+    'starts.steps.container' => 'Prepare the folder',
     'starts.steps.driver' => 'Start :name',
     'starts.steps.image' => 'Install its programs',
     'starts.steps.project' => 'Copy your project',

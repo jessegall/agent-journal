@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Leave remarks on tasks, plans and other records, for you and your agents to read and answer.',
+    'domain.description' => 'Comment on tasks, plans and other records',
     'domain.title' => 'Comments',
 
     // ----------[ Actions ]----------
@@ -61,11 +61,11 @@ return [
     // ----------[ Refused ]----------
 
     'refused.message_closed' => 'This message is gone or you cannot write in its chat.',
-    'refused.quoted_more_than_once' => 'These words stand :count times in the text. Quote more words.',
+    'refused.quoted_more_than_once' => 'This text appears :count times. Quote more of it.',
     'refused.record_closed' => 'This record is gone or you cannot open it.',
     'refused.reply_moved' => 'Comment :number is a reply, so it moves with the comment it replies to. Move that comment instead.',
     'refused.reply_on_other_record' => 'Comment :number was moved. Reload and reply again.',
-    'refused.reply_resolved' => 'Comment :number is an answer. Resolve the comment that starts the talk: comment::parent.',
+    'refused.reply_resolved' => 'Comment :number is a reply. Resolve the first comment instead: comment::parent.',
 
     // ----------[ Section ]----------
 
@@ -101,7 +101,7 @@ return [
     'frontend.chat.comment_on' => 'Comment on',
     'frontend.chat.less' => 'Show less',
     'frontend.chat.more' => 'Show all',
-    'frontend.chat.no_answer' => 'No answer yet',
+    'frontend.chat.no_answer' => 'No reply yet',
     'frontend.panel.comment' => 'Comment',
     'frontend.panel.empty' => 'No comments yet',
     'frontend.panel.reply' => 'Reply',
@@ -109,27 +109,27 @@ return [
     'frontend.panel.write' => 'Write a comment',
     'frontend.panel.write_reply' => 'Reply to :name',
     'frontend.section.delivered' => 'Delivered to :name',
-    'frontend.section.more_answers' => '{1} Show 1 more answer|[2,*] Show :count more answers',
+    'frontend.section.more_answers' => '{1} Show 1 more reply|[2,*] Show :count more replies',
     'frontend.section.older' => 'Show :count older',
-    'frontend.section.open_again' => 'Open again',
+    'frontend.section.open_again' => 'Reopen',
     'frontend.section.read' => 'Read by :name · :time',
     'frontend.section.resolved_count' => ':count resolved',
     'frontend.section.title' => 'Comments',
     'frontend.section.waiting' => 'Unread',
-    'frontend.text.answer' => 'Answer',
-    'frontend.text.before' => 'Comment before',
+    'frontend.text.answer' => 'Reply',
+    'frontend.text.before' => 'Previous comment',
     'frontend.text.count' => '{1} 1 comment|[2,*] :count comments',
     'frontend.text.gone' => 'Text no longer in document',
     'frontend.text.list_gone' => 'Removed text',
     'frontend.text.list_text' => 'On the text',
     'frontend.text.list_whole' => 'On the whole document',
-    'frontend.text.new' => 'Comment on these words',
+    'frontend.text.new' => 'Comment',
     'frontend.text.next' => 'Next comment',
     'frontend.text.open' => 'Open the comment',
     'frontend.text.position' => ':position of :count',
     'frontend.text.resolved' => 'Resolved',
     'frontend.text.undo' => 'Undo',
-    'frontend.text.write_answer' => 'Write an answer',
+    'frontend.text.write_answer' => 'Write a reply',
     'frontend.text.write_whole' => 'Comment on the whole document',
 
     // ----------[ List Item ]----------

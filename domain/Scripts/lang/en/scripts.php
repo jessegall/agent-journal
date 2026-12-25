@@ -33,10 +33,10 @@ return [
 
     'comparisons.at_least_comparison.help' => 'The number is this or greater.',
     'comparisons.at_most_comparison.help' => 'The number is this or less.',
-    'comparisons.containment_comparison.help' => 'The text holds this, or the list does.',
+    'comparisons.containment_comparison.help' => 'Contains this',
     'comparisons.empty_value_predicate.help' => 'Empty: no value, empty text or empty list · 0 is a value',
-    'comparisons.equality_comparison.help' => 'The value is this one.',
-    'comparisons.filled_value_predicate.help' => 'There is something in it.',
+    'comparisons.equality_comparison.help' => 'Equals this',
+    'comparisons.filled_value_predicate.help' => 'Has a value',
     'comparisons.greater_than_comparison.help' => 'The number is greater than this.',
     'comparisons.inequality_comparison.help' => 'The value is not this one.',
     'comparisons.less_than_comparison.help' => 'The number is less than this.',
@@ -46,13 +46,14 @@ return [
 
     // ----------[ Controllers ]----------
 
-    'controllers.clear_agent_store.done' => 'Store cleared',
-    'controllers.clear_user_store.done' => 'Store cleared',
+    'controllers.clear_agent_store.done' => 'Stored values cleared',
+    'controllers.clear_user_store.done' => 'Stored values cleared',
     'controllers.repeat_test_run.done' => 'Test run started',
 
     // ----------[ Data ]----------
 
-    'data.script_compilation.scope_notice' => 'No agents selected · Add GLOBAL SCOPE Journal.Actors.Scope.Agent to run for every agent',
+    'data.script_compilation.scope_notice' => 'Runs for no agent yet · Add GLOBAL SCOPE Journal.Actors.Scope.Agent '
+        .'for every agent',
 
     // ----------[ Domain ]----------
 
@@ -82,10 +83,10 @@ return [
     'frontend.flow.no' => 'no',
     'frontend.flow.yes' => 'yes',
     'frontend.reader.checks_as_you_type' => 'Checks as you type',
-    'frontend.reader.colours_of_the_editor' => 'Editor colours',
+    'frontend.reader.colours_of_the_editor' => 'Code colors',
     'frontend.reader.compilation_panel.check' => 'Check',
     'frontend.reader.compilation_panel.no_problems_found' => 'No problems found',
-    'frontend.reader.compilation_panel.what_runs_is_what' => 'Running saved version',
+    'frontend.reader.compilation_panel.what_runs_is_what' => 'The saved version is running',
     'frontend.reader.compilation_panel.your_text_is_kept' => 'Select a problem to view its line',
     'frontend.reader.ctrl_space_completes' => 'Ctrl Space completes',
     'frontend.reader.editor' => 'Editor',
@@ -93,7 +94,7 @@ return [
     'frontend.reader.empty.no_script_yet' => 'No script yet',
     'frontend.reader.empty.start_from_an_example' => 'Start from an example',
     'frontend.reader.flow_panel.flow_of_the_script' => 'Flow',
-    'frontend.reader.flow_panel.from_before_the_problem' => 'Last working version · Updates after fixes',
+    'frontend.reader.flow_panel.from_before_the_problem' => 'Last working version · Updates once fixed',
     'frontend.reader.flow_panel.show_beside_the_script' => 'Show side by side',
     'frontend.reader.flow_panel.show_large' => 'Show large',
     'frontend.reader.flow_panel.the_flow_shows_once_the_problems' => 'Fix problems to see the flow',
@@ -102,7 +103,7 @@ return [
     'frontend.reader.line_was_just_changed' => 'Line :from changed',
     'frontend.reader.lines_to_were_just' => 'Lines :from–:to changed',
     'frontend.reader.ln_col' => 'Ln :line, Col :column',
-    'frontend.reader.not_kept_here' => 'Not kept in this browser',
+    'frontend.reader.not_kept_here' => 'Draft not saved',
     'frontend.reader.not_saved_yet' => 'Not saved yet',
     'frontend.reader.one_problem' => '1 problem',
     'frontend.reader.problems.count' => ':count problems',
@@ -111,7 +112,7 @@ return [
     'frontend.reader.script' => 'Script',
     'frontend.reader.take_that_version' => 'Use that version',
     'frontend.reader.test_cases.expected' => 'Expected',
-    'frontend.reader.test_cases.got' => 'Got',
+    'frontend.reader.test_cases.got' => 'Actual',
     'frontend.reader.test_cases.line' => 'Line :line',
     'frontend.reader.test_cases.noted_not_run' => 'Not run: :commands',
     'frontend.reader.test_panel.no_test_run_yet' => 'No test runs yet · Ask an agent to test',
@@ -268,14 +269,14 @@ return [
     'pages.chat.label' => 'Chat',
     'pages.compilation.label' => 'Check',
     'pages.flow.label' => 'Flow',
-    'pages.store.label' => 'Store',
+    'pages.store.label' => 'Stored values',
     'pages.store.settings_label' => 'Stored values',
     'pages.test.label' => 'Test',
     'pages.versions.label' => 'Versions',
 
     // ----------[ Panel ]----------
 
-    'panel.panel_of.label' => 'Beside the script',
+    'panel.panel_of.label' => 'Script panels',
 
     // ----------[ Profile Scripts ]----------
 
@@ -303,7 +304,7 @@ return [
     'refused.changed_since' => 'Someone else changed this script. Both versions are shown side by side: choose what to keep and save again.',
     'refused.only_users_approve' => 'Only a user approves a script. Ask your user to press Approve on its page.',
     'refused.shared_store_type' => 'The store :store holds a different type in :script. Start it with a value of that type.',
-    'refused.unknown_binding' => 'This script belongs to something the journal does not know. Choose another record.',
+    'refused.unknown_binding' => 'The record this script belongs to is gone. Choose another one.',
 
     // ----------[ Resource ]----------
 
@@ -327,7 +328,7 @@ return [
     'store_panel.clear_question' => 'Clear this script\'s stored values for every agent?',
     'store_panel.clear_shared_label' => 'Clear',
     'store_panel.clear_shared_question' => 'Clear :name for every script that uses it? It is shared with :scripts, and starts at its first value again in each.',
-    'store_panel.cleared' => 'Store cleared',
+    'store_panel.cleared' => 'Stored values cleared',
     'store_panel.empty_line' => 'No stored values yet',
     'store_panel.shared_cleared' => 'Shared value cleared',
     'store_panel.title' => 'Stored values',
@@ -345,21 +346,21 @@ return [
 
     // ----------[ Test Outcome ]----------
 
-    'test_outcome.label.a_line_for' => 'a message or command',
-    'test_outcome.label.a_refusal' => 'a refusal',
+    'test_outcome.label.a_line_for' => 'a message or a command',
+    'test_outcome.label.a_refusal' => 'refused',
     'test_outcome.label.nothing' => 'nothing',
 
     // ----------[ Test Panel ]----------
 
     'test_panel.failed_label' => ':failed failed',
-    'test_panel.line_of' => 'Run by :name on :copy',
+    'test_panel.line_of' => 'Run by :name in :copy',
     'test_panel.line_of.copy.an_earlier_version' => 'an earlier version',
     'test_panel.line_of.copy.the_script_as' => 'the current script',
     'test_panel.note' => 'Test only · No actions were performed',
     'test_panel.panel_of.title' => 'Test run :number',
     'test_panel.passed_label' => ':passed passed',
     'test_panel.repeat_label' => 'Run again',
-    'test_panel.unknown_runner' => 'a former member',
+    'test_panel.unknown_runner' => 'a deleted user',
 
     // ----------[ Test Run Option ]----------
 

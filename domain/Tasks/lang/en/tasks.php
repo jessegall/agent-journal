@@ -16,11 +16,11 @@ return [
     // ----------[ Refused ]----------
 
     'refused.chat_unavailable' => 'Chat unavailable',
-    'refused.blocked' => 'Task :number is blocked, so somebody has to have it. Clear what blocks it first, or give it to an agent or a user.',
+    'refused.blocked' => 'Task :number is blocked and needs an assignee. Clear the block first, or assign it.',
     'refused.ended' => 'Task :number is finished and cannot be changed to :status.',
     'refused.given_to_subagent' => 'Task :number was given to you, so you cannot hand it on or delete it. Ask the agent that started you.',
-    'refused.held_by_another' => 'Task :task is of :holder.',
-    'refused.needs_holder' => 'Whoever had task :number is gone. Only the user can give it to somebody.',
+    'refused.held_by_another' => 'Task :task is assigned to :holder.',
+    'refused.needs_holder' => 'Task :number lost its assignee. Only the user can assign it.',
     'refused.not_open' => 'Task :number is :status. Only an open task can be taken.',
     'refused.only_users' => 'Only a user can choose the projects of older tasks.',
     'refused.other_project' => 'Task :task is for :project, and you do not work there now. An agent that works there can do it.',
@@ -29,7 +29,7 @@ return [
     'refused.project_unknown' => 'The user has not chosen the project of task :number yet, so nobody can take it.',
     'refused.receiver_done' => 'The work of :name is over, so it cannot get a task. Give it to another agent.',
     'refused.receiver_gone' => 'There is no such agent or user.',
-    'refused.start_first' => 'Nobody has task :number. Start it first, then it is yours to change.',
+    'refused.start_first' => 'Task :number has no assignee. Start it first to change it.',
     'refused.strange_actor' => 'Only a user or an agent of this journal can change a task.',
     'refused.strange_subagent' => ':name is a subagent of :parent. Give the task to :parent, or to an agent of your own.',
 
@@ -38,7 +38,7 @@ return [
     'actions.copy_reference' => 'Copy reference',
     'actions.delete_question' => 'Delete this task?',
     'actions.deleted' => 'Task deleted',
-    'actions.give' => 'Give to…',
+    'actions.give' => 'Assign to…',
     'actions.label' => 'New task',
     'actions.move' => 'Move to…',
 
@@ -58,7 +58,7 @@ return [
 
     'chat_panel.empty_notice.text' => 'Tasks in this chat',
     'chat_panel.empty_notice.title' => 'No tasks here',
-    'chat_panel.ended_notice.text' => 'New tasks in this chat',
+    'chat_panel.ended_notice.text' => 'New tasks appear here',
     'chat_panel.ended_notice.title' => 'All tasks are completed',
     'chat_panel.label' => 'Tasks',
 
@@ -85,7 +85,7 @@ return [
     // ----------[ Creation Forms ]----------
 
     'creation_forms.label.brief' => 'Brief',
-    'creation_forms.label.holder' => 'Who has it',
+    'creation_forms.label.holder' => 'Assignee',
     'creation_forms.label.project' => 'Project',
     'creation_forms.label.title' => 'Title',
     'creation_forms.placeholder.what_done_looks' => 'Success criteria',
@@ -116,30 +116,30 @@ return [
 
     // ----------[ Give Dialog ]----------
 
-    'give_dialog.submit' => 'Give',
-    'give_dialog.title' => 'Give task :task to',
+    'give_dialog.submit' => 'Assign',
+    'give_dialog.title' => 'Assign task :task',
 
     // ----------[ Holder ]----------
 
-    'holder.anyone' => 'Anyone',
+    'holder.anyone' => 'Unassigned',
     'holder.me' => 'Me',
-    'holder.needed' => 'Needs somebody',
-    'holder.waits_for_terminal' => 'Waits until its terminal is opened',
+    'holder.needed' => 'Needs an assignee',
+    'holder.waits_for_terminal' => 'Waiting for its terminal',
 
     // ----------[ Landing ]----------
 
-    'landing.finished' => 'Finished last',
+    'landing.finished' => 'Recently done',
     'landing.line.blocked' => ':count blocked',
     'landing.line.open' => ':count open',
     'landing.line.testing' => ':count testing',
     'landing.line.working' => ':count working',
-    'landing.needs_holder' => 'Needs somebody',
+    'landing.needs_holder' => 'Needs an assignee',
     'landing.next' => 'Next',
     'landing.open' => 'Open',
     'landing.task_line' => 'Task :number · :detail',
-    'landing.waiting' => 'Waiting for you',
-    'landing.working' => 'Working now',
-    'landing.write.label' => 'Write a task',
+    'landing.waiting' => 'Needs you',
+    'landing.working' => 'In progress',
+    'landing.write.label' => 'New task',
     'landing.write.line' => 'Add a title and success criteria',
 
     // ----------[ List Item ]----------
@@ -208,9 +208,9 @@ return [
     'old_tasks.chosen' => '{1} :count task got its project|[2,*] :count tasks got their project',
     'old_tasks.later' => 'Choose later',
     'old_tasks.none_chosen' => 'No task selected',
-    'old_tasks.others' => 'Which of the other tasks',
+    'old_tasks.others' => 'Other tasks',
     'old_tasks.project' => 'Project of the other tasks',
-    'old_tasks.proposed' => 'Tasks that get the project they were made in',
+    'old_tasks.proposed' => 'Tasks with a suggested project',
     'old_tasks.proposed_hint' => 'Agent worked in this project when the task was created · Remove incorrect choices',
     'old_tasks.section' => 'Projects of older tasks',
     'old_tasks.submit' => 'Save projects',
@@ -218,7 +218,7 @@ return [
     'old_tasks.undo' => 'Undo',
     'old_tasks.undo_of' => '{1} Undo the project of :count task|[2,*] Undo the projects of :count tasks',
     'old_tasks.waiting' => '{1} :count task can get a project|[2,*] :count tasks can get a project',
-    'old_tasks.waiting_line' => 'Automatic starts for these tasks paused until then',
+    'old_tasks.waiting_line' => 'These tasks don\'t start until you choose',
 
     // ----------[ Priority ]----------
 
@@ -230,16 +230,16 @@ return [
     // ----------[ Project ]----------
 
     'project.none' => 'No project',
-    'project.unknown' => 'Not chosen yet',
+    'project.unknown' => 'Choose a project',
 
     // ----------[ Project Part ]----------
 
-    'project_part.count' => ':open to do, :total in all',
+    'project_part.count' => ':open open · :total total',
     'project_part.label' => 'Tasks',
 
     // ----------[ Project Records ]----------
 
-    'project_records.question' => '{1} Where its unfinished task goes|[2,*] Where its :count unfinished tasks go',
+    'project_records.question' => '{1} Move its unfinished task to|[2,*] Move its :count unfinished tasks to',
 
     // ----------[ Overview ]----------
 
@@ -255,7 +255,7 @@ return [
 
     'reader.added' => 'Added',
     'reader.brief' => 'Brief',
-    'reader.changed' => 'Last change',
+    'reader.changed' => 'Updated',
     'reader.complexity' => 'Complexity',
     'reader.empty_log' => 'No log entries yet',
     'reader.important' => 'Important',
@@ -290,19 +290,20 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.agents_choose.description' => 'Off: once an agent finished a task and works on no other, the journal starts its next one, the highest priority first. On: the agent picks one itself.',
+    'settings.agents_choose.description' => 'On: agents pick their next task. Off: the journal starts the one with '
+        .'the highest priority.',
     'settings.agents_choose.label' => 'Let agents choose tasks',
     'settings.edits_before_log.description' => 'An agent that edited this often without a log line on its task is asked for one, and held a little later.',
     'settings.edits_before_log.label' => 'Ask for a log line after',
     'settings.edits_before_log.unit' => 'edits',
     'settings.many_in_testing.description' => 'An agent with this many tasks in testing is reminded to test or complete them.',
-    'settings.many_in_testing.label' => 'Remind of tasks in testing from',
+    'settings.many_in_testing.label' => 'Remind at tasks in testing',
     'settings.many_in_testing.unit' => 'tasks',
     'settings.many_started.description' => 'An agent with this many started tasks is reminded to complete them or move them to testing.',
-    'settings.many_started.label' => 'Remind of started tasks from',
+    'settings.many_started.label' => 'Remind at started tasks',
     'settings.many_started.unit' => 'tasks',
     'settings.tool_uses_before_reading.description' => 'An agent must read a task the journal starts for it within this many steps.',
-    'settings.tool_uses_before_reading.label' => 'Read a given task within',
+    'settings.tool_uses_before_reading.label' => 'Read an assigned task within',
     'settings.tool_uses_before_reading.unit' => 'steps',
 
     // ----------[ Status ]----------
@@ -310,7 +311,7 @@ return [
     'status.group.ended' => 'Done',
     'status.label.blocked' => 'Blocked',
     'status.label.cancelled' => 'Cancelled',
-    'status.label.completed' => 'Completed',
+    'status.label.completed' => 'Done',
     'status.label.open' => 'Open',
     'status.label.started' => 'Started',
     'status.label.testing' => 'Testing',
@@ -319,7 +320,7 @@ return [
 
     'status_action.label.block' => 'Block',
     'status_action.label.cancel_task' => 'Cancel task',
-    'status_action.label.finish_task' => 'Finish',
+    'status_action.label.finish_task' => 'Mark done',
     'status_action.label.start' => 'Start',
     'status_action.outcome_label.reason' => 'Reason',
     'status_action.outcome_label.result' => 'Result',

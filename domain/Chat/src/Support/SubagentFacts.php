@@ -63,7 +63,7 @@ final class SubagentFacts
      */
     private static function placeOf(AgentContract $agent): array
     {
-        return [AgentFacts::placeOf($agent), AgentFacts::wayOf($agent)];
+        return [AgentFacts::placeOf($agent), ...AgentFacts::wayOf($agent)];
     }
 
     /**

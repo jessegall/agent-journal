@@ -33,9 +33,9 @@ return [
     'actions.folder_unlinked' => 'Folder unlinked',
     'actions.keep_files' => 'Keep files',
     'actions.label' => 'New project',
-    'actions.letters' => 'Change letters',
+    'actions.letters' => 'Change task prefix',
     'actions.letters_label' => 'Task prefix',
-    'actions.letters_submit' => 'Save letters',
+    'actions.letters_submit' => 'Save',
     'actions.link' => 'Link folder',
     'actions.make_place' => 'Create folder',
     'actions.making_place' => 'Creating folder…',
@@ -55,7 +55,8 @@ return [
     'actions.unlink_question' => 'Unlink this folder? Your files stay where they are; agents stop using it.',
     'actions.unlinking' => 'Unlinking folder · Files stay in place',
     'actions.use_files' => 'Use “:files”',
-    'actions.use_files_question' => 'Use these files from now on? Agents will start in them. The current files are kept until you delete them.',
+    'actions.use_files_question' => 'Use these files from now on? New agents start in them. The current files are '
+        .'kept.',
 
     // ----------[ Add Project Dialog ]----------
 
@@ -107,8 +108,8 @@ return [
 
     // ----------[ Checkout Card ]----------
 
-    'checkout_card.label' => 'Folder in :name',
-    'checkout_card.status.ended' => 'Ended',
+    'checkout_card.label' => 'Separate copy in :name',
+    'checkout_card.status.ended' => 'Closed',
     'checkout_card.status.failed' => 'Failed',
     'checkout_card.status.preparing' => 'Preparing',
     'checkout_card.status.ready' => 'Ready',
@@ -160,7 +161,7 @@ return [
     'docker.disk_space' => ':free free of :total',
     'docker.last_used' => 'Last used',
     'docker.not_used' => 'Docker unused · Starts when an agent needs it',
-    'docker.note' => 'Main folder shares databases · Separate copies start empty',
+    'docker.note' => 'The main folder shares its databases · Separate copies start empty',
     'docker.off' => 'Docker off · Turn it on for this project',
     'docker.refused' => 'Not started: the folder holds a journal key, such as in a .journal.bak folder. Delete it and start the agent again.',
     'docker.running' => 'Running',
@@ -204,15 +205,15 @@ return [
 
     // ----------[ Folder Matches ]----------
 
-    'folder_matches.count_line_of.1_folder_below' => '1 folder below :home',
-    'folder_matches.count_line_of.folders_below' => ':count folders below :home',
+    'folder_matches.count_line_of.1_folder_below' => '1 folder in :home',
+    'folder_matches.count_line_of.folders_below' => ':count folders in :home',
     'folder_matches.no_match_text' => 'No matches for ":words" in :home',
 
     // ----------[ Folder Mode ]----------
 
     'folder_mode.project_folder' => 'Project folder',
     'folder_mode.separate_copy' => 'Separate copy',
-    'folder_mode.worktree' => 'Worktree',
+    'folder_mode.worktree' => 'Separate copy',
 
     // ----------[ From Project ]----------
 
@@ -362,7 +363,7 @@ return [
 
     // ----------[ Operation ]----------
 
-    'operation.waiting_for_server' => 'Waiting for folder release',
+    'operation.waiting_for_server' => 'Waiting for the folder',
 
     // ----------[ Overview ]----------
 
@@ -379,7 +380,7 @@ return [
     'pages.deleted_projects.restore' => 'Restore',
     'pages.deleted_projects.restore_question' => 'Restore the latest backup as a new project? Connect its folders again afterwards.',
     'pages.deleted_projects.restoring' => 'Restoring backup…',
-    'pages.deleted_projects.title' => 'Backups',
+    'pages.deleted_projects.title' => 'Deleted projects',
     'pages.setups.connect.line' => 'Where is your project?',
     'pages.setups.connect.title.connect_a_project' => 'Connect a project',
     'pages.setups.connect.title.connect_another_project' => 'Connect another project',
@@ -388,7 +389,7 @@ return [
     'pages.setups.connected.primary.label' => 'Continue',
     'pages.setups.connected.title' => 'Project connected',
     'pages.setups.folder' => 'Folders in :home_folder',
-    'pages.setups.folder.bridge_note' => 'Turn on the system bridge in the installer to let the journal show your folders here.',
+    'pages.setups.folder.bridge_note' => 'Turn on folder access in the installer to see your folders here.',
     'pages.setups.folder.empty_text' => 'No folders inside',
     'pages.setups.folder.line' => 'Select a project folder',
     'pages.setups.folder.loading_text' => 'Loading folders',
@@ -401,7 +402,7 @@ return [
     'pages.setups.folder.search_label' => 'Search folders',
     'pages.setups.folder.select_label' => 'Choose',
     'pages.setups.folder.title' => 'Choose a folder',
-    'pages.setups.local.bridge_note' => 'Turn on the system bridge in the installer to let the journal show your folders here.',
+    'pages.setups.local.bridge_note' => 'Turn on folder access in the installer to see your folders here.',
     'pages.setups.local.command_line' => 'Run this in your project\'s folder:',
     'pages.setups.local.continue_label' => 'Continue',
     'pages.setups.local.ended_text' => 'Make a new command and run it in your project\'s folder.',
@@ -410,7 +411,7 @@ return [
     'pages.setups.local.line' => 'Agents work in your folder · No copy made',
     'pages.setups.local.new_command_label' => 'New command',
     'pages.setups.local.step_lines.agents_run_in' => 'Agents run in your project\'s folder.',
-    'pages.setups.local.step_lines.they_use_your' => 'Uses the driver login on your machine',
+    'pages.setups.local.step_lines.they_use_your' => 'Uses your own Claude or Codex sign-in',
     'pages.setups.local.step_lines.your_machine_must' => 'Your machine must stay on',
     'pages.setups.local.title' => 'Local project',
     'pages.setups.local.waiting_label' => 'Waiting for command',
@@ -462,15 +463,15 @@ return [
 
     // ----------[ Reader ]----------
 
-    'reader.agents_allowed' => 'Agents on the server work in this folder, on your computer.',
-    'reader.backup_not_tested' => 'Not tested yet.',
+    'reader.agents_allowed' => 'Agents on the server work in this folder on your computer',
+    'reader.backup_not_tested' => 'Not tested',
     'reader.backup_running' => 'Backing up',
-    'reader.backup_tested' => 'Tested.',
+    'reader.backup_tested' => 'Tested',
     'reader.backup_testing' => 'Verifying backup…',
     'reader.backup_writing' => 'Creating backup…',
     'reader.backups' => 'Backups',
     'reader.files' => 'Files',
-    'reader.kept_on_machine' => 'The files stay on :machine. Agents work on them through a driver in your terminal there.',
+    'reader.kept_on_machine' => 'Files stay on :machine · Agents work there in your terminal',
     'reader.last_backup' => 'Last backup :time',
     'reader.notice.no_reason' => 'No reason provided',
     'reader.notice.reconnect' => 'Reconnect or choose another folder',
@@ -504,7 +505,7 @@ return [
     'refused.backup_submodule' => 'The submodule :path stores its Git data outside the project, so it cannot be backed up. Run git submodule absorbgitdirs and try again.',
     'refused.backup_unsaved' => 'A file could not be saved, so no backup was made. Try again.',
     'refused.changes_unread' => 'Could not read the changes in this folder. Try again.',
-    'refused.checkout_not_failed' => 'This folder did not fail, so it is not prepared again.',
+    'refused.checkout_not_failed' => 'This folder is ready. Nothing to repeat.',
     'refused.checkout_not_prepared' => 'Git could not prepare this folder. Try again in a moment.',
     'refused.copy_differs' => 'The copy does not match the folder, so the project keeps using the folder. It will try again later.',
     'refused.copy_failed' => 'Copying failed, so the project keeps using the folder. It will try again later.',
@@ -527,7 +528,7 @@ return [
     'refused.folder_preparing' => 'The folder is still being prepared. The agent starts when it is ready.',
     'refused.has_files' => 'This project has files on this server already.',
     'refused.host_folders_unavailable' => 'Folders on this server cannot be used here. Clone, import or transfer the project instead.',
-    'refused.letters_taken' => 'Another project has the letters :letters already. Choose others.',
+    'refused.letters_taken' => 'Another project uses the prefix :letters. Choose another one.',
     'refused.link_code_refused' => 'This link has expired or was already used. Create a new one on the project page.',
     'refused.loss_needs_user' => 'This project has unsaved work that would be lost. Review and confirm the delete on the project page.',
     'refused.machine_offline' => 'The computer with this folder is offline. Turn it on and try again.',
@@ -535,8 +536,8 @@ return [
     'refused.no_git' => 'This folder is not a Git repository, so it cannot be copied separately. Run git init and make a first commit, or use the project folder.',
     'refused.no_repository' => 'This project has no repository that can be cloned over HTTPS. Send the files instead.',
     'refused.not_linked' => 'No folder on your machine is linked yet.',
-    'refused.not_reconnectable' => 'This folder is fine and needs no reconnecting.',
-    'refused.operation_ended' => 'This task has already finished.',
+    'refused.not_reconnectable' => 'This folder is connected. Nothing to reconnect.',
+    'refused.operation_ended' => 'This has already finished.',
     'refused.repository_cloning' => 'The repository of :project is being cloned for the agents. Dispatch again in a minute.',
     'refused.repository_not_started' => 'The Git repository could not be made. A repository to clone must be public over HTTPS. Try again.',
     'refused.restore_key_missing' => 'This backup cannot be restored because its encryption key is unreadable.',
@@ -552,7 +553,7 @@ return [
     'refused.transfer_remote_unreachable' => 'Could not get the project from its repository. Make the repository public over HTTPS, or send all files.',
     'refused.transfer_server_changed' => 'The files in the journal changed. Check them again before you send.',
     'refused.unknown_folder_work' => 'There is no such command.',
-    'refused.worktree_not_removed' => 'This worktree has changed since it was checked. Look at it again before you delete it.',
+    'refused.worktree_not_removed' => 'This copy changed since the check. Look again before you delete it.',
 
     // ----------[ Resource ]----------
 
@@ -598,12 +599,12 @@ return [
     'storage.label.earlier' => 'Earlier files, from :time',
     'storage.label.moved' => 'Files copied :time',
     'storage.label.restored' => 'Files restored :time',
-    'storage.label.worktree' => 'Copy of a subagent',
+    'storage.label.worktree' => 'Separate copy',
 
     // ----------[ Storage Delete Dialog ]----------
 
     'storage_delete_dialog.backup' => 'Backup',
-    'storage_delete_dialog.branch_commits' => 'Commits only here',
+    'storage_delete_dialog.branch_commits' => 'Commits only in this copy',
     'storage_delete_dialog.changed' => 'Changed files',
     'storage_delete_dialog.commits' => ':count commit|:count commits',
     'storage_delete_dialog.deleting' => 'Deleting when no agent is using it…',
@@ -611,20 +612,20 @@ return [
     'storage_delete_dialog.ignored' => 'Ignored files',
     'storage_delete_dialog.line' => 'Everything listed below will be deleted.',
     'storage_delete_dialog.new' => 'New files',
-    'storage_delete_dialog.no_tested_backup' => 'No tested backup.',
+    'storage_delete_dialog.no_tested_backup' => 'No tested backup',
     'storage_delete_dialog.nothing_lost' => 'Nothing would be lost.',
-    'storage_delete_dialog.reflog' => 'Unreachable commits (reflog)',
+    'storage_delete_dialog.reflog' => 'Commits outside any branch',
     'storage_delete_dialog.side' => 'Commits on other branches',
     'storage_delete_dialog.staged' => 'Staged files',
     'storage_delete_dialog.stash' => 'Stashed changes',
-    'storage_delete_dialog.tested_backup' => 'Has a tested backup.',
+    'storage_delete_dialog.tested_backup' => 'Tested backup',
     'storage_delete_dialog.title' => 'Delete this copy?',
 
     // ----------[ Storage Job ]----------
 
-    'storage_job.cut_off' => 'The server stopped it before it was done.',
+    'storage_job.cut_off' => 'Stopped by the server · Not finished',
     'storage_job.gave_up' => 'Stopped after it failed several times: :error',
-    'storage_job.trying_again' => 'Something went wrong on the server. Trying again in a minute.',
+    'storage_job.trying_again' => 'Server error · Trying again in a minute',
 
     // ----------[ Storage Operation Type ]----------
 
@@ -638,19 +639,19 @@ return [
 
     // ----------[ Storage Status ]----------
 
-    'storage_status.label.changed' => 'Different folder',
+    'storage_status.label.changed' => 'Folder was replaced',
     'storage_status.label.deleting' => 'Deleting',
     'storage_status.label.missing' => 'Folder missing',
     'storage_status.label.not_checked' => 'Not checked yet',
     'storage_status.label.ready' => 'Ready',
-    'storage_status.label.refused' => 'Folder unusable',
+    'storage_status.label.refused' => 'Can\'t use this folder',
     'storage_status.label.unlinking' => 'Unlinking',
     'storage_status.label.waiting_for_access' => 'Waiting for server access',
     'storage_status.label.waiting_for_files' => 'Waiting for files',
 
     // ----------[ Storage Work Waiting ]----------
 
-    'storage_work_waiting.for_running_work' => 'Waiting for folder work to finish',
+    'storage_work_waiting.for_running_work' => 'Waiting for the folder',
     'storage_work_waiting.for_writer' => 'Waiting for :name to finish',
 
     // ----------[ Terminal Texts ]----------
@@ -730,7 +731,7 @@ return [
     'transfer_dialog.command.preview' => 'journal tools preview :direction',
     'transfer_dialog.leave_out' => 'Leave out',
     'transfer_dialog.line.completed' => 'Done. Run this in the project folder on your machine to check again.',
-    'transfer_dialog.line.failed' => 'Something went wrong. Run this in the project folder on your machine to check again.',
+    'transfer_dialog.line.failed' => 'Copy failed · Run this again in the project folder',
     'transfer_dialog.line.incomplete' => 'These files changed on your machine, so they were skipped: :paths. Run this in the project folder on your machine to check again.',
     'transfer_dialog.line.none' => 'Run this in the project folder on your machine to see what would change.',
     'transfer_dialog.line.previewed' => 'Choose the files, then run this in the project folder on your machine.',
@@ -752,13 +753,13 @@ return [
     'volume_fault.label.left_after_work' => 'Finished work · Deleted automatically later',
     'volume_fault.label.not_current' => 'Unsaved work · Review on the project page before deleting',
     'volume_fault.label.not_recorded' => 'No project uses it',
-    'volume_fault.label.other_labels' => 'Does not match its project',
+    'volume_fault.label.other_labels' => 'Belongs to another project',
 
     // ----------[ Page ]----------
 
     'page.about.added' => 'Added',
     'page.about.added_by' => 'Added by',
-    'page.about.letters' => 'Letters',
+    'page.about.letters' => 'Task prefix',
     'page.about.number' => 'Number',
     'page.about.title' => 'About',
     'page.agents.none' => 'No agent works in this project. Start a chat, and choose who works in it.',
@@ -775,14 +776,14 @@ return [
     'page.facts.docker_on' => 'Docker on',
     'page.moments.added' => 'Project added',
     'page.moments.backed_up' => 'Backed up',
-    'page.moments.backed_up_and_tested' => 'Backed up, and the backup was tested',
+    'page.moments.backed_up_and_tested' => 'Backed up and tested',
     'page.moments.copy' => ':name got a separate copy',
     'page.moments.copy_on_branch' => ':name got a separate copy, branch :branch',
     'page.moments.got' => '{0} Files sent to your computer|{1} 1 file sent to your computer|[2,*] :count files sent to your computer',
     'page.moments.sent' => '{0} Files sent from your computer|{1} 1 file sent from your computer|[2,*] :count files sent from your computer',
-    'page.moments.moved' => 'Files copied to the storage of the server',
+    'page.moments.moved' => 'Files copied to the server',
     'page.moments.restored' => 'Files restored from a backup',
-    'page.moments.title' => 'Lately',
+    'page.moments.title' => 'Activity',
     'page.notices.agents_go_on' => 'File transfers wait for the computer · Agents continue with server files',
     'page.notices.agents_wait' => 'Agents wait for the computer',
     'page.notices.offline' => ':computer is not connected',
@@ -793,15 +794,15 @@ return [
     'page.places.connected' => 'Connected',
     'page.places.not_connected' => 'Not connected',
     'page.places.github' => 'GitHub',
-    'page.places.kept' => 'Not used now. Kept until you delete them.',
+    'page.places.kept' => 'Not in use · Kept until you delete them',
     'page.places.last_sent' => '{0} Last sent :time|{1} Last sent :time, 1 file|[2,*] Last sent :time, :count files',
     'page.places.never_sent' => 'Never sent',
     'page.places.no_server_files' => 'No files here yet. Send them, so agents can also work while your computer is off.',
     'page.places.no_server_files_clone' => 'No files here yet. Clone the repository or send the files, so agents can also work while your computer is off.',
     'page.places.server' => 'This server',
-    'page.places.use' => 'Use these',
+    'page.places.use' => 'Use these files',
     'page.removal.delete' => 'Delete this project',
-    'page.removal.title' => 'Remove',
+    'page.removal.title' => 'Danger zone',
     'page.removal.files_lost' => 'Its files, separate copies and Docker data on this server are deleted. Backups and folders on your computer stay.',
     'page.removal.folder_stays' => 'Its agents stop working in it. The folder with your files stays where it is.',
     'page.removal.nothing_lost' => 'Nothing is lost: it has no files.',
@@ -815,7 +816,7 @@ return [
     'page.ways.computer_line' => 'Run a command in the project folder',
     'page.ways.folder' => 'In a folder on this server',
     'page.ways.folder_line' => 'Choose a folder for agents',
-    'page.ways.empty' => 'Nowhere yet',
+    'page.ways.empty' => 'Empty project',
     'page.ways.empty_line' => 'Create an empty server folder',
     'page.moments.started' => ':name started working here',
 ];

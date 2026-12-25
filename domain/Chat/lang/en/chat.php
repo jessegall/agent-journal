@@ -9,7 +9,7 @@ return [
 
     // ----------[ Action Marks ]----------
 
-    'action_marks.journal' => 'Journal request',
+    'action_marks.journal' => 'Used the journal',
     'action_marks.process' => 'Process',
 
     // ----------[ Access ]----------
@@ -48,7 +48,7 @@ return [
     // ----------[ Agent Compaction ]----------
 
     'agent_compaction.auto' => 'Auto',
-    'agent_compaction.title' => 'Compact window',
+    'agent_compaction.title' => 'Compact at',
     'agent_compaction.window' => ':size',
 
     // ----------[ Agent Chat ]----------
@@ -62,8 +62,8 @@ return [
 
     // ----------[ Agent Place ]----------
 
-    'agent_place.container_hint' => 'Runs in the journal',
-    'agent_place.local_hint' => 'Runs on your own computer',
+    'agent_place.container_hint' => 'Runs on the server',
+    'agent_place.local_hint' => 'Runs on your computer',
 
     // ----------[ Archived Notice ]----------
 
@@ -92,13 +92,13 @@ return [
     'frontend.conversation.answer.to' => 'To :name',
     'frontend.conversation.answer.to_you' => 'To you',
     'frontend.conversation.answer.new' => 'New',
-    'frontend.conversation.missed.count' => ':count missed',
-    'frontend.conversation.missed.label' => 'Missed',
+    'frontend.conversation.missed.count' => ':count unread',
+    'frontend.conversation.missed.label' => 'Unread',
     'frontend.conversation.missed.new' => 'New',
     'frontend.conversation.missed.newest' => 'Newest',
-    'frontend.conversation.missed.next' => 'Next missed',
-    'frontend.conversation.missed.previous' => 'Previous missed',
-    'frontend.conversation.missed.read_all' => 'Read all',
+    'frontend.conversation.missed.next' => 'Next unread',
+    'frontend.conversation.missed.previous' => 'Previous unread',
+    'frontend.conversation.missed.read_all' => 'Mark all as read',
     'frontend.conversation.missed.to_newest' => 'Newest message',
     'frontend.conversation.quote_offer.quote' => 'Quote',
     'frontend.list.agent_message.and_more' => ':name and :count more',
@@ -116,11 +116,11 @@ return [
     'frontend.list.subagent.open_named' => 'Open :name',
     'frontend.list.subagent.report' => 'Report',
     'frontend.list.subagent.report_of' => 'Report from :name',
-    'frontend.list.subagent.reports' => ':count reports',
-    'frontend.list.subagent.started' => ':name started :count agents',
+    'frontend.list.subagent.reports' => '{1} 1 report|[2,*] :count reports',
+    'frontend.list.subagent.started' => '{1} :name started 1 agent|[2,*] :name started :count agents',
     'frontend.list.subagent_log_line.important' => 'Important',
-    'frontend.pins.close' => 'Close: :text',
-    'frontend.pins.label' => 'Pinned at the top',
+    'frontend.pins.close' => 'Unpin: :text',
+    'frontend.pins.label' => 'Pinned',
     'frontend.pins.more' => ':count more pinned',
     'frontend.pins.new' => 'New',
     'frontend.pins.new_count' => ':count new',
@@ -147,9 +147,9 @@ return [
     'frontend.layout.chat_panel_button.open' => 'Open side panel',
     'frontend.layout.hidden_tabs_button.label' => '{1} :count more chat|[2,*] :count more chats',
     'frontend.layout.hidden_tabs_button.needs_you' => 'Needs you',
-    'frontend.display.activity_panel.one_line_each' => 'One line each',
+    'frontend.display.activity_panel.one_line_each' => 'Compact',
     'frontend.display.activity_panel.show' => 'Show',
-    'frontend.display.activity_panel.with_input_and_output' => 'With input and output',
+    'frontend.display.activity_panel.with_input_and_output' => 'Detailed',
     'frontend.display.done_cards_toggle.count' => ':count finished',
     'frontend.display.file_edit_view.changed_lines' => 'Changed lines',
     'frontend.display.file_edit_view.closed' => 'Closed by default',
@@ -161,19 +161,19 @@ return [
     'frontend.display.subagent_files.count' => '{1} :count file|[2,*] :count files',
     'frontend.display.subagent_overview.activity' => 'Activity',
     'frontend.display.subagent_overview.brief' => 'Brief',
-    'frontend.display.subagent_overview.finished_of' => ':finished of :total finished',
+    'frontend.display.subagent_overview.finished_of' => ':finished of :total done',
     'frontend.display.subagent_overview.log' => 'Log',
     'frontend.display.subagent_overview.report' => 'Report',
     'frontend.display.subagent_overview.show_finished' => 'Show :number finished',
     'frontend.display.subagent_overview.show_older' => 'Show :number older',
     'frontend.display.subagent_overview.tasks' => 'Tasks',
-    'frontend.display.terminal_line.load_failed' => 'Not loaded',
+    'frontend.display.terminal_line.load_failed' => 'Couldn\'t load',
     'frontend.display.terminal_line.loading' => 'Loading',
     'frontend.display.terminal_line.refused' => 'refused',
-    'frontend.display.terminal_panel.one_line_each' => 'One line each',
+    'frontend.display.terminal_panel.one_line_each' => 'Compact',
     'frontend.display.terminal_panel.show' => 'Show',
-    'frontend.display.terminal_panel.with_output' => 'With output',
-    'frontend.dock.dock_back' => 'Dock back',
+    'frontend.display.terminal_panel.with_output' => 'Detailed',
+    'frontend.dock.dock_back' => 'Dock',
     'frontend.dock.output' => 'Output',
     'frontend.dock.docked' => ':count docked',
     'frontend.dock.waiting' => '{1} 1 needs you|[2,*] :count need you',
@@ -183,9 +183,9 @@ return [
     'frontend.exports.conversation.to_newest' => 'Newest message',
     'frontend.exports.conversation.too_large' => 'Files too large to send together',
     'frontend.exports.process_mark.exit' => 'Exit :code',
-    'frontend.exports.session_mark.empty' => 'Nothing provided',
-    'frontend.exports.session_mark.file' => 'Instruction file',
-    'frontend.exports.session_mark.hook' => 'Start reply',
+    'frontend.exports.session_mark.empty' => 'Empty',
+    'frontend.exports.session_mark.file' => 'Instructions',
+    'frontend.exports.session_mark.hook' => 'Start message',
     'frontend.form.composer.attach_files' => 'Attach files',
     'frontend.form.composer.cancel_the_reply' => 'Cancel reply',
     'frontend.form.composer.key_found' => 'This looks like a key. Save it as a secret or remove it.',
@@ -197,11 +197,11 @@ return [
     'frontend.form.refused_message.discard' => 'Discard',
     'frontend.form.refused_message.not_sent' => 'Not sent',
     'frontend.list.activity_item.refused' => 'Refused',
-    'frontend.list.file_edit.recorded_lines' => 'Recorded lines only',
+    'frontend.list.file_edit.recorded_lines' => 'Changed lines only',
     'frontend.list.file_edit.loading' => 'Loading',
-    'frontend.list.file_edit.load_failed' => 'Not loaded',
+    'frontend.list.file_edit.load_failed' => 'Couldn\'t load',
     'frontend.list.subagent_call.input' => 'Input',
-    'frontend.list.subagent_call.load_failed' => 'Not loaded',
+    'frontend.list.subagent_call.load_failed' => 'Couldn\'t load',
     'frontend.list.subagent_call.loading' => 'Loading',
     'frontend.list.subagent_call.no_output' => 'No output',
     'frontend.list.subagent_call.output' => 'Output',
@@ -235,12 +235,12 @@ return [
     'frontend.agent_menu.label' => 'Agent',
     'frontend.agent_menu.no_account' => 'No account',
     'frontend.agent_menu.none_found' => 'No matching models',
-    'frontend.connection.agents_here' => 'Agents here',
-    'frontend.connection.away' => 'Away',
-    'frontend.connection.away_since' => 'Away · since :time',
+    'frontend.connection.agents_here' => 'Agents',
+    'frontend.connection.away' => 'Offline',
+    'frontend.connection.away_since' => 'Offline · since :time',
     'frontend.connection.ended' => 'Ended',
     'frontend.connection.waiting' => 'Waiting',
-    'frontend.connection.waiting_for_you' => 'Waiting for you',
+    'frontend.connection.waiting_for_you' => 'Needs you',
     'frontend.list.mark_facts.input' => 'Input',
     'frontend.list.mark_facts.output' => 'Output',
     'frontend.new_chat.placeholder' => 'Start a chat',
@@ -257,9 +257,9 @@ return [
     'frontend.project_menu.workspace' => 'Workspace',
     'frontend.project_menu.search' => 'Search',
     'frontend.panel.settings.branch' => 'Branch',
-    'frontend.panel.settings.notifies_when_behind' => 'Notify when behind',
+    'frontend.panel.settings.notifies_when_behind' => 'Notify when out of date',
     'frontend.panel.settings.subagents' => 'Subagents',
-    'frontend.panel.settings.read_outside' => 'Read outside their folder',
+    'frontend.panel.settings.read_outside' => 'Read other folders',
 
     // ----------[ Author ]----------
 
@@ -332,15 +332,15 @@ return [
     // ----------[ Controllers ]----------
 
     'controllers.archive_chat.invoke.back_with_notice' => 'Chat archived',
-    'controllers.delete_chat.invoke.after_delete' => 'Chat deleted.',
-    'controllers.delete_upload.invoke.after_delete' => 'File deleted.',
+    'controllers.delete_chat.invoke.after_delete' => 'Chat deleted',
+    'controllers.delete_upload.invoke.after_delete' => 'File deleted',
     'controllers.rename_chat.invoke.back_with_notice' => 'Chat renamed',
     'controllers.share_upload.invoke.back_with_notice' => 'Moved to shared folder',
     'controllers.unarchive_chat.invoke.back_with_notice' => 'Chat unarchived',
 
     // ----------[ Dock ]----------
 
-    'dock.close_finished_label' => 'Close all',
+    'dock.close_finished_label' => 'Close finished',
     'dock.close_label' => 'Close card',
     'dock.from_label' => 'From: :chat',
     'dock.label' => 'Dock',
@@ -368,7 +368,7 @@ return [
 
     'dock_item_refused.gone' => 'This cannot be shown in this chat.',
     'dock_item_refused.no_chat' => 'No user reads the chat you work in, so there is nowhere to dock this.',
-    'dock_item_refused.no_room' => 'This chat has no room for another card. Close one, or stop keeping one here.',
+    'dock_item_refused.no_room' => 'Dock full · Close or unpin a card',
     'dock_item_refused.not_docked' => 'This is not docked in your chat.',
     'dock_item_refused.pinned' => 'The user keeps this card here. Ask them to close it.',
     'dock_item_refused.waiting' => 'This card waits for the user. It closes when they answer.',
@@ -382,7 +382,7 @@ return [
 
     'pin.copy_link' => 'Copy link',
     'pin.message' => 'Message',
-    'pin.pin_label' => 'Pin at the top',
+    'pin.pin_label' => 'Pin',
     'pin.you' => 'You',
 
     // ----------[ Pin Form ]----------
@@ -471,7 +471,7 @@ return [
 
     // ----------[ List ]----------
 
-    'list.others_mark' => 'Not yours',
+    'list.others_mark' => 'Shared',
 
     // ----------[ Listeners ]----------
 
@@ -482,7 +482,7 @@ return [
     'mark.compact' => 'Compacted',
     'mark.done' => 'Done',
     'mark.message_sent' => 'Sent a message',
-    'mark.panic' => 'Panic · Nothing is blocked for 10 tool uses',
+    'mark.panic' => 'Limits off for 10 steps',
     'mark.process' => 'Ran a command',
     'mark.detail_label' => 'Looked for',
     'mark.refusal_label' => 'Refused',
@@ -491,7 +491,7 @@ return [
     'mark.start' => 'Started',
     'mark.started_chat' => 'Started a chat',
     'mark.stopped' => 'Stopped',
-    'mark.process_gone' => 'Command no longer kept',
+    'mark.process_gone' => 'Output deleted',
     'mark.text' => 'This :type was deleted.',
 
     // ----------[ Mark Dialog ]----------
@@ -512,8 +512,8 @@ return [
     // ----------[ Mark Summary ]----------
 
     'mark_summary.preview_label' => 'About',
-    'mark_summary.request_refused' => 'Request refused',
-    'mark_summary.unknown_tool' => 'Tool request',
+    'mark_summary.request_refused' => 'Refused',
+    'mark_summary.unknown_tool' => 'Used a tool',
 
     // ----------[ Mcp ]----------
 
@@ -578,7 +578,7 @@ return [
     'pages.processes.empty_notice.text' => 'Tests, builds and servers of the agents',
     'pages.processes.empty_notice.title' => 'No processes yet',
     'pages.processes.label' => 'Processes',
-    'pages.process.no_longer_kept' => 'Output no longer kept',
+    'pages.process.no_longer_kept' => 'Output deleted',
     'pages.subagents.did.failed' => 'Failed',
     'pages.subagents.did.named' => ':label: :detail',
     'pages.subagents.did.read' => '{1} Read :name|[2,*] Read :count files',
@@ -586,9 +586,9 @@ return [
     'pages.subagents.did.write' => '{1} Changed :name|[2,*] Changed :count files',
     'pages.subagents.empty_notice.text' => 'Agents in this chat',
     'pages.subagents.empty_notice.title' => 'No agents yet',
-    'pages.subagents.behind' => ':count behind',
-    'pages.subagents.interrupted_reason' => 'Parent session ended · No report',
-    'pages.subagents.label' => 'Agents',
+    'pages.subagents.behind' => ':count commits behind',
+    'pages.subagents.interrupted_reason' => 'Main agent stopped · No report',
+    'pages.subagents.label' => 'Subagents',
     'pages.subagents.needs_you' => 'Needs you',
     'pages.subagents.now.journal' => 'Uses the journal',
     'pages.subagents.now.other' => 'Uses a tool',
@@ -634,10 +634,10 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.steps_kept.label' => 'Steps kept in chats',
+    'settings.steps_kept.label' => 'Steps per chat',
     'settings.steps_kept.description' => 'The newest steps of agents in all chats together. Older ones are deleted; messages and cards always stay.',
     'settings.steps_kept.unit' => 'steps',
-    'settings.closed_command_cards_kept.label' => 'Closed command cards kept',
+    'settings.closed_command_cards_kept.label' => 'Closed cards per chat',
     'settings.closed_command_cards_kept.description' => 'The newest closed cards of commands in all chats together. Older ones are deleted.',
     'settings.closed_command_cards_kept.unit' => 'cards',
 

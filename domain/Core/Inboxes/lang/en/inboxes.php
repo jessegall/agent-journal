@@ -5,8 +5,8 @@ declare(strict_types=1);
 return [
     // ----------[ Access ]----------
 
-    'access.full' => 'Takes part',
-    'access.read' => 'Reads along',
+    'access.full' => 'Can write',
+    'access.read' => 'Read only',
 
     // ----------[ Attributes ]----------
 

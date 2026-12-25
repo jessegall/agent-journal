@@ -6,7 +6,7 @@ return [
     // ----------[ Domain ]----------
 
     'domain.description' => 'Agents start subagents of their own on a profile, each with one job, working in their project folder or a copy of it.',
-    'domain.title' => 'Delegation',
+    'domain.title' => 'Subagents',
 
     // ----------[ Automation ]----------
 
