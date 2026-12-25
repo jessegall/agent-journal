@@ -12,6 +12,6 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait ChatAccountRelationApi
 {
-    use ChatAccountInboxApi;
     use ChatAccountAccountApi;
+    use ChatAccountInboxApi;
 }
