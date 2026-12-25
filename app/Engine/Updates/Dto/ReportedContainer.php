@@ -47,6 +47,11 @@ final class ReportedContainer extends JournalDto
         'credentials' => 'core.pages.settings.services.roles.credentials',
         'postgres' => 'core.pages.settings.services.roles.postgres',
         'redis' => 'core.pages.settings.services.roles.redis',
+        'signals' => 'core.pages.settings.services.roles.signals',
+        'signal-listener' => 'core.pages.settings.services.roles.signal_listener',
+        'updater' => 'core.pages.settings.services.roles.updater',
+        'test-redis' => 'core.pages.settings.services.roles.test_redis',
+        'vite' => 'core.pages.settings.services.roles.vite',
         self::AGENT_SERVICE => 'core.pages.settings.services.roles.agent_docker',
     ];
 

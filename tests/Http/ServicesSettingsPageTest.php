@@ -10,10 +10,12 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Enums\ContainerPurpose;
 use App\Engine\Settings\Enums\SettingGroup;
+use App\Engine\Updates\Dto\ReportedContainer;
 use App\Http\Pages\Settings\ServicesSettingsPage;
 use Illuminate\Http\Client\ConnectionException;
 use Inertia\Testing\AssertableInertia;
 use Override;
+use Symfony\Component\Yaml\Yaml;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -66,6 +68,24 @@ final class ServicesSettingsPageTest extends EngineTestCase
             ->has('services.agents', 0)
             ->missing('serviceLog')
             ->etc());
+    }
+
+    public function test_every_service_of_the_compose_files_says_what_it_is_for(): void
+    {
+        $services = array_merge(...array_map(
+            static fn (string $file): array => Yaml::parseFile(base_path($file), Yaml::PARSE_CUSTOM_TAGS)['services'],
+            ['compose.yaml', 'compose.override.yaml'],
+        ));
+
+        $silent = array_filter(
+            array_keys($services),
+            static fn (string $service): bool => new ReportedContainer($service, $service, 1, 'running', '', 0)
+                ->role()
+                ->isEmpty(),
+        );
+
+        $this->assertArrayHasKey('updater', $services);
+        $this->assertSame([], array_values($silent));
     }
 
     public function test_a_probe_of_an_image_is_not_listed_beside_the_agent_containers(): void
