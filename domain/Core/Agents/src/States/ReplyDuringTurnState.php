@@ -127,7 +127,7 @@ final class ReplyDuringTurnState extends OwedReplyState implements ToolUseCounte
             return;
         }
 
-        if ($this->isAnsweredBy($call)) {
+        if ($this->isRepliedToBy($call)) {
             $this->isDone = true;
 
             return;
@@ -141,7 +141,7 @@ final class ReplyDuringTurnState extends OwedReplyState implements ToolUseCounte
     /**
      * Whether the agent closes with words right after a stop gave it the message, without a tool between.
      */
-    private function isAnsweredBy(HookCall $call): bool
+    private function isRepliedToBy(HookCall $call): bool
     {
         return ! $this->isAnnounced
             && Option::fromValue(trim((string) $call->closingWords()))->reject(TurnReply::NOTHING_NEW)->isDefined();
