@@ -6,11 +6,13 @@ namespace Tests\PageSwitches;
 
 use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
+use App\Engine\Docker\Contracts\DockerService;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
 use Domain\Integrations\Resources\IntegrationAccountResource;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use LogicException;
 use Override;
+use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\EveryPageTest;
 
 /**
@@ -34,6 +36,9 @@ final class SetupPageSwitchTest extends PageSwitchTestCase
         $this->fakeGithub();
 
         $this->agentsDisk();
+
+        // Bound and not given as one object, as each visit forgets what the visit before it made.
+        $this->app->bind(DockerService::class, SeenDocker::class);
 
         $user = $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
 
