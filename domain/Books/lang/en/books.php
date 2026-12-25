@@ -10,21 +10,42 @@ return [
 
     // ----------[ Type ]----------
 
+    'type.functional_design.label' => 'Functional design',
     'type.functional_design.chapters.costs' => 'Costs',
     'type.functional_design.chapters.questions' => 'Open questions',
     'type.functional_design.chapters.rules' => 'Rules',
     'type.functional_design.chapters.stored' => 'What is stored',
     'type.functional_design.chapters.what' => 'What it does',
     'type.functional_design.chapters.who' => 'Who it is for',
+    'type.manual.label' => 'Manual',
     'type.manual.chapters.daily' => 'Every day',
     'type.manual.chapters.start' => 'Start here',
     'type.manual.chapters.trouble' => 'When something goes wrong',
     'type.manual.chapters.who' => 'Who to ask',
+    'type.research.label' => 'Research',
     'type.research.chapters.found' => 'What we found',
     'type.research.chapters.looked' => 'What we looked at',
     'type.research.chapters.now' => 'What we do now',
     'type.research.chapters.question' => 'The question',
     'type.research.chapters.sources' => 'Sources',
+
+    // ----------[ Frontend ]----------
+
+    'frontend.cover.pages' => '{1} :written of :count page|[2,*] :written of :count pages',
+    'frontend.cover.all_pages' => '{1} :count page|[2,*] :count pages',
+    'frontend.cover.read' => 'Read',
+    'frontend.index.column.book' => 'Book',
+    'frontend.index.column.changed' => 'Updated',
+    'frontend.index.column.pages' => 'Pages',
+    'frontend.index.column.project' => 'Project',
+    'frontend.index.column.writer' => 'Working on it',
+    'frontend.index.written' => ':written of :count',
+    'frontend.status.planned' => 'Planned',
+    'frontend.status.writing' => 'Writing',
+
+    // ----------[ Writer ]----------
+
+    'writer.gone' => 'Deleted',
 
     // ----------[ Addressed Record ]----------
 

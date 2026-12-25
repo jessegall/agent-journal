@@ -407,4 +407,15 @@ final class Book extends RootModel implements AddressedRecord, SearchableRecord,
     {
         $query->withPageCounts()->withCount('pagesInWriting')->withMax('pages', 'updated_at');
     }
+
+    /**
+     * Puts the book that changed last first, by itself or by one of its pages. The books come with their page facts.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function lastChangedFirst(Builder $query): void
+    {
+        $query->orderByRaw('greatest(books.updated_at, coalesce(pages_max_updated_at, books.updated_at)) desc');
+    }
 }

@@ -31,17 +31,6 @@ final readonly class BookReader
     }
 
     /**
-     * The front of the book: its title and what it is about.
-     */
-    public function frontOf(Book $book): ReadingArticleData
-    {
-        return ReadingArticleData::from([
-            'title' => $book->title,
-            'summary' => $book->summary->map(e(...)),
-        ]);
-    }
-
-    /**
      * The page to read, under the title of its chapter.
      */
     public function articleOf(Book $book, BookPage $page): ReadingArticleData

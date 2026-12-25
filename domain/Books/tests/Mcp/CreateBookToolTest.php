@@ -60,7 +60,7 @@ final class CreateBookToolTest extends EngineTestCase
         }
 
         JournalServer::tool(ReadBookTool::class, ['book' => $book->id])
-            ->assertSee(['"title":"Page 1"', '"title":"Page 20"', '"line":"Opening of 20"'])
+            ->assertSee(['"title":"Page 1"', '"title":"Page 20"', '"line":"Opening of 20."'])
             ->assertDontSee('Then the rest');
     }
 }

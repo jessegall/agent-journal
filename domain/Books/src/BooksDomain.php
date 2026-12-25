@@ -8,6 +8,9 @@ use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
+use App\Enums\Icon;
 use Domain\Books\Commands\CreateBook\CreateBookCommand;
 use Domain\Books\Commands\CreateBookChapter\CreateBookChapterCommand;
 use Domain\Books\Commands\CreateBookPage\CreateBookPageCommand;
@@ -25,6 +28,7 @@ use Domain\Books\Commands\UpdateBookChapter\UpdateBookChapterCommand;
 use Domain\Books\Commands\UpdateBookPage\UpdateBookPageCommand;
 use Domain\Books\Http\Pages\BookPageShowPage;
 use Domain\Books\Http\Pages\BookShowPage;
+use Domain\Books\Http\Pages\BooksIndexPage;
 use Domain\Books\Listeners\JoinBooksOfLinkedProject;
 use Domain\Books\Mcp\Tools\CreateBookChapterTool;
 use Domain\Books\Mcp\Tools\CreateBookPageTool;
@@ -90,7 +94,7 @@ use Override;
         MoveBookPageTool::class,
         DeleteBookPageTool::class,
     ],
-    pages: [BookShowPage::class, BookPageShowPage::class],
+    pages: [BooksIndexPage::class, BookShowPage::class, BookPageShowPage::class],
 )]
 final readonly class BooksDomain implements Domain
 {
@@ -142,6 +146,14 @@ final readonly class BooksDomain implements Domain
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::none();
+        return Navigation::of(
+            new NavigationItem(
+                'books.index',
+                __('books.domain.title'),
+                Icon::Books,
+                section: NavigationSection::Knowledge,
+                position: 22,
+            ),
+        );
     }
 }

@@ -45,7 +45,6 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -367,7 +366,9 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     {
         $words = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5);
 
-        return Str::before($words, '. ');
+        $end = mb_strpos($words, '. ');
+
+        return $end === false ? $words : mb_substr($words, 0, $end + 1);
     }
 
     /**

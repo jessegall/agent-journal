@@ -60,6 +60,16 @@ final readonly class BookFactsReader
     }
 
     /**
+     * The facts of one book, read with those of its pages.
+     */
+    public function factsOfOne(Book $book): BookFactsData
+    {
+        $withFacts = Book::query()->withPageFacts()->findOrFail($book->id);
+
+        return $this->factsOf(new Collection([$withFacts]))[0];
+    }
+
+    /**
      * The name of each project the books are about, by its id.
      *
      * @param  Collection<int, Book>  $books

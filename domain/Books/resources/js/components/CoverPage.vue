@@ -1,0 +1,39 @@
+<script setup lang="ts">
+import { Link } from "@inertiajs/vue3";
+import { computed } from "vue";
+import { translate } from "@shared/translate";
+import type { BookCoverPageData } from "@generated/types/books";
+
+/**
+ * A page on the cover of a book: its title, its first sentence and, until it is written, how far it is.
+ */
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    page: BookCoverPageData;
+}>();
+
+// ----------[ Computed ]----------
+
+const isPlanned = computed(() => props.page.status === "planned");
+const status = computed(() =>
+    props.page.status === "written" ? null : translate(`books.frontend.status.${props.page.status}`),
+);
+</script>
+
+<template>
+    <Link
+        :href="page.href"
+        class="grid min-h-11 grid-cols-[280px_minmax(0,1fr)_auto] items-center gap-x-0 rounded-control outline-none hover:bg-hover focus-visible:outline-2 focus-visible:outline-focus max-[760px]:grid-cols-[minmax(0,1fr)_auto]"
+        data-cover-page
+    >
+        <span class="min-w-0 truncate pr-4 text-[15px] font-medium" :class="isPlanned ? 'text-text-3' : 'text-text'">
+            {{ page.title }}
+        </span>
+        <span class="min-w-0 truncate text-body text-text-3 max-[760px]:hidden">{{ page.line }}</span>
+        <template v-if="status">
+            <span class="pl-4 text-small" :class="isPlanned ? 'text-text-3' : 'text-status-working'">{{ status }}</span>
+        </template>
+    </Link>
+</template>
