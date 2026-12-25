@@ -261,7 +261,7 @@ final class IntegrationAccount extends RootModel implements
         $account->connection_hash = $service->connectionHash();
 
         if ($service->offersProjects()) {
-            $account->new_chats = ChatAccountAccess::All;
+            $account->new_chats = ChatAccountAccess::Chosen;
         }
 
         $account->giveNewCode();

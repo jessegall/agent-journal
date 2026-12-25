@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Engine\Actors\ActorUserReader;
+use App\Engine\Actors\Contracts\ActorOriginReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Dto\RepositoryAddress;
@@ -15,6 +17,7 @@ use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\RepositoryGrant;
+use Illuminate\Support\Collection;
 
 /**
  * Reads what the agents of a chat may do with an account: what a user set for it there, and a fixed rule for an account
@@ -26,6 +29,7 @@ final readonly class ChatAccountReader
         private InboxesApi $inboxes,
         private ActorUserReader $users,
         private ActorResolver $actors,
+        private ActorOriginReader $origins,
     ) {}
 
     /**
@@ -58,17 +62,84 @@ final readonly class ChatAccountReader
             return [];
         }
 
+        $setIds = ChatAccount::query()->forAccount($account->id)->pluck('inbox_id')->all();
+
+        return array_values(array_diff($this->idsOnByThemselves($account), $setIds));
+    }
+
+    /**
+     * What the account still is in the chats that kept it when its user changed it for new ones, by the id of each chat.
+     *
+     * @param  IntegrationAccount  $account
+     * @return Collection<string, ChatAccountAccess>
+     */
+    public function olderAccesses(IntegrationAccount $account): Collection
+    {
+        $kept = ChatAccount::query()->forAccount($account->id)->unchosen()->turnedOn()->pluck('access', 'inbox_id');
+
+        return $kept->only($this->idsOnByThemselves($account))->toBase();
+    }
+
+    /**
+     * The older chats that still open every repository to the account.
+     *
+     * @param  IntegrationAccount  $account
+     * @return list<string>
+     */
+    public function widerIds(IntegrationAccount $account): array
+    {
+        return $this->olderAccesses($account)
+            ->filter(static fn (ChatAccountAccess $access): bool => $access->is(ChatAccountAccess::All))
+            ->keys()
+            ->all();
+    }
+
+    /**
+     * The chats where the account can be on without a choice.
+     *
+     * @param  IntegrationAccount  $account
+     * @return list<string>
+     */
+    private function idsOnByThemselves(IntegrationAccount $account): array
+    {
         $user = $this->actors->actorOf($account->owner_actor_id);
         $alone = InboxFilters::forActor($user)->withNobodyBut($this->users->idsUnder($account->owner_actor_id));
-        $found = $this->inboxes->findMany($alone);
+        $ids = self::idsOf($this->inboxes->findMany($alone));
 
-        if (! $account->isOfGithub()) {
-            $found = $found->concat($this->inboxes->findMany(InboxFilters::ownedBy([$account->owner_actor_id])));
+        if ($account->isOfGithub()) {
+            return $ids;
         }
 
-        $setIds = ChatAccount::query()->forAccount($account->id)->pluck('inbox_id');
+        $owned = $this->inboxes->findMany(InboxFilters::ownedBy([$account->owner_actor_id])->withMembers());
 
-        return $found->pluck('id')->unique()->diff($setIds)->values()->all();
+        return array_values(array_unique([...$ids, ...$this->idsWithoutOutsiders($owned)]));
+    }
+
+    /**
+     * The ids of the chats.
+     *
+     * @param  Collection<string, covariant InboxContract>  $chats
+     * @return list<string>
+     */
+    private static function idsOf(Collection $chats): array
+    {
+        return $chats->map(static fn (InboxContract $chat): string => $chat->id)->values()->all();
+    }
+
+    /**
+     * Those of the chats that nobody of another journal takes part in.
+     *
+     * @param  Collection<string, covariant InboxContract>  $chats
+     * @return list<string>
+     */
+    private function idsWithoutOutsiders(Collection $chats): array
+    {
+        $memberIds = $chats->flatMap(static fn (InboxContract $chat): array => $chat->memberActorIds());
+        $outsiderIds = array_keys($this->origins->originsOf($memberIds->unique()->values()->all()));
+
+        return self::idsOf($chats->reject(
+            static fn (InboxContract $chat): bool => array_intersect($chat->memberActorIds(), $outsiderIds) !== [],
+        ));
     }
 
     /**
@@ -187,8 +258,8 @@ final readonly class ChatAccountReader
 
     /**
      * What an account is in a chat where nobody chose anything for it: one of GitHub is on where only its user and their
-     * agents take part, any other in each chat of its owner. How far is what it was before its user changed it for new
-     * chats, or else what it is in new chats.
+     * agents take part, any other in each chat of its owner that nobody of another journal is in. How far is what it was
+     * before its user changed it for new chats, or else what it is in new chats.
      *
      * @param  string  $chatId
      * @param  IntegrationAccount  $account
@@ -214,8 +285,13 @@ final readonly class ChatAccountReader
             return true;
         }
 
-        return ! $account->isOfGithub()
-            && $this->inboxes->exists(InboxFilters::ownedBy([$account->owner_actor_id])->only($chatId));
+        if ($account->isOfGithub()) {
+            return false;
+        }
+
+        $owned = InboxFilters::ownedBy([$account->owner_actor_id])->only($chatId)->withMembers();
+
+        return $this->idsWithoutOutsiders($this->inboxes->findMany($owned)) !== [];
     }
 
     /**

@@ -40,6 +40,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> setTo(\Domain\Integrations\Enums\ChatAccountAccess $access)
  * @method static \App\Engine\Domains\ModelQuery<static> turnedOn()
+ * @method static \App\Engine\Domains\ModelQuery<static> unchosen()
  *
  * @mixin \Eloquent
  */
@@ -219,6 +220,17 @@ final class ChatAccount extends RootModel
     protected function chosenByUser(Builder $query): void
     {
         $query->where('is_chosen', true);
+    }
+
+    /**
+     * Keeps what the journal kept itself, when a user changed what an account is in new chats.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unchosen(Builder $query): void
+    {
+        $query->where('is_chosen', false);
     }
 
     /**

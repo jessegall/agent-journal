@@ -49,6 +49,7 @@ use Domain\Integrations\Commands\FinishIntegrationChange\FinishIntegrationChange
 use Domain\Integrations\Commands\ForgetRepositoryRefusal\ForgetRepositoryRefusalCommand;
 use Domain\Integrations\Commands\KeepRepositoryRefusal\KeepRepositoryRefusalCommand;
 use Domain\Integrations\Commands\ListProjectOfChat\ListProjectOfChatCommand;
+use Domain\Integrations\Commands\NarrowOlderChats\NarrowOlderChatsCommand;
 use Domain\Integrations\Commands\RefuseIntegrationChange\RefuseIntegrationChangeCommand;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
 use Domain\Integrations\Commands\RemoveChatGithubAccounts\RemoveChatGithubAccountsCommand;
@@ -188,6 +189,7 @@ use Override;
         ChooseProjectGithubAccountCommand::class,
         RemoveChatGithubAccountsCommand::class,
         ListProjectOfChatCommand::class,
+        NarrowOlderChatsCommand::class,
     ],
     tools: [
         CreateIntegrationAccountTool::class,

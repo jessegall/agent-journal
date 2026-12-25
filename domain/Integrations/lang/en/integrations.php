@@ -208,6 +208,11 @@ return [
     'frontend.chat_panel.not_limited.workflows_line' => 'Use the secrets kept there',
     'frontend.chat_panel.own_computer' => 'Git and GitHub',
     'frontend.chat_panel.own_computer_line' => 'Own sign-in of your computer',
+    'frontend.narrow_chats.now' => 'Now',
+    'frontend.narrow_chats.now_line' => 'All repositories',
+    'frontend.narrow_chats.then' => 'Then',
+    'frontend.narrow_chats.then_line' => 'Only the one of its project',
+    'frontend.narrow_chats.submit' => 'Narrow :count',
 
     // ----------[ Change Message ]----------
 
@@ -400,6 +405,11 @@ return [
     'mcp.tools.read_definition.unknown' => 'This integration has no action :keys. Leave actions out to see its keys.',
     'mcp.tools.read_proposal.description' => 'Says how far a proposal of yours is: waiting, approved, denied, expired or replaced.',
     'mcp.tools.read_proposal.proposal.description' => 'The id integration_proposals_create gave.',
+
+    // ----------[ Narrow Chats ]----------
+
+    'narrow_chats.title' => 'Narrow older chats?',
+    'narrow_chats.action' => 'Narrow',
 
     // ----------[ Account Chats ]----------
 

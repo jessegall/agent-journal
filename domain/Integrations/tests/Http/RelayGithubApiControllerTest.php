@@ -22,7 +22,9 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Integrations\Commands\AddChatRepository\AddChatRepositoryCommand;
 use Domain\Integrations\Commands\SetChatAccount\SetChatAccountCommand;
+use Domain\Integrations\Data\AddChatRepositoryData;
 use Domain\Integrations\Data\SetChatAccountData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Http\Controllers\RelayGithubApiController;
@@ -110,8 +112,14 @@ final class RelayGithubApiControllerTest extends EngineTestCase
             && $sent->url() === 'https://'.self::ISSUES.'?page=1&state=open');
     }
 
-    public function test_a_chat_with_one_user_works_with_their_account_without_a_choice(): void
+    public function test_a_chat_with_one_user_works_with_their_account_for_its_repositories_without_a_choice(): void
     {
+        $this->githubRequest('GET', self::ISSUES)->assertForbidden();
+
+        $repository = AddChatRepositoryData::new($this->chatId, 'octo-test/hello', isWholeOwner: false);
+
+        $this->dispatch(new AddChatRepositoryCommand($this->accountId, $repository));
+
         $this->githubRequest('GET', self::ISSUES)->assertOk();
     }
 
@@ -143,8 +151,10 @@ final class RelayGithubApiControllerTest extends EngineTestCase
 
         $inboxes = $this->domain(InboxesApi::class);
         $own = $inboxes->createFor($this->owner, 'Mine too', [$this->owner, $this->agent]);
+        $everything = SetChatAccountData::new($own->id, ChatAccountAccess::All);
         $shared = $inboxes->createFor($this->owner, 'Shared', [$this->owner, $this->newActor(), $this->agent]);
 
+        $this->dispatch(new SetChatAccountCommand($this->accountId, $everything));
         $this->dispatch(new AddRunSubjectCommand($this->run->id, InboxSubject::of($own->id)));
         $this->githubRequest('GET', self::ISSUES)->assertOk();
 

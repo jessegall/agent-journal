@@ -48,7 +48,7 @@ final class WorkAccessTest extends EngineTestCase
         $this->agentsDisk();
 
         $this->user = $this->actor();
-        $this->accountId = $this->connectedAccount($this->user)->id;
+        $this->accountId = $this->openEverywhere($this->connectedAccount($this->user))->id;
     }
 
     public function test_an_import_of_a_user_goes_on_with_the_account_of_the_project(): void

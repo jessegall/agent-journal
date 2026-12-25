@@ -305,7 +305,7 @@ final class RelayGitControllerTest extends EngineTestCase
         $agent = $this->agentOfConnectedOwner();
 
         $this->workInProjectOf($this->accountId);
-        $this->namedAccount($this->current()->actor(), 'Newer', self::SECOND_TOKEN);
+        $this->openEverywhere($this->namedAccount($this->current()->actor(), 'Newer', self::SECOND_TOKEN));
 
         $this->gitRequest($agent, 'GET', self::DISCOVERY.'?service=git-upload-pack')->assertOk();
 
@@ -316,7 +316,7 @@ final class RelayGitControllerTest extends EngineTestCase
     {
         $agent = $this->agentOfConnectedOwner();
         $owner = $this->current()->actor();
-        $expired = $this->namedAccount($owner, 'Build checker', self::EXPIRED_TOKEN);
+        $expired = $this->openEverywhere($this->namedAccount($owner, 'Build checker', self::EXPIRED_TOKEN));
 
         $this->workInProjectOf($expired->id, 'octo-test/private');
 
@@ -349,7 +349,7 @@ final class RelayGitControllerTest extends EngineTestCase
     public function test_a_project_s_connection_that_waits_for_approval_is_not_replaced_by_another(): void
     {
         $agent = $this->agentOfConnectedOwner();
-        $waiting = $this->namedAccount($this->current()->actor(), 'Build checker', self::SECOND_TOKEN);
+        $waiting = $this->openEverywhere($this->namedAccount($this->current()->actor(), 'Build checker', self::SECOND_TOKEN));
 
         $this->workInProjectOf($waiting->id, 'octo-test/private');
 
@@ -369,7 +369,7 @@ final class RelayGitControllerTest extends EngineTestCase
     {
         $agent = $this->agentOfConnectedOwner();
 
-        $this->namedAccount($this->current()->actor(), 'Newer', self::EXPIRED_TOKEN);
+        $this->openEverywhere($this->namedAccount($this->current()->actor(), 'Newer', self::EXPIRED_TOKEN));
 
         $this->gitRequest(
             $agent,
@@ -468,7 +468,7 @@ final class RelayGitControllerTest extends EngineTestCase
         $owner = $this->actor();
         $agent = $this->agentActor();
 
-        $this->accountId = $this->connectedAccount($owner)->id;
+        $this->accountId = $this->openEverywhere($this->connectedAccount($owner))->id;
 
         $chat = $this->inboxWith($owner, $agent);
 

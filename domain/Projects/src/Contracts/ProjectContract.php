@@ -70,6 +70,13 @@ interface ProjectContract extends ApiRecord
     public function isPublishable(): bool;
 
     /**
+     * The address its repository is cloned from over HTTPS, none for a project without one; given with its repository.
+     *
+     * @return Option<string>
+     */
+    public function repositoryAddress(): Option;
+
+    /**
      * The volume that holds its files, none for files elsewhere; given with its repository.
      *
      * @return Option<string>

@@ -29,30 +29,30 @@ final class SetNewChatAccessTest extends EngineTestCase
     {
         $before = $this->chatOf($this->ada);
 
-        $this->setForNewChats(ChatAccountAccess::Chosen);
+        $this->setForNewChats(ChatAccountAccess::All);
 
         $later = $this->chatOf($this->ada);
 
-        $this->assertAccess(ChatAccountAccess::All, $before);
-        $this->assertAccess(ChatAccountAccess::Chosen, $later);
+        $this->assertAccess(ChatAccountAccess::Chosen, $before);
+        $this->assertAccess(ChatAccountAccess::All, $later);
 
-        $this->domain(InboxesApi::class)->addMember($before, $this->bob->actorId());
+        $this->domain(InboxesApi::class)->addMember($later, $this->bob->actorId());
 
-        $this->assertAccess(ChatAccountAccess::Off, $before);
+        $this->assertAccess(ChatAccountAccess::Off, $later);
     }
 
     public function test_changing_it_twice_keeps_what_each_chat_got_at_its_start(): void
     {
         $first = $this->chatOf($this->ada);
 
-        $this->setForNewChats(ChatAccountAccess::Chosen);
+        $this->setForNewChats(ChatAccountAccess::All);
 
         $second = $this->chatOf($this->ada);
 
         $this->setForNewChats(ChatAccountAccess::Off);
 
-        $this->assertAccess(ChatAccountAccess::All, $first);
-        $this->assertAccess(ChatAccountAccess::Chosen, $second);
+        $this->assertAccess(ChatAccountAccess::Chosen, $first);
+        $this->assertAccess(ChatAccountAccess::All, $second);
         $this->assertAccess(ChatAccountAccess::Off, $this->chatOf($this->ada));
     }
 

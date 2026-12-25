@@ -56,9 +56,15 @@ final class GitAccountReaderTest extends EngineTestCase
         $this->accountId = $this->connectedAccount($this->ada)->id;
     }
 
-    public function test_a_chat_with_one_user_uses_their_account_without_a_choice(): void
+    public function test_a_chat_with_one_user_uses_their_account_for_its_repositories_without_a_choice(): void
     {
-        $this->assertUsed([$this->accountId], $this->choiceIn($this->chatOf($this->ada)));
+        $chatId = $this->chatOf($this->ada);
+
+        $this->assertUsed([], $this->choiceIn($chatId));
+
+        $this->list($chatId, 'acme/shop');
+
+        $this->assertUsed([$this->accountId], $this->choiceIn($chatId));
     }
 
     public function test_a_chat_with_somebody_else_uses_the_account_only_once_it_is_chosen(): void
@@ -122,7 +128,11 @@ final class GitAccountReaderTest extends EngineTestCase
 
     public function test_a_second_chat_that_reached_the_turn_holds_the_account_back(): void
     {
-        $choice = $this->choiceIn($this->chatOf($this->ada), $this->chatOf($this->ada, $this->bob));
+        $chatId = $this->chatOf($this->ada);
+
+        $this->set($chatId, ChatAccountAccess::All);
+
+        $choice = $this->choiceIn($chatId, $this->chatOf($this->ada, $this->bob));
 
         $this->assertUsed([], $choice);
         $this->assertSame('integration.held_back', $this->refusalOf($choice));
@@ -150,6 +160,7 @@ final class GitAccountReaderTest extends EngineTestCase
     {
         [$wide, $limited] = [$this->chatOf($this->ada), $this->chatOf($this->ada)];
 
+        $this->set($wide, ChatAccountAccess::All);
         $this->set($limited, ChatAccountAccess::Chosen);
 
         $this->assertUsed([], $this->choiceIn($wide, $limited));

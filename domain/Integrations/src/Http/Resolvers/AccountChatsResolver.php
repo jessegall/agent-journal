@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderChoiceData;
 use App\Http\Pages\Contracts\PageResolver;
@@ -19,6 +20,7 @@ use Domain\Integrations\Contracts\ChatAddress;
 use Domain\Integrations\Data\AccountChatLineData;
 use Domain\Integrations\Data\AccountChatsData;
 use Domain\Integrations\Enums\ChatAccountAccess;
+use Domain\Integrations\Http\Dialogs\NarrowChatsDialog;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Domain\Integrations\Http\Support\AccountRequestReader;
 use Domain\Integrations\Models\ChatAccount;
@@ -64,22 +66,23 @@ final readonly class AccountChatsResolver implements PageResolver
             return new None();
         }
 
-        $sets = ChatAccount::query()->forAccount($account->id)->turnedOn()->latest('updated_at')->get();
+        $sets = ChatAccount::query()->forAccount($account->id)->chosenByUser()->turnedOn()->latest('updated_at')->get();
         $on = $sets->filter(fn (ChatAccount $set): bool => $this->chatAccounts->isOnIn([$set->inbox_id], $account));
+        $older = $this->chatAccounts->olderAccesses($account);
         $followingIds = $this->chatAccounts->followingIds($account);
 
-        $named = $on->where('is_chosen', true)->take(self::NAMED_LIMIT);
-        $kept = $on->where('is_chosen', false)->groupBy('access');
+        $named = $on->take(self::NAMED_LIMIT);
+        $kept = $older->groupBy(static fn (ChatAccountAccess $access): string => $access->value);
 
         return new Some(new AccountChatsData(
             newChats: self::newChatsLabelOf($account->new_chats),
             choices: self::choicesOf($account),
             lines: [
                 ...$this->linesOf($named->values()),
-                ...$kept->map(self::lineOfKept(...))->values(),
+                ...$kept->map(self::lineOfKept($account, ?))->values(),
                 ...self::lineOfFollowing($account, count($followingIds)),
             ],
-            count: $on->count() + count($followingIds),
+            count: $on->count() + $older->count() + count($followingIds),
             requests: $this->requests->requestsOf($account),
             grants: $this->requests->grantsOf($account),
         ));
@@ -147,14 +150,26 @@ final readonly class AccountChatsResolver implements PageResolver
     /**
      * The chats that kept what the account was before its user changed it for new chats, as one line.
      *
-     * @param  Collection<int, ChatAccount>  $sets
+     * @param  IntegrationAccount  $account
+     * @param  Collection<array-key, ChatAccountAccess>  $accesses
      * @return AccountChatLineData
      */
-    private static function lineOfKept(Collection $sets): AccountChatLineData
+    private static function lineOfKept(IntegrationAccount $account, Collection $accesses): AccountChatLineData
     {
-        $access = $sets->firstOrFail()->access;
+        $access = $accesses->firstOrFail();
 
-        return self::lineOfSeveral('older', "kept-{$access->value}", $sets->count(), $access);
+        $narrow = PageActionData::dialog(
+            __('integrations.narrow_chats.action'),
+            DialogReferenceData::forRecord(NarrowChatsDialog::class, $account->id),
+        );
+
+        return self::lineOfSeveral(
+            'older',
+            "kept-{$access->value}",
+            $accesses->count(),
+            $access,
+            Option::when($access->is(ChatAccountAccess::All), $narrow),
+        );
     }
 
     /**
@@ -175,12 +190,20 @@ final readonly class AccountChatsResolver implements PageResolver
 
     /**
      * A line that stands for several chats.
+     *
+     * @param  string  $words
+     * @param  string  $key
+     * @param  int  $count
+     * @param  ChatAccountAccess  $access
+     * @param  Option<PageActionData>  $action
+     * @return AccountChatLineData
      */
     private static function lineOfSeveral(
         string $words,
         string $key,
         int $count,
         ChatAccountAccess $access,
+        Option $action = new None(),
     ): AccountChatLineData {
         return new AccountChatLineData(
             key: $key,
@@ -188,6 +211,7 @@ final readonly class AccountChatsResolver implements PageResolver
             line: '',
             access: $access->label(),
             href: new None(),
+            action: $action,
         );
     }
 

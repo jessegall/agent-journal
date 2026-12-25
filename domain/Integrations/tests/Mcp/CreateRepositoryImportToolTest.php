@@ -32,7 +32,7 @@ final class CreateRepositoryImportToolTest extends EngineTestCase
 
         $user = $this->actor();
         $agent = $this->agentActor();
-        $account = $this->connectedAccount($user);
+        $account = $this->openEverywhere($this->connectedAccount($user));
 
         $chat = $this->domain(InboxesApi::class)->createFor($user, 'Garden', [$user, $agent]);
 

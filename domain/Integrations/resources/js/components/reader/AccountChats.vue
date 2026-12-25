@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import TitledSection from "@components/display/TitledSection.vue";
+import PageActionButton from "@components/button/PageActionButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
 import type { AccountChatsData } from "@generated/types/integrations";
@@ -32,6 +33,9 @@ defineProps<{
                     </template>
                     <template #end>
                         <span class="flex-none text-small text-text-2">{{ line.access }}</span>
+                        <template v-if="line.action">
+                            <PageActionButton :action="line.action" />
+                        </template>
                         <template v-if="line.href">
                             <Link
                                 :href="line.href"

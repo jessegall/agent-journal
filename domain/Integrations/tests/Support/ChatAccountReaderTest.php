@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorOriginReader;
+use App\Engine\Actors\Dto\ActorOrigin;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Enums\ChatAccountAccess;
@@ -20,6 +22,7 @@ final class ChatAccountReaderTest extends EngineTestCase
 {
     use SeedsAccounts;
     use SeedsIntegrations;
+    use SeedsServices;
 
     private Actor $ada;
 
@@ -36,6 +39,7 @@ final class ChatAccountReaderTest extends EngineTestCase
 
         $this->fakeSecrets();
         $this->fakeGithub();
+        $this->setUpSeedsIntegrations();
 
         $this->ada = $this->actor();
         $this->agent = $this->agentActor();
@@ -46,7 +50,7 @@ final class ChatAccountReaderTest extends EngineTestCase
     {
         $chatId = $this->chatOf($this->ada);
 
-        $this->assertAccess(ChatAccountAccess::All, $chatId);
+        $this->assertAccess(ChatAccountAccess::Chosen, $chatId);
 
         $this->domain(InboxesApi::class)->addMember($chatId, $this->newActor()->actorId());
 
@@ -71,6 +75,7 @@ final class ChatAccountReaderTest extends EngineTestCase
         $wide = $this->chatOf($this->ada);
         $limited = $this->chatOf($this->ada);
 
+        $this->set($wide, ChatAccountAccess::All);
         $this->set($limited, ChatAccountAccess::Chosen);
 
         $reader = $this->app->make(ChatAccountReader::class);
@@ -78,6 +83,32 @@ final class ChatAccountReaderTest extends EngineTestCase
         $this->assertSame(ChatAccountAccess::All, $reader->leastIn([$wide], $this->account));
         $this->assertSame(ChatAccountAccess::Chosen, $reader->leastIn([$wide, $limited], $this->account));
         $this->assertSame(ChatAccountAccess::Off, $reader->leastIn([], $this->account));
+    }
+
+    public function test_another_integration_is_off_with_another_journal_until_its_user_turns_it_on(): void
+    {
+        $this->setUpSeedsServices();
+
+        $guest = $this->newActor();
+        $chatId = $this->chatOf($this->ada, $guest);
+        $weather = $this->weatherAccount($this->ada);
+        $accessOf = fn (): ChatAccountAccess => $this->app->make(ChatAccountReader::class)->accessIn($chatId, $weather);
+
+        $this->assertSame(ChatAccountAccess::NeedsApproval, $accessOf());
+
+        $origins = $this->mock(ActorOriginReader::class);
+        $isGuest = static fn (string $id): bool => $id === $guest->actorId();
+
+        $origins->shouldReceive('originsOf')->andReturnUsing(static fn (array $ids): array => array_fill_keys(
+            array_filter($ids, $isGuest),
+            new ActorOrigin('Supplier', isAgent: false),
+        ));
+
+        $this->assertSame(ChatAccountAccess::Off, $accessOf());
+
+        $this->seedAsCommand(static fn () => ChatAccount::create($weather, $chatId, ChatAccountAccess::AtOnce));
+
+        $this->assertSame(ChatAccountAccess::AtOnce, $accessOf());
     }
 
     public function test_an_account_of_github_cannot_be_set_to_what_is_for_other_integrations(): void
