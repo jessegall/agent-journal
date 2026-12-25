@@ -33,7 +33,7 @@ trait RunsContainerCommands
         'bundle/lib/left-ends.sh' => 'resources/terminal/lib/left-ends.sh',
         'bundle/lib/temporary-folder.sh' => 'resources/terminal/lib/temporary-folder.sh',
         'bundle/lib/sweep-temporary.sh' => 'resources/terminal/lib/sweep-temporary.sh',
-        'bundle/lib/sign-ins/codex.txt' => 'resources/terminal-drivers/codex/lib/sign-ins/codex.txt',
+        'bundle/lib/sign-ins/codex.sh' => 'resources/terminal-drivers/codex/lib/sign-ins/codex.sh',
         'bundle/end-commands.sh' => 'resources/terminal/end-commands.sh',
         'bundle/programs/docker' => 'resources/terminal/programs/docker',
         'bundle/bin/journal-command-executor' => 'app/Drivers/resources/journal-command-executor.sh',

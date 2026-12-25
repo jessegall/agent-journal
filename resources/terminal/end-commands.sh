@@ -44,7 +44,7 @@ main() {
                 sweep_copies "$3"
                 # A list without this script itself is not whole, so it cannot tell that a chat ended.
                 if [ -n "$(parent_of "$PROCESSES" "$$")" ] && claim_look_at_chats "$2"; then
-                    remove_left_sign_ins "$2"
+                    release_left_sign_ins "$2"
                     sweep_chats "$2" "$3"
                     sweep_dated_copies "$2" "$3"
                     sweep_temporary_folders

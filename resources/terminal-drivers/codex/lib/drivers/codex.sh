@@ -1,6 +1,7 @@
 . "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
 . "$JOURNAL_BUNDLE/lib/project-skills.sh"
 . "$JOURNAL_BUNDLE/lib/newest-script.sh"
+. "$JOURNAL_BUNDLE/lib/sign-ins/codex.sh"
 
 # The project's tools as Codex skills: each command file a skill folder that Codex runs only when asked by name.
 write_project_tool_skills() {
@@ -42,15 +43,9 @@ prepare_driver() {
             then .command |= sub("^journal-hook "; ("sh " + $hook + " ")) else . end)
     ' "$JOURNAL_BUNDLE/codex-hooks.json" > "$config/hooks.json" || return 1
 
-    authentication="${CODEX_HOME:-$HOME/.codex}/auth.json"
-    if [ -f "$authentication" ]; then
-        cp "$authentication" "$config/auth.json" && chmod 600 "$config/auth.json" || return 1
-    fi
-}
-
-# The user's sign-in stands in the chat folder only while the run lasts; the next one copies it anew.
-forget_sign_in() {
-    rm -f -- "$1/auth.json"
+    authentication=$(print_own_sign_in) || return 1
+    # Codex reads and renews the sign-in through the link.
+    [ ! -f "$authentication" ] || ln -s "$authentication" "$config/auth.json" || return 1
 }
 
 run_provider() {

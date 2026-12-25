@@ -27,8 +27,9 @@ sweep_chats() {
     done
 }
 
-# Removes the folder, with the temporary one, once the journal has the end and the output of every process of the chat.
-# One something still runs in stays until a later look, as does a link; it fails for one that stays.
+# Removes the folder, with the temporary one, once the journal has the end and the output of every process of the chat
+# and a sign-in in it is safe. One something still runs in stays until a later look, as does a link; it fails for one that
+# stays.
 #   remove_chat <chat folder> <origin>
 remove_chat() {
     local file
@@ -38,22 +39,29 @@ remove_chat() {
     for file in "$1"/processes/*.log.exit; do
         [ ! -f "$file" ] || return 1
     done
+    release_sign_ins "$1" || return 1
     remove_temporary_folder "$1"
     rm -rf -- "$1"
 }
 
-# Removes the user's sign-in from the folders of chats whose run broke off, as after a crash; a run that ends does so
-# itself. Each driver names its file. A chat that starts right now has none that is this old.
-#   remove_left_sign_ins <folder of the chats>
-remove_left_sign_ins() {
-    local names name file
-    names=$(cat "$JOURNAL_BUNDLE"/lib/sign-ins/*.txt 2> /dev/null)
-    for name in $names; do
-        for file in "$1"/*/"$name"; do
-            [ -n "$(find "$file" -prune -mmin +10 2> /dev/null)" ] || continue
-            is_chat_running "$PROCESSES" "${file%/*}" || rm -f -- "$file"
-        done
+# Takes the sign-ins out of the folders of chats whose run broke off, as after a crash, or that an older client left. A chat
+# that starts right now has none that is this old: release_left_sign_ins <folder of the chats>
+release_left_sign_ins() {
+    local folder
+    for folder in "$1"/*/; do
+        folder=${folder%/}
+        [ -n "$(find "$folder" -prune -mmin +10 2> /dev/null)" ] || continue
+        is_chat_running "$PROCESSES" "$folder" || release_sign_ins "$folder"
     done
+}
+
+# Has each driver take its sign-in out of the folder; fails when one stays, as only that folder has it.
+release_sign_ins() {
+    local script left=0
+    for script in "$JOURNAL_BUNDLE"/lib/sign-ins/*.sh; do
+        [ ! -f "$script" ] || ( . "$script" && { ! has_sign_in "$1" || release_sign_in "$1"; } ) || left=1
+    done
+    return "$left"
 }
 
 # Removes the copies users started a chat in, once no chat runs there, none of it changed for a day and git finds all it

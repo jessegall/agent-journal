@@ -84,13 +84,14 @@ main() {
     cat "$chats/run2/skills/tidy/SKILL.md"
 
     . "$folder/codex.sh"
+    . "$root/resources/terminal-drivers/codex/lib/sign-ins/codex.sh"
     link_project_skills "$JOURNAL_PROJECT_ROOT/.agents/skills" "$chats/run2/skills"
     write_project_tool_skills "$chats/run2/skills"
     cat "$JOURNAL_PROJECT_ROOT/.agents/skills/plans/SKILL.md"
     grep 'Of the' "$chats/run2/skills/plans/SKILL.md"
-    printf '{}' > "$chats/run2/auth.json"
+    ln -s "$folder/home/auth.json" "$chats/run2/auth.json"
     forget_run "$chats/run2"
-    [ -e "$chats/run2/auth.json" ] || echo 'no sign-in left'
+    [ -L "$chats/run2/auth.json" ] || echo 'no sign-in left'
 }
 
 main
