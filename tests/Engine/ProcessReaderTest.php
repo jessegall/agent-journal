@@ -17,7 +17,6 @@ use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\ProcessReader;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\EngineTest;
@@ -25,7 +24,6 @@ use Tests\Support\Attributes\EngineTest;
 #[EngineTest(ProcessReader::class)]
 final class ProcessReaderTest extends TestDomainTestCase
 {
-    use SeedsAccounts;
     use StartsBackgroundProcesses;
 
     private const string COMMAND = 'echo hello';
@@ -63,7 +61,7 @@ final class ProcessReaderTest extends TestDomainTestCase
 
     public function test_a_process_that_runs_says_how_far_it_is_and_hides_what_it_printed_for_a_bar(): void
     {
-        $processId = $this->backgroundProcessOf($this->agentActor(), 'chat', 'judge', 'make');
+        $processId = $this->backgroundProcessOf($this->actor(), 'chat', 'judge', 'make');
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
         $launcher->shouldReceive('outputOf')->andReturn(new Some("reads \e]9;4;1;45\x07files"));

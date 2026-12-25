@@ -25,6 +25,7 @@ function entryOf(id: string, status: RecordCardData["status"] = "open"): ChatCar
         contextMenu: null,
         iconStatus: status === "ended" ? "done" : "working",
         action: null,
+        isActionForWriters: false,
         standsInChat: true,
     };
 

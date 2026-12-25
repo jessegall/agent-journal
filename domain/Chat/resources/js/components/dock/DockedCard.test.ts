@@ -51,6 +51,7 @@ function item(key: string, isPinned = false): DockItemData {
             contextMenu: null,
             iconStatus: null,
             action: null,
+            isActionForWriters: false,
         },
         pin: action(isPinned ? "Unpin" : "Pin"),
         close: action("Close"),
@@ -87,7 +88,15 @@ describe("DockedCard", () => {
 
     it("stays collapsed when its record waits for the viewer, and folds once they answered", async () => {
         const waiting = item("2");
-        const value = { text: "Waits", elapsedMs: null, isCounting: false, phrase: null, tone: "waiting" as const };
+        const value = {
+            text: "Waits",
+            elapsedMs: null,
+            isCounting: false,
+            phrase: null,
+            tone: "waiting" as const,
+            progress: null,
+            processId: null,
+        };
         const shown = mount(hosted(DockedCard), { props: { item: { ...waiting, card: { ...waiting.card, value } } } });
         const isOpen = (): string | undefined => shown.get("[data-record-card-toggle]").attributes("aria-expanded");
 

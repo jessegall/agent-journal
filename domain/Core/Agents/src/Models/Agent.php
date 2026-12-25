@@ -58,7 +58,7 @@ use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Dto\FamilyLink;
 use Domain\Core\Agents\Dto\OccurrenceChange;
 use Domain\Core\Agents\Dto\SubagentProgress;
-use Domain\Core\Agents\Enums\AgentActivity;
+use Domain\Core\Agents\Enums\MainAgentStatus;
 use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Events\AgentBranchChanged;
 use Domain\Core\Agents\Events\AgentChoiceTaken;
@@ -1434,9 +1434,9 @@ final class Agent extends RootModel implements
         $query->joinSub($states, 'states', 'states.agent_id', '=', 'agents.id')
             ->select('agents.*')
             ->selectRaw($status, [
-                AgentActivity::Working->value,
-                AgentActivity::Idle->value,
-                AgentActivity::Offline->value,
+                MainAgentStatus::Working->value,
+                MainAgentStatus::Idle->value,
+                MainAgentStatus::Offline->value,
             ]);
     }
 

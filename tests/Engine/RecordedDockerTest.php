@@ -78,7 +78,10 @@ final class RecordedDockerTest extends EngineTestCase
             sleep(60);
             PHP;
 
-        $run = Process::path(base_path())->start([PHP_BINARY, '-r', $code, '--', $this->folder]);
+        // The killed run and this one share a temporary folder, as those of one computer do.
+        $run = Process::path(base_path())
+            ->env(['TMPDIR' => sys_get_temp_dir()])
+            ->start([PHP_BINARY, '-r', $code, '--', $this->folder]);
 
         while ($run->output() === '' && $run->running()) {
             Sleep::for(20)->milliseconds();

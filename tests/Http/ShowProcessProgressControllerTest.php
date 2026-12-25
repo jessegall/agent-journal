@@ -39,6 +39,8 @@ final class ShowProcessProgressControllerTest extends EngineTestCase
             ->assertOk()
             ->assertExactJson(['progress' => []]);
 
+        $this->withExceptionHandling();
+
         $this->getJson(route('processes.progress'))->assertUnprocessable();
     }
 

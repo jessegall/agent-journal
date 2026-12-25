@@ -13,6 +13,7 @@ use Domain\Plugins\Enums\SnapshotResult;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Support\CheckoutSnapshotter;
 use Domain\Projects\Contracts\ProjectsApi;
+use Illuminate\Support\Collection;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 

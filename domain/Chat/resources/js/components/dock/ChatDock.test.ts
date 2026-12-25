@@ -58,6 +58,7 @@ function item(key: string, isPinned = false): DockItemData {
             contextMenu: null,
             iconStatus: null,
             action: null,
+            isActionForWriters: false,
         },
         pin: action(isPinned ? "Unpin" : "Pin"),
         close: action("Close"),
@@ -105,7 +106,15 @@ describe("ChatDock", () => {
             ...item("2"),
             card: {
                 ...item("2").card,
-                value: { text: "Waits", elapsedMs: null, isCounting: false, phrase: null, tone: "waiting" as const },
+                value: {
+                    text: "Waits",
+                    elapsedMs: null,
+                    isCounting: false,
+                    phrase: null,
+                    tone: "waiting" as const,
+                    progress: null,
+                    processId: null,
+                },
             },
         };
         const several = mount(hosted(ChatDock), { props: { dock: dock([item("1"), waiting]) } });
