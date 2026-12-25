@@ -178,6 +178,17 @@ final readonly class DockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function fetchImage(string $reference, int $seconds): void
+    {
+        if (! $this->client->hasImage($reference)) {
+            ExecutionLimit::during($seconds, fn () => $this->client->fetchImage($reference, $seconds));
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function startContainer(ContainerStart $start): Container
     {
         $container = new Container($this->client->createContainer($start->withDigestLabel()), $start->name);

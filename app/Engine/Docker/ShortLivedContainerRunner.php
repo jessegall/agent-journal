@@ -106,7 +106,16 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
         int $secondsLimit,
         Closure $goesOn,
     ): ContainerResult {
-        return $this->runStart($dockerfile, $start, $this->followedResultOf(?, $secondsLimit, $goesOn));
+        return $this->runStart($dockerfile, $start, $this->followedEndOf(?, $secondsLimit, $goesOn));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function followedResultOf(ContainerStart $start, int $secondsLimit, Closure $goesOn): ContainerResult
+    {
+        return $this->docker->withTemporaryContainer($start, $this->followedEndOf(?, $secondsLimit, $goesOn));
     }
 
     /**
@@ -200,7 +209,7 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
      * @param  Closure(string): bool  $goesOn
      * @return ContainerResult
      */
-    private function followedResultOf(Container $container, int $secondsLimit, Closure $goesOn): ContainerResult
+    private function followedEndOf(Container $container, int $secondsLimit, Closure $goesOn): ContainerResult
     {
         $latestEnd = CarbonImmutable::now()->addSeconds($secondsLimit);
 

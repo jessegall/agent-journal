@@ -16,12 +16,12 @@ use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\ProjectPlugin;
 
 /**
- * Checks a snapshot with the checker the release of a run names, among those the journal has, within the paths its project
- * set for the plugin.
+ * Checks a snapshot in the image the release of a run brings, or with the checker it names among those the journal has,
+ * within the paths its project set for the plugin.
  */
 final readonly class ReleaseChecker
 {
-    public function __construct(private Journal $journal) {}
+    public function __construct(private Journal $journal, private CheckImageRunner $images) {}
 
     /**
      * The report of the run's check on the snapshot, incomplete when its release names no checker the journal has. The
@@ -42,6 +42,10 @@ final readonly class ReleaseChecker
         }
 
         foreach ($manifest->checker as $description) {
+            foreach ($description->checkImage as $checkImage) {
+                return $this->images->reportOn($checkImage, $snapshot, $files, $advance)->on($snapshot, $files);
+            }
+
             foreach ($this->checkersOf($description) as $checker) {
                 return $checker->reportOn($run->project_id, $description, $snapshot, $files, $advance)
                     ->on($snapshot, $files);

@@ -37,9 +37,9 @@ final readonly class PluginReviewReader
             'version' => $preview->version,
             'source' => $preview->source->type->label(),
             'place' => SourcePlace::of($preview->source->location),
-            'origin' => ReleaseWords::originOf($release),
+            'origin' => ReleaseContentsBuilder::originOf($release),
             'state' => StateLabelData::fromPluginReleaseStatus($preview->status),
-            'contents' => ReleaseWords::contentsOf($release),
+            'contents' => ReleaseContentsBuilder::contentsOf($release),
             'settings' => self::settingsOf($preview->settings),
             'approval' => $approval,
         ]);
@@ -58,7 +58,7 @@ final readonly class PluginReviewReader
         foreach ($defaults as $key => $default) {
             $facts[] = PluginFactData::from([
                 'label' => (string) $key,
-                'lines' => ReleaseWords::valueLines($default),
+                'lines' => ReleaseContentsBuilder::valueLines($default),
             ]);
         }
 

@@ -1,0 +1,10 @@
+{"status":"Pulling from library/busybox","id":"docker.io/library/busybox@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028"}
+{"status":"Pulling fs layer","progressDetail":{},"id":"0ad42869f388"}
+{"status":"Downloading","progressDetail":{"current":1900545,"total":1900545},"id":"0ad42869f388"}
+{"status":"Download complete","progressDetail":{"hidecounts":true},"id":"0ad42869f388"}
+{"status":"Download complete","progressDetail":{"hidecounts":true},"id":"3f5f67e3c3fc"}
+{"status":"Extracting","progressDetail":{"current":1,"units":"s"},"id":"0ad42869f388"}
+{"status":"Extracting","progressDetail":{"current":1,"units":"s"},"id":"0ad42869f388"}
+{"status":"Pull complete","progressDetail":{"hidecounts":true},"id":"0ad42869f388"}
+{"status":"Digest: sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028"}
+{"status":"Status: Downloaded newer image for busybox@sha256:5b0da975d434fb4475a57a353c505122dffbe8b066b7414a3a4391e20bc41028"}

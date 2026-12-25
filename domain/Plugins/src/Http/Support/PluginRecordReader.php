@@ -65,7 +65,7 @@ final readonly class PluginRecordReader
             'waiting' => $waiting,
             'projects' => $projects,
             'releases' => self::releasesOf($plugin, $standing),
-            'contents' => ReleaseWords::contentsOf($current),
+            'contents' => ReleaseContentsBuilder::contentsOf($current),
         ]);
     }
 
