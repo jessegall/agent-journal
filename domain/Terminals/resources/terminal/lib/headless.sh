@@ -106,6 +106,7 @@ run_headless() {
     while [ -z "$failure" ] && is_subagent_wanted "$config"; do
         if [ -s "$JOURNAL_DISPLAY_FOLDER/wake-line" ]; then
             mv "$JOURNAL_DISPLAY_FOLDER/wake-line" "$config/prompt"
+            await_journal "$config"
             pull_context_window
             if pull_turn_login; then
                 run_headless_turn "$config" "$model" "$effort" "$session" "$@" || failure=$(read_turn_failure "$config")
@@ -128,6 +129,17 @@ run_headless() {
 is_subagent_wanted() {
     [ -d "$1" ] && [ ! -e "$1/disconnected" ] || return 1
     [ -z "${JOURNAL_PARENT_PID:-}" ] || kill -0 "$JOURNAL_PARENT_PID" 2> /dev/null
+}
+
+# Waits until the journal answers, for ten minutes at most: a driver that finds it away as it starts, such as during an
+# update, goes the whole turn without the tools of the journal. await_journal <chat folder>
+await_journal() {
+    local origin end
+    origin=$(head -n 1 "$JOURNAL_ORIGIN_FILE")
+    end=$(($(date +%s) + 600))
+    until is_journal_reachable "$origin" || ! is_subagent_wanted "$1" || [ "$(date +%s)" -ge "$end" ]; do
+        sleep 1
+    done
 }
 
 # Keeps the login of the subagent's account for one turn in SUBAGENT_LOGIN, as the journal gives it; blank for the user's
