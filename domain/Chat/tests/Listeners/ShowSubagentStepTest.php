@@ -88,7 +88,7 @@ final class ShowSubagentStepTest extends EngineTestCase
             hookId: '01M9MCQ7XKAE84GJKJ86Z3DTE1',
             decision: HookDecision::Neutral,
             wasStopped: false,
-            isAfterCompaction: false,
+            changesContext: false,
             toolName: new Some('Read'),
             toolType: new Some(ToolType::Read),
         );
