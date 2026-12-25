@@ -113,7 +113,7 @@ final readonly class CommentTalkExtension implements ReaderExtension
 
         $anchor = $comment->message_id
             ->map(static fn (string $messageId): string => "message-{$messageId}")
-            ->getOrElse("comment-{$startId}");
+            ->getOrElse("words-{$startId}");
 
         return Option::fromValue("{$record->address()}#{$anchor}");
     }

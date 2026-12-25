@@ -116,7 +116,7 @@ describe("TextComments", () => {
     });
 
     it("opens the talk the address asks for, at its words", async () => {
-        window.location.hash = "#comment-second";
+        window.location.hash = "#words-second";
         show([FIRST, SECOND]);
         await settle();
         window.location.hash = "";

@@ -6,10 +6,10 @@ import TitledSection from "@components/display/TitledSection.vue";
 import Icon from "@components/icon/Icon.vue";
 import { usePartAsked } from "@components/reader/readerPart";
 import type { PanelCommentData, RecordCommentsData } from "@generated/types/comments";
+import { addressedWordsKey } from "@shared/quotedWords";
 import { prefersReducedMotion } from "@shared/reducedMotion";
 import { translate } from "@shared/translate";
 import { talksOf, type CommentTalk } from "../../commentTalks";
-import { addressedKey } from "../../openComment";
 import { useLitQuote } from "../../composables/useLitQuote";
 import CommentField from "../comment/CommentField.vue";
 import ResolvedLine from "../comment/ResolvedLine.vue";
@@ -83,7 +83,7 @@ usePartAsked(place, ({ isWriting }) => {
 // ----------[ Methods ]----------
 
 async function showAddressed(): Promise<void> {
-    const talk = talks.value.find(({ key }) => key === addressedKey());
+    const talk = talks.value.find(({ key }) => key === addressedWordsKey());
 
     if (talk === undefined) return;
 

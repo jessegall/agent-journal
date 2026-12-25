@@ -5,7 +5,7 @@ import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Textarea from "@components/form/Textarea.vue";
 import type { CommentPanelData, PanelCommentData } from "@generated/types/comments";
 import { useEditorWords } from "@shared/editorWords";
-import type { QuotedWords } from "@shared/quotedWords";
+import { addressedWordsKey, type QuotedWords } from "@shared/quotedWords";
 import { translate } from "@shared/translate";
 import { quotedWordsOf, quoteValuesOf } from "../commentQuotes";
 import CommentQuote from "../components/comment/CommentQuote.vue";
@@ -62,7 +62,10 @@ watch(quote, startWriting, { flush: "post" });
 
 // ----------[ Lifecycle ]----------
 
-onMounted(() => startWriting(quote.value));
+onMounted(() => {
+    startWriting(quote.value);
+    showAddressed();
+});
 
 onBeforeUnmount(() => {
     marked.value = [];
@@ -77,6 +80,12 @@ function startWriting(chosen: QuotedWords | null): void {
 
     replied.value = null;
     field.value?.focus();
+}
+
+function showAddressed(): void {
+    const comment = props.comments.comments.find(({ key }) => key === addressedWordsKey());
+
+    if (comment !== undefined) showWordsOf(comment);
 }
 
 function reply(comment: PanelCommentData): void {

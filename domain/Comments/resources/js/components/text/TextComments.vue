@@ -4,14 +4,14 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, wa
 import ChosenWordsOffer from "@components/text/ChosenWordsOffer.vue";
 import TextWordsOffers from "@components/text/TextWordsOffers.vue";
 import type { TextCommentsData } from "@generated/types/comments";
-import { findQuote, quoteBetween, type QuotedWords } from "@shared/quotedWords";
+import { addressedWordsKey, findQuote, quoteBetween, type QuotedWords } from "@shared/quotedWords";
 import { translate } from "@shared/translate";
 import { useChosenWords } from "@shared/useChosenWords";
 import { useMediaMatch } from "@shared/useMediaMatch";
 import { quotedWordsOf } from "../../commentQuotes";
 import { talksOf, type CommentTalk } from "../../commentTalks";
 import { useCardPlace } from "../../composables/useCardPlace";
-import { addressedKey, openedKey, placedKeys } from "../../openComment";
+import { openedKey, placedKeys } from "../../openComment";
 import {
     clearMarks,
     drawMarks,
@@ -106,7 +106,7 @@ watch(openedKey, (key) => {
 // ----------[ Lifecycle ]----------
 
 onMounted(() => {
-    openedKey.value = addressedKey() ?? openedKey.value;
+    openedKey.value = addressedWordsKey() ?? openedKey.value;
     document.addEventListener("pointerdown", pressOutside, true);
     document.addEventListener("keydown", pressKey, true);
 });
