@@ -233,7 +233,9 @@ final class ChatSubagentPageTest extends EngineTestCase
         $reader = $this->newActor();
 
         $this->dispatch(new AddInboxMemberCommand($chatId, $reader->actorId(), InboxAccess::Read));
-        $this->startChatRun($child, $inboxId);
+        $runId = $this->startChatRun($child, $inboxId);
+
+        $this->runCommand($runId, 'grep x', 'Search the routes', ['tool_response' => ['stdout' => 'ten']]);
 
         $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagent.stop.label', __('chat.pages.subagents.stop')));

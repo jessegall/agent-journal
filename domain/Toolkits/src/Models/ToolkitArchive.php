@@ -31,18 +31,16 @@ use Override;
  * @property string $url
  * @property string $sha256
  * @property string $platform
- * @property DataCollection<int, ArchiveFileData> $programs
- * @property ArchiveStatus $status
- * @property ClearableOption<string> $problem
+ * @property \App\Engine\Data\DataCollection<int, \Domain\Toolkits\Data\ArchiveFileData> $programs
+ * @property \Domain\Toolkits\Enums\ArchiveStatus $status
+ * @property \App\Engine\Options\ClearableOption<string> $problem
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- *
  * @mixin \Eloquent
  */
 final class ToolkitArchive extends RootModel

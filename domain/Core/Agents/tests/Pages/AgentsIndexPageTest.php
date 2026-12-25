@@ -18,7 +18,7 @@ use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Data\UpdateAgentData;
-use Domain\Core\Agents\Enums\AgentActivity;
+use Domain\Core\Agents\Enums\MainAgentStatus;
 use Domain\Core\Agents\Http\Filters\AgentListFilter;
 use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Domain\Core\Agents\Models\Agent;
@@ -115,14 +115,14 @@ final class AgentsIndexPageTest extends EngineTestCase
 
         $this->get('/agents')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items', fn (Collection $items): bool => $items->pluck('section', 'key')->all() === [
-                $working->id => AgentActivity::Working->value,
-                $idle->id => AgentActivity::Idle->value,
-                $offline->id => AgentActivity::Offline->value,
+                $working->id => MainAgentStatus::Working->value,
+                $idle->id => MainAgentStatus::Idle->value,
+                $offline->id => MainAgentStatus::Offline->value,
             ])
             ->where('results.sections', fn (Collection $sections): bool => $sections->pluck('total', 'key')->all() === [
-                AgentActivity::Working->value => 1,
-                AgentActivity::Idle->value => 1,
-                AgentActivity::Offline->value => 1,
+                MainAgentStatus::Working->value => 1,
+                MainAgentStatus::Idle->value => 1,
+                MainAgentStatus::Offline->value => 1,
             ]));
     }
 
@@ -140,8 +140,8 @@ final class AgentsIndexPageTest extends EngineTestCase
                 fn (Collection $items): bool => $items->pluck('key')->all() === [$oldest->id, $offline->id],
             )
             ->where('results.sections', fn (Collection $sections): bool => $sections->pluck('total', 'key')->all() === [
-                AgentActivity::Idle->value => 51,
-                AgentActivity::Offline->value => 1,
+                MainAgentStatus::Idle->value => 51,
+                MainAgentStatus::Offline->value => 1,
             ]));
     }
 

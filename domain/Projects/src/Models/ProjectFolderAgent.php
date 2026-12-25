@@ -23,14 +23,12 @@ use Override;
  * @property string $actor_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Project $root
- *
+ * @property-read \Domain\Projects\Models\Project $root
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- *
  * @mixin \Eloquent
  */
 #[Table('project_folder_agents')]

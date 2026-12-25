@@ -314,8 +314,11 @@ final class TerminalFolderShellTest extends EngineTestCase
     /**
      * Keeps the snapshot the checker is given and reports that it passed.
      */
-    private function reportOn(CheckerDescription $description, CheckoutSnapshot $snapshot): CheckReport
-    {
+    private function reportOn(
+        string $projectId,
+        CheckerDescription $description,
+        CheckoutSnapshot $snapshot,
+    ): CheckReport {
         $this->snapshots[] = $snapshot;
 
         return new CheckReport(CheckRunState::Passed, [], CheckCoverageData::from([]));

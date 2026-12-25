@@ -44,25 +44,23 @@ use Override;
  * agents keep the toolkits of its last good build while a newer one builds or after one fails.
  *
  * @implements ApiRecordProvider<ToolkitImageResource>
- *
  * @property string $id
  * @property string $name
  * @property list<string> $toolkits
- * @property ImageStatus $status
+ * @property \Domain\Toolkits\Enums\ImageStatus $status
  * @property int $version
  * @property list<string> $build_pins
- * @property ClearableOption<string> $build_digest
+ * @property \App\Engine\Options\ClearableOption<string> $build_digest
  * @property list<string> $live_pins
  * @property list<string> $live_keys
- * @property ClearableOption<string> $live_digest
- * @property ClearableOption<string> $built_at
+ * @property \App\Engine\Options\ClearableOption<string> $live_digest
+ * @property \App\Engine\Options\ClearableOption<string> $built_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $test_digest
- * @property ClearableOption<string> $test_toolkit
- * @property-read Collection<int, ToolkitImageChoice> $choices
+ * @property \App\Engine\Options\ClearableOption<string> $test_digest
+ * @property \App\Engine\Options\ClearableOption<string> $test_toolkit
+ * @property-read Collection<int, \Domain\Toolkits\Models\ToolkitImageChoice> $choices
  * @property-read int|null $choices_count
- *
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingSelection(string $selectionDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> builtFrom(string $selectionDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> chosenFor(string $agentActorId)
@@ -74,7 +72,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> usingAnyKey(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> usingKey(string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Toolkits\Enums\ImageStatus $status)
- *
  * @mixin \Eloquent
  */
 #[Table('toolkit_images')]

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Mcp;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
-use App\Engine\Drivers\Accounts\AccountProviderRegistry;
+use App\Engine\Drivers\Accounts\Providers\AccountProviderRegistry;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;

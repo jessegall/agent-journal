@@ -7,6 +7,7 @@ namespace Domain\Plugins\Tests\Commands;
 use Domain\Plugins\Commands\ApplyPluginRelease\ApplyPluginReleaseCommand;
 use Domain\Plugins\Data\UpdateProjectPluginData;
 use Domain\Plugins\Exceptions\PluginRefused;
+use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Tests\Pages\PluginPageTestCase;
 use Tests\Support\Attributes\CommandTest;
@@ -28,9 +29,17 @@ final class ApplyPluginReleaseTest extends PluginPageTestCase
         ));
 
         $this->assertThrows(static fn () => $applyAt($choice->grantRevision - 1), PluginRefused::class);
-        $this->assertTrue(PluginRelease::query()->findOrFail($staged->id)->isStaged());
+        $this->assertTrue($this->releaseOf($choice->pluginId, $staged->id)->isStaged());
 
         $this->assertSame($staged->id, $applyAt($choice->grantRevision)->releaseId);
-        $this->assertTrue(PluginRelease::query()->findOrFail($staged->id)->isUsable());
+        $this->assertTrue($this->releaseOf($choice->pluginId, $staged->id)->isUsable());
+    }
+
+    /**
+     * The release as it is stored now.
+     */
+    private function releaseOf(string $pluginId, string $releaseId): PluginRelease
+    {
+        return Plugin::query()->findOrFail($pluginId)->releases()->findOrFail($releaseId);
     }
 }

@@ -26,7 +26,6 @@ export const texts = {
     "automation.frontend.chat.in": "In",
     "automation.frontend.chat.make": "Create automation",
     "automation.frontend.chat.name": "Name",
-    "automation.frontend.chat.new": "New",
     "automation.frontend.chat.new_title": "New automation",
     "automation.frontend.chat.note": "Text (optional)",
     "automation.frontend.chat.phrase": "Word or phrase",
