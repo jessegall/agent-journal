@@ -19,16 +19,15 @@ final readonly class AskAboutTerminalUpdatesHandler extends CommandHandler
     /**
      * Requests the question, which the terminal gets with the answer to its next sign.
      *
-     * @param  AskAboutTerminalUpdatesCommand  $command
      * @param  TerminalChat  $terminalChat
      * @return Generator<int, TerminalUpdateChanged, mixed, TerminalChat>
      */
-    public function handle(AskAboutTerminalUpdatesCommand $command, TerminalChat $terminalChat): Generator
+    public function handle(TerminalChat $terminalChat): Generator
     {
         foreach ($this->terminals->stateOf($terminalChat->driver_run_id) as $state) {
             $this->terminals->note($terminalChat->driver_run_id, $state->asked());
 
-            yield TerminalUpdateChanged::of($terminalChat);
+            yield TerminalUpdateChanged::of($terminalChat->asResource());
         }
 
         return $terminalChat;

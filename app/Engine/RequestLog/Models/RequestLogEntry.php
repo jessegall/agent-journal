@@ -72,6 +72,13 @@ final class RequestLogEntry extends RootModel implements Prunable
     public const null UPDATED_AT = null;
 
     /**
+     * What kind of request it was is internal to the log.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['type'];
+
+    /**
      * @column request_headers \App\Engine\Options\ClearableOption<string>
      * @column request_body \App\Engine\Options\ClearableOption<string>
      * @column response_headers \App\Engine\Options\ClearableOption<string>

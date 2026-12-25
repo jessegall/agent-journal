@@ -9,7 +9,7 @@ use App\Authorization\Policy;
 use App\Mcp\Attributes\UseWords;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Mcp\AutomationCommandTool;
-use Domain\Automation\Mcp\AutomationToolFields;
+use Domain\Automation\Mcp\AutomationToolSchema;
 use Domain\Automation\Models\Automation;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -31,7 +31,7 @@ final class SwitchAutomationTool extends AutomationCommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            ...AutomationToolFields::versionedTarget($schema),
+            ...AutomationToolSchema::versionedTarget($schema),
             'isOn' => $schema->boolean()->description(__('automation.mcp.switch_on'))->required(),
         ];
     }

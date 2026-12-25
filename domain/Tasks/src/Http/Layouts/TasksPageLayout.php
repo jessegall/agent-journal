@@ -95,7 +95,7 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        return new ListQuery(Task::query()->with('holder')->withProject()->newestNumberFirst());
+        return new ListQuery(Task::query()->asListed());
     }
 
     /**

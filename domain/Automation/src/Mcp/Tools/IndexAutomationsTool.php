@@ -9,7 +9,7 @@ use App\Mcp\IndexTool;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Mcp\AutomationListFilter;
 use Domain\Automation\Mcp\AutomationToolAccess;
-use Domain\Automation\Mcp\AutomationToolFields;
+use Domain\Automation\Mcp\AutomationToolSchema;
 use Domain\Automation\Models\Automation;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Builder;
@@ -34,7 +34,7 @@ final class IndexAutomationsTool extends IndexTool
     protected function arguments(JsonSchema $schema): array
     {
         return [
-            'chat' => AutomationToolFields::chat($schema),
+            'chat' => AutomationToolSchema::chat($schema),
             'place' => $schema->string()->description(__('automation.mcp.place')),
         ];
     }

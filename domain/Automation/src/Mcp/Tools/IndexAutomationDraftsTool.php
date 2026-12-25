@@ -7,7 +7,7 @@ namespace Domain\Automation\Mcp\Tools;
 use App\Engine\Options\Option;
 use App\Mcp\IndexTool;
 use Domain\Automation\Mcp\AutomationToolAccess;
-use Domain\Automation\Mcp\AutomationToolFields;
+use Domain\Automation\Mcp\AutomationToolSchema;
 use Domain\Automation\Mcp\DraftListFilter;
 use Domain\Automation\Models\AutomationDraft;
 use Domain\Automation\Support\DraftGapFinder;
@@ -38,7 +38,7 @@ final class IndexAutomationDraftsTool extends IndexTool
     #[Override]
     protected function arguments(JsonSchema $schema): array
     {
-        return ['chat' => AutomationToolFields::chat($schema)];
+        return ['chat' => AutomationToolSchema::chat($schema)];
     }
 
     /**

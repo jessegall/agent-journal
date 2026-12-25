@@ -24,9 +24,9 @@ final class DescribedServiceResource extends JournalResource
     /**
      * @param  string  $id
      * @param  string  $accountId
+     * @param  Option<string>  $inboxId
      * @param  int  $version
      * @param  IntegrationDefinitionData  $definition
-     * @param  Option<string>  $inboxId
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<IntegrationAccountResource>  $account
@@ -34,9 +34,9 @@ final class DescribedServiceResource extends JournalResource
     public function __construct(
         public readonly string $id,
         public readonly string $accountId,
+        public readonly Option $inboxId,
         public readonly int $version,
         public readonly IntegrationDefinitionData $definition,
-        public readonly Option $inboxId,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         #[RelatedResourceOf(IntegrationAccount::class)]

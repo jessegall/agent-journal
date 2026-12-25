@@ -14,7 +14,6 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\CompactionWindowReader;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Memory\States\MemoryMarksState;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
@@ -27,7 +26,7 @@ use Tests\Support\MockServer;
  * An agent must write down what it still has to know before its context is compacted, whatever driver it works on. So the
  * hooks of each driver say how many tokens the context holds and at how many it is full, by the scripts it really runs.
  */
-#[Tests(MemoryMarksState::class)]
+#[Tests(Driver::class)]
 final class ContextReportTest extends EngineTestCase
 {
     use SeedsAccounts;

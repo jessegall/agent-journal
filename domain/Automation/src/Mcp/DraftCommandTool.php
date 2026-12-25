@@ -48,7 +48,7 @@ abstract class DraftCommandTool extends DraftTool
     {
         return [
             'draft' => $schema->string()->description(__('automation.mcp.draft'))->required(),
-            'chat' => AutomationToolFields::chat($schema),
+            'chat' => AutomationToolSchema::chat($schema),
         ];
     }
 

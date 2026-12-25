@@ -8,7 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Mcp\AutomationCommandTool;
-use Domain\Automation\Mcp\AutomationToolFields;
+use Domain\Automation\Mcp\AutomationToolSchema;
 use Domain\Automation\Models\Automation;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -28,6 +28,6 @@ final class DeleteAutomationTool extends AutomationCommandTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return AutomationToolFields::versionedTarget($schema);
+        return AutomationToolSchema::versionedTarget($schema);
     }
 }

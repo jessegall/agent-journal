@@ -106,6 +106,7 @@ use ValueError;
  * @property-read Collection<int, TaskLog> $logsInOrder
  * @property-read int|null $logs_in_order_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> asListed()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -910,6 +911,17 @@ final class Task extends RootModel implements
     protected function heldBy(Builder $query, string ...$actorIds): void
     {
         $query->whereIn('holder_actor_id', $actorIds);
+    }
+
+    /**
+     * Loads the holder and the project of the tasks, the newest number first, as every list shows them.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function asListed(Builder $query): void
+    {
+        $query->with('holder')->withProject()->newestNumberFirst();
     }
 
     /**

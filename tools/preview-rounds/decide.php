@@ -34,7 +34,11 @@ $chats = [];
 
 foreach ($app->make(FinishedChatReader::class)->typesAmong($listed('chats'), $listed('copies')) as $runId => $type) {
     $actorId = DriverRun::query()->findOrFail($runId)->actor_id;
-    $chats[] = ['run' => $runId, 'type' => $type->value, 'agent' => $names->nameOf($actorId)];
+    $chats[] = [
+        'run' => $runId,
+        'type' => $type->value,
+        'agent' => $names->nameOf($actorId),
+    ];
 }
 
 $store = $app->make(AgentFileStore::class);
@@ -45,10 +49,18 @@ foreach ($app->make(FinishedAgentReader::class)->finishedAmong($store->actorIds(
     if ($idleAgents->isIdle($actorId)) {
         $folder = new AgentContainer($actorId)->sharedFolderIn(config()->string('journal.accounts.driver_stdio_root'));
         $size = (int) Process::run(['du', '-sk', $folder])->output();
-        $agents[] = ['agent' => $names->nameOf($actorId), 'kilobytes' => $size];
+        $agents[] = [
+            'agent' => $names->nameOf($actorId),
+            'kilobytes' => $size,
+        ];
     }
 }
 
 DB::rollBack();
 
-echo json_encode(['chats' => $chats, 'agents' => $agents], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES), "\n";
+$answer = [
+    'chats' => $chats,
+    'agents' => $agents,
+];
+
+echo json_encode($answer, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES), "\n";

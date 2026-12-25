@@ -23,6 +23,7 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskHolding;
 use Domain\Tasks\Http\Dialogs\GiveTaskDialog;
 use Domain\Tasks\Http\Dialogs\MoveTaskDialog;
+use Domain\Tasks\Http\Pages\ProjectTasksPage;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
@@ -31,8 +32,10 @@ use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 
+#[PageTest(ProjectTasksPage::class)]
 final class TaskPlacePagesTest extends EngineTestCase
 {
     use SeedsAssignments;
@@ -167,7 +170,7 @@ final class TaskPlacePagesTest extends EngineTestCase
     {
         [$user, , $project] = $this->place();
 
-        $this->task('Fix the socket', 'anyone', $project->id);
+        $task = $this->task('Fix the socket', 'anyone', $project->id);
 
         $request = new MenuRequest(RecordMenu::KEY, "project:{$project->id}", $user);
         $groups = $this->app->make(ContextMenuRegistry::class)->open($request)->get()->toArray()['groups'];
@@ -179,6 +182,10 @@ final class TaskPlacePagesTest extends EngineTestCase
             ->where('sections.fields.1.value', 'WEB')
             ->where('sections.fields.4.label', 'Tasks')
             ->where('sections.fields.4.value', '1 open · 1 total'));
+
+        $this->get(route('tasks.project', $project->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 1)
+            ->where('results.items.0.key', $task->id));
     }
 
     public function test_a_task_is_found_by_its_number_and_copied_as_a_chat_names_it(): void

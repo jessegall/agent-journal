@@ -7,7 +7,7 @@ namespace Domain\Core\Agents\Data;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Support\AgentFacts;
+use Domain\Core\Agents\Support\AgentFactWriter;
 
 /**
  * An agent as an item of its list, built from the model.
@@ -22,6 +22,6 @@ final class AgentListItemData extends ListPageItemData
         $href = route('agents.show', $agent->id);
 
         return self::of($agent->id, $agent->familyLabel(), Icon::Agents, $href)
-            ->withLine(AgentFacts::lineOf($agent->asResource()));
+            ->withLine(AgentFactWriter::lineOf($agent->asResource()));
     }
 }

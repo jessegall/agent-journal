@@ -54,6 +54,13 @@ final class PluginFinding extends ChildModel
     public $timestamps = false;
 
     /**
+     * By what a finding is known again and whether it is new are internal to the domain.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['identity', 'is_new'];
+
+    /**
      * @return array<string, string>
      */
     #[Override]
