@@ -77,8 +77,14 @@ final readonly class ChatOwnerAccounts
      */
     public function includes(Actor $actor, IntegrationAccount $account): bool
     {
-        $chats = $this->turns->chatsOf($actor->actorId());
+        return $this->includesIn($this->turns->chatsOf($actor->actorId()), $actor, $account);
+    }
 
+    /**
+     * Whether the account is of someone the actor works for in a turn that counts for the chats, and used there.
+     */
+    public function includesIn(TurnChats $chats, Actor $actor, IntegrationAccount $account): bool
+    {
         return $account->owner_actor_id !== $actor->actorId()
             && $this->accountsIn($chats)->whereKey($account->id)->exists()
             && $this->limits->allow($account, $chats->limitingIds);

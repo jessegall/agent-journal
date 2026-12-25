@@ -7,6 +7,7 @@ namespace Domain\Integrations\Support;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Container\Attributes\Config;
@@ -69,6 +70,6 @@ final readonly class OwnerGithubKeyReader
      */
     private function keyOf(IntegrationAccount $account): string
     {
-        return $this->credentials->open($account->githubReference(), $account->secretOwner());
+        return $this->credentials->open(KeyPermit::of($account), $this->github->host());
     }
 }

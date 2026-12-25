@@ -10,7 +10,6 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use Domain\Integrations\Actions\ActionReference;
 use Domain\Integrations\Actions\OfferedAction;
@@ -387,17 +386,16 @@ final class DescribedService extends RootModel implements ConnectedService
      * An action that only reads and takes nothing, to try another sealed sign-in with; none when the service has none
      * that signs in.
      *
-     * @param  string  $reference
      * @return Option<OfferedAction>
      */
-    public function offerToTry(string $reference): Option
+    public function offerToTry(): Option
     {
         $action = array_find(
             $this->definition->actions,
             static fn (IntegrationActionData $action): bool => $action->canTrySignIn(),
         );
 
-        return Option::fromValue($action)->map($this->offerSignedWith(?, new Some($reference)));
+        return Option::fromValue($action)->map($this->offerWaiting(...));
     }
 
     /**
@@ -538,7 +536,7 @@ final class DescribedService extends RootModel implements ConnectedService
      */
     private function offerOf(IntegrationActionData $action, bool $needsApproval): OfferedAction
     {
-        $offer = $this->offerSignedWith($action, Option::fromOption($this->account->secret_reference));
+        $offer = $this->offerWaiting($action);
 
         if ($needsApproval || ! $action->isRead) {
             return $offer;
@@ -548,21 +546,15 @@ final class DescribedService extends RootModel implements ConnectedService
     }
 
     /**
-     * The action with the sealed sign-in the reference names, which waits for approval.
-     *
-     * @param  IntegrationActionData  $action
-     * @param  Option<string>  $reference
-     * @return OfferedAction
+     * The action, which waits for approval.
      */
-    private function offerSignedWith(IntegrationActionData $action, Option $reference): OfferedAction
+    private function offerWaiting(IntegrationActionData $action): OfferedAction
     {
         return new OfferedAction(
             $this->account_id,
             $this->account->displayName(),
             $this->definition,
             $action,
-            $reference,
-            $this->account->secretOwner(),
             needsApproval: true,
         );
     }

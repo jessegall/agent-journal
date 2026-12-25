@@ -176,17 +176,15 @@ final class Inbox extends RootModel implements
      *
      * @param  CreateInboxData  $data
      * @param  Option<string>  $ownerId
-     * @param  list<string>  $workSubjects  what the turn counts for that makes it; none for one a user makes
      * @return self
      */
-    public static function create(CreateInboxData $data, Option $ownerId, array $workSubjects): self
+    public static function create(CreateInboxData $data, Option $ownerId): self
     {
         $inbox = new self();
 
         $inbox->fillFromData($data);
 
         $inbox->owner_actor_id = $ownerId;
-        $inbox->work_subjects = $workSubjects;
 
         $inbox->save();
 
@@ -196,6 +194,23 @@ final class Inbox extends RootModel implements
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Keeps what its maker worked for, so the inbox allows no more than that did;
+     * nothing for a user, who works in no turn.
+     *
+     * @param  list<string>  $subjects
+     */
+    public function keepWork(array $subjects): void
+    {
+        if ($subjects === []) {
+            return;
+        }
+
+        $this->work_subjects = $subjects;
+
+        $this->save();
+    }
 
     /**
      * Gives the inbox another name; one thought up for an earlier name leaves a newer one as it is.

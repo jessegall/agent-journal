@@ -11,12 +11,12 @@ use Closure;
 use Override;
 
 /**
- * Gives every subject the writers of the messages worked for, each once; nothing for one of a user, and for one from
- * before messages kept it.
+ * Gives every subject the writers of the messages, or the makers of the inboxes, worked for, each once; nothing for a
+ * user, and for a record from before it was kept.
  *
  * @implements ResultFormat<list<string>>
  */
-final readonly class WorkSubjects implements ResultFormat
+final readonly class KeptWork implements ResultFormat
 {
     /**
      * {@inheritDoc}
@@ -32,12 +32,17 @@ final readonly class WorkSubjects implements ResultFormat
     }
 
     /**
-     * The subjects one message keeps, as its model casts them.
+     * The subjects one record keeps, as its model casts them.
      *
+     * @param  mixed  $kept
      * @return list<string>
      */
     private static function subjectsIn(mixed $kept): array
     {
-        return is_array($kept) ? array_values($kept) : [];
+        if (! is_array($kept)) {
+            return [];
+        }
+
+        return array_values($kept);
     }
 }

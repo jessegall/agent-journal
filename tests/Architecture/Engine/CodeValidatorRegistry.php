@@ -173,6 +173,7 @@ use Tests\Architecture\Validators\Domains\HandlerCommandFirstValidator;
 use Tests\Architecture\Validators\Domains\HandlerReturnsRecordValidator;
 use Tests\Architecture\Validators\Domains\InboxOwnershipScan;
 use Tests\Architecture\Validators\Domains\JoinedCommandValidator;
+use Tests\Architecture\Validators\Domains\KeyPermitValidator;
 use Tests\Architecture\Validators\Domains\OptionalCoreDomainValidator;
 use Tests\Architecture\Validators\Domains\OptionalDomainReturnValidator;
 use Tests\Architecture\Validators\Domains\OptionalDomainValidator;
@@ -526,6 +527,7 @@ final class CodeValidatorRegistry
         KeyedDtoValidator::class,
         CommandDataValidator::class,
         ApiMethodValidator::class,
+        KeyPermitValidator::class,
         ApiOrFailValidator::class,
         JoinedCommandValidator::class,
         ConstructorOrderValidator::class,

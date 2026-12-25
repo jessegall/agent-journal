@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -17,10 +18,12 @@ use Domain\Integrations\Commands\UpdateDescribedService\UpdateDescribedServiceCo
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Data\SavedSignInData;
 use Domain\Integrations\Data\ServiceDraftData;
+use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ServiceDraftCache;
 use Domain\Integrations\Support\ServiceReader;
+use Domain\Integrations\Support\UserAccess;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Illuminate\Contracts\Session\Session;
@@ -165,6 +168,16 @@ trait SeedsServices
         $this->asActor($actor, fn () => $this->dispatch(new CreateDescribedServiceCommand($service)));
 
         return IntegrationAccount::query()->findOrFail($draft->accountId);
+    }
+
+    /**
+     * The permit of the user of the account to open its key.
+     */
+    protected function permitOf(IntegrationAccount $account): KeyPermit
+    {
+        $user = $this->app->make(ActorResolver::class)->actorOf($account->actor_id);
+
+        return $this->app->make(UserAccess::class)->permitFor($user, $account);
     }
 
     /**

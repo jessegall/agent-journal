@@ -18,7 +18,7 @@ final readonly class WorkingRunReader
     public function __construct(private DriverRunStore $runs, private CurrentRun $current) {}
 
     /**
-     * The run that asks for the work; none for a user.
+     * The run the work is called from; none for a user.
      *
      * @return Option<DriverRun>
      */
@@ -26,6 +26,16 @@ final readonly class WorkingRunReader
     {
         return $this->current->origin()
             ->flatMap(static fn (RunOrigin $origin): Option => DriverRun::findById($origin->runId));
+    }
+
+    /**
+     * Everything the run counts for that the work is called from, what it began with first; nothing for a user.
+     *
+     * @return list<string>
+     */
+    public function subjects(): array
+    {
+        return $this->callingRun()->map(static fn (DriverRun $run): array => $run->subjects())->getOrElse([]);
     }
 
     /**

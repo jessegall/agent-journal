@@ -8,7 +8,7 @@ use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\Core\Inboxes\WorkSubjects;
+use Domain\Core\Inboxes\KeptWork;
 use Domain\Integrations\Models\ChatGithubAccount;
 use Domain\Integrations\Models\DescribedService;
 
@@ -38,11 +38,15 @@ final readonly class ChatOriginReader
      */
     public function chatsBehind(string $chatId, array $seenIds = []): array
     {
-        $madeInIds = $this->hasOwnChoice($chatId) ? [] : array_diff($this->inboxIdsBehind($chatId), $seenIds, [$chatId]);
+        if ($this->hasChosenService($chatId)) {
+            return [$chatId];
+        }
+
+        $madeInIds = array_diff($this->inboxIdsBehind($chatId), $seenIds, [$chatId]);
         $knownIds = array_filter($madeInIds, $this->hasUser(...));
 
         if ($knownIds === []) {
-            return [...array_values($madeInIds), $chatId];
+            return [...$madeInIds, $chatId];
         }
 
         $behind = array_map($this->chatsBehind(?, [...$seenIds, $chatId]), array_values($knownIds));
@@ -60,7 +64,7 @@ final readonly class ChatOriginReader
     {
         $inboxIds = [];
 
-        foreach ($this->inboxes->findMany(InboxFilters::all()->only($chatId), new WorkSubjects()) as $subject) {
+        foreach ($this->inboxes->findMany(InboxFilters::all()->only($chatId), new KeptWork()) as $subject) {
             $inboxIds = [...$inboxIds, ...InboxSubject::inboxIdOf($subject)];
         }
 
@@ -70,7 +74,7 @@ final readonly class ChatOriginReader
     /**
      * Whether a user chose an account for the chat, or a service that is used only there.
      */
-    private function hasOwnChoice(string $chatId): bool
+    private function hasChosenService(string $chatId): bool
     {
         return ChatGithubAccount::query()->forChat($chatId)->exists()
             || DescribedService::query()->usedOnlyIn($chatId)->exists();

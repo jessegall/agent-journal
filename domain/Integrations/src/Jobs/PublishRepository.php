@@ -20,6 +20,7 @@ use Domain\Integrations\Support\GithubClient;
 use Domain\Integrations\Support\IntegrationSecretReader;
 use Domain\Integrations\Support\RepositoryCloner;
 use Domain\Integrations\Support\RepositoryProjectReader;
+use Domain\Integrations\Support\WorkAccess;
 use Illuminate\Bus\Queueable;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -71,12 +72,13 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         CommandBus $commands,
         GithubClient $github,
         IntegrationSecretReader $credentials,
+        WorkAccess $access,
         RepositoryCloner $git,
         RepositoryProjectReader $projects,
     ): void {
         foreach (RepositoryPublication::findById($this->publicationId)->filter(self::isRunning(...)) as $publication) {
             try {
-                $this->makeRepository($publication, $github, $credentials, $projects, $commands);
+                $this->makeRepository($publication, $github, $credentials, $access, $projects, $commands);
 
                 $this->pushFiles($publication->refresh(), $git, $projects, $commands);
             } catch (DomainRefusal $refusal) {
@@ -106,6 +108,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
         RepositoryPublication $publication,
         GithubClient $github,
         IntegrationSecretReader $credentials,
+        WorkAccess $access,
         RepositoryProjectReader $projects,
         CommandBus $commands,
     ): void {
@@ -117,8 +120,7 @@ final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
             throw RepositoryPublicationRefused::notPublishable();
         }
 
-        $account = $publication->account;
-        $token = $credentials->open($account->githubReference(), $account->secretOwner());
+        $token = $credentials->open($access->permitForPublication($publication), $github->host());
         $isPrivate = $publication->visibility->isPrivate();
         $repository = $github->createRepository($token, $publication->name, $isPrivate);
         $data = UpdateRepositoryPublicationData::made($repository);

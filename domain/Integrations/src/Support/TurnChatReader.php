@@ -36,6 +36,14 @@ final readonly class TurnChatReader
     }
 
     /**
+     * The chats that count for work in the chat alone.
+     */
+    public function chatsIn(string $chatId): TurnChats
+    {
+        return $this->chatsBehind([$chatId]);
+    }
+
+    /**
      * The chats of the run or the process a request from a container comes from.
      */
     public function chatsOfCaller(ContainerCaller $caller): TurnChats
@@ -65,6 +73,17 @@ final readonly class TurnChatReader
             $workingIds = iterator_to_array($this->chats->shownFor($actorId, $began), preserve_keys: false);
         }
 
+        return $this->chatsBehind($workingIds);
+    }
+
+    /**
+     * The chats, and those the ones among them were made in that an agent made: the first offers its accounts.
+     *
+     * @param  list<string>  $workingIds
+     * @return TurnChats
+     */
+    private function chatsBehind(array $workingIds): TurnChats
+    {
         $behind = array_map($this->origins->chatsBehind(...), $workingIds);
         $chatIds = array_values(array_unique(array_merge(...$behind)));
         $offeringIds = array_values(array_filter(array_slice($chatIds, 0, 1), $this->origins->hasUser(...)));

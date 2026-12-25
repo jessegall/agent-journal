@@ -6,8 +6,8 @@ namespace Domain\Core\Agents\Support;
 
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\KeptWork;
 use Domain\Core\Inboxes\MessageFilters;
-use Domain\Core\Inboxes\WorkSubjects;
 
 /**
  * Reads what a turn counts for once messages reach it.
@@ -27,6 +27,6 @@ final readonly class ReceivedWork
     {
         $filters = MessageFilters::inInbox($inboxId)->only($messageIds);
 
-        return [InboxSubject::of($inboxId), ...$this->inboxes->findMessages($filters, new WorkSubjects())];
+        return [InboxSubject::of($inboxId), ...$this->inboxes->findMessages($filters, new KeptWork())];
     }
 }

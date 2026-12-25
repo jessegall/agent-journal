@@ -28,16 +28,30 @@ final readonly class TurnWork
      */
     public function addedFor(string $actorId, string $inboxId, array $messageIds, bool $goesOn): array
     {
-        $received = $messageIds === [] ? [] : $this->work->subjectsOf($inboxId, $messageIds);
+        if ($messageIds === []) {
+            return $this->workBefore($actorId, $inboxId);
+        }
 
-        if ($messageIds !== [] && ! $goesOn) {
+        $received = $this->work->subjectsOf($inboxId, $messageIds);
+
+        if (! $goesOn) {
             return $received;
         }
 
-        $before = $this->runs->newestRunOf($actorId, InboxSubject::of($inboxId))
+        return [...$this->workBefore($actorId, $inboxId), ...$received];
+    }
+
+    /**
+     * What the turn before counted for beside the inbox.
+     *
+     * @param  string  $actorId
+     * @param  string  $inboxId
+     * @return list<string>
+     */
+    private function workBefore(string $actorId, string $inboxId): array
+    {
+        return $this->runs->newestRunOf($actorId, InboxSubject::of($inboxId))
             ->map(static fn (DriverRun $run): array => $run->added_subjects)
             ->getOrElse([]);
-
-        return [...$before, ...$received];
     }
 }

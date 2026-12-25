@@ -7,6 +7,7 @@ namespace Domain\Integrations\Http\Controllers;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\RelayGithubApiRequest;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\ChatAccess;
 use Domain\Integrations\Support\ChatGithubAccountReader;
 use Domain\Integrations\Support\GithubApi\GithubApiGuard;
 use Domain\Integrations\Support\GithubApi\GithubApiRelay;
@@ -25,6 +26,7 @@ final readonly class RelayGithubApiController
         private GithubApiRelay $relay,
         private ChatGithubAccountReader $accounts,
         private IntegrationSecretReader $credentials,
+        private ChatAccess $access,
     ) {}
 
     /**
@@ -53,7 +55,8 @@ final readonly class RelayGithubApiController
     private function relayWith(IntegrationAccount $account, RelayGithubApiRequest $request): Response
     {
         try {
-            $token = $this->credentials->open($account->githubReference(), $account->secretOwner());
+            $permit = $this->access->permitForGithub($request->caller(), $account);
+            $token = $this->credentials->open($permit, RelayGithubApiRequest::API_HOST);
         } catch (IntegrationAccountRefused $refused) {
             return self::refused($refused->getMessage());
         }

@@ -19,6 +19,7 @@ use Domain\Integrations\Support\ServiceDraftCache;
 use Domain\Integrations\Support\ServiceReader;
 use Domain\Integrations\Support\SignInRenewer;
 use Domain\Integrations\Support\SignInSeal;
+use Domain\Integrations\Support\UserAccess;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -34,6 +35,7 @@ final readonly class StoreServiceSignInController
         private LinkedKeyReader $keys,
         private PageActionResponder $responses,
         private CurrentActor $current,
+        private UserAccess $access,
     ) {}
 
     /**
@@ -57,7 +59,7 @@ final readonly class StoreServiceSignInController
         }
 
         if ($signedIn->waitsForTools()) {
-            $signIn = $signedIn->signIn->getOrCall(fn (): SavedSignInData => $this->savedSignInOf($kept->accountId));
+            $signIn = $signedIn->signIn->getOrCall(fn (): SavedSignInData => $this->savedSignInOf($signedIn));
             $signedIn = $this->services->withTools($signedIn, $signIn);
         }
 
@@ -111,18 +113,20 @@ final readonly class StoreServiceSignInController
     }
 
     /**
-     * The sign-in the account holds.
+     * The sign-in of the account the draft replaces, for the server of the draft.
      *
-     * @param  string  $accountId
+     * @param  ServiceDraftData  $draft
      * @return SavedSignInData
      *
      * @throws ServiceDraftRefused when it has none
      */
-    private function savedSignInOf(string $accountId): SavedSignInData
+    private function savedSignInOf(ServiceDraftData $draft): SavedSignInData
     {
-        $account = IntegrationAccount::query()->findOrFail($accountId);
-        $reference = $account->secret_reference->getOrThrow(ServiceDraftRefused::signInMissing());
+        $account = IntegrationAccount::query()->findOrFail($draft->accountId);
+        $permit = $this->access->permitFor($this->current->actor(), $account);
 
-        return $this->signIns->open($reference, $account->secretOwner());
+        throw_if($permit->reference->isEmpty(), ServiceDraftRefused::signInMissing());
+
+        return $this->signIns->open($permit, (string) parse_url($draft->destination(), PHP_URL_HOST));
     }
 }

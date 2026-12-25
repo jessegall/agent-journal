@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Integrations\Dto\ContainerCaller;
@@ -24,19 +25,19 @@ final readonly class FetchKeyStore
     public function __construct(private Repository $cache) {}
 
     /**
-     * A new key that reads what the agent may read in the work of the run; none when no run asks for it.
+     * A new key that reads what the agent may read in the work of the run.
      *
      * @param  string  $actorId
      * @param  Option<DriverRun>  $run
      * @return string
      */
-    public function issueFor(string $actorId, Option $run): string
+    public function issueFor(string $actorId, Option $run = new None()): string
     {
         $key = Str::random(self::KEY_LENGTH);
 
         $entry = [
             'actorId' => $actorId,
-            'runId' => $run->map(static fn (DriverRun $found): string => $found->id)->getOrElse(''),
+            'runIds' => [...$run->map(static fn (DriverRun $found): string => $found->id)],
             'subjects' => $run->map(static fn (DriverRun $found): array => $found->subjects())->getOrElse([]),
         ];
 
@@ -59,16 +60,18 @@ final readonly class FetchKeyStore
     /**
      * The agent of the entry.
      *
-     * @param  array{actorId: string, runId: string, subjects: list<string>}  $entry
+     * @param  array{actorId: string, runIds: list<string>, subjects: list<string>}  $entry
      * @return ContainerCaller
      */
     private static function callerOf(array $entry): ContainerCaller
     {
-        $since = DriverRun::findById($entry['runId'])
-            ->map(static fn (DriverRun $run): array => $run->subjects())
-            ->getOrElse([]);
+        $subjects = $entry['subjects'];
 
-        return new ContainerCaller($entry['actorId'], array_values(array_unique([...$entry['subjects'], ...$since])));
+        foreach (DriverRun::query()->whereKey($entry['runIds'])->get() as $run) {
+            $subjects = [...$subjects, ...$run->subjects()];
+        }
+
+        return new ContainerCaller($entry['actorId'], array_values(array_unique($subjects)));
     }
 
     /**

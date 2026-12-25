@@ -123,7 +123,7 @@ final readonly class OfferedActionReader
     public function getForChange(IntegrationChange $change): OfferedAction
     {
         $chats = $change->inbox_id
-            ->map(static fn (string $chatId): TurnChats => new TurnChats([$chatId]))
+            ->map($this->turns->chatsIn(...))
             ->getOrCall(fn (): TurnChats => $this->turns->chatsOf($change->actor_id));
 
         return $this->getIn($chats, $change->actor_id, $change->action);

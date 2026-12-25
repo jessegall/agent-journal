@@ -104,5 +104,6 @@ final class TurnChatReaderTest extends EngineTestCase
         $chats = $this->app->make(TurnChatReader::class)->chatsOf($this->agent->actorId());
 
         $this->assertSame([$offeringIds, $limitingIds], [$chats->offeringIds, $chats->limitingIds]);
+        $this->assertEquals($chats, $this->app->make(TurnChatReader::class)->chatsIn($chatId));
     }
 }

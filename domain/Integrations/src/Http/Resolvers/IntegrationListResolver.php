@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\PageResolver;
@@ -15,6 +16,7 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\IntegrationListReader;
+use Domain\Integrations\Support\UserAccess;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -28,6 +30,8 @@ final readonly class IntegrationListResolver implements PageResolver
     public function __construct(
         private IntegrationRequest $request,
         private IntegrationListReader $lists,
+        private UserAccess $access,
+        private CurrentActor $current,
     ) {}
 
     /**
@@ -75,7 +79,10 @@ final readonly class IntegrationListResolver implements PageResolver
         IntegrationToolData $tool,
     ): RecordReaderData {
         try {
-            $items = $this->lists->itemsOf(IntegrationReadAccess::of($account), $tool);
+            $account->assertReadable();
+
+            $permit = $this->access->permitFor($this->current->actor(), $account);
+            $items = $this->lists->itemsOf(IntegrationReadAccess::of($account, $permit), $tool);
         } catch (IntegrationAccountRefused $refusal) {
             return $reader->withFact($refusal->getMessage());
         }

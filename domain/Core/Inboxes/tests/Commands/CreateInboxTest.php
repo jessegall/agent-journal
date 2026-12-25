@@ -14,8 +14,8 @@ use Domain\Core\Inboxes\Events\InboxCreated;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\KeptWork;
 use Domain\Core\Inboxes\Resources\InboxResource;
-use Domain\Core\Inboxes\WorkSubjects;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -82,7 +82,7 @@ final class CreateInboxTest extends EngineTestCase
      */
     private function workBehind(InboxResource $inbox): array
     {
-        return $this->domain(InboxesApi::class)->findMany(InboxFilters::all()->only($inbox->id), new WorkSubjects());
+        return $this->domain(InboxesApi::class)->findMany(InboxFilters::all()->only($inbox->id), new KeptWork());
     }
 
     private function inboxWith(Actor ...$members): InboxResource

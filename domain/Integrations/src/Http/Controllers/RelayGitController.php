@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Dto\GitAccountChoice;
 use Domain\Integrations\Enums\GitService;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
@@ -15,6 +16,7 @@ use Domain\Integrations\Http\Requests\IntegrationGitRelayRequest;
 use Domain\Integrations\Http\Requests\IntegrationGitTransferRequest;
 use Domain\Integrations\Http\Requests\RelayGitRequest;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\ChatAccess;
 use Domain\Integrations\Support\GitAccountReader;
 use Domain\Integrations\Support\GitHttpRelay;
 use Domain\Integrations\Support\IntegrationSecretReader;
@@ -37,6 +39,7 @@ final readonly class RelayGitController
         private GitHttpRelay $relay,
         private IntegrationSecretReader $credentials,
         private GitAccountReader $accounts,
+        private ChatAccess $access,
         private CurrentActor $current,
         private Repository $cache,
     ) {}
@@ -81,7 +84,7 @@ final readonly class RelayGitController
 
         $account = $this->accountsFor($request)->find($keptId)->getOrCall(static fn (): never => abort(404));
 
-        return $this->relay->relay($request, $service, new Some($this->tokenOf($account)));
+        return $this->relay->relay($request, $service, new Some($this->tokenOf($account, $request)));
     }
 
     /**
@@ -117,7 +120,7 @@ final readonly class RelayGitController
     private function relayWith(IntegrationAccount $account, RelayGitRequest $request, GitService $service): Option
     {
         try {
-            $response = $this->relay->relay($request, $service, new Some($this->tokenOf($account)));
+            $response = $this->relay->relay($request, $service, new Some($this->tokenOf($account, $request)));
         } catch (IntegrationAccountRefused $refused) {
             report($refused);
 
@@ -136,11 +139,13 @@ final readonly class RelayGitController
     }
 
     /**
-     * The token the account keeps sealed.
+     * The token the account keeps sealed, for the repository of the request.
      */
-    private function tokenOf(IntegrationAccount $account): string
+    private function tokenOf(IntegrationAccount $account, RelayGitRequest $request): string
     {
-        return $this->credentials->open($account->githubReference(), $account->secretOwner());
+        $permit = $this->access->permitForRepository($request->caller(), $request->repository(), $account);
+
+        return $this->credentials->open($permit, IntegrationManifestData::GIT_HOST);
     }
 
     /**

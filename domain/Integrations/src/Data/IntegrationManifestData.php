@@ -33,6 +33,11 @@ final class IntegrationManifestData extends JournalData
     public const string GITHUB = 'github';
 
     /**
+     * The server GitHub keeps its repositories on, beside the one that answers requests.
+     */
+    public const string GIT_HOST = 'github.com';
+
+    /**
      * @param  int  $version
      * @param  string  $key
      * @param  string  $name

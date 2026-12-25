@@ -34,8 +34,9 @@ final readonly class CreateInboxHandler extends CommandHandler
     {
         $this->places->assertNoneOf($members);
 
-        $ownerId = $command->ownerId->orElse($this->owners->among($command->memberIds));
-        $inbox = Inbox::create($data, $ownerId, $this->work->subjects());
+        $inbox = Inbox::create($data, $command->ownerId->orElse($this->owners->among($command->memberIds)));
+
+        $inbox->keepWork($this->work->subjects());
 
         foreach ($members as $member) {
             $inbox->addMember($member);

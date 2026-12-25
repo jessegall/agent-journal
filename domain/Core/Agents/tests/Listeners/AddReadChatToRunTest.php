@@ -52,10 +52,10 @@ final class AddReadChatToRunTest extends EngineTestCase
         $deeper = $inboxes->create(label: 'Second and third', members: [$second, $third]);
 
         $this->workInRun($first, $chat->id);
-        $asked = $this->asActor($first, static fn (): string => $inboxes->send($between->id, 'Look at the bikes.')->id);
+        $requestId = $this->asActor($first, static fn (): string => $inboxes->send($between->id, 'Look at the bikes.')->id);
 
         $run = $this->workInRun($second, $between->id);
-        $this->asActor($second, static fn () => $inboxes->read($between->id, [$asked => 1]));
+        $this->asActor($second, static fn () => $inboxes->read($between->id, [$requestId => 1]));
 
         $this->assertSame([InboxSubject::of($between->id), InboxSubject::of($chat->id)], $run->refresh()->subjects());
 

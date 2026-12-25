@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Support;
 
-use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Dto\KeyPermit;
 use Domain\Integrations\Support\IntegrationSecretReader;
 use Illuminate\Http\Response;
 
@@ -23,9 +24,9 @@ final readonly class RepositoryLoginResponder
     /**
      * The username and password lines, never kept on the way.
      */
-    public function loginOf(IntegrationAccount $account): Response
+    public function loginOf(KeyPermit $permit): Response
     {
-        $token = $this->credentials->open($account->githubReference(), $account->secretOwner());
+        $token = $this->credentials->open($permit, IntegrationManifestData::GIT_HOST);
         $body = 'username='.self::USERNAME."\npassword={$token}\n";
 
         return new Response($body, 200, [

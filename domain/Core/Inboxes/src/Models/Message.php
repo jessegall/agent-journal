@@ -257,12 +257,17 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
-     * Keeps what its writer worked for, so whoever gets the message works for that too.
+     * Keeps what its writer worked for, so whoever gets the message works for that too;
+     * nothing for a user, who works in no turn.
      *
      * @param  list<string>  $subjects
      */
     public function keepWork(array $subjects): void
     {
+        if ($subjects === []) {
+            return;
+        }
+
         $this->work_subjects = $subjects;
 
         $this->save();
