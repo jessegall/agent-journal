@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, usePage } from "@inertiajs/vue3";
 import { computed, useTemplateRef, watch } from "vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
 import HealthBar from "@components/health/HealthBar.vue";
 import KeyboardHelp from "@components/shell/KeyboardHelp.vue";
 import AppSidebar from "@components/shell/AppSidebar.vue";
@@ -27,6 +28,10 @@ import type { BreadcrumbData, ListFrameData } from "@/generated/types/all";
 
 const NOT_FOUND = "errors/NotFound";
 
+// ----------[ State ]----------
+
+const content = useTemplateRef<HTMLElement>("content");
+
 // ----------[ Composables ]----------
 
 const page = usePage<{
@@ -38,7 +43,6 @@ const page = usePage<{
     breadcrumbs?: BreadcrumbData[];
 }>();
 
-const content = useTemplateRef<HTMLElement>("content");
 const documentTitle = useDocumentTitle(() => tabTitle.value);
 
 // ----------[ Computed ]----------
@@ -69,14 +73,13 @@ function keepWayBack(): void {
         <Head :title="documentTitle" />
     </template>
     <div class="flex h-dvh w-full flex-col overflow-hidden bg-bg text-text">
-        <button
-            type="button"
-            class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-(--z-menu) focus:rounded-control focus:border focus:border-border-2 focus:bg-raised focus:px-3 focus:py-1.5 focus:text-body focus:outline-2 focus:outline-focus"
-            data-skip-to-page
-            @click="content?.focus()"
+        <div
+            class="sr-only focus-within:not-sr-only focus-within:fixed focus-within:top-2 focus-within:left-2 focus-within:z-(--z-menu)"
         >
-            {{ translate("core.frontend.shell.skip_to_page") }}
-        </button>
+            <SecondaryButton data-skip-to-page @click="content?.focus()">
+                {{ translate("core.frontend.shell.skip_to_page") }}
+            </SecondaryButton>
+        </div>
         <PageActionHost>
             <HealthBar />
             <AppUpdateBar />

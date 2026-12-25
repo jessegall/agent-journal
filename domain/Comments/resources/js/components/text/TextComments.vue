@@ -11,7 +11,7 @@ import { useMediaMatch } from "@shared/useMediaMatch";
 import { quotedWordsOf } from "../../commentQuotes";
 import { talksOf, type CommentTalk } from "../../commentTalks";
 import { useCardPlace } from "../../composables/useCardPlace";
-import { askedKey, openedKey, placedKeys } from "../../openComment";
+import { addressedKey, openedKey, placedKeys } from "../../openComment";
 import {
     clearMarks,
     drawMarks,
@@ -106,7 +106,7 @@ watch(openedKey, (key) => {
 // ----------[ Lifecycle ]----------
 
 onMounted(() => {
-    openedKey.value = askedKey() ?? openedKey.value;
+    openedKey.value = addressedKey() ?? openedKey.value;
     document.addEventListener("pointerdown", pressOutside, true);
     document.addEventListener("keydown", pressKey, true);
 });
@@ -151,7 +151,6 @@ function markText(): void {
     placeOpened();
 }
 
-/** Follows the card as it grows, such as with a long comment, so that all of it stays in sight. */
 function followSize(element: HTMLElement | null): void {
     growth.disconnect();
     if (element !== null) growth.observe(element);

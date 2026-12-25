@@ -9,7 +9,7 @@ import type { PanelCommentData, RecordCommentsData } from "@generated/types/comm
 import { prefersReducedMotion } from "@shared/reducedMotion";
 import { translate } from "@shared/translate";
 import { talksOf, type CommentTalk } from "../../commentTalks";
-import { askedKey } from "../../openComment";
+import { addressedKey } from "../../openComment";
 import { useLitQuote } from "../../composables/useLitQuote";
 import CommentField from "../comment/CommentField.vue";
 import ResolvedLine from "../comment/ResolvedLine.vue";
@@ -65,7 +65,7 @@ const shownTalks = computed(() => listed.value.slice(olderCount.value));
 
 // ----------[ Lifecycle ]----------
 
-onMounted(showAsked);
+onMounted(showAddressed);
 
 usePartAsked(place, ({ isWriting }) => {
     if (isWriting && props.isOneTalk) answeredKey.value = talks.value.at(0)?.key ?? null;
@@ -82,8 +82,8 @@ usePartAsked(place, ({ isWriting }) => {
 
 // ----------[ Methods ]----------
 
-async function showAsked(): Promise<void> {
-    const talk = talks.value.find(({ key }) => key === askedKey());
+async function showAddressed(): Promise<void> {
+    const talk = talks.value.find(({ key }) => key === addressedKey());
 
     if (talk === undefined) return;
 
