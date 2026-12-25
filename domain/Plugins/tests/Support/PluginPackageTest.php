@@ -29,9 +29,25 @@ final class PluginPackageTest extends EngineTestCase
         $this->assertNotSame($digest, $package->digest($disk));
     }
 
+    public function test_an_image_to_check_with_needs_its_digest_and_its_permission_and_reads_every_file_by_default(): void
+    {
+        $image = 'example/checker@sha256:'.str_repeat('a1', 32);
+        $folder = $this->packageWith(['skills/a.md'], ['checks.run-image'], [], ['checker' => [
+            'image' => $image,
+            'command' => ['check', '{project}'],
+        ]]);
+
+        $manifest = PluginPackage::of($folder, new Filesystem())->manifest;
+
+        $this->assertSame($image, $manifest->checkImageName()->get());
+        $this->assertSame(['checker'], $manifest->checkIds());
+        $this->assertTrue($manifest->filesToCheck('checker')->holds('docs/a.md'));
+    }
+
     public function test_an_unsafe_path_a_double_or_missing_file_an_unknown_permission_or_field_is_refused(): void
     {
         $disk = new Filesystem();
+        $digest = str_repeat('a1', 32);
 
         $packages = [
             $this->packageWith(['../outside.md'], []),
@@ -51,7 +67,13 @@ final class PluginPackageTest extends EngineTestCase
                 ['key' => 'example', 'files' => ['**/*.php'], 'settings' => '../config.json'],
                 ['key' => 'example', 'files' => ['**/*.php'], 'settings' => '.git/config'],
                 ['key' => 'example', 'files' => ['**/*.php'], 'rules' => 'rules/rules.json'],
+                ['image' => "example/checker@sha256:{$digest}", 'command' => ['check', '{project}']],
             ]),
+            $this->packageWith(['skills/a.md'], ['checks.run-image']),
+            $this->packageWith(['skills/a.md'], ['checks.run-image'], [], ['checker' => [
+                'image' => 'example/checker:latest',
+                'command' => ['check', '{project}'],
+            ]]),
         ];
 
         foreach ($packages as $folder) {

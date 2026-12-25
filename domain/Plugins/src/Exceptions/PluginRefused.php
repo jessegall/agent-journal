@@ -270,6 +270,15 @@ final class PluginRefused extends DomainRefusal
     }
 
     /**
+     * For a checker with a program of its own whose image has no digest or whose command cannot be read, or that lacks the
+     * permission.
+     */
+    public static function invalidImage(): self
+    {
+        return new self('plugin.invalid_image', __('plugins.refused.invalid_image'));
+    }
+
+    /**
      * For a tool the manifest declares in a way the journal does not know, or may not declare.
      */
     public static function invalidTool(string $id): self

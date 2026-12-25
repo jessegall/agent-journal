@@ -112,6 +112,15 @@ final readonly class LoggingDockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function fetchImage(string $reference, int $seconds): void
+    {
+        $this->logged('fetch image', $reference, fn () => $this->docker->fetchImage($reference, $seconds));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function startContainer(ContainerStart $start): Container
     {
         return $this->logged('start container', $start->name, fn () => $this->docker->startContainer($start));

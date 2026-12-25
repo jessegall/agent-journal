@@ -7,6 +7,7 @@ namespace Domain\Projects\Http\Controllers;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use Domain\Projects\Http\Requests\ProjectLinkScriptRequest;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Support\ConnectionFolderResolver;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\View\Factory;
@@ -20,11 +21,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class ShowProjectLinkScriptController
 {
-    /**
-     * The value of the address that makes the script open the journal once the folder is linked.
-     */
-    public const string OPENS = 'opens';
-
     private const string SCRIPT_VIEW_PATH = 'resources/views/project-link-script.blade.php';
 
     /**
@@ -58,7 +54,7 @@ final readonly class ShowProjectLinkScriptController
             'journalCommand' => $this->files->get(base_path(self::COMMAND_PATH)),
             'repository' => $this->repository,
             'branch' => $this->branch,
-            'opensJournal' => $request->boolean(self::OPENS),
+            'opensJournal' => $request->boolean(ProjectLink::OPENS_JOURNAL),
             'commit' => $this->updates->status()->installed,
         ];
 

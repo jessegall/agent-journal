@@ -66,6 +66,11 @@ final readonly class PluginManifest
     private const string NAMED_PERMISSION = 'project.read-named';
 
     /**
+     * The permission of a release that checks in an image it brings.
+     */
+    public const string IMAGE_PERMISSION = 'checks.run-image';
+
+    /**
      * The most tools of one plugin, as every agent of the project reads them all.
      */
     private const int TOOLS_LIMIT = 10;
@@ -77,6 +82,7 @@ final readonly class PluginManifest
         self::READ_PERMISSION,
         self::NAMED_PERMISSION,
         'checks.run',
+        self::IMAGE_PERMISSION,
         'skills.publish',
         self::TOOLS_PERMISSION,
         self::DASHBOARD_PERMISSION,
@@ -139,6 +145,7 @@ final readonly class PluginManifest
 
         $manifest->assertFields();
         $manifest->assertFiles();
+        $manifest->assertImage();
         $manifest->assertTools();
         $manifest->assertDashboard();
 
@@ -365,6 +372,30 @@ final readonly class PluginManifest
             if (! in_array($permission, self::KNOWN_PERMISSIONS, true)) {
                 throw PluginRefused::unknownPermission(self::textOf($permission));
             }
+        }
+    }
+
+    /**
+     * The image the plugin brings to check with; none for one that uses a checker of the journal.
+     *
+     * @return Option<string>
+     */
+    public function checkImageName(): Option
+    {
+        return $this->checker
+            ->flatMap(static fn (CheckerDescription $checker): Option => $checker->checkImage)
+            ->map(static fn (CheckImage $checkImage): string => $checkImage->image);
+    }
+
+    /**
+     * Refuses an image without its permission, so the owner always sees it, and that permission without an image.
+     */
+    private function assertImage(): void
+    {
+        $isAllowed = in_array(self::IMAGE_PERMISSION, $this->permissions, true);
+
+        if ($isAllowed !== $this->checkImageName()->isDefined()) {
+            throw PluginRefused::invalidImage();
         }
     }
 
