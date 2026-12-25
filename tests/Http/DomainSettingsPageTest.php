@@ -59,7 +59,7 @@ final class DomainSettingsPageTest extends EngineTestCase
         $this->actor();
 
         $this->get(route('settings.domains.show', 'agents'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('section.settings', 10)
+            ->has('section.settings', 11)
             ->has('section.groups', 1)
             ->where('section.groups.0.title', __('core.engine.settings.group.disposable_agents.label'))
             ->where('section.groups.0.line', __('core.engine.settings.group.disposable_agents.line'))
@@ -87,8 +87,8 @@ final class DomainSettingsPageTest extends EngineTestCase
         $this->actor();
 
         $names = implode(', ', [
-            __('delegation.domain.title'),
             __('profiles.domain.title'),
+            __('delegation.domain.title'),
             __('terminals.domain.title'),
         ]);
 

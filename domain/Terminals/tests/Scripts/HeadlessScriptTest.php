@@ -26,7 +26,7 @@ final class HeadlessScriptTest extends EngineTestCase
     /**
      * What the mock driver is started with each time, after the session it goes on in.
      */
-    private const string FLAGS = '--json --skip-git-repo-check --dangerously-bypass-hook-trust --model gpt-6-luna --skip -';
+    private const string FLAGS = '--json --skip-git-repo-check --model gpt-6-luna --skip -';
 
     /**
      * What stands above the tables in the settings of the chat, which the mock driver reads at each turn.
@@ -92,6 +92,27 @@ final class HeadlessScriptTest extends EngineTestCase
 
         $this->assertStringContainsString('sandbox_mode = "read-only"', $turns[0]);
         $this->assertStringNotContainsString('--skip ', $turns[0]);
+    }
+
+    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
+    public function test_codex_trusts_the_hooks_of_the_journal_and_none_of_the_project(): void
+    {
+        $turns = $this->turnsOfSubagent(['SHOW_TRUST' => 'yes']);
+
+        $this->assertStringNotContainsString('--dangerously-bypass-hook-trust', implode("\n", $turns));
+        $this->assertSame(
+            ['[hooks.state."/chat/hooks.json:stop:0:0"]', 'trusted_hash = "sha256:aa"'],
+            array_slice($turns, -3, 2),
+        );
+    }
+
+    #[TimeLimit(30, 'the script looks once a second, as it does for real')]
+    public function test_a_codex_that_gives_no_hashes_is_started_with_the_flag_that_trusts_every_hook(): void
+    {
+        $turns = $this->turnsOfSubagent(['OLD_CODEX' => 'yes', 'SHOW_TRUST' => 'yes']);
+
+        $this->assertStringContainsString('--dangerously-bypass-hook-trust', $turns[0]);
+        $this->assertStringNotContainsString('trusted_hash', implode("\n", $turns));
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]

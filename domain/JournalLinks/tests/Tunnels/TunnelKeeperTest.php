@@ -7,7 +7,6 @@ namespace Domain\JournalLinks\Tests\Tunnels;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\CloseTunnel\CloseTunnelCommand;
-use Domain\JournalLinks\Enums\TunnelProvider;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
@@ -49,7 +48,7 @@ final class TunnelKeeperTest extends EngineTestCase
     {
         $keeper = $this->keeperOf(Process::describe()->runsFor(20));
 
-        $this->dispatch(new ChooseTunnelCommand(TunnelProvider::Ngrok));
+        $this->dispatch(new ChooseTunnelCommand('ngrok'));
 
         $keeper->run();
 
@@ -60,13 +59,13 @@ final class TunnelKeeperTest extends EngineTestCase
     {
         $keeper = $this->keeperOf(Process::describe()->output(self::UP)->runsFor(20));
 
-        $this->chosenTunnel(TunnelProvider::Tunler);
+        $this->chosenTunnel('tunler');
 
         $keeper->run();
         $keeper->run();
         $keeper->run();
 
-        $tunnel = JournalTunnel::of(TunnelProvider::Tunler);
+        $tunnel = JournalTunnel::of('tunler');
 
         $this->assertSame(TunnelStatus::Open, $tunnel->state);
         $this->assertSame(self::ADDRESS, $tunnel->openAddress()->get());
@@ -78,7 +77,7 @@ final class TunnelKeeperTest extends EngineTestCase
     {
         $keeper = $this->keeperOf(Process::describe()->runsFor(20));
 
-        $this->chosenTunnel(TunnelProvider::Tunler, 'the-key');
+        $this->chosenTunnel('tunler', 'the-key');
 
         $keeper->run();
 
@@ -94,7 +93,7 @@ final class TunnelKeeperTest extends EngineTestCase
     {
         $keeper = $this->keeperOf(Process::describe()->output(self::UP)->runsFor(20));
 
-        $this->chosenTunnel(TunnelProvider::Tunler);
+        $this->chosenTunnel('tunler');
 
         $keeper->run();
 
@@ -102,7 +101,7 @@ final class TunnelKeeperTest extends EngineTestCase
 
         $keeper->run();
 
-        $this->dispatch(new ChooseTunnelCommand(TunnelProvider::Tunler));
+        $this->dispatch(new ChooseTunnelCommand('tunler'));
 
         $keeper->run();
 
@@ -114,7 +113,7 @@ final class TunnelKeeperTest extends EngineTestCase
         $refusal = Process::describe()->errorOutput('rejected by server: invalid or missing key (401 Unauthorized)');
         $keeper = $this->keeperOf($refusal);
 
-        $tunnel = $this->chosenTunnel(TunnelProvider::Tunler);
+        $tunnel = $this->chosenTunnel('tunler');
 
         $keeper->run();
         $keeper->run();
@@ -127,7 +126,7 @@ final class TunnelKeeperTest extends EngineTestCase
 
         Process::assertRanTimes(static fn (): bool => true, 1);
 
-        $this->chosenTunnel(TunnelProvider::Tunler, 'another-key');
+        $this->chosenTunnel('tunler', 'another-key');
 
         $keeper->run();
 
@@ -138,7 +137,7 @@ final class TunnelKeeperTest extends EngineTestCase
     {
         $keeper = $this->keeperOf(Process::describe()->output(self::UP));
 
-        $tunnel = $this->chosenTunnel(TunnelProvider::Tunler);
+        $tunnel = $this->chosenTunnel('tunler');
 
         $keeper->run();
         $keeper->run();
@@ -159,12 +158,12 @@ final class TunnelKeeperTest extends EngineTestCase
     {
         $keeper = $this->keeperOf(Process::describe()->output(self::UP));
 
-        $this->chosenTunnel(TunnelProvider::Tunler);
+        $this->chosenTunnel('tunler');
 
         $keeper->run();
         $keeper->run();
 
-        $this->dispatch(new ChooseTunnelCommand(TunnelProvider::Tunler));
+        $this->dispatch(new ChooseTunnelCommand('tunler'));
 
         $keeper->run();
 
@@ -175,7 +174,7 @@ final class TunnelKeeperTest extends EngineTestCase
     {
         $keeper = $this->keeperOf(Process::describe()->runsFor(20));
 
-        $tunnel = $this->chosenTunnel(TunnelProvider::Tunler);
+        $tunnel = $this->chosenTunnel('tunler');
 
         $this->app->make(SecretStorage::class)->erase($tunnel->key_reference->get());
 

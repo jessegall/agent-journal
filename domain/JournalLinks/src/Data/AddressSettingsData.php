@@ -23,7 +23,7 @@ final class AddressSettingsData extends JournalData
      * @param  bool  $isTemporary  whether the tunnel gives another address at its next start
      * @param  string  $chosen  the value of the choice that holds
      * @param  list<TunnelChoiceData>  $choices
-     * @param  Option<TunnelAccessData>  $access  none without a tunnel
+     * @param  Option<TunnelSignInData>  $signIn  none without a tunnel
      */
     public function __construct(
         public readonly string $address,
@@ -33,6 +33,6 @@ final class AddressSettingsData extends JournalData
         public readonly string $chosen,
         #[DataCollectionOf(TunnelChoiceData::class)]
         public readonly array $choices,
-        public readonly Option $access,
+        public readonly Option $signIn,
     ) {}
 }

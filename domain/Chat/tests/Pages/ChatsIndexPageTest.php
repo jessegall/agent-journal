@@ -115,6 +115,7 @@ final class ChatsIndexPageTest extends EngineTestCase
                     'isRest' => false,
                     'isFolding' => false,
                     'isFolded' => false,
+                    'hiddenGroupCount' => 0,
                 ],
                 [
                     'key' => 'others',
@@ -123,6 +124,7 @@ final class ChatsIndexPageTest extends EngineTestCase
                     'isRest' => true,
                     'isFolding' => false,
                     'isFolded' => false,
+                    'hiddenGroupCount' => 0,
                 ],
             ]));
 

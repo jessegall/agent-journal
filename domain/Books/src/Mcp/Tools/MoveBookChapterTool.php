@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Books\Mcp\Tools;
 
+use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Books\Commands\MoveBookChapter\MoveBookChapterCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -16,6 +17,7 @@ use Override;
  */
 #[Name('book_chapters_move')]
 #[Description('books.mcp.tools.book_chapters_move.description')]
+#[UseWords('books.mcp.tools.book_chapters_move.done')]
 final class MoveBookChapterTool extends CommandTool
 {
     protected string $command = MoveBookChapterCommand::class;

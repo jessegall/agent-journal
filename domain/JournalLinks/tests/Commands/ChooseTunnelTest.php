@@ -6,7 +6,6 @@ namespace Domain\JournalLinks\Tests\Commands;
 
 use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Dto\TunnelReading;
-use Domain\JournalLinks\Enums\TunnelProvider;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Events\JournalTunnelChanged;
 use Domain\JournalLinks\Models\JournalTunnel;
@@ -20,15 +19,15 @@ final class ChooseTunnelTest extends EngineTestCase
     {
         $this->actingOwner();
 
-        $this->dispatch(new ChooseTunnelCommand(TunnelProvider::Tunler));
+        $this->dispatch(new ChooseTunnelCommand('tunler'));
 
         $this->recordEvents();
 
-        $this->dispatch(new ChooseTunnelCommand(TunnelProvider::Ngrok));
+        $this->dispatch(new ChooseTunnelCommand('ngrok'));
 
         $chosen = JournalTunnel::query()->chosen()->pluck('provider')->all();
 
-        $this->assertSame([TunnelProvider::Ngrok], $chosen);
+        $this->assertSame(['ngrok'], $chosen);
         $this->assertRaised(JournalTunnelChanged::class);
     }
 
@@ -36,15 +35,15 @@ final class ChooseTunnelTest extends EngineTestCase
     {
         $this->actingOwner();
 
-        $this->dispatch(new ChooseTunnelCommand(TunnelProvider::Tunler));
+        $this->dispatch(new ChooseTunnelCommand('tunler'));
 
-        $tunnel = JournalTunnel::of(TunnelProvider::Tunler);
+        $tunnel = JournalTunnel::of('tunler');
 
         $this->seedAsCommand(static fn () => $tunnel->follow(new TunnelReading(TunnelStatus::Refused)));
 
-        $this->dispatch(new ChooseTunnelCommand(TunnelProvider::Tunler));
+        $this->dispatch(new ChooseTunnelCommand('tunler'));
 
-        $again = JournalTunnel::of(TunnelProvider::Tunler);
+        $again = JournalTunnel::of('tunler');
 
         $this->assertSame(TunnelStatus::Starting, $again->state);
         $this->assertSame($tunnel->name, $again->name);

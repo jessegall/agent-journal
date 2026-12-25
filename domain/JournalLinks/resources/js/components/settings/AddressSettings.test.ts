@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-import { flushPromises, mount } from "@vue/test-utils";
+import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { AddressSettingsData, TunnelAccessData } from "@generated/types/journallinks";
+import type { AddressSettingsData, TunnelSignInData } from "@generated/types/journallinks";
 import type { SubmittedForm } from "@shared/testing/inertiaForms";
 import AddressSettings from "./AddressSettings.vue";
 
@@ -14,15 +14,31 @@ vi.mock("@inertiajs/vue3", async () => {
     return standInInertia({ useForm: standInForm(submitted) });
 });
 
-const access: TunnelAccessData = {
+const signIn: TunnelSignInData = {
     service: "Tunler",
-    href: "/journal-tunnels/tunler",
-    hasServer: true,
-    server: "tunler.example",
-    hasKey: true,
-    keyHint: "Account key",
-    isRefused: false,
-    picker: null,
+    whose: "tunler.example",
+    refusal: null,
+    form: {
+        fields: [
+            {
+                name: "server",
+                label: "Server",
+                type: "text",
+                note: null,
+                laterStep: null,
+            },
+            {
+                name: "secret",
+                label: "Secret",
+                type: "key",
+                note: null,
+                laterStep: null,
+            },
+        ],
+        pastedKeyFields: [],
+        storeHref: "/journal-tunnels/tunler/sign-in",
+        keyPicker: null,
+    },
 };
 
 const settings: AddressSettingsData = {
@@ -36,11 +52,13 @@ const settings: AddressSettingsData = {
         { value: "tunler", label: "Tunler", href: "/actions/tunler" },
         { value: "ngrok", label: "ngrok", href: "/actions/ngrok" },
     ],
-    access,
+    signIn,
 };
 
 function show(changes: Partial<AddressSettingsData> = {}) {
-    return mount(AddressSettings, { props: { settingsBlock: { ...settings, ...changes } } });
+    return mount(AddressSettings, {
+        props: { settingsBlock: { ...settings, ...changes } },
+    });
 }
 
 describe("the address of the journal", () => {
@@ -64,11 +82,16 @@ describe("the address of the journal", () => {
     });
 
     it("shows the own address without a tunnel and nothing to fill in", () => {
-        const view = show({ state: "not-public", chosen: "off", access: null, address: "http://localhost" });
+        const view = show({
+            state: "not-public",
+            chosen: "off",
+            signIn: null,
+            address: "http://localhost",
+        });
 
         expect(view.get("[data-address-state]").text()).toBe("Not public");
         expect(view.find("[data-copy-button]").exists()).toBe(false);
-        expect(view.find("[data-tunnel-key]").exists()).toBe(false);
+        expect(view.find("[data-sign-in-form]").exists()).toBe(false);
     });
 
     it("closes the tunnel with Off", async () => {
@@ -85,36 +108,35 @@ describe("the address of the journal", () => {
         expect(submitted[0].url).toBe("/actions/tunler");
     });
 
-    it("sends a typed key on Enter and once", async () => {
+    it("signs in again with a form that opens in place", async () => {
         const view = show();
-        const field = view.get("[data-tunnel-key] input");
 
-        expect(field.attributes("type")).toBe("password");
-        expect(field.attributes("placeholder")).toBe("Saved");
+        expect(view.find("[data-sign-in-form]").exists()).toBe(false);
 
-        await field.setValue("typed-key");
-        await field.trigger("keydown", { key: "Enter" });
-        await flushPromises();
+        await view.get("[data-sign-in-again]").trigger("click");
 
-        expect(submitted.map((form) => form.url)).toEqual(["/journal-tunnels/tunler"]);
+        expect(view.find("[data-sign-in-form]").exists()).toBe(true);
+
+        await view.get("[data-sign-in-cancel]").trigger("click");
+
+        expect(view.find("[data-sign-in-form]").exists()).toBe(false);
     });
 
-    it("sends nothing for a key field that was only visited", async () => {
-        await show().get("[data-tunnel-key] input").trigger("focusout");
+    it("shows the form at once while nobody signed in", () => {
+        const view = show({
+            state: "sign-in-needed",
+            signIn: { ...signIn, whose: null },
+        });
 
-        expect(submitted).toEqual([]);
+        expect(view.find("[data-sign-in-form]").exists()).toBe(true);
+        expect(view.find("[data-sign-in-cancel]").exists()).toBe(false);
     });
 
-    it("says at the field that the service refused the key", () => {
-        const view = show({ state: "refused", access: { ...access, isRefused: true } });
-
-        expect(view.get("[data-tunnel-key]").text()).toContain("Refused by Tunler");
-        expect(view.get("[data-tunnel-key] input").attributes("placeholder")).toBeUndefined();
-    });
-
-    it("shows no server for a service without one", () => {
-        const ngrok = { ...access, service: "ngrok", hasServer: false };
-
-        expect(show({ chosen: "ngrok", access: ngrok }).find("[data-tunnel-server]").exists()).toBe(false);
+    it("says that the service refused the sign-in", () => {
+        expect(
+            show({
+                signIn: { ...signIn, refusal: "Refused by Tunler" },
+            }).text(),
+        ).toContain("Refused by Tunler");
     });
 });

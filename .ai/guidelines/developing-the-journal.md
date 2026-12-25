@@ -89,7 +89,7 @@ Inject the other domain’s `Contracts/*Api`. An Api is a way in. Each of its me
 5. **Is a general find missing for this kind of record?** Is it a second kind of record of the domain? Give it filters of its own and one find that takes them with a `ResultFormat`, as `InboxesApi::findMessages` does. The question of one caller is never a method: it is a filter, a fact, or work of that caller.
 6. **Does one registered command of this domain perform the whole requested action?** Dispatch that command alone and return its result. Leave internal steps private. `InboxesApi::archive` dispatches `ArchiveInboxCommand`.
 
-Otherwise leave the Api alone. Never call a third domain inside it. Return record contracts or values. Never expose models, relations, queries or commands. `ApiMethodValidator` refuses every other method, whatever its name. One that has to stay stands in its `EXCEPTIONS` with the reason, as `SecretsApi::valueOf` does. Never add a line to `LEFT_TO_MOVE`: it holds the methods from before this rule and only gets shorter.
+Otherwise leave the Api alone. Never call a third domain inside it. Return record contracts or values. Never expose models, relations, queries or commands. `ApiMethodValidator` refuses every other method, whatever its name. One that has to stay stands in its `EXCEPTIONS` with the reason, as `InboxesApi::send` does. Never add a line to `LEFT_TO_MOVE`: it holds the methods from before this rule and only gets shorter.
 
 | For rung 4 | What to add |
 |---|---|

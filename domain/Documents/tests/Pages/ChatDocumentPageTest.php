@@ -6,12 +6,15 @@ namespace Domain\Documents\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
 use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\PageAboveReader;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
 use Domain\Documents\Http\Pages\ChatDocumentPage;
 use Domain\Documents\Models\Document;
+use Inertia\Support\Header;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -70,6 +73,31 @@ final class ChatDocumentPageTest extends EngineTestCase
                 'record' => $chatId,
             ]))
             ->assertRedirect(route('chats.show', $chatId));
+    }
+
+    public function test_a_panel_that_reads_again_after_its_document_was_deleted_learns_which_page_to_open(): void
+    {
+        [$chatId, $documentId] = $this->dockedChat();
+
+        $uri = route('chats.documents.show', [
+            'inbox' => $chatId,
+            'record' => $documentId,
+        ]);
+
+        $page = $this->get($uri)->inertiaPage();
+
+        $this->dispatch(new DeleteDocumentCommand($documentId));
+
+        $this->withExceptionHandling()
+            ->withHeaders([
+                Header::INERTIA => 'true',
+                Header::VERSION => $page['version'],
+                Header::PARTIAL_COMPONENT => $page['component'],
+                Header::PARTIAL_ONLY => 'record',
+            ])
+            ->get($uri)
+            ->assertNotFound()
+            ->assertHeader(PageAboveReader::HEADER, route('chats.show', $chatId));
     }
 
     /**

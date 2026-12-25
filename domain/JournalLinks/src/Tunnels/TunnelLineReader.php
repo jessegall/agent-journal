@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Tunnels;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\JournalLinks\Contracts\Tunnel;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelStatus;
 use SensitiveParameter;
@@ -26,9 +28,13 @@ final class TunnelLineReader
      */
     private array $unfinished = [];
 
-    public function __construct(private readonly TunnelClient $client)
+    /**
+     * @param  Tunnel  $tunnel
+     * @param  Option<string>  $ownAddress  the address the tunnel always has, which holds until its program gives one
+     */
+    public function __construct(private readonly Tunnel $tunnel, Option $ownAddress = new None())
     {
-        $this->newest = new TunnelReading(TunnelStatus::Starting);
+        $this->newest = new TunnelReading(TunnelStatus::Starting, $ownAddress, $ownAddress->isDefined());
     }
 
     /**
@@ -66,7 +72,7 @@ final class TunnelLineReader
      */
     private function read(#[SensitiveParameter] string $line): void
     {
-        foreach ($this->client->read(trim($line)) as $reading) {
+        foreach ($this->tunnel->read(trim($line)) as $reading) {
             $this->follow($reading);
         }
     }
@@ -77,11 +83,12 @@ final class TunnelLineReader
     private function follow(TunnelReading $reading): void
     {
         $address = $reading->address->orElse($this->newest->address);
+        $isAddressKept = $reading->address->isDefined() ? $reading->isAddressKept : $this->newest->isAddressKept;
 
         if ($reading->state->is(TunnelStatus::Open) && $address->isEmpty()) {
             return;
         }
 
-        $this->newest = new TunnelReading($reading->state, $address);
+        $this->newest = new TunnelReading($reading->state, $address, $isAddressKept);
     }
 }

@@ -17,6 +17,7 @@ final class ContainerLoad extends JournalDto
      * @param  bool  $holdsAgents  whether agents and their commands run in it
      * @param  float  $processorPercent  of one core
      * @param  int  $memoryBytes
+     * @param  bool  $isOfJournal  whether it is one of the journal itself
      */
     public function __construct(
         public readonly string $name,
@@ -24,21 +25,22 @@ final class ContainerLoad extends JournalDto
         public readonly bool $holdsAgents,
         public readonly float $processorPercent,
         public readonly int $memoryBytes,
+        public readonly bool $isOfJournal = true,
     ) {}
 
     /**
-     * The bytes of memory the containers take together.
+     * The bytes of memory the containers of the journal take together.
      *
      * @param  list<self>  $loads
      * @return float
      */
     public static function memoryOf(array $loads): float
     {
-        return array_sum(array_column($loads, 'memoryBytes'));
+        return array_sum(array_column(self::ofJournal($loads), 'memoryBytes'));
     }
 
     /**
-     * The percent of a machine with so many cores the containers take together.
+     * The percent of a machine with so many cores the containers of the journal take together.
      *
      * @param  list<self>  $loads
      * @param  int  $cores
@@ -46,6 +48,17 @@ final class ContainerLoad extends JournalDto
      */
     public static function processorPercentOf(array $loads, int $cores): float
     {
-        return array_sum(array_column($loads, 'processorPercent')) / $cores;
+        return array_sum(array_column(self::ofJournal($loads), 'processorPercent')) / $cores;
+    }
+
+    /**
+     * Those of the journal itself.
+     *
+     * @param  list<self>  $loads
+     * @return list<self>
+     */
+    private static function ofJournal(array $loads): array
+    {
+        return array_values(array_filter($loads, static fn (self $load): bool => $load->isOfJournal));
     }
 }

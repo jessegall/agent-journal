@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\SignIns\Data\SignInFieldData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -34,7 +35,7 @@ final class SignInWayData extends JournalData
         return self::from([
             'key' => $choice->key,
             'label' => $choice->label(),
-            'fields' => SignInFieldData::ofChoice($choice),
+            'fields' => $choice->fields(),
         ]);
     }
 
@@ -51,7 +52,7 @@ final class SignInWayData extends JournalData
                 static fn (SignInFieldData $field): SignInFieldData => SignInFieldData::from([
                     'name' => $field->name,
                     'label' => __('integrations.service_sign_in.or_token'),
-                    'isSecret' => $field->isSecret,
+                    'type' => $field->type,
                 ]),
                 $way->fields,
             ),

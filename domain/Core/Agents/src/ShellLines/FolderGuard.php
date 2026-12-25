@@ -111,16 +111,10 @@ final readonly class FolderGuard
         $machineActorId = $this->machineActorIdOf($actorId);
 
         if (! $this->countsAsReading($line)) {
-            return $reach->outsideOf(
-                $line,
-                fn (string $path): bool => $this->outsidePaths->isOutputOf($machineActorId, $path),
-            );
+            return $reach->outsideOf($line, $this->outsidePaths->isOutputOf($machineActorId, ?));
         }
 
-        return $reach->outsideOf(
-            $line,
-            fn (string $path): bool => $this->outsidePaths->isReadableBy($machineActorId, $path, $reach),
-        );
+        return $reach->outsideOf($line, $this->outsidePaths->isReadableBy($machineActorId, ?, $reach));
     }
 
     /**

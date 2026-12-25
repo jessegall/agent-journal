@@ -30,6 +30,7 @@ use Domain\Secrets\Listeners\DeleteSecretsOfDeletedUser;
 use Domain\Secrets\Models\Secret;
 use Domain\Secrets\Support\AgentCheckSecrets;
 use Domain\Secrets\Support\ProfileSecretGrant;
+use Domain\Secrets\Support\SecretKeySource;
 use Domain\Secrets\Support\SecretTokens;
 use Override;
 
@@ -50,6 +51,7 @@ use Override;
         ProfileSecretGrant::class,
         AgentCheckSecrets::class,
         SecretTokens::class,
+        SecretKeySource::class,
         SharedSecretsPlaceholder::class,
     ],
 )]

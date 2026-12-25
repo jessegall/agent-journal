@@ -29,6 +29,7 @@ export function standInForm(submitted: SubmittedForm[]) {
             errors: {} as Record<string, string>,
             processing: false,
             clearErrors: () => form,
+            dontRemember: () => form,
             setError: (field: string, message: string) => {
                 form.errors[field] = message;
 

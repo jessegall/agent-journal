@@ -36,8 +36,18 @@ while [ -e "$JOURNAL_DISPLAY_FOLDER/interrupt" ]; do sleep 0.1; done
 : > "$2/disconnected"
 MOCK
 
+printf '{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"true"}]}]}}\n' > "$config/hooks.json"
+
+# The mock Codex gives the hash of the journal's hook and of one of the project, or with OLD_CODEX set of none.
 cat > "$folder/tools/codex" <<'MOCK'
 #!/bin/sh
+if [ "$1" = app-server ]; then
+    [ -z "${OLD_CODEX:-}" ] || { printf '{"id":2,"error":{"code":-32601}}\n' && exit; }
+    printf '{"id":2,"result":{"data":[{"hooks":[%s,%s]}]}}\n' \
+        '{"key":"/chat/hooks.json:stop:0:0","source":"user","currentHash":"sha256:aa"}' \
+        '{"key":"/project/hooks.json:stop:0:0","source":"project","currentHash":"sha256:bb"}'
+    exit
+fi
 prompt=$(cat)
 settings=$(sed -e '/^\[/,$d' -e '/^$/d' "$CODEX_HOME/config.toml" | paste -sd ' ' -)
 printf '%s [%s] < %s\n' "$*" "$settings" "$prompt" >> "$CODEX_HOME/turns"
@@ -66,5 +76,6 @@ sleep() { command sleep 0.1; }
 # shellcheck disable=SC2086
 run_headless codex "$config" gpt-6-luna low ${SKIP_FLAG---skip}
 [ ! -e "$config/waiter-in-project" ] || echo 'waiter works in the project' >> "$config/turns"
+[ -z "${SHOW_TRUST:-}" ] || sed -n '/^\[hooks/,$p' "$config/config.toml" | sed '/^$/d' >> "$config/turns"
 printf 'failure=%s\n' "$HEADLESS_FAILURE" >> "$config/turns"
 cat "$config/turns"

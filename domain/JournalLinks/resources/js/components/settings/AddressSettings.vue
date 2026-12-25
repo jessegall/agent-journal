@@ -7,7 +7,7 @@ import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import type { AddressSettingsData } from "@generated/types/journallinks";
 import { translate } from "@shared/translate";
 import AddressLine from "./AddressLine.vue";
-import TunnelAccess from "./TunnelAccess.vue";
+import TunnelSignIn from "./TunnelSignIn.vue";
 
 /**
  * Where other journals reach this one: its address with how that is now, the tunnel that leads there, and what the
@@ -27,7 +27,7 @@ const choice = useForm({});
 // ----------[ Computed ]----------
 
 const changeLabel = computed(() =>
-    props.settingsBlock?.access ? translate("journal-links.frontend.address.tunnel_changed") : undefined,
+    props.settingsBlock?.signIn ? translate("journal-links.frontend.address.tunnel_changed") : undefined,
 );
 
 // ----------[ Methods ]----------
@@ -59,8 +59,8 @@ function choose(value: string): void {
                         @update:model-value="choose"
                     />
                 </SettingItem>
-                <template v-if="settingsBlock.access">
-                    <TunnelAccess :key="settingsBlock.chosen" :access="settingsBlock.access" />
+                <template v-if="settingsBlock.signIn">
+                    <TunnelSignIn :key="settingsBlock.chosen" :sign-in="settingsBlock.signIn" />
                 </template>
             </SettingGroup>
         </div>
