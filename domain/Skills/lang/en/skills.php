@@ -50,7 +50,6 @@ return [
     'mcp.tools.create.description.creates_a_skill' => 'Creates a skill with the next skill number.',
     'mcp.tools.create.description.when_to_read' => 'When to read it, in one line.',
     'mcp.tools.create.name.description' => 'The skill\'s short name.',
-    'mcp.tools.create.required.description' => 'Whether every agent must read it before it uses its writing tools.',
     'mcp.tools.delete.description' => 'Deletes a skill.',
     'mcp.tools.delete.skill.description' => 'The id of the skill.',
     'mcp.tools.index.description' => 'Lists the skills a page at a time, newest first, with their id, number, name and description.',
@@ -60,7 +59,6 @@ return [
     'mcp.tools.update.description.changes_a_skill' => 'Changes a skill; what is left out stays.',
     'mcp.tools.update.description.when_to_read' => 'When to read it, in one line.',
     'mcp.tools.update.name.description' => 'The skill\'s short name.',
-    'mcp.tools.update.required.description' => 'Whether every agent must read it before it uses its writing tools.',
     'mcp.tools.update.skill.description' => 'The id of the skill.',
 
     // ----------[ Navigation ]----------
