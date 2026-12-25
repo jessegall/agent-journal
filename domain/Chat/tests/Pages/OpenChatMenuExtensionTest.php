@@ -47,17 +47,18 @@ final class OpenChatMenuExtensionTest extends EngineTestCase
     }
 
     /**
-     * Checks that the last group is the search with Open chat below it.
+     * Checks that Open chat, about no chat in particular, stands below the search in the last group, whatever other domains
+     * put there.
      */
     private function assertMenu(AssertableInertia $reload): AssertableInertia
     {
         return $reload->where('menuReply.menu.groups', static function (Collection $groups): bool {
             $actions = array_column($groups->last()['items'], 'action');
+            $types = array_column($actions, 'type');
+            $expected = [OpenSearchMenuActionData::TYPENAME, OpenChatMenuActionData::TYPENAME];
 
-            return array_column($actions, 'type') === [
-                OpenSearchMenuActionData::TYPENAME,
-                OpenChatMenuActionData::TYPENAME,
-            ] && $actions[1]['chat'] === null;
+            return array_values(array_intersect($types, $expected)) === $expected
+                && array_column($actions, 'chat') === [null];
         });
     }
 }

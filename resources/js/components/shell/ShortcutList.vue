@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { keyLabel } from "@shared/keyLabel";
 import { listedShortcuts } from "@shared/shortcuts";
 import KeyboardKey from "@components/text/KeyboardKey.vue";
 
@@ -17,7 +18,7 @@ const shortcuts = computed(listedShortcuts);
         <template v-for="shortcut in shortcuts" :key="`${shortcut.keys.join('+')} ${shortcut.does}`">
             <dt class="flex flex-wrap justify-end gap-1">
                 <template v-for="key in shortcut.keys" :key="key">
-                    <KeyboardKey variant="boxed">{{ key }}</KeyboardKey>
+                    <KeyboardKey variant="boxed">{{ keyLabel(key) }}</KeyboardKey>
                 </template>
             </dt>
             <dd class="m-0 text-text-2">{{ shortcut.does }}</dd>

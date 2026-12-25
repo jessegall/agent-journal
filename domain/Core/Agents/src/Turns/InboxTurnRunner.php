@@ -183,6 +183,10 @@ final readonly class InboxTurnRunner
         }
 
         foreach ($reply as $reply) {
+            if ($this->texts->hasKept($inboxId, $reply)) {
+                return;
+            }
+
             $origin = new Some($reply->origin);
             $isAfterAnswer = $this->isAfterAnswerOfAgent($inboxId, $newestId, $actor);
             $isUnasked = $isAfterAnswer || $newestId->isEmpty();

@@ -7,6 +7,7 @@ namespace App\Http\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Texts\TextSection;
 use App\Http\Data\OutlineEntryData;
 use App\Http\Data\Reading\ReadingBlockData;
 use App\Http\Data\Reading\ReadingCodeData;
@@ -25,16 +26,12 @@ use League\CommonMark\Node\StringContainerHelper;
 
 /**
  * A Markdown text as a reading page shows it: its title from the first heading, the line that sums it up from the
- * paragraph below that, its headings, and its blocks. A quote that opens with [!NOTE] is a note, a details element
- * folds, and code blocks that follow each other with a name after their language are one example in several languages.
+ * paragraph below that, its headings, and its blocks. A quote that opens with a mark such as [!NOTE] is a note, a details
+ * element folds, and code blocks that follow each other with a name after their language are one example in several
+ * languages.
  */
 final readonly class ReadingText
 {
-    /**
-     * The words that make a quote a note, as GitHub writes them.
-     */
-    private const string NOTE_MARK = '[!NOTE]';
-
     private const string FOLD_START = '<details>';
 
     private const string FOLD_END = '</details>';
@@ -343,7 +340,7 @@ final readonly class ReadingText
 
         $words = implode(array_map(StringContainerHelper::getChildText(...), $line));
 
-        if ($words === self::NOTE_MARK) {
+        if (preg_match('/^'.TextSection::NOTE_MARK.'$/', $words) === 1) {
             return $line;
         }
 

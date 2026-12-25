@@ -6,11 +6,16 @@ namespace Domain\Core\Agents\Tests\Turns;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Contracts\SessionRunner;
+use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnReply;
 use App\Engine\Sessions\Models\DriverRun;
@@ -22,6 +27,7 @@ use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Facades\Queue;
+use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -72,6 +78,30 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $this->assertSame(['Close the port.', TurnReply::NOTHING_NEW], $bodies);
     }
 
+    public function test_a_turn_stopped_just_as_it_was_finished_stands_in_the_chat_once(): void
+    {
+        $bodies = $this->bodiesAfterTurnWith(
+            $this->actor(),
+            new Some('Port 8080.'),
+            onTheWay: [],
+            shownAtStop: new Some('Port 8080.'),
+        );
+
+        $this->assertSame(['Port 8080.'], $bodies);
+    }
+
+    public function test_the_answer_of_a_stopped_turn_is_written_when_nothing_of_it_was_shown(): void
+    {
+        $bodies = $this->bodiesAfterTurnWith(
+            $this->actor(),
+            new Some('Port 8080.'),
+            onTheWay: [],
+            shownAtStop: new Some('I look.'),
+        );
+
+        $this->assertSame(['I look.', 'Port 8080.'], $bodies);
+    }
+
     /**
      * What stands in the inbox the agent shares with the other one, after a turn that closed with the words.
      *
@@ -79,6 +109,7 @@ final class InboxTurnRunnerTest extends EngineTestCase
      * @param  Option<string>  $closingWords
      * @param  list<string>  $onTheWay  what the agent wrote before its closing words
      * @param  Option<string>  $question  what the other one asked before the turn
+     * @param  Option<string>  $shownAtStop  what the agent had shown when a user stopped the turn; none for one nobody stopped
      * @return list<string>
      */
     private function bodiesAfterTurnWith(
@@ -86,6 +117,7 @@ final class InboxTurnRunnerTest extends EngineTestCase
         Option $closingWords,
         array $onTheWay = [self::ON_THE_WAY],
         Option $question = new None(),
+        Option $shownAtStop = new None(),
     ): array {
         Queue::fake([ReplyToMessage::class]);
 
@@ -109,6 +141,15 @@ final class InboxTurnRunnerTest extends EngineTestCase
 
         $runner = $this->app->make(InboxTurnRunner::class);
         $settings = $runner->settingsOf($agent->actorId(), $inboxId);
+
+        foreach ($shownAtStop as $words) {
+            $this->app->instance(DockerService::class, new SeenDocker());
+
+            $this->app->make(RunTextLog::class)->add($origin, RunTextPieceData::new('text', 0, $words));
+
+            $this->dispatch(new StopDriverRunCommand($origin->runId));
+            $this->dispatch(new EndDriverRunCommand($origin->runId));
+        }
 
         $this->asActor($agent, static fn () => $runner->run($agent->actorId(), $inboxId, $settings, 'Which port?', $requestIds));
 

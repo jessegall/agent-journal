@@ -84,7 +84,7 @@ abstract class InstructionsPageLayout extends ListPageLayout
     final protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::of(
-            Icon::Book,
+            Icon::Journal,
             __('instructions.empty_notice.title'),
             __('instructions.empty_notice.text'),
         );

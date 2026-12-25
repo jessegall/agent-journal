@@ -14,7 +14,7 @@ use Domain\Books\Models\BookPage;
 final readonly class UpdateBookPageHandler extends CommandHandler
 {
     /**
-     * Updates the page with the given changes.
+     * Updates the page with the given changes. Who wrote them has read them.
      */
     public function handle(
         UpdateBookPageCommand $command,
@@ -23,6 +23,7 @@ final readonly class UpdateBookPageHandler extends CommandHandler
         UpdateBookPageData $data,
     ): BookPage {
         $page->updateWith($actor, $data, $command->isNewRevision);
+        $page->markReadBy($actor);
 
         return $page;
     }

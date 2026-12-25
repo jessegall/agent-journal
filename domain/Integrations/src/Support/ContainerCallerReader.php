@@ -47,13 +47,14 @@ final readonly class ContainerCallerReader
     }
 
     /**
-     * The agent of the process, with the chat it was started in.
+     * The agent of the process, with everything the turn counted for that started it.
      */
     private function callerOfProcess(string $processId, string $actorId): ContainerCaller
     {
-        $subject = $this->processes->originOf($processId)
-            ->map(static fn (ProcessOrigin $found): string => $found->subject);
+        $subjects = $this->processes->originOf($processId)
+            ->map(static fn (ProcessOrigin $found): array => $found->subjects())
+            ->getOrElse([]);
 
-        return new ContainerCaller($actorId, iterator_to_array($subject, preserve_keys: false));
+        return new ContainerCaller($actorId, $subjects);
     }
 }

@@ -111,6 +111,7 @@ const queue = useSendQueue({
     changeMessage,
     editingKey: () => editingKey.value,
     hasReply: () => reply.value.length > 0,
+    afterStop,
     onSend: () => emit("send"),
 });
 const {
@@ -356,6 +357,12 @@ function stopTurn(): void {
         preserveScroll: true,
         preserveState: true,
     });
+}
+
+function afterStop(goOn: () => void): void {
+    if (!stopping.processing) return goOn();
+
+    watch(() => stopping.processing, goOn, { once: true });
 }
 
 function authorIdOf(messageId: string): string {

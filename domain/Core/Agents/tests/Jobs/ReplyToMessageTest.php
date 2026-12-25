@@ -31,6 +31,7 @@ use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Tests\Support\LetsAgentReply;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
@@ -77,14 +78,15 @@ final class ReplyToMessageTest extends AgentContainerTestCase
     {
         $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Grace');
         $other = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+        $inboxes = $this->domain(InboxesApi::class);
         $sharedId = $this->openInbox('Fruit', [$this->agent, $other])->id;
         $queue = Queue::getFacadeRoot();
 
         Queue::fake();
 
-        $question = $this->asActor($this->agent, static fn () => $this->domain(InboxesApi::class)->send($sharedId, 'Which fruit?'));
+        $question = $this->asActor($this->agent, static fn () => $inboxes->send($sharedId, 'Which fruit?'));
         $questionId = new Some($question->id);
-        $reply = $this->asActor($other, static fn () => $this->domain(InboxesApi::class)->send($sharedId, 'An apple.', $questionId));
+        $reply = $this->asActor($other, static fn () => $inboxes->send($sharedId, 'An apple.', $questionId));
         $job = Queue::pushed(ReplyToMessage::class)->last();
 
         Queue::swap($queue);
@@ -227,11 +229,12 @@ final class ReplyToMessageTest extends AgentContainerTestCase
     {
         $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Grace');
         $other = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+        $inboxes = $this->domain(InboxesApi::class);
         $sharedId = $this->openInbox('Fruit', [$this->agent, $other])->id;
 
         Queue::fake();
 
-        $this->asActor($other, static fn () => $this->domain(InboxesApi::class)->send($sharedId, 'Which fruit?'));
+        $this->asActor($other, static fn () => $inboxes->send($sharedId, 'Which fruit?'));
 
         $this->app->call([Queue::pushed(ReplyToMessage::class)->last(), 'handle']);
 

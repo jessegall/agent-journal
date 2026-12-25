@@ -1540,7 +1540,7 @@ return [
     // ----------[ Responses ]----------
 
     'responses.not_found_responder.home_label' => 'Go to the home page',
-    'responses.not_found_responder.page_text' => 'This page doesn\'t exist, or its feature is off.',
+    'responses.not_found_responder.page_text' => 'This page does not exist, was deleted, or its feature is off.',
     'responses.not_found_responder.title' => 'Not found',
 
     // ----------[ Setups ]----------

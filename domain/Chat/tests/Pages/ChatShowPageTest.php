@@ -623,18 +623,27 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('agentBar.agent.choices.saveHref', route('chats.agent.update', $chat->id)));
     }
 
-    public function test_the_tabs_reload_when_a_message_in_any_chat_is_written_or_read(): void
+    public function test_the_tabs_reload_for_what_changes_one_of_them_and_not_for_the_messages_of_the_open_chat(): void
     {
         $actor = $this->actor();
-        $chat = $this->openInbox('Talk', [$actor]);
+        $open = $this->openInbox('Open', [$actor]);
+        $beside = $this->openInbox('Beside', [$actor]);
 
-        $page = $this->get("/chats/{$chat->id}")->viewData('page');
-        $listeners = json_encode($page['liveProps']['layout'], JSON_THROW_ON_ERROR);
+        $page = $this->get("/chats/{$open->id}")->viewData('page');
+        $events = array_merge(...array_column($page['liveProps']['layout']['listeners'], 'events'));
 
-        $this->assertStringContainsString('.MessageEvent', $listeners);
-        $this->assertStringContainsString('.DockItemEvent', $listeners);
-        $this->assertStringNotContainsString('.ChatEvent', $listeners);
-        $this->assertStringContainsString('.ChatPreferenceEvent', $listeners);
+        foreach ([$open, $beside] as $chat) {
+            $place = RecordReference::to(Inbox::class, $chat->id)->toText();
+
+            foreach (['InboxEvent', 'DockItemEvent', 'DriverRunStateEvent', 'ChatPreferenceEvent'] as $group) {
+                $this->assertContains(".{$group}@{$place}", $events);
+            }
+        }
+
+        $this->assertContains(".MessageCountEvent@inbox:{$beside->id}", $events);
+        $this->assertNotContains(".MessageCountEvent@inbox:{$open->id}", $events);
+        $this->assertStringNotContainsString('.MessageEvent', implode(' ', $events));
+        $this->assertStringNotContainsString('.DriverRunShownEvent', implode(' ', $events));
     }
 
     public function test_the_conversation_reloads_when_a_message_or_mark_of_its_own_chat_changes_and_on_no_process(): void

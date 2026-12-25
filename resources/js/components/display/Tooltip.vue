@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, useId, useTemplateRef, type CSSProperties } from "vue";
 import { WINDOW_EDGE } from "@shared/fixedPosition";
+import { keyLabel } from "@shared/keyLabel";
 
 /**
  * A short label on hover (after a delay) and on keyboard focus, on the page's top layer so no container clips it; it
@@ -140,7 +141,7 @@ function hide(): void {
                 >
                     <span>{{ text }}</span>
                     <template v-if="shortcut">
-                        <span class="ml-2 text-text-3" data-shortcut>{{ shortcut }}</span>
+                        <span class="ml-2 text-text-3" data-shortcut>{{ keyLabel(shortcut) }}</span>
                     </template>
                     <template v-if="line">
                         <span class="block text-text-3">{{ line }}</span>
