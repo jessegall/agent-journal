@@ -168,6 +168,18 @@ describe("usePanelVisit", () => {
         expect(state.shownPanel.value.backHref).toBeUndefined();
     });
 
+    it("keeps the panel as it stands on the way to another part of its open page", async () => {
+        page.url = "/pages/1/first";
+        const open = { ...closed, openKey: "first", heading: "First", hasCustomHeader: true };
+        const state = mounted(open);
+
+        const visit = await ask("/pages/1/first?page=words");
+
+        expect([visit.preserveState, visit.preserveScroll]).toEqual([true, true]);
+        expect(state.shownPanel.value).toEqual(open);
+        expect(state.isLoading.value).toBe(false);
+    });
+
     it("leaves a panel that did not come yet without a visit", async () => {
         const state = mounted(closed);
 

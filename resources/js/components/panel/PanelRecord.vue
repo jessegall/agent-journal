@@ -7,7 +7,8 @@ import { usePage } from "@inertiajs/vue3";
 
 /**
  * A record open in a panel beside a page, whose own header is the header of the panel: it leads back to where the record
- * was opened, or to its list when it was opened by its address, and closes the panel. The page beside it stays as it is.
+ * was opened, or to its list when it was opened by its address, and closes the panel. A page of no list only closes it. The
+ * page beside it stays as it is.
  */
 
 // ----------[ Setup ]----------
@@ -16,29 +17,37 @@ const props = defineProps<{
     panel: PagePanelData;
 }>();
 
-// ----------[ Computed ]----------
+// ----------[ Composables ]----------
 
 const page = usePage();
-const backHref = computed(() => returnFrom(recordPath()) ?? props.panel.backHref ?? "");
+
+// ----------[ Computed ]----------
+
+const back = computed(() => {
+    const { backHref, backLabel } = props.panel;
+
+    return backHref === undefined
+        ? undefined
+        : { href: returnFrom(recordPath(backHref)) ?? backHref, label: backLabel };
+});
+
+// ----------[ Lifecycle ]----------
+
+provideRecordNavigation(() => ({
+    back: back.value,
+    close: { href: props.panel.closeHref ?? "" },
+    isInPanel: true,
+}));
 
 // ----------[ Methods ]----------
 
-/** The address of the record itself, also while one of its own pages shows. */
-function recordPath(): string {
-    const list = new URL(props.panel.backHref ?? "", window.location.origin).pathname;
+function recordPath(listHref: string): string {
+    const list = new URL(listHref, window.location.origin).pathname;
     const path = new URL(page.url, window.location.origin).pathname;
     const [record = ""] = path.slice(list.length + 1).split("/");
 
     return `${list}/${record}`;
 }
-
-// ----------[ Lifecycle ]----------
-
-provideRecordNavigation(() => ({
-    back: { href: backHref.value, label: props.panel.backLabel },
-    close: { href: props.panel.closeHref ?? "" },
-    isInPanel: true,
-}));
 </script>
 
 <template>

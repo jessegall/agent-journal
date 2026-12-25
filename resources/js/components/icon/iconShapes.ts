@@ -79,6 +79,7 @@ export const SHAPES = {
     unassigned: '<circle cx="8" cy="8" r="5.5" stroke-dasharray="2.4 1.92"/>',
     "id-card":
         '<rect x="1.8" y="3.2" width="12.4" height="9.6" rx="1.4"/><circle cx="5.6" cy="6.8" r="1.3"/><path d="M3.6 10.6c.4-.8 1.1-1.2 2-1.2s1.6.4 2 1.2M9.3 6.7h2.7M9.3 9.6h2.7"/>',
+    dashboard: '<path d="M3 3h4v4H3zM9 3h4v4H9zM3 9h4v4H3zM9 9h4v4H9z"/>',
     layout: '<rect x="2.5" y="3" width="11" height="10" rx="1.5"/><path d="M9 3v10M9 8h4.5"/>',
     "pop-out":
         '<path d="M9.5 2.5h4v4M13.5 2.5L8.5 7.5"/><path d="M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"/>',
