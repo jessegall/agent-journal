@@ -10,6 +10,7 @@ declare(strict_types=1);
 use Illuminate\Contracts\Console\Kernel;
 use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorRegistry;
+use Tests\Architecture\Engine\StaleRuleWalk;
 use Tests\Support\ScanCache\FactCache;
 use Tests\Support\ScanCache\ParsedTreeCache;
 
@@ -27,8 +28,8 @@ $rules = array_slice($_SERVER['argv'] ?? [], 1);
 
 CodeValidatorRegistry::warm($rules);
 
-// The index came first and holds every file: a walker that parses one means a file the index left out.
-if (FactCache::isShared() && ParsedTreeCache::parseCount() > 0) {
+// Beside other walkers the index came first and holds every file: one parsed here means a file the index left out.
+if (StaleRuleWalk::walkerCount() > 1 && FactCache::isShared() && ParsedTreeCache::parseCount() > 0) {
     fwrite(STDERR, ParsedTreeCache::parseCount()." files were not in the index.\n");
 
     exit(1);

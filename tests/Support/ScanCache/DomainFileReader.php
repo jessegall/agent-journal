@@ -156,15 +156,24 @@ final class DomainFileReader
         }
 
         $files = array_merge(...array_map(self::allIn(...), array_values(array_filter($folders, is_dir(...)))));
-        $matching = [];
 
-        foreach ($files as $file) {
-            if (self::isNamedLike($file, $patterns)) {
-                $matching[] = $file;
-            }
+        return self::namedLikeAny($files, $patterns);
+    }
+
+    /**
+     * The files whose base name matches one of the patterns; of the PHP files alone, those written by hand.
+     *
+     * @param  list<string>  $files
+     * @param  non-empty-list<string>  $patterns
+     * @return list<string>
+     */
+    public static function namedLikeAny(array $files, array $patterns): array
+    {
+        if ($patterns === ['*.php']) {
+            return array_values(array_filter($files, self::isHandWrittenPhp(...)));
         }
 
-        return $matching;
+        return array_values(array_filter($files, self::isNamedLike(?, $patterns)));
     }
 
     /**
@@ -213,7 +222,7 @@ final class DomainFileReader
      */
     public static function isHandWrittenPhp(string $file): bool
     {
-        return pathinfo($file, PATHINFO_EXTENSION) === 'php' && ! str_contains($file, '/Models/Concerns/Api/');
+        return str_ends_with($file, '.php') && ! str_contains($file, '/Models/Concerns/Api/');
     }
 
     /**

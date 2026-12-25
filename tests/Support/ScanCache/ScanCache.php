@@ -24,9 +24,14 @@ final class ScanCache
     private const string ANONYMOUS_MARK = "@anonymous\0";
 
     /**
-     * How many files are read and looked up in the fact cache together.
+     * How many files are judged together.
      */
     private const int FILES_PER_BATCH = 250;
+
+    /**
+     * Of how many files a scan's stored facts are read together.
+     */
+    private const int FILES_PER_READ = 4000;
 
     /**
      * The most seconds a worker holds, or waits for, the judging of one batch.
@@ -148,8 +153,8 @@ final class ScanCache
     }
 
     /**
-     * Hands each file once to every scan whose files hold it. The file's facts for all those scans are read from the
-     * fact cache in one batch by the file's fingerprint; only the scans without facts judge the file, on its one tree.
+     * Hands each file once to every scan whose files hold it. Each scan's facts are read from the fact cache by the
+     * files' fingerprints; only the scans without facts of a file judge it, on its one tree.
      *
      * @param  list<FileScan<mixed>>  $scans
      * @param  list<list<string>>  $filesByScan  each scan's files, in the order of the scans
@@ -159,11 +164,17 @@ final class ScanCache
     public static function walkScoped(array $scans, array $filesByScan, Closure|null $onBatch = null): array
     {
         $identities = array_map(self::identityOf(...), $scans);
-        $scansByFile = self::scansByFile($filesByScan);
         /**
          * @var list<array<string, list<mixed>>> $byScan
          */
         $byScan = array_map(self::emptyFindingsOf(...), $filesByScan);
+        $missing = [];
+
+        foreach ($scans as $index => $scan) {
+            $missing[] = self::fillKept($byScan[$index], $scan, $identities[$index], $filesByScan[$index]);
+        }
+
+        $scansByFile = self::scansByFile($missing);
         $total = count($scansByFile);
         $walked = 0;
 
@@ -195,6 +206,50 @@ final class ScanCache
         }
 
         return $byScan;
+    }
+
+    /**
+     * Fills in the facts the fact cache holds of the scan's files, and gives the files it holds none of.
+     *
+     * @param  array<string, list<mixed>>  $findings
+     * @param  FileScan<mixed>  $scan
+     * @param  string  $identity
+     * @param  list<string>  $files
+     *
+     * @param-out array<string, list<mixed>> $findings
+     *
+     * @return list<string>
+     */
+    private static function fillKept(array &$findings, FileScan $scan, string $identity, array $files): array
+    {
+        $missing = [];
+        // The fingerprint of a file is the same for every scan that reads nothing beside it.
+        $known = $scan instanceof DependentFileScan ? [] : self::$fingerprints;
+
+        foreach (array_chunk($files, self::FILES_PER_READ) as $chunk) {
+            $fileRead = microtime(true);
+            $fingerprints = [];
+
+            foreach ($chunk as $path) {
+                $fingerprints[$path] = $known[$path] ?? self::fingerprintOf($scan, $path, self::contentsOf($path));
+            }
+
+            WalkTimer::add('file reads', $fileRead);
+
+            $factRead = microtime(true);
+
+            foreach (FactCache::many([$identity => $fingerprints])[$identity] as $path => $facts) {
+                if ($facts === null) {
+                    $missing[] = $path;
+                } elseif ($facts !== []) {
+                    $findings[$path] = $facts;
+                }
+            }
+
+            WalkTimer::add('fact cache reads', $factRead);
+        }
+
+        return $missing;
     }
 
     /**
@@ -351,12 +406,10 @@ final class ScanCache
         $codes = [];
         $fingerprints = [];
         $checkoutPaths = [];
+        $fileRead = microtime(true);
 
         foreach ($batch as $path => $indexes) {
-            $read = microtime(true);
             $code = self::contentsOf($path);
-
-            WalkTimer::add('file reads', $read);
 
             $codes[$path] = $code;
 
@@ -368,6 +421,8 @@ final class ScanCache
                 $fingerprints[$identities[$index]][$checkoutPaths[$path]] = $fingerprint;
             }
         }
+
+        WalkTimer::add('file reads', $fileRead);
 
         $factRead = microtime(true);
         $cached = FactCache::many($fingerprints);
@@ -763,7 +818,7 @@ final class ScanCache
     /**
      * The file's content, read from disk the first time this process asks for it.
      */
-    private static function contentsOf(string $file): string
+    public static function contentsOf(string $file): string
     {
         return self::$codes[$file] ??= (string) file_get_contents($file);
     }

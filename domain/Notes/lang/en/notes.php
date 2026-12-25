@@ -28,12 +28,12 @@ return [
 
     // ----------[ Domain ]----------
 
-    'domain.description' => 'Keep the facts of a project where you and every agent there can find them.',
+    'domain.description' => 'Keep the facts of a project, such as the address of its server.',
     'domain.title' => 'Notes',
 
     // ----------[ Empty Notice ]----------
 
-    'empty_notice.text' => 'Facts for every agent of a project',
+    'empty_notice.text' => 'Facts of a project, such as its server',
     'empty_notice.title' => 'No notes yet',
 
     // ----------[ Fields ]----------
@@ -58,7 +58,7 @@ return [
 
     // ----------[ Mcp ]----------
 
-    'mcp.tools.create.description' => 'Keeps a fact with a project, such as the address of its server, where the user and every agent of that project find it. Look with notes_index first: change the note that says it already. Never put a key or a password in it.',
+    'mcp.tools.create.description' => 'Keeps a fact with a project, such as the address of its server. The user finds it, and so do you; share it with records_share when others need it. Look with notes_index first: change the note that says it already. Never put a key or a password in it.',
     'mcp.tools.create.project.description' => 'The id of the project it is for, or none for a note outside every project. Leave it out for the project you work in.',
     'mcp.tools.create.text.description' => 'The fact in Markdown, the most important part on the first line, as lists show that line.',
     'mcp.tools.create.title.description' => 'What it is about, such as Test server.',

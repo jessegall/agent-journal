@@ -51,6 +51,14 @@ final readonly class ShownTextKeeper
     }
 
     /**
+     * Remembers when the turn was stopped, for a run that writes until it ends.
+     */
+    public function noteStop(RunOrigin $origin, CarbonImmutable $stoppedAt): void
+    {
+        $this->log->noteStop($origin, $stoppedAt);
+    }
+
+    /**
      * Takes the text of the run off the screen, as the agent said it in a message of its own.
      */
     public function withdraw(RunOrigin $origin): void

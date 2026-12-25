@@ -8,6 +8,7 @@ use App\Http\Responses\NotFoundResponder;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 use Inertia\Testing\AssertableInertia;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Engine\Fixtures\Box;
 use Tests\Engine\TestDomainTestCase;
 use Tests\Support\Attributes\Tests;
@@ -39,6 +40,22 @@ final class NotFoundResponderTest extends TestDomainTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->component('errors/NotFound')
                 ->where('text', $expected));
+    }
+
+    #[TestWith(['/help/guide/nothing'])]
+    #[TestWith(['/help/subjects/nothing/nothing'])]
+    #[TestWith(['/settings/domains/nothing'])]
+    public function test_a_page_that_is_not_there_shows_the_not_found_page_to_a_visitor_only(string $address): void
+    {
+        $this->withExceptionHandling()->actingAs($this->signedInUser());
+
+        $this->get($address)
+            ->assertNotFound()
+            ->assertInertia(fn (AssertableInertia $page) => $page->component('errors/NotFound'));
+
+        $plain = $this->get($address, ['Accept' => '*/*'])->assertNotFound();
+
+        $this->assertStringNotContainsString('errors/NotFound', (string) $plain->getContent());
     }
 
     public function test_a_guest_is_sent_to_sign_in(): void

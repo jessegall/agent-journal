@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\FolderFileIndex;
 
 /**
  * Every concrete Eloquent model declared in a Models folder: of app and the domains, or under the roots given.
@@ -61,6 +62,6 @@ final class ProjectModelList
      */
     private static function filesIn(array $roots): array
     {
-        return array_values(array_filter(DomainFileReader::in($roots), str_contains(?, '/Models/')));
+        return array_values(array_filter(FolderFileIndex::phpFilesIn($roots), str_contains(?, '/Models/')));
     }
 }

@@ -11,8 +11,8 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * One process first indexes the project: it parses every file. Only then does the walk start, in a process of its own,
- * which hands each indexed file to every rule without facts.
+ * The walk of the files for the rules without facts, in a process of its own that parses each file as it hands it to
+ * them. Several walkers find every file parsed first, so none parses the file of another.
  */
 final class StaleRuleWalk
 {
@@ -34,16 +34,19 @@ final class StaleRuleWalk
         }
 
         $started = microtime(true);
-        $parsed = CodeValidatorRegistry::index($rules);
-        $indexSeconds = round(microtime(true) - $started, 1);
 
-        CodeValidatorRegistry::notify("Architecture index: {$parsed} files parsed in {$indexSeconds}s");
+        if (self::walkerCount() > 1) {
+            $parsed = CodeValidatorRegistry::index($rules);
+            $indexSeconds = round(microtime(true) - $started, 1);
+
+            CodeValidatorRegistry::notify("Architecture index: {$parsed} files parsed in {$indexSeconds}s");
+        }
 
         $environment = ['WALK_RUN' => (string) Str::ulid()];
         $command = [PHP_BINARY, 'tests/bin/walk-rules.php', ...$rules];
 
         $results = Process::pool(static function (Pool $pool) use ($environment, $command): void {
-            foreach (range(1, (int) Env::get(self::WALKERS_VARIABLE, 1)) as $number) {
+            foreach (range(1, self::walkerCount()) as $number) {
                 $pool->as("walker {$number}")->path(base_path())->forever()->env($environment)->command($command);
             }
         })->start()->wait();
@@ -57,5 +60,13 @@ final class StaleRuleWalk
         $seconds = round(microtime(true) - $started, 1);
 
         CodeValidatorRegistry::notify('Architecture walk: '.count($rules)." stale rules in {$seconds}s");
+    }
+
+    /**
+     * How many processes share the files.
+     */
+    public static function walkerCount(): int
+    {
+        return (int) Env::get(self::WALKERS_VARIABLE, 1);
     }
 }

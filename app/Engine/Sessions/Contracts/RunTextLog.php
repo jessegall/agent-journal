@@ -54,6 +54,12 @@ interface RunTextLog
     public function noteTool(RunOrigin $origin, array $reported, bool $isWork, Option $reportedAt = new None()): void;
 
     /**
+     * Remembers when the turn the run ends with was stopped, so a text of an unknown time that still comes in stands
+     * before that moment.
+     */
+    public function noteStop(RunOrigin $origin, CarbonImmutable $stoppedAt): void;
+
+    /**
      * Notes that the agent sent its reply with a tool: the texts that waited count as written, and so does one that comes
      * in later, when the driver says it was written before the reply and after any other work.
      *

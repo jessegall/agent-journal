@@ -18,6 +18,7 @@ use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\DeclaredTypeReader;
 use Tests\Support\ScanCache\DomainFileReader;
+use Tests\Support\ScanCache\FolderFileIndex;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -503,7 +504,7 @@ Use a private native handle and a public answer that names no native reflector.'
                 $roots = [app_path(), base_path('tests'), ...DomainFileReader::domainCode()];
 
                 $domainTests = DomainFileReader::domainFolders('tests');
-                $paths = DomainFileReader::in([...$roots, ...$domainTests]);
+                $paths = FolderFileIndex::phpFilesIn([...$roots, ...$domainTests]);
                 $projectPaths = array_filter($paths, self::isProjectCode(...));
 
                 return array_values($projectPaths);

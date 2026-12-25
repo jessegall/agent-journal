@@ -96,12 +96,14 @@ final readonly class UnusedParameterValidator extends CodeValidator
             match ($fact[0]) {
                 'fault' => $faults[] = $fact[1],
                 'declaration' => $declarations[] = $fact,
-                default => $implementations[] = $fact,
+                default => $implementations[$fact[2]][] = $fact,
             };
         }
 
         foreach ($declarations as [, $line, $type, $method, $names]) {
-            array_push($faults, ...self::familyFaultsOf($line, $type, $method, $names, $implementations));
+            $sameNamed = $implementations[$method] ?? [];
+
+            array_push($faults, ...self::familyFaultsOf($line, $type, $method, $names, $sameNamed));
         }
 
         return $faults;
@@ -158,7 +160,7 @@ final readonly class UnusedParameterValidator extends CodeValidator
      * @param  string  $type
      * @param  string  $method
      * @param  list<string>  $names
-     * @param  list<list<mixed>>  $implementations
+     * @param  list<list<mixed>>  $implementations  the methods of that name with a body
      * @return list<string>
      */
     private static function familyFaultsOf(
@@ -170,8 +172,8 @@ final readonly class UnusedParameterValidator extends CodeValidator
     ): array {
         $reads = [];
 
-        foreach ($implementations as [, $above, $implemented, $read]) {
-            if ($implemented === $method && in_array($type, $above, true)) {
+        foreach ($implementations as [, $above, , $read]) {
+            if (in_array($type, $above, true)) {
                 $reads[] = $read;
             }
         }
