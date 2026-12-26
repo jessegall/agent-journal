@@ -404,7 +404,7 @@ Name it under `states:` in the domain class.
 |---|---|
 | `SessionStarted`, `SessionResumed`, `SessionEnded` | the agent starts, goes on or ends |
 | `PromptSubmitted` | somebody wrote to it |
-| `ToolRequested` | it wants to use a tool; you can refuse |
+| `ToolRequested` | it wants to use a tool; refuse one beforehand instead, as below |
 | `ToolFinished` | it used a tool |
 | `StopRequested` | it wants to stop; you can refuse |
 | `SubagentStarted`, `SubagentStopped` | a helper it started itself |
@@ -419,7 +419,63 @@ You answer with `yield`:
 | `new ContextLine('…')` | adds a line to what the agent reads |
 | a command | runs it |
 
-Be careful with a refusal:
+### Refuse a tool beforehand
+
+Give the tools your state refuses in `toolRules()`. The journal reads them while the agent thinks, so its next tool does
+not wait for your code. This one holds new labels while ten of the agent are not printed:
+
+```php
+use App\Engine\States\Contracts\ToolRuleSource;
+use App\Engine\States\Data\ToolRuleData;
+use App\Engine\States\Dto\ToolCaller;
+
+final class BoxLabelsRootState extends ActorState implements ToolRuleSource
+{
+    /**
+     * Holds new labels while ten of the agent are not printed.
+     *
+     * @return list<ToolRuleData>
+     */
+    #[Override]
+    public function toolRules(ToolCaller $caller): array
+    {
+        if (count($this->newLabelIds) < 10) {
+            return [];
+        }
+
+        return ToolRuleData::denyJournalTools(['box_labels_create'], __('box_labels.prompts.print_ten_first'));
+    }
+
+    /**
+     * Forgets a label that changed, such as one that was printed, so the agent can go on. The event names no agent, so
+     * every agent hears it.
+     *
+     * @return list<never>
+     */
+    public function onBoxLabelUpdated(BoxLabelUpdated $event): array
+    {
+        $this->newLabelIds = array_values(array_diff($this->newLabelIds, [$event->labelId]));
+
+        return [];
+    }
+}
+```
+
+| Rule | What it does |
+|---|---|
+| `ToolRuleData::denyJournalTools(['…'], '…')` | refuses these tools of the journal, with the reason |
+| `ToolRuleData::deny(ToolConditionData::ofTypes(ToolType::Write), '…')` | refuses every tool of that type |
+| `ToolRuleData::allow($condition)` | allows them, whatever the states below say |
+| `ToolRuleData::leaveToStates($condition)` | calls your `ToolRequested` method for these tools, as you have to see the call |
+
+- **The rules hold until a public property of your state changes.** Do they read something else, such as a setting or a
+  table? Name the event that changes it: `#[StaleAfter(BoxLabelUpdated::class)]` on the class.
+- **A state with a `ToolRequested` method and no rules works as well.** The journal then calls it at every tool, and the
+  agent waits for that each time.
+- **Only following along, such as counting tools?** Use the trait `HasNoToolRules`, or just `ToolFinished`: neither makes
+  the agent wait.
+
+### Be careful with a refusal
 
 - **Say what to do**, not only what is wrong.
 - **Never refuse the same thing for ever.** An agent that cannot do what you ask then never stops. The example forgets

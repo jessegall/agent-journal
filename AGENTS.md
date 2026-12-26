@@ -294,6 +294,8 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
 7. Let `ProfileRootState` decide access from the current profile. Use `AddHiddenProfileAgentCommand` for internal agents and leave them out of every list and total where a user picks or counts agents. A list that accounts for what was used, such as the activity of an account, does show them.
 8. Mark each method that takes an event with the property that names who it is about: `#[ForActor('holderId')]` for one actor, `#[ForActor('memberActorIds')]` for a list. Without the mark every actor that holds the state gets it, one command each. When the event names nobody yet, add the ids where it is raised. Still check that the event is for this state.
 9. Test the state on its own, in the owner's `tests/States`: what pushes it, what it answers, and what makes it leave.
+10. Say beforehand which tools a state refuses: implement `ToolRuleSource`, like `LogReminderState`. The journal reads the rules while the agent thinks, and a program in Rust (`rust/hooks`) answers its next tool with them. PHP handles the tool afterwards.
+11. Let a rule read only the public properties of its state. When it reads something else, name the events that change that with `#[StaleAfter(…)]`, as on `SkillsRootState`. A state that must see the call itself gives `ToolRuleData::leaveToStates`, and one that only follows tools takes `HasNoToolRules`.
 
 ## 10. Give each endpoint a request
 
@@ -446,6 +448,8 @@ For a new Laravel file, check `php artisan list` and the generator’s `--help`.
 **In an agent’s container.** Run `sh tests/bin/prepare-container.sh` once in your copy, and again after a pause. It installs the libraries and starts a Postgres and a Redis in the project’s Docker. Every command below then runs straight in the container.
 
 PHP runs only in our own server containers. Everywhere else a script is POSIX sh with standard tools and jq. Never use Bash, awk or Python. Use small `verb_noun` functions with local variables. End with `main "$@"`. Share steps in the shell library. Keep scripts out of `compose.yaml` and PHP and JSON in separate files. Encode JSON with an encoder.
+
+A new service stands in `compose.yaml` and in the chart of a cluster, `installer/helm/journal`, like `hooks`. For the cluster, build its image in `installer/lib/cluster.sh` and `installer/lib/build-in-k3s.sh`, give it an address in `templates/services.yaml`, and name every connection it makes in `journal.connections`: what is not named there is closed.
 
 Keep hot reload off while agents work. The owner can apply a commit with Update now. Change image inputs in source and build locally. Check `.dockerignore` and `.gitattributes` for new folders. Never patch a running container.
 
