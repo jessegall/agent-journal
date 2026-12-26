@@ -43,6 +43,15 @@ final class LineWrapperTest extends EngineTestCase
                 'FOO=1 BAR=2 make',
                 'FOO=1 BAR=2 journal-command-executor <id> make',
             ],
+            'a command in a variable before the program' => [
+                'A=$(date) B=`pwd` make',
+                'A=$(journal-command-executor <id> date) B=`journal-command-executor <id> pwd` '
+                    .'journal-command-executor <id> make',
+            ],
+            'a command in a redirect before the program' => [
+                '> $(tty) echo x',
+                '> $(journal-command-executor <id> tty) journal-command-executor <id> echo x',
+            ],
             'a built-in that changes the shell stays as it is' => [
                 'cd src && ls',
                 'cd src && journal-command-executor <id> ls',

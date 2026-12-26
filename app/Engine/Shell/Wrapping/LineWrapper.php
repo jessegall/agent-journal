@@ -269,8 +269,7 @@ final readonly class LineWrapper implements Contracts\LineWrapper
     {
         $rewritten = $source;
 
-        foreach (array_reverse(array_keys($wrappable)) as $index) {
-            $segment = $wrappable[$index];
+        foreach ($this->lastProgramFirst($wrappable) as $index => $segment) {
             $position = $segment->program->get()->span->start;
             $prefix = $this->prefixOf($segment, $segments[$index], $secrets);
             $line = self::NOTES_VARIABLE."={$segments[0]->id}.\$\$";
@@ -278,6 +277,28 @@ final readonly class LineWrapper implements Contracts\LineWrapper
         }
 
         return $rewritten;
+    }
+
+    /**
+     * The segments under their own index, the one whose program stands last in the line first. A program can stand
+     * after the commands that its variables run, as in A=$(date) make.
+     *
+     * @param  list<CommandSegment>  $wrappable
+     * @return array<int, CommandSegment>
+     */
+    private function lastProgramFirst(array $wrappable): array
+    {
+        uasort($wrappable, self::byLastProgram(...));
+
+        return $wrappable;
+    }
+
+    /**
+     * Orders two segments by where their program stands, the last one first.
+     */
+    private static function byLastProgram(CommandSegment $first, CommandSegment $second): int
+    {
+        return $second->program->get()->span->start <=> $first->program->get()->span->start;
     }
 
     /**
@@ -343,7 +364,7 @@ final readonly class LineWrapper implements Contracts\LineWrapper
     {
         $words = $secrets;
 
-        if ($secrets !== [] && ($segment->join->is(Join::Pipe) || $segment->join->is(Join::PipeWithErrors))) {
+        if ($secrets !== [] && $segment->join->isOneOf(Join::Pipe, Join::PipeWithErrors)) {
             $words[] = self::PIPED_VARIABLE.'=yes';
         }
 
