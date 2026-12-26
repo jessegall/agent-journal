@@ -26,8 +26,8 @@ final readonly class ListenEventHandler extends StateStackHandler
     {
         $method = 'on'.Reflector::of($command->event)->shortName();
 
-        yield from $this->walkStack($actor, $method, $command->event);
+        $result = yield from $this->walkStack($actor, $method, $command->event);
 
-        $this->keepCard($actor);
+        $this->keepCard($actor, $result->statesLeft());
     }
 }

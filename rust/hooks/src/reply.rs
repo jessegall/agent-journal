@@ -1,0 +1,110 @@
+//! What the hook script of a program gets back: what it prints, and the code it ends with.
+
+use serde::Serialize;
+use serde_json::{Map, Value, json};
+
+use crate::card::{Decision, Response};
+use crate::hook::{Event, Hook, Program};
+
+/// The code that has a program refuse a tool and show the agent why.
+const REFUSED: u8 = 2;
+
+/// How long a shell line of Claude may run before it goes on in the background, in milliseconds.
+const FOREGROUND_MILLISECONDS: u32 = 30_000;
+
+/// What the hook script prints and ends with.
+#[derive(Debug, Default, Eq, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Reply {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    stdout: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    stderr: Option<String>,
+    exit_code: u8,
+    /// Whether the tool leaves every file as it is, so the script looks for no changed ones.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    is_read_only: bool,
+}
+
+impl Reply {
+    /// The reply to the hook, with the line a shell tool runs in place of the one it was given.
+    pub fn to(hook: &Hook, response: &Response, shell_line: Option<&str>) -> Self {
+        let reason = response.reason.as_deref().unwrap_or_default();
+        let is_request = hook.event == Event::ToolRequested;
+
+        match response.decision {
+            // Codex has no way to end a turn before a tool, so it only refuses that tool.
+            Decision::Stop if !(hook.program == Program::Codex && is_request) => {
+                Self::printing(&stop_of(hook.program, is_request, reason))
+            }
+            Decision::Stop | Decision::Deny => {
+                Self { stderr: Some(reason.to_owned()), exit_code: REFUSED, ..Self::default() }
+            }
+            Decision::Allow | Decision::Neutral => output_of(hook, response, shell_line)
+                .map_or_else(Self::default, |output| Self::printing(&json!({ "hookSpecificOutput": output }))),
+        }
+    }
+
+    /// The same reply for a tool that leaves every file as it is.
+    pub fn of_read_only(self) -> Self {
+        Self { is_read_only: true, ..self }
+    }
+
+    fn printing(value: &Value) -> Self {
+        Self { stdout: Some(value.to_string()), ..Self::default() }
+    }
+}
+
+fn stop_of(program: Program, is_request: bool, reason: &str) -> Value {
+    if program == Program::Codex || !is_request {
+        return json!({ "continue": false, "stopReason": reason });
+    }
+
+    json!({
+        "continue": false,
+        "stopReason": reason,
+        "hookSpecificOutput": {
+            "hookEventName": Event::ToolRequested.name(),
+            "permissionDecision": "deny",
+            "permissionDecisionReason": reason,
+        },
+    })
+}
+
+/// What goes along with a tool that goes on; none when that is nothing.
+fn output_of(hook: &Hook, response: &Response, shell_line: Option<&str>) -> Option<Map<String, Value>> {
+    let rewrite = shell_line.filter(|_| hook.program == Program::Claude && hook.event == Event::ToolRequested);
+
+    if rewrite.is_none() && response.lines.is_empty() {
+        return None;
+    }
+
+    let mut output = Map::new();
+
+    output.insert("hookEventName".to_owned(), hook.event.name().into());
+
+    if let Some(line) = rewrite {
+        output.insert("permissionDecision".to_owned(), "allow".into());
+        output.insert("updatedInput".to_owned(), rewritten_input(hook, line));
+    }
+
+    if !response.lines.is_empty() {
+        output.insert("additionalContext".to_owned(), response.lines.join("\n").into());
+    }
+
+    Some(output)
+}
+
+/// What the shell tool was given, with the line in place of its command.
+fn rewritten_input(hook: &Hook, line: &str) -> Value {
+    let mut input = hook.tool.input.as_object().cloned().unwrap_or_default();
+    let is_in_background = input.get("run_in_background") == Some(&Value::Bool(true));
+
+    input.insert("command".to_owned(), line.into());
+
+    if !hook.is_of_subagent() && !is_in_background {
+        input.insert("timeout".to_owned(), FOREGROUND_MILLISECONDS.into());
+    }
+
+    Value::Object(input)
+}

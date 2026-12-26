@@ -41,15 +41,18 @@ abstract readonly class StateStackHandler extends CommandHandler
     /**
      * Writes down the rules of the stack, as it stands after this command, for the next tool of the actor; without an open
      * run its card goes.
+     *
+     * @param  Actor  $actor
+     * @param  Option<list<ActorState>>  $states  those of the stack, top first; read when left out
      */
-    protected function keepCard(Actor $actor): void
+    protected function keepCard(Actor $actor, Option $states = new None()): void
     {
         if (! $this->cards->isKept()) {
             return;
         }
 
         $written = ToolCard::query()->forActor($actor)->option();
-        $card = $this->cards->cardFor($actor);
+        $card = $this->cards->cardFor($actor, $states);
 
         if ($card->isEmpty()) {
             $written->map(static fn (ToolCard $left): mixed => $left->delete());
@@ -105,6 +108,10 @@ abstract readonly class StateStackHandler extends CommandHandler
 
         yield from $this->applyYields($actor, $stack, $result);
 
+        if (! $result->hasYields() && ! self::hasFinishedState($states)) {
+            $result->keepStates($states);
+        }
+
         if ($handler instanceof HookType && $handler->isOneOf(HookType::SessionStarted, HookType::SessionResumed)) {
             foreach ($result->keepStartLine() as $line) {
                 Log::error('A state gave a line at the start of a session, which no agent reads.', ['line' => $line]);
@@ -150,6 +157,10 @@ abstract readonly class StateStackHandler extends CommandHandler
 
         $this->saveReached($stack, $states, $reachedFrames);
 
+        foreach (array_slice($results, -1) as $last) {
+            $last->keepStates($states);
+        }
+
         return $results;
     }
 
@@ -189,10 +200,10 @@ abstract readonly class StateStackHandler extends CommandHandler
     private function applyYields(Actor $actor, KnownStack $stack, WalkResult $result): Generator
     {
         foreach ($result->messages as $message) {
-            $answer = yield $message;
+            $returned = yield $message;
 
-            if ($answer instanceof ContextLine) {
-                $result->addContext($answer->text);
+            if ($returned instanceof ContextLine) {
+                $result->addContext($returned->text);
             }
         }
 

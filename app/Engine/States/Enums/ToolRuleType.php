@@ -7,8 +7,8 @@ namespace App\Engine\States\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * What a rule about tools says when it applies: the tool may run, it may not, the turn ends, a text goes along, or the
- * states themselves have to see the call.
+ * What a rule about tools says when it applies: the tool may run, it may not, the turn ends, a text goes along, its
+ * shell line decides, or the states themselves have to see the call.
  */
 enum ToolRuleType: string
 {
@@ -21,6 +21,8 @@ enum ToolRuleType: string
     case Stop = 'stop';
 
     case Text = 'text';
+
+    case ShellLine = 'shell_line';
 
     case LeaveToStates = 'leave_to_states';
 }

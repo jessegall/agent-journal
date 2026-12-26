@@ -19,6 +19,12 @@ clear_old_dumps() {
     return 0
 }
 
+# Makes the user of the program for hooks where it is missing, as on another machine: a dump holds what that user may do. An
+# update of the tables gives it its password (app/Engine/Sessions/Models/Support/HookDatabaseUser.php).
+add_hooks_user() {
+    ask_postgres "$1" "DO \$\$ BEGIN CREATE ROLE \"$2_hooks\"; EXCEPTION WHEN duplicate_object THEN NULL; END \$\$"
+}
+
 # Puts the database back as the dump holds it. The dump is read into a database of its own first, which then takes the
 # place of the one that runs, so a dump that cannot be read changes nothing. What the update made stays as <name>_failed.
 #   restore_dump <dump> <user> <database>
@@ -27,6 +33,7 @@ restore_dump() {
     case $dump in *.gz) gzip -t -- "$dump" || return 1 ;; esac
     ask_postgres "$user" "DROP DATABASE IF EXISTS \"${database}_restored\"" \
         "CREATE DATABASE \"${database}_restored\" TEMPLATE template0" || return 1
+    add_hooks_user "$user" "$database" || return 1
     print_dump "$dump" | docker compose exec -T postgres \
         psql -q -X -v ON_ERROR_STOP=1 -U "$user" -d "${database}_restored" > /dev/null || return 1
     ask_postgres "$user" "ALTER DATABASE \"$database\" ALLOW_CONNECTIONS false" \

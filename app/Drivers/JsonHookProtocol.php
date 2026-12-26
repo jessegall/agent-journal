@@ -32,7 +32,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
     /**
      * What each of this driver's own tools does, by the name the driver gives it; any other tool is another kind.
      */
-    protected const array TOOL_TYPES = [];
+    public const array TOOL_TYPES = [];
 
     /**
      * The key of each of this driver's tools' input that says in a few words what the call does.

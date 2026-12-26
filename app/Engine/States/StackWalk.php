@@ -17,6 +17,7 @@ use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Contracts\ToolTextSource;
 use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\Enums\ToolRuleType;
 
 /**
  * Walks an actor's states from the top for one hook or event, each frame's state first and then its behaviours, and
@@ -174,10 +175,15 @@ final class StackWalk
         $keys = [];
 
         foreach ($receiver->toolRules(ToolCaller::ofCall($call)) as $rule) {
-            if ($rule->appliesTo($call)) {
-                $result->applyRule($rule, $call);
+            if (! $rule->appliesTo($call)) {
+                continue;
+            }
 
-                $keys = [...$keys, ...$rule->key];
+            $keys = [...$keys, ...$rule->key];
+
+            // The agent got the texts there were with the response before.
+            if (! $call->hasResponse() || $rule->type->isNot(ToolRuleType::Text)) {
+                $result->applyRule($rule, $call);
             }
         }
 

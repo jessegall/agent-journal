@@ -1,0 +1,39 @@
+{
+    "claude": {
+        "types": {
+            "Read": "read",
+            "Glob": "read",
+            "Grep": "read",
+            "LS": "read",
+            "WebFetch": "web",
+            "WebSearch": "web",
+            "ToolSearch": "read",
+            "Write": "write",
+            "Edit": "write",
+            "MultiEdit": "write",
+            "NotebookEdit": "write",
+            "Bash": "shell",
+            "Task": "subagent",
+            "Agent": "subagent",
+            "Skill": "skill"
+        },
+        "fileFields": {
+            "Write": "file_path",
+            "Edit": "file_path",
+            "MultiEdit": "file_path",
+            "NotebookEdit": "notebook_path"
+        },
+        "searchTool": "ToolSearch"
+    },
+    "codex": {
+        "types": {
+            "apply_patch": "write",
+            "Bash": "shell",
+            "web_search": "web",
+            "spawn_agent": "subagent",
+            "collaborationspawn_agent": "subagent"
+        },
+        "fileFields": {},
+        "searchTool": null
+    }
+}

@@ -121,7 +121,7 @@ final readonly class HookProtocol extends JsonHookProtocol
     /**
      * Claude's tools by what they do; Bash may read or write.
      */
-    protected const array TOOL_TYPES = [
+    public const array TOOL_TYPES = [
         'Read' => ToolType::Read,
         'Glob' => ToolType::Read,
         'Grep' => ToolType::Read,

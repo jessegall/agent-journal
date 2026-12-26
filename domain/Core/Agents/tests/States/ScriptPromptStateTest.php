@@ -21,6 +21,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Commands\ListenHooks\ListenHooksCommand;
 use Domain\Core\Agents\States\ScriptPromptState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Str;
@@ -68,6 +69,7 @@ final class ScriptPromptStateTest extends EngineTestCase
     public function test_the_first_script_of_an_agents_own_runs_with_one_line_beside_it(): void
     {
         $this->startAgentSession();
+
         $this->recordChange(self::CREATED_FILE, FileChangeType::Create);
 
         $response = $this->shell(self::CREATED_SCRIPT_RUN);
@@ -78,11 +80,24 @@ final class ScriptPromptStateTest extends EngineTestCase
         $this->assertFalse(self::isReminded($this->shell(self::inlineScript(40))));
     }
 
+    public function test_the_line_goes_along_with_the_next_tool_when_the_command_got_its_response_before(): void
+    {
+        $this->startAgentSession();
+
+        $script = self::callOf(self::inlineScript(40))->withHookId((string) Str::ulid())->withGivenResponse([]);
+
+        $this->dispatch(new ListenHooksCommand($this->agentId, [$script]));
+
+        $this->assertTrue(self::isReminded($this->shell('ls')));
+        $this->assertFalse(self::isReminded($this->shell('ls')));
+    }
+
     public function test_a_script_written_by_the_shell_is_the_agents_own_in_the_same_line_and_in_a_later_one(): void
     {
         $this->startAgentSession();
 
         $write = "cat > /tmp/count.py <<'E'\nprint(1)\nE";
+
         $this->assertFalse(self::isReminded($this->shell($write)));
         $this->shell("journal-command-executor segment-1 {$write}", event: 'PostToolUse');
         $this->assertTrue(self::isReminded($this->shell('python3 /tmp/count.py')));
@@ -99,6 +114,7 @@ final class ScriptPromptStateTest extends EngineTestCase
         $this->startAgentSession();
 
         $write = 'echo code > count.py';
+
         $this->shell($write);
         $this->shell($write, event: 'PostToolUse', isFailure: true);
 
@@ -108,9 +124,12 @@ final class ScriptPromptStateTest extends EngineTestCase
     public function test_repeated_writes_to_one_path_keep_the_other_recent_paths(): void
     {
         $this->startAgentSession();
+
         $this->shell('echo code > count.py', event: 'PostToolUse');
+
         $writes = array_fill(0, 21, 'echo text >> notes.txt');
         $line = implode('; ', $writes);
+
         $this->shell($line, event: 'PostToolUse');
 
         $this->assertTrue(self::isReminded($this->shell(self::CREATED_SCRIPT_RUN)));
@@ -142,9 +161,13 @@ final class ScriptPromptStateTest extends EngineTestCase
     {
         $this->startAgentSession();
 
-        $this->assertDatabaseHas('actor_frames', ['actor_id' => $this->agentId, 'type' => 'agents.own_script']);
+        $this->assertDatabaseHas('actor_frames', [
+            'actor_id' => $this->agentId,
+            'type' => 'agents.own_script',
+        ]);
 
         $settings = $this->app->make(Settings::class);
+
         $this->assertTrue($settings->switchOf(ScriptPromptState::ENABLED));
         $this->assertSame(10, $settings->numberOf(ScriptPromptState::LINES));
 
@@ -155,9 +178,9 @@ final class ScriptPromptStateTest extends EngineTestCase
     }
 
     #[TestWith(['git status'])]
-    #[TestWith(['python3 tools/existing.py'])]
     #[TestWith(['python3 edited.py'])]
     #[TestWith(["python3 -c 'print(1)'"])]
+    #[TestWith(['python3 tools/existing.py'])]
     public function test_a_command_and_a_script_the_agent_did_not_make_run_without_a_line(string $line): void
     {
         $this->startAgentSession();
@@ -179,7 +202,9 @@ final class ScriptPromptStateTest extends EngineTestCase
     public function test_an_agent_is_reminded_again_after_a_compaction(): void
     {
         $this->startAgentSession();
+
         $script = self::inlineScript(10);
+
         $this->shell($script);
         $this->startAgentSession(source: 'compact');
 
@@ -235,8 +260,8 @@ final class ScriptPromptStateTest extends EngineTestCase
     }
 
     #[TestWith(['own_script'])]
-    #[TestWith(['own_script_with_commands'])]
     #[TestWith(['own_script_more'])]
+    #[TestWith(['own_script_with_commands'])]
     public function test_the_text_itself_names_no_command_and_nothing_of_the_journal(string $key): void
     {
         $text = __("agents.prompts.{$key}");
@@ -255,7 +280,7 @@ final class ScriptPromptStateTest extends EngineTestCase
         $start = strtok(__('agents.prompts.own_script'), '.');
 
         return $response->context
-            ->filter(static fn (string $context): bool => str_contains($context, $start))
+            ->filter(str_contains(?, $start))
             ->isDefined();
     }
 
@@ -306,17 +331,36 @@ final class ScriptPromptStateTest extends EngineTestCase
         string $event = 'PreToolUse',
         bool $isFailure = false,
     ): HookResponse {
-        $call = new HookCall(
+        return $this->dispatch(new ListenHookCommand($this->agentId, self::callOf($line, $payload, $event, $isFailure)));
+    }
+
+    /**
+     * The hook call of the agent's shell with the line.
+     *
+     * @param  string  $line
+     * @param  array<string, string>  $payload
+     * @param  string  $event
+     * @param  bool  $isFailure
+     * @return HookCall
+     */
+    private static function callOf(
+        string $line,
+        array $payload = [],
+        string $event = 'PreToolUse',
+        bool $isFailure = false,
+    ): HookCall {
+        return new HookCall(
             $event,
-            [...$payload, 'cwd' => self::FOLDER],
+            [
+                ...$payload,
+                'cwd' => self::FOLDER,
+            ],
             ToolType::Shell,
             isFailedTool: $isFailure,
             toolName: new Some('Bash'),
             shellCall: new Some(ShellCall::requested((string) Str::ulid(), $line)),
             toolSummary: None::create(),
         );
-
-        return $this->dispatch(new ListenHookCommand($this->agentId, $call));
     }
 
     /**
@@ -332,8 +376,8 @@ final class ScriptPromptStateTest extends EngineTestCase
             workingFolder: Option::fromValue(self::FOLDER),
         ));
 
-        $changes = RecordFileChangesData::new([new FileChangeData($path, $type, 1, 0, [])]);
+        $data = RecordFileChangesData::new([new FileChangeData($path, $type, 1, 0, [])]);
 
-        $this->dispatch(new RecordFileChangesCommand($run->id, $changes));
+        $this->dispatch(new RecordFileChangesCommand($run->id, $data));
     }
 }

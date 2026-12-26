@@ -92,6 +92,7 @@ use App\Engine\Sessions\Commands\RecordToolRefusal\RecordToolRefusalCommand;
 use App\Engine\Sessions\Commands\ReuseRunToken\ReuseRunTokenCommand;
 use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\HookWorkerKeeper;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
@@ -255,6 +256,7 @@ use Laravel\Mcp\Server\Tool;
         RecordSharePageGuard::class,
         RecordOwnerReaderExtension::class,
         HealthMeter::class,
+        HookWorkerKeeper::class,
         ...self::HEALTH_GAUGES,
         TemporaryFolderCleaner::class,
         AgentImageBuilder::class,

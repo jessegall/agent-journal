@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Hooks;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Illuminate\Support\Str;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
@@ -30,8 +32,16 @@ final class PlayedAgent
 
     private readonly string $sessionId;
 
-    public function __construct(public readonly string $token, int $seed)
-    {
+    /**
+     * @param  string  $token
+     * @param  int  $seed
+     * @param  Option<string>  $inboxId  its chat with the user; none when nobody writes to it
+     */
+    public function __construct(
+        public readonly string $token,
+        int $seed,
+        public readonly Option $inboxId = new None(),
+    ) {
         $this->random = new Randomizer(new Mt19937($seed));
         $this->sessionId = (string) Str::uuid();
     }
@@ -43,13 +53,23 @@ final class PlayedAgent
      */
     public function opening(): array
     {
-        $overview = ['tool_name' => 'mcp__journal__overview_read', 'tool_input' => [], 'tool_use_id' => $this->newId()];
+        $overview = [
+            'tool_name' => 'mcp__journal__overview_read',
+            'tool_input' => [],
+            'tool_use_id' => $this->newId(),
+        ];
 
         return [
             $this->hook('SessionStart', ['source' => 'startup']),
             $this->hook('UserPromptSubmit', ['prompt' => 'Go on with your work.']),
             $this->hook('PreToolUse', $overview),
-            $this->hook('PostToolUse', [...$overview, 'tool_response' => [['type' => 'text', 'text' => 'Your overview.']]]),
+            $this->hook('PostToolUse', [
+                ...$overview,
+                'tool_response' => [[
+                    'type' => 'text',
+                    'text' => 'Your overview.',
+                ]],
+            ]),
         ];
     }
 
@@ -73,7 +93,7 @@ final class PlayedAgent
             $this->toolUseId = $this->newId();
         }
 
-        $hook = $this->hook('PostToolUse', [...$this->toolFieldsOf($tool), ...self::answerOf($tool)]);
+        $hook = $this->hook('PostToolUse', [...$this->toolFieldsOf($tool), ...self::outputOf($tool)]);
 
         $this->isAtTool = false;
         $this->step++;
@@ -86,7 +106,11 @@ final class PlayedAgent
      */
     public function pause(): int
     {
-        return $this->isAtTool ? $this->random->getInt(150, 1500) : $this->random->getInt(200, 3000);
+        if ($this->isAtTool) {
+            return $this->random->getInt(150, 1500);
+        }
+
+        return $this->random->getInt(200, 3000);
     }
 
     /**
@@ -115,7 +139,10 @@ final class PlayedAgent
         return match ($tool) {
             'Bash' => [
                 'tool_name' => 'Bash',
-                'tool_input' => ['command' => "ls -la src/part-{$this->step}", 'description' => 'List a folder'],
+                'tool_input' => [
+                    'command' => "ls -la src/part-{$this->step}",
+                    'description' => 'List a folder',
+                ],
                 'tool_use_id' => $this->toolUseId,
             ],
             'Read' => [
@@ -135,14 +162,28 @@ final class PlayedAgent
      * @param  string  $tool
      * @return array<string, mixed>
      */
-    private static function answerOf(string $tool): array
+    private static function outputOf(string $tool): array
     {
         $text = str_repeat("-rw-r--r-- 1 ada staff 1204 Dec 25 16:04 Shelf.php\n", 40);
 
         return match ($tool) {
-            'Bash' => ['tool_response' => ['stdout' => $text, 'stderr' => '', 'interrupted' => false, 'isImage' => false]],
-            'Read' => ['tool_response' => ['type' => 'text', 'file' => ['filePath' => 'src/File.php', 'content' => $text]]],
-            default => ['tool_response' => [['type' => 'text', 'text' => '[]']]],
+            'Bash' => ['tool_response' => [
+                'stdout' => $text,
+                'stderr' => '',
+                'interrupted' => false,
+                'isImage' => false,
+            ]],
+            'Read' => ['tool_response' => [
+                'type' => 'text',
+                'file' => [
+                    'filePath' => 'src/File.php',
+                    'content' => $text,
+                ],
+            ]],
+            default => ['tool_response' => [[
+                'type' => 'text',
+                'text' => '[]',
+            ]]],
         };
     }
 

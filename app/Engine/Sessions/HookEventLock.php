@@ -35,6 +35,14 @@ final readonly class HookEventLock
     }
 
     /**
+     * Waits until no worker has the actor any more, and locks it.
+     */
+    public function acquire(string $actorId): void
+    {
+        $this->lockOf($actorId)->acquire();
+    }
+
+    /**
      * Lets go of the lock of the actor.
      */
     public function release(string $actorId): void

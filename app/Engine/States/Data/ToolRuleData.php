@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\States\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\None;
@@ -88,6 +89,15 @@ final class ToolRuleData extends JournalData
     public static function text(string $key, string $text): self
     {
         return new self(ToolRuleType::Text, ToolConditionData::everyTool(), new Some($text), new Some($key));
+    }
+
+    /**
+     * The rule for the shell tool: its line has to be read, runs in the wrapper, and is refused with the text when it
+     * belongs in a process.
+     */
+    public static function shellLine(string $refusal): self
+    {
+        return new self(ToolRuleType::ShellLine, ToolConditionData::ofTypes(ToolType::Shell), new Some($refusal));
     }
 
     /**

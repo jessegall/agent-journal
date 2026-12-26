@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace App\Engine\States;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Settings\Settings;
 use App\Engine\States\Contracts\ToolCallerReader;
 use App\Engine\States\Data\ToolCardData;
-use App\Engine\States\Dto\ToolCaller;
 
 /**
  * Reads the rules of an actor's stack for its next tool, as the stack stands now.
@@ -40,14 +41,19 @@ final readonly class ToolCardReader
      * The card for the run the actor has open; none while it has none.
      *
      * @param  Actor  $actor
+     * @param  Option<list<ActorState>>  $states  those of its stack, top first; read when left out
      * @return Option<ToolCardData>
      */
-    public function cardFor(Actor $actor): Option
+    public function cardFor(Actor $actor, Option $states = new None()): Option
     {
-        return $this->callers->callerOf($actor->actorId())
-            ->map(fn (ToolCaller $caller): ToolCardData => $this->builder->cardOf(
-                $this->frames->statesOf($actor),
-                $caller,
-            ));
+        $caller = $this->callers->callerOf($actor->actorId());
+
+        if ($caller->isEmpty()) {
+            return new None();
+        }
+
+        $stack = $states->getOrCall(fn (): array => $this->frames->statesOf($actor));
+
+        return new Some($this->builder->cardOf($stack, $caller->get()));
     }
 }

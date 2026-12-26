@@ -15,6 +15,7 @@ use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
+use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -73,11 +74,7 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     #[Override]
     public function toolRules(ToolCaller $caller): array
     {
-        $seen = $this->folderGuard->holdsInFolder($this->actorId)
-            ? [ToolType::Shell, ToolType::Read, ToolType::Write]
-            : [ToolType::Shell];
-
-        $rules = [ToolRuleData::leaveToStates(ToolConditionData::ofTypes(...$seen))];
+        $rules = [$this->shellRule()];
         $starters = $this->tools->namesWith(RunsShellCommand::class);
 
         if ($starters !== []) {
@@ -99,13 +96,13 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): Generator
     {
-        foreach ($this->processRefusalOf($call) as $reason) {
-            yield StateResponse::deny($reason);
+        if ($call->hasResponse()) {
+            yield from $this->keepGivenSegments($call);
 
             return;
         }
 
-        foreach ($this->folderGuard->fileRefusalOf($this->actorId, $call) as $reason) {
+        foreach ($this->toolRefusalOf($call) as $reason) {
             yield StateResponse::deny($reason);
 
             return;
@@ -117,6 +114,44 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The rule for the shell; for an agent that has to stay in its folder also for the files it names.
+     */
+    private function shellRule(): ToolRuleData
+    {
+        if (! $this->folderGuard->holdsInFolder($this->actorId)) {
+            return ToolRuleData::shellLine(__('agents.prompts.start_as_process'));
+        }
+
+        return ToolRuleData::leaveToStates(
+            ToolConditionData::ofTypes(ToolType::Shell, ToolType::Read, ToolType::Write),
+        );
+    }
+
+    /**
+     * Keeps the parts of a line that runs in the wrapper already, so their times can be recorded.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, RecordShellSegmentsCommand>
+     */
+    private function keepGivenSegments(HookCall $call): Generator
+    {
+        if ($call->givenSegments === []) {
+            return;
+        }
+
+        $folder = $call->workingFolder();
+
+        $segments = array_map(
+            static fn (WrappedSegmentData $segment): WrappedSegmentData => $segment->withoutFolders($folder),
+            $call->givenSegments,
+        );
+
+        foreach ($call->shellCall->flatMap(static fn (ShellCall $shell): Option => $shell->toolCallId) as $toolCallId) {
+            yield new RecordShellSegmentsCommand($this->actorId, $toolCallId, $segments);
+        }
+    }
 
     /**
      * Refuses the line or rewrites it; the agent gets each segment without a rule to classify, a subagent as its parent.
@@ -178,6 +213,24 @@ final class ShellLineState extends ActorState implements ToolRuleSource
         }
 
         return $this->secretGuard->refusalOf($this->actorId, $call, $line);
+    }
+
+    /**
+     * Why the tool itself may not run, whatever its shell line: it starts a process that may not, or it changes a file
+     * outside the folder of the agent; none when it may.
+     *
+     * @param  HookCall  $call
+     * @return Option<string>
+     */
+    private function toolRefusalOf(HookCall $call): Option
+    {
+        $process = $this->processRefusalOf($call);
+
+        if ($process->isDefined()) {
+            return $process;
+        }
+
+        return $this->folderGuard->fileRefusalOf($this->actorId, $call);
     }
 
     /**

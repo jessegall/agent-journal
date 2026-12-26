@@ -18,7 +18,7 @@ main() {
     run_compose "$2" up --detach --wait postgres redis
     run_compose "$2" run --rm --no-deps app php artisan migrate --force --quiet
     run_compose "$2" up --detach --wait app
-    run_compose "$2" up --detach hooks reverb queue web
+    run_compose "$2" up --detach hooks reverb queue background web
     run_compose "$2" ps
 }
 

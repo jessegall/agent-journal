@@ -54,7 +54,7 @@ use App\Engine\Reflection\ReflectorCache;
 use App\Engine\RequestLog\Queries\QueryRecorder;
 use App\Engine\Sessions;
 use App\Engine\Sessions\AbandonedTurnCleaner;
-use App\Engine\Sessions\Console\HookEventRunner;
+use App\Engine\Sessions\Console\HookEventListener;
 use App\Engine\Sessions\Console\HookHourPrinter;
 use App\Engine\Sessions\Console\TurnDispatcherRunner;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -66,6 +66,7 @@ use App\Engine\Sessions\HookReceiptLog;
 use App\Engine\Sessions\Hours\HookHourLog;
 use App\Engine\Sessions\Listeners\DeleteRecordsOfRetiredActor;
 use App\Engine\Sessions\Listeners\RecordRefusedToolCall;
+use App\Engine\Sessions\Listeners\RenewHookDatabaseUser;
 use App\Engine\Sessions\PreparedStartRegistry;
 use App\Engine\Sessions\ReplacedImageCleaner;
 use App\Engine\Settings;
@@ -100,6 +101,7 @@ use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Route;
@@ -168,6 +170,7 @@ final class EngineServiceProvider extends ServiceProvider
         JournalWorkEnded::class => [EndJournalProcess::class],
         AgentContainerStopped::class => [StopProcessesOfContainer::class],
         ToolRefused::class => [RecordRefusedToolCall::class],
+        MigrationsEnded::class => [RenewHookDatabaseUser::class],
     ];
 
     /**
@@ -276,7 +279,7 @@ final class EngineServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 BackgroundRunner::class,
-                HookEventRunner::class,
+                HookEventListener::class,
                 BuildCacheChoiceWriter::class,
                 GithubKeyPrinter::class,
                 HookHourPrinter::class,

@@ -6,6 +6,7 @@ namespace App\Http\Middleware;
 
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\HookEventRunner;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunEntrance;
 use App\Engine\Sessions\RunSightingLog;
@@ -33,6 +34,7 @@ final readonly class ActAsDriverRun
     public function __construct(
         private RunEntrance $entrance,
         private RunSightingLog $sightings,
+        private HookEventRunner $events,
     ) {}
 
     /**
@@ -63,7 +65,7 @@ final readonly class ActAsDriverRun
     }
 
     /**
-     * Acts as the run's actor for the request, or refuses it.
+     * Acts as the run's actor for the request, or refuses it. What the agent did before it is handled first.
      */
     public function handle(Request $request, Closure $next): HttpFoundation\Response
     {
@@ -71,16 +73,26 @@ final readonly class ActAsDriverRun
         $allowed = $run->filter(self::isOfDriver(?, $request));
 
         foreach ($allowed as $found) {
-            $request->attributes->set(self::RUN, $found);
-
-            $this->sightings->note($found->id);
-
-            $this->entrance->enter($found);
+            $this->enter($request, $found);
 
             return $next($request);
         }
 
         return new Response(status: Response::HTTP_UNAUTHORIZED);
+    }
+
+    /**
+     * Has the request act as the actor of the run, once what that did before is handled.
+     */
+    private function enter(Request $request, DriverRun $run): void
+    {
+        $request->attributes->set(self::RUN, $run);
+
+        $this->sightings->note($run->id);
+
+        $this->events->finishAll($run->actor_id);
+
+        $this->entrance->enter($run);
     }
 
     /**

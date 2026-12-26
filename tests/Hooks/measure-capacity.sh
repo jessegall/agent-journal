@@ -34,7 +34,7 @@ measure() {
 print_use() {
     sleep $((SECONDS_OF_ROUND * 2 / 3))
     docker stats --no-stream --format '-- {{.Name}}: processor {{.CPUPerc}}, memory {{.MemUsage}}' | grep ' journal-hooks-' |
-        grep -E 'app|postgres|redis|queue|reverb'
+        grep -E 'app|hooks-hooks|background|postgres|redis'
 }
 
 main "$@"

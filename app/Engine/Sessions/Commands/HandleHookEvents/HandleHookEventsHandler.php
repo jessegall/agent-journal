@@ -107,6 +107,6 @@ final readonly class HandleHookEventsHandler extends CommandHandler
             ->fromRun($run->id, $run->isObserved())
             ->withoutTextsBefore($run->created_at)
             ->withHookId($event->hookId)
-            ->withGivenTexts($event->textKeys);
+            ->withGivenResponse($event->textKeys, $event->segments);
     }
 }

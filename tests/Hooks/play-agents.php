@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * Plays agents that send the hooks of real ones to the second journal, and prints how long they wait in milliseconds:
- * php tests/Hooks/play-agents.php <agents> <seconds> [seed] [rushing]
+ * php tests/Hooks/play-agents.php <agents> <seconds> [seed] [working, rushing or talked-to]
  *
  * The same seed gives the same load. Rushing agents make no pause, so the hooks a second say what the journal can take.
  */
@@ -24,6 +24,9 @@ $application->make(Kernel::class)->bootstrap();
 $crowd = $application->make(AgentCrowd::class);
 
 $crowd->gather($agentCount, seed: (int) ($_SERVER['argv'][3] ?? 1));
-$crowd->work($seconds, isRushing: ($_SERVER['argv'][4] ?? '') === 'rushing');
+
+$pace = $_SERVER['argv'][4] ?? 'working';
+
+$crowd->work($seconds, isRushing: $pace === 'rushing', getsMessages: $pace === 'talked-to');
 
 echo $crowd->report();

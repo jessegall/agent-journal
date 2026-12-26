@@ -119,8 +119,16 @@ final class WalkResult
      */
     private array $stopReminders = [];
 
+    /**
+     * The states of the whole stack as the walk left them; none when the walk changed the stack itself.
+     *
+     * @var Option<list<ActorState>>
+     */
+    private Option $statesLeft;
+
     public function __construct()
     {
+        $this->statesLeft = new None();
         $this->reason = None::create();
         $this->frameReason = None::create();
         $this->shellCommand = None::create();
@@ -181,6 +189,42 @@ final class WalkResult
     }
 
     /**
+     * Keeps the states of the whole stack, for who needs them after the walk.
+     *
+     * @param  list<ActorState>  $states  top first
+     */
+    public function keepStates(array $states): void
+    {
+        $this->statesLeft = new Some($states);
+    }
+
+    /**
+     * The states of the whole stack as the walk left them; none when the stack has to be read again.
+     *
+     * @return Option<list<ActorState>>
+     */
+    public function statesLeft(): Option
+    {
+        return $this->statesLeft;
+    }
+
+    /**
+     * Applies the rules of a frame to the call and ends it: whether they allowed or refused, which ends the walk.
+     *
+     * @param  list<ToolRuleData>  $rules
+     * @param  HookCall  $call
+     * @return bool
+     */
+    public function finishRules(array $rules, HookCall $call): bool
+    {
+        foreach ($rules as $rule) {
+            $this->applyRule($rule, $call);
+        }
+
+        return $this->finishFrame();
+    }
+
+    /**
      * Ends a frame: whether its receivers allowed or refused, which ends the walk.
      */
     public function finishFrame(): bool
@@ -235,7 +279,7 @@ final class WalkResult
             ToolRuleType::Deny => $this->decideFrame(StateResponse::deny($text->get())),
             ToolRuleType::Stop => $this->decideFrame(StateResponse::stop($text->get())),
             ToolRuleType::Text => $this->addContext($text->get()),
-            ToolRuleType::LeaveToStates => null,
+            ToolRuleType::ShellLine, ToolRuleType::LeaveToStates => null,
         };
     }
 

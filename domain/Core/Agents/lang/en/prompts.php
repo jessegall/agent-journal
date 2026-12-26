@@ -57,7 +57,7 @@ return [
 
     // ----------[ Own Script ]----------
 
-    'own_script' => 'This command runs a script you wrote yourself. Before you write another one, look in the codebase whether something for this already exists.',
+    'own_script' => 'You run a script you wrote yourself. Before you write another one, look in the codebase whether something for this already exists.',
 
     // ----------[ Own Script More ]----------
 
@@ -65,7 +65,7 @@ return [
 
     // ----------[ Own Script With Commands ]----------
 
-    'own_script_with_commands' => 'This command runs a script you wrote yourself. Before you write another one, look whether something for this already exists: in the codebase, or in the commands the project declares: :commands.',
+    'own_script_with_commands' => 'You run a script you wrote yourself. Before you write another one, look whether something for this already exists: in the codebase, or in the commands the project declares: :commands.',
 
     // ----------[ Process Check ]----------
 

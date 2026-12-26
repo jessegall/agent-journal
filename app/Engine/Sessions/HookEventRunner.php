@@ -1,0 +1,72 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Sessions;
+
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\DeferredDisplays;
+use App\Engine\Sessions\Commands\HandleHookEvents\HandleHookEventsCommand;
+use App\Engine\Settings\Settings;
+use App\Engine\States\ToolCardReader;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Throwable;
+
+/**
+ * Handles the hooks of one actor that wait, and shows once how its chat stands then.
+ */
+final readonly class HookEventRunner
+{
+    public function __construct(
+        private CommandBus $commands,
+        private DeferredDisplays $displays,
+        private HookEventLog $events,
+        private HookEventLock $lock,
+        private ExceptionHandler $failures,
+        private Settings $settings,
+    ) {}
+
+    /**
+     * Handles the hooks of the actor in one go, for a caller that holds its lock, and returns how many there were. A
+     * failure is reported and counted for the first of them.
+     */
+    public function run(string $actorId): int
+    {
+        $this->displays->gatherFromNow();
+
+        try {
+            $handled = $this->commands->dispatch(new HandleHookEventsCommand($actorId));
+
+            $this->displays->runHeld();
+
+            return $handled;
+        } catch (Throwable $failure) {
+            $this->failures->report($failure);
+
+            $this->events->countFailure($actorId);
+
+            return 1;
+        }
+    }
+
+    /**
+     * Returns once no hook of the actor waits any more and each is recorded, for a request that builds on them; at once
+     * while no hook ever waits.
+     */
+    public function finishAll(string $actorId): void
+    {
+        if (! $this->settings->switchOf(ToolCardReader::SETTING)) {
+            return;
+        }
+
+        $this->lock->acquire($actorId);
+
+        try {
+            while ($this->events->isWaitingFor($actorId)) {
+                $this->run($actorId);
+            }
+        } finally {
+            $this->lock->release($actorId);
+        }
+    }
+}

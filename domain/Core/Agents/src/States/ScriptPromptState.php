@@ -19,8 +19,6 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\ToolRuleSource;
-use App\Engine\States\Data\ToolConditionData;
-use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
@@ -111,19 +109,16 @@ final class ScriptPromptState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * Has the states see a shell command, as only the command says whether it runs a script of the agent's own.
+     * Gives no rule, as a line about a script decides nothing: it goes along with the next tool when the command got its
+     * response before.
      *
      * @param  ToolCaller  $caller
-     * @return list<ToolRuleData>
+     * @return list<never>
      */
     #[Override]
     public function toolRules(ToolCaller $caller): array
     {
-        if ($this->isPrompted($caller) || ! $this->settings->switchOf(self::ENABLED)) {
-            return [];
-        }
-
-        return [ToolRuleData::leaveToStates(ToolConditionData::ofTypes(ToolType::Shell))];
+        return [];
     }
 
     // ----------[ Hooks ]----------
@@ -189,17 +184,6 @@ final class ScriptPromptState extends ActorState implements ToolRuleSource
     }
 
     // ----------[ Internals ]----------
-
-    /**
-     * Whether it is prompted.
-     *
-     * @param  ToolCaller  $caller
-     * @return bool
-     */
-    private function isPrompted(ToolCaller $caller): bool
-    {
-        return $this->hasPromptedAgent && ! $caller->isObserved;
-    }
 
     /**
      * Whether the shell call runs a script from the agent's session.

@@ -1,7 +1,10 @@
-//! What the program counts on when it talks to Postgres. These need one, at the address in `DATABASE_URL`:
+//! What the program counts on when it talks to Postgres. These need one, where the settings `DB_HOST` and the others of
+//! the journal say:
 //! `cargo test -p hooks -- --include-ignored`.
 
 #![allow(clippy::unwrap_used)]
+
+mod common;
 
 use std::time::Duration;
 
@@ -12,20 +15,16 @@ use tokio_postgres::{AsyncMessage, NoTls};
 /// How long a signal may take to arrive, far longer than it needs.
 const PATIENCE: Duration = Duration::from_secs(5);
 
-/// The program at the Postgres of the trial.
-fn at_postgres() -> Application {
-    let address = std::env::var("DATABASE_URL").unwrap();
-
-    hooks::configure()
-        .for_testing(env!("CARGO_MANIFEST_DIR"))
-        .with_envs([("DB_CONNECTION", "postgres"), ("DATABASE_URL", address.as_str())])
-        .create()
-}
-
 /// Opens a connection of its own that hears the signals of the channel; the framework reads none on those it keeps.
 async fn signals_of(channel: &str) -> mpsc::UnboundedReceiver<String> {
-    let (client, mut connection) =
-        tokio_postgres::connect(&std::env::var("DATABASE_URL").unwrap(), NoTls).await.unwrap();
+    let (client, mut connection) = tokio_postgres::Config::new()
+        .host(common::setting("DB_HOST"))
+        .dbname(common::setting("DB_DATABASE"))
+        .user(common::setting("DB_USERNAME"))
+        .password(common::setting("DB_PASSWORD"))
+        .connect(NoTls)
+        .await
+        .unwrap();
     let (heard, signals) = mpsc::unbounded_channel();
 
     tokio::spawn(async move {
@@ -44,7 +43,7 @@ async fn signals_of(channel: &str) -> mpsc::UnboundedReceiver<String> {
 }
 
 #[ignore = "needs a Postgres"]
-#[laravel::test(app = at_postgres)]
+#[laravel::test(app = common::at_postgres)]
 async fn a_signal_arrives_once_its_change_is_saved(_app: Application) -> laravel::Result<()> {
     let mut signals = signals_of("trial_saved").await;
 
@@ -63,7 +62,7 @@ async fn a_signal_arrives_once_its_change_is_saved(_app: Application) -> laravel
 }
 
 #[ignore = "needs a Postgres"]
-#[laravel::test(app = at_postgres)]
+#[laravel::test(app = common::at_postgres)]
 async fn a_change_that_is_undone_gives_no_signal(_app: Application) -> laravel::Result<()> {
     let mut signals = signals_of("trial_undone").await;
 

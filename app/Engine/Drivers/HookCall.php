@@ -12,6 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Dto\BackgroundEnd;
+use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\States\Enums\HookType;
 use App\Mcp\Attributes\ToolUse;
 use Carbon\CarbonInterface;
@@ -131,6 +132,7 @@ final readonly class HookCall
      * @param  bool  $isToolSearch  whether the tool only finds other tools for the driver, so nothing is done with it yet
      * @param  list<string>  $filePaths  the files and folders a tool that reads or changes them is given, as named
      * @param  Option<list<string>>  $givenTextKeys  the texts the agent got with the response that was given before; none while the call still waits for one
+     * @param  list<WrappedSegmentData>  $givenSegments  the parts of its shell line that run in the wrapper since that response
      */
     public function __construct(
         public string $event,
@@ -152,6 +154,7 @@ final readonly class HookCall
         public bool $isToolSearch = false,
         public array $filePaths = [],
         public Option $givenTextKeys = new None(),
+        public array $givenSegments = [],
     ) {}
 
     /**
@@ -206,14 +209,27 @@ final readonly class HookCall
     }
 
     /**
-     * The call as one that got its response before, with the texts the agent got then.
+     * The call as one that got its response before, with the texts the agent got then and the parts of its shell line that
+     * run in the wrapper.
      *
      * @param  list<string>  $textKeys  as the rules of the states named them
+     * @param  list<WrappedSegmentData>  $segments
      * @return self
      */
-    public function withGivenTexts(array $textKeys): self
+    public function withGivenResponse(array $textKeys, array $segments = []): self
     {
-        return clone ($this, ['givenTextKeys' => new Some($textKeys)]);
+        return clone ($this, [
+            'givenTextKeys' => new Some($textKeys),
+            'givenSegments' => $segments,
+        ]);
+    }
+
+    /**
+     * Whether the call got its response before, so nothing about it is decided any more.
+     */
+    public function hasResponse(): bool
+    {
+        return $this->givenTextKeys->isDefined();
     }
 
     /**

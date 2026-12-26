@@ -24,6 +24,13 @@ x-worker-health: &worker-health
 # build, copy or run agents keep the ordinary weight of 1024.
 x-goes-first: &goes-first 8192
 
+# The networks of what the program for hooks talks with: the one all services share, and the one that program is alone
+# on, which leads nowhere else.
+x-with-hooks: &with-hooks
+    default:
+        gw_priority: 1
+    hooks:
+
 services:
     app:
         cpu_shares: *goes-first
@@ -48,6 +55,7 @@ services:
             secrets:
                 - github_key
         environment: *journal-environment
+        networks: *with-hooks
         # Healthy once the journal itself answers, not only its web server: an install switches to a new app container
         # only then.
         healthcheck:
@@ -117,15 +125,15 @@ services:
         # it, since one-off and rolled app containers would ask for the same address while the app holds it. The default
         # network carries the gateway, so the published port reaches the web server on every Docker.
         networks:
-            default:
-                gw_priority: 1
+            <<: *with-hooks
             agent-egress:
                 ipv4_address: ${JOURNAL_DOCKER_JOURNAL_ADDRESS:-172.30.209.10}
         depends_on:
             - app
 
-    # Answers the hooks around the tools of agents (rust/hooks). The journal reaches it at hooks:54711; it gets no more of
-    # the journal's settings than the ones named here.
+    # Answers the hooks around the tools of agents (rust/hooks). The front door reaches it at hooks:54711. It reads what
+    # agents send, so it gets as little as can be: no setting but the ones named here, no file to write, no right of the
+    # system, and no way out of its network, which only the front door, the app and the database are on.
     hooks:
         cpu_shares: *goes-first
         labels:
@@ -135,11 +143,22 @@ services:
         build:
             context: .
             dockerfile: .docker/hooks/Dockerfile
+        read_only: true
+        cap_drop: [ALL]
+        security_opt: ["no-new-privileges:true"]
+        networks: [hooks]
         environment:
             APP_ENV: production
             APP_KEY: ${APP_KEY:-}
             SERVER_HOST: 0.0.0.0
             SERVER_PORT: "54711"
+            DB_HOST: ${DB_HOST:-postgres}
+            DB_PORT: ${DB_PORT:-5432}
+            # It has a user of its own there, which opens only what it needs (app/Engine/Sessions/Models/Support/HookDatabaseUser.php).
+            DB_DATABASE: ${DB_DATABASE}
+        depends_on:
+            postgres:
+                condition: service_healthy
         healthcheck:
             test: ["CMD", "hooks", "up"]
             interval: 5s
@@ -270,17 +289,14 @@ services:
             - driver-stdio-data:/srv/journal/driver-stdio:ro
 
     # What goes on for as long as the journal runs, such as the tunnel other journals reach it through: one process gives
-    # each its turn every second. The programs it starts end with it.
+    # each its turn every second. The programs it starts end with it. The workers that handle waiting hooks are among them,
+    # so it reaches what the queue does.
     background:
         <<: *queue
         cpu_shares: *goes-first
         labels:
             journal.role: Background work
         command: ["php", "artisan", "journal:run-background"]
-        volumes:
-            - ./storage/installation:/app/storage/installation:ro
-            # The credential service's socket: the key of the tunnel is opened there, and held only while it is used.
-            - credentials-socket:/run/journal-credentials
 
     # Builds and checks the images agents run on, two at a time, so a long build holds no ordinary job and no turn. A
     # worker finishes its build before it stops.
@@ -386,6 +402,7 @@ services:
                 "-c",
                 "max_connections=500",
             ]
+        networks: *with-hooks
         environment:
             POSTGRES_DB: ${DB_DATABASE}
             POSTGRES_USER: ${DB_USERNAME}
@@ -539,3 +556,6 @@ networks:
         ipam:
             config:
                 - subnet: ${JOURNAL_DOCKER_SUBNET:-172.30.209.0/24}
+    # What the program for hooks is on, without a way to the internet.
+    hooks:
+        internal: true

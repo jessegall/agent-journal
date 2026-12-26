@@ -10,7 +10,9 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
-use App\Engine\States\Enums\HookType;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\States\ActorState;
 use App\Engine\States\StateStackHandler;
 use App\Engine\States\ToolLinesState;
 use App\Engine\States\WalkResult;
@@ -20,8 +22,8 @@ use Generator;
 final readonly class ListenHooksHandler extends StateStackHandler
 {
     /**
-     * Sends the hook calls to the actor's states and returns their response to each. The lines for tools that finished are
-     * kept for the next tool, as nobody waits for them any more.
+     * Sends the hook calls to the actor's states and returns their response to each. The lines they give now are kept for
+     * the next tool, as nobody waits for them any more.
      *
      * @param  ListenHooksCommand  $command
      * @param  Actor  $actor
@@ -32,21 +34,53 @@ final readonly class ListenHooksHandler extends StateStackHandler
         $stack = yield from $this->pushMissingRootStates($actor);
         $results = yield from $this->walkCalls($actor, $stack, $command->calls);
 
-        $lines = $this->linesOf($command->calls, $results);
+        $states = yield from $this->keepLines($actor, $command->calls, $results);
 
-        if ($lines !== []) {
-            $state = $this->builder->build(ToolLinesState::class, ['lines' => $lines], $command->actorId);
-
-            yield from $this->push($actor, $state);
-        }
-
-        $this->keepCard($actor);
+        $this->keepCard($actor, $states);
 
         return array_map(static fn (WalkResult $result): HookResponse => $result->response(), $results);
     }
 
     /**
-     * The lines the states gave for tools that finished, by the id of the hook.
+     * Keeps the lines the states gave for the next tool, and returns the states of the stack as they are then; none when
+     * the lines changed that.
+     *
+     * @param  Actor  $actor
+     * @param  list<HookCall>  $calls
+     * @param  list<WalkResult>  $results
+     * @return Generator<int, BusMessage|AtomicCommandBatch, mixed, Option<list<ActorState>>>
+     */
+    private function keepLines(Actor $actor, array $calls, array $results): Generator
+    {
+        $lines = $this->linesOf($calls, $results);
+
+        if ($lines === []) {
+            return self::statesAfter($results);
+        }
+
+        yield from $this->push(
+            $actor,
+            $this->builder->build(ToolLinesState::class, ['lines' => $lines], $actor->actorId()),
+        );
+
+        return new None();
+    }
+
+    /**
+     * The states of the stack after the last call; none without a call.
+     *
+     * @param  list<WalkResult>  $results
+     * @return Option<list<ActorState>>
+     */
+    private static function statesAfter(array $results): Option
+    {
+        $last = array_last($results);
+
+        return Option::fromValue($last)->flatMap(static fn (WalkResult $result): Option => $result->statesLeft());
+    }
+
+    /**
+     * The lines the states gave, by the id of the hook.
      *
      * @param  list<HookCall>  $calls
      * @param  list<WalkResult>  $results
@@ -58,9 +92,7 @@ final readonly class ListenHooksHandler extends StateStackHandler
 
         foreach ($calls as $index => $call) {
             foreach ($results[$index]->response()->context as $text) {
-                if ($call->isOf(HookType::ToolFinished)) {
-                    $lines[$call->hookId->getOrElse((string) $index)] = $text;
-                }
+                $lines[$call->hookId->getOrElse((string) $index)] = $text;
             }
         }
 

@@ -12,6 +12,8 @@ export HOOKS_SOURCE
 
 main() {
     local workers seed=1000
+    # Only the workers that are counted may work.
+    docker stop --time 10 journal-hooks-background-1 > /dev/null
     for workers in 1 2 4 6 8; do
         seed=$((seed + 1))
         measure "$workers" "$seed"

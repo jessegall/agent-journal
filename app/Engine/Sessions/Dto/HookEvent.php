@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Dto;
 
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 
 /**
  * A hook that got its response and still has to be handled.
@@ -17,6 +18,7 @@ final readonly class HookEvent
      * @param  array<string, mixed>  $payload  as the driver sent it
      * @param  HookResponse  $response
      * @param  list<string>  $textKeys  of the texts the agent got with the response, as the rules of its states named them
+     * @param  list<WrappedSegmentData>  $segments  the parts of its shell line that run in the wrapper
      */
     public function __construct(
         public string $hookId,
@@ -24,5 +26,6 @@ final readonly class HookEvent
         public array $payload,
         public HookResponse $response,
         public array $textKeys = [],
+        public array $segments = [],
     ) {}
 }

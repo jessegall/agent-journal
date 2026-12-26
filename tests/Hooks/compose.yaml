@@ -3,6 +3,7 @@
 name: journal-hooks
 
 x-app: &app
+    restart: unless-stopped
     image: ${HOOKS_IMAGE:-agent-journal-6-development}
     env_file: ${HOOKS_SOURCE:?the folder with the journal to try}/.env
     environment: &environment
@@ -18,9 +19,15 @@ x-app: &app
         redis:
             condition: service_healthy
 
+x-with-hooks: &with-hooks
+    default:
+        gw_priority: 1
+    hooks:
+
 services:
     postgres:
         image: postgres:18-alpine
+        networks: *with-hooks
         environment:
             POSTGRES_USER: journal
             POSTGRES_DB: journal
@@ -40,6 +47,7 @@ services:
 
     app:
         <<: *app
+        networks: *with-hooks
         command: ["sh", ".docker/app/serve.sh"]
         healthcheck:
             test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:54706/up"]
@@ -48,11 +56,19 @@ services:
 
     hooks:
         image: ${HOOKS_PROGRAM_IMAGE:-agent-journal-6-hooks}
+        read_only: true
+        cap_drop: [ALL]
+        security_opt: ["no-new-privileges:true"]
+        networks: [hooks]
         environment:
             APP_ENV: production
             APP_KEY: ${APP_KEY:-}
             SERVER_HOST: 0.0.0.0
             SERVER_PORT: "54711"
+            DB_HOST: postgres
+            DB_DATABASE: journal
+            # Why PHP answered a hook stands in the log.
+            LOG_LEVEL: ${HOOKS_LOG_LEVEL:-info}
         healthcheck:
             test: ["CMD", "hooks", "up"]
             interval: 2s
@@ -68,6 +84,12 @@ services:
         command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=5"]
         healthcheck: { disable: true }
 
+    # Keeps the workers that handle waiting hooks, once the journal prepares what agents may use next.
+    background:
+        <<: *app
+        command: ["php", "artisan", "journal:run-background"]
+        healthcheck: { disable: true }
+
     # Handles the hooks that wait. Started by measure-events.sh, as many side by side as it measures.
     events:
         <<: *app
@@ -77,6 +99,7 @@ services:
 
     web:
         image: ${HOOKS_WEB_IMAGE:-agent-journal-6-web}
+        networks: *with-hooks
         environment:
             JOURNAL_SITE: ":54709"
         volumes:
@@ -88,3 +111,7 @@ services:
 
 volumes:
     uploads:
+
+networks:
+    hooks:
+        internal: true

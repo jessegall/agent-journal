@@ -4,13 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
+use App\Engine\Drivers\Data\HookResponseData;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\HookReceipt;
 use App\Engine\Sessions\Dto\HookRequest;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use Carbon\CarbonImmutable;
-use Illuminate\Contracts\Encryption\Encrypter;
+use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Database\ConnectionInterface;
 use stdClass;
 
@@ -30,7 +31,7 @@ final readonly class HookReceiptLog
      */
     private const int KEPT_HOURS = 1;
 
-    public function __construct(private ConnectionInterface $database, private Encrypter $encrypter) {}
+    public function __construct(private ConnectionInterface $database, private StringEncrypter $encrypter) {}
 
     /**
      * What was kept of the call when it was answered; none for a call that was not answered yet. Refused when the name
@@ -66,7 +67,7 @@ final readonly class HookReceiptLog
             'run_id' => $runId,
             'request_key' => $request->key,
             'digest' => $request->digest,
-            'response' => $this->encrypter->encrypt($receipt->response->toValues()),
+            'response' => $this->encrypter->encryptString(HookResponseData::of($receipt->response)->toJson()),
             'created_at' => CarbonImmutable::now(),
         ]);
     }
@@ -86,6 +87,8 @@ final readonly class HookReceiptLog
      */
     private function responseIn(stdClass $receipt): HookResponse
     {
-        return HookResponse::ofValues($this->encrypter->decrypt($receipt->response), isRepeated: true);
+        $stored = $this->encrypter->decryptString($receipt->response);
+
+        return HookResponseData::from(json_decode($stored, true, flags: JSON_THROW_ON_ERROR))->asResponse(isRepeated: true);
     }
 }

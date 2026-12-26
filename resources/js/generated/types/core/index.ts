@@ -1332,10 +1332,23 @@ readonly body: undefined,
 };
 export type HoldStatus = 'open' | 'held' | 'without_redis';
 export type HookDecision = 'allow' | 'deny' | 'neutral' | 'stop';
+export type HookEventData = {
+readonly call: Record<string, any>,
+readonly response: HookResponseData,
+readonly textKeys: string[],
+readonly segments: WrappedSegmentData[],
+};
 export type HookGap = {
 readonly milliseconds: number,
 readonly isBeside: boolean,
 readonly isShorterThanWork: boolean,
+};
+export type HookResponseData = {
+readonly decision: HookDecision,
+readonly isReadOnly: boolean,
+readonly reason: string | null,
+readonly shellCommand: string | null,
+readonly context: string | null,
 };
 export type HookTiming = {
 readonly actorId: string,
@@ -3652,6 +3665,7 @@ readonly component: PageComponentData,
 export type ToolCardData = {
 readonly runId: string,
 readonly frames: ToolFrameData[],
+readonly journalToolTypes: Record<string, ToolType>,
 };
 export type ToolCardOutcome = 'same' | 'different' | 'left_to_states' | 'not_ready';
 export type ToolCardResource = {
@@ -3710,7 +3724,7 @@ readonly condition: ToolConditionData,
 readonly text: string | null,
 readonly key: string | null,
 };
-export type ToolRuleType = 'allow' | 'deny' | 'stop' | 'text' | 'leave_to_states';
+export type ToolRuleType = 'allow' | 'deny' | 'stop' | 'text' | 'shell_line' | 'leave_to_states';
 export type ToolSnapshotData = {
 readonly version: string,
 readonly toolVersions: Record<string, string>,

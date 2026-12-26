@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
-use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\Data\HookResponseData;
+use App\Engine\Sessions\Data\HookEventData;
 use App\Engine\Sessions\Dto\HookEvent;
 use Carbon\CarbonImmutable;
-use Illuminate\Contracts\Encryption\Encrypter;
+use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
@@ -39,24 +40,25 @@ final readonly class HookEventLog
      */
     private const int KEPT_DAYS = 7;
 
-    public function __construct(private ConnectionInterface $database, private Encrypter $encrypter) {}
+    public function __construct(private ConnectionInterface $database, private StringEncrypter $encrypter) {}
 
     /**
      * Adds the hook behind those of the actor that wait already.
      */
     public function add(string $actorId, HookEvent $event): void
     {
-        $payload = [
+        $stored = HookEventData::from([
             'call' => $event->payload,
+            'response' => HookResponseData::of($event->response),
             'textKeys' => $event->textKeys,
-            'response' => $event->response->toValues(),
-        ];
+            'segments' => $event->segments,
+        ]);
 
         $this->database->table(self::TABLE)->insert([
             'hook_id' => $event->hookId,
             'run_id' => $event->runId,
             'actor_id' => $actorId,
-            'payload' => $this->encrypter->encrypt($payload),
+            'payload' => $this->encrypter->encryptString($stored->toJson()),
             'created_at' => CarbonImmutable::now(),
         ]);
     }
@@ -74,6 +76,14 @@ final readonly class HookEventLog
         $waiting = $this->waiting()->where('actor_id', $actorId)->orderBy('id')->limit($most)->get();
 
         return self::triedTogether($waiting)->map($this->eventIn(...))->values()->all();
+    }
+
+    /**
+     * Whether a hook of the actor waits.
+     */
+    public function isWaitingFor(string $actorId): bool
+    {
+        return $this->waiting()->where('actor_id', $actorId)->exists();
     }
 
     /**
@@ -144,9 +154,16 @@ final readonly class HookEventLog
      */
     private function eventIn(stdClass $record): HookEvent
     {
-        $kept = $this->encrypter->decrypt($record->payload);
-        $response = HookResponse::ofValues($kept['response']);
+        $payload = $this->encrypter->decryptString($record->payload);
+        $stored = HookEventData::from(json_decode($payload, true, flags: JSON_THROW_ON_ERROR));
 
-        return new HookEvent($record->hook_id, $record->run_id, $kept['call'], $response, $kept['textKeys']);
+        return new HookEvent(
+            $record->hook_id,
+            $record->run_id,
+            $stored->call,
+            $stored->response->asResponse(),
+            $stored->textKeys,
+            $stored->segments,
+        );
     }
 }

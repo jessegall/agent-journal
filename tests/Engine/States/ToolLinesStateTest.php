@@ -39,11 +39,11 @@ final class ToolLinesStateTest extends EngineTestCase
             'two' => 'A comment came in.',
         ]);
 
-        $this->walk($state, self::toolRequest()->withGivenTexts(['one']));
+        $this->walk($state, self::toolRequest()->withGivenResponse(['one']));
 
         $this->assertSame(['two' => 'A comment came in.'], $state->lines);
 
-        $this->walk($state, self::toolRequest()->withGivenTexts([]));
+        $this->walk($state, self::toolRequest()->withGivenResponse([]));
 
         $this->assertFalse($state->isFinished());
     }

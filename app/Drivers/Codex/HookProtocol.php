@@ -28,7 +28,7 @@ final readonly class HookProtocol extends JsonHookProtocol
      * Codex's tools by what they do: it edits files through apply_patch, reads them through the shell and opens web pages
      * with its search.
      */
-    protected const array TOOL_TYPES = [
+    public const array TOOL_TYPES = [
         'apply_patch' => ToolType::Write,
         'Bash' => ToolType::Shell,
         'web_search' => ToolType::Web,

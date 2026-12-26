@@ -47,6 +47,11 @@ final readonly class HookController
      */
     public const string KEY_HEADER = 'Journal-Hook-Key';
 
+    /**
+     * The header that names the event of a call, by which the front door sees which part of the journal answers it.
+     */
+    public const string EVENT_HEADER = 'Journal-Hook-Event';
+
     public function __construct(
         private AccountProviderRegistry $providers,
         private CommandBus $commands,
@@ -91,7 +96,7 @@ final readonly class HookController
         }
 
         $response = $this->callers->runOfHook($run, $call)
-            ->map(fn (DriverRun $own): HookResponse => $this->responseIn($request, $own, $call))
+            ->map($this->responseIn($request, ?, $call))
             ->getOrCall(fn (): HookResponse => $this->responseToUnknown($run, $call));
 
         $reply = $this->shownReplyOf($hooks, $run, $call, $response, $hooks->replyOf($call, $response));

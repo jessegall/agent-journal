@@ -1,0 +1,1901 @@
+[
+    {
+        "name": "claude: a shell command",
+        "program": "claude",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Bash",
+            "tool_input": {
+                "command": "mvn verify",
+                "description": "Test it"
+            },
+            "tool_use_id": "toolu_1"
+        },
+        "tool": {
+            "name": "Bash",
+            "type": "shell",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "command": "mvn verify",
+                "description": "Test it"
+            }
+        },
+        "command": "mvn verify",
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": "wrapped 7 -- mvn verify",
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"allow\",\"updatedInput\":{\"command\":\"wrapped 7 -- mvn verify\",\"description\":\"Test it\",\"timeout\":30000}}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": "wrapped 7 -- mvn verify",
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"allow\",\"updatedInput\":{\"command\":\"wrapped 7 -- mvn verify\",\"description\":\"Test it\",\"timeout\":30000},\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"continue\":false,\"stopReason\":\"Your user stopped you.\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Your user stopped you.\"}}",
+                    "exitCode": 0
+                }
+            }
+        ]
+    },
+    {
+        "name": "claude: a shell command that is done",
+        "program": "claude",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PostToolUse",
+            "tool_name": "Bash",
+            "tool_input": {
+                "command": "mvn verify"
+            },
+            "tool_use_id": "toolu_1",
+            "tool_response": {
+                "stdout": "BUILD SUCCESS",
+                "stderr": ""
+            }
+        },
+        "tool": {
+            "name": "Bash",
+            "type": "shell",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "command": "mvn verify"
+            }
+        },
+        "command": "mvn verify",
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"continue\":false,\"stopReason\":\"Your user stopped you.\"}",
+                    "exitCode": 0
+                }
+            }
+        ]
+    },
+    {
+        "name": "claude: a tool of the journal",
+        "program": "claude",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "mcp__journal__tasks_index",
+            "tool_input": {
+                "page": 1
+            },
+            "tool_use_id": "toolu_1"
+        },
+        "tool": {
+            "name": "mcp__journal__tasks_index",
+            "type": "journal",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "page": 1
+            }
+        },
+        "command": null,
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"continue\":false,\"stopReason\":\"Your user stopped you.\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Your user stopped you.\"}}",
+                    "exitCode": 0
+                }
+            }
+        ]
+    },
+    {
+        "name": "claude: a file through the journal",
+        "program": "claude",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "mcp__journal__folder_write",
+            "tool_input": {
+                "path": "a.md"
+            },
+            "tool_use_id": "toolu_1"
+        },
+        "tool": {
+            "name": "mcp__journal__folder_write",
+            "type": "write",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "path": "a.md"
+            }
+        },
+        "command": null,
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"continue\":false,\"stopReason\":\"Your user stopped you.\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Your user stopped you.\"}}",
+                    "exitCode": 0
+                }
+            }
+        ]
+    },
+    {
+        "name": "claude: a tool nobody knows",
+        "program": "claude",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "mcp__other__lookup",
+            "tool_input": [],
+            "tool_use_id": "toolu_1"
+        },
+        "tool": {
+            "name": "mcp__other__lookup",
+            "type": "other",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": []
+        },
+        "command": null,
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"continue\":false,\"stopReason\":\"Your user stopped you.\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Your user stopped you.\"}}",
+                    "exitCode": 0
+                }
+            }
+        ]
+    },
+    {
+        "name": "claude: a tool of a subagent",
+        "program": "claude",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Bash",
+            "tool_input": {
+                "command": "go vet"
+            },
+            "tool_use_id": "toolu_1",
+            "agent_id": "agent-7"
+        },
+        "tool": {
+            "name": "Bash",
+            "type": "shell",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "command": "go vet"
+            }
+        },
+        "command": "go vet",
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": "wrapped 7 -- mvn verify",
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"allow\",\"updatedInput\":{\"command\":\"wrapped 7 -- mvn verify\"}}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": "wrapped 7 -- mvn verify",
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"allow\",\"updatedInput\":{\"command\":\"wrapped 7 -- mvn verify\"},\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"continue\":false,\"stopReason\":\"Your user stopped you.\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Your user stopped you.\"}}",
+                    "exitCode": 0
+                }
+            }
+        ]
+    },
+    {
+        "name": "claude: an edit by a whole path",
+        "program": "claude",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Edit",
+            "tool_input": {
+                "file_path": "/work/app/src/a.go"
+            },
+            "tool_use_id": "toolu_1"
+        },
+        "tool": {
+            "name": "Edit",
+            "type": "write",
+            "targetFiles": [
+                "src/a.go"
+            ],
+            "isToolSearch": false,
+            "input": {
+                "file_path": "/work/app/src/a.go"
+            }
+        },
+        "command": null,
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"continue\":false,\"stopReason\":\"Your user stopped you.\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Your user stopped you.\"}}",
+                    "exitCode": 0
+                }
+            }
+        ]
+    },
+    {
+        "name": "claude: an edit from the folder it is in",
+        "program": "claude",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Edit",
+            "tool_input": {
+                "file_path": "../docs/./b.md"
+            },
+            "tool_use_id": "toolu_1"
+        },
+        "tool": {
+            "name": "Edit",
+            "type": "write",
+            "targetFiles": [
+                "docs/b.md"
+            ],
+            "isToolSearch": false,
+            "input": {
+                "file_path": "../docs/./b.md"
+            }
+        },
+        "command": null,
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"continue\":false,\"stopReason\":\"Your user stopped you.\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Your user stopped you.\"}}",
+                    "exitCode": 0
+                }
+            }
+        ]
+    },
+    {
+        "name": "claude: an edit outside the project",
+        "program": "claude",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Write",
+            "tool_input": {
+                "file_path": "/work/apple/c.md"
+            },
+            "tool_use_id": "toolu_1"
+        },
+        "tool": {
+            "name": "Write",
+            "type": "write",
+            "targetFiles": [
+                "/work/apple/c.md"
+            ],
+            "isToolSearch": false,
+            "input": {
+                "file_path": "/work/apple/c.md"
+            }
+        },
+        "command": null,
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"continue\":false,\"stopReason\":\"Your user stopped you.\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Your user stopped you.\"}}",
+                    "exitCode": 0
+                }
+            }
+        ]
+    },
+    {
+        "name": "claude: a notebook",
+        "program": "claude",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "NotebookEdit",
+            "tool_input": {
+                "notebook_path": "/work/app/n.ipynb"
+            },
+            "tool_use_id": "toolu_1"
+        },
+        "tool": {
+            "name": "NotebookEdit",
+            "type": "write",
+            "targetFiles": [
+                "n.ipynb"
+            ],
+            "isToolSearch": false,
+            "input": {
+                "notebook_path": "/work/app/n.ipynb"
+            }
+        },
+        "command": null,
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"continue\":false,\"stopReason\":\"Your user stopped you.\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Your user stopped you.\"}}",
+                    "exitCode": 0
+                }
+            }
+        ]
+    },
+    {
+        "name": "claude: a search for tools",
+        "program": "claude",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "ToolSearch",
+            "tool_input": {
+                "query": "tasks"
+            },
+            "tool_use_id": "toolu_1"
+        },
+        "tool": {
+            "name": "ToolSearch",
+            "type": "read",
+            "targetFiles": [],
+            "isToolSearch": true,
+            "input": {
+                "query": "tasks"
+            }
+        },
+        "command": null,
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"continue\":false,\"stopReason\":\"Your user stopped you.\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Your user stopped you.\"}}",
+                    "exitCode": 0
+                }
+            }
+        ]
+    },
+    {
+        "name": "claude: a file that is read",
+        "program": "claude",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PostToolUse",
+            "tool_name": "Read",
+            "tool_input": {
+                "file_path": "/etc/hosts"
+            },
+            "tool_use_id": "toolu_1"
+        },
+        "tool": {
+            "name": "Read",
+            "type": "read",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "file_path": "/etc/hosts"
+            }
+        },
+        "command": null,
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"continue\":false,\"stopReason\":\"Your user stopped you.\"}",
+                    "exitCode": 0
+                }
+            }
+        ]
+    },
+    {
+        "name": "claude: a command in the background",
+        "program": "claude",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Bash",
+            "tool_input": {
+                "command": "npm run dev",
+                "run_in_background": true
+            },
+            "tool_use_id": "toolu_1"
+        },
+        "tool": {
+            "name": "Bash",
+            "type": "shell",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "command": "npm run dev",
+                "run_in_background": true
+            }
+        },
+        "command": "npm run dev",
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": "wrapped 7 -- mvn verify",
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"allow\",\"updatedInput\":{\"command\":\"wrapped 7 -- mvn verify\",\"run_in_background\":true}}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": "wrapped 7 -- mvn verify",
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"allow\",\"updatedInput\":{\"command\":\"wrapped 7 -- mvn verify\",\"run_in_background\":true},\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"continue\":false,\"stopReason\":\"Your user stopped you.\",\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"Your user stopped you.\"}}",
+                    "exitCode": 0
+                }
+            }
+        ]
+    },
+    {
+        "name": "codex: a shell command",
+        "program": "codex",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Bash",
+            "tool_input": {
+                "command": "mvn verify",
+                "description": "Test it"
+            },
+            "tool_use_id": "toolu_1"
+        },
+        "tool": {
+            "name": "Bash",
+            "type": "shell",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "command": "mvn verify",
+                "description": "Test it"
+            }
+        },
+        "command": "mvn verify",
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": "wrapped 7 -- mvn verify",
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": "wrapped 7 -- mvn verify",
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Your user stopped you.",
+                    "exitCode": 2
+                }
+            }
+        ]
+    },
+    {
+        "name": "codex: a shell command that is done",
+        "program": "codex",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PostToolUse",
+            "tool_name": "Bash",
+            "tool_input": {
+                "command": "mvn verify"
+            },
+            "tool_use_id": "toolu_1",
+            "tool_response": {
+                "stdout": "BUILD SUCCESS",
+                "stderr": ""
+            }
+        },
+        "tool": {
+            "name": "Bash",
+            "type": "shell",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "command": "mvn verify"
+            }
+        },
+        "command": "mvn verify",
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PostToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"continue\":false,\"stopReason\":\"Your user stopped you.\"}",
+                    "exitCode": 0
+                }
+            }
+        ]
+    },
+    {
+        "name": "codex: a tool of the journal",
+        "program": "codex",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "mcp__journal__tasks_index",
+            "tool_input": {
+                "page": 1
+            },
+            "tool_use_id": "toolu_1"
+        },
+        "tool": {
+            "name": "mcp__journal__tasks_index",
+            "type": "journal",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "page": 1
+            }
+        },
+        "command": null,
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Your user stopped you.",
+                    "exitCode": 2
+                }
+            }
+        ]
+    },
+    {
+        "name": "codex: a file through the journal",
+        "program": "codex",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "mcp__journal__folder_write",
+            "tool_input": {
+                "path": "a.md"
+            },
+            "tool_use_id": "toolu_1"
+        },
+        "tool": {
+            "name": "mcp__journal__folder_write",
+            "type": "write",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "path": "a.md"
+            }
+        },
+        "command": null,
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Your user stopped you.",
+                    "exitCode": 2
+                }
+            }
+        ]
+    },
+    {
+        "name": "codex: a tool nobody knows",
+        "program": "codex",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "mcp__other__lookup",
+            "tool_input": [],
+            "tool_use_id": "toolu_1"
+        },
+        "tool": {
+            "name": "mcp__other__lookup",
+            "type": "other",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": []
+        },
+        "command": null,
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Your user stopped you.",
+                    "exitCode": 2
+                }
+            }
+        ]
+    },
+    {
+        "name": "codex: a tool of a subagent",
+        "program": "codex",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "Bash",
+            "tool_input": {
+                "command": "go vet"
+            },
+            "tool_use_id": "toolu_1",
+            "agent_id": "agent-7"
+        },
+        "tool": {
+            "name": "Bash",
+            "type": "shell",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "command": "go vet"
+            }
+        },
+        "command": "go vet",
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": "wrapped 7 -- mvn verify",
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": "wrapped 7 -- mvn verify",
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Your user stopped you.",
+                    "exitCode": 2
+                }
+            }
+        ]
+    },
+    {
+        "name": "codex: a search on the web",
+        "program": "codex",
+        "project": "/work/app",
+        "payload": {
+            "session_id": "session-1",
+            "cwd": "/work/app/src",
+            "hook_event_name": "PreToolUse",
+            "tool_name": "web_search",
+            "tool_input": {
+                "query": "maven"
+            },
+            "tool_use_id": "toolu_1"
+        },
+        "tool": {
+            "name": "web_search",
+            "type": "web",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "query": "maven"
+            }
+        },
+        "command": null,
+        "replies": [
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "neutral",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "allow",
+                "reason": null,
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stdout": "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"additionalContext\":\"A message waits.\\nHalf full.\"}}",
+                    "exitCode": 0
+                }
+            },
+            {
+                "decision": "deny",
+                "reason": "Start it as a process.",
+                "lines": [
+                    "A message waits.",
+                    "Half full."
+                ],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Start it as a process.",
+                    "exitCode": 2
+                }
+            },
+            {
+                "decision": "stop",
+                "reason": "Your user stopped you.",
+                "lines": [],
+                "shellLine": null,
+                "reply": {
+                    "stderr": "Your user stopped you.",
+                    "exitCode": 2
+                }
+            }
+        ]
+    }
+]

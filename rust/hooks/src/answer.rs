@@ -1,0 +1,351 @@
+//! The answer to a hook around a tool.
+//!
+//! It is given here when all it needs lies ready: the agent has a card that holds now, and PHP has handled every tool
+//! before this one. In every other case the hook goes to PHP, which answers it as it always did.
+
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+
+use laravel::http::{IntoResponse, Json, Request, Response as HttpResponse};
+use laravel::{OrAbort, crypt, db, str, task};
+use serde::{Deserialize, Serialize};
+use serde_json::{Map, Value, json};
+
+use crate::card::{Card, Decision, Response};
+use crate::digest::hash_of;
+use crate::hook::{Event, Hook, Program};
+use crate::pass_on::pass_on;
+use crate::reply::Reply;
+use crate::shell_line::{LineAnswer, Running, RunningLine, answer_to, learned_shapes};
+use crate::waiting::{MOST_ATTEMPTS, until_handled};
+
+/// The name the hook script gives each sending of a hook, the same when it sends it again.
+const KEY_HEADER: &str = "journal-hook-key";
+
+/// How Claude calls an agent that may do everything.
+const UNRESTRICTED_MODE: &str = "bypassPermissions";
+
+/// How long the signal that a hook waits is held back, so one signal does for all that come in meanwhile.
+const SIGNAL_DELAY: Duration = Duration::from_millis(2);
+
+/// Whether a signal is on its way.
+static IS_SIGNALLING: AtomicBool = AtomicBool::new(false);
+
+/// The run of an agent whose program sent the hook.
+#[derive(Debug, db::FromRow)]
+struct Run {
+    id: String,
+    actor_id: String,
+    working_folder: Option<String>,
+}
+
+/// The card of an agent as PHP wrote it.
+#[derive(Debug, db::FromRow)]
+struct Prepared {
+    #[db(json)]
+    card: Value,
+}
+
+/// The answer a sending of a hook got before.
+#[derive(Debug, db::FromRow)]
+struct Receipt {
+    digest: String,
+    response: String,
+}
+
+/// A response as PHP stores it (App\Engine\Drivers\HookResponse::toValues).
+#[derive(Debug, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+struct StoredResponse {
+    decision: Decision,
+    reason: Option<String>,
+    shell_command: Option<String>,
+    context: Option<String>,
+    #[serde(default)]
+    is_read_only: bool,
+}
+
+/// Why PHP answers a hook.
+#[derive(Clone, Copy, Debug)]
+enum LeftToPhp {
+    /// The program or its token says nothing here.
+    UnknownRun,
+    /// The agent has no card that holds now.
+    NoCard,
+    /// The hook is about something else than a tool, or cannot be read.
+    Unreadable,
+    /// The tool is of a subagent the program runs itself.
+    OfSubagent,
+    /// The same name was given to another hook before.
+    ReusedKey,
+    /// A state has to see the tool itself, or its shell line is not wholly clear.
+    ForStates,
+    /// PHP was not done with the tools before it, for longer than a hook can wait.
+    Behind,
+}
+
+/// The reply that lay ready, or why PHP gives it.
+type Ready = Result<Reply, LeftToPhp>;
+
+/// One sending of a hook.
+struct Sending<'request> {
+    program: Program,
+    body: &'request [u8],
+    line: Option<LineAnswer>,
+    key: Option<&'request str>,
+    digest: String,
+}
+
+/// Answers the hook in the request.
+pub async fn answer(request: Request) -> laravel::Result<HttpResponse> {
+    let body = request.content().or_abort(400)?;
+    let provider = request.route("provider").or_abort(404)?;
+
+    match ready_answer(&request, provider, body).await {
+        Ok(Ok(reply)) => {
+            signal_waiting();
+
+            return Ok(Json(reply).into_response());
+        }
+        Ok(Err(reason)) => tracing::debug!(?reason, "PHP answers a hook."),
+        // PHP can always answer, also a hook that was saved here already: it finds the receipt.
+        Err(fault) => tracing::error!(%fault, "A hook could not be answered here and goes to PHP."),
+    }
+
+    pass_on(&request, provider, body).await
+}
+
+/// The reply that lies ready.
+async fn ready_answer(request: &Request, provider: &str, body: &[u8]) -> laravel::Result<Ready> {
+    let (Some(program), Some(token)) = (Program::named(provider), request.bearer_token()) else {
+        return Ok(Err(LeftToPhp::UnknownRun));
+    };
+    let Some(run) = run_of(&hash_of(token.as_bytes())).await? else {
+        return Ok(Err(LeftToPhp::UnknownRun));
+    };
+    // Which tools of the journal run something outside it stands on the card; a line is that of the program's own shell.
+    let line = match Hook::read(program, body, None, &HashMap::new()) {
+        Some(hook) => line_of(&hook).await?,
+        None => return Ok(Err(LeftToPhp::Unreadable)),
+    };
+    let sending = Sending { program, body, line, key: request.header(KEY_HEADER), digest: hash_of(body) };
+
+    loop {
+        let ready = db::transaction(async |_| sending.answer_for(&run).await).await?;
+
+        // While PHP handles what the agent did before, the answer may still change.
+        if !matches!(ready, Err(LeftToPhp::Behind)) || !until_handled(&run.actor_id).await {
+            return Ok(ready);
+        }
+    }
+}
+
+/// What becomes of the shell line in the hook; none without one, or when PHP has to look at it.
+async fn line_of(hook: &Hook) -> laravel::Result<Option<LineAnswer>> {
+    let Some(command) = hook.command() else {
+        return Ok(None);
+    };
+
+    // A line that is done was answered before it ran.
+    if hook.event == Event::ToolFinished {
+        return Ok(Some(LineAnswer::Runs(RunningLine::default())));
+    }
+
+    let running = Running {
+        takes_rewritten_lines: hook.program == Program::Claude,
+        is_unrestricted: hook.payload.get("permission_mode").and_then(Value::as_str) == Some(UNRESTRICTED_MODE),
+    };
+
+    Ok(answer_to(command, learned_shapes().await?.as_ref(), running))
+}
+
+/// The open run the token belongs to, its newest when an earlier one had the same.
+async fn run_of(token_hash: &str) -> laravel::Result<Option<Run>> {
+    let run = db::query!(
+        "SELECT id::text, actor_id::text, working_folder FROM driver_runs
+        WHERE NOT is_ended AND (token_hash = {token_hash} OR reused_token_hash = {token_hash})
+        ORDER BY created_at DESC, id DESC LIMIT 1"
+    )
+    .select_one_as()
+    .await?;
+
+    Ok(run)
+}
+
+impl Sending<'_> {
+    /// Answers for the run, and writes down what PHP has to handle; in one transaction, under the lock PHP takes for the
+    /// states of the agent.
+    async fn answer_for(&self, run: &Run) -> laravel::Result<Ready> {
+        let lock = format!("actor-stack:{}", run.actor_id);
+
+        db::query!("SELECT pg_advisory_xact_lock(hashtextextended({lock}, 0))").statement().await?;
+
+        let Some(card) = card_of(run).await? else {
+            return Ok(Err(LeftToPhp::NoCard));
+        };
+        let root = run.working_folder.as_deref();
+        let Some(hook) = Hook::read(self.program, self.body, root, &card.journal_tool_types) else {
+            return Ok(Err(LeftToPhp::Unreadable));
+        };
+
+        if hook.is_of_subagent() {
+            return Ok(Err(LeftToPhp::OfSubagent));
+        }
+
+        if let Some(earlier) = self.earlier_reply(run, &hook).await? {
+            return Ok(earlier);
+        }
+
+        let is_line_refused = self.line.as_ref().map(|line| matches!(line, LineAnswer::Refused));
+        let Some(response) = card.response_to(&hook.tool, is_line_refused) else {
+            return Ok(Err(LeftToPhp::ForStates));
+        };
+        // After a tool nobody waits for a word of the journal: what its states say comes with the next tool.
+        let response = if hook.event == Event::ToolFinished { Response::default() } else { response };
+
+        if hook.event == Event::ToolRequested && is_behind(run).await? {
+            return Ok(Err(LeftToPhp::Behind));
+        }
+
+        let line = self.running_line().filter(|_| response.decision < Decision::Deny);
+
+        self.save(run, &hook, &response, line).await?;
+
+        let reply = Reply::to(&hook, &response, line.and_then(|line| line.source.as_deref()));
+
+        Ok(Ok(if line.is_some_and(|line| line.is_read_only) { reply.of_read_only() } else { reply }))
+    }
+
+    /// The line as it runs; none for a refused one, or a tool without a line.
+    fn running_line(&self) -> Option<&RunningLine> {
+        match &self.line {
+            Some(LineAnswer::Runs(line)) => Some(line),
+            _ => None,
+        }
+    }
+
+    /// What this sending got before; none when it is new.
+    async fn earlier_reply(&self, run: &Run, hook: &Hook) -> laravel::Result<Option<Ready>> {
+        let (Some(key), run_id) = (self.key, &run.id) else {
+            return Ok(None);
+        };
+        let receipt: Option<Receipt> =
+            db::query!("SELECT digest, response FROM hook_receipts WHERE run_id = {run_id} AND request_key = {key}")
+                .select_one_as()
+                .await?;
+        let Some(receipt) = receipt else {
+            return Ok(None);
+        };
+
+        if receipt.digest != self.digest {
+            return Ok(Some(Err(LeftToPhp::ReusedKey)));
+        }
+
+        let stored: StoredResponse = serde_json::from_str(&crypt::decrypt_string(&receipt.response)?)?;
+        let response = Response {
+            decision: stored.decision,
+            reason: stored.reason,
+            lines: stored.context.into_iter().collect(),
+            text_keys: Vec::new(),
+        };
+        let reply = Reply::to(hook, &response, stored.shell_command.as_deref());
+
+        Ok(Some(Ok(if stored.is_read_only { reply.of_read_only() } else { reply })))
+    }
+
+    /// Writes down the hook with its response for PHP to handle, and the response for when the hook is sent again.
+    async fn save(
+        &self,
+        run: &Run,
+        hook: &Hook,
+        response: &Response,
+        line: Option<&RunningLine>,
+    ) -> laravel::Result<()> {
+        let hook_id = str::ulid().to_string();
+        let (run_id, actor_id) = (&run.id, &run.actor_id);
+        let stored = serde_json::to_value(StoredResponse::of(response, line))?;
+        let event = event_of(&hook.payload, response, &stored, line);
+        let payload = crypt::encrypt_string(&event.to_string())?;
+
+        db::query!(
+            "INSERT INTO hook_events (hook_id, run_id, actor_id, payload, created_at)
+            VALUES ({hook_id}, {run_id}, {actor_id}, {payload}, now())"
+        )
+        .insert()
+        .await?;
+
+        if let Some(key) = self.key {
+            let digest = &self.digest;
+            let answer = crypt::encrypt_string(&stored.to_string())?;
+
+            db::query!(
+                "INSERT INTO hook_receipts (id, run_id, request_key, digest, response, created_at)
+                VALUES ({hook_id}, {run_id}, {key}, {digest}, {answer}, now())"
+            )
+            .insert()
+            .await?;
+        }
+
+        Ok(())
+    }
+}
+
+impl StoredResponse {
+    fn of(response: &Response, line: Option<&RunningLine>) -> Self {
+        Self {
+            decision: response.decision,
+            reason: response.reason.clone(),
+            shell_command: line.and_then(|line| line.source.clone()),
+            context: (!response.lines.is_empty()).then(|| response.lines.join("\n")),
+            is_read_only: line.is_some_and(|line| line.is_read_only),
+        }
+    }
+}
+
+/// The card that holds for the run now; none when there is none, or one that is stale or that cannot be read here.
+async fn card_of(run: &Run) -> laravel::Result<Option<Card>> {
+    let actor_id = &run.actor_id;
+    let prepared: Option<Prepared> =
+        db::query!("SELECT card FROM tool_cards WHERE actor_id = {actor_id} AND NOT is_stale").select_one_as().await?;
+    let card = prepared.and_then(|prepared| serde_json::from_value::<Card>(prepared.card).ok());
+
+    Ok(card.filter(|card| card.run_id == run.id))
+}
+
+/// Whether PHP is not done yet with the tools the agent used before.
+async fn is_behind(run: &Run) -> laravel::Result<bool> {
+    let actor_id = &run.actor_id;
+    let is_behind = db::query!(
+        "SELECT EXISTS (SELECT 1 FROM hook_events WHERE actor_id = {actor_id} AND attempts < {MOST_ATTEMPTS})"
+    )
+    .select_one_as::<bool>()
+    .await?;
+
+    Ok(is_behind != Some(false))
+}
+
+/// The hook as PHP reads it back (App\Engine\Sessions\HookEventLog).
+fn event_of(payload: &Map<String, Value>, response: &Response, stored: &Value, line: Option<&RunningLine>) -> Value {
+    let segments = line.map(|line| line.segments.as_slice()).unwrap_or_default();
+    let segments: Vec<Value> =
+        segments.iter().map(|segment| json!({ "id": segment.id, "text": segment.text })).collect();
+
+    json!({ "call": payload, "textKeys": response.text_keys, "segments": segments, "response": stored })
+}
+
+/// Lets the workers of PHP know that a hook waits.
+fn signal_waiting() {
+    if IS_SIGNALLING.swap(true, Ordering::AcqRel) {
+        return;
+    }
+
+    task::spawn(async {
+        tokio::time::sleep(SIGNAL_DELAY).await;
+        IS_SIGNALLING.store(false, Ordering::Release);
+
+        if let Err(fault) = db::query!("NOTIFY hook_events").statement().await {
+            tracing::warn!(%fault, "The signal that a hook waits was not sent; PHP looks by itself within a second.");
+        }
+    });
+}

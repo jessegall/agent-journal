@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Console;
 
-use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Sessions\HookEventWorker;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Cache\Repository;
@@ -14,7 +13,7 @@ use Override;
  * Handles waiting hooks until it is stopped. It ends when the queue workers restart, as after a domain was switched, and
  * its container starts it anew with the domains as they are then.
  */
-final class HookEventRunner extends Command
+final class HookEventListener extends Command
 {
     /**
      * Where the queue keeps the moment its workers were last requested to restart.
@@ -37,19 +36,19 @@ final class HookEventRunner extends Command
     #[Override]
     protected function configure(): void
     {
-        $this->setDescription(__('core.engine.sessions.console.hook_event_runner.description'));
+        $this->setDescription(__('core.engine.sessions.console.hook_event_listener.description'));
     }
 
     /**
-     * Handles hooks round after round and touches the heartbeat.
+     * Handles hooks round after round.
      */
-    public function handle(HookEventWorker $worker, RecordWorkerHeartbeat $heartbeat, Repository $cache): int
+    public function handle(HookEventWorker $worker, Repository $cache): int
     {
         $this->trap([SIGTERM, SIGINT], $this->requestStop(...));
 
-        $this->info(__('core.engine.sessions.console.hook_event_runner.started'));
+        $this->info(__('core.engine.sessions.console.hook_event_listener.started'));
 
-        $this->runUntilStopped($worker, $heartbeat, $cache);
+        $this->runUntilStopped($worker, $cache);
 
         return self::SUCCESS;
     }
@@ -57,7 +56,7 @@ final class HookEventRunner extends Command
     /**
      * Handles what waits and sleeps when nothing does, until a stop or a restart of the workers is requested.
      */
-    private function runUntilStopped(HookEventWorker $worker, RecordWorkerHeartbeat $heartbeat, Repository $cache): void
+    private function runUntilStopped(HookEventWorker $worker, Repository $cache): void
     {
         $restart = $cache->get(self::RESTART_KEY);
 
@@ -65,8 +64,6 @@ final class HookEventRunner extends Command
             if ($worker->handleNext() === 0) {
                 $worker->sleep();
             }
-
-            $heartbeat->touch();
         }
     }
 

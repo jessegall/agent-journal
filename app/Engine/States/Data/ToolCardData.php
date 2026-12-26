@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\States\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
@@ -24,12 +25,14 @@ final class ToolCardData extends JournalData
     /**
      * @param  string  $runId  the run the rules hold for
      * @param  list<ToolFrameData>  $frames  only those that have rules
+     * @param  array<string, ToolType>  $journalToolTypes  the tools of the journal that are of another sort, such as one that writes a file
      */
     public function __construct(
         #[Ulid]
         public readonly string $runId,
         #[DataCollectionOf(ToolFrameData::class)]
         public readonly array $frames,
+        public readonly array $journalToolTypes = [],
     ) {}
 
     /**
@@ -43,17 +46,13 @@ final class ToolCardData extends JournalData
         $result = new WalkResult();
 
         foreach ($this->frames as $frame) {
-            $rules = array_filter($frame->rules, static fn (ToolRuleData $rule): bool => $rule->appliesTo($call));
+            $rules = $frame->rulesFor($call);
 
             if (array_any($rules, self::needsStates(...))) {
                 return new None();
             }
 
-            foreach ($rules as $rule) {
-                $result->applyRule($rule, $call);
-            }
-
-            if ($result->finishFrame()) {
+            if ($result->finishRules($rules, $call)) {
                 break;
             }
         }
@@ -66,6 +65,6 @@ final class ToolCardData extends JournalData
      */
     private static function needsStates(ToolRuleData $rule): bool
     {
-        return $rule->type->is(ToolRuleType::LeaveToStates);
+        return $rule->type->isOneOf(ToolRuleType::LeaveToStates, ToolRuleType::ShellLine);
     }
 }

@@ -1,7 +1,6 @@
 //! The question how a shell command is read: its parts, what each of them does and how it looks in the wrapper.
 
 use std::collections::HashMap;
-use std::sync::LazyLock;
 use std::time::Instant;
 
 use laravel::OrAbort;
@@ -12,12 +11,7 @@ use shell::{
     Unresolved, Wrapping, shape_of,
 };
 
-/// The rules the journal ships for the programs it knows, which PHP reads from the same file.
-static RULES: LazyLock<Option<Rules>> =
-    LazyLock::new(|| Rules::from_json(include_str!("../../../resources/shell/classification-rules.json")).ok());
-
-/// The sort of token whose value the wrapper fills in as a command runs.
-const TOKEN_TYPES: [&str; 1] = ["secret"];
+use crate::shell_line::{RULES, TOKEN_TYPES};
 
 /// A command to read.
 #[derive(Deserialize)]

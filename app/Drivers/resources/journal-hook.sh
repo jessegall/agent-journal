@@ -438,10 +438,11 @@ follows_shell() {
         [ -f "$JOURNAL_BUNDLE/shell-changes.sh" ]
 }
 
-# The call's own folder names it, the same each time it is sent again, so the journal answers it once.
+# The call's own folder names it, the same each time it is sent again, so the journal answers it once. The front door
+# sees by the event which part of the journal answers.
 relay_hook() {
     send_signed "${JOURNAL_TOKEN:-}" --max-time "$4" --connect-timeout 10 --header 'Content-Type: application/json' \
-        --header "Journal-Hook-Key: ${3##*/}" \
+        --header "Journal-Hook-Key: ${3##*/}" --header "Journal-Hook-Event: $HOOK_MOMENT" \
         --data-binary "@$3/payload" --output "$3/reply" --write-out '%{http_code}' "$1/hooks/$2"
 }
 

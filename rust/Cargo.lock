@@ -1031,9 +1031,11 @@ dependencies = [
  "laravel-rust",
  "serde",
  "serde_json",
+ "sha2",
  "shell",
  "tokio",
  "tokio-postgres",
+ "tracing",
 ]
 
 [[package]]

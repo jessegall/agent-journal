@@ -18,7 +18,9 @@ use App\Models\User;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
+use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
+use Domain\Core\Inboxes\Data\CreateMessageData;
 use GuzzleHttp\Handler\CurlMultiHandler;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\Each;
@@ -26,6 +28,7 @@ use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Str;
+use Throwable;
 
 /**
  * Several played agents at work beside each other, each with an account, a chat and a run of its own, and how long each
@@ -53,6 +56,24 @@ final class AgentCrowd
     ];
 
     /**
+     * The answers of a front door whose app is not there, after which the hook script sends the hook again, as after no
+     * answer at all.
+     */
+    private const array ABSENCES = [0, 502, 503, 504];
+
+    /**
+     * How often a hook is sent again, a second after the last time, as the hook script does.
+     */
+    private const int MOST_REPEATS = 55;
+
+    /**
+     * The seconds between two messages to every agent, and the word each starts with.
+     */
+    private const int BETWEEN_MESSAGES = 7;
+
+    private const string MESSAGE_WORD = 'Trial-';
+
+    /**
      * @var list<PlayedAgent>
      */
     private array $agents = [];
@@ -70,6 +91,22 @@ final class AgentCrowd
      * @var array<int, int>
      */
     private array $refusals = [];
+
+    /**
+     * How many different hooks were sent, how often one was sent again, and how many never got an answer.
+     */
+    private int $sent = 0;
+
+    private int $repeats = 0;
+
+    private int $lost = 0;
+
+    /**
+     * How often each message stood in an answer, by its text and the agent.
+     *
+     * @var array<string, int>
+     */
+    private array $messages = [];
 
     /**
      * What was counted of the threads, by its name.
@@ -110,17 +147,19 @@ final class AgentCrowd
     public function gather(int $count, int $seed): void
     {
         $user = new User();
+
         $user->name = 'Ada';
         $user->email = Str::ulid()->toBase32().'@example.com';
         $user->password = Str::random(32);
+
         $user->save();
 
         $this->current->actAs($user);
 
         $accountId = strtolower((string) Str::ulid());
-        $account = CreateLocalAccountData::new($this->providers->ofDriver(PrintDriver::class));
+        $data = CreateLocalAccountData::new($this->providers->ofDriver(PrintDriver::class));
 
-        $this->commands->dispatch(new CreateLocalAccountCommand($accountId, $account));
+        $this->commands->dispatch(new CreateLocalAccountCommand($accountId, $data));
 
         for ($number = 1; $number <= $count; $number++) {
             $this->agents[] = $this->newAgent($user, $accountId, $number, $seed);
@@ -130,7 +169,7 @@ final class AgentCrowd
     /**
      * Has every agent work for so many seconds, after an opening that is not counted.
      */
-    public function work(int $seconds, bool $isRushing = false): void
+    public function work(int $seconds, bool $isRushing = false, bool $getsMessages = false): void
     {
         $this->isRushing = $isRushing;
 
@@ -138,10 +177,14 @@ final class AgentCrowd
 
         $this->waits = [];
         $this->refusals = [];
+
         $startedAt = microtime(true);
+
         $this->endsAt = $startedAt + $seconds;
 
-        Each::of([$this->watchThreads(), ...array_map($this->goOn(...), $this->agents)])->wait();
+        $talk = $getsMessages ? $this->talk(1) : Create::promiseFor(null);
+
+        Each::of([$this->watchThreads(), $talk, ...array_map($this->goOn(...), $this->agents)])->wait();
 
         $this->seconds = microtime(true) - $startedAt;
     }
@@ -170,16 +213,28 @@ final class AgentCrowd
         }
 
         $finished = array_sum(array_map(count(...), $this->waits));
+
         $lines[] = sprintf('%-40s %7.1f', 'hooks a second', $finished / $this->seconds);
 
         foreach ($this->threads as $name => $counts) {
             $average = array_sum($counts) / count($counts);
             $most = max([0, ...$counts]);
+
             $lines[] = sprintf('%-40s %7s %7.1f %7s %7s %7d', $name, '', $average, '', '', $most);
         }
 
         foreach ($this->refusals as $status => $count) {
             $lines[] = "answered {$status}: {$count}";
+        }
+
+        $lines[] = "different hooks: {$this->sent}, sent again: {$this->repeats}, never answered: {$this->lost}";
+
+        if ($this->messages !== []) {
+            $counts = array_count_values($this->messages);
+
+            ksort($counts);
+
+            $lines[] = 'messages by how often an agent got them: '.json_encode($counts, JSON_THROW_ON_ERROR);
         }
 
         return implode("\n", $lines)."\n";
@@ -189,8 +244,8 @@ final class AgentCrowd
     {
         $data = CreateAgentData::new(driver: PrintDriver::class, model: 'haiku', effort: 'low', name: "Played {$number}");
         $agent = $this->commands->dispatch(new CreateAgentCommand($accountId, $data));
-        $members = [$user->actorId(), $agent->actorId];
-        $inbox = $this->commands->dispatch(new CreateInboxCommand(CreateInboxData::new("Trial {$number}"), $members));
+        $memberIds = [$user->actorId(), $agent->actorId];
+        $inbox = $this->commands->dispatch(new CreateInboxCommand(CreateInboxData::new("Trial {$number}"), $memberIds));
         $token = Str::random(40);
 
         $this->commands->dispatch(new CreateDriverRunCommand(
@@ -201,7 +256,7 @@ final class AgentCrowd
             workingFolder: new Some('/projects/current'),
         ));
 
-        return new PlayedAgent($token, $seed * 1000 + $number);
+        return new PlayedAgent($token, $seed * 1000 + $number, new Some($inbox->id));
     }
 
     /**
@@ -230,6 +285,47 @@ final class AgentCrowd
         $pause = $this->isRushing ? 0 : $agent->pause();
 
         return $this->send($agent, $agent->nextHook(), $pause)->then(fn (): PromiseInterface => $this->goOn($agent));
+    }
+
+    /**
+     * Sends every agent a message now and then, the last long enough before the end for the agent to get it.
+     */
+    private function talk(int $round): PromiseInterface
+    {
+        if (microtime(true) >= $this->endsAt - 2 * self::BETWEEN_MESSAGES) {
+            return Create::promiseFor(null);
+        }
+
+        return $this->http->setHandler($this->transfer)->async()->withOptions([
+            'delay' => self::BETWEEN_MESSAGES * 1000,
+        ])
+            ->get(self::COUNTS)
+            ->buildPromise()
+            ->then(function () use ($round): PromiseInterface {
+                foreach ($this->agents as $number => $agent) {
+                    $word = self::MESSAGE_WORD."{$round}-{$number}";
+
+                    if ($this->hasWritten($agent, $word)) {
+                        $this->messages[$word] = 0;
+                    }
+                }
+
+                return $this->talk($round + 1);
+            });
+    }
+
+    /**
+     * Writes the message in the chat of the agent, and says whether the journal took it.
+     */
+    private function hasWritten(PlayedAgent $agent, string $word): bool
+    {
+        try {
+            $this->commands->dispatch(new CreateMessageCommand($agent->inboxId->get(), CreateMessageData::new("{$word}. Look at it.")));
+
+            return true;
+        } catch (Throwable) {
+            return false;
+        }
     }
 
     /**
@@ -264,22 +360,64 @@ final class AgentCrowd
      */
     private function send(PlayedAgent $agent, array $hook, int $pause): PromiseInterface
     {
+        $this->sent++;
+
+        return $this->sendUnder((string) Str::ulid(), $agent, $hook, $pause);
+    }
+
+    /**
+     * Sends the hook under the key, and again under the same one while nobody answers.
+     *
+     * @param  string  $key
+     * @param  PlayedAgent  $agent
+     * @param  array<string, mixed>  $hook
+     * @param  int  $pause  in milliseconds
+     * @param  int  $repeats  how often it was sent before
+     * @return PromiseInterface
+     */
+    private function sendUnder(
+        string $key,
+        PlayedAgent $agent,
+        array $hook,
+        int $pause,
+        int $repeats = 0,
+    ): PromiseInterface {
         $sort = trim($hook['hook_event_name'].' '.($hook['tool_name'] ?? ''));
 
         return $this->http->setHandler($this->transfer)->async()
             ->timeout(60)
             ->withToken($agent->token)
-            ->withHeaders([HookController::KEY_HEADER => (string) Str::ulid()])
+            ->withHeaders([
+                HookController::KEY_HEADER => $key,
+                HookController::EVENT_HEADER => $hook['hook_event_name'],
+            ])
             ->withOptions(['delay' => $pause])
             ->post(self::ADDRESS, $hook)
             ->buildPromise()
-            ->then(fn (mixed $response): null => $this->note($sort, $response));
+            ->then(function (mixed $response) use ($key, $agent, $hook, $repeats, $sort): PromiseInterface {
+                $status = $response instanceof Response ? $response->status() : 0;
+
+                if (! in_array($status, self::ABSENCES, true)) {
+                    return Create::promiseFor($this->note($sort, $response));
+                }
+
+                if ($repeats >= self::MOST_REPEATS) {
+                    $this->lost++;
+
+                    return Create::promiseFor(null);
+                }
+
+                $this->repeats++;
+
+                return $this->sendUnder($key, $agent, $hook, 1000, $repeats + 1);
+            });
     }
 
     private function note(string $sort, mixed $response): null
     {
         if (! $response instanceof Response || ! $response->ok()) {
             $status = $response instanceof Response ? $response->status() : 0;
+
             $this->refusals[$status] = ($this->refusals[$status] ?? 0) + 1;
 
             return null;
@@ -290,6 +428,12 @@ final class AgentCrowd
         }
 
         $this->waits[$sort][] = $response->transferStats->getTransferTime() * 1000;
+
+        preg_match_all('/'.self::MESSAGE_WORD.'\d+-\d+/', (string) $response->json('stdout'), $found);
+
+        foreach (array_unique($found[0]) as $word) {
+            $this->messages[$word] = ($this->messages[$word] ?? 0) + 1;
+        }
 
         return null;
     }

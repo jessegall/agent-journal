@@ -490,6 +490,11 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertGreaterThan($migrated, $kept);
         $this->assertGreaterThan($kept, $restored);
         $this->assertGreaterThan($restored, array_search(self::SAMPLE_COMPOSE_EXEC_UP, $calls, true));
+
+        $made = array_find_key($calls, static fn (string $call): bool => str_contains($call, 'CREATE ROLE "journal_hooks"'));
+
+        $this->assertGreaterThan($migrated, $made);
+        $this->assertLessThan($kept, $made);
     }
 
     public function test_a_database_that_cannot_be_put_back_says_where_its_dump_is(): void

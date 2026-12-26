@@ -1,7 +1,18 @@
 //! Answers the hooks around the tools of an agent, and the questions the journal has about a shell command.
 
+mod answer;
+pub mod card;
+pub mod databases;
+mod digest;
+pub mod hook;
+mod pass_on;
 mod read;
+mod readiness;
+pub mod reply;
+pub mod shell_line;
+pub mod tool;
 mod up;
+mod waiting;
 
 use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
@@ -17,6 +28,7 @@ const BODY_MEGABYTES: usize = 8;
 /// reached the journal at, whichever that is. A hook that waits has a limit of its own, so the framework ends none.
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
+        .with_config(databases::connect)
         .with_routing(|routing, _| {
             routing.routes(routes).health("/up");
         })
@@ -30,5 +42,7 @@ pub fn configure() -> ApplicationBuilder {
 
 /// The addresses the program answers at.
 fn routes(route: &mut Router) {
+    route.post("/hooks/{provider}", answer::answer);
+    route.get("/takes-hooks", readiness::takes_hooks);
     route.post("/read", read::read);
 }
