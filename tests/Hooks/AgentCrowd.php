@@ -21,8 +21,8 @@ use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use GuzzleHttp\Handler\CurlMultiHandler;
 use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Promise\Each;
 use GuzzleHttp\Promise\PromiseInterface;
-use GuzzleHttp\Promise\Utils;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Str;
@@ -81,6 +81,16 @@ final class AgentCrowd
     private float $endsAt = 0.0;
 
     /**
+     * How long the agents worked.
+     */
+    private float $seconds = 0.0;
+
+    /**
+     * Whether the agents make no pause between their hooks.
+     */
+    private bool $isRushing = false;
+
+    /**
      * One for all agents, or each would be waited for before the next one begins.
      */
     private readonly CurlMultiHandler $transfer;
@@ -97,7 +107,7 @@ final class AgentCrowd
     /**
      * Makes the agents, with a new user whose agents they are.
      */
-    public function gather(int $count): void
+    public function gather(int $count, int $seed): void
     {
         $user = new User();
         $user->name = 'Ada';
@@ -113,24 +123,27 @@ final class AgentCrowd
         $this->commands->dispatch(new CreateLocalAccountCommand($accountId, $account));
 
         for ($number = 1; $number <= $count; $number++) {
-            $this->agents[] = $this->newAgent($user, $accountId, $number);
+            $this->agents[] = $this->newAgent($user, $accountId, $number, $seed);
         }
     }
 
     /**
      * Has every agent work for so many seconds, after an opening that is not counted.
      */
-    public function work(int $seconds, int $seed): void
+    public function work(int $seconds, bool $isRushing = false): void
     {
-        mt_srand($seed);
+        $this->isRushing = $isRushing;
 
-        Utils::all(array_map($this->open(...), $this->agents))->wait();
+        Each::of(array_map($this->open(...), $this->agents))->wait();
 
         $this->waits = [];
         $this->refusals = [];
-        $this->endsAt = microtime(true) + $seconds;
+        $startedAt = microtime(true);
+        $this->endsAt = $startedAt + $seconds;
 
-        Utils::all([$this->watchThreads(), ...array_map($this->goOn(...), $this->agents)])->wait();
+        Each::of([$this->watchThreads(), ...array_map($this->goOn(...), $this->agents)])->wait();
+
+        $this->seconds = microtime(true) - $startedAt;
     }
 
     /**
@@ -156,8 +169,13 @@ final class AgentCrowd
             );
         }
 
+        $finished = array_sum(array_map(count(...), $this->waits));
+        $lines[] = sprintf('%-40s %7.1f', 'hooks a second', $finished / $this->seconds);
+
         foreach ($this->threads as $name => $counts) {
-            $lines[] = sprintf('%-40s %7s %7.1f %7s %7s %7d', $name, '', array_sum($counts) / count($counts), '', '', max($counts));
+            $average = array_sum($counts) / count($counts);
+            $most = max([0, ...$counts]);
+            $lines[] = sprintf('%-40s %7s %7.1f %7s %7s %7d', $name, '', $average, '', '', $most);
         }
 
         foreach ($this->refusals as $status => $count) {
@@ -167,7 +185,7 @@ final class AgentCrowd
         return implode("\n", $lines)."\n";
     }
 
-    private function newAgent(User $user, string $accountId, int $number): PlayedAgent
+    private function newAgent(User $user, string $accountId, int $number, int $seed): PlayedAgent
     {
         $data = CreateAgentData::new(driver: PrintDriver::class, model: 'haiku', effort: 'low', name: "Played {$number}");
         $agent = $this->commands->dispatch(new CreateAgentCommand($accountId, $data));
@@ -183,7 +201,7 @@ final class AgentCrowd
             workingFolder: new Some('/projects/current'),
         ));
 
-        return new PlayedAgent($token, $number);
+        return new PlayedAgent($token, $seed * 1000 + $number);
     }
 
     /**
@@ -209,7 +227,7 @@ final class AgentCrowd
             return Create::promiseFor(null);
         }
 
-        $pause = $agent->pause();
+        $pause = $this->isRushing ? 0 : $agent->pause();
 
         return $this->send($agent, $agent->nextHook(), $pause)->then(fn (): PromiseInterface => $this->goOn($agent));
     }
@@ -224,8 +242,8 @@ final class AgentCrowd
         }
 
         return $this->http->setHandler($this->transfer)->async()->withOptions(['delay' => 1000])->get(self::COUNTS)->buildPromise()->then(
-            function (mixed $answer): PromiseInterface {
-                $text = $answer instanceof Response ? $answer->body() : '';
+            function (mixed $response): PromiseInterface {
+                $text = $response instanceof Response ? $response->body() : '';
 
                 foreach (self::THREAD_COUNTS as $name => $count) {
                     if (preg_match("/^{$count}\S* (\d+)/m", $text, $found) === 1) {
@@ -255,23 +273,23 @@ final class AgentCrowd
             ->withOptions(['delay' => $pause])
             ->post(self::ADDRESS, $hook)
             ->buildPromise()
-            ->then(fn (mixed $answer): null => $this->note($sort, $answer));
+            ->then(fn (mixed $response): null => $this->note($sort, $response));
     }
 
-    private function note(string $sort, mixed $answer): null
+    private function note(string $sort, mixed $response): null
     {
-        if (! $answer instanceof Response || ! $answer->ok()) {
-            $status = $answer instanceof Response ? $answer->status() : 0;
+        if (! $response instanceof Response || ! $response->ok()) {
+            $status = $response instanceof Response ? $response->status() : 0;
             $this->refusals[$status] = ($this->refusals[$status] ?? 0) + 1;
 
             return null;
         }
 
-        if ($answer->json('exitCode') !== 0 || str_contains((string) $answer->json('stdout'), '"deny"')) {
+        if ($response->json('exitCode') !== 0 || str_contains((string) $response->json('stdout'), '"deny"')) {
             $sort .= ' (refused)';
         }
 
-        $this->waits[$sort][] = $answer->transferStats->getTransferTime() * 1000;
+        $this->waits[$sort][] = $response->transferStats->getTransferTime() * 1000;
 
         return null;
     }

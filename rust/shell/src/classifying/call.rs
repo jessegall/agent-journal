@@ -1,0 +1,189 @@
+//! Says what a line does, one call of a program after another.
+
+use std::borrow::Cow;
+
+use crate::classifying::redirecting::{redirect_actions, redirect_doubts};
+use crate::classifying::words::{Word, is_one_of};
+use crate::classifying::{
+    Action, Actions, LineClassification, ReadOnlyProof, Rules, SegmentClassification, Unresolved, assignment, find,
+    git, sed, shell_call, wrapper,
+};
+use crate::{Argument, Dialect, Join, Limit, Outcome, Segment, ShellLine};
+
+/// The folders of the programs of the machine itself; one of the same name elsewhere can be any program.
+const MACHINE_FOLDERS: [&str; 2] = ["/bin", "/usr/bin"];
+
+/// The expansions in which a line can hold a command that is not read out of it.
+const HIDING_EXPANSIONS: [&str; 3] = ["${", "$((", "$["];
+
+/// What the line does, run by so many others.
+pub(super) fn classify_line<'r>(rules: &'r Rules, line: &ShellLine<'_>, depth: usize) -> LineClassification<'r> {
+    let classification = LineClassification {
+        segments: line.segments.iter().map(|segment| classify_segment(rules, segment, depth)).collect(),
+        syntax_actions: syntax_actions_of(line),
+    };
+
+    if HIDING_EXPANSIONS.iter().any(|expansion| line.source.contains(expansion)) {
+        return classification.without_proof();
+    }
+
+    classification
+}
+
+/// What the redirects of the line do, and what it leaves running.
+fn syntax_actions_of(line: &ShellLine<'_>) -> Actions {
+    let redirects = line.segments.iter().flat_map(|segment| &segment.redirects).chain(&line.compound_redirects);
+    let actions = redirects.map(redirect_actions).fold(Actions::NONE, Actions::with);
+
+    if line.segments.iter().any(|segment| segment.join == Join::Background) {
+        return actions.with(Actions::of(&[Action::ProcessControl]));
+    }
+
+    actions
+}
+
+/// What one command of a line does. A variable can change which program runs, so one that sets any is never proven to
+/// only read.
+fn classify_segment<'r>(rules: &'r Rules, segment: &Segment<'_>, depth: usize) -> SegmentClassification<'r> {
+    let mut classification = match &segment.program {
+        Some(program) => {
+            let words: Vec<_> = std::iter::once(program).chain(&segment.arguments).map(Argument::literal).collect();
+
+            classify_command(rules, &words, depth)
+        }
+        None => SegmentClassification::without_program(),
+    };
+
+    let variables = segment.assignments.iter().filter_map(Argument::literal);
+    classification.unresolved.extend(variables.filter_map(|text| assignment::doubt_of(&text)));
+    classification.unresolved.extend(segment.redirects.iter().filter_map(redirect_doubts));
+
+    if segment.assignments.is_empty() {
+        return classification;
+    }
+
+    classification.with_only_reads(ReadOnlyProof::Unproven)
+}
+
+/// What a command does, its program first.
+pub(super) fn classify_command<'r>(rules: &'r Rules, words: &[Word<'_>], depth: usize) -> SegmentClassification<'r> {
+    if Limit::Depth.is_passed_by(depth) {
+        return SegmentClassification::unknown_without_program(Unresolved::UnsupportedSyntax);
+    }
+
+    let Some((Some(written), arguments)) = words.split_first().filter(|(program, _)| is_written(program)) else {
+        return SegmentClassification::unknown_without_program(Unresolved::UnresolvedExecutable);
+    };
+    let (folder, name) = folder_and_name(written);
+    let program = rules.program_named(String::from_utf8_lossy(name));
+    let is_named_by_path = name != &**written;
+    let words = rules.without_leading_options(&program, arguments);
+    let classification = Call { rules, program: &program, words: &words, is_named_by_path, depth }.classification();
+
+    if is_named_by_path && !is_one_of(folder, &MACHINE_FOLDERS) {
+        return classification.with_only_reads(ReadOnlyProof::Unproven);
+    }
+
+    classification
+}
+
+/// One program run with its arguments.
+#[derive(Clone, Copy)]
+pub(super) struct Call<'c, 'r, 'a> {
+    /// The rules the journal ships.
+    pub rules: &'r Rules,
+    /// The name of the program.
+    pub program: &'c str,
+    /// Its arguments, without the options before its subcommand.
+    pub words: &'c [Word<'a>],
+    /// Whether it is named by a path, such as `./build`.
+    is_named_by_path: bool,
+    /// How many others it is run by.
+    depth: usize,
+}
+
+impl<'r> Call<'_, 'r, '_> {
+    /// What the call does.
+    fn classification(&self) -> SegmentClassification<'r> {
+        if self.requests_only_version() {
+            return SegmentClassification::known(self.program, Actions::of(&[Action::Read]));
+        }
+
+        match self.program {
+            "journal" => self.unknown(Unresolved::UnknownSubcommand),
+            "eval" | "source" | "." | "ksh" | "fish" => self.unknown(Unresolved::InterpretedSource),
+            "sh" | "dash" => shell_call::classify(self, Dialect::Sh),
+            "bash" => shell_call::classify(self, Dialect::Bash),
+            "zsh" => shell_call::classify(self, Dialect::Zsh),
+            "find" => find::classify(self),
+            "git" => git::classify(self),
+            "sed" => sed::classify(self),
+            _ => match self.rules.wrapper_of(self.program, self.words) {
+                Some(rule) => wrapper::classify(self, rule),
+                None => self.by_rules(self.words),
+            },
+        }
+    }
+
+    /// Whether the program only prints its version, as `python3 --version` does.
+    fn requests_only_version(&self) -> bool {
+        matches!(self.words, [Some(option)] if !self.is_named_by_path && **option == *b"--version")
+    }
+
+    /// What the program does with these arguments, by its own rules.
+    pub fn by_rules(&self, words: &[Word<'_>]) -> SegmentClassification<'r> {
+        self.rules.classify_program(self.program, words)
+    }
+
+    /// What a command that the call runs does, its program first.
+    pub fn classify_command(&self, words: &[Word<'_>]) -> SegmentClassification<'r> {
+        classify_command(self.rules, words, self.depth + 1)
+    }
+
+    /// What a line that the call runs does; one that cannot be read whole is unknown.
+    pub fn classify_line(&self, source: &[u8], dialect: Dialect) -> LineClassification<'r> {
+        let source = String::from_utf8_lossy(source);
+        let line = ShellLine::read(&source, dialect);
+
+        if line.outcome == Outcome::Complete {
+            return classify_line(self.rules, &line, self.depth + 1);
+        }
+
+        let unreadable = SegmentClassification::unknown_without_program(Unresolved::UnsupportedSyntax);
+
+        LineClassification { segments: vec![unreadable], syntax_actions: Actions::NONE }
+    }
+
+    /// The call, not known for this reason.
+    pub fn unknown(&self, reason: Unresolved) -> SegmentClassification<'r> {
+        SegmentClassification::unknown(self.program, reason)
+    }
+}
+
+/// Whether the name of a program is known before the line runs, and is not empty.
+fn is_written(program: &Word<'_>) -> bool {
+    program.as_deref().is_some_and(|name| !name.is_empty())
+}
+
+/// The folder a program is named in, and its name there.
+pub(super) fn folder_and_name(written: &[u8]) -> (&[u8], &[u8]) {
+    let path = trim_slashes(written);
+    let start = path.iter().rposition(|byte| *byte == b'/').map_or(0, |slash| slash + 1);
+    let (folder, name) = path.split_at_checked(start).unwrap_or((&[], path));
+
+    (trim_slashes(folder), name)
+}
+
+/// The path without the slashes it ends with.
+fn trim_slashes(mut path: &[u8]) -> &[u8] {
+    while let [before @ .., b'/'] = path {
+        path = before;
+    }
+
+    path
+}
+
+/// The words of a command that is only one word.
+pub(super) fn only_word(text: &'static str) -> [Word<'static>; 1] {
+    [Some(Cow::Borrowed(text.as_bytes()))]
+}
