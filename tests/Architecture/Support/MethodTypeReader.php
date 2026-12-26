@@ -20,6 +20,7 @@ use PhpParser\Node;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Stmt;
 use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The class of what an expression in one method holds, as far as the code and the declared types show: through
@@ -227,7 +228,7 @@ final class MethodTypeReader
         foreach ($plain as [, $type, $name]) {
             $class = self::fullNameOf($type, $this->class, $file);
 
-            if ($class !== null && ! isset($this->parameters[$name]) && Reflector::exists($class)) {
+            if ($class !== null && ! isset($this->parameters[$name]) && ParsedFile::isLoadable($class)) {
                 $this->parameters[$name] = $class;
             }
         }
@@ -255,8 +256,8 @@ final class MethodTypeReader
      */
     private function fileOfClass(): string
     {
-        if (Reflector::exists($this->class)) {
-            return Reflector::of($this->class)->fileName()->getOrElse('');
+        if (ParsedFile::isLoadable($this->class)) {
+            return ParsedFile::reflectionOf($this->class)->fileName()->getOrElse('');
         }
 
         return '';
@@ -421,7 +422,7 @@ final class MethodTypeReader
      */
     private static function relationQueryOf(string $model, string $method): string|null
     {
-        $found = Reflector::find($model)->filter(static fn (Reflector $class) => $class->isSubclassOf(Model::class));
+        $found = ParsedFile::findReflection($model)->filter(static fn (Reflector $class) => $class->isSubclassOf(Model::class));
 
         if (! $found->isDefined() || ! $found->get()->hasMethod($method)) {
             return null;
@@ -477,7 +478,7 @@ final class MethodTypeReader
      */
     private function templatedClassOf(string $class, Expr\StaticCall $call): string|null
     {
-        if (! Reflector::exists($class)) {
+        if (! ParsedFile::isLoadable($class)) {
             return null;
         }
 
@@ -487,11 +488,11 @@ final class MethodTypeReader
         $isClassArgument = $first instanceof Expr\ClassConstFetch && $first->name instanceof Node\Identifier
             && $first->name->toString() === 'class';
 
-        if (! $isClassArgument || ! Reflector::of($class)->hasMethod($name)) {
+        if (! $isClassArgument || ! ParsedFile::reflectionOf($class)->hasMethod($name)) {
             return null;
         }
 
-        $comment = Reflector::of($class)->method($name)->documentationComment()->getOrElse('');
+        $comment = ParsedFile::reflectionOf($class)->method($name)->documentationComment()->getOrElse('');
         $template = preg_match('/@return\s+(\w+)\s*$/m', $comment, $match) === 1 ? $match[1] : null;
         $isHandedClass = $template !== null && str_contains($comment, "class-string<{$template}>");
 
@@ -507,7 +508,7 @@ final class MethodTypeReader
      */
     private function isOptionOfValue(string $class, Expr\StaticCall $call): bool
     {
-        $isOption = Reflector::matchesType($class, Option::class) && $call->name instanceof Node\Identifier;
+        $isOption = ParsedFile::matchesType($class, Option::class) && $call->name instanceof Node\Identifier;
 
         return $isOption && $call->name->toString() === 'fromValue' && $call->getArgs() !== [];
     }
@@ -578,11 +579,11 @@ final class MethodTypeReader
      */
     private static function readPropertyTypeOf(string $owner, string $name): string|null
     {
-        if (! Reflector::exists($owner)) {
+        if (! ParsedFile::isLoadable($owner)) {
             return null;
         }
 
-        $reflected = Reflector::of($owner);
+        $reflected = ParsedFile::reflectionOf($owner);
         $declared = $reflected->hasProperty($name) ? self::classOfType($reflected->property($name)->type()) : null;
 
         if ($declared !== null) {
@@ -619,9 +620,9 @@ final class MethodTypeReader
     private static function relationTypeOf(ReflectedMethod $method): string|null
     {
         $relation = self::classOfType($method->returnType());
-        $isRelation = $relation !== null && Reflector::matchesType($relation, Relation::class);
+        $isRelation = $relation !== null && ParsedFile::matchesType($relation, Relation::class);
 
-        if (! $isRelation || Reflector::matchesType($relation, MorphTo::class)) {
+        if (! $isRelation || ParsedFile::matchesType($relation, MorphTo::class)) {
             return null;
         }
 
@@ -677,18 +678,18 @@ final class MethodTypeReader
      */
     private static function readReturnTypeOf(string $class, string $method): string|null
     {
-        if (! Reflector::exists($class) || ! Reflector::of($class)->hasMethod($method)) {
+        if (! ParsedFile::isLoadable($class) || ! ParsedFile::reflectionOf($class)->hasMethod($method)) {
             return null;
         }
 
-        $reflected = Reflector::of($class)->method($method);
+        $reflected = ParsedFile::reflectionOf($class)->method($method);
         $declared = self::declaredReturnOf($reflected);
 
         return match (true) {
             $declared === null => null,
             in_array($declared, ['self', 'static', '$this'], true) => $class,
             self::isContainer($declared) => self::containedOf($reflected, $class),
-            Reflector::exists($declared) => $declared,
+            ParsedFile::isLoadable($declared) => $declared,
             default => null,
         };
     }
@@ -805,7 +806,7 @@ final class MethodTypeReader
         $namespace = substr($class, 0, (int) strrpos($class, '\\'));
         $candidate = $imports[$short] ?? "{$namespace}\\{$short}";
 
-        if (Reflector::exists($candidate)) {
+        if (ParsedFile::isLoadable($candidate)) {
             return $candidate;
         }
 
@@ -843,7 +844,7 @@ final class MethodTypeReader
     private static function matchesAnyType(string $name, array $types): bool
     {
         foreach ($types as $type) {
-            if (Reflector::matchesType($name, $type)) {
+            if (ParsedFile::matchesType($name, $type)) {
                 return true;
             }
         }

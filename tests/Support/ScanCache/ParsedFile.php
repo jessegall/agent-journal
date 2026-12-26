@@ -143,9 +143,9 @@ final class ParsedFile
      */
     public function reflectors(): array
     {
-        $loadable = array_filter($this->classNames(), Reflector::exists(...));
+        $loadable = array_filter($this->classNames(), self::isLoadable(...));
 
-        return array_values(array_map(Reflector::of(...), $loadable));
+        return array_values(array_map(self::reflectionOf(...), $loadable));
     }
 
     /**
@@ -156,6 +156,21 @@ final class ParsedFile
      */
     public function reflectorOf(string $class): Option
     {
+        ReadNote::addClass($class);
+
+        return Reflector::find($class);
+    }
+
+    /**
+     * The reflection of a class of the name, when PHP can load it.
+     *
+     * @param  string  $class
+     * @return Option<Reflector<object>>
+     */
+    public static function findReflection(string $class): Option
+    {
+        ReadNote::addClass($class);
+
         return Reflector::find($class);
     }
 
@@ -170,6 +185,8 @@ final class ParsedFile
      */
     public static function reflectionOf(string|object $class): Reflector
     {
+        ReadNote::addClass(is_object($class) ? $class::class : $class);
+
         return Reflector::of($class);
     }
 
@@ -184,6 +201,8 @@ final class ParsedFile
      */
     public static function isLoadable(string $name): bool
     {
+        ReadNote::addClass($name);
+
         return Reflector::exists($name);
     }
 
@@ -198,6 +217,8 @@ final class ParsedFile
      */
     public static function isExistingClass(string $name): bool
     {
+        ReadNote::addClass($name);
+
         return Reflector::isExistingClass($name);
     }
 
@@ -206,6 +227,8 @@ final class ParsedFile
      */
     public static function matchesType(string $name, string $type): bool
     {
+        ReadNote::addClass($name);
+
         return Reflector::matchesType($name, $type);
     }
 
@@ -222,6 +245,8 @@ final class ParsedFile
      */
     public static function extendsType(string $name, string $type): bool
     {
+        ReadNote::addClass($name);
+
         return Reflector::isStrictSubtype($name, $type);
     }
 
@@ -231,6 +256,8 @@ final class ParsedFile
      */
     public static function textOf(string $path): string
     {
+        ReadNote::addFile($path);
+
         return self::$texts[$path] ??= is_file($path) ? (string) file_get_contents($path) : '';
     }
 

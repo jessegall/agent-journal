@@ -12,6 +12,7 @@ use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
+use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Identifies a state event parameter: the first parameter of a state's method, typed with an event.
@@ -42,7 +43,7 @@ final class StateEventParameter
 
         $name = $class->namespacedName->toString();
 
-        $declared = Reflector::exists($name) ? Reflector::of($name) : null;
+        $declared = ParsedFile::isLoadable($name) ? ParsedFile::reflectionOf($name) : null;
 
         return $declared !== null && ($declared->isSubclassOf(ActorState::class) || $declared->isTrait());
     }

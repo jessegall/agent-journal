@@ -164,16 +164,18 @@ final class FactCache
      * Stores each file's facts for each scan under its fingerprint, with every path in them written from the
      * checkout's folder; one HSET per scan, all sent in one pipeline.
      *
-     * @param  array<string, array<string, array{string, list<mixed>}>>  $entries  by scan identity, then by the file's
-     *                                                                             checkout path: its fingerprint and its facts
+     * @param  array<string, array<string, array{string, list<mixed>, array<string, string>}>>  $entries  by scan identity,
+     *     then by the file's checkout path: its fingerprint, its facts, and the fingerprint of each file read beside it
      */
     public static function putMany(array $entries): void
     {
         $values = [];
 
         foreach ($entries as $identity => $entriesOfFiles) {
-            foreach ($entriesOfFiles as [$fingerprint, $facts]) {
-                $values[self::HASH_PREFIX.$identity][$fingerprint] = self::storedFormOf($facts);
+            foreach ($entriesOfFiles as [$fingerprint, $facts, $beside]) {
+                $kept = $beside === [] ? $facts : new FactsWithFiles($facts, $beside);
+
+                $values[self::HASH_PREFIX.$identity][$fingerprint] = self::storedFormOf($kept);
             }
         }
 
@@ -332,6 +334,11 @@ final class FactCache
         $serialized = self::withFolderOf($field, self::CHECKOUT_MARK, self::checkoutFolder());
         $facts = unserialize($serialized);
 
+        // Facts that rest on another file hold only while that one is the same.
+        if ($facts instanceof FactsWithFiles) {
+            return $facts->areCurrent() ? $facts->facts : null;
+        }
+
         if (is_array($facts)) {
             return array_values($facts);
         }
@@ -396,10 +403,10 @@ final class FactCache
     }
 
     /**
-     * @param  list<mixed>  $facts
+     * @param  list<mixed>|FactsWithFiles  $facts
      * @return string
      */
-    private static function storedFormOf(array $facts): string
+    private static function storedFormOf(array|FactsWithFiles $facts): string
     {
         return self::withFolderOf(serialize($facts), self::checkoutFolder(), self::CHECKOUT_MARK);
     }

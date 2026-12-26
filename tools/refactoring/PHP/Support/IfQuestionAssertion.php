@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Tools\Refactoring\PHP\Support;
 
 use App\Engine\Options\Option;
-use App\Engine\Reflection\Reflector;
 use PhpParser\Node\Arg;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Scalar\String_;
 use PhpParser\PrettyPrinter\Standard;
+use Tests\Support\ScanCache\ParsedFile;
 
 final class IfQuestionAssertion
 {
@@ -91,11 +91,11 @@ final class IfQuestionAssertion
         $type = $token[0];
         $name = ltrim($type, '\\');
 
-        if (! Reflector::exists($name)) {
+        if (! ParsedFile::isLoadable($name)) {
             return $type;
         }
 
-        $arity = Reflector::of($name)->documentationComment()->map(self::templateCountOf(...))->getOrElse(0);
+        $arity = ParsedFile::reflectionOf($name)->documentationComment()->map(self::templateCountOf(...))->getOrElse(0);
 
         if ($arity > 0) {
             return $type.'<'.implode(', ', array_fill(0, $arity, '*')).'>';

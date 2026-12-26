@@ -8,9 +8,12 @@ use App\Engine\Updates\RedisProbe;
 use App\Engine\Updates\UpdateHold;
 use App\Engine\Updates\WaitingRequestLimit;
 use App\Http\Middleware\HoldRequestsDuringUpdate;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Sleep;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
+use RedisException;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RestartingRedis;
@@ -18,6 +21,11 @@ use Tests\Support\RestartingRedis;
 #[EngineTest(HoldRequestsDuringUpdate::class)]
 final class HoldRequestsDuringUpdateTest extends EngineTestCase
 {
+    /**
+     * How often an address on which Redis fails halfway was reached.
+     */
+    private int $served = 0;
+
     #[Override]
     protected function setUp(): void
     {
@@ -178,6 +186,57 @@ final class HoldRequestsDuringUpdateTest extends EngineTestCase
         Sleep::assertNeverSlept();
 
         $waiting->close();
+    }
+
+    public function test_a_page_that_was_halfway_when_redis_went_is_requested_once_more(): void
+    {
+        $this->failingRoute('Connection lost');
+
+        $repeated = $this->get('/test-halfway?from=chat');
+
+        $repeated->assertStatus(307)->assertRedirect(url('/test-halfway?from=chat'))->assertPlainCookie('journal-repeated');
+
+        $this->withUnencryptedCookie('journal-repeated', '1')->get('/test-halfway')->assertInternalServerError();
+    }
+
+    public function test_what_was_sent_when_redis_went_is_never_done_twice(): void
+    {
+        $this->failingRoute('Connection lost');
+
+        $this->post('/test-halfway')->assertInternalServerError();
+
+        $this->assertSame(1, $this->served);
+    }
+
+    public function test_a_failure_that_is_no_lost_redis_stays_visible(): void
+    {
+        $this->failingRoute('WRONGTYPE Operation against a key holding the wrong kind of value');
+
+        $this->get('/test-halfway')->assertInternalServerError();
+    }
+
+    public function test_a_call_of_a_program_that_was_halfway_is_not_repeated(): void
+    {
+        $this->failingRoute('Connection lost');
+
+        $this->get('/test-halfway-program')->assertInternalServerError();
+    }
+
+    /**
+     * Adds a page, an address to send to and one of a program, on which Redis fails halfway with the message.
+     */
+    private function failingRoute(string $message): void
+    {
+        $this->withExceptionHandling();
+
+        $fail = function () use ($message): never {
+            $this->served++;
+
+            throw new RedisException($message);
+        };
+
+        Route::middleware('web')->match(['get', 'post'], '/test-halfway', $fail);
+        Route::get('/test-halfway-program', $fail)->withoutMiddleware(PreventRequestForgery::class);
     }
 
     /**
