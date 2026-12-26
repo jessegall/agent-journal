@@ -627,8 +627,24 @@ read_escape() {
         '[C'|'OC') printf 'right' ;;
         '[D'|'OD') printf 'left' ;;
         '[2') read_paste_start "$1" ;;
+        '['?)
+            skip_sequence "${suffix#?}"
+            printf 'idle'
+            ;;
         *) printf 'escape' ;;
     esac
+}
+
+# Reads the rest of a sequence that is no key, up to the letter or sign it ends with. A terminal sends one by itself, such
+# as ESC [I once its window is clicked: skip_sequence <its first character>
+skip_sequence() {
+    local next=$1
+    while :; do
+        case "$next" in
+            [0-9\;:\<=\>?]) next=$(dd bs=1 count=1 < /dev/tty 2>/dev/null) ;;
+            *) return 0 ;;
+        esac
+    done
 }
 
 # A bracketed paste starts with ESC [200~ and ends with ESC [201~; what stands between arrives as one text. F12 is

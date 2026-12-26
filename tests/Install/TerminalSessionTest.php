@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Install;
 
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\Terminal\TerminalSession;
@@ -29,6 +30,27 @@ final class TerminalSessionTest extends EngineTestCase
 
         $this->assertContains($title, array_map(trim(...), $lines), implode("\n", $lines));
         $this->assertSame(130, $exitCode);
+    }
+
+    /**
+     * @param  string  $sequence  sent for a click on its window, a click beside it, or the place of the cursor
+     */
+    #[TestWith(["\e[I"])]
+    #[TestWith(["\e[O"])]
+    #[TestWith(["\e[12;40R"])]
+    public function test_what_a_terminal_sends_by_itself_presses_no_key(string $sequence): void
+    {
+        $session = $this->openScreen($this->newHome());
+
+        $session->waitFor(self::title());
+        $session->press($sequence);
+        $session->press('enter');
+
+        $exitCode = $session->waitForExit();
+
+        $session->close();
+
+        $this->assertSame(0, $exitCode);
     }
 
     public function test_a_screen_whose_terminal_is_closed_leaves_no_program_behind(): void

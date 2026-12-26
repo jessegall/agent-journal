@@ -114,7 +114,7 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
         }
 
         return new ChatNotice(__('terminals.chat_notice.newer_files'), action: new Some(PageActionData::ofCommand(
-            __('terminals.chat_notice.update_by_itself'),
+            __('terminals.chat_notice.update'),
             AskAboutTerminalUpdatesCommand::class,
             $chat->id,
         )));

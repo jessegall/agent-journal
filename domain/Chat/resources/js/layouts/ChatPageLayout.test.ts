@@ -202,7 +202,7 @@ describe("ChatPageLayout", () => {
 
     it("shows the button that solves the notice in the place of a command", () => {
         const offlineAction = {
-            label: "Update by itself",
+            label: "Update",
             href: "/ask",
             method: "post",
             options: [],
@@ -216,7 +216,7 @@ describe("ChatPageLayout", () => {
             slots,
         });
 
-        expect(page.get("[data-notice-bar] button").text()).toBe("Update by itself");
+        expect(page.get("[data-notice-bar] button").text()).toBe("Update");
         expect(page.find("[data-notice-bar] [data-copyable-text]").exists()).toBe(false);
     });
 

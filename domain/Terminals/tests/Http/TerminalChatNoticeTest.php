@@ -76,7 +76,7 @@ final class TerminalChatNoticeTest extends EngineTestCase
 
         $action = $this->noticeOf($chat)->get()->action->get();
 
-        $this->assertSame(__('terminals.chat_notice.update_by_itself'), $action->label);
+        $this->assertSame(__('terminals.chat_notice.update'), $action->label);
 
         $this->dispatch(new AskAboutTerminalUpdatesCommand($chat->id));
         $this->assertSame(__('terminals.chat_notice.asking'), $this->noticeOf($chat)->get()->text);

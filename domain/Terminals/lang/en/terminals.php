@@ -12,12 +12,12 @@ return [
     'chat_notice.offline' => 'Terminal offline · Run in the project folder to continue:',
     'chat_notice.older_files' => 'Terminal runs older files · Close it and run in the project folder:',
     'chat_notice.restart_failed' => 'Terminal restart failed · :reason · Run in the project folder:',
-    'chat_notice.restarting' => 'Terminal updated · Restarts by itself when the agent rests',
-    'chat_notice.update_by_itself' => 'Update by itself',
+    'chat_notice.restarting' => 'Terminal updated · Restarts when the agent rests',
+    'chat_notice.update' => 'Update',
     'chat_notice.update_failed' => 'Terminal update failed · :reason · Tries again',
     'chat_notice.updates_command' => 'journal updates',
     'chat_notice.updates_off' => 'Newer files for this terminal · Updates are off in Settings',
-    'chat_notice.updating' => 'Newer files for this terminal · Updates by itself',
+    'chat_notice.updating' => 'Newer files for this terminal · Updating',
 
     // ----------[ Containers ]----------
 
@@ -178,7 +178,7 @@ return [
     'menus.transfer.unsupported' => 'Files cannot be moved',
     'menus.updates.always' => 'Always',
     'menus.updates.ask' => 'Ask each time',
-    'menus.updates.explain' => 'Terminals update themselves from this journal',
+    'menus.updates.explain' => 'Update terminals automatically?',
     'menus.updates.explain_restart' => 'Restart when needed · Only while the agent rests',
     'menus.updates.title' => 'Updates',
     'menus.waiting_for_owner.allow' => 'In its chat, allow the terminal with code :code:',

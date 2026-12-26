@@ -11,7 +11,7 @@
         {
             "type": "text",
             "lines": [
-                "Terminals update themselves from this journal",
+                "Update terminals automatically?",
                 "Restart when needed · Only while the agent rests"
             ],
             "look": "lead"
