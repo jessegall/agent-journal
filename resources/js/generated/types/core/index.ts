@@ -2179,6 +2179,7 @@ readonly hasEnded: boolean,
 readonly href: string,
 readonly stop: PageActionData | null,
 };
+export type ProcessLane = 'short' | 'long' | 'outside';
 export type ProcessListData = {
 readonly items: ProcessItemData[],
 readonly slots: string,
@@ -2841,6 +2842,8 @@ readonly total: ResourceChoiceData,
 readonly agentMemory: ResourceChoiceData,
 readonly agents: ResourceChoiceData,
 readonly commands: ResourceChoiceData,
+readonly shortCommands: ResourceChoiceData,
+readonly shortPerLong: number,
 readonly waitsForMemory: boolean,
 readonly divisions: ResourceDivisionData[],
 readonly counts: ResourceCountsData[],
@@ -2929,6 +2932,13 @@ readonly attribute: string,
 readonly lineNumber: number,
 readonly line: string,
 readonly section: number | null,
+readonly part: SearchPart | null,
+};
+export type SearchPart = {
+readonly id: string,
+readonly number: number,
+readonly writerId: string,
+readonly writtenAt: string,
 };
 export type SearchQuery = {
 readonly words: string,
@@ -2949,6 +2959,15 @@ readonly contextMenu: MenuReferenceData | null,
 export type SearchToolHit = {
 readonly record: string | null,
 readonly title: string | null,
+readonly href: string | null,
+readonly messages: number,
+readonly matches: SearchToolMatch[],
+};
+export type SearchToolMatch = {
+readonly line: string,
+readonly message: string | null,
+readonly from: string | null,
+readonly at: string | null,
 };
 export type SearchedPage = {
 readonly title: string,
@@ -3352,7 +3371,7 @@ readonly digest: string,
 export type StartAccountLoginData = {
 readonly provider: string,
 };
-export type StartStep = 'project' | 'image' | 'container' | 'driver' | 'prompt';
+export type StartStep = 'folder' | 'project' | 'image' | 'container' | 'driver' | 'prompt';
 export type StateTone = 'good' | 'warn' | 'danger' | 'busy' | 'quiet' | 'waiting';
 export type StepDialog = {
 dialogTitle: string,
@@ -3370,7 +3389,7 @@ readonly idleMinutes: number,
 export type StopProcessData = {
 readonly output: string | null,
 };
-export type StopReason = 'requested' | 'all-requested' | 'unanswered' | 'idle' | 'run-ended' | 'container-gone' | 'agent-deleted' | 'driver';
+export type StopReason = 'requested' | 'all-requested' | 'unanswered' | 'idle' | 'run-ended' | 'container-gone' | 'agent-stopped' | 'agent-deleted' | 'driver';
 export type StoppedTextData = {
 readonly stoppedAt: string,
 readonly key: string | null,
@@ -3552,6 +3571,7 @@ readonly runId: string,
 readonly frames: ToolFrameData[],
 readonly journalToolTypes: Record<string, ToolType>,
 readonly showsLines: boolean,
+readonly refusalsTitle: string,
 };
 export type ToolCardResource = {
 readonly id: string,
@@ -3584,6 +3604,11 @@ readonly text: string,
 readonly type: ToolExampleType,
 };
 export type ToolExampleType = 'value' | 'literal' | 'words';
+export type ToolFailure = {
+readonly toolName: string,
+readonly callId: string,
+readonly output: string,
+};
 export type ToolFieldData = {
 readonly name: string,
 readonly typeLabel: string,

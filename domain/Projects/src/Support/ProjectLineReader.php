@@ -10,17 +10,20 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
+use Domain\Projects\Contracts\WorkingProjectReader;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\ProjectFolderAgent;
 
 /**
- * Says which projects an agent in a container holds, and in which folders.
+ * Says which project an agent works in, and which others it holds, with their folders.
  */
 final readonly class ProjectLineReader
 {
     public function __construct(
         private DriverRunStore $runs,
         private FolderAgentReader $folderAgents,
+        private WorkingProjectReader $projects,
     ) {}
 
     /**
@@ -38,8 +41,8 @@ final readonly class ProjectLineReader
     }
 
     /**
-     * A line for each project the agent holds, the one it works in first, and one more for each whose newest commits may
-     * be missing; none for an agent on a user's own machine.
+     * A line for each project the agent holds, the one it works in first, and one more for each whose newest commits
+     * may be missing. An agent on a user's own machine has the line of the one it works in.
      *
      * @param  string  $actorId
      * @return list<string>
@@ -49,7 +52,7 @@ final readonly class ProjectLineReader
         $run = $this->runs->findFirst(DriverRunFilters::byActors($actorId)->open()->withMachineRun());
 
         if ($run->filterNot(self::worksInContainer(...))->isDefined()) {
-            return [];
+            return $this->workedLinesFor($actorId);
         }
 
         $lines = [];
@@ -66,7 +69,25 @@ final readonly class ProjectLineReader
             }
         }
 
-        return $lines;
+        return $lines === [] ? $this->workedLinesFor($actorId) : $lines;
+    }
+
+    /**
+     * The line about the project of the folder the agent runs in; empty for one that works in none.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    private function workedLinesFor(string $actorId): array
+    {
+        $line = $this->projects->projectOf($actorId)
+            ->flatMap(Project::findById(...))
+            ->map(static fn (Project $project): string => __('projects.prompts.worked_project', [
+                'id' => $project->id,
+                'name' => $project->name,
+            ]));
+
+        return [...$line];
     }
 
     /**

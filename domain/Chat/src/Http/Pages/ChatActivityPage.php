@@ -11,8 +11,8 @@ use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Attributes\EmptyNotice;
+use Domain\Chat\Contracts\ChatStepEvent;
 use Domain\Chat\Data\ChatActivityData;
-use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Requests\ChatActivityRequest;
 use Domain\Chat\Http\Resolvers\ChatToolCallsDataResolver;
@@ -38,7 +38,7 @@ final class ChatActivityPage extends ChatPanelPageLayout
     #[DataCollectionOf(ChatActivityData::class)]
     #[DataResolver(
         ChatToolCallsDataResolver::class,
-        reloadSignals: ChatPageLayout::STEP_EVENTS,
+        reloadSignals: [ChatStepEvent::class],
         parameters: ['types' => [ToolType::Journal, ToolType::Agent]],
     )]
     public LiveProp|array $items;

@@ -96,7 +96,7 @@ final class ValidateChangesState extends ActorState
             $due = $this->dueRequirements($profile);
 
             if ($due !== []) {
-                yield $this->refuseWhileDue($due, $profile);
+                yield from $this->refuseWhileDue($due, $profile);
 
                 return;
             }
@@ -136,17 +136,32 @@ final class ValidateChangesState extends ActorState
      *
      * @param  list<ProfileRequirementData>  $due
      * @param  Profile  $profile
-     * @return StateResponse|OnDelivery
+     * @return Generator<mixed, StateResponse|OnDelivery>
      */
-    private function refuseWhileDue(array $due, Profile $profile): StateResponse|OnDelivery
+    private function refuseWhileDue(array $due, Profile $profile): Generator
     {
-        if ($this->refusedStops < self::REFUSED_STOPS_LIMIT) {
-            $this->refusedStops++;
+        if ($this->refusedStops >= self::REFUSED_STOPS_LIMIT) {
+            yield new OnDelivery(fn (): iterable => $this->giveUp($profile, $due));
 
-            return StateResponse::refuseStop(self::refusalFor($due));
+            return;
         }
 
-        return new OnDelivery(fn (): iterable => $this->giveUp($profile, $due));
+        $refusal = StateResponse::refuseStop(self::refusalFor($due));
+
+        yield $refusal;
+        yield new OnDelivery($this->countRefusedStop(...), new Some($refusal));
+    }
+
+    /**
+     * Counts a stop that was refused for a requirement that is due.
+     *
+     * @return iterable<never>
+     */
+    private function countRefusedStop(): iterable
+    {
+        $this->refusedStops++;
+
+        return [];
     }
 
     /**

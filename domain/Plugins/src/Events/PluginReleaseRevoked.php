@@ -9,5 +9,14 @@ namespace Domain\Plugins\Events;
  */
 final readonly class PluginReleaseRevoked implements PluginEvent
 {
-    public function __construct(public string $pluginId, public string $releaseId) {}
+    /**
+     * @param  string  $pluginId
+     * @param  string  $releaseId
+     * @param  list<string>  $checkingActorIds
+     */
+    public function __construct(
+        public string $pluginId,
+        public string $releaseId,
+        public array $checkingActorIds = [],
+    ) {}
 }

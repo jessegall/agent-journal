@@ -12,6 +12,7 @@ use App\Engine\States\Dto\FramePosition;
 use App\Engine\States\Dto\KnownStack;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
+use Illuminate\Database\Eloquent\Builder;
 use Override;
 
 /**
@@ -84,6 +85,29 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
         return ActorFrame::query()
             ->forTypes([$type])
             ->forActors($actorIds)
+            ->distinct()
+            ->textsOf('actor_id');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function holdersMatching(string $state, array $values): array
+    {
+        if ($values === []) {
+            return [];
+        }
+
+        $type = StateTypeRegistry::nameOfClass($state);
+
+        return ActorFrame::query()
+            ->forTypes([$type])
+            ->where(static function (Builder $either) use ($values): void {
+                foreach ($values as $set) {
+                    $either->orWhereJsonContains('data', $set);
+                }
+            })
             ->distinct()
             ->textsOf('actor_id');
     }

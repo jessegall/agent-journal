@@ -31,7 +31,7 @@ final readonly class GiveTaskToAgentHandler extends CommandHandler
      */
     public function handle(GiveTaskToAgentCommand $command, Task $task, Actor $child, Actor $actor): Generator
     {
-        $this->access->assertMayHandOver($actor, $task);
+        $this->access->assertMayGive($actor, $task);
         $this->receivers->assertMayGet($child, $actor);
 
         $previousHolderId = $task->handTo(new Some($child), new Some($actor));

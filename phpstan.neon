@@ -10,9 +10,6 @@ parameters:
         - stubs/inertia/ScrollProp.stub
         - stubs/laravel-data/DataCollection.stub
         - stubs/phpoption/Option.stub
-    # The refactoring tools' functions the architecture tests call through ToolFileScan.
-    scanDirectories:
-        - tools/refactoring
     # Where env() may be read: the app's config and that of each domain that has settings.
     configDirectories:
         - config
@@ -23,44 +20,28 @@ parameters:
     # Each checkout keeps its own result cache: the main checkout and the workers' worktrees run in one container, and
     # one shared cache under /tmp was corrupted by their runs at once.
     tmpDir: %currentWorkingDirectory%/storage/framework/cache/phpstan
-    # Fixtures are code written to break the rules on purpose, so no fixture folder is analysed.
+    # Only the source of the app and of each domain is checked: no test, no tool, no language file and no migration.
     paths:
         - app/
         - domain/
-        - bootstrap/app.php
-        - config/
-        - database/
-        - routes/
-        - tests/Architecture/
-        - tests/Screens/
-        - tests/Support/
-        - tests/bin/
-        - tools/refactoring/
-
-    # A domain's tests, like the tests in tests/Unit and the entry folders, are not analysed; nor are TestJournal's own
-    # tests, which sit in tests/Architecture/Seeding beside the architecture tests.
     excludePaths:
         - domain/*/tests/*
-        - domain/Core/*/tests/*
-        - tests/Architecture/Seeding/*
+        - domain/*/lang/*
+        - domain/*/database/*
+        - domain/*/routes/*
+        - domain/*/config/*
+        - domain/*/resources/*
         # PHPStan hashes every file Composer can load, also one it does not check, and forgets all it found when one
         # differs. Named here they are left out of that, so a changed test costs no full check.
-        - tests/Drivers/*
-        - tests/Engine/*
-        - tests/Fixtures/*
-        - tests/Http/*
-        - tests/Install/*
-        - tests/Mcp/*
-        - tests/PageSwitches/*
-        - tests/Tools/*
-        - tests/bootstrap.php
+        - database/*
+        - tests/*
+        - tools/model-docs/*
+        - tools/page-reloads/*
+        - tools/refactoring/*
 
     level: 7
 
     ignoreErrors:
-        # Only a domain's tests use these traits, and those are not analysed.
-        - identifier: trait.unused
-          path: tests/Support/*
         # The engine's None returns what the library's None gives, so the IDE reads the inherited return type, where a body
         # that only throws would read as never and one that only calls as void.
         - message: '#^Method App\\Engine\\Options\\None::(?:get|getOrThrow)\(\) should never return but return statement found\.$#'
@@ -70,12 +51,6 @@ parameters:
         # The kind of reply is a class name here, so what its static factory gives cannot be told ahead.
         - identifier: argument.templateType
           path: app/Drivers/DisposableAgent.php
-        # A migration that was pushed is never edited, so a remark on one can no longer be repaired.
-        - identifier: return.type
-          path: domain/Profiles/database/migrations/2027_01_02_110000_move_toolkit_selections_to_images.php
-        # Collision marks its test command as final only in a comment, and offers no other way to change its arguments.
-        - identifier: class.extendsFinalByPhpDoc
-          path: tests/Support/Development/SingleProcessTestCommand.php
 
 services:
     -

@@ -29,6 +29,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Publishing\AgentFileInstaller;
+use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\CutOffDriverRun\CutOffDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
@@ -74,6 +75,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         private DriverLauncher $launcher,
         private AccountProviderRegistry $providers,
         private AgentFileInstaller $installer,
+        private FilePublisher $publisher,
         private AgentImageResolver $resolver,
         private Journal $journal,
         private RunTextLog $texts,
@@ -90,7 +92,8 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     {
         $provider = $this->providers->ofDriver($settings->driver);
         $session = AgentSession::query()->forActor($agent)->onDriver($settings->driver)->option();
-        $start = $this->driverStartFor($agent, $settings, $session);
+        $folder = $this->publisher->folderOf($agent->actorId());
+        $start = $this->driverStartFor($agent, $settings, $session)->withInstructions($folder);
 
         foreach ($this->resolver->sourceImageFor($agent, $provider, $session) as $receipt) {
             $start = $start->withDriverImage($receipt);

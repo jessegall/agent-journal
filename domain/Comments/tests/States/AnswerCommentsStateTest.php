@@ -17,6 +17,9 @@ use Domain\Comments\Commands\ResolveComment\ResolveCommentCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Comments\Data\UpdateCommentData;
+use Domain\Comments\Events\CommentCreated;
+use Domain\Comments\Events\CommentDeleted;
+use Domain\Comments\Events\CommentResolved;
 use Domain\Comments\Resources\CommentResource;
 use Domain\Comments\States\AnswerCommentsState;
 use Domain\Comments\Tests\Support\CommentsOnTask;
@@ -25,11 +28,13 @@ use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\RecordsStateEventDelivery;
 
 #[StateTest(AnswerCommentsState::class)]
 final class AnswerCommentsStateTest extends EngineTestCase
 {
     use CommentsOnTask;
+    use RecordsStateEventDelivery;
 
     private Actor $user;
 
@@ -70,6 +75,8 @@ final class AnswerCommentsStateTest extends EngineTestCase
         $this->read();
 
         $data = CreateCommentData::new('Done.', $this->comment->record);
+        $this->addUnrelatedWait();
+        $recipients = $this->recordStateEventDelivery(CommentCreated::class);
 
         $this->asActor(
             $this->agent,
@@ -77,15 +84,19 @@ final class AnswerCommentsStateTest extends EngineTestCase
         );
 
         $this->assertFalse($this->isRemindedAtStop());
+        $this->assertSame([$this->agent->actorId()], $recipients->all());
     }
 
     public function test_a_talk_that_is_dealt_with_holds_no_stop(): void
     {
         $this->read();
+        $this->addUnrelatedWait();
+        $recipients = $this->recordStateEventDelivery(CommentResolved::class);
 
         $this->dispatch(new ResolveCommentCommand($this->comment->id));
 
         $this->assertFalse($this->isRemindedAtStop());
+        $this->assertSame([$this->agent->actorId()], $recipients->all());
     }
 
     public function test_a_talk_the_agent_resolves_with_its_tool_holds_no_stop(): void
@@ -102,10 +113,25 @@ final class AnswerCommentsStateTest extends EngineTestCase
     public function test_a_deleted_comment_holds_no_stop(): void
     {
         $this->read();
+        $this->addUnrelatedWait();
+        $recipients = $this->recordStateEventDelivery(CommentDeleted::class);
 
         $this->dispatch(new DeleteCommentCommand($this->comment->id));
 
         $this->assertFalse($this->isRemindedAtStop());
+        $this->assertSame([$this->agent->actorId()], $recipients->all());
+    }
+
+    /**
+     * Gives another agent a comment to answer on a different task.
+     */
+    private function addUnrelatedWait(): void
+    {
+        $other = $this->agentActor();
+        $task = $this->taskOf($other);
+        $comment = $this->commentOf($this->user, $task);
+
+        $this->dispatch(new ReadCommentCommand($comment->id, $other->actorId()));
     }
 
     public function test_a_waiting_comment_holds_a_stop_again_after_a_compaction(): void

@@ -191,7 +191,7 @@ final class HeldNoticesStateTest extends EngineTestCase
             ->make(StackWalk::class)
             ->requestStates([$state, $refusingState], HookType::ToolRequested, $this->toolCall());
 
-        $this->assertSame(HookDecision::Deny, $walk->decision);
+        $this->assertSame(HookDecision::Deny, $walk->combined->decision());
         $this->assertSame($notices, $state->heldNotices);
         $this->assertSame([], $walk->messages);
     }

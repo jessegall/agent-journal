@@ -95,7 +95,7 @@ final class ReadOverviewToolTest extends EngineTestCase
         $this->assertSame(WholeOutput::META, $this->app->make(ReadOverviewTool::class)->toArray()['_meta']);
     }
 
-    public function test_what_the_agent_keeps_and_works_on_stands_above_the_rest(): void
+    public function test_what_the_agent_works_on_and_keeps_stands_above_the_rest(): void
     {
         $this->actor();
 
@@ -111,7 +111,7 @@ final class ReadOverviewToolTest extends EngineTestCase
         $next = trim(Str::between(__('agents.overview.next'), '## ', "\n"));
 
         $this->assertSame(
-            [__('memory.overview.heading'), __('tasks.overview.focus'), __('tasks.overview.heading'), $next],
+            [__('tasks.overview.focus'), __('memory.overview.heading'), __('tasks.overview.heading'), $next],
             $headings[1],
         );
     }

@@ -11,10 +11,14 @@ use Domain\Plugins\Enums\ProjectPluginState;
  */
 final readonly class ProjectPluginSwitched implements PluginEvent
 {
+    /**
+     * @param  list<string>  $checkingActorIds
+     */
     public function __construct(
         public string $pluginId,
         public string $projectId,
         public ProjectPluginState $state,
         public int $grantRevision,
+        public array $checkingActorIds = [],
     ) {}
 }

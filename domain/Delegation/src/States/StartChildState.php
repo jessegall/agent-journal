@@ -163,6 +163,7 @@ final class StartChildState extends ActorState implements ToolRuleSource
      * @param  AutomationRunEnded  $event
      * @return list<never>
      */
+    #[ForActor('waitingActorIds')]
     public function onAutomationRunEnded(AutomationRunEnded $event): array
     {
         if ($event->runId === $this->requestId && $event->version === $this->version) {
@@ -182,6 +183,7 @@ final class StartChildState extends ActorState implements ToolRuleSource
      * @param  AutomationDeleted  $event
      * @return list<never>
      */
+    #[ForActor('waitingActorIds')]
     public function onAutomationDeleted(AutomationDeleted $event): array
     {
         $home = InboxSubject::of($this->inboxId);

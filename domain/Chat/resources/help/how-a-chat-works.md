@@ -15,7 +15,7 @@ You choose where it works: in a container of the journal, or in a terminal on yo
 ## While an agent works
 
 - **Write on.** Your message reaches the agent while it works. You do not have to wait for its answer.
-- **Stop** ends what it does now. What it wrote so far stays, and it goes on with your next message.
+- **Stop** ends what it does now, with every process it has running or in the line. What it wrote so far stays, and it goes on with your next message.
 - **What it does** stands in the chat: the files it changes, the commands it runs and the subagents it starts.
 
 ## Files

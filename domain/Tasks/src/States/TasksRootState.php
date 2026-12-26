@@ -28,7 +28,7 @@ use Domain\Tasks\Models\Task;
 use Generator;
 
 /**
- * Starts the agent's task states and reports when many tasks are started or in testing.
+ * Keeps which task the agent has in focus, starts its task states and reports many tasks left started or in testing.
  */
 #[State(AgentActorType::class, 'tasks.root', isRoot: true)]
 final class TasksRootState extends ActorState
@@ -57,6 +57,13 @@ final class TasksRootState extends ActorState
      * The setting that holds how many tools an agent may use before it reads the task the journal gave it.
      */
     public const string TOOL_USES_BEFORE_READING = 'tasks.tool_uses_before_reading';
+
+    /**
+     * The tasks the agent started and still works on, the one started last first: that one is in focus.
+     *
+     * @var list<string>
+     */
+    public array $startedTaskIds = [];
 
     /**
      * The status a task of the agent was changed in since its last tool, when so many of them have it that a reminder
@@ -110,7 +117,8 @@ final class TasksRootState extends ActorState
     // ----------[ Events ]----------
 
     /**
-     * Remembers in what status a task of the agent changed.
+     * Puts a task the agent just started in focus, takes one it no longer works on out, and remembers in what status a
+     * task changed. A change of a task that was started before leaves the focus where it is.
      *
      * @param  TaskUpdated  $event
      * @return list<never>
@@ -120,6 +128,7 @@ final class TasksRootState extends ActorState
     {
         if ($this->isHolder($event->holderId)) {
             $this->changedStatus = Option::when($event->status->isWorkedOn(), $event->status->value);
+            $this->startedTaskIds = $this->startedAfter($event);
         }
 
         return [];
@@ -168,6 +177,36 @@ final class TasksRootState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The tasks the agent works on after the change, the one started last first.
+     *
+     * @param  TaskUpdated  $event
+     * @return list<string>
+     */
+    private function startedAfter(TaskUpdated $event): array
+    {
+        $known = $this->startedTaskIds === [] ? $this->startedIdsByTime() : $this->startedTaskIds;
+        $isStarted = $event->status->is(TaskStatus::Started);
+
+        if ($isStarted && in_array($event->taskId, $known, true)) {
+            return $known;
+        }
+
+        $others = array_values(array_diff($known, [$event->taskId]));
+
+        return $isStarted ? [$event->taskId, ...$others] : $others;
+    }
+
+    /**
+     * The tasks the agent works on by the time they were started, for one whose state keeps none yet.
+     *
+     * @return list<string>
+     */
+    private function startedIdsByTime(): array
+    {
+        return Task::query()->heldBy($this->actorId)->startedLastFirst()->pluck('id')->values()->all();
+    }
 
     /**
      * Starts the child with the same hook call or event, unless it is on the agent's stack and answered already.

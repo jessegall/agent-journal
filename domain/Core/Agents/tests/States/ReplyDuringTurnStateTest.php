@@ -14,14 +14,21 @@ use Domain\Core\Inboxes\Enums\Reaction;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\ReplacesTestTranslations;
 
 #[StateTest(ReplyDuringTurnState::class)]
 final class ReplyDuringTurnStateTest extends EngineTestCase
 {
     use OwesReplies;
+    use ReplacesTestTranslations;
 
     public function test_a_message_during_the_turn_is_answered_within_the_allowed_tool_uses(): void
     {
+        $this->replaceTranslations('agents', [
+            'prompts.reply_within' => 'message=:message limit=:limit',
+            'prompts.reply_uses_left' => 'left=:left',
+        ]);
+
         $this->startTurn();
 
         $messageId = $this->write();
@@ -36,9 +43,9 @@ final class ReplyDuringTurnStateTest extends EngineTestCase
         }
 
         $this->assertStringContainsString($messageId, $announced);
-        $this->assertStringContainsString("within {$this->limit()} tool uses", $announced);
+        $this->assertStringContainsString("limit={$this->limit()}", $announced);
         $this->assertSame([2, 1, 0], array_keys(array_filter($lines)));
-        $this->assertStringContainsString('1 tool uses left', $lines[1]);
+        $this->assertStringContainsString('left=1', $lines[1]);
         $this->assertSame(HookDecision::Deny, $this->listen(HookType::ToolRequested, ToolType::Shell)->decision);
     }
 

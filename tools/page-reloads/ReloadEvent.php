@@ -4,11 +4,31 @@ declare(strict_types=1);
 
 namespace Tools\PageReloads;
 
+use App\Engine\Records\RecordReference;
+use Illuminate\Support\Str;
+
 /**
- * An event group that reloads a piece of a page: only when it happens in the record the page is about, or wherever it
- * happens.
+ * An event that reloads a piece of a page, as the page names it to the browser.
  */
 final readonly class ReloadEvent
 {
-    public function __construct(public string $name, public bool $isPlaced) {}
+    private const string RECORD_SEPARATOR = '@';
+
+    public function __construct(private string $name) {}
+
+    /**
+     * The group of the event with where it counts: in one record, by its type, or everywhere.
+     */
+    public function line(): string
+    {
+        $group = ltrim(Str::before($this->name, self::RECORD_SEPARATOR), '.');
+
+        if (! str_contains($this->name, self::RECORD_SEPARATOR)) {
+            return "{$group}  everywhere";
+        }
+
+        $record = RecordReference::fromText(Str::after($this->name, self::RECORD_SEPARATOR));
+
+        return "{$group}  in one {$record->type}";
+    }
 }

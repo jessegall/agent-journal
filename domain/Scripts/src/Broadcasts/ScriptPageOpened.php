@@ -8,12 +8,13 @@ use App\Http\Live\ViewerChannel;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
 use Illuminate\Contracts\Broadcasting\ShouldRescue;
+use Illuminate\Contracts\Events\ShouldDispatchAfterCommit;
 use Override;
 
 /**
  * The broadcast to one user that a script moves the page they have open to an address.
  */
-final readonly class ScriptPageOpened implements ShouldBroadcastNow, ShouldRescue
+final readonly class ScriptPageOpened implements ShouldBroadcastNow, ShouldDispatchAfterCommit, ShouldRescue
 {
     public function __construct(public string $userId, public string $address) {}
 

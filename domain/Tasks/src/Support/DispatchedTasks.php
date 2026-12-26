@@ -58,7 +58,7 @@ final readonly class DispatchedTasks implements DispatchExtension
     {
         $task = Task::query()->lockForUpdate()->findOrFail($this->types->idOf(Task::class, $name));
 
-        $this->access->assertMayHandOver($parent, $task);
+        $this->access->assertMayGive($parent, $task);
 
         $this->access->assertWorksInProjectOf($parent, $task);
 

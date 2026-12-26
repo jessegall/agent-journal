@@ -57,7 +57,8 @@ final readonly class ModelSearch
         return $this->recordsOf($query, $attributes, $matches)
             ->map(fn (RootModel&SearchableRecord $record): SearchHit => $record
                 ->searchHit()
-                ->withMatches($matches->matchesIn($record), $this->attributes[0]))
+                ->withMatches($matches->matchesIn($record), $this->attributes[0])
+                ->withPartCount($matches->partCountIn($record)))
             ->values()
             ->all();
     }
@@ -98,6 +99,8 @@ final readonly class ModelSearch
             $this->owners->limit($found, $query->whose, $viewer->actorId());
         }
 
-        return $found->limit($query->limit)->get()->load($matches->loadedSections());
+        $sections = $matches->loadedSections();
+
+        return $found->limit($query->limit)->get()->load($sections)->loadCount($sections);
     }
 }

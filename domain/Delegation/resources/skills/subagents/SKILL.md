@@ -4,8 +4,12 @@ description: "Read before you start a subagent: how to hand work to a subagent, 
 required: false
 ---
 
-Hand a job to a subagent with `agents_dispatch` when it can be handed off whole and you can go on without it. Do a few
-steps yourself, and ask the user first when the job needs an answer.
+Hand a job to a subagent with `agents_dispatch` when it can be handed off whole and you can go on without it. You never
+have to: do a few steps yourself, and ask the user first when the job needs an answer.
+
+**Do you hand out tasks? Give a subagent a bunch at once**, not one after another: tasks that belong together, in one
+call of `tasks_assign_many`. It then goes from one to the next without waiting for you. Say in `work` that it tests them
+together per 3 to 5, and reports once per batch.
 
 - Choose the `profile` in `profiles_index`: one that only reads for research and reviews, one that writes for changes. A
   writer works in a copy of the project on its own branch. The copy stays between its turns.

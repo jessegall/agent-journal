@@ -42,6 +42,26 @@ final readonly class ToolCallMatcher
     }
 
     /**
+     * The one request still waiting for its result.
+     *
+     * @param  string  $toolName
+     * @param  string  $driverCallId
+     * @return Option<DriverRunHookCall>
+     */
+    public function unreportedRequestOf(string $toolName, string $driverCallId): Option
+    {
+        $requests = $this->requestsOf($toolName, $driverCallId);
+
+        if (count($requests) !== 1 || $this->finishesOf($toolName, $driverCallId) !== []) {
+            return None::create();
+        }
+
+        $request = new Some($requests[0]);
+
+        return $request->filter(static fn (DriverRunHookCall $call): bool => $call->isUnreportedRequest());
+    }
+
+    /**
      * The finish that answers the request; none while it runs, and when the two are no pair.
      *
      * @param  DriverRunHookCallResource  $request

@@ -60,6 +60,7 @@ use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\Reach;
+use Domain\Automation\Support\RunWaiterReader;
 use Domain\Automation\Support\SaidWordsCache;
 use Domain\Automation\Support\ServiceUseBag;
 use Domain\Automation\Support\SpokenWords;
@@ -776,9 +777,11 @@ final class Automation extends RootModel implements ApiRecordProvider
     #[Override]
     public function delete(): bool
     {
+        $runIds = $this->runsWaiting()->pluck('id')->map(strval(...))->values()->all();
+        $waitingActorIds = app(RunWaiterReader::class)->actorIdsFor($runIds);
         $deleted = (bool) parent::delete();
 
-        $this->raise(new AutomationDeleted($this->id, $this->place));
+        $this->raise(new AutomationDeleted($this->id, $this->place, $waitingActorIds));
 
         return $deleted;
     }
@@ -1501,6 +1504,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             $run->status,
             $run->version,
             $run->receipt,
+            app(RunWaiterReader::class)->actorIdsFor([$run->id]),
         );
 
         $this->raise($event);

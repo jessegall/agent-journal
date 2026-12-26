@@ -13,6 +13,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Delegation\Automation\StartAgent;
+use Domain\Delegation\Automation\StartAgentWaiters;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\Instructions\StartedAgentInstructionFilter;
 use Domain\Delegation\Marks\StartedAgentMark;
@@ -31,7 +32,12 @@ use Override;
     commands: [DispatchAgentCommand::class],
     tools: [DispatchAgentTool::class],
     states: [DelegationRootState::class, StartChildState::class],
-    extensions: [StartedAgentInstructionFilter::class, StartedAgentMark::class, StartAgent::class],
+    extensions: [
+        StartedAgentInstructionFilter::class,
+        StartedAgentMark::class,
+        StartAgent::class,
+        StartAgentWaiters::class,
+    ],
 )]
 final readonly class DelegationDomain implements Domain
 {

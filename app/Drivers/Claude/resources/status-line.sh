@@ -3,9 +3,9 @@
 # Claude reports them, where the hook relay reads them.
 set -eu
 
-# The model, the effort, how full the context is, at how many tokens it is, and each limit of the subscription with the length
-# of its window. Claude counts the percent from the size at which it compacts but names only the window of the model, so that
-# size is read where the user set it; none is told when Claude chooses it itself.
+# The model, the effort, how full the context is, at how many tokens it is, what the user chose for that, and each limit of the
+# subscription. Claude names only the window of the model, so the size at which it compacts is read where the user set it: the
+# choice is 0 when Claude finds it itself, and nothing when the journal gave this Claude a size no choice replaces.
 REPORT='(.model.id // "" | sub("\\[.*$"; "")) as $model
 | ($settings | fromjson? // {}) as $chosen
 | ([$own | tonumber? // null, $chosen.modelSettings[$model].autoCompactWindow?, $chosen.autoCompactWindow?]
@@ -15,6 +15,7 @@ REPORT='(.model.id // "" | sub("\\[.*$"; "")) as $model
     effort: .effort.level?,
     percent: .context_window.used_percentage,
     window: (if $size == null then null else [$size, .context_window.context_window_size // $size] | min end),
+    compact: (if $own == "" then $size // 0 else null end),
     limits: [
         (.rate_limits.five_hour // empty | . + {minutes: 300}),
         (.rate_limits.seven_day // empty | . + {minutes: 10080})

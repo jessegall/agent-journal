@@ -45,7 +45,7 @@ final class StartedAgentTerminalPage extends StartedAgentTabPageLayout
     #[Computed, DataCollectionOf(ChatTerminalLineData::class)]
     #[TypeScriptType('list<'.ChatTerminalLineData::class.'>')]
     public LiveProp|array $childCommands {
-        get => $this->liveOfChild($this->commands->resolve(...));
+        get => $this->liveOfWork($this->commands->resolve(...));
     }
 
     /**

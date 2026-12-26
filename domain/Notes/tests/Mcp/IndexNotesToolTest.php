@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Notes\Tests\Mcp;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
 use Domain\Notes\Commands\MoveNotesOfProject\MoveNotesOfProjectCommand;
@@ -33,6 +34,18 @@ final class IndexNotesToolTest extends EngineTestCase
         JournalServer::tool(IndexNotesTool::class, ['page_size' => 1])
             ->assertSee(['"title":"Mail settings"', '"line":"smtp.shop.example"', '"project":"Webshop"', '"total":2'])
             ->assertDontSee(['test server', 'Staging database']);
+    }
+
+    public function test_each_note_names_whose_it_is_also_when_it_is_found_by_its_number(): void
+    {
+        $user = $this->actor();
+        $note = $this->note($this->project()->id, 'Mail settings');
+        $owner = '"owner":"'.$user->name().'"';
+
+        $this->workIn(new None());
+
+        JournalServer::tool(IndexNotesTool::class, [])->assertSee($owner);
+        JournalServer::tool(IndexNotesTool::class, ['number' => $note->number])->assertSee($owner);
     }
 
     public function test_an_agent_in_a_project_lists_the_notes_that_belong_to_none(): void

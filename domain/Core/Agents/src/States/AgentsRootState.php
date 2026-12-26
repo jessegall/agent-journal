@@ -5,14 +5,21 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\CleanUp\Events\AgentCopyMeasured;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Overview\OverviewReader;
+use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessReviewRequested;
 use App\Engine\Shell\Events\ProcessStopFailed;
@@ -26,7 +33,6 @@ use App\Engine\States\Contracts\KnownFrameReader;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\OnDelivery;
 use App\Engine\States\StartLine;
 use App\Engine\States\StartWithHook;
 use Carbon\CarbonImmutable;
@@ -36,6 +42,7 @@ use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\RecordCopyLag\RecordCopyLagCommand;
 use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
+use Domain\Core\Agents\Commands\RecordUsedCompactWindow\RecordUsedCompactWindowCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Agents\Contracts\OutsiderReader;
@@ -87,6 +94,8 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         private readonly ProcessEndPrompt $processEnds,
         private readonly OutsiderReader $outsiders,
         private readonly CopyLagPrompt $lagPrompt,
+        private readonly CurrentRun $currentRun,
+        private readonly DriverRunStore $runs,
     ) {}
 
     // ----------[ Lifecycle ]----------
@@ -156,20 +165,19 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     /**
      * Writes what the agent showed since its last message before it uses the next tool, whether the tool goes on or not,
      * so the text stands above that tool and above the messages that follow. Before a tool of the journal the newest text
-     * waits, as a reply may follow it.
+     * waits, as a reply may follow it. A native launch in a container gets a notice about when its access ends.
      *
      * @param  HookCall  $call
-     * @return list<UpdateAgentCommand|RecordUsedChoiceCommand|OnDelivery>
+     * @return list<AgentCommand<mixed>|AtomicCommandBatch|ContextLine>
      */
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): array
     {
-        $write = new OnDelivery(
-            fn (): array => $this->shownTexts->batchesBefore($call),
-            otherwise: new Some(fn (): array => $this->shownTexts->batchesBefore($call)),
-        );
-
-        return [...$this->settingsChangeOf($call), $write];
+        return [
+            ...$this->settingsChangeOf($call),
+            ...$this->shownTexts->batchesBefore($call),
+            ...$this->nativeWaitNotice($call),
+        ];
     }
 
     /**
@@ -189,7 +197,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      * Keeps a model or an effort the user chose right before they closed the terminal.
      *
      * @param  HookCall  $call
-     * @return list<UpdateAgentCommand|RecordUsedChoiceCommand>
+     * @return list<AgentCommand<mixed>>
      */
     #[Hook(HookType::SessionEnded)]
     public function onSessionEnded(HookCall $call): array
@@ -350,7 +358,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      * that needs no notice. One of a native child of it is the child's own to follow.
      *
      * @param  BackgroundProcessEnded  $event
-     * @return Generator<mixed, DeliverNotice>
+     * @return Generator<mixed, ActorState|DeliverNotice>
      */
     #[ForActor('actorId')]
     public function onBackgroundProcessEnded(BackgroundProcessEnded $event): Generator
@@ -362,7 +370,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
         $isWaitedFor = $this->isWaitingFor($event->processId);
 
         foreach ($this->processEnds->promptOf($event, $isWaitedFor) as $notice) {
-            yield from $this->noticesIn($event->subject, $notice);
+            yield from $this->endNoticesOf($event, $notice);
         }
     }
 
@@ -440,6 +448,30 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     // ----------[ Internals ]----------
 
     /**
+     * The wait notice for a native agent that just started, as its access ends with the turn.
+     *
+     * @param  HookCall  $call
+     * @return Option<ContextLine>
+     */
+    private function nativeWaitNotice(HookCall $call): Option
+    {
+        if (! $call->isNativeRequest()) {
+            return new None();
+        }
+
+        foreach ($this->currentRun->origin() as $origin) {
+            $filters = DriverRunFilters::ofOrigin($origin)->withMachineRun();
+            $run = $this->runs->findFirst($filters);
+
+            return $run
+                ->filter(static fn (DriverRunContract $found): bool => $found->worksInAgentContainer())
+                ->map(static fn (): ContextLine => new ContextLine(__('agents.prompts.wait_for_native_agent')));
+        }
+
+        return new None();
+    }
+
+    /**
      * Whether the agent waits for this process, so it only goes on after a notice of the end.
      */
     private function isWaitingFor(string $processId): bool
@@ -467,18 +499,67 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * The changes to the model and the effort the driver reports, for an agent that works outside a container and has
-     * others; the journal itself chooses those of an agent in one.
+     * The notice of an ended process. One that was stopped with the turn of the agent waits for its next turn, as a notice
+     * would start again what somebody just stopped.
+     *
+     * @param  BackgroundProcessEnded  $event
+     * @param  string  $notice
+     * @return Generator<mixed, ActorState|DeliverNotice>
+     */
+    private function endNoticesOf(BackgroundProcessEnded $event, string $notice): Generator
+    {
+        if ($event->stopReason->select(StopReason::AgentStopped)->isDefined()) {
+            yield $this->holding("process-stopped:{$event->processId}", HeldNoticeData::from(['text' => $notice]));
+
+            return;
+        }
+
+        yield from $this->noticesIn($event->subject, $notice);
+    }
+
+    /**
+     * The changes to the model, the effort and the window the driver reports, for an agent that works outside a container
+     * and has others; the journal itself chooses those of an agent in one.
      *
      * @param  HookCall  $call
-     * @return list<UpdateAgentCommand|RecordUsedChoiceCommand>
+     * @return list<RecordUsedCompactWindowCommand|UpdateAgentCommand|RecordUsedChoiceCommand>
      */
     private function settingsChangeOf(HookCall $call): array
     {
         return $this->agents->agentOf($this->actorId)
             ->filterNot(static fn (Agent $agent): bool => $agent->worksInAgentContainer())
-            ->map($this->settingsChangesFor(?, $call))
+            ->map(fn (Agent $agent): array => [
+                ...self::windowChangeFor($agent, $call),
+                ...$this->settingsChangesFor($agent, $call),
+            ])
             ->getOrElse([]);
+    }
+
+    /**
+     * The change to the window the driver compacts at, when it reports another one than before. On the same model a user
+     * chose it in the driver; another model only brings a window of its own, and the agent keeps the one it had.
+     *
+     * @param  Agent  $agent
+     * @param  HookCall  $call
+     * @return list<RecordUsedCompactWindowCommand>
+     */
+    private static function windowChangeFor(Agent $agent, HookCall $call): array
+    {
+        $current = UsedChoiceData::ofAgent($agent->asResource());
+        $before = $agent->used_choice->getOrElse($current);
+        $isOnSameModel = self::reportedChoice($agent, $before, $call)->model === $before->model;
+        $isFirst = $agent->used_compact_window->isEmpty();
+        $isChosen = $isFirst ? $agent->compact_window === 0 : $isOnSameModel;
+
+        $change = $call->reportedCompactWindow()
+            ->filterNot(static fn (int $window): bool => $agent->used_compact_window->isSameAs(new Some($window)))
+            ->map(static fn (int $window): RecordUsedCompactWindowCommand => new RecordUsedCompactWindowCommand(
+                $agent->id,
+                $window,
+                $isChosen,
+            ));
+
+        return [...$change];
     }
 
     /**

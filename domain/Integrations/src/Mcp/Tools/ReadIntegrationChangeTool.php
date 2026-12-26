@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Mcp\Tools;
 
-use App\Engine\Actors\CurrentActor;
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\JournalTool;
 use Domain\Integrations\Models\IntegrationChange;
@@ -17,6 +19,7 @@ use Override;
 
 #[SensitiveTool]
 #[Name('integration_changes_read')]
+#[Policy(IntegrationChange::class, Authorize::Read)]
 #[Description('integrations.mcp.tools.read_change.description')]
 final class ReadIntegrationChangeTool extends JournalTool
 {
@@ -28,7 +31,8 @@ final class ReadIntegrationChangeTool extends JournalTool
         $change = IntegrationChange::query()
             ->forActorId($current->actor()->actorId())
             ->whereKey($request->string('change')->toString())
-            ->option();
+            ->option()
+            ->filter($this->allows(...));
 
         return $change->map(self::stateOf(...))->getOrCall(
             static fn (): Response => Response::error(__('integrations.change_refused.missing')),

@@ -20,14 +20,17 @@ use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Commands\DeleteSkill\DeleteSkillCommand;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
+use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\States\ReadSkillsState;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\RecordsStateEventDelivery;
 
 #[StateTest(ReadSkillsState::class)]
 final class ReadSkillsStateTest extends EngineTestCase
 {
     use ReadsOverview;
+    use RecordsStateEventDelivery;
     use SeedsAccounts;
 
     public function test_an_unread_required_skill_holds_writing_tools_after_five_uses_until_it_is_read(): void
@@ -189,6 +192,25 @@ final class ReadSkillsStateTest extends EngineTestCase
         $this->beginSession($agent);
 
         $this->assertTrue($this->usesUntilHeld($agent)->isEmpty());
+    }
+
+    public function test_deleting_a_skill_reaches_only_agents_still_waiting_to_read_it(): void
+    {
+        $this->actor();
+        $waiting = $this->agent();
+        $other = $this->agent();
+        $first = CreateSkillData::new('Messages', 'Read before answering.', '# Messages', isRequired: true);
+        $second = CreateSkillData::new('Tasks', 'Read before editing tasks.', '# Tasks', isRequired: true);
+        $skill = $this->dispatch(new CreateSkillCommand($first));
+        $this->dispatch(new CreateSkillCommand($second));
+        $this->beginSession($waiting);
+        $this->beginSession($other);
+        $this->asActor($other, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
+        $recipients = $this->recordStateEventDelivery(SkillDeleted::class);
+
+        $this->dispatch(new DeleteSkillCommand($skill->id));
+
+        $this->assertSame([$waiting->actorId()], $recipients->all());
     }
 
     /**

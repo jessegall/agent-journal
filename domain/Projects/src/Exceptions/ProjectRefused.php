@@ -16,6 +16,8 @@ use Throwable;
  */
 final class ProjectRefused extends DomainRefusal
 {
+    private const string FOLDER_LOCKED = 'project.folder_locked';
+
     /**
      * The refusal of a link code that is not the one a project waits on, or that ran out.
      */
@@ -292,7 +294,15 @@ final class ProjectRefused extends DomainRefusal
      */
     public static function folderLockedBy(string $holderName): self
     {
-        return new self('project.folder_locked', __('projects.refused.folder_locked_by', ['name' => $holderName]));
+        return new self(self::FOLDER_LOCKED, __('projects.refused.folder_locked_by', ['name' => $holderName]));
+    }
+
+    /**
+     * Whether another writer holds the folder.
+     */
+    public function isFolderLocked(): bool
+    {
+        return $this->refusal === self::FOLDER_LOCKED;
     }
 
     /**

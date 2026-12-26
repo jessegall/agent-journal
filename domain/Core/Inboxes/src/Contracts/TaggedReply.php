@@ -15,8 +15,8 @@ use Illuminate\Container\Attributes\Bind;
 interface TaggedReply
 {
     /**
-     * The words before the first command that opens a line, and each answer after one; a command that is not written
-     * exactly stays words of the part before it.
+     * The words before the first command that opens a line, and each answer after one. The words after a command that
+     * names no message belong to the part before it, without that command.
      */
     public function textOf(string $words): TaggedReplyText;
 }

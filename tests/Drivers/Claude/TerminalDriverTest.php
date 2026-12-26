@@ -130,13 +130,16 @@ final class TerminalDriverTest extends EngineTestCase
     /**
      * @param  array<string, mixed>  $settings
      */
-    #[TestWith([['autoCompactWindow' => 600_000], 600_000])]
-    #[TestWith([['autoCompactWindow' => 600_000, 'modelSettings' => ['claude-opus-5-5' => ['autoCompactWindow' => 800_000]]], 800_000])]
-    #[TestWith([['autoCompactWindow' => 600_000, 'modelSettings' => ['claude-opus-5-5' => ['autoCompactWindow' => 'auto']]], null])]
-    #[TestWith([['autoCompactWindow' => 2_000_000], 1_000_000])]
-    #[TestWith([[], null])]
-    public function test_its_status_line_keeps_the_model_the_effort_and_the_size_the_user_chose_for_the_relay(array $settings, int|null $size): void
-    {
+    #[TestWith([['autoCompactWindow' => 600_000], 600_000, 600_000])]
+    #[TestWith([['autoCompactWindow' => 600_000, 'modelSettings' => ['claude-opus-5-5' => ['autoCompactWindow' => 800_000]]], 800_000, 800_000])]
+    #[TestWith([['autoCompactWindow' => 600_000, 'modelSettings' => ['claude-opus-5-5' => ['autoCompactWindow' => 'auto']]], null, 0])]
+    #[TestWith([['autoCompactWindow' => 2_000_000], 1_000_000, 2_000_000])]
+    #[TestWith([[], null, 0])]
+    public function test_its_status_line_keeps_the_model_the_effort_and_the_size_the_user_chose_for_the_relay(
+        array $settings,
+        int|null $size,
+        int $chosen,
+    ): void {
         $folder = sys_get_temp_dir().'/context-'.Str::random(8);
         $limits = '"rate_limits":{"five_hour":{"used_percentage":12,"resets_at":1797700000}}';
         $context = '"context_window":{"used_percentage":42.5,"context_window_size":1000000}';
@@ -156,6 +159,7 @@ final class TerminalDriverTest extends EngineTestCase
             'effort' => 'high',
             'percent' => 42.5,
             'window' => $size,
+            'compact' => $chosen,
             'limits' => [[
                 'window_minutes' => 300,
                 'used_percent' => 12,

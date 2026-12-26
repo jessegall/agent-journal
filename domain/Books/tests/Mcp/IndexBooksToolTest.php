@@ -17,7 +17,7 @@ final class IndexBooksToolTest extends EngineTestCase
 
     public function test_each_book_says_how_many_of_its_pages_are_written(): void
     {
-        $this->actor();
+        $user = $this->actor();
 
         $book = $this->book();
 
@@ -25,6 +25,7 @@ final class IndexBooksToolTest extends EngineTestCase
         $this->page($book, 'Workbench', 'Board', body: '');
 
         JournalServer::tool(IndexBooksTool::class)
-            ->assertSee(['"title":"Planner"', '"pages":2', '"writtenPages":1', '"total":1']);
+            ->assertSee(['"title":"Planner"', '"pages":2', '"writtenPages":1', '"total":1'])
+            ->assertSee("\"owner\":\"{$user->name()}\"");
     }
 }

@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\PageSwitches;
+
+use Generator;
+
+/**
+ * Makes each event a page listens for happen, by what a user or an agent does in the journal.
+ */
+trait MakesPageEvents
+{
+    use MakesAgentEvents;
+    use MakesChatEvents;
+    use MakesRecordEvents;
+
+    /**
+     * What makes the event happen, one step after another, each named in a few words once it was done.
+     *
+     * @return Generator<int, string>
+     */
+    private function happeningsOf(PageEvent $event): Generator
+    {
+        return match ($event->group()) {
+            'AccountEvent' => $this->accountEvents($event),
+            'AgentEvent' => $this->agentEvents($event),
+            'AgentStartEvent' => $this->agentStartEvents($event),
+            'AgentWaitChangeEvent' => $this->agentWaitEvents($event),
+            'AutomationEvent' => $this->automationEvents($event),
+            'ChatEvent' => $this->chatMarkEvents($event),
+            'ChatPinEvent' => $this->chatPinEvents($event),
+            'ChatPreferenceEvent' => $this->chatPreferenceEvents($event),
+            'ChatStepEvent' => $this->chatStepEvents($event),
+            'CommentEvent' => $this->commentEvents($event),
+            'DialogDraftEvent' => $this->dialogDraftEvents(),
+            'DockItemEvent' => $this->dockItemEvents($event),
+            'DocumentEvent' => $this->documentEvents($event),
+            'DriverRunEvent', 'DriverRunShownEvent', 'DriverRunStateEvent' => $this->runEvents($event),
+            'FileChangeEvent' => $this->fileChangeEvents($event),
+            'HealthEvent' => $this->healthEvents(),
+            'InboxEvent' => $this->inboxEvents($event),
+            'IntegrationAccountEvent' => $this->integrationAccountEvents(),
+            'LinkEvent' => $this->linkEvents($event),
+            'MemoryEvent' => $this->memoryEvents($event),
+            'MessageContentEvent' => $this->messageContentEvents($event),
+            'MessageCountEvent', 'MessageEvent', 'MessageListEvent' => $this->messageEvents($event),
+            'MessageReactionEvent' => $this->reactionEvents($event),
+            'NoteEvent' => $this->noteEvents($event),
+            'NotificationEvent' => $this->notificationEvents(),
+            'PlanEvent' => $this->planEvents($event),
+            'PresenceEvent' => $this->presenceEvents($event),
+            'ProcessEvent', 'ProcessLineEvent' => $this->processEvents($event),
+            'ProjectEvent' => $this->projectEvents($event),
+            'QuestionEvent' => $this->questionEvents($event),
+            'RecordShareEvent' => $this->recordShareEvents($event),
+            'RepositoryRequestEvent' => $this->repositoryRequestEvents($event),
+            'SettingEvent' => $this->settingEvents(),
+            'StartedAgentWorkEvent' => $this->startedAgentEvents($event),
+            'TagEvent' => $this->tagEvents($event),
+            'TaskEvent' => $this->taskEvents($event),
+        };
+    }
+}

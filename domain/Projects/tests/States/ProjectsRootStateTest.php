@@ -13,6 +13,7 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
 use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
+use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\Models\Project;
 use Domain\Projects\States\ProjectsRootState;
 use Domain\Projects\Support\ProjectFolderSource;
@@ -40,6 +41,22 @@ final class ProjectsRootStateTest extends EngineTestCase
             [self::currentLine($hermes), self::besideLine($atlas)],
             $this->app->make(ProjectLineReader::class)->linesFor($agent->actorId),
         );
+    }
+
+    public function test_an_agent_in_a_linked_folder_reads_which_project_it_works_in(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject('/projects/atlas');
+        $agent = $this->agentOn($this->codexAccount('Agent'));
+        $projects = $this->createStub(WorkingProjectReader::class);
+
+        $projects->method('projectOf')->willReturn(new Some($project->id));
+        $this->app->instance(WorkingProjectReader::class, $projects);
+
+        $line = __('projects.prompts.worked_project', ['id' => $project->id, 'name' => $project->name]);
+
+        $this->assertSame([$line], $this->app->make(ProjectLineReader::class)->linesFor($agent->actorId));
     }
 
     public function test_a_message_names_the_projects_again_only_once_they_changed(): void

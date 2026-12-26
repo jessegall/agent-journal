@@ -8,9 +8,11 @@ use App\Drivers\Claude\HookProtocol;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\DriverTextType;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -28,10 +30,13 @@ use App\Engine\Sessions\HookEventRunner;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunDeliveries;
 use App\Engine\Sessions\RunTextKeeper;
+use App\Engine\Settings\Settings;
 use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\Shell\Models\Support\ShapeClassificationSchemaBuilder;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Log\Context\Repository;
@@ -88,6 +93,25 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->toolRequestOf($agent);
         $this->toolRequestOf($agent);
 
+        $this->assertSame([self::SAMPLE_LINE], $this->bodies());
+    }
+
+    public function test_a_line_before_a_tool_that_a_state_above_refuses_stands_in_the_chat_at_once(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+
+        $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
+
+        $limit = $this->app->make(Settings::class)->numberOf(ShellLineState::TOOL_USES_BEFORE_CLASSIFYING);
+
+        foreach (range(1, $limit) as $use) {
+            $this->shellRequestOf($agent, 'zork --fast build/out');
+        }
+
+        $this->show($origin, 1, self::SAMPLE_LINE);
+
+        $this->assertSame(HookDecision::Deny, $this->shellRequestOf($agent, 'ls')->decision);
         $this->assertSame([self::SAMPLE_LINE], $this->bodies());
     }
 
@@ -464,6 +488,23 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->app->make(CurrentRun::class)->enter($run);
 
         return DriverRun::query()->findOrFail($run->id)->origin();
+    }
+
+    /**
+     * The answer to the agent's driver asking whether it may run the shell line.
+     */
+    private function shellRequestOf(Actor $agent, string $line): HookResponse
+    {
+        $shell = ShellCall::requested((string) Str::ulid(), $line);
+        $call = new HookCall(
+            'PreToolUse',
+            [],
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: new Some($shell),
+        );
+
+        return $this->asActor($agent, fn () => $this->dispatch(new ListenHookCommand($agent->actorId(), $call)));
     }
 
     /**

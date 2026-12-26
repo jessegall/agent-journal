@@ -11,7 +11,10 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Enums\ProcessLane;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
@@ -57,6 +60,7 @@ final class ProcessesSettingsPageTest extends EngineTestCase
         $this->agent = $this->agentActor();
 
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::SHORT_LIMIT, 1));
     }
 
     public function test_what_runs_stands_above_the_line_in_its_order_with_the_places_taken(): void
@@ -75,12 +79,46 @@ final class ProcessesSettingsPageTest extends EngineTestCase
                 $next,
                 $last,
             ])
-            ->where('processes.slots', __('core.process.slots', ['used' => 1, 'limit' => 1]))
+            ->where('processes.slots', $this->slots(used: 1, short: 0))
             ->where('processes.items.1.state.words', __('core.engine.shell.process_observation.queued', ['place' => '1st']))
             ->where('processes.items.2.state.words', __('core.engine.shell.process_observation.queued', ['place' => '2nd']))
             ->where('processes.items.1.stop.href', $stop)
             ->where('processes.items.1.href', route('settings.processes.show', $next))
             ->where('processes.hasOlder', false)
+            ->etc());
+    }
+
+    public function test_each_process_that_runs_or_waits_names_its_lane_and_one_that_ended_names_none(): void
+    {
+        $this->end($this->start('ended'), 0, 1);
+
+        $this->startAs(CreateBackgroundProcessData::new('first short', 'make', isShort: true));
+        $this->startAs(CreateBackgroundProcessData::new('second short', 'make', isShort: true));
+        $this->startAs(CreateBackgroundProcessData::new('third short', 'make', isShort: true));
+        $this->startAs(CreateBackgroundProcessData::new('long', 'make'));
+        $this->startAs(CreateBackgroundProcessData::new('server', 'make', ProcessType::Server));
+        $this->startAs(CreateBackgroundProcessData::new('elsewhere', 'make', isExternal: true));
+
+        $lanes = [
+            'first short' => ProcessLane::Short,
+            'second short' => ProcessLane::Long,
+            'third short' => ProcessLane::Short,
+            'long' => ProcessLane::Long,
+            'server' => ProcessLane::Outside,
+            'elsewhere' => ProcessLane::Outside,
+        ];
+
+        $this->get(route('settings.processes'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('processes.slots', $this->slots(used: 1, short: 1))
+            ->where('processes.items', function (Collection $items) use ($lanes): bool {
+                $facts = $items->pluck('facts', 'name')->all();
+
+                foreach ($lanes as $name => $lane) {
+                    $this->assertStringStartsWith($lane->label(), $facts[$name], $name);
+                }
+
+                return ! Str::startsWith($facts['ended'], array_map(self::labelOf(...), ProcessLane::cases()));
+            })
             ->etc());
     }
 
@@ -245,6 +283,30 @@ final class ProcessesSettingsPageTest extends EngineTestCase
      */
     private function start(string $name): string
     {
-        return $this->backgroundProcessOf($this->agent, 'chat', $name, 'make');
+        return $this->startAs(CreateBackgroundProcessData::new($name, 'make'));
+    }
+
+    /**
+     * Starts this process of the agent, and gives its id.
+     */
+    private function startAs(CreateBackgroundProcessData $data): string
+    {
+        return $this->startInBackground($this->agent, 'chat', $data);
+    }
+
+    /**
+     * How the page says how many slots are used, with one in each lane.
+     */
+    private function slots(int $used, int $short): string
+    {
+        return __('core.process.slots', ['used' => $used, 'limit' => 1, 'short' => $short, 'shortLimit' => 1]);
+    }
+
+    /**
+     * The words of the lane.
+     */
+    private static function labelOf(ProcessLane $lane): string
+    {
+        return $lane->label();
     }
 }

@@ -5,7 +5,8 @@
             "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
             "frames": [],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Bash",
@@ -29,7 +30,8 @@
             "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
             "frames": [],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Edit",
@@ -55,7 +57,8 @@
             "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
             "frames": [],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Write",
@@ -80,7 +83,8 @@
             "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
             "frames": [],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Read",
@@ -104,7 +108,8 @@
             "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
             "frames": [],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "WebFetch",
@@ -128,7 +133,8 @@
             "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
             "frames": [],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "ToolSearch",
@@ -152,7 +158,8 @@
             "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
             "frames": [],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__tasks_index",
@@ -176,7 +183,8 @@
             "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
             "frames": [],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -200,7 +208,8 @@
             "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
             "frames": [],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -224,7 +233,8 @@
             "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
             "frames": [],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__folder_write",
@@ -248,7 +258,8 @@
             "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
             "frames": [],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__other__tasks_index",
@@ -270,7 +281,8 @@
             "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
             "frames": [],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": null,
@@ -312,7 +324,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Bash",
@@ -358,7 +371,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Edit",
@@ -406,7 +420,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Write",
@@ -453,7 +468,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Read",
@@ -499,7 +515,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "WebFetch",
@@ -545,7 +562,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "ToolSearch",
@@ -591,7 +609,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__tasks_index",
@@ -637,7 +656,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -683,7 +703,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -729,7 +750,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__folder_write",
@@ -775,7 +797,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__other__tasks_index",
@@ -819,7 +842,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": null,
@@ -924,14 +948,15 @@
                                 "exceptToolsGiven": [],
                                 "givenValue": null
                             },
-                            "text": "Never seen.",
+                            "text": "Seen as well.",
                             "key": "four"
                         }
                     ]
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Bash",
@@ -945,11 +970,12 @@
         "response": {
             "decision": "deny",
             "reason": "Bash has to wait.",
-            "context": "A message waits.\nHalf full.\nSeen too.",
+            "context": "A message waits.\nHalf full.\nSeen too.\nSeen as well.",
             "textKeys": [
                 "one",
                 "two",
-                "three"
+                "three",
+                "four"
             ]
         }
     },
@@ -1040,14 +1066,15 @@
                                 "exceptToolsGiven": [],
                                 "givenValue": null
                             },
-                            "text": "Never seen.",
+                            "text": "Seen as well.",
                             "key": "four"
                         }
                     ]
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Edit",
@@ -1063,11 +1090,12 @@
         "response": {
             "decision": "deny",
             "reason": "Edit has to wait.",
-            "context": "A message waits.\nHalf full.\nSeen too.",
+            "context": "A message waits.\nHalf full.\nSeen too.\nSeen as well.",
             "textKeys": [
                 "one",
                 "two",
-                "three"
+                "three",
+                "four"
             ]
         }
     },
@@ -1158,14 +1186,15 @@
                                 "exceptToolsGiven": [],
                                 "givenValue": null
                             },
-                            "text": "Never seen.",
+                            "text": "Seen as well.",
                             "key": "four"
                         }
                     ]
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Write",
@@ -1180,11 +1209,12 @@
         "response": {
             "decision": "deny",
             "reason": "Write has to wait.",
-            "context": "A message waits.\nHalf full.\nSeen too.",
+            "context": "A message waits.\nHalf full.\nSeen too.\nSeen as well.",
             "textKeys": [
                 "one",
                 "two",
-                "three"
+                "three",
+                "four"
             ]
         }
     },
@@ -1275,14 +1305,15 @@
                                 "exceptToolsGiven": [],
                                 "givenValue": null
                             },
-                            "text": "Never seen.",
+                            "text": "Seen as well.",
                             "key": "four"
                         }
                     ]
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Read",
@@ -1296,11 +1327,12 @@
         "response": {
             "decision": "deny",
             "reason": "Read has to wait.",
-            "context": "A message waits.\nHalf full.\nSeen too.",
+            "context": "A message waits.\nHalf full.\nSeen too.\nSeen as well.",
             "textKeys": [
                 "one",
                 "two",
-                "three"
+                "three",
+                "four"
             ]
         }
     },
@@ -1391,14 +1423,15 @@
                                 "exceptToolsGiven": [],
                                 "givenValue": null
                             },
-                            "text": "Never seen.",
+                            "text": "Seen as well.",
                             "key": "four"
                         }
                     ]
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "WebFetch",
@@ -1412,11 +1445,12 @@
         "response": {
             "decision": "deny",
             "reason": "WebFetch has to wait.",
-            "context": "A message waits.\nHalf full.\nSeen too.",
+            "context": "A message waits.\nHalf full.\nSeen too.\nSeen as well.",
             "textKeys": [
                 "one",
                 "two",
-                "three"
+                "three",
+                "four"
             ]
         }
     },
@@ -1507,14 +1541,15 @@
                                 "exceptToolsGiven": [],
                                 "givenValue": null
                             },
-                            "text": "Never seen.",
+                            "text": "Seen as well.",
                             "key": "four"
                         }
                     ]
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "ToolSearch",
@@ -1528,11 +1563,12 @@
         "response": {
             "decision": "deny",
             "reason": "ToolSearch has to wait.",
-            "context": "A message waits.\nHalf full.\nSeen too.",
+            "context": "A message waits.\nHalf full.\nSeen too.\nSeen as well.",
             "textKeys": [
                 "one",
                 "two",
-                "three"
+                "three",
+                "four"
             ]
         }
     },
@@ -1623,14 +1659,15 @@
                                 "exceptToolsGiven": [],
                                 "givenValue": null
                             },
-                            "text": "Never seen.",
+                            "text": "Seen as well.",
                             "key": "four"
                         }
                     ]
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__tasks_index",
@@ -1644,11 +1681,12 @@
         "response": {
             "decision": "deny",
             "reason": "tasks_index has to wait.",
-            "context": "A message waits.\nHalf full.\nSeen too.",
+            "context": "A message waits.\nHalf full.\nSeen too.\nSeen as well.",
             "textKeys": [
                 "one",
                 "two",
-                "three"
+                "three",
+                "four"
             ]
         }
     },
@@ -1739,14 +1777,15 @@
                                 "exceptToolsGiven": [],
                                 "givenValue": null
                             },
-                            "text": "Never seen.",
+                            "text": "Seen as well.",
                             "key": "four"
                         }
                     ]
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -1760,11 +1799,12 @@
         "response": {
             "decision": "deny",
             "reason": "messages_read has to wait.",
-            "context": "A message waits.\nHalf full.\nSeen too.",
+            "context": "A message waits.\nHalf full.\nSeen too.\nSeen as well.",
             "textKeys": [
                 "one",
                 "two",
-                "three"
+                "three",
+                "four"
             ]
         }
     },
@@ -1855,14 +1895,15 @@
                                 "exceptToolsGiven": [],
                                 "givenValue": null
                             },
-                            "text": "Never seen.",
+                            "text": "Seen as well.",
                             "key": "four"
                         }
                     ]
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -1876,11 +1917,12 @@
         "response": {
             "decision": "deny",
             "reason": "messages_read has to wait.",
-            "context": "A message waits.\nHalf full.\nSeen too.",
+            "context": "A message waits.\nHalf full.\nSeen too.\nSeen as well.",
             "textKeys": [
                 "one",
                 "two",
-                "three"
+                "three",
+                "four"
             ]
         }
     },
@@ -1971,14 +2013,15 @@
                                 "exceptToolsGiven": [],
                                 "givenValue": null
                             },
-                            "text": "Never seen.",
+                            "text": "Seen as well.",
                             "key": "four"
                         }
                     ]
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__folder_write",
@@ -1992,11 +2035,12 @@
         "response": {
             "decision": "deny",
             "reason": "folder_write has to wait.",
-            "context": "A message waits.\nHalf full.\nSeen too.",
+            "context": "A message waits.\nHalf full.\nSeen too.\nSeen as well.",
             "textKeys": [
                 "one",
                 "two",
-                "three"
+                "three",
+                "four"
             ]
         }
     },
@@ -2087,14 +2131,15 @@
                                 "exceptToolsGiven": [],
                                 "givenValue": null
                             },
-                            "text": "Never seen.",
+                            "text": "Seen as well.",
                             "key": "four"
                         }
                     ]
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__other__tasks_index",
@@ -2106,11 +2151,12 @@
         "response": {
             "decision": "deny",
             "reason": "mcp__other__tasks_index has to wait.",
-            "context": "A message waits.\nHalf full.\nSeen too.",
+            "context": "A message waits.\nHalf full.\nSeen too.\nSeen as well.",
             "textKeys": [
                 "one",
                 "two",
-                "three"
+                "three",
+                "four"
             ]
         }
     },
@@ -2201,14 +2247,15 @@
                                 "exceptToolsGiven": [],
                                 "givenValue": null
                             },
-                            "text": "Never seen.",
+                            "text": "Seen as well.",
                             "key": "four"
                         }
                     ]
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": null,
@@ -2220,12 +2267,2459 @@
         "response": {
             "decision": "deny",
             "reason": "<<tool>> has to wait.",
-            "context": "A message waits.\nHalf full.\nSeen too.",
+            "context": "A message waits.\nHalf full.\nSeen too.\nSeen as well.",
             "textKeys": [
                 "one",
                 "two",
-                "three"
+                "three",
+                "four"
             ]
+        }
+    },
+    {
+        "name": "refusals of three states, a shell command",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        },
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "No shell.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "allow",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": null,
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Answer first.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "Bash",
+            "type": "shell",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "command": "mvn verify"
+            }
+        },
+        "response": {
+            "decision": "deny",
+            "reason": "Do these first, in this order:\n1. Read first.\n2. No shell.\n3. Answer first.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "refusals of three states, a file inside",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        },
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "No shell.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "allow",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": null,
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Answer first.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "Edit",
+            "type": "write",
+            "targetFiles": [
+                "/work/app/a.go"
+            ],
+            "isToolSearch": false,
+            "input": {
+                "file_path": "/work/app/a.go"
+            }
+        },
+        "response": {
+            "decision": "deny",
+            "reason": "Do these first, in this order:\n1. Read first.\n2. Answer first.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "refusals of three states, a file outside",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        },
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "No shell.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "allow",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": null,
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Answer first.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "Write",
+            "type": "write",
+            "targetFiles": [
+                "/work/docs/a.md",
+                "/work/apple/b.md"
+            ],
+            "isToolSearch": false,
+            "input": []
+        },
+        "response": {
+            "decision": "deny",
+            "reason": "Do these first, in this order:\n1. Read first.\n2. Answer first.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "refusals of three states, a file that is read",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        },
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "No shell.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "allow",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": null,
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Answer first.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "Read",
+            "type": "read",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "file_path": "/etc/hosts"
+            }
+        },
+        "response": {
+            "decision": "deny",
+            "reason": "Do these first, in this order:\n1. Read first.\n2. Answer first.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "refusals of three states, the web",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        },
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "No shell.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "allow",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": null,
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Answer first.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "WebFetch",
+            "type": "web",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "url": "https://example.com"
+            }
+        },
+        "response": {
+            "decision": "deny",
+            "reason": "Do these first, in this order:\n1. Read first.\n2. Answer first.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "refusals of three states, a search for tools",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        },
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "No shell.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "allow",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": null,
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Answer first.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "ToolSearch",
+            "type": "read",
+            "targetFiles": [],
+            "isToolSearch": true,
+            "input": {
+                "query": "tasks"
+            }
+        },
+        "response": {
+            "decision": "deny",
+            "reason": "Do these first, in this order:\n1. Read first.\n2. Answer first.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "refusals of three states, the tasks",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        },
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "No shell.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "allow",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": null,
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Answer first.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "mcp__journal__tasks_index",
+            "type": "journal",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "page": 1
+            }
+        },
+        "response": {
+            "decision": "deny",
+            "reason": "Do these first, in this order:\n1. Read first.\n2. Answer first.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "refusals of three states, that message",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        },
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "No shell.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "allow",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": null,
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Answer first.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "mcp__journal__messages_read",
+            "type": "journal",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "message": "message-1"
+            }
+        },
+        "response": {
+            "decision": "deny",
+            "reason": "Do these first, in this order:\n1. Read first.\n2. Answer first.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "refusals of three states, another message",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        },
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "No shell.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "allow",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": null,
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Answer first.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "mcp__journal__messages_read",
+            "type": "journal",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "message": "message-2"
+            }
+        },
+        "response": {
+            "decision": "deny",
+            "reason": "Do these first, in this order:\n1. Read first.\n2. Answer first.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "refusals of three states, a file through the journal",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        },
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "No shell.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "allow",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": null,
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Answer first.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "mcp__journal__folder_write",
+            "type": "write",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "path": "a.md"
+            }
+        },
+        "response": {
+            "decision": "deny",
+            "reason": "Do these first, in this order:\n1. Read first.\n2. Answer first.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "refusals of three states, a tool of another server",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        },
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "No shell.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "allow",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": null,
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Answer first.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "mcp__other__tasks_index",
+            "type": "other",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": []
+        },
+        "response": {
+            "decision": "deny",
+            "reason": "Do these first, in this order:\n1. Read first.\n2. Answer first.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "refusals of three states, a tool without a name",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        },
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "No shell.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "allow",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [
+                                    "shell"
+                                ],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": null,
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Answer first.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": null,
+            "type": "other",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": []
+        },
+        "response": {
+            "decision": "deny",
+            "reason": "Do these first, in this order:\n1. Read first.\n2. Answer first.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "a stop below a refusal, a shell command",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "stop",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Stopped.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Never shown.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "Bash",
+            "type": "shell",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "command": "mvn verify"
+            }
+        },
+        "response": {
+            "decision": "stop",
+            "reason": "Stopped.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "a stop below a refusal, a file inside",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "stop",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Stopped.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Never shown.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "Edit",
+            "type": "write",
+            "targetFiles": [
+                "/work/app/a.go"
+            ],
+            "isToolSearch": false,
+            "input": {
+                "file_path": "/work/app/a.go"
+            }
+        },
+        "response": {
+            "decision": "stop",
+            "reason": "Stopped.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "a stop below a refusal, a file outside",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "stop",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Stopped.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Never shown.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "Write",
+            "type": "write",
+            "targetFiles": [
+                "/work/docs/a.md",
+                "/work/apple/b.md"
+            ],
+            "isToolSearch": false,
+            "input": []
+        },
+        "response": {
+            "decision": "stop",
+            "reason": "Stopped.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "a stop below a refusal, a file that is read",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "stop",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Stopped.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Never shown.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "Read",
+            "type": "read",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "file_path": "/etc/hosts"
+            }
+        },
+        "response": {
+            "decision": "stop",
+            "reason": "Stopped.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "a stop below a refusal, the web",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "stop",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Stopped.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Never shown.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "WebFetch",
+            "type": "web",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "url": "https://example.com"
+            }
+        },
+        "response": {
+            "decision": "stop",
+            "reason": "Stopped.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "a stop below a refusal, a search for tools",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "stop",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Stopped.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Never shown.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "ToolSearch",
+            "type": "read",
+            "targetFiles": [],
+            "isToolSearch": true,
+            "input": {
+                "query": "tasks"
+            }
+        },
+        "response": {
+            "decision": "stop",
+            "reason": "Stopped.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "a stop below a refusal, the tasks",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "stop",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Stopped.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Never shown.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "mcp__journal__tasks_index",
+            "type": "journal",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "page": 1
+            }
+        },
+        "response": {
+            "decision": "stop",
+            "reason": "Stopped.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "a stop below a refusal, that message",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "stop",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Stopped.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Never shown.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "mcp__journal__messages_read",
+            "type": "journal",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "message": "message-1"
+            }
+        },
+        "response": {
+            "decision": "stop",
+            "reason": "Stopped.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "a stop below a refusal, another message",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "stop",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Stopped.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Never shown.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "mcp__journal__messages_read",
+            "type": "journal",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "message": "message-2"
+            }
+        },
+        "response": {
+            "decision": "stop",
+            "reason": "Stopped.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "a stop below a refusal, a file through the journal",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "stop",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Stopped.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Never shown.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "mcp__journal__folder_write",
+            "type": "write",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": {
+                "path": "a.md"
+            }
+        },
+        "response": {
+            "decision": "stop",
+            "reason": "Stopped.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "a stop below a refusal, a tool of another server",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "stop",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Stopped.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Never shown.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": "mcp__other__tasks_index",
+            "type": "other",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": []
+        },
+        "response": {
+            "decision": "stop",
+            "reason": "Stopped.",
+            "context": null,
+            "textKeys": []
+        }
+    },
+    {
+        "name": "a stop below a refusal, a tool without a name",
+        "card": {
+            "runId": "01jzzzzzzzzzzzzzzzzzzzzzzz",
+            "frames": [
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Read first.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "stop",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Stopped.",
+                            "key": null
+                        }
+                    ]
+                },
+                {
+                    "rules": [
+                        {
+                            "type": "deny",
+                            "condition": {
+                                "origin": "anywhere",
+                                "types": [],
+                                "journalTools": [],
+                                "exceptJournalTools": [],
+                                "folders": [],
+                                "isToolSearchLeftOut": false,
+                                "exceptToolsGiven": [],
+                                "givenValue": null
+                            },
+                            "text": "Never shown.",
+                            "key": null
+                        }
+                    ]
+                }
+            ],
+            "journalToolTypes": [],
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
+        },
+        "tool": {
+            "name": null,
+            "type": "other",
+            "targetFiles": [],
+            "isToolSearch": false,
+            "input": []
+        },
+        "response": {
+            "decision": "stop",
+            "reason": "Stopped.",
+            "context": null,
+            "textKeys": []
         }
     },
     {
@@ -2284,7 +4778,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Bash",
@@ -2358,7 +4853,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Edit",
@@ -2434,7 +4930,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Write",
@@ -2509,7 +5006,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Read",
@@ -2583,7 +5081,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "WebFetch",
@@ -2657,7 +5156,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "ToolSearch",
@@ -2731,7 +5231,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__tasks_index",
@@ -2805,7 +5306,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -2879,7 +5381,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -2953,7 +5456,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__folder_write",
@@ -3027,7 +5531,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__other__tasks_index",
@@ -3099,7 +5604,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": null,
@@ -3162,7 +5668,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Bash",
@@ -3227,7 +5734,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Edit",
@@ -3294,7 +5802,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Write",
@@ -3360,7 +5869,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Read",
@@ -3425,7 +5935,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "WebFetch",
@@ -3490,7 +6001,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "ToolSearch",
@@ -3555,7 +6067,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__tasks_index",
@@ -3620,7 +6133,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -3685,7 +6199,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -3750,7 +6265,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__folder_write",
@@ -3815,7 +6331,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__other__tasks_index",
@@ -3878,7 +6395,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": null,
@@ -3962,7 +6480,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Bash",
@@ -4043,7 +6562,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Edit",
@@ -4059,8 +6579,10 @@
         "response": {
             "decision": "deny",
             "reason": "Write a log line first.",
-            "context": null,
-            "textKeys": []
+            "context": "A message waits.",
+            "textKeys": [
+                "one"
+            ]
         }
     },
     {
@@ -4131,7 +6653,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Write",
@@ -4146,8 +6669,10 @@
         "response": {
             "decision": "deny",
             "reason": "Write a log line first.",
-            "context": null,
-            "textKeys": []
+            "context": "A message waits.",
+            "textKeys": [
+                "one"
+            ]
         }
     },
     {
@@ -4218,7 +6743,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Read",
@@ -4306,7 +6832,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "WebFetch",
@@ -4394,7 +6921,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "ToolSearch",
@@ -4482,7 +7010,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__tasks_index",
@@ -4570,7 +7099,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -4658,7 +7188,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -4746,7 +7277,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__folder_write",
@@ -4760,8 +7292,10 @@
         "response": {
             "decision": "deny",
             "reason": "Write a log line first.",
-            "context": null,
-            "textKeys": []
+            "context": "A message waits.",
+            "textKeys": [
+                "one"
+            ]
         }
     },
     {
@@ -4832,7 +7366,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__other__tasks_index",
@@ -4918,7 +7453,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": null,
@@ -4965,7 +7501,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Bash",
@@ -5012,7 +7549,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Edit",
@@ -5061,7 +7599,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Write",
@@ -5109,7 +7648,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Read",
@@ -5156,7 +7696,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "WebFetch",
@@ -5203,7 +7744,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "ToolSearch",
@@ -5250,7 +7792,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__tasks_index",
@@ -5297,7 +7840,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -5344,7 +7888,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -5391,7 +7936,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__folder_write",
@@ -5438,7 +7984,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__other__tasks_index",
@@ -5483,7 +8030,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": null,
@@ -5527,7 +8075,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Bash",
@@ -5573,7 +8122,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Edit",
@@ -5621,7 +8171,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Write",
@@ -5668,7 +8219,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Read",
@@ -5714,7 +8266,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "WebFetch",
@@ -5760,7 +8313,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "ToolSearch",
@@ -5806,7 +8360,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__tasks_index",
@@ -5852,7 +8407,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -5898,7 +8454,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -5944,7 +8501,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__folder_write",
@@ -5990,7 +8548,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__other__tasks_index",
@@ -6034,7 +8593,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": null,
@@ -6076,7 +8636,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Bash",
@@ -6120,7 +8681,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Edit",
@@ -6166,7 +8728,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Write",
@@ -6211,7 +8774,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Read",
@@ -6255,7 +8819,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "WebFetch",
@@ -6299,7 +8864,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "ToolSearch",
@@ -6343,7 +8909,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__tasks_index",
@@ -6387,7 +8954,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -6431,7 +8999,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -6475,7 +9044,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__folder_write",
@@ -6519,7 +9089,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__other__tasks_index",
@@ -6561,7 +9132,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": null,
@@ -6605,7 +9177,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Bash",
@@ -6651,7 +9224,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Edit",
@@ -6699,7 +9273,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Write",
@@ -6746,7 +9321,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Read",
@@ -6792,7 +9368,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "WebFetch",
@@ -6838,7 +9415,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "ToolSearch",
@@ -6884,7 +9462,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__tasks_index",
@@ -6930,7 +9509,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -6976,7 +9556,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -7022,7 +9603,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__folder_write",
@@ -7068,7 +9650,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__other__tasks_index",
@@ -7112,7 +9695,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": null,
@@ -7159,7 +9743,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Bash",
@@ -7208,7 +9793,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Edit",
@@ -7259,7 +9845,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Write",
@@ -7309,7 +9896,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "Read",
@@ -7358,7 +9946,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "WebFetch",
@@ -7407,7 +9996,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "ToolSearch",
@@ -7456,7 +10046,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__tasks_index",
@@ -7505,7 +10096,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -7554,7 +10146,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__messages_read",
@@ -7603,7 +10196,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__journal__folder_write",
@@ -7652,7 +10246,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": "mcp__other__tasks_index",
@@ -7699,7 +10294,8 @@
                 }
             ],
             "journalToolTypes": [],
-            "showsLines": false
+            "showsLines": false,
+            "refusalsTitle": "Do these first, in this order:"
         },
         "tool": {
             "name": null,

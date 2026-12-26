@@ -104,6 +104,40 @@ final class TaskAccessTest extends EngineTestCase
         $this->assertTrue(Task::query()->findOrFail($taskId)->isHeldBy($first));
     }
 
+    public function test_an_agent_gives_away_a_task_of_nobody_without_starting_it(): void
+    {
+        $this->actor();
+
+        $giver = $this->agentActor();
+        $receiver = $this->agentOn($giver->accountId);
+        $taskId = $this->taskOfNobody();
+        $assign = new AssignTaskCommand($taskId, AssignTaskData::new($receiver->id));
+
+        $this->asActor($giver, fn () => $this->dispatch($assign));
+
+        $this->assertTrue(Task::query()->findOrFail($taskId)->isHeldBy($receiver));
+        $this->assertRefused($giver, $assign, "is assigned to {$receiver->name}");
+    }
+
+    public function test_the_maker_of_a_task_nobody_has_and_the_agents_above_it_change_it(): void
+    {
+        $this->actor();
+
+        [$parent, $child] = $this->assignedFamily();
+        $stranger = $this->agentOn($child->accountId);
+        $taskId = $this->asActor($child, $this->taskOfNobody(...));
+
+        foreach ([$child, $parent] as $allowed) {
+            $this->asActor($allowed, fn () => $this->dispatch($this->logOn($taskId)));
+        }
+
+        $this->assertRefused($stranger, $this->logOn($taskId), 'Start it first');
+
+        $this->asActor($child, fn () => $this->dispatch(new DeleteTaskCommand($taskId)));
+
+        $this->assertDatabaseMissing('tasks', ['id' => $taskId]);
+    }
+
     public function test_an_agent_that_lost_a_task_no_longer_changes_it(): void
     {
         $this->actor();

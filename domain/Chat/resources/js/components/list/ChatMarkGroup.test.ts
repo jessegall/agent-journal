@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
 import { translate } from "@shared/translate";
 import ChatMarkGroup from "./ChatMarkGroup.vue";
-import type { ChatMarkEntryData } from "@generated/types/chat";
+import type { ChatMarkEntryData, ChatSearchHitData } from "@generated/types/chat";
 
 vi.mock("@inertiajs/vue3", async (load) => ({
     ...(await load<object>()),
@@ -27,6 +27,11 @@ function mark(id: string, text = "Searched", details: ChatMarkEntryData["details
     } as unknown as ChatMarkEntryData;
 }
 
+/** A record a search found by its name. */
+function record(title: string, href: string | null): ChatSearchHitData {
+    return { title, href, record: null, line: null, messageCount: 0, messages: [] };
+}
+
 /** The folding region around the group's list of marks. */
 function listOf(view: VueWrapper): HTMLElement {
     return view.get("[data-chat-mark-group-items]").element.parentElement!;
@@ -41,15 +46,16 @@ describe("ChatMarkGroup", () => {
                 place: "in tasks",
                 count: 3,
                 hits: [
-                    { title: "Write the reminder", href: "/tasks/reminder" },
-                    { title: "Send the reminder", href: "/tasks/send" },
-                    { title: "Talk", href: null },
+                    record("Write the reminder", "/tasks/reminder"),
+                    record("Send the reminder", "/tasks/send"),
+                    record("Talk", null),
                 ],
+                isOfMessages: false,
             },
         } satisfies ChatMarkEntryData;
         const two = {
             ...mark("two"),
-            search: { words: "translation", place: "in the journal", count: 0, hits: [] },
+            search: { words: "translation", place: "in the journal", count: 0, hits: [], isOfMessages: false },
         } satisfies ChatMarkEntryData;
         const view = mount(ChatMarkGroup, { props: { marks: [one, two] } });
 

@@ -10,8 +10,7 @@ use App\Engine\Domains\FinishedPage;
 use App\Engine\Domains\Paginated;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Presence\Events\PresenceEvent;
-use App\Engine\Sessions\Events\DriverRunShownEvent;
+use App\Engine\Sessions\Events\DriverRunStateEvent;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListSectionData;
@@ -31,9 +30,9 @@ use Domain\Chat\Support\ChatPreferences;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageCountEvent;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\Events\InboxEvent;
-use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Support\Collection;
 use Override;
@@ -162,12 +161,22 @@ abstract class ChatsPageLayout extends ListPageLayout
     {
         return [
             AgentEvent::class,
-            DriverRunShownEvent::class,
+            DriverRunStateEvent::class,
             InboxEvent::class,
-            MessageEvent::class,
-            PresenceEvent::class,
+            MessageCountEvent::class,
             ChatPreferenceEvent::class,
         ];
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * It holds the ways to start a chat, which stay the same.
+     */
+    #[Override]
+    final protected function landingReloadSignals(): array
+    {
+        return [];
     }
 
     /**

@@ -22,6 +22,11 @@ use Tests\Support\ScanCache\ParsedFile;
  */
 final readonly class UserTableValidator extends CodeValidator
 {
+    /**
+     * The shipped migration keeps its original source so existing journals can upgrade.
+     */
+    private const string SHIPPED_ROOTS = 'domain/Scripts/database/migrations/'
+        .'2026_12_14_130000_push_root_states_of_users.php';
 
     // ----------[ Rule ]----------
 
@@ -31,7 +36,7 @@ final readonly class UserTableValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'user-table:1';
+        return 'user-table:2';
     }
 
     /**
@@ -40,7 +45,7 @@ final readonly class UserTableValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return self::domainCode();
+        return [...self::domainCode(), ...self::domainFolders('database/migrations')];
     }
 
     /**
@@ -49,6 +54,10 @@ final readonly class UserTableValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
+        if ($file->path === base_path(self::SHIPPED_ROOTS)) {
+            return [];
+        }
+
         $faults = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, Name::class) as $name) {
@@ -89,8 +98,13 @@ final readonly class UserTableValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a class that reads the table of users is found where it names it; the engine\'s reader is not',
-                        ['tests/Fixtures/UserTableReads'],
+                        ['tests/Fixtures/UserTableReads/ShelfReaders.php'],
                         ["8\tnames User", "16\tnames User"],
+                    ),
+                    new FixtureCase(
+                        'a new domain migration is found where it imports and uses User',
+                        ['tests/Fixtures/UserTableReads/database/migrations/2027_01_01_000000_read_users.php'],
+                        ["5\tnames User", "12\tnames User"],
                     ),
                 ];
             }

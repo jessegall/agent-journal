@@ -10,9 +10,9 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
-use App\Engine\States\Contracts\RemindsAtStop;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\StopReminder;
+use App\Engine\States\OnDelivery;
+use App\Engine\States\StateResponse;
 use Domain\Comments\Events\CommentCreated;
 use Domain\Comments\Events\CommentDeleted;
 use Domain\Comments\Events\CommentRead;
@@ -28,7 +28,7 @@ use Override;
  * read and left; it reminds of them again after a compaction.
  */
 #[State(AgentActorType::class, 'comments.answer', uniqueBy: new Some([]))]
-final class AnswerCommentsState extends ActorState implements RemindsAtStop
+final class AnswerCommentsState extends ActorState
 {
     /**
      * The topic of the reminder an agent gets when it wants to stop.
@@ -91,7 +91,7 @@ final class AnswerCommentsState extends ActorState implements RemindsAtStop
      * Refuses the stop while a comment the agent read waits for an answer, once for each comment.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, StopReminder>
+     * @return Generator<mixed, StateResponse|OnDelivery>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
@@ -101,10 +101,11 @@ final class AnswerCommentsState extends ActorState implements RemindsAtStop
         }
 
         $comments = implode(', ', array_map(static fn (string $id): string => "comment:{$id}", $this->unremindedIds));
+        $text = __('comments.prompts.still_waiting', ['comments' => $comments]);
+        $refusal = StateResponse::refuseStop($text, new Some(self::STOP_TOPIC));
 
-        $this->unremindedIds = [];
-
-        yield new StopReminder(self::STOP_TOPIC, __('comments.prompts.still_waiting', ['comments' => $comments]));
+        yield $refusal;
+        yield new OnDelivery($this->noteReminded(...), new Some($refusal));
     }
 
     // ----------[ Events ]----------
@@ -131,6 +132,7 @@ final class AnswerCommentsState extends ActorState implements RemindsAtStop
      * @param  CommentCreated  $event
      * @return list<never>
      */
+    #[ForActor('waitingActorIds')]
     public function onCommentCreated(CommentCreated $event): array
     {
         if ($event->parentCommentId->isDefined()) {
@@ -146,6 +148,7 @@ final class AnswerCommentsState extends ActorState implements RemindsAtStop
      * @param  CommentResolved  $event
      * @return list<never>
      */
+    #[ForActor('waitingActorIds')]
     public function onCommentResolved(CommentResolved $event): array
     {
         $this->forgetAnswered();
@@ -159,6 +162,7 @@ final class AnswerCommentsState extends ActorState implements RemindsAtStop
      * @param  CommentDeleted  $event
      * @return list<never>
      */
+    #[ForActor('waitingActorIds')]
     public function onCommentDeleted(CommentDeleted $event): array
     {
         $this->forgetAnswered();
@@ -167,6 +171,18 @@ final class AnswerCommentsState extends ActorState implements RemindsAtStop
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Notes that the agent was reminded of every comment there is.
+     *
+     * @return list<never>
+     */
+    private function noteReminded(): array
+    {
+        $this->unremindedIds = [];
+
+        return [];
+    }
 
     /**
      * Keeps only the comments an answer is still due to.

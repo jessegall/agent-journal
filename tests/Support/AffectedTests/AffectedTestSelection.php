@@ -137,8 +137,7 @@ final readonly class AffectedTestSelection
     }
 
     /**
-     * The PHPUnit name filters that select exactly the run's test methods, as few as fit: each stays within the length
-     * PCRE compiles, since a filter that fails to compile matches no test at all.
+     * The PHPUnit name filters that select exactly the run's test methods, each with all its sets of data.
      *
      * @param  int  $mostLength  the longest filter, in characters
      * @return list<string>
@@ -150,26 +149,7 @@ final readonly class AffectedTestSelection
             ...array_map(self::classPatternOf(...), array_values($this->alwaysRun)),
         ];
 
-        $groups = [];
-        $group = [];
-
-        foreach (array_unique($patterns) as $pattern) {
-            $isFull = $group !== [] && strlen(implode('|', [...$group, $pattern])) + 2 > $mostLength;
-
-            if ($isFull) {
-                $groups[] = $group;
-
-                $group = [];
-            }
-
-            $group[] = $pattern;
-        }
-
-        if ($group !== []) {
-            $groups[] = $group;
-        }
-
-        return array_map(static fn (array $found): string => '('.implode('|', $found).')', $groups);
+        return NameFilters::of($patterns, $mostLength);
     }
 
     /**

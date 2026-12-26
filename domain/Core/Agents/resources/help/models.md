@@ -21,4 +21,8 @@ Effort is how long a model thinks before it answers. More helps with a hard ques
 
 ## Change it
 
-Choose another model or effort in the chat. It holds from the next turn, and the agent keeps all it knows.
+Choose another model or effort in the chat. It holds from the next turn, and the agent keeps all it knows. In a terminal the journal types your choice at once, also while the agent works. What you choose in the terminal itself is kept as well.
+
+## Compact at
+
+An agent forgets the details of a long conversation when it is compacted. Choose at how many tokens that happens in the menu of the agent. The choice stays with the agent, also when its terminal starts again. A Codex terminal takes it at its next start.

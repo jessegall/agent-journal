@@ -269,8 +269,8 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     }
 
     /**
-     * Tries the turn again a little later while its folder or its image is still being made, the chat showing which; once
-     * that takes too long, the messages wait for Resume.
+     * Tries the turn again while its start waits. A start that depends on an event gets one check in case the event
+     * arrived before the wait was recorded.
      *
      * @param  InboxTurnRunner  $runner
      * @param  Factory  $queues
@@ -280,7 +280,10 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
      */
     private function tryAgain(InboxTurnRunner $runner, Factory $queues, StartNotReady $refusal, array $waitingIds): void
     {
-        if ($this->secondsWaited() >= $refusal->secondsUntilReady()) {
+        $wait = $refusal->secondsUntilReady();
+        $elapsed = $this->secondsWaited();
+
+        if ($wait->filter(static fn (int $limit): bool => $elapsed >= $limit)->isDefined()) {
             $this->giveUp($runner, $refusal, $waitingIds);
 
             return;
@@ -288,7 +291,7 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
 
         $runner->waitFor($this->actorId, $this->inboxId, $refusal);
 
-        if (! $this->isEarly) {
+        if (! $this->isEarly && ($wait->isDefined() || $this->attempt === 0)) {
             $queues->connection(TurnQueue::CONNECTION)->later($this->secondsToNextTry(), $this->nextAttempt());
         }
     }

@@ -66,7 +66,7 @@ final readonly class ProcessListReader
     }
 
     /**
-     * The processes as lines, with the names and the places in the line read for all of them at once.
+     * The processes as lines, with the names, the places in the line and the lanes read for all of them at once.
      *
      * @param  Collection<int, Process>  $processes
      * @param  Closure(string): string  $addressOf
@@ -78,6 +78,7 @@ final readonly class ProcessListReader
         $positions = [...$positions, ...Process::queuePositions()];
         $names = $this->namesIn($processes);
         $progress = $this->progress->progressOf($processes);
+        $shortSlotHolderIds = $this->queue->shortSlotHolderIds();
         $items = [];
 
         foreach ($processes as $process) {
@@ -91,6 +92,7 @@ final readonly class ProcessListReader
                 stopperName: $stopperName,
                 memoryReason: $this->waits->reasonFor($process),
                 progress: Option::fromValue($progress[$process->id] ?? null),
+                lane: $process->laneBeside($shortSlotHolderIds),
             );
 
             $agentName = $names[$process->actor_id] ?? $process->actor_id;
@@ -123,13 +125,15 @@ final readonly class ProcessListReader
     }
 
     /**
-     * How many of the slots are used, over all agents.
+     * How many slots of each lane are used, over all agents.
      */
     private function slots(): string
     {
         return __('core.process.slots', [
-            'used' => ProcessQueue::usedSlotCount(),
+            'used' => $this->queue->usedSlotCount(),
             'limit' => $this->queue->slotCount(),
+            'short' => count($this->queue->shortSlotHolderIds()),
+            'shortLimit' => $this->queue->shortSlotCount(),
         ]);
     }
 }

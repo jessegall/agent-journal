@@ -16,7 +16,7 @@ final readonly class RecordTypedSettingsHandler extends CommandHandler
      */
     public function handle(RecordTypedSettingsCommand $command, TerminalChat $terminalChat): TerminalChat
     {
-        $terminalChat->recordTypedSettings($command->model, $command->effort);
+        $terminalChat->recordTypedSettings($command->model, $command->effort, $command->compactWindow);
 
         return $terminalChat;
     }

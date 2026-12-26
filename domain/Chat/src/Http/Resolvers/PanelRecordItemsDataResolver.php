@@ -10,7 +10,6 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
-use App\Engine\Records\Events\LinkEvent;
 use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PanelItemData;
@@ -25,7 +24,6 @@ use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\PanelItemSourceRegistry;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\RecordPanelRegistry;
-use Domain\Core\Inboxes\Events\InboxEvent;
 use Override;
 
 /**
@@ -35,11 +33,6 @@ use Override;
  */
 final class PanelRecordItemsDataResolver implements PageResolver
 {
-    /**
-     * The event groups that put another record in the chat.
-     */
-    private const array CHAT_EVENTS = [InboxEvent::class, DockItemEvent::class, LinkEvent::class];
-
     /**
      * The records the tab lists, read once for the request.
      *
@@ -67,14 +60,14 @@ final class PanelRecordItemsDataResolver implements PageResolver
     }
 
     /**
-     * The broadcasts after which the tab is read again: the chat gets or loses a record, an agent of the chat makes one,
-     * or a listed record changes. A message or a command changes nothing in the list by itself.
+     * The broadcasts after which the tab is read again: a record is docked in the chat, comes into it in a way its own domain
+     * names, or changes while it is listed. A message or a command changes nothing in the list by itself.
      *
      * @return list<string>
      */
     public function reloadEvents(): array
     {
-        $events = DataResolver::broadcastNamesAt(self::CHAT_EVENTS, [$this->chat->place()]);
+        $events = [DataResolver::broadcastNameAt(DockItemEvent::class, $this->chat->place())];
 
         foreach ($this->recordClass() as $recordClass) {
             foreach ($this->chatSourcesOf($recordClass) as $source) {

@@ -24,9 +24,15 @@ trait StartsBackgroundProcesses
      */
     private function backgroundProcessOf(Actor $agent, string $inboxId, string $name, string $command): string
     {
-        $this->mockLauncher()->shouldReceive('start')->andReturnTrue();
+        return $this->startInBackground($agent, $inboxId, CreateBackgroundProcessData::new($name, $command));
+    }
 
-        $data = CreateBackgroundProcessData::new($name, $command);
+    /**
+     * Has the agent start this process while it works in the inbox, and gives back its id.
+     */
+    private function startInBackground(Actor $agent, string $inboxId, CreateBackgroundProcessData $data): string
+    {
+        $this->mockLauncher()->shouldReceive('start')->andReturnTrue();
 
         return $this->asActor($agent, function () use ($agent, $inboxId, $data): string {
             $this->workInRun($agent, $inboxId);

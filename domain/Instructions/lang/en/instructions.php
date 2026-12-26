@@ -75,11 +75,6 @@ return [
 
     'landing.way_line' => 'Write instructions for agents',
 
-    // ----------[ Settings ]----------
-
-    'settings.publish_automatically.description' => 'New instructions and skills go to every agent at once. When off, they wait until you press Publish.',
-    'settings.publish_automatically.label' => 'Publish automatically',
-
     // ----------[ Editor ]----------
 
     'editor.enabled' => 'Enabled',

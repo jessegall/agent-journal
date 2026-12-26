@@ -18,11 +18,13 @@ use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\ReplacesTestTranslations;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[StateTest(WorkReportsState::class)]
 final class WorkReportsStateTest extends EngineTestCase
 {
+    use ReplacesTestTranslations;
     use SeedsAssignments;
 
     private const string INBOX_ID = '7';
@@ -56,19 +58,26 @@ final class WorkReportsStateTest extends EngineTestCase
 
     public function test_only_a_message_that_answers_the_parent_is_quoted_as_the_answer(): void
     {
+        $this->replaceTranslations('agents', [
+            'prompts.started_agent_words' => 'progress=:message',
+            'prompts.unnamed_started_agent_words' => 'progress=:message',
+            'prompts.started_agent_answer' => 'answer=:message',
+            'prompts.unnamed_started_agent_answer' => 'answer=:message',
+        ]);
+
         [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
         $answer = new CreateMessageCommand($inboxId, CreateMessageData::new(self::REPLY), new Some($briefId));
 
         $this->openRun($parent, self::INBOX_ID);
-        $this->asActor($child, fn (): string => $this->write($inboxId, 'I read the routes first.'));
+        $progressId = $this->asActor($child, fn (): string => $this->write($inboxId, 'I read the routes first.'));
 
         $words = $this->toolRequestOf($parent)->context->getOrElse('');
 
-        $this->asActor($child, fn () => $this->dispatch($answer));
+        $reply = $this->asActor($child, fn () => $this->dispatch($answer));
 
-        $this->assertStringContainsString('not as its answer', $words);
-        $this->assertStringNotContainsString('no other comes', $words);
-        $this->assertStringContainsString('no other comes', $this->toolRequestOf($parent)->context->getOrElse(''));
+        $this->assertStringContainsString("progress={$progressId}", $words);
+        $this->assertStringNotContainsString("answer={$progressId}", $words);
+        $this->assertStringContainsString("answer={$reply->id}", $this->toolRequestOf($parent)->context->getOrElse(''));
     }
 
     public function test_a_turn_about_another_subject_quotes_nothing_and_the_reply_waits(): void

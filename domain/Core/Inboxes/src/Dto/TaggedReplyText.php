@@ -24,6 +24,14 @@ final class TaggedReplyText extends JournalDto
     ) {}
 
     /**
+     * Whether the words hold no command at all, also none that names no message.
+     */
+    public function isOnly(string $words): bool
+    {
+        return $this->replies === [] && $this->lead === $words;
+    }
+
+    /**
      * The same words with what answers the message joined to the words before the first command, as those answer it too;
      * unchanged when nothing stands before a command.
      */

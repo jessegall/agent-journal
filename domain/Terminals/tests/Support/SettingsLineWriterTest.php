@@ -4,8 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Support;
 
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
 use App\Engine\Sessions\Resources\DriverRunResource;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
+use Domain\Core\Agents\Commands\RecordUsedCompactWindow\RecordUsedCompactWindowCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Data\UsedChoiceData;
@@ -58,6 +63,60 @@ final class SettingsLineWriterTest extends EngineTestCase
         $this->assertSame(['/effort high'], $this->linesFor($run));
     }
 
+    public function test_a_chosen_window_is_typed_once_and_also_after_another_model_brought_its_own(): void
+    {
+        $run = $this->startedClaudeChat();
+
+        $this->recordUse($run);
+        $this->choose($run, UpdateAgentData::new(compactWindow: 600_000));
+
+        // Nothing is typed in a driver that never reported at which size it compacts.
+        $this->assertSame([], $this->linesFor($run));
+
+        $this->reportWindow($run, 500_000, isChosen: false);
+
+        $this->assertSame(['/autocompact 600000'], $this->linesFor($run));
+        $this->assertSame([], $this->linesFor($run));
+
+        $this->reportWindow($run, 600_000, isChosen: true);
+
+        $this->assertSame([], $this->linesFor($run));
+
+        $this->reportWindow($run, 0, isChosen: false);
+
+        $this->assertSame(['/autocompact 600000'], $this->linesFor($run));
+
+        $this->reportWindow($run, 600_000, isChosen: true);
+        $this->choose($run, UpdateAgentData::new(compactWindow: 0));
+
+        $this->assertSame(['/autocompact auto'], $this->linesFor($run));
+    }
+
+    public function test_a_driver_at_work_gets_the_line_at_once(): void
+    {
+        $run = $this->startedClaudeChat();
+
+        $this->recordUse($run);
+
+        $prompt = new HookCall(
+            'UserPromptSubmit',
+            ['prompt' => 'Go on.'],
+            ToolType::Other,
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
+
+        $this->dispatch(new ListenHookCommand($run->actorId, $prompt));
+        $this->choose($run, UpdateAgentData::new(effort: 'high'));
+
+        $this->withToken('a-terminal-token')
+            ->withHeader(TakeTerminalProcessWorkController::WAKE_HEADER, 'yes')
+            ->withHeader(TakeTerminalProcessWorkController::SETTINGS_HEADER, 'yes')
+            ->post(route('terminals.processes'))
+            ->assertOk()
+            ->assertJsonPath('line', '/effort high');
+    }
+
     public function test_only_a_waiter_whose_display_types_settings_gets_the_line(): void
     {
         $run = $this->startedClaudeChat();
@@ -103,6 +162,14 @@ final class SettingsLineWriterTest extends EngineTestCase
         $choice = UsedChoiceData::ofAgent($agent->asResource());
 
         $this->dispatch(new RecordUsedChoiceCommand($agent->id, $choice, $inboxId));
+    }
+
+    /**
+     * Has the driver of the run report at which size it compacts.
+     */
+    private function reportWindow(DriverRunResource $run, int $window, bool $isChosen): void
+    {
+        $this->dispatch(new RecordUsedCompactWindowCommand($this->agentOf($run)->id, $window, $isChosen));
     }
 
     /**

@@ -9,8 +9,6 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
-use App\Engine\Records\Events\LinkEvent;
-use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
 use Domain\Chat\ChatDomain;
@@ -37,7 +35,7 @@ use Override;
  * Every project, to choose from by its name, with where its files are and the workspaces it offers.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[ReloadSignal(ProjectEvent::class, LinkEvent::class, DriverRunShownEvent::class)]
+#[ReloadSignal(ProjectEvent::class)]
 final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 {
     public function __construct(
@@ -62,6 +60,15 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     public function startSection(Request $request): LocalChatStartData
     {
         return $this->localChat->section($request);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function startSignals(Request $request): array
+    {
+        return $this->localChat->reloadSignals($request);
     }
 
     /**

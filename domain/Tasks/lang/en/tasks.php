@@ -134,10 +134,13 @@ return [
 
     // ----------[ Mcp ]----------
 
-    'mcp.tools.assign.description' => 'Gives a task of yours or of your subagents to another agent or a user, who is told, or leaves it to anyone. One that was started becomes open again.',
+    'mcp.tools.assign.description' => 'Gives a task of yours, of your subagents or that nobody has to another agent or a user, who is told, or leaves it to anyone. One that was started becomes open again. Several at once go with tasks_assign_many.',
     'mcp.tools.assign.done' => 'Gave a task to somebody',
     'mcp.tools.assign.holder.description' => 'Who gets it: the id of an agent from agents_index, the id of a user, or anyone to leave it to whoever starts it.',
     'mcp.tools.assign.task.description' => 'The id of the task.',
+    'mcp.tools.assign_many.description' => 'Gives several tasks at once to an agent or a user, who is told once and goes through them without asking for more. Takes the same tasks as tasks_assign; when one is refused, none is given.',
+    'mcp.tools.assign_many.done' => 'Gave tasks to somebody',
+    'mcp.tools.assign_many.tasks.description' => 'The ids of the tasks.',
     'mcp.tools.create.brief.description' => 'What to do and when it is done.',
     'mcp.tools.create.complexity.description' => 'How hard it is, from 1 for a line or two to 5 for a design with risk; leave it out when you do not know.',
     'mcp.tools.create.description' => 'Creates an open task with the next task number, of your own unless you name who is to do it.',
@@ -262,7 +265,7 @@ return [
     'refused.blocked' => 'Task :number is blocked and needs an assignee. Clear the block first, or assign it.',
     'refused.chat_unavailable' => 'Chat unavailable',
     'refused.ended' => 'Task :number is finished and cannot be changed to :status.',
-    'refused.given_to_started_agent' => 'Task :number was given to you, so you cannot hand it on or delete it. Ask the agent that started you.',
+    'refused.given_from_above' => 'Task :number was given to you, so you cannot hand it on or delete it. Ask the agent that started you.',
     'refused.held_by_another' => 'Task :task is assigned to :holder.',
     'refused.needs_holder' => 'Task :number lost its assignee. Only the user can assign it.',
     'refused.not_open' => 'Task :number is :status. Only an open task can be taken.',

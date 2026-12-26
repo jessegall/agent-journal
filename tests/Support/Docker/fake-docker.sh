@@ -120,12 +120,22 @@ finish_response() {
 # What a started journal does: response /up on the port the .env of this folder names. The page goes with the test that
 # made this world, also when that one is killed.
 serve_up_page() {
-    local port page owner
+    local port page owner ready line
     port=$(sed -n 's/^APP_PORT=//p' .env | tail -n 1)
     owner=$(cat "$1/owner.pid")
-    php -S "127.0.0.1:$port" "$1/router.php" >/dev/null 2>&1 </dev/null &
+    ready="$1/server-ready-$$"
+    mkfifo "$ready"
+    php -S "127.0.0.1:$port" "$1/router.php" >/dev/null 2>"$ready" </dev/null &
     page=$!
     echo "$page" >> "$1/servers.pid"
+    # Docker's reply and the health check describe the same server. Wait for its socket before reporting the reply.
+    {
+        while IFS= read -r line <&3; do
+            case "$line" in *'Development Server'*'started') break ;; esac
+        done
+        cat <&3 >/dev/null &
+    } 3<"$ready"
+    rm "$ready"
     (
         while kill -0 "$page" && kill -0 "$owner"; do sleep 0.1; done
         kill -0 "$owner" || kill -KILL "$page"

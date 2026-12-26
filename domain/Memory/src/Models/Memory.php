@@ -166,6 +166,14 @@ final class Memory extends RootModel implements
     // ----------[ Mutations ]----------
 
     /**
+     * Drops all the actor's memories after the actor has been deleted.
+     */
+    public static function deleteAllFor(string $actorId): void
+    {
+        self::query()->forActorId($actorId)->delete();
+    }
+
+    /**
      * Changes the memory by the given values and raises its update event.
      */
     public function updateWith(UpdateMemoryData $data): void

@@ -108,10 +108,7 @@ final class IntegrationsIndexPageTest extends EngineTestCase
             ->missing('frame.actions.options')
             ->where('frame.empty.title', __('integrations.empty_notice.title'))
             ->where('landing.ways.0.title', __('integrations.label'))
-            ->where(
-                'landing.ways.0.line',
-                fn (string $line): bool => str_contains($line, __('integrations.provider.github.line')),
-            )
+            ->where('landing.ways.0.line', __('integrations.provider.github.line'))
             ->where('landing.ways.0.action.dialog.key', DialogReferenceData::to(GithubProjectDialog::class)->key));
     }
 

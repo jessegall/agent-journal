@@ -6,7 +6,7 @@ namespace Domain\Plans\Overview;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Overview\Contracts\OverviewSection;
-use App\Engine\Overview\Dto\OverviewText;
+use App\Engine\Overview\RecordLines;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\PlanOverviewReader;
 use Domain\Plans\Support\WorkedPlanReader;
@@ -34,7 +34,7 @@ final readonly class WorkedPlanSection implements OverviewSection
     #[Override]
     public function priority(): int
     {
-        return 800;
+        return 1080;
     }
 
     /**
@@ -44,7 +44,7 @@ final readonly class WorkedPlanSection implements OverviewSection
     public function linesFor(Actor $actor): array
     {
         return $this->plans->planOf($actor)
-            ->map(fn (Plan $plan): array => [OverviewText::ofRecord($this->overviews->overviewOf($plan->id))])
+            ->map(fn (Plan $plan): array => RecordLines::of($this->overviews->overviewOf($plan->id)))
             ->getOrElse([]);
     }
 }

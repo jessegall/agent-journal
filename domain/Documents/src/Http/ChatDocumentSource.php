@@ -19,6 +19,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Documents\Events\DocumentEvent;
@@ -58,7 +59,13 @@ final readonly class ChatDocumentSource implements ChatRecordSource
         $actors = array_map(RecordReference::toActor(...), $this->agentsIn($inboxId, new ActorIds()));
         $agents = array_map(RecordReference::to(Agent::class, ?), $this->agentsIn($inboxId, new Ids()));
 
-        return DataResolver::broadcastNamesAt([DocumentEvent::class, LinkEvent::class], [...$actors, ...$agents]);
+        $chat = RecordReference::to(Inbox::class, $inboxId);
+
+        return [
+            ...DataResolver::broadcastNamesAt([InboxEvent::class], [$chat]),
+            ...DataResolver::broadcastNamesAt([DocumentEvent::class], $actors),
+            ...DataResolver::broadcastNamesAt([LinkEvent::class], [$chat, ...$agents]),
+        ];
     }
 
     /**

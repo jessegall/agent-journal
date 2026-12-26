@@ -27,6 +27,11 @@ final readonly class TaskOverviewSection implements OverviewSection
      */
     private const int PARENT_TASKS_LIMIT = 5;
 
+    /**
+     * What is listed here: those the agent started stand with the one in focus.
+     */
+    private const array LISTED = [TaskStatus::Blocked, TaskStatus::Testing, TaskStatus::Open];
+
     public function __construct(
         private TaskHolderReader $holders,
         private WorkingProjectReader $projects,
@@ -61,7 +66,7 @@ final readonly class TaskOverviewSection implements OverviewSection
         $projectId = $this->projects->projectOf($actor->actorId());
         $lines = [];
 
-        foreach ([TaskStatus::Blocked, TaskStatus::Testing, TaskStatus::Open] as $status) {
+        foreach (self::LISTED as $status) {
             $tasks = $this->focus->tasksBeside($actor, $status, $projectId);
 
             array_push($lines, ...$this->lines->linesOf($tasks));
@@ -99,7 +104,7 @@ final readonly class TaskOverviewSection implements OverviewSection
             'tasks.overview.of_nobody' => Task::query()->free()->workableIn($projectId)->count(),
             'tasks.overview.in_other_projects' => Task::query()
                 ->heldBy($actor->actorId())
-                ->notEnded()
+                ->withStatuses(...self::LISTED)
                 ->ofOtherProjects($projectId)
                 ->count(),
         ];

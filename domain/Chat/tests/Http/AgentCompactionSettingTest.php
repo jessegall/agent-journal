@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Http;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\Model;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
@@ -13,6 +14,7 @@ use App\Http\Data\ReaderChoiceData;
 use Domain\Chat\Http\AgentCompactionSetting;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Commands\RecordUsedCompactWindow\RecordUsedCompactWindowCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -76,6 +78,24 @@ final class AgentCompactionSettingTest extends EngineTestCase
         $this->dispatch(new UpdateAgentCommand($this->agentOf($actorId)->id, UpdateAgentData::new(name: 'Grace')));
 
         $this->assertDatabaseHas('agents', ['actor_id' => $actorId, 'name' => 'Grace', 'compact_window' => 700_000]);
+    }
+
+    public function test_an_agent_in_a_terminal_has_the_choice_too_with_a_window_it_was_given_there(): void
+    {
+        $agent = $this->dispatch(new CreateAgentCommand(
+            $this->accountId(),
+            CreateAgentData::new(driver: TerminalDriver::class, model: 'opus', effort: 'low', name: 'Ada'),
+        ));
+
+        $this->dispatch(new RecordUsedCompactWindowCommand($agent->id, 250_000, isChosen: true));
+
+        $choices = $this->choicesOf($agent->actorId());
+
+        $this->assertSame(
+            ['Auto', '250k', '400k', '500k', '600k', '700k', '800k', '900k', '1M'],
+            self::labelsOf($choices),
+        );
+        $this->assertTrue($choices[1]->isCurrent);
     }
 
     public function test_a_window_that_is_not_offered_is_refused(): void

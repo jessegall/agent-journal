@@ -33,17 +33,6 @@ final class OverviewText extends JournalDto
     }
 
     /**
-     * A record with all that was written about it, as the tool that reads it whole gives it.
-     *
-     * @param  array<string, mixed>  $overview
-     * @return string
-     */
-    public static function ofRecord(array $overview): string
-    {
-        return json_encode($overview, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-    }
-
-    /**
      * Whether the section holds nothing for the actor.
      */
     public function isEmpty(): bool

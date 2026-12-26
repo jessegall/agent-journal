@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Commands\ReadSkill;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
@@ -16,6 +17,7 @@ use Domain\Skills\Models\Skill;
  *
  * @extends SkillCommand<SkillReadingData>
  */
+#[Atomic]
 final readonly class ReadSkillCommand extends SkillCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

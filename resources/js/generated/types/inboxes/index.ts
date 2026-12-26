@@ -215,7 +215,6 @@ export type TaggedReplyBody = {
 readonly inboxId: string,
 readonly messageId: string,
 readonly body: string,
-readonly written: string,
 };
 export type TaggedReplyText = {
 readonly lead: string,

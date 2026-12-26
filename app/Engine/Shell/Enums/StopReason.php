@@ -21,6 +21,7 @@ enum StopReason: string
     case Idle = 'idle';
     case RunEnded = 'run-ended';
     case ContainerGone = 'container-gone';
+    case AgentStopped = 'agent-stopped';
     case AgentDeleted = 'agent-deleted';
     case Driver = 'driver';
 
@@ -47,6 +48,7 @@ enum StopReason: string
             self::Idle => __('core.engine.shell.stop_reason.idle', ['minutes' => $idleMinutes]),
             self::RunEnded => __('core.engine.shell.stop_reason.run_ended'),
             self::ContainerGone => __('core.engine.shell.stop_reason.container_gone'),
+            self::AgentStopped => __('core.engine.shell.stop_reason.agent_stopped'),
             self::AgentDeleted => __('core.engine.shell.stop_reason.agent_deleted'),
             self::Driver => __('core.engine.shell.stop_reason.driver'),
         };

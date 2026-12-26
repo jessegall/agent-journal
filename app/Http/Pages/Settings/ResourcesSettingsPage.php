@@ -36,6 +36,7 @@ final class ResourcesSettingsPage extends SettingGroupPageLayout
         MachineShares::AGENT_MEMORY,
         MachineShares::AGENTS_AT_ONCE,
         ProcessQueue::LIMIT,
+        ProcessQueue::SHORT_LIMIT,
         ProcessQueue::WAITS_FOR_MEMORY,
     ];
 

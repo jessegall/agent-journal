@@ -405,6 +405,10 @@ keep_warning() {
 run_with_progress() {
     local reader=$1 log worker done shown=0 printed=0 status=0
     shift
+    if [ -z "${INSTALL_PROGRESS_FILE:-}" ]; then
+        "$@" >&2
+        return "$?"
+    fi
     # The log lies in the install's own folder, which every exit takes away, also when the step is stopped.
     mkdir -p "$INSTALL_WORK" && log=$(mktemp "$INSTALL_WORK/step-log.XXXXXXXX") || return 1
     "$@" > "$log" 2>&1 &

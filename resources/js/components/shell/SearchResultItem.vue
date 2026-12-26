@@ -4,7 +4,7 @@ import ListItem from "@components/list/ListItem.vue";
 import type { SearchResultData } from "@/generated/types/all";
 
 /**
- * One result of the search palette: an option with its title and line, and the dots of its record's menu beside it.
+ * One result of the search palette: an option with its title and line, and the dots of its record's menu at its end.
  */
 
 // ----------[ Setup ]----------
@@ -22,13 +22,13 @@ const emit = defineEmits<{
 </script>
 
 <template>
-    <div role="presentation" class="flex items-center pr-2">
+    <div role="presentation" class="relative">
         <ListItem
             :id="id"
             variant="two"
             option
-            class="min-w-0 flex-1"
             :selected="selected"
+            :has-menu="Boolean(result.contextMenu)"
             :data-context-menu="result.contextMenu?.mark"
             @click="emit('open')"
             @mouseenter="emit('hover')"
@@ -37,7 +37,9 @@ const emit = defineEmits<{
             <template v-if="result.line" #subline>{{ result.line }}</template>
         </ListItem>
         <template v-if="result.contextMenu">
-            <ItemMenuButton :mark="result.contextMenu.mark" :subject="result.title" />
+            <div class="absolute top-1/2 right-2 z-1 flex -translate-y-1/2">
+                <ItemMenuButton :mark="result.contextMenu.mark" :subject="result.title" />
+            </div>
         </template>
     </div>
 </template>

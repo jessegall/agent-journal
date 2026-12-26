@@ -302,6 +302,14 @@ PATTERN;
             return true;
         }
 
+        $expandedObject = <<<'PATTERN'
+~'[^']*'(*SKIP)(*F)|"\{\h*\\"[\w-]+\\"\h*:(?:\\.|[^"\\])*?\$(?=[a-zA-Z_{(0-9?@*#!$-])~
+PATTERN;
+
+        if (preg_match($expandedObject, $command) === 1) {
+            return true;
+        }
+
         $literal = <<<'PATTERN'
 ~\b(?:printf|echo|cat)\s.*\{\s*(?:\\)?"[\w-]+(?:\\)?"\s*:~
 PATTERN;

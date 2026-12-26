@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Notifications\Tests\Automation;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\RecordReference;
+use Domain\Automation\AutomationDomain;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Dto\Execution;
 use Domain\Notifications\Automation\AutomatedNoticeData;
@@ -19,6 +21,7 @@ use Tests\Support\EngineTestCase;
 #[CoversClass(NotifyRecipient::class)]
 #[CoversClass(AutomatedNoticeData::class)]
 #[Tests(NotifyRecipient::class)]
+#[RequiresOptionalDomain(AutomationDomain::class)]
 final class NotifyRecipientTest extends EngineTestCase
 {
     #[DataProvider('texts')]

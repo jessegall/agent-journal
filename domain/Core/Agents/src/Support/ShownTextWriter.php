@@ -207,7 +207,7 @@ final readonly class ShownTextWriter
         $body = implode("\n\n", $texts);
 
         return mb_strlen($body) <= CreateMessageData::BODY_LENGTH_LIMIT
-            && $this->replies->textOf($body)->replies === [];
+            && $this->replies->textOf($body)->isOnly($body);
     }
 
     /**
@@ -325,7 +325,7 @@ final readonly class ShownTextWriter
     private function isMessage(string $body): bool
     {
         return mb_strlen($body) <= CreateMessageData::BODY_LENGTH_LIMIT
-            && $this->replies->textOf($body)->replies === []
+            && $this->replies->textOf($body)->isOnly($body)
             && MessageKeyFilter::allows($body);
     }
 

@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Tools\PageReloads;
 
+use App\Engine\Actors\JournalOwners;
+use App\Engine\Data\JournalData;
 use App\Engine\Domains\Contracts\Journal;
 use App\Http\AppContext\AppContextData;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\CardObject;
 use App\Http\Screens\PageRouteReader;
 use Illuminate\Console\Command;
-use Inertia\LiveProp;
-use ReflectionClass;
-use ReflectionProperty;
 
 /**
  * Prints every page with its live pieces and the events that have each read again, so a piece that is read too often
@@ -36,25 +35,85 @@ final class PageReloadTree extends Command
     private const int SHARED_BY = 3;
 
     /**
-     * Prints the tree: "here" for an event that only counts in the record of the page, "everywhere" for any other. What
-     * several pages share stands at the end, once.
+     * What stands above the pages that were not read.
      */
-    public function handle(Journal $journal, PageRouteReader $routes, ReloadEventReader $reader): int
+    public const string UNREAD_TITLE = 'Not read, as the journal has no record to open them with';
+
+    /**
+     * The address at which what is around every page is read.
+     */
+    private const string HOME = '/settings/processes';
+
+    /**
+     * Prints the tree: for each event whether it counts in one record of the page or everywhere. What several pages share
+     * stands at the end, once.
+     */
+    public function handle(Journal $journal, PageRouteReader $routes, SentPageReader $reader, JournalOwners $owners): int
     {
-        $pages = [
+        $owner = $owners->first();
+
+        if ($owner->isEmpty()) {
+            $this->error('The journal has no user yet, and a page is read as its owner sees it.');
+
+            return self::FAILURE;
+        }
+
+        $trees = [];
+        $unread = [];
+
+        foreach ($this->addressesOf($journal, $routes) as $name => [$shown, $path]) {
+            $events = $reader->eventsOf($shown, $path, $owner->get());
+
+            if ($events->isEmpty()) {
+                $unread[] = $name;
+            }
+
+            $trees[$name] = self::piecesOf($events->getOrElse([]));
+        }
+
+        $this->printTrees($trees);
+        $this->printTree(self::UNREAD_TITLE, $unread);
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * What is read with the address it is read at, by its name: what is around every page, and each page and card whose name
+     * holds the words the command was given.
+     *
+     * @return array<string, array{class-string<JournalData>, string}>
+     */
+    private function addressesOf(Journal $journal, PageRouteReader $routes): array
+    {
+        $shown = [
             ...$journal->pages()->implementing(PageObject::class)->names(),
             ...$journal->pages()->implementing(CardObject::class)->names(),
         ];
 
-        $chosen = array_filter($pages, fn (string $page): bool => str_contains($page, (string) $this->argument('page')));
-        $trees = ['Every page' => $this->piecesOf(AppContextData::class, $reader)];
+        $chosen = array_filter($shown, fn (string $class): bool => str_contains($class, (string) $this->argument('page')));
+        $addresses = ['Every page' => [AppContextData::class, self::HOME]];
 
-        foreach (array_unique($chosen) as $page) {
-            $name = new ReflectionClass($page)->getShortName().'  '.$routes->routeOf($page)->path;
-            $trees[$name] = $this->piecesOf($page, $reader);
+        foreach (array_unique($chosen) as $class) {
+            $path = $routes->routeOf($class)->path;
+            $isCard = is_subclass_of($class, CardObject::class);
+
+            $addresses[class_basename($class)."  {$path}"] = [
+                $class,
+                $isCard ? $routes->parentRouteOf($class)->path : $path,
+            ];
         }
 
-        $counts = array_count_values(array_merge(...array_values(array_map(array_values(...), $trees))));
+        return $addresses;
+    }
+
+    /**
+     * Prints the pieces of each page, and those several pages share once at the end.
+     *
+     * @param  array<string, list<string>>  $trees
+     */
+    private function printTrees(array $trees): void
+    {
+        $counts = array_count_values(array_merge(...array_values($trees)));
         $shared = array_filter($counts, static fn (int $count): bool => $count >= self::SHARED_BY);
 
         foreach ($trees as $name => $pieces) {
@@ -71,29 +130,22 @@ final class PageReloadTree extends Command
         foreach ($together as $names => $pieces) {
             $this->printTree('Shared by '.$shared[$pieces[0]].' pages, such as '.strtok($names, ' '), $pieces);
         }
-
-        return self::SUCCESS;
     }
 
     /**
-     * Each live piece of the page as lines: its name and the events below it.
+     * Each live piece as lines: its name and the events below it.
      *
-     * @param  class-string  $page
-     * @param  ReloadEventReader  $reader
+     * @param  array<string, list<string>>  $events  the names of the events of each piece
      * @return list<string>
      */
-    private function piecesOf(string $page, ReloadEventReader $reader): array
+    private static function piecesOf(array $events): array
     {
-        $class = new ReflectionClass($page);
         $pieces = [];
 
-        foreach (array_filter($class->getProperties(), self::isLive(...)) as $piece) {
-            $events = array_map(
-                static fn (ReloadEvent $event): string => $event->name.($event->isPlaced ? '  here' : '  everywhere'),
-                array_values($reader->eventsOf($class, $piece)),
-            );
+        foreach ($events as $name => $names) {
+            $lines = array_map(static fn (string $event): string => new ReloadEvent($event)->line(), $names);
 
-            $pieces[] = implode("\n", [$piece->getName(), ...($events === [] ? ['no event in the code'] : $events)]);
+            $pieces[] = implode("\n", [$name, ...array_unique($lines)]);
         }
 
         return $pieces;
@@ -126,13 +178,5 @@ final class PageReloadTree extends Command
         }
 
         $this->line('');
-    }
-
-    /**
-     * Whether the piece is read again by itself when something happens.
-     */
-    private static function isLive(ReflectionProperty $property): bool
-    {
-        return str_contains((string) $property->getType(), LiveProp::class);
     }
 }

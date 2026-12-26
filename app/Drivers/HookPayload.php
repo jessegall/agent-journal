@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Drivers;
 
 use App\Drivers\Exceptions\HookPayloadInvalid;
+use App\Engine\Drivers\Dto\ToolFailure;
 use App\Engine\Drivers\Dto\WebPage;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -176,6 +177,30 @@ final readonly class HookPayload
     public function isFailedTool(): bool
     {
         return $this->isToolFailure() || $this->line->isTrue(self::TOOL_RESPONSE, self::IS_ERROR);
+    }
+
+    /**
+     * The tool failures the driver reported without a finish hook.
+     *
+     * @return list<ToolFailure>
+     */
+    public function toolFailures(): array
+    {
+        $failures = [];
+
+        foreach ($this->line->entries('journal_tool_failures') as $entry) {
+            $tool = $entry->text('toolName');
+            $call = $entry->text('callId');
+            $output = $entry->words('output');
+
+            if ($tool->isEmpty() || $call->isEmpty() || $output->isEmpty()) {
+                continue;
+            }
+
+            $failures[] = new ToolFailure($tool->get(), $call->get(), $output->get());
+        }
+
+        return $failures;
     }
 
     /**

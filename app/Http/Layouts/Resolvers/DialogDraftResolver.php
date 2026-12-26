@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Http\Data\DialogDraftData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\WayData;
+use App\Http\Pages\Contracts\DialogDraftEvent;
 use App\Http\Pages\Contracts\DialogDraftReader;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Requests\DialogDraftRequest;
@@ -51,6 +52,20 @@ final readonly class DialogDraftResolver implements PageResolver
 
         return $this->reader()
             ->flatMap(fn (DialogDraftReader $reader): Option => $reader->find($this->current->actor(), $id));
+    }
+
+    /**
+     * The events that change the draft; none for an address that names no draft.
+     *
+     * @return list<class-string>
+     */
+    public function reloadSignals(): array
+    {
+        if (Option::fromValue($this->request->draftId())->isEmpty()) {
+            return [];
+        }
+
+        return [DialogDraftEvent::class];
     }
 
     /**

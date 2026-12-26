@@ -59,7 +59,7 @@ quote_text() {
 
 # Runs one piece of work; the folder is looked at again, as a link may have taken its place since.
 run_work() {
-    local folder=$1 origin=$2 image=$3 key=$4 work=$5 note=$6 id command pid code is_tamed=false
+    local folder=$1 origin=$2 image=$3 key=$4 work=$5 note=$6 id command pid code report is_tamed=false
     id=$(jq -r '.id' "$work/next.json")
     case "$id" in '' | *[!0-9A-Za-z]*) return 0 ;; esac
     command=$(jq -r '.command' "$work/next.json")
@@ -78,7 +78,8 @@ run_work() {
     tame_git_folders "$folder" "$note" >> "$work/tamed"
     [ ! -s "$work/tamed" ] || is_tamed=true
     post_output "$origin" "$id" "$key" "$work" > /dev/null
-    post_with_key "$key" "$origin/folder-work/$id/end" "{\"exitCode\":$code,\"isGitTamed\":$is_tamed}" \
+    report=$(jq -cn --argjson code "$code" --argjson isTamed "$is_tamed" '{exitCode: $code, isGitTamed: $isTamed}')
+    post_with_key "$key" "$origin/folder-work/$id/end" "$report" \
         /dev/null 'application/json' > /dev/null
 }
 

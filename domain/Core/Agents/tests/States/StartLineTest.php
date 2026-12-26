@@ -11,6 +11,7 @@ use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
+use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Overview\OverviewLineWriter;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
@@ -20,6 +21,7 @@ use Domain\Skills\Shipping\ShippedSkillWriter;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
@@ -33,6 +35,8 @@ final class StartLineTest extends EngineTestCase
 
     public function test_a_session_starts_with_one_line_whatever_the_domains_hold_for_the_agent(): void
     {
+        Queue::fake([StartWithNotice::class]);
+
         [$parent, $child] = $this->assignedFamily();
 
         new WriteShippedSkills()->handle($this->app->make(ShippedSkillWriter::class));

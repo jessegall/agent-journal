@@ -8,8 +8,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\States\Contracts\KnownFrameReader;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\States\TasksRootState;
 use Illuminate\Support\Collection;
 
 /**
@@ -17,9 +19,11 @@ use Illuminate\Support\Collection;
  */
 final readonly class TaskFocusReader
 {
+    public function __construct(private KnownFrameReader $frames) {}
+
     /**
-     * The task in focus: of those the agent started the one changed last, and else the next it can take; none for an
-     * agent without either.
+     * The task in focus: the one the agent started last, whatever its project, and else the next it can take; none for
+     * an agent without either.
      *
      * @param  Actor  $actor
      * @param  Option<string>  $projectId  the project the agent works in
@@ -27,9 +31,23 @@ final readonly class TaskFocusReader
      */
     public function focusOf(Actor $actor, Option $projectId = new None()): Option
     {
-        $started = self::tasksOf($actor, TaskStatus::Started, $projectId)->lastChangedFirst(1)->option();
+        $next = self::tasksOf($actor, TaskStatus::Open, $projectId)->nextFirst();
 
-        return $started->orElse(self::tasksOf($actor, TaskStatus::Open, $projectId)->nextFirst()->option());
+        return Option::fromValue($this->startedBy($actor)->first())->orElse($next->option());
+    }
+
+    /**
+     * The tasks the agent works on, the one it started last first, as its state keeps them.
+     *
+     * @param  Actor  $actor
+     * @return Collection<int, covariant Task>
+     */
+    public function startedBy(Actor $actor): Collection
+    {
+        $places = array_flip($this->startedIdsOf($actor));
+        $started = Task::query()->heldBy($actor->actorId())->startedLastFirst()->get()->toBase();
+
+        return $started->sortBy(static fn (Task $task): int => $places[$task->id] ?? count($places))->values();
     }
 
     /**
@@ -45,6 +63,23 @@ final readonly class TaskFocusReader
         $focusIds = $this->focusOf($actor, $projectId)->map(static fn (Task $task): string => $task->id);
 
         return self::tasksOf($actor, $status, $projectId)->whereKeyNot([...$focusIds])->nextFirst()->get()->toBase();
+    }
+
+    /**
+     * The ids the state of the agent keeps; empty for one that has no state yet.
+     *
+     * @param  Actor  $actor
+     * @return list<string>
+     */
+    private function startedIdsOf(Actor $actor): array
+    {
+        foreach ($this->frames->statesOf($actor) as $state) {
+            if ($state instanceof TasksRootState) {
+                return $state->startedTaskIds;
+            }
+        }
+
+        return [];
     }
 
     /**

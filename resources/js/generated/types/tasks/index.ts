@@ -15,6 +15,9 @@ hasTopBar: boolean,
 export type AssignTaskData = {
 readonly holder: string,
 };
+export type AssignedTasksData = {
+readonly tasks: string[],
+};
 export type ChatTaskPage = {
 messages: ReaderSectionData,
 timeline: TimelineData,

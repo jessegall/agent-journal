@@ -20,6 +20,7 @@ final class ToolCardData extends JournalData
      * @param  list<ToolFrameData>  $frames  only those that have rules
      * @param  array<string, ToolType>  $journalToolTypes  the tools of the journal that are of another sort, such as one that writes a file
      * @param  bool  $showsLines  whether the user sees the lines of a response too, in the terminal of the agent
+     * @param  string  $refusalsTitle  what stands above the refusals when there is more than one
      */
     public function __construct(
         #[Ulid]
@@ -28,5 +29,6 @@ final class ToolCardData extends JournalData
         public readonly array $frames,
         public readonly array $journalToolTypes = [],
         public readonly bool $showsLines = false,
+        public readonly string $refusalsTitle = '',
     ) {}
 }

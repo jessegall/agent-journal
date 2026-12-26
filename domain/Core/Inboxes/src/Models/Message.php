@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\PageViewerReader;
 use App\Engine\Bus\Data\ChainData;
 use App\Engine\Bus\Data\EventRouteData;
 use App\Engine\Domains\Attributes\SequenceNumber;
@@ -18,7 +19,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
+use App\Engine\Search\Contracts\SearchedPart;
+use App\Engine\Search\Dto\SearchPart;
 use App\Engine\Sessions\Models\DriverRun;
+use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
@@ -63,7 +67,7 @@ use Override;
  * @property string|null $send_key
  * @property int $send_revision
  * @property ClearableOption<ChainData> $chain
- * @property list<string>|null $work_subjects
+ * @property array<array-key, mixed>|null $work_subjects
  * @property-read Collection<int, InboxMember> $inboxMembers
  * @property-read int|null $inbox_members_count
  * @property-read Collection<int, MessageReaction> $reactions
@@ -124,7 +128,7 @@ use Override;
  */
 #[Table('messages')]
 #[SequenceNumber('number')]
-final class Message extends ChildModel implements ApiRecordProvider
+final class Message extends ChildModel implements ApiRecordProvider, SearchedPart
 {
     use BelongsToInbox;
     use BelongsToOneActor;
@@ -332,7 +336,9 @@ final class Message extends ChildModel implements ApiRecordProvider
 
         $this->createReader($actor);
 
-        $this->raise(new MessageRead($this->inbox_id, $this->id, $actor->actorId()));
+        $viewerIds = new PageViewerReader()->idsAmong([$this->actor_id, $actor->actorId()]);
+
+        $this->raise($this->readEventOf($actor, $viewerIds));
     }
 
     /**
@@ -344,6 +350,8 @@ final class Message extends ChildModel implements ApiRecordProvider
      */
     public static function readAll(Collection $messages, Actor $actor): void
     {
+        $writerIds = $messages->pluck('actor_id')->unique()->values()->all();
+        $viewerIds = new PageViewerReader()->idsAmong([...$writerIds, $actor->actorId()]);
         $readers = [];
         $receipts = [];
 
@@ -360,7 +368,7 @@ final class Message extends ChildModel implements ApiRecordProvider
                 'first_read_at' => Carbon::now(),
             ];
 
-            $message->raise(new MessageRead($message->inbox_id, $message->id, $actor->actorId()));
+            $message->raise($message->readEventOf($actor, $viewerIds));
         }
 
         new MessageReader()->newQuery()->fillAndInsert($readers);
@@ -380,7 +388,12 @@ final class Message extends ChildModel implements ApiRecordProvider
         $this->readingsBy($actor)->delete();
         $this->touch();
 
-        $this->raise(new MessageReaderRemoved($this->inbox_id, $this->id, $actor->actorId()));
+        $viewerIds = new PageViewerReader()->idsAmong([$this->actor_id, $actor->actorId()]);
+
+        $isShown = $this->showsReaders($viewerIds);
+        $isCounted = in_array($actor->actorId(), $viewerIds, true);
+
+        $this->raise(new MessageReaderRemoved($this->inbox_id, $this->id, $actor->actorId(), $isShown, $isCounted));
     }
 
     /**
@@ -621,6 +634,17 @@ final class Message extends ChildModel implements ApiRecordProvider
     // ----------[ Getters ]----------
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function searchPart(): SearchPart
+    {
+        $writtenAt = CarbonImmutable::instance($this->created_at);
+
+        return new SearchPart($this->id, $this->number, $this->actor_id, $writtenAt);
+    }
+
+    /**
      * The message this one replies to; none when it replies to none.
      *
      * @return Option<self>
@@ -655,6 +679,32 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * That the actor read the message for the first time.
+     *
+     * @param  Actor  $reader
+     * @param  list<string>  $viewerIds  those of the reader and the writer that look at pages
+     * @return MessageRead
+     */
+    private function readEventOf(Actor $reader, array $viewerIds): MessageRead
+    {
+        $isShown = $this->showsReaders($viewerIds);
+        $isCounted = in_array($reader->actorId(), $viewerIds, true);
+
+        return new MessageRead($this->inbox_id, $this->id, $reader->actorId(), $isShown, $isCounted);
+    }
+
+    /**
+     * Whether its chat shows that the message was read: to a writer who looks at pages, or as a reply that was new.
+     *
+     * @param  list<string>  $viewerIds  those of the reader and the writer that look at pages
+     * @return bool
+     */
+    private function showsReaders(array $viewerIds): bool
+    {
+        return $this->replies_to_message_id->isDefined() || in_array($this->actor_id, $viewerIds, true);
+    }
 
     /**
      * The id of the message.

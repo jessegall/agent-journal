@@ -9,6 +9,7 @@ use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\States\Contracts\KnownFrameReader;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Data\ProjectPluginAccessData;
 use Domain\Plugins\Data\ReleaseComparisonData;
@@ -33,6 +34,7 @@ use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\ProjectPluginRelationApi;
 use Domain\Plugins\Models\Concerns\WorksInFolder;
 use Domain\Plugins\Resources\ProjectPluginResource;
+use Domain\Plugins\States\PluginCheckState;
 use Domain\Plugins\Support\OwnerOnly;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -183,9 +185,15 @@ final class ProjectPlugin extends ChildModel
 
         $this->save();
 
-        $this->raise(
-            new ProjectPluginSwitched($this->plugin_id, $this->project_id, $this->state, $this->grant_revision),
+        $event = new ProjectPluginSwitched(
+            $this->plugin_id,
+            $this->project_id,
+            $this->state,
+            $this->grant_revision,
+            $this->checkingActorIds(),
         );
+
+        $this->raise($event);
     }
 
     /**
@@ -624,8 +632,29 @@ final class ProjectPlugin extends ChildModel
      */
     private function raiseUpdated(): void
     {
-        $this->raise(
-            new ProjectPluginUpdated($this->plugin_id, $this->project_id, $this->release_id, $this->grant_revision),
+        $event = new ProjectPluginUpdated(
+            $this->plugin_id,
+            $this->project_id,
+            $this->release_id,
+            $this->grant_revision,
+            $this->checkingActorIds(),
         );
+
+        $this->raise($event);
+    }
+
+    /**
+     * The actors waiting for one of this plugin's checks in this project.
+     *
+     * @return list<string>
+     */
+    private function checkingActorIds(): array
+    {
+        $values = [[
+            'pluginId' => $this->plugin_id,
+            'projectId' => $this->project_id,
+        ]];
+
+        return app(KnownFrameReader::class)->holdersMatching(PluginCheckState::class, $values);
     }
 }

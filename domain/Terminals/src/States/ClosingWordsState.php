@@ -96,7 +96,7 @@ final class ClosingWordsState extends ActorState
      * those that repeat what stands in the chat are sent back once.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, OnDelivery|AtomicCommandBatch|StateResponse>
+     * @return Generator<mixed, OnDelivery|StateResponse>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
@@ -117,40 +117,86 @@ final class ClosingWordsState extends ActorState
             $hasJustAnswered = $this->questions->onlyCloseReply($words, $subject, $origin);
 
             if (! $hasJustAnswered && $this->isFirstRepeat($chat, $words)) {
-                $this->repeatedWords = new Some(trim($words));
+                $text = __('terminals.prompts.closing_repeats', ['words' => TurnReply::NOTHING_NEW]);
+                $refusal = StateResponse::deny($text);
 
-                yield StateResponse::deny(__('terminals.prompts.closing_repeats', ['words' => TurnReply::NOTHING_NEW]));
+                yield $refusal;
+                yield new OnDelivery(fn (): array => $this->noteRepeated($words), new Some($refusal));
 
                 return;
             }
 
-            $this->writtenWords = new Some($words);
-
             $questions = $origin->flatMap($this->questions->questionFor(?, $chat->inbox_id));
             $inboxId = $questions->map(self::inboxOf(...))->getOrElse($chat->inbox_id);
-            $closing = $this->isNothingNew($chat, $words) ? '' : $words;
+            $closing = $this->isNothingNew($chat, $words) ? '' : $this->newPartOf($words);
             $texts = $this->textsIn($inboxId, $chat, $closing, $hasJustAnswered);
 
             if ($texts === []) {
+                $this->writtenWords = new Some($words);
+
                 $this->closeTurn();
 
                 return;
             }
 
             foreach ($questions as $question) {
-                yield new AtomicCommandBatch($this->answerTo($question, implode("\n\n", $texts)));
+                $answer = $this->answerTo($question, implode("\n\n", $texts));
+
+                yield new OnDelivery(fn (): array => $this->write($words, $answer));
 
                 return;
             }
 
+            $reply = $this->writeOf($chat->inbox_id, $texts, isTurnReply: true);
+            $message = $this->writeOf($chat->inbox_id, $texts, isTurnReply: false);
+
             yield new OnDelivery(
-                fn (): array => [$this->batchOf($chat->inbox_id, $texts, isTurnReply: true)],
-                otherwise: new Some(fn (): array => [$this->batchOf($chat->inbox_id, $texts, isTurnReply: false)]),
+                fn (): array => $this->write($words, $reply),
+                otherwise: new Some(fn (): array => $this->write($words, $message)),
             );
         }
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Notes the words the agent was sent back with, as they only repeat what stands in the chat.
+     *
+     * @param  string  $words
+     * @return list<never>
+     */
+    private function noteRepeated(string $words): array
+    {
+        $this->repeatedWords = new Some(trim($words));
+
+        return [];
+    }
+
+    /**
+     * Notes the closing words as written, and runs the commands that write them in the transaction of the hook.
+     *
+     * @param  string  $words
+     * @param  Generator<int, CreateTerminalMessageCommand>  $commands
+     * @return list<AtomicCommandBatch>
+     */
+    private function write(string $words, Generator $commands): array
+    {
+        $this->writtenWords = new Some($words);
+
+        return [new AtomicCommandBatch($commands)];
+    }
+
+    /**
+     * What the words add to those of a refused stop of this turn, which stand in the chat; all of them when they do not
+     * open with those.
+     */
+    private function newPartOf(string $words): string
+    {
+        return $this->writtenWords
+            ->filter(static fn (string $written): bool => str_starts_with($words, "{$written}\n\n"))
+            ->map(static fn (string $written): string => trim(Str::after($words, $written)))
+            ->getOrElse($words);
+    }
 
     /**
      * Whether the words only repeat what the agent wrote in the chat since somebody else last did, and it was not asked
@@ -186,17 +232,27 @@ final class ClosingWordsState extends ActorState
      */
     private function lastMessagesIn(TerminalChat $chat): array
     {
-        $newest = MessageFilters::inInbox($chat->inbox_id)->last(self::SEARCHED_MESSAGES_LIMIT);
+        $filters = MessageFilters::inInbox($chat->inbox_id)->withReactions()->last(self::SEARCHED_MESSAGES_LIMIT);
 
-        return $this->inboxes->findMessages($newest)->values()->all();
+        return $this->inboxes->findMessages($filters)->values()->all();
     }
 
     /**
-     * Whether the words only say that the agent has nothing to add to what it wrote in the chat.
+     * Whether the words only say that the agent has nothing to add to what it wrote in the chat, or to its reaction there.
      */
     private function isNothingNew(TerminalChat $chat, string $words): bool
     {
-        return trim($words) === TurnReply::NOTHING_NEW && $this->ownTextsIn($chat) !== [];
+        return TurnReply::saysNothingNew($words) && ($this->ownTextsIn($chat) !== [] || $this->hasReactedIn($chat));
+    }
+
+    /**
+     * Whether the agent answered the newest message of the chat with a reaction.
+     */
+    private function hasReactedIn(TerminalChat $chat): bool
+    {
+        return Option::fromValue(array_last($this->lastMessagesIn($chat)))
+            ->filter(fn (MessageContract $message): bool => $message->isClosedByReactionOf($this->actorId))
+            ->isDefined();
     }
 
     /**
@@ -254,9 +310,9 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
-     * The words of a refused stop that stand in no message yet, as a refusal of another state ends the walk before this
-     * one gets the stop; none when they are among the texts or the words the agent closes with now, only closed an answer,
-     * or were sent back as a repeat.
+     * The words of a refused stop that stand in no message yet, as the answer to a question waits until the stop goes
+     * through; none when they are among the texts or the words the agent closes with now, only closed an answer, or were
+     * sent back as a repeat.
      *
      * @param  TerminalChat  $chat
      * @param  list<string>  $texts
@@ -419,19 +475,6 @@ final class ClosingWordsState extends ActorState
     private static function holdsParagraphs(string $text, string $paragraphs): bool
     {
         return str_contains("\n\n{$text}\n\n", "\n\n".trim($paragraphs)."\n\n");
-    }
-
-    /**
-     * The write of the texts in the inbox, in the transaction of the hook: they count as written only when it succeeds.
-     *
-     * @param  string  $inboxId
-     * @param  non-empty-list<string>  $texts
-     * @param  bool  $isTurnReply
-     * @return AtomicCommandBatch
-     */
-    private function batchOf(string $inboxId, array $texts, bool $isTurnReply): AtomicCommandBatch
-    {
-        return new AtomicCommandBatch($this->writeOf($inboxId, $texts, $isTurnReply));
     }
 
     /**

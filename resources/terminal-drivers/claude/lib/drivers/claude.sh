@@ -25,6 +25,28 @@ prepare_driver() {
     write_claude_state "$config"
 }
 
+# Has Claude compact the context after the tokens, for every model; with 0 it finds the size itself. What the user chooses
+# later for a model goes before it: write_compact_window <chat folder> <tokens or nothing>
+write_compact_window() {
+    case "$2" in '' | *[!0-9]*) return 0 ;; esac
+    jq --argjson window "$2" 'del(.autoCompactWindow, .modelSettings[]?.autoCompactWindow)
+        | if $window > 0 then .autoCompactWindow = $window else . end' "$1/settings.json" > "$1/settings.json.new" &&
+        mv "$1/settings.json.new" "$1/settings.json"
+}
+
+# Brings along what the user chose in the last run of the chat, such as the theme. Only plain choices go: nothing that
+# names a program or a folder, and never the switch that turns off every hook: copy_run_choices <config> <earlier folder>
+copy_run_choices() {
+    [ -f "$2/settings.json" ] || return 0
+    jq -s '
+        def is_plain: type == "boolean" or type == "number" or (type == "string" and test("^[A-Za-z0-9 ()_-]+$"));
+        def names_program: test("Helper|Refresh|Export|Shell|Login|^disableAllHooks$");
+        .[1] as $own
+        | (.[0] | with_entries(select(.key == "modelSettings" or ((.value | is_plain) and (.key | names_program | not)))))
+            + $own
+    ' "$2/settings.json" "$1/settings.json" > "$1/settings.json.new" && mv "$1/settings.json.new" "$1/settings.json"
+}
+
 # Claude fetches its marketplaces and plugins into a folder; all chats of this server share one, in place of one each. What
 # a chat has on stays in its own settings. Its own temporary files go where the chat keeps the others.
 set_claude_folders() {
@@ -38,6 +60,7 @@ run_provider() {
     local config=$1 model=$2 effort=$3
     shift 3
     set_claude_folders
+    write_compact_window "$config" "${JOURNAL_COMPACT_WINDOW:-}" || return 1
     if is_channel_chosen "$config"; then
         write_channel_config "$config" || return 1
         # Claude asks the user to confirm the development channel at each start.

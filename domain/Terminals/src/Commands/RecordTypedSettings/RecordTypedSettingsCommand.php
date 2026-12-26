@@ -22,11 +22,13 @@ final readonly class RecordTypedSettingsCommand extends TerminalCommand
      * @param  string  $terminalChatId
      * @param  Option<string>  $model
      * @param  Option<string>  $effort
+     * @param  Option<int>  $compactWindow
      */
     public function __construct(
         #[Target(TerminalChat::class)]
         public string $terminalChatId,
         public Option $model = new None(),
         public Option $effort = new None(),
+        public Option $compactWindow = new None(),
     ) {}
 }

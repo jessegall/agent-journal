@@ -205,6 +205,7 @@ final class PluginCheckState extends ActorState
      * @param  ProjectPluginSwitched  $event
      * @return iterable<never>
      */
+    #[ForActor('checkingActorIds')]
     public function onProjectPluginSwitched(ProjectPluginSwitched $event): iterable
     {
         if ($event->state->is(ProjectPluginState::Off)) {
@@ -220,6 +221,7 @@ final class PluginCheckState extends ActorState
      * @param  ProjectPluginUpdated  $event
      * @return iterable<never>
      */
+    #[ForActor('checkingActorIds')]
     public function onProjectPluginUpdated(ProjectPluginUpdated $event): iterable
     {
         $this->endFor($event->pluginId, $event->projectId);
@@ -234,6 +236,7 @@ final class PluginCheckState extends ActorState
      * @param  PluginReleaseRevoked  $event
      * @return iterable<never>
      */
+    #[ForActor('checkingActorIds')]
     public function onPluginReleaseRevoked(PluginReleaseRevoked $event): iterable
     {
         $this->endFor($event->pluginId, $this->projectId);

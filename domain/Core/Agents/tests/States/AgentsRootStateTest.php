@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\States;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
+use App\Drivers\Codex;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -13,7 +14,9 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
@@ -27,7 +30,9 @@ use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\StopIdleProcessData;
 use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Resources\ProcessResource;
+use App\Engine\States\ActorState;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Contracts\KnownFrameReader;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -41,8 +46,10 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\AgentsRootState;
+use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
@@ -51,14 +58,18 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MovesCommandsToBackground;
+use Tests\Support\RecordedDelegation;
+use Tests\Support\ReplacesTestTranslations;
 
 #[StateTest(AgentsRootState::class)]
 final class AgentsRootStateTest extends EngineTestCase
 {
     use MovesCommandsToBackground;
     use RecordsNativeChildren;
+    use ReplacesTestTranslations;
     use SeedsAccounts;
     use SeedsInbox;
+    use StartsBackgroundProcesses;
 
     public function test_an_agent_starts_with_its_shell_line_messages_and_published_text_states(): void
     {
@@ -70,6 +81,35 @@ final class AgentsRootStateTest extends EngineTestCase
                 'type' => $type,
             ]);
         }
+    }
+
+    #[TestWith(['claude', StreamJsonDriver::class, DriverRunType::Turn])]
+    #[TestWith(['claude', TerminalDriver::class, DriverRunType::Terminal])]
+    #[TestWith(['codex', Codex\AppServerDriver::class, DriverRunType::Turn])]
+    #[TestWith(['codex', Codex\TerminalDriver::class, DriverRunType::Terminal])]
+    public function test_only_a_native_launch_in_a_container_warns_the_agent_to_wait(
+        string $provider,
+        string $driver,
+        DriverRunType $type,
+    ): void {
+        $agent = $this->agentActor();
+        $token = 'native-launch-token';
+        $command = new CreateDriverRunCommand($agent->actorId(), 'chat', DriverRun::hashOf($token), $driver, $type);
+        $this->dispatch($command);
+
+        [$recording, $tool] = match ($provider) {
+            'claude' => ['background child and a message to it', 'Agent'],
+            'codex' => ['siblings and nested children', 'collaborationspawn_agent'],
+        };
+        $launch = RecordedDelegation::named($provider, $recording)->hooks('PreToolUse', $tool)[0];
+        $response = $this->withToken($token)->postJson("/hooks/{$provider}", $launch)->assertJsonPath('exitCode', 0);
+        $output = $response->json('stdout') ?? '{}';
+        $reply = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
+        $context = $reply['hookSpecificOutput']['additionalContext'] ?? '';
+
+        $wait = __('agents.prompts.wait_for_native_agent');
+
+        $this->assertSame($type === DriverRunType::Turn, str_contains($context, $wait));
     }
 
     public function test_a_stack_saved_before_the_split_answers_its_next_hooks_as_before(): void
@@ -193,6 +233,41 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->assertSame('medium', $this->effortOf($agent));
     }
 
+    public function test_a_window_chosen_in_the_terminal_is_kept_with_the_agent_and_one_of_another_model_is_not(): void
+    {
+        $agent = $this->terminalAgent();
+        $inboxId = $this->openInbox('Talk', [$agent])->id;
+
+        $this->dispatch(new RecordUsedChoiceCommand($agent->id, UsedChoiceData::ofAgent($agent), $inboxId));
+
+        $this->callHook($agent, 'UserPromptSubmit', ['journal_model' => 'claude-opus-5-6', 'journal_compact_window' => 600_000]);
+
+        $this->assertSame([600_000, 600_000], $this->windowsOf($agent));
+
+        $this->callHook($agent, 'UserPromptSubmit', ['journal_model' => 'claude-sonnet-5-6', 'journal_compact_window' => 0]);
+
+        $this->assertSame([600_000, 0], $this->windowsOf($agent));
+
+        $this->callHook($agent, 'UserPromptSubmit', ['journal_compact_window' => 250_000]);
+
+        $this->assertSame([250_000, 250_000], $this->windowsOf($agent));
+
+        $this->callHook($agent, 'UserPromptSubmit', ['journal_compact_window' => 0]);
+
+        $this->assertSame([0, 0], $this->windowsOf($agent));
+    }
+
+    public function test_a_window_chosen_in_the_journal_waits_for_the_first_report_of_the_terminal(): void
+    {
+        $agent = $this->terminalAgent();
+
+        $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(compactWindow: 800_000)));
+
+        $this->callHook($agent, 'UserPromptSubmit', ['journal_compact_window' => 0]);
+
+        $this->assertSame([800_000, 0], $this->windowsOf($agent));
+    }
+
     public function test_an_effort_the_provider_does_not_know_changes_nothing(): void
     {
         $agent = $this->terminalAgent();
@@ -223,6 +298,11 @@ final class AgentsRootStateTest extends EngineTestCase
 
     public function test_an_agent_whose_copy_fell_behind_reads_it_once_for_each_state(): void
     {
+        $this->replaceTranslations('agents', [
+            'prompts.copy_behind' => 'copy-lag base=:base count=:count',
+            'prompts.copy_behind_files' => 'files=:files',
+        ]);
+
         $actor = $this->agentActor();
 
         $contexts = [];
@@ -243,10 +323,10 @@ final class AgentsRootStateTest extends EngineTestCase
             $contexts[] = $reply->context->getOrElse('');
         }
 
-        $this->assertStringContainsString('misses 2 commits of main. Both changed lamp.php.', $contexts[0]);
-        $this->assertStringNotContainsString('misses', $contexts[1]);
-        $this->assertStringContainsString('misses 3 commits of main.', $contexts[2]);
-        $this->assertStringNotContainsString('misses', $contexts[3]);
+        $this->assertStringContainsString('copy-lag base=main count=2 files=lamp.php', $contexts[0]);
+        $this->assertStringNotContainsString('copy-lag', $contexts[1]);
+        $this->assertStringContainsString('copy-lag base=main count=3', $contexts[2]);
+        $this->assertStringNotContainsString('copy-lag', $contexts[3]);
     }
 
     public function test_an_agent_is_told_when_a_process_it_started_ends_or_is_stopped(): void
@@ -305,6 +385,34 @@ final class AgentsRootStateTest extends EngineTestCase
             'stopper' => $this->domain(ActorNameReader::class)->nameOf($stopper->actorId()),
         ]);
         Queue::assertPushed(DeliverNotice::class, static fn (DeliverNotice $job): bool => $job->notice === $stopped);
+    }
+
+    public function test_a_process_stopped_with_the_turn_starts_no_new_turn_and_is_named_at_the_next_one(): void
+    {
+        Queue::fake([DeliverNotice::class]);
+
+        $this->actor();
+
+        $agent = $this->agentActor();
+
+        $this->toolRequestOf($agent->actorId());
+
+        $processId = $this->backgroundProcessOf($agent, '01JBBBBBBBBBBBBBBBBBBBBBBB', 'the tests', 'npm test');
+
+        $this->asActor(
+            $this->newActor(),
+            fn () => $this->dispatch(new StopProcessCommand($processId, StopReason::AgentStopped)),
+        );
+
+        $held = array_find(
+            $this->app->make(KnownFrameReader::class)->statesOf($agent),
+            static fn (ActorState $state): bool => $state instanceof HeldNoticesState,
+        );
+
+        Queue::assertNotPushed(DeliverNotice::class);
+
+        $this->assertInstanceOf(HeldNoticesState::class, $held);
+        $this->assertSame(["process-stopped:{$processId}"], array_keys($held->heldNotices));
     }
 
     public function test_an_agent_is_told_why_the_journal_stopped_a_process_that_did_nothing(): void
@@ -487,6 +595,18 @@ final class AgentsRootStateTest extends EngineTestCase
         $call = new HookCall($event, $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
+    }
+
+    /**
+     * The window chosen for the agent, and the one its driver last reported.
+     *
+     * @return array{int, int}
+     */
+    private function windowsOf(AgentResource $agent): array
+    {
+        $kept = Agent::query()->forActorIds([$agent->actorId()])->sole();
+
+        return [$kept->compact_window, $kept->used_compact_window->get()];
     }
 
     /**

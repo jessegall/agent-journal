@@ -24,7 +24,6 @@ use App\Http\Screens\Data\ChildCardData;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Contracts\ChatNoticeSource;
-use Domain\Chat\Contracts\ChatStepEvent;
 use Domain\Chat\Contracts\MessageExtension;
 use Domain\Chat\Contracts\WordsOffer;
 use Domain\Chat\Data\ChatLayoutData;
@@ -80,11 +79,6 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
      * them: the broadcast of a step brings its line.
      */
     public const array CONVERSATION_EVENTS = [InboxEvent::class, MessageEvent::class, ChatEvent::class];
-
-    /**
-     * The event groups that change a panel beside the chat that lists the steps of its agents.
-     */
-    public const array STEP_EVENTS = [...self::CONVERSATION_EVENTS, ChatStepEvent::class];
 
     #[Hidden, FromContainer(ChatRequest::class)]
     public ChatRequest $chatRequest;

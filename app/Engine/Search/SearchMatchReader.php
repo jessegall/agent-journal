@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Search;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Search\Contracts\SearchedPart;
 use App\Engine\Search\Dto\SearchMatch;
+use App\Engine\Search\Dto\SearchPart;
 use Closure;
 use Illuminate\Contracts\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -50,6 +54,10 @@ final readonly class SearchMatchReader
         foreach ($this->columnsByRelation() as $relation => $columns) {
             $relations[$relation] = static fn (Builder $sections) => $sections
                 ->whereAny($columns, 'ilike', "%{$literal}%")
+                ->when(
+                    $sections->getModel() instanceof SearchedPart,
+                    static fn (Builder $parts) => $parts->orderByDesc('id'),
+                )
                 ->limit(self::SECTION_LIMIT);
         }
 
@@ -75,6 +83,22 @@ final readonly class SearchMatchReader
         array_push($matches, ...$this->matchesInRelations($record));
 
         return array_slice($matches, 0, self::LINE_LIMIT);
+    }
+
+    /**
+     * How many of the parts a search shows by themselves hold the words, also those that were not loaded.
+     */
+    public function partCountIn(Model $record): int
+    {
+        $count = 0;
+
+        foreach (array_keys($this->columnsByRelation()) as $relation) {
+            if ($record->getRelation($relation)->first() instanceof SearchedPart) {
+                $count += (int) $record->getAttribute(Str::snake($relation).'_count');
+            }
+        }
+
+        return $count;
     }
 
     /**
@@ -116,6 +140,8 @@ final readonly class SearchMatchReader
         $section = Option::fromValue($holder->getAttribute('number'))->filterNot(
             static fn (): bool => $isColumnOfHolder,
         );
+
+        $part = self::partOf($holder);
         $matches = [];
 
         foreach ($lines as $index => $line) {
@@ -125,7 +151,7 @@ final readonly class SearchMatchReader
 
             $excerpt = Str::excerpt($line, $this->words, ['radius' => self::LINE_RADIUS]);
 
-            $matches[] = new SearchMatch($attribute, $index + 1, $excerpt ?? $line, $section);
+            $matches[] = new SearchMatch($attribute, $index + 1, $excerpt ?? $line, $section, $part);
         }
 
         return $matches;
@@ -151,5 +177,20 @@ final readonly class SearchMatchReader
         }
 
         return $columns;
+    }
+
+    /**
+     * Which part of its record the holder is; none for one a search does not show by itself.
+     *
+     * @param  Model  $holder
+     * @return Option<SearchPart>
+     */
+    private static function partOf(Model $holder): Option
+    {
+        if ($holder instanceof SearchedPart) {
+            return new Some($holder->searchPart());
+        }
+
+        return new None();
     }
 }

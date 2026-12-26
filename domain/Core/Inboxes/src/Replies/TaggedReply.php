@@ -14,8 +14,8 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * Reads the reply command at the start of an agent's final words or of any line in them, ![reply:inbox=I,message=M] and
- * one space or line break, and gives the message each answers with the words after it, up to the next command.
+ * Reads the reply command at the start of an agent's final words or of any line in them, ![reply:inbox=I,message=M],
+ * and gives the message each answers with the words after it, up to the next command.
  */
 final readonly class TaggedReply implements Contracts\TaggedReply
 {
@@ -30,12 +30,17 @@ final readonly class TaggedReply implements Contracts\TaggedReply
     private const string VALUE_PATTERN = '/\A(?:[A-Za-z0-9\-._~]|%[0-9A-Fa-f]{2})+\z/';
 
     /**
+     * A command with words after it on its line.
+     */
+    private const string COMMAND_PATTERN = '/\A!\[reply:[^\]\n]*\][ \t]*(?=\S)/';
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
     public function textOf(string $words): TaggedReplyText
     {
-        $pieces = $this->piecesOf($words);
+        $pieces = array_map($this->withoutBrokenCommand(...), $this->piecesOf($words));
         $first = array_find_key($pieces, $this->opensWithCommand(...)) ?? count($pieces);
 
         $lead = implode(array_slice($pieces, 0, $first));
@@ -67,6 +72,18 @@ final readonly class TaggedReply implements Contracts\TaggedReply
         }
 
         return $joined;
+    }
+
+    /**
+     * The piece without the command it opens with, when that names no message; unchanged for any other piece.
+     */
+    private function withoutBrokenCommand(string $piece): string
+    {
+        if ($this->opensWithCommand($piece) || ! Str::isMatch(self::COMMAND_PATTERN, $piece)) {
+            return $piece;
+        }
+
+        return ltrim(Str::after($piece, ']'), " \t");
     }
 
     /**
@@ -120,7 +137,7 @@ final readonly class TaggedReply implements Contracts\TaggedReply
         $inside = substr($words, $start, $close - $start);
         $rest = substr($words, $close + 1);
 
-        return $this->parametersOf($inside)->flatMap($this->replyOf(?, $rest, $words));
+        return $this->parametersOf($inside)->flatMap($this->replyOf(?, $rest));
     }
 
     /**
@@ -176,28 +193,24 @@ final readonly class TaggedReply implements Contracts\TaggedReply
     }
 
     /**
-     * The reply when both values are well formed and one space or line break leads to an answer that is not blank.
+     * The reply when both values are well formed and the answer is not blank. One space or line break before the answer
+     * belongs to the command.
      *
      * @param  array{inbox: string, message: string}  $values
      * @param  string  $rest
-     * @param  string  $words
      * @return Option<TaggedReplyBody>
      */
-    private function replyOf(array $values, string $rest, string $words): Option
+    private function replyOf(array $values, string $rest): Option
     {
         $namesMessage = Str::isUlid($values['inbox']) && Str::isUlid($values['message']);
 
-        $isSeparated = str_starts_with($rest, ' ') || str_starts_with($rest, "\n");
-        $body = substr($rest, 1);
-        $hasBody = $isSeparated && Option::fromValue(trim($body))->isDefined();
-
-        if (! $namesMessage || ! $hasBody) {
+        if (! $namesMessage || Option::fromValue(trim($rest))->isEmpty()) {
             return None::create();
         }
 
-        $reply = new TaggedReplyBody(strtolower($values['inbox']), strtolower($values['message']), $body, $words);
+        $body = Str::chopStart($rest, [' ', "\n"]);
 
-        return Some::create($reply);
+        return Some::create(new TaggedReplyBody(strtolower($values['inbox']), strtolower($values['message']), $body));
     }
 
     /**

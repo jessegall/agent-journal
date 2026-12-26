@@ -25,6 +25,11 @@ final class IndexDocumentsTool extends IndexTool
     /**
      * {@inheritDoc}
      */
+    protected bool $namesOwner = true;
+
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function whoseChoices(): array
     {
@@ -35,7 +40,7 @@ final class IndexDocumentsTool extends IndexTool
     protected function query(Request $request): Builder
     {
         return Document::offeredQuery()
-            ->select(['id', 'number', 'title', 'abstract', 'status'])
+            ->withoutBody()
             ->newestNumberFirst();
     }
 

@@ -45,7 +45,17 @@ trait CallsHooksWithTasks
     }
 
     /**
-     * An open task of the agent.
+     * An open task the giver made for the holder.
+     */
+    private function taskFrom(Actor $giver, Actor $holder, string $title): TaskResource
+    {
+        $data = CreateTaskData::new(title: $title, brief: 'Do it well.', holder: $holder->actorId());
+
+        return $this->asActor($giver, fn (): TaskResource => $this->dispatch(new CreateTaskCommand($data)));
+    }
+
+    /**
+     * An open task the agent made for itself.
      */
     private function taskOf(Actor $agent, string $title, TaskPriority $priority = TaskPriority::Normal): TaskResource
     {
@@ -59,7 +69,7 @@ trait CallsHooksWithTasks
      */
     private function finishStartedTaskOf(Actor $agent): void
     {
-        $started = Task::query()->heldBy($agent->actorId())->startedLowestNumberFirst()->firstOrFail();
+        $started = Task::query()->heldBy($agent->actorId())->startedLastFirst()->firstOrFail();
 
         $this->dispatch(new UpdateTaskCommand($started->id, UpdateTaskData::fromTaskStatus(TaskStatus::Completed)));
     }

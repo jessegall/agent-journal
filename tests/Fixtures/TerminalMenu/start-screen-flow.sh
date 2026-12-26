@@ -143,6 +143,8 @@ named_chat() {
     sessions=$(print_sessions_folder "$JOURNAL_SERVER_FOLDER/chats/lastrun" "$JOURNAL_PROJECT_ROOT")
     mkdir -p "$sessions"
     printf '{"type":"user"}\n' > "$sessions/lastsession.jsonl"
+    printf '%s\n' '{"theme":"light","verbose":true,"disableAllHooks":true,"apiKeyHelper":"other-program","hooks":{},
+        "modelSettings":{"opus":{"autoCompactWindow":600000}}}' > "$JOURNAL_SERVER_FOLDER/chats/lastrun/settings.json"
     wait_for_journal() { :; }
     renew_client() { :; }
     go_on_with_chat() {
@@ -150,7 +152,7 @@ named_chat() {
         printf '{"session":"newrun","driver":"claude","previousRun":"lastrun"}\n'
     }
     run_driver() {
-        cp "$2/resumed" "$HOME/resumed"
+        cp "$2/resumed" "$2/settings.json" "$HOME"
         cp "$(print_sessions_folder "$2" "$JOURNAL_PROJECT_ROOT")/lastsession.jsonl" "$HOME/session.jsonl"
         exit 0
     }

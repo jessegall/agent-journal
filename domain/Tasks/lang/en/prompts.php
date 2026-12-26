@@ -9,7 +9,7 @@ return [
 
     // ----------[ Given ]----------
 
-    'given' => ':from gave you :task. It is yours now: start it with tasks_update when you go on with it, and read it with task_overview.',
+    'given' => '{1} :from gave you :task. Read it with task_overview and start it with tasks_update.|[2,*] :from gave you :count tasks, :task first. Read each with task_overview, start it with tasks_update, and do them all without asking for more.',
 
     // ----------[ Given Back ]----------
 

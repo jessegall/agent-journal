@@ -167,6 +167,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
      * @param  SkillDeleted  $event
      * @return list<never>
      */
+    #[ForActor('waitingActorIds')]
     public function onSkillDeleted(SkillDeleted $event): array
     {
         $this->forget($event->skillId);

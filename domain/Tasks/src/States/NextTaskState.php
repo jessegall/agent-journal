@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\States;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -17,12 +18,10 @@ use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
-use App\Engine\States\Contracts\RemindsAtStop;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\StopReminder;
+use App\Engine\States\OnDelivery;
+use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
 use Domain\Tasks\Enums\TaskNews;
@@ -35,6 +34,7 @@ use Domain\Tasks\Jobs\HandTaskNotice;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Domain\Tasks\Support\NextTaskReader;
+use Domain\Tasks\Support\TaskFocusReader;
 use Generator;
 use Override;
 
@@ -42,7 +42,7 @@ use Override;
  * Notifies an agent of its next task and refuses a stop once for the same unfinished work.
  */
 #[State(AgentActorType::class, 'tasks.next', uniqueBy: new Some([]))]
-final class NextTaskState extends ActorState implements RemindsAtStop
+final class NextTaskState extends ActorState
 {
     /**
      * The topic of the reminder an agent gets when it wants to stop.
@@ -64,9 +64,10 @@ final class NextTaskState extends ActorState implements RemindsAtStop
     public function __construct(
         private readonly Settings $settings,
         private readonly WorkingProjectReader $projects,
-        private readonly AgentsApi $agents,
         private readonly ActorNameReader $names,
         private readonly NextTaskReader $tasks,
+        private readonly TaskFocusReader $focus,
+        private readonly ActorResolver $actors,
     ) {}
 
     /**
@@ -108,7 +109,7 @@ final class NextTaskState extends ActorState implements RemindsAtStop
      * before.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, StopReminder>
+     * @return Generator<mixed, StateResponse|OnDelivery>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
@@ -121,7 +122,7 @@ final class NextTaskState extends ActorState implements RemindsAtStop
             return;
         }
 
-        $next = [...$this->taskInsteadOfStopping()];
+        $next = [...$this->tasks->openTaskOf($this->actorId)];
 
         yield from $this->refuseStopOnce('tasks.prompts.next_open', $next);
     }
@@ -144,14 +145,15 @@ final class NextTaskState extends ActorState implements RemindsAtStop
         $this->needsNextTask = true;
 
         foreach ($this->tasks->startableBy($this->actorId) as $task) {
-            $line = TaskNews::Given->lineFor($task, $this->names->nameOf($task->actor_id));
+            $line = TaskNews::Given->lineFor($this->names->nameOf($task->actor_id), $task);
 
             yield new HandTaskNotice($this->actorId, $task->id, $line);
         }
     }
 
     /**
-     * Notifies an available agent of a task another actor gave, returned or moved for it.
+     * Notifies an available agent of the tasks another actor gave, returned or moved for it, with the first to do at the
+     * front.
      *
      * @param  TaskNewsReported  $event
      * @return Generator<mixed, HandTaskNotice>
@@ -159,18 +161,19 @@ final class NextTaskState extends ActorState implements RemindsAtStop
     #[ForActor('holderId')]
     public function onTaskNewsReported(TaskNewsReported $event): Generator
     {
-        if (! $this->isNewsForAgent($event) || $this->worksOnAnotherTask($event->taskId)) {
+        if (! $this->isNewsForAgent($event) || $this->worksOnAnotherTask($event->taskIds())) {
             return;
         }
 
-        $tasks = Task::query()->whereKey($event->taskId)->heldBy($this->actorId)->notEnded()->option();
+        $tasks = Task::query()->whereKey($event->taskIds())->heldBy($this->actorId)->notEnded()->nextFirst()->get();
 
-        foreach ($tasks as $task) {
-            $name = $this->names->nameOf($event->causerId);
-            $line = $event->news->lineFor($task, $name);
-
-            yield new HandTaskNotice($this->actorId, $task->id, $line);
+        if ($tasks->isEmpty()) {
+            return;
         }
+
+        $line = $event->news->lineFor($this->names->nameOf($event->causerId), ...$tasks);
+
+        yield new HandTaskNotice($this->actorId, $tasks->firstOrFail()->id, $line);
     }
 
     // ----------[ Internals ]----------
@@ -184,11 +187,18 @@ final class NextTaskState extends ActorState implements RemindsAtStop
     }
 
     /**
-     * Whether the agent has a started task besides the task named in the notice.
+     * Whether the agent has a started task besides those named in the notice.
+     *
+     * @param  list<string>  $taskIds
+     * @return bool
      */
-    private function worksOnAnotherTask(string $taskId): bool
+    private function worksOnAnotherTask(array $taskIds): bool
     {
-        return Task::query()->heldBy($this->actorId)->withStatuses(TaskStatus::Started)->whereKeyNot($taskId)->exists();
+        return Task::query()
+            ->heldBy($this->actorId)
+            ->withStatuses(TaskStatus::Started)
+            ->whereKeyNot($taskIds)
+            ->exists();
     }
 
     /**
@@ -196,7 +206,7 @@ final class NextTaskState extends ActorState implements RemindsAtStop
      *
      * @param  string  $prompt
      * @param  list<Task>  $tasks
-     * @return Generator<mixed, StopReminder>
+     * @return Generator<mixed, StateResponse|OnDelivery>
      */
     private function refuseStopOnce(string $prompt, array $tasks): Generator
     {
@@ -212,11 +222,25 @@ final class NextTaskState extends ActorState implements RemindsAtStop
             return;
         }
 
+        $named = implode(', ', array_map(static fn (Task $task): string => $task->nameForAgents(), $tasks));
+        $text = __($prompt, ['named' => $named]);
+        $refusal = StateResponse::refuseStop($text, new Some(self::STOP_TOPIC));
+
+        yield $refusal;
+        yield new OnDelivery(fn (): array => $this->noteRefusedFor($refusedFor), new Some($refusal));
+    }
+
+    /**
+     * Notes the tasks the stop was refused for, so the next stop with the same tasks passes.
+     *
+     * @param  string  $refusedFor
+     * @return list<never>
+     */
+    private function noteRefusedFor(string $refusedFor): array
+    {
         $this->refusedFor = new Some($refusedFor);
 
-        $named = implode(', ', array_map(static fn (Task $task): string => $task->nameForAgents(), $tasks));
-
-        yield new StopReminder(self::STOP_TOPIC, __($prompt, ['named' => $named]));
+        return [];
     }
 
     /**
@@ -287,27 +311,13 @@ final class NextTaskState extends ActorState implements RemindsAtStop
     }
 
     /**
-     * The task a main agent should start instead of stopping; none for a child agent, which stops once it reported.
-     *
-     * @return Option<Task>
-     */
-    private function taskInsteadOfStopping(): Option
-    {
-        if ($this->agents->exists(AgentFilters::parentOf($this->actorId))) {
-            return new None();
-        }
-
-        return $this->tasks->openTaskOf($this->actorId);
-    }
-
-    /**
-     * The tasks the agent works on, the lowest number first.
+     * The tasks the agent works on, the one in focus first.
      *
      * @return list<Task>
      */
     private function startedTasks(): array
     {
-        return Task::query()->heldBy($this->actorId)->startedLowestNumberFirst()->get()->values()->all();
+        return $this->focus->startedBy($this->actors->actorOf($this->actorId))->values()->all();
     }
 
     /**

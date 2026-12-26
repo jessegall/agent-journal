@@ -21,6 +21,7 @@ use Tests\Architecture\Validators\Architecture\GuessedStatusValidator;
 use Tests\Architecture\Validators\Architecture\HookMethodNameScan;
 use Tests\Architecture\Validators\Architecture\HttpContainerAccessScan;
 use Tests\Architecture\Validators\Architecture\JournalCallScan;
+use Tests\Architecture\Validators\Architecture\ListenerRecordWriteValidator;
 use Tests\Architecture\Validators\Architecture\MenuActionParityValidator;
 use Tests\Architecture\Validators\Architecture\MethodEffectScan;
 use Tests\Architecture\Validators\Architecture\ParserMakingScan;
@@ -34,6 +35,7 @@ use Tests\Architecture\Validators\Architecture\SilentMutationScan;
 use Tests\Architecture\Validators\Architecture\StackWriteScan;
 use Tests\Architecture\Validators\Architecture\StateBehaviourScan;
 use Tests\Architecture\Validators\Architecture\StateEffectScan;
+use Tests\Architecture\Validators\Architecture\StateEventActorValidator;
 use Tests\Architecture\Validators\Architecture\StateSectionValidator;
 use Tests\Architecture\Validators\Architecture\StaticCacheScan;
 use Tests\Architecture\Validators\Architecture\StaticFactoryScan;
@@ -626,6 +628,7 @@ final class CodeValidatorRegistry
         ScriptTextValidator::class,
         SourceShapedValueScan::class,
         StateBehaviourScan::class,
+        StateEventActorValidator::class,
         SwallowedFailureScan::class,
         TableModelValidator::class,
         TestClassMethodScan::class,
@@ -672,6 +675,7 @@ final class CodeValidatorRegistry
         ChildPageRouteValidator::class,
         PagePathValidator::class,
         QueuedListenerValidator::class,
+        ListenerRecordWriteValidator::class,
         UniqueJobValidator::class,
         PageRouteValidator::class,
         DomainCycleValidator::class,
@@ -867,6 +871,13 @@ final class CodeValidatorRegistry
     private static array $handedFiles = [];
 
     /**
+     * The files of the change that is judged, the only ones a rule may read then; empty while the project is judged.
+     *
+     * @var list<string>
+     */
+    private static array $onlyFiles = [];
+
+    /**
      * @var array<class-string<CodeValidator<mixed>>, CodeValidator<mixed>>
      */
     private static array $validators = [];
@@ -932,7 +943,7 @@ final class CodeValidatorRegistry
     /**
      * Walks every file once for every registered rule, the first time a process asks; an architecture test calls it
      * while it is prepared, so the walk counts against the preparation's time and never against one rule's. A run that
-     * names changed files walks only those: the facts of the others are in the cache.
+     * names changed files walks only those, for the rules that judge files apart.
      *
      * @param  list<string>  $changed
      */
@@ -967,27 +978,53 @@ final class CodeValidatorRegistry
     }
 
     /**
-     * The rules that judge at least one of the files, by the folders and the file names each rule reads.
+     * The rules that judge at least one of the files and need no other. A rule that compares files is not asked for its
+     * paths, as some find those in the whole project.
      *
      * @param  list<string>  $files
      * @return list<class-string<CodeValidator<mixed>>>
      */
-    public static function covering(array $files): array
+    public static function judgingApart(array $files): array
     {
-        $covering = [];
+        $judging = [];
 
         foreach (self::validators() as $validator) {
-            if (self::coversAny(self::validatorOf($validator), $files)) {
-                $covering[] = $validator;
+            if (self::judgesFilesApart($validator) && self::coversAny(self::validatorOf($validator), $files)) {
+                $judging[] = $validator;
             }
         }
 
-        return $covering;
+        return $judging;
     }
 
     /**
-     * What the rule finds about the files: a rule that judges each file apart reads only those, and one that compares
-     * files with each other reads its cached facts of every file.
+     * How many rules compare files, and so judge only the whole project.
+     */
+    public static function comparingCount(): int
+    {
+        $apart = array_filter(self::validators(), self::judgesFilesApart(...));
+
+        return count(self::validators()) - count($apart);
+    }
+
+    /**
+     * Whether the rule can judge a file without any other: it compares no files, has no test of its own that looks at
+     * the project and reads none beside those it judges.
+     *
+     * @param  class-string<CodeValidator<mixed>>  $validator
+     */
+    public static function judgesFilesApart(string $validator): bool
+    {
+        $rule = self::validatorOf($validator);
+        $declaringClass = Reflector::of($rule)->method('validate')->declaringClass();
+
+        return $declaringClass->name() === CodeValidator::class
+            && ! $rule->tests()->hasTests()
+            && $rule->alsoReads() === [];
+    }
+
+    /**
+     * What a rule that judges files apart finds about these files. Reading any other file of the project is refused.
      *
      * @param  class-string<CodeValidator<mixed>>  $validator
      * @param  list<string>  $files
@@ -996,15 +1033,32 @@ final class CodeValidatorRegistry
     public static function findingsIn(string $validator, array $files): array
     {
         $rule = self::validatorOf($validator);
-        $declaringClass = Reflector::of($rule)->method('validate')->declaringClass();
+        $judged = self::judgedAmong($rule, $files);
 
-        if ($declaringClass->name() !== CodeValidator::class) {
-            return self::findingsOf($validator);
+        self::$onlyFiles = $files;
+
+        try {
+            return self::judged($rule, ScanCache::walkScoped([$rule], [$judged])[0]);
+        } finally {
+            self::$onlyFiles = [];
         }
+    }
 
-        $judged = array_values(array_intersect(self::filesOf($rule), $files));
+    /**
+     * The files the rule judges: its paths hold them, and they are no fixtures and no old code.
+     *
+     * @param  CodeValidator<mixed>  $rule
+     * @param  list<string>  $files
+     * @return list<string>
+     */
+    private static function judgedAmong(CodeValidator $rule, array $files): array
+    {
+        $patterns = $rule->fileNames();
 
-        return self::judged($rule, ScanCache::walkScoped([$rule], [$judged])[0]);
+        return array_values(array_filter(
+            self::coveredAmong($rule, $files),
+            static fn (string $file): bool => self::judgedFilesAt([$file], $patterns) !== [],
+        ));
     }
 
     /**
@@ -1016,20 +1070,41 @@ final class CodeValidatorRegistry
      */
     private static function coversAny(CodeValidator $rule, array $files): bool
     {
-        $named = array_filter($files, self::isNamedLikeAny(?, $rule->fileNames()));
+        return self::coveredAmong($rule, $files) !== [];
+    }
 
-        foreach ($rule->paths() as $path) {
-            $folder = rtrim($path, '/').'/';
+    /**
+     * The files the rule reads: they are named like its files and lie at its paths, which some rules find by a walk
+     * through a whole folder.
+     *
+     * @param  CodeValidator<mixed>  $rule
+     * @param  list<string>  $files
+     * @return list<string>
+     */
+    private static function coveredAmong(CodeValidator $rule, array $files): array
+    {
+        $named = array_values(array_filter($files, self::isNamedLikeAny(?, $rule->fileNames())));
 
-            if (array_any(
-                $named,
-                static fn (string $file): bool => $file === $path || str_starts_with($file, $folder),
-            )) {
-                return true;
-            }
+        if ($named === []) {
+            return [];
         }
 
-        return false;
+        return array_values(array_filter($named, self::liesAtAny(?, $rule->paths())));
+    }
+
+    /**
+     * Whether the file is one of the paths or lies in one.
+     *
+     * @param  string  $file
+     * @param  list<string>  $paths
+     * @return bool
+     */
+    private static function liesAtAny(string $file, array $paths): bool
+    {
+        return array_any(
+            $paths,
+            static fn (string $path): bool => $file === $path || str_starts_with($file, rtrim($path, '/').'/'),
+        );
     }
 
     /**
@@ -1094,8 +1169,7 @@ final class CodeValidatorRegistry
             return;
         }
 
-        $ruleKey = implode("\0", [$scan::class, ...$scan->paths()]);
-        $handed = self::$handedFiles[$ruleKey] ??= array_flip(self::filesReadBy($scan));
+        $handed = self::handedTo($scan);
 
         $isForeign = static fn (string $file): bool => ! isset($handed[$file])
             && ! self::isFixture($file)
@@ -1106,6 +1180,23 @@ final class CodeValidatorRegistry
         if ($foreign !== []) {
             throw FilesNotHanded::to($scan::class, $foreign);
         }
+    }
+
+    /**
+     * The files the rule may ask for, as the keys: those of the change while only a change is judged.
+     *
+     * @param  CodeValidator<mixed>  $rule
+     * @return array<string, int>
+     */
+    private static function handedTo(CodeValidator $rule): array
+    {
+        if (self::$onlyFiles !== []) {
+            return array_flip(self::$onlyFiles);
+        }
+
+        $ruleKey = implode("\0", [$rule::class, ...$rule->paths()]);
+
+        return self::$handedFiles[$ruleKey] ??= array_flip(self::filesReadBy($rule));
     }
 
     /**
@@ -1160,21 +1251,14 @@ final class CodeValidatorRegistry
          */
         $classes = array_values(array_filter([...self::VALIDATORS, ...self::FACT_SCANS], self::isRequestedFor(...)));
 
-        $validators = array_map(self::validatorOf(...), $classes);
-        $filesByValidator = array_map(self::filesOf(...), $validators);
-
         if ($changed !== []) {
-            $changedByValidator = array_map(
-                static fn (array $files): array => array_values(array_intersect($files, $changed)),
-                $filesByValidator,
-            );
-
-            StaleRuleWalk::run(self::staleAmong(self::covering($changed)));
-
-            ScanCache::warmScoped($validators, $changedByValidator);
+            self::warmChanged($changed);
 
             return;
         }
+
+        $validators = array_map(self::validatorOf(...), $classes);
+        $filesByValidator = array_map(self::filesOf(...), $validators);
 
         $fileCount = count(array_unique(array_merge(...$filesByValidator)));
         $ruleCount = count($classes);
@@ -1201,33 +1285,6 @@ final class CodeValidatorRegistry
     }
 
     /**
-     * Parses every PHP file these rules read, before any of them judges one.
-     *
-     * @param  list<class-string<CodeValidator<mixed>>>  $rules
-     * @return int how many files it parsed
-     */
-    public static function index(array $rules): int
-    {
-        $files = array_map(static fn (string $rule): array => self::filesReadBy(self::validatorOf($rule)), $rules);
-
-        $phpFiles = array_filter(array_merge(...$files), str_ends_with(?, '.php'));
-
-        return ScanCache::index(array_values(array_unique($phpFiles)));
-    }
-
-    /**
-     * Fills the fact cache with what these rules keep of every file they read, each file handed to all of them at once.
-     *
-     * @param  list<class-string<CodeValidator<mixed>>>  $rules
-     */
-    public static function warm(array $rules): void
-    {
-        $validators = array_map(self::validatorOf(...), $rules);
-
-        ScanCache::warmScoped($validators, array_map(self::filesReadBy(...), $validators));
-    }
-
-    /**
      * The files the rule judges, those it names in alsoReads() and, for a rule with tests of its own, the project's
      * test code.
      *
@@ -1249,18 +1306,20 @@ final class CodeValidatorRegistry
     }
 
     /**
-     * The rules that have yet to read most of their files.
+     * Parses the changed files once for all the rules that judge a file apart.
      *
-     * @param  list<class-string<CodeValidator<mixed>>>  $rules
-     * @return list<class-string<CodeValidator<mixed>>>
+     * @param  non-empty-list<string>  $changed
      */
-    private static function staleAmong(array $rules): array
+    private static function warmChanged(array $changed): void
     {
-        return array_values(array_filter($rules, static function (string $rule): bool {
-            $validator = self::validatorOf($rule);
+        $rules = array_map(self::validatorOf(...), self::judgingApart($changed));
+        $filesByRule = [];
 
-            return ScanCache::isStale($validator, self::filesOf($validator));
-        }));
+        foreach ($rules as $rule) {
+            $filesByRule[] = self::judgedAmong($rule, $changed);
+        }
+
+        ScanCache::warmScoped($rules, $filesByRule);
     }
 
     /**
@@ -1283,7 +1342,7 @@ final class CodeValidatorRegistry
      */
     public static function notify(string $line): void
     {
-        $process = getenv('TEST_TOKEN') ?: getenv('WALK_WORKER');
+        $process = getenv('TEST_TOKEN');
         $worker = $process === false ? '' : " (worker {$process})";
 
         fwrite(STDERR, $line.$worker.PHP_EOL);

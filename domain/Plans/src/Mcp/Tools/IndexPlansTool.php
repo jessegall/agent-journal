@@ -25,6 +25,11 @@ final class IndexPlansTool extends IndexTool
     /**
      * {@inheritDoc}
      */
+    protected bool $namesOwner = true;
+
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function whoseChoices(): array
     {

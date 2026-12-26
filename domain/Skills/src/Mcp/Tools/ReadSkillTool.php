@@ -6,15 +6,12 @@ namespace Domain\Skills\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\DisplayDelivery;
-use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\Attributes\WholeOutput;
 use App\Mcp\CommandTool;
-use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
 use Domain\Skills\Commands\RecordSkillReading\RecordSkillReadingCommand;
 use Domain\Skills\Data\SkillReadingData;
@@ -35,8 +32,6 @@ final class ReadSkillTool extends CommandTool
     protected string $command = ReadSkillCommand::class;
 
     public function __construct(
-        private readonly CurrentActor $current,
-        private readonly AgentsApi $agents,
         private readonly CurrentRun $run,
         private readonly CommandBus $commands,
         private readonly DisplayDelivery $delivery,
@@ -58,11 +53,6 @@ final class ReadSkillTool extends CommandTool
     protected function outputOf(mixed $result): mixed
     {
         assert($result instanceof SkillReadingData);
-
-        $this->agents->linkRecord(
-            RecordReference::to(Skill::class, $result->id),
-            $this->current->actor()->actorId(),
-        );
 
         $this->offerReading($result);
 

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\States;
 
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
@@ -28,6 +30,7 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Support\TaskFocusReader;
 use Generator;
 use Override;
 
@@ -52,6 +55,8 @@ final class LogReminderState extends ActorState implements ToolRuleSource
         private readonly Settings $settings,
         private readonly WorkingProjectReader $projects,
         private readonly AgentsApi $agents,
+        private readonly TaskFocusReader $focus,
+        private readonly ActorResolver $actors,
     ) {}
 
     /**
@@ -179,21 +184,22 @@ final class LogReminderState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * The task the agent logs on: the one it started, or for an agent with a parent the first it was given that is not of
-     * another project.
+     * The task the agent logs on: the one in focus, which it started last, or else the first it has from an agent above
+     * it that is not of another project.
      *
      * @return Option<Task>
      */
     private function taskInHand(): Option
     {
-        $started = Task::query()->heldBy($this->actorId)->startedLowestNumberFirst()->option();
+        $started = $this->focus->startedBy($this->actors->actorOf($this->actorId));
 
-        if ($started->isDefined() || ! $this->agents->exists(AgentFilters::parentOf($this->actorId))) {
-            return $started;
+        if ($started->isNotEmpty()) {
+            return new Some($started->firstOrFail());
         }
 
         return Task::query()
             ->heldBy($this->actorId)
+            ->comingFrom($this->agents->findMany(AgentFilters::above($this->actorId), new ActorIds()))
             ->notOfOtherProjects($this->projects->projectOf($this->actorId))
             ->withStatuses(TaskStatus::Open)
             ->nextFirst()

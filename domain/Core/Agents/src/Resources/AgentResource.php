@@ -57,6 +57,7 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
      * @param  int  $compactWindow  how many tokens its context holds before it is compacted; 0 leaves it to the driver
      * @param  Option<UsedChoiceData>  $usedChoice  what its last turn ran on; none for an agent that had none yet
      * @param  Option<CopyLagData>  $copyLag  how far its own copy lies behind the branch it was made from
+     * @param  Option<int>  $usedCompactWindow  the window its driver last reported; none when it never did
      * @param  Option<AgentAssignmentResource>  $assignment
      * @param  Option<Collection<int, AgentResource>>  $children
      * @param  Option<NativeOccurrenceResource>  $nativeOccurrence
@@ -89,6 +90,8 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
         public readonly Option $usedChoice,
         #[Hidden]
         public readonly Option $copyLag,
+        #[Hidden]
+        public readonly Option $usedCompactWindow,
         #[RelatedResourceOf(AgentAssignment::class)]
         public readonly Option $assignment,
         #[RelatedResourceOf(Agent::class)]

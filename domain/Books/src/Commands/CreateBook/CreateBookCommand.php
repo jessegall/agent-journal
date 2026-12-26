@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Books\Commands\CreateBook;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
@@ -18,6 +19,7 @@ use Domain\Books\Resources\BookResource;
  *
  * @extends BookCommand<BookResource>
  */
+#[Atomic]
 #[PageCommand(PageAccess::Everyone, PageOutcome::NewRecord)]
 final readonly class CreateBookCommand extends BookCommand implements AuthenticatedCommand
 {

@@ -30,6 +30,7 @@ final readonly class ApplyResourcesController
             agentMegabytes: $request->chosen('agentMemory'),
             agentsAtOnce: $request->chosen('agents'),
             commandsAtOnce: $request->chosen('commands'),
+            shortCommandsAtOnce: $request->chosen('shortCommands'),
             waitsForMemory: $request->waitsForMemory(),
         ));
 

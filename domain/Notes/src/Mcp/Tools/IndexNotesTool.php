@@ -30,6 +30,11 @@ use Override;
 #[Description('notes.mcp.tools.index.description')]
 final class IndexNotesTool extends IndexTool
 {
+    /**
+     * {@inheritDoc}
+     */
+    protected bool $namesOwner = true;
+
     public function __construct(
         private readonly CurrentActor $current,
         private readonly NoteProjectFinder $projects,

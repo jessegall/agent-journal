@@ -9,5 +9,14 @@ namespace Domain\Automation\Events;
  */
 final readonly class AutomationDeleted implements AutomationEvent
 {
-    public function __construct(public string $automationId, public string $place) {}
+    /**
+     * @param  string  $automationId
+     * @param  string  $place
+     * @param  list<string>  $waitingActorIds
+     */
+    public function __construct(
+        public string $automationId,
+        public string $place,
+        public array $waitingActorIds = [],
+    ) {}
 }

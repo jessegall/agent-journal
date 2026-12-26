@@ -803,7 +803,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => "{$report}\n\nMemory kept."]);
 
         $this->assertSame(
-            ['Rename the folder.', 'I keep a memory.', "{$report}\n\nMemory kept."],
+            ['Rename the folder.', 'I keep a memory.', $report, 'Memory kept.'],
             array_column($this->messagesOf($chat), 'body'),
         );
     }
@@ -839,6 +839,33 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->stopWith($chat, TurnReply::NOTHING_NEW);
 
         $this->assertSame([self::SENT_ANSWER], $this->bodiesOfAgentIn($chat));
+    }
+
+    /**
+     * @param  string  $words
+     * @param  Reaction  $reaction
+     * @param  list<string>  $written  what the turn leaves in the chat
+     */
+    #[TestWith([TurnReply::NOTHING_NEW, Reaction::ThumbsUp, []])]
+    #[TestWith(['Done', Reaction::ThumbsUp, []])]
+    #[TestWith([TurnReply::NOTHING_NEW, Reaction::Eyes, [TurnReply::NOTHING_NEW]])]
+    public function test_nothing_new_leaves_no_message_after_a_reaction_that_closes_the_talk(
+        string $words,
+        Reaction $reaction,
+        array $written,
+    ): void {
+        $chat = $this->answeredChat();
+        $inboxes = $this->domain(InboxesApi::class);
+        $thanks = $this->asActor($this->actor()->actorId(), static fn () => $inboxes->send($chat->inbox_id, 'Thanks!'));
+
+        $this->asActor(
+            $chat->agent_actor_id,
+            static fn () => $inboxes->addReaction($chat->inbox_id, $thanks->id, $reaction),
+        );
+
+        $this->stopWith($chat, $words);
+
+        $this->assertSame([self::SENT_ANSWER, ...$written], $this->bodiesOfAgentIn($chat));
     }
 
     public function test_nothing_new_stands_in_a_chat_the_agent_wrote_nothing_in(): void

@@ -7,6 +7,7 @@ namespace Domain\Plugins\Models;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\States\Contracts\KnownFrameReader;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Dto\PluginManifest;
@@ -18,6 +19,7 @@ use Domain\Plugins\Events\PluginReleaseStaged;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginReleaseRelationApi;
 use Domain\Plugins\Resources\PluginReleaseResource;
+use Domain\Plugins\States\PluginCheckState;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -137,7 +139,10 @@ final class PluginRelease extends ChildModel
 
         $this->save();
 
-        $this->raise(new PluginReleaseRevoked($this->plugin_id, $this->id));
+        $values = [['pluginId' => $this->plugin_id]];
+        $checkingActorIds = app(KnownFrameReader::class)->holdersMatching(PluginCheckState::class, $values);
+
+        $this->raise(new PluginReleaseRevoked($this->plugin_id, $this->id, $checkingActorIds));
     }
 
     // ----------[ Relations ]----------

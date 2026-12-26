@@ -12,6 +12,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
 use Domain\Scripts\Data\ScriptDeliveryData;
 use Domain\Scripts\Runs\ScriptTriggerRunner;
@@ -97,8 +98,22 @@ final class ScriptStopState extends ActorState
             return;
         }
 
-        $this->sentAtStop = [...$this->sentAtStop, ...$newLines];
+        $refusal = StateResponse::refuseStop(implode("\n", $newLines));
 
-        yield StateResponse::refuseStop(implode("\n", $newLines));
+        yield $refusal;
+        yield new OnDelivery(fn (): array => $this->noteSent($newLines), new Some($refusal));
+    }
+
+    /**
+     * Notes the lines the agent got at a stop.
+     *
+     * @param  list<string>  $lines
+     * @return list<never>
+     */
+    private function noteSent(array $lines): array
+    {
+        $this->sentAtStop = [...$this->sentAtStop, ...$lines];
+
+        return [];
     }
 }

@@ -14,7 +14,7 @@ use App\Engine\States\StateResponse;
 use Generator;
 
 /**
- * A test state that lets every tool through, so the walk stops at it.
+ * A test state that lets every tool through, whatever the states below it say.
  */
 #[State(Actor::class, 'boxes.note')]
 final class BoxNoteState extends ActorState

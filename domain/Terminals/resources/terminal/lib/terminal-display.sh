@@ -225,11 +225,14 @@ keep_unsent_text() {
     date +%s > "$1/last-key"
 }
 
-# Marks that the user may have stopped the turn with Escape or Ctrl-C: a driver may hold its queue after that, so the next
-# line is typed: mark_interruption <folder> <typed text>
+# Marks that the user may have stopped the turn with Escape or Ctrl-C, which leaves a question too: a driver may hold its
+# queue after that, so the next line is typed: mark_interruption <folder> <typed text>
 mark_interruption() {
     case "$2" in
-        "$ESCAPE_KEY" | *"$CANCEL_KEY"*) : > "$1/interrupted" ;;
+        "$ESCAPE_KEY" | *"$CANCEL_KEY"*)
+            : > "$1/interrupted"
+            rm -f "$1/asks"
+            ;;
     esac
 }
 
@@ -261,9 +264,11 @@ type_waiting_line() {
     [ -s "$1/wake-line" ] || rm -f "$1/interrupted"
 }
 
-# Types the line that sets the model or the effort. The driver may ask whether to switch, with yes chosen; on an empty
-# line the second Enter does nothing.
+# Types the line that sets the model, the effort or the window, which a driver takes also while it works. The driver may
+# ask whether to switch, with yes chosen; on an empty line the second Enter does nothing. While the driver shows a question
+# of its own the line waits, as an Enter would answer it.
 type_settings_line() {
+    [ ! -e "$1/asks" ] || return 0
     type_line "$1" "$1/settings-line" confirm
 }
 

@@ -9,12 +9,13 @@ use App\Engine\Shell\Events\ProcessEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
+use Domain\Chat\Contracts\ChatStepEvent;
 use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Data\TerminalOutputData;
-use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Menus\TerminalCommandMenu;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\ChatTerminalReader;
+use Domain\Core\Inboxes\Events\InboxEvent;
 use Override;
 
 /**
@@ -57,8 +58,8 @@ final readonly class ChatTerminalDataResolver implements PageResolver, PlacedRes
     }
 
     /**
-     * The broadcasts after which the lines are read again: something happens in the chat, or a process of one of its
-     * members starts, moves on or ends.
+     * The broadcasts after which the lines are read again: an agent takes a step in the chat, the chat gets another member,
+     * or a process of one of them starts, moves on or ends.
      *
      * @return list<string>
      */
@@ -70,7 +71,7 @@ final readonly class ChatTerminalDataResolver implements PageResolver, PlacedRes
         );
 
         return [
-            ...DataResolver::broadcastNamesAt(ChatPageLayout::STEP_EVENTS, [$this->place()]),
+            ...DataResolver::broadcastNamesAt([InboxEvent::class, ChatStepEvent::class], [$this->place()]),
             ...DataResolver::broadcastNamesAt([ProcessEvent::class], $members),
         ];
     }

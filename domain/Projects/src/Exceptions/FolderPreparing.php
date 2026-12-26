@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Exceptions;
 
+use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\Exceptions\StartNotReady;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Override;
 
 /**
@@ -29,17 +32,17 @@ final class FolderPreparing extends StartNotReady
      * {@inheritDoc}
      */
     #[Override]
-    public function secondsUntilReady(): int
+    public function secondsUntilReady(): Option
     {
-        return self::SECONDS_UNTIL_READY;
+        return new Some(self::SECONDS_UNTIL_READY);
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    protected function waitsForImage(): bool
+    public function step(): StartStep
     {
-        return false;
+        return StartStep::CopyProject;
     }
 }

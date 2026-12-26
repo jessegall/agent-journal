@@ -17,8 +17,7 @@ use Domain\Chat\Http\Cards\ChatSettingsCard;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\CopyLagPrompt;
 use Domain\Core\Agents\Support\OutsideReach;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -26,8 +25,7 @@ use Tests\Support\EngineTestCase;
 #[PageTest(ChatSettingsCard::class)]
 final class ChatSettingsCardTest extends EngineTestCase
 {
-    use SeedsAccounts;
-    use SeedsInbox;
+    use SeedsAssignments;
 
     public function test_a_user_lets_the_children_of_one_chat_read_outside_their_folder(): void
     {
@@ -66,15 +64,11 @@ final class ChatSettingsCardTest extends EngineTestCase
     public function test_a_local_child_reads_outside_but_writes_only_in_its_folder(): void
     {
         $user = $this->actor();
-        $agent = $this->agentActor();
-        $child = $this->agentActor();
-        $parent = Agent::query()->where('actor_id', $agent->actorId())->firstOrFail();
+        $agent = $this->agentOn($this->codexAccount('Agent'));
+        $child = $this->childOf($agent);
+        $onMachine = ['driver' => RelayDriver::class, 'model' => 'haiku'];
 
-        Agent::query()->where('actor_id', $child->actorId())->firstOrFail()->forceFill([
-            'parent_id' => $parent->id,
-            'driver' => RelayDriver::class,
-            'model' => 'haiku',
-        ])->saveQuietly();
+        Agent::query()->findOrFail($child->id)->forceFill($onMachine)->saveQuietly();
 
         $chatId = $this->chatOf($user, $agent);
 

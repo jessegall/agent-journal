@@ -21,6 +21,7 @@ use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -200,6 +201,17 @@ final class WriteTurnReplyTest extends EngineTestCase
 
         $this->assertSame("I look it up.\n\n".self::REPLY, $reply->body);
         $this->assertDatabaseCount('messages', 2);
+    }
+
+    public function test_a_command_for_a_message_that_is_not_there_gives_the_turn_s_reply_only_its_words(): void
+    {
+        [$inbox, $agent, $questionIds] = $this->agentWithQuestions(1);
+
+        $words = $this->commandFor($inbox->id, Str::ulid()->toBase32()).self::REPLY;
+        $reply = $this->finishWith($inbox, $agent, $words, $questionIds[0]);
+
+        $this->assertSame($questionIds[0], $reply->repliesToMessageId->get());
+        $this->assertSame(self::REPLY, $reply->body);
     }
 
     public function test_the_command_without_its_bang_stays_the_turn_s_ordinary_reply(): void

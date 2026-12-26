@@ -12,7 +12,6 @@ use App\Engine\Options\Some;
 use App\Engine\Reflection\Reflector;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Contracts\AnyEventReceiver;
-use App\Engine\States\Contracts\RemindsAtStop;
 use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Contracts\ToolTextSource;
 use App\Engine\States\Dto\ToolCaller;
@@ -20,8 +19,8 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\Enums\ToolRuleType;
 
 /**
- * Walks an actor's states from the top for one hook or event, each frame's state first and then its behaviours, and
- * stops after the first frame that allowed or refused; at a session start it notes who may read the lines given.
+ * Walks an actor's states from the top for one hook or event, each frame's state first and then its behaviours, down to
+ * the last one, whatever a frame above it answered.
  */
 final class StackWalk
 {
@@ -35,7 +34,7 @@ final class StackWalk
     public function __construct(private readonly CurrentWalk $walk) {}
 
     /**
-     * Passes the input to the states from the top down until one answers.
+     * Passes the input to every state, from the top down.
      *
      * @param  list<ActorState>  $states  the stack, top first
      * @param  string|HookType  $handler
@@ -47,8 +46,6 @@ final class StackWalk
         $result = new WalkResult();
 
         $this->walk->during(fn () => $this->callFrames($result, $states, $handler, $input));
-
-        $result->refuseStopWithReminders();
 
         $result->settle();
 
@@ -88,7 +85,7 @@ final class StackWalk
     }
 
     /**
-     * Gives the input to each frame from the top down, until one allowed or refused.
+     * Gives the input to each frame from the top down, but for one that is finished.
      *
      * @param  WalkResult  $result
      * @param  list<ActorState>  $states
@@ -98,23 +95,12 @@ final class StackWalk
     private function callFrames(WalkResult $result, array $states, string|HookType $handler, object $input): void
     {
         foreach ($states as $state) {
-            if (self::isReceiver($state, $result)) {
+            if (! $state->isFinished()) {
                 $this->callFrame($result, $state, $handler, $input);
             }
 
-            if ($result->finishFrame()) {
-                return;
-            }
+            $result->finishFrame();
         }
-    }
-
-    /**
-     * Whether the state still gets the input: one that is not finished, and after a reminder for an agent that wants to
-     * stop only one that reminds too.
-     */
-    private static function isReceiver(ActorState $state, WalkResult $result): bool
-    {
-        return ! $state->isFinished() && (! $result->hasStopReminders() || $state instanceof RemindsAtStop);
     }
 
     /**

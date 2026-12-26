@@ -54,9 +54,17 @@ write_settings() {
     {
         printf 'model_reasoning_effort = "%s"\nsandbox_mode = "%s"\n' "$2" "$3"
         [ -z "${JOURNAL_WEB_FLAG:-}" ] || printf 'web_search = "disabled"\n'
-        [ -z "${4:-}" ] || printf 'model_auto_compact_token_limit = %s\n' "$4"
+        [ "${4:-0}" = 0 ] || printf 'model_auto_compact_token_limit = %s\n' "$4"
+        [ ! -f "$1/choices.toml" ] || cat "$1/choices.toml"
         cat "$1/journal.toml"
     } > "$1/config.toml"
+}
+
+# Brings along what the user chose in the last run of the chat: its fast mode. The model, the effort and the window come
+# from the journal: copy_run_choices <config> <earlier folder>
+copy_run_choices() {
+    [ -f "$2/config.toml" ] || return 0
+    grep -E '^service_tier = "[a-z]+"$' "$2/config.toml" > "$1/choices.toml" || rm -f "$1/choices.toml"
 }
 
 # Has Codex trust the hooks of the journal alone, by the hash Codex itself gives of each; a hook of the project then runs
@@ -82,11 +90,12 @@ count_own_hooks() {
 }
 
 # Has the app server of Codex write its answer in the file, on the settings of the chat folder. It answers within a second
-# and ends with its input. One that does not is stopped, so a terminal always opens: ask_for_hashes <chat folder> <file>
+# and ends with its input. One that does not is stopped, so a terminal always opens. The file is gone when Codex ended
+# without an answer, which also ends the wait of the question: ask_for_hashes <chat folder> <file>
 ask_for_hashes() {
     local asked round=0
     : > "$2"
-    { print_hook_question; wait_for_hashes "$2"; } | CODEX_HOME="$1" codex app-server > "$2" 2> /dev/null &
+    { print_hook_question 2> /dev/null; wait_for_hashes "$2"; } | CODEX_HOME="$1" codex app-server > "$2" 2> /dev/null &
     asked=$!
     wait_for_hashes "$2" "$asked"
     while [ "$round" -lt 20 ] && kill -0 "$asked" 2> /dev/null; do
@@ -94,7 +103,13 @@ ask_for_hashes() {
         round=$((round + 1))
     done
     kill "$asked" 2> /dev/null || :
+    has_hashes "$2" || rm -f -- "$2"
     wait "$asked" 2> /dev/null || :
+}
+
+# Whether the answer of Codex stands in the file: has_hashes <file>
+has_hashes() {
+    grep -qs '"id":2' "$1"
 }
 
 # Asks the app server of Codex for every hook it finds in the project, with its hash.
@@ -108,11 +123,11 @@ print_hook_question() {
     '
 }
 
-# Waits until the answer stands in the file or the process ended, for at most five seconds:
+# Waits until the answer stands in the file, the file is gone or the process ended, for at most five seconds:
 # wait_for_hashes <file> [process]
 wait_for_hashes() {
     local round=0
-    while [ "$round" -lt "${JOURNAL_HASH_ROUNDS:-50}" ] && ! grep -q '"id":2' "$1" &&
+    while [ "$round" -lt "${JOURNAL_HASH_ROUNDS:-50}" ] && [ -f "$1" ] && ! has_hashes "$1" &&
         kill -0 "${2:-$$}" 2> /dev/null; do
         sleep 0.1
         round=$((round + 1))
@@ -122,7 +137,9 @@ wait_for_hashes() {
 run_provider() {
     local config=$1 model=$2 effort=$3 trust
     shift 3
-    write_settings "$config" "$effort" workspace-write || return 1
+    write_settings "$config" "$effort" workspace-write "${JOURNAL_COMPACT_WINDOW:-}" || return 1
+    # The hook relay counts how full the context is from the same size.
+    [ "${JOURNAL_COMPACT_WINDOW:-0}" = 0 ] || export JOURNAL_CONTEXT_WINDOW="$JOURNAL_COMPACT_WINDOW"
     trust=$(print_trust_flag "$config")
     # The bundle supplies the hooks; the driver runs in the project, so its AGENTS.md loads; its skills are linked in the chat folder.
     set -- codex --no-daemon ${trust:+"$trust"} --cd "$JOURNAL_PROJECT_ROOT" --model "$model" "$@"

@@ -51,6 +51,10 @@ return [
 
     'message_at_a_stop' => 'A new message came in; work on it before you stop. What you just wrote was sent, so do not repeat it.',
 
+    // ----------[ Wait For Native Agent ]----------
+
+    'wait_for_native_agent' => 'Wait for this subagent to finish before ending your turn. Its Journal access ends with your turn. Use agents_dispatch for work that needs to keep going after you stop.',
+
     // ----------[ Message Elsewhere ]----------
 
     'message_elsewhere' => 'A new message in another chat, where nobody sees what you write here. Answer a user now with messages_create, repliesToMessage with its id. One of an agent comes again in a turn of its own: act on it now only if it cannot wait. Then go on.',
@@ -134,6 +138,7 @@ return [
     // ----------[ Process Stopped ]----------
 
     'process_stopped' => 'Your process ":name" (process :process) was stopped.',
+    'process_stopped.agent_stopped' => 'Your process ":name" (process :process) was stopped together with your turn. Start it again only when you still need it.',
     'process_stopped.by' => 'Your process ":name" (process :process) was stopped by :stopper.',
     'process_stopped.container_gone' => 'Your process ":name" (process :process) was stopped, as the container it ran in is gone. Start it again if you still need it.',
     'process_stopped.driver' => 'Your process ":name" (process :process) was stopped by the program you run in, not by the journal. Start it again if you still need it.',

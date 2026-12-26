@@ -40,6 +40,31 @@ final class TaggedReplyTest extends EngineTestCase
         $this->assertSame(self::BODY, $words->body);
     }
 
+    public function test_an_answer_directly_after_the_command_is_read_too(): void
+    {
+        $words = $this->read('![reply:inbox='.self::INBOX.',message=01JAAAAAAAAAAAAAAAAAAAAAA7]'.self::BODY)->get();
+
+        $this->assertSame('01jaaaaaaaaaaaaaaaaaaaaaa7', $words->messageId);
+        $this->assertSame(self::BODY, $words->body);
+    }
+
+    public function test_the_words_after_a_command_that_names_no_message_come_without_it(): void
+    {
+        $inbox = self::INBOX;
+
+        $text = new TaggedReply()->textOf("Before.\n![reply:inbox={$inbox},message=0]Done.\n![reply:INBOX] And more.");
+
+        $this->assertSame([], $text->replies);
+        $this->assertSame("Before.\nDone.\nAnd more.", $text->lead);
+    }
+
+    public function test_a_command_alone_on_its_line_stays_as_an_agent_shows_how_to_write_one(): void
+    {
+        $words = "```\n![reply:inbox=INBOX_ID,message=MESSAGE_ID]\n```";
+
+        $this->assertTrue(new TaggedReply()->textOf($words)->isOnly($words));
+    }
+
     public function test_a_value_with_percent_escapes_is_decoded_once(): void
     {
         $escaped = str_replace('0', '%30', self::INBOX);
@@ -73,7 +98,6 @@ final class TaggedReplyTest extends EngineTestCase
             "![reply:inbox={$inbox},message=01JAAAAAAAAAAAAAAAAAAAAAA3,extra=1] Done.",
             "![reply:inbox={$inbox},inbox={$inbox}] Done.",
             "![reply:inbox={$inbox}] Done.",
-            "![reply:inbox={$inbox},message=01JAAAAAAAAAAAAAAAAAAAAAA3]Done.",
             "![reply:inbox={$inbox},message=01JAAAAAAAAAAAAAAAAAAAAAA3]  ",
             "![reply:inbox={$inbox},message=%G1] Done.",
             "![reply:inbox={$inbox},message=01JAAAAAAAAAAAAAAAAAAAAAA3 Done.",

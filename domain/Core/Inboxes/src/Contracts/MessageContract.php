@@ -71,4 +71,14 @@ interface MessageContract extends MessageHeader
      * @throws RelationNotSelected when the reactions were not selected
      */
     public function givenReactions(): Collection;
+
+    /**
+     * Whether a reaction of the actor leaves nothing to say about the message.
+     *
+     * @param  string  $actorId
+     * @return bool
+     *
+     * @throws RelationNotSelected when the reactions were not selected
+     */
+    public function isClosedByReactionOf(string $actorId): bool;
 }

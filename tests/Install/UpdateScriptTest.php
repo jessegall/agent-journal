@@ -503,11 +503,16 @@ final class UpdateScriptTest extends EngineTestCase
 
         $this->publishWebChange();
 
-        $run = $this->update();
+        $texts = $this->folder().'/test-texts.tsv';
+        File::put($texts, "update.database_back\tdatabase-status=restored\nupdate.database_not_back\tbackup-file=:file\n");
+        $run = $this->update(['JOURNAL_TEXTS' => $texts]);
 
         $this->assertSame(1, $run->exitCode);
-        $this->assertStringNotContainsString(self::DATABASE_BACK, $run->errorOutput);
-        $this->assertStringContainsString('Its backup is '.$this->folder().'/backups/', $run->errorOutput);
+        $this->assertStringNotContainsString('database-status=restored', $run->errorOutput);
+        $backups = File::glob($this->folder().'/backups/*.sql.gz');
+
+        $this->assertCount(1, $backups);
+        $this->assertStringContainsString($backups[0], $run->errorOutput);
     }
 
     public function test_an_update_cut_off_while_the_database_migrates_puts_it_back_on_the_next_run(): void

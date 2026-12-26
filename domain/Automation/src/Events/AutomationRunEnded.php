@@ -20,6 +20,7 @@ final readonly class AutomationRunEnded implements AutomationEvent
      * @param  RunStatus  $status
      * @param  int  $version
      * @param  Option<string>  $receipt
+     * @param  list<string>  $waitingActorIds
      */
     public function __construct(
         public string $automationId,
@@ -28,5 +29,6 @@ final readonly class AutomationRunEnded implements AutomationEvent
         public RunStatus $status,
         public int $version = 1,
         public Option $receipt = new None(),
+        public array $waitingActorIds = [],
     ) {}
 }

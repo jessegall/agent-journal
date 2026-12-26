@@ -69,6 +69,7 @@ use Override;
  * @property ClearableOption<string> $typed_model
  * @property ClearableOption<string> $typed_effort
  * @property ClearableOption<string> $offline_since
+ * @property ClearableOption<int> $typed_compact_window
  * @property-read Models\Actor $agentActor
  * @property-read DriverRun $driverRun
  * @property-read Inbox $inbox
@@ -141,7 +142,7 @@ final class TerminalChat extends RootModel
      *
      * @var list<string>
      */
-    protected $hidden = ['typed_model', 'typed_effort', 'offline_since'];
+    protected $hidden = ['typed_model', 'typed_effort', 'typed_compact_window', 'offline_since'];
 
     /**
      * {@inheritDoc}
@@ -153,6 +154,7 @@ final class TerminalChat extends RootModel
      * @column continue_until \App\Engine\Options\ClearableOption<string>
      * @column typed_model \App\Engine\Options\ClearableOption<string>
      * @column typed_effort \App\Engine\Options\ClearableOption<string>
+     * @column typed_compact_window \App\Engine\Options\ClearableOption<int>
      */
     #[Override]
     protected function casts(): array
@@ -174,6 +176,7 @@ final class TerminalChat extends RootModel
             'copy_branch' => ClearableOption::class,
             'typed_model' => ClearableOption::class,
             'typed_effort' => ClearableOption::class,
+            'typed_compact_window' => ClearableOption::class,
         ];
     }
 
@@ -227,18 +230,23 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Keeps the model and the effort the journal typed in the driver, which does not run on them yet.
+     * Keeps the model, the effort and the window the journal typed in the driver, which does not run on them yet.
      *
      * @param  Option<string>  $model
      * @param  Option<string>  $effort
+     * @param  Option<int>  $compactWindow
      * @return void
      */
-    public function recordTypedSettings(Option $model = new None(), Option $effort = new None()): void
-    {
-        $this->clearAll($this->typed_model, $this->typed_effort);
+    public function recordTypedSettings(
+        Option $model = new None(),
+        Option $effort = new None(),
+        Option $compactWindow = new None(),
+    ): void {
+        $this->clearAll($this->typed_model, $this->typed_effort, $this->typed_compact_window);
 
         $model->forAll(fn (string $model) => $this->typed_model = new Some($model));
         $effort->forAll(fn (string $effort) => $this->typed_effort = new Some($effort));
+        $compactWindow->forAll(fn (int $window) => $this->typed_compact_window = new Some($window));
 
         $this->save();
     }

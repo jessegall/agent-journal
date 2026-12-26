@@ -15,10 +15,12 @@ use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\ReplacesTestTranslations;
 
 #[ToolTest(ReadMessageTool::class)]
 final class ReadMessageToolTest extends EngineTestCase
 {
+    use ReplacesTestTranslations;
     use SeedsInbox;
     use SeedsOutsiders;
 
@@ -40,13 +42,15 @@ final class ReadMessageToolTest extends EngineTestCase
 
     public function test_a_message_from_another_journal_says_so(): void
     {
+        $this->replaceTranslations('inboxes', ['mcp.tools.outsider' => 'external=:name journal=:journal']);
+
         $outsider = $this->outsider('Bolt');
         $inbox = $this->sharedInbox($outsider, $this->actor());
         $message = $this->asActor($outsider, fn () => $this->domain(InboxesApi::class)->send($inbox->id, 'Hello'));
 
         JournalServer::tool(ReadMessageTool::class, ['inbox' => $inbox->id, 'message' => $message->id])
             ->assertHasNoErrors()
-            ->assertSee('Bolt of Journal of Ada, outside this journal.');
+            ->assertSee(['"outside":', "\"id\":\"{$message->id}\""]);
     }
 
     public function test_a_number_in_place_of_an_id_is_refused(): void

@@ -21,6 +21,7 @@ use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tests\Support\ReplacesTestTranslations;
 
 /**
  * The services of tunnels as they stand among the integrations.
@@ -28,6 +29,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(TunnelServiceSource::class)]
 final class TunnelServiceSourceTest extends EngineTestCase
 {
+    use ReplacesTestTranslations;
     use SeedsJournalLinks;
     use SeedsJournalTunnels;
 
@@ -112,16 +114,23 @@ final class TunnelServiceSourceTest extends EngineTestCase
 
     public function test_turning_it_off_or_signing_out_first_names_what_stops(): void
     {
+        $this->replaceTranslations('journal-links', [
+            'tunnels.question.service_off' => 'pause=:service',
+            'tunnels.question.sign_out' => 'disconnect=:service',
+            'tunnels.question.stops' => 'affected-chats',
+        ]);
+
         $this->openTunler();
 
         $this->hostLink($this->actingOwner());
 
         $shown = $this->source()->contentOf('tunler');
 
-        $this->assertSame('Turn off Tunler?', $shown->offQuestion->get()->title);
-        $this->assertSame('Stops · Ends after 30 days off', $shown->offQuestion->get()->endsLabel);
-        $this->assertSame('Sign out of Tunler?', $shown->signOutQuestion->get()->title);
-        $this->assertCount(1, $shown->signOutQuestion->get()->ends);
+        $off = $shown->offQuestion->get();
+        $signOut = $shown->signOutQuestion->get();
+
+        $this->assertSame(['Website'], array_column($off->ends, 'name'));
+        $this->assertSame(['Website'], array_column($signOut->ends, 'name'));
     }
 
     public function test_a_service_that_is_off_says_until_when_its_account_is_kept(): void

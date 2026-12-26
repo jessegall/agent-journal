@@ -13,6 +13,7 @@ enum StartStep: string
 {
     use ComparesSelf;
 
+    case WaitForFolder = 'folder';
     case CopyProject = 'project';
     case BuildImage = 'image';
     case MakeContainer = 'container';
@@ -20,11 +21,11 @@ enum StartStep: string
     case ReadPrompt = 'prompt';
 
     /**
-     * Whether the step makes something before the turn itself can start, so a start may wait for it, or never needs it.
+     * Whether a start can wait for this step before its turn.
      */
     public function isPreparation(): bool
     {
-        return $this->isOneOf(self::CopyProject, self::BuildImage);
+        return $this->isOneOf(self::WaitForFolder, self::CopyProject, self::BuildImage);
     }
 
     /**

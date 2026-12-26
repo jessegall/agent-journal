@@ -28,8 +28,8 @@ final readonly class TellAgentsOfCommentsHandler extends CommandHandler
     ) {}
 
     /**
-     * Tells the agents of the newest comment of each open talk, unless an agent wrote it or somebody was told of it
-     * already. An agent from before the comments had a state gets it first.
+     * Notifies the agents of the newest comment of each open talk, unless an agent wrote it or it was read already.
+     * An agent from before the comments had a state gets it first.
      *
      * @param  TellAgentsOfCommentsCommand  $command
      * @return Generator<int, PushRootStatesCommand>
@@ -47,7 +47,8 @@ final readonly class TellAgentsOfCommentsHandler extends CommandHandler
             }
 
             $writerIds = array_map(static fn (Comment $comment): string => $comment->actor_id, array_reverse($talk));
-            $agentIds = $this->audience->agentsAmong([...$writerIds, ...$this->audience->agentsFor($newest)]);
+            $audienceIds = $this->audience->agentsFor($newest->asResource());
+            $agentIds = $this->audience->agentsAmong([...$writerIds, ...$audienceIds]);
 
             if (in_array($newest->actor_id, $agentIds, true)) {
                 continue;
@@ -64,7 +65,7 @@ final readonly class TellAgentsOfCommentsHandler extends CommandHandler
     }
 
     /**
-     * Those that hear of the comment: the agents it is for, and of what a user writes one main agent alone. An agent
+     * Those that are notified of the comment: the agents it is for, and of what a user writes one agent alone. An agent
      * that answered in the talk goes before the others.
      *
      * @param  Comment  $comment
@@ -77,6 +78,6 @@ final readonly class TellAgentsOfCommentsHandler extends CommandHandler
             return $agentIds;
         }
 
-        return [...$this->audience->mainAgentOf($agentIds)];
+        return [...$this->audience->agentToNotify($agentIds)];
     }
 }

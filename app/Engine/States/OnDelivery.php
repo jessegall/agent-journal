@@ -11,8 +11,8 @@ use Closure;
 use Override;
 
 /**
- * An effect a state yields that holds only when the agent is shown its answer: it runs once the walk chose the answer it
- * belongs to, and is dropped otherwise.
+ * An effect a state yields that holds only when the agent is shown its answer: it runs after the whole stack was walked,
+ * and is dropped when the answer it belongs to is not shown.
  */
 final readonly class OnDelivery implements WalkEffect
 {
@@ -48,8 +48,8 @@ final readonly class OnDelivery implements WalkEffect
     private function isSelectedBy(WalkResult $walk): bool
     {
         return $this->reason
-            ->map(static fn (StateResponse $response): bool => $walk->winner->select($response)->isDefined())
-            ->getOrElse(! $walk->decision->isRefusal());
+            ->map($walk->combined->shows(...))
+            ->getOrElse(! $walk->combined->decision()->isRefusal());
     }
 
     /**

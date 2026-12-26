@@ -24,7 +24,7 @@ final class TaskInFocusSectionTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    public function test_the_started_task_changed_last_comes_whole_and_the_other_started_ones_by_their_title(): void
+    public function test_the_task_started_last_comes_whole_also_after_a_log_line_on_the_one_before(): void
     {
         $agent = $this->agentActor();
         $first = $this->taskOf($agent, 'Paint the fence');
@@ -34,15 +34,17 @@ final class TaskInFocusSectionTest extends EngineTestCase
         $this->start($agent, $first);
         $this->travel(1)->minutes();
         $this->start($agent, $second);
-        $this->asActor($agent, fn () => $this->dispatch(
-            new CreateTaskLogCommand($second->id, CreateTaskLogData::new('The hinge is in.')),
-        ));
+        $this->log($agent, $second, 'The hinge is in.');
+        $this->travel(1)->minutes();
+        $this->log($agent, $first, 'One coat is on.');
 
-        [$focus, $other] = $this->app->make(TaskInFocusSection::class)->linesFor($agent);
-        $read = json_decode($focus, true, flags: JSON_THROW_ON_ERROR);
+        $lines = $this->app->make(TaskInFocusSection::class)->linesFor($agent);
+        $other = array_pop($lines);
 
-        $this->assertSame(['Fix the gate', 'Brief of Fix the gate'], [$read['title'], $read['brief']]);
-        $this->assertSame('The hinge is in.', $read['logs'][0]['text']);
+        $this->assertContains('title: Fix the gate', $lines);
+        $this->assertContains('brief: Brief of Fix the gate', $lines);
+        $this->assertStringContainsString('The hinge is in.', implode("\n", $lines));
+        $this->assertStringNotContainsString('One coat is on.', implode("\n", $lines));
         $this->assertStringContainsString('Paint the fence', $other);
         $this->assertStringNotContainsString('Brief of', $other);
         $this->assertStringContainsString('Mow the lawn', $this->unfocusedTasksOf($agent));
@@ -56,10 +58,17 @@ final class TaskInFocusSectionTest extends EngineTestCase
 
         $this->taskOf($agent, 'Paint the fence');
 
-        [$focus] = $this->app->make(TaskInFocusSection::class)->linesFor($agent);
+        $lines = $this->app->make(TaskInFocusSection::class)->linesFor($agent);
 
-        $this->assertStringContainsString('Brief of Paint the fence', $focus);
+        $this->assertContains('brief: Brief of Paint the fence', $lines);
         $this->assertStringNotContainsString('Paint the fence', $this->unfocusedTasksOf($agent));
+    }
+
+    private function log(Actor $agent, TaskResource $task, string $text): void
+    {
+        $command = new CreateTaskLogCommand($task->id, CreateTaskLogData::new($text));
+
+        $this->asActor($agent, fn () => $this->dispatch($command));
     }
 
     private function unfocusedTasksOf(Actor $agent): string

@@ -68,8 +68,9 @@ final readonly class ChatAgentReader
     }
 
     /**
-     * The driver, account, model and effort the conversation's agent runs on, and its driver's own flags: to skip
-     * permission questions when the chat was started without them, and to go without the web when its agent does.
+     * The driver, account, model and effort the conversation's agent runs on, the window it compacts at, 0 for one its
+     * driver finds itself and none while nobody knows it, and its driver's own flags: to skip permission questions and to
+     * go without the web.
      *
      * @param  TerminalChatResource  $chat
      * @return array<string, string>
@@ -79,6 +80,12 @@ final readonly class ChatAgentReader
         $agent = $this->agentOf($chat);
         $provider = $this->providers->ofDriver($agent->driver);
         $values = $this->selectionOf($agent)->values();
+
+        if ($agent->compactWindow > 0) {
+            $values['compactWindow'] = (string) $provider->fittingCompactWindow($agent->model, $agent->compactWindow);
+        } elseif ($agent->usedCompactWindow->isDefined()) {
+            $values['compactWindow'] = '0';
+        }
 
         foreach ($provider->skipFlagWhen($chat->skipsPermissions) as $skipFlag) {
             $values['skipFlag'] = $skipFlag;

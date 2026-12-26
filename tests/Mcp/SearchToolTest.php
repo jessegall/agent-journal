@@ -131,6 +131,31 @@ final class SearchToolTest extends EngineTestCase
             ->assertDontSee(['Hello.', 'Another socket.']);
     }
 
+    public function test_a_chat_says_how_many_messages_hold_the_words_and_who_wrote_each(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $actor = $this->actor();
+        $inbox = $this->openInbox('Talk', [$actor]);
+
+        for ($number = 1; $number <= 12; $number++) {
+            $last = $inboxes->send($inbox->id, "Socket {$number}.\nThe socket again.");
+        }
+
+        $response = JournalServer::tool(SearchTool::class, [
+            'words' => 'socket',
+            'type' => 'inbox',
+        ]);
+
+        $response->assertSee([
+            '"messages":12',
+            "\"message\":\"{$last->id}\"",
+            "\"from\":\"{$actor->name()}\"",
+            '"at":',
+            'Socket 12.',
+            'Socket 1.',
+        ]);
+    }
+
     public function test_a_record_named_by_the_words_comes_before_one_that_only_holds_them(): void
     {
         $this->actor();

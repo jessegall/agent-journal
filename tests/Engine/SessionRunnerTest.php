@@ -9,17 +9,24 @@ use App\Drivers\Claude\Model;
 use App\Drivers\Claude\PrintDriver;
 use App\Drivers\Claude\RelayDriver;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Codex;
 use App\Drivers\Codex\AppServerDriver;
+use App\Drivers\DockerDriverLauncher;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverConnection;
+use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverLauncher;
+use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Contracts\TerminalConnection;
 use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -30,29 +37,92 @@ use App\Engine\Options\Some;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Exceptions\TurnBrokenOff;
 use App\Engine\Sessions\GitIdentityReader;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\SessionRunner;
 use App\Engine\Sessions\SessionSettings;
+use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Contracts\ProcessReader;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\States\Enums\HookType;
 use App\Models\User;
 use Closure;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
+use Tests\Drivers\AgentContainerTestCase;
+use Tests\Drivers\ContainerRecordedLauncher;
 use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\EngineTest;
-use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDriver;
 use Tests\Support\WorkingLauncher;
 
 #[EngineTest(SessionRunner::class)]
-final class SessionRunnerTest extends EngineTestCase
+final class SessionRunnerTest extends AgentContainerTestCase
 {
+    use SeedsAccounts;
+
     private const string REFUSED_STOP_TEXT = 'It has stopped.';
+
+    /**
+     * @param  class-string<Driver>  $driver
+     * @param  DriverModel  $model
+     * @param  DriverEffort  $effort
+     * @param  string  $recordingFile
+     * @return void
+     */
+    #[TestWith([StreamJsonDriver::class, Model::Haiku, Effort::Low, 'claude-stream-json-published-instructions.jsonl'])]
+    #[TestWith([
+        AppServerDriver::class,
+        Codex\Model::Luna,
+        Codex\Effort::High,
+        'codex-app-server-published-instructions.jsonl',
+    ])]
+    public function test_a_second_turn_replies_in_the_same_container_while_its_server_runs(
+        string $driver,
+        DriverModel $model,
+        DriverEffort $effort,
+        string $recordingFile,
+    ): void {
+        $actor = $this->actor();
+        $provider = $this->app->make(AccountProviderRegistry::class)->ofDriver($driver);
+        $accountId = $this->heldAccount($provider, 'Agent');
+        $settings = new SessionSettings(
+            $driver,
+            $accountId,
+            $model,
+            $effort,
+            WorkingFolderReader::SCRATCH_FOLDER,
+            'chat',
+        );
+        $path = base_path("tests/Recordings/Drivers/{$recordingFile}");
+        $recording = RecordedDriver::fromFile($path);
+        $containers = $this->app->make(DockerDriverLauncher::class);
+        $launcher = new ContainerRecordedLauncher($containers, $recording, static function (): void {});
+        $this->app->instance(DriverLauncher::class, $launcher);
+
+        $runner = $this->app->make(SessionRunner::class);
+        $delivery = PromptDelivery::begunBy($this->startBackgroundServer(...));
+        $runner->request($actor, $settings, 'Reply with exactly the word: apple', $delivery);
+        $processes = $this->app->make(ProcessReader::class);
+        $this->assertCount(1, $processes->startedInBackgroundOf($actor->actorId()));
+
+        $steps = $runner->stepsOf($actor, $settings);
+        $prompt = 'Which fruit word did you reply with first? Reply with that one word only.';
+        $reply = $runner->request($actor, $settings, $prompt, PromptDelivery::unfollowed());
+
+        $this->assertSame([StartStep::StartDriver, StartStep::ReadPrompt], $steps);
+        $this->assertSame('apple', $reply->get()->closingWords->get());
+        $this->assertCount(1, $this->docker->startedContainers);
+        $this->assertSame([], $this->docker->removedContainers);
+        $this->assertCount(1, $processes->startedInBackgroundOf($actor->actorId()));
+    }
 
     public function test_a_turn_whose_driver_fails_to_start_ends_its_run(): void
     {
@@ -218,6 +288,22 @@ final class SessionRunnerTest extends EngineTestCase
 
         $this->assertSame($error, $caught);
         $this->assertTrue(DriverRun::query()->sole()->is_to_go_on);
+    }
+
+    /**
+     * Starts a server in the active turn and records that its process started.
+     */
+    private function startBackgroundServer(): void
+    {
+        $run = DriverRun::query()->notEnded()->sole()->asResource();
+        $data = CreateBackgroundProcessData::new('Server', 'npm start', ProcessType::Server);
+        $command = new CreateBackgroundProcessCommand($data);
+
+        $this->app->make(CurrentRun::class)->enter($run);
+
+        $server = $this->dispatch($command);
+
+        $this->markStarted($server);
     }
 
     /**

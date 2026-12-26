@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\ChatMarkEntryData;
+use Domain\Chat\Data\ChatSearchData;
 use Domain\Chat\Entries\Contracts\MarkEntryFactory;
 use Domain\Chat\Entries\EntryAuthorList;
 use Domain\Chat\Entries\EntryRecordList;
@@ -22,11 +23,19 @@ use Override;
  */
 final readonly class LineEntryFactory implements MarkEntryFactory
 {
+    /**
+     * @param  EntryAuthorList  $authors
+     * @param  EntryRecordList  $records
+     * @param  MarkSummary  $summaries
+     * @param  MarkRegistry  $marks
+     * @param  array<string, ChatSearchData>  $searches  what the viewer may read of each search, by the id of its mark
+     */
     public function __construct(
         private EntryAuthorList $authors,
         private EntryRecordList $records,
         private MarkSummary $summaries,
         private MarkRegistry $marks,
+        private array $searches,
     ) {}
 
     /**
@@ -52,7 +61,7 @@ final readonly class LineEntryFactory implements MarkEntryFactory
             'href' => $address,
             'groupLine' => $this->marks->groupLineOf($resource),
             'panelHref' => $address->filter(fn (): bool => $this->marks->opensPanel($resource)),
-            'search' => $mark->foundSearch(),
+            'search' => Option::fromArraysValue($this->searches, $mark->id),
         ]);
 
         return new Some($entry);

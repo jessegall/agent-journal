@@ -7,6 +7,7 @@ namespace Tests\Support;
 use App\Engine\Options\Option;
 use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\Process\Exception\ProcessSignaledException;
+use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 use Tests\Support\Dto\RecordedCall;
 use Tests\Support\Exceptions\RecordedCallMissing;
@@ -48,6 +49,7 @@ final class RecordedDocker
         'ln',
         'ls',
         'mkdir',
+        'mkfifo',
         'mktemp',
         'mv',
         'od',
@@ -411,27 +413,17 @@ final class RecordedDocker
      */
     private function linkTools(): void
     {
-        foreach (self::TOOLS as $tool) {
-            $path = $this->pathOf($tool);
+        $finder = new ExecutableFinder();
 
-            if (Option::fromValue($path)->isDefined()) {
-                symlink($path, $this->bin.'/'.$tool);
+        foreach (self::TOOLS as $tool) {
+            $path = $finder->find($tool);
+
+            foreach (Option::fromValue($path) as $found) {
+                symlink($found, $this->bin.'/'.$tool);
             }
         }
 
         symlink(PHP_BINARY, $this->bin.'/php');
-    }
-
-    /**
-     * Where this machine keeps the program, or nothing when it has none.
-     */
-    private function pathOf(string $tool): string
-    {
-        $search = new Process(['sh', '-c', 'command -v '.$tool]);
-
-        $search->run();
-
-        return trim($search->getOutput());
     }
 
     /**

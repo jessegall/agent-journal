@@ -144,7 +144,9 @@ final class ReplyDuringTurnState extends OwedReplyState implements ToolUseCounte
     private function isRepliedToBy(HookCall $call): bool
     {
         return ! $this->isAnnounced
-            && Option::fromValue(trim((string) $call->closingWords()))->reject(TurnReply::NOTHING_NEW)->isDefined();
+            && Option::fromValue(trim((string) $call->closingWords()))
+                ->filterNot(TurnReply::saysNothingNew(...))
+                ->isDefined();
     }
 
     /**

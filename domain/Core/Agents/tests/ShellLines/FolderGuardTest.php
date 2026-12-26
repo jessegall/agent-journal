@@ -13,9 +13,9 @@ use App\Engine\Shell\Contracts\ShellLineReader;
 use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\ShellLines\FolderGuard;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
@@ -24,8 +24,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(FolderGuard::class)]
 final class FolderGuardTest extends EngineTestCase
 {
-    use SeedsAccounts;
-    use SeedsInbox;
+    use RecordsNativeChildren;
 
     /**
      * The copy of the project the child agent works in.
@@ -41,6 +40,22 @@ final class FolderGuardTest extends EngineTestCase
 
         $this->assertTrue($this->isRefused($child, $command));
         $this->assertFalse($this->isRefused($this->terminalAgent(), $command));
+    }
+
+    public function test_what_the_driver_of_an_agent_splits_off_stays_where_that_agent_has_to_stay(): void
+    {
+        [$child, $runId] = $this->childWithRun();
+        $terminal = $this->terminalAgent();
+        $freeRunId = $this->runOf($terminal->actorId, 'claude');
+
+        $heldPart = $this->startedChildOf($child, $runId);
+        $freePart = $this->startedChildOf($terminal, $freeRunId);
+
+        $this->observedRunOf($heldPart, $runId);
+        $this->observedRunOf($freePart, $freeRunId);
+
+        $this->assertTrue($this->isRefused($heldPart, 'cat /Users/ada/notes.md'));
+        $this->assertFalse($this->isRefused($freePart, 'cat /Users/ada/notes.md'));
     }
 
     #[TestWith(['cat %s'])]
@@ -117,7 +132,7 @@ final class FolderGuardTest extends EngineTestCase
     /**
      * A child agent on the user's machine whose brief names a folder, with the id of its run.
      *
-     * @return array{Actor, string}
+     * @return array{AgentResource, string}
      */
     private function childWithRun(): array
     {

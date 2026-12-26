@@ -53,7 +53,8 @@ final readonly class TakeTerminalProcessWorkController
     public const string SIGNAL_HEADER = 'Journal-Work-Signal';
 
     /**
-     * A waiter sends this header when the display around its driver can type a line that sets the model or the effort.
+     * A waiter sends this header when the display around its driver can type a line that sets the model, the effort or the
+     * window.
      */
     public const string SETTINGS_HEADER = 'Journal-Takes-Settings';
 
@@ -148,8 +149,14 @@ final readonly class TakeTerminalProcessWorkController
             return self::processReply($work, $headers);
         }
 
+        if ($takesWake === 'yes') {
+            foreach ($this->settingReply($run, $request, $work, $headers) as $reply) {
+                return $reply;
+            }
+        }
+
         if ($takesWake === 'yes' && ! $isWorking) {
-            foreach ($this->lineReply($run, $request, $work, $headers) as $reply) {
+            foreach ($this->wakeReply($run, $work, $headers) as $reply) {
                 return $reply;
             }
         }
@@ -158,8 +165,8 @@ final readonly class TakeTerminalProcessWorkController
     }
 
     /**
-     * The work with the line to type now: that of a setting chosen in the journal, or else the one that starts a turn;
-     * none without one.
+     * The work with the line that sets what a user chose in the journal, which the driver takes also while it works; none
+     * without one, or for a waiter that types none.
      *
      * @param  DriverRunContract  $run
      * @param  Request  $request
@@ -167,25 +174,36 @@ final readonly class TakeTerminalProcessWorkController
      * @param  array<string, string>  $headers
      * @return Option<JsonResponse>
      */
-    private function lineReply(
+    private function settingReply(
         DriverRunContract $run,
         Request $request,
         TerminalProcessWorkData $work,
         array $headers,
     ): Option {
-        if ($request->hasHeader(self::SETTINGS_HEADER)) {
-            // The effort follows the model, so the waiter comes back soon.
-            $headersOfSetting = [
-                ...$headers,
-                self::POLL_HEADER => 'yes',
-                WakeTerminalDriverController::DELIVERY_METHOD_HEADER => WakeTerminalDriverController::SETTINGS_WAY,
-            ];
-
-            foreach ($this->settingsLines->takeFor($run->id) as $line) {
-                return new Some(self::replyWithLine($work, $line, $headersOfSetting));
-            }
+        if (! $request->hasHeader(self::SETTINGS_HEADER)) {
+            return new None();
         }
 
+        // The effort follows the model, so the waiter comes back soon.
+        $headersOfSetting = [
+            ...$headers,
+            self::POLL_HEADER => 'yes',
+            WakeTerminalDriverController::DELIVERY_METHOD_HEADER => WakeTerminalDriverController::SETTINGS_WAY,
+        ];
+
+        return $this->settingsLines->takeFor($run->id)->map(self::replyWithLine($work, ?, $headersOfSetting));
+    }
+
+    /**
+     * The work with the line that starts a turn; none without one.
+     *
+     * @param  DriverRunContract  $run
+     * @param  TerminalProcessWorkData  $work
+     * @param  array<string, string>  $headers
+     * @return Option<JsonResponse>
+     */
+    private function wakeReply(DriverRunContract $run, TerminalProcessWorkData $work, array $headers): Option
+    {
         $wake = $this->wake->lineFor($run);
 
         if ($wake->getStatusCode() !== Response::HTTP_OK) {

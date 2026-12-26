@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Contracts;
 
 use App\Engine\Drivers\Enums\DeliveryMethod;
+use App\Engine\Options\Option;
 
 /**
  * A driver that runs in a terminal on the user's machine.
@@ -39,4 +40,13 @@ interface TerminalDriver extends Driver
      * The line a user types in the driver to go on with the effort.
      */
     public static function effortLine(string $effort): string;
+
+    /**
+     * The line a user types in the driver to compact its context after that many tokens, or when it finds best for 0;
+     * none when a running driver has no such line, so the window counts from its next start.
+     *
+     * @param  int  $window
+     * @return Option<string>
+     */
+    public static function compactWindowLine(int $window): Option;
 }

@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Http;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
-use App\Engine\Options\None;
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Contracts\TerminalDriver;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\PageActionData;
@@ -17,8 +18,8 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Override;
 
 /**
- * How full the context of an agent gets before it is compacted. An agent in a terminal has no such choice: its own
- * settings decide it there.
+ * How full the context of an agent gets before it is compacted. A choice for a driver in a terminal is typed there, or
+ * counts from its next start when that takes no such line.
  */
 final readonly class AgentCompactionSetting implements AgentMenuSetting
 {
@@ -30,18 +31,35 @@ final readonly class AgentCompactionSetting implements AgentMenuSetting
     #[Override]
     public function settingOf(AgentContract $agent): Option
     {
-        if (! $agent->worksInAgentContainer) {
-            return None::create();
-        }
-
         $provider = $this->providers->ofDriver($agent->driver);
         $current = $provider->fittingCompactWindow($agent->model, $agent->compactWindow);
-        $choices = array_map(self::choiceOf($agent, $current, ?), [0, ...$provider->compactWindows($agent->model)]);
+        $windows = array_unique([0, ...$provider->compactWindows($agent->model), $current]);
+
+        sort($windows);
+
+        $choices = array_map(self::choiceOf($agent, $current, ?), $windows);
 
         return new Some(ReaderSettingData::from([
-            'title' => __('chat.agent_compaction.title'),
+            'title' => self::titleFor($agent->driver),
             'choices' => $choices,
         ]));
+    }
+
+    /**
+     * The title for an agent on the driver, which names the next start for one that takes no other window while it runs.
+     *
+     * @param  class-string<Driver>  $driver
+     * @return string
+     */
+    private static function titleFor(string $driver): string
+    {
+        $waitsForStart = is_a($driver, TerminalDriver::class, true) && $driver::compactWindowLine(0)->isEmpty();
+
+        if ($waitsForStart) {
+            return __('chat.agent_compaction.title_next_start');
+        }
+
+        return __('chat.agent_compaction.title');
     }
 
     /**

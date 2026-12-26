@@ -30,6 +30,16 @@ final class TerminalDisplayScriptTest extends EngineTestCase
         $this->assertStringContainsString('confirmed with []', $result->output());
     }
 
+    #[TimeLimit(seconds: 10, reason: 'The display looks twice before the question is answered, as it does for real.')]
+    public function test_a_choice_is_not_typed_while_the_driver_shows_a_question_of_its_own(): void
+    {
+        $result = $this->shownDriver('asking-driver.sh');
+
+        $this->assertTrue($result->successful(), $result->output());
+        $this->assertStringContainsString('left alone', $result->output());
+        $this->assertStringContainsString('typed /effort high', $result->output());
+    }
+
     #[TimeLimit(seconds: 10, reason: 'It starts a terminal and waits for a driver to end.')]
     public function test_the_driver_ends_with_its_terminal(): void
     {

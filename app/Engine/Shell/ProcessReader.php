@@ -34,6 +34,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
         private ActorNameReader $names,
         private DriverRegistry $drivers,
         private ProcessStartReader $starts,
+        private ProcessQueue $queue,
         private QueueSlotReader $slots,
         private MemoryWaits $waits,
         private ProcessProgressReader $progress,
@@ -210,6 +211,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
             $this->waits->reasonFor($process),
             $process->origin(),
             $this->progressOfOutput($resource),
+            $process->laneBeside($this->queue->shortSlotHolderIds()),
         );
     }
 

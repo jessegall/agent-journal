@@ -34,6 +34,15 @@ interface KnownFrameReader
     public function holdersOf(string $state, array $actorIds): array;
 
     /**
+     * The actors holding the state with any one of the given sets of values.
+     *
+     * @param  class-string<ActorState>  $state
+     * @param  list<non-empty-array<string, mixed>>  $values
+     * @return list<string>
+     */
+    public function holdersMatching(string $state, array $values): array;
+
+    /**
      * Whether a state on the actor's stack can answer the hook, without the lock a walk of the stack takes.
      */
     public function canAnswer(string $actorId, HookType $hook): bool;

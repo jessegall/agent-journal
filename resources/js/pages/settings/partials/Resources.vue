@@ -34,6 +34,7 @@ type Choices = {
     agentMemory: number | null;
     agents: number | null;
     commands: number | null;
+    shortCommands: number | null;
     waitsForMemory: boolean;
 };
 
@@ -59,6 +60,7 @@ const total = computed(() => form.total ?? props.resources.calculated);
 const division = computed(() => divisionOf(total.value, props.resources.divisions));
 const agentMemory = computed(() => form.agentMemory ?? division.value.agents);
 const counts = computed(() => countsOf(agentMemory.value, props.resources.counts));
+const shortCommands = computed(() => (form.commands ?? counts.value.commands) * props.resources.shortPerLong);
 
 const totalStops = computed(() => {
     const { least, most } = props.resources.total;
@@ -125,7 +127,7 @@ watch(() => props.resources, showStored);
  * What stands now: the values of the user, and the memory Docker has while that is not the calculated one.
  */
 function storedChoices(): Choices {
-    const { total, agentMemory, agents, commands, current, calculated } = props.resources;
+    const { total, agentMemory, agents, commands, shortCommands, current, calculated } = props.resources;
     const given = current === calculated ? null : current;
 
     return {
@@ -133,6 +135,7 @@ function storedChoices(): Choices {
         agentMemory: agentMemory.chosen,
         agents: agents.chosen,
         commands: commands.chosen,
+        shortCommands: shortCommands.chosen,
         waitsForMemory: props.resources.waitsForMemory,
     };
 }
@@ -247,6 +250,19 @@ function writeMemory(value: number): string {
                         :label="translate('core.frontend.pages.settings.resources.commands')"
                         :stops="numbersBetween(resources.commands.least, resources.commands.most)"
                         :calculated="counts.commands"
+                        :write="String"
+                        :write-calculated="String"
+                        :write-number="String"
+                        :read="wholeNumberIn"
+                        :disabled="form.processing"
+                    />
+                    <ResourceSlider
+                        v-model="form.shortCommands"
+                        class="@2xl/page:col-start-2"
+                        :label="translate('core.frontend.pages.settings.resources.short_commands')"
+                        :note="translate('core.frontend.pages.settings.resources.short_commands_note')"
+                        :stops="numbersBetween(resources.shortCommands.least, resources.shortCommands.most)"
+                        :calculated="shortCommands"
                         :write="String"
                         :write-calculated="String"
                         :write-number="String"

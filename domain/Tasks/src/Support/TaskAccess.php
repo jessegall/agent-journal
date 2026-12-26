@@ -7,6 +7,7 @@ namespace Domain\Tasks\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\UserActorType;
+use App\Engine\Domains\ActorIds;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -19,7 +20,7 @@ use Domain\Tasks\Models\Task;
 
 /**
  * Whether an actor may change a task, checked on the locked task by every command that changes one: its holder and the
- * agents above the holder may, and so may every user.
+ * agents above the holder may, and so may every user. Its maker and the agents above it change a task nobody has.
  */
 final readonly class TaskAccess
 {
@@ -41,6 +42,10 @@ final readonly class TaskAccess
 
         $this->assertAgentThere($actor);
 
+        if ($task->isForAnyone() && $this->isMakerOrAbove($actor, $task)) {
+            return;
+        }
+
         $holderId = $task->holder_actor_id->getOrThrow(TaskRefused::untaken($task));
 
         if ($holderId !== $actor->actorId() && ! $this->isAbove($actor, $holderId)) {
@@ -49,21 +54,36 @@ final readonly class TaskAccess
     }
 
     /**
-     * Refuses who may not give the task away or delete it: whoever may not work on it, and a child agent that was given
-     * it.
+     * Refuses who may not give the task away or delete it: whoever may not work on it, and an agent that has it from an
+     * agent above it.
      */
     public function assertMayHandOver(Actor $actor, Task $task): void
     {
         $this->assertMayWork($actor, $task);
 
-        if ($task->isHeldBy($actor) && ! $task->isMadeBy($actor) && $this->isChild($actor)) {
-            throw TaskRefused::givenToChild($task->number);
+        if ($task->isHeldBy($actor) && $this->isFromAbove($task, $actor)) {
+            throw TaskRefused::givenFromAbove($task->number);
         }
     }
 
     /**
-     * Refuses an agent a task it may not take: one that is no longer open, that lost who had it, or of a project it does not
-     * work in.
+     * Refuses who may not give the task to somebody: one nobody has goes from whoever may take it, any other from
+     * whoever may hand it over.
+     */
+    public function assertMayGive(Actor $actor, Task $task): void
+    {
+        if ($task->isForAnyone()) {
+            $this->assertMayTake($actor, $task);
+
+            return;
+        }
+
+        $this->assertMayHandOver($actor, $task);
+    }
+
+    /**
+     * Refuses an agent a task it may not take: one that is no longer open, that lost who had it, or of a project it does
+     * not work in.
      */
     public function assertMayTake(Actor $actor, Task $task): void
     {
@@ -111,6 +131,14 @@ final readonly class TaskAccess
     }
 
     /**
+     * Whether the actor made the task, or started the agent that did.
+     */
+    private function isMakerOrAbove(Actor $actor, Task $task): bool
+    {
+        return $task->isMadeBy($actor) || $this->isAbove($actor, $task->actor_id);
+    }
+
+    /**
      * Whether the actor started the holder, itself or through a child agent of its own.
      */
     private function isAbove(Actor $actor, string $holderId): bool
@@ -120,11 +148,13 @@ final readonly class TaskAccess
     }
 
     /**
-     * Whether another agent started it.
+     * Whether an agent above the actor made the task or gave it.
      */
-    private function isChild(Actor $actor): bool
+    private function isFromAbove(Task $task, Actor $actor): bool
     {
-        return $this->agents->exists(AgentFilters::above($actor->actorId()));
+        $aboveIds = $this->agents->findMany(AgentFilters::above($actor->actorId()), new ActorIds());
+
+        return array_intersect([$task->actor_id, ...$task->giver_actor_id], $aboveIds) !== [];
     }
 
     /**

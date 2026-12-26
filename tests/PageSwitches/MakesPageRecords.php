@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\PageSwitches;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
@@ -13,6 +14,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Models\RequestLogEntry;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Models\User;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
@@ -71,12 +73,17 @@ use Domain\Tags\Data\TagRecordsData;
 use Domain\Tags\Models\Tag;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
+use Domain\Terminals\Data\CreateTerminalChatData;
+use Domain\Terminals\Data\TerminalAgentData;
+use Domain\Terminals\Models\TerminalChat;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Models\ToolkitEntry;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Override;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\RecordsHealth;
@@ -104,6 +111,21 @@ trait MakesPageRecords
      * How many records were made, so each has a name of its own.
      */
     private int $made = 0;
+
+    /**
+     * Whether the agent of a chat works at the terminal of its user.
+     */
+    private bool $hasLocalAgent = false;
+
+    /**
+     * The name the driver gave the child agent that was started last.
+     */
+    private string $childKey = '';
+
+    /**
+     * Whether another chat with the same agent stands beside a chat, as a tab of its own.
+     */
+    private bool $hasChatBeside = false;
 
     /**
      * The pages of the journal itself: those of a plugin, a service and the first steps need another state or other
@@ -251,16 +273,69 @@ trait MakesPageRecords
      */
     private function chat(): string
     {
-        $host = $this->agentOn($this->codexAccount("Host {$this->made}"));
-        $chat = $this->openInbox("Talk {$this->made}", [$this->viewer(), $host]);
+        [$chatId, $runId] = $this->hasLocalAgent ? $this->terminalChat() : $this->containerChat();
 
-        $runId = $this->startChatRun($host, $chat->id, "token {$this->made}", TerminalDriver::class);
+        $this->childKey = "child-{$this->made}";
 
-        $this->play($runId, 'claude', 'subagent start', "child-{$this->made}");
+        $this->play($runId, 'claude', 'subagent start', $this->childKey);
 
-        $this->domain(InboxesApi::class)->send($chat->id, "Hello {$this->made}");
+        $this->domain(InboxesApi::class)->send($chatId, "Hello {$this->made}");
 
-        return $chat->id;
+        return $chatId;
+    }
+
+    /**
+     * A chat whose agent runs in a container of the journal, by its id, with the run of its turn. Another chat of the two
+     * can stand beside it.
+     *
+     * @return array{string, string}
+     */
+    private function containerChat(): array
+    {
+        $agent = $this->agentOn($this->codexAccount("Host {$this->made}"));
+
+        if ($this->hasChatBeside) {
+            $this->openInbox("Beside {$this->made}", [$this->viewer(), $agent]);
+        }
+
+        $chatId = $this->openInbox("Talk {$this->made}", [$this->viewer(), $agent])->id;
+
+        return [$chatId, $this->startChatRun($agent, $chatId, Str::random(), TerminalDriver::class)];
+    }
+
+    /**
+     * A chat whose agent runs in a terminal of the viewer, by its id, with the run of that terminal.
+     *
+     * @return array{string, string}
+     */
+    private function terminalChat(): array
+    {
+        $run = $this->dispatch(new StartTerminalSessionCommand(
+            $this->project(),
+            TerminalAgentData::new("Host {$this->made}", TerminalDriver::class, 'haiku', 'low'),
+            DriverRun::hashOf(Str::random()),
+            new ClaudeAccountProvider(),
+            (string) Str::ulid(),
+            CreateTerminalChatData::new(Str::lower(Str::random())),
+        ));
+
+        return [TerminalChat::query()->forRun($run->id)->firstOrFail()->inbox_id, $run->id];
+    }
+
+    /**
+     * The agent of the chat.
+     */
+    private function agentIn(string $chatId): Actor
+    {
+        $members = $this->domain(InboxesApi::class)
+            ->findMany(InboxFilters::all()->withMembers()->only([$chatId]))
+            ->sole()
+            ->members
+            ->getOrElse(new Collection());
+
+        $agentId = $members->pluck('actorId')->reject($this->viewer()->actorId())->first();
+
+        return $this->app->make(ActorResolver::class)->actorOf($agentId);
     }
 
     /**
@@ -277,14 +352,7 @@ trait MakesPageRecords
      */
     private function conversationOfAgents(string $chatId): string
     {
-        $members = $this->domain(InboxesApi::class)
-            ->findMany(InboxFilters::all()->withMembers()->only([$chatId]))
-            ->sole()
-            ->members
-            ->getOrElse(new Collection());
-
-        $agentId = $members->pluck('actorId')->reject($this->viewer()->actorId())->first();
-        $agent = $this->app->make(ActorResolver::class)->actorOf($agentId);
+        $agent = $this->agentIn($chatId);
         $other = $this->agentOn($this->codexAccount("Other {$this->made}"));
 
         $shared = $this->openInbox('Tests', [$agent, $other])->id;
@@ -428,7 +496,7 @@ trait MakesPageRecords
      */
     private function task(): string
     {
-        $data = CreateTaskData::new(title: "Fix the socket {$this->made}", brief: 'It drops.');
+        $data = CreateTaskData::new("Fix the socket {$this->made}", brief: 'It drops.', project: $this->project());
 
         return $this->dispatch(new CreateTaskCommand($data))->id;
     }

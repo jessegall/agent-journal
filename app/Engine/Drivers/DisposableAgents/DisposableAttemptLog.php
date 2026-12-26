@@ -130,12 +130,13 @@ final readonly class DisposableAttemptLog
     }
 
     /**
-     * Lets go of the tries nobody asks for again.
+     * Lets go of the tries nobody asks for again. One whose tokens still have to be counted stays, however old it is.
      */
     public function deleteOld(): void
     {
         $this->database->table(self::TABLE)
             ->where('created_at', '<', CarbonImmutable::now()->subDays(self::KEPT_DAYS))
+            ->where(static fn (Builder $tries) => $tries->whereNull('used_tokens')->orWhereNotNull('counted_at'))
             ->delete();
     }
 

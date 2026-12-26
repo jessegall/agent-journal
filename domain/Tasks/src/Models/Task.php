@@ -52,6 +52,7 @@ use Domain\Tasks\Events\TaskDeleted;
 use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Events\TaskHolderChanged;
+use Domain\Tasks\Events\TaskRead;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Http\Dialogs\ChooseTaskProjectsDialog;
@@ -94,11 +95,11 @@ use ValueError;
  * @property ClearableOption<string> $project_id
  * @property int $project_changes
  * @property ClearableOption<string> $giver_actor_id
- * @property ClearableOption<string> $brief_actor_id
  * @property int $holder_revision
  * @property TaskStart $start
  * @property TaskHolding $holding
  * @property TaskPlace $place
+ * @property ClearableOption<string> $brief_actor_id
  * @property-read Models\Actor|null $holder
  * @property-read Collection<int, TaskLog> $importantLogs
  * @property-read int|null $important_logs_count
@@ -109,6 +110,7 @@ use ValueError;
  * @property-read int|null $logs_in_order_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> asListed()
+ * @method static \App\Engine\Domains\ModelQuery<static> comingFrom(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -140,7 +142,7 @@ use ValueError;
  * @method static \App\Engine\Domains\ModelQuery<static> ofUnknownProject()
  * @method static \App\Engine\Domains\ModelQuery<static> partsHoldingWords(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> startedLowestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> startedLastFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> starting(\Domain\Tasks\Enums\TaskStart $start)
  * @method static \App\Engine\Domains\ModelQuery<static> titledFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
@@ -425,6 +427,14 @@ final class Task extends RootModel implements
         return $this->createLog($actor, $data);
     }
 
+    /**
+     * Records that the actor read the task whole.
+     */
+    public function read(Actor $actor): void
+    {
+        $this->raise(new TaskRead($this->id, $actor->actorId()));
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -506,7 +516,15 @@ final class Task extends RootModel implements
      */
     public function isWith(Option $holder): bool
     {
-        return $holder->map($this->isHeldBy(...))->getOrElse($this->holding->is(TaskHolding::Anyone));
+        return $holder->map($this->isHeldBy(...))->getOrElse($this->isForAnyone());
+    }
+
+    /**
+     * Whether nobody has the task and anyone may take it; a task that lost who had it is for nobody.
+     */
+    public function isForAnyone(): bool
+    {
+        return $this->holding->is(TaskHolding::Anyone);
     }
 
     /**
@@ -906,6 +924,20 @@ final class Task extends RootModel implements
     }
 
     /**
+     * Keeps the tasks one of the actors made or gave to who has them.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function comingFrom(Builder $query, array $actorIds): void
+    {
+        $query->where(static fn (Builder $coming): Builder => $coming
+            ->whereIn('actor_id', $actorIds)
+            ->orWhereIn('giver_actor_id', $actorIds));
+    }
+
+    /**
      * Keeps the tasks one of the actors has.
      *
      * @param  Builder<self>  $query
@@ -1239,14 +1271,14 @@ final class Task extends RootModel implements
     }
 
     /**
-     * Keeps the tasks being worked on, lowest number first.
+     * Keeps the tasks being worked on, the one started last first.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function startedLowestNumberFirst(Builder $query): void
+    protected function startedLastFirst(Builder $query): void
     {
-        $query->where('status', TaskStatus::Started)->orderBy('number');
+        $query->where('status', TaskStatus::Started)->orderByRaw('started_at desc nulls last')->orderByDesc('number');
     }
 
     /**

@@ -137,6 +137,16 @@ final class ChatPageLayoutTest extends EngineTestCase
         $this->assertContains('.ChatStepShown', $page->broadcastNames);
     }
 
+    public function test_a_line_of_the_agent_is_read_once(): void
+    {
+        $page = OpenChatPage::open($this, route('chats.show', $this->chatId));
+
+        $page->readsFor($this->sendMessageAgentReads(...));
+
+        $this->assertContains('newestEntries', $page->readsFor($this->writeLineHere(...)));
+        $this->assertSame([], $page->staleAfterRead);
+    }
+
     /**
      * @param  string  $route
      * @param  string  $step
@@ -201,7 +211,8 @@ final class ChatPageLayoutTest extends EngineTestCase
         yield 'another process ends' => ['endProcessElsewhere', []];
         yield 'the agent waits' => ['waitHere', ['agentBar']];
         yield 'another agent waits' => ['waitElsewhere', []];
-        yield 'a message in another chat' => ['writeElsewhere', ['layout']];
+        yield 'a line of the agent' => ['writeLineHere', ['agentBar', 'missedReplies', 'newestEntries']];
+        yield 'a line in another chat' => ['writeElsewhere', ['layout']];
         yield 'a pin in the chat' => ['pinHere', ['pins']];
         yield 'a pin in another chat' => ['pinElsewhere', []];
     }
@@ -229,7 +240,7 @@ final class ChatPageLayoutTest extends EngineTestCase
         yield 'processes, a command here' => ['chats.processes', 'runCommandHere', []];
         yield 'a process, it ends' => ['chats.terminal.show', 'endProcessHere', [...$shown, 'process']];
         yield 'a process, another one ends' => ['chats.terminal.show', 'endProcessElsewhere', []];
-        yield 'activity, another message' => ['chats.activity', 'writeElsewhere', ['layout']];
+        yield 'activity, a line in another chat' => ['chats.activity', 'writeElsewhere', ['layout']];
     }
 
     /**
@@ -410,8 +421,24 @@ final class ChatPageLayoutTest extends EngineTestCase
     /**
      * @return void
      */
+    private function writeLineHere(): void
+    {
+        $this->writeLine($this->agent, $this->chatId);
+    }
+
+    /**
+     * @return void
+     */
     private function writeElsewhere(): void
     {
-        $this->domain(InboxesApi::class)->send($this->outsideChatId, 'Elsewhere');
+        $this->writeLine($this->outsideAgent, $this->outsideChatId);
+    }
+
+    /**
+     * Has the agent write a line in the chat that answers nobody.
+     */
+    private function writeLine(AgentResource $agent, string $chatId): void
+    {
+        $this->asActor($agent, fn (): mixed => $this->domain(InboxesApi::class)->send($chatId, 'I look at the log.'));
     }
 }

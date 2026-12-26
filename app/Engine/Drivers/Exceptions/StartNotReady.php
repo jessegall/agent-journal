@@ -6,32 +6,22 @@ namespace App\Engine\Drivers\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Options\Option;
 
 /**
- * Refuses the start of an agent while something it needs is still being made, such as its folder or its image; the start
- * works once that is ready.
+ * The start of an agent has to wait for something it needs.
  */
 abstract class StartNotReady extends DomainRefusal
 {
     /**
-     * How long it can take until the start works, in seconds.
+     * How many seconds to retry. None when an event tells the journal that the start can go on.
+     *
+     * @return Option<int>
      */
-    abstract public function secondsUntilReady(): int;
+    abstract public function secondsUntilReady(): Option;
 
     /**
-     * The step of the start that is still being worked on.
+     * The step of the start that is waiting.
      */
-    public function step(): StartStep
-    {
-        if ($this->waitsForImage()) {
-            return StartStep::BuildImage;
-        }
-
-        return StartStep::CopyProject;
-    }
-
-    /**
-     * Whether an image is still being built; the agent's folder is still being prepared otherwise.
-     */
-    abstract protected function waitsForImage(): bool;
+    abstract public function step(): StartStep;
 }

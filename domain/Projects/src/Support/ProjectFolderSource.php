@@ -25,6 +25,7 @@ use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageType;
+use Domain\Projects\Exceptions\FolderLocked;
 use Domain\Projects\Exceptions\FolderPreparing;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
@@ -296,7 +297,15 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         $data = CreateStorageLockData::new($actor->name());
         $command = new CreateStorageLockCommand($checkout->project_id, $checkout->storage_id, $actor->actorId(), $data);
 
-        $this->commands->dispatch($command);
+        try {
+            $this->commands->dispatch($command);
+        } catch (ProjectRefused $refusal) {
+            if ($refusal->isFolderLocked()) {
+                throw FolderLocked::forTurn($refusal);
+            }
+
+            throw $refusal;
+        }
     }
 
     /**

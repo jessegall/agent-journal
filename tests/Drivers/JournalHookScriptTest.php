@@ -318,6 +318,28 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame($stop, $result->output());
     }
 
+    #[TestWith(['PostToolUse', 'AskUserQuestion', false])]
+    #[TestWith(['PostToolUse', 'Read', true])]
+    #[TestWith(['PreToolUse', 'AskUserQuestion', true])]
+    #[TestWith(['UserPromptSubmit', '', false])]
+    public function test_a_question_the_driver_showed_is_over_once_its_tool_ran_or_a_turn_began(
+        string $moment,
+        string $tool,
+        bool $isOpen,
+    ): void {
+        $folder = sys_get_temp_dir().'/journal-display-'.Str::random(8);
+        $payload = json_encode(['hook_event_name' => $moment, 'tool_name' => $tool], JSON_THROW_ON_ERROR);
+
+        File::ensureDirectoryExists($folder);
+        File::put("{$folder}/asks", "AskUserQuestion\n");
+
+        $this->relay(['exitCode' => 0], $moment, $payload, environment: ['JOURNAL_DISPLAY_FOLDER' => $folder]);
+
+        $this->assertSame($isOpen, File::exists("{$folder}/asks"));
+
+        File::deleteDirectory($folder);
+    }
+
     public function test_a_journal_that_does_not_answer_holds_no_tool_in_a_panic(): void
     {
         $this->relayInCheckout('PreToolUse', self::shellCall('journal panic "why"'));
@@ -385,7 +407,7 @@ final class JournalHookScriptTest extends EngineTestCase
         $result = $this->callWithoutJournal(self::shellCall('ls'), ['JOURNAL_START_SECONDS' => '40', 'JOURNAL_HOOK_SECONDS' => '1']);
 
         $this->assertSame(2, $result->exitCode());
-        $this->assertStringContainsString('the journal could not be reached', $result->errorOutput());
+        $this->assertSame('', $result->output());
     }
 
     public function test_the_time_of_a_hook_before_a_tool_stays_under_what_each_driver_gives_it(): void

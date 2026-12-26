@@ -125,13 +125,13 @@ final readonly class HookEventLog
     }
 
     /**
-     * Lets go of the hooks that were set aside long ago.
+     * Lets go of the hooks that were set aside long ago. One that waits stays, however old it is.
      */
     public function deleteOld(): void
     {
         $oldest = CarbonImmutable::now()->subDays(self::KEPT_DAYS);
 
-        $this->database->table(self::TABLE)->where('created_at', '<', $oldest)->delete();
+        $this->setAside()->where('created_at', '<', $oldest)->delete();
     }
 
     /**
@@ -156,6 +156,14 @@ final readonly class HookEventLog
     private function waiting(): Builder
     {
         return $this->database->table(self::TABLE)->where('attempts', '<', self::MOST_ATTEMPTS);
+    }
+
+    /**
+     * The hooks that failed too often to be tried again.
+     */
+    private function setAside(): Builder
+    {
+        return $this->database->table(self::TABLE)->where('attempts', '>=', self::MOST_ATTEMPTS);
     }
 
     /**

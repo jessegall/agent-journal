@@ -43,11 +43,11 @@ use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Foundation\Testing\TestCase;
 use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Response;
@@ -59,6 +59,7 @@ use Illuminate\Support\Testing\Fakes\EventFake;
 use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\ReloadRequest;
+use LogicException;
 use Override;
 use Tests\Support\TimeLimits\TestAlarm;
 use Throwable;
@@ -79,6 +80,11 @@ abstract class EngineTestCase extends TestCase
      * @var list<class-string<FormRequest>>
      */
     private array $madeRequests = [];
+
+    /**
+     * @var list<class-string<Domain>>
+     */
+    private array $leftOutDomains = [];
 
     /**
      * Every test runs with exception handling off, so the real error shows; a test that asserts a handled answer turns
@@ -168,8 +174,7 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
-     * The domains this test boots beside the enabled ones, such as a fixture domain; none by default. A domain is never
-     * left out this way: the test database is migrated once for every test.
+     * Fixture domains this test boots beside the enabled ones.
      *
      * @return list<class-string<Domain>>
      */
@@ -179,22 +184,56 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
-     * Adds the test's extra domains to the enabled ones once the configuration is loaded, before any domain is wired.
+     * Selects what runs before the journal wires its domains, and preserves their schema for the shared database.
      */
     private function setBootedDomains(Application $app): void
     {
         $config = $app->make(Repository::class);
 
-        $domains = $config->get('journal.domains');
+        $listed = $config->get('journal.domains');
+        $mode = getenv('JOURNAL_OWN_DOMAINS');
+        $isolatesEveryDomain = $mode === 'yes';
+        $reader = new NeededDomainReader($app);
+        $domains = $mode === 'no' ? $listed : $reader->neededBy(static::class, $listed, $isolatesEveryDomain);
+        $leftOut = array_diff($listed, $domains);
+        $this->leftOutDomains = array_values($leftOut);
+        $extra = $this->extraDomains();
 
-        // Counts which tests lean on a domain their own does not require; every test does this once the count is done.
-        if (getenv('JOURNAL_OWN_DOMAINS') === 'yes') {
-            $domains = new NeededDomainReader($app)->neededBy(static::class, $domains);
-
-            RefreshDatabaseState::$migrated = true;
+        foreach ($extra as $domain) {
+            $this->assertMayBootDomain($domain);
         }
 
-        $config->set('journal.domains', [...$domains, ...$this->extraDomains()]);
+        if ($this->leftOutDomains !== []) {
+            $this->registerOtherMigrations($app);
+        }
+
+        $config->set('journal.domains', [...$domains, ...$extra]);
+    }
+
+    /**
+     * Adds migration paths without booting the domains whose tables they create.
+     */
+    private function registerOtherMigrations(Application $app): void
+    {
+        $app->afterResolving('migrator', function (Migrator $migrator) use ($app): void {
+            foreach ($this->leftOutDomains as $class) {
+                $domain = $app->make($class);
+                $migrator->path($domain->migrations());
+            }
+        });
+    }
+
+    /**
+     * Refuses a listed domain left out of the selected test configuration.
+     *
+     * @param  class-string<Domain>  $domain
+     * @return void
+     */
+    private function assertMayBootDomain(string $domain): void
+    {
+        if (in_array($domain, $this->leftOutDomains, true)) {
+            throw new LogicException(static::class." cannot boot {$domain} outside its declared dependencies.");
+        }
     }
 
     /**
@@ -238,6 +277,8 @@ abstract class EngineTestCase extends TestCase
      */
     protected function runDomain(string $domain): void
     {
+        $this->assertMayBootDomain($domain);
+
         $config = $this->app->make(Repository::class);
 
         $config->set('journal.domains', [...$config->get('journal.domains'), $domain]);

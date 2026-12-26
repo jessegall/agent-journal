@@ -69,11 +69,11 @@ final class TaskRefused extends DomainRefusal
     }
 
     /**
-     * The refusal for a child agent that hands on or deletes a task it was given.
+     * The refusal for an agent that hands on or deletes a task it has from an agent above it.
      */
-    public static function givenToChild(int $number): self
+    public static function givenFromAbove(int $number): self
     {
-        return new self('task.given_to_subagent', __('tasks.refused.given_to_started_agent', ['number' => $number]));
+        return new self('task.given_from_above', __('tasks.refused.given_from_above', ['number' => $number]));
     }
 
     /**

@@ -9,7 +9,13 @@ A process is a command an agent runs that takes a while, such as a test suite or
 
 ## Why one waits
 
-Only a few run at once, counted over all agents. The others wait for their place, and for enough free memory. You choose [how many run at once](setting:engine.processes_at_once).
+Only a few run at once, counted over all agents. The others wait for their place, and for enough free memory. The list names the lane of each:
+
+- **Long lane**: the usual one. You choose [how many run at once](setting:engine.processes_at_once).
+- **Short lane**: for what is done within a minute. Twice as many run at once, unless you [choose another number](setting:engine.short_processes_at_once).
+- **No lane**: starts at once, such as a server, or work on another machine.
+
+The agent says which it is when it starts one.
 
 ## What stops one
 

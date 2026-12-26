@@ -11,9 +11,9 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
-use App\Engine\States\Contracts\RemindsAtStop;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\StopReminder;
+use App\Engine\States\OnDelivery;
+use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Memory\Events\MemoriesWeighed;
 use Domain\Memory\Events\MemoryCreated;
@@ -23,7 +23,7 @@ use Domain\Memory\Events\MemoryUpdated;
  * Counts an agent's tools since it last kept, changed or weighed a memory, and refuses its stop once after enough work.
  */
 #[State(AgentActorType::class, 'memory.work', uniqueBy: new Some([]))]
-final class MemoryWorkState extends ActorState implements RemindsAtStop
+final class MemoryWorkState extends ActorState
 {
     /**
      * The tools the agent used since it last kept, changed or weighed a memory.
@@ -57,7 +57,7 @@ final class MemoryWorkState extends ActorState implements RemindsAtStop
      * Refuses the agent's stop once after enough work without a memory.
      *
      * @param  HookCall  $call
-     * @return list<StopReminder>
+     * @return list<StateResponse|OnDelivery>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): array
@@ -68,9 +68,10 @@ final class MemoryWorkState extends ActorState implements RemindsAtStop
             return [];
         }
 
-        $this->wasStopRefused = true;
+        $text = __('memory.prompts.keep_before_stop');
+        $refusal = StateResponse::refuseStop($text, new Some(MemoryRootState::STOP_TOPIC));
 
-        return [new StopReminder(MemoryRootState::STOP_TOPIC, __('memory.prompts.keep_before_stop'))];
+        return [$refusal, new OnDelivery($this->noteRefusedStop(...), new Some($refusal))];
     }
 
     // ----------[ Events ]----------
@@ -112,6 +113,18 @@ final class MemoryWorkState extends ActorState implements RemindsAtStop
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Notes that the stop was refused, so the next one passes.
+     *
+     * @return list<never>
+     */
+    private function noteRefusedStop(): array
+    {
+        $this->wasStopRefused = true;
+
+        return [];
+    }
 
     /**
      * Starts the count again when the actor is the agent.

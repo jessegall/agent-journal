@@ -209,23 +209,15 @@ final class IntegrationManifestData extends JournalData
     }
 
     /**
-     * One line on what connecting the service lets the journal do.
+     * One short line on what the service is for: its own for GitHub, and what it reads for any other.
      */
     public function line(): string
     {
-        $lines = [__('integrations.provider.identity')];
-
-        foreach ($this->tools as $tool) {
-            $scope = $this->showsList($tool->key) ? 'read_page_and_tool' : 'read_tool_only';
-
-            $lines[] = "{$tool->purpose} (".__("integrations.provider.{$scope}").')';
-        }
-
         if ($this->offersProjects()) {
-            $lines[] = __('integrations.provider.github.line');
+            return __('integrations.provider.github.line');
         }
 
-        return implode(' · ', $lines);
+        return implode(' · ', array_column($this->tools, 'purpose'));
     }
 
     /**

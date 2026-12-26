@@ -31,6 +31,7 @@ use Domain\Scripts\ScriptsDomain;
 use Domain\Tags\TagsDomain;
 use Domain\Tasks\Automation\CompletedTrigger;
 use Domain\Tasks\Automation\MakeTask;
+use Domain\Tasks\Commands\AssignManyTasks\AssignManyTasksCommand;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\ChooseTaskProjects\ChooseTaskProjectsCommand;
 use Domain\Tasks\Commands\ChooseTaskStart\ChooseTaskStartCommand;
@@ -41,6 +42,7 @@ use Domain\Tasks\Commands\GiveTaskToAgent\GiveTaskToAgentCommand;
 use Domain\Tasks\Commands\JoinTasksOfProject\JoinTasksOfProjectCommand;
 use Domain\Tasks\Commands\MoveTask\MoveTaskCommand;
 use Domain\Tasks\Commands\MoveTasksOfProject\MoveTasksOfProjectCommand;
+use Domain\Tasks\Commands\ReadTask\ReadTaskCommand;
 use Domain\Tasks\Commands\ReleaseTasks\ReleaseTasksCommand;
 use Domain\Tasks\Commands\ReturnTasks\ReturnTasksCommand;
 use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
@@ -70,6 +72,7 @@ use Domain\Tasks\Listeners\ReleaseTasksOfDeletedHolder;
 use Domain\Tasks\Listeners\ReturnTasksOfEndedAgent;
 use Domain\Tasks\Listeners\ReturnTasksOfEndedWork;
 use Domain\Tasks\Marks\CreatedTaskMark;
+use Domain\Tasks\Mcp\Tools\AssignManyTasksTool;
 use Domain\Tasks\Mcp\Tools\AssignTaskTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskTool;
@@ -108,10 +111,12 @@ use Override;
         CreateTaskCommand::class,
         UpdateTaskCommand::class,
         DeleteTaskCommand::class,
+        ReadTaskCommand::class,
         ReleaseTasksCommand::class,
         ChooseTaskStartCommand::class,
         StartNextTaskCommand::class,
         AssignTaskCommand::class,
+        AssignManyTasksCommand::class,
         GiveTaskToAgentCommand::class,
         ReturnTasksCommand::class,
         MoveTaskCommand::class,
@@ -127,6 +132,7 @@ use Override;
         CreateTaskTool::class,
         UpdateTaskTool::class,
         AssignTaskTool::class,
+        AssignManyTasksTool::class,
         MoveTaskTool::class,
         DeleteTaskTool::class,
         CreateTaskLogTool::class,

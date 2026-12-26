@@ -4,17 +4,22 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Settings;
 
+use App\Engine\Publishing\AutomaticPublishing;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\SettingDeclarationRegistry;
 use App\Engine\Settings\Settings;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Instructions\InstructionsDomain;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tests\Support\LeavesOutDomains;
 
 #[Tests(SettingDeclarationRegistry::class)]
 final class SettingDeclarationRegistryTest extends EngineTestCase
 {
+    use LeavesOutDomains;
+
     /**
      * @param  string  $key  as it was saved while the Agents domain declared it
      */
@@ -32,5 +37,18 @@ final class SettingDeclarationRegistryTest extends EngineTestCase
 
         $this->assertSame(40, $settings->numberOf($key));
         $this->assertNotContains($key, array_column($this->app->make(AgentsDomain::class)->settings(), 'key'));
+    }
+
+    public function test_the_choice_to_publish_automatically_holds_while_instructions_are_off(): void
+    {
+        $this->actor();
+
+        $this->dispatch(new UpdateSettingCommand(AutomaticPublishing::SETTING, true));
+
+        $domains = $this->domainsWithout(InstructionsDomain::class);
+        $declarations = $this->app->make(SettingDeclarationRegistry::class, ['domains' => $domains]);
+        $settings = $this->app->make(Settings::class, ['declarations' => $declarations, 'domains' => $domains]);
+
+        $this->assertTrue($settings->isOn(AutomaticPublishing::SETTING));
     }
 }

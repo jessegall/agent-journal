@@ -132,4 +132,10 @@ final readonly class TerminalDriver implements Contracts\LaunchableDriver, Contr
     {
         return '/model --reasoning='.$effort;
     }
+
+    #[Override]
+    public static function compactWindowLine(int $window): Option
+    {
+        return new None();
+    }
 }

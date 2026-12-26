@@ -21,6 +21,7 @@ use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Engine\States\Contracts\KnownFrameReader;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -44,6 +45,8 @@ use Domain\Comments\Events\CommentUpdated;
 use Domain\Comments\Exceptions\CommentRefused;
 use Domain\Comments\Models\Concerns\Api\CommentRelationApi;
 use Domain\Comments\Resources\CommentResource;
+use Domain\Comments\States\AnswerCommentsState;
+use Domain\Comments\Support\CommentTalks;
 use Domain\Comments\Support\HiddenRecordReader;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
@@ -167,7 +170,11 @@ final class Comment extends RootModel implements
 
         $comment->save();
 
-        $comment->raise(new CommentCreated($comment->id, $comment->number, $comment->parent_comment_id));
+        $waitingActorIds = $repliesTo->map(self::waitingActorIds(...))->getOrElse([]);
+
+        $comment->raise(
+            new CommentCreated($comment->id, $comment->number, $comment->parent_comment_id, $waitingActorIds),
+        );
 
         return $comment;
     }
@@ -205,7 +212,9 @@ final class Comment extends RootModel implements
 
         $this->save();
 
-        $this->raise(new CommentResolved($this->id, $this->number));
+        $waitingActorIds = self::waitingActorIds($this);
+
+        $this->raise(new CommentResolved($this->id, $this->number, waitingActorIds: $waitingActorIds));
     }
 
     /**
@@ -252,9 +261,10 @@ final class Comment extends RootModel implements
     #[Override]
     public function delete(): bool
     {
+        $waitingActorIds = self::waitingActorIds($this);
         $deleted = (bool) parent::delete();
 
-        $this->raise(new CommentDeleted($this->id, $this->number, $this->parent_comment_id));
+        $this->raise(new CommentDeleted($this->id, $this->number, $this->parent_comment_id, $waitingActorIds));
 
         return $deleted;
     }
@@ -402,6 +412,20 @@ final class Comment extends RootModel implements
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The actors still waiting to answer a comment in the same talk.
+     *
+     * @param  self  $comment
+     * @return list<string>
+     */
+    private static function waitingActorIds(self $comment): array
+    {
+        $talk = CommentTalks::talkOf($comment);
+        $values = array_map(static fn (self $entry): array => ['waitingIds' => [$entry->id]], $talk);
+
+        return app(KnownFrameReader::class)->holdersMatching(AnswerCommentsState::class, $values);
+    }
 
     /**
      * Whether a reply would come to stand on another record than its comment.

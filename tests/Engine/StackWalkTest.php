@@ -74,7 +74,7 @@ final class StackWalkTest extends TestDomainTestCase
         $this->assertSame(BoxValidationState::STOP_REFUSAL, $response->reason->get());
     }
 
-    public function test_a_child_that_allows_ends_the_walk_above_its_parent(): void
+    public function test_a_state_below_one_that_allows_gets_the_call_too_but_does_not_refuse_it(): void
     {
         $this->pushCollectionValidate();
 
@@ -83,6 +83,8 @@ final class StackWalkTest extends TestDomainTestCase
         $response = $this->listen('PreToolUse', 'Rm');
 
         $this->assertSame(HookDecision::Allow, $response->decision);
+        $this->assertTrue($response->reason->isEmpty());
+        $this->assertSame(BoxValidationState::toolUseText(1), $response->context->getOrElse(''));
         $this->assertSame(['boxes.note', 'boxes.check', 'boxes.root'], $this->stackTypes());
     }
 

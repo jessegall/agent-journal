@@ -39,6 +39,7 @@ use Domain\Core\Agents\Support\OutsiderReader;
 use Domain\Core\Agents\Support\OwnerInboxReader;
 use Domain\Core\Agents\Support\ShownTextKeeper;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 
 /**
@@ -201,7 +202,7 @@ final readonly class InboxTurnRunner
             $isAfterAnswer = $this->isAfterAnswerOfAgent($inboxId, $newestId, $actor);
             $isUnasked = $isAfterAnswer || $newestId->isEmpty();
 
-            if ($isUnasked && $reply->hasNothingNew()) {
+            if ($reply->hasNothingNew() && ($isUnasked || $this->hasReacted($inboxId, $actor, $newestId))) {
                 $this->texts->withdraw($reply->origin);
 
                 return;
@@ -276,6 +277,25 @@ final readonly class InboxTurnRunner
         }
 
         return false;
+    }
+
+    /**
+     * Whether the agent answered the newest message with a reaction, so nobody waits for its words.
+     *
+     * @param  string  $inboxId
+     * @param  Actor  $agent
+     * @param  Option<string>  $messageId
+     * @return bool
+     */
+    private function hasReacted(string $inboxId, Actor $agent, Option $messageId = new None()): bool
+    {
+        return $messageId
+            ->map(MessageFilters::inInbox($inboxId)->withReactions()->only(...))
+            ->flatMap(fn (MessageFilters $filters): Option => Option::fromValue(
+                $this->inboxes->findMessages($filters)->first(),
+            ))
+            ->filter(static fn (MessageContract $message): bool => $message->isClosedByReactionOf($agent->actorId()))
+            ->isDefined();
     }
 
     /**

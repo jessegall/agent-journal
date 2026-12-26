@@ -12,7 +12,9 @@ use App\Http\Attributes\DataResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatRecordSource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\InboxMemberFilters;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Memory\Events\MemoryEvent;
 use Domain\Memory\Models\Memory;
 use Override;
@@ -48,6 +50,9 @@ final readonly class ChatMemorySource implements ChatRecordSource
         $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
         $actors = array_map(RecordReference::toActor(...), $memberIds);
 
-        return DataResolver::broadcastNamesAt([MemoryEvent::class], $actors);
+        return [
+            DataResolver::broadcastNameAt(InboxEvent::class, RecordReference::to(Inbox::class, $inboxId)),
+            ...DataResolver::broadcastNamesAt([MemoryEvent::class], $actors),
+        ];
     }
 }

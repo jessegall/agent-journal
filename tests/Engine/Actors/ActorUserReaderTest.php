@@ -60,6 +60,7 @@ use Domain\Scripts\Data\SetScriptStoreValueData;
 use Domain\Scripts\Data\StoreValueData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Mcp\Tools\AssignManyTasksTool;
 use Domain\Tasks\Mcp\Tools\AssignTaskTool;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
@@ -331,6 +332,10 @@ final class ActorUserReaderTest extends EngineTestCase
             ],
             AssignTaskTool::class => [
                 'task' => $task->id,
+                'holder' => $agentId,
+            ],
+            AssignManyTasksTool::class => [
+                'tasks' => [$task->id],
                 'holder' => $agentId,
             ],
         ];

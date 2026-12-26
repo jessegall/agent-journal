@@ -7,10 +7,12 @@ namespace Domain\Projects\Http;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\LinkReader;
+use App\Engine\Records\Events\LinkEvent;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
+use App\Engine\Sessions\Events\DriverRunStateEvent;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
 use App\Http\Data\PageActionData;
@@ -72,6 +74,21 @@ final readonly class LocalChatStart
             'cancelHref' => route('setup.connect.local.destroy'),
             'startedChatHref' => $project->flatMap($this->startedChatHref(...)),
         ]);
+    }
+
+    /**
+     * The event groups after which a terminal may have opened a chat in the project; none while no project is being set up.
+     *
+     * @param  Request  $request
+     * @return list<class-string>
+     */
+    public function reloadSignals(Request $request): array
+    {
+        if (SetupProjectData::fromSession($request->session())->isEmpty()) {
+            return [];
+        }
+
+        return [LinkEvent::class, DriverRunStateEvent::class];
     }
 
     /**

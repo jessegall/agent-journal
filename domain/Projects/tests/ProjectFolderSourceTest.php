@@ -6,7 +6,10 @@ namespace Domain\Projects\Tests;
 
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Projects\Dto\WorkingFolder;
+use App\Engine\Sessions\Contracts\SessionRunner;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Projects\Commands\CreateStorageLock\CreateStorageLockCommand;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
@@ -25,12 +28,43 @@ use Tests\Support\EngineTestCase;
 final class ProjectFolderSourceTest extends EngineTestCase
 {
     use SeedsAgentProjects;
+    use SeedsInbox;
     use SeedsNativeHosts;
 
-    public function test_a_reading_child_mounts_the_folder_its_parent_writes_in_read_only_and_takes_no_lock(): void
+    public function test_a_waiting_message_is_queued_again_when_the_folder_lock_is_released(): void
     {
-        Queue::fake([ReplyToMessage::class]);
+        Queue::fake();
 
+        $user = $this->actor();
+        $project = $this->readyProject();
+        $agent = $this->agentWithProjects($project);
+        $holder = $this->newActor();
+        $holderId = $holder->actorId();
+        $storageId = $project->getFolderStorage()->id;
+        $data = CreateStorageLockData::new($holder->name());
+
+        $this->dispatch(new CreateStorageLockCommand($project->id, $storageId, $holderId, $data));
+
+        $inboxId = $this->openInbox('Talk', [$user, $agent])->id;
+
+        $this->mock(SessionRunner::class)->shouldReceive('assertImageReady');
+
+        $message = $this->domain(InboxesApi::class)->send($inboxId, 'Are you there?');
+        $first = Queue::pushed(ReplyToMessage::class)->sole();
+
+        $this->app->call([$first, 'handle']);
+        $this->asActor($holder, fn () => $this->dispatch(new DeleteStorageLocksCommand($holderId)));
+
+        $continued = Queue::pushed(ReplyToMessage::class)
+            ->filter(static fn (ReplyToMessage $reply): bool => $reply->isEarly)
+            ->sole();
+
+        $this->assertSame($message->id, $continued->messageId);
+        $this->assertSame($agent->actorId(), $continued->actorId);
+    }
+
+    public function test_a_reader_mounts_its_shared_folder_read_only_and_takes_no_lock(): void
+    {
         [$host] = $this->hostWithCheckout();
         $reader = $this->readerOf($host, $this->mountedRunOf($host, 'claude'));
         $folders = $this->app->make(ProjectFolderSource::class);

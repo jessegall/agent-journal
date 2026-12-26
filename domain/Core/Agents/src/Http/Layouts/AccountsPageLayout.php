@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Http\Layouts;
 
 use App\Engine\Drivers\Accounts\Events\AccountEvent;
-use App\Engine\Sessions\Events\DriverRunEvent;
+use App\Engine\Sessions\Events\DriverRunStateEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\PageActionData;
@@ -42,7 +42,7 @@ abstract class AccountsPageLayout extends PageObject implements Screen
     #[DataResolver(AccountCardsResolver::class, reloadSignals: [
         AccountEvent::class,
         AgentEvent::class,
-        DriverRunEvent::class,
+        DriverRunStateEvent::class,
     ], reloadPauseMilliseconds: self::RELOAD_PAUSE_MILLISECONDS)]
     public LiveProp|array $accounts;
 

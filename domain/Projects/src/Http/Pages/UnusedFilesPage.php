@@ -24,6 +24,7 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
+use Domain\Projects\Events\ProjectLeftoverEvent;
 use Domain\Projects\Events\VolumeEvent;
 use Domain\Projects\Http\Filters\UnusedFilesFilter;
 use Domain\Projects\Http\Requests\ProjectUnusedFilesRequest;
@@ -90,6 +91,15 @@ final class UnusedFilesPage extends ListPageLayout
         }
 
         return new Some(__('projects.pages.unused_files.leftovers', ['projects' => implode(', ', $leftovers)]));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function frameReloadSignals(): array
+    {
+        return [ProjectLeftoverEvent::class];
     }
 
     /**

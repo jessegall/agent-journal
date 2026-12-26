@@ -18,8 +18,7 @@ interface ChatRecordSource
     public function recordIdsIn(string $inboxId): array;
 
     /**
-     * The broadcasts after which the chat may have used another record, beside a record that is docked in the chat or
-     * linked to it.
+     * The broadcasts after which the chat may have used another record, beside a record that is docked in the chat.
      *
      * @param  string  $inboxId
      * @return list<string>

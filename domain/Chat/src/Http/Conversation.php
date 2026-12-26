@@ -20,7 +20,6 @@ use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Data\ChatAgentUsageData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatEntryListData;
-use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Events\DockItemEvent;
 use Domain\Chat\Events\StartedAgentWorkEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
@@ -39,10 +38,10 @@ use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\ChatAgentUsageReader;
 use Domain\Chat\Support\ChatConnections;
 use Domain\Chat\Support\RecordCardRegistry;
-use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
+use Domain\Core\Inboxes\Contracts\MessageListEvent;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
@@ -181,7 +180,7 @@ final class Conversation
     }
 
     /**
-     * The menu of the chat's agent, read again when the agent, its runs or the chat's members change.
+     * The menu of the chat's agent, read again when the agent or the chat's members change.
      */
     public function agentMenu(): LiveProp
     {
@@ -331,7 +330,7 @@ final class Conversation
      */
     private function agentBarEvents(): array
     {
-        $ofChat = [ChatEvent::class, InboxEvent::class, MessageEvent::class, AgentStartEvent::class];
+        $ofChat = [InboxEvent::class, MessageListEvent::class, AgentStartEvent::class];
         $ofAgent = [AgentEvent::class, AgentWaitChangeEvent::class, PresenceEvent::class];
 
         return [
@@ -341,51 +340,34 @@ final class Conversation
     }
 
     /**
-     * The turn payload for chat members and the signals that can make its snapshot stale.
+     * The broadcast that brings the turn to a member of the chat; whoever reads along gets none, so the turn is read again.
      *
      * @return list<string>
      */
     private function agentStopEvents(): array
     {
-        $inbox = $this->chat->record();
-        $place = $this->chat->place();
-        $viewer = $this->current->actor();
+        $viewerId = $this->current->actor()->actorId();
 
-        $events = [
-            DataResolver::broadcastNameAt(InboxEvent::class, $place),
-            ...$this->agentEvents(PresenceEvent::class),
-        ];
-
-        if (! in_array($viewer->actorId(), $inbox->memberActorIds(), true)) {
-            $events[] = DataResolver::broadcastNameAt(DriverRunShownEvent::class, $place);
-
-            return $events;
+        if (in_array($viewerId, $this->chat->record()->memberActorIds(), true)) {
+            return ['.'.ChatAgentTurnShown::nameAt($this->chat->runSubject())];
         }
 
-        $events[] = '.'.ChatAgentTurnShown::nameAt($this->chat->runSubject());
-
-        $local = $this->agentBars()->agentInChat()
-            ->filterNot(static fn (AgentContract $agent): bool => $agent->worksInAgentContainer);
-
-        if ($local->isDefined()) {
-            $events[] = DataResolver::broadcastNameAt(ChatEvent::class, $place);
-        }
-
-        return $events;
+        return [DataResolver::broadcastNameAt(DriverRunShownEvent::class, $this->chat->place())];
     }
 
     /**
-     * The menu of the agent changes with the agent itself, its runs in the chat and who is in it.
+     * The menu of the agent changes with the agent itself and with who is in the chat. It goes by the members of the chat,
+     * as a deleted agent is no longer found there while its actor stays.
      *
      * @return list<string>
      */
     private function agentMenuEvents(): array
     {
-        $ofChat = [InboxEvent::class, DriverRunShownEvent::class];
+        $members = array_map(RecordReference::toActor(...), $this->chat->record()->memberActorIds());
 
         return [
-            ...DataResolver::broadcastNamesAt($ofChat, [$this->chat->place()]),
-            ...$this->agentEvents(AgentEvent::class),
+            DataResolver::broadcastNameAt(InboxEvent::class, $this->chat->place()),
+            ...DataResolver::broadcastNamesAt([AgentEvent::class], $members),
         ];
     }
 

@@ -28,6 +28,7 @@ function menu() {
 }
 
 afterEach(() => {
+    vi.useRealTimers();
     document.body.innerHTML = "";
 });
 
@@ -72,6 +73,7 @@ describe("Menu", () => {
         const view = menu();
         await view.get('button[aria-haspopup="menu"]').trigger("click");
         const panel = view.get('[role="menu"]');
+        vi.useFakeTimers();
 
         await panel.trigger("keydown", { key: "o" });
         expect(document.activeElement?.textContent).toBe("Open board");
@@ -79,7 +81,7 @@ describe("Menu", () => {
         await panel.trigger("keydown", { key: "p" });
         expect(document.activeElement?.textContent).toBe("Open board");
 
-        await new Promise((resolve) => setTimeout(resolve, 600));
+        await vi.advanceTimersByTimeAsync(600);
         await panel.trigger("keydown", { key: "w" });
         expect(document.activeElement?.textContent).toBe("Wide");
     });

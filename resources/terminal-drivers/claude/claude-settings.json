@@ -59,6 +59,27 @@
                         "timeout": 600
                     }
                 ]
+            },
+            {
+                "matcher": "AskUserQuestion|ExitPlanMode",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "[ -z \"${JOURNAL_DISPLAY_FOLDER:-}\" ] || jq -r .tool_name > \"$JOURNAL_DISPLAY_FOLDER/asks\"",
+                        "timeout": 5
+                    }
+                ]
+            }
+        ],
+        "PermissionRequest": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "[ -z \"${JOURNAL_DISPLAY_FOLDER:-}\" ] || jq -r .tool_name > \"$JOURNAL_DISPLAY_FOLDER/asks\"",
+                        "timeout": 5
+                    }
+                ]
             }
         ],
         "SubagentStart": [

@@ -27,6 +27,9 @@ pub struct Card {
     /// Whether the user sees the lines of a response too, in the terminal of the agent.
     #[serde(default)]
     pub shows_lines: bool,
+    /// What stands above the refusals when there is more than one.
+    #[serde(default)]
+    refusals_title: String,
 }
 
 /// The rules of one state.
@@ -106,12 +109,32 @@ pub struct Response {
     pub text_keys: Vec<String>,
 }
 
+/// What the states say about the tool, gathered from the top state down.
+#[derive(Default)]
+struct Gathered {
+    decision: Decision,
+    refusals: Vec<String>,
+    lines: Vec<String>,
+    text_keys: Vec<String>,
+}
+
+/// What one state says about the tool.
+#[derive(Default)]
+struct FrameAnswer {
+    decision: Decision,
+    refusals: Vec<String>,
+    stop: Option<String>,
+}
+
 impl Card {
     /// The response to the tool, the same as the states of PHP give; none when they have to look themselves.
     ///
+    /// Every state is asked. The topmost one that decides says whether the tool goes on, and a refusal brings those of
+    /// the states below it along.
+    ///
     /// The verdict is that on its shell line: whether it is refused. It is none for a line PHP has to look at.
     pub fn response_to(&self, tool: &ToolUse, is_line_refused: Option<bool>) -> Option<Response> {
-        let mut response = Response::default();
+        let mut gathered = Gathered::default();
 
         for frame in &self.frames {
             let rules: Vec<&Rule> = frame.rules.iter().filter(|rule| rule.condition.holds_for(tool)).collect();
@@ -120,43 +143,94 @@ impl Card {
                 return None;
             }
 
+            let mut answer = FrameAnswer::default();
+
             for rule in rules {
-                rule.apply(tool, is_line_refused, &mut response)?;
+                rule.apply(tool, is_line_refused, &mut answer, &mut gathered)?;
             }
 
-            if response.decision != Decision::Neutral {
-                break;
-            }
+            gathered.add(answer);
         }
 
-        Some(response)
+        Some(gathered.into_response(&self.refusals_title))
+    }
+}
+
+impl Gathered {
+    /// Takes the answer of the next state down. Nothing counts below one that allowed the tool, and a stop stands alone.
+    fn add(&mut self, answer: FrameAnswer) {
+        if matches!(self.decision, Decision::Allow | Decision::Stop) {
+            return;
+        }
+
+        if let Some(reason) = answer.stop {
+            self.decision = Decision::Stop;
+            self.refusals = vec![reason];
+
+            return;
+        }
+
+        if self.decision == Decision::Neutral {
+            self.decision = answer.decision;
+        }
+
+        for refusal in answer.refusals {
+            if !self.refusals.contains(&refusal) {
+                self.refusals.push(refusal);
+            }
+        }
+    }
+
+    fn into_response(self, title: &str) -> Response {
+        Response {
+            decision: self.decision,
+            reason: joined(&self.refusals, title),
+            lines: self.lines,
+            text_keys: self.text_keys,
+        }
+    }
+}
+
+/// The refusals as one text: a single one as it is, and more as a numbered list below the title.
+fn joined(refusals: &[String], title: &str) -> Option<String> {
+    match refusals {
+        [] => None,
+        [only] => Some(only.clone()),
+        several => {
+            let list = several.iter().enumerate().map(|(place, text)| format!("{}. {text}", place + 1));
+
+            Some(std::iter::once(title.to_owned()).chain(list).collect::<Vec<_>>().join("\n"))
+        }
     }
 }
 
 impl Rule {
-    /// Adds what the rule says to the response; none for a rule without the text it needs.
-    fn apply(&self, tool: &ToolUse, is_line_refused: Option<bool>, response: &mut Response) -> Option<()> {
-        let decision = match self.effect {
-            Effect::ShellLine if !is_line_refused? => return Some(()),
+    /// Adds what the rule says to the answer of its state, and its text to the lines; none for a rule without the text
+    /// it needs.
+    fn apply(
+        &self,
+        tool: &ToolUse,
+        is_line_refused: Option<bool>,
+        answer: &mut FrameAnswer,
+        gathered: &mut Gathered,
+    ) -> Option<()> {
+        match self.effect {
+            Effect::ShellLine if !is_line_refused? => {}
             Effect::Text => {
-                response.lines.push(self.text_for(tool)?);
-                response.text_keys.extend(self.key.clone());
-
-                return Some(());
+                gathered.lines.push(self.text_for(tool)?);
+                gathered.text_keys.extend(self.key.clone());
             }
-            Effect::Allow => Decision::Allow,
-            Effect::Deny | Effect::ShellLine => Decision::Deny,
-            Effect::Stop => Decision::Stop,
+            Effect::Allow => answer.decision = answer.decision.max(Decision::Allow),
+            Effect::Deny | Effect::ShellLine => {
+                answer.decision = Decision::Deny;
+                answer.refusals.push(self.text_for(tool)?);
+            }
+            Effect::Stop => {
+                let reason = self.text_for(tool)?;
+
+                answer.stop.get_or_insert(reason);
+            }
             Effect::LeaveToStates => return None,
-        };
-
-        let is_refusal = decision > Decision::Allow;
-        let reason = if is_refusal { Some(self.text_for(tool)?) } else { None };
-
-        // The first refusal of a sort keeps its reason.
-        if decision > response.decision {
-            response.decision = decision;
-            response.reason = reason;
         }
 
         Some(())

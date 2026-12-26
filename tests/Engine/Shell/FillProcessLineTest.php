@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\Shell;
 
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FillProcessLine\FillProcessLineCommand;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
@@ -71,9 +72,51 @@ final class FillProcessLineTest extends AgentContainerTestCase
         );
     }
 
-    public function test_one_short_process_runs_beside_the_long_ones_and_the_next_waits_for_it_alone(): void
+    public function test_short_processes_have_twice_the_places_of_the_long_ones_until_a_user_chooses_their_number(): void
     {
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+        $this->workingAgent();
+
+        $long = $this->startProcess();
+        $running = [$this->startShortProcess(), $this->startShortProcess()];
+        $waiting = [$this->startShortProcess(), $this->startShortProcess()];
+
+        foreach ([$long, ...$running] as $process) {
+            $this->assertSame(ProcessStatus::Running, $this->statusOf($process));
+        }
+
+        foreach ($waiting as $process) {
+            $this->assertSame(ProcessStatus::Queued, $this->statusOf($process));
+        }
+
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::SHORT_LIMIT, 3));
+
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($waiting[0]));
+        $this->assertSame(ProcessStatus::Queued, $this->statusOf($waiting[1]));
+        $this->assertSame(1, $this->app->make(ProcessQueue::class)->usedSlotCount());
+    }
+
+    public function test_the_places_for_short_processes_follow_those_for_long_ones(): void
+    {
+        $queue = $this->app->make(ProcessQueue::class);
+        $settings = $this->app->make(Settings::class);
+
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 4));
+
+        $this->assertSame(8, $queue->shortSlotCount());
+        $this->assertSame(8, $settings->numberOf(ProcessQueue::SHORT_LIMIT));
+
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::SHORT_LIMIT, 5));
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 2));
+
+        $this->assertSame(5, $queue->shortSlotCount());
+        $this->assertSame(5, $settings->numberOf(ProcessQueue::SHORT_LIMIT));
+    }
+
+    public function test_a_short_process_runs_beside_the_long_ones_and_the_next_waits_for_it_alone(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::SHORT_LIMIT, 1));
         $this->workingAgent();
 
         $long = $this->startProcess();

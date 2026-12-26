@@ -19,7 +19,6 @@ final class TaggedReplyBody extends JournalDto
         #[Ulid]
         public readonly string $messageId,
         public readonly string $body,
-        public readonly string $written,
     ) {}
 
     /**
@@ -27,10 +26,7 @@ final class TaggedReplyBody extends JournalDto
      */
     public function followedBy(string $piece): self
     {
-        return clone ($this, [
-            'body' => $this->body.$piece,
-            'written' => $this->written.$piece,
-        ]);
+        return clone ($this, ['body' => $this->body.$piece]);
     }
 
     /**
@@ -46,9 +42,6 @@ final class TaggedReplyBody extends JournalDto
      */
     public function above(self $other): self
     {
-        return clone ($this, [
-            'body' => rtrim($this->body)."\n\n".ltrim($other->body),
-            'written' => $this->written.$other->written,
-        ]);
+        return clone ($this, ['body' => rtrim($this->body)."\n\n".ltrim($other->body)]);
     }
 }

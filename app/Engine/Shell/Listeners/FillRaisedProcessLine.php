@@ -15,6 +15,11 @@ use App\Engine\Shell\ProcessQueue;
  */
 final readonly class FillRaisedProcessLine
 {
+    /**
+     * The settings that say how many processes run at once.
+     */
+    private const array HOLDING = [ProcessQueue::LIMIT, ProcessQueue::SHORT_LIMIT, ProcessQueue::WAITS_FOR_MEMORY];
+
     public function __construct(private CommandBus $commands) {}
 
     /**
@@ -22,7 +27,7 @@ final readonly class FillRaisedProcessLine
      */
     public function handle(SettingUpdated $updated): void
     {
-        if (in_array($updated->key, [ProcessQueue::LIMIT, ProcessQueue::WAITS_FOR_MEMORY], true)) {
+        if (in_array($updated->key, self::HOLDING, true)) {
             $this->commands->dispatch(new FillProcessLineCommand());
         }
     }

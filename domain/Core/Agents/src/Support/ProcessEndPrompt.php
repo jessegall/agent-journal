@@ -132,6 +132,7 @@ final readonly class ProcessEndPrompt
                 'minutes' => $event->idleMinutes->getOrElse(0),
             ]),
             StopReason::RunEnded => __('agents.prompts.process_stopped.run_ended', $values),
+            StopReason::AgentStopped => __('agents.prompts.process_stopped.agent_stopped', $values),
             StopReason::ContainerGone => __('agents.prompts.process_stopped.container_gone', $values),
             StopReason::Driver => __('agents.prompts.process_stopped.driver', $values),
             StopReason::AllRequested, StopReason::AgentDeleted => __('agents.prompts.process_stopped', $values),

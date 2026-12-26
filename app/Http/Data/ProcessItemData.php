@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Dto\ProcessObservation;
+use App\Engine\Shell\Enums\ProcessLane;
 use App\Engine\Shell\Resources\ProcessResource;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
@@ -22,7 +23,7 @@ final class ProcessItemData extends JournalData
     /**
      * @param  string  $id
      * @param  string  $name
-     * @param  string  $facts  its type, its number and its agent
+     * @param  string  $facts  its type, its number, its agent and the lane it runs or waits in
      * @param  ProcessStateData  $state
      * @param  bool  $hasEnded
      * @param  string  $href
@@ -47,24 +48,39 @@ final class ProcessItemData extends JournalData
         $process = $observation->process;
         $isPending = $process->status->isPending();
 
-        $facts = __('core.process.facts', [
-            'type' => $process->type->label(),
-            'number' => $process->number->get(),
-            'agent' => $agentName,
-        ]);
-
         $state = ProcessStateData::ofObservation($observation, CarbonImmutable::now());
         $stop = Option::when($isPending, static fn (): PageActionData => self::stopOf($process));
 
         return new self(
             $process->id,
             $process->name->getOrElse($process->command),
-            $facts,
+            self::factsOf($observation, $agentName),
             $state,
             ! $isPending,
             $href,
             $stop,
         );
+    }
+
+    /**
+     * What stands beside how far the process is; one that ended names no lane.
+     */
+    private static function factsOf(ProcessObservation $observation, string $agentName): string
+    {
+        $process = $observation->process;
+
+        $facts = __('core.process.facts', [
+            'type' => $process->type->label(),
+            'number' => $process->number->get(),
+            'agent' => $agentName,
+        ]);
+
+        return $observation->lane
+            ->map(static fn (ProcessLane $lane): string => __('core.process.facts_in_lane', [
+                'facts' => $facts,
+                'lane' => $lane->label(),
+            ]))
+            ->getOrElse($facts);
     }
 
     /**

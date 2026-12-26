@@ -1,0 +1,5 @@
+{"timestamp":"2026-12-26T18:16:19.342Z","ordinal":9,"type":"response_item","payload":{"type":"custom_tool_call","id":"tool_fixture","call_id":"call_fixture","name":"apply_patch","input":"*** Begin Patch\n*** Update File: missing-fixture.txt\n@@\n-old text\n+new text\n*** End Patch","internal_chat_message_metadata_passthrough":{"turn_id":"test-turn"}}}
+{"timestamp":"2026-12-26T18:16:19.354Z","ordinal":10,"type":"response_item","payload":{"type":"custom_tool_call_output","id":"test-output","call_id":"call_fixture","output":"apply_patch verification failed: Failed to read file to update /projects/current/missing-fixture.txt: No such file or directory (os error 2)","internal_chat_message_metadata_passthrough":{"turn_id":"test-turn"}}}
+{"type":"response_item","payload":{"type":"custom_tool_call","call_id":"call_success","name":"apply_patch"}}
+{"type":"response_item","payload":{"type":"custom_tool_call_output","call_id":"call_success","output":"Success. Updated the following files:\nM present.txt"}}
+{"type":"response_item","payload":{"type":"custom_tool_call","call_id":"call_pending","name":"apply_patch"}}

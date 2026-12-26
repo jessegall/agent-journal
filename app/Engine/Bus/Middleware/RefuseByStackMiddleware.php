@@ -55,8 +55,8 @@ final readonly class RefuseByStackMiddleware implements Contracts\CommandMiddlew
         $states = $this->frames->statesOf($actor);
         $result = $this->walk->requestStates($states, CommandRequestReceiver::METHOD, $call->command);
 
-        if ($result->decision->is(HookDecision::Deny)) {
-            $reason = $result->reason->getOrCall(static fn (): string => __('core.engine.bus.refused_by_state'));
+        if ($result->combined->decision()->is(HookDecision::Deny)) {
+            $reason = $result->combined->reason()->getOrCall(static fn (): string => __('core.engine.bus.refused_by_state'));
 
             throw CommandRefusedByState::withReason($reason);
         }

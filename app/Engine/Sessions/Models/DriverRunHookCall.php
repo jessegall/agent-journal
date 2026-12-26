@@ -205,7 +205,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     // ----------[ Mutations ]----------
 
     /**
-     * Writes why a tool of the journal refused the call.
+     * Writes the diagnostic of a tool call whose result had no finish hook.
      */
     public function refuse(ToolRefusalData $data): void
     {
@@ -258,6 +258,14 @@ final class DriverRunHookCall extends ChildModel implements Prunable
         $isAllowed = Option::fromValue($this->decision)->filterNot(self::isRefusal(...))->isDefined();
 
         return $isRequest && $isAllowed;
+    }
+
+    /**
+     * Whether the journal let this request through and it has no recorded failure.
+     */
+    public function isUnreportedRequest(): bool
+    {
+        return $this->isAllowedRequest() && $this->refusal->isEmpty();
     }
 
     /**

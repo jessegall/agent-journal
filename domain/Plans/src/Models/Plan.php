@@ -88,6 +88,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> underway()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Plans\Enums\PlanStatus ...$statuses)
  *
@@ -574,6 +575,17 @@ final class Plan extends RootModel implements
     protected function withStatuses(Builder $query, PlanStatus ...$statuses): void
     {
         $query->whereIn('status', $statuses);
+    }
+
+    /**
+     * Keeps the plans that are worked on, or start with their first task.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function underway(Builder $query): void
+    {
+        $query->whereIn('status', [PlanStatus::Approved, PlanStatus::Started]);
     }
 
     /**

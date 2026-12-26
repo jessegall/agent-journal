@@ -25,6 +25,7 @@ use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\AllowAddressRequest\AllowAddressRequestCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
+use Domain\Profiles\Commands\DeleteAgentProfile\DeleteAgentProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Commands\DenyAddressRequest\DenyAddressRequestCommand;
 use Domain\Profiles\Commands\DuplicateProfile\DuplicateProfileCommand;
@@ -92,6 +93,7 @@ use Override;
         UpdateProfileCommand::class,
         SwitchProfileInstructionCommand::class,
         DeleteProfileCommand::class,
+        DeleteAgentProfileCommand::class,
         DuplicateProfileCommand::class,
         AddProfileAgentCommand::class,
         AddHiddenProfileAgentCommand::class,

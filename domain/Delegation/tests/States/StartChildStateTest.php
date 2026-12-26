@@ -14,6 +14,7 @@ use App\Engine\States\Enums\HookType;
 use Carbon\CarbonImmutable;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachCommand;
+use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Commands\TryAutomationRunAgain\TryAutomationRunAgainCommand;
@@ -24,6 +25,8 @@ use Domain\Automation\Data\SwitchAutomationData;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\RunStatus;
+use Domain\Automation\Events\AutomationDeleted;
+use Domain\Automation\Events\AutomationRunEnded;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Models\AutomationRun;
@@ -46,11 +49,13 @@ use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\RecordsStateEventDelivery;
 
 #[CoversClass(StartAgent::class)]
 #[StateTest(StartChildState::class)]
 final class StartChildStateTest extends EngineTestCase
 {
+    use RecordsStateEventDelivery;
     use SeedsInbox;
     use SeedsProfiles;
 
@@ -143,17 +148,52 @@ final class StartChildStateTest extends EngineTestCase
     {
         $owner = $this->actor();
         $parent = $this->agentActor();
-        $home = $this->inboxWith($owner, $parent);
+        $other = $this->agentActor();
+        $home = $this->inboxWith($owner, $parent, $other);
+        $otherRunId = $this->startOtherRun($other, $home->id);
         $definition = $this->definition($parent, $home->id);
         $rule = $this->dispatch(new CreateAutomationCommand($definition));
         $run = $this->dispatch(new RunAutomationNowCommand($rule->id, new RunNowData('pause')));
         $pause = SwitchAutomationData::new(false, $rule->version);
+        $recipients = $this->recordStateEventDelivery(AutomationRunEnded::class);
         $this->dispatch(new SwitchAutomationCommand($rule->id, $pause));
 
         $this->prompt($parent, $this->workInRun($parent, $home->id));
 
         $this->assertSame(RunStatus::Cancelled, $this->runStatus($run->id));
+        $this->assertSame(RunStatus::Waiting, $this->runStatus($otherRunId));
         $this->assertDatabaseCount('agent_assignments', 0);
+        $this->assertSame([$parent->actorId()], $recipients->all());
+    }
+
+    public function test_deleting_an_automation_reaches_only_actors_waiting_for_one_of_its_runs(): void
+    {
+        $owner = $this->actor();
+        $parent = $this->agentActor();
+        $other = $this->agentActor();
+        $home = $this->inboxWith($owner, $parent, $other);
+        $otherRunId = $this->startOtherRun($other, $home->id);
+        $definition = $this->definition($parent, $home->id);
+        $rule = $this->dispatch(new CreateAutomationCommand($definition));
+        $this->dispatch(new RunAutomationNowCommand($rule->id, new RunNowData('delete')));
+        $recipients = $this->recordStateEventDelivery(AutomationDeleted::class);
+
+        $this->dispatch(new DeleteAutomationCommand($rule->id));
+
+        $this->assertSame(RunStatus::Waiting, $this->runStatus($otherRunId));
+        $this->assertSame([$parent->actorId()], $recipients->all());
+    }
+
+    /**
+     * Gives another actor a waiting run in the same home.
+     */
+    private function startOtherRun(Actor $actor, string $inboxId): string
+    {
+        $definition = $this->definition($actor, $inboxId);
+        $rule = $this->dispatch(new CreateAutomationCommand($definition));
+        $run = $this->dispatch(new RunAutomationNowCommand($rule->id, new RunNowData('other')));
+
+        return $run->id;
     }
 
     public function test_losing_access_to_the_chat_refuses_the_pending_start(): void

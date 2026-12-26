@@ -10,6 +10,7 @@ use App\Engine\Health\Enums\HealthMeasure;
 use App\Engine\Health\Events\HealthAlertShown;
 use App\Engine\Health\Models\HealthAlert;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Projects\Listeners\NotifyJournalDeveloper;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
@@ -25,7 +26,9 @@ final class NotifyJournalDeveloperTest extends EngineTestCase
 
     public function test_an_agent_at_work_on_the_journal_gets_an_alert_once_with_its_cause(): void
     {
-        $actorId = $this->workerOn('git@github.com:jessegall/agent-journal.git');
+        $worker = $this->workerOn('git@github.com:jessegall/agent-journal.git');
+        $this->openInbox('Talk', $this->actor(), $worker);
+
         $cause = new HealthCauseData('Tests', '3 GB', [HealthFactData::ofPair('Container', 'night-test')]);
 
         $this->notifyOf(
@@ -37,7 +40,7 @@ final class NotifyJournalDeveloperTest extends EngineTestCase
 
         $this->assertRaised(
             AgentNoticeHeld::class,
-            static fn (AgentNoticeHeld $held): bool => $held->actorId === $actorId
+            static fn (AgentNoticeHeld $held): bool => $held->actorId === $worker->actorId
                 && str_contains($held->text, HealthMeasure::Memory->alertTitle())
                 && str_contains($held->text, 'Tests, 3 GB (Container: night-test)'),
         );
@@ -45,7 +48,17 @@ final class NotifyJournalDeveloperTest extends EngineTestCase
 
     public function test_an_agent_on_another_project_gets_nothing(): void
     {
-        $this->workerOn('git@github.com:someone/webshop.git');
+        $worker = $this->workerOn('git@github.com:someone/webshop.git');
+        $this->openInbox('Talk', $this->actor(), $worker);
+
+        $this->notifyOf($this->showAlert(HealthMeasure::Memory));
+
+        $this->assertNotRaised(AgentNoticeHeld::class);
+    }
+
+    public function test_an_agent_that_talks_with_no_user_gets_nothing(): void
+    {
+        $this->workerOn('git@github.com:jessegall/agent-journal.git');
 
         $this->notifyOf($this->showAlert(HealthMeasure::Memory));
 
@@ -67,9 +80,9 @@ final class NotifyJournalDeveloperTest extends EngineTestCase
     }
 
     /**
-     * The actor of an agent whose turn runs in a project with the repository.
+     * An agent whose turn runs in a project with the repository.
      */
-    private function workerOn(string $repository): string
+    private function workerOn(string $repository): AgentResource
     {
         config(['journal.release.repository' => 'https://github.com/jessegall/agent-journal']);
 
@@ -79,6 +92,6 @@ final class NotifyJournalDeveloperTest extends EngineTestCase
 
         Project::query()->whereKey($checkout->project_id)->update(['remote' => $repository]);
 
-        return $host->actorId;
+        return $host;
     }
 }

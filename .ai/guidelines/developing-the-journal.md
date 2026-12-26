@@ -57,6 +57,7 @@ Start at 1. Use the table to find every section your change touches. Finish at 1
 1. Trace the route, tool or event through its callers to the class that decides the result. Read the owner’s `*Domain.php`, the closest working example and its tests. Look for an existing scope, policy, filter or component before writing a line.
 2. Name the owner, what must keep working and the test that proves it. Add missing coverage before moving behaviour. Keep callers working at each step. For example, read `PinMessageLinksTest` before changing how `PinMessageLinks` orders the links in a message.
 3. Check existing folders and lockfiles. Get approval before adding a top-level folder or changing project dependencies. Use the installed package versions. Check their documentation with `search-docs` when available. Record necessary design choices with their reasons. When the owner settles a rule, update the guideline in the same change. Make `AGENTS.md`, which every agent reads, anew with `composer guidelines` and commit both; never edit that file by hand.
+4. Do the work yourself, or hand it to a subagent: you never have to. When you do hand out tasks, give a subagent a bunch that belongs together at once, with `tasks_assign_many`, so it goes on without waiting for you. It makes one commit per task, tests three to five of them together and reports once per batch.
 
 ## 2. Decide who may know a subject
 
@@ -76,9 +77,13 @@ If neither kind of dependency fits, move the work. Ordinary words, such as chat 
 
 A lower domain may take an optional input about a foreign subject when it hands it to an extension unread, such as the `task` argument of `DispatchAgentData`. It never decides anything about that subject.
 
+Ask the engine's public contracts for accounts, runs and processes. A test that uses an optional domain marks its class
+with `#[RequiresOptionalDomain(...)]`, and the owner lists that domain in `dependencies()->optional`. Put tests that
+exercise several unrelated domains in the shared `tests/` folder.
+
 ## 3. Decide whether to change an Api or filter
 
-Inject the other domain’s `Contracts/*Api`. An Api is a way in. Each of its methods is one of two things: a general find, which takes filters and a format or an id, or a whole action, which dispatches one command and asks nothing else. A filter says which records, a format says how much of each, and both fix their own columns and conditions. The caller gives values, never a column, a relation, an operator or a closure. Use the owner’s public contracts and events. Its models, commands and helpers stay private. A menu, form or policy may name a foreign command or model as an address, as in `PageActionData::ofCommand`. Never build, dispatch or read it yourself. **Before any change, state the caller, the rung that allows the change and the code that proves it.** Read the implementation, `ResourceApi`, the record contract, `*Filters` and all callers.
+Inject the other domain’s `Contracts/*Api`. An Api is a way in. Each of its methods is one of two things: a general find, which takes filters and a format or an id (`findMany`, `findFirst`, `exists`, `findById`), or a whole action, which dispatches one command and asks nothing else. A filter says which records, a format says how much of each, and both fix their own columns and conditions. The caller gives values, never a column, a relation, an operator or a closure. Use the owner’s public contracts and events. Its models, commands and helpers stay private. A menu, form or policy may name a foreign command or model as an address, as in `PageActionData::ofCommand`. Never build, dispatch or read it yourself. **Before any change, state the caller, the rung that allows the change and the code that proves it.** Read the implementation, `ResourceApi`, the record contract, `*Filters` and all callers.
 
 **Choice for each proposed operation**
 
@@ -147,6 +152,8 @@ Create a class with `#[Name('<subject>_<verb>')]` in the domain’s `Mcp/Tools`.
 
 Work that only fetches what the tool gives back changes nothing. `FolderReadTool` asks the user’s machine for a file through a queue and stays a read. Starting or stopping work the user can see is a change, and gets a tool of its own. A tool marked `#[ToolUse(ToolType::Read)]` never makes a command.
 
+A tool whose results stand apart, such as one message to many agents or joining another journal, keeps them apart: a command for each, and the network outside every transaction. One that fails never undoes the others.
+
 The chat makes words for a tool from its name. When those are wrong, give the tool its own from the language file: `#[UseWords('projects.mcp.tools.folder_write.done')]`.
 
 ## 7. Change a record
@@ -188,7 +195,7 @@ The chat makes words for a tool from its name. When those are wrong, give the to
 
 ### A table that grows by itself keeps only its newest rows
 
-Steps, commands and log lines come in all day, without a user who asks for each. Never keep them by age: keep a number of them, as a setting, for the whole journal together. Only the history of automations is kept per automation, so one that runs every minute never pushes out the others.
+Steps, commands and log lines come in all day, without a user who asks for each. Never keep them by age: keep a number of them, as a setting, for the whole journal together. Only the history of automations is kept per automation, so one that runs every minute never pushes out the others. Points of a chart over time, such as the health of each hour, are kept for the time the chart shows.
 
 1. Let the model implement `Prunable`, like `Process`. `prunable()` gives the rows that may go, the newest first. Leave out each row something still needs, such as a command that runs. `#[KeepsNewest]` names the setting that holds the number.
 2. Name the model among the `extensions` of its domain, and declare the setting there. `RecordPruner` deletes the rest every five minutes.
@@ -220,7 +227,7 @@ what it needs. So the agent gets one fixed line that sends it to its overview, a
 
 | What | When the agent reads it | How a domain adds to it |
 |---|---|---|
-| **Overview**: what the agent has, to go on as the same agent | at every start and after a compaction, whole and in one answer | an `OverviewSection` with a `priority()` |
+| **Overview**: what the agent has, to go on as the same agent | at every start and after a compaction, whole and in one answer. It opens with the project, the task and the plan the agent works on; its memories come after them | an `OverviewSection` with a `priority()` |
 | **The journal**: what the journal is, and a few lines on each small part | at the same moments, as a skill | a file in `resources/instructions` |
 | **A required skill**: how a large part works, such as tasks | at the same moments | `resources/skills/<name>/SKILL.md` with `required: true` |
 | **The skill of a tool**: how a part works that not every agent uses | before the first use of a tool that makes or changes something there | `#[RequiresSkill('<name>')]` on the tool or its base class; `SkillsRootState` adds the skill to what the agent has to read |
@@ -229,17 +236,18 @@ what it needs. So the agent gets one fixed line that sends it to its overview, a
 
 1. Never yield a `ContextLine` at `SessionStarted` or `SessionResumed`, and never write there in another way. Only `AgentsRootState` gives the `StartLine`; any other line is left out and logged. What has to reach the agent goes in the overview, or waits for its first tool.
 2. Never put in the overview how something works. That is a skill.
-3. Never shorten what an agent has. A memory, the task in focus and the running plan come whole. Give a list that can grow without end its first lines, and a last line that counts the others and names the tool that reads them.
-4. Mark a tool with a long answer that has to arrive whole with `#[WholeOutput]`. Codex cuts one of over 40,000 characters in the middle, unless the agent requests more: `longAnswerWords()` of the provider says how.
-5. Keep reading, searching and messages free of any skill.
+3. The task in focus is the one the agent started last. `TasksRootState` keeps it, and `PlansRootState` keeps the plan the same way: read them with `TaskFocusReader` and `WorkedPlanReader`, and never work them out again from what changed last or has the lowest number.
+4. Never shorten what an agent has. A memory, the task in focus and the running plan come whole. Every other list can grow without end: give its first lines, twenty at most, and a last line that counts the others and names the tool that reads them.
+5. Mark a tool with a long answer that has to arrive whole with `#[WholeOutput]`. Claude Code reads that mark. Codex has one limit for all tools, `tool_output_token_limit` in the settings the journal gives it.
+6. Keep reading, searching and messages free of any skill.
 
 ### States drive an agent's behaviour
 
 Everything the Journal makes an agent do, wait for or leave alone is a state. Each agent has a stack of them. At the bottom stands one root state per domain, which stays. On top come the states for what counts now: a message to answer, a skill to read, a check that must pass.
 
-Every hook of the agent and every event goes down the stack, the newest state first. A state can do four things with it: tell the agent something (`ContextLine`), allow or refuse (`StateResponse`), dispatch a command, or push another state. The first state that allows or refuses decides, and the ones below are not asked. A state that is finished leaves the stack by itself.
+Every hook of the agent and every event goes down the whole stack, the newest state first, to the last one. A state can do four things with it: tell the agent something (`ContextLine`), allow or refuse (`StateResponse`), dispatch a command, or push another state. The topmost state that allows or refuses decides whether the agent goes on, and the ones below still get the hook. When it refuses, the agent sees the refusals of all states in one numbered list. A state that is finished leaves the stack by itself.
 
-`ReadSkillsState` is a complete example. `SkillsRootState` pushes it when a session starts. It holds its own progress, and leaves once everything is read:
+This is the heart of `ReadSkillsState`, without its reason and its small helpers. `SkillsRootState` pushes it when a session starts. It holds its own progress, and leaves once everything is read:
 
 ```php
 #[State(AgentActorType::class, 'skills.read', uniqueBy: new Some([]))]
@@ -288,7 +296,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
 2. Use one root per actor kind per domain. Give each separate obligation a child with its own progress. Two waits need two states. A finished child leaves before its parent.
 3. Keep progress in the public properties of the state. They are saved with it. Never keep it in a side table, a flag or a static property.
 4. Mark a state that can exist only once per subject with `uniqueBy`. It counts under one parent: the same key under another parent is a second state. Merge another push in `combine()`.
-5. Use `StartWithHook` when the child must handle this same call, as in `ShellLineState`. Use `OnDelivery` for effects that require the answer to arrive, as in `ValidateChangesState`. Group writes that must succeed together in `AtomicCommandBatch`.
+5. Use `StartWithHook` when the child must handle this same call, as in `ShellLineState`. Use `OnDelivery` for what holds only when the agent is shown the answer, as in `ValidateChangesState`: a state never notes a refusal beside giving it, as one below a state that allowed is not shown. A state also gets a tool or a stop another state refused, so it starts nothing there that needs the tool to run or the turn to end, except in `OnDelivery`. Group writes that must succeed together in `AtomicCommandBatch`.
 6. Let every refusal tell the agent what it can do next. Keep reading and answering messages available. Preserve the stop limit and owner notice in `ValidateChangesState`.
 7. Let `ProfileRootState` decide access from the current profile. Use `AddHiddenProfileAgentCommand` for internal agents and leave them out of every list and total where a user picks or counts agents. A list that accounts for what was used, such as the activity of an account, does show them.
 8. Mark each method that takes an event with the property that names who it is about: `#[ForActor('holderId')]` for one actor, `#[ForActor('memberActorIds')]` for a list. Without the mark every actor that holds the state gets it, one command each. When the event names nobody yet, add the ids where it is raised. Still check that the event is for this state.
@@ -333,7 +341,7 @@ Check that validation and record lookup run once when the page, layout and resol
 
 1. **Is the value requested only on demand?** Use `OptionalProp`. The Files tab opens without reading `$fileEditDetails`.
 2. **Should the first read wait until after display?** Use `DeferProp`.
-3. **Must an event refresh the value?** Use `LiveProp` with its reload signals. The Files tab updates `$childFiles` this way. When finding the signals reads data, delay both reads with `DataResolver::liveReadOfLate`. Scope record-specific events with `#[PlacedIn]` and a `PlacedResolver`. `composer test:pages` fails for a value on the page of one record that loads again for a change of another. A value about several records takes `DataResolver::broadcastNamesAt`. A group with `#[RecordScoped]` is never sent to every page. A single line that changes, such as a step, comes in its own broadcast as `ChatStepShown` does, with no read.
+3. **Must an event refresh the value?** Use `LiveProp` with its reload signals. The Files tab updates `$childFiles` this way. When finding the signals reads data, delay both reads with `DataResolver::liveReadOfLate`. Scope record-specific events with `#[PlacedIn]` and a `PlacedResolver`. `composer test:pages` fails for a value on the page of one record that loads again for a change of another. It also fails on the pages of chats, tasks, documents and accounts for a value that loads again for an event that never changes it: name the exact events, and tell a new group of events in `MakesPageEvents` how it happens. A value about several records takes `DataResolver::broadcastNamesAt`. A group with `#[RecordScoped]` is never sent to every page. A single line that changes, such as a step, comes in its own broadcast as `ChatStepShown` does, with no read.
 4. **Does scrolling fetch the next page?** Use `ScrollProp`.
 5. **Is one read enough for the client?** Use `OnceProp`, as for installation data in `AppContextData`.
 6. **Is it an ordinary value sent with the page?** Default to `ClosureLazy|T`, where `T` is the actual type. Plain `Lazy` can read too early. Build the closure with `Lazy::closure(...)`. In `StartedAgentPageLayout`, `$childTab` comes with each visit. The live `$child` stays while the matching record is open.
@@ -383,7 +391,7 @@ Use the ordinary word in code, also when a domain is called the same. Section 2 
 
 1. **Is it a skill or instruction?** Keep skills and instructions as Markdown. How a domain works goes to every agent in one of two ways. A few lines are a section in the skill “The journal”: put them in the owner’s `resources/instructions`. A large subject, such as tasks or messages, is a skill of its own in `resources/skills/<name>/SKILL.md`, with `required: true` when each agent has to read it at every start. Never put either in the overview. Keep each domain’s text about its own tools. Use `InstructionFilter` to limit who reads them. Give a skill one job and at most 80 lines. Start with when to act and what to do. Name the exact tool. Use numbered questions where a choice is hard. Leave out schemas and internals. Update all affected instructions and skills in the commit that changes a tool. See `resources/skills/processes/SKILL.md`.
 2. **Is it a prompt, notice or refusal for an agent?** Put it in the owner’s `lang/en/prompts.php`. Say what happened and what to do next.
-3. **Will a user see it?** Use `lang/en/core.php` or the domain’s language file. Sort flat keys by where the words appear. Pass values as parameters and give counts their plural forms. Use `__()` in PHP and `translate()` in Vue. Terminal output also comes from language files. Use short dashboard words on screens. Write “Pin”, “Needs you” or “Running · 5 min”. Use verbs for actions and nouns for labels. Never use sentences or ids on screens. Chat’s “Not yours” is `list.others_mark` in `domain/Chat/lang/en/chat.php`.
+3. **Will a user see it?** Use `lang/en/core.php` or the domain’s language file. Sort flat keys by where the words appear. Pass values as parameters and give counts their plural forms. Use `__()` in PHP and `translate()` in Vue. Terminal output also comes from language files. Use short dashboard words on screens. Write “Pin”, “Needs you” or “Running · 5 min”. Use verbs for actions and nouns for labels. Never put an id on a screen, and a sentence only where a choice needs explaining: one, and short. Chat’s “Not yours” is `list.others_mark` in `domain/Chat/lang/en/chat.php`.
 4. **Is it only a developer error or log entry?** Keep it beside the code that reports it.
 
 **One name for each thing on a screen.** Use the first word everywhere, also in the help, and none of those after it.
@@ -473,12 +481,17 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
 | A change is done, also before installing it in your own journal | The affected ones, with the types and the code rules | `composer test:affected`, once |
 | Publishing something new for everyone | The whole suite | One process, when no other agent tests |
 
-- `composer test:affected` is all a change needs: the affected tests, the code rules of the changed files, the types of PHP
-  and, when a screen changed, those of the screens. Never run the types or the code rules apart. In a new worktree run
-  `sh tools/types-memory.sh` once first: it copies what PHPStan remembers from another checkout, so it checks only what differs.
+- `composer test:affected` is all a change needs: at most 50 affected tests, then the code rules and PHPStan on the changed
+  files and no other file, and the types of the screens when a screen changed. Never run the types or the code rules apart.
+- Code rules that compare files need the whole project, so an affected check leaves them out and says how many. They run,
+  like PHPStan over everything, only before publishing for everyone. Never build a check that reads more than what changed.
 - Never run the whole suite to feel safe. When a change touches so much that you doubt what it affects, name the affected folders and run those.
 - Tests always run in one process: `--parallel` only with `--processes=1`. Several agents work on this machine, and
   their hooks wait for the same processor.
+- `EngineTestCase` isolates the suites listed in `NeededDomainReader`. Each boots the core domains, its own domain and
+  the required domains of its own domain and of its optional marks, following those requirements through. Every suite
+  uses the shared schema. To find the work left in other domain suites, run them with `JOURNAL_OWN_DOMAINS=yes`. Use
+  `JOURNAL_OWN_DOMAINS=no` to compare with the full configuration. Add a suite to the list when it passes on its own.
 
 **Where the running journal gets its code.** A journal in development runs from its own checkout, so changing files in the project changes nothing in it. It takes over what is committed on `version-6` once an update is started, which also builds the page files; Vite’s development server runs only for the files of the project. `sh .docker/dev/run-from.sh checkout` chooses the checkout and `local` the files of the project.
 
@@ -517,7 +530,7 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
 
 ### Laravel and the outside
 
-- Files go through the injected `Filesystem`, never through PHP's own functions. A JSON file we ship is read straight into a Data and bound once. A folder comes from the config through `#[Config]`.
+- Files go through the injected `Filesystem`, never through PHP's own functions. Only a script that runs before Laravel does, such as a health probe, uses those. A JSON file we ship is read straight into a Data and bound once. A folder comes from the config through `#[Config]`.
 - Every HTTP request goes through Laravel's client, the Docker API on its socket included. Never write a request as text.
 - A container's environment is an `EnvironmentVariableBag`, never an array.
 - Octane keeps the app running: no state of a request in a singleton or a static property.

@@ -80,6 +80,7 @@ use Domain\Projects\Events\ProjectDeleted;
 use Domain\Projects\Events\ProjectDockerAccessChanged;
 use Domain\Projects\Events\ProjectEvent;
 use Domain\Projects\Events\ProjectFolderLinked;
+use Domain\Projects\Events\ProjectFolderReleased;
 use Domain\Projects\Events\ProjectGivenToChat;
 use Domain\Projects\Events\ProjectUpdated;
 use Domain\Projects\Events\StorageLockEvent;
@@ -608,6 +609,10 @@ final class Project extends RootModel implements
 
         foreach ($locks as $lock) {
             $lock->delete();
+        }
+
+        if ($locks !== []) {
+            $this->raise(new ProjectFolderReleased($this->id, $this->number));
         }
 
         return $locks;

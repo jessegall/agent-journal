@@ -15,6 +15,7 @@ CONTEXT_FACTS='if type == "object"
         journal_subscription: .subscription,
         journal_usage_limits: .limits,
         journal_texts: .texts,
+        journal_tool_failures: .toolFailures,
         journal_scheduled_prompts: .scheduled
     } | with_entries(select(.value))
     else {journal_context_tokens: .} end'
@@ -78,6 +79,7 @@ main() {
     trap 'clean_up "$folder"' EXIT
     cat > "$folder/payload"
     read_facts "$folder/payload"
+    forget_question
     follow_panic "$hook_type" "$folder/payload"
     if [ "$IN_PANIC" = yes ]; then
         failure=0
@@ -111,6 +113,19 @@ main() {
     [ "$REPLY_CODE" != 0 ] || end_shell_look "$hook_type"
     renew_shell_look "$hook_type" "$folder/payload"
     play_reply "$folder/reply"
+}
+
+# Has the display type again: the question the driver showed is over once the tool that asked it ran, or a turn began or
+# ended.
+forget_question() {
+    local asks="${JOURNAL_DISPLAY_FOLDER:-}/asks"
+    [ -e "$asks" ] || return 0
+    case "$HOOK_MOMENT" in
+        PostToolUse*) [ "$(cat "$asks")" = "$HOOK_TOOL" ] || return 0 ;;
+        SessionStart | Stop | UserPromptSubmit) ;;
+        *) return 0 ;;
+    esac
+    rm -f "$asks"
 }
 
 # Whether the hook is of a program the agent started in its own shell, such as claude -p: only what that shell runs has
@@ -147,6 +162,7 @@ merge_facts() {
               journal_context_window: .window,
               journal_model: .model,
               journal_effort: .effort,
+              journal_compact_window: .compact,
               journal_usage_limits: .limits
           } | with_entries(select(.value != null)))
         + (if $branch == "" then {} else {journal_branch: $branch} end)

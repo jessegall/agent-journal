@@ -46,11 +46,6 @@ final class ScanCache
     private const int WALK_STAMP_SECONDS = 7 * 24 * 3600;
 
     /**
-     * The fact cache key of a walk run's shared batch counter, followed by the run's id.
-     */
-    private const string WALK_QUEUE_KEY = 'walk-queue:';
-
-    /**
      * How many files the scans of this process had to parse, for the test that proves unchanged files are skipped.
      */
     private static int $parsedFiles = 0;
@@ -308,8 +303,7 @@ final class ScanCache
     }
 
     /**
-     * Fills the fact cache with every scan's facts of its files, batch by batch, keeping none in memory; the walkers of
-     * one walk run share the batches through an atomic counter, so each batch is judged once.
+     * Fills the fact cache with every scan's facts of its files, batch by batch, keeping none in memory.
      *
      * @param  list<FileScan<mixed>>  $scans
      * @param  list<list<string>>  $filesByScan  each scan's files, in the order of the scans
@@ -321,57 +315,16 @@ final class ScanCache
         $scansByFile = self::scansByFile($filesByScan);
         $batches = array_chunk($scansByFile, self::FILES_PER_BATCH, true);
         $total = count($scansByFile);
-        $taken = 0;
 
-        while (($index = self::nextBatch($taken)) < count($batches)) {
-            $taken++;
+        foreach ($batches as $index => $batch) {
             $discarded = [];
 
-            self::walkBatch($discarded, $scans, $identities, $batches[$index], true);
+            self::walkBatch($discarded, $scans, $identities, $batch, true);
 
             if ($onBatch !== null) {
                 $onBatch(min(($index + 1) * self::FILES_PER_BATCH, $total), $total);
             }
         }
-    }
-
-    /**
-     * The place of the next batch to judge: the next of the walk run's shared counter, or, outside a walk run, the
-     * next of this process's own.
-     */
-    private static function nextBatch(int $taken): int
-    {
-        $run = getenv('WALK_RUN');
-
-        if ($run === false || $run === '' || ! FactCache::isShared()) {
-            return $taken;
-        }
-
-        $next = (int) FactCache::repository()->increment(self::WALK_QUEUE_KEY.$run);
-
-        return $next - 1;
-    }
-
-    /**
-     * Reads and parses every file once, in this process alone, for the processes that start after it.
-     *
-     * @param  list<string>  $files
-     * @return int how many files it parsed
-     */
-    public static function index(array $files): int
-    {
-        return ParsedTreeCache::index(array_combine($files, array_map(self::contentsOf(...), $files)));
-    }
-
-    /**
-     * Whether the scan lacks the facts of most of these files, as after a change to its own code.
-     *
-     * @param  FileScan<mixed>  $scan
-     * @param  list<string>  $files
-     */
-    public static function isStale(FileScan $scan, array $files): bool
-    {
-        return FactCache::countVersionsOf(self::identityOf($scan)) * 2 < count($files);
     }
 
     /**

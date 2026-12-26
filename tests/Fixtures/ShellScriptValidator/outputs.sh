@@ -12,6 +12,8 @@ write_result() {
 
     printf '{"name": "%s"}' "$name" > result.txt
     sed "s/NAME/$name/" template.json > result.json
+    local report="{\"name\":\"$name\"}"
+    send_result "{\"at\":$(date +%s)}"
 }
 
 main() {

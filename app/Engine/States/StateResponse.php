@@ -19,8 +19,15 @@ final readonly class StateResponse implements WalkEffect
     /**
      * @param  HookDecision  $decision
      * @param  Option<string>  $reason
+     * @param  Option<string>  $topic  what the refusal is about, such as memory, when only one of that topic is shown
+     * @param  bool  $isAtStop  whether it keeps an agent working that wanted to stop
      */
-    private function __construct(public HookDecision $decision, public Option $reason = new None()) {}
+    private function __construct(
+        public HookDecision $decision,
+        public Option $reason = new None(),
+        public Option $topic = new None(),
+        public bool $isAtStop = false,
+    ) {}
 
     /**
      * An answer that allows.
@@ -43,10 +50,16 @@ final readonly class StateResponse implements WalkEffect
     /**
      * An answer that keeps the agent working instead of stopping, with what to do first. Its words until now are
      * kept for the user, so it is instructed not to write about the journal.
+     *
+     * @param  string  $reason
+     * @param  Option<string>  $topic  what it is about, when only the first refusal of that topic is shown
+     * @return self
      */
-    public static function refuseStop(string $reason): self
+    public static function refuseStop(string $reason, Option $topic = new None()): self
     {
-        return self::deny("{$reason} ".__('core.prompts.words_are_kept'));
+        $refusedWith = Some::create($reason);
+
+        return new self(HookDecision::Deny, $refusedWith, $topic, isAtStop: true);
     }
 
     /**
@@ -60,11 +73,29 @@ final readonly class StateResponse implements WalkEffect
     }
 
     /**
+     * Whether the other decides the same with the same words.
+     */
+    public function isSameAs(self $other): bool
+    {
+        return $this->decision->is($other->decision) && $this->reason->isSameAs($other->reason);
+    }
+
+    /**
+     * Whether the agent needs no more than the other: it says the same, or it is about the same topic.
+     */
+    public function isCoveredBy(self $other): bool
+    {
+        $isOfSameTopic = $this->topic->isDefined() && $this->topic->isSameAs($other->topic);
+
+        return $isOfSameTopic || $this->isSameAs($other);
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
     public function addTo(WalkResult $result, StateReceiver $receiver): void
     {
-        $result->decideFrame($this);
+        $result->addResponse($this);
     }
 }

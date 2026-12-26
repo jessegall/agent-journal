@@ -12,6 +12,7 @@ use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Contracts\LineWrapper;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Lines\Dto\ShellLine;
+use App\Engine\States\OnDelivery;
 use App\Engine\States\ShellLineRewrite;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 use Generator;
@@ -36,7 +37,7 @@ final readonly class ShellLineRewriter
      * @param  HookCall  $call
      * @param  ShellCall  $shell
      * @param  ShellLine  $line
-     * @return Generator<mixed, ShellLineRewrite|RecordShellSegmentsCommand>
+     * @return Generator<mixed, ShellLineRewrite|OnDelivery>
      */
     public function rewrite(string $actorId, HookCall $call, ShellCall $shell, ShellLine $line): Generator
     {
@@ -62,12 +63,14 @@ final readonly class ShellLineRewriter
         );
 
         foreach ($shell->toolCallId as $toolCallId) {
-            yield new RecordShellSegmentsCommand(
+            $record = new RecordShellSegmentsCommand(
                 $actorId,
                 $toolCallId,
                 $segments,
                 $isOfNative,
             );
+
+            yield new OnDelivery(static fn (): array => [$record]);
         }
     }
 

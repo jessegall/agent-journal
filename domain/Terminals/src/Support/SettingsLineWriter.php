@@ -24,8 +24,8 @@ final readonly class SettingsLineWriter
     public function __construct(private AgentsApi $agents, private CommandBus $commands) {}
 
     /**
-     * Takes the line to type next in the driver of the run, once: the model first, as another model brings an effort of
-     * its own.
+     * Takes the line to type next in the driver of the run, once: the model first, as another model brings an effort and a
+     * window of its own.
      *
      * @param  string  $runId
      * @return Option<string>
@@ -59,25 +59,70 @@ final readonly class SettingsLineWriter
         $isNewModel = $used->filter(static fn (UsedChoiceData $one): bool => $one->model !== $model)->isDefined();
         $isNewEffort = $used->filter(static fn (UsedChoiceData $one): bool => $one->effort !== $effort)->isDefined();
 
-        if (! $isNewModel && ! $isNewEffort) {
-            $this->forgetTyped($chat);
-
-            return new None();
-        }
-
         if ($isNewModel && ! $chat->typed_model->isSameAs(new Some($model))) {
             $this->commands->dispatch(new RecordTypedSettingsCommand($chat->id, new Some($model)));
 
             return new Some($driver::modelLine($model));
         }
 
-        if ($chat->typed_effort->isSameAs(new Some($effort))) {
-            return new None();
+        if (($isNewModel || $isNewEffort) && ! $chat->typed_effort->isSameAs(new Some($effort))) {
+            $typed = new RecordTypedSettingsCommand($chat->id, $chat->typed_model, new Some($effort));
+
+            $this->commands->dispatch($typed);
+
+            return new Some($driver::effortLine($effort));
         }
 
-        $this->commands->dispatch(new RecordTypedSettingsCommand($chat->id, $chat->typed_model, new Some($effort)));
+        $window = self::newWindowOf($agent, $driver);
 
-        return new Some($driver::effortLine($effort));
+        if (! $isNewModel && ! $isNewEffort && $window->isEmpty()) {
+            $this->forgetTyped($chat);
+        }
+
+        return $window
+            ->filterNot(static fn (int $size): bool => $chat->typed_compact_window->isSameAs(new Some($size)))
+            ->flatMap($this->takeWindowLine($chat, ?, $driver));
+    }
+
+    /**
+     * The window chosen for the agent, when its driver compacts at another one; none while the driver reports none.
+     *
+     * @param  AgentContract  $agent
+     * @param  class-string<TerminalDriver>  $driver
+     * @return Option<int>
+     */
+    private static function newWindowOf(AgentContract $agent, string $driver): Option
+    {
+        $provider = new ($driver::provider())();
+        $window = $provider->fittingCompactWindow($agent->model, $agent->compactWindow);
+
+        return $agent->usedCompactWindow
+            ->filter(static fn (int $used): bool => $used !== $window)
+            ->map(static fn (): int => $window);
+    }
+
+    /**
+     * Takes the line that sets the window; none for a driver that has no such line.
+     *
+     * @param  TerminalChat  $chat
+     * @param  int  $window
+     * @param  class-string<TerminalDriver>  $driver
+     * @return Option<string>
+     */
+    private function takeWindowLine(TerminalChat $chat, int $window, string $driver): Option
+    {
+        $line = $driver::compactWindowLine($window);
+
+        if ($line->isDefined()) {
+            $this->commands->dispatch(new RecordTypedSettingsCommand(
+                $chat->id,
+                $chat->typed_model,
+                $chat->typed_effort,
+                new Some($window),
+            ));
+        }
+
+        return $line;
     }
 
     /**
@@ -85,7 +130,9 @@ final readonly class SettingsLineWriter
      */
     private function forgetTyped(TerminalChat $chat): void
     {
-        if ($chat->typed_model->isDefined() || $chat->typed_effort->isDefined()) {
+        $typed = [$chat->typed_model, $chat->typed_effort, $chat->typed_compact_window];
+
+        if (array_any($typed, static fn (Option $one): bool => $one->isDefined())) {
             $this->commands->dispatch(new RecordTypedSettingsCommand($chat->id));
         }
     }

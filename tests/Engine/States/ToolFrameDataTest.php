@@ -70,7 +70,18 @@ final class ToolFrameDataTest extends EngineTestCase
             'two texts and a refusal' => self::cardOf(
                 [ToolRuleData::text('one', 'A message waits.'), ToolRuleData::text('two', 'Half full.')],
                 [ToolRuleData::deny($everyTool, '<<tool>> has to wait.'), ToolRuleData::text('three', 'Seen too.')],
-                [ToolRuleData::text('four', 'Never seen.')],
+                [ToolRuleData::text('four', 'Seen as well.')],
+            ),
+            'refusals of three states' => self::cardOf(
+                [ToolRuleData::deny($everyTool, 'Read first.'), ToolRuleData::deny($shell, 'No shell.')],
+                [ToolRuleData::allow($shell)],
+                [ToolRuleData::deny($everyTool, 'Read first.')],
+                [ToolRuleData::deny($everyTool, 'Answer first.')],
+            ),
+            'a stop below a refusal' => self::cardOf(
+                [ToolRuleData::deny($everyTool, 'Read first.')],
+                [ToolRuleData::stop('Stopped.')],
+                [ToolRuleData::deny($everyTool, 'Never shown.')],
             ),
             'a stop over a refusal' => self::cardOf(
                 [
@@ -142,7 +153,7 @@ final class ToolFrameDataTest extends EngineTestCase
     {
         $made = array_map(static fn (array $rules): ToolFrameData => new ToolFrameData($rules), array_values($frames));
 
-        return new ToolCardData('01jzzzzzzzzzzzzzzzzzzzzzzz', $made);
+        return new ToolCardData('01jzzzzzzzzzzzzzzzzzzzzzzz', $made, refusalsTitle: __('core.prompts.refusals'));
     }
 
     /**

@@ -32,6 +32,14 @@ interface ProjectChoiceSource
     public function startSection(Request $request): NewChatStartSectionData;
 
     /**
+     * The event groups that change those controls; none while nobody uses them.
+     *
+     * @param  Request  $request
+     * @return list<class-string>
+     */
+    public function startSignals(Request $request): array;
+
+    /**
      * Whether the actor can choose the project and the folder of it, checked for the one project alone.
      *
      * @param  string  $project  the project by the value of its choice

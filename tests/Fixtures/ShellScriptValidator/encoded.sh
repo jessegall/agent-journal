@@ -10,6 +10,10 @@ find_change() {
 write_result() {
     jq -n --arg name "$1" '{name: $name}' > result.json
     printf '{"isDone": true}' > done.json
+    local report
+    report=$(jq -cn --argjson code "$1" '{"exitCode": $code}')
+    send_result "$(jq -cn --argjson time "$2" '{"at": $time}')"
+    send_result "{\"isDone\":true}" "$report"
 }
 
 main() {

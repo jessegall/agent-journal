@@ -7,7 +7,7 @@ namespace App\Engine\Sessions\Data;
 use App\Engine\Data\CommandData;
 
 /**
- * A journal tool that refused its call in a run: the tool's name and the reason it gave.
+ * A tool that failed without a finish hook: the tool's name and the reason it gave.
  */
 final class ToolRefusalData extends CommandData
 {

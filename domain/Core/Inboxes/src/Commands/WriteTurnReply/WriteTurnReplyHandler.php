@@ -59,7 +59,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         self::keepChain($writtenReplies, $chain);
         self::keepWork($writtenReplies, $run);
 
-        $body = $this->turnBodyOf($tagged, $named, $writtenReplies);
+        $body = $this->turnBodyOf($tagged, $writtenReplies);
 
         if ($writtenReplies !== [] && self::isBlank($body, $data->files)) {
             yield from self::mentionsOf($writtenReplies);
@@ -188,23 +188,14 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
      * The words of the turn's reply: those before the first command, and those of each command without a reply.
      *
      * @param  TaggedReplyText  $tagged
-     * @param  array<int|string, Option<Message>>  $named
      * @param  array<int, Message>  $writtenReplies
      * @return string
      */
-    private function turnBodyOf(TaggedReplyText $tagged, array $named, array $writtenReplies): string
+    private function turnBodyOf(TaggedReplyText $tagged, array $writtenReplies): string
     {
         $unwritten = array_diff_key($tagged->replies, $writtenReplies);
 
-        $words = array_map(
-            static fn (TaggedReplyBody $reply, int|string $position): string => $named[$position]->isDefined()
-                ? $reply->body
-                : $reply->written,
-            $unwritten,
-            array_keys($unwritten),
-        );
-
-        return implode([$tagged->lead, ...$words]);
+        return implode([$tagged->lead, ...array_column($unwritten, 'body')]);
     }
 
     /**

@@ -10,9 +10,15 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
+use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
+use Domain\Plugins\Commands\UpdateProjectPlugin\UpdateProjectPluginCommand;
+use Domain\Plugins\Data\UpdateProjectPluginData;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Events\PluginReleaseRevoked;
+use Domain\Plugins\Events\ProjectPluginSwitched;
+use Domain\Plugins\Events\ProjectPluginUpdated;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\States\PluginCheckState;
@@ -25,12 +31,14 @@ use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\RecordsStateEventDelivery;
 
 #[StateTest(PluginRootState::class)]
 #[StateTest(PluginCheckState::class)]
 final class PluginCheckStateTest extends EngineTestCase
 {
     use DrivesEditingAgent;
+    use RecordsStateEventDelivery;
     use SeedsAccounts;
     use SeedsImportedReleases;
     use SeedsProfiles;
@@ -195,6 +203,8 @@ final class PluginCheckStateTest extends EngineTestCase
         $this->edit('src/One.php');
 
         $run = $this->scheduledRuns($this->release->pluginId)->sole();
+        $this->addUnrelatedCheck();
+        $recipients = $this->recordStateEventDelivery(PluginReleaseRevoked::class);
 
         $this->asActor($this->owner, fn () => $this->dispatch(
             new RevokePluginReleaseCommand($this->release->pluginId, $this->release->id),
@@ -202,6 +212,33 @@ final class PluginCheckStateTest extends EngineTestCase
         $this->endRun($run, CheckRunState::Findings, 1);
 
         $this->assertFalse($this->afterTool()->context->isDefined());
+        $this->assertSame([$this->agent->actorId()], $recipients->all());
+    }
+
+    public function test_switching_off_a_plugin_reaches_only_actors_waiting_for_its_checks_in_the_project(): void
+    {
+        $this->edit('src/One.php');
+        $this->addUnrelatedCheck();
+        $recipients = $this->recordStateEventDelivery(ProjectPluginSwitched::class);
+        $command = new SwitchPluginOffCommand($this->choice->pluginId, self::PROJECT, $this->choice->grantRevision);
+
+        $this->asActor($this->owner, fn () => $this->dispatch($command));
+
+        $this->assertSame([$this->agent->actorId()], $recipients->all());
+    }
+
+    public function test_updating_the_project_plugin_reaches_only_actors_waiting_for_its_checks_in_the_project(): void
+    {
+        $this->edit('src/One.php');
+        $this->addUnrelatedCheck();
+        $next = $this->approvedImport($this->owner, '2.0.0', ['project.read', 'checks.run']);
+        $data = UpdateProjectPluginData::new($next->digest, $this->choice->grantRevision);
+        $command = new UpdateProjectPluginCommand($next->pluginId, $this->choice->id, $next->id, $data);
+        $recipients = $this->recordStateEventDelivery(ProjectPluginUpdated::class);
+
+        $this->asActor($this->owner, fn () => $this->dispatch($command));
+
+        $this->assertSame([$this->agent->actorId()], $recipients->all());
     }
 
     public function test_a_running_check_never_holds_a_stop_and_the_profile_still_holds_it_to_its_requirements(): void
@@ -261,5 +298,26 @@ final class PluginCheckStateTest extends EngineTestCase
     private function changeSettings(array $patterns, CheckRuns $runs): void
     {
         $this->choice = $this->choiceWithSettings($this->owner, $this->choice, $patterns, $runs);
+    }
+
+    /**
+     * Gives another agent a check to wait for on a different plugin.
+     */
+    private function addUnrelatedCheck(): void
+    {
+        $firstActor = $this->agent;
+        $release = $this->approvedImport($this->owner, '3.0.0', ['project.read', 'checks.run'], [
+            'key' => 'other-plugin',
+            'checks' => [['id' => 'style', 'paths' => ['src/**/*.php']]],
+        ]);
+        $choice = $this->switchedOn($this->owner, $release, self::OTHER_PROJECT);
+        $choice = $this->choiceWithSettings($this->owner, $choice, [], CheckRuns::AfterEdits);
+        $this->agent = $this->agentActor();
+        $this->moveTo(self::OTHER_PROJECT, $choice->checkoutId);
+        $this->edit('src/Other.php');
+        $this->assertCount(1, $this->scheduledRuns($release->pluginId));
+
+        $this->agent = $firstActor;
+        $this->moveTo(self::PROJECT, $this->choice->checkoutId);
     }
 }

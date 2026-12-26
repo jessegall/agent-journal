@@ -6,6 +6,8 @@ namespace Tools\Refactoring\PHP\Support\Vue;
 
 /**
  * A piece of TypeScript in a template, such as a bound value or a listener, and the names it uses.
+ *
+ * @phpstan-type ScriptToken array{string, string, int}
  */
 final readonly class ScriptExpression
 {
@@ -80,22 +82,51 @@ final readonly class ScriptExpression
     }
 
     /**
-     * @return list<array{string, string}> the type and the text of each token
+     * The arguments of calls to the given name, by the offset of the name in the script.
+     *
+     * @return array<int, list<string>>
+     */
+    public function callsTo(string $name): array
+    {
+        $tokens = $this->tokens();
+        $calls = [];
+
+        foreach ($tokens as $position => [$type, $written, $offset]) {
+            $next = $position + 1;
+
+            if ($type !== 'name' || $name !== $written || ! self::isTokenOneOf($tokens, $next, ['('])) {
+                continue;
+            }
+
+            $arguments = ScriptText::within($this->code, $tokens[$next][2]);
+
+            if ($arguments !== null) {
+                $calls[$offset] = ScriptText::split($arguments, ',');
+            }
+        }
+
+        return $calls;
+    }
+
+    /**
+     * The type, text and offset of each token.
+     *
+     * @return list<ScriptToken>
      */
     private function tokens(): array
     {
-        preg_match_all(self::TOKEN, $this->code, $matches, PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL);
+        preg_match_all(self::TOKEN, $this->code, $matches, PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL | PREG_OFFSET_CAPTURE);
 
         $tokens = [];
 
         foreach ($matches as $match) {
             $type = array_find_key(
                 $match,
-                static fn (string|null $written, int|string $group): bool => is_string($group) && $written !== null,
+                static fn (array $token, int|string $group): bool => is_string($group) && $token[0] !== null,
             );
 
             if (is_string($type)) {
-                $tokens[] = [$type, $match[0]];
+                $tokens[] = [$type, ...$match[0]];
             }
         }
 
@@ -116,7 +147,7 @@ final readonly class ScriptExpression
     /**
      * Whether the name is a field of what stands before it.
      *
-     * @param  list<array{string, string}>  $tokens
+     * @param  list<ScriptToken>  $tokens
      * @param  int  $position
      * @return bool
      */
@@ -128,7 +159,7 @@ final readonly class ScriptExpression
     /**
      * Whether a token stands at the position and is written as one of the texts.
      *
-     * @param  list<array{string, string}>  $tokens
+     * @param  list<ScriptToken>  $tokens
      * @param  int  $position
      * @param  list<string>  $texts
      * @return bool
@@ -141,7 +172,7 @@ final readonly class ScriptExpression
     /**
      * Whether the name is the key of an item of an object.
      *
-     * @param  list<array{string, string}>  $tokens
+     * @param  list<ScriptToken>  $tokens
      * @param  int  $position
      * @return bool
      */
@@ -156,7 +187,7 @@ final readonly class ScriptExpression
     /**
      * The parameters of the functions the code writes itself.
      *
-     * @param  list<array{string, string}>  $tokens
+     * @param  list<ScriptToken>  $tokens
      * @return list<string>
      */
     private static function parametersIn(array $tokens): array

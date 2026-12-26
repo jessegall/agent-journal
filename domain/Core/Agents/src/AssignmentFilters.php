@@ -33,6 +33,14 @@ final readonly class AssignmentFilters extends ResourceFilters
     }
 
     /**
+     * The work that was handed to the agent; none for one that no agent gave work.
+     */
+    public static function handedTo(string $actorId): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->forChildActor($actorId));
+    }
+
+    /**
      * The first given first.
      */
     #[Override]

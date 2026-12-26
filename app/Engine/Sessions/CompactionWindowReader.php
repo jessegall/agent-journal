@@ -8,8 +8,8 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Settings\Contracts\Settings;
 
 /**
- * After how many tokens the context of an agent without a window is compacted, as the journal tells its driver at the
- * start. So the journal always knows how full an agent is, also on a driver that never says it.
+ * After how many tokens the context of an agent without a window is compacted, as its driver gets it at the start. It
+ * gives that number alone, and 0 for a driver that chooses for itself; what the agent has used is not in it.
  */
 final readonly class CompactionWindowReader
 {

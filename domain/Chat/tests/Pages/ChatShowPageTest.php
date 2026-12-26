@@ -661,7 +661,7 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertStringNotContainsString('.MessageEvent"', $listeners);
     }
 
-    public function test_the_agents_menu_reloads_on_its_chats_members_and_not_on_every_mark(): void
+    public function test_the_agents_menu_reloads_on_its_chats_members_and_on_no_turn_or_mark(): void
     {
         $actor = $this->actor();
         $chat = $this->openInbox('Talk', [$actor]);
@@ -671,8 +671,7 @@ final class ChatShowPageTest extends EngineTestCase
         $listeners = json_encode($page['liveProps']['agentMenu'], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 
         $this->assertStringContainsString(".InboxEvent@{$place}\"", $listeners);
-        $this->assertStringContainsString(".DriverRunShownEvent@{$place}\"", $listeners);
-        $this->assertStringNotContainsString('.DriverRunShownEvent"', $listeners);
+        $this->assertStringNotContainsString('.DriverRunShownEvent', $listeners);
         $this->assertStringNotContainsString('.ChatEvent', $listeners);
     }
 

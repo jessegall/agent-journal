@@ -16,8 +16,8 @@ Use your shell for quick reads such as `ls` and `git status`.
   line that names it, never to files of their own.
 - Only a few run at once, counted over all agents. Yours waits its turn, and for enough free memory, by itself: a queued
   one is no fault, so never start it twice or run it in your shell instead. `processes_read` shows what it waits for.
-- Set `isShort` for one that is done within a minute, such as the tests of one file. Short ones have a place of their
-  own, so they do not wait for the long ones.
+- Set `isShort` for one that is done within a minute, such as the tests of one file. Short ones have places of
+  their own, so they do not wait for the long ones.
 - Set `isExternal` for one whose work runs on another machine, such as a deploy, tests on a server or a check at a
   service. It starts at once, as it needs nothing here. A container on this machine is not external.
 - Know that one takes much memory, such as a large build? Give it as `memoryMegabytes`. It counts only the first time: the

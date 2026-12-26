@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Search\Dto;
 
 use App\Engine\Data\JournalDto;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -18,11 +19,13 @@ final class SearchMatch extends JournalDto
      * @param  int  $lineNumber
      * @param  string  $line
      * @param  Option<int>  $section
+     * @param  Option<SearchPart>  $part  none for a part a search does not show by itself
      */
     public function __construct(
         public readonly string $attribute,
         public readonly int $lineNumber,
         public readonly string $line,
         public readonly Option $section,
+        public readonly Option $part = new None(),
     ) {}
 }

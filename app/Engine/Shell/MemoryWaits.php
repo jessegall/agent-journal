@@ -22,9 +22,9 @@ use Psr\Log\LoggerInterface;
 final readonly class MemoryWaits
 {
     /**
-     * Where the wait is kept, one for the whole line.
+     * Where the wait of a lane is kept, one for the short processes and one for the others.
      */
-    private const string WAIT_KEY = 'process-line:memory-wait';
+    private const string WAIT_KEY = 'process-line:memory-wait:%s';
 
     /**
      * Where is kept that the next try is on its way.
@@ -58,7 +58,7 @@ final readonly class MemoryWaits
 
         $wait = ['processId' => $process->id, 'since' => $since, 'shortage' => get_object_vars($shortage)];
 
-        $this->cache->put(self::WAIT_KEY, $wait, self::KEPT_SECONDS);
+        $this->cache->put(self::keyOf($process), $wait, self::KEPT_SECONDS);
 
         if ($this->cache->add(self::TRY_KEY, true, self::TRY_SECONDS - 1)) {
             $this->queue->later(self::TRY_SECONDS, new TryProcessLineAgain());
@@ -71,7 +71,7 @@ final readonly class MemoryWaits
     public function release(Process $process): void
     {
         foreach ($this->waitOf($process) as $wait) {
-            $this->cache->forget(self::WAIT_KEY);
+            $this->clear($process);
 
             $this->log->info('A command waited for free memory', [
                 'process' => $process->number->getOrElse(0),
@@ -86,35 +86,35 @@ final readonly class MemoryWaits
     /**
      * Ends any wait, as a command from the line started, so the one that waited is gone or runs.
      */
-    public function clear(): void
+    public function clear(Process $process): void
     {
-        $this->cache->forget(self::WAIT_KEY);
+        $this->cache->forget(self::keyOf($process));
     }
 
     /**
-     * The wait the line has now; none while there is room.
+     * The wait the lane of the process has now; none while there is room.
      *
+     * @param  Process  $process
      * @return Option<MemoryWait>
      */
-    private function current(): Option
+    private function waitBeside(Process $process): Option
     {
-        return Option::fromValue($this->cache->get(self::WAIT_KEY))->map(MemoryWait::from(...));
+        return Option::fromValue($this->cache->get(self::keyOf($process)))->map(MemoryWait::from(...));
     }
 
     /**
-     * Why the process does not start yet; none for one that left the line, or while the line does not wait for memory. A
-     * short one waits for its own place alone.
+     * Why the process does not start yet; none for one that left the line, or while its lane does not wait for memory.
      *
      * @param  Process  $process
      * @return Option<string>
      */
     public function reasonFor(Process $process): Option
     {
-        if ($process->is_short || $process->status->isNot(ProcessStatus::Queued)) {
+        if ($process->status->isNot(ProcessStatus::Queued)) {
             return new None();
         }
 
-        return $this->current()->map(static fn (MemoryWait $wait): string => $wait->reason());
+        return $this->waitBeside($process)->map(static fn (MemoryWait $wait): string => $wait->reason());
     }
 
     /**
@@ -125,6 +125,18 @@ final readonly class MemoryWaits
      */
     private function waitOf(Process $process): Option
     {
-        return $this->current()->filter(static fn (MemoryWait $wait): bool => $wait->processId === $process->id);
+        return $this->waitBeside($process)->filter(
+            static fn (MemoryWait $wait): bool => $wait->processId === $process->id,
+        );
+    }
+
+    /**
+     * Where the wait of the lane of the process is kept.
+     */
+    private static function keyOf(Process $process): string
+    {
+        $lane = $process->is_short ? 'short' : 'long';
+
+        return sprintf(self::WAIT_KEY, $lane);
     }
 }

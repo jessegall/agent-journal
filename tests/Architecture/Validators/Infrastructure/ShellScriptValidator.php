@@ -112,6 +112,8 @@ final readonly class ShellScriptValidator extends CodeValidator
                             "{$outputs}:line 6: check Git's status before searching its output",
                             "{$outputs}:line 13: use a JSON encoder instead of text substitution",
                             "{$outputs}:line 14: use a JSON encoder instead of text substitution",
+                            "{$outputs}:line 15: use a JSON encoder instead of text substitution",
+                            "{$outputs}:line 16: use a JSON encoder instead of text substitution",
                         ],
                     ),
                     new FixtureCase(

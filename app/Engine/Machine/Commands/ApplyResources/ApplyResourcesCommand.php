@@ -19,7 +19,8 @@ final readonly class ApplyResourcesCommand extends Command
      * @param  Option<int>  $dockerMegabytes  what Docker may use of the machine
      * @param  Option<int>  $agentMegabytes  what agents and their commands may use together
      * @param  Option<int>  $agentsAtOnce
-     * @param  Option<int>  $commandsAtOnce
+     * @param  Option<int>  $commandsAtOnce  how many long ones
+     * @param  Option<int>  $shortCommandsAtOnce
      * @param  Option<bool>  $waitsForMemory  whether a process waits for the memory it needs
      */
     public function __construct(
@@ -27,6 +28,7 @@ final readonly class ApplyResourcesCommand extends Command
         public Option $agentMegabytes,
         public Option $agentsAtOnce,
         public Option $commandsAtOnce,
+        public Option $shortCommandsAtOnce = new None(),
         public Option $waitsForMemory = new None(),
     ) {}
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\States;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\States\Models\ActorFrame;
@@ -13,6 +14,7 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\States\LogReminderState;
 use Domain\Tasks\States\NextTaskState;
 use Domain\Tasks\States\TasksRootState;
+use Domain\Tasks\Support\TaskFocusReader;
 use Domain\Tasks\Tests\Support\CallsHooksWithTasks;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\StateTest;
@@ -56,6 +58,30 @@ final class TasksRootStateTest extends EngineTestCase
         $this->assertStringContainsString($task->id, $this->linesAfter($agent, ToolType::Journal));
     }
 
+    public function test_the_task_started_last_is_in_focus_until_it_ends_and_then_the_one_before(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $first = $this->taskOf($agent, 'Write the docs');
+        $second = $this->taskOf($agent, 'Fix the socket');
+
+        $this->change($second->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started));
+        $this->change($first->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started));
+
+        $this->assertSame([$first->id, $second->id], $this->startedIdsOf($agent));
+
+        $this->change($second->id, UpdateTaskData::new(brief: 'Now with a lamp.'));
+
+        $this->assertSame([$first->id, $second->id], $this->startedIdsOf($agent));
+        $this->assertSame($first->id, $this->app->make(TaskFocusReader::class)->focusOf($agent)->get()->id);
+
+        $this->change($first->id, UpdateTaskData::fromTaskStatus(TaskStatus::Testing));
+
+        $this->assertSame([$second->id], $this->startedIdsOf($agent));
+        $this->assertSame($second->id, $this->app->make(TaskFocusReader::class)->focusOf($agent)->get()->id);
+    }
+
     #[TestWith([TaskStatus::Started, 5, 'started tasks'])]
     #[TestWith([TaskStatus::Testing, 10, 'tasks in testing'])]
     public function test_an_agent_with_many_tasks_in_a_status_is_reminded_once_and_never_held(
@@ -79,5 +105,22 @@ final class TasksRootStateTest extends EngineTestCase
         $this->assertStringContainsString("{$many} {$words}", $this->linesAfter($agent, ToolType::Shell));
         $this->assertStringNotContainsString($words, $this->linesAfter($agent, ToolType::Shell));
         $this->assertNotSame(HookDecision::Deny, $this->requestTool($agent, ToolType::Write)->decision);
+    }
+
+    private function change(string $taskId, UpdateTaskData $change): void
+    {
+        $this->dispatch(new UpdateTaskCommand($taskId, $change));
+    }
+
+    /**
+     * The tasks the state of the agent keeps, the one in focus first.
+     *
+     * @return list<string>
+     */
+    private function startedIdsOf(Actor $agent): array
+    {
+        $frame = ActorFrame::query()->forActor($agent->actorId())->forTypes(['tasks.root'])->sole();
+
+        return $frame->data['startedTaskIds'];
     }
 }

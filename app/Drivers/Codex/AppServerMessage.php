@@ -287,14 +287,20 @@ final readonly class AppServerMessage
 
     /**
      * What the context holds after the thread's last model request, within the window of its model; none when the message
-     * names no window.
+     * omits the window or token count.
      *
      * @return Option<ContextUsage>
      */
     public function contextUsage(): Option
     {
-        return Option::fromValue($this->line->number(...self::CONTEXT_WINDOW), 0)->map(
-            fn (int $window): ContextUsage => new ContextUsage($this->lastTokens(), $window),
+        $window = $this->line->number(...self::CONTEXT_WINDOW);
+
+        if ($window <= 0) {
+            return new None();
+        }
+
+        return $this->line->countAt(...self::LAST_TOKENS)->map(
+            static fn (int $tokens): ContextUsage => new ContextUsage($tokens, $window),
         );
     }
 

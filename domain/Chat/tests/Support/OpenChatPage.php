@@ -50,6 +50,13 @@ final class OpenChatPage
     public private(set) array $broadcastNames = [];
 
     /**
+     * The pieces the last read made the page read once more, by what that read itself changed.
+     *
+     * @var list<string>
+     */
+    public private(set) array $staleAfterRead = [];
+
+    /**
      * @param  EngineTestCase  $test
      * @param  string  $address
      * @param  array<string, mixed>  $page
@@ -89,16 +96,34 @@ final class OpenChatPage
 
         $work();
 
+        $stale = $this->stalePieces();
+        $names = $this->broadcastNames;
+
+        $this->broadcastNames = [];
+
+        if ($stale !== []) {
+            $this->read($stale);
+        }
+
+        $this->staleAfterRead = $this->stalePieces();
+        $this->broadcastNames = [...$names, ...$this->broadcastNames];
+
+        return $stale;
+    }
+
+    /**
+     * The pieces that show what was broadcast, in the order of their names.
+     *
+     * @return list<string>
+     */
+    private function stalePieces(): array
+    {
         $stale = array_keys(array_filter(
             $this->listeners,
             fn (array $events): bool => array_intersect($events, $this->broadcastNames) !== [],
         ));
 
         sort($stale);
-
-        if ($stale !== []) {
-            $this->read($stale);
-        }
 
         return $stale;
     }

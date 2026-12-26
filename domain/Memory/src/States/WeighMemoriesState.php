@@ -10,9 +10,8 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
-use App\Engine\States\Contracts\RemindsAtStop;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\StopReminder;
+use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Memory\Events\MemoriesWeighed;
 use Domain\Memory\Events\MemoryDeleted;
@@ -23,7 +22,7 @@ use Override;
  * Holds an agent's stop until it weighed every memory it holds, once its context passed a mark; a compaction lets it go.
  */
 #[State(AgentActorType::class, 'memory.weigh', uniqueBy: new Some([]))]
-final class WeighMemoriesState extends ActorState implements RemindsAtStop
+final class WeighMemoriesState extends ActorState
 {
     /**
      * The memories the agent weighed since the mark.
@@ -77,7 +76,7 @@ final class WeighMemoriesState extends ActorState implements RemindsAtStop
      * Refuses the agent's stop until it weighed every memory, except right after a refused stop.
      *
      * @param  HookCall  $call
-     * @return list<StopReminder>
+     * @return list<StateResponse>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): array
@@ -86,7 +85,9 @@ final class WeighMemoriesState extends ActorState implements RemindsAtStop
             return [];
         }
 
-        return [new StopReminder(MemoryRootState::STOP_TOPIC, __('memory.prompts.weigh_before_stop'))];
+        $text = __('memory.prompts.weigh_before_stop');
+
+        return [StateResponse::refuseStop($text, new Some(MemoryRootState::STOP_TOPIC))];
     }
 
     // ----------[ Events ]----------

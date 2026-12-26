@@ -158,7 +158,11 @@ final class AssignTaskTest extends EngineTestCase
         $this->give($user, $task, $child->id);
 
         $this->assertTrue($task->fresh()?->isHeldBy($child));
-        $this->assertRefused($child, $task, $parent->id, 'was given to you');
+
+        $fromAbove = $this->taskOf($parent);
+        $this->give($parent, $fromAbove, $child->id);
+
+        $this->assertRefused($child, $fromAbove, $parent->id, 'was given to you');
 
         $this->dispatch(new ArchiveInboxCommand($inboxId));
 

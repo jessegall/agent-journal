@@ -51,6 +51,7 @@ return [
     'agent_compaction.auto' => 'Auto',
     'agent_compaction.largest' => ':size · Most for this model',
     'agent_compaction.title' => 'Compact at',
+    'agent_compaction.title_next_start' => 'Compact at · Next start',
     'agent_compaction.window' => ':size',
 
     // ----------[ Agent Mark ]----------
@@ -423,6 +424,8 @@ return [
     'frontend.reader.started_agent_reader.overview' => 'Overview',
     'frontend.reader.started_agent_reader.terminal' => 'Terminal',
     'frontend.search.group' => ':searches searches · :results',
+    'frontend.search.messages' => '{1} 1 message|[2,*] :count messages',
+    'frontend.search.older' => ':count older',
     'frontend.search.results' => '{0} No results|{1} 1 result|[2,*] :count results',
     'frontend.users.accesses' => 'Agents work here with',
 
@@ -676,6 +679,7 @@ return [
     // ----------[ Tool Label ]----------
 
     'tool_label.journal' => 'Used the journal',
+    'tool_label.messages' => '{1} 1 message|[2,*] :count messages',
     'tool_label.named' => 'Used :tool_name',
     'tool_label.results' => '{0} 0 results|{1} 1 result|[2,*] :count results',
     'tool_label.search' => 'Searched the journal',

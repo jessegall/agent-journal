@@ -24,6 +24,7 @@ final class ApplyResourcesRequest extends SettingRequest
             'agentMemory' => ['present', 'nullable', 'integer', 'min:1024'],
             'agents' => ['present', 'nullable', 'integer', 'min:1'],
             'commands' => ['present', 'nullable', 'integer', 'min:1'],
+            'shortCommands' => ['present', 'nullable', 'integer', 'min:1'],
             'waitsForMemory' => ['sometimes', 'boolean'],
         ];
     }

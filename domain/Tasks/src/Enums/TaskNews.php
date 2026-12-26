@@ -19,18 +19,19 @@ enum TaskNews: string
     case Moved = 'moved';
 
     /**
-     * What the agent reads about the task.
+     * What the agent reads about the task, and about those that came along with it.
      */
-    public function lineFor(Task $task, string $from): string
+    public function lineFor(string $from, Task $task, Task ...$alongTasks): string
     {
+        $names = array_map(static fn (Task $named): string => $named->nameForAgents(), [$task, ...$alongTasks]);
         $values = [
-            'task' => $task->nameForAgents(),
+            'task' => implode(', ', $names),
             'from' => $from,
             'project' => $task->projectName(),
         ];
 
         return match ($this) {
-            self::Given => __('tasks.prompts.given', $values),
+            self::Given => trans_choice('tasks.prompts.given', count($names), $values),
             self::WorkOver => __('tasks.prompts.given_back', $values),
             self::Moved => __('tasks.prompts.moved', $values),
         };

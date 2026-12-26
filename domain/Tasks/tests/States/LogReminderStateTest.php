@@ -7,12 +7,17 @@ namespace Domain\Tasks\Tests\States;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskLogData;
+use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\States\LogReminderState;
 use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\Tests\Support\CallsHooksWithTasks;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
@@ -63,15 +68,17 @@ final class LogReminderStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $this->requestTool($agent, ToolType::Write)->decision);
     }
 
-    public function test_a_child_that_never_started_its_task_is_asked_for_a_log_line_too(): void
+    public function test_an_agent_that_never_started_the_task_an_agent_above_gave_it_is_asked_for_a_log_line_too(): void
     {
+        Queue::fake([StartWithNotice::class]);
+
         $this->actor();
         $this->dispatch(new UpdateSettingCommand(TasksRootState::EDITS_BEFORE_LOG, 3));
 
         [$parent, $child] = $this->assignedFamily();
 
         $this->taskOf($parent, 'Write the docs');
-        $task = $this->taskOf($child, 'Fix the socket');
+        $task = $this->taskFrom($parent, $child, 'Fix the socket');
 
         for ($edit = 1; $edit < 3; $edit++) {
             $this->assertSame('', $this->linesAfter($child, ToolType::Write));
@@ -90,6 +97,22 @@ final class LogReminderStateTest extends EngineTestCase
         $this->dispatch(new CreateTaskLogCommand($task->id, CreateTaskLogData::new(text: 'Halfway.')));
 
         $this->assertNotSame(HookDecision::Deny, $this->requestTool($child, ToolType::Write)->decision);
+    }
+
+    public function test_of_several_started_tasks_it_names_the_one_started_last(): void
+    {
+        $agent = $this->agentWithStartedTask();
+
+        $this->dispatch(new UpdateSettingCommand(TasksRootState::EDITS_BEFORE_LOG, 1));
+
+        $second = $this->taskOf($agent, 'Paint the fence');
+
+        $this->dispatch(new UpdateTaskCommand($second->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)));
+
+        $line = $this->linesAfter($agent, ToolType::Write);
+
+        $this->assertStringContainsString('Paint the fence', $line);
+        $this->assertStringNotContainsString('Fix the socket', $line);
     }
 
     public function test_it_comes_with_the_first_edit_and_leaves_with_a_log_line(): void

@@ -196,7 +196,7 @@ final readonly class AgentCheckRunner implements CheckRunner, TemporaryFolderSou
             $this->writeSecrets($folder, $values);
 
             $start = $this->startOf($agent, $image, $name, $script, self::mountsOf($folder, $values));
-            $result = $this->containers->answerOfStart($start, BoundedCheck::SECONDS + 10);
+            $result = $this->containers->resultOfStart($start, BoundedCheck::SECONDS + 10);
         } catch (StartNotReady) {
             return CheckResultData::from(['status' => CheckStatus::Waiting]);
         } catch (DomainRefusal $refusal) {

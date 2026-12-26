@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Bus\Contracts\CommandBus;
 use App\Mcp\Attributes\UseWords;
-use App\Mcp\JournalTool;
+use App\Mcp\CommandTool;
 use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
+use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Policies\JournalLinkPolicy;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
-use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
@@ -24,8 +23,15 @@ use Override;
 #[Name('journal_links_leave')]
 #[UseWords('journal-links.mcp.leave.done')]
 #[Description('journal-links.mcp.leave.description')]
-final class LeaveJournalTool extends JournalTool
+final class LeaveJournalTool extends CommandTool
 {
+    protected string $command = LeaveJournalLinkCommand::class;
+
+    public function __construct(
+        private readonly CurrentActor $current,
+        private readonly JournalLinkPolicy $policy,
+    ) {}
+
     /**
      * {@inheritDoc}
      */
@@ -38,24 +44,33 @@ final class LeaveJournalTool extends JournalTool
     /**
      * Leaves the chat of the user the agent works for; any other says that there is none.
      */
-    public function handle(
-        Request $request,
-        CurrentActor $current,
-        JournalLinkPolicy $policy,
-        CommandBus $commands,
-    ): Response {
+    #[Override]
+    protected function commandFor(Request $request): LeaveJournalLinkCommand
+    {
         $link = JournalLink::query()
             ->notEnded()
             ->forInbox($request->string('inbox')->toString())
             ->option()
-            ->filter(static fn (JournalLink $link): bool => $policy->leave($current->actor(), $link));
+            ->filter($this->mayLeave(...))
+            ->getOrThrow(JournalLinkRefused::noSharedChat());
 
-        if ($link->isEmpty()) {
-            return Response::error(__('journal-links.mcp.leave.none'));
-        }
+        return new LeaveJournalLinkCommand($link->id);
+    }
 
-        $commands->dispatch(new LeaveJournalLinkCommand($link->get()->id));
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function outputOf(mixed $result): string
+    {
+        return __('journal-links.link.left');
+    }
 
-        return Response::text(__('journal-links.link.left'));
+    /**
+     * Whether the agent works for the user the chat of the link is for.
+     */
+    private function mayLeave(JournalLink $link): bool
+    {
+        return $this->policy->leave($this->current->actor(), $link);
     }
 }

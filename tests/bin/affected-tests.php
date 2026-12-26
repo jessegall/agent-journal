@@ -7,15 +7,15 @@ use Tests\Architecture\Support\ChangedCode;
 use Tests\Architecture\Support\ProjectNameReader;
 use Tests\Architecture\TestCase;
 use Tests\Support\AffectedTests\AffectedTestPicker;
+use Tests\Support\AffectedTests\ChangedProofs;
 use Tests\Support\AffectedTests\ConfigChange;
+use Tests\Support\AffectedTests\ListedTests;
 use Tests\Support\AffectedTests\PackageChange;
 use Tests\Support\AffectedTests\TypeChecks;
-use Tools\Refactoring\PHP\Support\RefactorToolRegistry;
 
 /*
- * Checks a change, all in one: runs the tests it can break (AffectedTestPicker), judges the changed files by every
- * architecture rule that reads them, and checks the types. It reads the changes git sees, those since --since=<commit>,
- * or the paths given.
+ * Checks a change: runs at most 50 tests it can break, and judges the changed files alone by the code rules and their
+ * types. It takes the changes git sees, those since --since=<commit>, or the paths given.
  *
  *   composer test:affected
  *   composer test:affected -- --since=main
@@ -73,7 +73,8 @@ if ($files === []) {
             fwrite(
                 STDERR,
                 <<<'TEXT'
-                git is not available here: name the changed files, for example composer test:affected -- $(git diff --name-only HEAD).
+                git is not available here: name the changed files, for example
+                composer test:affected -- $(git diff --name-only HEAD).
 
                 TEXT,
             );
@@ -107,7 +108,8 @@ if ($files === []) {
 
 $environment[TestCase::CHANGED_FILES] = implode("\n", $files);
 // A caller outside the container names the lines too, for a container git cannot read in.
-$environment[ChangedCode::LINES] ??= (string) json_encode(changedLinesOf($root, $base ?? 'HEAD', $files), JSON_FORCE_OBJECT);
+$changedLines = changedLinesOf($root, $base ?? 'HEAD', $files);
+$environment[ChangedCode::LINES] ??= (string) json_encode($changedLines, JSON_FORCE_OBJECT);
 $traced = withChangedConfig(withChangedPackages($files, $root, $base ?? 'HEAD'), $root, $base ?? 'HEAD');
 $selection = new AffectedTestPicker($root)->for($traced);
 
@@ -117,12 +119,24 @@ if ($selection->files() === []) {
     exit(max(checkChangedFileRules($files, $environment, $root), checkTypes($files, $environment, $root)));
 }
 
+$configuration = configurationFor($root, $selection->files());
+$listing = '';
+
+foreach ($selection->filters() as $filter) {
+    $command = ['php', 'vendor/bin/phpunit', "--configuration={$configuration}", "--filter={$filter}", '--list-tests'];
+    $listing .= run($command, $environment, $root, true);
+}
+
+// The proofs of changed rules and tools, which run with the code rules, are tests too.
+$proofCount = ChangedProofs::of($files)->count();
+$listed = ListedTests::nearestOf($selection, $listing, AffectedTestPicker::MOST_TEST_METHODS - $proofCount);
+
 fwrite(STDOUT, sprintf(
-    'Running the %d test methods nearest the change, in %d files, reached %d rings out; %d reached methods left out.'."\n",
-    $selection->methodCount(),
+    'Running the %d tests nearest the change, in %d files, reached %d rings out; %d reached tests left out.'."\n",
+    $listed->count() + $proofCount,
     count($selection->files()),
     $selection->farthestStep,
-    $selection->leftOut,
+    $selection->leftOut + $listed->leftOut,
 ));
 
 foreach ($selection->trailToTests() as $step) {
@@ -131,12 +145,11 @@ foreach ($selection->trailToTests() as $step) {
     fwrite(STDOUT, "  ring {$step->step}: {$step->file}{$via}\n");
 }
 
-$configuration = configurationFor($root, $selection->files());
 $processes = processesFor([]);
 $heldDatabases = prepareWorkerDatabases($root, $environment, $processes);
 $exitCode = 0;
 
-foreach ($selection->filters() as $filter) {
+foreach ($listed->filters() as $filter) {
     $groupExitCode = (int) run(
         [
             'php',
@@ -163,8 +176,8 @@ $rulesExitCode = checkChangedFileRules($files, $environment, $root);
 exit(max($exitCode, $rulesExitCode, checkTypes($files, $environment, $root)));
 
 /**
- * Judges the changed files by the architecture rules: every rule that reads one of them, and the proofs of the rules
- * and tools that changed themselves. It follows the tests, so one process runs at a time.
+ * Judges the changed files by the architecture rules that judge a file apart, and runs the proofs of the rules and
+ * tools that changed themselves. It follows the tests, so one process runs at a time.
  *
  * @param  list<string>  $files
  * @param  array<string, string>  $environment
@@ -181,7 +194,7 @@ function checkChangedFileRules(array $files, array $environment, string $root): 
 
     fwrite(STDOUT, "\nChecking the code rules on the changed files:\n");
 
-    $filter = '/test_the_changed_files_keep_every_rule'.changedProofsOf($files).'/';
+    $filter = '/test_the_changed_files_keep_every_rule'.ChangedProofs::of($files)->filterPart().'/';
 
     return (int) run(
         ['php', 'vendor/bin/phpunit', "--filter={$filter}", 'tests/Architecture/ArchitectureTest.php'],
@@ -192,7 +205,7 @@ function checkChangedFileRules(array $files, array $environment, string $root): 
 }
 
 /**
- * Checks the types the changed files can break (TypeChecks), one after the other.
+ * Checks the types of the changed files (TypeChecks), one after the other.
  *
  * @param  list<string>  $files
  * @param  array<string, string>  $environment
@@ -203,40 +216,15 @@ function checkTypes(array $files, array $environment, string $root): int
 {
     $exitCode = 0;
 
-    foreach (TypeChecks::commandsFor($files) as $subject => $command) {
+    $present = array_values(array_filter($files, static fn (string $file): bool => is_file("{$root}/{$file}")));
+
+    foreach (TypeChecks::commandsFor($present) as $subject => $command) {
         fwrite(STDOUT, "\nChecking {$subject}:\n");
 
         $exitCode = max($exitCode, (int) run($command, $environment, $root, false));
     }
 
     return $exitCode;
-}
-
-/**
- * The part of the filter that has each changed rule and tool prove itself, or all of them when code they share or a
- * fixture changed; empty when neither did.
- *
- * @param  list<string>  $files
- * @return string
- */
-function changedProofsOf(array $files): string
-{
-    $shared = '~^(tests/(Architecture/(Engine|Support)|Support/ScanCache|Fixtures)|tools/refactoring/PHP/(Support|Steps))/~';
-
-    if (preg_grep($shared, $files) !== []) {
-        return '|proves_itself';
-    }
-
-    $rules = preg_filter('~^tests/Architecture/Validators/.*/(\w+)\.php$~', '$1', $files);
-    $classes = preg_filter('~^tools/refactoring/PHP/Tools/.*/(\w+)\.php$~', '$1', $files);
-    $tools = array_filter(RefactorToolRegistry::ALL, static fn (string $tool): bool => in_array(class_basename($tool), $classes, true));
-    $names = [...array_values($rules), ...array_keys($tools)];
-
-    if ($names === []) {
-        return '';
-    }
-
-    return '|proves_itself.*"('.implode('|', $names).')"';
 }
 
 /**
@@ -253,7 +241,9 @@ function changedLinesOf(string $root, string $base, array $files): array
     $ranges = [];
     $file = null;
 
-    exec($gitCommand.' -C '.escapeshellarg($root).' diff -U0 '.escapeshellarg($base)." -- {$paths} 2>/dev/null", $lines);
+    $arguments = escapeshellarg($root)." diff -U0 ".escapeshellarg($base)." -- {$paths}";
+
+    exec("{$gitCommand} -C {$arguments} 2>/dev/null", $lines);
 
     foreach ($lines as $line) {
         if (str_starts_with($line, '+++ ')) {

@@ -7,6 +7,7 @@ namespace App\Engine\Shell\Dto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Shell\Enums\ProcessLane;
 use App\Engine\Shell\Enums\ProcessStage;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\StopReason;
@@ -32,6 +33,7 @@ final readonly class ProcessObservation
      * @param  Option<string>  $memoryReason  why the line waits for free memory; none for a process it does not hold up
      * @param  Option<ProcessOrigin>  $origin  whose it is and what it is shown with; none for one no chat shows
      * @param  Option<ProcessProgress>  $progress  how far it is or was; none for one that does not print that
+     * @param  Option<ProcessLane>  $lane  where it runs or waits; none for one that ended
      */
     public function __construct(
         public ProcessResource $process,
@@ -42,6 +44,7 @@ final readonly class ProcessObservation
         public Option $memoryReason = new None(),
         public Option $origin = new None(),
         public Option $progress = new None(),
+        public Option $lane = new None(),
     ) {}
 
     /**

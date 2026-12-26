@@ -16,6 +16,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 
 /**
@@ -35,6 +36,7 @@ trait SeedsToolCalls
      * @param  string  $inboxId
      * @param  string  $token
      * @param  class-string<Driver>  $driver
+     * @param  DriverRunType  $type
      * @return string
      */
     protected function startChatRun(
@@ -42,12 +44,14 @@ trait SeedsToolCalls
         string $inboxId,
         string $token = 'token',
         string $driver = StreamJsonDriver::class,
+        DriverRunType $type = DriverRunType::Turn,
     ): string {
         $command = new CreateDriverRunCommand(
             $actor->actorId(),
             $inboxId,
             DriverRun::hashOf($token),
             $driver,
+            $type,
             workingFolder: new Some(self::RUN_FOLDER),
         );
 

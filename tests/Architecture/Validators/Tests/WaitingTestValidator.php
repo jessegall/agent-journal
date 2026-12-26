@@ -12,11 +12,10 @@ use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tools\Refactoring\PHP\Support\Vue\ScriptExpression;
 
 /**
- * A test never waits out real time: it travels in time, or waits for what it waits on, such as a pipe. The fault is a
- * call of sleep, usleep, time_nanosleep or time_sleep_until in a test class; the support methods that drive a real terminal
- * program are not test classes. Each finding is "line<TAB>function".
+ * Finds real-time waits in test classes and timed delays in frontend tests. Each finding is "line<TAB>function".
  *
  * @extends CodeValidator<string>
  */
@@ -32,7 +31,7 @@ final readonly class WaitingTestValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'waiting-tests:1';
+        return 'waiting-tests:2';
     }
 
     /**
@@ -41,7 +40,7 @@ final readonly class WaitingTestValidator extends CodeValidator
     #[Override]
     public function fileNames(): array
     {
-        return ['*Test.php'];
+        return ['*Test.php', '*.test.ts'];
     }
 
     /**
@@ -50,7 +49,16 @@ final readonly class WaitingTestValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [base_path('tests'), base_path('domain')];
+        return [base_path('tests'), base_path('domain'), base_path('resources/js')];
+    }
+
+    #[Override]
+    public function codeFiles(): array
+    {
+        return [
+            base_path('tools/refactoring/PHP/Support/Vue/ScriptExpression.php'),
+            base_path('tools/refactoring/PHP/Support/Vue/ScriptText.php'),
+        ];
     }
 
     /**
@@ -59,6 +67,10 @@ final readonly class WaitingTestValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
+        if (str_ends_with($file->path, '.test.ts')) {
+            return self::scriptWaits($file->code);
+        }
+
         $waits = array_filter(NodeIndex::findInstanceOf($file->statements, FuncCall::class), self::isWait(...));
 
         return array_values(array_map(self::findingOf(...), $waits));
@@ -71,6 +83,32 @@ final readonly class WaitingTestValidator extends CodeValidator
     public function message(): string
     {
         return 'A test never waits out real time: travel in time, or wait for what it waits on, such as a pipe.';
+    }
+
+    /**
+     * The calls that specify a positive delay in a frontend test.
+     *
+     * @return list<string>
+     */
+    private static function scriptWaits(string $code): array
+    {
+        if (! str_contains($code, 'setTimeout')) {
+            return [];
+        }
+
+        $timers = new ScriptExpression($code)->callsTo('setTimeout');
+        $findings = [];
+
+        foreach ($timers as $offset => $arguments) {
+            $delay = $arguments[1] ?? '';
+
+            if (is_numeric($delay) && (float) $delay > 0) {
+                $line = substr_count($code, "\n", 0, $offset) + 1;
+                $findings[] = "{$line}\tsetTimeout";
+            }
+        }
+
+        return $findings;
     }
 
     /**
@@ -108,9 +146,16 @@ final readonly class WaitingTestValidator extends CodeValidator
             public function fixtures(): array
             {
                 return [
-                    new FixtureCase('a test that sleeps is caught and one that waits on a pipe passes', ['tests/Fixtures/WaitingTests'], [
-                        "13\tusleep",
-                    ]),
+                    new FixtureCase(
+                        'a test that sleeps is caught and one that waits on a pipe passes',
+                        ['tests/Fixtures/WaitingTests/PollingTest.php'],
+                        ["13\tusleep"],
+                    ),
+                    new FixtureCase(
+                        'a delayed frontend timer is caught but yielding to the event loop passes',
+                        ['tests/Fixtures/WaitingTests/Timer.test.ts'],
+                        ["2\tsetTimeout"],
+                    ),
                 ];
             }
         };

@@ -29,7 +29,10 @@ final readonly class AffectedTestPicker
     /**
      * The test files every affected run takes whole, since they judge the build and the code base itself.
      */
-    private const array ALWAYS_RUN = [];
+    private const array ALWAYS_RUN = [
+        // A wrong list there costs every later check a full read of the code, and no changed class leads to it.
+        'tests/Engine/AffectedTests/TypeChecksTest.php',
+    ];
 
     /**
      * The test folders an affected run leaves to their own jobs.

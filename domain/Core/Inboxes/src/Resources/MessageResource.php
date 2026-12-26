@@ -11,6 +11,7 @@ use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\Contracts\MessageReactionContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\InboxMember;
 use Domain\Core\Inboxes\Models\Message;
@@ -132,6 +133,18 @@ final class MessageResource extends JournalResource implements ActionNotice, Mes
     public function givenReactions(): Collection
     {
         return $this->reactions->getOrThrow(RelationNotSelected::named('reactions'))->collect();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isClosedByReactionOf(string $actorId): bool
+    {
+        return $this->givenReactions()->contains(
+            static fn (MessageReactionContract $given): bool => $given->actorId === $actorId
+                && $given->reaction->closesTalk(),
+        );
     }
 
     /**

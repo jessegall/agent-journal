@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -11,6 +12,7 @@ use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Enums\Whose;
 use App\Engine\Records\RecordReference;
 use App\Engine\Search\Dto\SearchMatch;
+use App\Engine\Search\Dto\SearchPart;
 use App\Engine\Search\Dto\SearchQuery;
 use App\Engine\Search\Exceptions\SearchRefused;
 use App\Engine\Search\Search;
@@ -43,7 +45,16 @@ final class SearchTool extends JournalTool
      */
     private const int SHOWN_MATCH_LIMIT = 3;
 
-    public function __construct(private readonly Search $search, private readonly CurrentActor $current) {}
+    /**
+     * The most messages all chats show together, so the answer stays short enough to arrive whole.
+     */
+    private const int SHOWN_PART_LIMIT = 40;
+
+    public function __construct(
+        private readonly Search $search,
+        private readonly CurrentActor $current,
+        private readonly ActorNameReader $names,
+    ) {}
 
     /**
      * Finds the records that hold the words where the agent looks, with the places that hold them. A search that finds
@@ -67,9 +78,47 @@ final class SearchTool extends JournalTool
             return Response::text(trans_choice('core.mcp.tools.search.found_elsewhere', $elsewhere));
         }
 
-        $shown = $record->isDefined() ? PHP_INT_MAX : self::SHOWN_MATCH_LIMIT;
+        $shown = $record->isDefined() ? PHP_INT_MAX : self::shownLimitOf($hits);
+        $names = $this->writerNamesIn($hits);
 
-        return Response::json(array_map(self::hitOf(?, $shown), $hits));
+        return Response::json(array_map(self::hitOf(?, $shown, $names), $hits));
+    }
+
+    /**
+     * How many places each hit shows: more when only a few chats hold the words.
+     *
+     * @param  list<SearchHit>  $hits
+     * @return int
+     */
+    private static function shownLimitOf(array $hits): int
+    {
+        $chats = array_filter($hits, static fn (SearchHit $hit): bool => $hit->partCount > 0);
+
+        if ($chats === []) {
+            return self::SHOWN_MATCH_LIMIT;
+        }
+
+        return max(self::SHOWN_MATCH_LIMIT, intdiv(self::SHOWN_PART_LIMIT, count($chats)));
+    }
+
+    /**
+     * The names of those who wrote the parts the hits show, by their actor id.
+     *
+     * @param  list<SearchHit>  $hits
+     * @return array<string, string>
+     */
+    private function writerNamesIn(array $hits): array
+    {
+        $matches = array_merge(...array_column($hits, 'matches'));
+        $writerIds = [];
+
+        foreach ($matches as $match) {
+            foreach ($match->part as $part) {
+                $writerIds[$part->writerId] = $part->writerId;
+            }
+        }
+
+        return $this->names->namesOf(array_values($writerIds));
     }
 
     /**
@@ -145,9 +194,10 @@ final class SearchTool extends JournalTool
      *
      * @param  SearchHit  $hit
      * @param  int  $shown  the most places to give
+     * @param  array<string, string>  $names  the names of writers, by their actor id
      * @return array<string, mixed>
      */
-    private static function hitOf(SearchHit $hit, int $shown): array
+    private static function hitOf(SearchHit $hit, int $shown, array $names): array
     {
         $root = url('/');
 
@@ -161,18 +211,48 @@ final class SearchTool extends JournalTool
             $fields['line'] = $line;
         }
 
-        $fields['matches'] = array_map(self::matchOf(...), array_slice($hit->matches, 0, $shown));
+        if ($hit->partCount > 0) {
+            $fields['messages'] = $hit->partCount;
+        }
+
+        $fields['matches'] = array_map(self::matchOf(?, $names), self::shownMatchesOf($hit, $shown));
 
         return $fields;
     }
 
     /**
-     * Gives a place that holds the words, with the number of the part it stands in when it stands in one.
+     * The places of the hit to show: all of them, or else so many with each message once.
+     *
+     * @param  SearchHit  $hit
+     * @param  int  $shown
+     * @return list<SearchMatch>
+     */
+    private static function shownMatchesOf(SearchHit $hit, int $shown): array
+    {
+        if ($shown >= count($hit->matches)) {
+            return $hit->matches;
+        }
+
+        $places = [];
+
+        foreach ($hit->matches as $index => $match) {
+            $key = $match->part->map(static fn (SearchPart $part): string => $part->id)->getOrElse((string) $index);
+
+            $places[$key] ??= $match;
+        }
+
+        return array_slice(array_values($places), 0, $shown);
+    }
+
+    /**
+     * Gives a place that holds the words, with the number of the part it stands in when it stands in one, and of a
+     * message its id, its writer and its time.
      *
      * @param  SearchMatch  $match
+     * @param  array<string, string>  $names
      * @return array<string, mixed>
      */
-    private static function matchOf(SearchMatch $match): array
+    private static function matchOf(SearchMatch $match, array $names): array
     {
         $fields = [
             'attribute' => $match->attribute,
@@ -182,6 +262,12 @@ final class SearchTool extends JournalTool
 
         foreach ($match->section as $section) {
             $fields['part'] = $section;
+        }
+
+        foreach ($match->part as $part) {
+            $fields['message'] = $part->id;
+            $fields['from'] = $names[$part->writerId] ?? $part->writerId;
+            $fields['at'] = $part->writtenAt->toIso8601String();
         }
 
         return $fields;

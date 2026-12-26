@@ -63,6 +63,9 @@ final class ToolLabelReaderTest extends EngineTestCase
             $labels->summaryOf('mcp__journal__search', '[{"record":"task:1"},{"record":"doc:2"}]')->get(),
         );
 
+        $messages = '[{"record":"inbox:1","messages":4},{"record":"inbox:2","messages":5}]';
+
+        $this->assertStringStartsWith('9', $labels->summaryOf('mcp__journal__search', $messages)->get());
         $this->assertStringStartsWith('0', $labels->summaryOf('mcp__journal__search', 'No such thing')->get());
         $this->assertTrue($labels->summaryOf('mcp__journal__tasks_create', '{}')->isEmpty());
         $this->assertTrue($labels->summaryOf('Bash', 'done')->isEmpty());

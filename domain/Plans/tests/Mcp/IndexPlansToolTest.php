@@ -16,14 +16,14 @@ final class IndexPlansToolTest extends EngineTestCase
 {
     public function test_the_plans_come_a_page_at_a_time_and_the_draft_filter_narrows_them(): void
     {
-        $this->actor();
+        $user = $this->actor();
 
         foreach (['Chat', 'Tasks'] as $title) {
             $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: $title, brief: 'All of it.')));
         }
 
         JournalServer::tool(IndexPlansTool::class, ['page_size' => 1])
-            ->assertSee(['"title":"Tasks"', '"total":2'])
+            ->assertSee(['"title":"Tasks"', "\"owner\":\"{$user->name()}\"", '"total":2'])
             ->assertDontSee('"title":"Chat"');
 
         JournalServer::tool(IndexPlansTool::class, ['filter' => 'ended'])->assertSee('"total":0');

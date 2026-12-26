@@ -83,6 +83,15 @@ final class AgentCopiesPage extends ListPageLayout
      * {@inheritDoc}
      */
     #[Override]
+    protected function frameReloadSignals(): array
+    {
+        return [AgentEvent::class];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     protected function emptyNotice(): PageNoticeData
     {
         return PageNoticeData::of(

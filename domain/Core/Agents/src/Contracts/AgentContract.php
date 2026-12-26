@@ -82,6 +82,13 @@ interface AgentContract extends Actor, ApiRecord
     public int $compactWindow { get; }
 
     /**
+     * The window its driver last reported to compact at, 0 when that chooses it itself; none when it never reported one.
+     *
+     * @var Option<int>
+     */
+    public Option $usedCompactWindow { get; }
+
+    /**
      * The Git branch it works on, as its driver last reported it; none outside Git.
      *
      * @var Option<string>

@@ -13,6 +13,7 @@ use App\Engine\Machine\MachineShares;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
+use App\Engine\Publishing\AutomaticPublishing;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\RequestLog\Queries\QueryRecorder;
 use App\Engine\Sessions\Models\DriverImage;
@@ -20,6 +21,7 @@ use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Settings\Models\SettingValue;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessSupervisor;
@@ -44,6 +46,7 @@ final class SettingDeclarationRegistry
         #[Config('journal.developer.hot_reload')]
         private readonly bool $isHotReloadOn,
         private readonly MachineShares $shares,
+        private readonly StoredSettingValues $chosen,
         #[Config('app.name')]
         private readonly string $installedName,
     ) {}
@@ -59,6 +62,17 @@ final class SettingDeclarationRegistry
         $this->byKey ??= array_column($this->all(), null, 'key');
 
         return Option::fromArraysValue($this->byKey, $key);
+    }
+
+    /**
+     * Forgets the values read and the declarations gathered, after a setting changed: one default can follow the value of
+     * another setting.
+     */
+    public function forget(): void
+    {
+        $this->chosen->forget();
+
+        unset($this->byKey);
     }
 
     /**
@@ -122,6 +136,10 @@ final class SettingDeclarationRegistry
     {
         $default = $this->shares->commandsAtOnce()->getOrElse(ProcessQueue::DEFAULT_LIMIT);
 
+        $long = $this->chosen->find(ProcessQueue::LIMIT)
+            ->map(static fn (SettingValue $chosen): int => (int) $chosen->value)
+            ->getOrElse($default);
+
         return [
             SettingDeclaration::text(
                 InstallationName::SETTING,
@@ -140,6 +158,12 @@ final class SettingDeclarationRegistry
                 UpdateFolder::CLEAR_BUILD_CACHE,
                 __('core.engine.settings.declaration_registry.engine_settings.clear_build_cache'),
                 __('core.engine.settings.declaration_registry.engine_settings.clear_build_cache_description'),
+                SettingGroup::System,
+            ),
+            SettingDeclaration::switch(
+                AutomaticPublishing::SETTING,
+                __('core.engine.settings.declaration_registry.engine_settings.publish_automatically'),
+                __('core.engine.settings.declaration_registry.engine_settings.publish_automatically_description'),
                 SettingGroup::System,
             ),
             new SettingDeclaration(
@@ -239,6 +263,14 @@ final class SettingDeclarationRegistry
                 SettingGroup::Resources,
                 SettingType::Number,
                 default: $default,
+            ),
+            new SettingDeclaration(
+                ProcessQueue::SHORT_LIMIT,
+                __('core.engine.settings.declaration_registry.engine_settings.short_processes_at_once'),
+                __('core.engine.settings.declaration_registry.engine_settings.short_processes_at_once_description'),
+                SettingGroup::Resources,
+                SettingType::Number,
+                default: ProcessQueue::SHORT_PER_LONG * $long,
             ),
             SettingDeclaration::switch(
                 ProcessQueue::WAITS_FOR_MEMORY,

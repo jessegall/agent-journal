@@ -25,7 +25,7 @@ final readonly class ProjectOverviewSection implements OverviewSection
     #[Override]
     public function priority(): int
     {
-        return 350;
+        return 1100;
     }
 
     #[Override]

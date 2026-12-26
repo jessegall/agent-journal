@@ -42,6 +42,6 @@ final class StartedAgentActivityPage extends StartedAgentTabPageLayout
     #[Computed, DataCollectionOf(StartedAgentActivityData::class)]
     #[TypeScriptType('list<'.StartedAgentActivityData::class.'>')]
     public LiveProp|array $childActivity {
-        get => $this->liveOfChild($this->activities->resolve(...));
+        get => $this->liveOfWork($this->activities->resolve(...));
     }
 }

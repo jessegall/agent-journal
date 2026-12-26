@@ -38,6 +38,7 @@ final readonly class ChatEntryFactoryReader
         private InsertedTextNames $insertedTexts,
         private MarkSummary $summaries,
         private MarkRegistry $marks,
+        private ShownSearchReader $searches,
     ) {}
 
     /**
@@ -68,6 +69,7 @@ final readonly class ChatEntryFactoryReader
         $records = $this->records->recordsOf($inbox, $shownRecords, array_keys($messages->all()));
         $isMember = in_array($viewerId, $inbox->memberActorIds(), true);
         $moments = $this->moments->momentsOf($shownRecords);
+        $searches = $this->searches->searchesOf($page->marks(), $viewerId);
 
         return new ChatEntryFactory(
             new MessageEntryFactory($authors, $records, $shownTexts, $isAgentAway, $missedIds),
@@ -76,7 +78,7 @@ final readonly class ChatEntryFactoryReader
             new AgentChangeEntryFactory($authors),
             new MomentEntryFactory($authors, $records, $moments),
             new CardEntryFactory($authors, $records),
-            new LineEntryFactory($authors, $records, $this->summaries, $this->marks),
+            new LineEntryFactory($authors, $records, $this->summaries, $this->marks, $searches),
             $isMember,
         );
     }

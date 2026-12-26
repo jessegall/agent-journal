@@ -12,6 +12,7 @@ use Domain\Books\Events\BookCreated;
 use Domain\Books\Exceptions\BookRefused;
 use Domain\Books\Models\Book;
 use Domain\Books\Tests\Support\SeedsBooks;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -71,6 +72,19 @@ final class CreateBookTest extends EngineTestCase
         $this->expectException(BookRefused::class);
 
         $this->dispatch(new CreateBookCommand(CreateBookData::new('Shop', project: 'Nowhere')));
+    }
+
+    public function test_a_book_that_cannot_be_handed_to_its_writer_is_not_made(): void
+    {
+        $this->actor();
+
+        $writerId = (string) Str::ulid();
+
+        $this->assertThrows(
+            fn () => $this->dispatch(new CreateBookCommand(CreateBookData::new('Shop', writer: $writerId))),
+        );
+
+        $this->assertDatabaseCount('books', 0);
     }
 
     public function test_a_book_written_by_another_goes_to_them(): void

@@ -185,7 +185,7 @@ final class ChatTasksPageTest extends EngineTestCase
         $page = $this->get(route('chats.tasks', ['inbox' => $chatId]))->viewData('page');
         $listeners = json_encode($page['liveProps']['items'], JSON_THROW_ON_ERROR);
 
-        foreach ([LinkEvent::class, DockItemEvent::class, InboxEvent::class] as $changes) {
+        foreach ([LinkEvent::class, DockItemEvent::class] as $changes) {
             $inTheChat = LiveGroup::listenedNameAt($changes, RecordReference::to(Inbox::class, $chatId));
 
             $this->assertStringContainsString(json_encode('.'.$inTheChat, JSON_THROW_ON_ERROR), $listeners);
@@ -195,7 +195,7 @@ final class ChatTasksPageTest extends EngineTestCase
             );
         }
 
-        foreach ([MessageEvent::class, ProcessEvent::class] as $changesNothing) {
+        foreach ([InboxEvent::class, MessageEvent::class, ProcessEvent::class] as $changesNothing) {
             $this->assertStringNotContainsString(LiveGroup::nameOf($changesNothing), $listeners);
         }
     }

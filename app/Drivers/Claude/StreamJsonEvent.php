@@ -257,7 +257,7 @@ final readonly class StreamJsonEvent
 
     /**
      * What the context holds after this message of the agent, within the window the turn's result names for its model;
-     * none for a result that names no window.
+     * none when the window or a token count is missing.
      *
      * @param  self  $result
      * @return Option<ContextUsage>
@@ -267,19 +267,13 @@ final readonly class StreamJsonEvent
         $model = $this->line->text(self::MESSAGE, self::MODEL)->getOrElse(self::MODEL);
         $window = $result->line->number(self::MODEL_USAGE, $model, self::CONTEXT_WINDOW);
 
-        return Option::fromValue($window, 0)->map(
-            fn (int $size): ContextUsage => new ContextUsage($this->messageTokens(), $size),
+        if ($window <= 0) {
+            return new None();
+        }
+
+        return $this->line->sumAt(self::USED_TOKENS, self::MESSAGE, self::USAGE)->map(
+            static fn (int $tokens): ContextUsage => new ContextUsage($tokens, $window),
         );
-    }
-
-    /**
-     * The tokens the context holds after this message: what was sent to the model and what it wrote.
-     */
-    private function messageTokens(): int
-    {
-        $counts = array_map($this->line->number(self::MESSAGE, self::USAGE, ?), self::USED_TOKENS);
-
-        return array_sum($counts);
     }
 
     /**

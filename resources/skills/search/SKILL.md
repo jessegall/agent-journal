@@ -27,8 +27,9 @@ Stop at the first yes, and search before you answer.
 - **One kind of record**: its `type`, such as `task`, `document` or `memory`.
 - **Records of others**: your own, those of your subagents and what a user wrote are found by themselves. For the rest set
   `whose` to `all`.
-- Each result names its record and the lines that hold the words; for a message `part` is its number. Look further in one
-  record with `record`, or read it whole with its own tool.
+- Each result names its record and the lines that hold the words. A chat gives `messages`, how many of its messages hold
+  them, and the newest of those with the id (`message`), number (`part`), writer (`from`) and time (`at`). Look further in
+  one record with `record`, or read it whole with its own tool.
 - **Nothing found?** Another word, or only the start of it. **Too much?** Name a type or a record.
 
 ## Never

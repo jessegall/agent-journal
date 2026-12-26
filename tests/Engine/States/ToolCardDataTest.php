@@ -26,21 +26,22 @@ final class ToolCardDataTest extends EngineTestCase
         $this->assertTrue($response->context->isEmpty());
     }
 
-    public function test_the_first_frame_that_decides_ends_the_answer(): void
+    public function test_a_frame_that_allows_keeps_the_texts_below_it_and_drops_their_refusals(): void
     {
         $shell = ToolConditionData::ofTypes(ToolType::Shell);
 
         $response = CardResponse::of(self::cardOf(
             [ToolRuleData::text('one', 'A message waits.')],
             [ToolRuleData::allow($shell)],
-            [ToolRuleData::deny($shell, 'No shell.'), ToolRuleData::text('two', 'Never seen.')],
+            [ToolRuleData::deny($shell, 'No shell.'), ToolRuleData::text('two', 'Half full.')],
         ), self::shellCall())->get();
 
         $this->assertSame(HookDecision::Allow, $response->decision);
-        $this->assertSame('A message waits.', $response->context->get());
+        $this->assertTrue($response->reason->isEmpty());
+        $this->assertSame("A message waits.\nHalf full.", $response->context->get());
     }
 
-    public function test_in_a_frame_a_stop_holds_over_a_refusal_and_the_first_refusal_keeps_its_reason(): void
+    public function test_every_refusal_is_shown_and_a_stop_stands_alone(): void
     {
         $everyTool = ToolConditionData::everyTool();
         $refusals = [ToolRuleData::deny($everyTool, 'First.'), ToolRuleData::deny($everyTool, 'Second.')];
@@ -48,18 +49,18 @@ final class ToolCardDataTest extends EngineTestCase
         $refused = CardResponse::of(self::cardOf($refusals), self::shellCall())->get();
         $stopped = CardResponse::of(self::cardOf([...$refusals, ToolRuleData::stop('Stopped.')]), self::shellCall())->get();
 
-        $this->assertSame('First.', $refused->reason->get());
+        $this->assertStringContainsString("1. First.\n2. Second.", $refused->reason->get());
         $this->assertSame(HookDecision::Stop, $stopped->decision);
         $this->assertSame('Stopped.', $stopped->reason->get());
     }
 
-    public function test_a_rule_that_asks_the_states_leaves_the_answer_to_them_unless_a_frame_above_decided(): void
+    public function test_a_rule_that_asks_the_states_leaves_the_answer_to_them_also_below_a_refusal(): void
     {
         $asking = [ToolRuleData::leaveToStates(ToolConditionData::ofTypes(ToolType::Shell))];
         $denying = [ToolRuleData::deny(ToolConditionData::everyTool(), 'No.')];
 
         $this->assertTrue(CardResponse::of(self::cardOf($asking, $denying), self::shellCall())->isEmpty());
-        $this->assertSame('No.', CardResponse::of(self::cardOf($denying, $asking), self::shellCall())->get()->reason->get());
+        $this->assertTrue(CardResponse::of(self::cardOf($denying, $asking), self::shellCall())->isEmpty());
     }
 
     public function test_a_stored_card_reads_back_the_same(): void

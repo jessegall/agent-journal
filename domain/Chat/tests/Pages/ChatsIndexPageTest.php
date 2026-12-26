@@ -40,7 +40,8 @@ final class ChatsIndexPageTest extends EngineTestCase
 
         $listeners = json_encode($this->get('/chats')->viewData('page')['liveProps']['results'], JSON_THROW_ON_ERROR);
 
-        $this->assertStringContainsString('.DriverRunShownEvent', $listeners);
+        $this->assertStringContainsString('.DriverRunStateEvent', $listeners);
+        $this->assertStringNotContainsString('.DriverRunShownEvent', $listeners);
         $this->assertStringNotContainsString('.DriverRunEvent"', $listeners);
     }
 

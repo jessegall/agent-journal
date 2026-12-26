@@ -20,6 +20,7 @@ use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Override;
 
 /**
@@ -131,5 +132,13 @@ final readonly class TerminalDriver implements Contracts\LaunchableDriver, Contr
     public static function effortLine(string $effort): string
     {
         return '/effort '.$effort;
+    }
+
+    #[Override]
+    public static function compactWindowLine(int $window): Option
+    {
+        $size = $window === 0 ? 'auto' : $window;
+
+        return new Some('/autocompact '.$size);
     }
 }

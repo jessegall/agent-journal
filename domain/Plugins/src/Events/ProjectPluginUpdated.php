@@ -10,10 +10,14 @@ namespace Domain\Plugins\Events;
  */
 final readonly class ProjectPluginUpdated implements PluginEvent
 {
+    /**
+     * @param  list<string>  $checkingActorIds
+     */
     public function __construct(
         public string $pluginId,
         public string $projectId,
         public string $releaseId,
         public int $grantRevision,
+        public array $checkingActorIds = [],
     ) {}
 }

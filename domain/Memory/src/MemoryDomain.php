@@ -16,6 +16,7 @@ use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
+use Domain\Memory\Commands\DeleteAgentMemories\DeleteAgentMemoriesCommand;
 use Domain\Memory\Commands\DeleteMemory\DeleteMemoryCommand;
 use Domain\Memory\Commands\FadeMemories\FadeMemoriesCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
@@ -55,6 +56,7 @@ use Override;
         CreateMemoryCommand::class,
         UpdateMemoryCommand::class,
         DeleteMemoryCommand::class,
+        DeleteAgentMemoriesCommand::class,
         WeighMemoriesCommand::class,
         FadeMemoriesCommand::class,
     ],

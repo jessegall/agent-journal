@@ -23,9 +23,10 @@ use App\Http\Layouts\ListPageLayout;
 use Domain\Projects\Contracts\ProjectRecords;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Filters\TaskListFilter;
 use Domain\Tasks\Http\NewTaskForm;
-use Domain\Tasks\Http\OldTaskProjects;
+use Domain\Tasks\Http\UnknownProjectReader;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLog;
 use Domain\Tasks\Support\TaskChoiceReader;
@@ -77,8 +78,8 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Hidden, FromContainer(TaskProjectReader::class)]
     public TaskProjectReader $projectNames;
 
-    #[Hidden, FromContainer(OldTaskProjects::class)]
-    public OldTaskProjects $oldTasks;
+    #[Hidden, FromContainer(UnknownProjectReader::class)]
+    public UnknownProjectReader $unknownProjects;
 
     /**
      * The heading of the tasks page.
@@ -251,7 +252,7 @@ abstract class TasksPageLayout extends ListPageLayout
     {
         $primary = PageActionData::draft(__('tasks.actions.label'), DialogReferenceData::to(CreateTaskCommand::class));
 
-        $menuActions = $this->showsAll() ? $this->oldTasks->actions() : [];
+        $menuActions = $this->showsAll() ? $this->unknownProjects->actions() : [];
 
         if ($menuActions === []) {
             return PageActionSetData::withPrimary($primary);
@@ -271,6 +272,21 @@ abstract class TasksPageLayout extends ListPageLayout
         $way = WayData::dialog(Icon::Todos, $dialog, __('tasks.landing.write.label'), __('tasks.landing.write.line'));
 
         return [$way];
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * A share changes only the line of a chosen chat, which counts what is shared with its agent.
+     */
+    #[Override]
+    final protected function landingReloadSignals(): array
+    {
+        if ($this->chosenOwners()->isDefined()) {
+            return parent::landingReloadSignals();
+        }
+
+        return [TaskEvent::class];
     }
 
     /**
@@ -321,7 +337,7 @@ abstract class TasksPageLayout extends ListPageLayout
         return [
             ReaderSectionData::from([
                 'title' => __('tasks.old_tasks.section'),
-                'lines' => $this->showsAll() ? $this->oldTasks->lines() : [],
+                'lines' => $this->showsAll() ? $this->unknownProjects->lines() : [],
             ]),
             ReaderSectionData::withTotal(__('tasks.landing.needs_holder'), $needingLines, $needingTotal),
             ReaderSectionData::withTotal(

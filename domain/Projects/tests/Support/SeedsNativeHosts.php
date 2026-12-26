@@ -7,19 +7,17 @@ namespace Domain\Projects\Tests\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
-use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
-use Domain\Delegation\Data\DispatchAgentData;
-use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Commands\StartAgentCheckout\StartAgentCheckoutCommand;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\PreparedCheckoutData;
+use Domain\Projects\Data\StartAgentCheckoutData;
 use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Support\ProjectFolderSource;
@@ -107,29 +105,16 @@ trait SeedsNativeHosts
     }
 
     /**
-     * The actor of a journal child agent the host started from its run with a profile whose agents only read.
+     * An agent that shares the checkout mounted in the host's run and can only read it.
      */
     private function readerOf(AgentResource $host, string $runId): Actor
     {
-        $profile = $this->profile([
-            'driver' => 'codex',
-            'model' => 'gpt-6-luna',
-            'effort' => 'low',
-            'access' => ['tools' => ['read']],
-        ]);
+        $reader = $this->agentOn($host->accountId);
+        $inbox = $this->inboxWith($reader);
+        $data = StartAgentCheckoutData::new(WorkspaceMode::Direct);
 
-        $data = DispatchAgentData::new('Ada', 'Read the routes.');
+        $this->dispatch(new StartAgentCheckoutCommand($runId, $reader->actorId(), $inbox->id, $data));
 
-        $receipt = $this->asActor($host, function () use ($runId, $profile, $data): DispatchedAgentData {
-            $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId)->asResource());
-
-            return $this->dispatch(new DispatchAgentCommand($profile->id, $data));
-        });
-
-        $child = $this->newestChildIn('7');
-
-        $this->assertSame($receipt->agentId, $child->id);
-
-        return $child;
+        return $reader;
     }
 }

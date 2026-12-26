@@ -35,6 +35,7 @@ use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[CommandTest(TellAgentsOfCommentsCommand::class)]
@@ -137,16 +138,18 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         Queue::assertPushed(StartWithNotice::class, 1);
     }
 
-    public function test_only_the_main_agent_is_told_of_what_a_user_writes_on_the_work_of_a_child(): void
+    public function test_the_agent_a_user_talks_with_is_told_of_what_a_user_writes_on_the_work_of_an_agent_below(): void
     {
+        $user = $this->actor();
         $main = $this->agentActor();
         $child = $this->agentActor();
         $below = $this->agentActor();
 
         $this->makeChildOf($child, $main);
         $this->makeChildOf($below, $child);
+        $this->openInbox('Talk', $user, $main);
 
-        $comment = $this->commentOf($this->actor(), $this->taskOf($below));
+        $comment = $this->commentOf($user, $this->taskOf($below));
 
         $this->assertSame([$main->actorId()], $this->toldOf($comment));
         $this->assertStringContainsString('your subagent', $this->toolRequestOf($main)->context->getOrElse(''));
@@ -260,6 +263,7 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
     /**
      * Has the agent work for the other, as one it started does.
      */
+    #[WritesRecords('an agent with a parent, which only a start with a driver makes')]
     private function makeChildOf(Actor $agent, Actor $main): void
     {
         $parentId = Agent::query()->forActor($main)->sole()->id;

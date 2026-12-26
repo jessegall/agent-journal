@@ -2,7 +2,7 @@
 
 # Starts the driver of a registered chat in its own folder, with its model and effort and its run's token.
 start_driver() {
-    local origin=$1 values=$2 token=$3 driver config JOURNAL_PROJECT_ROOT=$JOURNAL_PROJECT_ROOT
+    local origin=$1 values=$2 token=$3 driver config JOURNAL_PROJECT_ROOT=$JOURNAL_PROJECT_ROOT JOURNAL_COMPACT_WINDOW
     shift 3
     # A terminal that starts again goes on in the folder it worked in, also when that is a copy.
     if [ "${JOURNAL_HEADLESS:-}" != yes ] && [ "${STARTS_AGAIN:-}" != yes ]; then
@@ -18,11 +18,15 @@ start_driver() {
     config=$(write_chat_config "$origin" "$(start_value "$values" session)") || stop_unconfigured
     remember_run "$config" "$token" "$(start_value "$values" driverLabel)"
     start_value "$values" deliveryMethod > "$config/delivery-method"
+    # The tokens after which the driver compacts its context, which its file gives it; 0 when it finds them itself, and
+    # blank when the journal does not know.
+    JOURNAL_COMPACT_WINDOW=$(start_value "$values" compactWindow)
     copy_resumed_session "$config" "$(start_value "$values" resume)"
     if [ "${JOURNAL_HEADLESS:-}" = yes ]; then
         copy_subagent_session "$config" "$(start_value "$values" previousRun)"
     else
         copy_previous_session "$config" "$(start_value "$values" previousRun)"
+        copy_previous_choices "$config" "$(start_value "$values" previousRun)"
     fi
     name_temporary_folder "$config" "$(print_chats_folder)" "$(start_value "$values" previousRun)"
     run_driver "$driver" "$config" "$token" "$(start_value "$values" model)" "$(start_value "$values" effort)" \
@@ -83,6 +87,12 @@ copy_previous_session() {
     command -v copy_run_session > /dev/null || return 0
     session=$(copy_run_session "$1" "$(print_chats_folder)/$2" "$JOURNAL_PROJECT_ROOT") || return 0
     printf '%s\n' "$session" > "$1/resumed"
+}
+
+# What the user chose in the driver itself, in the last run of the chat, stays chosen: copy_previous_choices <config> <run>
+copy_previous_choices() {
+    case "$2" in '' | *[!0-9A-Za-z]*) return 0 ;; esac
+    ! command -v copy_run_choices > /dev/null || copy_run_choices "$1" "$(print_chats_folder)/$2" || :
 }
 
 stop_session_missing() {

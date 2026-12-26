@@ -7,7 +7,9 @@ namespace Domain\Tasks\Http;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\Contracts\LinkReader;
+use App\Engine\Records\Events\LinkEvent;
 use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatRecordSource;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -38,6 +40,6 @@ final readonly class ChatTaskSource implements ChatRecordSource
     #[Override]
     public function arrivalEventsIn(string $inboxId): array
     {
-        return [];
+        return DataResolver::broadcastNamesAt([LinkEvent::class], [RecordReference::to(Inbox::class, $inboxId)]);
     }
 }

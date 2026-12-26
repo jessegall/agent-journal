@@ -6,14 +6,15 @@ namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
-use App\Engine\Sessions\Events\DriverRunShownEvent;
+use App\Engine\Sessions\Events\DriverRunStateEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\OpenChatData;
 use Domain\Chat\Http\Requests\ChatWindowsRequest;
 use Domain\Chat\Support\OpenChatReader;
+use Domain\Core\Inboxes\Contracts\MessageContentEvent;
+use Domain\Core\Inboxes\Contracts\MessageCountEvent;
 use Domain\Core\Inboxes\Events\InboxEvent;
-use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\Models\Inbox;
 use Inertia\LiveProp;
 use Override;
@@ -29,7 +30,12 @@ final class ChatWindowsResolver implements PageResolver
     /**
      * The event groups that change what is shown of a chat, as they happen in it.
      */
-    private const array CHAT_EVENTS = [InboxEvent::class, MessageEvent::class, DriverRunShownEvent::class];
+    private const array CHAT_EVENTS = [
+        InboxEvent::class,
+        MessageCountEvent::class,
+        MessageContentEvent::class,
+        DriverRunStateEvent::class,
+    ];
 
     /**
      * The chats requested that the viewer may see, read together once for the request.

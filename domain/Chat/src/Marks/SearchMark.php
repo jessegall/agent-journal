@@ -9,11 +9,12 @@ use App\Engine\Options\Some;
 use App\Mcp\Dto\SearchToolHit;
 use App\Mcp\Tools\SearchTool;
 use Domain\Chat\Contracts\ToolMark;
+use Domain\Chat\Dto\SearchCount;
 use Domain\Chat\Enums\MarkStep;
 use Override;
 
 /**
- * The mark of a search of the journal, summed up by how many records it found.
+ * The mark of a search of the journal, summed up by how many messages or records it found.
  */
 final class SearchMark extends ToolMark
 {
@@ -68,22 +69,10 @@ final class SearchMark extends ToolMark
     #[Override]
     public function summaryOf(string $output): Option
     {
-        $count = self::hitCountIn($output);
+        $hits = SearchToolHit::findAllIn($output)->getOrElse([]);
+        $count = SearchCount::of(array_column($hits, 'messages'));
+        $words = $count->isOfMessages ? 'chat.tool_label.messages' : 'chat.tool_label.results';
 
-        return new Some(trans_choice('chat.tool_label.results', $count));
-    }
-
-    /**
-     * How many hits the output lists; none for an output that is no list, such as a refusal.
-     */
-    private static function hitCountIn(string $output): int
-    {
-        $isList = str_starts_with(ltrim($output), '[');
-
-        if (! $isList) {
-            return 0;
-        }
-
-        return count(SearchToolHit::collect(json_decode($output, true)));
+        return new Some(trans_choice($words, $count->total));
     }
 }

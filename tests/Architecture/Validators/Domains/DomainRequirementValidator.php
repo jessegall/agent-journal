@@ -26,6 +26,7 @@ use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\DomainDependencyReader;
 use Tests\Architecture\Support\NameWordSplitter;
 use Tests\Architecture\Support\OwnedNameReader;
+use Tests\Support\NeededDomainReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
@@ -82,7 +83,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'domain-requirement:7';
+        return 'domain-requirement:8';
     }
 
     /**
@@ -95,6 +96,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
             base_path('tests/Architecture/Support/DomainDependencyReader.php'),
             base_path('tests/Architecture/Support/NameWordSplitter.php'),
             base_path('tests/Architecture/Support/OwnedNameReader.php'),
+            base_path('tests/Support/NeededDomainReader.php'),
         ];
     }
 
@@ -104,7 +106,9 @@ final readonly class DomainRequirementValidator extends CodeValidator
     #[Override]
     public function paths(): array
     {
-        return [...parent::paths(), ...self::domainFolders('routes')];
+        $tests = NeededDomainReader::isolatedTestFolders();
+
+        return [...parent::paths(), ...self::domainFolders('routes'), ...$tests];
     }
 
     /**
@@ -114,6 +118,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
     public function collect(ParsedFile $file): array
     {
         $relative = ltrim(substr($file->path, strlen(base_path())), '/');
+        $isTestFile = str_contains($relative, '/tests/');
         $facts = [...self::columnFactsOf($file, $relative), ...self::routeFactsOf($file, $relative)];
 
         foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $class) {
@@ -146,12 +151,23 @@ final readonly class DomainRequirementValidator extends CodeValidator
                 $used = DomainDependencyReader::fullNameOf($name);
                 $usedDomain = self::domainOf($used);
 
+                if ($isTestFile && str_starts_with($used, 'Domain\\Core\\')) {
+                    continue;
+                }
+
                 if ($usedDomain !== '' && $usedDomain !== $domain) {
                     // PHP loads the class of an attribute only when somebody reads it, so it may be of an optional domain.
-                    $usedMarks = in_array($name, $attributeNames, true) ? [...$marks, $usedDomain] : $marks;
+                    $isOptionalAttribute = ! $isTestFile && in_array($name, $attributeNames, true);
+                    $usedMarks = $isOptionalAttribute ? [...$marks, $usedDomain] : $marks;
 
                     $facts[] = self::fact('uses', $domain, [$usedDomain], $usedMarks, "{$relative}:{$name->getStartLine()}");
                 }
+            }
+
+            if ($isTestFile) {
+                array_push($facts, ...self::nameFactsOf($class, $domain, $marks, $relative));
+
+                continue;
             }
 
             if ($className !== '' && ParsedFile::isLoadable($className) && ParsedFile::matchesType($className, Model::class)) {
@@ -712,6 +728,8 @@ final readonly class DomainRequirementValidator extends CodeValidator
                         ['tests/Fixtures/OptionalRequirements'],
                         [
                             "tests/Fixtures/OptionalRequirements/Domains.php:26\tZebras uses Stables without requiring it",
+                            "tests/Fixtures/OptionalRequirements/domain/Zebras/tests/StallTest.php:14\tZebras uses Stables without requiring it",
+                            "tests/Fixtures/OptionalRequirements/domain/Zebras/tests/StallTest.php:23\tZebras uses Fields without requiring it",
                         ],
                     ),
                     new FixtureCase(

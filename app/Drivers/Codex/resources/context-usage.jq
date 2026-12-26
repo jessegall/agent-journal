@@ -6,7 +6,20 @@
 #   texts: what the agent wrote since its last tool or since the user's message, each text with its id and how long ago it
 #          was written.
 def age: .timestamp? // "" | sub("\\.[0-9]+Z$"; "Z") | try (now - fromdateiso8601 | ceil) catch null;
-[.[] | select(.type == "event_msg" and .payload.type? == "token_count") | .payload] as $counts
+# Patch verification errors have no finish hook.
+def failed_patches:
+    reduce (.[] | select(.type == "response_item") | .payload | select(.call_id | type == "string")) as $item
+        ({patches: {}, failures: []};
+            if $item.type == "custom_tool_call" and $item.name == "apply_patch" then
+                .patches[$item.call_id] = true
+            elif $item.type == "custom_tool_call_output" and .patches[$item.call_id]
+                and ($item.output | if type == "string" then startswith("apply_patch verification failed: ") else false end)
+            then
+                .failures += [{toolName: "apply_patch", callId: $item.call_id, output: $item.output}]
+            else . end)
+    | .failures;
+failed_patches as $failures
+| [.[] | select(.type == "event_msg" and .payload.type? == "token_count") | .payload] as $counts
 | (map(.type == "compacted") | rindex(true) // -1) as $compacted
 | ([.[$compacted + 1:][] | select(.type == "event_msg" and .payload.type? == "token_count") | .payload.info
     | select(. != null)] | last | .last_token_usage.total_tokens) as $tokens
@@ -31,4 +44,5 @@ def age: .timestamp? // "" | sub("\\.[0-9]+Z$"; "Z") | try (now - fromdateiso860
   } end)
   + (if $effort == null then {} else {effort: $effort} end)
   + (if $texts == [] then {} else {texts: $texts} end)
+  + (if $failures == [] then {} else {toolFailures: $failures} end)
 | select(. != {})

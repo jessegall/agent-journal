@@ -12,8 +12,8 @@ import { translate } from "@shared/translate";
 import type { ProcessItemData } from "@/generated/types/core";
 
 /**
- * A process on its line: its name, what it is and how far it is, with its bar when it prints that and Stop beside it. The
- * line opens its output.
+ * A process on its line: its name, what it is and how far it is, with its bar when it prints that and Stop at its end. The
+ * whole line opens its output, and Stop lies over the room the line leaves for it.
  */
 
 // ----------[ Setup ]----------
@@ -53,19 +53,26 @@ function elapsedMs(): number {
 </script>
 
 <template>
-    <div class="group/item flex items-center" :class="{ 'pr-4': item.stop }" :data-process="item.id">
-        <Link :href="item.href" class="group/link block min-w-0 flex-1 outline-none" preserve-scroll preserve-state>
+    <div class="group/item relative" :data-process="item.id">
+        <Link :href="item.href" class="group/link block outline-none" preserve-scroll preserve-state>
             <ListItem variant="panel" opens static :selected="selected" :dim="item.hasEnded">
                 <template #title>{{ shown(item.name) }}</template>
                 <template #subline>
                     <ProcessState :state="item.state" />
                     <span class="ml-2">{{ item.facts }}</span>
                 </template>
+                <template #trail>
+                    <template v-if="progress && !item.hasEnded">
+                        <ProcessProgressBar :progress="progress" :note="progressNote" />
+                    </template>
+                    <template v-if="item.stop"><span class="w-12 flex-none" data-process-stop-room /></template>
+                </template>
             </ListItem>
         </Link>
-        <template v-if="progress && !item.hasEnded">
-            <ProcessProgressBar class="mr-4" :progress="progress" :note="progressNote" />
+        <template v-if="item.stop">
+            <div class="absolute top-1/2 right-4 z-1 flex -translate-y-1/2" data-process-stop>
+                <PageActionButton :action="item.stop" />
+            </div>
         </template>
-        <template v-if="item.stop"><PageActionButton :action="item.stop" data-process-stop /></template>
     </div>
 </template>

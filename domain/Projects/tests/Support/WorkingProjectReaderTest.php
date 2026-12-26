@@ -52,7 +52,7 @@ final class WorkingProjectReaderTest extends EngineTestCase
         $this->assertNull($this->projectOf($host));
     }
 
-    public function test_a_child_that_only_reads_works_in_the_project_of_its_parent(): void
+    public function test_a_read_only_share_works_in_the_project_of_its_source_checkout(): void
     {
         [$host, $checkout] = $this->hostWithCheckout();
         $reader = $this->readerOf($host, $this->mountedRunOf($host, 'claude'));
@@ -62,7 +62,7 @@ final class WorkingProjectReaderTest extends EngineTestCase
         $this->assertSame($checkout->project_id, $this->projectOf($reader));
     }
 
-    public function test_an_agent_on_a_users_computer_works_in_the_project_of_the_linked_folder(): void
+    public function test_an_agent_on_a_users_machine_works_in_the_project_of_the_linked_folder(): void
     {
         $project = $this->projectWithFolderAgents($this->actor());
         $agent = $this->agentActor();

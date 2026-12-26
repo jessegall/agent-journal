@@ -172,11 +172,15 @@ final class TaskShowPageTest extends EngineTestCase
 
         $page = $this->get("/tasks/{$task->id}")->viewData('page');
 
-        foreach (['reader', 'results', 'frame'] as $value) {
+        foreach (['reader', 'results'] as $value) {
             $listeners = json_encode($page['liveProps'][$value], JSON_THROW_ON_ERROR);
 
             $this->assertStringContainsString(LiveGroup::nameOf(TaskEvent::class), $listeners);
         }
+
+        // What stands around the list stays the same, and the landing page is not seen beside a task.
+        $this->assertArrayNotHasKey('frame', $page['liveProps']);
+        $this->assertArrayNotHasKey('landing', $page['liveProps']);
     }
 
     public function test_the_finish_form_of_a_started_task_ends_it_with_its_outcome(): void

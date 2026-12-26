@@ -37,7 +37,7 @@ main() {
     [ ! -e "$log" ] && [ ! -e "$log.runner" ] && mkdir "$log.claim" 2> /dev/null || return 0
     # The waiter tells the journal this process lives for as long as this runner does, until its end is reported.
     printf '%s\n' "$$" > "$log.runner"
-    start_report="{\"signal\":\"started\",\"at\":$(now)}"
+    start_report=$(jq -cn --argjson at "$(now)" '{signal: "started", at: $at}')
     post_start "$origin" "$process" "$key"
     if [ -f "$log.stop" ]; then
         : > "$log"
@@ -159,7 +159,7 @@ post_output() {
 #   post_end <journal address> <process id> <key> <file of the output> <exit code>
 post_end() {
     local report
-    report="{\"signal\":\"stopped\",\"exitCode\":$5,\"at\":$(now)}"
+    report=$(jq -cn --argjson code "$5" --argjson at "$(now)" '{signal: "stopped", exitCode: $code, at: $at}')
     (umask 077 && printf '%s\n%s\n' "$3" "$report" > "$4.exit")
     tail -c "$OUTPUT_BYTES_LIMIT" "$4" > "$4.end" 2> /dev/null
     # A start that is still owed goes once the journal is back, which it is when it took the output.

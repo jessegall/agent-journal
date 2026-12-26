@@ -27,7 +27,9 @@ final class ResourcesData extends JournalData
      * @param  ResourceChoiceData  $total
      * @param  ResourceChoiceData  $agentMemory
      * @param  ResourceChoiceData  $agents
-     * @param  ResourceChoiceData  $commands
+     * @param  ResourceChoiceData  $commands  how many long processes run at once
+     * @param  ResourceChoiceData  $shortCommands  how many short ones run beside them
+     * @param  int  $shortPerLong  how many short ones there are for each long one while nobody chose their number
      * @param  bool  $waitsForMemory  whether a process waits until the memory it needs is free
      * @param  list<ResourceDivisionData>  $divisions  one for every total that can be chosen
      * @param  list<ResourceCountsData>  $counts  from low to high, each from its memory on
@@ -48,6 +50,8 @@ final class ResourcesData extends JournalData
         public readonly ResourceChoiceData $agentMemory,
         public readonly ResourceChoiceData $agents,
         public readonly ResourceChoiceData $commands,
+        public readonly ResourceChoiceData $shortCommands,
+        public readonly int $shortPerLong,
         public readonly bool $waitsForMemory,
         #[DataCollectionOf(ResourceDivisionData::class)]
         public readonly array $divisions,

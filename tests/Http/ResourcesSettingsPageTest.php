@@ -29,7 +29,13 @@ final class ResourcesSettingsPageTest extends EngineTestCase
 
     private const string PAGE = '/settings/resources';
 
-    private const array CALCULATED = ['total' => null, 'agentMemory' => null, 'agents' => null, 'commands' => null];
+    private const array CALCULATED = [
+        'total' => null,
+        'agentMemory' => null,
+        'agents' => null,
+        'commands' => null,
+        'shortCommands' => null,
+    ];
 
     private string $updates;
 
@@ -80,6 +86,10 @@ final class ResourcesSettingsPageTest extends EngineTestCase
                 ->where('resources.total.least', 6 * 1024)
                 ->where('resources.total.most', 20 * 1024)
                 ->where('resources.total.chosen', null)
+                ->where('resources.commands.most', 4)
+                ->where('resources.shortCommands.chosen', null)
+                ->where('resources.shortCommands.most', 8)
+                ->where('resources.shortPerLong', 2)
                 ->where('resources.divisions.0.total', 6 * 1024)
                 ->where('resources.counts.0.agents', 1)
                 ->etc(),
@@ -129,6 +139,7 @@ final class ResourcesSettingsPageTest extends EngineTestCase
                 'agentMemory' => 4096,
                 'agents' => 3,
                 'commands' => null,
+                'shortCommands' => null,
             ])
             ->assertRedirect(self::PAGE);
 
@@ -152,6 +163,7 @@ final class ResourcesSettingsPageTest extends EngineTestCase
                 'agentMemory' => 64 * 1024,
                 'agents' => 600,
                 'commands' => 50,
+                'shortCommands' => 70,
                 'waitsForMemory' => false,
             ])
             ->assertRedirect(self::PAGE);
@@ -160,12 +172,14 @@ final class ResourcesSettingsPageTest extends EngineTestCase
 
         $this->assertSame(600, $settings->numberOf(MachineShares::AGENTS_AT_ONCE));
         $this->assertSame(50, $settings->numberOf(ProcessQueue::LIMIT));
+        $this->assertSame(70, $settings->numberOf(ProcessQueue::SHORT_LIMIT));
         $this->assertFalse($settings->isOn(ProcessQueue::WAITS_FOR_MEMORY));
 
         $this->get(self::PAGE)->assertInertia(
             static fn (AssertableInertia $page) => $page
                 ->where('resources.agentMemory.chosen', 64 * 1024)
                 ->where('resources.commands.chosen', 50)
+                ->where('resources.shortCommands.chosen', 70)
                 ->where('resources.waitsForMemory', false)
                 ->etc(),
         );
@@ -271,6 +285,7 @@ final class ResourcesSettingsPageTest extends EngineTestCase
             MachineShares::AGENT_MEMORY,
             MachineShares::AGENTS_AT_ONCE,
             ProcessQueue::LIMIT,
+            ProcessQueue::SHORT_LIMIT,
         ])->count();
     }
 }

@@ -35,6 +35,7 @@ final readonly class ApplyResourcesHandler extends CommandHandler
             MachineShares::AGENT_MEMORY => $command->agentMegabytes,
             MachineShares::AGENTS_AT_ONCE => $command->agentsAtOnce,
             ProcessQueue::LIMIT => $command->commandsAtOnce,
+            ProcessQueue::SHORT_LIMIT => $command->shortCommandsAtOnce,
             ProcessQueue::WAITS_FOR_MEMORY => $command->waitsForMemory,
         ];
 
@@ -62,7 +63,7 @@ final readonly class ApplyResourcesHandler extends CommandHandler
             SettingValue::store($declaration, $value);
         }
 
-        $this->stored->forget();
+        $this->declarations->forget();
 
         if ($isStored && $chosen->isEmpty()) {
             SettingValue::reset($key);

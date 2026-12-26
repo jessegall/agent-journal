@@ -9,8 +9,8 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Attributes\EmptyNotice;
+use Domain\Chat\Contracts\ChatStepEvent;
 use Domain\Chat\Data\ChatTerminalLineData;
-use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Resolvers\ChatTerminalDataResolver;
 use Inertia\LiveProp;
@@ -30,6 +30,6 @@ final class NotesPanelPage extends ChatPanelPageLayout
      * @var list<ChatTerminalLineData>
      */
     #[DataCollectionOf(ChatTerminalLineData::class)]
-    #[DataResolver(ChatTerminalDataResolver::class, reloadSignals: ChatPageLayout::STEP_EVENTS)]
+    #[DataResolver(ChatTerminalDataResolver::class, reloadSignals: [ChatStepEvent::class])]
     public LiveProp|array $items;
 }

@@ -372,6 +372,8 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         $this->linkStartedNative($call);
         $this->linkDispatchedNative($hookCall, $call);
 
+        $this->recordReportedToolFailures($call);
+
         $this->endStoppedNative($observed);
 
         return $hookCall;
@@ -1050,12 +1052,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      */
     public function requestIdOf(string $toolName, string $callId): Option
     {
-        $requests = $this->getRequestsOfDriverCall($toolName, $callId)->all();
-        $finishes = $this->getFinishesOfDriverCall($toolName, $callId)->all();
-
-        $matcher = new ToolCallMatcher([...$requests, ...$finishes], $this->hooks());
-
-        return $matcher->requestOf($toolName, $callId)->map(self::idOf(...));
+        return $this->matcherFor($toolName, $callId)->requestOf($toolName, $callId)->map(self::idOf(...));
     }
 
     /**
@@ -1237,6 +1234,33 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Keeps a reported diagnostic on the one request that has no result yet.
+     */
+    private function recordReportedToolFailures(HookCall $call): void
+    {
+        foreach ($call->toolFailures as $failure) {
+            $matcher = $this->matcherFor($failure->toolName, $failure->callId);
+
+            foreach ($matcher->unreportedRequestOf($failure->toolName, $failure->callId) as $request) {
+                $data = ToolRefusalData::new($failure->toolName, $failure->output);
+
+                $request->refuse($data);
+            }
+        }
+    }
+
+    /**
+     * The requests and finishes the run received for the driver's call.
+     */
+    private function matcherFor(string $toolName, string $callId): ToolCallMatcher
+    {
+        $requests = $this->getRequestsOfDriverCall($toolName, $callId)->all();
+        $finishes = $this->getFinishesOfDriverCall($toolName, $callId)->all();
+
+        return new ToolCallMatcher([...$requests, ...$finishes], $this->hooks());
+    }
 
     /**
      * The folder a terminal's driver says it starts in, for a run that began before its copy of the project was there.

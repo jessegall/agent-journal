@@ -6,6 +6,10 @@ namespace Domain\Terminals\Tests\Routes;
 
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\Commands\RecordUsedCompactWindow\RecordUsedCompactWindowCommand;
+use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Data\UpdateAgentData;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Terminals\Http\Controllers\RequestTerminalChatContinuationController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\RestartCodeStore;
@@ -97,6 +101,30 @@ final class RequestTerminalChatContinuationControllerTest extends EngineTestCase
         $this->assertSame('codex', $response->json('values.driver'));
         $this->assertSame('high', $response->json('values.effort'));
         $this->assertSame(new CodexAccountProvider()->skipPermissionsFlag()->get(), $response->json('values.skipFlag'));
+    }
+
+    public function test_a_chat_goes_on_with_the_window_chosen_for_its_agent(): void
+    {
+        $key = $this->folderWithClosedChat();
+        $chat = self::closedChat();
+        $agent = Agent::query()->forActorId($chat->agent_actor_id)->sole();
+        $address = route('terminals.chats.continue', $chat->id);
+
+        $this->withToken($key)->postJson($address, ['machine' => 'laptop'])
+            ->assertOk()
+            ->assertJsonMissingPath('values.compactWindow');
+
+        $this->dispatch(new RecordUsedCompactWindowCommand($agent->id, 0, isChosen: true));
+
+        $this->withToken($key)->postJson($address, ['machine' => 'laptop'])
+            ->assertOk()
+            ->assertJsonPath('values.compactWindow', '0');
+
+        $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(compactWindow: 100_000)));
+
+        $this->withToken($key)->postJson($address, ['machine' => 'laptop'])
+            ->assertOk()
+            ->assertJsonPath('values.compactWindow', '100000');
     }
 
     public function test_a_chat_started_with_its_permission_questions_goes_on_asking_them(): void

@@ -86,7 +86,8 @@ final class ArchitectureTest extends TestCase
     }
 
     /**
-     * The changed files of an affected run keep every rule that reads them; any other run judges each rule apart.
+     * The changed files of an affected run keep every rule that judges a file apart, and no other file is read. The
+     * rules that compare files need the whole project: they judge it before it is published.
      */
     #[TimeLimit(seconds: 60, reason: 'One test judges the changed files by every rule.')]
     public function test_the_changed_files_keep_every_rule(): void
@@ -94,7 +95,16 @@ final class ArchitectureTest extends TestCase
         $changed = self::changedFiles();
         $broken = [];
 
-        foreach (CodeValidatorRegistry::covering(self::absolutePaths($changed)) as $validator) {
+        $judging = CodeValidatorRegistry::judgingApart(self::absolutePaths($changed));
+
+        CodeValidatorRegistry::notify(sprintf(
+            'Architecture: %d rules judge the %d changed files; the %d that compare files wait for the whole project',
+            count($judging),
+            count($changed),
+            CodeValidatorRegistry::comparingCount(),
+        ));
+
+        foreach ($judging as $validator) {
             $judged = microtime(true);
             $found = self::changedFindingsOf($validator, $changed);
 
@@ -121,12 +131,14 @@ final class ArchitectureTest extends TestCase
     private static function nameWhenSlow(string $validator, float $seconds): void
     {
         if ($seconds >= self::SLOW_SECONDS) {
-            CodeValidatorRegistry::notify(sprintf('Architecture slow rule: %s %.1fs', class_basename($validator), $seconds));
+            $line = sprintf('Architecture slow rule: %s %.1fs', class_basename($validator), $seconds);
+
+            CodeValidatorRegistry::notify($line);
         }
     }
 
     /**
-     * What one rule finds about the changed lines: what its own tests say, when it has those.
+     * What one rule finds about the changed lines.
      *
      * @param  class-string<CodeValidator<mixed>>  $validator
      * @param  list<string>  $changed
@@ -134,11 +146,8 @@ final class ArchitectureTest extends TestCase
      */
     private static function changedFindingsOf(string $validator, array $changed): array
     {
-        $tests = CodeValidatorRegistry::validatorFor($validator)->tests();
-
-        $findings = $tests->hasTests()
-            ? $tests->failures()
-            : self::resultsNaming(CodeValidatorRegistry::findingsIn($validator, self::absolutePaths($changed)), $changed);
+        $found = CodeValidatorRegistry::findingsIn($validator, self::absolutePaths($changed));
+        $findings = self::resultsNaming($found, $changed);
 
         $code = ChangedCode::ofRun($changed);
         $kept = [];
@@ -234,7 +243,9 @@ final class ArchitectureTest extends TestCase
             $recorded = ToolFixtureCase::afterPathOf($path);
 
             $this->assertFileExists($recorded, "Record {$case->name}: php tools/refactor record-tool-fixtures");
-            $this->assertSame(file_get_contents($recorded), $tree->codeOf($path)->getOrElse(''), "Fixture case {$case->name}");
+            $written = $tree->codeOf($path)->getOrElse('');
+
+            $this->assertSame(file_get_contents($recorded), $written, "Fixture case {$case->name}");
         }
     }
 

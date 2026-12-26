@@ -7,8 +7,8 @@ namespace App\Mcp\Attributes;
 use Attribute;
 
 /**
- * Has an agent get the whole answer of a tool, however long: without it Claude Code keeps a long one back. Codex has a
- * limit for every tool in the settings the journal gives it.
+ * Has an agent on Claude Code get a tool's answer of up to 500,000 characters whole, where it keeps back a shorter one
+ * without this. Codex has one limit for every tool, in the settings the journal gives it.
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class WholeOutput

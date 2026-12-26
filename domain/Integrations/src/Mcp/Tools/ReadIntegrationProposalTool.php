@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Mcp\JournalTool;
 use Domain\Integrations\Models\DescribedService;
@@ -16,6 +18,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('integration_proposals_read')]
+#[Policy(IntegrationProposal::class, Authorize::Read)]
 #[Description('integrations.mcp.tools.read_proposal.description')]
 final class ReadIntegrationProposalTool extends JournalTool
 {
@@ -28,6 +31,7 @@ final class ReadIntegrationProposalTool extends JournalTool
             ->forActorId($current->actor()->actorId())
             ->whereKey($request->string('proposal')->toString())
             ->option()
+            ->filter($this->allows(...))
             ->map(self::stateOf(...))
             ->getOrCall(static fn (): Response => Response::error(__('core.policy.unavailable')));
     }

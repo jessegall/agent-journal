@@ -56,6 +56,18 @@ final class AgentProfile extends ChildModel
         return $agentProfile;
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Removes the deleted actor's assignment while the profile remains available.
+     */
+    public static function deleteForActorId(string $actorId): void
+    {
+        $profiles = Profile::query();
+
+        self::queryUnder($profiles)->forActorId($actorId)->delete();
+    }
+
     // ----------[ Relations ]----------
 
     /**

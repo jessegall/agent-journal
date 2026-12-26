@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Scripts;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use Illuminate\Support\Facades\File;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDocker;
@@ -268,6 +270,49 @@ final class LauncherScriptTest extends EngineTestCase
         );
     }
 
+    /**
+     * @param  string  $window
+     * @param  int|null  $written  the window for every model
+     * @param  array<string, int>  $ofModel  what is left of the choice for one model
+     */
+    #[TestWith(['600000', 600_000, []])]
+    #[TestWith(['0', null, []])]
+    #[TestWith(['', null, ['autoCompactWindow' => 900_000]])]
+    public function test_claude_starts_with_the_window_chosen_for_its_agent_and_else_with_its_own(
+        string $window,
+        int|null $written,
+        array $ofModel,
+    ): void {
+        $this->argumentsOf('claude', '', compactWindow: $window);
+
+        $settings = File::json("{$this->docker->home}/config/settings.json");
+
+        $this->assertSame($written, $settings['autoCompactWindow'] ?? null);
+        $this->assertSame($ofModel, $settings['modelSettings']['opus']);
+        $this->assertTrue($settings['skipDangerousModePermissionPrompt']);
+    }
+
+    public function test_codex_starts_with_the_window_chosen_for_its_agent(): void
+    {
+        $this->argumentsOf('codex', '', compactWindow: '200000');
+
+        $this->assertStringContainsString(
+            'model_auto_compact_token_limit = 200000',
+            File::get("{$this->docker->home}/config/config.toml"),
+        );
+    }
+
+    #[TestWith(['service_tier = "fast"', true])]
+    #[TestWith(['notify = ["other-program"]', false])]
+    public function test_the_fast_mode_of_the_last_run_with_codex_stays_on(string $choice, bool $isKept): void
+    {
+        $this->argumentsOf('codex', '', lastChoice: $choice);
+
+        $settings = explode("\n", File::get("{$this->docker->home}/config/config.toml"));
+
+        $this->assertSame($isKept, in_array($choice, $settings, true));
+    }
+
     public function test_a_codex_that_may_not_search_the_web_reads_so_from_the_settings_of_its_chat(): void
     {
         $webFlag = $this->app->make(AccountProviderRegistry::class)->of('codex')->withoutWebFlag();
@@ -443,6 +488,16 @@ final class LauncherScriptTest extends EngineTestCase
         $this->assertFileExists("{$home}/session.jsonl");
     }
 
+    public function test_what_the_user_chose_in_the_last_run_of_a_chat_stays_chosen_and_starts_no_program(): void
+    {
+        $settings = File::json($this->runStartScreen('named_chat').'/settings.json');
+
+        $this->assertSame(['light', true], [$settings['theme'], $settings['verbose']]);
+        $this->assertSame(600_000, $settings['modelSettings']['opus']['autoCompactWindow']);
+        $this->assertNotSame([], $settings['hooks']);
+        $this->assertSame([], array_intersect(['disableAllHooks', 'apiKeyHelper'], array_keys($settings)));
+    }
+
     // ----------[ Runs ]----------
 
     /**
@@ -470,10 +525,17 @@ final class LauncherScriptTest extends EngineTestCase
      * @param  string  $driver
      * @param  string  $skipFlag
      * @param  string  $webFlag
+     * @param  string  $compactWindow
+     * @param  string  $lastChoice
      * @return list<string>
      */
-    private function argumentsOf(string $driver, string $skipFlag, string $webFlag = ''): array
-    {
+    private function argumentsOf(
+        string $driver,
+        string $skipFlag,
+        string $webFlag = '',
+        string $compactWindow = '',
+        string $lastChoice = '',
+    ): array {
         $this->docker = RecordedDocker::missing();
 
         $this->docker->run(dirname(__DIR__, 4).'/tests/Fixtures/TerminalMenu/driver-flags.sh', [
@@ -481,6 +543,8 @@ final class LauncherScriptTest extends EngineTestCase
             'DRIVER' => $driver,
             'SKIP_FLAG' => $skipFlag,
             'WEB_FLAG' => $webFlag,
+            'COMPACT_WINDOW' => $compactWindow,
+            'LAST_CHOICE' => $lastChoice,
         ]);
 
         return explode("\n", trim((string) file_get_contents("{$this->docker->home}/args"), "\n"));

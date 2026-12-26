@@ -7,6 +7,7 @@ namespace App\Engine\Drivers;
 use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\Accounts\Data\UsageLimitData;
 use App\Engine\Drivers\Data\CopyLagData;
+use App\Engine\Drivers\Dto\ToolFailure;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -74,6 +75,11 @@ final readonly class HookCall
     private const string EFFORT = 'journal_effort';
 
     /**
+     * The payload key the hook relay adds with after how many tokens the driver compacts, 0 when it chooses that itself.
+     */
+    private const string COMPACT_WINDOW = 'journal_compact_window';
+
+    /**
      * The payload key the hook relay adds with what the agent wrote in the answer the call belongs to.
      */
     private const string TEXTS = 'journal_texts';
@@ -134,6 +140,7 @@ final readonly class HookCall
      * @param  Option<list<string>>  $givenTextKeys  the texts the agent got with the response that was given before; none while the call still waits for one
      * @param  list<WrappedSegmentData>  $givenSegments  the parts of its shell line that run in the wrapper since that response
      * @param  Option<CarbonInterface>  $cameAt  when it reached the journal; none for one that is handled at once
+     * @param  list<ToolFailure>  $toolFailures  results reported without a finish hook
      */
     public function __construct(
         public string $event,
@@ -157,6 +164,7 @@ final readonly class HookCall
         public Option $givenTextKeys = new None(),
         public array $givenSegments = [],
         public Option $cameAt = new None(),
+        public array $toolFailures = [],
     ) {}
 
     /**
@@ -572,6 +580,17 @@ final readonly class HookCall
         $level = is_array($this->payload['effort'] ?? null) ? $this->payload['effort']['level'] ?? null : null;
 
         return Option::fromValue($level ?? $this->payload[self::EFFORT] ?? null)->filter(is_string(?));
+    }
+
+    /**
+     * After how many tokens the driver compacts its context, 0 when it chooses that itself; none when it does not say so.
+     *
+     * @return Option<int>
+     */
+    public function reportedCompactWindow(): Option
+    {
+        return Option::fromValue($this->payload[self::COMPACT_WINDOW] ?? null)
+            ->filter(static fn (mixed $window): bool => is_int($window) && $window >= 0);
     }
 
     /**

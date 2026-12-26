@@ -31,10 +31,10 @@ final class WorkedPlanSectionTest extends EngineTestCase
         $this->planOf($agent, 'Mow the lawn');
         $this->startPlan($started->id);
 
-        [$whole] = $this->app->make(WorkedPlanSection::class)->linesFor($agent);
+        $whole = $this->app->make(WorkedPlanSection::class)->linesFor($agent);
         [$title] = $this->app->make(PlanOverviewSection::class)->linesFor($agent);
 
-        $this->assertSame('Brief of Paint the house', json_decode($whole, true, flags: JSON_THROW_ON_ERROR)['brief']);
+        $this->assertContains('brief: Brief of Paint the house', $whole);
         $this->assertStringContainsString('Mow the lawn', $title);
         $this->assertStringNotContainsString('Brief of', $title);
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Support;
 
-use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\RootModel;
@@ -13,7 +12,7 @@ use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use Domain\Comments\Contracts\RecordWorkers;
-use Domain\Comments\Models\Comment;
+use Domain\Comments\Resources\CommentResource;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -38,21 +37,20 @@ final readonly class CommentAudienceReader
         private AgentsApi $agents,
         private InboxesApi $inboxes,
         private LinkReader $links,
-        private UserReader $users,
         private Journal $journal,
     ) {}
 
     /**
      * The actor ids of the agents the comment is for: those of its message, or else those of its record.
      *
-     * @param  Comment  $comment
+     * @param  CommentResource  $comment
      * @return list<string>
      */
-    public function agentsFor(Comment $comment): array
+    public function agentsFor(CommentResource $comment): array
     {
         $record = RecordReference::fromText($comment->record);
 
-        return $comment->message_id
+        return $comment->messageId
             ->map($this->agentsOfMessage($record->id, ?))
             ->getOrCall(fn (): array => $this->agentsOn($record));
     }
@@ -91,32 +89,37 @@ final readonly class CommentAudienceReader
     }
 
     /**
-     * The one agent that is notified of what a user writes: the first of these, or the main agent it works for at any
-     * depth. A comment never starts two agents, and a child agent only works on what its main agent gives it.
+     * The one agent that is notified of what a user writes: the first of these when it is in a chat with a user, else
+     * the one above it that is. Without any, the first of these, as a comment never starts two agents.
      *
      * @param  list<string>  $agentIds
      * @return Option<string>
      */
-    public function mainAgentOf(array $agentIds): Option
+    public function agentToNotify(array $agentIds): Option
     {
-        return Option::fromArraysValue($agentIds, 0)->map(function (string $agentId): string {
-            $mains = $this->agents->findMany(AgentFilters::above($agentId))
-                ->filter(static fn (AgentContract $agent): bool => $agent->parentId->isEmpty());
+        return Option::fromArraysValue($agentIds, 0)->map($this->talkingWithUserFor(...));
+    }
 
-            return Option::fromValue($mains->first())
-                ->map(static fn (AgentContract $main): string => $main->actorId)
-                ->getOrElse($agentId);
-        });
+    /**
+     * The agent in a chat with a user that the agent works for; the agent itself when it is in one, or when none is.
+     */
+    private function talkingWithUserFor(string $agentId): string
+    {
+        $lineIds = [$agentId, ...$this->agents->findMany(AgentFilters::above($agentId), new ActorIds())];
+        $memberIds = $this->memberIdsOf(InboxFilters::forAnyOf($lineIds));
+        $talkingIds = array_values(array_intersect($lineIds, $memberIds));
+
+        return Option::fromArraysValue($talkingIds, 0)->getOrElse($agentId);
     }
 
     /**
      * The name of the child agent of the agent whose work the comment is on; none when there is none.
      *
-     * @param  Comment  $comment
+     * @param  CommentResource  $comment
      * @param  string  $agentId
      * @return Option<string>
      */
-    public function childFor(Comment $comment, string $agentId): Option
+    public function childFor(CommentResource $comment, string $agentId): Option
     {
         $workers = $this->agents->findMany(AgentFilters::below($agentId))
             ->whereIn('actorId', $this->agentsFor($comment));
@@ -159,12 +162,21 @@ final readonly class CommentAudienceReader
             return [];
         }
 
-        $filters = InboxFilters::all()->only($inboxIds)->matching(ArchiveFilter::Active)->withMembers();
+        return $this->memberIdsOf(InboxFilters::all()->only($inboxIds));
+    }
 
-        return $this->inboxes->findMany($filters)
-            ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
-            ->filter(fn (array $memberIds): bool => $this->users->among($memberIds) !== [])
-            ->flatten()
+    /**
+     * The members of those of the inboxes that are active chats with a user.
+     *
+     * @param  InboxFilters  $filters
+     * @return list<string>
+     */
+    private function memberIdsOf(InboxFilters $filters): array
+    {
+        $chats = $filters->withUsers()->matching(ArchiveFilter::Active)->withMembers();
+
+        return $this->inboxes->findMany($chats)
+            ->flatMap(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
             ->values()
             ->all();
     }

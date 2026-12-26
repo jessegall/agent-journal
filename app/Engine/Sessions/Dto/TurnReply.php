@@ -37,6 +37,14 @@ final readonly class TurnReply
      */
     public function hasNothingNew(): bool
     {
-        return trim($this->text()) === self::NOTHING_NEW;
+        return self::saysNothingNew($this->text());
+    }
+
+    /**
+     * Whether the words only say that the agent has nothing to add, with or without the full stop.
+     */
+    public static function saysNothingNew(string $words): bool
+    {
+        return in_array(trim($words), [self::NOTHING_NEW, rtrim(self::NOTHING_NEW, '.')], true);
     }
 }

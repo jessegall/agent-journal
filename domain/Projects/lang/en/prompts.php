@@ -31,4 +31,8 @@ return [
     // ----------[ Remote Unread ]----------
 
     'remote_unread' => 'The repository of :name could not be read when you got its files, so its newest commits may be missing. Say so to whoever gave you the work before you build on it.',
+
+    // ----------[ Worked Project ]----------
+
+    'worked_project' => 'You work in the project :name (project::id), in the folder you were started in.',
 ];

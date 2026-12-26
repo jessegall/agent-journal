@@ -51,6 +51,7 @@ use Domain\Core\Agents\Commands\RecordCopyLag\RecordCopyLagCommand;
 use Domain\Core\Agents\Commands\RecordCopySize\RecordCopySizeCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
+use Domain\Core\Agents\Commands\RecordUsedCompactWindow\RecordUsedCompactWindowCommand;
 use Domain\Core\Agents\Commands\RecordWorkMessage\RecordWorkMessageCommand;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
@@ -191,6 +192,7 @@ use Override;
         RecordWorkMessageCommand::class,
         RecordTurnDeliveryCommand::class,
         RecordUsedChoiceCommand::class,
+        RecordUsedCompactWindowCommand::class,
         ReadShownMessagesCommand::class,
         ReceiveInstructionCommand::class,
         ReportStoppedWorkCommand::class,

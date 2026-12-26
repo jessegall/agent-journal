@@ -80,6 +80,14 @@ final class JournalLinkRefused extends DomainRefusal
     }
 
     /**
+     * An inbox that is no chat with another journal, or that of somebody else.
+     */
+    public static function noSharedChat(): self
+    {
+        return new self('journal_link.none', __('journal-links.mcp.leave.none'));
+    }
+
+    /**
      * An agent that works for nobody, so there is nobody here the chat would be for.
      */
     public static function withoutOwner(): self

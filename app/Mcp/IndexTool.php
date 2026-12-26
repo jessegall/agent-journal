@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\Option;
@@ -48,10 +49,19 @@ abstract class IndexTool extends JournalTool
     protected bool $isNumbered = true;
 
     /**
+     * Whether each record says whose it is, for a list that also gives those of others.
+     */
+    protected bool $namesOwner = false;
+
+    /**
      * Gives the page of the records the filter leaves.
      */
-    final public function handle(Request $request, RecordOwnerFilter $owners, CurrentActor $current): Response
-    {
+    final public function handle(
+        Request $request,
+        RecordOwnerFilter $owners,
+        CurrentActor $current,
+        ActorNameReader $names,
+    ): Response {
         try {
             $query = $this->query($request);
         } catch (DomainRefusal $refusal) {
@@ -75,7 +85,12 @@ abstract class IndexTool extends JournalTool
         }
 
         $records = $this->pageOf($query, $page, self::pageSizeOf($request));
-        $items = array_map($itemOf, $records->items());
+        $ownerNames = $this->namesOwner ? $names->namesOfOwners($records->getCollection()) : [];
+        $items = [];
+
+        foreach ($records->items() as $record) {
+            $items[] = [...$itemOf($record), ...self::ownerOf($record, $ownerNames)];
+        }
 
         return Response::json([
             'items' => $items,
@@ -83,6 +98,24 @@ abstract class IndexTool extends JournalTool
             'pageSize' => $records->perPage(),
             'total' => $records->total(),
         ]);
+    }
+
+    /**
+     * The name of the actor the record belongs to; nothing for a list that names no owners.
+     *
+     * @param  Model  $record
+     * @param  array<string, string>  $ownerNames
+     * @return array<string, string>
+     */
+    private static function ownerOf(Model $record, array $ownerNames): array
+    {
+        if ($ownerNames === []) {
+            return [];
+        }
+
+        return Option::fromArraysValue($ownerNames, $record->getAttribute('actor_id'))
+            ->map(static fn (string $name): array => ['owner' => $name])
+            ->getOrElse([]);
     }
 
     /**

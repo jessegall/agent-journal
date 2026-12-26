@@ -44,6 +44,7 @@ use App\Engine\Shell\Data\UpdateProcessData;
 use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Dto\ProcessOrigin;
 use App\Engine\Shell\Dto\ProcessReadiness;
+use App\Engine\Shell\Enums\ProcessLane;
 use App\Engine\Shell\Enums\ProcessSource;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
@@ -881,6 +882,31 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Whether the process runs beside the line: it started at once, or could not be stopped.
+     */
+    public function needsNoSlot(): bool
+    {
+        return $this->is_external
+            || $this->isStopFailed()
+            || $this->type->isOneOf(...ProcessType::STARTING_AT_ONCE);
+    }
+
+    /**
+     * Whether the process waits for a slot for a short one, or has one.
+     *
+     * @param  list<string>  $shortSlotHolderIds  the processes that have those slots now
+     * @return bool
+     */
+    public function isInShortLane(array $shortSlotHolderIds = []): bool
+    {
+        if ($this->status->is(ProcessStatus::Queued)) {
+            return $this->is_short;
+        }
+
+        return in_array($this->id, $shortSlotHolderIds, true);
+    }
+
+    /**
      * Whether another full round of the minutes passed since the process started without a review requested for it.
      */
     public function isDueForReview(int $minutes): bool
@@ -956,6 +982,21 @@ final class Process extends RootModel implements
     public function pruneCommand(array $ids): PruneProcessesCommand
     {
         return new PruneProcessesCommand($ids);
+    }
+
+    /**
+     * The lane the process runs or waits in; none for one that ended. A short one past the slots for them uses a long one.
+     *
+     * @param  list<string>  $shortSlotHolderIds  the processes that have the slots for short ones now
+     * @return Option<ProcessLane>
+     */
+    public function laneBeside(array $shortSlotHolderIds = []): Option
+    {
+        return Option::when($this->status->isPending(), fn (): ProcessLane => match (true) {
+            $this->needsNoSlot() => ProcessLane::Outside,
+            $this->isInShortLane($shortSlotHolderIds) => ProcessLane::Short,
+            default => ProcessLane::Long,
+        });
     }
 
     /**

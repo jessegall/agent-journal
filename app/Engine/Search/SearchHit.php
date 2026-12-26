@@ -24,6 +24,7 @@ final readonly class SearchHit
      * @param  list<SearchMatch>  $matches  the places that hold the words
      * @param  bool  $isNamed  whether the words stand in the name of the record
      * @param  Option<string>  $line
+     * @param  int  $partCount  how many parts hold the words, such as messages, also those without a place here
      */
     public function __construct(
         public RecordReference $record,
@@ -32,6 +33,7 @@ final readonly class SearchHit
         public array $matches = [],
         public bool $isNamed = false,
         public Option $line = new None(),
+        public int $partCount = 0,
     ) {}
 
     /**
@@ -61,6 +63,14 @@ final readonly class SearchHit
             'matches' => $matches,
             'isNamed' => $isNamed,
         ]);
+    }
+
+    /**
+     * The same hit with how many of its parts hold the words.
+     */
+    public function withPartCount(int $count): self
+    {
+        return clone ($this, ['partCount' => $count]);
     }
 
     /**

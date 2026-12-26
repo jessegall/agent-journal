@@ -42,9 +42,7 @@ final readonly class CardResponse
                 $result->applyRule($rule, $call);
             }
 
-            if ($result->finishFrame()) {
-                break;
-            }
+            $result->finishFrame();
         }
 
         return new Some($result->response());

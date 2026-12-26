@@ -50,7 +50,6 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\PageMenu;
 use App\Http\Menus\RecordMenu;
-use App\Http\Pages\Contracts\DialogDraftEvent;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ListedStatus;
 use App\Http\Pages\PageObject;
@@ -61,7 +60,6 @@ use App\Http\Support\OwnerFilterReader;
 use App\Http\Support\OwnerLandingReader;
 use App\Http\Support\StatusSectionReader;
 use BackedEnum;
-use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Inertia\LiveProp;
@@ -169,27 +167,27 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     #[Computed]
     public LiveProp|ClosureLazy|ListResultsData $results {
-        get => $this->withEvents($this->readResults(...));
+        get => DataResolver::liveReadOfLate($this->readResults(...), $this->resultReloadSignals(...));
     }
 
     /**
-     * What the page shows around its items: its title, its notices and the components it names; read again with the items,
-     * as a new one may open a dialog of its own.
+     * What the page shows around its items: its title, its notices and the components it names; read again only for a page
+     * that says which events change it.
      */
     #[Computed]
     public LiveProp|ClosureLazy|ListFrameData $frame {
-        get => $this->withEvents($this->buildFrame(...));
+        get => DataResolver::liveReadOfLate($this->buildFrame(...), $this->frameReloadSignals(...));
     }
 
     /**
-     * What the page shows beside the list while none of its records is chosen, read again with the items; none for a page
-     * whose items open elsewhere or that shows one of them.
+     * What the page shows beside the list while none of its records is chosen, read again with the items; none, and never
+     * read again, for a page whose items open elsewhere or that shows one of them.
      *
      * @var LiveProp|ClosureLazy|Option<ListLandingData>
      */
     #[Computed, DiffersPerPage]
     public LiveProp|ClosureLazy|Option $landing {
-        get => $this->withEvents($this->shownLanding(...));
+        get => DataResolver::liveReadOfLate($this->shownLanding(...), $this->shownLandingSignals(...));
     }
 
     /**
@@ -201,13 +199,14 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The draft of a creation dialog the address names, which fills the dialog; reloaded as a draft changes.
+     * The draft of a creation dialog the address names, which fills the dialog; read again as a draft changes, while the
+     * address names one.
      *
      * @var LiveProp|Option<DialogDraftData>
      */
     #[Computed]
     public LiveProp|Option $dialogDraft {
-        get => DataResolver::liveReadOf($this->dialogDrafts->resolve(...), [DialogDraftEvent::class]);
+        get => DataResolver::liveReadOfLate($this->dialogDrafts->resolve(...), $this->dialogDrafts->reloadSignals(...));
     }
 
     /**
@@ -292,6 +291,41 @@ abstract class ListPageLayout extends PageObject implements Screen
         $sharing = $query->ownerColumn()->isDefined() ? [RecordShareEvent::class] : [];
 
         return [...$query->reloadSignals($this->reloadSignals), ...$sharing];
+    }
+
+    /**
+     * The event groups that change what stands around the list, such as a note that counts its records; none for most pages,
+     * whose title, actions and notices are the same whatever the list holds.
+     *
+     * @return list<class-string>
+     */
+    protected function frameReloadSignals(): array
+    {
+        return [];
+    }
+
+    /**
+     * The event groups that change the landing page: those of the list, unless the page names fewer.
+     *
+     * @return list<class-string>
+     */
+    protected function landingReloadSignals(): array
+    {
+        return $this->resultReloadSignals();
+    }
+
+    /**
+     * Those event groups; none while something of its own stands beside the list, as the landing page is not seen then.
+     *
+     * @return list<class-string>
+     */
+    private function shownLandingSignals(): array
+    {
+        if ($this->slotComponent()->isDefined()) {
+            return [];
+        }
+
+        return $this->landingReloadSignals();
     }
 
     /**
@@ -916,7 +950,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      *
      * @return Option<ChosenOwnerGroup>
      */
-    private function chosenOwners(): Option
+    final protected function chosenOwners(): Option
     {
         return Option::fromValue($this->address->groupValue(ListPageAddress::CHAT))
             ->flatMap(fn (): Option => $this->ownerFilter())
@@ -1359,15 +1393,6 @@ abstract class ListPageLayout extends PageObject implements Screen
     private function lowerTitle(): string
     {
         return mb_strtolower($this->title());
-    }
-
-    /**
-     * What the read gives, read again after each event that changes the list's items; read with the page alone when the list
-     * has no such events.
-     */
-    private function withEvents(Closure $read): LiveProp
-    {
-        return DataResolver::liveReadOfLate($read, $this->resultReloadSignals(...));
     }
 
     /**

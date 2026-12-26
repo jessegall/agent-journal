@@ -13,6 +13,18 @@ use Tests\Support\EngineTestCase;
 #[Tests(AppServerMessage::class)]
 final class AppServerMessageTest extends EngineTestCase
 {
+    public function test_context_usage_preserves_zero_but_omits_a_missing_count(): void
+    {
+        $usage = ['modelContextWindow' => 100_000];
+        $missing = JsonLine::fromArray(['params' => ['tokenUsage' => $usage]]);
+
+        $usage['last'] = ['totalTokens' => 0];
+        $zero = JsonLine::fromArray(['params' => ['tokenUsage' => $usage]]);
+
+        $this->assertTrue(AppServerMessage::of($missing)->contextUsage()->isEmpty());
+        $this->assertSame(0, AppServerMessage::of($zero)->contextUsage()->get()->percent());
+    }
+
     public function test_codex_reasoning_starts_a_thinking_text_and_its_summary_adds_words_to_it(): void
     {
         $started = AppServerMessage::of(JsonLine::fromArray([

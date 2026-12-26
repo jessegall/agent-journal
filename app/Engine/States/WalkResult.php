@@ -6,7 +6,6 @@ namespace App\Engine\States;
 
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
@@ -18,19 +17,15 @@ use App\Engine\States\Enums\ToolRuleType;
 use App\Engine\States\Exceptions\StateRefused;
 
 /**
- * What a walk of a stack gathered: the answer of the frame that decided, the context lines, the child states to push,
- * the commands to send after the commit, and how many frames from the top the walk reached.
+ * What a walk of a stack gathered: the response of its frames together, the context lines, the child states to push, and
+ * the commands to send after the commit.
  */
 final class WalkResult
 {
-    public HookDecision $decision = HookDecision::Neutral;
-
     /**
-     * @var Option<string>
+     * What the frames respond together.
      */
-    public Option $reason;
-
-    public int $reachedFrames = 0;
+    public readonly CombinedResponse $combined;
 
     /**
      * @var list<string>
@@ -59,13 +54,6 @@ final class WalkResult
     public array $startedChildren = [];
 
     /**
-     * The answer that decided the walk; none while no state allowed or refused.
-     *
-     * @var Option<StateResponse>
-     */
-    public Option $winner;
-
-    /**
      * The line the requested shell tool runs in place of the one requested, when a state rewrote it.
      *
      * @var Option<string>
@@ -84,14 +72,17 @@ final class WalkResult
      */
     public array $messages = [];
 
-    private HookDecision $frameDecision = HookDecision::Neutral;
+    /**
+     * The place of the frame in hand, from the top.
+     */
+    private int $position = 0;
 
     /**
-     * The answer that decided the frame in hand; none while no receiver allowed or refused.
+     * What the receivers of the frame in hand respond.
      *
-     * @var Option<StateResponse>
+     * @var list<StateResponse>
      */
-    private Option $frameWinner;
+    private array $frameResponses = [];
 
     /**
      * The children the frame in hand yielded to start with the hook call, until the walk starts them.
@@ -108,18 +99,6 @@ final class WalkResult
     private array $deliveries = [];
 
     /**
-     * @var Option<string>
-     */
-    private Option $frameReason;
-
-    /**
-     * The reminders for an agent that wants to stop, by their topic.
-     *
-     * @var array<string, string>
-     */
-    private array $stopReminders = [];
-
-    /**
      * The states of the whole stack as the walk left them; none when the walk changed the stack itself.
      *
      * @var Option<list<ActorState>>
@@ -129,11 +108,8 @@ final class WalkResult
     public function __construct()
     {
         $this->statesLeft = new None();
-        $this->reason = None::create();
-        $this->frameReason = None::create();
         $this->shellCommand = None::create();
-        $this->winner = new None();
-        $this->frameWinner = new None();
+        $this->combined = new CombinedResponse();
     }
 
     /**
@@ -147,7 +123,7 @@ final class WalkResult
             return;
         }
 
-        $this->addAt($this->reachedFrames, $receiver::class, $yielded);
+        $this->addAt($this->position, $receiver::class, $yielded);
     }
 
     /**
@@ -169,13 +145,13 @@ final class WalkResult
      */
     public function addStartedChild(StartedChild $started): void
     {
-        $this->startedChildren[$this->reachedFrames][] = $started;
+        $this->startedChildren[$this->position][] = $started;
 
         $this->messages = [...$this->messages, ...$started->entered->messages];
     }
 
     /**
-     * Runs each effect that waited for the walk's answer, taking the states and messages it yields.
+     * Runs each effect that waited until the whole stack was walked, taking the states and messages it yields.
      */
     public function settle(): void
     {
@@ -209,21 +185,14 @@ final class WalkResult
     }
 
     /**
-     * Ends a frame: whether its receivers allowed or refused, which ends the walk.
+     * Ends the frame in hand, whose responses go with those of the frames above it.
      */
-    public function finishFrame(): bool
+    public function finishFrame(): void
     {
-        $this->reachedFrames++;
+        $this->combined->addFrame($this->frameResponses);
 
-        $hasDecided = $this->frameDecision->isNot(HookDecision::Neutral);
-
-        if ($hasDecided) {
-            $this->decision = $this->frameDecision;
-            $this->reason = $this->frameReason;
-            $this->winner = $this->frameWinner;
-        }
-
-        return $hasDecided;
+        $this->frameResponses = [];
+        $this->position++;
     }
 
     /**
@@ -235,16 +204,19 @@ final class WalkResult
     }
 
     /**
-     * The answer the walk gave, with its decision, reason and context.
+     * The answer the walk gave, with its decision, reason and context. A refused shell tool gets no line to run.
      */
     public function response(): HookResponse
     {
+        $decision = $this->combined->decision();
+        $reason = $this->combined->reason();
+        $command = $this->shellCommand->filter(static fn (): bool => ! $decision->isRefusal());
         $context = Option::fromValue($this->context)->map(self::joinedLines(...));
 
         return new HookResponse(
-            $this->decision,
-            $this->reason,
-            $this->shellCommand,
+            $decision,
+            $reason,
+            $command,
             $context,
             isReadOnly: $this->isReadOnly,
         );
@@ -259,38 +231,20 @@ final class WalkResult
         $text = $rule->textFor($call);
 
         match ($rule->type) {
-            ToolRuleType::Allow => $this->decideFrame(StateResponse::allow()),
-            ToolRuleType::Deny => $this->decideFrame(StateResponse::deny($text->get())),
-            ToolRuleType::Stop => $this->decideFrame(StateResponse::stop($text->get())),
+            ToolRuleType::Allow => $this->addResponse(StateResponse::allow()),
+            ToolRuleType::Deny => $this->addResponse(StateResponse::deny($text->get())),
+            ToolRuleType::Stop => $this->addResponse(StateResponse::stop($text->get())),
             ToolRuleType::Text => $this->addContext($text->get()),
             ToolRuleType::ShellLine, ToolRuleType::LeaveToStates => null,
         };
     }
 
     /**
-     * A stop of any receiver of the frame wins over a deny, and a deny over an allow; the first refusal keeps its reason.
+     * Takes what a receiver of the frame in hand responds.
      */
-    public function decideFrame(StateResponse $response): void
+    public function addResponse(StateResponse $response): void
     {
-        $isOutranked = $response->decision->rank() < $this->frameDecision->rank();
-
-        $keepsFrameDecision = $isOutranked || $this->isRefusedAlready($response);
-
-        if ($keepsFrameDecision) {
-            return;
-        }
-
-        $this->frameDecision = $response->decision;
-        $this->frameReason = $response->reason;
-        $this->frameWinner = new Some($response);
-    }
-
-    /**
-     * Whether an earlier state of the frame gave the same refusal.
-     */
-    private function isRefusedAlready(StateResponse $response): bool
-    {
-        return $response->decision === $this->frameDecision && $this->frameDecision->isRefusal();
+        $this->frameResponses[] = $response;
     }
 
     /**
@@ -326,38 +280,6 @@ final class WalkResult
     }
 
     /**
-     * Keeps the reminder, unless there is one of its topic already.
-     */
-    public function addStopReminder(StopReminder $reminder): void
-    {
-        $this->stopReminders[$reminder->topic] ??= $reminder->text;
-    }
-
-    /**
-     * Whether a state reminded the agent of work it has left.
-     */
-    public function hasStopReminders(): bool
-    {
-        return $this->stopReminders !== [];
-    }
-
-    /**
-     * Refuses the stop with every reminder of the walk in one text.
-     */
-    public function refuseStopWithReminders(): void
-    {
-        if (! $this->hasStopReminders()) {
-            return;
-        }
-
-        $response = StateResponse::refuseStop(implode("\n", $this->stopReminders));
-
-        $this->decision = $response->decision;
-        $this->reason = $response->reason;
-        $this->winner = new Some($response);
-    }
-
-    /**
      * Has the requested shell tool run this line in place of the one requested.
      */
     public function rewriteShellLine(string $command): void
@@ -390,7 +312,7 @@ final class WalkResult
     {
         self::assertState($receiver, OnDelivery::class);
 
-        $this->deliveries[] = [$this->reachedFrames, $delivery];
+        $this->deliveries[] = [$this->position, $delivery];
     }
 
     /**

@@ -132,7 +132,16 @@ final readonly class FolderGuard
     private function guardedAgentOf(string $actorId): Option
     {
         return $this->agents->agentOf($this->machineActorIdOf($actorId))
-            ->filter(static fn (Agent $agent): bool => $agent->parent_id->isDefined() && $agent->isLocal());
+            ->filter(static fn (Agent $agent): bool => $agent->isLocal())
+            ->filter(self::worksOnGivenPart(...));
+    }
+
+    /**
+     * Whether the agent does a part of somebody's work: what was assigned to it, or what its own driver split off.
+     */
+    private static function worksOnGivenPart(Agent $agent): bool
+    {
+        return $agent->isNative() || $agent->findAssignment()->isDefined();
     }
 
     /**

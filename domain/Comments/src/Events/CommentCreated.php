@@ -16,10 +16,12 @@ final readonly class CommentCreated implements CommentEvent
      * @param  string  $commentId
      * @param  int  $number
      * @param  Option<string>  $parentCommentId  the comment it answers; none for one that answers no other
+     * @param  list<string>  $waitingActorIds
      */
     public function __construct(
         public string $commentId,
         public int $number,
         public Option $parentCommentId = new None(),
+        public array $waitingActorIds = [],
     ) {}
 }

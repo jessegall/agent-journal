@@ -25,6 +25,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\SeenDocker;
@@ -78,6 +79,19 @@ final class InboxTurnRunnerTest extends EngineTestCase
         $this->assertSame(['Close the port.', TurnReply::NOTHING_NEW], $bodies);
     }
 
+    public function test_a_turn_that_only_says_it_is_done_after_a_reaction_writes_nothing(): void
+    {
+        $bodies = $this->bodiesAfterTurnWith(
+            $this->actor(),
+            new Some(TurnReply::NOTHING_NEW),
+            onTheWay: [],
+            question: new Some('Thanks!'),
+            reaction: new Some(Reaction::Heart),
+        );
+
+        $this->assertSame(['Thanks!'], $bodies);
+    }
+
     public function test_a_turn_stopped_just_as_it_was_finished_stands_in_the_chat_once(): void
     {
         $bodies = $this->bodiesAfterTurnWith(
@@ -118,6 +132,7 @@ final class InboxTurnRunnerTest extends EngineTestCase
         array $onTheWay = [self::ON_THE_WAY],
         Option $question = new None(),
         Option $shownAtStop = new None(),
+        Option $reaction = new None(),
     ): array {
         Queue::fake([ReplyToMessage::class]);
 
@@ -130,6 +145,12 @@ final class InboxTurnRunnerTest extends EngineTestCase
 
         foreach ($question as $words) {
             $requestIds[$this->asActor($other, static fn (): string => $inboxes->send($inboxId, $words)->id)] = 1;
+        }
+
+        foreach ($reaction as $given) {
+            $reactedId = (string) array_key_first($requestIds);
+
+            $this->asActor($agent, static fn () => $inboxes->addReaction($inboxId, $reactedId, $given));
         }
 
         $texts = [...$onTheWay, ...$closingWords];

@@ -92,7 +92,7 @@ final class AgentCheckRunnerTest extends EngineTestCase
 
         $secret = $this->savedSecret('made-up-value');
 
-        $this->mock(ShortLivedContainerRunner::class)->shouldNotReceive('answerOfStart');
+        $this->mock(ShortLivedContainerRunner::class)->shouldNotReceive('resultOfStart');
 
         $target = RecordReference::to(Agent::class, $agent->id);
         $result = $this->domain(AgentCheckRunner::class)->run($owner, $target, "login '{$secret->token()}'");
@@ -125,7 +125,7 @@ final class AgentCheckRunnerTest extends EngineTestCase
         $this->app->instance(LockedFileSource::class, new SeenFileSource());
 
         $this->mock(ShortLivedContainerRunner::class, function (MockInterface $containers) use ($output, $code): void {
-            $containers->shouldReceive('answerOfStart')->once()->andReturnUsing(
+            $containers->shouldReceive('resultOfStart')->once()->andReturnUsing(
                 function (ContainerStart $start) use ($output, $code): ContainerResult {
                     $this->started = $start;
 

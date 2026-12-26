@@ -19,6 +19,7 @@ use Domain\Chat\Http\Pages\StartedAgentPage;
 use Domain\Chat\Http\Requests\StartedAgentRequest;
 use Domain\Chat\Http\Resolvers\StartedAgentCallResolver;
 use Domain\Chat\Http\Resolvers\StartedAgentDataResolver;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 use Domain\Core\Agents\Events\AgentEvent;
@@ -51,16 +52,6 @@ abstract class StartedAgentPageLayout extends ChatPanelPageLayout
      */
     private const string RECORD = 'record';
 
-    /**
-     * The event groups that change what the open child agent does or how it stands.
-     */
-    private const array CHILD_EVENTS = [
-        AgentEvent::class,
-        AgentStartEvent::class,
-        AgentWaitChangeEvent::class,
-        DriverRunEvent::class,
-    ];
-
     #[Hidden, FromContainer(AgentsApi::class)]
     public AgentsApi $agents;
 
@@ -78,7 +69,7 @@ abstract class StartedAgentPageLayout extends ChatPanelPageLayout
      */
     #[Computed]
     public LiveProp|StartedAgentData $child {
-        get => $this->liveOfChild($this->children->resolve(...));
+        get => DataResolver::liveReadOfNamedEvents($this->children->resolve(...), $this->headEvents(...));
     }
 
     /**
@@ -111,9 +102,9 @@ abstract class StartedAgentPageLayout extends ChatPanelPageLayout
     }
 
     /**
-     * @var list<string>
+     * The actor whose runs hold the work of the child agent, looked up once for the request.
      */
-    private array $runEvents;
+    private RecordReference $worker;
 
     /**
      * The tab's page, with the overview shown at the child agent's own address.
@@ -139,33 +130,81 @@ abstract class StartedAgentPageLayout extends ChatPanelPageLayout
             $actor = RecordReference::toActor($this->childRequest->record()->actorId);
 
             return [
-                ...($this->runEvents ??= $this->childEvents()),
+                ...$this->childEvents(),
                 ...array_map(DataResolver::broadcastNameAt(?, $actor), $furtherSignals),
             ];
         });
     }
 
     /**
-     * The selected child agent's runs, including its host for runs recorded by the driver.
+     * A prop about what the child agent did with its tools, read again at each of their calls and file changes.
+     */
+    final protected function liveOfWork(Closure $read): LiveProp
+    {
+        return DataResolver::liveReadOfNamedEvents($read, $this->workEvents(...));
+    }
+
+    /**
+     * What changes the head of the child agent, which names the agent it works for as well.
+     *
+     * @return list<string>
+     */
+    private function headEvents(): array
+    {
+        $ofHost = DataResolver::broadcastNameAt(AgentEvent::class, $this->worker());
+
+        return array_values(array_unique([...$this->childEvents(), $ofHost]));
+    }
+
+    /**
+     * What changes what the child agent does or how it stands. One the driver started itself neither starts nor waits by
+     * itself: its host does.
      *
      * @return list<string>
      */
     private function childEvents(): array
     {
         $agent = $this->childRequest->record();
-        $actorIds = [$agent->actorId];
+        $child = RecordReference::toActor($agent->actorId);
 
-        if ($agent->isNative) {
-            $host = $agent->parentId->flatMap($this->agents->findById(...));
+        $ofChild = $agent->isNative
+            ? [AgentEvent::class]
+            : [AgentEvent::class, AgentStartEvent::class, AgentWaitChangeEvent::class];
 
-            foreach ($host as $parent) {
-                $actorIds[] = $parent->actorId;
-            }
-        }
+        return [...DataResolver::broadcastNamesAt($ofChild, [$child]), ...$this->workEvents()];
+    }
 
-        $actors = array_map(RecordReference::toActor(...), $actorIds);
+    /**
+     * The calls of the tools the child agent uses, as they happen in the runs that hold them.
+     *
+     * @return list<string>
+     */
+    private function workEvents(): array
+    {
+        return DataResolver::broadcastNamesAt([DriverRunEvent::class], [$this->worker()]);
+    }
 
-        return DataResolver::broadcastNamesAt(self::CHILD_EVENTS, $actors);
+    /**
+     * The actor whose runs hold the work of the child agent.
+     */
+    private function worker(): RecordReference
+    {
+        return $this->worker ??= $this->findWorker();
+    }
+
+    /**
+     * That actor: the host of the child agent when the driver started it itself, else the child agent.
+     */
+    private function findWorker(): RecordReference
+    {
+        $agent = $this->childRequest->record();
+
+        $hostActorId = $agent->parentId
+            ->filter(static fn (): bool => $agent->isNative)
+            ->flatMap($this->agents->findById(...))
+            ->map(static fn (AgentContract $host): string => $host->actorId);
+
+        return RecordReference::toActor($hostActorId->getOrElse($agent->actorId));
     }
 
     /**

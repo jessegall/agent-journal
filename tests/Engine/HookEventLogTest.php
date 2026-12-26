@@ -58,6 +58,30 @@ final class HookEventLogTest extends EngineTestCase
         $this->assertEquals([$later], $log->waitingFor('actor-1', 10));
     }
 
+    public function test_only_an_old_hook_that_was_set_aside_is_let_go(): void
+    {
+        $log = $this->app->make(HookEventLog::class);
+        $waiting = self::eventOf('mvn verify');
+
+        $log->add('actor-1', $waiting);
+        $log->add('actor-2', self::eventOf('npm test'));
+
+        foreach (range(1, 3) as $ignored) {
+            $log->countFailure('actor-2');
+        }
+
+        $log->deleteOld();
+
+        $this->assertDatabaseCount('hook_events', 2);
+
+        $this->travel(8)->days();
+
+        $log->deleteOld();
+
+        $this->assertDatabaseCount('hook_events', 1);
+        $this->assertEquals([$waiting], $log->waitingFor('actor-1', 10));
+    }
+
     public function test_the_shell_line_of_a_hook_comes_back_as_it_was_read(): void
     {
         $log = $this->app->make(HookEventLog::class);

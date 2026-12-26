@@ -8,13 +8,13 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Settings\Models\SettingValue;
-use App\Engine\Settings\StoredSettingValues;
+use App\Engine\Settings\SettingDeclarationRegistry;
 use Generator;
 
 #[Handles(ResetSettingCommand::class)]
 final readonly class ResetSettingHandler extends CommandHandler
 {
-    public function __construct(private StoredSettingValues $stored) {}
+    public function __construct(private SettingDeclarationRegistry $declarations) {}
 
     /**
      * Resets the setting to its default, which those that read it learn as an update.
@@ -23,7 +23,7 @@ final readonly class ResetSettingHandler extends CommandHandler
     {
         SettingValue::reset($command->key);
 
-        $this->stored->forget();
+        $this->declarations->forget();
 
         yield new SettingUpdated($command->key);
     }

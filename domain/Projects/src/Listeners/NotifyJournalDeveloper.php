@@ -19,6 +19,10 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\RecordNotice;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Enums\ArchiveFilter;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Models\Project;
@@ -26,7 +30,7 @@ use Illuminate\Container\Attributes\Config;
 
 /**
  * Lets the agents that work on the code of the journal know of an alert on its health, once for each alert, as what
- * they run may be what it comes from. Child agents are left alone: the agent that started them gets it.
+ * they run may be what it comes from. Only those in a chat with a user get it, as they can say what it means.
  */
 final readonly class NotifyJournalDeveloper
 {
@@ -34,6 +38,7 @@ final readonly class NotifyJournalDeveloper
         private HealthStateReader $states,
         private DriverRunStore $runs,
         private AgentsApi $agents,
+        private InboxesApi $inboxes,
         private WorkingProjectReader $projects,
         #[Config('journal.release.repository')]
         private string $repository,
@@ -56,18 +61,38 @@ final readonly class NotifyJournalDeveloper
     }
 
     /**
-     * Hands the line to every agent at work on the code of the journal that no other agent started.
+     * Hands the line to every agent at work on the code of the journal that is in a chat with a user.
      */
     private function notify(RecordReference $alert, string $line): void
     {
         $workingIds = $this->runs->findMany(DriverRunFilters::all()->inTurn(), new ActorIds());
-        $filters = AgentFilters::forActors($workingIds);
+        $filters = AgentFilters::forActors($this->talkingWithUsers($workingIds));
 
         foreach ($this->agents->findMany($filters) as $agent) {
-            if ($agent->parentId->isEmpty() && $this->developsJournal($agent)) {
+            if ($this->developsJournal($agent)) {
                 $this->agents->startWith(new RecordNotice($agent->actorId, $alert, $line));
             }
         }
+    }
+
+    /**
+     * Those of the actors that share an active chat with a user.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    private function talkingWithUsers(array $actorIds): array
+    {
+        $filters = InboxFilters::forAnyOf($actorIds)
+            ->withUsers()
+            ->matching(ArchiveFilter::Active)
+            ->withMembers();
+
+        $memberIds = $this->inboxes->findMany($filters)
+            ->flatMap(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
+            ->all();
+
+        return array_values(array_intersect($actorIds, $memberIds));
     }
 
     /**

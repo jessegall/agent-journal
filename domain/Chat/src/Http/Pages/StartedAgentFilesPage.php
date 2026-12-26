@@ -39,7 +39,7 @@ final class StartedAgentFilesPage extends StartedAgentTabPageLayout
     #[Computed, DataCollectionOf(ChatEditedFileData::class)]
     #[TypeScriptType('list<'.ChatEditedFileData::class.'>')]
     public LiveProp|array $childFiles {
-        get => $this->liveOfChild($this->files->resolve(...));
+        get => $this->liveOfWork($this->files->resolve(...));
     }
 
     /**

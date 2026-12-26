@@ -103,6 +103,29 @@ final class MemoryWaitsTest extends AgentContainerTestCase
         $this->assertSame(ProcessStatus::Running, $this->statusOf($second));
     }
 
+    public function test_a_second_short_command_waits_for_memory_too_and_says_so_apart_from_the_long_ones(): void
+    {
+        $this->threeSlotsAtOnce();
+        $long = $this->startTest();
+        $actorId = Process::query()->findOrFail($long->id)->machineActorId();
+
+        $first = $this->startTest(isShort: true);
+
+        $this->notifyMemory($actorId, isShort: true);
+
+        $second = $this->startTest(isShort: true);
+
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($first));
+        $this->assertSame(ProcessStatus::Queued, $this->statusOf($second));
+
+        $details = $this->domain(ProcessReader::class)->read($second->id, 1)->detailsAt(now());
+        $this->assertSame(__('core.engine.shell.memory_wait.computer'), $details['waitReason']);
+
+        $this->recordEnd($first, 0);
+
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($second));
+    }
+
     public function test_a_report_that_is_two_minutes_old_holds_nothing_up(): void
     {
         $this->threeSlotsAtOnce();

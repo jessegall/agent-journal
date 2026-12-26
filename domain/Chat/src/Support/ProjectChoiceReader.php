@@ -58,13 +58,24 @@ final readonly class ProjectChoiceReader
     }
 
     /**
-     * The event groups that change the choices of any domain that offers projects.
+     * The event groups that change the choices of any domain that offers projects, or the controls for starting a chat.
      *
+     * @param  Request  $request
      * @return list<class-string>
      */
-    public function reloadSignals(): array
+    public function reloadSignals(Request $request): array
     {
-        return $this->reloadSignals->signalsOf(...array_map(get_class(...), $this->sources()));
+        $sources = $this->sources();
+
+        $startSignals = array_map(
+            static fn (ProjectChoiceSource $source): array => $source->startSignals($request),
+            array_slice($sources, 0, 1),
+        );
+
+        return [
+            ...$this->reloadSignals->signalsOf(...array_map(get_class(...), $sources)),
+            ...array_merge(...$startSignals),
+        ];
     }
 
     /**

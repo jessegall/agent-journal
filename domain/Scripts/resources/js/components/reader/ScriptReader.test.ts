@@ -350,8 +350,9 @@ it("never starts from the text another viewer typed for the same script", async 
 
 it("keeps what was typed when the saved text changes after the local copy was kept", async () => {
     const view = await editor();
+    vi.useFakeTimers();
     await typeInto(view, "ON ");
-    await new Promise((resolve) => setTimeout(resolve, 700));
+    await vi.advanceTimersByTimeAsync(700);
     await view.setProps({
         script: { id: "s1", actorId: "a1", name: "Review", source: "ON SessionStarted AS hook\nEND" },
     });

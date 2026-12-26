@@ -815,10 +815,21 @@ readonly words: string,
 readonly place: string,
 readonly count: number,
 readonly hits: ChatSearchHitData[],
+readonly isOfMessages: boolean,
 };
 export type ChatSearchHitData = {
 readonly title: string,
 readonly href: string | null,
+readonly record: string | null,
+readonly line: string | null,
+readonly messageCount: number,
+readonly messages: ChatSearchMessageData[],
+};
+export type ChatSearchMessageData = {
+readonly writer: string,
+readonly at: string,
+readonly line: string | null,
+readonly href: string,
 };
 export type ChatSection = 'favorites' | 'others';
 export type ChatSettingsCard = {
@@ -1359,6 +1370,10 @@ readonly snapshot: string | null,
 export type SealedMarkData = {
 readonly binding: string[],
 readonly payload: Record<string, any>,
+};
+export type SearchCount = {
+readonly total: number,
+readonly isOfMessages: boolean,
 };
 export type SessionMarkData = {
 readonly hook: string | null,

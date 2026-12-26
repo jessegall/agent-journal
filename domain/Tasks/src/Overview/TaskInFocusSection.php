@@ -6,9 +6,9 @@ namespace Domain\Tasks\Overview;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Overview\Contracts\OverviewSection;
-use App\Engine\Overview\Dto\OverviewText;
+use App\Engine\Overview\RecordLines;
 use Domain\Projects\Contracts\WorkingProjectReader;
-use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskFocusReader;
 use Domain\Tasks\Support\TaskLineWriter;
 use Domain\Tasks\Support\TaskOverviewReader;
@@ -41,7 +41,7 @@ final readonly class TaskInFocusSection implements OverviewSection
     #[Override]
     public function priority(): int
     {
-        return 900;
+        return 1090;
     }
 
     /**
@@ -54,12 +54,10 @@ final readonly class TaskInFocusSection implements OverviewSection
         $lines = [];
 
         foreach ($this->focus->focusOf($actor, $projectId) as $task) {
-            $others = $this->focus->tasksBeside($actor, TaskStatus::Started, $projectId);
+            $others = $this->focus->startedBy($actor)->reject(static fn (Task $other): bool => $other->is($task));
 
-            $lines = [
-                OverviewText::ofRecord($this->overviews->overviewOf($task->id)),
-                ...$this->lines->linesOf($others),
-            ];
+            $focused = RecordLines::of($this->overviews->overviewOf($task->id));
+            $lines = [...$focused, ...$this->lines->linesOf($others)];
         }
 
         return $lines;

@@ -42,11 +42,14 @@ const search = computed(() => props.marks[0].search);
 const words = computed(() => props.marks.map((mark) => mark.search?.words).join(", "));
 
 const searchCount = computed(() => {
-    const results = props.marks.reduce((total, mark) => total + (mark.search?.count ?? 0), 0);
+    const found = props.marks.flatMap((mark) => mark.search ?? []).filter((one) => one.count > 0);
+    const total = found.reduce((sum, one) => sum + one.count, 0);
+    const isOfMessages = found.length > 0 && found.every((one) => one.isOfMessages);
+    const words = isOfMessages ? "chat.frontend.search.messages" : "chat.frontend.search.results";
 
     return translate("chat.frontend.search.group", {
         searches: props.marks.length,
-        results: translate("chat.frontend.search.results", { count: results }),
+        results: translate(words, { count: total }),
     });
 });
 </script>

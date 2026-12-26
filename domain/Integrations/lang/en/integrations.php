@@ -294,7 +294,7 @@ return [
 
     'git_server.key' => 'Key',
     'git_server.key_note' => 'An access token or app password that can read and write repositories',
-    'git_server.line' => 'GitLab, Gitea, Forgejo, Bitbucket or your own · Clone, fetch and push',
+    'git_server.line' => 'GitLab, Gitea, Forgejo, Bitbucket or your own',
     'git_server.name' => 'Git server',
     'git_server.refused.busy' => 'Still trying the last one. Try again in a moment.',
     'git_server.refused.github' => 'GitHub has a card of its own under New integration',
@@ -675,10 +675,7 @@ return [
 
     // ----------[ Provider ]----------
 
-    'provider.github.line' => 'Clone repositories into projects',
-    'provider.identity' => 'Signs in to see who you are',
-    'provider.read_page_and_tool' => 'on a page and for agents',
-    'provider.read_tool_only' => 'for agents',
+    'provider.github.line' => 'Repositories, issues and pull requests',
 
     // ----------[ Publication ]----------
 
@@ -858,12 +855,12 @@ return [
     'source.address' => 'Address of the service',
     'source.address_hint' => 'Only when the spec names none, or another one than you use.',
     'source.file' => 'Or a file',
-    'source.mcp.card' => 'Use the tools of a server that has an MCP address.',
+    'source.mcp.card' => 'Any server with an MCP address',
     'source.mcp.label' => 'Address',
     'source.mcp.line' => 'Loads the list of tools · Runs nothing',
     'source.mcp.placeholder' => 'https://example.com/mcp',
     'source.mcp.title' => 'MCP address',
-    'source.openapi.card' => 'Use any service that describes its actions in an OpenAPI file.',
+    'source.openapi.card' => 'Any service with an OpenAPI file',
     'source.openapi.label' => 'Spec, or its https address',
     'source.openapi.line' => 'Loads the list of actions · Sends nothing',
     'source.openapi.placeholder' => 'https://example.com/openapi.json',

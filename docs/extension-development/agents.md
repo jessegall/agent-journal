@@ -231,12 +231,12 @@ overview, in a skill, or give it with the first tool.
 
 ## The overview
 
-The overview is what an agent reads first: its memories, the task and the plan it works on, and what runs for it. A new
+The overview is what an agent reads first: the project, the task and the plan it works on, its memories, and what runs for it. A new
 session goes on with it as the same agent, also with another program, so it holds what an agent has, and never how
 something works. Your domain adds a part to it. Leave it empty when there is nothing to do, and the heading stays away.
 
-The higher the `priority()`, the higher your part stands. Memories have 1000, the task in focus 900, the running plan 800,
-subagents 700 and processes 600; everything else has 500 or less. An agent gets the whole overview, so nothing you give is
+The higher the `priority()`, the higher your part stands. The project has 1100, the task in focus 1090, the plan 1080,
+memories 1000, subagents 700 and processes 600; everything else has 500 or less. An agent gets the whole overview, so nothing you give is
 left out. Can there be very many? Give the first ones, and a last line with how many more there are and which tool reads
 them.
 
@@ -487,7 +487,7 @@ final class BoxLabelsRootState extends ActorState implements ToolRuleSource
 
 ### Be careful with a refusal
 
-- **Say what to do**, not only what is wrong.
+- **Say what to do**, not only what is wrong. When several states refuse, the agent sees all their reasons in one list.
 - **Never refuse the same thing for ever.** An agent that cannot do what you ask then never stops. The example forgets
   the labels after it asked.
 - **Ask yourself whether an instruction is enough.** Every state costs time at every step of every agent.

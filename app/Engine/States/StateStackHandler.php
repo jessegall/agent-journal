@@ -100,7 +100,7 @@ abstract readonly class StateStackHandler extends CommandHandler
         $states = array_map($this->stateOf(...), $stack->frames);
         $result = $this->walk->requestStates($states, $handler, $input);
 
-        $this->saveReached($stack, $states, $result->reachedFrames);
+        $this->saveStates($stack, $states);
 
         yield from $this->applyYields($actor, $stack, $result);
 
@@ -129,12 +129,10 @@ abstract readonly class StateStackHandler extends CommandHandler
     protected function walkCalls(Actor $actor, KnownStack $stack, array $calls): Generator
     {
         $states = array_map($this->stateOf(...), $stack->frames);
-        $reachedFrames = 0;
         $results = [];
 
         foreach ($calls as $call) {
             $result = $this->walk->requestStates($states, HookType::from($call->event), $call);
-            $reachedFrames = max($reachedFrames, $result->reachedFrames);
 
             $results[] = $result;
 
@@ -142,16 +140,15 @@ abstract readonly class StateStackHandler extends CommandHandler
                 continue;
             }
 
-            $this->saveReached($stack, $states, $reachedFrames);
+            $this->saveStates($stack, $states);
 
             yield from $this->applyYields($actor, $stack, $result);
 
             $stack = $this->knownFrames->stackOf($actor);
             $states = array_map($this->stateOf(...), $stack->frames);
-            $reachedFrames = 0;
         }
 
-        $this->saveReached($stack, $states, $reachedFrames);
+        $this->saveStates($stack, $states);
 
         foreach (array_slice($results, -1) as $last) {
             $last->keepStates($states);
@@ -172,15 +169,14 @@ abstract readonly class StateStackHandler extends CommandHandler
     }
 
     /**
-     * Saves the values of the states a walk reached, from the top down.
+     * Saves the values of the states of a stack, from the top down.
      *
      * @param  KnownStack  $stack
      * @param  list<ActorState>  $states
-     * @param  int  $reachedFrames
      */
-    private function saveReached(KnownStack $stack, array $states, int $reachedFrames): void
+    private function saveStates(KnownStack $stack, array $states): void
     {
-        foreach (array_slice($stack->frames, 0, $reachedFrames, true) as $index => $frame) {
+        foreach ($stack->frames as $index => $frame) {
             $frame->saveData($this->builder->valuesOf($states[$index]));
         }
     }

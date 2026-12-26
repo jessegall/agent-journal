@@ -8,10 +8,14 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\None;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -32,6 +36,7 @@ final class NextTaskStateTest extends EngineTestCase
 {
     use CallsHooksWithTasks;
     use SeedsInbox;
+    use StartsBackgroundProcesses;
 
     public function test_a_stop_with_a_task_started_is_refused_once_and_then_passes(): void
     {
@@ -50,6 +55,27 @@ final class NextTaskStateTest extends EngineTestCase
 
         $refused = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(true)));
 
+        $this->assertSame(HookDecision::Deny, $refused->decision);
+    }
+
+    public function test_a_stop_that_passes_while_the_agent_waits_for_a_process_does_not_count_as_refused(): void
+    {
+        Queue::fake([DeliverNotice::class]);
+
+        $agent = $this->agentWithStartedTask();
+        $inboxId = $this->openInbox('Work', [$agent])->id;
+        $processId = $this->backgroundProcessOf($agent, $inboxId, 'the test suite', 'npm test');
+
+        $this->asActor($agent, fn () => $this->dispatch(new AwaitProcessCommand($processId, new None())));
+
+        $waiting = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(false)));
+
+        $this->finishProcess($processId, 0);
+        $this->callHook($agent, 'PostToolUse', ToolType::Journal);
+
+        $refused = $this->dispatch(new ListenHookCommand($agent->actorId(), $this->stopCall(false)));
+
+        $this->assertSame(HookDecision::Allow, $waiting->decision);
         $this->assertSame(HookDecision::Deny, $refused->decision);
     }
 
@@ -131,17 +157,21 @@ final class NextTaskStateTest extends EngineTestCase
         $this->assertSame(HookDecision::Deny, $refusedAgain->decision);
     }
 
-    public function test_a_child_with_an_open_task_may_stop(): void
+    public function test_an_agent_with_a_bunch_of_tasks_from_another_agent_is_sent_to_the_next_one_once(): void
     {
+        Queue::fake([StartWithNotice::class]);
+
         $this->actor();
 
-        [, $child] = $this->assignedFamily();
+        [$parent, $child] = $this->assignedFamily();
 
-        $this->taskOf($child, 'Fix the socket');
+        $this->taskFrom($parent, $child, 'Fix the socket');
 
-        $response = $this->dispatch(new ListenHookCommand($child->actorId(), $this->stopCall(false)));
+        $refused = $this->dispatch(new ListenHookCommand($child->actorId(), $this->stopCall(false)));
+        $passed = $this->dispatch(new ListenHookCommand($child->actorId(), $this->stopCall(false)));
 
-        $this->assertStringNotContainsString('Fix the socket', $response->reason->getOrElse(''));
+        $this->assertStringContainsString('Fix the socket', $refused->reason->getOrElse(''));
+        $this->assertStringNotContainsString('Fix the socket', $passed->reason->getOrElse(''));
     }
 
     public function test_an_agent_that_finished_a_task_is_handed_the_open_one_with_the_highest_priority(): void

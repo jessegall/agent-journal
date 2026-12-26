@@ -21,6 +21,7 @@ use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Engine\States\Contracts\KnownFrameReader;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -48,6 +49,7 @@ use Domain\Skills\Events\SkillUpdated;
 use Domain\Skills\Exceptions\SkillRefused;
 use Domain\Skills\Models\Concerns\Api\SkillRelationApi;
 use Domain\Skills\Resources\SkillResource;
+use Domain\Skills\States\ReadSkillsState;
 use Domain\Skills\Support\SkillFolderName;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -280,7 +282,7 @@ final class Skill extends RootModel implements
     {
         parent::delete();
 
-        $this->raise(new SkillDeleted($this->id, $this->number));
+        $this->raiseDeleted();
     }
 
     /**
@@ -363,7 +365,7 @@ final class Skill extends RootModel implements
 
         $deleted = (bool) parent::delete();
 
-        $this->raise(new SkillDeleted($this->id, $this->number));
+        $this->raiseDeleted();
 
         return $deleted;
     }
@@ -486,6 +488,17 @@ final class Skill extends RootModel implements
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Notifies the agents that still have to read the skill that it is gone.
+     */
+    private function raiseDeleted(): void
+    {
+        $values = [['unreadIds' => [$this->id]]];
+        $waitingActorIds = app(KnownFrameReader::class)->holdersMatching(ReadSkillsState::class, $values);
+
+        $this->raise(new SkillDeleted($this->id, $this->number, $waitingActorIds));
+    }
 
     /**
      * Gives the skill the folder of its name; refused when another skill has that folder.

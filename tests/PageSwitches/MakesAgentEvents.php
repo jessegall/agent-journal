@@ -1,0 +1,440 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\PageSwitches;
+
+use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Drivers\Accounts\Commands\RecordAccountUsage\RecordAccountUsageCommand;
+use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
+use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
+use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
+use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
+use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
+use App\Engine\Drivers\Accounts\Data\UsageLimitData;
+use App\Engine\Drivers\Data\FileChangeData;
+use App\Engine\Drivers\Data\FileChangeEntryData;
+use App\Engine\Drivers\Enums\DriverTextType;
+use App\Engine\Drivers\Enums\FileChangeType;
+use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Options\Some;
+use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
+use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Data\RecordFileChangesData;
+use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Dto\TurnTextPiece;
+use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
+use Domain\Chat\Support\AgentTextFeed;
+use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
+use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
+use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
+use Domain\Core\Agents\Commands\RecordWorkMessage\RecordWorkMessageCommand;
+use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
+use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
+use Domain\Core\Agents\Data\StartFailureData;
+use Domain\Core\Agents\Data\SwitchAgentAccountData;
+use Domain\Core\Agents\Data\UpdateAgentData;
+use Domain\Core\Agents\Dto\StartObservation;
+use Domain\Core\Agents\Dto\WorkWords;
+use Domain\Core\Agents\Enums\StartCause;
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
+use Domain\Tasks\Data\AssignTaskData;
+use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Models\TerminalChat;
+use Generator;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+
+/**
+ * Makes what happens to an agent, its runs and its account happen.
+ */
+trait MakesAgentEvents
+{
+    /**
+     * The chat each event happens in, by the name of the event.
+     *
+     * @var array<string, string>
+     */
+    private array $eventChatIds = [];
+
+    /**
+     * The actor id of the agent the event happens to: the one it names, that of the chat, or else that of a new chat.
+     */
+    private function agentActorIdOf(PageEvent $event): string
+    {
+        return $event->actorId()->getOrCall(fn (): string => $this->agentIn($this->chatOf($event))->actorId());
+    }
+
+    /**
+     * The chat the event happens in: that of the page, or else a new one.
+     */
+    private function chatOf(PageEvent $event): string
+    {
+        return $this->eventChatIds[$event->name] ??= $event->idOf('inbox')->getOrCall($this->chat(...));
+    }
+
+    /**
+     * A run of the agent for the chat by its id: of a terminal for an agent on the machine of its user, else of one turn.
+     */
+    private function runIn(string $chatId, Actor $agent, string $token): string
+    {
+        $type = $this->hasLocalAgent ? DriverRunType::Terminal : DriverRunType::Turn;
+
+        return $this->startChatRun($agent, $chatId, $token, TerminalDriver::class, $type);
+    }
+
+    /**
+     * An agent that gets another name, another model and another branch.
+     *
+     * @return Generator<int, string>
+     */
+    private function agentEvents(PageEvent $event): Generator
+    {
+        $actorId = $this->agentActorIdOf($event);
+
+        // What a task shows of agents is where the one that has it works.
+        foreach ($event->idOf('task') as $taskId) {
+            $agentId = Agent::query()->forActorIds([$actorId])->value('id');
+
+            $this->dispatch(new AssignTaskCommand($taskId, AssignTaskData::new($agentId)));
+
+            yield 'an agent gets the task';
+        }
+
+        foreach (Agent::query()->forActorIds([$actorId])->get() as $agent) {
+            if ($agent->parent_id->isDefined()) {
+                yield from $this->startedAgentEvents($event);
+
+                continue;
+            }
+
+            $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(name: 'Grace')));
+
+            yield 'an agent gets another name';
+
+            $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(effort: 'high')));
+
+            yield 'an agent thinks harder';
+
+            $this->dispatch(new RecordAgentBranchCommand($agent->id, 'fix/login'));
+
+            yield 'an agent works on a branch';
+
+            if ($this->hasLocalAgent) {
+                return;
+            }
+
+            $accountId = $this->codexAccount("Used {$this->made}");
+
+            $this->useAccount($accountId);
+
+            yield 'another account is used';
+
+            $choice = SwitchAgentAccountData::new('gpt-6-luna', 'high');
+
+            $this->dispatch(new SwitchAgentAccountCommand($agent->id, $accountId, $choice));
+
+            yield 'an agent goes on with another account';
+        }
+    }
+
+    /**
+     * An agent that starts, fails to and then does.
+     *
+     * @return Generator<int, string>
+     */
+    private function agentStartEvents(PageEvent $event): Generator
+    {
+        $chatId = $this->chatOf($event);
+        $actorId = $this->agentActorIdOf($event);
+        $steps = [StartStep::MakeContainer];
+
+        $starting = StartObservation::running($steps, StartCause::First);
+
+        $this->dispatch(new RecordAgentStartCommand($actorId, $chatId, $starting));
+
+        yield 'an agent starts';
+
+        $failed = StartObservation::failed(new StartFailureData('No room.'), $steps);
+
+        $this->dispatch(new RecordAgentStartCommand($actorId, $chatId, $failed));
+
+        yield 'an agent could not start';
+
+        $this->dispatch(new RecordAgentStartCommand($actorId, $chatId, StartObservation::finished()));
+
+        yield 'an agent started';
+    }
+
+    /**
+     * An agent that waits for a command.
+     *
+     * @return Generator<int, string>
+     */
+    private function agentWaitEvents(PageEvent $event): Generator
+    {
+        $chatId = $this->chatOf($event);
+        $agent = $this->app->make(ActorResolver::class)->actorOf($this->agentActorIdOf($event));
+        $processId = $this->backgroundProcessOf($agent, $chatId, 'the tests', 'make');
+
+        yield 'an agent starts a command';
+
+        $this->asActor($agent, fn () => $this->dispatch(new AwaitProcessCommand($processId, new Some($chatId))));
+
+        yield 'an agent waits for it';
+    }
+
+    /**
+     * A run of an agent: it starts, takes a prompt, uses a tool, ends its turn, and is asked to stop before it ends.
+     *
+     * @return Generator<int, string>
+     */
+    private function runEvents(PageEvent $event): Generator
+    {
+        $chatId = $this->chatOf($event);
+        $agent = $this->app->make(ActorResolver::class)->actorOf($this->agentActorIdOf($event));
+
+        foreach ($this->openRunsIn($chatId, $agent) as $run) {
+            yield from $this->workOfStartedAgent($run->id);
+        }
+
+        $runId = $this->runIn($chatId, $agent, Str::random());
+
+        yield 'a run starts';
+
+        $this->play($runId, 'claude', 'prompt');
+
+        yield 'a turn starts';
+
+        $origin = new RunOrigin($runId, $agent->actorId(), InboxSubject::of($chatId));
+
+        $this->app->make(AgentTextFeed::class)->receive($origin, new TurnTextPiece(DriverTextType::Reply, 1, 0, 'So far'));
+
+        yield 'an agent writes some words';
+
+        $this->play($runId, 'claude', 'shell command');
+
+        yield 'an agent uses a tool';
+
+        $this->play($runId, 'claude', 'stop');
+
+        yield 'a turn ends';
+
+        $this->dispatch(new StopDriverRunCommand($runId));
+
+        yield 'a user stops a run';
+
+        $this->dispatch(new EndDriverRunCommand($runId, new Some(40)));
+
+        yield 'a run ends';
+    }
+
+    /**
+     * The runs of the agent for the chat that have not ended.
+     *
+     * @return Collection<int, DriverRun>
+     */
+    private function openRunsIn(string $chatId, Actor $agent): Collection
+    {
+        return DriverRun::query()->forOrigin($agent->actorId(), InboxSubject::of($chatId))->notEnded()->get();
+    }
+
+    /**
+     * The agent the one of the chat started, which changes a file and runs a command.
+     *
+     * @return Generator<int, string>
+     */
+    private function workOfStartedAgent(string $runId): Generator
+    {
+        $file = ['file_path' => self::RUN_FOLDER.'/notes.md', 'content' => 'one'];
+        $request = ['tool_name' => 'Write', 'tool_use_id' => 'toolu-of-started', 'tool_input' => $file];
+
+        $this->play($runId, 'claude', 'subagent tool call', $this->childKey, $request);
+
+        yield 'a started agent uses a tool';
+
+        $this->play($runId, 'claude', 'subagent tool call', $this->childKey, [
+            ...$request,
+            'hook_event_name' => 'PostToolUse',
+            'tool_response' => [
+                'type' => 'create',
+                'filePath' => $file['file_path'],
+                'content' => 'one',
+                'structuredPatch' => [],
+            ],
+        ]);
+
+        yield 'a started agent changes a file';
+
+        $this->play($runId, 'claude', 'shell command', $this->childKey, ['agent_id' => $this->childKey]);
+
+        yield 'a started agent runs a command';
+    }
+
+    /**
+     * An agent that changes a file.
+     *
+     * @return Generator<int, string>
+     */
+    private function fileChangeEvents(PageEvent $event): Generator
+    {
+        $chatId = $this->chatOf($event);
+        $runId = $this->runIn($chatId, $this->agentIn($chatId), Str::random());
+
+        yield 'a run starts';
+
+        $line = FileChangeEntryData::from([
+            'type' => FileChangeEntryData::ADDED,
+            'text' => 'new line',
+        ]);
+
+        $change = new FileChangeData('notes.md', FileChangeType::Update, 1, 0, [$line]);
+
+        $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new([$change])));
+
+        yield 'an agent changes a file';
+    }
+
+    /**
+     * An actor that comes online and goes away.
+     *
+     * @return Generator<int, string>
+     */
+    private function presenceEvents(PageEvent $event): Generator
+    {
+        $chatId = $this->chatOf($event);
+        $actorId = $this->agentActorIdOf($event);
+        $agent = $this->app->make(ActorResolver::class)->actorOf($actorId);
+
+        $this->asActor($agent, fn () => $this->domain(InboxesApi::class)->send($chatId, 'It is done.'));
+
+        $this->play($this->runIn($chatId, $agent, Str::random()), 'claude', 'prompt');
+
+        yield 'a turn starts';
+
+        $this->dispatch(new RecordActorPresenceCommand($actorId));
+
+        yield 'an agent comes online';
+
+        $this->dispatch(new MarkActorOfflineCommand($actorId));
+
+        yield 'an agent goes offline';
+
+        foreach (TerminalChat::query()->forAgent($actorId)->get() as $terminalChat) {
+            $this->dispatch(new RecordActorPresenceCommand($actorId));
+            $this->dispatch(new DisconnectTerminalChatCommand($terminalChat->id));
+
+            yield 'a terminal is closed';
+        }
+    }
+
+    /**
+     * An agent another one started, which goes to work.
+     *
+     * @return Generator<int, string>
+     */
+    private function startedAgentEvents(PageEvent $event): Generator
+    {
+        $chatId = $this->chatOf($event);
+        $child = $this->newestChildIn($chatId);
+
+        $this->dispatch(new RecordAgentBranchCommand($child->id, 'fix/login'));
+
+        yield 'a started agent works on a branch';
+
+        $words = WorkWords::message('Found it.', true);
+
+        $this->dispatch(new RecordWorkMessageCommand($child->id, $words, InboxSubject::of($chatId)));
+
+        yield 'a started agent writes';
+
+        foreach ($this->openRunsIn($chatId, $this->agentIn($chatId)) as $run) {
+            $this->play($run->id, 'claude', 'subagent stop', $this->childKey);
+
+            yield 'a started agent is done';
+        }
+
+        $actor = $this->app->make(ActorResolver::class)->actorOf($child->actorId);
+
+        $this->startChatRun($actor, $chatId, Str::random());
+
+        yield 'a started agent goes to work';
+
+        $runId = $this->runIn($chatId, $this->agentIn($chatId), Str::random());
+        $childKey = Str::random();
+
+        $this->play($runId, 'claude', 'subagent start', $childKey);
+
+        yield 'an agent starts another one';
+
+        $this->play($runId, 'claude', 'subagent stop', $childKey);
+
+        yield 'that one is done';
+
+    }
+
+    /**
+     * A command an agent runs in the background, which starts and is stopped.
+     *
+     * @return Generator<int, string>
+     */
+    private function processEvents(PageEvent $event): Generator
+    {
+        $chatId = $this->chatOf($event);
+        $agent = $this->app->make(ActorResolver::class)->actorOf($this->agentActorIdOf($event));
+
+        $processId = $event->idOf('process')
+            ->orElse($event->idOf('terminal'))
+            ->getOrCall(fn (): string => $this->backgroundProcessOf($agent, $chatId, 'more tests', 'make'));
+
+        yield 'an agent starts a command';
+
+        $this->dispatch(new StopProcessCommand($processId));
+
+        yield 'a command is stopped';
+
+        $this->finishProcess($processId, 1);
+
+        yield 'a command ends';
+    }
+
+    /**
+     * Reports how much of the subscription of the account is used.
+     */
+    private function useAccount(string $accountId): void
+    {
+        $limit = new UsageLimitData(300, 40, now()->toImmutable()->addHour(), now()->toImmutable());
+
+        $this->dispatch(new RecordUsageLimitsCommand($accountId, RecordUsageLimitsData::new([$limit])));
+    }
+
+    /**
+     * An account that gets another name and is used.
+     *
+     * @return Generator<int, string>
+     */
+    private function accountEvents(PageEvent $event): Generator
+    {
+        $accountId = $event->idOf('account')->getOrCall(fn (): string => $this->codexAccount('Spare'));
+
+        yield 'an account is made';
+
+        $this->dispatch(new UpdateAccountCommand($accountId, UpdateAccountData::new(label: 'Work')));
+
+        yield 'an account gets another name';
+
+        $this->dispatch(new RecordAccountUsageCommand($accountId, RecordAccountUsageData::new(5000)));
+
+        yield 'an account is used';
+    }
+}

@@ -122,6 +122,7 @@ use Override;
  * @property ClearableOption<CopyLagData> $copy_lag
  * @property bool $is_kept
  * @property ClearableOption<int> $copy_bytes
+ * @property ClearableOption<int> $used_compact_window
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
  * @property-read AgentAssignment|null $assignment
@@ -250,6 +251,7 @@ final class Agent extends RootModel implements
             'copy_bytes' => ClearableOption::class,
             'role' => ClearableOption::class,
             'used_choice' => ClearableOption::asCast(UsedChoiceData::class),
+            'used_compact_window' => ClearableOption::class,
             'is_dismissed' => 'boolean',
             'is_kept' => 'boolean',
         ];
@@ -407,6 +409,29 @@ final class Agent extends RootModel implements
         $this->save();
 
         $this->raise(new AgentSwitched($this->id, $this->actor_id, $this->number, $this->name));
+    }
+
+    /**
+     * Keeps after how many tokens its driver compacts, and makes that its own when a user chose it in the driver.
+     *
+     * @param  int  $window  0 when the driver chooses it itself
+     * @param  bool  $isChosen
+     */
+    public function takeCompactWindow(int $window, bool $isChosen): void
+    {
+        $this->used_compact_window = new Some($window);
+
+        if ($isChosen) {
+            $this->compact_window = $window;
+        }
+
+        if (! $this->isDirty()) {
+            return;
+        }
+
+        $this->save();
+
+        $this->raise(new AgentUpdated($this->id, $this->actor_id, $this->number, $this->name));
     }
 
     /**
