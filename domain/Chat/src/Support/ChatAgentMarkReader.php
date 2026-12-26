@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use Domain\Chat\Data\ChatAgentMarkData;
@@ -25,6 +26,7 @@ final readonly class ChatAgentMarkReader
         private AgentsApi $agents,
         private DriverRegistry $drivers,
         private DriverRunStore $runs,
+        private PresenceReader $presence,
     ) {}
 
     /**
@@ -55,13 +57,15 @@ final readonly class ChatAgentMarkReader
 
         $workingSubjects = $this->runs->findMany(DriverRunFilters::bySubjects($subjects)->working())->pluck('subject')->all();
         $connectedSubjects = $this->runs->findMany(DriverRunFilters::bySubjects($subjects)->open())->pluck('subject')->all();
+        $actorIds = $agents->pluck('actorId')->unique()->values()->all();
+        $online = array_fill_keys($this->presence->onlineAmong($actorIds), true);
         $statuses = [];
 
         foreach ($agents as $inboxId => $agent) {
             $subject = InboxSubject::of($inboxId);
             $isWorking = in_array($subject, $workingSubjects, true);
             $isConnected = in_array($subject, $connectedSubjects, true);
-            $isHere = $agent->worksInAgentContainer || $isConnected;
+            $isHere = $agent->worksInAgentContainer ? isset($online[$agent->actorId]) : $isConnected;
 
             $statuses[$inboxId] = self::statusOf($isWorking, $isHere);
         }
@@ -101,6 +105,7 @@ final readonly class ChatAgentMarkReader
         ]);
 
         return ChatAgentMarkData::from([
+            'actorId' => $agent->actorId,
             'name' => $agent->name,
             'mark' => $mark,
             'status' => $status,
@@ -109,8 +114,7 @@ final readonly class ChatAgentMarkReader
     }
 
     /**
-     * The state of an agent that works in the chat or not, and is here: in a container of the journal, or in a terminal that is
-     * connected.
+     * The state of an agent based on its work in the chat and whether it is present.
      */
     private static function statusOf(bool $isWorking, bool $isHere): ChatAgentStatus
     {

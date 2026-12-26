@@ -7,7 +7,6 @@ namespace Domain\Automation;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ById;
 use App\Engine\Domains\Concerns\AccessesResources;
-use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Sessions\Dto\RunOrigin;
@@ -23,7 +22,7 @@ use Override;
 /**
  * The reads of the automations and their runs for other domains.
  */
-final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
+final readonly class AutomationApi implements Contracts\AutomationApi
 {
     /**
      * @use AccessesResources<Automation, AutomationResource, AutomationFilters>

@@ -18,7 +18,6 @@ use Tests\Architecture\Validators\Architecture\FileFunctionValidator;
 use Tests\Architecture\Validators\Architecture\GeneratedCodeValidator;
 use Tests\Architecture\Validators\Architecture\GlobalEventValidator;
 use Tests\Architecture\Validators\Architecture\GuessedStatusValidator;
-use Tests\Architecture\Validators\Architecture\HookMethodNameScan;
 use Tests\Architecture\Validators\Architecture\HttpContainerAccessScan;
 use Tests\Architecture\Validators\Architecture\JournalCallScan;
 use Tests\Architecture\Validators\Architecture\ListenerRecordWriteValidator;
@@ -32,10 +31,10 @@ use Tests\Architecture\Validators\Architecture\RawSqlScan;
 use Tests\Architecture\Validators\Architecture\RequestServiceScan;
 use Tests\Architecture\Validators\Architecture\SharedCodeValidator;
 use Tests\Architecture\Validators\Architecture\SilentMutationScan;
-use Tests\Architecture\Validators\Architecture\StackWriteScan;
 use Tests\Architecture\Validators\Architecture\StateBehaviourScan;
 use Tests\Architecture\Validators\Architecture\StateEffectScan;
 use Tests\Architecture\Validators\Architecture\StateEventActorValidator;
+use Tests\Architecture\Validators\Architecture\StatePushValidator;
 use Tests\Architecture\Validators\Architecture\StateSectionValidator;
 use Tests\Architecture\Validators\Architecture\StaticCacheScan;
 use Tests\Architecture\Validators\Architecture\StaticFactoryScan;
@@ -89,6 +88,7 @@ use Tests\Architecture\Validators\CodeStyle\PublicMethodDeclarationScan;
 use Tests\Architecture\Validators\CodeStyle\PublicMethodStoryScan;
 use Tests\Architecture\Validators\CodeStyle\ReadTimeTypeTestScan;
 use Tests\Architecture\Validators\CodeStyle\RenamingToArrayScan;
+use Tests\Architecture\Validators\CodeStyle\RepeatedInterfaceValidator;
 use Tests\Architecture\Validators\CodeStyle\ReturnedCallLayoutValidator;
 use Tests\Architecture\Validators\CodeStyle\ReturnTagValidator;
 use Tests\Architecture\Validators\CodeStyle\ScriptShapeValidator;
@@ -198,11 +198,9 @@ use Tests\Architecture\Validators\Domains\UnusedCommandPropertyValidator;
 use Tests\Architecture\Validators\Domains\UserTableValidator;
 use Tests\Architecture\Validators\Facts\CallGraphScan;
 use Tests\Architecture\Validators\Facts\CallScan;
-use Tests\Architecture\Validators\Facts\ClassesDeclared;
 use Tests\Architecture\Validators\Facts\InterfacesDeclared;
 use Tests\Architecture\Validators\Facts\NamespacesDeclared;
 use Tests\Architecture\Validators\Facts\TraitsUsed;
-use Tests\Architecture\Validators\Facts\TypesDeclared;
 use Tests\Architecture\Validators\Frontend\AddressQueryReadValidator;
 use Tests\Architecture\Validators\Frontend\BareReloadValidator;
 use Tests\Architecture\Validators\Frontend\ButtonElementValidator;
@@ -333,7 +331,6 @@ use Tests\Architecture\Validators\Pages\PageClassRoleScan;
 use Tests\Architecture\Validators\Pages\PageComponentFileScan;
 use Tests\Architecture\Validators\Pages\PageComponentLoadScan;
 use Tests\Architecture\Validators\Pages\PageComponentScan;
-use Tests\Architecture\Validators\Pages\PageDataResolverNameScan;
 use Tests\Architecture\Validators\Pages\PageLayoutBaseValidator;
 use Tests\Architecture\Validators\Pages\PageLayoutNameValidator;
 use Tests\Architecture\Validators\Pages\PagePathValidator;
@@ -396,7 +393,6 @@ use Tests\Architecture\Validators\Wording\SingleImplementationValidator;
 use Tests\Architecture\Validators\Wording\TranslationKeyValidator;
 use Tests\Architecture\Validators\Wording\UserWordValidator;
 use Tests\Architecture\Validators\Wording\VerbNamedTypeScan;
-use Tests\Architecture\Validators\Wording\WrappedTextKeyScan;
 use Tests\Support\ScanCache\DeprecatedFile;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\Exceptions\FilesNotHanded;
@@ -464,7 +460,6 @@ final class CodeValidatorRegistry
         CoreTextValidator::class,
         DataClassScan::class,
         DataExitValidator::class,
-        TypesDeclared::class,
         AgentColumnValidator::class,
         ApiCommandValidator::class,
         OptionalDomainReturnValidator::class,
@@ -497,7 +492,6 @@ final class CodeValidatorRegistry
         LiveValueScan::class,
         ReloadSignalMethodValidator::class,
         StringLiteralScan::class,
-        ClassesDeclared::class,
         ModelCommandBoundaryValidator::class,
         ModelConstructorValidator::class,
         ModelCreateThenReadScan::class,
@@ -643,7 +637,6 @@ final class CodeValidatorRegistry
         TestRecordWriteValidator::class,
         WaitingTestValidator::class,
         WireTestsValidator::class,
-        WrappedTextKeyScan::class,
         CommentValidator::class,
         ScriptCommentValidator::class,
         TransactionSqlScan::class,
@@ -698,6 +691,7 @@ final class CodeValidatorRegistry
         OptionalDomainValidator::class,
         RequiredDomainUseValidator::class,
         StoreContractValidator::class,
+        RepeatedInterfaceValidator::class,
         HandlerCommandFirstValidator::class,
         CommandReturnValidator::class,
         HandlerReturnsRecordValidator::class,
@@ -764,7 +758,6 @@ final class CodeValidatorRegistry
         DockerfileCacheValidator::class,
         ComparedValueScan::class,
         ForwardingConstantScan::class,
-        HookMethodNameScan::class,
         InlineArgumentScan::class,
         LiteralSentenceAssertionScan::class,
         ModelAccessorValidator::class,
@@ -778,7 +771,6 @@ final class CodeValidatorRegistry
         BaselineScan::class,
         RepositoryNameScan::class,
         OutsideQueryValidator::class,
-        PageDataResolverNameScan::class,
         PruningThroughModelScan::class,
         PublicMethodStoryScan::class,
         RefactorToolValidator::class,
@@ -788,7 +780,7 @@ final class CodeValidatorRegistry
         SingleImplementationValidator::class,
         SingleKeySpreadValidator::class,
         SingleUseIfConditionScan::class,
-        StackWriteScan::class,
+        StatePushValidator::class,
         ToolRuleStateValidator::class,
         StateEffectScan::class,
         StaticCacheScan::class,

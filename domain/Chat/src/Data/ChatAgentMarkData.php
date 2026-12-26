@@ -7,6 +7,7 @@ namespace Domain\Chat\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;
 use Domain\Chat\Enums\ChatAgentStatus;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -17,6 +18,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ChatAgentMarkData extends JournalData
 {
     public function __construct(
+        #[Hidden]
+        public readonly string $actorId,
         public readonly string $name,
         public readonly DriverMarkData $mark,
         public readonly ChatAgentStatus $status,

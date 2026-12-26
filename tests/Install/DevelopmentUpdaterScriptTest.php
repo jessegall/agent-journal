@@ -185,6 +185,25 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         ], $calls);
     }
 
+    public function test_an_update_that_changes_the_image_of_the_app_names_the_command_that_builds_it(): void
+    {
+        $this->projectWithACheckout();
+
+        File::ensureDirectoryExists("{$this->folder}/project/.docker/app");
+        File::put("{$this->folder}/project/.docker/app/requests.ini", 'max_input_time=3600');
+
+        $this->commitOf("{$this->folder}/project", 'with a setting of PHP');
+
+        $this->assertStringContainsString('docker compose build app', $this->logOfUpdate());
+    }
+
+    public function test_an_update_that_changes_only_code_names_no_command(): void
+    {
+        $this->projectWithACheckout();
+
+        $this->assertStringNotContainsString('docker compose', $this->logOfUpdate());
+    }
+
     public function test_page_files_that_do_not_build_leave_the_checkout_and_its_requests_alone(): void
     {
         [$first] = $this->projectWithACheckout();
@@ -212,6 +231,20 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         File::put("{$this->folder}/project/.docker/dev/page-files.sh", "#!/bin/sh\n{$line}\n");
 
         $this->commitOf("{$this->folder}/project", 'with page files');
+    }
+
+    /**
+     * Updates the checkout and gives what the update printed.
+     */
+    private function logOfUpdate(): string
+    {
+        $updates = "{$this->folder}/checkout/storage/installation/updates";
+
+        File::put("{$updates}/request", "yes\n");
+
+        $this->assertTrue($this->roundOfCheckout(['UPDATER_RESTART_SECONDS' => '1'])->successful());
+
+        return File::get("{$updates}/last.log");
     }
 
     /**

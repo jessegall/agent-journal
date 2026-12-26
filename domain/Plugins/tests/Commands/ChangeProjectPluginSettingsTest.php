@@ -56,7 +56,9 @@ final class ChangeProjectPluginSettingsTest extends EngineTestCase
 
         $this->manager = $this->newActor();
         $this->owner = $this->journalOwner();
+
         $this->useImportedReleases($this->manager->actorId());
+
         $this->release = $this->approvedImport($this->owner, '1.0.0', ['project.read'], self::SETTINGS);
         $this->choice = $this->switchedOn($this->owner, $this->release, self::PROJECT);
     }
@@ -82,6 +84,7 @@ final class ChangeProjectPluginSettingsTest extends EngineTestCase
             CheckRuns::Manual,
             $this->choice->grantRevision,
         );
+
         $changed = $this->change($this->owner, $this->choice, $data);
 
         $this->assertSame(['level' => 'high', 'strict' => true], $changed->settings);
@@ -94,12 +97,13 @@ final class ChangeProjectPluginSettingsTest extends EngineTestCase
     public function test_a_bad_value_an_undeclared_setting_an_outside_path_or_a_stale_revision_is_refused(): void
     {
         $revision = $this->choice->grantRevision;
+
         $refused = [
             UpdateProjectPluginSettingsData::new(['level' => 'extreme'], [], CheckRuns::AfterEdits, $revision),
             UpdateProjectPluginSettingsData::new(['strict' => 'yes'], [], CheckRuns::AfterEdits, $revision),
             UpdateProjectPluginSettingsData::new(['network' => true], [], CheckRuns::AfterEdits, $revision),
             UpdateProjectPluginSettingsData::new([], ['../secrets/**'], CheckRuns::AfterEdits, $revision),
-            UpdateProjectPluginSettingsData::new([], ['.env'], CheckRuns::AfterEdits, $revision),
+            UpdateProjectPluginSettingsData::new([], ['/etc'], CheckRuns::AfterEdits, $revision),
             UpdateProjectPluginSettingsData::new([], [], CheckRuns::AfterEdits, $revision - 1),
         ];
 
@@ -120,12 +124,14 @@ final class ChangeProjectPluginSettingsTest extends EngineTestCase
     public function test_restoring_the_earlier_release_brings_back_the_settings_it_had(): void
     {
         $second = $this->approvedImport($this->owner, '2.0.0', ['project.read'], self::SETTINGS);
+
         $high = UpdateProjectPluginSettingsData::new(
             ['level' => 'high'],
             [],
             CheckRuns::AfterEdits,
             $this->choice->grantRevision,
         );
+
         $set = $this->change($this->owner, $this->choice, $high);
 
         $updated = $this->asActor($this->owner, fn (): ProjectPluginResource => $this->dispatch(

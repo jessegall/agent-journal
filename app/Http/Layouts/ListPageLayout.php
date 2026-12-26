@@ -167,7 +167,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     #[Computed]
     public LiveProp|ClosureLazy|ListResultsData $results {
-        get => DataResolver::liveReadOfLate($this->readResults(...), $this->resultReloadSignals(...));
+        get => DataResolver::liveReadOfNamedEvents($this->readResults(...), $this->resultReloadEvents(...));
     }
 
     /**
@@ -291,6 +291,16 @@ abstract class ListPageLayout extends PageObject implements Screen
         $sharing = $query->ownerColumn()->isDefined() ? [RecordShareEvent::class] : [];
 
         return [...$query->reloadSignals($this->reloadSignals), ...$sharing];
+    }
+
+    /**
+     * The broadcasts that reload the items after their displayed records change.
+     *
+     * @return list<string>
+     */
+    protected function resultReloadEvents(): array
+    {
+        return array_map(DataResolver::broadcastNameOf(...), $this->resultReloadSignals());
     }
 
     /**
@@ -1374,7 +1384,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      *
      * @return ListSource<TRecord>
      */
-    private function listQuery(): ListSource
+    final protected function listQuery(): ListSource
     {
         return $this->fetchedQuery ??= $this->query();
     }

@@ -121,7 +121,7 @@ final class PluginCheckRunTest extends EngineTestCase
 
         $this->pruneKeeping(PluginCheckRun::KEPT, 1);
 
-        $kept = PluginCheckRun::queryUnder(Plugin::query())->orderBy('id')->pluck('id')->all();
+        $kept = PluginCheckRun::queryUnder(Plugin::query())->forChecks()->orderBy('id')->pluck('id')->all();
 
         $this->assertSame([$waiting->id, $ended[2]->id, $ended[3]->id], $kept);
     }
@@ -129,9 +129,11 @@ final class PluginCheckRunTest extends EngineTestCase
     public function test_the_changes_count_from_the_last_check_of_the_whole_project_that_ended_well(): void
     {
         $whole = $this->queuedRun();
+
         $whole->endWith($whole->claimFor(60)->get(), $this->snapshot(), CheckReport::withoutChanges());
 
         $failed = $this->anotherRunOf($whole);
+
         $failed->failQueued('timeout');
 
         $this->assertSame($whole->refresh()->head, $this->anotherRunOf($whole)->lastWholeHead()->get());

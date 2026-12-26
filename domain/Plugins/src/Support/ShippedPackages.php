@@ -46,6 +46,14 @@ final readonly class ShippedPackages
     }
 
     /**
+     * The built-in package for the original source key.
+     */
+    public function packageOf(string $key): PluginPackage
+    {
+        return PluginPackage::of($this->folderOf($key), $this->disk);
+    }
+
+    /**
      * Whether a plugin of this name comes with the journal.
      */
     private function isShipped(string $key, string $folder): bool

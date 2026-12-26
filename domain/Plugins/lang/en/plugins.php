@@ -35,6 +35,7 @@ return [
     // ----------[ Reach ]----------
 
     'reach.changes' => 'Changes',
+    'reach.folders' => 'Folders',
     'reach.project' => 'Whole project',
 
     // ----------[ Languages ]----------
@@ -78,6 +79,11 @@ return [
     // ----------[ Project Plugin Reader ]----------
 
     'project_plugin_reader.scan' => 'Scan',
+
+    // ----------[ Project Plugin Settings Request ]----------
+
+    'project_plugin_settings_request.no_matches' => 'No matches',
+    'project_plugin_settings_request.outside' => 'Outside the project',
 
     // ----------[ Refused ]----------
 
@@ -451,13 +457,28 @@ return [
     'frontend.plugin_bar.label' => 'Plugin',
     'frontend.plugin_changes.none' => 'No change',
     'frontend.plugin_changes.title' => 'Changes',
-    'frontend.plugin_checked_files.all' => 'All',
-    'frontend.plugin_checked_files.all_files' => 'All files',
-    'frontend.plugin_checked_files.title' => 'Files to check',
     'frontend.plugin_checks.title' => 'Checks',
     'frontend.plugin_coverage.left_out' => '{1} :count rule not for this project|[2,*] :count rules not for this project',
     'frontend.plugin_coverage.title' => 'Coverage',
     'frontend.plugin_details.title' => 'Details',
+    'frontend.plugin_folder_entry.no_matches' => 'No matches',
+    'frontend.plugin_folder_entry.offers' => 'Folders for :list',
+    'frontend.plugin_folder_entry.outside' => 'Outside the project',
+    'frontend.plugin_folder_entry.placeholder' => 'Folder or pattern',
+    'frontend.plugin_folder_line.not_found' => 'Not found',
+    'frontend.plugin_folder_line.remove' => 'Remove :folder',
+    'frontend.plugin_folder_line.undo' => 'Undo',
+    'frontend.plugin_folder_line.undo_of' => 'Undo :folder',
+    'frontend.plugin_folder_list.add' => 'Add',
+    'frontend.plugin_folder_list.add_to' => 'Add to :list',
+    'frontend.plugin_folder_list.more' => ':count more',
+    'frontend.plugin_folder_name.whole_project' => 'Whole project',
+    'frontend.plugin_folders.automatic' => 'Automatic',
+    'frontend.plugin_folders.checked' => 'Checked',
+    'frontend.plugin_folders.files' => '{1} :files file|[0,*] :files files',
+    'frontend.plugin_folders.left_out' => 'Left out',
+    'frontend.plugin_folders.none' => 'None',
+    'frontend.plugin_folders.title' => 'Folders',
     'frontend.plugin_last_checks.none' => 'None',
     'frontend.plugin_last_checks.title' => 'Last checks',
     'frontend.plugin_offers.installed' => 'Installed',
@@ -543,6 +564,21 @@ return [
     'frontend.update.stays_possible' => 'Available after the update',
     'frontend.update.this_one' => 'This one',
 
+    // ----------[ Updates ]----------
+
+    'updates.check' => 'Check for updates',
+    'updates.checking' => 'Checking…',
+    'updates.unreachable' => 'Source unavailable',
+    'updates.refused' => 'Couldn’t check for updates',
+
+    // ----------[ Delete ]----------
+
+    'delete.question' => 'Delete :name?',
+    'delete.done' => 'Plugin deleted',
+    'delete.projects' => '{1} :count project|[0,*] :count projects',
+    'delete.checks' => '{1} :count check|[0,*] :count checks',
+    'delete.findings' => '{1} :count finding|[0,*] :count findings',
+
     // ----------[ Mcp ]----------
 
     'mcp.declared_tool.out_of_time' => 'The tool did not end in time. Give it less, or try again.',
@@ -618,8 +654,9 @@ return [
     'mcp.tools.update_access.seen_revision.description' => 'The revision of the project\'s access you saw.',
     'mcp.tools.update_settings.check_runs.description' => 'When the checks run.',
     'mcp.tools.update_settings.whole_runs.description' => 'How often the whole project is checked by itself, at night; weekly when left out.',
-    'mcp.tools.update_settings.description' => 'Sets a project\'s plugin settings: its values, the files its checks read and when they run.',
-    'mcp.tools.update_settings.eligible_paths.description' => 'File patterns the checks are narrowed to.',
+    'mcp.tools.update_settings.description' => 'Sets a project\'s plugin settings: its values, the folders it checks and leaves out and when its checks run.',
+    'mcp.tools.update_settings.eligible_paths.description' => 'The folders that are checked, relative to the project, such as app or packages/*/src; empty for the whole project.',
+    'mcp.tools.update_settings.left_out_paths.description' => 'The folders and files that are left out, such as **/tests or **/*.test.ts.',
     'mcp.tools.update_settings.plugin.description' => 'The id of the plugin.',
     'mcp.tools.update_settings.project_plugin.description' => 'The id of the project\'s choice of the plugin.',
     'mcp.tools.update_settings.seen_revision.description' => 'The revision of the project\'s access you saw.',

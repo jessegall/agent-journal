@@ -10,8 +10,8 @@ import type { RunReach, CheckRuns, PluginProjectPage, RunSchedule } from "@gener
 import { translate } from "@shared/translate";
 import PluginAccess from "../../components/PluginAccess.vue";
 import PluginBar from "../../components/PluginBar.vue";
-import PluginCheckedFiles from "../../components/PluginCheckedFiles.vue";
 import PluginColumns from "../../components/PluginColumns.vue";
+import PluginFolders from "../../components/PluginFolders.vue";
 import PluginLastChecks from "../../components/PluginLastChecks.vue";
 import PluginPage from "../../components/PluginPage.vue";
 import PluginProjectRelease from "../../components/PluginProjectRelease.vue";
@@ -25,7 +25,7 @@ import { usePluginSend } from "../../composables/pluginSend";
 import { provideProjectSaves } from "../../composables/projectSaves";
 
 /**
- * A plugin for one project: whether it is on, when its checks run and on which files, its settings, whether an agent may
+ * A plugin for one project: whether it is on, when its checks run and on which folders, its settings, whether an agent may
  * review its checks, its last checks and its release. Every change saves in place.
  */
 
@@ -46,7 +46,11 @@ const RUN_SCHEDULES: readonly { value: RunSchedule; label: string }[] = [
 
 // ----------[ State ]----------
 
-const start = useForm<{ reach: RunReach }>({ reach: "changes" });
+const start = useForm<{
+    reach: RunReach;
+}>({
+    reach: "changes",
+});
 
 // ----------[ Composables ]----------
 
@@ -131,7 +135,7 @@ function startRun(reach: RunReach): void {
                         @update:model-value="save({ wholeRuns: $event })"
                     />
                 </PluginSection>
-                <PluginCheckedFiles :paths="choice.settings.paths" :disabled="isLocked" />
+                <PluginFolders :folders="choice.folders" :disabled="isLocked" />
                 <PluginSettings :fields="choice.settings.fields" :disabled="isLocked" />
                 <template v-if="choice.review"><PluginReviewConsent :review="choice.review" /></template>
             </template>

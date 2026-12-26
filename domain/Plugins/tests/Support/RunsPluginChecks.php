@@ -13,12 +13,14 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Models\User;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
+use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Contracts\PluginChecker;
 use Domain\Plugins\Data\CheckCoverageData;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\ReportedFinding;
 use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Support\CodeCommandmentsChecker;
 use Domain\Projects\CheckoutSources;
@@ -119,8 +121,20 @@ trait RunsPluginChecks
     }
 
     /**
+     * Stops the search for folders that began when the plugin was switched on, so only the checks of the test are left.
+     */
+    private function stopFolderSearch(string $pluginId): void
+    {
+        $search = Plugin::query()->findOrFail($pluginId)->checkRuns()->forFolderSearch()->sole();
+
+        $this->dispatch(new CancelPluginCheckCommand($pluginId, $search->id));
+    }
+
+    /**
      * What a find gives: the project, or where the files of its checkout are when that is asked.
      *
+     * @param  ProjectFilters  $filters
+     * @param  ResultFormat  $format
      * @return Collection<int, mixed>
      */
     private function foundAs(ProjectFilters $filters, ResultFormat $format = new ById()): Collection

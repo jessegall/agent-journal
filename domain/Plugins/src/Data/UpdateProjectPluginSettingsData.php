@@ -19,10 +19,11 @@ final class UpdateProjectPluginSettingsData extends CommandData
 {
     /**
      * @param  array<string, mixed>  $settings  by the key the release declares
-     * @param  list<string>  $eligiblePaths  empty for every file the release's checks read
+     * @param  list<string>  $eligiblePaths  the folders that are checked; empty for the whole project
      * @param  CheckRuns  $checkRuns
      * @param  int  $seenRevision
      * @param  RunSchedule  $wholeRuns
+     * @param  list<string>  $leftOutPaths  the folders that are left out
      */
     public function __construct(
         #[Present]
@@ -35,6 +36,8 @@ final class UpdateProjectPluginSettingsData extends CommandData
         #[Min(0)]
         public readonly int $seenRevision,
         public readonly RunSchedule $wholeRuns = RunSchedule::Weekly,
+        #[Max(50)]
+        public readonly array $leftOutPaths = [],
     ) {}
 
     /**
@@ -45,6 +48,7 @@ final class UpdateProjectPluginSettingsData extends CommandData
      * @param  CheckRuns  $checkRuns
      * @param  int  $seenRevision
      * @param  RunSchedule  $wholeRuns
+     * @param  list<string>  $leftOutPaths
      * @return static
      */
     public static function new(
@@ -53,6 +57,7 @@ final class UpdateProjectPluginSettingsData extends CommandData
         CheckRuns $checkRuns,
         int $seenRevision,
         RunSchedule $wholeRuns = RunSchedule::Weekly,
+        array $leftOutPaths = [],
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

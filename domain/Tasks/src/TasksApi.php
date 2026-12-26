@@ -6,7 +6,6 @@ namespace Domain\Tasks;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Concerns\AccessesResources;
-use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\ModelQuery;
 use Domain\Tasks\Commands\ChooseTaskStart\ChooseTaskStartCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -20,7 +19,7 @@ use Override;
 /**
  * The reads of the tasks for other domains.
  */
-final readonly class TasksApi implements Contracts\TasksApi, DomainApi
+final readonly class TasksApi implements Contracts\TasksApi
 {
     /**
      * @use AccessesResources<Task, TaskResource, TaskFilters>

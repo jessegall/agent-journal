@@ -119,6 +119,11 @@ final readonly class HookCall
     private const string TOOL_RESPONSE = 'tool_response';
 
     /**
+     * The field that holds the blocks of an answer a server gave.
+     */
+    private const string CONTENT = 'content';
+
+    /**
      * @param  string  $event
      * @param  array<string, mixed>  $payload
      * @param  ToolType  $toolType
@@ -857,15 +862,18 @@ final readonly class HookCall
     }
 
     /**
-     * The blocks of a tool's answer; none for an answer that is not a list of blocks.
+     * The blocks of a tool's answer: the answer itself, or its content for a driver that gives a server's answer whole;
+     * none for an answer that holds no list of blocks.
      *
      * @param  mixed  $response
-     * @return array<int|string, mixed>
+     * @return list<mixed>
      */
     private static function blocksOf(mixed $response): array
     {
-        if (is_array($response)) {
-            return $response;
+        $blocks = $response[self::CONTENT] ?? $response;
+
+        if (is_array($blocks) && array_is_list($blocks)) {
+            return $blocks;
         }
 
         return [];

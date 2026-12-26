@@ -25,6 +25,7 @@ use Domain\Plugins\Data\PluginListItemData;
 use Domain\Plugins\Data\PluginOfferData;
 use Domain\Plugins\Enums\PluginSection;
 use Domain\Plugins\Events\PluginEvent;
+use Domain\Plugins\Events\PluginUpdateEvent;
 use Domain\Plugins\Http\Filters\PluginListFilter;
 use Domain\Plugins\Http\Requests\PluginIndexRequest;
 use Domain\Plugins\Http\Support\PluginOffersReader;
@@ -154,7 +155,7 @@ final class PluginsIndexPage extends ListPageLayout
     #[Override]
     protected function resultReloadSignals(): array
     {
-        return [PluginEvent::class];
+        return [PluginEvent::class, PluginUpdateEvent::class];
     }
 
     /**

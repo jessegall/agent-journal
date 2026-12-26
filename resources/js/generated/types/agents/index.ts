@@ -409,6 +409,11 @@ readonly messageId: string,
 readonly messageText: string,
 readonly version: number,
 };
+export type JournalReading = {
+readonly line: string,
+readonly state: string,
+readonly values: Record<string, any>,
+};
 export type LeftOutAgent = {
 readonly agent: string,
 readonly reason: string,

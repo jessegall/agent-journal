@@ -6,7 +6,6 @@ namespace Domain\Profiles;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Concerns\AccessesResources;
-use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
@@ -21,7 +20,7 @@ use Override;
 /**
  * The reads and writes of the profiles for other domains.
  */
-final readonly class ProfilesApi implements Contracts\ProfilesApi, DomainApi
+final readonly class ProfilesApi implements Contracts\ProfilesApi
 {
     /**
      * @use AccessesResources<Profile, ProfileResource, ProfileFilters>

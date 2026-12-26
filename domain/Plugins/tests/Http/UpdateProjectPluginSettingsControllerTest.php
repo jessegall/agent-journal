@@ -41,7 +41,7 @@ final class UpdateProjectPluginSettingsControllerTest extends PluginPageTestCase
 
         $this->post($this->address(), [
             'seenRevision' => $revision + 1,
-            'paths' => ['app/Models/**'],
+            'checked' => ['app/Models/**'],
         ])
             ->assertRedirect();
 
@@ -89,6 +89,41 @@ final class UpdateProjectPluginSettingsControllerTest extends PluginPageTestCase
         ])->assertRedirect();
 
         $this->assertSame(['strict' => true], $this->storedChoice($this->choice)->settings);
+    }
+
+    public function test_each_list_of_folders_is_saved_without_the_other(): void
+    {
+        $revision = $this->choice->grantRevision;
+
+        $this->post($this->address(), ['seenRevision' => $revision, 'checked' => ['app']])->assertRedirect();
+        $this->post($this->address(), ['seenRevision' => $revision + 1, 'leftOut' => ['**/tests']])->assertRedirect();
+
+        $stored = $this->storedChoice($this->choice);
+
+        $this->assertSame(['app'], $stored->eligible_paths);
+        $this->assertSame(['**/tests'], $stored->left_out_paths);
+    }
+
+    public function test_a_folder_outside_the_project_and_one_to_check_without_files_are_refused(): void
+    {
+        $this->readFiles($this->choice, ['app/A.php']);
+
+        $revision = $this->choice->grantRevision;
+
+        $refusals = [
+            [['leftOut' => ['../other']], 'outside'],
+            [['checked' => ['spec']], 'no_matches'],
+        ];
+
+        foreach ($refusals as [$change, $reason]) {
+            $this->post($this->address(), ['seenRevision' => $revision, ...$change])
+                ->assertSessionHasErrors(['folder' => __("plugins.project_plugin_settings_request.{$reason}")]);
+        }
+
+        $this->post($this->address(), ['seenRevision' => $revision, 'leftOut' => ['**/bin', '**/.next']])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(['**/bin', '**/.next'], $this->storedChoice($this->choice)->left_out_paths);
     }
 
     public function test_a_guessed_project_and_someone_who_does_not_own_the_journal_change_nothing(): void

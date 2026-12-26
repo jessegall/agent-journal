@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Domain\Plugins\Http\Support;
 
 use App\Engine\Options\Option;
+use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Plugins\Data\PluginLineData;
 use Domain\Plugins\Data\PluginProjectData;
 use Domain\Plugins\Data\PluginRecordData;
 use Domain\Plugins\Data\PluginReleaseLineData;
+use Domain\Plugins\Data\PluginUpdateCheckData;
 use Domain\Plugins\Data\StateLabelData;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Enums\ProjectPluginState;
+use Domain\Plugins\Http\Menus\PluginMenu;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginRelease;
@@ -66,6 +69,8 @@ final readonly class PluginRecordReader
             'projects' => $projects,
             'releases' => self::releasesOf($plugin, $standing),
             'contents' => ReleaseContentsBuilder::contentsOf($current),
+            'updateCheck' => PluginUpdateCheckData::forPlugin($plugin),
+            'contextMenu' => MenuReferenceData::to(PluginMenu::class, $plugin->id),
         ]);
     }
 

@@ -1,9 +1,7 @@
 #!/bin/sh
-# Keeps the updates folder of a development checkout as the host updater keeps an installation's, with the commit the
-# checkout points to as the newest version. An update migrates and writes that commit to .installed-commit, which
-# restarts the services; requests wait meanwhile, so none meets old code in memory with new files beside it. A journal that runs from a checkout of its own follows a branch of the project in
-# JOURNAL_PROJECT_REPOSITORY, and an update moves the checkout there first. Runs as a service of the development stack;
-# UPDATER_ROUND=once runs one round.
+# Keeps the updates folder of a development checkout, with the commit it points to as the newest version. An update migrates
+# and writes that commit to .installed-commit, which restarts the services. A checkout of its own first moves to the branch
+# of JOURNAL_PROJECT_REPOSITORY. Runs as a service of the development stack; UPDATER_ROUND=once runs one round.
 set -eu
 
 . "$(dirname "$0")/../../scripts/lib/update-status.sh"
@@ -134,6 +132,7 @@ run_update() {
     if move_checkout "$newest" >> "$updates/last.log" 2>&1 && migrate_database >> "$updates/last.log" 2>&1 &&
         serve_page_files >> "$updates/last.log" 2>&1; then
         restart_on "$newest"
+        print_image_change "$installed" "$newest" >> "$updates/last.log" 2>&1
         installed=$newest
     else
         result=failed
@@ -144,6 +143,14 @@ run_update() {
     [ "$result" = failed ] || build_agent_images
     write_status "$updates" "$installed" "$newest" no "$result" "$step" "$started" "$newest" "$(date +%s)"
     notify_update
+}
+
+# Names the command that brings a changed image of the app, which this container cannot build: PHP's settings and the
+# programs in the image come with no code. Nothing when the image is the same: print_image_change <before> <after>
+print_image_change() {
+    git cat-file -e "$1^{commit}" 2> /dev/null || return 0
+    git diff --quiet "$1" "$2" -- .docker/app ||
+        printf 'The image of the app changed. Run in the project folder: %s\n' 'docker compose build app && docker compose up -d'
 }
 
 # Has every request wait, from before the files change until the services run the new code.

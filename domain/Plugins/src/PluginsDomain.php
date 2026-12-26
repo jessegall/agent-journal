@@ -22,7 +22,11 @@ use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\CancelPluginReview\CancelPluginReviewCommand;
 use Domain\Plugins\Commands\ChangeProjectPluginAccess\ChangeProjectPluginAccessCommand;
 use Domain\Plugins\Commands\ChangeProjectPluginSettings\ChangeProjectPluginSettingsCommand;
+use Domain\Plugins\Commands\CheckPluginUpdate\CheckPluginUpdateCommand;
+use Domain\Plugins\Commands\DeletePlugin\DeletePluginCommand;
 use Domain\Plugins\Commands\EndPluginReview\EndPluginReviewCommand;
+use Domain\Plugins\Commands\FillProjectFolders\FillProjectFoldersCommand;
+use Domain\Plugins\Commands\FinishPluginUpdateCheck\FinishPluginUpdateCheckCommand;
 use Domain\Plugins\Commands\ForgetProject\ForgetProjectCommand;
 use Domain\Plugins\Commands\GiveFindings\GiveFindingsCommand;
 use Domain\Plugins\Commands\GivePluginReview\GivePluginReviewCommand;
@@ -33,6 +37,7 @@ use Domain\Plugins\Commands\RetryPluginCheck\RetryPluginCheckCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
 use Domain\Plugins\Commands\ScheduleAdvisoryCheck\ScheduleAdvisoryCheckCommand;
 use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
+use Domain\Plugins\Commands\StartFolderSearch\StartFolderSearchCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\StartPluginReview\StartPluginReviewCommand;
 use Domain\Plugins\Commands\StartToolRun\StartToolRunCommand;
@@ -42,10 +47,12 @@ use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Commands\UpdateProjectPlugin\UpdateProjectPluginCommand;
 use Domain\Plugins\Commands\UpdateProjectPluginReview\UpdateProjectPluginReviewCommand;
+use Domain\Plugins\Events\PluginDeleted;
 use Domain\Plugins\Events\PluginReleaseRevoked;
 use Domain\Plugins\Events\ProjectPluginSwitched;
 use Domain\Plugins\Events\ProjectPluginUpdated;
 use Domain\Plugins\Http\Menus\DashboardChatMenuExtension;
+use Domain\Plugins\Http\Menus\PluginMenu;
 use Domain\Plugins\Http\Pages\ChatDashboardPage;
 use Domain\Plugins\Http\Pages\PluginAddFolderPage;
 use Domain\Plugins\Http\Pages\PluginAddGitPage;
@@ -61,6 +68,7 @@ use Domain\Plugins\Http\Pages\PluginUpdatePage;
 use Domain\Plugins\Http\Pages\ProjectDashboardPage;
 use Domain\Plugins\Http\ProjectDashboardsPart;
 use Domain\Plugins\Jobs\EndEachFinishedReview;
+use Domain\Plugins\Jobs\FolderSearchStarter;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Jobs\StartDueDashboards;
 use Domain\Plugins\Jobs\UnusedSnapshotCleaner;
@@ -86,6 +94,7 @@ use Domain\Plugins\Models\FindingTask;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginDashboard;
+use Domain\Plugins\Models\PluginFileList;
 use Domain\Plugins\Models\PluginFinding;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\PluginReview;
@@ -110,12 +119,18 @@ use Override;
  * The Plugins domain: packages the journal owner approves to an exact release, switched on project by project. The
  * journal works the same with it off.
  */
-#[Publishes(ProjectPluginSwitched::class, ProjectPluginUpdated::class, PluginReleaseRevoked::class)]
+#[Publishes(
+    PluginDeleted::class,
+    ProjectPluginSwitched::class,
+    ProjectPluginUpdated::class,
+    PluginReleaseRevoked::class,
+)]
 #[Registers(
     models: [
         'plugin' => Plugin::class,
         'plugin-release' => PluginRelease::class,
         'project-plugin' => ProjectPlugin::class,
+        'plugin-file-list' => PluginFileList::class,
         'plugin-check-run' => PluginCheckRun::class,
         'plugin-finding' => PluginFinding::class,
         'finding-task' => FindingTask::class,
@@ -124,6 +139,9 @@ use Override;
     ],
     commands: [
         StagePluginReleaseCommand::class,
+        CheckPluginUpdateCommand::class,
+        FinishPluginUpdateCheckCommand::class,
+        DeletePluginCommand::class,
         ApprovePluginReleaseCommand::class,
         SwitchPluginOnCommand::class,
         ForgetProjectCommand::class,
@@ -132,6 +150,8 @@ use Override;
         StartPluginCheckCommand::class,
         StartToolRunCommand::class,
         StartWholeRunCommand::class,
+        FillProjectFoldersCommand::class,
+        StartFolderSearchCommand::class,
         CancelPluginCheckCommand::class,
         RetryPluginCheckCommand::class,
         UpdateProjectPluginCommand::class,
@@ -174,6 +194,7 @@ use Override;
         RecoverPluginCheckRuns::class,
         UnusedSnapshotCleaner::class,
         WholeRunStarter::class,
+        FolderSearchStarter::class,
         CodeCommandmentsChecker::class,
         JournalTaskWriter::class,
         JournalReviewChatStarter::class,
@@ -181,6 +202,7 @@ use Override;
         StartDueDashboards::class,
         ProjectDashboardsPart::class,
         DashboardChatMenuExtension::class,
+        PluginMenu::class,
         CheckWork::class,
         PluginReleaseDisk::class,
     ],

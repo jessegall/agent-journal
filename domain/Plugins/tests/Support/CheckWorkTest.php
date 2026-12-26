@@ -65,6 +65,7 @@ final class CheckWorkTest extends AgentContainerTestCase
         $this->agentId = $this->workingAgent();
         $this->pluginId = $this->switchedOnPlugin(self::CAPTURED);
 
+        $this->stopFolderSearch($this->pluginId);
         $this->checkerReports(self::passed());
 
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));

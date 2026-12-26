@@ -69,6 +69,7 @@ function plugin(label: string, section: string, step: PluginListItemData["step"]
         projects: "1 project",
         state: { label: "Passed", tone: "good" },
         step,
+        updateLabel: null,
     };
 }
 

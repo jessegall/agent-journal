@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Domain\Plugins\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
+use App\Engine\Options\Option;
+use Domain\Plugins\Dashboards\Dashboard;
 use Domain\Plugins\Dashboards\DashboardCommandRunner;
 use Domain\Plugins\Exceptions\DashboardRefused;
 use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Models\PluginDashboard;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -28,16 +31,40 @@ final class RunDashboard implements Job, ShouldQueue
      */
     public function handle(DashboardCommandRunner $runner, Dispatcher $events): void
     {
-        $dashboard = Plugin::query()->findOrFail($this->pluginId)->dashboards()->findOrFail($this->dashboardId);
+        $plugins = Plugin::query()->whereKey($this->pluginId);
+        $found = PluginDashboard::queryUnder($plugins)->whereKey($this->dashboardId)->option();
 
-        while ($dashboard->hold()) {
-            try {
-                $dashboard->keep($runner->run($dashboard->projectPlugin));
-            } catch (DashboardRefused $refused) {
-                $dashboard->failWith($refused);
+        foreach ($found as $dashboard) {
+            while ($dashboard->hold()) {
+                $result = $this->resultOf($runner, $dashboard);
+                $current = Option::fromValue($dashboard->fresh());
+
+                if ($current->isEmpty()) {
+                    return;
+                }
+
+                $dashboard = $current->get();
+
+                if ($result instanceof DashboardRefused) {
+                    $dashboard->failWith($result);
+                } else {
+                    $dashboard->keep($result);
+                }
+
+                $events->dispatch($dashboard->changedEvent());
             }
+        }
+    }
 
-            $events->dispatch($dashboard->changedEvent());
+    /**
+     * The new dashboard or the reason the plugin could not make it.
+     */
+    private function resultOf(DashboardCommandRunner $runner, PluginDashboard $dashboard): Dashboard|DashboardRefused
+    {
+        try {
+            return $runner->run($dashboard->projectPlugin);
+        } catch (DashboardRefused $refused) {
+            return $refused;
         }
     }
 }

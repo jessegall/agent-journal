@@ -10,8 +10,11 @@ use App\Engine\Domains\FinishedPage;
 use App\Engine\Domains\Paginated;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Presence\Events\PresenceEvent;
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Events\DriverRunStateEvent;
 use App\Enums\Icon;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListSectionData;
 use App\Http\Data\PageActionData;
@@ -85,6 +88,7 @@ abstract class ChatsPageLayout extends ListPageLayout
     {
         $actor = $this->current->actor();
         $favoriteIds = ChatPreferences::favoriteIds($actor);
+
         $this->favorites = array_fill_keys($favoriteIds, true);
 
         $inboxes = InboxFilters::visibleTo($actor)->prioritizingIds($favoriteIds);
@@ -93,6 +97,7 @@ abstract class ChatsPageLayout extends ListPageLayout
         $page = $this->inboxes->findMany($filters, new Paginated(self::PAGE_SIZE));
 
         $chats = new Collection($page->items());
+
         $this->agents = $this->agentMarks->marksOf($chats);
 
         return new FinishedPage($page);
@@ -166,6 +171,27 @@ abstract class ChatsPageLayout extends ListPageLayout
             MessageCountEvent::class,
             ChatPreferenceEvent::class,
         ];
+    }
+
+    /**
+     * The broadcasts for the list and for the presence of the agents shown on it.
+     *
+     * @return list<string>
+     */
+    #[Override]
+    final protected function resultReloadEvents(): array
+    {
+        $this->listQuery();
+
+        $actors = [];
+
+        foreach ($this->agents as $agent) {
+            $actors[$agent->actorId] = RecordReference::toActor($agent->actorId);
+        }
+
+        $events = DataResolver::broadcastNamesAt([PresenceEvent::class], array_values($actors));
+
+        return [...parent::resultReloadEvents(), ...$events];
     }
 
     /**

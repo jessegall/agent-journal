@@ -24,6 +24,7 @@ use Domain\Plugins\Tests\Support\StagesPluginReleases;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use Override;
+use RuntimeException;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -96,6 +97,7 @@ final class StagePluginReleaseTest extends EngineTestCase
         $this->assertSame($staged->id, $again->id);
         $this->assertSame(1, $plugin->releases()->count());
         $this->assertSame(0, $plugin->projectPlugins()->where('state', ProjectPluginState::On)->count());
+
         $this->assertThrows(
             fn () => $this->dispatch(new ApprovePluginReleaseCommand($plugin->id, $staged->id, 'sha256:other')),
             PluginRefused::class,
@@ -131,11 +133,26 @@ final class StagePluginReleaseTest extends EngineTestCase
         $this->assertContains('skills/code-commandments.md', $shipped->files);
     }
 
+    public function test_a_release_is_not_recorded_when_its_files_cannot_be_kept(): void
+    {
+        $disk = $this->createPartialMock(Filesystem::class, ['moveDirectory']);
+
+        $disk->method('moveDirectory')->willReturn(false);
+
+        $this->app->instance(Filesystem::class, $disk);
+
+        $this->assertThrows(fn () => $this->stageShipped(), RuntimeException::class);
+
+        $this->assertFalse(Plugin::query()->named('code-commandments')->exists());
+        $this->assertSame([], $this->disk->directories("{$this->root}/releases/staging"));
+    }
+
     public function test_a_plugin_whose_tool_has_the_name_of_a_journal_tool_is_refused(): void
     {
         $folder = "{$this->root}/imports/tasks";
 
         $this->disk->ensureDirectoryExists($folder);
+
         $this->disk->put("{$folder}/".PluginPackage::MANIFEST, json_encode([
             'key' => 'tasks',
             'name' => 'Tasks',
@@ -197,6 +214,7 @@ final class StagePluginReleaseTest extends EngineTestCase
         $this->assertRefused($this->gitSource('v1'));
 
         $this->containerPrints("result\tstaged\n");
+
         $this->containerCalls = [];
 
         $this->assertRefused(StagePluginReleaseData::new(
@@ -205,9 +223,11 @@ final class StagePluginReleaseTest extends EngineTestCase
             'v1',
             self::COMMIT,
         ));
+
         $this->assertRefused(
             StagePluginReleaseData::new(PluginSourceType::Git, 'file:///srv/plugins', 'v1', self::COMMIT),
         );
+
         $this->assertRefused(StagePluginReleaseData::new(PluginSourceType::Git, self::REPOSITORY));
         $this->assertSame([], $this->containerCalls);
         $this->assertSame(0, Plugin::query()->count());
@@ -234,6 +254,7 @@ final class StagePluginReleaseTest extends EngineTestCase
             fn () => $this->asActor($this->agentActor(), fn () => $this->stageShipped()),
             PluginRefused::class,
         );
+
         $this->assertSame(0, Plugin::query()->count());
     }
 
@@ -269,14 +290,20 @@ final class StagePluginReleaseTest extends EngineTestCase
         $this->printed = $output;
 
         $containers = $this->createStub(ShortLivedContainerRunner::class);
+
         $containers->method('result')->willReturnCallback($this->resultOf(...));
+
         $this->app->instance(ShortLivedContainerRunner::class, $containers);
     }
 
     /**
      * What a container printed, its environment and mounts kept.
      *
+     * @param  string  $image
+     * @param  string  $file
+     * @param  EnvironmentVariableBag  $environment
      * @param  list<mixed>  $mounts
+     * @return ContainerResult
      */
     private function resultOf(
         string $image,

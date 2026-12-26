@@ -13,6 +13,7 @@ use App\Engine\Attributes\Generated;
 trait ProjectPluginRelationApi
 {
     use ProjectPluginDashboardApi;
+    use ProjectPluginFileListApi;
     use ProjectPluginPreviousReleaseApi;
     use ProjectPluginReleaseApi;
     use ProjectPluginRootApi;

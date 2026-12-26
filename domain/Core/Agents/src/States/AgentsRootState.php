@@ -116,10 +116,11 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     // ----------[ Hooks ]----------
 
     /**
-     * Starts the script prompt state and refreshes the overview after a session start or compaction.
+     * Starts the script prompt state, keeps what a driver in a terminal starts on, and refreshes the overview after a
+     * session start or compaction.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ActorState|StartLine>
+     * @return Generator<mixed, ActorState|AgentCommand<mixed>|StartLine>
      */
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): Generator
@@ -135,6 +136,10 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
             ];
 
             yield $this->states->build(ScriptPromptState::class, $values, $this->actorId);
+
+            if (! $call->isAfterCompaction()) {
+                yield from $this->startSettingsOf($call);
+            }
         }
 
         $actor = $this->actors->actorOf($this->actorId);
@@ -518,6 +523,52 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     /**
+     * The changes that keep what the driver in a terminal starts on, so a choice made before its first message is typed in
+     * it too; none for an agent in a container.
+     *
+     * @param  HookCall  $call
+     * @return list<RecordUsedChoiceCommand|RecordUsedCompactWindowCommand>
+     */
+    private function startSettingsOf(HookCall $call): array
+    {
+        return $this->agents->agentOf($this->actorId)
+            ->filterNot(static fn (Agent $agent): bool => $agent->worksInAgentContainer())
+            ->map(fn (Agent $agent): array => [
+                ...$this->inbox->id()->map(self::startChoiceFor($agent, $call, ?)),
+                ...self::startWindowFor($agent),
+            ])
+            ->getOrElse([]);
+    }
+
+    /**
+     * Keeps the model and the effort the journal started the driver with, or the model it reports when that is another.
+     */
+    private static function startChoiceFor(Agent $agent, HookCall $call, string $inboxId): RecordUsedChoiceCommand
+    {
+        $chosen = UsedChoiceData::ofAgent($agent->asResource());
+
+        return new RecordUsedChoiceCommand($agent->id, self::reportedChoice($agent, $chosen, $call), $inboxId);
+    }
+
+    /**
+     * Keeps the window the journal started the driver with; none when the driver chooses it itself.
+     *
+     * @param  Agent  $agent
+     * @return list<RecordUsedCompactWindowCommand>
+     */
+    private static function startWindowFor(Agent $agent): array
+    {
+        $provider = new ($agent->driver::provider())();
+        $window = $provider->fittingCompactWindow($agent->model, $agent->compact_window);
+
+        if ($window === 0) {
+            return [];
+        }
+
+        return [new RecordUsedCompactWindowCommand($agent->id, $window, false)];
+    }
+
+    /**
      * The changes to the model, the effort and the window the driver reports, for an agent that works outside a container
      * and has others; the journal itself chooses those of an agent in one.
      *
@@ -563,8 +614,8 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * The changes that give the agent what its driver reports, so its next start uses that and its chat shows it. While
-     * the driver still reports what it ran on before, nothing changes: a choice made in the journal then waits for it.
+     * The changes that give the agent what its driver reports, so its next start uses that and its chat shows it. What the
+     * driver still reports as before changes nothing: a choice made in the journal then waits for it.
      *
      * @param  Agent  $agent
      * @param  HookCall  $call
@@ -573,7 +624,8 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     private function settingsChangesFor(Agent $agent, HookCall $call): array
     {
         $current = UsedChoiceData::ofAgent($agent->asResource());
-        $reported = self::reportedChoice($agent, $agent->used_choice->getOrElse($current), $call);
+        $before = $agent->used_choice->getOrElse($current);
+        $reported = self::reportedChoice($agent, $before, $call);
 
         if ($agent->used_choice->filter($reported->isSameAs(...))->isDefined()) {
             return [];
@@ -583,13 +635,15 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
 
         $records = [...$this->inbox->id()->map($recordOf($reported, ?))];
 
-        if ($reported->isSameAs($current)) {
+        $merged = $reported->mergedWith($before, $current);
+
+        if ($merged->isSameAs($current)) {
             return $records;
         }
 
         // The chat shows a change only from a choice the agent used before.
         $first = $this->inbox->id()->filter(static fn (): bool => $agent->used_choice->isEmpty());
-        $data = UpdateAgentData::new(model: $reported->model, effort: $reported->effort);
+        $data = UpdateAgentData::new(model: $merged->model, effort: $merged->effort);
 
         return [...$first->map($recordOf($current, ?)), new UpdateAgentCommand($agent->id, $data), ...$records];
     }

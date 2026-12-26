@@ -5,15 +5,13 @@ import { translate } from "@shared/translate";
 import PluginPathEntry from "./PluginPathEntry.vue";
 
 /**
- * A list of file patterns, each with its remove, and a line to add one; it gives the whole list with each change. The
- * last one can be kept, for a list that means every file once it is empty.
+ * A list of file patterns, each with its remove, and a line to add one; it gives the whole list with each change.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     paths: readonly string[];
-    keepsLast?: boolean;
     disabled?: boolean;
 }>();
 
@@ -39,7 +37,7 @@ function remove(path: string): void {
     <ul>
         <template v-for="path in paths" :key="path">
             <SectionLine icon="folder" :name="path" code>
-                <template v-if="!disabled && !(keepsLast && paths.length === 1)">
+                <template v-if="!disabled">
                     <IconButton
                         icon="close"
                         size="sm"

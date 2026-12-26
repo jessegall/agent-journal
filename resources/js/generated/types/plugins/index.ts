@@ -312,6 +312,7 @@ readonly rules: number,
 readonly new: number | null,
 readonly gone: number | null,
 };
+export type FolderList = 'checked' | 'left_out';
 export type GiveFindingsData = {
 readonly title: string,
 readonly agent: string,
@@ -469,6 +470,15 @@ export type PluginFactData = {
 readonly label: string,
 readonly lines: string[],
 };
+export type PluginFileListResource = {
+readonly id: string,
+readonly pluginId: string,
+readonly projectPluginId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly projectPlugin: ProjectPluginResource | null,
+readonly root: PluginResource | null,
+};
 export type PluginFindingResource = {
 readonly id: string,
 readonly runId: string,
@@ -488,6 +498,22 @@ title: string,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type PluginFolderData = {
+readonly pattern: string,
+readonly count: number | null,
+readonly isGone: boolean,
+};
+export type PluginFolderOfferData = {
+readonly pattern: string,
+readonly count: number,
+readonly isListed: boolean,
+};
+export type PluginFoldersData = {
+readonly filesCount: number | null,
+readonly isLooking: boolean,
+readonly checked: PluginFolderData[],
+readonly leftOut: PluginFolderData[],
+};
 export type PluginLineData = {
 readonly name: string,
 readonly line: string,
@@ -506,6 +532,7 @@ readonly version: string,
 readonly projects: string,
 readonly state: StateLabelData,
 readonly step: PluginStepData | null,
+readonly updateLabel: string | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -558,6 +585,7 @@ readonly updateHref: string | null,
 };
 export type PluginProjectPage = {
 choice: ProjectPluginPageData,
+folderOffers?: PluginFolderOfferData[],
 title: string,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
@@ -572,6 +600,8 @@ readonly waiting: PluginLineData | null,
 readonly projects: PluginProjectData[],
 readonly releases: PluginReleaseLineData[],
 readonly contents: PluginContentsData,
+readonly updateCheck: PluginUpdateCheckData | null,
+readonly contextMenu: MenuReferenceData | null,
 };
 export type PluginRefusalData = {
 readonly title: string,
@@ -758,6 +788,18 @@ readonly title: string,
 readonly description: string,
 };
 export type PluginToolRun = 'now' | 'process';
+export type PluginUpdateCheck = {
+readonly key: string,
+readonly status: PluginUpdateStatus,
+readonly at: string,
+};
+export type PluginUpdateCheckData = {
+readonly action: PageActionData,
+readonly isChecking: boolean,
+readonly isReady: boolean,
+readonly label: string | null,
+readonly checkedAt: string | null,
+};
 export type PluginUpdateData = {
 readonly meta: string[],
 readonly from: string,
@@ -788,6 +830,7 @@ readonly name: string,
 readonly line: string,
 readonly href: string | null,
 };
+export type PluginUpdateStatus = 'checking' | 'up_to_date' | 'ready' | 'unreachable' | 'refused';
 export type PluginWayData = {
 readonly label: string,
 readonly icon: Icon,
@@ -846,6 +889,10 @@ title: string,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type ProjectFolders = {
+readonly checked: string[],
+readonly leftOut: string[],
+};
 export type ProjectPluginAccessData = {
 readonly managersMayUpdate: boolean,
 readonly seenRevision: number,
@@ -865,6 +912,7 @@ readonly checkLabel: string,
 readonly switchHref: string | null,
 readonly startHref: string | null,
 readonly settings: ProjectPluginSettingsFormData,
+readonly folders: PluginFoldersData,
 readonly runs: PluginRunLineData[],
 readonly release: ProjectPluginReleaseData,
 readonly review: ProjectPluginReviewFormData | null,
@@ -891,8 +939,14 @@ readonly permissions: Record<string | number, any>,
 readonly managersMayUpdate: boolean,
 readonly previousSettings: Record<string | number, any>,
 readonly previousPermissions: Record<string | number, any>,
-readonly eligiblePaths: Record<string | number, any>,
+readonly eligiblePaths: string[],
 readonly checkRuns: CheckRuns,
+readonly leftOutPaths: string[],
+readonly dashboard: PluginDashboardResource | null,
+readonly fileList: PluginFileListResource | null,
+readonly previousRelease: PluginReleaseResource | null,
+readonly release: PluginReleaseResource | null,
+readonly root: PluginResource | null,
 };
 export type ProjectPluginReviewData = {
 readonly isAllowed: boolean,
@@ -915,7 +969,6 @@ readonly times: ReviewChoiceData[],
 export type ProjectPluginSettingsFormData = {
 readonly checkRuns: CheckRuns,
 readonly wholeRuns: RunSchedule,
-readonly paths: string[],
 readonly fields: PluginSettingData[],
 readonly seenRevision: number,
 readonly href: string | null,
@@ -973,7 +1026,7 @@ readonly weight: RemarkWeight,
 };
 export type ReviewStatus = 'running' | 'given' | 'cancelled' | 'late';
 export type ReviewTime = 5 | 15 | 30;
-export type RunReach = 'changes' | 'project';
+export type RunReach = 'changes' | 'project' | 'folders';
 export type RunSchedule = 'never' | 'weekly' | 'daily';
 export type ScheduleAdvisoryCheckData = {
 readonly runId: string,
@@ -1021,5 +1074,6 @@ readonly eligiblePaths: string[],
 readonly checkRuns: CheckRuns,
 readonly seenRevision: number,
 readonly wholeRuns: RunSchedule,
+readonly leftOutPaths: string[],
 };
 export type WaitReason = 'no-machine' | 'files-requested';

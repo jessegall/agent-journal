@@ -44,9 +44,11 @@ final class GitStageScriptTest extends EngineTestCase
         $this->root = sys_get_temp_dir().'/git-stage-'.Str::random(8);
 
         File::ensureDirectoryExists("{$this->root}/repository/skills");
+
         File::put("{$this->root}/repository/manifest.json", self::MANIFEST);
         File::put("{$this->root}/repository/skills/a.md", 'A skill');
         File::put("{$this->root}/repository/setup.sh", 'echo never runs');
+
         $this->git(['init', '-q', '-b', 'main']);
         $this->commit('one');
         $this->git(['tag', 'v1']);
@@ -84,11 +86,28 @@ final class GitStageScriptTest extends EngineTestCase
         $this->assertSame("result\tstaged", end($lines));
     }
 
+    public function test_listing_tags_reports_the_ref_and_peeled_commit_without_staging_files(): void
+    {
+        $this->git(['-c', 'user.name=t', '-c', 'user.email=t@t', 'tag', '-am', 'release', 'v2.0.0']);
+
+        $result = Process::env([
+            'PATH' => "{$this->root}/shims:".getenv('PATH'),
+            'REPOSITORY' => self::REPOSITORY,
+            'LIST_TAGS' => 'yes',
+        ])->run(['sh', base_path(self::SCRIPT)]);
+
+        $this->assertTrue($result->successful());
+        $this->assertStringContainsString($this->headCommit()."\trefs/tags/v2.0.0^{}\n", $result->output());
+        $this->assertStringEndsWith("result\ttags\n", $result->output());
+        $this->assertStringNotContainsString("file\t", $result->output());
+    }
+
     public function test_a_tag_that_moved_to_another_commit_is_refused(): void
     {
         $approved = $this->headCommit();
 
         File::put("{$this->root}/repository/skills/a.md", 'Changed');
+
         $this->commit('two');
         $this->git(['tag', '-f', 'v1']);
 
@@ -98,7 +117,9 @@ final class GitStageScriptTest extends EngineTestCase
     public function test_a_named_file_that_is_a_link_is_refused_and_nothing_is_printed_of_it(): void
     {
         File::delete("{$this->root}/repository/skills/a.md");
+
         File::link('/etc/hostname', "{$this->root}/repository/skills/a.md");
+
         $this->commit('link');
         $this->git(['tag', '-f', 'v1']);
 
@@ -108,6 +129,7 @@ final class GitStageScriptTest extends EngineTestCase
     public function test_a_repository_without_a_manifest_is_refused_as_missing_that_file(): void
     {
         File::delete("{$this->root}/repository/manifest.json");
+
         $this->commit('no manifest');
         $this->git(['tag', '-f', 'v1']);
 
@@ -125,6 +147,8 @@ final class GitStageScriptTest extends EngineTestCase
     /**
      * The lines the script printed for the revision and commit.
      *
+     * @param  string  $revision
+     * @param  string  $commit
      * @return list<string>
      */
     private function fetch(string $revision, string $commit): array
@@ -151,6 +175,7 @@ final class GitStageScriptTest extends EngineTestCase
     {
         $real = trim(Process::run(['sh', '-c', 'command -v git'])->output());
         $address = self::REPOSITORY;
+
         $shim = <<<SH
             #!/bin/sh
             for argument do
@@ -187,6 +212,7 @@ final class GitStageScriptTest extends EngineTestCase
      * Runs Git in the repository.
      *
      * @param  list<string>  $arguments
+     * @return ProcessResult
      */
     private function git(array $arguments): ProcessResult
     {

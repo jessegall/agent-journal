@@ -21,7 +21,7 @@ final class PluginCheckStoreRequest extends PluginRequest
     #[Override]
     public function rules(): array
     {
-        return ['reach' => ['sometimes', Rule::enum(RunReach::class)]];
+        return ['reach' => ['sometimes', Rule::enum(RunReach::class)->only(RunReach::CHECKS)]];
     }
 
     /**

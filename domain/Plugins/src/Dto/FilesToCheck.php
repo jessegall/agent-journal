@@ -4,17 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Dto;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Plugins\Support\PathPattern;
 
 /**
- * Which files a check reads: those that fit a pattern of each list it is narrowed to.
+ * Which files a check reads: those in the folders of the project that fit a pattern of each list it is narrowed to.
  */
 final readonly class FilesToCheck
 {
     /**
      * @param  list<list<string>>  $limits
+     * @param  Option<ProjectFolders>  $folders  those of the project; none for every folder
      */
-    private function __construct(public array $limits) {}
+    private function __construct(public array $limits, private Option $folders = new None()) {}
 
     /**
      * Every file.
@@ -36,7 +40,15 @@ final readonly class FilesToCheck
             return $this;
         }
 
-        return new self([...$this->limits, $patterns]);
+        return new self([...$this->limits, $patterns], $this->folders);
+    }
+
+    /**
+     * The same files, without those outside the folders.
+     */
+    public function within(ProjectFolders $folders): self
+    {
+        return new self($this->limits, new Some($folders));
     }
 
     /**
@@ -44,7 +56,11 @@ final readonly class FilesToCheck
      */
     public function holds(string $path): bool
     {
-        return array_all($this->limits, self::hasMatch(?, $path));
+        $isInFolders = $this->folders
+            ->map(static fn (ProjectFolders $folders): bool => $folders->pathsToCheck([$path]) !== [])
+            ->getOrElse(true);
+
+        return $isInFolders && array_all($this->limits, self::hasMatch(?, $path));
     }
 
     /**

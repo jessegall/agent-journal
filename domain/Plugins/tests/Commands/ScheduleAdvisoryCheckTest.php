@@ -127,7 +127,7 @@ final class ScheduleAdvisoryCheckTest extends EngineTestCase
             PluginRefused::class,
         );
 
-        $this->assertSame(0, Plugin::query()->findOrFail($this->choice->pluginId)->checkRuns()->count());
+        $this->assertSame(0, Plugin::query()->findOrFail($this->choice->pluginId)->checkRuns()->forChecks()->count());
     }
 
     /**

@@ -84,7 +84,7 @@ final class PluginCheckRunsTest extends EngineTestCase
 
         $this->checkerReports(self::passed());
 
-        $runs = Plugin::query()->findOrFail($pluginId)->checkRuns();
+        $runs = Plugin::query()->findOrFail($pluginId)->checkRuns()->forChecks();
         $round = fn () => $this->app->call(new WholeRunStarter()->handle(...));
 
         $round();
@@ -185,7 +185,7 @@ final class PluginCheckRunsTest extends EngineTestCase
         $again = $this->dispatch(new RetryPluginCheckCommand($pluginId, $run->id));
 
         $this->assertNotSame($run->id, $again->id);
-        $this->assertSame(2, Plugin::query()->findOrFail($pluginId)->checkRuns()->count());
+        $this->assertSame(2, Plugin::query()->findOrFail($pluginId)->checkRuns()->forChecks()->count());
     }
 
     public function test_a_project_the_plugin_is_not_on_for_is_refused(): void
@@ -197,6 +197,6 @@ final class PluginCheckRunsTest extends EngineTestCase
             PluginRefused::class,
         );
 
-        $this->assertSame(0, Plugin::query()->findOrFail($pluginId)->checkRuns()->count());
+        $this->assertSame(0, Plugin::query()->findOrFail($pluginId)->checkRuns()->forChecks()->count());
     }
 }

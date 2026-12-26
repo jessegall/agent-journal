@@ -38,4 +38,12 @@ final class PluginPolicy
     {
         return $this->owners->includes($actor);
     }
+
+    /**
+     * Whether the actor may delete the plugin and its installed data.
+     */
+    public function delete(Actor $actor, Plugin $plugin): bool
+    {
+        return $this->owners->includes($actor);
+    }
 }

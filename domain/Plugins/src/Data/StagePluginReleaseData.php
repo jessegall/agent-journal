@@ -29,7 +29,7 @@ final class StagePluginReleaseData extends CommandData
         #[Trimmed]
         #[Max(380)]
         public readonly string $location,
-        #[Max(120), Regex('/^[A-Za-z0-9][A-Za-z0-9._\/-]*$/')]
+        #[Max(120), Regex('/^[A-Za-z0-9][A-Za-z0-9._+\/-]*$/')]
         public readonly Option $revision,
         #[Regex('/^[0-9a-f]{40}$/')]
         public readonly Option $commit,

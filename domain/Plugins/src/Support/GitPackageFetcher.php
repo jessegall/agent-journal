@@ -53,6 +53,41 @@ final readonly class GitPackageFetcher
     }
 
     /**
+     * The repository's tags with their pinned commits, preferring the peeled commit of an annotated tag.
+     *
+     * @param  string  $repository
+     * @return array<string, string>
+     */
+    public function tagsOf(string $repository): array
+    {
+        self::assertRepository($repository);
+
+        $environment = new EnvironmentVariableBag()->with('REPOSITORY', $repository)->with('LIST_TAGS', 'yes');
+        $result = $this->containers->result(self::IMAGE, self::DOCKERFILE, $environment, [], self::SECONDS_LIMIT);
+
+        if (! $result->hasExitedWith(0) || ! str_ends_with($result->output, "result\ttags\n")) {
+            throw PluginRefused::unreachable();
+        }
+
+        $tags = [];
+        $peeled = [];
+
+        foreach (explode("\n", $result->output) as $line) {
+            if (preg_match('~^([0-9a-f]{40})\t(refs/tags/[^\s^]{1,110})(\^\{\})?$~D', $line, $match) !== 1) {
+                continue;
+            }
+
+            if (isset($match[3])) {
+                $peeled[$match[2]] = $match[1];
+            } else {
+                $tags[$match[2]] = $match[1];
+            }
+        }
+
+        return array_replace($tags, array_intersect_key($peeled, $tags));
+    }
+
+    /**
      * Writes each file the container printed, once it printed that the package was staged, and gives the commit it
      * fetched; refused for any other end.
      */

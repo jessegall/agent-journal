@@ -24,6 +24,7 @@ final class ProjectPluginPageData extends JournalData
      * @param  Option<string>  $switchHref  none for a viewer who may not switch it, or while it cannot be switched on
      * @param  Option<string>  $startHref  where a check is started; none while the plugin is off
      * @param  ProjectPluginSettingsFormData  $settings
+     * @param  PluginFoldersData  $folders
      * @param  list<PluginRunLineData>  $runs
      * @param  ProjectPluginReleaseData  $release
      * @param  Option<ProjectPluginReviewFormData>  $review  none while nobody can review its checks, and for a viewer who does not own the journal
@@ -37,6 +38,7 @@ final class ProjectPluginPageData extends JournalData
         public readonly Option $switchHref,
         public readonly Option $startHref,
         public readonly ProjectPluginSettingsFormData $settings,
+        public readonly PluginFoldersData $folders,
         #[DataCollectionOf(PluginRunLineData::class)]
         public readonly array $runs,
         public readonly ProjectPluginReleaseData $release,

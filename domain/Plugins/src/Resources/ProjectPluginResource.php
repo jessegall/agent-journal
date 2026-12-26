@@ -5,10 +5,15 @@ declare(strict_types=1);
 namespace Domain\Plugins\Resources;
 
 use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\ProjectPluginState;
+use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Models\PluginDashboard;
+use Domain\Plugins\Models\PluginFileList;
+use Domain\Plugins\Models\PluginRelease;
 use Illuminate\Support\Carbon;
 
 /**
@@ -33,8 +38,14 @@ final class ProjectPluginResource extends JournalResource
      * @param  bool  $managersMayUpdate
      * @param  array<array-key, mixed>  $previousSettings
      * @param  array<array-key, mixed>  $previousPermissions
-     * @param  array<array-key, mixed>  $eligiblePaths
+     * @param  list<string>  $eligiblePaths
      * @param  CheckRuns  $checkRuns
+     * @param  list<string>  $leftOutPaths
+     * @param  Option<PluginDashboardResource>  $dashboard
+     * @param  Option<PluginFileListResource>  $fileList
+     * @param  Option<PluginReleaseResource>  $previousRelease
+     * @param  Option<PluginReleaseResource>  $release
+     * @param  Option<PluginResource>  $root
      */
     public function __construct(
         public readonly string $id,
@@ -54,5 +65,16 @@ final class ProjectPluginResource extends JournalResource
         public readonly array $previousPermissions,
         public readonly array $eligiblePaths,
         public readonly CheckRuns $checkRuns,
+        public readonly array $leftOutPaths,
+        #[RelatedResourceOf(PluginDashboard::class)]
+        public readonly Option $dashboard,
+        #[RelatedResourceOf(PluginFileList::class)]
+        public readonly Option $fileList,
+        #[RelatedResourceOf(PluginRelease::class)]
+        public readonly Option $previousRelease,
+        #[RelatedResourceOf(PluginRelease::class)]
+        public readonly Option $release,
+        #[RelatedResourceOf(Plugin::class)]
+        public readonly Option $root,
     ) {}
 }

@@ -68,6 +68,11 @@ final readonly class OnlyTalk
      */
     private static function refusalIn(string $inboxId): string
     {
-        return __('journal-links.prompts.only_talk', ['inbox' => $inboxId]);
+        $work = __('journal-links.work.is_work_allowed');
+
+        return __('journal-links.prompts.only_talk', [
+            'inbox' => $inboxId,
+            'work' => $work,
+        ]);
     }
 }

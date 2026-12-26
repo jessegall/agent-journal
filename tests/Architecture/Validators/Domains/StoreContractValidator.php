@@ -134,7 +134,7 @@ final readonly class StoreContractValidator extends CodeValidator
             $implementsIt = self::implementsContract($class, $contract);
             $isStore = $isStore || $isNamedSo || $implementsIt;
 
-            if ($isNamedSo && ! $implementsIt) {
+            if ($isNamedSo && ! self::hasContract($class, $contract)) {
                 $faults[] = "{$line}\t{$name} is named {$ending} and does not implement ".class_basename($contract);
             }
 
@@ -212,6 +212,19 @@ final readonly class StoreContractValidator extends CodeValidator
     }
 
     /**
+     * Whether the class has the contract, named itself or through any other one it implements.
+     *
+     * @param  Class_  $class
+     * @param  class-string  $contract
+     * @return bool
+     */
+    private static function hasContract(Class_ $class, string $contract): bool
+    {
+        return self::implementsContract($class, $contract)
+            || ParsedFile::extendsType((string) $class->namespacedName, $contract);
+    }
+
+    /**
      * Whether the node calls a method of the class itself, on $this or on self.
      */
     private static function isCallOfItself(Node $node): bool
@@ -282,6 +295,11 @@ final readonly class StoreContractValidator extends CodeValidator
                             "13\tShelfLookups implements ResourceStore and is not named Store",
                             "36\tBooksStore::titleOf neither queries nor dispatches",
                         ],
+                    ),
+                    new FixtureCase(
+                        'a store that has its interface through its own contract is left alone',
+                        ['tests/Fixtures/StoreContracts/BenchesStore.php'],
+                        [],
                     ),
                 ];
             }

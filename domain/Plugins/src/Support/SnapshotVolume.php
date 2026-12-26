@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\MountSource;
 use Illuminate\Support\Str;
@@ -44,6 +45,18 @@ final readonly class SnapshotVolume
     }
 
     /**
+     * Writes the text in the file at the path of the folder, in place of what stood there; whether it could.
+     */
+    public function write(string $folder, string $path, string $text): bool
+    {
+        $values = new EnvironmentVariableBag()
+            ->with('WRITE', "{$folder}/{$path}")
+            ->with('TEXT', base64_encode($text));
+
+        return $this->resultWith($values)->hasExitedWith(0);
+    }
+
+    /**
      * The names of the folders that are left once the script ran with the values.
      *
      * @param  EnvironmentVariableBag  $values
@@ -51,14 +64,22 @@ final readonly class SnapshotVolume
      */
     private function namesAfter(EnvironmentVariableBag $values): array
     {
-        $result = $this->containers->resultWithoutNetwork(self::IMAGE, self::DOCKERFILE, $values, [
-            MountSource::of(CheckoutSnapshotter::VOLUME)->mountAt('/snapshots', false),
-        ], self::SECONDS_LIMIT);
+        $result = $this->resultWith($values);
 
         if (! $result->hasExitedWith(0)) {
             return [];
         }
 
         return array_values(array_filter(explode("\n", trim($result->output)), Str::isUlid(...)));
+    }
+
+    /**
+     * How the script ended on the volume with the values.
+     */
+    private function resultWith(EnvironmentVariableBag $values): ContainerResult
+    {
+        return $this->containers->resultWithoutNetwork(self::IMAGE, self::DOCKERFILE, $values, [
+            MountSource::of(CheckoutSnapshotter::VOLUME)->mountAt('/snapshots', false),
+        ], self::SECONDS_LIMIT);
     }
 }

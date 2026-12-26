@@ -7,12 +7,17 @@ namespace Domain\Plugins\Commands\SwitchPluginOn;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Shell\Commands\CreateJournalProcess\CreateJournalProcessCommand;
+use Carbon\CarbonImmutable;
 use Domain\Plugins\Dto\WorkingFolder;
+use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
+use Domain\Plugins\Support\CheckLine;
 use Domain\Plugins\Support\OwnerOnly;
 use Domain\Plugins\Support\WorkingFolderReader;
+use Generator;
 
 /**
  * Switches the plugin on when an owner asks and the folder it works in is the project's own.
@@ -20,20 +25,35 @@ use Domain\Plugins\Support\WorkingFolderReader;
 #[Handles(SwitchPluginOnCommand::class)]
 final readonly class SwitchPluginOnHandler extends CommandHandler
 {
-    public function __construct(private WorkingFolderReader $workingFolders) {}
+    public function __construct(private WorkingFolderReader $workingFolders, private CheckLine $line) {}
 
+    /**
+     * Switches it on, and has it look for the folders of the project the first time.
+     *
+     * @param  SwitchPluginOnCommand  $command
+     * @param  Plugin  $plugin
+     * @param  PluginRelease  $release
+     * @param  Actor  $actor
+     * @return Generator<int, CreateJournalProcessCommand|RunPluginCheck, mixed, ProjectPlugin>
+     */
     public function handle(
         SwitchPluginOnCommand $command,
         Plugin $plugin,
         PluginRelease $release,
         Actor $actor,
-    ): ProjectPlugin {
+    ): Generator {
         OwnerOnly::assert($actor);
 
         $workingFolder = new WorkingFolder($command->projectId, $command->checkoutId);
 
         $this->workingFolders->requireFolderOfProject($workingFolder);
 
-        return $plugin->switchOnFor($release, $workingFolder, $command->seenRevision);
+        $choice = $plugin->switchOnFor($release, $workingFolder, $command->seenRevision);
+
+        if ($choice->isFolderSearchDue(CarbonImmutable::now())) {
+            yield $this->line->stepFor($choice->searchFolders());
+        }
+
+        return $choice;
     }
 }

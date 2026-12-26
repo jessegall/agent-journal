@@ -150,6 +150,7 @@ trait SeedsPluginPages
         });
 
         $run->forceFill($values)->saveQuietly();
+
         $run->addFindings(array_map(static fn (array $finding): ReportedFinding => new ReportedFinding(...$finding), $findings));
 
         return $run;
@@ -172,6 +173,17 @@ trait SeedsPluginPages
         foreach ($posted as $address) {
             $this->post($address)->assertNotFound();
         }
+    }
+
+    /**
+     * Keeps the paths as the files the plugin last read in the project.
+     *
+     * @param  ProjectPluginResource  $choice
+     * @param  list<string>  $paths
+     */
+    protected function readFiles(ProjectPluginResource $choice, array $paths): void
+    {
+        $this->seedAsCommand(fn () => $this->storedChoice($choice)->keepFiles($paths));
     }
 
     /**

@@ -1,10 +1,6 @@
 #!/bin/sh
-# Fetches the one commit COMMIT of the https repository REPOSITORY, by the tag or branch REVISION when it is given, or the
-# commit REVISION points at when COMMIT is empty, without a login, hooks, submodules, filters or redirects. It prints,
-# fields split by tabs, commit and its full id, then the manifest and each file it names: file, its path and its bytes in
-# base64. Then the result: staged; moved when REVISION points at another commit; refused
-# with the reason and the path for a link, a submodule, a missing file or a package over MAX_FILES, MAX_FILE_BYTES or
-# MAX_TOTAL_BYTES; unreachable when the fetch failed. Nothing is printed of a package that is refused.
+# Lists the HTTPS repository's tags or fetches one pinned commit without a login, hooks, submodules or redirects.
+# Its tab-separated output contains the requested tags or a commit and its files, followed by the result.
 set -eu
 
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
@@ -21,6 +17,10 @@ main() {
     esac
     shut_out_credentials
     cd "$WORK"
+    if [ "${LIST_TAGS:-}" = yes ]; then
+        list_tags
+        return
+    fi
     git_plainly init --quiet
     if ! fetch_commit > /dev/null 2>&1; then
         printf 'result\tunreachable\n'
@@ -44,6 +44,15 @@ main() {
     printf 'commit\t%s\n' "$COMMIT"
     print_files < "$WORK/files"
     printf 'result\tstaged\n'
+}
+
+# Reads tags and their peeled commits, stopping at the output limit; an incomplete list is refused.
+list_tags() {
+    {
+        if git_plainly ls-remote --tags -- "$REPOSITORY" 2> /dev/null; then
+            printf 'result\ttags\n'
+        fi
+    } | head -c 1048576
 }
 
 # No helper, prompt, global setting or home of anyone may hand Git a login.

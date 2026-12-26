@@ -7,6 +7,7 @@ namespace Domain\Plugins\Data;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
+use App\Http\Menus\Data\MenuReferenceData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -26,6 +27,8 @@ final class PluginListItemData extends ListPageItemData
      * @param  Option<string>  $line
      * @param  Option<string>  $href
      * @param  Option<PluginStepData>  $step  none while the plugin waits for nothing
+     * @param  Option<MenuReferenceData>  $contextMenu
+     * @param  Option<string>  $updateLabel
      */
     public function __construct(
         string $key,
@@ -37,7 +40,9 @@ final class PluginListItemData extends ListPageItemData
         Option $line,
         Option $href,
         public readonly Option $step,
+        Option $contextMenu,
+        public readonly Option $updateLabel,
     ) {
-        parent::__construct(key: $key, label: $label, line: $line, icon: $icon, href: $href);
+        parent::__construct(key: $key, label: $label, line: $line, icon: $icon, contextMenu: $contextMenu, href: $href);
     }
 }

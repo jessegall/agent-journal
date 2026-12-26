@@ -266,7 +266,7 @@ final class ApiResourceWriter extends RefactorTool
         $resources = ResourceTypeMap::of($tree);
         $types = new TypeFamilyIndex($tree);
 
-        foreach ($tree->nodesOf(Class_::class, ['DomainApi']) as [$file, $api]) {
+        foreach ($tree->nodesOf(Class_::class, 'Api', self::isNamedApi(...)) as [$file, $api]) {
             $name = $api->namespacedName?->toString();
 
             if ($name === null || ! $types->isBelow($name, DomainApi::class)) {
@@ -293,6 +293,14 @@ final class ApiResourceWriter extends RefactorTool
 
             self::writeListImport($file);
         }
+    }
+
+    /**
+     * Whether the class is named as the API of a domain.
+     */
+    private static function isNamedApi(Class_ $class): bool
+    {
+        return str_ends_with((string) $class->name, 'Api');
     }
 
     /**
@@ -447,7 +455,7 @@ final class ApiResourceWriter extends RefactorTool
     private static function writeReturnLine(TreeFile $file, ClassMethod $method, ResourceTypeMap $resources): void
     {
         $comment = Option::fromValue($method->getDocComment()?->getText());
-        $documented = $comment->map(DocumentationComment::returnTypeOf(...));
+        $documented = $comment->map(DocumentationComment::returnTypeOf(...))->flatMap(Option::fromValue(...));
 
         if ($documented->isEmpty()) {
             return;
@@ -592,6 +600,15 @@ final class ApiResourceWriter extends RefactorTool
                         [
                             'tests/Fixtures/RefactorTools/ApiResources/domain/Lamps/src/LampsApi.php',
                             'tests/Fixtures/RefactorTools/ApiResources/domain/Rooms/src/LampReader.php',
+                        ],
+                    ),
+                    new ToolFixtureCase(
+                        'an API that is one through its own contract is changed too',
+                        new ApiResourceWriter(),
+                        [
+                            'tests/Fixtures/RefactorTools/ApiResources/domain/Rooms/src/RoomLampsApi.php',
+                            'tests/Fixtures/RefactorTools/ApiResources/domain/Rooms/src/Contracts/RoomLampsApi.php',
+                            'tests/Fixtures/RefactorTools/ApiResources/domain/Lamps/src/Lamp.php',
                         ],
                     ),
                 ];

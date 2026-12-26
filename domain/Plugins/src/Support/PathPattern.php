@@ -17,23 +17,21 @@ final readonly class PathPattern
      */
     public function matches(string $path): bool
     {
-        return preg_match($this->expression(), $path) === 1;
+        $shape = self::shapeOf($this->pattern);
+
+        return preg_match("#^{$shape}$#", $path) === 1;
     }
 
     /**
-     * The regular expression of the pattern.
+     * The pattern as a part of a regular expression with # at its ends.
      */
-    private function expression(): string
+    public static function shapeOf(string $pattern): string
     {
-        $quoted = preg_quote($this->pattern, '#');
-
-        $expression = strtr($quoted, [
+        return strtr(preg_quote($pattern, '#'), [
             '\*\*/' => '(?:.*/)?',
             '\*\*' => '.*',
             '\*' => '[^/]*',
             '\?' => '[^/]',
         ]);
-
-        return "#^{$expression}$#";
     }
 }

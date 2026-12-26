@@ -36,6 +36,7 @@ final readonly class ProjectPluginReader
         private JournalOwners $owners,
         private ActorNameReader $names,
         private ProjectPluginReviewReader $reviews,
+        private PluginFolderReader $folders,
     ) {}
 
     /**
@@ -65,6 +66,7 @@ final readonly class ProjectPluginReader
                 static fn (): string => route('plugins.checks.store', [$plugin->id, $project->id]),
             ),
             'settings' => ProjectPluginSettingsFormData::of($choice, $release),
+            'folders' => $this->folders->read($choice),
             'runs' => $runs->getOrElse([]),
             'release' => ProjectPluginReleaseData::of($choice, $release, $plugin, $isOwner),
             'review' => $this->reviews->read($choice),

@@ -38,6 +38,8 @@ final class UpdateProjectPluginSettingsTool extends CommandTool
                 ->description(__('plugins.mcp.tools.update_settings.settings.description'))->required(),
             'eligiblePaths' => $schema->array()->items($schema->string())
                 ->description(__('plugins.mcp.tools.update_settings.eligible_paths.description'))->required(),
+            'leftOutPaths' => $schema->array()->items($schema->string())
+                ->description(__('plugins.mcp.tools.update_settings.left_out_paths.description'))->required(),
             'checkRuns' => $schema->string()->enum(CheckRuns::class)
                 ->description(__('plugins.mcp.tools.update_settings.check_runs.description'))->required(),
             'wholeRuns' => $schema->string()->enum(RunSchedule::class)

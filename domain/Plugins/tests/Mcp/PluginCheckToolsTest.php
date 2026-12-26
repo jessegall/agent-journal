@@ -51,7 +51,7 @@ final class PluginCheckToolsTest extends EngineTestCase
             'project' => self::PROJECT,
         ])->assertHasNoErrors();
 
-        $run = Plugin::query()->findOrFail($pluginId)->checkRuns()->firstOrFail();
+        $run = Plugin::query()->findOrFail($pluginId)->checkRuns()->forChecks()->firstOrFail();
 
         JournalServer::tool(ReadPluginCheckTool::class, [
             'plugin' => $pluginId,
@@ -77,7 +77,7 @@ final class PluginCheckToolsTest extends EngineTestCase
         ])
             ->assertHasNoErrors();
 
-        $run = Plugin::query()->findOrFail($pluginId)->checkRuns()->firstOrFail();
+        $run = Plugin::query()->findOrFail($pluginId)->checkRuns()->forChecks()->firstOrFail();
 
         $this->asActor($this->agentActor(), static function () use ($pluginId, $run): void {
             JournalServer::tool(StartPluginCheckTool::class, [

@@ -17,6 +17,14 @@ enum RunReach: string
 
     case Changes = 'changes';
     case Project = 'project';
+    case Folders = 'folders';
+
+    /**
+     * What somebody can have checked; the search for folders is the journal's own.
+     *
+     * @var list<self>
+     */
+    public const array CHECKS = [self::Changes, self::Project];
 
     /**
      * What a check reads, in words.
@@ -26,6 +34,7 @@ enum RunReach: string
         return match ($this) {
             self::Changes => __('plugins.reach.changes'),
             self::Project => __('plugins.reach.project'),
+            self::Folders => __('plugins.reach.folders'),
         };
     }
 }

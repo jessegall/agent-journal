@@ -46,6 +46,7 @@ use App\Http\Live\LiveGroup;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedToolAnswer;
 
 #[CommandTest(RecordHookCallCommand::class)]
 final class RecordHookCallTest extends EngineTestCase
@@ -291,6 +292,25 @@ final class RecordHookCallTest extends EngineTestCase
         $this->assertSame(str_repeat('a', $limit), $kept['long']['tool_response']);
         $this->assertSame(['file_path' => 'big.txt'], $kept['long']['tool_input']);
         $this->assertSame('done', $kept['short']['tool_response']);
+    }
+
+    public function test_a_long_answer_of_a_server_is_kept_as_its_text_with_codex_too(): void
+    {
+        $limit = ObservedHookCall::KEPT_RESPONSE_CHARACTERS_LIMIT;
+
+        $call = new HookCall(
+            'PostToolUse',
+            [
+                'tool_use_id' => 'call-3',
+                'tool_response' => RecordedToolAnswer::ofCodex(str_repeat('a', $limit * 3)),
+            ],
+            ToolType::Other,
+            toolName: new Some('mcp__probe__note'),
+        );
+
+        $kept = $this->dispatch(new RecordHookCallCommand($this->startRun(), $call, HookResponse::neutral()));
+
+        $this->assertSame(str_repeat('a', $limit), $kept->payload['tool_response']);
     }
 
     public function test_a_headless_run_is_one_turn(): void

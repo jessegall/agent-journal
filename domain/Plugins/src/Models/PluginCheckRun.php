@@ -89,12 +89,14 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forWorkingFolder(\Domain\Plugins\Dto\WorkingFolder $workingFolder)
  * @method static \App\Engine\Domains\ModelQuery<static> heldUntilBefore(\Carbon\CarbonImmutable $now)
  * @method static \App\Engine\Domains\ModelQuery<static> missingFiles()
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfEachProject()
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfProject(string $projectId)
- * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
- * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
+ * @method static \App\Engine\Domains\ModelQuery<static> forChecks()
+ * @method static \App\Engine\Domains\ModelQuery<static> forFolderSearch()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> queued()
  * @method static \App\Engine\Domains\ModelQuery<static> replaced()
@@ -115,6 +117,11 @@ final class PluginCheckRun extends ChildModel implements Prunable
      * The reason of a run whose plugin was switched off or given other access before it ended.
      */
     public const string GRANT_CHANGED = 'grant-changed';
+
+    /**
+     * Why a search ended without folders.
+     */
+    public const string NO_FOLDERS = 'no-folders';
 
     /**
      * The key of the setting that holds how many check runs of plugins are kept.
@@ -461,6 +468,18 @@ final class PluginCheckRun extends ChildModel implements Prunable
     // ----------[ Getters ]----------
 
     /**
+     * The plugin in the project of the run; none once the plugin is deleted.
+     *
+     * @return Option<ProjectPlugin>
+     */
+    public function findProjectPlugin(): Option
+    {
+        $plugins = Plugin::query()->whereKey($this->plugin_id);
+
+        return ProjectPlugin::queryUnder($plugins)->forProject($this->project_id)->option();
+    }
+
+    /**
      * What an owner approves now for a review of the run; none once the grant it ran with is no longer the project's.
      *
      * @return Option<ReviewConsentData>
@@ -714,13 +733,13 @@ final class PluginCheckRun extends ChildModel implements Prunable
     #[Scope]
     protected function newestOfEachProject(Builder $query): void
     {
-        $newest = $query->clone()->selectRaw('max(id)')->groupBy('project_id');
+        $newest = $query->clone()->forChecks()->selectRaw('max(id)')->groupBy('project_id');
 
         $query->whereIn('id', $newest);
     }
 
     /**
-     * Keeps the runs of the project, the newest first.
+     * Keeps the checks of the project, the newest first.
      *
      * @param  Builder<self>  $query
      * @param  string  $projectId
@@ -728,7 +747,29 @@ final class PluginCheckRun extends ChildModel implements Prunable
     #[Scope]
     protected function newestOfProject(Builder $query, string $projectId): void
     {
-        $query->where('project_id', $projectId)->latest('id');
+        $query->forChecks()->where('project_id', $projectId)->latest('id');
+    }
+
+    /**
+     * Keeps the runs that check files, without the searches for the folders of a project.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forChecks(Builder $query): void
+    {
+        $query->whereNot('reach', RunReach::Folders);
+    }
+
+    /**
+     * Keeps the searches for the folders of a project.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forFolderSearch(Builder $query): void
+    {
+        $query->where('reach', RunReach::Folders);
     }
 
     /**

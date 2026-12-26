@@ -34,6 +34,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedToolAnswer;
 
 #[ListenerTest(MarkToolUse::class)]
 final class MarkToolUseTest extends EngineTestCase
@@ -276,7 +277,9 @@ final class MarkToolUseTest extends EngineTestCase
         $this->assertStringStartsWith('2', $details[0]['value']);
     }
 
-    public function test_a_journal_search_keeps_the_words_and_every_hit_on_its_original_mark(): void
+    #[TestWith(['ofClaude'])]
+    #[TestWith(['ofCodex'])]
+    public function test_a_journal_search_keeps_the_words_and_every_hit_on_its_original_mark(string $driver): void
     {
         $runId = $this->workInRun($this->current()->actor(), $this->chatId)->id;
         $rows = array_fill(0, 7, [
@@ -292,15 +295,12 @@ final class MarkToolUseTest extends EngineTestCase
                 'record' => "inbox:{$this->chatId}",
             ],
         ], self::REQUEST_ID);
+
+        $answer = json_encode($rows, JSON_THROW_ON_ERROR);
+
         $this->recordCall($runId, 'PostToolUse', [
             'tool_use_id' => 'toolu_9',
-            // An agent gives the answer of a journal tool as blocks of text.
-            'tool_response' => [
-                [
-                    'type' => 'text',
-                    'text' => json_encode($rows, JSON_THROW_ON_ERROR),
-                ],
-            ],
+            'tool_response' => RecordedToolAnswer::{$driver}($answer),
         ], self::FINISH_ID);
 
         $mark = ChatMark::query()->inInbox($this->chatId)->sole();
@@ -313,6 +313,44 @@ final class MarkToolUseTest extends EngineTestCase
         $this->assertCount(7, $search->hits);
         $this->assertSame('Evening reminder', $search->hits[0]->title);
         $this->assertSame($rows[0]['href'], $search->hits[0]->href->get());
+    }
+
+    #[TestWith(['ofClaude'])]
+    #[TestWith(['ofCodex'])]
+    public function test_a_search_in_the_chats_shows_each_message_with_its_writer_and_counts_them(string $driver): void
+    {
+        $runId = $this->workInRun($this->current()->actor(), $this->chatId)->id;
+
+        $answer = json_encode([[
+            'record' => "inbox:{$this->chatId}",
+            'title' => 'Talk',
+            'messages' => 90,
+            'matches' => [[
+                'attribute' => 'messages.body',
+                'part' => 12,
+                'line' => 'The task in focus stands first.',
+                'message' => self::REQUEST_ID,
+                'from' => 'Ada',
+                'at' => '2026-12-26T18:00:00+00:00',
+            ]],
+        ]], JSON_THROW_ON_ERROR);
+
+        $this->recordCall($runId, 'PreToolUse', [
+            'tool_use_id' => 'toolu_9',
+            'tool_input' => ['words' => 'in focus'],
+        ], self::REQUEST_ID);
+
+        $this->recordCall($runId, 'PostToolUse', [
+            'tool_use_id' => 'toolu_9',
+            'tool_response' => RecordedToolAnswer::{$driver}($answer),
+        ], self::FINISH_ID);
+
+        $search = ChatMark::query()->inInbox($this->chatId)->sole()->foundSearch()->get();
+        $message = $search->hits[0]->messages[0];
+
+        $this->assertSame(90, $search->count);
+        $this->assertSame('Ada', $message->writer);
+        $this->assertStringContainsString('in focus', $message->line->get());
     }
 
     #[TestWith(['task', 'in tasks'])]

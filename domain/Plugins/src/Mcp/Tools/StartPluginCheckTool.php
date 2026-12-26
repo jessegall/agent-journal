@@ -33,7 +33,7 @@ final class StartPluginCheckTool extends CommandTool
                 ->required(),
             'project' => $schema->string()->description(__('plugins.mcp.tools.start_check.project.description'))
                 ->required(),
-            'reach' => $schema->string()->enum(RunReach::class)
+            'reach' => $schema->string()->enum(array_column(RunReach::CHECKS, 'value'))
                 ->description(__('plugins.mcp.tools.start_check.reach.description')),
         ];
     }

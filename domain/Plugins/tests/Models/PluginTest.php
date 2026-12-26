@@ -16,7 +16,6 @@ use Tests\Support\EngineTestCase;
 
 #[Tests(Plugin::class)]
 #[Tests(PluginRelease::class)]
-#[Tests(ProjectPlugin::class)]
 final class PluginTest extends EngineTestCase
 {
     public function test_a_release_and_a_project_choice_are_read_through_their_plugin_and_start_off(): void
@@ -31,11 +30,13 @@ final class PluginTest extends EngineTestCase
             'source' => 'https://example.com/code-commandments.git', 'status' => 'installed',
             'created_at' => $now, 'updated_at' => $now,
         ]);
+
         DB::table('plugin_releases')->insert([
             'id' => $releaseId, 'plugin_id' => $pluginId, 'version' => '1.0.0', 'manifest_version' => 1,
             'protocol_version' => 1, 'digest' => 'sha256:abc', 'manifest' => '{}', 'capabilities' => '[]',
             'created_at' => $now, 'updated_at' => $now,
         ]);
+
         DB::table('project_plugins')->insert([
             'id' => (string) Str::ulid(), 'plugin_id' => $pluginId, 'release_id' => $releaseId,
             'project_id' => (string) Str::ulid(), 'checkout_id' => (string) Str::ulid(), 'state' => 'off',

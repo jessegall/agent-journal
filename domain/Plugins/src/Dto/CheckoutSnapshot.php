@@ -86,6 +86,24 @@ final readonly class CheckoutSnapshot
     }
 
     /**
+     * The same snapshot, with the text as the project's settings for the checker.
+     */
+    public function withConfig(string $config): self
+    {
+        return new self(
+            $this->folder,
+            $this->result,
+            $this->head,
+            $this->changes,
+            $this->lines,
+            $this->files,
+            $this->denied,
+            new Some($config),
+            $this->reach,
+        );
+    }
+
+    /**
      * The snapshot of a checkout that could not be taken at all.
      */
     public static function unavailable(string $folder): self
@@ -122,7 +140,7 @@ final readonly class CheckoutSnapshot
      */
     public function filesToCheck(FilesToCheck $wanted): array
     {
-        if ($this->reach->is(RunReach::Project)) {
+        if (! $this->reach->is(RunReach::Changes)) {
             $paths = array_keys($this->files);
         } else {
             $paths = $this->presentChanges();

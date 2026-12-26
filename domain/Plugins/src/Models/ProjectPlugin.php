@@ -20,12 +20,14 @@ use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Dto\DashboardDescription;
 use Domain\Plugins\Dto\FilesToCheck;
 use Domain\Plugins\Dto\PluginManifest;
-use Domain\Plugins\Dto\PluginSettingField;
 use Domain\Plugins\Dto\PluginToolDescription;
+use Domain\Plugins\Dto\ProjectFolders;
 use Domain\Plugins\Dto\WorkingFolder;
 use Domain\Plugins\Enums\CheckRuns;
+use Domain\Plugins\Enums\CheckTrigger;
 use Domain\Plugins\Enums\PluginToolRun;
 use Domain\Plugins\Enums\ProjectPluginState;
+use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Enums\RunSchedule;
 use Domain\Plugins\Events\ProjectPluginReviewSet;
 use Domain\Plugins\Events\ProjectPluginSwitched;
@@ -35,6 +37,7 @@ use Domain\Plugins\Models\Concerns\Api\ProjectPluginRelationApi;
 use Domain\Plugins\Models\Concerns\WorksInFolder;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\States\PluginCheckState;
+use Domain\Plugins\Support\FolderPatterns;
 use Domain\Plugins\Support\OwnerOnly;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -67,7 +70,10 @@ use Override;
  * @property CheckRuns $check_runs
  * @property RunSchedule $whole_runs
  * @property ClearableOption<ReviewConsentData> $review_consent
+ * @property list<string> $left_out_paths
+ * @property ClearableOption<string> $folders_set_at
  * @property-read PluginDashboard|null $dashboard
+ * @property-read PluginFileList|null $fileList
  * @property-read PluginRelease|null $previousRelease
  * @property-read PluginRelease $release
  * @property-read Plugin $root
@@ -98,19 +104,21 @@ final class ProjectPlugin extends ChildModel
         'previous_settings' => '{}',
         'previous_permissions' => '[]',
         'eligible_paths' => '[]',
+        'left_out_paths' => '[]',
         'check_runs' => CheckRuns::Manual,
         'whole_runs' => RunSchedule::Weekly,
     ];
 
     /**
-     * When the whole project is checked and who allowed reviews are for the settings of the plugin alone.
+     * When the whole project is checked, who allowed reviews and when its folders were set are for the plugin alone.
      *
      * @var list<string>
      */
-    protected $hidden = ['whole_runs', 'review_consent'];
+    protected $hidden = ['whole_runs', 'review_consent', 'folders_set_at'];
 
     /**
      * @column eligible_paths list<string>
+     * @column left_out_paths list<string>
      *
      * @return array<string, string>
      */
@@ -128,6 +136,8 @@ final class ProjectPlugin extends ChildModel
             'previous_settings' => 'array',
             'previous_permissions' => 'array',
             'eligible_paths' => 'array',
+            'left_out_paths' => 'array',
+            'folders_set_at' => ClearableOption::class,
             'check_runs' => CheckRuns::class,
             'whole_runs' => RunSchedule::class,
             'review_consent' => ClearableOption::asCast(ReviewConsentData::class),
@@ -254,20 +264,19 @@ final class ProjectPlugin extends ChildModel
     }
 
     /**
-     * Sets the values of the settings the release declares, the file patterns the checks are narrowed to and when they
-     * run, a new revision of the grant; refused for a value the release does not declare or accept, or a pattern that
-     * leads outside the project. A pattern only ever narrows what the release's checks read.
+     * Sets the values of the settings the release declares, the folders that are checked and left out and when the checks
+     * run, a new revision of the grant; refused for a value the release does not declare or accept, or a folder outside
+     * the project. A folder only ever narrows what the release's checks read.
      */
     public function changeSettings(UpdateProjectPluginSettingsData $data): void
     {
         $this->assertRevision($data->seenRevision);
 
-        self::assertPathList($data->eligiblePaths);
-
         $this->release->assertAccepts($data->settings);
 
+        $this->setFolders(new ProjectFolders($data->eligiblePaths, $data->leftOutPaths));
+
         $this->settings = $data->settings;
-        $this->eligible_paths = $data->eligiblePaths;
         $this->check_runs = $data->checkRuns;
         $this->whole_runs = $data->wholeRuns;
         $this->grant_revision = $data->seenRevision + 1;
@@ -275,6 +284,47 @@ final class ProjectPlugin extends ChildModel
         $this->save();
 
         $this->raiseUpdated();
+    }
+
+    /**
+     * Sets the folders the plugin found by itself, unless somebody set them before; whether it did.
+     */
+    public function fillFolders(ProjectFolders $found): bool
+    {
+        if ($found->isEmpty() || $this->folders_set_at->isDefined()) {
+            return false;
+        }
+
+        $this->setFolders($found);
+        $this->save();
+
+        $this->raiseUpdated();
+
+        return true;
+    }
+
+    /**
+     * Has the plugin look for the folders of the project, in a run that waits in the line.
+     */
+    public function searchFolders(): PluginCheckRun
+    {
+        return PluginCheckRun::createFor($this, $this->root->actor_id, RunReach::Folders, CheckTrigger::Schedule);
+    }
+
+    /**
+     * Keeps the names of the files a check read, by which its folders are counted.
+     *
+     * @param  list<string>  $paths
+     */
+    public function keepFiles(array $paths): void
+    {
+        foreach ($this->fileList()->option() as $list) {
+            $list->keep($paths);
+
+            return;
+        }
+
+        PluginFileList::createFor($this, $paths);
     }
 
     /**
@@ -349,6 +399,16 @@ final class ProjectPlugin extends ChildModel
     public function dashboard(): HasOne
     {
         return $this->hasOne(PluginDashboard::class, 'project_plugin_id');
+    }
+
+    /**
+     * The names of the files the plugin last read in this project; none before the first check.
+     *
+     * @return HasOne<PluginFileList, $this>
+     */
+    public function fileList(): HasOne
+    {
+        return $this->hasOne(PluginFileList::class, 'project_plugin_id');
     }
 
     /**
@@ -457,6 +517,31 @@ final class ProjectPlugin extends ChildModel
     }
 
     /**
+     * Whether the plugin still has to look for the folders of the project: it can, nobody set them, and it did not try
+     * since the time.
+     */
+    public function isFolderSearchDue(CarbonImmutable $lastTry): bool
+    {
+        if ($this->folders_set_at->isDefined() || PluginManifest::of($this->release->manifest)->folderSearch()->isEmpty()) {
+            return false;
+        }
+
+        return ! $this->root->checkRuns()
+            ->forProject($this->project_id)
+            ->forFolderSearch()
+            ->where('created_at', '>', $lastTry)
+            ->exists();
+    }
+
+    /**
+     * Whether the plugin looks for the folders of the project now.
+     */
+    public function isSearchingFolders(): bool
+    {
+        return $this->root->checkRuns()->forProject($this->project_id)->forFolderSearch()->notEnded()->exists();
+    }
+
+    /**
      * Whether a new dashboard has to be made now: its plugin wants one after so many minutes, or a worker stopped.
      */
     public function isDashboardDue(CarbonImmutable $now): bool
@@ -534,14 +619,20 @@ final class ProjectPlugin extends ChildModel
     }
 
     /**
-     * The files a check of a release with the manifest reads in this project: those of the check, within the paths the
-     * project narrowed it to when it set any. An empty key stands for every check.
+     * The files a check of a release with the manifest reads in this project: those of the check in the folders of the
+     * project. An empty key stands for every check.
      */
     public function filesToCheck(PluginManifest $manifest, string $checkKey): FilesToCheck
     {
-        $paths = array_values(array_filter($this->eligible_paths, is_string(...)));
+        return $manifest->filesToCheck($checkKey)->within($this->folders());
+    }
 
-        return $manifest->filesToCheck($checkKey)->narrowedTo($paths);
+    /**
+     * The folders that are checked and left out.
+     */
+    public function folders(): ProjectFolders
+    {
+        return new ProjectFolders($this->eligible_paths, $this->left_out_paths);
     }
 
     /**
@@ -602,18 +693,36 @@ final class ProjectPlugin extends ChildModel
     }
 
     /**
-     * Asserts that every pattern stays inside the project.
-     *
-     * @param  list<string>  $paths
+     * Asserts that every folder stays inside the project.
      */
-    private static function assertPathList(array $paths): void
+    private static function assertInProject(ProjectFolders $folders): void
     {
-        if (! PluginSettingField::isPathList($paths)) {
+        if (! $folders->areInProject()) {
             throw PluginRefused::invalidPaths();
         }
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Takes the folders over, with the time they were set; refused for one outside the project. Folders that are both empty
+     * count as not set, so the plugin looks for them again.
+     */
+    private function setFolders(ProjectFolders $folders): void
+    {
+        self::assertInProject($folders);
+
+        $this->eligible_paths = $folders->checked;
+        $this->left_out_paths = $folders->leftOut;
+
+        if ($folders->isEmpty()) {
+            $this->folders_set_at->clear();
+
+            return;
+        }
+
+        $this->folders_set_at = now();
+    }
 
     /**
      * Saves what was approved for its reviews and raises that it changed.

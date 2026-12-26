@@ -49,6 +49,29 @@ final class UsedChoiceData extends JournalData
     }
 
     /**
+     * What the agent is to run on after its driver went from one choice to this one: what the driver changed by itself
+     * counts, and the rest stays as it was chosen in the journal.
+     *
+     * @param  self  $before
+     * @param  self  $chosen
+     * @return self
+     */
+    public function mergedWith(self $before, self $chosen): self
+    {
+        $hasNewModel = $this->model !== $before->model;
+
+        // A model chosen in the journal brings an effort of its own, which nobody chose.
+        if ($hasNewModel && $this->model === $chosen->model) {
+            return $chosen;
+        }
+
+        $model = $hasNewModel ? $this->model : $chosen->model;
+        $effort = $this->effort === $before->effort ? $chosen->effort : $this->effort;
+
+        return new self($this->accountId, $this->provider, $model, $effort);
+    }
+
+    /**
      * Whether both are the same choice.
      */
     public function isSameAs(self $other): bool

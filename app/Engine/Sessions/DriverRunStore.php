@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Sessions;
 
 use App\Engine\Domains\Concerns\AccessesResources;
-use App\Engine\Domains\Contracts\ResourceStore;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Contracts\HookLog;
 use App\Engine\Drivers\Enums\ToolType;
@@ -29,7 +28,7 @@ use Override;
  * The way into the driver runs from outside the engine: the runs that work for one subject, and the tool calls and
  * file changes they hold, the newest first.
  */
-final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog, ResourceStore
+final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
 {
     /**
      * @use AccessesResources<DriverRun, DriverRunResource, DriverRunFilters>

@@ -6,12 +6,11 @@ namespace Domain\Skills\Journal;
 
 use App\Engine\Options\Option;
 use App\Engine\Publishing\Contracts\PublishedTextReader;
-use App\Engine\States\ContextLine;
-use App\Engine\States\Contracts\StateBuilder;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\JournalTeacher;
+use Domain\Core\Agents\Dto\JournalReading;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
 use Domain\Skills\States\ReadSkillsState;
@@ -31,21 +30,22 @@ final readonly class JournalSkill implements JournalTeacher
     public function __construct(
         private PublishedTextReader $published,
         private AgentsApi $agents,
-        private StateBuilder $states,
     ) {}
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function readAgain(string $actorId): array
+    public function readAgain(): JournalReading
     {
         $ids = Skill::query()->shippedAs(self::KEY)->pluck('id')->all();
+        $names = implode(', ', $ids);
 
-        return [
-            new ContextLine(__('skills.prompts.journal_changed', ['skill' => implode(', ', $ids)])),
-            $this->states->build(ReadSkillsState::class, ['unreadIds' => $ids], $actorId),
-        ];
+        return new JournalReading(
+            line: __('skills.prompts.journal_changed', ['skill' => $names]),
+            state: ReadSkillsState::class,
+            values: ['unreadIds' => $ids],
+        );
     }
 
     /**

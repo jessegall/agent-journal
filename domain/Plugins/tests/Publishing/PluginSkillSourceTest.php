@@ -11,16 +11,20 @@ use App\Engine\Publishing\Dto\AgentFile;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Models\User;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
+use Domain\Plugins\Commands\DeletePlugin\DeletePluginCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
 use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Enums\PluginSourceType;
+use Domain\Plugins\Jobs\DeleteCheckMemory;
+use Domain\Plugins\Mcp\PluginToolExtension;
 use Domain\Plugins\Publishing\PluginSkillSource;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -85,6 +89,26 @@ final class PluginSkillSourceTest extends EngineTestCase
         $this->assertNotEmpty($this->filesOf($agent));
     }
 
+    public function test_the_deleted_plugin_no_longer_supplies_skills_or_tools(): void
+    {
+        [$pluginId, , $agent] = $this->switchedOnPlugin(self::shipped());
+
+        $this->workingProject = new Some(self::PROJECT);
+        $this->workingCheckout = new Some(self::CHECKOUT);
+
+        Queue::fake([DeleteCheckMemory::class]);
+
+        $tools = $this->app->make(PluginToolExtension::class);
+
+        $this->assertNotEmpty($this->filesOf($agent));
+        $this->assertNotEmpty($tools->tools());
+
+        $this->dispatch(new DeletePluginCommand($pluginId));
+
+        $this->assertSame([], $this->filesOf($agent));
+        $this->assertSame([], $tools->tools());
+    }
+
     public function test_each_skill_of_a_plugin_gets_a_folder_of_its_own_that_names_the_plugin(): void
     {
         $this->importPackage(['skills/tools.md', 'skills/flow.md', 'skills/tools-errors.md']);
@@ -133,6 +157,7 @@ final class PluginSkillSourceTest extends EngineTestCase
     /**
      * The files the source gives the agent now.
      *
+     * @param  User  $agent
      * @return list<AgentFile>
      */
     private function filesOf(User $agent): array
@@ -146,6 +171,7 @@ final class PluginSkillSourceTest extends EngineTestCase
      * The plugin of the source staged, approved and switched on for the project in its checkout by an owner, and an actor
      * whose working project and checkout the test sets.
      *
+     * @param  StagePluginReleaseData  $source
      * @return array{string, string, User}
      */
     private function switchedOnPlugin(StagePluginReleaseData $source): array

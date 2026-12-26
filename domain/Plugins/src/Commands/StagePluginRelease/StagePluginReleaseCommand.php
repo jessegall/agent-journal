@@ -7,7 +7,10 @@ namespace Domain\Plugins\Commands\StagePluginRelease;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Plugins\Data\StagePluginReleaseData;
+use Domain\Plugins\Dto\PluginUpdate;
 use Domain\Plugins\Resources\PluginReleaseResource;
 
 /**
@@ -20,5 +23,9 @@ final readonly class StagePluginReleaseCommand extends Command implements Authen
 {
     use HasAuthenticatedActor;
 
-    public function __construct(public StagePluginReleaseData $data) {}
+    /**
+     * @param  StagePluginReleaseData  $data
+     * @param  Option<PluginUpdate>  $update
+     */
+    public function __construct(public StagePluginReleaseData $data, public Option $update = new None()) {}
 }

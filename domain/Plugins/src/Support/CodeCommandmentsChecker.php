@@ -11,6 +11,7 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
+use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Closure;
 use Domain\Plugins\Contracts\PluginChecker;
@@ -19,6 +20,7 @@ use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\CommandmentsConfig;
 use Domain\Plugins\Dto\FilesToCheck;
+use Domain\Plugins\Dto\ProjectFolders;
 use Domain\Plugins\Enums\RunReach;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -125,6 +127,47 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
         } catch (ImageBuildFailed) {
             return CheckReport::incomplete('checker-unavailable');
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function findFolders(CheckerDescription $description, CheckoutSnapshot $snapshot): Option
+    {
+        return $description->folderSearch
+            ->map($this->searched(?, $snapshot))
+            ->filter(static fn (ContainerResult $result): bool => $result->hasExitedWith(0))
+            ->flatMap(static fn (ContainerResult $result): Option => ProjectFolders::fromPrinted($result->output))
+            ->filterNot(static fn (ProjectFolders $folders): bool => $folders->isEmpty());
+    }
+
+    /**
+     * How the command of the plugin ended that looks for the folders in the snapshot.
+     *
+     * @param  non-empty-list<string>  $words
+     * @param  CheckoutSnapshot  $snapshot
+     * @return ContainerResult
+     */
+    private function searched(array $words, CheckoutSnapshot $snapshot): ContainerResult
+    {
+        $environment = new EnvironmentVariableBag()
+            ->with('FOLDER', "/snapshots/{$snapshot->folder}")
+            ->with('READS', 'folders');
+
+        $snapshots = MountSource::of(CheckoutSnapshotter::VOLUME)->readOnlyAt('/snapshots');
+
+        $start = ContainerStart::shortLived(self::IMAGE, $environment, [$snapshots])
+            ->withCommand($words)
+            ->isolatedWithin(ContainerLimit::of(cores: 1, memory: 1));
+
+        $result = $this->containers->resultOfBuild(self::DOCKERFILE, $start, self::SECONDS_LIMIT);
+
+        if (! $result->hasExitedWith(0)) {
+            $this->logFailure('folders-not-found', $result);
+        }
+
+        return $result;
     }
 
     /**

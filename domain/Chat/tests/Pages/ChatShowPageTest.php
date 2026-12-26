@@ -20,6 +20,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -529,7 +530,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('layout.tabs.0.agent.status', ChatAgentStatus::Working->value));
     }
 
-    public function test_an_agent_in_a_container_of_the_journal_is_idle_between_its_turns(): void
+    public function test_a_container_agent_has_the_same_presence_in_its_list_tab_and_bar(): void
     {
         $actor = $this->actor();
 
@@ -541,9 +542,31 @@ final class ChatShowPageTest extends EngineTestCase
         );
 
         $chat = $this->openInbox('Talk', [$actor, $participant]);
+        $actorId = $participant->actorId();
 
-        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('layout.tabs.0.agent.status', ChatAgentStatus::Idle->value));
+        $this->dispatch(new RecordActorPresenceCommand($actorId));
+        $this->assertPresenceOf($chat->id, ChatAgentStatus::Idle);
+
+        $this->dispatch(new MarkActorOfflineCommand($actorId));
+        $this->assertPresenceOf($chat->id, ChatAgentStatus::Offline);
+
+        $this->dispatch(new RecordActorPresenceCommand($actorId));
+        $this->assertPresenceOf($chat->id, ChatAgentStatus::Idle);
+    }
+
+    /**
+     * The chat list, tab and bar all show the agent's current presence.
+     */
+    private function assertPresenceOf(string $chatId, ChatAgentStatus $status): void
+    {
+        $label = $status->label();
+
+        $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items.0.agent.status', $status->value));
+        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('layout.tabs.0.agent.status', $status->value)
+            ->where('layout.tabs.0.displayStatus', $status->value)
+            ->where('agentBar.restingLabel', $label));
     }
 
     public function test_the_bar_says_the_agent_is_starting_while_your_message_waits_for_its_turn(): void
@@ -1225,7 +1248,9 @@ final class ChatShowPageTest extends EngineTestCase
         );
 
         $this->get("/chats/{$terminalChat['chat']}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('agentBar.agent.settings', 0)
+            ->has('agentBar.agent.settings', 1)
+            ->where('agentBar.agent.settings.0.title', __('chat.agent_compaction.title'))
+            ->where('agentBar.agent.settings.0.choices.0.isCurrent', true)
             ->has('agentBar.agent.choices.accounts', 1)
             ->where('agentBar.agent.settingsNote', null));
 

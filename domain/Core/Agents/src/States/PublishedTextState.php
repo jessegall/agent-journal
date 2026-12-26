@@ -259,7 +259,12 @@ final class PublishedTextState extends ActorState implements ToolTextSource
     private function readAgain(): array
     {
         foreach ($this->teachers->first() as $teacher) {
-            return $teacher->readAgain($this->actorId);
+            $reading = $teacher->readAgain();
+
+            return [
+                new ContextLine($reading->line),
+                $this->states->build($reading->state, $reading->values, $this->actorId),
+            ];
         }
 
         return [

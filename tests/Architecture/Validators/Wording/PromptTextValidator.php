@@ -9,6 +9,7 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Contracts\AgentNotice;
+use Domain\Core\Agents\Dto\JournalReading;
 use Illuminate\Support\Str;
 use Override;
 use PhpParser\Node;
@@ -40,7 +41,7 @@ final readonly class PromptTextValidator extends CodeValidator
     /**
      * The values that bring their text to an agent.
      */
-    private const array AGENT_VALUES = [ContextLine::class, StateResponse::class, ToolRuleData::class];
+    private const array AGENT_VALUES = [ContextLine::class, JournalReading::class, StateResponse::class, ToolRuleData::class];
 
     /**
      * The part of a key of a text that a state sends to a user.
@@ -58,7 +59,7 @@ final readonly class PromptTextValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'prompt-texts:2';
+        return 'prompt-texts:3';
     }
 
     /**

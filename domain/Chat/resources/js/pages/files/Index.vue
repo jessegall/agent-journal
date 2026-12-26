@@ -45,7 +45,7 @@ const view = useStoredChoice("files-view", VIEWS);
             <TileViewSwitch v-model="view" />
         </template>
         <template #items>
-            <FileItems :pager="results.pager" :view="view">
+            <FileItems :view="view">
                 <template #tiles>
                     <TileGrid :tiles="results.items" :selected-key="selectedKey" :sections="results.sections" />
                 </template>

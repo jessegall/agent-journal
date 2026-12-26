@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import PageActionButton from "@components/button/PageActionButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
+import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import type { PluginShowPage } from "@generated/types/plugins";
-import { dayName } from "@shared/format";
+import { dateTime, dayName } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
 import PluginBand from "../../components/PluginBand.vue";
@@ -32,7 +34,12 @@ const now = useNow();
 
 // ----------[ Computed ]----------
 
-const hasUpdate = computed(() => props.plugin.projects.some(({ updateHref }) => updateHref !== null));
+const hasUpdate = computed(
+    () =>
+        props.plugin.updateCheck?.isReady ||
+        (props.plugin.waiting !== null && props.plugin.waiting.name !== props.plugin.version) ||
+        props.plugin.projects.some(({ updateHref }) => updateHref !== null),
+);
 
 const meta = computed(() => [
     props.plugin.version,
@@ -44,9 +51,26 @@ const meta = computed(() => [
 <template>
     <PluginPage>
         <template #bar>
-            <PluginBar :steps="breadcrumbs" :title="title" :at="plugin.canTurnOn ? 'project' : undefined" />
+            <PluginBar :steps="breadcrumbs" :title="title" :at="plugin.canTurnOn ? 'project' : undefined" named>
+                <template v-if="plugin.contextMenu" #beside>
+                    <ItemMenuButton :mark="plugin.contextMenu.mark" :subject="title" />
+                </template>
+            </PluginBar>
         </template>
-        <PluginTop :title="plugin.name" :meta="meta" />
+        <PluginTop :title="plugin.name" :meta="meta">
+            <div
+                v-if="plugin.updateCheck"
+                class="flex w-full flex-col items-start gap-1 @min-[700px]:w-auto @min-[700px]:items-end"
+            >
+                <PageActionButton :action="plugin.updateCheck.action" />
+                <p v-if="plugin.updateCheck.label" class="m-0 text-small text-text-3" role="status">
+                    {{ plugin.updateCheck.label }}
+                    <template v-if="plugin.updateCheck.checkedAt">
+                        · {{ dateTime(plugin.updateCheck.checkedAt) }}
+                    </template>
+                </p>
+            </div>
+        </PluginTop>
         <div class="flex flex-col gap-2 px-4 pb-4.5 empty:hidden @min-[700px]:px-6">
             <template v-if="plugin.waiting">
                 <PluginBand

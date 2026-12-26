@@ -24,7 +24,6 @@ final class ProjectPluginSettingsFormData extends JournalData
     /**
      * @param  CheckRuns  $checkRuns
      * @param  RunSchedule  $wholeRuns
-     * @param  list<string>  $paths  empty for every file the checks read
      * @param  list<PluginSettingData>  $fields
      * @param  int  $seenRevision
      * @param  Option<string>  $href  none until the plugin was on for the project once
@@ -32,7 +31,6 @@ final class ProjectPluginSettingsFormData extends JournalData
     public function __construct(
         public readonly CheckRuns $checkRuns,
         public readonly RunSchedule $wholeRuns,
-        public readonly array $paths,
         #[DataCollectionOf(PluginSettingData::class)]
         public readonly array $fields,
         public readonly int $seenRevision,
@@ -58,7 +56,6 @@ final class ProjectPluginSettingsFormData extends JournalData
         return self::from([
             'checkRuns' => $choice->check_runs,
             'wholeRuns' => $choice->whole_runs,
-            'paths' => $choice->eligible_paths,
             'fields' => $fields,
             'seenRevision' => $choice->grant_revision,
             'href' => Option::when(

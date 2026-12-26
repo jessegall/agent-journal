@@ -7,9 +7,25 @@ import { refusalIn } from "./pluginRefusal";
 export type ProjectChange = {
     checkRuns?: CheckRuns;
     wholeRuns?: RunSchedule;
-    paths?: string[];
+    checked?: string[];
+    leftOut?: string[];
     settings?: Record<string, PluginSettingData["value"]>;
 };
+
+/**
+ * What the part that saves does once the change is saved, or once it is not, whether it was refused or got lost. The page
+ * shows why a change was refused, unless the part takes the reason itself. A reason can get lost on its way, so a part
+ * that knows whether its change is in the page that came back says so.
+ */
+export type SaveAnswer = {
+    isInPage?: () => boolean;
+    take?: () => void;
+    fail?: () => void;
+    refuse?: (reason: string) => void;
+};
+
+/** Saves one change of the page. A change that builds on what the page shows is worked out once its turn comes. */
+export type SaveChange = (change: ProjectChange | (() => ProjectChange), answer?: SaveAnswer) => void;
 
 /** Where changes are sent, and the revision of the choice they are made on. */
 export type SaveTarget = {
@@ -21,10 +37,10 @@ export type SaveTarget = {
 export type ProjectSaves = {
     status: Ref<SaveStatus>;
     refusal: Ref<PluginRefusalData | null>;
-    save: (change: ProjectChange) => void;
+    save: SaveChange;
 };
 
-const projectSavesKey: InjectionKey<(change: ProjectChange) => void> = Symbol("projectSaves");
+const projectSavesKey: InjectionKey<SaveChange> = Symbol("projectSaves");
 
 /** A part that saves stands outside the page of a project's plugin. */
 export class ProjectSavesMissing extends Error {
@@ -42,21 +58,37 @@ export function provideProjectSaves(target: () => SaveTarget): ProjectSaves {
     const refusal = ref<PluginRefusalData | null>(null);
     const send = createChangeQueue();
 
-    function save(change: ProjectChange): void {
+    function showReason(reason: string): void {
+        refusal.value = { title: reason, detail: null, isWarning: true };
+    }
+
+    function save(change: ProjectChange | (() => ProjectChange), answer: SaveAnswer = {}): void {
         const { href } = target();
         if (href === null) return;
 
         refusal.value = null;
 
         send({
-            request: () => ({ href, data: { ...change, seenRevision: target().seenRevision }, only: ["choice"] }),
-            show,
+            request: () => {
+                const changed = typeof change === "function" ? change() : change;
+
+                return { href, data: { ...changed, seenRevision: target().seenRevision }, only: ["choice"] };
+            },
+            show: (saveStatus) => {
+                show(saveStatus);
+
+                if (saveStatus === "idle") answer.fail?.();
+            },
             take: (page) => {
                 refusal.value = refusalIn(page.flash);
 
-                return refusal.value === null;
+                if (refusal.value !== null || answer.isInPage?.() === false) return false;
+
+                answer.take?.();
+
+                return true;
             },
-            refuse: (reason) => (refusal.value = { title: reason, detail: null, isWarning: true }),
+            refuse: answer.refuse ?? showReason,
         });
     }
 
@@ -66,7 +98,7 @@ export function provideProjectSaves(target: () => SaveTarget): ProjectSaves {
 }
 
 /** Saves a change of the page the part stands on. */
-export function useProjectSave(): (change: ProjectChange) => void {
+export function useProjectSave(): SaveChange {
     const save = inject(projectSavesKey);
 
     if (save === undefined) throw new ProjectSavesMissing();

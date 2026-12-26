@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Presence\Events\PresenceEvent;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Events\DriverRunStateEvent;
 use App\Http\Attributes\DataResolver;
@@ -87,10 +88,15 @@ final readonly class ChatTabReader
     public function reloadEventsOf(Actor $actor, array $tabs, Option $openInboxId = new None()): array
     {
         $chats = [];
+        $agents = [];
 
         foreach ($tabs as $tab) {
             if ($tab->key !== ChatTabData::NEW_CHAT) {
                 $chats[$tab->key] = RecordReference::to(Inbox::class, $tab->key);
+            }
+
+            foreach ($tab->agent as $agent) {
+                $agents[$agent->actorId] = RecordReference::toActor($agent->actorId);
             }
         }
 
@@ -98,6 +104,7 @@ final readonly class ChatTabReader
 
         return [
             ...DataResolver::broadcastNamesAt(self::TAB_EVENTS, array_values($chats)),
+            ...DataResolver::broadcastNamesAt([PresenceEvent::class], array_values($agents)),
             ...DataResolver::broadcastNamesAt([MessageCountEvent::class], array_values($countedChats)),
             DataResolver::broadcastNameAt(InboxEvent::class, RecordReference::toActor($actor->actorId())),
         ];

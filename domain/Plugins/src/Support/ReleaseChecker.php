@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use App\Engine\Domains\Journal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Closure;
 use Domain\Plugins\Contracts\PluginChecker;
 use Domain\Plugins\Dto\CheckerDescription;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\PluginManifest;
+use Domain\Plugins\Dto\ProjectFolders;
 use Domain\Plugins\Enums\RunReach;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -53,6 +56,24 @@ final readonly class ReleaseChecker
         }
 
         return CheckReport::incomplete('checker-unknown');
+    }
+
+    /**
+     * The folders the plugin found in the snapshot; none when it cannot look for them or found nothing.
+     *
+     * @param  PluginManifest  $manifest
+     * @param  CheckoutSnapshot  $snapshot
+     * @return Option<ProjectFolders>
+     */
+    public function foldersIn(PluginManifest $manifest, CheckoutSnapshot $snapshot): Option
+    {
+        foreach ($manifest->checker as $description) {
+            foreach ($this->checkersOf($description) as $checker) {
+                return $checker->findFolders($description, $snapshot);
+            }
+        }
+
+        return new None();
     }
 
     /**

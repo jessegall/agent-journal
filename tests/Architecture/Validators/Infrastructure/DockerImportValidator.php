@@ -14,27 +14,27 @@ use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * Agents and sessions never reach Docker: a class of App\Agents or App\Sessions that imports from App\Docker is found.
+ * An agent reaches Docker only through its driver: a class of Agents, of Chat or of the states that imports Docker is found.
  * Each fault is "line<TAB>import".
  *
  * @extends CodeValidator<string>
  */
 final readonly class DockerImportValidator extends CodeValidator
 {
-    private const string DOCKER_NAMESPACE = 'App\\Docker\\';
+    private const string DOCKER_NAMESPACE = 'App\\Engine\\Docker\\';
 
     // ----------[ Rule ]----------
 
     #[Override]
     public function key(): string
     {
-        return 'docker-imports:1';
+        return 'docker-imports:2';
     }
 
     #[Override]
     public function paths(): array
     {
-        return [base_path('app/Agents'), base_path('app/Sessions')];
+        return array_map(base_path(...), ['domain/Core/Agents/src', 'domain/Chat/src', 'app/Engine/States']);
     }
 
     #[Override]
@@ -62,7 +62,7 @@ final readonly class DockerImportValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'A turn runs and stops through its driver: import nothing from App\Docker in Agents or Sessions.';
+        return 'An agent runs and stops through its driver: Agents, Chat and the states import nothing from App\Engine\Docker.';
     }
 
     // ----------[ Tests ]----------
@@ -82,7 +82,7 @@ final readonly class DockerImportValidator extends CodeValidator
                     new FixtureCase('a class that imports docker is caught', [
                         'tests/Fixtures/Architecture/DockerImports',
                         'tests/Fixtures/Architecture/DockerImports/Agents/StartsContainer.php',
-                    ], ['7	imports App\Docker\Contracts\DockerApi']),
+                    ], ['7	imports App\Engine\Docker\Contracts\DockerService']),
                 ];
             }
         };

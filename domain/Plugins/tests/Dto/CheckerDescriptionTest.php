@@ -36,4 +36,24 @@ final class CheckerDescriptionTest extends EngineTestCase
 
         CheckerDescription::declared([...self::CHECKER, 'label' => $label], []);
     }
+
+    public function test_a_plugin_names_the_command_that_finds_the_folders_of_a_project(): void
+    {
+        $words = ['detect-folders', '--json'];
+        $named = CheckerDescription::declared([...self::CHECKER, 'detect' => $words], []);
+
+        $this->assertSame($words, $named->folderSearch->get());
+        $this->assertTrue(CheckerDescription::declared(self::CHECKER, [])->folderSearch->isEmpty());
+    }
+
+    #[TestWith(['detect-folders'])]
+    #[TestWith([['detect folders']])]
+    #[TestWith([['detect', '; rm']])]
+    #[TestWith([['words' => 'detect']])]
+    public function test_a_command_that_is_no_list_of_plain_words_is_refused(mixed $words): void
+    {
+        $this->expectException(PluginRefused::class);
+
+        CheckerDescription::declared([...self::CHECKER, 'detect' => $words], []);
+    }
 }

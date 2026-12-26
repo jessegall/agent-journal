@@ -13,6 +13,7 @@ use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
+use Throwable;
 
 /**
  * Stages the exact files of a plugin from a shipped package, a folder in the imports folder or one commit of a Git
@@ -37,7 +38,7 @@ final readonly class PackageStager
     ) {}
 
     /**
-     * The checked package of the source, kept in the folder of its digest.
+     * The checked package in its temporary folder until the release is accepted.
      */
     public function stage(StagePluginReleaseData $source): StagedPackage
     {
@@ -46,13 +47,14 @@ final readonly class PackageStager
         try {
             $filled = $this->fill($source, $staging);
 
-            $staged = PluginPackage::of($staging, $this->disk);
-            $kept = $this->releases->keep($staging, $staged->digest($this->disk));
-        } finally {
-            $this->releases->forget($staging);
-        }
+            $package = PluginPackage::of($staging, $this->disk);
 
-        return new StagedPackage(PluginPackage::of($kept, $this->disk), $filled);
+            return new StagedPackage($package, $filled);
+        } catch (Throwable $failure) {
+            $this->releases->forget($staging);
+
+            throw $failure;
+        }
     }
 
     /**

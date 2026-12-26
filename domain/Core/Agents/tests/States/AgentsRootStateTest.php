@@ -233,6 +233,90 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->assertSame('medium', $this->effortOf($agent));
     }
 
+    /**
+     * @return array<string, array{array{string, string}, array{string, string}, array{string, string}}>
+     */
+    public static function choicesThatCross(): array
+    {
+        return [
+            'the model came in, the effort still waits' => [
+                ['sonnet', 'high'],
+                ['claude-sonnet-5-6', 'low'],
+                ['sonnet', 'high'],
+            ],
+            'the effort came in, the model still waits' => [
+                ['sonnet', 'high'],
+                ['claude-opus-5-6', 'high'],
+                ['sonnet', 'high'],
+            ],
+            'the model brought an effort nobody chose' => [
+                ['sonnet', 'low'],
+                ['claude-sonnet-5-6', 'medium'],
+                ['sonnet', 'low'],
+            ],
+            'another model chosen in the terminal, while an effort waits' => [
+                ['opus', 'high'],
+                ['claude-sonnet-5-6', 'low'],
+                ['sonnet', 'high'],
+            ],
+        ];
+    }
+
+    /**
+     * @param  array{string, string}  $chosen  the model and the effort chosen in the journal
+     * @param  array{string, string}  $reported  what the driver, which ran on Opus and Low, then says it runs on
+     * @param  array{string, string}  $kept
+     */
+    #[DataProvider('choicesThatCross')]
+    public function test_a_choice_in_the_journal_stands_when_the_terminal_reports_only_a_part_of_it(
+        array $chosen,
+        array $reported,
+        array $kept,
+    ): void {
+        $agent = $this->terminalAgent();
+        $inboxId = $this->openInbox('Talk', [$agent])->id;
+
+        $used = UsedChoiceData::ofAgent($agent);
+        $this->dispatch(new RecordUsedChoiceCommand($agent->id, $used, $inboxId));
+
+        [$model, $effort] = $chosen;
+        $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(model: $model, effort: $effort)));
+
+        [$reportedModel, $reportedEffort] = $reported;
+        $this->callHook($agent, 'UserPromptSubmit', [
+            'journal_model' => $reportedModel,
+            'journal_effort' => $reportedEffort,
+        ]);
+
+        $after = Agent::query()->forActorIds([$agent->actorId()])->sole();
+
+        $this->assertSame($kept, [$after->model->key(), $after->effort->key()]);
+    }
+
+    public function test_a_choice_made_before_the_first_message_of_a_terminal_stands(): void
+    {
+        $agent = $this->terminalAgent();
+        $this->workInRun($agent, $this->openInbox('Talk', [$agent])->id);
+        $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(compactWindow: 600_000)));
+
+        $start = ['source' => 'startup', 'model' => 'claude-opus-5-6'];
+        $this->asActor($agent, fn () => $this->callHook($agent, 'SessionStart', $start));
+
+        $started = Agent::query()->forActorIds([$agent->actorId()])->sole();
+
+        $this->assertTrue($started->used_choice->get()->isSameAs(UsedChoiceData::ofAgent($agent)));
+        $this->assertSame([600_000, 600_000], $this->windowsOf($agent));
+
+        $choice = UpdateAgentData::new(model: 'sonnet', effort: 'high');
+        $this->dispatch(new UpdateAgentCommand($agent->id, $choice));
+
+        $this->callHook($agent, 'UserPromptSubmit', ['journal_model' => 'claude-opus-5-6', 'journal_effort' => 'low']);
+
+        $kept = Agent::query()->forActorIds([$agent->actorId()])->sole();
+
+        $this->assertSame(['sonnet', 'high'], [$kept->model->key(), $kept->effort->key()]);
+    }
+
     public function test_a_window_chosen_in_the_terminal_is_kept_with_the_agent_and_one_of_another_model_is_not(): void
     {
         $agent = $this->terminalAgent();

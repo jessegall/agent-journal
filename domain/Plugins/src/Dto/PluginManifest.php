@@ -295,11 +295,25 @@ final readonly class PluginManifest
      */
     public function filesToCheck(string $checkId): FilesToCheck
     {
+        return $this->filesOfChecker()->narrowedTo($this->checks[$checkId] ?? $this->paths());
+    }
+
+    /**
+     * The files the plugin reads for any of its checks.
+     */
+    public function filesToRead(): FilesToCheck
+    {
+        return $this->filesOfChecker()->narrowedTo($this->paths());
+    }
+
+    /**
+     * The files the checker needs, whatever the check.
+     */
+    private function filesOfChecker(): FilesToCheck
+    {
         $needed = $this->checker->map(static fn (CheckerDescription $checker): array => $checker->files);
 
-        return FilesToCheck::every()
-            ->narrowedTo($needed->getOrElse([]))
-            ->narrowedTo($this->checks[$checkId] ?? $this->paths());
+        return FilesToCheck::every()->narrowedTo($needed->getOrElse([]));
     }
 
     /**
@@ -320,6 +334,16 @@ final readonly class PluginManifest
     public function settingsFile(): Option
     {
         return $this->checker->flatMap(static fn (CheckerDescription $checker): Option => $checker->settingsFile);
+    }
+
+    /**
+     * The words of the command that finds the folders of a project; none when the plugin cannot look for them.
+     *
+     * @return Option<non-empty-list<string>>
+     */
+    public function folderSearch(): Option
+    {
+        return $this->checker->flatMap(static fn (CheckerDescription $checker): Option => $checker->folderSearch);
     }
 
     /**

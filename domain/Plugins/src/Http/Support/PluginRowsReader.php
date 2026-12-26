@@ -7,12 +7,15 @@ namespace Domain\Plugins\Http\Support;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Enums\StateTone;
+use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Plugins\Data\PluginLineData;
 use Domain\Plugins\Data\PluginListItemData;
 use Domain\Plugins\Data\PluginStepData;
+use Domain\Plugins\Data\PluginUpdateCheckData;
 use Domain\Plugins\Data\StateLabelData;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Enums\ProjectPluginState;
+use Domain\Plugins\Http\Menus\PluginMenu;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Support\ReleaseStanding;
@@ -67,6 +70,9 @@ final readonly class PluginRowsReader
     {
         $standing = ReleaseStanding::of($plugin);
         $current = $standing->current();
+        $check = PluginUpdateCheckData::forPlugin($plugin);
+        $menu = MenuReferenceData::to(PluginMenu::class, $plugin->id);
+        $updateLabel = $check->flatMap(static fn (PluginUpdateCheckData $update): Option => $update->label);
 
         return PluginListItemData::from([
             'key' => $plugin->id,
@@ -78,6 +84,8 @@ final readonly class PluginRowsReader
             'state' => self::stateOf($plugin, $current),
             'step' => $standing->waiting()->map(PluginStepData::to(?, $standing)),
             'href' => self::addressOf($plugin, $current),
+            'contextMenu' => $menu,
+            'updateLabel' => $updateLabel,
         ]);
     }
 

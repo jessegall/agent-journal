@@ -33,12 +33,20 @@ final readonly class CheckerDescription
     private const string LABEL_SHAPE = '/^\S(?:[^\p{C}\p{Zl}\p{Zp}]{0,28}\S)?$/uD';
 
     /**
+     * The most words of the command that finds the folders of a project, and the shape of each.
+     */
+    private const int SEARCH_WORDS_LIMIT = 10;
+
+    private const string SEARCH_WORD_SHAPE = '/^[\w.:=-]{1,100}$/D';
+
+    /**
      * @param  string  $key
      * @param  non-empty-list<string>  $files  the patterns of the files it needs
      * @param  Option<string>  $settingsFile  relative to the project
      * @param  Option<string>  $rulesFile  relative to the package
      * @param  Option<CheckImage>  $checkImage  the one the plugin brings; none for a checker of the journal
      * @param  Option<string>  $label  the words on the button that starts it
+     * @param  Option<non-empty-list<string>>  $folderSearch  the words of its command that finds the folders of a project
      */
     private function __construct(
         public string $key,
@@ -47,11 +55,13 @@ final readonly class CheckerDescription
         public Option $rulesFile = new None(),
         public Option $checkImage = new None(),
         public Option $label = new None(),
+        public Option $folderSearch = new None(),
     ) {}
 
     /**
      * The checker as the manifest declares it; refused without a key or files, with a path that leads outside, with rules
-     * in a file the package does not name, or with a label that does not fit a button.
+     * in a file the package does not name, with a label that does not fit a button, or with a command to find folders that
+     * is no list of plain words.
      *
      * @param  mixed  $declared
      * @param  list<string>  $packageFiles
@@ -77,6 +87,7 @@ final readonly class CheckerDescription
         $settingsFile = Option::fromArraysValue($fields, 'settings');
         $rulesFile = Option::fromArraysValue($fields, 'rules');
         $label = Option::fromArraysValue($fields, 'label');
+        $folderSearch = Option::fromArraysValue($fields, 'detect');
 
         $hasFiles = $files !== [] && array_all($files, PackagePath::isPattern(...));
 
@@ -84,6 +95,7 @@ final readonly class CheckerDescription
             ...$settingsFile->filterNot(self::isSettingsFile(...)),
             ...$rulesFile->filterNot(in_array(?, $packageFiles, true)),
             ...$label->filterNot(self::isLabel(...)),
+            ...$folderSearch->filterNot(self::isCommand(...)),
         ];
 
         $isValid = PluginManifest::isKey($key) && $hasFiles && $misfits === [];
@@ -92,7 +104,15 @@ final readonly class CheckerDescription
             throw PluginRefused::invalidChecker();
         }
 
-        return new self($key, $files, $settingsFile, $rulesFile, $checkImage, $label);
+        return new self(
+            $key,
+            $files,
+            $settingsFile,
+            $rulesFile,
+            $checkImage,
+            $label,
+            $folderSearch,
+        );
     }
 
     /**
@@ -101,6 +121,26 @@ final readonly class CheckerDescription
     private static function isLabel(mixed $label): bool
     {
         return is_string($label) && preg_match(self::LABEL_SHAPE, $label) === 1;
+    }
+
+    /**
+     * Whether the value is a command of plain words.
+     */
+    private static function isCommand(mixed $words): bool
+    {
+        return is_array($words)
+            && array_is_list($words)
+            && $words !== []
+            && count($words) <= self::SEARCH_WORDS_LIMIT
+            && array_all($words, self::isCommandWord(...));
+    }
+
+    /**
+     * Whether the value is one plain word of a command.
+     */
+    private static function isCommandWord(mixed $word): bool
+    {
+        return is_string($word) && preg_match(self::SEARCH_WORD_SHAPE, $word) === 1;
     }
 
     /**

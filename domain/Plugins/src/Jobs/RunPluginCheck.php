@@ -6,16 +6,17 @@ namespace Domain\Plugins\Jobs;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
+use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\JournalProcessSupervisor;
 use Domain\Plugins\Commands\MakeDashboard\MakeDashboardCommand;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\CheckLine;
+use Domain\Plugins\Support\CheckRunner;
 use Domain\Plugins\Support\FolderFilesRequester;
 use Domain\Plugins\Support\ReceivedFileDisk;
-use Domain\Plugins\Support\ReleaseChecker;
-use Domain\Plugins\Support\RunSnapshotter;
+use Domain\Plugins\Support\SnapshotVolume;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -27,11 +28,6 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class RunPluginCheck implements Job, ShouldQueue
 {
     /**
-     * The seconds a worker holds a run before another may take it over, counted again from each batch it checked.
-     */
-    public const int CLAIM_SECONDS = 900;
-
-    /**
      * Building the checker and reading a large project can take minutes: it runs on the worker for long jobs.
      */
     public string $connection = 'long';
@@ -42,43 +38,59 @@ final class RunPluginCheck implements Job, ShouldQueue
      * Runs the check when it can claim it, or requests the files it still needs.
      */
     public function handle(
-        RunSnapshotter $snapshotter,
-        ReleaseChecker $checker,
+        CheckRunner $runner,
         FolderFilesRequester $requester,
         ReceivedFileDisk $received,
         Dispatcher $events,
         JournalProcessSupervisor $processes,
         CommandBus $commands,
+        SnapshotVolume $snapshots,
     ): void {
-        $plugin = Plugin::query()->findOrFail($this->pluginId);
-        $run = $plugin->checkRuns()->findOrFail($this->runId);
+        $plugins = Plugin::query()->whereKey($this->pluginId);
+        $found = PluginCheckRun::queryUnder($plugins)->whereKey($this->runId)->option();
+
+        if ($found->isEmpty()) {
+            return;
+        }
+
+        $run = $found->get();
 
         if ($run->isWaitingForFolder() && ! $received->has($run->id)) {
             if (! $requester->request($run)) {
-                $this->tellEnd($run->refresh(), $events);
+                foreach (Option::fromValue($run->fresh()) as $finished) {
+                    $this->tellEnd($finished, $events);
+                }
             }
 
             return;
         }
 
-        foreach ($run->claimFor(self::CLAIM_SECONDS) as $claim) {
+        foreach ($run->claimFor(CheckRunner::CLAIM_SECONDS) as $claim) {
             $processes->recordStart(CheckLine::workOf($run));
 
-            $this->runHeld($run, $claim, $snapshotter, $checker);
+            $snapshot = $runner->run($this->pluginId, $run->id, $claim);
 
-            $this->tellEnd($run->refresh(), $events);
-            $this->renewDashboard($run, $commands);
+            $finished = Option::fromValue($run->fresh());
+
+            if ($finished->isEmpty()) {
+                $snapshots->remove([$snapshot->folder]);
+
+                $received->forget($run->id);
+
+                return;
+            }
+
+            $ended = $finished->get();
+
+            $this->tellEnd($ended, $events);
+
+            $this->renewDashboard($ended, $commands);
         }
 
-        $this->forgetFilesOnceEnded($run->refresh(), $received);
-    }
+        $remaining = Option::fromValue($run->fresh())
+            ->filterNot(static fn (PluginCheckRun $check): bool => $check->state->isEnded());
 
-    /**
-     * Removes the files a machine sent for the run once it ended.
-     */
-    private function forgetFilesOnceEnded(PluginCheckRun $run, ReceivedFileDisk $received): void
-    {
-        if ($run->state->isEnded()) {
+        if ($remaining->isEmpty()) {
             $received->forget($run->id);
         }
     }
@@ -104,31 +116,6 @@ final class RunPluginCheck implements Job, ShouldQueue
 
         foreach ($run->root->projectPlugins()->switchedOn()->forProject($run->project_id)->option() as $choice) {
             $commands->dispatch(new MakeDashboardCommand($choice->plugin_id, $choice->id));
-        }
-    }
-
-    /**
-     * Takes the snapshot and ends the held run with its one outcome.
-     */
-    private function runHeld(
-        PluginCheckRun $run,
-        string $claim,
-        RunSnapshotter $snapshotter,
-        ReleaseChecker $checker,
-    ): void {
-        $snapshot = $snapshotter->snapshotFor($run);
-
-        if (! $snapshot->isCaptured()) {
-            $run->failWith($claim, $snapshot->result->value);
-
-            return;
-        }
-
-        $advance = $run->advance($claim, ?, ?, self::CLAIM_SECONDS);
-        $report = $checker->reportOn($run, $snapshot, $advance);
-
-        if (! $run->endWith($claim, $snapshot, $report)) {
-            $run->failWith($claim, PluginCheckRun::GRANT_CHANGED);
         }
     }
 }

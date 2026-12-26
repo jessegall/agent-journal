@@ -6,6 +6,8 @@ namespace Domain\Plugins\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
+use App\Http\Menus\Contracts\Contextual;
+use App\Http\Menus\Data\MenuReferenceData;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -15,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * projects and releases and what its release brings.
  */
 #[TypeScript]
-final class PluginRecordData extends JournalData
+final class PluginRecordData extends JournalData implements Contextual
 {
     /**
      * @param  string  $name
@@ -27,6 +29,8 @@ final class PluginRecordData extends JournalData
      * @param  list<PluginProjectData>  $projects
      * @param  list<PluginReleaseLineData>  $releases
      * @param  PluginContentsData  $contents
+     * @param  Option<PluginUpdateCheckData>  $updateCheck
+     * @param  Option<MenuReferenceData>  $contextMenu
      */
     public function __construct(
         public readonly string $name,
@@ -40,5 +44,7 @@ final class PluginRecordData extends JournalData
         #[DataCollectionOf(PluginReleaseLineData::class)]
         public readonly array $releases,
         public readonly PluginContentsData $contents,
+        public readonly Option $updateCheck,
+        public readonly Option $contextMenu,
     ) {}
 }

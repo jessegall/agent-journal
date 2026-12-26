@@ -7,9 +7,9 @@ RUN apk add --no-cache git
 WORKDIR /source
 RUN git init --quiet . \
     && git fetch --quiet --depth 1 https://github.com/jessegall/code-commandments.git \
-        f80aee6e2c9f8558e8e504fdc8937180ffaff0e6 \
+        6e83adba5be1734411855842b240ee4a71af7ea2 \
     && git checkout --quiet FETCH_HEAD \
-    && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=8.27.0" -o /commandments ./cmd/commandments
+    && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=8.28.1" -o /commandments ./cmd/commandments
 
 # Debian, as the reader of C# needs the C library of Debian.
 FROM php:8.5-cli
@@ -32,7 +32,7 @@ RUN set -eu; \
         *) echo "There is no reader of C# for $machine." >&2; exit 1 ;; \
     esac; \
     curl --fail --silent --show-error --location --output /usr/local/bin/roslyn-bridge \
-        "https://github.com/jessegall/code-commandments/releases/download/v8.27.0/roslyn-bridge-linux-$machine"; \
+        "https://github.com/jessegall/code-commandments/releases/download/v8.28.1/roslyn-bridge-linux-$machine"; \
     echo "$sum  /usr/local/bin/roslyn-bridge" | sha256sum --check --quiet; \
     chmod 0755 /usr/local/bin/roslyn-bridge
 

@@ -55,6 +55,24 @@ describe("The Files page", () => {
         expect(localStorage.getItem("files-view")).toContain("list");
     });
 
+    it("draws the way to the other pages once, under the tiles as under the list", async () => {
+        const pager = {
+            page: 1,
+            lastPage: 5,
+            first_page_url: null,
+            prev_page_url: null,
+            next_page_url: "/files?page=2",
+            last_page_url: "/files?page=5",
+        };
+        const view = mount(hosted(FilesPage), { props: filesLayout({ pager }) });
+
+        expect(view.findAll("[data-list-pager]")).toHaveLength(1);
+
+        await view.findAll("[data-tile-view-switch] [role='radio']")[1].trigger("click");
+
+        expect(view.findAll("[data-list-pager]")).toHaveLength(1);
+    });
+
     it("leads an image's row in the plain list with its own picture, and any other file's with its icon", async () => {
         const thumbnail = filePreview({ type: "image", contentHref: "/files/photo/content" });
         const image = fileTile("photo", { thumbnail });

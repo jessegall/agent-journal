@@ -8,16 +8,30 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Carbon\CarbonImmutable;
+use Domain\Plugins\Data\PluginUpdateCheck;
 use Domain\Plugins\Data\RestoreProjectPluginData;
 use Domain\Plugins\Data\ScheduleAdvisoryCheckData;
 use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Data\UpdateProjectPluginData;
 use Domain\Plugins\Dto\PluginManifest;
+use Domain\Plugins\Dto\PluginUpdate;
+use Domain\Plugins\Dto\PluginVersion;
+use Domain\Plugins\Dto\StagedPackage;
 use Domain\Plugins\Dto\WorkingFolder;
+use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Enums\PluginStatus;
+use Domain\Plugins\Enums\PluginUpdateStatus;
+use Domain\Plugins\Events\PluginDeleted;
+use Domain\Plugins\Events\PluginUpdateCheckChanged;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\PluginRelationApi;
 use Domain\Plugins\Resources\PluginResource;
+use Domain\Plugins\Support\OwnerOnly;
 use Domain\Plugins\Support\ReleaseStanding;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -26,6 +40,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -39,6 +54,7 @@ use Override;
  * @property PluginStatus $status
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<PluginUpdateCheck> $update_check
  * @property-read Collection<int, PluginCheckRun> $checkRuns
  * @property-read int|null $check_runs_count
  * @property-read Collection<int, PluginDashboard> $dashboards
@@ -92,13 +108,18 @@ final class Plugin extends RootModel
 
     protected $attributes = ['status' => PluginStatus::Installed];
 
+    protected $hidden = ['update_check'];
+
     /**
      * @return array<string, string>
      */
     #[Override]
     protected function casts(): array
     {
-        return ['status' => PluginStatus::class];
+        return [
+            'status' => PluginStatus::class,
+            'update_check' => ClearableOption::asCast(PluginUpdateCheck::class),
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -123,6 +144,37 @@ final class Plugin extends RootModel
     // ----------[ Mutations ]----------
 
     /**
+     * Starts one update check and returns its key, or none while a check is queued or running.
+     *
+     * @param  Actor  $actor
+     * @return Option<string>
+     */
+    public function beginUpdateCheck(Actor $actor): Option
+    {
+        OwnerOnly::assert($actor);
+
+        if ($this->updateSource()->isEmpty() || $this->updateStatus()->isSameAs(new Some(PluginUpdateStatus::Checking))) {
+            return new None();
+        }
+
+        $key = (string) Str::ulid();
+
+        $this->keepUpdateCheck($key, PluginUpdateStatus::Checking);
+
+        return new Some($key);
+    }
+
+    /**
+     * Records the result only while it belongs to the current check.
+     */
+    public function finishUpdateCheck(string $key, PluginUpdateStatus $status): void
+    {
+        if ($this->isCheckingUpdate($key)) {
+            $this->keepUpdateCheck($key, $status);
+        }
+    }
+
+    /**
      * Switches the plugin off for the project; the grant revision the owner saw must still be the project's.
      */
     public function switchOffFor(string $projectId, int $seenRevision): void
@@ -140,6 +192,30 @@ final class Plugin extends RootModel
         $this->findingTasks()->forProject($projectId)->delete();
         $this->checkRuns()->forProject($projectId)->delete();
         $this->projectPlugins()->forProject($projectId)->delete();
+    }
+
+    /**
+     * Ends checks and dashboard actions before deleting the plugin.
+     */
+    public function remove(Actor $actor): void
+    {
+        OwnerOnly::assert($actor);
+
+        foreach ($this->checkRuns()->cancellable()->cursor() as $run) {
+            $run->cancel();
+        }
+
+        foreach ($this->dashboards()->cursor() as $dashboard) {
+            $dashboard->releaseButton($actor);
+        }
+
+        foreach ($this->reviews()->running()->cursor() as $review) {
+            $review->cancel();
+        }
+
+        $this->delete();
+
+        $this->raise(new PluginDeleted($this->id));
     }
 
     /**
@@ -252,6 +328,110 @@ final class Plugin extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * Where this plugin was originally added from, when that source can offer newer releases.
+     *
+     * @return Option<StagePluginReleaseData>
+     */
+    public function updateSource(): Option
+    {
+        $parts = explode(':', $this->source, 2);
+        $type = PluginSourceType::tryFrom($parts[0]);
+
+        if ($type === null || $type->is(PluginSourceType::Folder) || count($parts) !== 2 || strlen($parts[1]) === 0) {
+            return new None();
+        }
+
+        return new Some(StagePluginReleaseData::new($type, $parts[1]));
+    }
+
+    /**
+     * Whether the release now in use permits discovery of other pre-releases.
+     */
+    public function allowsUpdatePreReleases(): bool
+    {
+        $this->loadMissing(['releases', 'projectPlugins']);
+
+        $current = ReleaseStanding::of($this)->current();
+        $version = PluginVersion::read($current->version);
+
+        $preRelease = $version->filter(static fn (PluginVersion $item): bool => $item->isPreRelease());
+
+        return $current->isUsable() && $preRelease->isDefined();
+    }
+
+    /**
+     * Whether the supplied version is newer than every recorded semantic version.
+     */
+    public function hasOlderReleasesThan(PluginVersion $version): bool
+    {
+        foreach ($this->releases()->cursor() as $release) {
+            foreach (PluginVersion::read($release->version) as $recorded) {
+                if ($version->compare($recorded) <= 0) {
+                    return false;
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Whether the key still names this plugin's running check.
+     */
+    public function isCheckingUpdate(string $key): bool
+    {
+        $time = CarbonImmutable::now();
+
+        return $this->update_check
+            ->filter(static fn (PluginUpdateCheck $check): bool => $check->key === $key)
+            ->map(static fn (PluginUpdateCheck $check): PluginUpdateStatus => $check->statusAt($time))
+            ->isSameAs(new Some(PluginUpdateStatus::Checking));
+    }
+
+    /**
+     * The last check's status, treating an abandoned check as refused after an hour.
+     *
+     * @return Option<PluginUpdateStatus>
+     */
+    public function updateStatus(): Option
+    {
+        $time = CarbonImmutable::now();
+
+        return $this->update_check
+            ->map(static fn (PluginUpdateCheck $check): PluginUpdateStatus => $check->statusAt($time));
+    }
+
+    /**
+     * When the latest check state was written.
+     *
+     * @return Option<CarbonImmutable>
+     */
+    public function updateCheckedAt(): Option
+    {
+        return $this->update_check->map(static fn (PluginUpdateCheck $check): CarbonImmutable => $check->at);
+    }
+
+    /**
+     * Stores a check state and refreshes the plugin wherever it is shown.
+     */
+    private function keepUpdateCheck(string $key, PluginUpdateStatus $status): void
+    {
+        $time = CarbonImmutable::now();
+
+        $check = PluginUpdateCheck::from([
+            'key' => $key,
+            'status' => $status,
+            'at' => $time,
+        ]);
+
+        $this->update_check = new Some($check);
+
+        $this->save();
+
+        $this->raise(new PluginUpdateCheckChanged($this->id));
+    }
+
+    /**
      * Stages the exact copy of a package from the source as a release, not approved; the same copy staged again is
      * the same release, another copy under a version that is there already is refused.
      */
@@ -266,6 +446,27 @@ final class Plugin extends RootModel
         }
 
         return PluginRelease::stagedFor($this, $source, $manifest, $digest);
+    }
+
+    /**
+     * Stages a newer release only for the matching plugin, source, version and update check.
+     */
+    public function stageUpdate(PluginUpdate $update, StagedPackage $staged, string $digest): PluginRelease
+    {
+        $source = $staged->source;
+        $manifest = $staged->package->manifest;
+        $origin = "{$source->source->value}:{$source->location}";
+        $selected = PluginVersion::read($update->version)->getOrThrow(PluginRefused::revisionMoved());
+        $version = PluginVersion::read($manifest->version)->getOrThrow(PluginRefused::revisionMoved());
+
+        $matches = $this->isCheckingUpdate($update->checkId) && $this->source === $origin
+            && $this->key === $manifest->key && $version->compare($selected) === 0;
+
+        if (! $matches || ! $this->hasOlderReleasesThan($version)) {
+            throw PluginRefused::revisionMoved();
+        }
+
+        return $this->stage($source, $manifest, $digest);
     }
 
     /**

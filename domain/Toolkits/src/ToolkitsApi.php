@@ -6,7 +6,6 @@ namespace Domain\Toolkits;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Concerns\AccessesResources;
-use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\ModelQuery;
 use Domain\Toolkits\Commands\ChooseAgentImage\ChooseAgentImageCommand;
 use Domain\Toolkits\Models\ToolkitImage;
@@ -16,7 +15,7 @@ use Override;
 /**
  * The finds of the images for other domains, and the choice of one for an agent.
  */
-final readonly class ToolkitsApi implements Contracts\ToolkitsApi, DomainApi
+final readonly class ToolkitsApi implements Contracts\ToolkitsApi
 {
     /**
      * @use AccessesResources<ToolkitImage, ToolkitImageResource, ImageFilters>
