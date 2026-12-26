@@ -38,7 +38,7 @@ final class MemoryWaitsTest extends AgentContainerTestCase
         $log = Mockery::spy(LoggerInterface::class);
         $this->app->instance(LoggerInterface::class, $log);
 
-        $this->threePlacesAtOnce();
+        $this->threeSlotsAtOnce();
         $this->writeMachine(14, 1.0);
 
         $first = $this->startTest();
@@ -54,10 +54,10 @@ final class MemoryWaitsTest extends AgentContainerTestCase
         $this->assertSame(ProcessStatus::Queued, $this->statusOf($third));
 
         $receipt = $this->domain(ProcessReader::class)->progressOf($second)->receiptAt(now());
-        $place = ['place' => '1st'];
+        $position = ['place' => '1st'];
         $amounts = ['free' => '1.0', 'needed' => '1.5'];
 
-        $this->assertSame(__('core.engine.shell.process_observation.queued', $place), $receipt['statusLabel']);
+        $this->assertSame(__('core.engine.shell.process_observation.queued', $position), $receipt['statusLabel']);
         $this->assertSame(__('core.engine.shell.memory_wait.containers', $amounts), $receipt['waitReason']);
         Queue::assertPushed(TryProcessLineAgain::class, 1);
 
@@ -69,19 +69,24 @@ final class MemoryWaitsTest extends AgentContainerTestCase
         // What the second will still take leaves no room for the third.
         $this->assertSame(ProcessStatus::Queued, $this->statusOf($third));
 
+        $receipt = $this->domain(ProcessReader::class)->progressOf($third)->receiptAt(now());
+        $amounts = ['free' => '2.0', 'needed' => '1.5', 'starting' => '1.5'];
+
+        $this->assertSame(__('core.engine.shell.memory_wait.containers_starting', $amounts), $receipt['waitReason']);
+
         $log->shouldHaveReceived('info')->withArgs(
             static fn (string $message, array $context): bool => ($context['seconds'] ?? null) === 30
                 && $context['process'] === $second->number->get(),
         )->once();
     }
 
-    public function test_a_computer_short_of_memory_runs_one_long_command_at_a_time_and_still_a_short_one(): void
+    public function test_a_machine_short_of_memory_runs_one_long_command_at_a_time_and_still_a_short_one(): void
     {
-        $this->threePlacesAtOnce();
+        $this->threeSlotsAtOnce();
         $first = $this->startTest();
         $actorId = Process::query()->findOrFail($first->id)->machineActorId();
 
-        $this->reportMemory($actorId, isShort: true);
+        $this->notifyMemory($actorId, isShort: true);
 
         $second = $this->startTest();
         $short = $this->startTest(isShort: true);
@@ -92,7 +97,7 @@ final class MemoryWaitsTest extends AgentContainerTestCase
         $details = $this->domain(ProcessReader::class)->read($second->id, 1)->detailsAt(now());
         $this->assertSame(__('core.engine.shell.memory_wait.computer'), $details['waitReason']);
 
-        // With the first gone it is the only long one, so it starts whatever the computer has.
+        // With the first gone it is the only long one, so it starts whatever the machine has.
         $this->recordEnd($first, 0);
 
         $this->assertSame(ProcessStatus::Running, $this->statusOf($second));
@@ -100,11 +105,11 @@ final class MemoryWaitsTest extends AgentContainerTestCase
 
     public function test_a_report_that_is_two_minutes_old_holds_nothing_up(): void
     {
-        $this->threePlacesAtOnce();
+        $this->threeSlotsAtOnce();
         $first = $this->startTest();
         $actorId = Process::query()->findOrFail($first->id)->machineActorId();
 
-        $this->reportMemory($actorId, isShort: true);
+        $this->notifyMemory($actorId, isShort: true);
         $this->travel(3)->minutes();
 
         $this->assertSame(ProcessStatus::Running, $this->statusOf($this->startTest()));
@@ -112,7 +117,7 @@ final class MemoryWaitsTest extends AgentContainerTestCase
 
     public function test_with_the_wait_turned_off_waiting_commands_start_at_once_however_little_memory_is_free(): void
     {
-        $this->threePlacesAtOnce();
+        $this->threeSlotsAtOnce();
         $this->writeMachine(14, 1.0);
 
         $first = $this->startTest();
@@ -126,7 +131,7 @@ final class MemoryWaitsTest extends AgentContainerTestCase
         $this->assertNotSame(ProcessStatus::Queued, $this->statusOf($second));
     }
 
-    private function threePlacesAtOnce(): void
+    private function threeSlotsAtOnce(): void
     {
         // The queue of the tests has no later: it would try the line again in the middle of the command that filled it.
         Queue::fake([TryProcessLineAgain::class]);
@@ -135,7 +140,7 @@ final class MemoryWaitsTest extends AgentContainerTestCase
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 3));
     }
 
-    private function reportMemory(string $actorId, bool $isShort): void
+    private function notifyMemory(string $actorId, bool $isShort): void
     {
         $memory = new ReportedMemory(24 * MachineShares::GIGABYTE, $isShort);
 

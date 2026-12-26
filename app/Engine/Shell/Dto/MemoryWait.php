@@ -26,13 +26,22 @@ final class MemoryWait extends JournalDto
      */
     public function reason(): string
     {
-        if ($this->shortage->isOfComputer) {
+        if ($this->shortage->isOfTerminal) {
             return __('core.engine.shell.memory_wait.computer');
         }
 
-        return __('core.engine.shell.memory_wait.containers', [
+        $amounts = [
             'free' => self::gigabytesOf($this->shortage->freeBytes),
-            'needed' => self::gigabytesOf($this->shortage->neededBytes),
+            'needed' => self::gigabytesOf($this->shortage->neededBytes - $this->shortage->startingBytes),
+        ];
+
+        if ($this->shortage->startingBytes === 0) {
+            return __('core.engine.shell.memory_wait.containers', $amounts);
+        }
+
+        return __('core.engine.shell.memory_wait.containers_starting', [
+            ...$amounts,
+            'starting' => self::gigabytesOf($this->shortage->startingBytes),
         ]);
     }
 

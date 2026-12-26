@@ -225,7 +225,8 @@ final class EndProgramsScriptTest extends EngineTestCase
     }
 
     /**
-     * How many programs the script starts to end a command that left the given number of them running.
+     * How many programs the script starts to end a command that left the given number of them running. It waits longer
+     * between two looks than it does otherwise, so a busy machine gives it no more looks than a quiet one.
      */
     private function callsOfStop(int $count): int
     {
@@ -238,6 +239,7 @@ final class EndProgramsScriptTest extends EngineTestCase
             for program in cut grep head id sed sort tr; do
                 eval "$program() { echo $program >> '$2'; command $program \"\$@\"; }"
             done
+            sleep() { command sleep 0.7; }
             end_leftovers "$1"
             marked_with "$(list_marks)" "$(list_processes)" "$1"
             SH;

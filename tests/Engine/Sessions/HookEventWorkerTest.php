@@ -46,13 +46,15 @@ final class HookEventWorkerTest extends EngineTestCase
         $this->addHooks($second, 2);
 
         $other = DB::connectUsing('other', DB::connection()->getConfig());
+        $lock = ["hook-events:{$first->actor_id}"];
 
-        $other->select('select pg_advisory_lock(hashtextextended(?, 0))', ["hook-events:{$first->actor_id}"]);
+        $other->select('select pg_advisory_lock(hashtextextended(?, 0))', $lock);
 
         $worker = $this->app->make(HookEventWorker::class);
 
         $this->assertSame([2, 0], [$worker->handleNext(), $worker->handleNext()]);
 
+        $other->select('select pg_advisory_unlock(hashtextextended(?, 0))', $lock);
         $other->disconnect();
 
         $this->assertSame(3, $worker->handleNext());

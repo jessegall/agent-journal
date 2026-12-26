@@ -78,7 +78,7 @@ final readonly class MemoryWaits
                 'seconds' => now()->getTimestamp() - $wait->since,
                 'needed_bytes' => $wait->shortage->neededBytes,
                 'free_bytes' => $wait->shortage->freeBytes,
-                'is_of_computer' => $wait->shortage->isOfComputer,
+                'is_of_terminal' => $wait->shortage->isOfTerminal,
             ]);
         }
     }

@@ -15,7 +15,7 @@ use App\Engine\Shell\Models\Process;
 use Illuminate\Container\Attributes\Config;
 
 /**
- * Tells whether the machine a waiting command starts on has the memory free that it needs.
+ * Reads whether the machine a waiting command starts on has the memory free that it needs.
  */
 final readonly class FreeMemoryReader
 {
@@ -40,23 +40,23 @@ final readonly class FreeMemoryReader
      */
     public function shortageFor(Process $process): Option
     {
-        $neededBytes = $this->expectedBytesOf($process) + $this->growingBytes();
+        $bytes = $this->expectedBytesOf($process);
 
         if ($process->isJournalWork()) {
-            return $this->serverShortageFor($neededBytes);
+            return $this->serverShortageFor($bytes);
         }
 
         if ($this->reports->isShort($process->machineActorId())) {
-            return new Some(new MemoryShortage($neededBytes, 0, isOfComputer: true));
+            return new Some(new MemoryShortage($bytes, 0, isOfTerminal: true));
         }
 
-        // A terminal on another computer than the server runs its commands there, where the server's memory says
+        // A terminal on another machine than the server runs its commands there, where the server's memory says
         // nothing.
         if ($this->isOnServer && ! $process->worksInAgentContainer()) {
             return new None();
         }
 
-        return $this->serverShortageFor($neededBytes);
+        return $this->serverShortageFor($bytes);
     }
 
     /**
@@ -65,29 +65,34 @@ final readonly class FreeMemoryReader
      */
     public function hasCapacityFor(int $bytes): bool
     {
-        return $this->serverShortageFor($bytes + $this->growingBytes())->isEmpty();
+        return $this->serverShortageFor($bytes)->isEmpty();
     }
 
     /**
-     * What the machine the journal runs on is short of; none when it has the bytes free, or when that is unknown.
+     * What the machine the journal runs on is short of; none when it has the bytes free beside what new commands will still
+     * take, or when that is unknown.
      *
-     * @param  int  $needed
+     * @param  int  $bytes
      * @return Option<MemoryShortage>
      */
-    private function serverShortageFor(int $needed): Option
+    private function serverShortageFor(int $bytes): Option
     {
+        $starting = $this->startingBytes();
+        $needed = $bytes + $starting;
+
         return $this->machine->memory()
             ->filter(static fn (MachineMemory $memory): bool => $memory->availableBytes < $needed)
             ->map(static fn (MachineMemory $memory): MemoryShortage => new MemoryShortage(
                 $needed,
                 $memory->availableBytes,
+                startingBytes: $starting,
             ));
     }
 
     /**
      * What the commands that just started will still take.
      */
-    private function growingBytes(): int
+    private function startingBytes(): int
     {
         return Process::query()->usingQueueSlot()
             ->startedSince(now()->subSeconds(self::GROWING_SECONDS))
