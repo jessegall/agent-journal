@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\States;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\CurrentActor;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -13,9 +14,13 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Dto\HookEvent;
+use App\Engine\Sessions\HookEventLog;
+use App\Engine\Sessions\HookEventRunner;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\States\TurnMessagesState;
@@ -30,6 +35,7 @@ use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
@@ -90,7 +96,45 @@ final class TurnMessagesStateTest extends EngineTestCase
         $this->assertCount(0, $this->inboxes()->findMessages($filters, new MessageHeaders()));
     }
 
-    public function test_a_message_read_before_the_turn_heard_of_it_is_not_given_again(): void
+    public function test_a_message_the_background_finds_after_a_tool_is_read_and_given_once(): void
+    {
+        $this->startTurnIn($this->inboxId);
+
+        $messageId = $this->write($this->inboxId);
+        $run = DriverRun::query()->where('actor_id', $this->agent->actorId())->latest('id')->firstOrFail();
+        $filters = MessageFilters::inInbox($this->inboxId)->unreadBy($this->agent);
+
+        foreach (['toolu_1', 'toolu_2'] as $toolUseId) {
+            $payload = [
+                'hook_event_name' => HookType::ToolFinished->value,
+                'tool_name' => 'Read',
+                'tool_input' => ['file_path' => '/app/a.php'],
+                'tool_use_id' => $toolUseId,
+            ];
+
+            $event = new HookEvent((string) Str::ulid(), $run->id, $payload, HookResponse::neutral());
+
+            $this->app->make(HookEventLog::class)->add($run->actor_id, $event);
+
+            $this->app->make(CurrentActor::class)->withoutActor(
+                fn (): int => $this->app->make(HookEventRunner::class)->run($run->actor_id),
+            );
+        }
+
+        $lines = ActorFrame::query()->forActor($run->actor_id)->forTypes(['engine.tool_lines'])->sole()->data['lines'];
+        $given = array_filter($lines, static fn (string $line): bool => str_contains($line, self::TEXT));
+
+        $this->assertDatabaseHas('message_readers', ['message_id' => $messageId]);
+        $this->assertCount(1, $given);
+        $this->assertCount(0, $this->inboxes()->findMessages($filters, new MessageHeaders()));
+
+        $stop = $this->listen(HookType::StopRequested);
+
+        $this->assertSame(HookDecision::Deny, $stop->decision);
+        $this->assertStringContainsString(self::TEXT, $stop->reason->getOrElse(''));
+    }
+
+    public function test_a_message_read_before_it_reached_the_turn_is_not_given_again(): void
     {
         $this->startTurnIn($this->inboxId);
 

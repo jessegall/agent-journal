@@ -259,6 +259,26 @@ async fn php_answers_without_a_card_that_holds(app: Application) -> laravel::Res
 
 #[ignore = "needs a Postgres"]
 #[laravel::test(app = common::at_postgres)]
+async fn php_never_packs_a_reply_that_is_read_here(app: Application) -> laravel::Result<()> {
+    let php = php_answers();
+    let agent = Agent::open().await;
+    let hook = json!({ "hook_event_name": "PreToolUse", "tool_name": "Edit", "tool_use_id": "toolu_1" });
+
+    app.post("/hooks/claude")
+        .token(&agent.token)
+        .header("Accept-Encoding", "gzip")
+        .header("Journal-Hook-Key", "one")
+        .json(hook)
+        .await
+        .assert_ok();
+
+    php.assert_sent(|sent| sent.header("journal-hook-key") == Some("one") && sent.header("accept-encoding").is_none());
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
 async fn a_shell_line_runs_in_the_wrapper_with_ids_php_can_read(app: Application) -> laravel::Result<()> {
     let agent = Agent::open().await;
 

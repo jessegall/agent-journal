@@ -204,7 +204,7 @@ impl Sending<'_> {
             return Ok(Err(LeftToPhp::OfNative));
         }
 
-        if let Some(earlier) = self.earlier_reply(run, &hook).await? {
+        if let Some(earlier) = self.earlier_reply(run, &hook, &card).await? {
             return Ok(earlier);
         }
 
@@ -224,6 +224,7 @@ impl Sending<'_> {
         self.save(run, &hook, &response, line).await?;
 
         let reply = Reply::to(&hook, &response, line.and_then(|line| line.source.as_deref()));
+        let reply = if card.shows_lines { reply.shown_to_user(&hook, &response) } else { reply };
 
         Ok(Ok(if line.is_some_and(|line| line.is_read_only) { reply.of_read_only() } else { reply }))
     }
@@ -237,7 +238,7 @@ impl Sending<'_> {
     }
 
     /// What this sending got before; none when it is new.
-    async fn earlier_reply(&self, run: &Run, hook: &Hook) -> laravel::Result<Option<Ready>> {
+    async fn earlier_reply(&self, run: &Run, hook: &Hook, card: &Card) -> laravel::Result<Option<Ready>> {
         let (Some(key), run_id) = (self.key, &run.id) else {
             return Ok(None);
         };
@@ -261,6 +262,7 @@ impl Sending<'_> {
             text_keys: Vec::new(),
         };
         let reply = Reply::to(hook, &response, stored.shell_command.as_deref());
+        let reply = if card.shows_lines { reply.shown_to_user(hook, &response) } else { reply };
 
         Ok(Some(Ok(if stored.is_read_only { reply.of_read_only() } else { reply })))
     }

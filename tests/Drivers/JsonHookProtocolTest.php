@@ -206,12 +206,15 @@ final class JsonHookProtocolTest extends EngineTestCase
             new HookResponse(HookDecision::Deny, new Some('Start it as a process.'), context: $context),
             new HookResponse(HookDecision::Stop, new Some('Your user stopped you.')),
         ] as $response) {
+            $reply = $protocol->replyOf($call, $response);
+
             $replies[] = [
                 'decision' => $response->decision->value,
                 'reason' => Option::plainValueOf($response->reason),
                 'lines' => $response->context->map(explode("\n", ?))->getOrElse([]),
                 'shellLine' => Option::plainValueOf($response->shellCommand),
-                'reply' => $protocol->replyOf($call, $response),
+                'reply' => $reply,
+                'shownReply' => $protocol->withShownContext($reply, $call, $response),
             ];
         }
 

@@ -14,9 +14,10 @@ const USUAL_ADDRESS: &str = "http://app:54706";
 /// How long PHP may take, longer than the hook script waits.
 const PATIENCE: Duration = Duration::from_secs(120);
 
-/// The headers that belong to one connection, or that the client writes itself.
-const OWN_HEADERS: [&str; 6] =
-    ["connection", "content-length", "content-type", "host", "keep-alive", "transfer-encoding"];
+/// The headers that belong to one connection, or that the client writes itself. A packed reply is among them: it is read
+/// as text here, and the front door packs the one it gives.
+const OWN_HEADERS: [&str; 7] =
+    ["accept-encoding", "connection", "content-length", "content-type", "host", "keep-alive", "transfer-encoding"];
 
 /// Sends the hook as it came, and answers with the status and the body PHP gives.
 pub async fn pass_on(request: &Request, provider: &str, body: &[u8]) -> laravel::Result<Response> {

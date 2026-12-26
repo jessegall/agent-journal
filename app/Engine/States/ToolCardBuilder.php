@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Engine\States;
 
+use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Settings\Settings;
 use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Data\ToolCardData;
 use App\Engine\States\Data\ToolConditionData;
@@ -21,7 +23,11 @@ use App\Mcp\Contracts\ToolIndex;
  */
 final readonly class ToolCardBuilder
 {
-    public function __construct(private StateTypeRegistry $types, private ToolIndex $tools) {}
+    public function __construct(
+        private StateTypeRegistry $types,
+        private ToolIndex $tools,
+        private Settings $settings,
+    ) {}
 
     /**
      * The card of the states for the run of the caller.
@@ -46,6 +52,7 @@ final readonly class ToolCardBuilder
             'runId' => $caller->runId->getOrThrow(StateRefused::cardWithoutRun()),
             'frames' => $frames,
             'journalToolTypes' => $this->journalToolTypes(),
+            'showsLines' => $caller->isInTerminal && $this->settings->switchOf(ProviderHookProtocol::SHOW_CONTEXT),
         ]);
     }
 

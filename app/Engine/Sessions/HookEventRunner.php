@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\DeferredDisplays;
 use App\Engine\Sessions\Commands\HandleHookEvents\HandleHookEventsCommand;
@@ -20,6 +21,7 @@ final readonly class HookEventRunner
 {
     public function __construct(
         private CommandBus $commands,
+        private CurrentActor $current,
         private DeferredDisplays $displays,
         private HookEventLog $events,
         private HookEventLock $lock,
@@ -29,15 +31,15 @@ final readonly class HookEventRunner
     ) {}
 
     /**
-     * Handles the hooks of the actor in one go, for a caller that holds its lock, and returns how many there were. A
-     * failure is reported and counted for the first of them.
+     * Handles the hooks of the actor in one go as that actor, for a caller that holds its lock, and returns how many
+     * there were. A failure is reported and counted for the first of them.
      */
     public function run(string $actorId): int
     {
         $this->displays->gatherFromNow();
 
         try {
-            return $this->handle($actorId);
+            return $this->current->actingAs($actorId, fn (): int => $this->handle($actorId));
         } catch (Throwable $failure) {
             $this->failures->report($failure);
 

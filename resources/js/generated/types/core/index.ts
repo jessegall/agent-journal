@@ -3669,6 +3669,7 @@ export type ToolCardData = {
 readonly runId: string,
 readonly frames: ToolFrameData[],
 readonly journalToolTypes: Record<string, ToolType>,
+readonly showsLines: boolean,
 };
 export type ToolCardOutcome = 'same' | 'different' | 'left_to_states' | 'not_ready';
 export type ToolCardResource = {

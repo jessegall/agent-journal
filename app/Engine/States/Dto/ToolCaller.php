@@ -15,24 +15,25 @@ use App\Engine\Options\Some;
 final readonly class ToolCaller
 {
     /**
+     * @param  bool  $isInTerminal  whether a user follows the agent in a terminal
      * @param  Option<string>  $runId  none while nothing names the run
      */
-    public function __construct(public Option $runId = new None()) {}
+    public function __construct(public bool $isInTerminal = false, public Option $runId = new None()) {}
 
     /**
      * The run the call came from.
      */
     public static function ofCall(HookCall $call): self
     {
-        return new self($call->runId);
+        return new self(runId: $call->runId);
     }
 
     /**
      * The run with the id, whose agent uses the tool itself.
      */
-    public static function ofRun(string $runId): self
+    public static function ofRun(string $runId, bool $isInTerminal = false): self
     {
-        return new self(new Some($runId));
+        return new self($isInTerminal, new Some($runId));
     }
 
     /**

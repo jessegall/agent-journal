@@ -6,6 +6,7 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunContract;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\States\Contracts;
 use App\Engine\States\Dto\ToolCaller;
 use Override;
@@ -31,6 +32,6 @@ final readonly class ToolCallerReader implements Contracts\ToolCallerReader
      */
     private static function callerIn(DriverRunContract $run): ToolCaller
     {
-        return ToolCaller::ofRun($run->id);
+        return ToolCaller::ofRun($run->id, $run->type->is(DriverRunType::Terminal));
     }
 }

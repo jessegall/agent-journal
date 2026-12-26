@@ -26,6 +26,7 @@ final class ToolCardData extends JournalData
      * @param  string  $runId  the run the rules hold for
      * @param  list<ToolFrameData>  $frames  only those that have rules
      * @param  array<string, ToolType>  $journalToolTypes  the tools of the journal that are of another sort, such as one that writes a file
+     * @param  bool  $showsLines  whether the user sees the lines of a response too, in the terminal of the agent
      */
     public function __construct(
         #[Ulid]
@@ -33,6 +34,7 @@ final class ToolCardData extends JournalData
         #[DataCollectionOf(ToolFrameData::class)]
         public readonly array $frames,
         public readonly array $journalToolTypes = [],
+        public readonly bool $showsLines = false,
     ) {}
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\States;
 
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
@@ -56,6 +57,28 @@ final class ToolLinesStateTest extends EngineTestCase
 
         $this->assertSame('Two tasks wait.', $result->response()->context->get());
         $this->assertTrue($state->isFinished());
+    }
+
+    public function test_a_stop_is_held_once_with_the_lines_of_the_last_tool(): void
+    {
+        $state = self::stateWith(['one' => 'Two tasks wait.']);
+
+        $first = $this->walk($state, HookCall::ofHookType(HookType::StopRequested))->response();
+        $second = $this->walk($state, HookCall::ofHookType(HookType::StopRequested))->response();
+
+        $this->assertSame(HookDecision::Deny, $first->decision);
+        $this->assertStringContainsString('Two tasks wait.', $first->reason->get());
+        $this->assertSame(HookDecision::Neutral, $second->decision);
+        $this->assertTrue($state->isFinished());
+    }
+
+    public function test_an_agent_that_cannot_be_kept_at_work_gets_the_lines_with_its_next_prompt(): void
+    {
+        $state = self::stateWith(['one' => 'Two tasks wait.']);
+        $stop = HookCall::ofHookType(HookType::StopRequested)->fromRun('run-1', canHoldStop: false);
+
+        $this->assertSame(HookDecision::Neutral, $this->walk($state, $stop)->response()->decision);
+        $this->assertSame(['one' => 'Two tasks wait.'], $state->lines);
     }
 
     public function test_the_lines_of_a_later_tool_come_after_those_that_wait(): void

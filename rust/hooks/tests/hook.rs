@@ -8,7 +8,7 @@ use hooks::card::{Decision, Response};
 use hooks::hook::{Hook, Program};
 use hooks::reply::Reply;
 use hooks::tool::{ToolType, ToolUse};
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 #[derive(Deserialize)]
@@ -31,6 +31,8 @@ struct Answered {
     lines: Vec<String>,
     shell_line: Option<String>,
     reply: Value,
+    /// The reply when the user sees the lines too.
+    shown_reply: Value,
 }
 
 #[test]
@@ -58,15 +60,20 @@ fn a_hook_is_read_and_answered_as_in_php() {
                 lines: answered.lines,
                 text_keys: Vec::new(),
             };
-            let reply = serde_json::to_value(Reply::to(&hook, &response, answered.shell_line.as_deref())).unwrap();
+            let reply = || Reply::to(&hook, &response, answered.shell_line.as_deref());
+            let shown_reply = reply().shown_to_user(&hook, &response);
+            let name = format!("{} {:?}", case.name, answered.decision);
 
-            assert_eq!(read_out(reply), read_out(answered.reply), "{} {:?}", case.name, answered.decision);
+            assert_eq!(read_out(&reply()), read_out(&answered.reply), "{name}");
+            assert_eq!(read_out(&shown_reply), read_out(&answered.shown_reply), "{name}, also for the user");
         }
     }
 }
 
 /// The reply with what it prints read as JSON, as two programs may write the same in another way.
-fn read_out(mut reply: Value) -> Value {
+fn read_out(reply: &impl Serialize) -> Value {
+    let mut reply = serde_json::to_value(reply).unwrap();
+
     if let Some(printed) = reply["stdout"].as_str() {
         reply["stdout"] = serde_json::from_str(printed).unwrap();
     }

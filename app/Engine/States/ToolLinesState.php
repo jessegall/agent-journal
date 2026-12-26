@@ -18,7 +18,7 @@ use Override;
 
 /**
  * Holds the lines states gave at tools whose response was sent before, until the agent gets them with its next tool or
- * prompt.
+ * prompt, or as it wants to stop.
  */
 #[State(Actor::class, 'engine.tool_lines', uniqueBy: new Some([]))]
 final class ToolLinesState extends ActorState implements ToolTextSource
@@ -74,6 +74,24 @@ final class ToolLinesState extends ActorState implements ToolTextSource
     public function isFinished(): bool
     {
         return $this->lines === [];
+    }
+
+    /**
+     * Keeps the agent at work until it has the lines of its last tool, and lets go of them only when that refusal is the
+     * answer the agent is shown.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, StateResponse|OnDelivery>
+     */
+    #[Hook(HookType::StopRequested)]
+    public function onStopRequested(HookCall $call): Generator
+    {
+        if ($call->canHoldStop && ! $this->isFinished()) {
+            $reason = StateResponse::refuseStop(implode("\n\n", $this->lines));
+
+            yield $reason;
+            yield new OnDelivery(fn (): array => $this->releaseTexts(array_keys($this->lines)), new Some($reason));
+        }
     }
 
     /**

@@ -24,6 +24,9 @@ pub struct Card {
     /// The tools of the journal that are of another sort, such as one that writes a file.
     #[serde(default, deserialize_with = "map_or_empty_list")]
     pub journal_tool_types: HashMap<String, ToolType>,
+    /// Whether the user sees the lines of a response too, in the terminal of the agent.
+    #[serde(default)]
+    pub shows_lines: bool,
 }
 
 /// The rules of one state.

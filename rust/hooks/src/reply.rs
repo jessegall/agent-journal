@@ -45,6 +45,24 @@ impl Reply {
         }
     }
 
+    /// The same reply with its lines also for the user, in the terminal of the agent. Only Claude has a way to show them.
+    pub fn shown_to_user(self, hook: &Hook, response: &Response) -> Self {
+        let is_let_through = matches!(response.decision, Decision::Allow | Decision::Neutral);
+
+        if hook.program != Program::Claude || !is_let_through || response.lines.is_empty() {
+            return self;
+        }
+
+        match self.stdout.as_deref().map(serde_json::from_str::<Value>) {
+            Some(Ok(Value::Object(mut output))) => {
+                output.insert("systemMessage".to_owned(), response.lines.join("\n").into());
+
+                Self { stdout: Some(Value::Object(output).to_string()), ..self }
+            }
+            _ => self,
+        }
+    }
+
     /// The same reply for a tool that leaves every file as it is.
     pub fn of_read_only(self) -> Self {
         Self { is_read_only: true, ..self }
