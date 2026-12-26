@@ -106,7 +106,9 @@ fn option_name_of(option: &[u8]) -> &[u8] {
         return name;
     }
 
-    name.get(..2).unwrap_or(name)
+    let end = str::from_utf8(name).ok().and_then(|text| text.char_indices().nth(2)).map_or(name.len(), |(end, _)| end);
+
+    name.get(..end).unwrap_or(name)
 }
 
 /// Whether the text ends as the name of a file does, with a dot and up to five letters or digits.

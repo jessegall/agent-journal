@@ -1,6 +1,6 @@
 //! A line that is made to break the reader is refused, and never brings the program down.
 
-use shell::{Dialect, Limit, Outcome, Reason, ShellLine};
+use shell::{Dialect, Limit, Outcome, Reason, ShellLine, shape_of};
 
 /// Reads a line of one piece many times after itself.
 fn outcome_of(piece: &str, count: usize) -> Outcome {
@@ -56,4 +56,12 @@ fn a_backslash_before_a_letter_of_two_bytes_leaves_the_letter_whole() {
     let literal = line.segments.first().and_then(|segment| segment.arguments.first()?.literal());
 
     assert_eq!(literal.as_deref(), Some("é".as_bytes()));
+}
+
+#[test]
+fn a_special_letter_of_an_option_stays_whole_in_the_shape() {
+    let line = ShellLine::read("jq -\u{20ac}uro .name", Dialect::Bash);
+    let shapes: Vec<_> = line.segments.iter().map(|segment| shape_of(segment, "jq")).collect();
+
+    assert_eq!(shapes, ["jq -\u{20ac} <path>"]);
 }

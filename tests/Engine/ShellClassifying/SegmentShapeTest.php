@@ -36,6 +36,7 @@ final class SegmentShapeTest extends EngineTestCase
             'a word with too many digits' => ['docker logs a1b2c3d4e5', 'docker logs <value>'],
             'a number glued to an option keeps only its letter' => ['cut -c1-140', 'cut -c'],
             'a sign glued to an option keeps only its letter' => ['cut -d: -f2-', 'cut -d -f'],
+            'a special letter of an option stays whole' => ['jq -é .name', 'jq -é <path>'],
             'an option of several letters stays whole' => ['tar -xzf notes.tar.gz', 'tar -xzf <path>'],
             'paths in a row stand once' => ['npx prettier --write a/b.ts c.vue', 'npx prettier --write <path>'],
             'a value glued to an option keeps only its letter' => ['gcc -Isrc/include main.c', 'gcc -I <path>'],

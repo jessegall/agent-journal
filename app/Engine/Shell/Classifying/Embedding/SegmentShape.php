@@ -141,14 +141,14 @@ final readonly class SegmentShape implements Contracts\SegmentShape
         $letters = ltrim($name, '-');
 
         if (preg_match(self::LETTER_WITH_VALUE, $name) === 1) {
-            return substr($name, 0, 2);
+            return mb_substr($name, 0, 2);
         }
 
         if ($this->isPlainWord($letters)) {
             return $name;
         }
 
-        return substr($name, 0, 2);
+        return mb_substr($name, 0, 2);
     }
 
     /**
