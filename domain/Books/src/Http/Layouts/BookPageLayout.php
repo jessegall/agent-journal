@@ -19,6 +19,7 @@ use Domain\Books\Enums\BookPagePanel;
 use Domain\Books\Events\BookPageEvent;
 use Domain\Books\Http\Requests\BookRequest;
 use Domain\Books\Http\Support\BookHitReader;
+use Domain\Books\Http\Support\DeletedEntryReader;
 use Domain\Books\Models\Book;
 use Domain\Books\Models\BookPage;
 use Inertia\LiveProp;
@@ -38,6 +39,9 @@ abstract class BookPageLayout extends BookReadingPageLayout
 
     #[Hidden, FromContainer(BookHitReader::class)]
     public BookHitReader $hits;
+
+    #[Hidden, FromContainer(DeletedEntryReader::class)]
+    public DeletedEntryReader $deletedEntries;
 
     /**
      * How far the page is and what is open with it, read again after each change of it.
@@ -62,7 +66,7 @@ abstract class BookPageLayout extends BookReadingPageLayout
      */
     #[Computed]
     public OptionalProp|EditedContentsData $editedContents {
-        get => new OptionalProp(fn (): EditedContentsData => EditedContentsData::fromBook($this->book()));
+        get => new OptionalProp(fn (): EditedContentsData => $this->readEditedContents());
     }
 
     /**
@@ -75,7 +79,17 @@ abstract class BookPageLayout extends BookReadingPageLayout
     }
 
     /**
-     * The page the address names, which its events are heard of.
+     * The contents of the book with what was deleted from it.
+     */
+    private function readEditedContents(): EditedContentsData
+    {
+        $book = $this->book();
+
+        return EditedContentsData::ofBook($book, $this->deletedEntries->entriesOf($book));
+    }
+
+    /**
+     * The page the address names, whose changes are shown at once.
      */
     final protected function shownPage(): RecordReference
     {

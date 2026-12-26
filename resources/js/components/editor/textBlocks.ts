@@ -13,19 +13,6 @@ export interface TextBlock {
 
 const NEW_TABLE = { rows: 3, cols: 3, withHeaderRow: true };
 
-/** A diagram, for a text whose page draws it. */
-export const DIAGRAM_BLOCK: TextBlock = {
-    key: "diagram",
-    label: translate("core.frontend.editor.blocks.diagram"),
-    typed: "",
-    insert: (chain) =>
-        chain.insertContent({
-            type: "codeBlock",
-            attrs: { language: DIAGRAM },
-            content: [{ type: "text", text: translate("core.frontend.editor.blocks.new_diagram") }],
-        }),
-};
-
 export const PLAIN_TEXT: TextBlock = {
     key: "text",
     label: translate("core.frontend.editor.blocks.text"),
@@ -94,6 +81,17 @@ export const TEXT_BLOCKS: TextBlock[] = [
         label: translate("core.frontend.editor.blocks.table"),
         typed: "",
         insert: (chain) => chain.insertTable(NEW_TABLE),
+    },
+    {
+        key: "diagram",
+        label: translate("core.frontend.editor.blocks.diagram"),
+        typed: "",
+        insert: (chain) =>
+            chain.insertContent({
+                type: "codeBlock",
+                attrs: { language: DIAGRAM },
+                content: [{ type: "text", text: translate("core.frontend.editor.blocks.new_diagram") }],
+            }),
     },
     {
         key: "file",

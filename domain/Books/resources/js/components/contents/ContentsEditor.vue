@@ -7,15 +7,16 @@ import SkeletonLines from "@components/feedback/SkeletonLines.vue";
 import Icon from "@components/icon/Icon.vue";
 import { reloadProps } from "@shared/partialReloads";
 import { translate } from "@shared/translate";
-import type { EditedContentsData, EditedEntryData } from "@generated/types/books";
+import type { DeletedEntryData, EditedContentsData, EditedEntryData } from "@generated/types/books";
 import { linesOf, placeBeside, placeUnder, type ContentsLine, type ContentsPlace } from "../../contentsMoves";
 import { useContentsDrag } from "../../composables/useContentsDrag";
 import ContentsName from "./ContentsName.vue";
 import ContentsRow from "./ContentsRow.vue";
+import DeletedEntries from "./DeletedEntries.vue";
 
 /**
  * The contents of a book while somebody changes them: each chapter and page is renamed, moved, added and deleted where it
- * stands, and the last one deleted can be put back. Each change is saved at once.
+ * stands, and what was deleted can be put back. Each change is saved at once.
  */
 
 // ----------[ Setup ]----------
@@ -107,11 +108,10 @@ function remove({ part }: ContentsLine): void {
     save(part.deleteHref, {}, () => (deleted.value = part));
 }
 
-function putBack(): void {
-    const part = deleted.value;
+function putBack(part: EditedEntryData | DeletedEntryData): void {
+    if (deleted.value?.id === part.id) deleted.value = null;
 
-    deleted.value = null;
-    if (part !== null) save(part.putBackHref, {});
+    save(part.putBackHref, {});
 }
 
 /** A new page of a chapter comes after its last one. */
@@ -178,6 +178,9 @@ function isAddedAfter({ part, chapter, isChapter }: ContentsLine): boolean {
                     {{ translate("books.frontend.contents.add_chapter") }}
                 </BaseButton>
             </template>
+            <template v-if="editedContents.deleted.length > 0">
+                <DeletedEntries :entries="editedContents.deleted" @put-back="putBack" />
+            </template>
             <template v-if="deleted">
                 <div
                     class="sticky bottom-0 mt-4 flex items-center gap-2 rounded-card border border-border-2 bg-raised py-1.5 pr-1.75 pl-3 text-body text-text"
@@ -187,7 +190,7 @@ function isAddedAfter({ part, chapter, isChapter }: ContentsLine): boolean {
                     <span class="min-w-0 flex-1 truncate">
                         {{ translate("books.frontend.contents.deleted", { title: deleted.title }) }}
                     </span>
-                    <SecondaryButton @click="putBack">
+                    <SecondaryButton @click="putBack(deleted)">
                         {{ translate("books.frontend.contents.undo") }}
                     </SecondaryButton>
                 </div>

@@ -74,7 +74,8 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> beingWritten()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
- * @method static \App\Engine\Domains\ModelQuery<static> deletedSince(string $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> deletedAlone()
+ * @method static \App\Engine\Domains\ModelQuery<static> deletedWithChapter()
  * @method static \App\Engine\Domains\ModelQuery<static> finished()
  * @method static \App\Engine\Domains\ModelQuery<static> forBook(Book $book)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
@@ -84,6 +85,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> onlyDeleted()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> started()
  * @method static \App\Engine\Domains\ModelQuery<static> withBodyStart()
@@ -229,7 +231,7 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
      */
     public function markReadBy(Actor $actor): void
     {
-        foreach ($this->findReadingOf($actor) as $reading) {
+        foreach ($this->firstReadingsBy($actor) as $reading) {
             $reading->keepTextOf($this);
 
             return;
@@ -313,6 +315,17 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
         return $this->hasMany(BookPageReading::class, 'page_id');
     }
 
+    /**
+     * What the actor saw of the page last.
+     *
+     * @param  Actor  $actor
+     * @return HasMany<BookPageReading, $this>
+     */
+    public function readingsBy(Actor $actor): HasMany
+    {
+        return $this->readings()->forActor($actor);
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -325,17 +338,6 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     }
 
     // ----------[ Getters ]----------
-
-    /**
-     * What the actor saw of the page last; none for one they never opened.
-     *
-     * @param  Actor  $actor
-     * @return Option<BookPageReading>
-     */
-    private function findReadingOf(Actor $actor): Option
-    {
-        return $this->readings()->forActor($actor)->option();
-    }
 
     /**
      * Who writes the book of the page.
@@ -486,15 +488,31 @@ final class BookPage extends RootModel implements AddressedRecord, ReadableRecor
     }
 
     /**
-     * Keeps only the pages that were deleted at the time or later.
+     * Keeps only the pages that were deleted with their chapter, and not before it.
      *
      * @param  Builder<self>  $query
-     * @param  string  $time
      */
     #[Scope]
-    protected function deletedSince(Builder $query, string $time): void
+    protected function deletedWithChapter(Builder $query): void
     {
-        $query->withoutGlobalScope(self::KEPT)->where('deleted_at', '>=', $time);
+        $query->withoutGlobalScope(self::KEPT)->whereHas('chapter', static function (Builder $chapter): void {
+            $chapter->whereColumn('book_chapters.deleted_at', '<=', 'book_pages.deleted_at');
+        });
+    }
+
+    /**
+     * Keeps the deleted pages whose chapter still stands, without their texts.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function deletedAlone(Builder $query): void
+    {
+        $query
+            ->onlyDeleted()
+            ->select(['id', 'book_id', 'chapter_id', 'title', 'deleted_at', 'deleter_id'])
+            ->whereHas('chapter', static fn (Builder $chapter): Builder => $chapter->whereNull('deleted_at'))
+            ->with('chapter');
     }
 
     /**

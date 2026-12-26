@@ -11,6 +11,9 @@
 - Somebody else goes on with it? `records_hand_over` gives a document, note or plan away, a plan with its open tasks.
   A task goes with `tasks_assign`.
 - Write guidance that will be revised with `documents_create`. When a document covers it already, revise that one.
+- Steps that follow each other are easier to see than to read: write a fenced code named `diagram`, one arrow to a line,
+  such as `In stock? -no-> Order it`. A Mermaid flowchart of steps and arrows is drawn too, but not its groups. Both work
+  in a message as well.
 - A next version of a document is a revision of it, never a new document. Every `documents_update` that changes the text
   is a revision of its own, and the journal keeps the earlier ones. The scope `revisions` of `documents_read` lists them;
   name one as `revision` to read it.

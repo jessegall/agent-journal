@@ -5,7 +5,8 @@ import { onBeforeUnmount, shallowRef, watch } from "vue";
 import { MarkdownText } from "@shared/markdownText";
 import { changesBetween } from "@shared/textChanges";
 import { TEXT_EXTENSIONS } from "@shared/textExtensions";
-import { READING_LOOK } from "./readingLook";
+import { DiagramDrawings } from "./diagramDrawings";
+import { NoteQuotes } from "./noteQuotes";
 
 /**
  * A text that is only read, with what differs from the one before it: added words marked, removed words struck through. It can
@@ -47,7 +48,7 @@ function show(): void {
 
 function editorOf(text: string): Editor {
     const made = new Editor({
-        extensions: [...TEXT_EXTENSIONS, ...(props.isReading ? READING_LOOK : [])],
+        extensions: [...TEXT_EXTENSIONS, DiagramDrawings, ...(props.isReading ? [NoteQuotes] : [])],
         editable: false,
     });
 

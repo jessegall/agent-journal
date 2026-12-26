@@ -462,8 +462,17 @@ readonly title: string,
 readonly body: string | null,
 readonly status: BookPageStatus | null,
 };
+export type DeletedEntryData = {
+readonly id: string,
+readonly title: string,
+readonly detail: string,
+readonly name: string,
+readonly time: string,
+readonly putBackHref: string,
+};
 export type EditedContentsData = {
 readonly chapters: EditedEntryData[],
+readonly deleted: DeletedEntryData[],
 readonly addChapterHref: string,
 };
 export type EditedEntryData = {

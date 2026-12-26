@@ -34,6 +34,10 @@ return [
     'type.research.chapters.question' => 'The question',
     'type.research.chapters.sources' => 'Sources',
 
+    // ----------[ Deleted ]----------
+
+    'deleted.chapter' => 'Chapter',
+
     // ----------[ Frontend ]----------
 
     'frontend.ask.ask' => 'Ask',
@@ -42,6 +46,7 @@ return [
     'frontend.contents.add_page' => 'Add page',
     'frontend.contents.delete' => 'Delete',
     'frontend.contents.deleted' => ':title deleted',
+    'frontend.contents.all_deleted' => 'Deleted · :count',
     'frontend.contents.drag' => 'Move :title',
     'frontend.contents.move_down' => 'Move down',
     'frontend.contents.move_up' => 'Move up',

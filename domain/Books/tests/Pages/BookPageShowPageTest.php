@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Books\Tests\Pages;
 
+use Domain\Books\Commands\DeleteBookChapter\DeleteBookChapterCommand;
 use Domain\Books\Commands\DeleteBookPage\DeleteBookPageCommand;
 use Domain\Books\Commands\UpdateBookPage\UpdateBookPageCommand;
 use Domain\Books\Data\UpdateBookPageData;
@@ -114,6 +115,32 @@ final class BookPageShowPageTest extends EngineTestCase
                 ->where('editedContents.chapters.0.title', 'Bookings')
                 ->where('editedContents.chapters.0.pages.0.id', $page->id)
                 ->has('editedContents.addChapterHref')));
+    }
+
+    public function test_the_contents_name_what_was_deleted_and_can_be_put_back(): void
+    {
+        $this->actor();
+
+        $book = $this->book(['Bookings', 'Workbench']);
+        $page = $this->page($book, 'Bookings', 'Slots');
+        $gonePage = $this->page($book, 'Bookings', 'Repairs');
+        $goneChapterId = $this->chapterId($book, 'Workbench');
+
+        $this->page($book, 'Workbench', 'Board');
+        $this->dispatch(new DeleteBookPageCommand($gonePage->id));
+        $this->travel(1)->minutes();
+
+        $other = $this->newActor();
+
+        $this->asActor($other, fn () => $this->dispatch(new DeleteBookChapterCommand($book->id, $goneChapterId)));
+
+        $this->get($page->address())->assertInertia(static fn (AssertableInertia $opened) => $opened
+            ->reloadOnly('editedContents', static fn (AssertableInertia $read) => $read
+                ->has('editedContents.deleted', 2)
+                ->where('editedContents.deleted.0.id', $goneChapterId)
+                ->where('editedContents.deleted.0.name', $other->name())
+                ->where('editedContents.deleted.1.id', $gonePage->id)
+                ->where('editedContents.deleted.1.detail', 'Bookings')));
     }
 
     public function test_a_deleted_page_says_who_deleted_it_and_what_stands_close_to_it(): void

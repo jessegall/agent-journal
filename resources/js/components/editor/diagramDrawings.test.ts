@@ -28,9 +28,33 @@ it("draws a diagram in place of its lines, and shows the lines once the cursor s
 });
 
 it("leaves other code, and a diagram without any arrow, as they are written", () => {
-    for (const editor of [editorWith("js", "a -> b"), editorWith("diagram", "Nothing yet")]) {
+    for (const editor of [
+        editorWith("js", "a -> b"),
+        editorWith("diagram", "Nothing yet"),
+        editorWith("diagram", "a -> b\nb ->"),
+    ]) {
         expect(editor.view.dom.querySelector("[data-flow-diagram]")).toBeNull();
         expect(editor.view.dom.querySelector("pre")?.classList.contains("hidden")).toBe(false);
         editor.destroy();
     }
+});
+
+it("keeps drawing the lines that are understood while the next one is written", () => {
+    const editor = editorWith("diagram", "Call -> Book\nBook ->");
+
+    editor.commands.setTextSelection(4);
+
+    expect(editor.view.dom.querySelectorAll("[data-diagram-step]")).toHaveLength(2);
+    editor.destroy();
+});
+
+it("leaves the keys on the button of a diagram to that button", () => {
+    const editor = editorWith("diagram", "Call -> Book");
+    const enter = new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true });
+
+    editor.view.dom.querySelector("[data-diagram-large] button")?.dispatchEvent(enter);
+
+    expect(enter.defaultPrevented).toBe(false);
+    expect(editor.getText()).toContain("Call -> Book");
+    editor.destroy();
 });

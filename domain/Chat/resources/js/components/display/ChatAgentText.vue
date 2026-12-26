@@ -52,7 +52,7 @@ function rollToNew(thought: string, before: string): void {
     <ChatBubble :is-own="false" class="relative">
         <template v-if="reply.length > 0">
             <div ref="written" data-chat-reply>
-                <TextBlocks :blocks="reply" />
+                <TextBlocks :blocks="reply" is-growing />
             </div>
         </template>
         <Transition name="thinking" @before-leave="fadeWhereItStands">
