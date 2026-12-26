@@ -28,12 +28,7 @@ const { choose } = useHostedActions();
         <OverviewLine :name="LABEL">
             <p class="m-0 text-small text-text-3">{{ translate("integrations.frontend.updates.line") }}</p>
             <template #end>
-                <WordedToggle
-                    :label="LABEL"
-                    :word="updates.word"
-                    :is-on="updates.isOn"
-                    @turn="choose(updates.turn)"
-                />
+                <WordedToggle :label="LABEL" :word="updates.word" :is-on="updates.isOn" @turn="choose(updates.turn)" />
             </template>
         </OverviewLine>
     </OverviewSection>

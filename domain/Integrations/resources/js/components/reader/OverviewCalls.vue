@@ -17,10 +17,7 @@ defineProps<{
 </script>
 
 <template>
-    <OverviewSection
-        :title="translate('integrations.frontend.overview.calls')"
-        :count="overview.callCount"
-    >
+    <OverviewSection :title="translate('integrations.frontend.overview.calls')" :count="overview.callCount">
         <template #aside>
             <GhostButton size="small" :href="overview.callsHref" class="-mr-2.5" data-all-calls>
                 {{ translate("integrations.frontend.overview.all_calls") }}

@@ -16,10 +16,7 @@ defineProps<{
 </script>
 
 <template>
-    <OverviewSection
-        :title="translate('integrations.frontend.overview.history')"
-        :count="overview.versionCount"
-    >
+    <OverviewSection :title="translate('integrations.frontend.overview.history')" :count="overview.versionCount">
         <template v-for="version in overview.versions" :key="version.number">
             <VersionLine :version="version" />
         </template>

@@ -16,6 +16,8 @@ defineProps<{
 <template>
     <TitledSection :title="title" :count="count" is-inset>
         <template v-if="$slots.aside" #aside><slot name="aside" /></template>
-        <ul class="m-0 list-none p-0"><slot /></ul>
+        <ul class="m-0 list-none p-0">
+            <slot />
+        </ul>
     </TitledSection>
 </template>
