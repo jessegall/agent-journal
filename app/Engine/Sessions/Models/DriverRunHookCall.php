@@ -25,7 +25,7 @@ use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\ToolRefusalRecorded;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunHookCallRelationApi;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
-use App\Engine\Sessions\RunSubagents;
+use App\Engine\Sessions\Subagents\RunSubagents;
 use App\Engine\States\Enums\HookType;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -52,27 +52,28 @@ use Override;
  * @property ClearableOption<string> $driver_call_id
  * @property HookDecision|null $decision
  * @property ClearableOption<string> $turn_id
- * @property ClearableOption<string> $native_subagent_key
- * @property ClearableOption<string> $dispatched_subagent_key
+ * @property ClearableOption<string> $native_key
+ * @property ClearableOption<string> $dispatched_native_key
  * @property string|null $delivery_subject
  * @property-read DriverRun $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)
- * @method static \App\Engine\Domains\ModelQuery<static> awaitingSubagent()
+ * @method static \App\Engine\Domains\ModelQuery<static> awaitingNative()
  * @method static \App\Engine\Domains\ModelQuery<static> beyondReplyIn(string $subject, list<\App\Engine\Drivers\Enums\ToolType> $workTypes)
- * @method static \App\Engine\Domains\ModelQuery<static> byAnySubagent()
- * @method static \App\Engine\Domains\ModelQuery<static> bySubagents(list<string> $keys)
- * @method static \App\Engine\Domains\ModelQuery<static> dispatchingSubagents(list<string> $keys)
+ * @method static \App\Engine\Domains\ModelQuery<static> byAnyNative()
+ * @method static \App\Engine\Domains\ModelQuery<static> byNatives(list<string> $keys)
+ * @method static \App\Engine\Domains\ModelQuery<static> dispatchingNatives(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> forEndedRuns()
  * @method static \App\Engine\Domains\ModelQuery<static> forJournalTool(string $toolName)
  * @method static \App\Engine\Domains\ModelQuery<static> forPastTurns()
  * @method static \App\Engine\Domains\ModelQuery<static> forToolTypes(list<\App\Engine\Drivers\Enums\ToolType> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> mentioning(string $recordId)
+ * @method static \App\Engine\Domains\ModelQuery<static> nativeStartsAndStopsNewestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> newestOfSubagents(list<string> $keys, \App\Engine\States\Enums\HookType $event)
+ * @method static \App\Engine\Domains\ModelQuery<static> newestOfNatives(list<string> $keys, \App\Engine\States\Enums\HookType $event)
  * @method static \App\Engine\Domains\ModelQuery<static> newestToolRequestOfRuns(list<string> $runIds)
  * @method static \App\Engine\Domains\ModelQuery<static> overBy(\Illuminate\Support\Carbon $time)
  * @method static \App\Engine\Domains\ModelQuery<static> prompts()
@@ -80,12 +81,11 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> refusedStops()
  * @method static \App\Engine\Domains\ModelQuery<static> requestedSince(\Illuminate\Support\Carbon $time)
  * @method static \App\Engine\Domains\ModelQuery<static> stillRunning()
- * @method static \App\Engine\Domains\ModelQuery<static> subagentStartsAndStopsNewestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> toolFinishesNewestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> toolRequestsAndFinishes()
  * @method static \App\Engine\Domains\ModelQuery<static> toolRequestsNewestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> turnBounds()
- * @method static \App\Engine\Domains\ModelQuery<static> unfollowedShellsOfSubagents(\Illuminate\Support\Carbon $from, \Illuminate\Support\Carbon $until)
+ * @method static \App\Engine\Domains\ModelQuery<static> unfollowedShellsOfNatives(\Illuminate\Support\Carbon $from, \Illuminate\Support\Carbon $until)
  * @method static \App\Engine\Domains\ModelQuery<static> unrefused()
  * @method static \App\Engine\Domains\ModelQuery<static> unused()
  * @method static \App\Engine\Domains\ModelQuery<static> withDriverCall(string $toolName, string $driverCallId)
@@ -137,8 +137,8 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             'detail' => ClearableOption::class,
             'refusal' => ClearableOption::class,
             'turn_id' => ClearableOption::class,
-            'native_subagent_key' => ClearableOption::class,
-            'dispatched_subagent_key' => ClearableOption::class,
+            'native_key' => ClearableOption::class,
+            'dispatched_native_key' => ClearableOption::class,
             'driver_call_id' => ClearableOption::class,
             'decision' => HookDecision::class,
         ];
@@ -162,7 +162,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
         $call = $observed->call;
 
         $toolType = $call->toolName->map(static fn (): ToolType => $hookCall->tool_type);
-        $subagents = RunSubagents::of($run);
+        $natives = RunSubagents::of($run);
 
         $event = new HookCalled(
             $run->id,
@@ -181,13 +181,13 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             wasStopped: $observed->wasStopped,
             changesContext: $run->wasChanged('context_percent'),
             turnId: new Some($data->turnId),
-            nativeSubagent: $subagents->reportOf($hookCall, $call->payload),
+            native: $natives->reportOf($hookCall, $call->payload),
             usageReport: $call->usageReport(),
-            isSubagentTool: $call->isSubagentTool(),
+            isNativeTool: $call->isNativeTool(),
             panicReason: $call->panicReason(),
             loadedSkill: $call->loadedSkill(),
-            isSubagentRequest: $call->isSubagentRequest(),
-            subagentMessage: $subagents->messageOf($call->payload),
+            isNativeRequest: $call->isNativeRequest(),
+            nativeMessage: $natives->messageOf($call->payload),
             isMovedToBackground: $call->isMovedToBackground,
             backgroundEnds: $call->backgroundEnds,
             refusedCallIds: $call->refusedCallIds,
@@ -221,9 +221,9 @@ final class DriverRunHookCall extends ChildModel implements Prunable
      *
      * @param  Option<string>  $key
      */
-    public function linkDispatchedSubagent(Option $key = new None()): void
+    public function linkDispatchedNative(Option $key = new None()): void
     {
-        $this->dispatched_subagent_key = $key;
+        $this->dispatched_native_key = $key;
 
         $this->save();
     }
@@ -273,9 +273,9 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     /**
      * Whether the tool of the call started the native child.
      */
-    public function hasDispatched(string $subagentKey): bool
+    public function hasDispatched(string $nativeKey): bool
     {
-        return $this->dispatched_subagent_key->select($subagentKey)->isDefined();
+        return $this->dispatched_native_key->select($nativeKey)->isDefined();
     }
 
     /**
@@ -289,8 +289,8 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     // ----------[ Getters ]----------
 
     /**
-     * The calls of more than a day ago that nothing reads back. A run that goes on still reads those of its newest turn,
-     * its refusals, and what started or came from a subagent.
+     * The calls of more than a day ago that nothing reads back. A run that goes on still reads those of its newest
+     * turn, its refusals, and what started or came from a native agent.
      *
      * @return ModelQuery<self>
      */
@@ -304,7 +304,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     }
 
     /**
-     * The model the call requests for a subagent; none when it names none.
+     * The model the call requests for a native agent; none when it names none.
      *
      * @return Option<string>
      */
@@ -339,7 +339,8 @@ final class DriverRunHookCall extends ChildModel implements Prunable
 
     /**
      * The shell command the call starts: one the agent itself requested to run and the states let through; none for any
-     * other, such as a command of a subagent, which shows at that subagent and gets a process once it runs for long.
+     * other, such as a command of a native agent, which shows at that native agent and gets a process once it runs for
+     * long.
      *
      * @param  HookCall  $call
      * @return Option<ShellCall>
@@ -415,13 +416,13 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     /**
      * Limits the stops to those after the call, of the native child that made it.
      */
-    private static function laterStopOfSameSubagent(Query\Builder $stops): void
+    private static function laterStopOfSameNative(Query\Builder $stops): void
     {
         $stops->from('driver_run_hook_calls as stops')
             ->whereColumn('stops.driver_run_id', 'driver_run_hook_calls.driver_run_id')
-            ->whereColumn('stops.native_subagent_key', 'driver_run_hook_calls.native_subagent_key')
+            ->whereColumn('stops.native_key', 'driver_run_hook_calls.native_key')
             ->whereColumn('stops.number', '>', 'driver_run_hook_calls.number')
-            ->where('stops.event', HookType::SubagentStopped->value);
+            ->where('stops.event', HookType::NativeStopped->value);
     }
 
     /**
@@ -445,7 +446,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             ->whereColumn('requests.driver_run_id', 'driver_runs.id')
             ->where('requests.event', HookType::ToolRequested->value)
             ->where(static fn (Query\Builder $own): Query\Builder => $own
-                ->whereNull('requests.native_subagent_key')
+                ->whereNull('requests.native_key')
                 ->orWhereNotNull('driver_runs.host_run_id'))
             ->orderByDesc('requests.number')
             ->limit(1);
@@ -453,7 +454,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
 
     /**
      * Whether the call changes what shows of the agent: anything but using a tool, or a tool use that begins a turn by
-     * itself, requests a subagent, or moves work to the background.
+     * itself, requests a native agent, or moves work to the background.
      */
     private static function changesWhatShows(DriverRun $run, HookCall $call): bool
     {
@@ -461,16 +462,16 @@ final class DriverRunHookCall extends ChildModel implements Prunable
 
         return ! $isToolUse
             || $run->wasChanged('current_turn_id')
-            || $call->isSubagentRequest()
+            || $call->isNativeRequest()
             || $call->isMovedToBackground;
     }
 
     /**
-     * Whether the agent itself may run what it requested: the states let it through, and no subagent requested it.
+     * Whether the agent itself may run what it requested: the states let it through, and no native agent requested it.
      */
     private function isAllowedToRun(HookCall $call): bool
     {
-        return $this->isAllowedRequest() && ! $call->isSubagentTool();
+        return $this->isAllowedRequest() && ! $call->isNativeTool();
     }
 
     /**
@@ -484,11 +485,11 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     }
 
     /**
-     * Limits the query to a later stop of the same subagent by the time.
+     * Limits the query to a later stop of the same native agent by the time.
      */
     private static function limitToStops(Query\Builder $calls, Carbon $time): void
     {
-        self::laterStopOfSameSubagent($calls);
+        self::laterStopOfSameNative($calls);
 
         $calls->where('stops.created_at', '<=', $time);
     }
@@ -530,15 +531,15 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     }
 
     /**
-     * Limits the calls to those before the newest turn of their run, without refusals and what is about a subagent.
+     * Limits the calls to those before the newest turn of their run, without refusals and what is about a native agent.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function forPastTurns(Builder $query): void
     {
-        $query->whereNull('native_subagent_key')
-            ->whereNull('dispatched_subagent_key')
+        $query->whereNull('native_key')
+            ->whereNull('dispatched_native_key')
             ->unrefused()
             ->whereNotIn('turn_id', self::newestTurnOfRun(...));
     }
@@ -644,9 +645,9 @@ final class DriverRunHookCall extends ChildModel implements Prunable
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function subagentStartsAndStopsNewestFirst(Builder $query): void
+    protected function nativeStartsAndStopsNewestFirst(Builder $query): void
     {
-        $events = [HookType::SubagentStarted->value, HookType::SubagentStopped->value];
+        $events = [HookType::NativeStarted->value, HookType::NativeStopped->value];
 
         $query->whereIn('event', $events)->orderByDesc('number');
     }
@@ -754,9 +755,9 @@ final class DriverRunHookCall extends ChildModel implements Prunable
      * @param  list<string>  $keys
      */
     #[Scope]
-    protected function bySubagents(Builder $query, array $keys): void
+    protected function byNatives(Builder $query, array $keys): void
     {
-        $query->whereIn('native_subagent_key', $keys);
+        $query->whereIn('native_key', $keys);
     }
 
     /**
@@ -767,12 +768,12 @@ final class DriverRunHookCall extends ChildModel implements Prunable
      * @param  HookType  $event
      */
     #[Scope]
-    protected function newestOfSubagents(Builder $query, array $keys, HookType $event): void
+    protected function newestOfNatives(Builder $query, array $keys, HookType $event): void
     {
-        $query->bySubagents($keys)
+        $query->byNatives($keys)
             ->where('event', $event->value)
-            ->distinct('native_subagent_key')
-            ->orderBy('native_subagent_key')
+            ->distinct('native_key')
+            ->orderBy('native_key')
             ->orderByDesc('created_at')
             ->orderByDesc('number');
     }
@@ -825,9 +826,9 @@ final class DriverRunHookCall extends ChildModel implements Prunable
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function byAnySubagent(Builder $query): void
+    protected function byAnyNative(Builder $query): void
     {
-        $query->whereNotNull('native_subagent_key');
+        $query->whereNotNull('native_key');
     }
 
     /**
@@ -839,9 +840,9 @@ final class DriverRunHookCall extends ChildModel implements Prunable
      * @param  Carbon  $until
      */
     #[Scope]
-    protected function unfollowedShellsOfSubagents(Builder $query, Carbon $from, Carbon $until): void
+    protected function unfollowedShellsOfNatives(Builder $query, Carbon $from, Carbon $until): void
     {
-        $query->byAnySubagent()
+        $query->byAnyNative()
             ->where('tool_type', ToolType::Shell)
             ->where('event', HookType::ToolRequested->value)
             ->whereBetween('created_at', [$from, $until])
@@ -858,9 +859,9 @@ final class DriverRunHookCall extends ChildModel implements Prunable
      * @param  list<string>  $keys
      */
     #[Scope]
-    protected function dispatchingSubagents(Builder $query, array $keys): void
+    protected function dispatchingNatives(Builder $query, array $keys): void
     {
-        $query->whereIn('dispatched_subagent_key', $keys);
+        $query->whereIn('dispatched_native_key', $keys);
     }
 
     /**
@@ -870,11 +871,11 @@ final class DriverRunHookCall extends ChildModel implements Prunable
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function awaitingSubagent(Builder $query): void
+    protected function awaitingNative(Builder $query): void
     {
         $query->where('event', HookType::ToolRequested->value)
-            ->where('tool_type', ToolType::Subagent)
-            ->whereNull('dispatched_subagent_key')
+            ->where('tool_type', ToolType::Agent)
+            ->whereNull('dispatched_native_key')
             ->whereIn('decision', [HookDecision::Allow, HookDecision::Neutral])
             ->orderBy('number');
     }

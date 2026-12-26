@@ -6,7 +6,7 @@ namespace App\Engine\Records;
 
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\SubagentReader;
+use App\Engine\Actors\StartedAgentReader;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -20,7 +20,7 @@ final readonly class RecordOwnerAccess
     public function __construct(
         private UserActorType $userType,
         private ActorUserReader $users,
-        private SubagentReader $subagents,
+        private StartedAgentReader $startedAgents,
     ) {}
 
     /**
@@ -48,6 +48,6 @@ final readonly class RecordOwnerAccess
     {
         return $agentActorId === $ownerId
             || $this->users->userIdOf($agentActorId) === $ownerId
-            || in_array($ownerId, $this->subagents->idsBelow($agentActorId), true);
+            || in_array($ownerId, $this->startedAgents->idsBelow($agentActorId), true);
     }
 }

@@ -3,19 +3,15 @@
 declare(strict_types=1);
 
 return [
-    // ----------[ Belongings ]----------
+    // ----------[ Access ]----------
 
-    'belongings' => '{1} :count chat|[2,*] :count chats',
+    'access.not_owner' => 'Only the owner of this chat can do this',
+    'access.reads_along' => 'Read only',
 
     // ----------[ Action Marks ]----------
 
     'action_marks.journal' => 'Used the journal',
     'action_marks.process' => 'Process',
-
-    // ----------[ Access ]----------
-
-    'access.not_owner' => 'Only the owner of this chat can do this',
-    'access.reads_along' => 'Read only',
 
     // ----------[ Actions ]----------
 
@@ -45,6 +41,11 @@ return [
     'agent_change.sign_in' => 'Sign in',
     'agent_change.signed_out' => 'Signed out',
 
+    // ----------[ Agent Chat ]----------
+
+    'agent_chat.open_chat' => 'Open chat',
+    'agent_chat.show_panel' => 'Show :panel',
+
     // ----------[ Agent Compaction ]----------
 
     'agent_compaction.auto' => 'Auto',
@@ -52,19 +53,9 @@ return [
     'agent_compaction.title' => 'Compact at',
     'agent_compaction.window' => ':size',
 
-    // ----------[ Agent Chat ]----------
-
-    'agent_chat.open_chat' => 'Open chat',
-    'agent_chat.show_panel' => 'Show :panel',
-
     // ----------[ Agent Mark ]----------
 
     'agent_mark.line' => ':state · :driver · :model',
-
-    // ----------[ Archived Notice ]----------
-
-    'archived_notice.text' => 'Archived chats appear here',
-    'archived_notice.title' => 'No archived chats',
 
     // ----------[ Agent Message ]----------
 
@@ -72,196 +63,22 @@ return [
     'agent_message.names_between' => ' and ',
     'agent_message.working' => ':name is working',
 
-    // ----------[ Users ]----------
+    // ----------[ Archived Notice ]----------
 
-    'users.label' => 'Users',
-    'users.line' => 'Invited users only',
-    'users.nobody' => 'No other users yet',
-    'users.not_invited' => 'Not invited',
-    'users.title' => 'Users in this chat',
-
-    // ----------[ Frontend ]----------
-
-    'frontend.agent_change.ready' => 'Ready',
-    'frontend.agent_change.starting' => 'Starting',
-    'frontend.conversation.answer.picture' => 'Picture',
-    'frontend.conversation.answer.to' => 'To :name',
-    'frontend.conversation.answer.to_you' => 'To you',
-    'frontend.conversation.answer.new' => 'New',
-    'frontend.conversation.missed.count' => ':count unread',
-    'frontend.conversation.missed.label' => 'Unread',
-    'frontend.conversation.missed.new' => 'New',
-    'frontend.conversation.missed.newest' => 'Newest',
-    'frontend.conversation.missed.next' => 'Next unread',
-    'frontend.conversation.missed.previous' => 'Previous unread',
-    'frontend.conversation.missed.read_all' => 'Mark all as read',
-    'frontend.conversation.missed.to_newest' => 'Newest message',
-    'frontend.conversation.quote_offer.quote' => 'Quote',
-    'frontend.list.agent_message.and_more' => ':name and :count more',
-    'frontend.list.agent_message.count' => ':count messages',
-    'frontend.list.agent_message.to' => 'to',
-    'frontend.list.subagent.before' => '{1} 1 earlier message|[2,*] :count earlier messages',
-    'frontend.list.subagent.delivered' => 'Delivered',
-    'frontend.list.subagent.hours' => ':hours h :minutes min',
-    'frontend.list.subagent.less' => 'Show less',
-    'frontend.list.subagent.message_of' => 'Message from :name',
-    'frontend.list.subagent.message_to' => 'Message to :name',
-    'frontend.list.subagent.minutes' => ':minutes min',
-    'frontend.list.subagent.more' => 'Show all :count lines',
-    'frontend.list.subagent.newest_only' => 'Show only the latest',
-    'frontend.list.subagent.open_named' => 'Open :name',
-    'frontend.list.subagent.report' => 'Report',
-    'frontend.list.subagent.report_of' => 'Report from :name',
-    'frontend.list.subagent.reports' => '{1} 1 report|[2,*] :count reports',
-    'frontend.list.subagent.started' => '{1} :name started 1 agent|[2,*] :name started :count agents',
-    'frontend.list.subagent_log_line.important' => 'Important',
-    'frontend.pins.close' => 'Unpin: :text',
-    'frontend.pins.label' => 'Pinned',
-    'frontend.pins.more' => ':count more pinned',
-    'frontend.pins.new' => 'New',
-    'frontend.pins.new_count' => ':count new',
-    'frontend.pins.new_tab' => 'opens in a new tab',
-    'frontend.pins.pinned' => 'Pinned: :text',
-    'frontend.menu.chat_switcher.all_chats' => 'All chats',
-    'frontend.menu.chat_switcher.find' => 'Find a chat',
-    'frontend.menu.chat_switcher.label' => 'Chats',
-    'frontend.menu.chat_switcher.new_chat' => 'New chat',
-    'frontend.menu.chat_switcher.new_chat_named' => 'New chat “:words”',
-    'frontend.menu.chat_switcher.none' => 'No matching chats',
-    'frontend.open_chat.dock' => 'Dock',
-    'frontend.open_chat.full_page' => 'Open full page',
-    'frontend.open_chat.key_move' => 'Move',
-    'frontend.open_chat.keys.close' => 'Esc',
-    'frontend.open_chat.keys.open' => 'Enter',
-    'frontend.open_chat.label' => 'Open chat',
-    'frontend.open_chat.minimise' => 'Minimise',
-    'frontend.open_chat.shortcut' => 'Ctrl J',
-    'frontend.open_chat.undock' => 'Undock',
-    'frontend.search.group' => ':searches searches · :results',
-    'frontend.search.results' => '{0} No results|{1} 1 result|[2,*] :count results',
-    'frontend.composables.use_chat_switcher_shortcut.find_a_chat' => 'Find or open a chat',
-    'frontend.layout.chat_panel_button.open' => 'Open side panel',
-    'frontend.layout.hidden_tabs_button.label' => '{1} :count more chat|[2,*] :count more chats',
-    'frontend.layout.hidden_tabs_button.needs_you' => 'Needs you',
-    'frontend.display.activity_panel.one_line_each' => 'Compact',
-    'frontend.display.activity_panel.show' => 'Show',
-    'frontend.display.activity_panel.with_input_and_output' => 'Detailed',
-    'frontend.display.done_cards_toggle.count' => ':count finished',
-    'frontend.display.file_edit_view.changed_lines' => 'Changed lines',
-    'frontend.display.file_edit_view.closed' => 'Closed by default',
-    'frontend.display.file_edit_view.files' => 'Files',
-    'frontend.display.file_edit_view.lines' => 'Lines',
-    'frontend.display.file_edit_view.open' => 'Open by default',
-    'frontend.display.file_edit_view.whole_file' => 'Whole file',
-    'frontend.display.agent_bar.reconnecting' => 'Reconnecting…',
-    'frontend.display.subagent_files.count' => '{1} :count file|[2,*] :count files',
-    'frontend.display.subagent_overview.activity' => 'Activity',
-    'frontend.display.subagent_overview.brief' => 'Brief',
-    'frontend.display.subagent_overview.finished_of' => ':finished of :total done',
-    'frontend.display.subagent_overview.log' => 'Log',
-    'frontend.display.subagent_overview.report' => 'Report',
-    'frontend.display.subagent_overview.show_finished' => 'Show :number finished',
-    'frontend.display.subagent_overview.show_older' => 'Show :number older',
-    'frontend.display.subagent_overview.tasks' => 'Tasks',
-    'frontend.display.terminal_line.load_failed' => 'Couldn\'t load',
-    'frontend.display.terminal_line.loading' => 'Loading',
-    'frontend.display.terminal_line.refused' => 'refused',
-    'frontend.display.terminal_panel.one_line_each' => 'Compact',
-    'frontend.display.terminal_panel.show' => 'Show',
-    'frontend.display.terminal_panel.with_output' => 'Detailed',
-    'frontend.dock.dock_back' => 'Dock',
-    'frontend.dock.output' => 'Output',
-    'frontend.dock.docked' => ':count docked',
-    'frontend.dock.waiting' => '{1} 1 needs you|[2,*] :count need you',
-    'frontend.dock.resize' => 'Resize',
-    'frontend.exports.conversation.drop_files' => 'Drop the files here',
-    'frontend.exports.conversation.new_messages' => 'New messages',
-    'frontend.exports.conversation.to_newest' => 'Newest message',
-    'frontend.exports.conversation.too_large' => 'Files too large to send together',
-    'frontend.exports.process_mark.exit' => 'Exit :code',
-    'frontend.exports.session_mark.empty' => 'Empty',
-    'frontend.exports.session_mark.file' => 'Instructions',
-    'frontend.exports.session_mark.hook' => 'Start message',
-    'frontend.form.composer.attach_files' => 'Attach files',
-    'frontend.form.composer.cancel_the_reply' => 'Cancel reply',
-    'frontend.form.composer.key_found' => 'This looks like a key. Save it as a secret or remove it.',
-    'frontend.form.composer.cancel_the_edit' => 'Cancel edit',
-    'frontend.form.composer.editing' => 'Editing message',
-    'frontend.form.composer.press_escape_again_to' => 'Press Escape again to stop',
-    'frontend.form.composer.replying_to' => 'Replying to',
-    'frontend.form.composer_files.remove_the_file' => 'Remove file',
-    'frontend.form.refused_message.discard' => 'Discard',
-    'frontend.form.refused_message.not_sent' => 'Not sent',
-    'frontend.list.activity_item.refused' => 'Refused',
-    'frontend.list.file_edit.recorded_lines' => 'Changed lines only',
-    'frontend.list.file_edit.loading' => 'Loading',
-    'frontend.list.file_edit.load_failed' => 'Couldn\'t load',
-    'frontend.list.subagent_call.input' => 'Input',
-    'frontend.list.subagent_call.load_failed' => 'Couldn\'t load',
-    'frontend.list.subagent_call.loading' => 'Loading',
-    'frontend.list.subagent_call.no_output' => 'No output',
-    'frontend.list.subagent_call.output' => 'Output',
-    'frontend.list.message.answer_requested' => 'Answer requested',
-    'frontend.list.message.edited' => 'Edited',
-    'frontend.display.inserted_text.gone' => 'Secret not found',
-    'frontend.list.mark_group.steps' => ':count steps',
-    'frontend.list.tile_view_switch.grid' => 'Grid',
-    'frontend.list.tile_view_switch.list' => 'List',
-    'frontend.list.tile_view_switch.view' => 'View',
-    'frontend.reader.code_preview.copied' => 'Copied',
-    'frontend.reader.code_preview.language_lines' => ':language · :count lines',
-    'frontend.reader.code_preview.lines' => ':count lines',
-    'frontend.reader.image_preview.actual_size' => 'Actual size',
-    'frontend.reader.image_preview.fit' => 'Fit',
-    'frontend.reader.image_preview.pixels' => ':width × :height',
-    'frontend.reader.pdf_preview.page' => 'Page :page',
-    'frontend.reader.subagent_reader.activity' => 'Activity',
-    'frontend.reader.subagent_reader.chat' => 'Chat',
-    'frontend.reader.subagent_reader.files' => 'Files',
-    'frontend.reader.subagent_reader.no_activity' => 'No activity',
-    'frontend.reader.subagent_reader.no_commands' => 'No commands',
-    'frontend.reader.subagent_reader.no_files' => 'No files changed',
-    'frontend.reader.subagent_reader.no_messages' => 'No messages',
-    'frontend.reader.subagent_reader.overview' => 'Overview',
-    'frontend.reader.subagent_reader.terminal' => 'Terminal',
-    'frontend.agent_menu.add_account' => 'Add an account',
-    'frontend.agent_menu.context_and_usage' => 'Context and usage',
-    'frontend.agent_menu.effort' => 'Effort',
-    'frontend.agent_menu.find' => 'Find a model',
-    'frontend.agent_menu.label' => 'Agent',
-    'frontend.agent_menu.no_account' => 'No account',
-    'frontend.agent_menu.none_found' => 'No matching models',
-    'frontend.users.accesses' => 'Agents work here with',
-    'frontend.connection.agents_here' => 'Agents',
-    'frontend.connection.away' => 'Offline',
-    'frontend.connection.away_since' => 'Offline · since :time',
-    'frontend.connection.ended' => 'Ended',
-    'frontend.connection.waiting' => 'Waiting',
-    'frontend.connection.waiting_for_you' => 'Needs you',
-    'frontend.list.mark_facts.input' => 'Input',
-    'frontend.list.mark_facts.output' => 'Output',
-    'frontend.new_chat.placeholder' => 'Start a chat',
-    'frontend.new_chat.repository' => 'Agents may use :name',
-    'frontend.new_chat.send' => 'Send',
-    'frontend.new_chat.no_account' => 'Add an account to start a chat',
-    'frontend.new_chat.start_command' => 'Run in the project folder · Opens chat in terminal',
-    'frontend.project_menu.label' => 'Project',
-    'frontend.project_menu.find' => 'Find a project',
-    'frontend.project_menu.none' => 'No project',
-    'frontend.project_menu.none_found' => 'No matching projects',
-    'frontend.project_menu.create' => 'Create',
-    'frontend.project_menu.create_named' => 'New project named :words',
-    'frontend.project_menu.name' => 'Project name',
-    'frontend.project_menu.workspace' => 'Workspace',
-    'frontend.project_menu.search' => 'Search',
-    'frontend.panel.settings.branch' => 'Branch',
-    'frontend.panel.settings.notifies_when_behind' => 'Notify when out of date',
-    'frontend.panel.settings.subagents' => 'Subagents',
-    'frontend.panel.settings.read_outside' => 'Read other folders',
+    'archived_notice.text' => 'Archived chats appear here',
+    'archived_notice.title' => 'No archived chats',
 
     // ----------[ Author ]----------
 
     'author.journal_name' => 'Journal',
+
+    // ----------[ Belongings ]----------
+
+    'belongings' => '{1} :count chat|[2,*] :count chats',
+
+    // ----------[ Card Value ]----------
+
+    'card_value.waits_for_you' => 'Needs you',
 
     // ----------[ Changed File Menu ]----------
 
@@ -273,23 +90,14 @@ return [
 
     'chat_actions.add_to_favorites' => 'Add to Favorites',
     'chat_actions.archive' => 'Archive',
-    'chat_actions.delete_line' => 'With all its messages · Cannot be undone',
-    'chat_actions.delete_question' => 'Delete this chat?',
-    'chat_actions.remove_from_favorites' => 'Remove from Favorites',
-    'chat_actions.unarchive' => 'Unarchive',
     'chat_actions.close_other_tabs' => 'Close other tabs',
     'chat_actions.close_tab' => 'Close tab',
+    'chat_actions.delete_line' => 'With all its messages · Cannot be undone',
+    'chat_actions.delete_question' => 'Delete this chat?',
     'chat_actions.pin_tab' => 'Pin tab',
+    'chat_actions.remove_from_favorites' => 'Remove from Favorites',
+    'chat_actions.unarchive' => 'Unarchive',
     'chat_actions.unpin_tab' => 'Unpin tab',
-
-    // ----------[ Chat Preference Refused ]----------
-
-    'chat_preference_refused.not_member' => 'You need to join this chat first.',
-
-    // ----------[ Chat Section ]----------
-
-    'chat_section.favorites' => 'Favorites',
-    'chat_section.others' => 'Other chats',
 
     // ----------[ Chat Mark Refused ]----------
 
@@ -300,15 +108,33 @@ return [
     'chat_mark_refused.system_type' => 'Only the journal writes this kind of mark. Use Working for your own.',
     'chat_mark_refused.unknown_source' => 'This mark does not match the action it names.',
 
+    // ----------[ Chat Preference Refused ]----------
+
+    'chat_preference_refused.not_member' => 'You need to join this chat first.',
+
+    // ----------[ Chat Section ]----------
+
+    'chat_section.favorites' => 'Favorites',
+    'chat_section.others' => 'Other chats',
+
     // ----------[ Chat Start ]----------
 
     'chat_start.add_account_label' => 'Add an account',
     'chat_start.no_account' => 'Add an account to run an agent',
     'chat_start.send_label' => 'Send',
 
-    // ----------[ Card Value ]----------
+    // ----------[ Chat Start Refused ]----------
 
-    'card_value.waits_for_you' => 'Needs you',
+    'chat_start_refused.unknown_choice' => 'This journal has no choice of a :choice now.',
+    'chat_start_refused.without_held_account' => 'The new agent needs a :provider account in the journal: yours is the sign-in on the user\'s own machine. Ask the user to add one on the Accounts page.',
+    'chat_start_refused.without_user' => 'Only an agent that works in a chat with a user starts a new chat. Tell the agent you work for that one is needed.',
+
+    // ----------[ Choices ]----------
+
+    'choices.found' => 'Chats',
+    'choices.needs_you' => 'Needs you',
+    'choices.open' => 'Open chats',
+    'choices.recent' => 'Recent',
 
     // ----------[ Command Card ]----------
 
@@ -316,8 +142,8 @@ return [
     'command_card.failed_at' => 'Failed at :percentage% · Exit :code · :time',
     'command_card.finished' => 'Finished · :time',
     'command_card.label' => 'Command',
-    'command_card.numbered_label' => ':type · #:number',
     'command_card.nothing_printed' => 'No output',
+    'command_card.numbered_label' => ':type · #:number',
     'command_card.output_when_ended' => 'Output available when finished',
     'command_card.passed' => 'Passed · :time',
     'command_card.running' => 'Running · :time',
@@ -356,12 +182,6 @@ return [
 
     'dock_item.created_notice' => 'Docked',
 
-    // ----------[ Chat Start Refused ]----------
-
-    'chat_start_refused.unknown_choice' => 'This journal has no choice of a :choice now.',
-    'chat_start_refused.without_held_account' => 'The new agent needs a :provider account in the journal: yours is the sign-in on the user\'s own machine. Ask the user to add one on the Accounts page.',
-    'chat_start_refused.without_user' => 'Only an agent that works in a chat with a user starts a new chat. Tell the agent you work for that one is needed.',
-
     // ----------[ Dock Item Refused ]----------
 
     'dock_item_refused.gone' => 'This cannot be shown in this chat.',
@@ -375,31 +195,6 @@ return [
 
     'domain.description' => 'Talk with your agents in conversations, share files with them and follow their work as it happens.',
     'domain.title' => 'Chat',
-
-    // ----------[ Pin ]----------
-
-    'pin.copy_link' => 'Copy link',
-    'pin.message' => 'Message',
-    'pin.pin_label' => 'Pin',
-    'pin.you' => 'You',
-
-    // ----------[ Pin Form ]----------
-
-    'pin_form.label' => 'Pin a link',
-    'pin_form.link_label' => 'Link',
-    'pin_form.submit' => 'Pin',
-    'pin_form.text_label' => 'Text',
-    'pin_form.text_placeholder' => 'Label',
-
-    // ----------[ Pin Refused ]----------
-
-    'pin_refused.full' => 'Agents have six things pinned in this chat already. Close one first: :pinned.',
-    'pin_refused.gone' => 'This cannot be pinned in this chat.',
-    'pin_refused.no_chat' => 'No user reads the chat you work in, so there is nowhere to pin this.',
-    'pin_refused.no_web_address' => 'Fill in a web address, such as https://example.com.',
-    'pin_refused.not_pinned' => 'This is not pinned in this chat.',
-    'pin_refused.of_another' => 'This is already pinned by someone else, so leave that pin as it is.',
-    'pin_refused.record_belongs_in_dock' => 'A pin opens a web address outside the journal. Put a record in the dock instead, with dock_items_create.',
 
     // ----------[ Empty Notice ]----------
 
@@ -440,15 +235,194 @@ return [
     'files.list_view' => 'List',
     'files.reader.shared_folder' => 'Shared folder',
     'files.reader.size' => 'Size',
+    'files.reader.uploaded' => 'Uploaded',
     'files.reader.uploaded_by' => 'Uploaded by',
     'files.reader.used_in' => 'Used in',
     'files.tile_line' => ':type · :size · :uploader',
     'files.title' => 'Files',
-    'files.reader.uploaded' => 'Uploaded',
 
     // ----------[ Floating Card Menu ]----------
 
     'floating_card_menu.open_chat' => 'Open chat',
+
+    // ----------[ Frontend ]----------
+
+    'frontend.agent_change.ready' => 'Ready',
+    'frontend.agent_change.starting' => 'Starting',
+    'frontend.agent_menu.add_account' => 'Add an account',
+    'frontend.agent_menu.context_and_usage' => 'Context and usage',
+    'frontend.agent_menu.effort' => 'Effort',
+    'frontend.agent_menu.find' => 'Find a model',
+    'frontend.agent_menu.label' => 'Agent',
+    'frontend.agent_menu.no_account' => 'No account',
+    'frontend.agent_menu.none_found' => 'No matching models',
+    'frontend.composables.use_chat_switcher_shortcut.find_a_chat' => 'Find or open a chat',
+    'frontend.connection.agents_here' => 'Agents',
+    'frontend.connection.away' => 'Offline',
+    'frontend.connection.away_since' => 'Offline · since :time',
+    'frontend.connection.ended' => 'Ended',
+    'frontend.connection.waiting' => 'Waiting',
+    'frontend.connection.waiting_for_you' => 'Needs you',
+    'frontend.conversation.answer.new' => 'New',
+    'frontend.conversation.answer.picture' => 'Picture',
+    'frontend.conversation.answer.to' => 'To :name',
+    'frontend.conversation.answer.to_you' => 'To you',
+    'frontend.conversation.missed.count' => ':count unread',
+    'frontend.conversation.missed.label' => 'Unread',
+    'frontend.conversation.missed.new' => 'New',
+    'frontend.conversation.missed.newest' => 'Newest',
+    'frontend.conversation.missed.next' => 'Next unread',
+    'frontend.conversation.missed.previous' => 'Previous unread',
+    'frontend.conversation.missed.read_all' => 'Mark all as read',
+    'frontend.conversation.missed.to_newest' => 'Newest message',
+    'frontend.conversation.quote_offer.quote' => 'Quote',
+    'frontend.display.activity_panel.one_line_each' => 'Compact',
+    'frontend.display.activity_panel.show' => 'Show',
+    'frontend.display.activity_panel.with_input_and_output' => 'Detailed',
+    'frontend.display.agent_bar.reconnecting' => 'Reconnecting…',
+    'frontend.display.done_cards_toggle.count' => ':count finished',
+    'frontend.display.file_edit_view.changed_lines' => 'Changed lines',
+    'frontend.display.file_edit_view.closed' => 'Closed by default',
+    'frontend.display.file_edit_view.files' => 'Files',
+    'frontend.display.file_edit_view.lines' => 'Lines',
+    'frontend.display.file_edit_view.open' => 'Open by default',
+    'frontend.display.file_edit_view.whole_file' => 'Whole file',
+    'frontend.display.inserted_text.gone' => 'Secret not found',
+    'frontend.display.started_agent_files.count' => '{1} :count file|[2,*] :count files',
+    'frontend.display.started_agent_overview.activity' => 'Activity',
+    'frontend.display.started_agent_overview.brief' => 'Brief',
+    'frontend.display.started_agent_overview.finished_of' => ':finished of :total done',
+    'frontend.display.started_agent_overview.log' => 'Log',
+    'frontend.display.started_agent_overview.report' => 'Report',
+    'frontend.display.started_agent_overview.show_finished' => 'Show :number finished',
+    'frontend.display.started_agent_overview.show_older' => 'Show :number older',
+    'frontend.display.started_agent_overview.tasks' => 'Tasks',
+    'frontend.display.terminal_line.load_failed' => 'Couldn\'t load',
+    'frontend.display.terminal_line.loading' => 'Loading',
+    'frontend.display.terminal_line.refused' => 'refused',
+    'frontend.display.terminal_panel.one_line_each' => 'Compact',
+    'frontend.display.terminal_panel.show' => 'Show',
+    'frontend.display.terminal_panel.with_output' => 'Detailed',
+    'frontend.dock.dock_back' => 'Dock',
+    'frontend.dock.docked' => ':count docked',
+    'frontend.dock.output' => 'Output',
+    'frontend.dock.resize' => 'Resize',
+    'frontend.dock.waiting' => '{1} 1 needs you|[2,*] :count need you',
+    'frontend.exports.conversation.drop_files' => 'Drop the files here',
+    'frontend.exports.conversation.new_messages' => 'New messages',
+    'frontend.exports.conversation.to_newest' => 'Newest message',
+    'frontend.exports.conversation.too_large' => 'Files too large to send together',
+    'frontend.exports.process_mark.exit' => 'Exit :code',
+    'frontend.exports.session_mark.empty' => 'Empty',
+    'frontend.exports.session_mark.file' => 'Instructions',
+    'frontend.exports.session_mark.hook' => 'Start message',
+    'frontend.form.composer.attach_files' => 'Attach files',
+    'frontend.form.composer.cancel_the_edit' => 'Cancel edit',
+    'frontend.form.composer.cancel_the_reply' => 'Cancel reply',
+    'frontend.form.composer.editing' => 'Editing message',
+    'frontend.form.composer.key_found' => 'This looks like a key. Save it as a secret or remove it.',
+    'frontend.form.composer.press_escape_again_to' => 'Press Escape again to stop',
+    'frontend.form.composer.replying_to' => 'Replying to',
+    'frontend.form.composer_files.remove_the_file' => 'Remove file',
+    'frontend.form.refused_message.discard' => 'Discard',
+    'frontend.form.refused_message.not_sent' => 'Not sent',
+    'frontend.layout.chat_panel_button.open' => 'Open side panel',
+    'frontend.layout.hidden_tabs_button.label' => '{1} :count more chat|[2,*] :count more chats',
+    'frontend.layout.hidden_tabs_button.needs_you' => 'Needs you',
+    'frontend.list.activity_item.refused' => 'Refused',
+    'frontend.list.agent_message.and_more' => ':name and :count more',
+    'frontend.list.agent_message.count' => ':count messages',
+    'frontend.list.agent_message.to' => 'to',
+    'frontend.list.file_edit.load_failed' => 'Couldn\'t load',
+    'frontend.list.file_edit.loading' => 'Loading',
+    'frontend.list.file_edit.recorded_lines' => 'Changed lines only',
+    'frontend.list.mark_facts.input' => 'Input',
+    'frontend.list.mark_facts.output' => 'Output',
+    'frontend.list.mark_group.steps' => ':count steps',
+    'frontend.list.message.answer_requested' => 'Answer requested',
+    'frontend.list.message.edited' => 'Edited',
+    'frontend.list.started_agent.before' => '{1} 1 earlier message|[2,*] :count earlier messages',
+    'frontend.list.started_agent.delivered' => 'Delivered',
+    'frontend.list.started_agent.hours' => ':hours h :minutes min',
+    'frontend.list.started_agent.less' => 'Show less',
+    'frontend.list.started_agent.message_of' => 'Message from :name',
+    'frontend.list.started_agent.message_to' => 'Message to :name',
+    'frontend.list.started_agent.minutes' => ':minutes min',
+    'frontend.list.started_agent.more' => 'Show all :count lines',
+    'frontend.list.started_agent.newest_only' => 'Show only the latest',
+    'frontend.list.started_agent.open_named' => 'Open :name',
+    'frontend.list.started_agent.report' => 'Report',
+    'frontend.list.started_agent.report_of' => 'Report from :name',
+    'frontend.list.started_agent.reports' => '{1} 1 report|[2,*] :count reports',
+    'frontend.list.started_agent.started' => '{1} :name started 1 agent|[2,*] :name started :count agents',
+    'frontend.list.started_agent_call.input' => 'Input',
+    'frontend.list.started_agent_call.load_failed' => 'Couldn\'t load',
+    'frontend.list.started_agent_call.loading' => 'Loading',
+    'frontend.list.started_agent_call.no_output' => 'No output',
+    'frontend.list.started_agent_call.output' => 'Output',
+    'frontend.list.started_agent_log_line.important' => 'Important',
+    'frontend.list.tile_view_switch.grid' => 'Grid',
+    'frontend.list.tile_view_switch.list' => 'List',
+    'frontend.list.tile_view_switch.view' => 'View',
+    'frontend.menu.chat_switcher.all_chats' => 'All chats',
+    'frontend.menu.chat_switcher.find' => 'Find a chat',
+    'frontend.menu.chat_switcher.label' => 'Chats',
+    'frontend.menu.chat_switcher.new_chat' => 'New chat',
+    'frontend.menu.chat_switcher.new_chat_named' => 'New chat “:words”',
+    'frontend.menu.chat_switcher.none' => 'No matching chats',
+    'frontend.new_chat.no_account' => 'Add an account to start a chat',
+    'frontend.new_chat.placeholder' => 'Start a chat',
+    'frontend.new_chat.repository' => 'Agents may use :name',
+    'frontend.new_chat.send' => 'Send',
+    'frontend.new_chat.start_command' => 'Run in the project folder · Opens chat in terminal',
+    'frontend.open_chat.dock' => 'Dock',
+    'frontend.open_chat.full_page' => 'Open full page',
+    'frontend.open_chat.key_move' => 'Move',
+    'frontend.open_chat.keys.close' => 'Esc',
+    'frontend.open_chat.keys.open' => 'Enter',
+    'frontend.open_chat.label' => 'Open chat',
+    'frontend.open_chat.minimise' => 'Minimise',
+    'frontend.open_chat.shortcut' => 'Ctrl J',
+    'frontend.open_chat.undock' => 'Undock',
+    'frontend.panel.settings.branch' => 'Branch',
+    'frontend.panel.settings.notifies_when_behind' => 'Notify when out of date',
+    'frontend.panel.settings.read_outside' => 'Read other folders',
+    'frontend.panel.settings.started_agents' => 'Subagents',
+    'frontend.pins.close' => 'Unpin: :text',
+    'frontend.pins.label' => 'Pinned',
+    'frontend.pins.more' => ':count more pinned',
+    'frontend.pins.new' => 'New',
+    'frontend.pins.new_count' => ':count new',
+    'frontend.pins.new_tab' => 'opens in a new tab',
+    'frontend.pins.pinned' => 'Pinned: :text',
+    'frontend.project_menu.create' => 'Create',
+    'frontend.project_menu.create_named' => 'New project named :words',
+    'frontend.project_menu.find' => 'Find a project',
+    'frontend.project_menu.label' => 'Project',
+    'frontend.project_menu.name' => 'Project name',
+    'frontend.project_menu.none' => 'No project',
+    'frontend.project_menu.none_found' => 'No matching projects',
+    'frontend.project_menu.search' => 'Search',
+    'frontend.project_menu.workspace' => 'Workspace',
+    'frontend.reader.code_preview.copied' => 'Copied',
+    'frontend.reader.code_preview.language_lines' => ':language · :count lines',
+    'frontend.reader.code_preview.lines' => ':count lines',
+    'frontend.reader.image_preview.actual_size' => 'Actual size',
+    'frontend.reader.image_preview.fit' => 'Fit',
+    'frontend.reader.image_preview.pixels' => ':width × :height',
+    'frontend.reader.pdf_preview.page' => 'Page :page',
+    'frontend.reader.started_agent_reader.activity' => 'Activity',
+    'frontend.reader.started_agent_reader.chat' => 'Chat',
+    'frontend.reader.started_agent_reader.files' => 'Files',
+    'frontend.reader.started_agent_reader.no_activity' => 'No activity',
+    'frontend.reader.started_agent_reader.no_commands' => 'No commands',
+    'frontend.reader.started_agent_reader.no_files' => 'No files changed',
+    'frontend.reader.started_agent_reader.no_messages' => 'No messages',
+    'frontend.reader.started_agent_reader.overview' => 'Overview',
+    'frontend.reader.started_agent_reader.terminal' => 'Terminal',
+    'frontend.search.group' => ':searches searches · :results',
+    'frontend.search.results' => '{0} No results|{1} 1 result|[2,*] :count results',
+    'frontend.users.accesses' => 'Agents work here with',
 
     // ----------[ Has Conversation ]----------
 
@@ -478,18 +452,18 @@ return [
     // ----------[ Mark ]----------
 
     'mark.compact' => 'Compacted',
+    'mark.detail_label' => 'Looked for',
     'mark.done' => 'Done',
     'mark.message_sent' => 'Sent a message',
     'mark.panic' => 'Limits off for 10 steps',
     'mark.process' => 'Ran a command',
-    'mark.detail_label' => 'Looked for',
+    'mark.process_gone' => 'Output deleted',
     'mark.refusal_label' => 'Refused',
     'mark.request' => 'Chat request',
     'mark.restarted' => 'Restarted',
     'mark.start' => 'Started',
     'mark.started_chat' => 'Started a chat',
     'mark.stopped' => 'Stopped',
-    'mark.process_gone' => 'Output deleted',
     'mark.text' => 'This :type was deleted.',
 
     // ----------[ Mark Dialog ]----------
@@ -521,14 +495,14 @@ return [
     'mcp.tools.create_dock_item.description' => 'Dock a record as a card above the message box of the chat you work in, so the user sees how it is now.',
     'mcp.tools.create_dock_item.done' => 'Docked a card',
     'mcp.tools.create_dock_item.record.description' => 'The record, such as memory:5 or task:12.',
-    'mcp.tools.create_pin.description' => 'Pin a link to something outside the journal that is ready, at the top of the chat you work in: a design, a pull request, a page of the new site. It is one short line that opens it. A record of the journal goes in the dock. Pinning the same again changes its words and puts it first.',
-    'mcp.tools.create_pin.destination.description' => 'The web address it opens, which starts with https:// or http://.',
-    'mcp.tools.create_pin.done' => 'Pinned something',
-    'mcp.tools.create_pin.text.description' => 'A few words that say what is there, such as: The new booking page is ready. At most 120 characters.',
     'mcp.tools.create_mark.description' => 'Draws a mark in a chat about what you are doing.',
     'mcp.tools.create_mark.inbox.description' => 'The id of the chat\'s inbox.',
     'mcp.tools.create_mark.subject.description' => 'What it is about, such as a tool or a file.',
     'mcp.tools.create_mark.type.description' => 'What you are doing.',
+    'mcp.tools.create_pin.description' => 'Pin a link to something outside the journal that is ready, at the top of the chat you work in: a design, a pull request, a page of the new site. It is one short line that opens it. A record of the journal goes in the dock. Pinning the same again changes its words and puts it first.',
+    'mcp.tools.create_pin.destination.description' => 'The web address it opens, which starts with https:// or http://.',
+    'mcp.tools.create_pin.done' => 'Pinned something',
+    'mcp.tools.create_pin.text.description' => 'A few words that say what is there, such as: The new booking page is ready. At most 120 characters.',
     'mcp.tools.delete_mark.description' => 'Takes a mark away from its chat.',
     'mcp.tools.delete_mark.mark.description' => 'The id of the mark.',
     'mcp.tools.delete_pin.description' => 'Close a pin at the top of the chat you work in, for everyone in it.',
@@ -559,6 +533,11 @@ return [
     'message_menu.react' => 'React',
     'message_menu.reply' => 'Reply',
 
+    // ----------[ Message Request ]----------
+
+    'message_request.file_too_large' => 'A file can be 20 MB at most.',
+    'message_request.too_many_files' => 'A message takes 10 files at most.',
+
     // ----------[ Navigation ]----------
 
     'navigation.label.chats' => 'Chats',
@@ -580,44 +559,64 @@ return [
     'pages.file_edits.empty_notice.title' => 'No file edits yet',
     'pages.file_edits.label' => 'File edits',
     'pages.new.title' => 'New chat',
+    'pages.process.no_longer_kept' => 'Output deleted',
     'pages.processes.empty_notice.text' => 'Tests, builds and servers of the agents',
     'pages.processes.empty_notice.title' => 'No processes yet',
     'pages.processes.label' => 'Processes',
-    'pages.process.no_longer_kept' => 'Output deleted',
-    'pages.subagents.did.failed' => 'Failed',
-    'pages.subagents.did.named' => ':label: :detail',
-    'pages.subagents.did.read' => '{1} Read :name|[2,*] Read :count files',
-    'pages.subagents.did.refused' => 'Refused',
-    'pages.subagents.did.write' => '{1} Changed :name|[2,*] Changed :count files',
-    'pages.subagents.empty_notice.text' => 'Agents in this chat',
-    'pages.subagents.empty_notice.title' => 'No agents yet',
-    'pages.subagents.behind' => ':count commits behind',
-    'pages.subagents.interrupted_reason' => 'Main agent stopped · No report',
-    'pages.subagents.label' => 'Subagents',
-    'pages.subagents.needs_you' => 'Needs you',
-    'pages.subagents.now.journal' => 'Uses the journal',
-    'pages.subagents.now.other' => 'Uses a tool',
-    'pages.subagents.now.read' => 'Reads files',
-    'pages.subagents.now.shell' => 'Runs a command',
-    'pages.subagents.now.skill' => 'Reads a skill',
-    'pages.subagents.now.subagent' => 'Starts an agent',
-    'pages.subagents.now.web' => 'Opens a web page',
-    'pages.subagents.now.write' => 'Changes files',
-    'pages.subagents.numbered' => 'Agent :number',
-    'pages.subagents.started_by' => 'Started by :parent',
-    'pages.subagents.stop' => 'Stop',
+    'pages.started_agents.behind' => ':count commits behind',
+    'pages.started_agents.did.failed' => 'Failed',
+    'pages.started_agents.did.named' => ':label: :detail',
+    'pages.started_agents.did.read' => '{1} Read :name|[2,*] Read :count files',
+    'pages.started_agents.did.refused' => 'Refused',
+    'pages.started_agents.did.write' => '{1} Changed :name|[2,*] Changed :count files',
+    'pages.started_agents.empty_notice.text' => 'Agents in this chat',
+    'pages.started_agents.empty_notice.title' => 'No agents yet',
+    'pages.started_agents.interrupted_reason' => 'Main agent stopped · No report',
+    'pages.started_agents.label' => 'Subagents',
+    'pages.started_agents.needs_you' => 'Needs you',
+    'pages.started_agents.now.journal' => 'Uses the journal',
+    'pages.started_agents.now.other' => 'Uses a tool',
+    'pages.started_agents.now.read' => 'Reads files',
+    'pages.started_agents.now.shell' => 'Runs a command',
+    'pages.started_agents.now.skill' => 'Reads a skill',
+    'pages.started_agents.now.started_agent' => 'Starts an agent',
+    'pages.started_agents.now.web' => 'Opens a web page',
+    'pages.started_agents.now.write' => 'Changes files',
+    'pages.started_agents.numbered' => 'Agent :number',
+    'pages.started_agents.started_by' => 'Started by :parent',
+    'pages.started_agents.stop' => 'Stop',
     'pages.terminal.empty_notice.text' => 'Agent commands and output',
     'pages.terminal.empty_notice.title' => 'No commands yet',
     'pages.terminal.label' => 'Terminal',
 
-    // ----------[ Message Request ]----------
-
-    'message_request.file_too_large' => 'A file can be 20 MB at most.',
-    'message_request.too_many_files' => 'A message takes 10 files at most.',
-
     // ----------[ Panel Of ]----------
 
     'panel_of.label' => 'Panels',
+
+    // ----------[ Pin ]----------
+
+    'pin.copy_link' => 'Copy link',
+    'pin.message' => 'Message',
+    'pin.pin_label' => 'Pin',
+    'pin.you' => 'You',
+
+    // ----------[ Pin Form ]----------
+
+    'pin_form.label' => 'Pin a link',
+    'pin_form.link_label' => 'Link',
+    'pin_form.submit' => 'Pin',
+    'pin_form.text_label' => 'Text',
+    'pin_form.text_placeholder' => 'Label',
+
+    // ----------[ Pin Refused ]----------
+
+    'pin_refused.full' => 'Agents have six things pinned in this chat already. Close one first: :pinned.',
+    'pin_refused.gone' => 'This cannot be pinned in this chat.',
+    'pin_refused.no_chat' => 'No user reads the chat you work in, so there is nowhere to pin this.',
+    'pin_refused.no_web_address' => 'Fill in a web address, such as https://example.com.',
+    'pin_refused.not_pinned' => 'This is not pinned in this chat.',
+    'pin_refused.of_another' => 'This is already pinned by someone else, so leave that pin as it is.',
+    'pin_refused.record_belongs_in_dock' => 'A pin opens a web address outside the journal. Put a record in the dock instead, with dock_items_create.',
 
     // ----------[ Process Outcome ]----------
 
@@ -630,6 +629,10 @@ return [
     'process_outcome.stopping' => 'Stopping',
     'process_outcome.success' => 'Passed',
 
+    // ----------[ Record Name ]----------
+
+    'record_name' => 'the chat',
+
     // ----------[ Search Mark ]----------
 
     'search_mark.chats' => 'in chats',
@@ -641,12 +644,18 @@ return [
 
     // ----------[ Settings ]----------
 
-    'settings.steps_kept.label' => 'Steps per chat',
-    'settings.steps_kept.description' => 'The newest steps of agents in all chats together. Older ones are deleted; messages and cards always stay.',
-    'settings.steps_kept.unit' => 'steps',
-    'settings.closed_command_cards_kept.label' => 'Closed cards per chat',
     'settings.closed_command_cards_kept.description' => 'The newest closed cards of commands in all chats together. Older ones are deleted.',
+    'settings.closed_command_cards_kept.label' => 'Closed cards per chat',
     'settings.closed_command_cards_kept.unit' => 'cards',
+    'settings.steps_kept.description' => 'The newest steps of agents in all chats together. Older ones are deleted; messages and cards always stay.',
+    'settings.steps_kept.label' => 'Steps per chat',
+    'settings.steps_kept.unit' => 'steps',
+
+    // ----------[ Settings Card ]----------
+
+    'settings_card.empty.text' => 'Settings of this chat',
+    'settings_card.empty.title' => 'No settings',
+    'settings_card.label' => 'Chat settings',
 
     // ----------[ Stop ]----------
 
@@ -669,37 +678,28 @@ return [
     'tool_label.results' => '{0} 0 results|{1} 1 result|[2,*] :count results',
     'tool_label.search' => 'Searched the journal',
 
-    // ----------[ Subagent Message ]----------
-
-    'subagent_message.files' => ':count file changed|:count files changed',
-
     // ----------[ Toolbar ]----------
 
     'toolbar.menu_subject' => 'this chat',
-
-    // ----------[ Choices ]----------
-
-    'choices.found' => 'Chats',
-    'choices.needs_you' => 'Needs you',
-    'choices.open' => 'Open chats',
-    'choices.recent' => 'Recent',
 
     // ----------[ Unnamed ]----------
 
     'unnamed' => 'New chat',
 
-    // ----------[ Record Name ]----------
+    // ----------[ Users ]----------
 
-    'record_name' => 'the chat',
+    'users.label' => 'Users',
+    'users.line' => 'Invited users only',
+    'users.nobody' => 'No other users yet',
+    'users.not_invited' => 'Not invited',
+    'users.title' => 'Users in this chat',
+
+    // ----------[ Work Message ]----------
+
+    'work_message.files' => ':count file changed|:count files changed',
 
     // ----------[ Working Time ]----------
 
     'working_time.hours' => ':hours h :minutes min',
     'working_time.minutes' => '{0} under a minute|[1,*] :count min',
-
-    // ----------[ Settings Card ]----------
-
-    'settings_card.empty.text' => 'Settings of this chat',
-    'settings_card.empty.title' => 'No settings',
-    'settings_card.label' => 'Chat settings',
 ];

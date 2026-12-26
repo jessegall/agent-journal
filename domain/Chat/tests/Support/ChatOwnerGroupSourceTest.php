@@ -30,7 +30,7 @@ final class ChatOwnerGroupSourceTest extends EngineTestCase
         $this->assertTrue($group->isNamedOnRecords($agent->actorId));
     }
 
-    public function test_an_agent_and_its_subagents_stand_under_the_chat_with_the_user(): void
+    public function test_an_agent_and_its_children_stand_under_the_chat_with_the_user(): void
     {
         $user = $this->actor();
         [$parent, $child] = $this->assignedFamily();

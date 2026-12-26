@@ -3,7 +3,7 @@ import { translate } from "@shared/translate";
 import { useViewOption } from "@shared/useViewOption";
 
 /** Provides the saved defaults and line mode for a file edits view. */
-export function useFileEditViewOptions(surface: "panel" | "subagent") {
+export function useFileEditViewOptions(surface: "panel" | "child") {
     const { chosen: opening, option: openingOption } = useViewOption(
         `chat-file-edits:${surface}:opening`,
         translate("chat.frontend.display.file_edit_view.files"),

@@ -15,7 +15,7 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 
 /**
- * Changes an agent's name, or whether a subagent stays once its work is over.
+ * Changes an agent's name, or whether a child agent stays once its work is over.
  *
  * @extends AgentCommand<AgentResource>
  */

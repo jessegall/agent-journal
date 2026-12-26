@@ -27,7 +27,7 @@ final class ProjectFolderSourceTest extends EngineTestCase
     use SeedsAgentProjects;
     use SeedsNativeHosts;
 
-    public function test_a_reading_subagent_mounts_the_folder_its_parent_writes_in_read_only_and_takes_no_lock(): void
+    public function test_a_reading_child_mounts_the_folder_its_parent_writes_in_read_only_and_takes_no_lock(): void
     {
         Queue::fake([ReplyToMessage::class]);
 

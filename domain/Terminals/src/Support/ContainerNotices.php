@@ -93,7 +93,7 @@ final readonly class ContainerNotices
 
         foreach ($chat->parent_actor_id as $parentActorId) {
             foreach (TerminalChat::query()->forAgent($parentActorId)->get() as $parentChat) {
-                $this->hold($parentChat, __('terminals.containers.subagent_project_unused', $words));
+                $this->hold($parentChat, __('terminals.containers.started_agent_project_unused', $words));
             }
         }
     }

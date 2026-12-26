@@ -3,6 +3,28 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Chat Notice ]----------
+
+    'chat_notice.ask_with_command' => 'Newer files for this terminal · Run in the project folder:',
+    'chat_notice.asking' => 'Newer files for this terminal · Question opens in the terminal',
+    'chat_notice.command' => 'journal chat :chat',
+    'chat_notice.newer_files' => 'Newer files for this terminal',
+    'chat_notice.offline' => 'Terminal offline · Run in the project folder to continue:',
+    'chat_notice.older_files' => 'Terminal runs older files · Close it and run in the project folder:',
+    'chat_notice.restart_failed' => 'Terminal restart failed · :reason · Run in the project folder:',
+    'chat_notice.restarting' => 'Terminal updated · Restarts by itself when the agent rests',
+    'chat_notice.update_by_itself' => 'Update by itself',
+    'chat_notice.update_failed' => 'Terminal update failed · :reason · Tries again',
+    'chat_notice.updates_command' => 'journal updates',
+    'chat_notice.updates_off' => 'Newer files for this terminal · Updates are off in Settings',
+    'chat_notice.updating' => 'Newer files for this terminal · Updates by itself',
+
+    // ----------[ Containers ]----------
+
+    'containers.project_unused' => 'Your compose project :project still runs, and you have not used it for over :minutes minutes. When you no longer need it, stop it with `docker compose -p :project stop`.',
+    'containers.started_agent_project_unused' => 'The compose project :project of your subagent :agent still runs, and nothing has used it for over :minutes minutes. When it is no longer needed, stop it with `docker compose -p :project stop`.',
+    'containers.stopped' => 'The journal stopped your containers :containers: your turn ended over :minutes minutes ago and nothing used them. When you need them again, start them with `docker start :containers`.',
+
     // ----------[ Continuation ]----------
 
     'continuation.allow' => 'Allow',
@@ -17,11 +39,10 @@ return [
     'continuation.still_open' => 'Open in another terminal',
     'continuation.waiting' => 'Waiting',
 
-    // ----------[ Containers ]----------
+    // ----------[ Domain ]----------
 
-    'containers.project_unused' => 'Your compose project :project still runs, and you have not used it for over :minutes minutes. When you no longer need it, stop it with `docker compose -p :project stop`.',
-    'containers.stopped' => 'The journal stopped your containers :containers: your turn ended over :minutes minutes ago and nothing used them. When you need them again, start them with `docker start :containers`.',
-    'containers.subagent_project_unused' => 'The compose project :project of your subagent :agent still runs, and nothing has used it for over :minutes minutes. When it is no longer needed, stop it with `docker compose -p :project stop`.',
+    'domain.description' => 'Work with agents in your own terminal, with the same chats and records as in the browser.',
+    'domain.title' => 'Terminals',
 
     // ----------[ Lost Process Ended ]----------
 
@@ -30,11 +51,6 @@ return [
     // ----------[ Lost Schedules ]----------
 
     'lost_schedules.text' => "Your terminal started again, and what you scheduled in it may be gone. Look which of these still run, such as with CronList, and set again what you still need:\n:prompts",
-
-    // ----------[ Domain ]----------
-
-    'domain.description' => 'Work with agents in your own terminal, with the same chats and records as in the browser.',
-    'domain.title' => 'Terminals',
 
     // ----------[ Menus ]----------
 
@@ -51,6 +67,8 @@ return [
     'menus.choice.available' => 'Available',
     'menus.choice.changed' => 'Choices changed · Review the start screen',
     'menus.choice.current' => 'Current',
+    'menus.choice.driver.hint' => 'Driver opens in this folder',
+    'menus.choice.driver.title' => 'Choose a driver',
     'menus.choice.effort.hint' => 'Higher effort takes longer',
     'menus.choice.effort.title' => 'Choose an effort',
     'menus.choice.folder.hint' => 'Separate copy from the last commit · Original folder unchanged',
@@ -58,8 +76,6 @@ return [
     'menus.choice.model.hint' => 'Available effort depends on the model',
     'menus.choice.model.title' => 'Choose a model',
     'menus.choice.not_offered' => 'Unavailable · Choose from the list',
-    'menus.choice.driver.hint' => 'Driver opens in this folder',
-    'menus.choice.driver.title' => 'Choose a driver',
     'menus.choice.skip.hint' => 'On · Driver uses tools without asking',
     'menus.choice.skip.title' => 'Permissions',
     'menus.choice.wake.hint' => 'Wake method for waiting messages in every chat of this driver',
@@ -113,6 +129,7 @@ return [
     'menus.start.changed.title' => 'Choices changed',
     'menus.start.chats' => 'Earlier chats',
     'menus.start.chats_line' => 'Continue one',
+    'menus.start.driver' => 'Driver',
     'menus.start.effort' => 'Effort',
     'menus.start.folder' => 'Folder',
     'menus.start.folder_copy' => 'Separate copy',
@@ -121,14 +138,13 @@ return [
     'menus.start.folder_here_line' => 'Works in this folder',
     'menus.start.gone.account' => 'Account unavailable',
     'menus.start.gone.choose_again' => 'First option selected · Choose another if needed',
-    'menus.start.gone.model' => 'Model unavailable for this driver',
     'menus.start.gone.driver' => 'Driver unavailable',
+    'menus.start.gone.model' => 'Model unavailable for this driver',
     'menus.start.machine_login' => 'Signed in on this machine',
     'menus.start.model' => 'Model',
     'menus.start.name' => 'Name',
     'menus.start.not_registered.text' => 'Press Enter to retry',
     'menus.start.not_registered.title' => 'Chat not started',
-    'menus.start.driver' => 'Driver',
     'menus.start.refused.text' => 'One of your choices is not offered. Check them and start again.',
     'menus.start.refused.title' => 'The chat was not started',
     'menus.start.resume' => 'Sessions',
@@ -142,11 +158,6 @@ return [
     'menus.switch_key.off' => 'Off',
     'menus.switch_key.off_explain' => 'Off · All keys go to the driver · Open settings with journal settings',
     'menus.switch_key.title' => 'Settings key',
-    'menus.updates.always' => 'Always',
-    'menus.updates.ask' => 'Ask each time',
-    'menus.updates.explain' => 'Terminals update themselves from this journal',
-    'menus.updates.explain_restart' => 'Restart when needed · Only while the agent rests',
-    'menus.updates.title' => 'Updates',
     'menus.transfer.comparing' => 'Comparing your files',
     'menus.transfer.completed.text' => 'Files received',
     'menus.transfer.completed.title' => 'Done',
@@ -165,10 +176,21 @@ return [
     'menus.transfer.nothing.send' => 'No changes to send',
     'menus.transfer.nothing.title' => 'Nothing to move',
     'menus.transfer.unsupported' => 'Files cannot be moved',
+    'menus.updates.always' => 'Always',
+    'menus.updates.ask' => 'Ask each time',
+    'menus.updates.explain' => 'Terminals update themselves from this journal',
+    'menus.updates.explain_restart' => 'Restart when needed · Only while the agent rests',
+    'menus.updates.title' => 'Updates',
     'menus.waiting_for_owner.allow' => 'In its chat, allow the terminal with code :code:',
     'menus.waiting_for_owner.goes_on' => 'Conversation resumes here after approval',
     'menus.waiting_for_owner.title' => 'Allow this terminal',
     'menus.waiting_for_owner.waiting' => 'Needs you',
+
+    // ----------[ Project Agents ]----------
+
+    'project_agents.copy' => 'Separate copy :branch',
+    'project_agents.folder' => 'In the folder',
+    'project_agents.place' => 'In a terminal',
 
     // ----------[ Refused ]----------
 
@@ -182,15 +204,20 @@ return [
     'run_without.question' => 'Run without the terminal? The agent cannot go back to it.',
     'run_without.still_open' => 'Close the terminal first.',
 
-    // ----------[ Subagent ]----------
+    // ----------[ Settings ]----------
 
-    'subagent.account_gone' => 'its account was deleted. Choose another one.',
-    'subagent.account_not_allowed' => ':account is not shared with you. Choose another account.',
-    'subagent.signed_out' => ':account is signed out. Sign in again.',
-    'subagent.stopped' => 'I had to stop: :reason',
-    'subagent.cut_off' => 'The terminal of your main agent closed and cut off your turn. It is open again. Your last step may not have run: check that first, then go on.',
-    'subagent.never_started' => 'the terminal of its parent never said it started it, after three tries.',
-    'subagent.terminal_too_old' => 'the journal command on this computer is older than the journal. Run journal in a new terminal and choose Update.',
+    'settings.updates_by_themselves.description' => 'Only on computers where you chose Always',
+    'settings.updates_by_themselves.label' => 'Update terminals automatically',
+
+    // ----------[ Started Agent ]----------
+
+    'started_agent.account_gone' => 'its account was deleted. Choose another one.',
+    'started_agent.account_not_allowed' => ':account is not shared with you. Choose another account.',
+    'started_agent.cut_off' => 'The terminal of your main agent closed and cut off your turn. It is open again. Your last step may not have run: check that first, then go on.',
+    'started_agent.never_started' => 'the terminal of its parent never said it started it, after three tries.',
+    'started_agent.signed_out' => ':account is signed out. Sign in again.',
+    'started_agent.stopped' => 'I had to stop: :reason',
+    'started_agent.terminal_too_old' => 'the journal command on this computer is older than the journal. Run journal in a new terminal and choose Update.',
 
     // ----------[ Terminal Texts ]----------
 
@@ -209,19 +236,18 @@ return [
     'terminal_texts.launcher.chat_unnamed' => 'journal: name the chat to continue, as its page shows: journal chat <id>',
     'terminal_texts.launcher.continuation_refused' => 'The journal did not let this terminal go on with that conversation.',
     'terminal_texts.launcher.copy_failed' => 'journal: a separate copy of this folder could not be made. Nothing was started.',
+    'terminal_texts.launcher.driver_unknown' => 'journal: this version of the journal command cannot start that driver; link the folder again to update it.',
     'terminal_texts.launcher.gone' => 'this is no longer there',
     'terminal_texts.launcher.login_unsent' => 'The journal did not send the sign-in of its account.',
     'terminal_texts.launcher.no_driver' => 'journal: there is no driver called :driver. Run journal to choose one.',
     'terminal_texts.launcher.no_panic' => 'journal: no panic started. An agent that works on the journal itself runs it alone on the line: journal panic "<why>"',
     'terminal_texts.launcher.no_run' => 'journal: no conversation runs in this folder; start one with journal.',
-    'terminal_texts.launcher.not_started_again' => 'journal: the terminal could not start again. Go on with journal chat :chat',
-    'terminal_texts.launcher.starts_again' => 'journal: starting again on the newest files',
     'terminal_texts.launcher.not_renewed' => 'journal: the newer journal command could not be installed; this one goes on.',
+    'terminal_texts.launcher.not_started_again' => 'journal: the terminal could not start again. Go on with journal chat :chat',
     'terminal_texts.launcher.nothing_to_continue' => 'journal: no chat of this folder can be continued here, so a new one starts.',
     'terminal_texts.launcher.old_link' => 'This folder was linked with an older journal command: link it again from its project page to install the new one.',
     'terminal_texts.launcher.panic' => 'For your next 10 tool uses the journal blocks nothing. Fix what locked you out.',
     'terminal_texts.launcher.plain_http' => 'journal: :address is plain HTTP, so the folder key travels unencrypted. A domain with HTTPS keeps it private.',
-    'terminal_texts.launcher.driver_unknown' => 'journal: this version of the journal command cannot start that driver; link the folder again to update it.',
     'terminal_texts.launcher.program_missing' => ':driver is not installed on this computer.',
     'terminal_texts.launcher.project_folder_missing' => 'journal: the project folder of this agent is gone or has moved. The command did not run.',
     'terminal_texts.launcher.project_instructions' => 'The instructions of the project you work in, from its file :file. Follow them as you follow your user.',
@@ -232,32 +258,17 @@ return [
     'terminal_texts.launcher.screen_unsent' => 'the journal did not send its screen',
     'terminal_texts.launcher.session_missing' => 'journal: the earlier session is no longer in this folder on this machine. The driver was not started.',
     'terminal_texts.launcher.settings_elsewhere' => ':key cannot open the settings in this terminal. Open them with journal settings in another terminal.',
+    'terminal_texts.launcher.starts_again' => 'journal: starting again on the newest files',
     'terminal_texts.launcher.turn_failed' => 'The program ended with an error and did not say why.',
     'terminal_texts.launcher.unconfigured' => 'journal: the chat configuration could not be written. No driver was started.',
     'terminal_texts.launcher.unlinked' => 'this folder is no longer linked to the journal; link it again from its project page',
     'terminal_texts.launcher.unreached' => 'journal: the journal at :address could not be reached (:reason); nothing was started.',
     'terminal_texts.launcher.unregistered' => 'journal: the journal did not register this chat; nothing was started.',
-    'terminal_texts.updates.no_terminal' => 'journal: journal updates needs a terminal to ask you in.',
-    'terminal_texts.updates.open_address' => 'journal: :address is not a safe address, so its files are not taken by themselves. Use https.',
     'terminal_texts.switch.current' => 'Current',
     'terminal_texts.switch.off' => 'Switching is off: no key is taken from the driver. Open the settings with journal settings.',
     'terminal_texts.switch.set' => ':key now opens the settings over a running driver.',
-
-    // ----------[ Chat Notice ]----------
-
-    'chat_notice.command' => 'journal chat :chat',
-    'chat_notice.offline' => 'Terminal offline · Run in the project folder to continue:',
-    'chat_notice.older_files' => 'Terminal runs older files · Close it and run in the project folder:',
-    'chat_notice.newer_files' => 'Newer files for this terminal',
-    'chat_notice.update_by_itself' => 'Update by itself',
-    'chat_notice.ask_with_command' => 'Newer files for this terminal · Run in the project folder:',
-    'chat_notice.updates_command' => 'journal updates',
-    'chat_notice.asking' => 'Newer files for this terminal · Question opens in the terminal',
-    'chat_notice.updating' => 'Newer files for this terminal · Updates by itself',
-    'chat_notice.restarting' => 'Terminal updated · Restarts by itself when the agent rests',
-    'chat_notice.update_failed' => 'Terminal update failed · :reason · Tries again',
-    'chat_notice.updates_off' => 'Newer files for this terminal · Updates are off in Settings',
-    'chat_notice.restart_failed' => 'Terminal restart failed · :reason · Run in the project folder:',
+    'terminal_texts.updates.no_terminal' => 'journal: journal updates needs a terminal to ask you in.',
+    'terminal_texts.updates.open_address' => 'journal: :address is not a safe address, so its files are not taken by themselves. Use https.',
 
     // ----------[ Update Failure ]----------
 
@@ -266,15 +277,4 @@ return [
     'update_failure.unreached' => 'Journal not reached',
     'update_failure.unstarted' => 'Agent did not start',
     'update_failure.unwritten' => 'Files not saved',
-
-    // ----------[ Settings ]----------
-
-    'settings.updates_by_themselves.label' => 'Update terminals automatically',
-    'settings.updates_by_themselves.description' => 'Only on computers where you chose Always',
-
-    // ----------[ Project Agents ]----------
-
-    'project_agents.copy' => 'Separate copy :branch',
-    'project_agents.folder' => 'In the folder',
-    'project_agents.place' => 'In a terminal',
 ];

@@ -15,7 +15,7 @@ import ProfileAgent from "./ProfileAgent.vue";
 import ProfileChecks from "./ProfileChecks.vue";
 import ProfileColumns from "./ProfileColumns.vue";
 import ProfileImage from "./ProfileImage.vue";
-import ProfileSubagents from "./ProfileSubagents.vue";
+import ProfileStartedAgents from "./ProfileStartedAgents.vue";
 
 /**
  * A new profile, filled in on a page laid out as a profile's own. Nothing is saved until Create, which locks the fields
@@ -113,7 +113,7 @@ async function showRefusal(): Promise<void> {
                 <template #side>
                     <ProfileAgent :agent="agent" />
                     <ProfileImage :image="image" />
-                    <ProfileSubagents :access="draft.access" />
+                    <ProfileStartedAgents :access="draft.access" />
                 </template>
             </ProfileColumns>
         </fieldset>

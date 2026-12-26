@@ -53,16 +53,16 @@ final class ClassifyCommandsStateTest extends EngineTestCase
         $this->assertTrue($again->context->isEmpty());
     }
 
-    public function test_a_subagent_of_the_agent_is_asked_for_a_command_it_ran_as_its_parent_is(): void
+    public function test_a_child_of_the_agent_is_asked_for_a_command_it_ran_as_its_parent_is(): void
     {
         $actorId = $this->agentActor()->actorId();
-        $ofSubagent = ['agent_id' => 'child'];
+        $ofChild = ['agent_id' => 'child'];
 
         $this->app->make(ShapeClassificationSchemaBuilder::class)->rebuild();
 
-        $this->shellRequestOf($actorId, 'toolu_4', 'zork --fast build/out', $ofSubagent);
+        $this->shellRequestOf($actorId, 'toolu_4', 'zork --fast build/out', $ofChild);
 
-        $told = $this->shellFinishOf($actorId, 'toolu_4', 'zork --fast build/out', $ofSubagent);
+        $told = $this->shellFinishOf($actorId, 'toolu_4', 'zork --fast build/out', $ofChild);
 
         $this->assertStringContainsString(LearnShellClassificationTool::NAME, $told->context->getOrElse(''));
     }

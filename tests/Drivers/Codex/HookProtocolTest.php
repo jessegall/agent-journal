@@ -204,8 +204,8 @@ final class HookProtocolTest extends EngineTestCase
     {
         $hooks = new HookProtocol();
 
-        $start = $hooks->nativeSubagentOf(self::recordedPayload('subagent start'))->get();
-        $stop = $hooks->nativeSubagentOf(self::recordedPayload('subagent stop'))->get();
+        $start = $hooks->nativeOf(self::recordedPayload('subagent start'))->get();
+        $stop = $hooks->nativeOf(self::recordedPayload('subagent stop'))->get();
 
         $this->assertTrue($start->isStarted);
         $this->assertFalse($stop->isStarted);
@@ -214,13 +214,13 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertTrue($start->name->isSameAs($stop->name));
     }
 
-    public function test_the_recorded_start_is_a_subagent_tool_and_reports_no_child_itself(): void
+    public function test_the_recorded_start_is_a_native_tool_and_reports_no_child_itself(): void
     {
         $hooks = new HookProtocol();
         $start = self::recordedPayload('subagent launch');
 
-        $this->assertSame(ToolType::Subagent, $hooks->callOf($start, None::create())->toolType);
-        $this->assertTrue($hooks->nativeSubagentOf($start)->isEmpty());
+        $this->assertSame(ToolType::Agent, $hooks->callOf($start, None::create())->toolType);
+        $this->assertTrue($hooks->nativeOf($start)->isEmpty());
     }
 
     /**

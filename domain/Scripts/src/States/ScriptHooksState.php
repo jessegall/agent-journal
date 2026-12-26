@@ -111,27 +111,27 @@ final class ScriptHooksState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * Runs the scripts that wait for a native subagent of the driver to start.
+     * Runs the scripts that wait for a native agent of the driver to start.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, mixed>
      */
-    #[Hook(HookType::SubagentStarted)]
-    public function onSubagentStarted(HookCall $call): Generator
+    #[Hook(HookType::NativeStarted)]
+    public function onNativeStarted(HookCall $call): Generator
     {
-        yield from $this->inReply(HookType::SubagentStarted, $call);
+        yield from $this->inReply(HookType::NativeStarted, $call);
     }
 
     /**
-     * Runs the scripts that wait for a native subagent of the driver to stop.
+     * Runs the scripts that wait for a native agent of the driver to stop.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, mixed>
      */
-    #[Hook(HookType::SubagentStopped)]
-    public function onSubagentStopped(HookCall $call): Generator
+    #[Hook(HookType::NativeStopped)]
+    public function onNativeStopped(HookCall $call): Generator
     {
-        yield from $this->inReply(HookType::SubagentStopped, $call);
+        yield from $this->inReply(HookType::NativeStopped, $call);
     }
 
     /**

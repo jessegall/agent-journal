@@ -7,7 +7,7 @@ namespace Domain\Delegation\Exceptions;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 
 /**
- * A subagent the journal does not start, with what to do instead.
+ * A child agent the journal does not start, with what to do instead.
  */
 final class DelegationRefused extends DomainRefusal
 {
@@ -28,7 +28,7 @@ final class DelegationRefused extends DomainRefusal
     }
 
     /**
-     * Refuses a profile no longer offered for a subagent.
+     * Refuses a profile no longer offered for a child agent.
      */
     public static function profileUnavailable(): self
     {
@@ -68,7 +68,7 @@ final class DelegationRefused extends DomainRefusal
     }
 
     /**
-     * Refuses a repeated request whose subagent was deleted.
+     * Refuses a repeated request whose child agent was deleted.
      */
     public static function assignmentGone(): self
     {
@@ -88,7 +88,7 @@ final class DelegationRefused extends DomainRefusal
     }
 
     /**
-     * Refuses a subagent that changes files in the parent's own folder.
+     * Refuses a child agent that changes files in the parent's own folder.
      */
     public static function writerNeedsTree(): self
     {

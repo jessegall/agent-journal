@@ -23,7 +23,7 @@ final readonly class ExampleRegistry
      */
     private const string SEND_MESSAGE = 'chat.send_message';
 
-    private const string START_SUBAGENT = 'delegation.start_child';
+    private const string START = 'delegation.start_child';
 
     private const string MAKE_TASK = 'tasks.create';
 
@@ -167,7 +167,7 @@ final readonly class ExampleRegistry
             tone: ExampleTone::Blue,
             tabs: [ExampleTab::Code, ExampleTab::Tasks],
             trigger: self::event('tasks.completed'),
-            actionKey: self::START_SUBAGENT,
+            actionKey: self::START,
             texts: ['profile', 'role', 'work'],
         );
     }
@@ -263,7 +263,7 @@ final readonly class ExampleRegistry
             tone: ExampleTone::Green,
             tabs: [ExampleTab::Code],
             trigger: self::weeklyOn(self::MONDAY, '07:00'),
-            actionKey: self::START_SUBAGENT,
+            actionKey: self::START,
             texts: ['profile', 'role', 'work'],
         );
     }

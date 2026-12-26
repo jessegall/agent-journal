@@ -37,7 +37,7 @@ use Domain\Tasks\Commands\ChooseTaskStart\ChooseTaskStartCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
-use Domain\Tasks\Commands\GiveTaskToSubagent\GiveTaskToSubagentCommand;
+use Domain\Tasks\Commands\GiveTaskToAgent\GiveTaskToAgentCommand;
 use Domain\Tasks\Commands\JoinTasksOfProject\JoinTasksOfProjectCommand;
 use Domain\Tasks\Commands\MoveTask\MoveTaskCommand;
 use Domain\Tasks\Commands\MoveTasksOfProject\MoveTasksOfProjectCommand;
@@ -62,12 +62,12 @@ use Domain\Tasks\Http\Pages\ChatTasksPage;
 use Domain\Tasks\Http\Pages\ProjectTasksPage;
 use Domain\Tasks\Http\Pages\TaskShowPage;
 use Domain\Tasks\Http\Pages\TasksIndexPage;
-use Domain\Tasks\Http\SubagentTaskSource;
+use Domain\Tasks\Http\StartedAgentTaskSource;
 use Domain\Tasks\Http\TaskCard;
 use Domain\Tasks\Http\TaskPanelItemSource;
 use Domain\Tasks\Listeners\JoinTasksOfLinkedProject;
 use Domain\Tasks\Listeners\ReleaseTasksOfDeletedHolder;
-use Domain\Tasks\Listeners\ReturnTasksOfEndedSubagent;
+use Domain\Tasks\Listeners\ReturnTasksOfEndedAgent;
 use Domain\Tasks\Listeners\ReturnTasksOfEndedWork;
 use Domain\Tasks\Marks\CreatedTaskMark;
 use Domain\Tasks\Mcp\Tools\AssignTaskTool;
@@ -112,7 +112,7 @@ use Override;
         ChooseTaskStartCommand::class,
         StartNextTaskCommand::class,
         AssignTaskCommand::class,
-        GiveTaskToSubagentCommand::class,
+        GiveTaskToAgentCommand::class,
         ReturnTasksCommand::class,
         MoveTaskCommand::class,
         MoveTasksOfProjectCommand::class,
@@ -152,7 +152,7 @@ use Override;
         CreatedTaskMark::class,
         ChatTaskSource::class,
         TaskPanelItemSource::class,
-        SubagentTaskSource::class,
+        StartedAgentTaskSource::class,
         AgentTasksMenuExtension::class,
         DispatchedTasks::class,
         OpenTaskSource::class,
@@ -216,7 +216,7 @@ final readonly class TasksDomain implements Domain
     {
         return [
             AgentDeleted::class => [ReleaseTasksOfDeletedHolder::class],
-            DriverRunEnded::class => [ReturnTasksOfEndedSubagent::class],
+            DriverRunEnded::class => [ReturnTasksOfEndedAgent::class],
             InboxArchived::class => [ReturnTasksOfEndedWork::class],
             InboxDeleted::class => [ReturnTasksOfEndedWork::class],
             InboxMemberRemoved::class => [ReturnTasksOfEndedWork::class],

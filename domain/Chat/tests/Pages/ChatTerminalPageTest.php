@@ -39,7 +39,7 @@ final class ChatTerminalPageTest extends EngineTestCase
         [$chatId, $runId] = $this->chatWithRun();
 
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls '.self::RUN_FOLDER.'/src');
-        $this->useTool($runId, 'Task', ToolType::Subagent, 'Read the tests');
+        $this->useTool($runId, 'Task', ToolType::Agent, 'Read the tests');
         $this->useTool($runId, 'ToolSearch', ToolType::Read);
         $this->useTool($runId, 'Read', ToolType::Read, self::RUN_FOLDER.'/src/A.php');
         $this->useTool($runId, 'mcp__journal__tasks_create', ToolType::Journal, 'Fix the socket');

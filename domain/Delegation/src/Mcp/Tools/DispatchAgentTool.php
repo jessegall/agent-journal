@@ -7,7 +7,7 @@ namespace Domain\Delegation\Mcp\Tools;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Mcp\Attributes\RequiresSkill;
-use App\Mcp\Attributes\StartsSubagent;
+use App\Mcp\Attributes\StartsAgent;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
@@ -17,7 +17,7 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-#[StartsSubagent]
+#[StartsAgent]
 #[Name('agents_dispatch')]
 #[RequiresSkill('subagents')]
 #[UseWords('delegation.mcp.tools.dispatch.done')]

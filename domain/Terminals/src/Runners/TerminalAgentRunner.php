@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Core\Agents\Contracts\AgentNotice;
 use Domain\Core\Agents\Contracts\AgentRunner;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Terminals\Commands\StartLocalSubagentAgain\StartLocalSubagentAgainCommand;
+use Domain\Terminals\Commands\StartLocalAgentAgain\StartLocalAgentAgainCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Override;
 
@@ -30,8 +30,8 @@ final readonly class TerminalAgentRunner implements AgentRunner
     }
 
     /**
-     * Holds the work for the agent, whose driver in the terminal is sent at its next hook. A subagent whose program ended
-     * is started again while its parent's terminal is open.
+     * Holds the work for the agent, whose driver in the terminal is sent at its next hook. A child agent whose program
+     * ended is started again while its parent's terminal is open.
      */
     #[Override]
     public function deliver(AgentNotice $notice): void
@@ -41,7 +41,7 @@ final readonly class TerminalAgentRunner implements AgentRunner
         $chats = TerminalChat::query()->forAgent($notice->actorId())->option();
 
         foreach ($chats->filter(static fn (TerminalChat $chat): bool => $chat->canStartAgain()) as $chat) {
-            $this->commands->dispatch(new StartLocalSubagentAgainCommand($chat->id));
+            $this->commands->dispatch(new StartLocalAgentAgainCommand($chat->id));
         }
     }
 }

@@ -11,7 +11,7 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 
 /**
- * Records that a subagent received a message of its parent about its work.
+ * Records that a child agent received a message of its parent about its work.
  *
  * @extends Command<AgentAssignmentResource>
  */

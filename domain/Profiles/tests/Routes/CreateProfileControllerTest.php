@@ -31,7 +31,7 @@ final class CreateProfileControllerTest extends EngineTestCase
             'access' => [
                 'tools' => ['shell'],
                 'folders' => ['docs'],
-                'canDispatchSubagents' => true,
+                'canStartAgents' => true,
             ],
             'requirements' => [
                 [
@@ -48,7 +48,7 @@ final class CreateProfileControllerTest extends EngineTestCase
         $this->assertSame('Review the change.', $profile->brief);
         $this->assertSame($image->id, $profile->toolkit_image_id->getOrElse(''));
         $this->assertSame(['docs'], $profile->access->folders);
-        $this->assertTrue($profile->access->canDispatchSubagents);
+        $this->assertTrue($profile->access->canStartAgents);
         $this->assertSame('composer test', $profile->requirements[0]->command);
     }
 

@@ -29,7 +29,7 @@ trait SeedsProcessLines
     {
         return QueuedAgentData::from([
             'actorId' => $actorId,
-            'nativeSubagentKey' => $nativeKey,
+            'nativeKey' => $nativeKey,
             'subject' => 'inbox:9',
             'minutesWaiting' => $minutes,
         ]);

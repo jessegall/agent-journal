@@ -101,8 +101,8 @@ final class UnpressedActionRegistry
         ],
         'It needs an agent that works, waits or stopped.' => [
             'MarkActorOfflineCommand', 'ResumeTurnDeliveryCommand', 'StartFreshSessionCommand', 'StopDriverRunCommand',
-            'CleanUpSubagentCommand', 'ForceSubagentCleanUpCommand', 'CleanUpFreeSubagentsCommand',
-            'DismissSubagentCommand', 'AllowAddressRequestCommand', 'DenyAddressRequestCommand',
+            'CleanUpAgentCommand', 'ForceAgentCleanUpCommand', 'CleanUpFreeAgentsCommand',
+            'DismissAgentCommand', 'AllowAddressRequestCommand', 'DenyAddressRequestCommand',
             'AnswerWaitingMessagesCommand', 'TryAutomationRunAgainCommand', 'DecideAutomationReachCommand',
         ],
         'It needs a record in another state than the page is opened with, such as an archived chat.' => [

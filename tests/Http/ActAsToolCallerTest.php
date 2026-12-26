@@ -70,7 +70,7 @@ final class ActAsToolCallerTest extends EngineTestCase
         $this->assertSame($host->name, $this->nameReadIn($this->useTool($provider, 'call-root')));
     }
 
-    public function test_a_call_nobody_can_be_proved_to_have_made_does_nothing_while_a_subagent_works(): void
+    public function test_a_call_nobody_can_be_proved_to_have_made_does_nothing_while_a_child_works(): void
     {
         $this->actor();
         $host = $this->host();
@@ -102,7 +102,7 @@ final class ActAsToolCallerTest extends EngineTestCase
         $this->assertUnknownCaller($this->useTool('claude', 'call-1'));
     }
 
-    public function test_a_subagent_that_was_deleted_may_use_no_tool(): void
+    public function test_a_child_that_was_deleted_may_use_no_tool(): void
     {
         $this->actor();
         $host = $this->host();
@@ -115,7 +115,7 @@ final class ActAsToolCallerTest extends EngineTestCase
         $this->dispatch(new DeleteAgentCommand($child->id, DeleteAgentData::new(true)));
 
         $this->hook('claude', $this->childHook('PreToolUse', $this->toolHook('call-1', 'PreToolUse')))
-            ->assertSee(__('core.hook_controller.unknown_subagent'));
+            ->assertSee(__('core.hook_controller.unknown_started_agent'));
         $this->assertUnknownCaller($this->useTool('claude', 'call-1'));
     }
 
@@ -169,7 +169,7 @@ final class ActAsToolCallerTest extends EngineTestCase
     }
 
     /**
-     * A hook call about the subagent.
+     * A hook call about the child agent.
      *
      * @param  string  $event
      * @param  array<string, mixed>  $fields

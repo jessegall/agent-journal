@@ -9,16 +9,16 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\FinishedChatReader;
-use Domain\Terminals\Tests\Concerns\DispatchesLocalSubagents;
+use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(FinishedChatReader::class)]
 final class FinishedChatReaderTest extends EngineTestCase
 {
-    use DispatchesLocalSubagents;
+    use DispatchesLocalAgents;
 
-    public function test_the_chat_of_a_subagent_is_done_once_it_was_cleaned_up_with_its_copy(): void
+    public function test_the_chat_of_a_child_is_done_once_it_was_cleaned_up_with_its_copy(): void
     {
         $parent = $this->startedParent();
 

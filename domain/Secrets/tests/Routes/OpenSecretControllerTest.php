@@ -98,7 +98,7 @@ final class OpenSecretControllerTest extends EngineTestCase
         $this->open($secret->id)->assertForbidden();
     }
 
-    public function test_a_command_of_a_native_subagent_gets_nothing(): void
+    public function test_a_command_of_a_native_agent_gets_nothing(): void
     {
         $this->fakeSecrets();
         $this->withExceptionHandling();
@@ -118,8 +118,8 @@ final class OpenSecretControllerTest extends EngineTestCase
             StreamJsonDriver::class,
         ));
 
-        $ofAgent = $this->segmentOf($agent, isOfSubagent: false);
-        $native = $this->segmentOf($agent, isOfSubagent: true);
+        $ofAgent = $this->segmentOf($agent, isOfNative: false);
+        $native = $this->segmentOf($agent, isOfNative: true);
 
         $this->open($secret->id, $ofAgent)->assertOk();
         $this->open($secret->id, $native)->assertForbidden();
@@ -128,7 +128,7 @@ final class OpenSecretControllerTest extends EngineTestCase
     /**
      * A segment of a shell line of the agent, or of a native child of it.
      */
-    private function segmentOf(Actor $agent, bool $isOfSubagent): string
+    private function segmentOf(Actor $agent, bool $isOfNative): string
     {
         $segment = WrappedSegmentData::from([
             'id' => (string) Str::ulid(),
@@ -136,7 +136,7 @@ final class OpenSecretControllerTest extends EngineTestCase
         ]);
 
         $this->app->make(ShellSegmentCache::class)
-            ->register($agent->actorId(), (string) Str::ulid(), [$segment], $isOfSubagent);
+            ->register($agent->actorId(), (string) Str::ulid(), [$segment], $isOfNative);
 
         return $segment->id;
     }

@@ -10,7 +10,7 @@ use Domain\Core\Agents\Support;
 use Illuminate\Container\Attributes\Bind;
 
 /**
- * The chat an agent has with its user: its newest active inbox with a user in it, past the inboxes of its subagents.
+ * The chat an agent has with its user: its newest active inbox with a user in it, past the inboxes of its child agents.
  */
 #[Bind(Support\AgentUserChat::class)]
 interface AgentUserChat

@@ -16,7 +16,7 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Chat\Http\Cards\ChatSettingsCard;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\CopyLagPrompt;
-use Domain\Core\Agents\Support\SubagentReach;
+use Domain\Core\Agents\Support\OutsideReach;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Str;
@@ -29,7 +29,7 @@ final class ChatSettingsCardTest extends EngineTestCase
     use SeedsAccounts;
     use SeedsInbox;
 
-    public function test_a_user_lets_the_subagents_of_one_chat_read_outside_their_folder(): void
+    public function test_a_user_lets_the_children_of_one_chat_read_outside_their_folder(): void
     {
         $user = $this->actor();
         $agent = $this->agentActor();
@@ -40,12 +40,12 @@ final class ChatSettingsCardTest extends EngineTestCase
 
         $this->assertFalse($this->letsRead($agent, '/Users/ada/project/README.md'));
 
-        $this->post("/chats/{$chatId}/settings", ['letsSubagentsReadOutside' => true])->assertRedirect();
+        $this->post("/chats/{$chatId}/settings", ['letsReadOutside' => true])->assertRedirect();
 
         $this->assertTrue($this->letsRead($agent, '/Users/ada/project/README.md'));
         $this->assertFalse($this->letsRead($outsider, '/Users/ada/project/README.md'));
 
-        $this->post("/chats/{$chatId}/settings", ['letsSubagentsReadOutside' => false]);
+        $this->post("/chats/{$chatId}/settings", ['letsReadOutside' => false]);
 
         $this->assertFalse($this->letsRead($agent, '/Users/ada/project/README.md'));
     }
@@ -56,21 +56,21 @@ final class ChatSettingsCardTest extends EngineTestCase
         $agent = $this->agentActor();
         $chatId = $this->chatOf($user, $agent);
 
-        $this->post("/chats/{$chatId}/settings", ['letsSubagentsReadOutside' => true]);
+        $this->post("/chats/{$chatId}/settings", ['letsReadOutside' => true]);
 
         foreach (['~/.npmrc', '/Users/ada/.claude', '/Users/ada/.*', '/Users/ada/*/config'] as $path) {
             $this->assertFalse($this->letsRead($agent, $path), $path);
         }
     }
 
-    public function test_a_local_subagent_reads_outside_but_writes_only_in_its_folder(): void
+    public function test_a_local_child_reads_outside_but_writes_only_in_its_folder(): void
     {
         $user = $this->actor();
         $agent = $this->agentActor();
-        $subagent = $this->agentActor();
+        $child = $this->agentActor();
         $parent = Agent::query()->where('actor_id', $agent->actorId())->firstOrFail();
 
-        Agent::query()->where('actor_id', $subagent->actorId())->firstOrFail()->forceFill([
+        Agent::query()->where('actor_id', $child->actorId())->firstOrFail()->forceFill([
             'parent_id' => $parent->id,
             'driver' => RelayDriver::class,
             'model' => 'haiku',
@@ -78,35 +78,35 @@ final class ChatSettingsCardTest extends EngineTestCase
 
         $chatId = $this->chatOf($user, $agent);
 
-        $this->assertFalse($this->isLineAllowed($subagent, 'cat /Users/ada/other/README.md'));
+        $this->assertFalse($this->isLineAllowed($child, 'cat /Users/ada/other/README.md'));
 
-        $this->post("/chats/{$chatId}/settings", ['letsSubagentsReadOutside' => true]);
+        $this->post("/chats/{$chatId}/settings", ['letsReadOutside' => true]);
 
-        $this->assertTrue($this->isLineAllowed($subagent, 'cat /Users/ada/other/README.md'));
-        $this->assertFalse($this->isLineAllowed($subagent, 'rm /Users/ada/other/README.md'));
-        $this->assertFalse($this->isLineAllowed($subagent, 'cat /Users/ada/.ssh/config'));
+        $this->assertTrue($this->isLineAllowed($child, 'cat /Users/ada/other/README.md'));
+        $this->assertFalse($this->isLineAllowed($child, 'rm /Users/ada/other/README.md'));
+        $this->assertFalse($this->isLineAllowed($child, 'cat /Users/ada/.ssh/config'));
     }
 
-    public function test_a_user_keeps_it_quiet_that_the_copy_of_one_subagent_is_behind(): void
+    public function test_a_user_keeps_it_quiet_that_the_copy_of_one_child_is_behind(): void
     {
         $user = $this->actor();
         $main = $this->agentActor();
-        $subagent = $this->agentActor();
-        $chatId = $this->chatOf($user, $main, $subagent);
+        $child = $this->agentActor();
+        $chatId = $this->chatOf($user, $main, $child);
 
         $prompt = $this->domain(CopyLagPrompt::class);
 
-        $this->assertTrue($prompt->isWantedBy($subagent->actorId()));
+        $this->assertTrue($prompt->isWantedBy($child->actorId()));
 
         $this->post("/chats/{$chatId}/settings", ['notifiesWhenBehind' => false])->assertRedirect();
 
-        $this->assertFalse($prompt->isWantedBy($subagent->actorId()));
+        $this->assertFalse($prompt->isWantedBy($child->actorId()));
         $this->assertTrue($prompt->isWantedBy($main->actorId()));
         $this->assertFalse($this->letsRead($main, '/Users/ada/project/README.md'));
 
         $this->post("/chats/{$chatId}/settings", ['notifiesWhenBehind' => true]);
 
-        $this->assertTrue($prompt->isWantedBy($subagent->actorId()));
+        $this->assertTrue($prompt->isWantedBy($child->actorId()));
     }
 
     /**
@@ -127,11 +127,11 @@ final class ChatSettingsCardTest extends EngineTestCase
     }
 
     /**
-     * Whether a subagent of the agent may read the path.
+     * Whether a child agent of the agent may read the path.
      */
     private function letsRead(Actor $agent, string $path): bool
     {
-        return $this->domain(SubagentReach::class)->letsRead($agent->actorId(), [$path]);
+        return $this->domain(OutsideReach::class)->letsRead($agent->actorId(), [$path]);
     }
 
     /**

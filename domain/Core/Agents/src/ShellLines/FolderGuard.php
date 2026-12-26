@@ -17,12 +17,12 @@ use Closure;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\FolderReach;
 use Domain\Core\Agents\Support\OutsidePathReader;
+use Domain\Core\Agents\Support\OutsideReach;
 use Domain\Core\Agents\Support\ProjectCopyReader;
-use Domain\Core\Agents\Support\SubagentReach;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 
 /**
- * Keeps the shell lines and the file tools of a subagent on a user's machine inside its own folder.
+ * Keeps the shell lines and the file tools of a child agent on a user's machine inside its own folder.
  */
 final readonly class FolderGuard
 {
@@ -30,7 +30,7 @@ final readonly class FolderGuard
         private WalkedAgentReader $agents,
         private ProjectCopyReader $copies,
         private AccountProviderRegistry $providers,
-        private SubagentReach $subagentReach,
+        private OutsideReach $outsideReach,
         private OutsidePathReader $outsidePaths,
         private ReadOnlyLines $readOnlyLines,
     ) {}
@@ -66,7 +66,7 @@ final readonly class FolderGuard
 
     /**
      * Why a tool that reads or changes files must be refused, as one of them lies outside the folder; none when it may
-     * run. A tool that only reads also opens what the subagent may read there.
+     * run. A tool that only reads also opens what the child agent may read there.
      *
      * @param  string  $actorId
      * @param  HookCall  $call
@@ -81,7 +81,7 @@ final readonly class FolderGuard
         foreach ($this->reachOf($actorId, $call) as $reach) {
             $onlyReads = $call->toolType->is(ToolType::Read);
             $outside = $reach->filesOutside($call->filePaths, $this->openPathsOf($actorId, $onlyReads, $reach));
-            $isAllowed = $onlyReads && $this->subagentReach->letsRead($actorId, $outside);
+            $isAllowed = $onlyReads && $this->outsideReach->letsRead($actorId, $outside);
 
             if ($outside !== [] && ! $isAllowed) {
                 return new Some($this->refusalFor($reach, $outside));
@@ -107,8 +107,8 @@ final readonly class FolderGuard
     }
 
     /**
-     * What the shell lines of a local subagent may reach, and those of a native child its driver started; none for any
-     * other agent.
+     * What the shell lines of a local child agent may reach, and those of a native child its driver started; none for
+     * any other agent.
      *
      * @param  string  $actorId
      * @param  HookCall  $call
@@ -166,8 +166,8 @@ final readonly class FolderGuard
     }
 
     /**
-     * The paths of the line the subagent may not reach. What its own runs saved is always open to it, and a line that
-     * counts as reading also reaches what it may read outside its folder.
+     * The paths of the line the child agent may not reach. What its own runs saved is always open to it, and a line
+     * that counts as reading also reaches what it may read outside its folder.
      *
      * @param  string  $actorId
      * @param  ShellLine  $line
@@ -180,7 +180,7 @@ final readonly class FolderGuard
     }
 
     /**
-     * Whether a full path outside the folder is open to the subagent: what its own runs saved always is, and for
+     * Whether a full path outside the folder is open to the child agent: what its own runs saved always is, and for
      * reading also what somebody named to it.
      *
      * @param  string  $actorId
@@ -209,7 +209,7 @@ final readonly class FolderGuard
     }
 
     /**
-     * Whether the line counts as reading, at paths outside the folder that the subagent may read.
+     * Whether the line counts as reading, at paths outside the folder that the child agent may read.
      *
      * @param  string  $actorId
      * @param  ShellLine  $line
@@ -218,6 +218,6 @@ final readonly class FolderGuard
      */
     private function isReadAllowedOutside(string $actorId, ShellLine $line, array $outside): bool
     {
-        return $this->countsAsReading($line) && $this->subagentReach->letsRead($actorId, $outside);
+        return $this->countsAsReading($line) && $this->outsideReach->letsRead($actorId, $outside);
     }
 }

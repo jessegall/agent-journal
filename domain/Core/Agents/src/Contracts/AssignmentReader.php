@@ -9,14 +9,14 @@ use Domain\Core\Agents\Messages;
 use Illuminate\Container\Attributes\Bind;
 
 /**
- * Reads the work a subagent was given, for as long as it stands.
+ * Reads the work a child agent was given, for as long as it stands.
  */
 #[Bind(Messages\AssignmentReader::class)]
 interface AssignmentReader
 {
     /**
-     * The work the subagent does in the inbox; none for anyone else there, and once one of the two agents is gone from
-     * it or the brief was deleted.
+     * The work the child agent does in the inbox; none for anyone else there, and once one of the two agents is gone
+     * from it or the brief was deleted.
      *
      * @param  string  $inboxId
      * @param  string  $childActorId

@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Contracts;
 
 use App\Engine\Drivers\Dto\HookToolUse;
-use App\Engine\Drivers\Dto\NativeSubagentIdentity;
-use App\Engine\Drivers\Dto\NativeSubagentMessage;
-use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\Subagents\NativeSubagentIdentity;
+use App\Engine\Drivers\Subagents\NativeSubagentMessage;
+use App\Engine\Drivers\Subagents\NativeSubagentSighting;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
@@ -48,7 +48,7 @@ interface ProviderHookProtocol
      * @param  array<string, mixed>  $payload
      * @return Option<NativeSubagentSighting>
      */
-    public function nativeSubagentOf(array $payload): Option;
+    public function nativeOf(array $payload): Option;
 
     /**
      * The native child that made the hook call, or that the call reports starting or stopping; none for a call of the
@@ -57,7 +57,7 @@ interface ProviderHookProtocol
      * @param  array<string, mixed>  $payload
      * @return Option<NativeSubagentIdentity>
      */
-    public function callingSubagentOf(array $payload): Option;
+    public function callingNativeOf(array $payload): Option;
 
     /**
      * The native child the finished tool of the payload says it started; none for any other payload.
@@ -65,7 +65,7 @@ interface ProviderHookProtocol
      * @param  array<string, mixed>  $payload
      * @return Option<NativeSubagentIdentity>
      */
-    public function dispatchedSubagentOf(array $payload): Option;
+    public function dispatchedNativeOf(array $payload): Option;
 
     /**
      * The message the finished tool of the payload brought to a native child, or from one to its agent; none for any
@@ -74,13 +74,13 @@ interface ProviderHookProtocol
      * @param  array<string, mixed>  $payload
      * @return Option<NativeSubagentMessage>
      */
-    public function subagentMessageOf(array $payload): Option;
+    public function nativeMessageOf(array $payload): Option;
 
     /**
      * The path of a file that lies in the worktree the driver made for a native child, from that worktree; any other path
      * as it is.
      */
-    public function pathInSubagentWorktree(string $path): string;
+    public function pathInNativeWorktree(string $path): string;
 
     /**
      * The driver's own id of the native child whose worktree holds the file; none for a file in no such worktree, and
@@ -89,7 +89,7 @@ interface ProviderHookProtocol
      * @param  string  $path
      * @return Option<string>
      */
-    public function subagentOfWorktree(string $path): Option;
+    public function nativeOfWorktree(string $path): Option;
 
     /**
      * The id the driver gave the tool call behind a request to the journal's tools, from what the request says about

@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Http\Cards;
+
+use App\Enums\Icon;
+use App\Http\Attributes\DataResolver;
+use App\Http\Data\PanelListData;
+use App\Http\Screens\Attributes\ChildCard;
+use App\Http\Screens\Attributes\PageRequest;
+use App\Http\Screens\Attributes\PanelComponent;
+use App\Http\Screens\Data\ChildCardBadgeData;
+use Domain\Chat\Attributes\EmptyNotice;
+use Domain\Chat\Events\StartedAgentWorkEvent;
+use Domain\Chat\Http\Layouts\ChatCard;
+use Domain\Chat\Http\Requests\StartedAgentsRequest;
+use Domain\Chat\Http\Resolvers\StartedAgentsBadgeResolver;
+use Domain\Chat\Http\Resolvers\StartedAgentsDataResolver;
+use Inertia\LiveProp;
+use Override;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The child agents of a chat, with those they started themselves: how many are at work on the button, and all of them
+ * in the card.
+ */
+#[TypeScript]
+#[PageRequest(StartedAgentsRequest::class)]
+#[PanelComponent('components/panel/StartedAgentsPanel')]
+#[ChildCard('subagents', 'chats.subagents', 'chat.pages.started_agents.label', Icon::Agents, 10)]
+#[EmptyNotice('chat.pages.started_agents.empty_notice.title', 'chat.pages.started_agents.empty_notice.text')]
+final class StartedAgentsCard extends ChatCard
+{
+    #[Hidden, FromContainer(StartedAgentsDataResolver::class)]
+    public StartedAgentsDataResolver $childItems;
+
+    #[Hidden, FromContainer(StartedAgentsBadgeResolver::class)]
+    public StartedAgentsBadgeResolver $childrenBadge;
+
+    /**
+     * The child agents in the groups of their status, the newest first.
+     */
+    #[Computed]
+    public LiveProp|PanelListData $items {
+        get => DataResolver::liveReadAt(
+            $this->childItems->resolve(...),
+            self::badgeSignals(),
+            $this->chatRequest->place(),
+        );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function badge(): ChildCardBadgeData
+    {
+        return $this->childrenBadge->resolve();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function badgeSignals(): array
+    {
+        return [StartedAgentWorkEvent::class];
+    }
+}

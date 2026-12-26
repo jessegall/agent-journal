@@ -40,7 +40,7 @@ final class OpenTaskSourceTest extends EngineTestCase
         $this->assertSame([], $source->actorIdsWithOpenWork([$holderId, $idleId]));
     }
 
-    public function test_a_subagent_that_paused_with_a_blocked_task_still_gets_a_message_for_all_at_work(): void
+    public function test_a_child_that_paused_with_a_blocked_task_still_gets_a_message_for_all_at_work(): void
     {
         Queue::fake();
 

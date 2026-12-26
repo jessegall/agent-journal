@@ -132,7 +132,7 @@ final readonly class ChatOwnerGroupSource implements OwnerGroupSource
     }
 
     /**
-     * The records of the agent and its subagents, under its chat, with how many more agents have records there.
+     * The records of the agent and its child agents, under its chat, with how many more agents have records there.
      */
     private function groupOfAgent(InboxContract $chat, AgentContract $agent, int $moreCount): OwnerGroup
     {

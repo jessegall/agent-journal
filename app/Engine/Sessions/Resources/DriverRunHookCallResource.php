@@ -47,8 +47,8 @@ final class DriverRunHookCallResource extends JournalResource
      * @param  Option<string>  $detail
      * @param  Option<string>  $refusal
      * @param  Option<HookDecision>  $decision
-     * @param  Option<string>  $nativeSubagentKey
-     * @param  Option<string>  $dispatchedSubagentKey
+     * @param  Option<string>  $nativeKey
+     * @param  Option<string>  $dispatchedNativeKey
      * @param  Option<DriverRunResource>  $root
      */
     public function __construct(
@@ -66,8 +66,8 @@ final class DriverRunHookCallResource extends JournalResource
         public readonly Option $detail,
         public readonly Option $refusal,
         public readonly Option $decision,
-        public readonly Option $nativeSubagentKey,
-        public readonly Option $dispatchedSubagentKey,
+        public readonly Option $nativeKey,
+        public readonly Option $dispatchedNativeKey,
         #[RelatedResourceOf(DriverRun::class)]
         public readonly Option $root,
     ) {}

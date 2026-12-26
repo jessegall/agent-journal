@@ -9,13 +9,13 @@ use App\Engine\Options\Option;
 use Domain\Delegation\Data\DispatchAgentData;
 
 /**
- * Hands the subagent of a dispatch what else its input names, given by the part of the journal that keeps it.
+ * Hands the child agent of a dispatch what else its input names, given by the part of the journal that keeps it.
  */
 interface DispatchExtension
 {
     /**
-     * What the subagent reads below its work; none when the input names nothing of this part. Refused when the parent may
-     * not hand it over.
+     * What the child agent reads below its work; none when the input names nothing of this part. Refused when the
+     * parent may not hand it over.
      *
      * @param  DispatchAgentData  $data
      * @param  Actor  $parent
@@ -24,7 +24,7 @@ interface DispatchExtension
     public function textFor(DispatchAgentData $data, Actor $parent): Option;
 
     /**
-     * Hands what the input names to the subagent, once it has its work.
+     * Hands what the input names to the child agent, once it has its work.
      */
-    public function handOver(DispatchAgentData $data, Actor $subagent): void;
+    public function handOver(DispatchAgentData $data, Actor $child): void;
 }

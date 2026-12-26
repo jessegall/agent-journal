@@ -38,7 +38,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * Where a running driver's hook relay posts each hook call: the run's token names the run, the call gets an id of the
  * journal's own and is recorded as the run's actor, and the answer comes back as the reply the relay plays. A tool of a
- * subagent the driver runs itself is the subagent's own, handled and recorded in its run.
+ * child agent the driver runs itself is the child agent's own, handled and recorded in its run.
  */
 final readonly class HookController
 {
@@ -87,7 +87,7 @@ final readonly class HookController
         $reported = $hooks->callOf($request->json()->all(), $run->working_folder);
         $call = $this->toolUses->withToolUse($reported)->withHookId($hookId);
 
-        if ($call->isSubagentStart()) {
+        if ($call->isNativeStart()) {
             return ['exitCode' => 0];
         }
 
@@ -123,8 +123,8 @@ final readonly class HookController
     }
 
     /**
-     * The answer to a tool of a subagent without an agent, such as one that was deleted: it may start none. The refused
-     * call is kept, so a request that names it is never taken for one of the agent itself.
+     * The answer to a tool of a child agent without an agent, such as one that was deleted: it may start none. The
+     * refused call is kept, so a request that names it is never taken for one of the agent itself.
      */
     private function responseToUnknown(DriverRun $run, HookCall $call): HookResponse
     {
@@ -132,7 +132,7 @@ final readonly class HookController
             return HookResponse::neutral();
         }
 
-        $response = new HookResponse(HookDecision::Deny, new Some(__('core.hook_controller.unknown_subagent')));
+        $response = new HookResponse(HookDecision::Deny, new Some(__('core.hook_controller.unknown_started_agent')));
 
         $this->commands->dispatch(new RecordHookCallCommand($run->id, $call, $response));
 

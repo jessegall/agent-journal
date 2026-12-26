@@ -21,12 +21,12 @@ enum MainAgentStatus: string implements ListedStatus
     case Offline = 'offline';
 
     /**
-     * The word that names it, the same as on the agent's chat and in the list of its subagents.
+     * The word that names it, the same as on the agent's chat and in the list of its child agents.
      */
     public function label(): string
     {
         return match ($this) {
-            self::Working => SubagentStatus::Running->label(),
+            self::Working => WorkStatus::Running->label(),
             self::Idle => RestingStatus::Idle->label(),
             self::Offline => RestingStatus::Offline->label(),
         };

@@ -54,7 +54,7 @@ final readonly class ProcessLinePrompt
      */
     private function nameOf(QueuedAgentData $waiting): string
     {
-        return $waiting->nativeSubagentKey
+        return $waiting->nativeKey
             ->flatMap(self::nativeChildNameOf(...))
             ->getOrElse($this->names->nameOf($waiting->actorId));
     }

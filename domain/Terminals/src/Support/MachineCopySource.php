@@ -10,7 +10,7 @@ use Domain\Terminals\Models\TerminalChat;
 use Override;
 
 /**
- * Gives the copies on users' machines of the subagents that work there.
+ * Gives the copies on users' machines of the child agents that work there.
  */
 final readonly class MachineCopySource implements AgentCopySource
 {

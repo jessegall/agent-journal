@@ -17,7 +17,7 @@ use Domain\Delegation\Jobs\RequestChildStart;
 use Generator;
 
 /**
- * Holds the separate subagent requests the journal gives an agent.
+ * Holds the separate child agent requests the journal gives an agent.
  */
 #[RequiresOptionalDomain(AutomationDomain::class)]
 #[State(AgentActorType::class, 'delegation.root', isRoot: true)]

@@ -20,7 +20,7 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
-     * Refuses a clean-up requested by an agent that is not above the subagent.
+     * Refuses a clean-up requested by an agent that is not above the child agent.
      */
     public static function cleanUpFromOutside(string $name): self
     {
@@ -109,12 +109,12 @@ final class AgentRefused extends DomainRefusal
      * Refuses a wait of a native child: once it stops, the agent that started it gets its result, and nothing starts it
      * again.
      */
-    public static function waitOfNativeSubagent(): self
+    public static function waitOfNativeAgent(): self
     {
         return new self(
             'agent.wait_of_native_subagent',
-            __('agents.refused.wait_of_native_subagent'),
-            nextStep: __('agents.prompts.refused.wait_of_native_subagent'),
+            __('agents.refused.wait_of_native_agent'),
+            nextStep: __('agents.prompts.refused.wait_of_native_agent'),
         );
     }
 
@@ -151,7 +151,7 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
-     * Refuses to make an agent the subagent of itself, or of a second parent.
+     * Refuses to make an agent the child agent of itself, or of a second parent.
      */
     public static function invalidParent(): self
     {
@@ -167,7 +167,7 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
-     * Refuses a message to several agents that names both agents and all subagents, or neither.
+     * Refuses a message to several agents that names both agents and all child agents, or neither.
      */
     public static function recipientsUnclear(): self
     {
@@ -186,11 +186,11 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
-     * Refuses a message to the subagents of someone who is no agent.
+     * Refuses a message to the child agents of someone who is no agent.
      */
-    public static function withoutSubagents(): self
+    public static function withoutChildren(): self
     {
-        return new self('agent.without_subagents', __('agents.refused.without_subagents'));
+        return new self('agent.without_subagents', __('agents.refused.without_started_agents'));
     }
 
     /**

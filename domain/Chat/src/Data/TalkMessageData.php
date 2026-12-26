@@ -22,14 +22,14 @@ final class TalkMessageData extends JournalData
      * @param  string  $id
      * @param  string  $actorId
      * @param  ChatAuthorData  $author
-     * @param  bool  $isBySubagent
+     * @param  bool  $isByAssignee
      * @param  bool  $isOwn  whether the agent of the chat wrote it, whose messages stand on the right
      * @param  string  $at
      * @param  string  $text
      * @param  string  $html
      * @param  list<TextBlockData>  $textBlocks  the parts of its text when it holds a code block
      * @param  list<ChatAttachmentData>  $attachments
-     * @param  Option<string>  $changes  how many files a subagent changed, for a report of one that changed any
+     * @param  Option<string>  $changes  how many files a child agent changed, for a report of one that changed any
      * @param  bool  $requestsAnswer
      */
     public function __construct(
@@ -38,7 +38,7 @@ final class TalkMessageData extends JournalData
         #[Ulid]
         public readonly string $actorId,
         public readonly ChatAuthorData $author,
-        public readonly bool $isBySubagent,
+        public readonly bool $isByAssignee,
         public readonly bool $isOwn,
         public readonly string $at,
         public readonly string $text,
@@ -60,7 +60,7 @@ final class TalkMessageData extends JournalData
             $message->id,
             $message->actorId,
             $message->author,
-            isBySubagent: false,
+            isByAssignee: false,
             isOwn: $isOwn,
             at: $message->at,
             text: $message->text,
@@ -73,9 +73,9 @@ final class TalkMessageData extends JournalData
     }
 
     /**
-     * What the agent of the chat and its subagent wrote each other.
+     * What the agent of the chat and its child agent wrote each other.
      */
-    public static function fromSubagentMessageEntryData(SubagentMessageEntryData $entry): self
+    public static function fromWorkMessageEntryData(WorkMessageEntryData $entry): self
     {
         $message = $entry->message;
 
@@ -83,8 +83,8 @@ final class TalkMessageData extends JournalData
             $entry->id,
             $entry->actorId,
             $entry->author,
-            isBySubagent: $message->isBySubagent,
-            isOwn: ! $message->isBySubagent,
+            isByAssignee: $message->isByAssignee,
+            isOwn: ! $message->isByAssignee,
             at: $entry->at,
             text: $entry->text,
             html: $entry->html,

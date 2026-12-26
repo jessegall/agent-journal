@@ -21,25 +21,25 @@ final class UpdateChatSettingsRequest extends ChatRequest implements ChecksChatI
     public function rules(): array
     {
         return [
-            'letsSubagentsReadOutside' => ['required_without:notifiesWhenBehind', 'boolean'],
+            'letsReadOutside' => ['required_without:notifiesWhenBehind', 'boolean'],
             'notifiesWhenBehind' => ['boolean'],
         ];
     }
 
     /**
-     * Whether the request changes where the subagents of the chat may read.
+     * Whether the request changes where the child agents of the chat may read.
      */
     public function changesReach(): bool
     {
-        return $this->has('letsSubagentsReadOutside');
+        return $this->has('letsReadOutside');
     }
 
     /**
-     * Whether the subagents of the chat may read outside their folder.
+     * Whether the child agents of the chat may read outside their folder.
      */
-    public function letsSubagentsReadOutside(): bool
+    public function letsReadOutside(): bool
     {
-        return $this->boolean('letsSubagentsReadOutside');
+        return $this->boolean('letsReadOutside');
     }
 
     /**

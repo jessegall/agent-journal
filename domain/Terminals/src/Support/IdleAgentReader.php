@@ -11,8 +11,8 @@ use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Support\Collection;
 
 /**
- * Reads which agents rest: their turn ended a while ago, and nothing of them or of their subagents runs or waits in the
- * line. Nobody uses then what they started in containers.
+ * Reads which agents rest: their turn ended a while ago, and nothing of them or of their child agents runs or waits in
+ * the line. Nobody uses then what they started in containers.
  */
 final readonly class IdleAgentReader
 {
@@ -46,14 +46,14 @@ final readonly class IdleAgentReader
     }
 
     /**
-     * Whether the agent of the chat rests for the minutes. A subagent at work may use the containers of its parent.
+     * Whether the agent of the chat rests for the minutes. A child agent at work may use the containers of its parent.
      */
     public function isIdle(TerminalChat $chat, int $minutes): bool
     {
         $run = $chat->driverRun;
 
         $isAtWork = $run->isActive()
-            && ($run->isTurnOpen() || $run->hasSubagentAtWork() || $run->hasTaskAtWork());
+            && ($run->isTurnOpen() || $run->hasNativeAtWork() || $run->hasTaskAtWork());
 
         if ($isAtWork || $run->lastActiveAt()->isAfter(now()->subMinutes($minutes))) {
             return false;
@@ -64,7 +64,7 @@ final readonly class IdleAgentReader
         }
 
         return TerminalChat::query()
-            ->ofSubagentsOf($chat->agent_actor_id)
+            ->ofChildrenOf($chat->agent_actor_id)
             ->connected()
             ->get()
             ->every($this->isIdle(?, $minutes));

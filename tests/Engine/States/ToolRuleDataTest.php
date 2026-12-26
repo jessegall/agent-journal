@@ -41,7 +41,7 @@ final class ToolRuleDataTest extends EngineTestCase
     public function test_a_stored_rule_reads_back_the_same(): void
     {
         $rules = [
-            ToolRuleData::allow(ToolConditionData::ofTypes(ToolType::Subagent)),
+            ToolRuleData::allow(ToolConditionData::ofTypes(ToolType::Agent)),
             ToolRuleData::deny(ToolConditionData::ofJournalTools(['tasks_create']), 'Read the skill first.'),
             ToolRuleData::stop('The turn was stopped.'),
             ToolRuleData::text('message:1@2', 'A message waits.'),

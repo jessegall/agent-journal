@@ -59,7 +59,7 @@ abstract readonly class HookCallRecordHandler extends CommandHandler
             Process::create($this->actors->actorOf($run->actor_id), $run, CreateProcessData::of($hookCall->id, $shell));
         }
 
-        $run->recordFileChanges($this->changesOf($run, $call), $hookCall->native_subagent_key);
+        $run->recordFileChanges($this->changesOf($run, $call), $hookCall->native_key);
 
         if ($this->isEndedBy($run, $call)) {
             $run->end();

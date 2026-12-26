@@ -48,15 +48,15 @@ export function spaceBelowTurn(turns: readonly ChatTurnGroup[], index: number): 
     const turn = turns[index];
     const next = turns[index + 1];
 
-    if (isSubagentTurn(turn) || isSubagentTurn(next)) return "mb-4";
+    if (isWorkTurn(turn) || isWorkTurn(next)) return "mb-4";
     if (turn?.entry.type !== "message") return "mb-6";
 
     return next?.continuesRun === true ? "mb-0" : "mb-2";
 }
 
-/** Whether the turn shows what an agent and its subagents wrote each other, whose branches span the space around it. */
-function isSubagentTurn(turn: ChatTurnGroup | undefined): boolean {
-    return turn?.entry.type === "subagent-message";
+/** Whether the turn shows what an agent and its children wrote each other, whose branches span the space around it. */
+function isWorkTurn(turn: ChatTurnGroup | undefined): boolean {
+    return turn?.entry.type === "work-message";
 }
 
 function isNewSpeaker(previousSpeaker: ChatEntry | undefined, entry: ChatEntry, hasSeveralOthers: boolean): boolean {

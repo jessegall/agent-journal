@@ -68,7 +68,7 @@ final class ChatActivityData extends JournalData
             ToolType::Web => Icon::Link,
             ToolType::Shell => Icon::Terminal,
             ToolType::Journal => Icon::Records,
-            ToolType::Subagent => Icon::Agents,
+            ToolType::Agent => Icon::Agents,
             ToolType::Skill => Icon::Book,
             ToolType::Other => Icon::Command,
         };

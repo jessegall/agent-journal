@@ -30,7 +30,7 @@ final class AgentAccessTest extends EngineTestCase
     private Actor $child;
 
     /**
-     * An agent and the subagent it started inside its driver.
+     * An agent and the child agent it started inside its driver.
      */
     #[Override]
     protected function setUp(): void
@@ -45,19 +45,19 @@ final class AgentAccessTest extends EngineTestCase
         $this->child = $this->startedChildOf($host, $this->runOf($host->actorId(), 'claude'));
     }
 
-    public function test_a_subagent_on_a_wide_profile_may_no_more_than_the_agent_above_it(): void
+    public function test_a_child_on_a_wide_profile_may_no_more_than_the_agent_above_it(): void
     {
         $limited = $this->profile(['access' => [
             'tools' => ['read'],
             'journalTools' => ['tasks_index'],
             'addresses' => [self::SERVER],
-            'canDispatchSubagents' => false,
+            'canStartAgents' => false,
             'grants' => ['secrets' => ['shared']],
         ]]);
 
         $wide = $this->profile(['access' => [
             'addresses' => [self::SERVER, self::BUILD_SERVER],
-            'canDispatchSubagents' => true,
+            'canStartAgents' => true,
             'grants' => ['secrets' => ['shared', 'own']],
         ]]);
 
@@ -79,7 +79,7 @@ final class AgentAccessTest extends EngineTestCase
         $this->assertSame($rights, self::rightsOf($this->accessOf($this->child)));
     }
 
-    public function test_a_subagent_on_a_limited_profile_may_less_than_the_agent_above_it(): void
+    public function test_a_child_on_a_limited_profile_may_less_than_the_agent_above_it(): void
     {
         $this->putOn($this->profile(), $this->agent);
         $this->putOn($this->profile(['access' => ['tools' => ['read']]]), $this->child);
@@ -88,7 +88,7 @@ final class AgentAccessTest extends EngineTestCase
         $this->assertFalse($this->accessOf($this->child)->allowsWeb());
     }
 
-    public function test_a_subagent_without_a_profile_gets_nothing_that_is_granted_and_the_other_limits_hold(): void
+    public function test_a_child_without_a_profile_gets_nothing_that_is_granted_and_the_other_limits_hold(): void
     {
         $this->putOn($this->profile(['access' => [
             'tools' => ['read'],

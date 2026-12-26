@@ -15,8 +15,8 @@ use Tests\Support\MockServer;
 use Tests\Support\TimeLimits\TimeLimit;
 
 /**
- * A subagent without a window, run for real with a mock driver: its turns, a stop, a failure, and its start by the waiter
- * beside its parent.
+ * A child agent without a window, run for real with a mock driver: its turns, a stop, a failure, and its start by the
+ * waiter beside its parent.
  */
 #[ScriptTest('domain/Terminals/resources/terminal/lib/headless.sh')]
 final class HeadlessScriptTest extends EngineTestCase
@@ -40,7 +40,7 @@ final class HeadlessScriptTest extends EngineTestCase
         .'tool_output_token_limit = 125000';
 
     /**
-     * A journal command that can start subagents: it writes what a subagent was given to the file RESULT names.
+     * A journal command that can start child agents: it writes what a child agent was given to the file RESULT names.
      */
     private const string LAUNCHER = <<<'SH'
         . "$JOURNAL_BUNDLE/lib/signed-request.sh"
@@ -62,13 +62,13 @@ final class HeadlessScriptTest extends EngineTestCase
             'exec resume thread-1 '.self::FLAGS." [{$settings}] < a long turn",
             'waiter works in the project',
             'failure=',
-        ], $this->turnsOfSubagent([]));
+        ], $this->turnsOfChild([]));
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_a_turn_waits_until_the_journal_answers(): void
     {
-        $turns = $this->turnsOfSubagent(['ANSWERS_AT' => '3']);
+        $turns = $this->turnsOfChild(['ANSWERS_AT' => '3']);
 
         $this->assertStringEndsWith('< first line', $turns[0]);
         $this->assertContains('looks=3', $turns);
@@ -76,10 +76,10 @@ final class HeadlessScriptTest extends EngineTestCase
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
-    public function test_each_turn_of_a_subagent_kept_from_the_web_leaves_out_the_web_search(): void
+    public function test_each_turn_of_a_child_kept_from_the_web_leaves_out_the_web_search(): void
     {
         $webFlag = new CodexAccountProvider()->withoutWebFlag();
-        $turns = $this->turnsOfSubagent(['JOURNAL_WEB_FLAG' => $webFlag]);
+        $turns = $this->turnsOfChild(['JOURNAL_WEB_FLAG' => $webFlag]);
         $settings = self::SETTINGS.' web_search = "disabled" '.self::LASTING;
 
         $this->assertSame('exec '.self::FLAGS." [{$settings}] < first line", $turns[0]);
@@ -89,7 +89,7 @@ final class HeadlessScriptTest extends EngineTestCase
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_each_turn_compacts_at_the_size_the_journal_gives(): void
     {
-        $turns = $this->turnsOfSubagent(['CONTEXT_WINDOW' => '120000']);
+        $turns = $this->turnsOfChild(['CONTEXT_WINDOW' => '120000']);
         $settings = self::SETTINGS.' model_auto_compact_token_limit = 120000 '.self::LASTING;
 
         $this->assertSame('exec '.self::FLAGS." [{$settings}] < first line", $turns[0]);
@@ -97,9 +97,9 @@ final class HeadlessScriptTest extends EngineTestCase
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
-    public function test_a_subagent_that_may_not_skip_its_questions_only_reads(): void
+    public function test_a_child_that_may_not_skip_its_questions_only_reads(): void
     {
-        $turns = $this->turnsOfSubagent(['SKIP_FLAG' => '']);
+        $turns = $this->turnsOfChild(['SKIP_FLAG' => '']);
 
         $this->assertStringContainsString('sandbox_mode = "read-only"', $turns[0]);
         $this->assertStringNotContainsString('--skip ', $turns[0]);
@@ -108,7 +108,7 @@ final class HeadlessScriptTest extends EngineTestCase
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_codex_trusts_the_hooks_of_the_journal_and_none_of_the_project(): void
     {
-        $turns = $this->turnsOfSubagent(['SHOW_TRUST' => 'yes']);
+        $turns = $this->turnsOfChild(['SHOW_TRUST' => 'yes']);
 
         $this->assertStringNotContainsString('--dangerously-bypass-hook-trust', implode("\n", $turns));
         $this->assertSame(
@@ -120,7 +120,7 @@ final class HeadlessScriptTest extends EngineTestCase
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_a_codex_that_gives_no_hashes_is_started_with_the_flag_that_trusts_every_hook(): void
     {
-        $turns = $this->turnsOfSubagent(['OLD_CODEX' => 'yes', 'SHOW_TRUST' => 'yes']);
+        $turns = $this->turnsOfChild(['OLD_CODEX' => 'yes', 'SHOW_TRUST' => 'yes']);
 
         $this->assertStringContainsString('--dangerously-bypass-hook-trust', $turns[0]);
         $this->assertStringNotContainsString('trusted_hash', implode("\n", $turns));
@@ -129,7 +129,7 @@ final class HeadlessScriptTest extends EngineTestCase
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
     public function test_a_codex_that_neither_answers_nor_ends_never_holds_up_a_turn(): void
     {
-        $turns = $this->turnsOfSubagent([
+        $turns = $this->turnsOfChild([
             'STUCK_CODEX' => 'yes',
             'JOURNAL_HASH_ROUNDS' => '3',
             'SHOW_TRUST' => 'yes',
@@ -140,14 +140,14 @@ final class HeadlessScriptTest extends EngineTestCase
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
-    public function test_a_turn_the_driver_fails_ends_the_subagent_with_the_error_of_the_driver(): void
+    public function test_a_turn_the_driver_fails_ends_the_child_with_the_error_of_the_driver(): void
     {
-        $turns = $this->turnsOfSubagent(['AFTER' => 'failure']);
+        $turns = $this->turnsOfChild(['AFTER' => 'failure']);
 
         $this->assertSame('failure=Not signed in.', array_last($turns));
     }
 
-    public function test_a_terminal_starts_a_subagent_with_the_newest_command_that_can_and_without_its_parents_session(): void
+    public function test_a_terminal_starts_a_child_with_the_newest_command_that_can_and_without_its_parents_session(): void
     {
         $folder = sys_get_temp_dir().'/subagent-'.Str::random(8);
 
@@ -192,7 +192,7 @@ final class HeadlessScriptTest extends EngineTestCase
         $this->assertStringContainsString('"body":"logins=1"', File::get("{$folder}/report.jsonl"));
     }
 
-    public function test_a_subagent_that_starts_again_finds_its_copy_as_it_left_it(): void
+    public function test_a_child_that_starts_again_finds_its_copy_as_it_left_it(): void
     {
         $folder = sys_get_temp_dir().'/subagent-copy-'.Str::random(8);
         $script = base_path('tests/Fixtures/Terminals/subagent-copy.sh');
@@ -237,12 +237,12 @@ final class HeadlessScriptTest extends EngineTestCase
     }
 
     /**
-     * The turns the mock driver took, with why the subagent ended after them.
+     * The turns the mock driver took, with why the child agent ended after them.
      *
      * @param  array<string, string>  $environment
      * @return list<string>
      */
-    private function turnsOfSubagent(array $environment): array
+    private function turnsOfChild(array $environment): array
     {
         $result = Process::env($environment)->timeout(40)->run([
             'sh',

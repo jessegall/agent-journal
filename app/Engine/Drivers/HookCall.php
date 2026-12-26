@@ -96,9 +96,9 @@ final readonly class HookCall
     private const string TOOL_USE_ID = 'tool_use_id';
 
     /**
-     * The payload key of the subagent whose tool the call is about.
+     * The payload key of the native agent whose tool the call is about.
      */
-    private const string SUBAGENT_ID = 'agent_id';
+    private const string NATIVE_ID = 'agent_id';
 
     /**
      * The payload key and the value of a driver that runs every tool without the user's permission.
@@ -339,11 +339,11 @@ final readonly class HookCall
     }
 
     /**
-     * Whether the call is about a tool of a subagent the agent's driver runs under it, not of the agent itself.
+     * Whether the call is about a tool of a native agent, not of the agent itself.
      */
-    public function isSubagentTool(): bool
+    public function isNativeTool(): bool
     {
-        return $this->isToolHook() && $this->isAboutSubagent();
+        return $this->isToolHook() && $this->isAboutNative();
     }
 
     /**
@@ -363,38 +363,38 @@ final readonly class HookCall
     }
 
     /**
-     * Whether a subagent of the agent's driver starts its session, such as again after its own context was compacted; the
-     * session of the agent itself goes on.
+     * Whether a native agent starts its session, such as again after its own context was compacted; the session of the
+     * agent itself goes on.
      */
-    public function isSubagentStart(): bool
+    public function isNativeStart(): bool
     {
-        return $this->isOf(HookType::SessionStarted) && $this->isAboutSubagent();
+        return $this->isOf(HookType::SessionStarted) && $this->isAboutNative();
     }
 
     /**
-     * The id the driver gives the subagent of its own the call is about; none for a call of the agent itself.
+     * The id the driver gives the native agent the call is about; none for a call of the agent itself.
      *
      * @return Option<string>
      */
-    public function subagentId(): Option
+    public function nativeId(): Option
     {
-        return self::driverId($this->payload[self::SUBAGENT_ID] ?? null);
+        return self::driverId($this->payload[self::NATIVE_ID] ?? null);
     }
 
     /**
-     * Whether the driver names a subagent of its own in the call.
+     * Whether the driver names a native agent in the call.
      */
-    private function isAboutSubagent(): bool
+    private function isAboutNative(): bool
     {
-        return self::driverId($this->payload[self::SUBAGENT_ID] ?? null)->isDefined();
+        return self::driverId($this->payload[self::NATIVE_ID] ?? null)->isDefined();
     }
 
     /**
-     * Whether the agent requests a subagent from its driver with the call.
+     * Whether the agent requests a native agent from its driver with the call.
      */
-    public function isSubagentRequest(): bool
+    public function isNativeRequest(): bool
     {
-        return $this->isOf(HookType::ToolRequested) && $this->toolType->is(ToolType::Subagent);
+        return $this->isOf(HookType::ToolRequested) && $this->toolType->is(ToolType::Agent);
     }
 
     /**

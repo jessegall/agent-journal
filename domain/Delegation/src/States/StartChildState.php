@@ -32,7 +32,7 @@ use Generator;
 use Override;
 
 /**
- * Waits for the parent to work in the chat before it starts a subagent.
+ * Waits for the parent to work in the chat before it starts a child agent.
  */
 #[RequiresOptionalDomain(AutomationDomain::class)]
 #[State(AgentActorType::class, 'delegation.start-child', uniqueBy: new Some(['requestId']))]

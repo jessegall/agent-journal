@@ -107,7 +107,7 @@ trait SeedsNativeHosts
     }
 
     /**
-     * The actor of a journal subagent the host started from its run with a profile whose agents only read.
+     * The actor of a journal child agent the host started from its run with a profile whose agents only read.
      */
     private function readerOf(AgentResource $host, string $runId): Actor
     {
@@ -126,7 +126,7 @@ trait SeedsNativeHosts
             return $this->dispatch(new DispatchAgentCommand($profile->id, $data));
         });
 
-        $child = $this->newestSubagentIn('7');
+        $child = $this->newestChildIn('7');
 
         $this->assertSame($receipt->agentId, $child->id);
 

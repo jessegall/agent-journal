@@ -32,8 +32,8 @@ final readonly class SecretGuard
             return new None();
         }
 
-        if ($call->isSubagentTool()) {
-            return new Some(__('agents.prompts.secret_in_subagent'));
+        if ($call->isNativeTool()) {
+            return new Some(__('agents.prompts.secret_in_started_agent'));
         }
 
         if (! $this->rewriter->isUsedFor($actorId)) {

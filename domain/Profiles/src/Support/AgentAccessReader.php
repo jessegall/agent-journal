@@ -17,8 +17,8 @@ use Illuminate\Container\Attributes\Scoped;
 use Override;
 
 /**
- * Finds the profiles an agent is held to: its own, and for a native subagent also those of the agents above it in the
- * same driver. All states of one walk share what was read, and the next walk reads it again.
+ * Finds the profiles an agent is held to: its own, and for a native agent also those of the agents above it in the same
+ * driver. All states of one walk share what was read, and the next walk reads it again.
  */
 #[Scoped]
 final class AgentAccessReader implements Contracts\AgentAccessReader

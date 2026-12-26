@@ -173,8 +173,8 @@ final readonly class ReplyTriggerResolver
     }
 
     /**
-     * The messages that want a reply of the reader. Between an agent and its subagent those are the parent's while that
-     * work still stands, and the subagent's answers.
+     * The messages that want a reply of the reader. Between an agent and its child agent those are the parent's while
+     * that work still stands, and the child agent's answers.
      *
      * @param  Collection<string, covariant MessageHeader>  $messages
      * @param  Actor  $reader
@@ -278,7 +278,7 @@ final readonly class ReplyTriggerResolver
 
     /**
      * Whether the message starts a turn between the two of the assignment: one of its giver while the work stands, and
-     * one of the subagent only among the answers.
+     * one of the child agent only among the answers.
      *
      * @param  AgentAssignment  $work
      * @param  MessageHeader  $message

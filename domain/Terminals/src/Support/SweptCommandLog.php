@@ -121,7 +121,7 @@ final readonly class SweptCommandLog
     }
 
     /**
-     * Writes that the copy of a subagent was removed, and where its loose files are kept for a while.
+     * Writes that the copy of a child agent was removed, and where its loose files are kept for a while.
      *
      * @param  string  $branch
      * @param  string  $agentActorId

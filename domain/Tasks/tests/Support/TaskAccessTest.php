@@ -69,7 +69,7 @@ final class TaskAccessTest extends EngineTestCase
         $this->assertDatabaseHas('tasks', ['id' => $parentTaskId]);
     }
 
-    public function test_a_subagent_finishes_a_task_it_was_given_and_does_not_delete_it(): void
+    public function test_a_child_finishes_a_task_it_was_given_and_does_not_delete_it(): void
     {
         $this->actor();
 

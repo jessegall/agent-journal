@@ -45,10 +45,10 @@ use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentProcessesStopped;
+use Domain\Core\Agents\Events\AgentReturned;
 use Domain\Core\Agents\Events\AgentsWaitedInLine;
 use Domain\Core\Agents\Events\AgentWaitStarted;
-use Domain\Core\Agents\Events\SubagentProgressReported;
-use Domain\Core\Agents\Events\SubagentReturned;
+use Domain\Core\Agents\Events\WorkProgressReported;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Messages\TakeoverTextWriter;
@@ -115,7 +115,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): Generator
     {
-        if (! $call->isSubagentStart()) {
+        if (! $call->isNativeStart()) {
             $startedAt = Option::when(! $call->isAfterCompaction(), CarbonImmutable::now()->toIso8601String());
             $manifests = $call->projectManifests();
             $commands = $this->manifestCommands->commandsIn($manifests);
@@ -216,22 +216,22 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     // ----------[ Events ]----------
 
     /**
-     * Starts the notice state for a parent that has yet to record a subagent warning.
+     * Starts the notice state for a parent that has yet to record a child agent warning.
      *
-     * @param  SubagentProgressReported  $event
+     * @param  WorkProgressReported  $event
      * @return Generator<mixed, StartWithHook>
      */
     #[ForActor('parentActorId')]
-    public function onSubagentProgressReported(SubagentProgressReported $event): Generator
+    public function onWorkProgressReported(WorkProgressReported $event): Generator
     {
         if ($event->parentActorId !== $this->actorId) {
             return;
         }
 
-        $holders = $this->frames->holdersOf(SubagentNoticeState::class, [$this->actorId]);
+        $holders = $this->frames->holdersOf(SilentAgentsState::class, [$this->actorId]);
 
         if ($holders === []) {
-            yield new StartWithHook($this->states->build(SubagentNoticeState::class, [], $this->actorId));
+            yield new StartWithHook($this->states->build(SilentAgentsState::class, [], $this->actorId));
         }
     }
 
@@ -250,18 +250,19 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * Holds a notice for the agent when a subagent it wrote to again works in a new copy, as the one it had was removed.
+     * Holds a notice for the agent when a child agent it wrote to again works in a new copy, as the one it had was
+     * removed.
      *
-     * @param  SubagentReturned  $event
+     * @param  AgentReturned  $event
      * @return Generator<int, HoldAgentNoticeCommand>
      */
     #[ForActor('parentActorId')]
-    public function onSubagentReturned(SubagentReturned $event): Generator
+    public function onAgentReturned(AgentReturned $event): Generator
     {
         $isOfAgent = $event->parentActorId->isSameAs(new Some($this->actorId));
 
         if ($isOfAgent && $this->frames->holdersOf(LostCopyState::class, [$event->actorId]) !== []) {
-            $text = __('agents.prompts.subagent_copy_anew', ['name' => $event->name]);
+            $text = __('agents.prompts.started_agent_copy_anew', ['name' => $event->name]);
             $source = "lost-copy:{$event->agentId}:".CarbonImmutable::now()->getTimestamp();
 
             yield new HoldAgentNoticeCommand($this->actorId, HoldAgentNoticeData::new($source, $text));
@@ -354,7 +355,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
     #[ForActor('actorId')]
     public function onBackgroundProcessEnded(BackgroundProcessEnded $event): Generator
     {
-        if ($event->actorId !== $this->actorId || $event->isOfSubagent) {
+        if ($event->actorId !== $this->actorId || $event->isOfNative) {
             return;
         }
 

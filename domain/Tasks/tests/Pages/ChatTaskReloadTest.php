@@ -29,12 +29,12 @@ final class ChatTaskReloadTest extends EngineTestCase
     use SeedsToolCalls;
 
     private const array PARTS = [
-        'newestEntries', 'dock', 'record', 'layout', 'cardBadges', 'agentBar', 'agentMessageStates', 'subagentStates',
+        'newestEntries', 'dock', 'record', 'layout', 'cardBadges', 'agentBar', 'agentMessageStates', 'childStates',
         'agentText', 'agentMenu',
     ];
 
     #[DataProvider('partGroups')]
-    public function test_partial_reload_cost_with_five_working_subagents(string $part): void
+    public function test_partial_reload_cost_with_five_working_children(string $part): void
     {
         $host = $this->hostOn('claude');
         $viewer = $this->actor();

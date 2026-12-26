@@ -9,7 +9,7 @@ use App\Engine\Options\Option;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The task another agent of the chat works on, such as a subagent: whose it is, its number and its title.
+ * The task another agent of the chat works on, such as a child agent: whose it is, its number and its title.
  */
 #[TypeScript]
 final class CurrentTaskLineData extends JournalData

@@ -32,7 +32,7 @@ function draw(entry: ChatEntry) {
             turn: { entry, marks: [entry], showsName: false, isNewest: false },
             conversation: conversation as never,
             agentMessageStates: [],
-            subagentStates: [],
+            childStates: [],
             openMark: null,
         },
         global: { stubs: { TypeCase: false, ChatBoundary: false, IconText: false } },

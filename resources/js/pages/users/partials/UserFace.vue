@@ -14,7 +14,7 @@ const props = defineProps<{
     user: UserItemData;
 }>();
 
-const TINTS = ["--tone-work", "--sx-key", "--tone-subagent", "--sx-lit", "--tone-good"];
+const TINTS = ["--tone-work", "--sx-key", "--tone-started-agent", "--sx-lit", "--tone-good"];
 
 // ----------[ Computed ]----------
 

@@ -85,7 +85,7 @@ final readonly class ProfilePageReader
 
     /**
      * The page of a new profile, which starts on the first driver with its first model and usual effort, on the bare
-     * agent image, and allowed everything but subagents and grants.
+     * agent image, and allowed everything but child agents and grants.
      */
     public function readNew(): NewProfileData
     {
@@ -159,21 +159,21 @@ final readonly class ProfilePageReader
     }
 
     /**
-     * How many agents work by the profile, as the list behind it counts them, and how many subagents beside those.
+     * How many agents work by the profile, as the list behind it counts them, and how many child agents beside those.
      */
     private function agentsLabelOf(Profile $profile): string
     {
         $filters = AgentFilters::forActors($profile->agentActorIds())->listed();
         $total = count($this->agents->findMany($filters, new ActorIds()));
-        $main = count($this->agents->findMany($filters->withoutSubagents(), new ActorIds()));
-        $subagents = $total - $main;
+        $main = count($this->agents->findMany($filters->withoutStarted(), new ActorIds()));
+        $children = $total - $main;
         $label = trans_choice('profiles.profile_page.agents', $main);
 
-        if ($subagents === 0) {
+        if ($children === 0) {
             return $label;
         }
 
-        return implode(' · ', [$label, trans_choice('profiles.profile_page.subagents', $subagents)]);
+        return implode(' · ', [$label, trans_choice('profiles.profile_page.started_agents', $children)]);
     }
 
     /**

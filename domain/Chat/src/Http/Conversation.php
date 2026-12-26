@@ -22,7 +22,7 @@ use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Events\DockItemEvent;
-use Domain\Chat\Events\SubagentWorkEvent;
+use Domain\Chat\Events\StartedAgentWorkEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Chat\Http\Resolvers\AgentMessageStatesResolver;
@@ -34,7 +34,7 @@ use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\MissedRepliesResolver;
 use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
-use Domain\Chat\Http\Resolvers\SubagentStatesResolver;
+use Domain\Chat\Http\Resolvers\StartedAgentStatesResolver;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\ChatAgentUsageReader;
 use Domain\Chat\Support\ChatConnections;
@@ -148,11 +148,12 @@ final class Conversation
     }
 
     /**
-     * How the subagents are doing that the agent of the chat wrote with last, read again as they start, write and stop.
+     * How the child agents are doing that the agent of the chat wrote with last, read again as they start, write and
+     * stop.
      */
-    public function subagentStates(): LiveProp
+    public function childStates(): LiveProp
     {
-        return $this->liveRead(SubagentStatesResolver::class, SubagentWorkEvent::class);
+        return $this->liveRead(StartedAgentStatesResolver::class, StartedAgentWorkEvent::class);
     }
 
     /**

@@ -23,7 +23,7 @@ final class CreateDriverRunFileChangeData extends JournalDto
      * @param  int  $added
      * @param  int  $removed
      * @param  list<FileChangeEntryData>  $entries
-     * @param  Option<string>  $nativeSubagentKey  the key of the native child; none for the agent itself, or when unknown
+     * @param  Option<string>  $nativeKey  the key of the native child; none for the agent itself, or when unknown
      */
     public function __construct(
         public readonly string $path,
@@ -32,17 +32,17 @@ final class CreateDriverRunFileChangeData extends JournalDto
         public readonly int $added,
         public readonly int $removed,
         public readonly array $entries,
-        public readonly Option $nativeSubagentKey,
+        public readonly Option $nativeKey,
     ) {}
 
     /**
      * The change of the file watcher, made by the native child.
      *
      * @param  FileChangeData  $change
-     * @param  Option<string>  $nativeSubagentKey
+     * @param  Option<string>  $nativeKey
      * @return self
      */
-    public static function of(FileChangeData $change, Option $nativeSubagentKey = new None()): self
+    public static function of(FileChangeData $change, Option $nativeKey = new None()): self
     {
         return new self(
             $change->path,
@@ -51,7 +51,7 @@ final class CreateDriverRunFileChangeData extends JournalDto
             $change->added,
             $change->removed,
             $change->entries,
-            $nativeSubagentKey,
+            $nativeKey,
         );
     }
 }

@@ -13,7 +13,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Settings\Contracts\Settings;
-use App\Engine\Shell\Commands\CreateSubagentProcess\CreateSubagentProcessCommand;
+use App\Engine\Shell\Commands\CreateNativeProcess\CreateNativeProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
 use App\Engine\Shell\Commands\MeasureProcessLine\MeasureProcessLineCommand;
@@ -87,7 +87,7 @@ final readonly class ProcessSupervisor
     /**
      * How many hours after its request a command of a native child without a process is still found.
      */
-    private const int SUBAGENT_HOURS = 2;
+    private const int NATIVE_HOURS = 2;
 
     /**
      * The seconds the driver has to report the end of a command after its last segment stopped.
@@ -111,7 +111,7 @@ final readonly class ProcessSupervisor
      */
     public function __invoke(): void
     {
-        $this->followLongCommandsOfSubagents();
+        $this->followLongCommandsOfNatives();
 
         $running = Process::query()->runningInBackground()->withMachineRuns();
 
@@ -152,20 +152,20 @@ final readonly class ProcessSupervisor
     /**
      * Creates the process of each command a native child runs since the minutes of a review, as a quick one gets none.
      */
-    private function followLongCommandsOfSubagents(): void
+    private function followLongCommandsOfNatives(): void
     {
         $until = now()->subMinutes(max(1, $this->settings->numberOf(self::REVIEW_EVERY_MINUTES)));
-        $from = $until->copy()->subHours(self::SUBAGENT_HOURS);
+        $from = $until->copy()->subHours(self::NATIVE_HOURS);
 
         $requests = DriverRunHookCall::queryUnder(DriverRun::query()->notEnded())
-            ->unfollowedShellsOfSubagents($from, $until)
+            ->unfollowedShellsOfNatives($from, $until)
             ->oldest('id')
             ->limit(self::ROUND_LIMIT)
             ->get(['id', 'driver_run_id']);
 
         foreach ($requests as $request) {
             if ($this->segments->segmentsOfCall($request->id)->isRunning()) {
-                $this->commands->dispatch(new CreateSubagentProcessCommand($request->driver_run_id, $request->id));
+                $this->commands->dispatch(new CreateNativeProcessCommand($request->driver_run_id, $request->id));
             }
         }
     }

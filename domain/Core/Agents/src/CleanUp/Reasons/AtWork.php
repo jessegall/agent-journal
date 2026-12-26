@@ -8,7 +8,7 @@ use App\Engine\Drivers\CleanUp\Contracts\CleanUpReason;
 use Override;
 
 /**
- * The subagent works, or goes on once something it waits for is there.
+ * The child agent works, or goes on once something it waits for is there.
  */
 final readonly class AtWork implements CleanUpReason
 {

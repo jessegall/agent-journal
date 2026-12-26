@@ -149,7 +149,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
         $this->assertSame(__('core.engine.shell.unreported_end'), $process->output->get());
     }
 
-    public function test_the_run_of_a_subagent_on_the_users_machine_stays_open_while_its_processes_wait_or_run(): void
+    public function test_the_run_of_a_child_on_the_users_machine_stays_open_while_its_processes_wait_or_run(): void
     {
         $run = $this->enterTurnOnUserMachine($this->actor());
         $running = $this->startProcess();
@@ -162,7 +162,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
         $this->assertNotContains($this->statusOf($queued), [ProcessStatus::Stopped, ProcessStatus::Finished]);
     }
 
-    public function test_the_run_of_a_subagent_on_the_users_machine_stays_open_while_news_is_held_for_it(): void
+    public function test_the_run_of_a_child_on_the_users_machine_stays_open_while_news_is_held_for_it(): void
     {
         $agent = $this->agentActor();
         $run = $this->enterTurnOnUserMachine($agent);
@@ -179,7 +179,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
         $this->assertFalse(DriverRun::query()->findOrFail($run->id)->is_ended);
     }
 
-    public function test_the_run_of_a_subagent_on_the_users_machine_ends_with_the_turn_that_leaves_nothing_running(): void
+    public function test_the_run_of_a_child_on_the_users_machine_ends_with_the_turn_that_leaves_nothing_running(): void
     {
         $run = $this->enterTurnOnUserMachine($this->actor());
         $process = $this->startProcess();
@@ -225,7 +225,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
         $this->assertSame($waiting->id, $queue->take($run->id, [], [])->starts[0]->process);
     }
 
-    public function test_a_subagent_on_the_users_machine_that_is_stopped_leaves_no_process_of_any_turn(): void
+    public function test_a_child_on_the_users_machine_that_is_stopped_leaves_no_process_of_any_turn(): void
     {
         $actor = $this->actor();
         $first = $this->enterTurnOnUserMachine($actor);
@@ -243,7 +243,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
         $this->assertSame(StopReason::RunEnded, Process::query()->findOrFail($later->id)->stop_reason->get());
     }
 
-    public function test_a_process_of_a_subagent_goes_on_after_it_and_ends_with_the_run_of_its_driver(): void
+    public function test_a_process_of_a_child_goes_on_after_it_and_ends_with_the_run_of_its_driver(): void
     {
         $this->actor();
 
@@ -269,7 +269,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
     }
 
     /**
-     * Starts a turn of the actor as a subagent on the user's own machine, and works in it.
+     * Starts a turn of the actor as a child agent on the user's own machine, and works in it.
      */
     private function enterTurnOnUserMachine(Actor $actor): DriverRunResource
     {

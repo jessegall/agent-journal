@@ -418,7 +418,7 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
-     * The command that writes the words in the inbox as the agent; those of a subagent are its answer to what it
+     * The command that writes the words in the inbox as the agent; those of a child agent are its answer to what it
      * received last of its parent, unless it goes on.
      *
      * @param  string  $inboxId

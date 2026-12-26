@@ -38,7 +38,7 @@ final readonly class LogAgentShellSegment
     public function handle(ShellSegmentStarted $started): void
     {
         $segments = $this->segments->segment($started->segmentId)
-            ->filterNot(static fn (ShellSegmentTime $segment): bool => $segment->isOfSubagent);
+            ->filterNot(static fn (ShellSegmentTime $segment): bool => $segment->isOfNative);
 
         foreach ($segments as $segment) {
             foreach ($this->originOf($segment->callId) as $origin) {

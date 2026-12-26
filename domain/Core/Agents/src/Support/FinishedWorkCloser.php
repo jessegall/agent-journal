@@ -10,20 +10,20 @@ use App\Engine\Sessions\Commands\CloseWorkScope\CloseWorkScopeCommand;
 use App\Engine\Sessions\Contracts\DriverRunContract;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
-use Domain\Core\Agents\Dto\SubagentProgress;
-use Domain\Core\Agents\Enums\SubagentStatus;
+use Domain\Core\Agents\Dto\WorkProgress;
+use Domain\Core\Agents\Enums\WorkStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\AgentAssignment;
 
 /**
- * Closes a subagent's work once its report is there and the subagent has stopped.
+ * Closes a child agent's work once its report is there and the child agent has stopped.
  */
 final readonly class FinishedWorkCloser
 {
     public function __construct(
         private CommandBus $commands,
         private DriverRunStore $runs,
-        private SubagentProgressReader $progress,
+        private WorkProgressReader $progress,
     ) {}
 
     /**
@@ -44,7 +44,7 @@ final readonly class FinishedWorkCloser
     }
 
     /**
-     * Whether the subagent reported on the work and neither works nor waits any more.
+     * Whether the child agent reported on the work and neither works nor waits any more.
      */
     private function isFinished(AgentAssignment $work): bool
     {
@@ -52,7 +52,7 @@ final readonly class FinishedWorkCloser
         $progress = $this->progress->progressOf($children);
 
         return Option::fromArraysValue($progress, $work->child_id)
-            ->filter(static fn (SubagentProgress $found): bool => $found->status->is(SubagentStatus::Finished))
+            ->filter(static fn (WorkProgress $found): bool => $found->status->is(WorkStatus::Finished))
             ->isDefined();
     }
 }

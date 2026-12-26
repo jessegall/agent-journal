@@ -48,7 +48,7 @@ final class CreateManyMessagesToolTest extends EngineTestCase
         $this->assertSame(0, $this->sentBy($parent));
     }
 
-    public function test_only_the_subagents_at_work_get_it_and_one_that_was_done_lately_is_named(): void
+    public function test_only_the_children_at_work_get_it_and_one_that_was_done_lately_is_named(): void
     {
         [$parent, $done, $doneInboxId] = $this->assignedFamily();
         $working = $this->childOf($parent);

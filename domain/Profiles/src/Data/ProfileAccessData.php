@@ -13,7 +13,7 @@ use App\Engine\States\Data\ToolConditionData;
 use App\Engine\States\Data\ToolRuleData;
 use App\Mcp\Attributes\AlwaysAvailable;
 use App\Mcp\Attributes\RunsShellCommand;
-use App\Mcp\Attributes\StartsSubagent;
+use App\Mcp\Attributes\StartsAgent;
 use App\Mcp\Contracts\ToolIndex;
 use Domain\Profiles\Attributes\PlainFolders;
 use Domain\Profiles\Attributes\ProjectFolders;
@@ -31,7 +31,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class ProfileAccessData extends JournalData
 {
     /**
-     * The types of the tools of a driver, without the one that starts a subagent, which has rules of its own.
+     * The types of the tools of a driver, without the one that starts a child agent, which has rules of its own.
      */
     private const array DRIVER_TYPES = [
         ToolType::Read,
@@ -46,8 +46,8 @@ final class ProfileAccessData extends JournalData
      * @param  list<ToolType>  $tools  what the driver's own tools may do
      * @param  list<string>  $journalTools  names of the journal's tools, such as scripts_update
      * @param  list<string>  $folders  the folders whose files it may change, from the root of the project
-     * @param  bool  $canDispatchSubagents  whether its agents may start a subagent of the journal
-     * @param  bool  $canDispatchNativeSubagents  whether its agents may start a subagent of their own driver, which needs the journal's too
+     * @param  bool  $canStartAgents  whether its agents may start a child agent of the journal
+     * @param  bool  $canStartNativeAgents  whether its agents may start a child agent of their own driver, which needs the journal's too
      * @param  array<string, list<string>>  $grants  what it may use of other parts of the journal, by the key of the grant
      * @param  list<ProfileAddressData>  $addresses  what it may reach besides the web
      * @param  bool  $canOpenAddresses  whether its agents may open addresses for profiles, which only a user turns on
@@ -58,9 +58,9 @@ final class ProfileAccessData extends JournalData
         #[PlainFolders]
         #[ProjectFolders]
         public readonly array $folders = [],
-        #[AcceptedIf('canDispatchNativeSubagents', true)]
-        public readonly bool $canDispatchSubagents = false,
-        public readonly bool $canDispatchNativeSubagents = false,
+        #[AcceptedIf('canStartNativeAgents', true)]
+        public readonly bool $canStartAgents = false,
+        public readonly bool $canStartNativeAgents = false,
         public readonly array $grants = [],
         #[DataCollectionOf(ProfileAddressData::class)]
         public readonly array $addresses = [],
@@ -129,13 +129,13 @@ final class ProfileAccessData extends JournalData
     }
 
     /**
-     * The refusal of native subagents on a profile without journal subagents, in the profile's words.
+     * The refusal of native agents on a profile without journal child agents, in the profile's words.
      *
      * @return array<string, string>
      */
     public static function messages(): array
     {
-        return ['canDispatchSubagents.accepted_if' => __('profiles.refused.journal_required')];
+        return ['canStartAgents.accepted_if' => __('profiles.refused.journal_required')];
     }
 
     /**
@@ -165,11 +165,11 @@ final class ProfileAccessData extends JournalData
      */
     public function toolRules(): array
     {
-        $starters = self::toolIndex()->namesWith(StartsSubagent::class);
+        $starters = self::toolIndex()->namesWith(StartsAgent::class);
         $rules = [];
 
         foreach ($this->dispatchRefusal(true) as $reason) {
-            $rules[] = ToolRuleData::deny(ToolConditionData::ofTypes(ToolType::Subagent), $reason);
+            $rules[] = ToolRuleData::deny(ToolConditionData::ofTypes(ToolType::Agent), $reason);
         }
 
         foreach ($this->dispatchRefusal(false) as $reason) {
@@ -180,8 +180,8 @@ final class ProfileAccessData extends JournalData
     }
 
     /**
-     * The rules for the tools of the journal the profile does not name, and for those that run a command while it has no
-     * shell. The tools that start a subagent have rules of their own.
+     * The rules for the tools of the journal the profile does not name, and for those that run a command while it has
+     * no shell. The tools that start a child agent have rules of their own.
      *
      * @param  list<string>  $starters
      * @return list<ToolRuleData>
@@ -265,29 +265,29 @@ final class ProfileAccessData extends JournalData
     }
 
     /**
-     * Why starting a subagent is refused: a journal one needs its switch and the dispatch tool, a native one also its own
-     * switch and the subagent tools; none when the profile allows it.
+     * Why starting a child agent is refused: a journal one needs its switch and the dispatch tool, a native one also
+     * its own switch and the child agent tools; none when the profile allows it.
      *
      * @param  bool  $isNative
      * @return Option<string>
      */
     public function dispatchRefusal(bool $isNative): Option
     {
-        if (! $this->canDispatchSubagents) {
+        if (! $this->canStartAgents) {
             return new Some(__('profiles.prompts.dispatch_off'));
         }
 
-        $journal = $this->refusalOfMarkedTool(StartsSubagent::class);
+        $journal = $this->refusalOfMarkedTool(StartsAgent::class);
 
         if ($journal->isDefined() || ! $isNative) {
             return $journal;
         }
 
-        if (! $this->canDispatchNativeSubagents) {
+        if (! $this->canStartNativeAgents) {
             return new Some(__('profiles.prompts.native_dispatch_off'));
         }
 
-        return $this->refusalOfTool(ToolType::Subagent);
+        return $this->refusalOfTool(ToolType::Agent);
     }
 
     /**

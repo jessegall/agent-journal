@@ -68,7 +68,7 @@ final readonly class StreamJsonEvent
     private const string STREAMED = 'event';
 
     /**
-     * The id of the tool call a subagent works for; the agent's own words have none.
+     * The id of the tool call a native agent works for; the agent's own words have none.
      */
     private const string SUBAGENT = 'parent_tool_use_id';
 
@@ -248,7 +248,7 @@ final readonly class StreamJsonEvent
     }
 
     /**
-     * Whether the event is the agent itself speaking, not a subagent of it.
+     * Whether the event is the agent itself speaking, not a native agent of it.
      */
     public function isAgentSpeaking(): bool
     {

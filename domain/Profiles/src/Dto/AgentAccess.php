@@ -11,8 +11,8 @@ use Closure;
 use Domain\Profiles\Models\Profile;
 
 /**
- * What the profiles that hold an agent allow it together: only what every one of them does, so a subagent never may more
- * than the agent above it.
+ * What the profiles that hold an agent allow it together: only what every one of them does, so a child agent never may
+ * more than the agent above it.
  */
 final readonly class AgentAccess
 {
@@ -82,7 +82,7 @@ final readonly class AgentAccess
     }
 
     /**
-     * Why it may start no subagent of the journal; none when it may.
+     * Why it may start no child agent of the journal; none when it may.
      *
      * @return Option<string>
      */

@@ -24,7 +24,7 @@ describe("RequestBurstGuard", () => {
         const isBurst = [
             bursts.isBurst("GET /agents/1 agent", 0),
             bursts.isBurst("GET /agents/1 web.agent-tool-call", 10),
-            bursts.isBurst("GET /agents/1 agent.subagents", 20),
+            bursts.isBurst("GET /agents/1 agent.children", 20),
             bursts.isBurst("GET /agents/1 agent", 50),
             bursts.isBurst("GET /agents/1 agent", 60),
         ];

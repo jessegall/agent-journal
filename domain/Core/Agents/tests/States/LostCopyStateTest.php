@@ -11,8 +11,8 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use Domain\Core\Agents\Commands\CleanUpSubagent\CleanUpSubagentCommand;
-use Domain\Core\Agents\Data\CleanUpSubagentData;
+use Domain\Core\Agents\Commands\CleanUpAgent\CleanUpAgentCommand;
+use Domain\Core\Agents\Data\CleanUpAgentData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\States\LostCopyState;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -62,7 +62,7 @@ final class LostCopyStateTest extends EngineTestCase
         $this->asActor($child, fn (): string => $this->write($inboxId, 'The routes are ready.'));
         $this->asActor(
             $parent,
-            fn (): mixed => $this->dispatch(new CleanUpSubagentCommand($child->id, CleanUpSubagentData::new())),
+            fn (): mixed => $this->dispatch(new CleanUpAgentCommand($child->id, CleanUpAgentData::new())),
         );
 
         if ($isRemoved) {
@@ -70,7 +70,7 @@ final class LostCopyStateTest extends EngineTestCase
         }
 
         $held = 0;
-        $text = __('agents.prompts.subagent_copy_anew', ['name' => $child->name]);
+        $text = __('agents.prompts.started_agent_copy_anew', ['name' => $child->name]);
 
         Event::listen(AgentNoticeHeld::class, static function (AgentNoticeHeld $notice) use (&$held, $parent, $text): void {
             $held += (int) ($notice->actorId === $parent->actorId() && $notice->text === $text);

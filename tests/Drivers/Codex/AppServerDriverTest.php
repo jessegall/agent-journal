@@ -149,7 +149,7 @@ final class AppServerDriverTest extends EngineTestCase
         $this->assertSame([14021, 14039], $events->tokens);
     }
 
-    public function test_what_a_subagent_writes_and_its_end_are_not_those_of_the_agent(): void
+    public function test_what_a_native_agent_writes_and_its_end_are_not_those_of_the_agent(): void
     {
         $lines = File::lines(base_path('tests/Recordings/Drivers/codex-app-server.jsonl'))->filter()->values()->collect();
         $isOf = static fn (string $method): Closure => static fn (string $line): bool => str_contains($line, $method);

@@ -225,7 +225,7 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
-     * The refusal of a subagent whose agent has no project folder in this turn.
+     * The refusal of a child agent whose agent has no project folder in this turn.
      */
     public static function noCheckout(): self
     {
@@ -237,8 +237,8 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
-     * The refusal of a subagent of a terminal while the project has no files agents in a container can work with, with
-     * the button on its page that gives them some; one whose repository is being cloned only has to wait.
+     * The refusal of a child agent of a terminal while the project has no files agents in a container can work with,
+     * with the button on its page that gives them some; one whose repository is being cloned only has to wait.
      */
     public static function folderNotShared(Project $project): self
     {

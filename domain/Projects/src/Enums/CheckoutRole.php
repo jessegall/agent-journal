@@ -7,7 +7,7 @@ namespace Domain\Projects\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * Why an actor holds a checkout: its own work, a journal subagent that only reads its parent's checkout, or a native
+ * Why an actor holds a checkout: its own work, a journal child agent that only reads its parent's checkout, or a native
  * child working in its host's checkout.
  */
 enum CheckoutRole: string

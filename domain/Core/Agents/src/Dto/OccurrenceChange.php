@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Dto;
 
 use App\Engine\Data\JournalDto;
-use App\Engine\Drivers\Data\NativeSubagentData;
+use App\Engine\Drivers\Subagents\NativeSubagentData;
 use Domain\Core\Agents\Enums\NativeStatus;
 
 /**

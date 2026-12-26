@@ -273,7 +273,7 @@ final class HeldNoticesStateTest extends EngineTestCase
         );
     }
 
-    public function test_a_subagent_that_runs_in_the_driver_of_another_gets_its_own_notice_and_no_turn(): void
+    public function test_a_child_that_runs_in_the_driver_of_another_gets_its_own_notice_and_no_turn(): void
     {
         Queue::fake([StartWithNotice::class]);
 

@@ -24,7 +24,7 @@ final class AgentsNetworkScriptTest extends EngineTestCase
     private const string MACHINE_SIGN_IN = '/terminal/sessions/login';
 
     /**
-     * What only the launcher of a subagent on the user's own machine asks for.
+     * What only the launcher of a child agent on the user's own machine asks for.
      */
     private const array MACHINE_ADDRESSES = [self::MACHINE_SIGN_IN, '/terminal/sessions/context-window'];
 

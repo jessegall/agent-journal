@@ -165,23 +165,23 @@ final class RecordShellCallTest extends EngineTestCase
         $this->assertSame('two tests failed', $process->output->get());
     }
 
-    public function test_a_quick_command_of_a_native_subagent_gets_no_process(): void
+    public function test_a_quick_command_of_a_native_agent_gets_no_process(): void
     {
         $runId = $this->workInRun($this->actor(), 'x')->id;
 
-        $this->requestShellOfSubagent($runId);
-        $this->finishShellOfSubagent($runId, 'done');
+        $this->requestShellOfNative($runId);
+        $this->finishShellOfNative($runId, 'done');
 
         $this->assertSame(0, Process::query()->count());
     }
 
-    public function test_a_command_of_a_native_subagent_gets_its_process_once_it_moves_to_the_background(): void
+    public function test_a_command_of_a_native_agent_gets_its_process_once_it_moves_to_the_background(): void
     {
         $runId = $this->workInRun($this->actor(), 'x')->id;
-        $requestId = $this->requestShellOfSubagent($runId);
+        $requestId = $this->requestShellOfNative($runId);
 
         $this->travel(2)->minutes();
-        $this->finishShellOfSubagent(
+        $this->finishShellOfNative(
             $runId,
             'Command did not complete in time and was moved to the background (ID: b1).',
         );
@@ -191,7 +191,7 @@ final class RecordShellCallTest extends EngineTestCase
         $this->assertSame(ProcessStatus::Running, $process->status);
         $this->assertSame('node shot.cjs', $process->name->get());
         $this->assertGreaterThan(0, $process->number->get());
-        $this->assertTrue($process->isOfSubagent());
+        $this->assertTrue($process->isOfNative());
         $this->assertTrue($process->isMovedByDriver());
         $this->assertSame(2, $process->minutesRunning());
     }

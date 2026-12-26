@@ -9,7 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
-use Domain\Core\Agents\Commands\ForceSubagentCleanUp\ForceSubagentCleanUpCommand;
+use Domain\Core\Agents\Commands\ForceAgentCleanUp\ForceAgentCleanUpCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
@@ -34,7 +34,7 @@ final class ForeignRecordPromptTest extends EngineTestCase
         $this->assertSame($this->words('owned_by_another', $document, $child), $this->textOf($document, $child));
         $this->assertSame($this->words('owned_by_another', $document, $user), $this->textOf($document, $user));
 
-        $this->dispatch(new ForceSubagentCleanUpCommand($child->id));
+        $this->dispatch(new ForceAgentCleanUpCommand($child->id));
         $this->dispatch(new DeleteAgentCommand($other->id, DeleteAgentData::new()));
 
         $this->assertSame($this->words('owner_gone', $document, $child), $this->textOf($document, $child));

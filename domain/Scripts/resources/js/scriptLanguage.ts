@@ -38,7 +38,7 @@ export const scriptColors = HighlightStyle.define([
     { tag: tags.string, color: "var(--script-string, var(--tone-good))" },
     { tag: [tags.number, tags.atom], color: "var(--script-number, var(--tone-warn))" },
     { tag: tags.propertyName, color: "var(--script-member, var(--tone-commit))" },
-    { tag: tags.operatorKeyword, color: "var(--script-condition, var(--tone-subagent))" },
+    { tag: tags.operatorKeyword, color: "var(--script-condition, var(--tone-started-agent))" },
     { tag: tags.operator, color: "var(--text-2)" },
     { tag: tags.comment, color: "var(--script-comment, var(--text-4))", fontStyle: "italic" },
 ]);

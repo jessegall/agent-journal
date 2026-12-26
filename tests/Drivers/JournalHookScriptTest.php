@@ -292,7 +292,7 @@ final class JournalHookScriptTest extends EngineTestCase
         }
     }
 
-    public function test_a_subagent_is_held_during_a_panic_and_a_stop_still_stops(): void
+    public function test_a_native_agent_is_held_during_a_panic_and_a_stop_still_stops(): void
     {
         $this->relayInCheckout('PreToolUse', self::shellCall("journal panic 'why'"));
 

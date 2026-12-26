@@ -10,7 +10,7 @@ use App\Http\Attributes\Scoped;
 use App\Http\Scopes\RouteValue;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
-use Domain\Tasks\Http\ActorWithSubagentsValue;
+use Domain\Tasks\Http\ActorWithChildrenValue;
 use Domain\Tasks\Http\Layouts\TasksPageLayout;
 use Domain\Tasks\Http\Requests\TaskActorRequest;
 use Domain\Tasks\Http\Resolvers\ActorPathResolver;
@@ -21,11 +21,11 @@ use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The tasks one actor has, such as an agent, whose id the route names, with those its subagents hold.
+ * The tasks one actor has, such as an agent, whose id the route names, with those its child agents hold.
  */
 #[TypeScript]
 #[Route('/tasks/actors/{actor}', 'tasks.actor')]
-#[Scoped(Task::class, 'heldByAnyOf', new ActorWithSubagentsValue(new RouteValue('actor')))]
+#[Scoped(Task::class, 'heldByAnyOf', new ActorWithChildrenValue(new RouteValue('actor')))]
 #[PageRequest(TaskActorRequest::class)]
 final class ActorTasksPage extends TasksPageLayout
 {

@@ -41,8 +41,8 @@ final class MeasureProcessLineTest extends AgentContainerTestCase
         $this->assertRaised(
             ProcessLineMeasured::class,
             static fn (ProcessLineMeasured $line): bool => array_column($line->waiting, 'minutesWaiting') === [7, 3]
-                && $line->waiting[0]->nativeSubagentKey->isEmpty()
-                && $line->waiting[1]->nativeSubagentKey->select('a63b')->isDefined()
+                && $line->waiting[0]->nativeKey->isEmpty()
+                && $line->waiting[1]->nativeKey->select('a63b')->isDefined()
                 && array_column($line->running, 'processId') === [$running->id]
                 && $line->running[0]->activity->minutesRunning === 7
                 && $line->running[0]->lastLine->select('still at it')->isDefined(),
@@ -71,6 +71,6 @@ final class MeasureProcessLineTest extends AgentContainerTestCase
     {
         $process = $this->startProcess();
 
-        Process::query()->whereKey($process->id)->update(['native_subagent_key' => 'a63b']);
+        Process::query()->whereKey($process->id)->update(['native_key' => 'a63b']);
     }
 }

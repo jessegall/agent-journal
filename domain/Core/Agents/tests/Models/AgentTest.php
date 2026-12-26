@@ -17,7 +17,7 @@ final class AgentTest extends EngineTestCase
 {
     use RecordsNativeChildren;
 
-    public function test_a_list_of_four_native_subagents_asks_no_more_than_a_list_of_one(): void
+    public function test_a_list_of_four_native_agents_asks_no_more_than_a_list_of_one(): void
     {
         $runId = $this->runOf($this->host()->actorId, 'claude');
 
@@ -32,7 +32,7 @@ final class AgentTest extends EngineTestCase
         $this->assertSame($ofOne, $this->queriesForAgents(5));
     }
 
-    public function test_a_subagent_without_a_user_gets_the_user_of_the_agent_above_it(): void
+    public function test_a_child_without_a_user_gets_the_user_of_the_agent_above_it(): void
     {
         $host = $this->host();
         $userId = $this->current()->actor()->actorId();

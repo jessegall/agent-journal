@@ -299,22 +299,22 @@ final class EndCommandsScriptTest extends EngineTestCase
     {
         $launcher = $this->openChat();
         $userAgentRunId = (string) Str::ulid();
-        $subagentRunId = (string) Str::ulid();
+        $childRunId = (string) Str::ulid();
 
         $this->startContainer($userAgentRunId, 'one-test-php');
         $this->startContainer($userAgentRunId, 'one-web');
-        $this->startContainer($subagentRunId, 'two-web');
-        $this->startContainer($subagentRunId, 'two-db');
+        $this->startContainer($childRunId, 'two-web');
+        $this->startContainer($childRunId, 'two-db');
 
         $this->startSegment((string) Str::ulid(), "docker exec two-db {$this->commandLine}");
         $this->awaitCommands($this->commandLine, 1);
 
-        $this->answer(['idleTests' => [$userAgentRunId], 'idle' => [$subagentRunId]]);
+        $this->answer(['idleTests' => [$userAgentRunId], 'idle' => [$childRunId]]);
         $this->look('http://journal.test');
 
         $this->assertSame(['one-web', 'two-db'], $this->runningContainers());
         $this->assertStringContainsString("run={$userAgentRunId}&stopped=one-test-php&removed=\n", $this->requests());
-        $this->assertStringContainsString("run={$subagentRunId}&stopped=two-web&removed=\n", $this->requests());
+        $this->assertStringContainsString("run={$childRunId}&stopped=two-web&removed=\n", $this->requests());
 
         $launcher->signal(SIGKILL);
     }

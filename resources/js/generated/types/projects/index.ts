@@ -799,7 +799,7 @@ readonly folder: string,
 export type SetupProjectData = {
 readonly projectId: string,
 };
-export type StartSubagentCheckoutData = {
+export type StartAgentCheckoutData = {
 readonly mode: WorkspaceMode,
 };
 export type StorageContentsData = {

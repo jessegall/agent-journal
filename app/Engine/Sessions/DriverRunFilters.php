@@ -103,7 +103,7 @@ final readonly class DriverRunFilters extends ResourceFilters
     }
 
     /**
-     * The run, and those of the subagents its driver started itself.
+     * The run, and those of its native agents.
      */
     public static function inHostRun(string $hostRunId): self
     {
@@ -111,7 +111,7 @@ final readonly class DriverRunFilters extends ResourceFilters
     }
 
     /**
-     * The open runs of subagents a driver started itself that sent no call since the time and have no tool running.
+     * The open runs of native agents that sent no call since the time and have no tool running.
      */
     public static function observedQuietSince(CarbonInterface $since): self
     {

@@ -50,7 +50,7 @@ final readonly class ReceiverChoiceReader
 
     /**
      * Who a record can be shared with: each project whole, then each agent by its name, and at the end who finds it
-     * already but is not offered, such as a subagent. The one that has it is left out.
+     * already but is not offered, such as a child agent. The one that has it is left out.
      *
      * @param  list<Audience>  $shared  with whom it is shared now
      * @param  Option<string>  $ownerId
@@ -73,7 +73,7 @@ final readonly class ReceiverChoiceReader
     }
 
     /**
-     * Those it is shared with that are not among the choices, such as a subagent, each as a choice.
+     * Those it is shared with that are not among the choices, such as a child agent, each as a choice.
      *
      * @param  list<Audience>  $shared
      * @param  list<ReceiverChoiceData>  $choices

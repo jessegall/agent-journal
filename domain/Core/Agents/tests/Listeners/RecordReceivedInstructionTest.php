@@ -17,7 +17,7 @@ final class RecordReceivedInstructionTest extends EngineTestCase
 {
     use SeedsAssignments;
 
-    public function test_only_what_the_parent_wrote_and_the_subagent_read_becomes_its_instruction(): void
+    public function test_only_what_the_parent_wrote_and_the_child_read_becomes_its_instruction(): void
     {
         Queue::fake();
 

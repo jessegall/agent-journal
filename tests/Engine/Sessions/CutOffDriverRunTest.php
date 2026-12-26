@@ -104,7 +104,7 @@ final class CutOffDriverRunTest extends EngineTestCase
         $this->assertSame('conversation', AgentSession::query()->sole()->provider_session_id);
     }
 
-    public function test_the_subagents_the_driver_started_itself_end_with_the_run_and_never_go_on_alone(): void
+    public function test_the_childs_the_driver_started_itself_end_with_the_run_and_never_go_on_alone(): void
     {
         $this->actor();
 

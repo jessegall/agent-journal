@@ -35,8 +35,8 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
-use Domain\Delegation\Automation\StartSubagent;
-use Domain\Delegation\Automation\StartSubagentData;
+use Domain\Delegation\Automation\StartAgent;
+use Domain\Delegation\Automation\StartAgentData;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\States\StartChildState;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
@@ -47,7 +47,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
-#[CoversClass(StartSubagent::class)]
+#[CoversClass(StartAgent::class)]
 #[StateTest(StartChildState::class)]
 final class StartChildStateTest extends EngineTestCase
 {
@@ -73,7 +73,7 @@ final class StartChildStateTest extends EngineTestCase
         $home = $this->inboxWith($owner, $parent, $other);
         $definition = $this->definition($parent, $home->id);
         $rule = $this->dispatch(new CreateAutomationCommand($definition));
-        $action = $this->app->make(StartSubagent::class);
+        $action = $this->app->make(StartAgent::class);
         $this->assertSame('parent', $action->describe()->assigneeField->get());
         $now = new RunAutomationNowCommand($rule->id, new RunNowData('start-child'));
 
@@ -125,7 +125,7 @@ final class StartChildStateTest extends EngineTestCase
         $rule = $this->dispatch(new CreateAutomationCommand($definition));
         $first = $this->dispatch(new RunAutomationNowCommand($rule->id, new RunNowData('recover')));
         $turn = $this->workInRun($parent, $home->id);
-        $saved = StartSubagentData::read($rule->action->input, app(Factory::class));
+        $saved = StartAgentData::read($rule->action->input, app(Factory::class));
         $data = $saved->dispatchData($first->id);
         $command = new DispatchAgentCommand($saved->profile, $data);
         $child = $this->asActor($parent, fn () => $this->dispatch($command));
@@ -228,7 +228,7 @@ final class StartChildStateTest extends EngineTestCase
         $agent = $this->app->make(AgentsApi::class)->findFirst($filters)->get();
         $input = [...$this->definition($parent, $chat->id)->action->input, 'parent' => $agent->id];
 
-        $chosen = $this->app->make(StartSubagent::class)->choose($owner, $chat, $input);
+        $chosen = $this->app->make(StartAgent::class)->choose($owner, $chat, $input);
 
         $this->assertSame($parent->actorId(), $chosen['parent']);
     }
@@ -240,7 +240,7 @@ final class StartChildStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->agentActor();
-        $parents = $this->app->make(StartSubagent::class)->fields()[0]->options;
+        $parents = $this->app->make(StartAgent::class)->fields()[0]->options;
 
         $this->assertSame([$agent->actorId()], array_column($parents, 'value'));
     }
@@ -278,7 +278,7 @@ final class StartChildStateTest extends EngineTestCase
             'access' => ['tools' => ['read']],
         ]);
 
-        $action = new ChosenActionData(StartSubagent::KEY, [
+        $action = new ChosenActionData(StartAgent::KEY, [
             'parent' => $parent->actorId(),
             'profile' => $profile->id,
             'role' => 'Release reviewer',

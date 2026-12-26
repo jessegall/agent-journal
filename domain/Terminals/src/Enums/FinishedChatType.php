@@ -12,7 +12,7 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 enum FinishedChatType: string
 {
     use ComparesSelf;
-    case CleanedUpSubagent = 'cleaned-up-subagent';
+    case CleanedUpAgent = 'cleaned-up-subagent';
     case DeletedAgent = 'deleted-agent';
     case DeletedChat = 'deleted-chat';
 }

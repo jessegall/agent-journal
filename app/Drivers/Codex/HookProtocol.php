@@ -32,8 +32,8 @@ final readonly class HookProtocol extends JsonHookProtocol
         'apply_patch' => ToolType::Write,
         'Bash' => ToolType::Shell,
         'web_search' => ToolType::Web,
-        'spawn_agent' => ToolType::Subagent,
-        'collaborationspawn_agent' => ToolType::Subagent,
+        'spawn_agent' => ToolType::Agent,
+        'collaborationspawn_agent' => ToolType::Agent,
     ];
 
     /**

@@ -1,6 +1,10 @@
 import { TerminalMenuItemData, MenuNoticeData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageActionData, PageLinkData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 import { TransferChangeData, TransferDirection, TransferStep } from '../projects';
+export type AgentLoginData = {
+readonly refusal: string,
+readonly token: string | null,
+};
 export type AllowTerminalChatContinuationData = {
 readonly continueCode: string,
 };
@@ -83,15 +87,25 @@ readonly notices: MenuNoticeData[],
 readonly values: Record<string, string>,
 readonly refreshValues: Record<string, string>,
 };
-export type SubagentLoginData = {
-readonly refusal: string,
-readonly token: string | null,
-};
 export type TerminalAgentData = {
 readonly name: string,
 readonly driver: string,
 readonly model: string,
 readonly effort: string,
+};
+export type TerminalAgentStartData = {
+readonly session: string,
+readonly token: string,
+readonly driver: string,
+readonly driverLabel: string,
+readonly model: string,
+readonly effort: string,
+readonly skipFlag: string,
+readonly branch: string,
+readonly startBranch: string,
+readonly previousRun: string,
+readonly loginKey: string | null,
+readonly webFlag: string | null,
 };
 export type TerminalChatCardData = {
 readonly label: string,
@@ -132,20 +146,6 @@ readonly skipsPermissions: boolean,
 readonly canType: boolean,
 readonly isInCopy: boolean,
 readonly copyBranch: string | null,
-};
-export type TerminalSubagentStartData = {
-readonly session: string,
-readonly token: string,
-readonly driver: string,
-readonly driverLabel: string,
-readonly model: string,
-readonly effort: string,
-readonly skipFlag: string,
-readonly branch: string,
-readonly startBranch: string,
-readonly previousRun: string,
-readonly loginKey: string | null,
-readonly webFlag: string | null,
 };
 export type TerminalUpdateData = {
 readonly needsUpdate: boolean,

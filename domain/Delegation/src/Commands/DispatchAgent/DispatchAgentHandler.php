@@ -26,19 +26,19 @@ use Domain\Core\Agents\AssignmentFilters;
 use Domain\Core\Agents\Contracts\AgentAssignmentContract;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Contracts\SubagentRunner;
+use Domain\Core\Agents\Contracts\AgentStarter;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentChoice;
-use Domain\Core\Agents\Dto\SubagentStartOptions;
+use Domain\Core\Agents\Dto\AgentStartOptions;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Delegation\Contracts\DispatchExtension;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Delegation\Dto\DispatchRequest;
 use Domain\Delegation\Exceptions\DelegationRefused;
+use Domain\Delegation\Support\AgentStarterResolver;
 use Domain\Delegation\Support\DispatchPermission;
-use Domain\Delegation\Support\SubagentRunnerResolver;
 use Domain\Profiles\Contracts\ProfileContract;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Projects\Contracts\ProjectCheckoutContract;
@@ -59,15 +59,16 @@ final readonly class DispatchAgentHandler extends CommandHandler
         private ProjectsApi $projects,
         private ToolkitsApi $toolkits,
         private DriverRunStore $runs,
-        private SubagentRunnerResolver $runners,
+        private AgentStarterResolver $runners,
         private Journal $journal,
         private AccountProviderRegistry $providers,
         private DispatchPermission $permission,
     ) {}
 
     /**
-     * The receipt of the new subagent, or the first receipt of the same request; a subagent that changes files gets a
-     * separate copy of the project on its own branch. Refused when the parent's own profile allows no subagent.
+     * The receipt of the new child agent, or the first receipt of the same request; a child agent that changes files
+     * gets a separate copy of the project on its own branch. Refused when the parent's own profile allows no child
+     * agent.
      */
     public function handle(
         DispatchAgentCommand $command,
@@ -97,7 +98,8 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * The receipt of a new subagent on the profile, with its work as the first message and a checkout of the project.
+     * The receipt of a new child agent on the profile, with its work as the first message and a checkout of the
+     * project.
      */
     private function dispatchNew(
         DispatchAgentData $data,
@@ -121,9 +123,9 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $runner = $this->runnerFor($data, $place);
 
         $conversation = $runner
-            ->map(static fn (SubagentRunner $runner): StartedConversationData => $runner->startSubagent(
+            ->map(static fn (AgentStarter $runner): StartedConversationData => $runner->start(
                 $place->actorId,
-                new SubagentStartOptions(
+                new AgentStartOptions(
                     $choice->driver,
                     $choice->model,
                     $choice->effort,
@@ -131,7 +133,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
                     $mode->is(WorkspaceMode::Worktree),
                 ),
             ))
-            ->getOrCall(fn (): StartedConversationData => $this->startSubagent($choice, $data, $parent));
+            ->getOrCall(fn (): StartedConversationData => $this->start($choice, $data, $parent));
 
         $this->profiles->addAgent($profile->id, $conversation->agentActorId);
 
@@ -152,7 +154,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         if ($runner->isDefined()) {
             $checkout = new None();
         } else {
-            $checkout = $this->projects->startSubagentCheckout(
+            $checkout = $this->projects->startCheckout(
                 $place->runId,
                 $conversation->agentActorId,
                 $conversation->inbox->id,
@@ -171,7 +173,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * Where the subagents of the run start: at the run of the driver itself for an agent that runs in the driver of
+     * Where the child agents of the run start: at the run of the driver itself for an agent that runs in the driver of
      * another, as only that one has a machine and a folder.
      */
     private function placeOf(RunOrigin $origin): RunOrigin
@@ -182,12 +184,12 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * What runs the subagent outside the journal's containers; none for one with an image, which only a container has.
-     * An agent on the user's machine whose terminal is away gets no subagent in a container instead.
+     * What runs the child agent outside the journal's containers; none for one with an image, which only a container
+     * has. An agent on the user's machine whose terminal is away gets no child agent in a container instead.
      *
      * @param  DispatchAgentData  $data
      * @param  RunOrigin  $place
-     * @return Option<SubagentRunner>
+     * @return Option<AgentStarter>
      */
     private function runnerFor(DispatchAgentData $data, RunOrigin $place): Option
     {
@@ -195,7 +197,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
             return new None();
         }
 
-        $runner = $this->runners->runnerForSubagentsOf($place->actorId);
+        $runner = $this->runners->runnerForChildrenOf($place->actorId);
 
         $isAtTerminal = $this->activeRunOf($place)
             ->filter(static fn (DriverRunContract $run): bool => $run->type->is(DriverRunType::Terminal))
@@ -209,9 +211,10 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * Creates the subagent in the journal's containers, on the newest account of the chosen driver that the parent may use.
+     * Creates the child agent in the journal's containers, on the newest account of the chosen driver that the parent
+     * may use.
      */
-    private function startSubagent(
+    private function start(
         AgentChoice $choice,
         DispatchAgentData $data,
         AgentContract $parent,
@@ -235,7 +238,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * Writes the work to the subagent and records the assignment under the request.
+     * Writes the work to the child agent and records the assignment under the request.
      */
     private function assign(
         AgentContract $child,
@@ -256,11 +259,11 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $mode->value,
         );
 
-        $this->agents->assignSubagent($parent->id, $child->id, $inboxId, $work, $receipt);
+        $this->agents->assign($parent->id, $child->id, $inboxId, $work, $receipt);
     }
 
     /**
-     * The receipt of an earlier dispatch of the same request, refused once its subagent or its folder is gone.
+     * The receipt of an earlier dispatch of the same request, refused once its child agent or its folder is gone.
      */
     private function receiptOf(AgentAssignmentContract $assignment, AgentContract $parent): DispatchedAgentData
     {
@@ -277,7 +280,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * What the subagent reads below its work; refused when the input names a task and nothing takes it.
+     * What the child agent reads below its work; refused when the input names a task and nothing takes it.
      *
      * @param  list<DispatchExtension>  $extensions
      * @param  DispatchAgentData  $data
@@ -300,7 +303,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * Whether the parent works in a project, so its subagent has files to change.
+     * Whether the parent works in a project, so its child agent has files to change.
      */
     private function worksInProject(RunOrigin $origin): bool
     {

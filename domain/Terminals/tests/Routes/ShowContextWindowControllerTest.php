@@ -18,21 +18,21 @@ use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Http\Controllers\ShowContextWindowController;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Tests\Concerns\DispatchesLocalSubagents;
+use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(ShowContextWindowController::class)]
 final class ShowContextWindowControllerTest extends EngineTestCase
 {
-    use DispatchesLocalSubagents;
+    use DispatchesLocalAgents;
     use SeedsAccounts;
 
-    public function test_a_subagent_takes_the_size_of_its_parent_and_follows_when_the_user_changes_that(): void
+    public function test_a_child_takes_the_size_of_its_parent_and_follows_when_the_user_changes_that(): void
     {
         $parent = $this->startedParent();
 
-        [, $token] = $this->subagentOf($parent, new ClaudeAccountProvider(), 'haiku');
+        [, $token] = $this->childOf($parent, new ClaudeAccountProvider(), 'haiku');
 
         $this->work($parent, 800_000);
         $this->assertSame('800000', $this->sizeOf($token));
@@ -45,7 +45,7 @@ final class ShowContextWindowControllerTest extends EngineTestCase
     {
         $parent = $this->startedParent();
 
-        [, $token] = $this->subagentOf($parent, new ClaudeAccountProvider(), 'haiku');
+        [, $token] = $this->childOf($parent, new ClaudeAccountProvider(), 'haiku');
 
         $this->work($parent, 1_000_000);
 
@@ -58,11 +58,11 @@ final class ShowContextWindowControllerTest extends EngineTestCase
         $this->assertSame((string) $setting, $this->sizeOf($token));
     }
 
-    public function test_a_size_the_user_chose_for_the_subagent_stays(): void
+    public function test_a_size_the_user_chose_for_the_child_stays(): void
     {
         $parent = $this->startedParent();
 
-        [$agentId, $token] = $this->subagentOf($parent, new ClaudeAccountProvider(), 'haiku');
+        [$agentId, $token] = $this->childOf($parent, new ClaudeAccountProvider(), 'haiku');
 
         $this->work($parent, 800_000);
         $this->dispatch(new UpdateAgentCommand($agentId, UpdateAgentData::new(compactWindow: 500_000)));
@@ -74,7 +74,7 @@ final class ShowContextWindowControllerTest extends EngineTestCase
     {
         $parent = $this->startedParent();
 
-        [, $token] = $this->subagentOf($parent, new ClaudeAccountProvider(), 'haiku');
+        [, $token] = $this->childOf($parent, new ClaudeAccountProvider(), 'haiku');
 
         $setting = $this->app->make(Settings::class)->numberOf(CompactionWindowReader::TOKENS);
 
@@ -85,7 +85,7 @@ final class ShowContextWindowControllerTest extends EngineTestCase
     {
         $parent = $this->startedParent();
 
-        [, $token] = $this->subagentOf($parent, new CodexAccountProvider(), 'gpt-6-luna');
+        [, $token] = $this->childOf($parent, new CodexAccountProvider(), 'gpt-6-luna');
 
         $this->work($parent, 800_000);
 
@@ -93,14 +93,14 @@ final class ShowContextWindowControllerTest extends EngineTestCase
     }
 
     /**
-     * The id of a new subagent of the parent, and the token of its run.
+     * The id of a new child agent of the parent, and the token of its run.
      *
      * @param  TerminalChat  $parent
      * @param  AccountProvider  $provider
      * @param  string  $model
      * @return array{string, string}
      */
-    private function subagentOf(TerminalChat $parent, AccountProvider $provider, string $model): array
+    private function childOf(TerminalChat $parent, AccountProvider $provider, string $model): array
     {
         $receipt = $this->dispatchedBy($parent, provider: $provider, model: $model);
 
@@ -118,7 +118,7 @@ final class ShowContextWindowControllerTest extends EngineTestCase
     }
 
     /**
-     * What the launcher of the subagent gets at the start of a turn.
+     * What the launcher of the child agent gets at the start of a turn.
      */
     private function sizeOf(string $token): string
     {

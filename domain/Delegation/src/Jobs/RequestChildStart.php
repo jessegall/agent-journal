@@ -11,7 +11,7 @@ use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 
 /**
- * Gives an agent's stack the work of starting a subagent.
+ * Gives an agent's stack the work of starting a child agent.
  */
 final readonly class RequestChildStart implements Job
 {

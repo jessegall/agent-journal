@@ -56,7 +56,7 @@ final class NativeOccurrence extends ChildModel
     use NativeOccurrenceRelationApi;
 
     /**
-     * When the native subagent started is internal to the domain.
+     * When the native agent started is internal to the domain.
      *
      * @var list<string>
      */

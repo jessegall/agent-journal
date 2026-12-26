@@ -36,8 +36,8 @@ final class ProfileNewPageTest extends EngineTestCase
             ->where('newProfile.access.tools', [])
             ->where('newProfile.access.journalTools', [])
             ->where('newProfile.access.folders', [])
-            ->where('newProfile.access.canDispatchSubagents', false)
-            ->where('newProfile.access.canDispatchNativeSubagents', false)
+            ->where('newProfile.access.canStartAgents', false)
+            ->where('newProfile.access.canStartNativeAgents', false)
             ->where('newProfile.image.value', '')
             ->where(
                 'newProfile.placeholders',

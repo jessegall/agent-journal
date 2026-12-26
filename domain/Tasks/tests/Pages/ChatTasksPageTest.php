@@ -115,7 +115,7 @@ final class ChatTasksPageTest extends EngineTestCase
     }
 
     #[TimeLimit(seconds: 5, reason: 'Replays native subagent hooks to start a subagent in the chat.')]
-    public function test_the_task_of_a_working_subagent_stands_above_the_list_while_the_agent_has_none(): void
+    public function test_the_task_of_a_working_child_stands_above_the_list_while_the_agent_has_none(): void
     {
         $user = $this->actor();
         $host = $this->host();

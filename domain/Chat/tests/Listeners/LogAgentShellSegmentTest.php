@@ -182,7 +182,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
                 $this->agent->actorId(),
                 $request->id,
                 $segments,
-                isOfSubagent: false,
+                isOfNative: false,
             ),
         );
 

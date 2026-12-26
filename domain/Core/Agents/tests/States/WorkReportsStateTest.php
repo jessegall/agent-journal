@@ -1,0 +1,167 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Tests\States;
+
+use App\Engine\Options\Some;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\States\WorkReportsState;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
+use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Data\CreateMessageData;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
+use Override;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\TimeLimits\TimeLimit;
+
+#[StateTest(WorkReportsState::class)]
+final class WorkReportsStateTest extends EngineTestCase
+{
+    use SeedsAssignments;
+
+    private const string INBOX_ID = '7';
+
+    private const string REPLY = 'The routes are fine.';
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake([ReplyToMessage::class]);
+    }
+
+    public function test_the_reply_is_quoted_once_in_a_turn_about_the_subject_and_marked_read(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+
+        $replyId = $this->asActor($child, fn (): string => $this->write($inboxId, self::REPLY));
+
+        $this->openRun($parent, self::INBOX_ID);
+
+        $this->assertStringContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
+        $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
+
+        $this->assertDatabaseHas('message_readers', [
+            'message_id' => $replyId,
+            'actor_id' => $parent->actorId(),
+        ]);
+    }
+
+    public function test_only_a_message_that_answers_the_parent_is_quoted_as_the_answer(): void
+    {
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+        $answer = new CreateMessageCommand($inboxId, CreateMessageData::new(self::REPLY), new Some($briefId));
+
+        $this->openRun($parent, self::INBOX_ID);
+        $this->asActor($child, fn (): string => $this->write($inboxId, 'I read the routes first.'));
+
+        $words = $this->toolRequestOf($parent)->context->getOrElse('');
+
+        $this->asActor($child, fn () => $this->dispatch($answer));
+
+        $this->assertStringContainsString('not as its answer', $words);
+        $this->assertStringNotContainsString('no other comes', $words);
+        $this->assertStringContainsString('no other comes', $this->toolRequestOf($parent)->context->getOrElse(''));
+    }
+
+    public function test_a_turn_about_another_subject_quotes_nothing_and_the_reply_waits(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+
+        $this->asActor($child, fn (): string => $this->write($inboxId, self::REPLY));
+        $this->openRun($parent, '8');
+
+        $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
+    }
+
+    public function test_a_reply_the_parent_read_itself_is_not_quoted(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+
+        $replyId = $this->asActor($child, fn (): string => $this->write($inboxId, self::REPLY));
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $reply = $inboxes->findMessageById($replyId)->get();
+        $this->asActor($parent, fn () => $inboxes->read([$inboxId], [$replyId => $reply->version]));
+        $this->openRun($parent, self::INBOX_ID);
+
+        $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
+    }
+
+    public function test_a_reply_read_before_it_was_noted_is_not_quoted(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+
+        $replyId = $this->asActor($child, fn (): string => $this->write($inboxId, self::REPLY));
+
+        // The state is not told of this read, as when the message was shown before the state noted it.
+        DB::table('message_readers')->insert([
+            'id' => (string) Str::ulid(),
+            'message_id' => $replyId,
+            'actor_id' => $parent->actorId(),
+            'created_at' => now(),
+        ]);
+
+        $this->openRun($parent, self::INBOX_ID);
+
+        $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
+    }
+
+    public function test_a_reply_in_an_inbox_the_parent_left_is_not_quoted(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+
+        $this->asActor($child, fn (): string => $this->write($inboxId, self::REPLY));
+
+        $this->dispatch(new RemoveInboxMemberCommand($inboxId, $parent->actorId()));
+
+        $this->openRun($parent, self::INBOX_ID);
+
+        $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
+    }
+
+    #[TimeLimit(seconds: 10, reason: 'A subagent writes 26 messages, one more than the parent is quoted at once.')]
+    public function test_a_page_of_deleted_answers_is_let_go_whole_so_the_next_one_is_reached(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+        $messageIds = [];
+
+        foreach (range(1, 26) as $number) {
+            $messageIds[] = $this->asActor($child, fn (): string => $this->write($inboxId, "Answer {$number}."));
+        }
+
+        DB::table('messages')->whereIn('id', array_slice($messageIds, 0, 25))->delete();
+
+        $this->openRun($parent, self::INBOX_ID);
+
+        $this->assertStringNotContainsString('Answer', $this->toolRequestOf($parent)->context->getOrElse(''));
+        $this->assertStringContainsString('Answer 26.', $this->toolRequestOf($parent)->context->getOrElse(''));
+    }
+
+    #[TimeLimit(seconds: 10, reason: 'A subagent writes 26 messages, one more than the parent is quoted at once.')]
+    public function test_26_answers_come_as_the_oldest_25_in_order_and_then_the_last(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+
+        foreach (range(1, 26) as $number) {
+            $this->asActor($child, fn (): string => $this->write($inboxId, "Answer {$number}."));
+        }
+
+        $this->openRun($parent, '7');
+
+        $first = $this->toolRequestOf($parent)->context->getOrElse('');
+        $second = $this->toolRequestOf($parent)->context->getOrElse('');
+
+        $this->assertLessThan(strpos($first, 'Answer 25.'), strpos($first, 'Answer 1.'));
+        $this->assertStringNotContainsString('Answer 26.', $first);
+        $this->assertStringContainsString('Answer 26.', $second);
+        $this->assertStringNotContainsString('Answer 25.', $second);
+    }
+}

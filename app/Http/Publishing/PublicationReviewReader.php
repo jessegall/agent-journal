@@ -251,21 +251,21 @@ final readonly class PublicationReviewReader implements Contracts\PublicationRev
     }
 
     /**
-     * How many agents of the user those are, as the page of the agents lists them, and how many subagents; only those the
-     * journal uses for itself when it is none of either.
+     * How many agents of the user those are, as the page of the agents lists them, and how many child agents; only
+     * those the journal uses for itself when it is none of either.
      *
      * @param  list<BehindAgent>  $behind
      * @return string
      */
     private static function namesOf(array $behind): string
     {
-        [$subagents, $agents] = new Collection($behind)
+        [$children, $agents] = new Collection($behind)
             ->reject(static fn (BehindAgent $agent): bool => $agent->isInternal)
-            ->partition(static fn (BehindAgent $agent): bool => $agent->isSubagent);
+            ->partition(static fn (BehindAgent $agent): bool => $agent->isStartedByAgent);
 
         $names = array_filter([
             trans_choice('core.publishing.review.agents', $agents->count()),
-            trans_choice('core.publishing.review.subagents', $subagents->count()),
+            trans_choice('core.publishing.review.started_agents', $children->count()),
         ]);
 
         return implode(__('core.publishing.review.and'), $names) ?: __('core.publishing.review.journal_agents');

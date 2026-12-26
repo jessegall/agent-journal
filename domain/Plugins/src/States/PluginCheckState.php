@@ -59,7 +59,7 @@ final class PluginCheckState extends ActorState
     public int $grantRevision = 0;
 
     /**
-     * Whether a native subagent shares the checkout, so a result names it a shared checkout and nobody's edits.
+     * Whether a native agent shares the checkout, so a result names it a shared checkout and nobody's edits.
      */
     public bool $isShared = false;
 
@@ -362,7 +362,7 @@ final class PluginCheckState extends ActorState
     }
 
     /**
-     * Whose checkout the check reads: one the agent shares with native subagents, or its own.
+     * Whose checkout the check reads: one the agent shares with native agents, or its own.
      */
     private function scope(): CheckoutScope
     {

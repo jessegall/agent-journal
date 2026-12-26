@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Commands;
 
-use Domain\Chat\Commands\LetSubagentsReadOutside\LetSubagentsReadOutsideCommand;
+use Domain\Chat\Commands\LetAgentsReadOutside\LetAgentsReadOutsideCommand;
 use Domain\Chat\Commands\NotifyWhenBehind\NotifyWhenBehindCommand;
 use Domain\Chat\Events\ChatSettingsUpdated;
 use Domain\Chat\Models\ChatSettings;
@@ -23,14 +23,14 @@ final class NotifyWhenBehindTest extends EngineTestCase
 
         $this->assertTrue(ChatSettings::ofChat($chatId)->notifies_when_behind);
 
-        $this->dispatch(new LetSubagentsReadOutsideCommand($chatId, true));
+        $this->dispatch(new LetAgentsReadOutsideCommand($chatId, true));
         $this->recordEvents();
         $this->dispatch(new NotifyWhenBehindCommand($chatId, false));
 
         $settings = ChatSettings::ofChat($chatId);
 
         $this->assertFalse($settings->notifies_when_behind);
-        $this->assertTrue($settings->lets_subagents_read_outside);
+        $this->assertTrue($settings->lets_read_outside);
         $this->assertRaised(ChatSettingsUpdated::class);
     }
 }

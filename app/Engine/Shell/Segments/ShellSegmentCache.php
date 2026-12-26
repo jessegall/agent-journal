@@ -47,9 +47,9 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
      * @param  string  $actorId
      * @param  string  $toolCallId  the id the journal saved the request under, or the background process's id
      * @param  list<WrappedSegmentData>  $segments
-     * @param  bool  $isOfSubagent  whether a native child of the actor runs them
+     * @param  bool  $isOfNative  whether a native child of the actor runs them
      */
-    public function register(string $actorId, string $toolCallId, array $segments, bool $isOfSubagent = false): void
+    public function register(string $actorId, string $toolCallId, array $segments, bool $isOfNative = false): void
     {
         $ids = array_map(self::idOf(...), $segments);
 
@@ -58,7 +58,7 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
                 'actorId' => $actorId,
                 'callId' => $toolCallId,
                 'text' => $segment->text,
-                'isOfSubagent' => $isOfSubagent,
+                'isOfNative' => $isOfNative,
             ];
 
             $this->cache->put($this->segmentKey($segment->id), $record, self::KEPT_SECONDS_LIMIT);
@@ -231,7 +231,7 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
             $startedAt,
             $stoppedAt,
             $exitCode,
-            $record['isOfSubagent'] ?? false,
+            $record['isOfNative'] ?? false,
         ));
     }
 

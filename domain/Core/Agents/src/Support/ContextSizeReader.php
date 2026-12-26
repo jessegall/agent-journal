@@ -15,8 +15,8 @@ use Domain\Core\Agents\Models\Agent;
 use Override;
 
 /**
- * After how many tokens the context of an agent is compacted: the size its user chose for it, else that of its parent, so
- * a subagent follows the agent that started it.
+ * After how many tokens the context of an agent is compacted: the size its user chose for it, else that of its parent,
+ * so a child agent follows the agent that started it.
  */
 final readonly class ContextSizeReader implements Contracts\ContextSizeReader
 {
@@ -50,8 +50,8 @@ final readonly class ContextSizeReader implements Contracts\ContextSizeReader
     }
 
     /**
-     * The size the subagents of the parent take: its own, or the one its driver works with when its user chose that in the
-     * driver itself, as in a terminal.
+     * The size the child agents of the parent take: its own, or the one its driver works with when its user chose that
+     * in the driver itself, as in a terminal.
      */
     private function sizeForChildrenOf(Agent $parent): int
     {

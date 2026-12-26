@@ -85,7 +85,7 @@ use Override;
  * @property ClearableOption<AgentChangeData> $agent_change
  * @property ClearableOption<string> $boxed_inbox_id
  * @property ClearableOption<string> $boxed_from
- * @property ClearableOption<string> $subagent_message_id
+ * @property ClearableOption<string> $work_message_id
  * @property-read Inbox $inbox
  * @property-read Process|null $process
  * @property-read Message|null $replyMessage
@@ -111,10 +111,10 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readableBy(\App\Engine\Actors\Contracts\Actor $viewer, \Domain\Core\Inboxes\Contracts\InboxContract $inbox)
  * @method static \App\Engine\Domains\ModelQuery<static> steps()
- * @method static \App\Engine\Domains\ModelQuery<static> subagentMessages(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> summaries()
  * @method static \App\Engine\Domains\ModelQuery<static> withIds(list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> withOccurrence(string $occurrence)
+ * @method static \App\Engine\Domains\ModelQuery<static> workMessages(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenAfter(\App\Engine\Domains\ChronologicalPosition $after)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenBefore(\App\Engine\Domains\ChronologicalPosition $before)
  *
@@ -185,7 +185,7 @@ final class ChatMark extends RootModel implements Prunable
             'agent_change' => ClearableOption::asCast(AgentChangeData::class),
             'boxed_inbox_id' => ClearableOption::class,
             'boxed_from' => ClearableOption::class,
-            'subagent_message_id' => ClearableOption::class,
+            'work_message_id' => ClearableOption::class,
         ];
     }
 
@@ -284,14 +284,14 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * What the agent of the chat and its subagent wrote each other.
+     * What the agent of the chat and its child agent wrote each other.
      */
-    public static function createSubagentMark(Actor $agent, InboxContract $chat, string $subagentMessageId): self
+    public static function createChildMark(Actor $agent, InboxContract $chat, string $workMessageId): self
     {
         $mark = self::linkedTo($agent, $chat);
 
-        $mark->type = ChatMarkType::SubagentMessage;
-        $mark->subagent_message_id = $subagentMessageId;
+        $mark->type = ChatMarkType::WorkMessage;
+        $mark->work_message_id = $workMessageId;
 
         return $mark->saveAsNew();
     }
@@ -510,11 +510,11 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * Whether the mark is something the agent and its subagent wrote each other.
+     * Whether the mark is something the agent and its child agent wrote each other.
      */
-    public function isSubagentMessage(): bool
+    public function isWorkMessage(): bool
     {
-        return $this->type->is(ChatMarkType::SubagentMessage);
+        return $this->type->is(ChatMarkType::WorkMessage);
     }
 
     // ----------[ Getters ]----------
@@ -568,11 +568,11 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * The message to or from a subagent this mark shows; only a mark of one has it.
+     * The message to or from a child agent this mark shows; only a mark of one has it.
      */
-    public function subagentMessageId(): string
+    public function workMessageId(): string
     {
-        return $this->subagent_message_id->get();
+        return $this->work_message_id->get();
     }
 
     /**
@@ -933,7 +933,7 @@ final class ChatMark extends RootModel implements Prunable
             'agent_change',
             'boxed_inbox_id',
             'boxed_from',
-            'subagent_message_id',
+            'work_message_id',
             'created_at',
             'updated_at',
         ]);
@@ -963,16 +963,16 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
-     * The given subagent message marks in the order they were written.
+     * The given child agent message marks in the order they were written.
      *
      * @param  Builder<self>  $query
      * @param  list<string>  $messageIds
      * @return void
      */
     #[Scope]
-    protected function subagentMessages(Builder $query, array $messageIds): void
+    protected function workMessages(Builder $query, array $messageIds): void
     {
-        $query->whereIn('subagent_message_id', $messageIds)->oldest()->oldest('id');
+        $query->whereIn('work_message_id', $messageIds)->oldest()->oldest('id');
     }
 
     /**

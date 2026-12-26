@@ -145,7 +145,7 @@ final readonly class EndedCommandReader
 
     /**
      * Whether the tool call of the command is no longer kept, as the journal is done with it. A command that is its own
-     * call may start subagents, which the journal follows elsewhere.
+     * call may start native agents, which the journal follows elsewhere.
      */
     private static function isForgotten(string $callId, string $commandId, Carbon $before): bool
     {

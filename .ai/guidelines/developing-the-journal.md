@@ -84,7 +84,7 @@ Inject the other domain’s `Contracts/*Api`. An Api is a way in. Each of its me
 
 1. **Would this change leave the operation with no outside production caller?** Omit the operation or remove it. Test setup does not count.
 2. **Can the caller get the result from a link, an event or an existing find?** Use it. Read ids with `findById`, `findOrFailById` or `findManyById`. For loads or conditions use `findMany` with bounded filters. Combine results in the caller, as `DispatchAgentHandler::receiptOf` combines projects and agents.
-3. **Does the proposal decide something specific to the caller?** Reject it, even inside a filter. The caller combines filtered finds and makes its own decision. Chat chooses when progress refreshes in `ShowSubagentWork`. Start again for each missing record fact.
+3. **Does the proposal decide something specific to the caller?** Reject it, even inside a filter. The caller combines filtered finds and makes its own decision. Chat chooses when progress refreshes in `ShowStartedAgentWork`. Start again for each missing record fact.
 4. **Can an existing find give the result with one more fact, condition or load?** Extend the record contract or immutable filter as shown below. Keep the find.
 5. **Is a general find missing for this kind of record?** Is it a second kind of record of the domain? Give it filters of its own and one find that takes them with a `ResultFormat`, as `InboxesApi::findMessages` does. The question of one caller is never a method: it is a filter, a fact, or work of that caller.
 6. **Does one registered command of this domain perform the whole requested action?** Dispatch that command alone and return its result. Leave internal steps private. `InboxesApi::archive` dispatches `ArchiveInboxCommand`.
@@ -197,6 +197,8 @@ Steps, commands and log lines come in all day, without a user who asks for each.
 ## 9. Change how an agent works
 
 The agent keeps its identity and work when it changes drivers. Only name a driver where a user chooses one or signs in. Ask the driver for capabilities. Never branch on its name.
+
+An agent another agent started is an agent with a parent, and nothing else. Never write a rule, state, class or setting that asks whether an agent has one. In code the agents it started are its children, what they do for it is work, and one its driver runs by itself is native. The word subagent is for the screens and for agents, and in code for the drivers alone: `app/Drivers` and the folders `Subagents`.
 
 **Choice for each decision**
 
@@ -320,8 +322,8 @@ Check that validation and record lookup run once when the page, layout and resol
 **Do all of these**
 
 1. Let the server name the actions, text and values. Vue draws them. Give each section, tab, panel and open record a page and address. Use `#[Route]` for a standalone page. Extend the shared layout in `app/Http/Layouts` or its domain. Use `ListPageLayout` for lists and `stepsAbove()` for the path. Register the page in `pages` and follow section 10. Only search, filter and pagination belong in the query.
-2. For a tab, extend the layout marked `#[ParentPage]`. Mark the child with `#[ChildScreen]`. For example, `ChatSubagentFilesPage` extends `ChatSubagentTabPageLayout`. `ChatDomain` registers the child. `ChildScreenRegistry` builds the tab list. The parent never names its children.
-3. For a floating card, extend the page’s layout of cards, such as `ChatCard`, and mark the class with `#[ChildCard]`. Declare its values as on a page; they are read when the card opens. `badge()` gives the number and the mark on its button. Name one of its values in a reload with `valueName()`. `SubagentsCard` and `IntegrationsCard` are examples. The page never names its cards.
+2. For a tab, extend the layout marked `#[ParentPage]`. Mark the child with `#[ChildScreen]`. For example, `StartedAgentFilesPage` extends `StartedAgentTabPageLayout`. `ChatDomain` registers the child. `ChildScreenRegistry` builds the tab list. The parent never names its children.
+3. For a floating card, extend the page’s layout of cards, such as `ChatCard`, and mark the class with `#[ChildCard]`. Declare its values as on a page; they are read when the card opens. `badge()` gives the number and the mark on its button. Name one of its values in a reload with `valueName()`. `StartedAgentsCard` and `IntegrationsCard` are examples. The page never names its cards.
 4. Put shared values on the layout and each tab’s own data on its child. Put **every value** of a page, layout, `AppContextData` and a domain’s `SharedPropsProvider` inside a closure, even a plain title or number. Keep the read itself inside. `sharedProps()` names such a class with `::class`; the journal builds it. Building the page asks the database nothing. A partial reload reads only the values it names.
    One read stands outside this: the request looks up the record of the address once, to refuse who may not see it and to give a missing page. Every other query belongs to the value that asked for it. Naming one record to look at, such as an earlier run with `testRun`, is a filter and may stand in the query.
 5. Choose a type for each value below. Let `ChildPageReader` infer reuse from the common class, the class that supplies the value and its route parameters. Never add a manual mark or list of kept names. Leave shared content mounted without flicker or refetch.
@@ -331,10 +333,10 @@ Check that validation and record lookup run once when the page, layout and resol
 
 1. **Is the value requested only on demand?** Use `OptionalProp`. The Files tab opens without reading `$fileEditDetails`.
 2. **Should the first read wait until after display?** Use `DeferProp`.
-3. **Must an event refresh the value?** Use `LiveProp` with its reload signals. The Files tab updates `$subagentFiles` this way. When finding the signals reads data, delay both reads with `DataResolver::liveReadOfLate`. Scope record-specific events with `#[PlacedIn]` and a `PlacedResolver`. `composer test:pages` fails for a value on the page of one record that loads again for a change of another. A value about several records takes `DataResolver::broadcastNamesAt`. A group with `#[RecordScoped]` is never sent to every page. A single line that changes, such as a step, comes in its own broadcast as `ChatStepShown` does, with no read.
+3. **Must an event refresh the value?** Use `LiveProp` with its reload signals. The Files tab updates `$childFiles` this way. When finding the signals reads data, delay both reads with `DataResolver::liveReadOfLate`. Scope record-specific events with `#[PlacedIn]` and a `PlacedResolver`. `composer test:pages` fails for a value on the page of one record that loads again for a change of another. A value about several records takes `DataResolver::broadcastNamesAt`. A group with `#[RecordScoped]` is never sent to every page. A single line that changes, such as a step, comes in its own broadcast as `ChatStepShown` does, with no read.
 4. **Does scrolling fetch the next page?** Use `ScrollProp`.
 5. **Is one read enough for the client?** Use `OnceProp`, as for installation data in `AppContextData`.
-6. **Is it an ordinary value sent with the page?** Default to `ClosureLazy|T`, where `T` is the actual type. Plain `Lazy` can read too early. Build the closure with `Lazy::closure(...)`. In `ChatSubagentPageLayout`, `$subagentTab` comes with each visit. The live `$subagent` stays while the matching record is open.
+6. **Is it an ordinary value sent with the page?** Default to `ClosureLazy|T`, where `T` is the actual type. Plain `Lazy` can read too early. Build the closure with `Lazy::closure(...)`. In `StartedAgentPageLayout`, `$childTab` comes with each visit. The live `$child` stays while the matching record is open.
 
 The browser may keep a shared `LiveProp`, `ScrollProp` or `OnceProp` only while the defining route values agree. A redeclared value or narrower list must be read afresh.
 

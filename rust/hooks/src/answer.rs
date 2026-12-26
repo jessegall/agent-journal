@@ -78,8 +78,8 @@ enum LeftToPhp {
     NoCard,
     /// The hook is about something else than a tool, or cannot be read.
     Unreadable,
-    /// The tool is of a subagent the program runs itself.
-    OfSubagent,
+    /// The tool is of an agent the program runs itself.
+    OfNative,
     /// The same name was given to another hook before.
     ReusedKey,
     /// A state has to see the tool itself, or its shell line is not wholly clear.
@@ -200,8 +200,8 @@ impl Sending<'_> {
             return Ok(Err(LeftToPhp::Unreadable));
         };
 
-        if hook.is_of_subagent() {
-            return Ok(Err(LeftToPhp::OfSubagent));
+        if hook.is_of_native() {
+            return Ok(Err(LeftToPhp::OfNative));
         }
 
         if let Some(earlier) = self.earlier_reply(run, &hook).await? {

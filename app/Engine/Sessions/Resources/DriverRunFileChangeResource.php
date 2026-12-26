@@ -35,9 +35,9 @@ final class DriverRunFileChangeResource extends JournalResource
      * @param  int  $added
      * @param  int  $removed
      * @param  list<FileChangeEntryData>  $entries
-     * @param  Option<string>  $nativeSubagentKey
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<string>  $nativeKey
      * @param  Option<DriverRunResource>  $root
      */
     public function __construct(
@@ -50,9 +50,9 @@ final class DriverRunFileChangeResource extends JournalResource
         public readonly int $removed,
         #[DataCollectionOf(FileChangeEntryData::class)]
         public readonly array $entries,
-        public readonly Option $nativeSubagentKey,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $nativeKey,
         #[RelatedResourceOf(DriverRun::class)]
         public readonly Option $root,
     ) {}

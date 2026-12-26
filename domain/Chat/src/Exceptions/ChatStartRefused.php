@@ -12,7 +12,7 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 final class ChatStartRefused extends DomainRefusal
 {
     /**
-     * The refusal for an agent that works in no chat with a user, such as a subagent.
+     * The refusal for an agent that works in no chat with a user, such as a child agent.
      */
     public static function withoutUser(): self
     {

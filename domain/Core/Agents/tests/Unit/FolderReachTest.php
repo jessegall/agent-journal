@@ -155,7 +155,7 @@ final class FolderReachTest extends EngineTestCase
     #[TestWith(['cd ~/plans && cat closed.md', ['closed.md']])]
     #[TestWith(['cd ~/plans && grep foo --file=closed.md', ['--file=closed.md']])]
     #[TestWith(['cd ~/plans && cat ../notes.md', ['../notes.md']])]
-    public function test_what_the_subagent_may_read_outside_is_left_out(string $command, array $outside): void
+    public function test_what_the_child_may_read_outside_is_left_out(string $command, array $outside): void
     {
         $isReadable = static fn (string $path): bool => FolderReach::contains('/Users/ada/plans', $path)
             && ! str_ends_with($path, 'closed.md');
@@ -166,7 +166,7 @@ final class FolderReachTest extends EngineTestCase
     }
 
     /**
-     * A subagent that may read nothing outside its folder.
+     * A child agent that may read nothing outside its folder.
      */
     private static function readsNothing(): bool
     {

@@ -40,14 +40,14 @@ final readonly class ShellLineRewriter
      */
     public function rewrite(string $actorId, HookCall $call, ShellCall $shell, ShellLine $line): Generator
     {
-        $isOfSubagent = $call->isSubagentTool();
-        $mayBeRefused = $isOfSubagent && ! $call->isUnrestricted();
+        $isOfNative = $call->isNativeTool();
+        $mayBeRefused = $isOfNative && ! $call->isUnrestricted();
 
         if ($mayBeRefused || ! $this->isUsedFor($actorId)) {
             return;
         }
 
-        $wrapped = $this->wrapper->wrap($line, fillsSecrets: ! $isOfSubagent, marksLine: $call->isUnrestricted());
+        $wrapped = $this->wrapper->wrap($line, fillsSecrets: ! $isOfNative, marksLine: $call->isUnrestricted());
 
         if (! $wrapped->isWrapped()) {
             return;
@@ -66,7 +66,7 @@ final readonly class ShellLineRewriter
                 $actorId,
                 $toolCallId,
                 $segments,
-                $isOfSubagent,
+                $isOfNative,
             );
         }
     }

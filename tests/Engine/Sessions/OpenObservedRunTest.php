@@ -18,7 +18,7 @@ final class OpenObservedRunTest extends EngineTestCase
 {
     use RecordsNativeChildren;
 
-    public function test_a_subagent_has_one_open_run_in_the_driver_of_its_host_and_it_ends_with_it(): void
+    public function test_a_child_has_one_open_run_in_the_driver_of_its_host_and_it_ends_with_it(): void
     {
         $this->actor();
 

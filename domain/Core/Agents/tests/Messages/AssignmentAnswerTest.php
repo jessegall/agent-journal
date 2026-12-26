@@ -31,7 +31,7 @@ final class AssignmentAnswerTest extends EngineTestCase
     use SeedsAssignments;
     use StartsBackgroundProcesses;
 
-    public function test_a_report_answers_the_last_words_of_the_parent_the_subagent_received_and_starts_it(): void
+    public function test_a_report_answers_the_last_words_of_the_parent_the_child_received_and_starts_it(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
         $received = $this->asActor($parent, fn (): string => $this->write($inboxId, 'Read the tests too.'));
@@ -58,7 +58,7 @@ final class AssignmentAnswerTest extends EngineTestCase
         );
     }
 
-    public function test_what_a_subagent_writes_while_it_waits_for_a_command_answers_nothing_and_starts_nobody(): void
+    public function test_what_a_child_writes_while_it_waits_for_a_command_answers_nothing_and_starts_nobody(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
         $processId = $this->backgroundProcessOf($child, $inboxId, 'tests', 'npm test');

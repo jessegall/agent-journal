@@ -27,7 +27,7 @@ final class ChatOwnerAccountReaderTest extends EngineTestCase
     use SeedsInbox;
     use SeedsProposals;
 
-    public function test_an_integration_of_this_chat_is_used_by_who_is_in_it_and_by_a_subagent_whose_work_shows_there(): void
+    public function test_an_integration_of_this_chat_is_used_by_who_is_in_it_and_by_a_child_whose_work_shows_there(): void
     {
         $account = $this->approvedIntegration(IntegrationReach::OneChat);
         $elsewhere = $this->agentInAnotherChat();

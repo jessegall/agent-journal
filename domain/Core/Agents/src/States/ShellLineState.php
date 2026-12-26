@@ -43,7 +43,8 @@ use Override;
 
 /**
  * Has each shell line an agent wants to run go through the segment wrapper, so every segment's start and stop reach the
- * journal, and pushes the classification state for the segments without a rule. Keeps a subagent's files in its folder.
+ * journal, and pushes the classification state for the segments without a rule. Keeps a child agent's files in its
+ * folder.
  */
 #[State(Actor::class, 'agents.shell_line')]
 final class ShellLineState extends ActorState implements ToolRuleSource
@@ -154,7 +155,8 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * Refuses the line or rewrites it; the agent gets each segment without a rule to classify, a subagent as its parent.
+     * Refuses the line or rewrites it; the agent gets each segment without a rule to classify, a child agent as its
+     * parent.
      *
      * @param  HookCall  $call
      * @param  ShellCall  $shell
@@ -185,8 +187,8 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * Why the line may not run as it was requested: it waits or belongs in a process, it ends programs by their name, it
-     * leaves the folder of a subagent, or it holds a secret that cannot be filled in; none when it may run.
+     * Why the line may not run as it was requested: it waits or belongs in a process, it ends programs by their name,
+     * it leaves the folder of a child agent, or it holds a secret that cannot be filled in; none when it may run.
      *
      * @param  HookCall  $call
      * @param  ShellLine  $line
@@ -257,7 +259,7 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     {
         $classification = $this->classifier->classify($line);
 
-        if ($call->isSubagentTool()) {
+        if ($call->isNativeTool()) {
             return ShellLineRefusal::processReasonFor($line, $classification);
         }
 

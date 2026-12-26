@@ -7,8 +7,8 @@ namespace App\Engine\Records\Attributes;
 use Attribute;
 
 /**
- * Says that a record belongs to one actor: an agent finds its own and those of its subagents, and looks outside those
- * only when it requests that.
+ * Says that a record belongs to one actor: an agent finds its own and those of the agents below it, and looks outside
+ * those only when it requests that.
  */
 #[Attribute(Attribute::TARGET_CLASS)]
 final readonly class ListedByOwner

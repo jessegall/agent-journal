@@ -92,13 +92,13 @@ final readonly class MarkToolUse
     }
 
     /**
-     * Whether the tool's line shows at its request: a call that runs no shell line, loads no skill and starts no
-     * subagent, of a tool whose action is a request, or of a tool the journal does not know, which shows as a plain
+     * Whether the tool's line shows at its request: a call that runs no shell line, loads no skill and starts no child
+     * agent, of a tool whose action is a request, or of a tool the journal does not know, which shows as a plain
      * request.
      */
     private function isShownAtRequest(HookCalled $call, string $toolName): bool
     {
-        $showsElsewhere = $call->shell->isDefined() || $call->loadedSkill->isDefined() || $call->isSubagentRequest;
+        $showsElsewhere = $call->shell->isDefined() || $call->loadedSkill->isDefined() || $call->isNativeRequest;
 
         if ($showsElsewhere) {
             return false;

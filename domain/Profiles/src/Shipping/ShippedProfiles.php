@@ -33,8 +33,8 @@ final readonly class ShippedProfiles
                 __('profiles.listeners.shipped_creator.main_agent_brief'),
                 isMainAgent: true,
                 access: ProfileAccessData::from([
-                    'canDispatchSubagents' => true,
-                    'canDispatchNativeSubagents' => true,
+                    'canStartAgents' => true,
+                    'canStartNativeAgents' => true,
                 ]),
             ),
             'reviewer' => CreateProfileData::new(

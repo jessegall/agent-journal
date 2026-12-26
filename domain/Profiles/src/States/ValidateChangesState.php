@@ -121,7 +121,7 @@ final class ValidateChangesState extends ActorState
 
         if ($hasPassed) {
             $this->segments->segment($event->segmentId)
-                ->filterNot(static fn (ShellSegmentTime $segment): bool => $segment->isOfSubagent)
+                ->filterNot(static fn (ShellSegmentTime $segment): bool => $segment->isOfNative)
                 ->forAll($this->keepPassed(...));
         }
 

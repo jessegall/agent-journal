@@ -12,12 +12,12 @@ use App\Engine\Records\RecordTypeRegistry;
 use Domain\Delegation\Contracts\DispatchExtension;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\DelegationDomain;
-use Domain\Tasks\Commands\GiveTaskToSubagent\GiveTaskToSubagentCommand;
+use Domain\Tasks\Commands\GiveTaskToAgent\GiveTaskToAgentCommand;
 use Domain\Tasks\Models\Task;
 use Override;
 
 /**
- * Gives a task to the subagent that is started for it.
+ * Gives a task to the child agent that is started for it.
  */
 #[RequiresOptionalDomain(DelegationDomain::class)]
 final readonly class DispatchedTasks implements DispatchExtension
@@ -42,17 +42,17 @@ final readonly class DispatchedTasks implements DispatchExtension
      * {@inheritDoc}
      */
     #[Override]
-    public function handOver(DispatchAgentData $data, Actor $subagent): void
+    public function handOver(DispatchAgentData $data, Actor $child): void
     {
         foreach ($data->taskName() as $name) {
             $taskId = $this->types->idOf(Task::class, $name);
 
-            $this->commands->dispatch(new GiveTaskToSubagentCommand($taskId, $subagent->actorId()));
+            $this->commands->dispatch(new GiveTaskToAgentCommand($taskId, $child->actorId()));
         }
     }
 
     /**
-     * What the subagent reads of the task; refused when the parent may not give it to a subagent.
+     * What the child agent reads of the task; refused when the parent may not give it to a child agent.
      */
     private function textOf(string $name, Actor $parent): string
     {

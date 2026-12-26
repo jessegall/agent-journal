@@ -12,8 +12,8 @@ use Domain\Core\Agents\Models\Agent;
 use Override;
 
 /**
- * Hands work to a subagent a driver started itself, which runs inside that driver: the journal never starts it a second
- * time in a place of its own. What waits for it comes with its next tool.
+ * Hands work to a child agent a driver started itself, which runs inside that driver: the journal never starts it a
+ * second time in a place of its own. What waits for it comes with its next tool.
  */
 final readonly class NativeAgentRunner implements AgentRunner
 {

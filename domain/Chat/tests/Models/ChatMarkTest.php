@@ -74,7 +74,7 @@ final class ChatMarkTest extends EngineTestCase
     }
 
     #[TestWith(['agent-messages'])]
-    #[TestWith(['subagent-message'])]
+    #[TestWith(['work-message'])]
     #[TestWith(['agent-change'])]
     public function test_the_database_refuses_a_mark_without_what_its_type_shows(string $type): void
     {

@@ -18,8 +18,8 @@ trait AssertsRecordOwners
     use SeedsAssignments;
 
     /**
-     * Allows an agent the tool on its own record, on one of its subagent and on one of its user, and refuses it on every
-     * other one, with whose that is. A user may use it on each.
+     * Allows an agent the tool on its own record, on one of its child agent and on one of its user, and refuses it on
+     * every other one, with whose that is. A user may use it on each.
      *
      * @param  class-string<CommandTool>  $tool
      * @param  Closure(): array<string, mixed>  $newArguments  makes a record of who acts and gives what the tool takes

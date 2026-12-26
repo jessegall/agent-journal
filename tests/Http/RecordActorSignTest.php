@@ -85,7 +85,7 @@ final class RecordActorSignTest extends EngineTestCase
         ]);
     }
 
-    public function test_a_call_of_a_subagent_is_a_sign_of_the_agent_whose_driver_it_runs_in_too(): void
+    public function test_a_call_of_a_child_is_a_sign_of_the_agent_whose_driver_it_runs_in_too(): void
     {
         $this->actor();
         $host = $this->host();

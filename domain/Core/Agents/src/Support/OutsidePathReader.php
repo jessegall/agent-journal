@@ -17,8 +17,8 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 
 /**
- * Reads which paths outside its own folder a local subagent may read: the output its runs saved, and what its brief, a
- * later message to it or its work in another domain names.
+ * Reads which paths outside its own folder a local child agent may read: the output its runs saved, and what its brief,
+ * a later message to it or its work in another domain names.
  */
 final readonly class OutsidePathReader
 {

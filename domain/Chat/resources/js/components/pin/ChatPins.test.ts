@@ -6,7 +6,7 @@ import { nextTick } from "vue";
 import type { ChatPinData } from "@generated/types/chat";
 import { hosted } from "@shared/testing/pageActionHost";
 import { rememberAsked } from "@shared/askedActions";
-import type { PageActionData } from "@/generated/types/core";
+import type { PageActionData } from "@generated/types/core";
 
 const visit = vi.fn();
 

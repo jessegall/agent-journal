@@ -67,7 +67,7 @@ final class FileChangesControllerTest extends EngineTestCase
         ]);
     }
 
-    public function test_what_a_command_of_a_subagent_changed_stands_at_that_subagent(): void
+    public function test_what_a_command_of_a_child_changed_stands_at_that_child(): void
     {
         $command = new CreateDriverRunCommand(
             $this->actor()->actorId(),
@@ -97,8 +97,8 @@ final class FileChangesControllerTest extends EngineTestCase
                 ->assertNoContent();
         }
 
-        $this->assertDatabaseHas('driver_run_file_changes', ['path' => 'call-own.txt', 'native_subagent_key' => null]);
-        $this->assertDatabaseMissing('driver_run_file_changes', ['path' => 'call-child.txt', 'native_subagent_key' => null]);
+        $this->assertDatabaseHas('driver_run_file_changes', ['path' => 'call-own.txt', 'native_key' => null]);
+        $this->assertDatabaseMissing('driver_run_file_changes', ['path' => 'call-child.txt', 'native_key' => null]);
         $this->assertDatabaseHas('driver_run_file_changes', ['path' => 'call-child.txt']);
     }
 
@@ -109,7 +109,7 @@ final class FileChangesControllerTest extends EngineTestCase
         $this->assertDatabaseCount('driver_run_file_changes', 0);
     }
 
-    public function test_what_a_subagent_with_a_run_of_its_own_changed_stands_at_that_run(): void
+    public function test_what_a_child_with_a_run_of_its_own_changed_stands_at_that_run(): void
     {
         $this->actor();
         $host = $this->host();

@@ -17,7 +17,7 @@ final readonly class ShareRecordHandler extends CommandHandler
     public function __construct(private RecordOwnerFilter $owners) {}
 
     /**
-     * Shares the record, which the actor or one of its subagents has.
+     * Shares the record, which the actor or one of the agents below it has.
      */
     public function handle(ShareRecordCommand $command, Actor $actor): RecordShare
     {

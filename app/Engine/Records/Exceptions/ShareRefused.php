@@ -50,7 +50,7 @@ final class ShareRefused extends DomainRefusal
     }
 
     /**
-     * For a record the actor has not made and that none of its subagents made.
+     * For a record the actor has not made and that none of the agents below it made.
      */
     public static function notYours(string $record): self
     {

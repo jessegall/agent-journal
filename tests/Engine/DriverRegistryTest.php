@@ -73,7 +73,7 @@ final class DriverRegistryTest extends EngineTestCase
         $this->assertThrows(fn () => $registry->launchableFor(AppServerDriver::class, $account), AccountRefused::class);
     }
 
-    public function test_a_subagent_on_the_users_machine_goes_on_in_the_sessions_of_its_driver_in_a_container(): void
+    public function test_a_child_on_the_users_machine_goes_on_in_the_sessions_of_its_driver_in_a_container(): void
     {
         $this->assertSame(StreamJsonDriver::sessionKey(), RelayDriver::sessionKey());
         $this->assertSame(AppServerDriver::sessionKey(), Codex\RelayDriver::sessionKey());
@@ -85,7 +85,7 @@ final class DriverRegistryTest extends EngineTestCase
         $this->assertThrows(fn () => $this->app->make(DriverRegistry::class)->classOf('nobody.nothing'), DriverUnknown::class);
     }
 
-    public function test_the_journal_never_starts_a_native_subagent_itself(): void
+    public function test_the_journal_never_starts_a_native_agent_itself(): void
     {
         $registry = $this->app->make(DriverRegistry::class);
         $account = Account::query()->findOrFail($this->accountId());

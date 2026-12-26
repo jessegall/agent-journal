@@ -24,7 +24,7 @@ final class UpdateAgentData extends CommandData
      * @param  string|Optional  $model
      * @param  string|Optional  $effort
      * @param  int|Optional  $compactWindow  how many tokens its context holds before it is compacted; 0 leaves it to the driver
-     * @param  bool|Optional  $isKept  whether a subagent stays with its copy of the project once its work is over
+     * @param  bool|Optional  $isKept  whether a child agent stays with its copy of the project once its work is over
      */
     public function __construct(
         #[Trimmed]

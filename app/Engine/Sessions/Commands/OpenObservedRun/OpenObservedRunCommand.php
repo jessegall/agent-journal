@@ -11,7 +11,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Sessions\Resources\DriverRunResource;
 
 /**
- * Opens the run of a subagent a driver started itself, or gives the one it has open.
+ * Opens the run of a native agent, or gives the one it has open.
  *
  * @extends Command<DriverRunResource>
  */
@@ -20,8 +20,8 @@ final readonly class OpenObservedRunCommand extends Command
 {
     /**
      * @param  string  $actorId
-     * @param  string  $hostRunId  the run of the driver, whose token brings the subagent's calls
-     * @param  string  $recordId  the record the subagent works for
+     * @param  string  $hostRunId  the run of the driver, whose token brings the native agent's calls
+     * @param  string  $recordId  the record the native agent works for
      * @param  string  $nativeKey  the key its calls carry
      */
     public function __construct(

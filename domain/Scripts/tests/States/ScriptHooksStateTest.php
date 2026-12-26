@@ -28,6 +28,11 @@ final class ScriptHooksStateTest extends EngineTestCase
 
     private const string SAMPLE_READ_THE_DIFF = 'Read the diff.';
 
+    /**
+     * The words of a script for the hooks that have another name in the code.
+     */
+    private const array WORDS = ['NativeStarted' => 'SubagentStarted', 'NativeStopped' => 'SubagentStopped'];
+
     public function test_a_saved_script_returns_an_agent_s_hook(): void
     {
         $user = $this->actor();
@@ -64,7 +69,8 @@ final class ScriptHooksStateTest extends EngineTestCase
         );
 
         foreach ($driverHooks as $hookType) {
-            $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON {$hookType->name} AS hook\n  SEND \"{$hookType->name}\"\nEND\n";
+            $word = self::WORDS[$hookType->name] ?? $hookType->name;
+            $source = "USE Journal.Agents.Hooks\n\nGLOBAL SCOPE Journal.Actors.Scope.Agent\n\nON {$word} AS hook\n  SEND \"{$hookType->name}\"\nEND\n";
 
             $this->dispatch(
                 new CreateScriptCommand(None::create(), CreateScriptData::new(name: $hookType->name, source: $source)),

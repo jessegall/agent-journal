@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Listeners;
 
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Enums\SubagentMessageType;
+use Domain\Core\Agents\Enums\WorkMessageType;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Listeners\RecordAssignmentMessage;
-use Domain\Core\Agents\Models\SubagentMessage;
-use Domain\Core\Agents\SubagentMessageContents;
-use Domain\Core\Agents\SubagentMessageFilters;
+use Domain\Core\Agents\Models\WorkMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Core\Agents\WorkMessageContents;
+use Domain\Core\Agents\WorkMessageFilters;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Illuminate\Support\Facades\Event;
@@ -37,17 +37,17 @@ final class RecordAssignmentMessageTest extends EngineTestCase
         Queue::fake([ReplyToMessage::class]);
     }
 
-    public function test_what_the_subagent_writes_while_it_works_is_a_message_and_after_it_a_report(): void
+    public function test_what_the_child_writes_while_it_works_is_a_message_and_after_it_a_report(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
 
         $this->asActor($parent, fn (): string => $this->write($inboxId, 'Only the web ones.'));
         $this->asActor($child, fn (): string => $this->write($inboxId, 'There are ten.'));
 
-        $types = SubagentMessage::query()->oldest('id')->get()->pluck('type')->all();
+        $types = WorkMessage::query()->oldest('id')->get()->pluck('type')->all();
 
         $this->assertSame(
-            [SubagentMessageType::Job, SubagentMessageType::Message, SubagentMessageType::Report],
+            [WorkMessageType::Job, WorkMessageType::Message, WorkMessageType::Report],
             $types,
         );
     }
@@ -64,7 +64,7 @@ final class RecordAssignmentMessageTest extends EngineTestCase
 
         $this->app->make(RecordAssignmentMessage::class)->handle(array_last($announced));
 
-        $this->assertSame(2, SubagentMessage::query()->count());
+        $this->assertSame(2, WorkMessage::query()->count());
     }
 
     public function test_a_deleted_message_is_left_out(): void
@@ -72,13 +72,13 @@ final class RecordAssignmentMessageTest extends EngineTestCase
         [$parent, , $inboxId] = $this->assignedFamily();
 
         $messageId = $this->asActor($parent, fn (): string => $this->write($inboxId, 'Never mind.'));
-        $kept = SubagentMessage::query()->latest('id')->firstOrFail();
+        $kept = WorkMessage::query()->latest('id')->firstOrFail();
 
         $this->asActor($parent, fn () => $this->dispatch(new DeleteMessageCommand($inboxId, $messageId)));
 
-        $contents = $this->app->make(SubagentMessageContents::class);
-        $filters = SubagentMessageFilters::all()->only([$kept->id]);
+        $contents = $this->app->make(WorkMessageContents::class);
+        $filters = WorkMessageFilters::all()->only([$kept->id]);
 
-        $this->assertEmpty($this->domain(AgentsApi::class)->findSubagentMessages($filters, $contents));
+        $this->assertEmpty($this->domain(AgentsApi::class)->findWorkMessages($filters, $contents));
     }
 }

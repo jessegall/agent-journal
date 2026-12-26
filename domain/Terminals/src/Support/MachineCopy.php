@@ -15,8 +15,8 @@ use Domain\Terminals\Data\CopyStateData;
 use Override;
 
 /**
- * The copy of a subagent on a user's machine, on a branch of its own. The next round of that machine's terminals removes
- * it, and looks once more itself before it does.
+ * The copy of a child agent on a user's machine, on a branch of its own. The next round of that machine's terminals
+ * removes it, and looks once more itself before it does.
  */
 final readonly class MachineCopy implements AgentCopy
 {

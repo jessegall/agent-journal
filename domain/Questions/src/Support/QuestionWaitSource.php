@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Questions\Support;
 
 use App\Engine\Actors\Contracts\Actor;
-use Domain\Core\Agents\Contracts\SubagentWaitSource;
+use Domain\Core\Agents\Contracts\WorkWaitSource;
 use Domain\Questions\Models\Question;
 use Override;
 
 /**
- * Reads questions that a subagent still needs a user to answer.
+ * Reads questions that a child agent still needs a user to answer.
  */
-final readonly class QuestionWaitSource implements SubagentWaitSource
+final readonly class QuestionWaitSource implements WorkWaitSource
 {
     #[Override]
     public function waitsForUser(Actor $agent, string $inboxId): bool

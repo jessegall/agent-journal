@@ -15,7 +15,7 @@ use Domain\Chat\Entries\Factories\CardEntryFactory;
 use Domain\Chat\Entries\Factories\LineEntryFactory;
 use Domain\Chat\Entries\Factories\MessageEntryFactory;
 use Domain\Chat\Entries\Factories\MomentEntryFactory;
-use Domain\Chat\Entries\Factories\SubagentMessageEntryFactory;
+use Domain\Chat\Entries\Factories\WorkMessageEntryFactory;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 
@@ -27,7 +27,7 @@ final readonly class ChatEntryFactory
     /**
      * @param  MessageEntryFactory  $messages
      * @param  AgentMessageEntryFactory  $agentMessages
-     * @param  SubagentMessageEntryFactory  $subagentMessages
+     * @param  WorkMessageEntryFactory  $childMessages
      * @param  AgentChangeEntryFactory  $changes
      * @param  MomentEntryFactory  $moments
      * @param  CardEntryFactory  $cards
@@ -37,7 +37,7 @@ final readonly class ChatEntryFactory
     public function __construct(
         private MessageEntryFactory $messages,
         private AgentMessageEntryFactory $agentMessages,
-        private SubagentMessageEntryFactory $subagentMessages,
+        private WorkMessageEntryFactory $childMessages,
         private AgentChangeEntryFactory $changes,
         private MomentEntryFactory $moments,
         private CardEntryFactory $cards,
@@ -73,8 +73,8 @@ final readonly class ChatEntryFactory
             return $this->agentMessages->entryOf($mark);
         }
 
-        if ($mark->isSubagentMessage()) {
-            return $this->subagentMessages->entryOf($mark);
+        if ($mark->isWorkMessage()) {
+            return $this->childMessages->entryOf($mark);
         }
 
         if ($mark->agent_change->isDefined()) {

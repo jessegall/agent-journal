@@ -11,7 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\HookCalled;
-use App\Engine\Shell\Commands\CreateSubagentProcess\CreateSubagentProcessCommand;
+use App\Engine\Shell\Commands\CreateNativeProcess\CreateNativeProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
@@ -76,8 +76,8 @@ final readonly class RecordShellCall
     private function finish(HookCalled $call, ShellCall $shell): void
     {
         foreach ($this->runs->requestFor($call) as $requestId) {
-            if ($call->isSubagentTool && $call->isMovedToBackground) {
-                $this->commands->dispatch(new CreateSubagentProcessCommand($call->runId, $requestId));
+            if ($call->isNativeTool && $call->isMovedToBackground) {
+                $this->commands->dispatch(new CreateNativeProcessCommand($call->runId, $requestId));
 
                 return;
             }

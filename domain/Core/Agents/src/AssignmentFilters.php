@@ -10,7 +10,7 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Override;
 
 /**
- * Which work that agents gave their subagents to read.
+ * Which work that agents gave their child agents to read.
  *
  * @extends ResourceFilters<AgentAssignment>
  */

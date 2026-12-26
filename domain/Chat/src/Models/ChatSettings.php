@@ -20,12 +20,12 @@ use Override;
  *
  * @property string $id
  * @property string $inbox_id
- * @property bool $lets_subagents_read_outside
+ * @property bool $lets_read_outside
  * @property bool $notifies_when_behind
  * @property-read Inbox $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> inChats(list<string> $inboxIds)
- * @method static \App\Engine\Domains\ModelQuery<static> lettingSubagentsReadOutside()
+ * @method static \App\Engine\Domains\ModelQuery<static> lettingReadOutside()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -47,7 +47,7 @@ final class ChatSettings extends RootModel
      * @var array<string, mixed>
      */
     protected $attributes = [
-        'lets_subagents_read_outside' => false,
+        'lets_read_outside' => false,
         'notifies_when_behind' => true,
     ];
 
@@ -65,7 +65,7 @@ final class ChatSettings extends RootModel
     protected function casts(): array
     {
         return [
-            'lets_subagents_read_outside' => 'boolean',
+            'lets_read_outside' => 'boolean',
             'notifies_when_behind' => 'boolean',
         ];
     }
@@ -90,11 +90,11 @@ final class ChatSettings extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Lets the subagents of the chat read outside their folder, or keeps them in it.
+     * Lets the child agents of the chat read outside their folder, or keeps them in it.
      */
-    public function letSubagentsReadOutside(bool $isAllowed): void
+    public function letChildrenReadOutside(bool $isAllowed): void
     {
-        $this->lets_subagents_read_outside = $isAllowed;
+        $this->lets_read_outside = $isAllowed;
         $this->saveChange();
     }
 
@@ -157,14 +157,14 @@ final class ChatSettings extends RootModel
     }
 
     /**
-     * Keeps those that let subagents read outside their folder.
+     * Keeps those that let child agents read outside their folder.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function lettingSubagentsReadOutside(Builder $query): void
+    protected function lettingReadOutside(Builder $query): void
     {
-        $query->where('lets_subagents_read_outside', true);
+        $query->where('lets_read_outside', true);
     }
 
     /**

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Records;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\SubagentReader;
+use App\Engine\Actors\StartedAgentReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ListedByOwner;
@@ -24,7 +24,7 @@ use Illuminate\Database\Eloquent\Builder;
 final readonly class RecordOwnerFilter
 {
     public function __construct(
-        private SubagentReader $subagents,
+        private StartedAgentReader $startedAgents,
         private RecordTypeRegistry $types,
         private AudienceReader $audiences,
         private ReflectorFactory $reflectors,
@@ -71,15 +71,15 @@ final readonly class RecordOwnerFilter
 
         match ($whose) {
             Whose::Own => $this->keepFoundBy($query, $column, $actorId, $listed->withUsers),
-            Whose::Subagents => $query->whereIn($column, $this->subagents->idsBelow($actorId)),
-            Whose::Others => self::leaveOut($query, $column, [$actorId, ...$this->subagents->idsBelow($actorId)]),
+            Whose::StartedAgents => $query->whereIn($column, $this->startedAgents->idsBelow($actorId)),
+            Whose::Others => self::leaveOut($query, $column, [$actorId, ...$this->startedAgents->idsBelow($actorId)]),
             Whose::Project, Whose::All => $query,
         };
     }
 
     /**
-     * Keeps the records of the actor and its subagents, those shared with it, and what users wrote when every agent finds
-     * that.
+     * Keeps the records of the actor and the agents below it, those shared with it, and what users wrote when every
+     * agent finds that.
      *
      * @param  Builder<*>  $query
      * @param  string  $column
@@ -89,7 +89,7 @@ final readonly class RecordOwnerFilter
      */
     private function keepFoundBy(Builder $query, string $column, string $actorId, bool $withUsers): void
     {
-        $actorIds = [$actorId, ...$this->subagents->idsBelow($actorId)];
+        $actorIds = [$actorId, ...$this->startedAgents->idsBelow($actorId)];
         $users = User::query()->select('id');
 
         $shared = RecordShare::query()
@@ -122,7 +122,7 @@ final readonly class RecordOwnerFilter
             return;
         }
 
-        $isOwned = $query->whereIn($listed->column, [$actor->actorId(), ...$this->subagents->idsBelow($actor->actorId())])->exists();
+        $isOwned = $query->whereIn($listed->column, [$actor->actorId(), ...$this->startedAgents->idsBelow($actor->actorId())])->exists();
 
         if (! $isOwned) {
             throw ShareRefused::notYours($record->toText());

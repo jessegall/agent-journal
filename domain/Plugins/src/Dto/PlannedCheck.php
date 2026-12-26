@@ -8,9 +8,8 @@ use App\Engine\Options\Option;
 use Domain\Plugins\Enums\CheckoutScope;
 
 /**
- * One check of a plugin an agent's edits make due: the folder they were made in, the check of
- * the release, the revision of the project's grant it was planned on, and whether a native subagent shares the
- * checkout.
+ * One check of a plugin an agent's edits make due: the folder they were made in, the check of the release, the revision
+ * of the project's grant it was planned on, and whether a native agent shares the checkout.
  */
 final readonly class PlannedCheck
 {

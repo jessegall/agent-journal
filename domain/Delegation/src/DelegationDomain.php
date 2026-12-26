@@ -12,10 +12,10 @@ use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
-use Domain\Delegation\Automation\StartSubagent;
+use Domain\Delegation\Automation\StartAgent;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
-use Domain\Delegation\Instructions\SubagentInstructionFilter;
-use Domain\Delegation\Marks\StartedSubagentMark;
+use Domain\Delegation\Instructions\StartedAgentInstructionFilter;
+use Domain\Delegation\Marks\StartedAgentMark;
 use Domain\Delegation\Mcp\Tools\DispatchAgentTool;
 use Domain\Delegation\States\DelegationRootState;
 use Domain\Delegation\States\StartChildState;
@@ -25,13 +25,13 @@ use Domain\Toolkits\ToolkitsDomain;
 use Override;
 
 /**
- * Agents start subagents of their own on a profile, each with one job, in their project folder or a copy of it.
+ * Agents start child agents of their own on a profile, each with one job, in their project folder or a copy of it.
  */
 #[Registers(
     commands: [DispatchAgentCommand::class],
     tools: [DispatchAgentTool::class],
     states: [DelegationRootState::class, StartChildState::class],
-    extensions: [SubagentInstructionFilter::class, StartedSubagentMark::class, StartSubagent::class],
+    extensions: [StartedAgentInstructionFilter::class, StartedAgentMark::class, StartAgent::class],
 )]
 final readonly class DelegationDomain implements Domain
 {

@@ -28,7 +28,7 @@ final readonly class ReportStoppedWorkHandler extends CommandHandler
     ) {}
 
     /**
-     * Writes the report as the answer to what the subagent received last, unless it answered that itself.
+     * Writes the report as the answer to what the child agent received last, unless it answered that itself.
      */
     public function handle(ReportStoppedWorkCommand $command, AgentAssignment $assignment): AgentAssignment
     {

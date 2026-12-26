@@ -82,7 +82,7 @@ final readonly class LostProcesses
     }
 
     /**
-     * Those of the processes whose start the terminal reported, or that ended. A command that starts subagents is no
+     * Those of the processes whose start the terminal reported, or that ended. A command that starts child agents is no
      * process of the agent, so only its segment proves the start.
      *
      * @param  list<string>  $processIds

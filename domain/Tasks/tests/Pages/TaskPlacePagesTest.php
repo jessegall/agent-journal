@@ -144,11 +144,11 @@ final class TaskPlacePagesTest extends EngineTestCase
     public function test_the_dialogs_offer_who_can_have_the_task_and_where_it_can_go(): void
     {
         [$user, $agent, $project] = $this->place();
-        [, $subagent] = $this->assignedFamily();
+        [, $child] = $this->assignedFamily();
         $task = $this->task('Fix the socket', $agent->actorId, $project->id);
 
         $offers = static fn ($options): bool => $options->contains('value', $agent->actorId)
-            && ! $options->contains('value', $subagent->actorId);
+            && ! $options->contains('value', $child->actorId);
 
         $address = route('tasks.show', $task->id);
         $give = DialogReferenceData::forRecord(GiveTaskDialog::class, $task->id);

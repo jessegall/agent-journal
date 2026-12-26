@@ -81,13 +81,13 @@ final class RequestLogEntryPageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_a_driver_request_is_recorded_as_its_subagent(): void
+    public function test_a_driver_request_is_recorded_as_its_child(): void
     {
         $this->actingOwner();
 
-        [, $subagent, $inbox] = $this->assignedFamily();
+        [, $child, $inbox] = $this->assignedFamily();
 
-        $this->openRun($subagent, $inbox);
+        $this->openRun($child, $inbox);
 
         $recording = File::json(base_path('tests/Recordings/Hooks/codex-hooks.json'));
 
@@ -95,12 +95,12 @@ final class RequestLogEntryPageTest extends EngineTestCase
 
         $entry = RequestLogEntry::query()->newestFirst()->firstOrFail();
 
-        $this->assertSame($subagent->actorId(), $entry->actor_id->get());
+        $this->assertSame($child->actorId(), $entry->actor_id->get());
 
         $this->get(route('settings.request-log.show', $entry->id))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('requestLogEntry.actor.name', $subagent->name())
-            ->where('requestLogEntry.actor.kind', __('agents.request_actor.subagent'))
-            ->where('requestLogEntry.actor.href', route('agents.show', $subagent->id))
+            ->where('requestLogEntry.actor.name', $child->name())
+            ->where('requestLogEntry.actor.kind', __('agents.request_actor.started_agent'))
+            ->where('requestLogEntry.actor.href', route('agents.show', $child->id))
             ->etc());
     }
 

@@ -53,7 +53,7 @@ final class CreateChatPinToolTest extends EngineTestCase
         ])->assertHasErrors([__('chat.pin_refused.no_chat')]);
     }
 
-    public function test_a_subagent_pins_in_the_chat_of_the_user_and_changes_no_pin_of_its_starter(): void
+    public function test_a_child_pins_in_the_chat_of_the_user_and_changes_no_pin_of_its_starter(): void
     {
         [$chatId, $hostActorId] = $this->workAsChildInUserChat();
 

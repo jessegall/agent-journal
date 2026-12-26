@@ -9,19 +9,20 @@ use App\Engine\Data\CommandData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Dto\MessageCopy;
+use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Optional;
 
 /**
- * One message for several agents: those that are named, or every subagent of the sender that is at work.
+ * One message for several agents: those that are named, or every child agent of the sender that is at work.
  */
 final class SendMessagesData extends CommandData
 {
     /**
      * @param  string  $body
      * @param  list<string>  $to  the agents that get it
-     * @param  bool  $subagents  whether the subagents of the sender that are at work get it
+     * @param  bool  $includesChildren  whether the child agents of the sender that are at work get it
      * @param  bool  $requestsAnswer  whether the sender needs an answer of each
      * @param  string|Optional  $requestKey  the same for a repeated call, which then writes nothing twice
      */
@@ -29,7 +30,8 @@ final class SendMessagesData extends CommandData
         #[Filled, Max(CreateMessageData::BODY_LENGTH_LIMIT)]
         public readonly string $body,
         public readonly array $to = [],
-        public readonly bool $subagents = false,
+        #[MapInputName('subagents')]
+        public readonly bool $includesChildren = false,
         public readonly bool $requestsAnswer = false,
         #[Trimmed]
         #[Filled, Max(120)]
@@ -41,7 +43,7 @@ final class SendMessagesData extends CommandData
      *
      * @param  string  $body
      * @param  list<string>  $to
-     * @param  bool  $subagents
+     * @param  bool  $includesChildren
      * @param  bool  $requestsAnswer
      * @param  string|Optional  $requestKey
      * @return static
@@ -49,7 +51,7 @@ final class SendMessagesData extends CommandData
     public static function new(
         string $body,
         array $to = [],
-        bool $subagents = false,
+        bool $includesChildren = false,
         bool $requestsAnswer = false,
         string|Optional $requestKey = new Optional(),
     ): static {

@@ -16,8 +16,9 @@ use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Data\UsedChoiceData;
-use Domain\Core\Agents\Enums\SubagentType;
+use Domain\Core\Agents\Enums\AgentStartType;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Models\NativeOccurrence;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -47,15 +48,16 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  DriverEffort  $effort
-     * @param  Option<SubagentType>  $subagentType
+     * @param  Option<AgentStartType>  $startType
      * @param  Option<string>  $originSubject
      * @param  Option<string>  $nativeKey
-     * @param  int  $compactWindow  how many tokens its context holds before it is compacted; 0 leaves it to the driver
      * @param  Option<string>  $branch  the Git branch it works on; none outside Git
-     * @param  Option<CopyLagData>  $copyLag  how far its own copy lies behind the branch it was made from
      * @param  Option<string>  $role  what it is there for, such as Code reviewer
-     * @param  Option<UsedChoiceData>  $usedChoice  what its last turn ran on; none for an agent that had none yet
      * @param  bool  $isDismissed
+     * @param  int  $compactWindow  how many tokens its context holds before it is compacted; 0 leaves it to the driver
+     * @param  Option<UsedChoiceData>  $usedChoice  what its last turn ran on; none for an agent that had none yet
+     * @param  Option<CopyLagData>  $copyLag  how far its own copy lies behind the branch it was made from
+     * @param  Option<AgentAssignmentResource>  $assignment
      * @param  Option<Collection<int, AgentResource>>  $children
      * @param  Option<NativeOccurrenceResource>  $nativeOccurrence
      * @param  Option<AgentResource>  $parent
@@ -76,17 +78,19 @@ final class AgentResource extends JournalResource implements ActionNotice, Agent
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly DriverEffort $effort,
-        public readonly Option $subagentType,
+        public readonly Option $startType,
         public readonly Option $originSubject,
         public readonly Option $nativeKey,
-        public readonly int $compactWindow,
         public readonly Option $branch,
-        #[Hidden]
-        public readonly Option $copyLag,
         public readonly Option $role,
+        public readonly bool $isDismissed,
+        public readonly int $compactWindow,
         #[Hidden]
         public readonly Option $usedChoice,
-        public readonly bool $isDismissed,
+        #[Hidden]
+        public readonly Option $copyLag,
+        #[RelatedResourceOf(AgentAssignment::class)]
+        public readonly Option $assignment,
         #[RelatedResourceOf(Agent::class)]
         public readonly Option $children,
         #[RelatedResourceOf(NativeOccurrence::class)]

@@ -32,7 +32,7 @@ final readonly class AgentRequestActor implements RequestActorSource
      */
     private static function dataOf(Agent $agent): RequestActorData
     {
-        $kind = $agent->parent_id->isDefined() ? __('agents.request_actor.subagent') : __('agents.request_actor.agent');
+        $kind = $agent->parent_id->isDefined() ? __('agents.request_actor.started_agent') : __('agents.request_actor.agent');
 
         return RequestActorData::from([
             'name' => $agent->name,

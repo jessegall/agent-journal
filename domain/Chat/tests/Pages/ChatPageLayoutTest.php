@@ -192,7 +192,7 @@ final class ChatPageLayoutTest extends EngineTestCase
     {
         yield 'a command of the agent of the chat' => ['runCommandHere', []];
         yield 'a command of another agent' => ['runCommandElsewhere', []];
-        yield 'a tool of a subagent of the agent' => ['useToolOfSubagent', []];
+        yield 'a tool of a native agent' => ['useToolOfNative', []];
         yield 'the docked task changes' => ['changeTaskHere', ['dock', 'newestEntries']];
         yield 'another task changes' => ['changeTaskElsewhere', []];
         yield 'another document is written' => ['writeDocumentElsewhere', []];
@@ -304,7 +304,7 @@ final class ChatPageLayoutTest extends EngineTestCase
     /**
      * @return void
      */
-    private function useToolOfSubagent(): void
+    private function useToolOfNative(): void
     {
         $this->play($this->run, 'claude', 'subagent tool call');
     }

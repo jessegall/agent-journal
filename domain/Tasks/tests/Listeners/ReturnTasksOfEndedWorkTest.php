@@ -24,7 +24,7 @@ final class ReturnTasksOfEndedWorkTest extends EngineTestCase
 {
     use SeedsAssignments;
 
-    public function test_the_open_tasks_of_a_subagent_go_to_its_parent_once_their_chat_is_archived(): void
+    public function test_the_open_tasks_of_a_child_go_to_its_parent_once_their_chat_is_archived(): void
     {
         Queue::fake([ReplyToMessage::class, StartWithNotice::class]);
 

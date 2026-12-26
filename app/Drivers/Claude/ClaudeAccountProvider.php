@@ -97,7 +97,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
             'Glob' => __('core.drivers.claude.account.tool_labels.glob'),
             'WebFetch' => __('core.drivers.claude.account.tool_labels.web_fetch'),
             'WebSearch' => __('core.drivers.claude.account.tool_labels.web_search'),
-            'Task' => __('core.drivers.claude.account.tool_labels.subagent'),
+            'Task' => __('core.drivers.claude.account.tool_labels.started_agent'),
             'Agent' => __('core.drivers.claude.account.tool_labels.agent'),
             'SendMessage' => __('core.drivers.claude.account.tool_labels.send_message'),
             'ToolSearch' => __('core.drivers.claude.account.tool_labels.tool_search'),

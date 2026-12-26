@@ -22,6 +22,10 @@ return [
     'address_request.status.refused' => 'Denied',
     'address_request.status.waiting' => 'Waiting',
 
+    // ----------[ Address Request Card ]----------
+
+    'address_request_card.label' => 'Address · :profile',
+
     // ----------[ Attributes ]----------
 
     'attributes.distinct_names.validate' => 'Two checks are both named ":name". Give each a unique name.',
@@ -59,31 +63,6 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.profile_reader.kind' => 'Profile',
-    'frontend.profile_top.name' => 'Name',
-    'frontend.profile_top.brief' => 'Brief',
-    'frontend.profile_access.title' => 'Access',
-    'frontend.profile_access.tools' => 'Tools',
-    'frontend.profile_access.journal_tools' => 'Journal tools',
-    'frontend.profile_access.folders' => 'Folders',
-    'frontend.profile_access.all_tools' => 'All tools',
-    'frontend.profile_access.all_journal_tools' => 'All journal tools',
-    'frontend.profile_access.all_folders' => 'All folders',
-    'frontend.profile_access.add_tool' => 'Add tool',
-    'frontend.profile_access.add_folder' => 'Add folder',
-    'frontend.profile_access.add_grant' => 'Add permission',
-    'frontend.profile_access.folder' => 'Folder',
-    'frontend.profile_access.folder_placeholder' => 'docs',
-    'frontend.profile_access.shell_note' => 'Shell commands can reach every folder',
-    'frontend.profile_addresses.title' => 'Network access',
-    'frontend.profile_addresses.none' => 'None added',
-    'frontend.profile_addresses.add' => 'Add address',
-    'frontend.profile_addresses.address' => 'Address',
-    'frontend.profile_addresses.address_placeholder' => '203.0.113.7',
-    'frontend.profile_addresses.port' => 'Port',
-    'frontend.profile_addresses.port_placeholder' => '22',
-    'frontend.profile_addresses.can_open' => 'Open addresses without asking',
-    'frontend.profile_addresses.waiting' => 'Waiting',
     'frontend.new_profile.brief' => 'Brief',
     'frontend.new_profile.create' => 'Create',
     'frontend.new_profile.creating' => 'Creating',
@@ -92,34 +71,59 @@ return [
     'frontend.new_profile.placeholder' => 'Insert field',
     'frontend.new_profile.title' => 'New profile',
     'frontend.new_profile.unsaved' => 'Unsaved',
-    'frontend.profile_names.all' => 'All',
-    'frontend.profile_names.remove' => 'Remove :name',
-    'frontend.profile_names.search' => 'Search',
-    'frontend.profile_names.none' => 'None',
+    'frontend.profile_access.add_folder' => 'Add folder',
+    'frontend.profile_access.add_grant' => 'Add permission',
+    'frontend.profile_access.add_tool' => 'Add tool',
+    'frontend.profile_access.all_folders' => 'All folders',
+    'frontend.profile_access.all_journal_tools' => 'All journal tools',
+    'frontend.profile_access.all_tools' => 'All tools',
+    'frontend.profile_access.folder' => 'Folder',
+    'frontend.profile_access.folder_placeholder' => 'docs',
+    'frontend.profile_access.folders' => 'Folders',
+    'frontend.profile_access.journal_tools' => 'Journal tools',
+    'frontend.profile_access.shell_note' => 'Shell commands can reach every folder',
+    'frontend.profile_access.title' => 'Access',
+    'frontend.profile_access.tools' => 'Tools',
+    'frontend.profile_addresses.add' => 'Add address',
+    'frontend.profile_addresses.address' => 'Address',
+    'frontend.profile_addresses.address_placeholder' => '203.0.113.7',
+    'frontend.profile_addresses.can_open' => 'Open addresses without asking',
+    'frontend.profile_addresses.none' => 'None added',
+    'frontend.profile_addresses.port' => 'Port',
+    'frontend.profile_addresses.port_placeholder' => '22',
+    'frontend.profile_addresses.title' => 'Network access',
+    'frontend.profile_addresses.waiting' => 'Waiting',
+    'frontend.profile_agent.driver' => 'Driver',
+    'frontend.profile_agent.effort' => 'Effort',
+    'frontend.profile_agent.model' => 'Model',
+    'frontend.profile_agent.title' => 'Agent defaults',
+    'frontend.profile_checks.add' => 'Add check',
+    'frontend.profile_checks.command' => 'Command',
+    'frontend.profile_checks.name' => 'Name',
+    'frontend.profile_checks.title' => 'Checks',
+    'frontend.profile_danger.delete_profile' => 'Delete profile',
+    'frontend.profile_danger.deleted' => 'Profile deleted',
+    'frontend.profile_danger.question' => 'Delete :name?',
+    'frontend.profile_danger.title' => 'Danger zone',
+    'frontend.profile_danger.undo' => 'Undo',
     'frontend.profile_entry.add' => 'Add',
     'frontend.profile_entry.missing' => ':field needed',
-    'frontend.profile_checks.title' => 'Checks',
-    'frontend.profile_checks.name' => 'Name',
-    'frontend.profile_checks.command' => 'Command',
-    'frontend.profile_checks.add' => 'Add check',
-    'frontend.profile_agent.title' => 'Agent defaults',
-    'frontend.profile_agent.driver' => 'Driver',
-    'frontend.profile_agent.model' => 'Model',
-    'frontend.profile_agent.effort' => 'Effort',
     'frontend.profile_image.images' => 'Toolkits',
-    'frontend.profile_image.pick_image' => 'Pick image',
-    'frontend.profile_image.pick' => 'Image',
-    'frontend.profile_image.title' => 'Default image',
     'frontend.profile_image.next_start' => 'Applies at the agent\'s next start',
-    'frontend.profile_subagents.title' => 'Subagents',
-    'frontend.profile_subagents.journal' => 'Subagents of the journal',
-    'frontend.profile_subagents.native' => 'Subagents of Claude Code or Codex',
-    'frontend.profile_subagents.needs_journal' => 'Needs subagents of the journal',
-    'frontend.profile_danger.title' => 'Danger zone',
-    'frontend.profile_danger.delete_profile' => 'Delete profile',
-    'frontend.profile_danger.question' => 'Delete :name?',
-    'frontend.profile_danger.deleted' => 'Profile deleted',
-    'frontend.profile_danger.undo' => 'Undo',
+    'frontend.profile_image.pick' => 'Image',
+    'frontend.profile_image.pick_image' => 'Pick image',
+    'frontend.profile_image.title' => 'Default image',
+    'frontend.profile_names.all' => 'All',
+    'frontend.profile_names.none' => 'None',
+    'frontend.profile_names.remove' => 'Remove :name',
+    'frontend.profile_names.search' => 'Search',
+    'frontend.profile_reader.kind' => 'Profile',
+    'frontend.profile_started_agents.journal' => 'Subagents of the journal',
+    'frontend.profile_started_agents.native' => 'Subagents of Claude Code or Codex',
+    'frontend.profile_started_agents.needs_journal' => 'Needs subagents of the journal',
+    'frontend.profile_started_agents.title' => 'Subagents',
+    'frontend.profile_top.brief' => 'Brief',
+    'frontend.profile_top.name' => 'Name',
 
     // ----------[ Image ]----------
 
@@ -150,7 +154,7 @@ return [
     'mcp.schema.access.folders.description' => 'The folders whose files it may change, from the root of the project; empty for all.',
     'mcp.schema.access.journal_dispatch.description' => 'Whether agents on the profile may start a journal subagent with agents_dispatch.',
     'mcp.schema.access.journal_tools.description' => 'Names of the journal\'s tools it may use, such as scripts_update; empty for every one.',
-    'mcp.schema.access.native_dispatch.description' => 'Whether agents on the profile may start a subagent of their own driver; it needs canDispatchSubagents too.',
+    'mcp.schema.access.native_dispatch.description' => 'Whether agents on the profile may start a subagent of their own driver; it needs canStartAgents too.',
     'mcp.schema.access.tools.description' => 'What the driver\'s own tools may do; empty for everything.',
     'mcp.schema.image.description' => 'The image for agents at their next container start, from toolkit_images_index. Blank uses the default.',
     'mcp.schema.reason.description' => 'Why you need a new address, in a sentence or two, which your user reads when they decide. Needed for an address you may not open yourself.',
@@ -174,9 +178,20 @@ return [
     'mcp.tools.update.name.description' => 'What the profile is for, in a few words.',
     'mcp.tools.update.profile.description' => 'The id of the profile.',
 
+    // ----------[ Menu Heading ]----------
+
+    'menu_heading.addresses' => 'Addresses',
+    'menu_heading.count' => ':label :count',
+    'menu_heading.label' => 'Profile',
+    'menu_heading.none' => 'None',
+
     // ----------[ Navigation ]----------
 
     'navigation.label' => 'Profiles',
+
+    // ----------[ New Agent Profile ]----------
+
+    'new_agent_profile.empty' => 'No profile',
 
     // ----------[ Notices ]----------
 
@@ -192,6 +207,11 @@ return [
 
     'preview.template' => 'Not used yet · Example without agent or project',
 
+    // ----------[ Profile Page ]----------
+
+    'profile_page.agents' => '{0} No agents|{1} 1 agent|[2,*] :count agents',
+    'profile_page.started_agents' => '{1} 1 subagent|[2,*] :count subagents',
+
     // ----------[ Refused ]----------
 
     'refused.added_to_hidden' => 'There is no such profile. Choose one from the list.',
@@ -201,9 +221,9 @@ return [
     'refused.agent_of_hidden' => 'This agent\'s profile cannot be changed.',
     'refused.chosen_once' => 'This agent works by :name and keeps that profile. Start a new chat for another one.',
     'refused.hidden' => 'There is no such profile.',
+    'refused.journal_required' => 'Native subagents need Journal subagents on as well.',
     'refused.moved_by_agent' => 'A user gave :name addresses, secrets or integrations, so only a user puts a working agent on it.',
     'refused.shipped' => ':name is built-in and can\'t be changed. Duplicate it to make your own.',
-    'refused.journal_required' => 'Native subagents need Journal subagents on as well.',
 
     // ----------[ Resource ]----------
 
@@ -212,24 +232,4 @@ return [
     // ----------[ Title ]----------
 
     'title' => 'Profiles',
-
-    // ----------[ Profile Page ]----------
-
-    'profile_page.agents' => '{0} No agents|{1} 1 agent|[2,*] :count agents',
-    'profile_page.subagents' => '{1} 1 subagent|[2,*] :count subagents',
-
-    // ----------[ Address Request Card ]----------
-
-    'address_request_card.label' => 'Address · :profile',
-
-    // ----------[ Menu Heading ]----------
-
-    'menu_heading.addresses' => 'Addresses',
-    'menu_heading.count' => ':label :count',
-    'menu_heading.label' => 'Profile',
-    'menu_heading.none' => 'None',
-
-    // ----------[ New Agent Profile ]----------
-
-    'new_agent_profile.empty' => 'No profile',
 ];

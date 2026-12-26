@@ -17,7 +17,7 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
-use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
+use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -27,7 +27,7 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 
 /**
- * Seeds a parent agent and its journal subagent with their assignment, and plays their drivers' hook calls.
+ * Seeds a parent agent and its journal child agent with their assignment, and plays their drivers' hook calls.
  */
 trait SeedsAssignments
 {
@@ -35,17 +35,17 @@ trait SeedsAssignments
     use SeedsInbox;
 
     /**
-     * A parent and its journal subagent started about a task, with the parent's brief as the first message of their
+     * A parent and its journal child agent started about a task, with the parent's brief as the first message of their
      * inbox: the parent, the child, the inbox's id and the brief's id.
      *
-     * @param  Option<AgentResource>  $subagent  one on Codex when left out
+     * @param  Option<AgentResource>  $child  one on Codex when left out
      * @return array{AgentResource, AgentResource, string, string}
      */
-    private function assignedFamily(Option $subagent = new None()): array
+    private function assignedFamily(Option $child = new None()): array
     {
         $accountId = $this->codexAccount('Agents');
         $parent = $this->agentOn($accountId);
-        $child = $subagent->getOrCall(fn (): AgentResource => $this->agentOn($accountId));
+        $child = $child->getOrCall(fn (): AgentResource => $this->agentOn($accountId));
         $inbox = $this->openInbox('Routes', [$parent, $child]);
 
         $data = AssignmentReceiptData::new(
@@ -54,14 +54,14 @@ trait SeedsAssignments
             hash('sha256', 'Read the routes.'),
         );
 
-        $command = new AssignSubagentCommand($parent->id, $child->id, $inbox->id, 'Read the routes.', $data);
+        $command = new AssignAgentCommand($parent->id, $child->id, $inbox->id, 'Read the routes.', $data);
         $messageId = $this->asActor($parent, fn (): string => $this->dispatch($command)->messageId);
 
         return [$parent, $child, $inbox->id, $messageId];
     }
 
     /**
-     * A subagent the parent started in a chat of the two.
+     * A child agent the parent started in a chat of the two.
      */
     private function childOf(AgentResource $parent): AgentResource
     {
@@ -69,7 +69,7 @@ trait SeedsAssignments
         $inbox = $this->openInbox('Tests', [$parent, $child]);
         $digest = hash('sha256', $child->id);
         $data = AssignmentReceiptData::new(InboxSubject::of('7'), $digest, $digest);
-        $command = new AssignSubagentCommand($parent->id, $child->id, $inbox->id, 'Read the tests.', $data);
+        $command = new AssignAgentCommand($parent->id, $child->id, $inbox->id, 'Read the tests.', $data);
 
         $this->asActor($parent, fn () => $this->dispatch($command));
 

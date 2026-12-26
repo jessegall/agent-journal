@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\ProcessQueue;
 use Domain\Chat\Http\Pages\ChatProcessesPage;
-use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
+use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -34,11 +34,11 @@ final class ChatProcessesPageTest extends EngineTestCase
     private string $chatId;
 
     /**
-     * A subagent the agent started in the chat, with the id of the inbox it shares with the agent.
+     * A child agent the agent started in the chat, with the id of the inbox it shares with the agent.
      *
      * @var array{AgentResource, string}
      */
-    private array $subagent;
+    private array $child;
 
     /**
      * {@inheritDoc}
@@ -51,12 +51,12 @@ final class ChatProcessesPageTest extends EngineTestCase
         $this->user = $this->actor();
         $this->agent = $this->agentOn($this->codexAccount('Agents'));
         $this->chatId = $this->chatOf($this->user, $this->agent);
-        $this->subagent = $this->subagentIn($this->chatId, $this->agent);
+        $this->child = $this->childIn($this->chatId, $this->agent);
     }
 
-    public function test_the_list_holds_the_processes_of_the_agent_and_its_subagents(): void
+    public function test_the_list_holds_the_processes_of_the_agent_and_its_children(): void
     {
-        [$child, $sharedId] = $this->subagent;
+        [$child, $sharedId] = $this->child;
 
         $first = $this->backgroundProcessOf($this->agent, $this->chatId, 'own', 'make');
         $second = $this->backgroundProcessOf($child, $sharedId, 'of the subagent', 'make');
@@ -104,11 +104,11 @@ final class ChatProcessesPageTest extends EngineTestCase
     }
 
     /**
-     * A subagent the agent started in the chat, with the id of the inbox it shares with the agent.
+     * A child agent the agent started in the chat, with the id of the inbox it shares with the agent.
      *
      * @return array{AgentResource, string}
      */
-    private function subagentIn(string $chatId, AgentResource $agent): array
+    private function childIn(string $chatId, AgentResource $agent): array
     {
         $child = $this->agentOn($this->codexAccount('Subagents'));
         $shared = $this->openInbox('Routes', [$agent, $child]);
@@ -119,7 +119,7 @@ final class ChatProcessesPageTest extends EngineTestCase
             hash('sha256', 'Read the routes.'),
         );
 
-        $command = new AssignSubagentCommand($agent->id, $child->id, $shared->id, 'Read the routes.', $data);
+        $command = new AssignAgentCommand($agent->id, $child->id, $shared->id, 'Read the routes.', $data);
 
         $this->asActor($agent, fn () => $this->dispatch($command));
 

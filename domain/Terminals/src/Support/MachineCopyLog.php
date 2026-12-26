@@ -10,8 +10,8 @@ use Domain\Terminals\Data\CopyStateData;
 use Illuminate\Contracts\Cache\Repository;
 
 /**
- * Keeps what the copies of subagents on users' machines hold, as those machines sent lately, and which of them are to be
- * removed. The journal cannot reach such a machine: both ways go with the round of its terminals.
+ * Keeps what the copies of child agents on users' machines hold, as those machines sent lately, and which of them are
+ * to be removed. The journal cannot reach such a machine: both ways go with the round of its terminals.
  */
 final readonly class MachineCopyLog
 {
@@ -95,7 +95,7 @@ final readonly class MachineCopyLog
     }
 
     /**
-     * Forgets the removal of the copy on the branch, as its subagent works again; one by force stays.
+     * Forgets the removal of the copy on the branch, as its child agent works again; one by force stays.
      */
     public function dropRemovalUnlessForced(string $branch): void
     {

@@ -7,8 +7,8 @@ namespace Domain\Terminals\Data;
 use App\Engine\Data\JournalData;
 
 /**
- * What a user's machine is to do with the copy of a subagent: remove it when it still stands on the commit and holds no
- * other loose files than those that may be lost, or remove it however it stands.
+ * What a user's machine is to do with the copy of a child agent: remove it when it still stands on the commit and holds
+ * no other loose files than those that may be lost, or remove it however it stands.
  */
 final class CopyRemovalData extends JournalData
 {

@@ -51,7 +51,7 @@ use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatAgentStatus;
 use Domain\Chat\Enums\ChatMarkType;
-use Domain\Chat\Http\Cards\SubagentsCard;
+use Domain\Chat\Http\Cards\StartedAgentsCard;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Pages\ChatActivityPage;
@@ -1142,7 +1142,7 @@ final class ChatShowPageTest extends EngineTestCase
                 ->has('menuReply.menu.groups.0.items', $this->panelTabCount())
                 ->where('menuReply.menu.groups.0.items.4.label', ChildScreen::of(ChatFileEditsPage::class)->label())
                 ->where('menuReply.menu.groups.1.key', 'cards')
-                ->where('menuReply.menu.groups.1.items.0.label', ChildPlace::of(SubagentsCard::class)->label())));
+                ->where('menuReply.menu.groups.1.items.0.label', ChildPlace::of(StartedAgentsCard::class)->label())));
 
         $this->get($activityHref)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', ChildScreen::of(ChatActivityPage::class)->key)

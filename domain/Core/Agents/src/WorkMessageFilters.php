@@ -1,0 +1,35 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents;
+
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Domains\ResourceFilters;
+use Domain\Core\Agents\Models\WorkMessage;
+use Override;
+
+/**
+ * Which messages between agents and their child agents to read.
+ *
+ * @extends ResourceFilters<WorkMessage>
+ */
+final readonly class WorkMessageFilters extends ResourceFilters
+{
+    /**
+     * The first written first.
+     */
+    #[Override]
+    protected function inDefaultOrder(): static
+    {
+        return $this->inOrder(static fn (ModelQuery $query): ModelQuery => $query->oldest('id'));
+    }
+
+    /**
+     * What the child agent and the agent that started it wrote each other, the first written first.
+     */
+    public static function withChild(string $agentId): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->withChild($agentId));
+    }
+}

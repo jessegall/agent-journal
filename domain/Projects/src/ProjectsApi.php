@@ -13,13 +13,13 @@ use App\Engine\Options\Option;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
 use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
-use Domain\Projects\Commands\StartSubagentCheckout\StartSubagentCheckoutCommand;
+use Domain\Projects\Commands\StartAgentCheckout\StartAgentCheckoutCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
 use Domain\Projects\Contracts\ImportOperation;
 use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectData;
-use Domain\Projects\Data\StartSubagentCheckoutData;
+use Domain\Projects\Data\StartAgentCheckoutData;
 use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Enums\WorkspaceMode;
@@ -65,15 +65,15 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function startSubagentCheckout(
+    public function startCheckout(
         string $runId,
         string $childActorId,
         string $inboxId,
         WorkspaceMode $mode,
     ): Option {
-        $data = StartSubagentCheckoutData::new($mode);
+        $data = StartAgentCheckoutData::new($mode);
 
-        return $this->commands->dispatch(new StartSubagentCheckoutCommand($runId, $childActorId, $inboxId, $data));
+        return $this->commands->dispatch(new StartAgentCheckoutCommand($runId, $childActorId, $inboxId, $data));
     }
 
     /**

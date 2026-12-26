@@ -15,8 +15,8 @@ use Domain\Projects\Enums\WorkspaceMode;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
- * The receipt agents_dispatch answers with: the ids of the subagent and its parent, the inbox of the assignment,
- * where the subagent works and what it was started on.
+ * The receipt agents_dispatch answers with: the ids of the child agent and its parent, the inbox of the assignment,
+ * where the child agent works and what it was started on.
  */
 final class DispatchedAgentData extends JournalData
 {
@@ -49,7 +49,7 @@ final class DispatchedAgentData extends JournalData
     ) {}
 
     /**
-     * The receipt of the subagent working in the checkout for the parent, on what it was started with.
+     * The receipt of the child agent working in the checkout for the parent, on what it was started with.
      *
      * @param  AgentContract  $child
      * @param  AgentContract  $parent

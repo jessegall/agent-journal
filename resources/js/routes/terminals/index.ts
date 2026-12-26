@@ -137,7 +137,7 @@ processes.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
-* @see \Domain\Terminals\Http\Controllers\TakeWaitingSubagentsController::__invoke
+* @see \Domain\Terminals\Http\Controllers\TakeWaitingAgentsController::__invoke
 * @route '/hooks/journal/terminal-subagents'
 */
 export const subagents = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -151,7 +151,7 @@ subagents.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Terminals\Http\Controllers\TakeWaitingSubagentsController::__invoke
+* @see \Domain\Terminals\Http\Controllers\TakeWaitingAgentsController::__invoke
 * @route '/hooks/journal/terminal-subagents'
 */
 subagents.url = (options?: RouteQueryOptions) => {
@@ -159,7 +159,7 @@ subagents.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Domain\Terminals\Http\Controllers\TakeWaitingSubagentsController::__invoke
+* @see \Domain\Terminals\Http\Controllers\TakeWaitingAgentsController::__invoke
 * @route '/hooks/journal/terminal-subagents'
 */
 subagents.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -199,7 +199,7 @@ commands.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
-* @see \Domain\Terminals\Http\Controllers\TakeSubagentLoginController::__invoke
+* @see \Domain\Terminals\Http\Controllers\TakeAgentLoginController::__invoke
 * @route '/terminal/sessions/login'
 */
 export const login = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -213,7 +213,7 @@ login.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \Domain\Terminals\Http\Controllers\TakeSubagentLoginController::__invoke
+* @see \Domain\Terminals\Http\Controllers\TakeAgentLoginController::__invoke
 * @route '/terminal/sessions/login'
 */
 login.url = (options?: RouteQueryOptions) => {
@@ -221,7 +221,7 @@ login.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \Domain\Terminals\Http\Controllers\TakeSubagentLoginController::__invoke
+* @see \Domain\Terminals\Http\Controllers\TakeAgentLoginController::__invoke
 * @route '/terminal/sessions/login'
 */
 login.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

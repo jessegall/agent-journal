@@ -59,7 +59,7 @@ final class DispatchAgentTest extends EngineTestCase
             return $this->dispatch(new DispatchAgentCommand($profile->id, $data));
         });
 
-        $child = $this->newestSubagentIn('7');
+        $child = $this->newestChildIn('7');
 
         $this->assertSame([$child->id, $host->id], [$receipt->agentId, $receipt->parentId]);
 
@@ -75,12 +75,12 @@ final class DispatchAgentTest extends EngineTestCase
         ]);
     }
 
-    public function test_a_subagent_reaches_what_its_own_profile_was_given_and_nothing_of_its_parent(): void
+    public function test_a_child_reaches_what_its_own_profile_was_given_and_nothing_of_its_parent(): void
     {
         [$host] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($host, 'claude');
         $server = ['address' => '203.0.113.7', 'port' => 22];
-        $ssh = ['tools' => ['read'], 'canDispatchSubagents' => true, 'addresses' => [$server]];
+        $ssh = ['tools' => ['read'], 'canStartAgents' => true, 'addresses' => [$server]];
 
         $this->dispatch(new AddProfileAgentCommand($this->profile(['access' => $ssh])->id, $host->actorId()));
 
@@ -93,7 +93,7 @@ final class DispatchAgentTest extends EngineTestCase
     }
 
     /**
-     * What the container of a new subagent is allowed, which the host starts on a profile with the access.
+     * What the container of a new child agent is allowed, which the host starts on a profile with the access.
      *
      * @param  AgentResource  $host
      * @param  string  $runId
@@ -117,7 +117,7 @@ final class DispatchAgentTest extends EngineTestCase
             return $this->dispatch(new DispatchAgentCommand($profile->id, $data));
         });
 
-        $start = new DriverProcessOptions($this->newestSubagentIn('7')->actorId(), 'codex', [], '/projects/scratch');
+        $start = new DriverProcessOptions($this->newestChildIn('7')->actorId(), 'codex', [], '/projects/scratch');
         $container = new ContainerStart('agent-image', 'agent', ['sleep']);
 
         return $this->app->make(ProfileAddressExtension::class)->extend($container, $start)->annotations;

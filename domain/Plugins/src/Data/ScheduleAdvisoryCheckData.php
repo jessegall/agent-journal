@@ -13,8 +13,8 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * What an agent's edits schedule a check with: the id the run gets, chosen by the state that waits for it, the project
- * and folder the edits were made in, the check of the release, the grant revision it was planned on and
- * whether the checkout is shared with native subagents.
+ * and folder the edits were made in, the check of the release, the grant revision it was planned on and whether the
+ * checkout is shared with native agents.
  */
 final class ScheduleAdvisoryCheckData extends CommandData
 {

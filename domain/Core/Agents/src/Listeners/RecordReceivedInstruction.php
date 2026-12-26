@@ -14,7 +14,7 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 
 /**
- * Keeps which message of its parent a subagent received last, so its answer is to what it saw, and not to what was
+ * Keeps which message of its parent a child agent received last, so its answer is to what it saw, and not to what was
  * written or changed since.
  */
 final readonly class RecordReceivedInstruction
@@ -22,7 +22,7 @@ final readonly class RecordReceivedInstruction
     public function __construct(private CommandBus $commands, private InboxesApi $inboxes) {}
 
     /**
-     * Records the message the subagent was given in the inbox of its work, when its parent wrote it.
+     * Records the message the child agent was given in the inbox of its work, when its parent wrote it.
      */
     public function handle(MessageRead $read): void
     {

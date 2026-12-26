@@ -377,7 +377,7 @@ final class Question extends RootModel implements
     }
 
     /**
-     * Keeps the questions put in the chat of the inbox, or shown there for a subagent that asked them elsewhere.
+     * Keeps the questions put in the chat of the inbox, or shown there for a child agent that asked them elsewhere.
      *
      * @param  Builder<self>  $query
      * @param  string  $inboxId

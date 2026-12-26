@@ -8,7 +8,7 @@ use App\Engine\Health\Enums\HealthUnit;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use Domain\Core\Agents\Enums\AgentLocation;
-use Domain\Core\Agents\Http\Menus\SubagentMenu;
+use Domain\Core\Agents\Http\Menus\StartedAgentMenu;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentFactWriter;
 
@@ -30,6 +30,6 @@ final class AgentCopyListItemData extends ListPageItemData
 
         return self::of($agent->id, $agent->familyLabel(), Icon::Agents, route('agents.show', $agent->id))
             ->withLine(implode(AgentFactWriter::SEPARATOR, $facts))
-            ->withContextMenu(SubagentMenu::reference($agent->id));
+            ->withContextMenu(StartedAgentMenu::reference($agent->id));
     }
 }

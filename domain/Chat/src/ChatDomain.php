@@ -38,9 +38,9 @@ use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\DeleteChatPin\DeleteChatPinCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
-use Domain\Chat\Commands\LetSubagentsReadOutside\LetSubagentsReadOutsideCommand;
+use Domain\Chat\Commands\LetAgentsReadOutside\LetAgentsReadOutsideCommand;
 use Domain\Chat\Commands\MarkAgentChange\MarkAgentChangeCommand;
-use Domain\Chat\Commands\MarkSubagentMessage\MarkSubagentMessageCommand;
+use Domain\Chat\Commands\MarkWorkMessage\MarkWorkMessageCommand;
 use Domain\Chat\Commands\MoveChatTab\MoveChatTabCommand;
 use Domain\Chat\Commands\NotifyWhenBehind\NotifyWhenBehindCommand;
 use Domain\Chat\Commands\OfferRecord\OfferRecordCommand;
@@ -64,7 +64,7 @@ use Domain\Chat\Data\FloatingDockItemsPropsData;
 use Domain\Chat\Data\OpenChatsPropsData;
 use Domain\Chat\Http\AgentCompactionSetting;
 use Domain\Chat\Http\Cards\ChatSettingsCard;
-use Domain\Chat\Http\Cards\SubagentsCard;
+use Domain\Chat\Http\Cards\StartedAgentsCard;
 use Domain\Chat\Http\ChatNameSource;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
@@ -91,15 +91,15 @@ use Domain\Chat\Http\Pages\ChatProcessesPage;
 use Domain\Chat\Http\Pages\ChatProcessPage;
 use Domain\Chat\Http\Pages\ChatShowPage;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
-use Domain\Chat\Http\Pages\ChatSubagentActivityPage;
-use Domain\Chat\Http\Pages\ChatSubagentChatPage;
-use Domain\Chat\Http\Pages\ChatSubagentFilesPage;
-use Domain\Chat\Http\Pages\ChatSubagentOverviewPage;
-use Domain\Chat\Http\Pages\ChatSubagentPage;
-use Domain\Chat\Http\Pages\ChatSubagentTerminalPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Http\Pages\FileShowPage;
 use Domain\Chat\Http\Pages\FilesIndexPage;
+use Domain\Chat\Http\Pages\StartedAgentActivityPage;
+use Domain\Chat\Http\Pages\StartedAgentChatPage;
+use Domain\Chat\Http\Pages\StartedAgentFilesPage;
+use Domain\Chat\Http\Pages\StartedAgentOverviewPage;
+use Domain\Chat\Http\Pages\StartedAgentPage;
+use Domain\Chat\Http\Pages\StartedAgentTerminalPage;
 use Domain\Chat\Http\Ways\NewChatLandingWay;
 use Domain\Chat\Listeners\BoxAgentMessage;
 use Domain\Chat\Listeners\ClearAgentActivity;
@@ -124,9 +124,9 @@ use Domain\Chat\Listeners\ShowAgentChange;
 use Domain\Chat\Listeners\ShowAgentTurn;
 use Domain\Chat\Listeners\ShowAgentUsage;
 use Domain\Chat\Listeners\ShowBackgroundProcess;
-use Domain\Chat\Listeners\ShowSubagentMessage;
-use Domain\Chat\Listeners\ShowSubagentStep;
-use Domain\Chat\Listeners\ShowSubagentWork;
+use Domain\Chat\Listeners\ShowStartedAgentStep;
+use Domain\Chat\Listeners\ShowStartedAgentWork;
+use Domain\Chat\Listeners\ShowWorkMessage;
 use Domain\Chat\Listeners\UndockPrunedProcess;
 use Domain\Chat\Marks\SearchMark;
 use Domain\Chat\Marks\StartedChatMark;
@@ -153,7 +153,7 @@ use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 use Domain\Core\Agents\Events\AgentChoiceTaken;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
-use Domain\Core\Agents\Events\SubagentMessageCreated;
+use Domain\Core\Agents\Events\WorkMessageCreated;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
@@ -174,7 +174,7 @@ use Override;
     commands: [
         CreateChatCommand::class,
         PinChatCommand::class,
-        LetSubagentsReadOutsideCommand::class,
+        LetAgentsReadOutsideCommand::class,
         NotifyWhenBehindCommand::class,
         UnpinChatCommand::class,
         MoveChatTabCommand::class,
@@ -182,7 +182,7 @@ use Override;
         RemoveFavoriteChatCommand::class,
         StartChatCommand::class,
         BoxMessagesCommand::class,
-        MarkSubagentMessageCommand::class,
+        MarkWorkMessageCommand::class,
         CreateChatMarkCommand::class,
         MarkAgentChangeCommand::class,
         RemoveRecordMarksCommand::class,
@@ -219,14 +219,14 @@ use Override;
         ChatNewPage::class,
         ChatShowPage::class,
         ChatActivityPage::class,
-        SubagentsCard::class,
+        StartedAgentsCard::class,
         ChatSettingsCard::class,
-        ChatSubagentPage::class,
-        ChatSubagentOverviewPage::class,
-        ChatSubagentChatPage::class,
-        ChatSubagentActivityPage::class,
-        ChatSubagentFilesPage::class,
-        ChatSubagentTerminalPage::class,
+        StartedAgentPage::class,
+        StartedAgentOverviewPage::class,
+        StartedAgentChatPage::class,
+        StartedAgentActivityPage::class,
+        StartedAgentFilesPage::class,
+        StartedAgentTerminalPage::class,
         AgentMessagesPage::class,
         ChatTerminalPage::class,
         ChatProcessPage::class,
@@ -310,23 +310,23 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
                 MarkToolUse::class,
                 LogAgentToolCall::class,
                 MarkPanic::class,
-                ShowSubagentStep::class,
+                ShowStartedAgentStep::class,
                 ShowAgentUsage::class,
             ],
             DriverRunStarted::class => [ClearAgentActivity::class],
             DriverRunEnded::class => [ShowAgentUsage::class],
-            DriverRunShownEvent::class => [ShowAgentTurn::class, ShowSubagentWork::class],
+            DriverRunShownEvent::class => [ShowAgentTurn::class, ShowStartedAgentWork::class],
             ShellSegmentStarted::class => [LogAgentShellSegment::class],
-            AgentEvent::class => [ShowSubagentWork::class],
-            AgentStartEvent::class => [ShowSubagentWork::class],
-            AgentWaitChangeEvent::class => [ShowSubagentWork::class],
+            AgentEvent::class => [ShowStartedAgentWork::class],
+            AgentStartEvent::class => [ShowStartedAgentWork::class],
+            AgentWaitChangeEvent::class => [ShowStartedAgentWork::class],
             SessionReplyPrepared::class => [MarkSessionCompaction::class, MarkSessionStart::class],
             ToolRefused::class => [MarkToolRefusal::class],
             ToolRefusalRecorded::class => [MarkFailedRequest::class],
             DriverRunStopRequested::class => [MarkStoppedRun::class],
             DriverRunCutOff::class => [MarkCutOffRun::class],
             TurnReplyWritten::class => [MarkTurnDone::class],
-            SubagentMessageCreated::class => [ShowSubagentMessage::class],
+            WorkMessageCreated::class => [ShowWorkMessage::class],
             AgentChoiceTaken::class => [ShowAgentChange::class],
             MessageCreated::class => [NameChatByFirstMessage::class, BoxAgentMessage::class, PinMessageLinks::class],
             ProcessCreated::class => [MarkProcessOfChat::class],

@@ -37,7 +37,7 @@ final class ContextReportTest extends EngineTestCase
     private const int SIZE = 700_000;
 
     /**
-     * The drivers that need no report: they run a subagent of the driver itself, which has no memories of its own.
+     * The drivers that need no report: they run a child agent of the driver itself, which has no memories of its own.
      */
     private const array WITHOUT_MEMORIES = ['claude.native', 'codex.native'];
 

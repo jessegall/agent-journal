@@ -27,7 +27,7 @@ use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatComma
 use Domain\Terminals\Http\Controllers\SweepTerminalCommandsController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\MachineSizeCache;
-use Domain\Terminals\Tests\Concerns\DispatchesLocalSubagents;
+use Domain\Terminals\Tests\Concerns\DispatchesLocalAgents;
 use Illuminate\Support\Str;
 use Mockery;
 use Override;
@@ -39,7 +39,7 @@ use Tests\Support\MovesCommandsToBackground;
 #[Tests(SweepTerminalCommandsController::class)]
 final class SweepTerminalCommandsControllerTest extends EngineTestCase
 {
-    use DispatchesLocalSubagents;
+    use DispatchesLocalAgents;
     use MovesCommandsToBackground;
     use SeedsAccounts;
     use StartsBackgroundProcesses;
@@ -91,9 +91,9 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         $this->assertSame([$command], $this->endedAmong($command));
     }
 
-    public function test_a_command_of_a_native_subagent_is_over_once_the_subagent_stopped(): void
+    public function test_a_command_of_a_native_agent_is_over_once_the_child_stopped(): void
     {
-        $command = $this->segmentOf($this->requestShellOfSubagent($this->runId, 'bun sheet.ts'), isOfSubagent: true);
+        $command = $this->segmentOf($this->requestShellOfNative($this->runId, 'bun sheet.ts'), isOfNative: true);
 
         $this->travel(5)->minutes();
         $this->assertSame([], $this->endedAmong($command));
@@ -116,7 +116,7 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
 
     public function test_a_command_is_over_once_the_run_of_its_agent_ended(): void
     {
-        $command = $this->segmentOf($this->requestShellOfSubagent($this->runId), isOfSubagent: true);
+        $command = $this->segmentOf($this->requestShellOfNative($this->runId), isOfNative: true);
 
         $this->dispatch(new EndDriverRunCommand($this->runId));
         $this->travel(2)->minutes();
@@ -239,7 +239,7 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         $this->assertSame(['/home/ada/shop' => 2048 * 1024, '/home/ada/site' => 1024], $sizes);
     }
 
-    public function test_a_copy_is_no_longer_needed_once_its_subagent_was_deleted(): void
+    public function test_a_copy_is_no_longer_needed_once_its_child_was_deleted(): void
     {
         $parent = $this->startedParent();
 
@@ -259,30 +259,30 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
             ->assertJson(['ended' => [$branch], 'idle' => [], 'idleTests' => []]);
     }
 
-    public function test_an_agent_that_rests_needs_no_test_container_and_a_subagent_none_at_all(): void
+    public function test_an_agent_that_rests_needs_no_test_container_and_a_child_none_at_all(): void
     {
-        [$parent, $subagent] = $this->parentAndSubagent();
+        [$parent, $child] = $this->parentAndChild();
 
-        $this->assertSame([[], []], $this->idleAmong($parent, $subagent));
+        $this->assertSame([[], []], $this->idleAmong($parent, $child));
 
         $this->travel(6)->minutes();
         $this->assertSame(
-            [[$subagent->driver_run_id], [$parent->driver_run_id]],
-            $this->idleAmong($parent, $subagent),
+            [[$child->driver_run_id], [$parent->driver_run_id]],
+            $this->idleAmong($parent, $child),
         );
     }
 
-    public function test_an_agent_whose_subagent_or_process_runs_needs_its_containers(): void
+    public function test_an_agent_whose_child_or_process_runs_needs_its_containers(): void
     {
-        [$parent, $subagent] = $this->parentAndSubagent();
+        [$parent, $child] = $this->parentAndChild();
 
         $this->travel(6)->minutes();
-        $this->backgroundProcessOf($subagent->agentActor, $subagent->inbox_id, 'server', 'php artisan serve');
+        $this->backgroundProcessOf($child->agentActor, $child->inbox_id, 'server', 'php artisan serve');
 
         // Its terminal is still open, as the process would have ended with it.
-        TerminalChat::query()->whereKey($subagent->id)->update(['is_connected' => true]);
+        TerminalChat::query()->whereKey($child->id)->update(['is_connected' => true]);
 
-        $this->assertSame([[], []], $this->idleAmong($parent, $subagent));
+        $this->assertSame([[], []], $this->idleAmong($parent, $child));
     }
 
     public function test_an_agent_gets_a_notice_of_the_containers_that_were_stopped(): void
@@ -318,8 +318,8 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
 
     public function test_an_agent_and_its_parent_get_a_notice_of_a_compose_project_nobody_uses_once_a_day(): void
     {
-        [$parent, $subagent] = $this->parentAndSubagent();
-        $branch = $subagent->copy_branch->get();
+        [$parent, $child] = $this->parentAndChild();
+        $branch = $child->copy_branch->get();
         $fields = ['projects' => "{$branch}:second-journal,journal/unknown-abc123:shop,no project"];
 
         $this->recordEvents();
@@ -333,13 +333,13 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
 
         $words = [
             'project' => 'second-journal',
-            'agent' => $this->app->make(ActorNameReader::class)->nameOf($subagent->agent_actor_id),
+            'agent' => $this->app->make(ActorNameReader::class)->nameOf($child->agent_actor_id),
             'minutes' => 30,
         ];
 
         $this->assertRaisedTimes(AgentNoticeHeld::class, 2);
-        $this->assertNoticeHeld($subagent, __('terminals.containers.project_unused', $words));
-        $this->assertNoticeHeld($parent, __('terminals.containers.subagent_project_unused', $words));
+        $this->assertNoticeHeld($child, __('terminals.containers.project_unused', $words));
+        $this->assertNoticeHeld($parent, __('terminals.containers.started_agent_project_unused', $words));
     }
 
     public function test_a_terminal_without_an_open_run_is_refused(): void
@@ -348,11 +348,11 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
     }
 
     /**
-     * An agent that works in a terminal, and a subagent of it with a copy of the project.
+     * An agent that works in a terminal, and a child agent of it with a copy of the project.
      *
      * @return array{TerminalChat, TerminalChat}
      */
-    private function parentAndSubagent(): array
+    private function parentAndChild(): array
     {
         $parent = $this->startedParent();
 
@@ -393,14 +393,14 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
      */
     private function segmentOf(
         string $callId,
-        bool $isOfSubagent = false,
+        bool $isOfNative = false,
         CarbonInterface|null $startedAt = null,
     ): string {
         $commandId = (string) Str::ulid($startedAt);
         $segment = WrappedSegmentData::from(['id' => $commandId, 'text' => 'node sizes.cjs']);
 
         $this->app->make(ShellSegmentCache::class)
-            ->register($this->actor()->actorId(), $callId, [$segment], $isOfSubagent);
+            ->register($this->actor()->actorId(), $callId, [$segment], $isOfNative);
 
         return $commandId;
     }

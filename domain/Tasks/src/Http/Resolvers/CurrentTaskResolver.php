@@ -12,7 +12,7 @@ use App\Engine\Records\RecordReference;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\ChatDomain;
-use Domain\Chat\Events\SubagentWorkEvent;
+use Domain\Chat\Events\StartedAgentWorkEvent;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -27,8 +27,8 @@ use Illuminate\Support\Collection;
 use Override;
 
 /**
- * Reads which task the agent of the chat works on now: the started one it last started or wrote on. What its subagents
- * and the other agents of the chat work on stands with it.
+ * Reads which task the agent of the chat works on now: the started one it last started or wrote on. What its child
+ * agents and the other agents of the chat work on stands with it.
  *
  * @implements PageResolver<Option<CurrentTaskData>>
  */
@@ -58,13 +58,13 @@ final class CurrentTaskResolver implements PageResolver
     }
 
     /**
-     * The actors of the subagents started in the chat, read once for the request. Only their ids are read, as a chat can
-     * have started hundreds.
+     * The actors of the child agents started in the chat, read once for the request. Only their ids are read, as a chat
+     * can have started hundreds.
      *
      * @var list<string>
      */
-    private array $subagentIds {
-        get => $this->subagentIds ??= $this->agents->findMany(
+    private array $childIds {
+        get => $this->childIds ??= $this->agents->findMany(
             AgentFilters::startedIn($this->request->runSubject()),
             new ActorIds(),
         );
@@ -85,9 +85,9 @@ final class CurrentTaskResolver implements PageResolver
     public function resolve(): Option
     {
         $memberIds = $this->memberIds;
-        $tasks = self::currentTasksOf([...$this->subagentIds, ...$memberIds]);
+        $tasks = self::currentTasksOf([...$this->childIds, ...$memberIds]);
 
-        // While only subagents work, the newest of their tasks leads the card, so their work always shows.
+        // While only child agents work, the newest of their tasks leads the card, so their work always shows.
         $current = $tasks->first(
             static fn (Task $task): bool => in_array(self::holderIdOf($task), $memberIds, true),
             $tasks->first(),
@@ -106,11 +106,11 @@ final class CurrentTaskResolver implements PageResolver
      */
     public function reloadEvents(): array
     {
-        $agents = array_map(RecordReference::toActor(...), [...$this->subagentIds, ...$this->memberIds]);
+        $agents = array_map(RecordReference::toActor(...), [...$this->childIds, ...$this->memberIds]);
 
         return [
             ...DataResolver::broadcastNamesAt(
-                [InboxEvent::class, SubagentWorkEvent::class],
+                [InboxEvent::class, StartedAgentWorkEvent::class],
                 [$this->request->place()],
             ),
             ...DataResolver::broadcastNamesAt([TaskEvent::class], $agents),

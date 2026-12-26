@@ -16,7 +16,7 @@ use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\UpdateAgentPublicationData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Publishing\PublicationReviewDialog;
-use Domain\Core\Agents\Enums\SubagentType;
+use Domain\Core\Agents\Enums\AgentStartType;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
@@ -71,18 +71,18 @@ final class ProfileShowPageTest extends EngineTestCase
             ->etc());
     }
 
-    public function test_the_number_of_agents_is_that_of_the_list_behind_it_with_the_subagents_apart(): void
+    public function test_the_number_of_agents_is_that_of_the_list_behind_it_with_the_children_apart(): void
     {
         $profile = $this->profile();
         $profiles = $this->domain(ProfilesApi::class);
 
-        foreach ([$this->agentActor(), $this->subagentActor()] as $agent) {
+        foreach ([$this->agentActor(), $this->childActor()] as $agent) {
             $profiles->addAgent($profile->id, $agent->actorId());
         }
 
         $label = implode(' · ', [
             trans_choice('profiles.profile_page.agents', 1),
-            trans_choice('profiles.profile_page.subagents', 1),
+            trans_choice('profiles.profile_page.started_agents', 1),
         ]);
 
         $this->get("/profiles/{$profile->id}")->assertInertia(fn (AssertableInertia $page) => $page
@@ -138,7 +138,7 @@ final class ProfileShowPageTest extends EngineTestCase
             access: ProfileAccessData::from([
                 'tools' => ['read'],
                 'folders' => ['docs'],
-                'canDispatchSubagents' => true,
+                'canStartAgents' => true,
             ]),
             requirements: [ProfileRequirementData::from([
                 'name' => 'Tests',
@@ -150,7 +150,7 @@ final class ProfileShowPageTest extends EngineTestCase
             ->where('profile.access.tools', ['read'])
             ->where('profile.access.folders', ['docs'])
             ->where('profile.access.journalTools', [])
-            ->where('profile.access.canDispatchSubagents', true)
+            ->where('profile.access.canStartAgents', true)
             ->where('profile.requirements.0.command', 'composer test')
             ->where('profile.choices.tools', fn (Collection $tools): bool => $tools->pluck('label', 'value')->get('web') === 'Web'
                 && $tools->pluck('value')->doesntContain('journal'))
@@ -318,13 +318,13 @@ final class ProfileShowPageTest extends EngineTestCase
      * An agent another agent started.
      */
     #[WritesRecords('a subagent without the run that starts one')]
-    private function subagentActor(): Actor
+    private function childActor(): Actor
     {
         $actor = $this->agentActor();
         $agent = Agent::query()->forActorIds([$actor->actorId()])->sole();
 
         $this->seedAsCommand(static fn (): bool => $agent->forceFill([
-            'subagent_type' => SubagentType::Journal,
+            'start_type' => AgentStartType::Journal,
         ])->save());
 
         return $actor;

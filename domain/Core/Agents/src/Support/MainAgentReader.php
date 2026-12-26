@@ -34,8 +34,8 @@ final readonly class MainAgentReader
     }
 
     /**
-     * The inbox in which the main agent worked when it started the subagent this line of work goes back to; none for a
-     * main agent, whose work goes back to no other.
+     * The inbox in which the main agent worked when it started the child agent this line of work goes back to; none for
+     * a main agent, whose work goes back to no other.
      *
      * @param  string  $actorId
      * @return Option<string>
@@ -50,8 +50,8 @@ final readonly class MainAgentReader
     }
 
     /**
-     * The inbox in which the main agent gave out the work the agent waits for: that of its own run, that of its
-     * subagent above the agent, or else that of its newest run.
+     * The inbox in which the main agent gave out the work the agent waits for: that of its own run, that of its child
+     * agent above the agent, or else that of its newest run.
      *
      * @param  string  $mainActorId
      * @param  QueuedAgentData  $waiting
@@ -70,7 +70,7 @@ final readonly class MainAgentReader
     }
 
     /**
-     * The subagent of the main agent that is the actor, or stands above it.
+     * The child agent of the main agent that is the actor, or stands above it.
      *
      * @param  string  $mainActorId
      * @param  string  $actorId

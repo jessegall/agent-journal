@@ -7,7 +7,7 @@ namespace Tests\Engine\Shell;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\CreateJournalProcess\CreateJournalProcessCommand;
-use App\Engine\Shell\Commands\CreateSubagentProcess\CreateSubagentProcessCommand;
+use App\Engine\Shell\Commands\CreateNativeProcess\CreateNativeProcessCommand;
 use App\Engine\Shell\Data\CreateJournalProcessData;
 use App\Engine\Shell\Enums\ProcessSource;
 use App\Engine\Shell\Models\Process;
@@ -80,9 +80,9 @@ final class ProcessSourceTest extends AgentContainerTestCase
         $shellId = Process::query()->sole()->id;
         $movedId = $this->moveCommandToBackground($runId)->id;
 
-        $this->dispatch(new CreateSubagentProcessCommand($runId, $this->requestShellOfSubagent($runId)));
+        $this->dispatch(new CreateNativeProcessCommand($runId, $this->requestShellOfNative($runId)));
 
-        $subagentId = Process::query()->latest('id')->firstOrFail()->id;
+        $nativeId = Process::query()->latest('id')->firstOrFail()->id;
         $toolId = $this->startProcess()->id;
 
         $work = RecordReference::to(Process::class, 'first');
@@ -94,7 +94,7 @@ final class ProcessSourceTest extends AgentContainerTestCase
         return [
             $shellId => ProcessSource::Shell,
             $movedId => ProcessSource::Moved,
-            $subagentId => ProcessSource::Moved,
+            $nativeId => ProcessSource::Moved,
             $toolId => ProcessSource::Tool,
             $journalId => ProcessSource::Journal,
         ];

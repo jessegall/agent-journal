@@ -15,7 +15,7 @@ use Domain\Tasks\Commands\ReturnTasks\ReturnTasksCommand;
 use Domain\Tasks\Models\Task;
 
 /**
- * Gives the unfinished tasks of a subagent back to its parent once the inbox of its work is closed.
+ * Gives the unfinished tasks of a child agent back to its parent once the inbox of its work is closed.
  */
 final readonly class ReturnTasksOfEndedWork
 {

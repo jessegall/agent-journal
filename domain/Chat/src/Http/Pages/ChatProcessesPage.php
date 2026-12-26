@@ -20,7 +20,7 @@ use Inertia\LiveProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One chat with the processes of its agent and its subagents in the panel beside it.
+ * One chat with the processes of its agent and its child agents in the panel beside it.
  */
 #[TypeScript]
 #[PageRequest(ChatProcessesRequest::class)]

@@ -12,14 +12,14 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 
 /**
- * Finds tasks by who has them, as seen by one actor: those of its subagents, and of the agent that started it.
+ * Finds tasks by who has them, as seen by one actor: those of its child agents, and of the agent that started it.
  */
 final readonly class TaskHolderReader
 {
     public function __construct(private AgentsApi $agents) {}
 
     /**
-     * The tasks of the subagents below the actor.
+     * The tasks of the child agents below the actor.
      *
      * @param  string  $actorId
      * @return ModelQuery<Task>
@@ -30,12 +30,12 @@ final readonly class TaskHolderReader
     }
 
     /**
-     * The actor and every subagent below it, whose tasks all stand in the actor's own list.
+     * The actor and every child agent below it, whose tasks all stand in the actor's own list.
      *
      * @param  string  $actorId
      * @return list<string>
      */
-    public function actorAndSubagents(string $actorId): array
+    public function actorAndChildren(string $actorId): array
     {
         return [$actorId, ...$this->actorIdsOf(AgentFilters::below($actorId))];
     }

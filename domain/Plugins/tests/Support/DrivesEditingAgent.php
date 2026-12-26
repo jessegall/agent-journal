@@ -39,8 +39,7 @@ trait DrivesEditingAgent
     private Actor $agent;
 
     /**
-     * The native subagent that changed each path the agent's run changed so far, by the path; none for the agent
-     * itself.
+     * The native agent that changed each path the agent's run changed so far, by the path; none for the agent itself.
      *
      * @var array<string, Option<string>>
      */
@@ -107,21 +106,21 @@ trait DrivesEditingAgent
     }
 
     /**
-     * A native subagent of the agent's run changes the path in the checkout they share, and the watcher records it.
+     * A native agent of the agent's run changes the path in the checkout they share, and the watcher records it.
      */
-    private function editByNativeSubagent(string $path): void
+    private function editByNativeAgent(string $path): void
     {
         $this->record($path, new Some('native-child'));
     }
 
     /**
-     * The watcher records that the path changed, by the native subagent when there is one.
+     * The watcher records that the path changed, by the native agent when there is one.
      *
-     * @param  Option<string>  $nativeSubagentKey
+     * @param  Option<string>  $nativeKey
      */
-    private function record(string $path, Option $nativeSubagentKey): void
+    private function record(string $path, Option $nativeKey): void
     {
-        $this->choiceWithSettings[$path] = $nativeSubagentKey;
+        $this->choiceWithSettings[$path] = $nativeKey;
 
         $event = new FileChangesRecorded('run', $this->agent->actorId(), 'inbox:chat', $this->agent->actorId());
 
@@ -221,11 +220,11 @@ trait DrivesEditingAgent
     }
 
     /**
-     * A recorded change of the path by the run, made by the native subagent when there is one.
+     * A recorded change of the path by the run, made by the native agent when there is one.
      *
-     * @param  Option<string>  $nativeSubagentKey
+     * @param  Option<string>  $nativeKey
      */
-    private static function changeOf(string $path, Option $nativeSubagentKey): DriverRunFileChangeResource
+    private static function changeOf(string $path, Option $nativeKey): DriverRunFileChangeResource
     {
         return new DriverRunFileChangeResource(
             id: (string) Str::ulid(),
@@ -236,7 +235,7 @@ trait DrivesEditingAgent
             added: 1,
             removed: 0,
             entries: [],
-            nativeSubagentKey: $nativeSubagentKey,
+            nativeKey: $nativeKey,
             createdAt: Carbon::now(),
             updatedAt: Carbon::now(),
             root: new None(),

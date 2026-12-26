@@ -19,7 +19,7 @@ use Domain\Chat\Data\ChatEntryChangesData;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\MissedReplyData;
-use Domain\Chat\Data\SubagentStateData;
+use Domain\Chat\Data\StartedAgentStateData;
 use Domain\Chat\Http\Conversation;
 use Inertia\LiveProp;
 use Inertia\ScrollProp;
@@ -115,15 +115,15 @@ trait HasConversation
     }
 
     /**
-     * How the subagents are doing that the agent of the chat wrote with last.
+     * How the child agents are doing that the agent of the chat wrote with last.
      *
-     * @var list<SubagentStateData>
+     * @var list<StartedAgentStateData>
      */
     #[Computed]
-    #[DataCollectionOf(SubagentStateData::class)]
-    #[TypeScriptType('list<'.SubagentStateData::class.'>')]
-    public LiveProp|array $subagentStates {
-        get => $this->shownConversation->subagentStates();
+    #[DataCollectionOf(StartedAgentStateData::class)]
+    #[TypeScriptType('list<'.StartedAgentStateData::class.'>')]
+    public LiveProp|array $childStates {
+        get => $this->shownConversation->childStates();
     }
 
     /**

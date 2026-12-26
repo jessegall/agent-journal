@@ -136,7 +136,7 @@ final class ScriptPromptState extends ActorState implements ToolRuleSource
             return;
         }
 
-        $child = $call->subagentId();
+        $child = $call->nativeId();
         $hasPromptedAgent = $child->map($this->hasPromptedChild(...))->getOrElse($this->hasPromptedAgent);
 
         if ($hasPromptedAgent || ! $this->runsAgentScript($call)) {
@@ -176,7 +176,7 @@ final class ScriptPromptState extends ActorState implements ToolRuleSource
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): array
     {
-        foreach ($call->subagentId() as $child) {
+        foreach ($call->nativeId() as $child) {
             $this->promptedChildren = array_values(array_diff($this->promptedChildren, [$child]));
         }
 
@@ -236,7 +236,7 @@ final class ScriptPromptState extends ActorState implements ToolRuleSource
      */
     private function recordPrompt(HookCall $call): array
     {
-        $child = $call->subagentId();
+        $child = $call->nativeId();
 
         if ($child->isDefined()) {
             $this->promptedChildren[] = $child->get();

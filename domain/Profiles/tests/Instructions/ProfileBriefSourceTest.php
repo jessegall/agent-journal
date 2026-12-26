@@ -27,7 +27,7 @@ final class ProfileBriefSourceTest extends EngineTestCase
         $this->assertFalse($withoutInstructions->loads(ProfileInstructionAudience::class));
     }
 
-    public function test_a_subagent_on_the_profile_of_the_main_agent_does_not_read_that_it_is_the_main_agent(): void
+    public function test_a_child_on_the_profile_of_the_main_agent_does_not_read_that_it_is_the_main_agent(): void
     {
         $this->actor();
 
@@ -45,7 +45,7 @@ final class ProfileBriefSourceTest extends EngineTestCase
         $this->assertSame([], $source->instructionsFor($child));
     }
 
-    public function test_a_subagent_reads_the_brief_of_a_profile_of_its_own(): void
+    public function test_a_child_reads_the_brief_of_a_profile_of_its_own(): void
     {
         $this->actor();
 

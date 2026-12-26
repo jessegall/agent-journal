@@ -1,0 +1,144 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Models;
+
+use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
+use Domain\Core\Agents\Dto\WorkWords;
+use Domain\Core\Agents\Enums\WorkMessageType;
+use Domain\Core\Agents\Events\WorkMessageCreated;
+use Domain\Core\Agents\Models\Concerns\Api\WorkMessageRelationApi;
+use Domain\Core\Agents\Resources\WorkMessageResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+use Override;
+
+/**
+ * One message between an agent and its child agent, kept in the order it was written. For a child agent of the journal
+ * the message of their inbox holds the text.
+ *
+ * @property string $id
+ * @property string $agent_id
+ * @property ClearableOption<string> $message_id
+ * @property WorkMessageType $type
+ * @property bool $is_by_assignee
+ * @property ClearableOption<string> $title
+ * @property ClearableOption<string> $body
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property int $changed_files
+ * @property-read Agent $agent
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> forMessage(string $messageId)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withChild(string $agentId)
+ *
+ * @mixin \Eloquent
+ */
+final class WorkMessage extends RootModel
+{
+    use WorkMessageRelationApi;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'type' => WorkMessageType::class,
+            'is_by_assignee' => 'boolean',
+            'changed_files' => 'integer',
+            'message_id' => ClearableOption::class,
+            'title' => ClearableOption::class,
+            'body' => ClearableOption::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Keeps what the child agent and its agent wrote each other, with how many files the child agent changed by then.
+     * The subject is what the agent worked on, such as its chat.
+     */
+    public static function create(Agent $child, WorkWords $words, string $subject, int $changedFiles): self
+    {
+        $message = new self();
+
+        $message->setAgent($child);
+
+        $message->fillFromData($words);
+
+        $message->changed_files = $changedFiles;
+
+        $message->save();
+
+        foreach ($child->findParent() as $parent) {
+            $message->raise(new WorkMessageCreated(
+                $child->id,
+                $child->actor_id,
+                $child->number,
+                $message->id,
+                $parent->actor_id,
+                $subject,
+            ));
+        }
+
+        return $message;
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The child agent.
+     *
+     * @return BelongsTo<Agent, $this>
+     */
+    public function agent(): BelongsTo
+    {
+        return $this->belongsTo(Agent::class);
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): WorkMessageResource
+    {
+        return WorkMessageResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps what was written with the child agent.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $agentId
+     */
+    #[Scope]
+    protected function withChild(Builder $query, string $agentId): void
+    {
+        $query->where('agent_id', $agentId);
+    }
+
+    /**
+     * Keeps the one that stands for the message of an inbox.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $messageId
+     */
+    #[Scope]
+    protected function forMessage(Builder $query, string $messageId): void
+    {
+        $query->where('message_id', $messageId);
+    }
+}

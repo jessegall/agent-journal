@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Support;
 
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
-use App\Engine\Drivers\Dto\NativeSubagentIdentity;
+use App\Engine\Drivers\Subagents\NativeSubagentIdentity;
 use App\Engine\Options\Option;
 
 /**
@@ -117,7 +117,7 @@ final readonly class RecordedDelegation
                     ->flatMap(static fn (string $id): Option => Option::fromArraysValue($allowed, $id));
 
                 foreach ($request as $payload) {
-                    $callers[] = $hooks->callingSubagentOf($payload)
+                    $callers[] = $hooks->callingNativeOf($payload)
                         ->map(static fn (NativeSubagentIdentity $child): string => $child->occurrence)
                         ->getOrElse('');
                 }

@@ -12,8 +12,8 @@ use App\Engine\Options\Some;
 use Override;
 
 /**
- * Claude of a subagent on the user's machine: one `claude --print` for each prompt, on one session. It signs in with
- * the user's own login, or with the token of an account the journal holds.
+ * Claude of an agent on the user's machine: one `claude --print` for each prompt, on one session. It signs in with the
+ * user's own login, or with the token of an account the journal holds.
  */
 final readonly class RelayDriver extends Drivers\RelayDriver
 {

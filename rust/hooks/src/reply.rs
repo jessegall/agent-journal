@@ -102,7 +102,7 @@ fn rewritten_input(hook: &Hook, line: &str) -> Value {
 
     input.insert("command".to_owned(), line.into());
 
-    if !hook.is_of_subagent() && !is_in_background {
+    if !hook.is_of_native() && !is_in_background {
         input.insert("timeout".to_owned(), FOREGROUND_MILLISECONDS.into());
     }
 

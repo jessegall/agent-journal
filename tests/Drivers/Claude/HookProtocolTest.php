@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Tests\Drivers\Claude;
 
 use App\Drivers\Claude\HookProtocol;
-use App\Engine\Drivers\Dto\NativeSubagentIdentity;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\Subagents\NativeSubagentIdentity;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
@@ -150,11 +150,11 @@ final class HookProtocolTest extends EngineTestCase
         $hooks = new HookProtocol();
         $whole = '/projects/site/.claude/worktrees/agent-a1b2/app/x.md';
 
-        $this->assertSame('a1b2', $hooks->subagentOfWorktree($whole)->get());
-        $this->assertSame('a1b2', $hooks->subagentOfWorktree('.claude/worktrees/agent-a1b2/app/x.md')->get());
-        $this->assertSame('app/x.md', $hooks->pathInSubagentWorktree('.claude/worktrees/agent-a1b2/app/x.md'));
-        $this->assertTrue($hooks->subagentOfWorktree('.claude/worktrees/menus/app/x.md')->isEmpty());
-        $this->assertTrue($hooks->subagentOfWorktree('/projects/site/app/x.md')->isEmpty());
+        $this->assertSame('a1b2', $hooks->nativeOfWorktree($whole)->get());
+        $this->assertSame('a1b2', $hooks->nativeOfWorktree('.claude/worktrees/agent-a1b2/app/x.md')->get());
+        $this->assertSame('app/x.md', $hooks->pathInNativeWorktree('.claude/worktrees/agent-a1b2/app/x.md'));
+        $this->assertTrue($hooks->nativeOfWorktree('.claude/worktrees/menus/app/x.md')->isEmpty());
+        $this->assertTrue($hooks->nativeOfWorktree('/projects/site/app/x.md')->isEmpty());
     }
 
     public function test_a_stop_ends_the_turn_with_its_reason_and_refuses_the_tool_that_is_about_to_run(): void
@@ -232,7 +232,7 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertSame(0, $reply['exitCode']);
     }
 
-    public function test_a_rewritten_shell_line_of_a_subagent_keeps_its_own_time_limit(): void
+    public function test_a_rewritten_shell_line_of_a_native_agent_keeps_its_own_time_limit(): void
     {
         $hooks = new HookProtocol();
 
@@ -433,7 +433,7 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertSame([
             'Read' => ToolType::Read,
             'ToolSearch' => ToolType::Read,
-            'Task' => ToolType::Subagent,
+            'Task' => ToolType::Agent,
             'Write' => ToolType::Write,
             'Bash' => ToolType::Shell,
             'mcp__journal__memory_weigh' => ToolType::Journal,
@@ -531,8 +531,8 @@ final class HookProtocolTest extends EngineTestCase
     {
         $hooks = new HookProtocol();
 
-        $start = $hooks->nativeSubagentOf(self::recordedPayload('subagent start'))->get();
-        $stop = $hooks->nativeSubagentOf(self::recordedPayload('subagent stop'))->get();
+        $start = $hooks->nativeOf(self::recordedPayload('subagent start'))->get();
+        $stop = $hooks->nativeOf(self::recordedPayload('subagent stop'))->get();
 
         $this->assertTrue($start->isStarted);
         $this->assertFalse($stop->isStarted);
@@ -541,25 +541,25 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertTrue($start->name->isSameAs($stop->name));
     }
 
-    public function test_the_recorded_start_is_a_subagent_tool_and_reports_no_child_itself(): void
+    public function test_the_recorded_start_is_a_native_tool_and_reports_no_child_itself(): void
     {
         $hooks = new HookProtocol();
         $start = self::recordedPayload('subagent launch');
 
-        $this->assertSame(ToolType::Subagent, $hooks->callOf($start, None::create())->toolType);
-        $this->assertTrue($hooks->nativeSubagentOf($start)->isEmpty());
+        $this->assertSame(ToolType::Agent, $hooks->callOf($start, None::create())->toolType);
+        $this->assertTrue($hooks->nativeOf($start)->isEmpty());
     }
 
     public function test_a_recorded_tool_call_of_a_child_and_the_finish_of_its_start_name_the_same_child(): void
     {
         $hooks = new HookProtocol();
 
-        $calling = $hooks->callingSubagentOf(self::recordedPayload('subagent tool call'))->get();
-        $dispatched = $hooks->dispatchedSubagentOf(self::recordedPayload('subagent launched'))->get();
+        $calling = $hooks->callingNativeOf(self::recordedPayload('subagent tool call'))->get();
+        $dispatched = $hooks->dispatchedNativeOf(self::recordedPayload('subagent launched'))->get();
 
         $this->assertEquals($calling, $dispatched);
-        $this->assertTrue($hooks->callingSubagentOf(self::recordedPayload('subagent launch'))->isEmpty());
-        $this->assertTrue($hooks->dispatchedSubagentOf(self::recordedPayload('subagent launch'))->isEmpty());
+        $this->assertTrue($hooks->callingNativeOf(self::recordedPayload('subagent launch'))->isEmpty());
+        $this->assertTrue($hooks->dispatchedNativeOf(self::recordedPayload('subagent launch'))->isEmpty());
     }
 
     /**
@@ -583,8 +583,8 @@ final class HookProtocolTest extends EngineTestCase
             'agent_id' => 'child-1',
         ];
 
-        $sent = new HookProtocol()->subagentMessageOf($toChild)->get();
-        $received = new HookProtocol()->subagentMessageOf($ofChild)->get();
+        $sent = new HookProtocol()->nativeMessageOf($toChild)->get();
+        $received = new HookProtocol()->nativeMessageOf($ofChild)->get();
 
         $this->assertSame('Use the word the shop uses.', $sent->words);
         $this->assertEquals($sent->child, $received->child);
@@ -605,7 +605,7 @@ final class HookProtocolTest extends EngineTestCase
         ];
 
         foreach ([$asked, $between] as $payload) {
-            $this->assertTrue(new HookProtocol()->subagentMessageOf($payload)->isEmpty());
+            $this->assertTrue(new HookProtocol()->nativeMessageOf($payload)->isEmpty());
         }
     }
 
@@ -648,7 +648,7 @@ final class HookProtocolTest extends EngineTestCase
         $givers = [];
 
         foreach ($recording->hooks('PreToolUse', 'Agent') as $launch) {
-            $givers[$launch['tool_use_id']] = $hooks->callingSubagentOf($launch)
+            $givers[$launch['tool_use_id']] = $hooks->callingNativeOf($launch)
                 ->map(static fn (NativeSubagentIdentity $child): string => $child->occurrence)
                 ->getOrElse('');
         }

@@ -362,7 +362,7 @@ final readonly class AppServerMessage
     }
 
     /**
-     * Whether the message is about another thread, such as that of a subagent the agent started.
+     * Whether the message is about another thread, such as that of a native agent the agent started.
      */
     public function isOfOtherThread(string $threadId): bool
     {

@@ -28,7 +28,7 @@ final class DispatchRequest extends JournalDto
     ) {}
 
     /**
-     * The request the parent's run made for a subagent on the profile.
+     * The request the parent's run made for a child agent on the profile.
      *
      * @param  RunOrigin  $origin
      * @param  string  $profileId

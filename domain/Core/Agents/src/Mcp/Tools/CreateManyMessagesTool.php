@@ -38,7 +38,7 @@ final class CreateManyMessagesTool extends JournalTool
                 ->items($schema->string())
                 ->description(__('agents.mcp.tools.send_messages.to.description')),
             'subagents' => $schema->boolean()->description(
-                __('agents.mcp.tools.send_messages.subagents.description'),
+                __('agents.mcp.tools.send_messages.started_agents.description'),
             ),
             'requestsAnswer' => $schema->boolean()->description(
                 __('agents.mcp.tools.send_messages.requests_answer.description'),

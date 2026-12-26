@@ -17,7 +17,7 @@ use Override;
 final readonly class AutomationRunFilters extends ResourceFilters
 {
     /**
-     * The runs whose work ended up in the record, such as the inbox of a subagent the run started.
+     * The runs whose work ended up in the record, such as the inbox of a child agent the run started.
      *
      * @param  string  $receipt  the record as text
      * @return self

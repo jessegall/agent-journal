@@ -69,7 +69,7 @@ const props = defineProps<
         | "dock"
         | "agentMessageStates"
         | "missedReplies"
-        | "subagentStates"
+        | "childStates"
     > &
         Partial<Pick<ChatShowPage, "wordsOffers" | "messageExtensions">>
 >();
@@ -247,11 +247,11 @@ const cardGroups = computed(() =>
     turns.value.map(({ marks }) => marks.filter(standsInChat)).filter((group) => group.length > 0),
 );
 
-const newestSubagentIds = computed(() => {
+const newestChildIds = computed(() => {
     if (!isAtEnd.value) return new Set<string>();
 
     const newest = shownEntries.value.flatMap((entry): [string, string][] =>
-        entry.type === "subagent-message" ? [[entry.message.agentId, entry.id]] : [],
+        entry.type === "work-message" ? [[entry.message.agentId, entry.id]] : [],
     );
 
     return new Set(new Map(newest).values());
@@ -367,7 +367,7 @@ function authorIdOf(messageId: string): string {
 }
 
 function landsAnew(entry: ChatEntry): boolean {
-    const isStart = entry.type === "subagent-message" && entry.message.type === "job";
+    const isStart = entry.type === "work-message" && entry.message.type === "job";
 
     return arrivedIds.value.has(entry.id) && !writtenIds.value.has(entry.id) && !isStart;
 }
@@ -458,8 +458,8 @@ defineExpose({
                                 :turn="turn"
                                 :conversation="conversation"
                                 :agent-message-states="agentMessageStates"
-                                :subagent-states="subagentStates"
-                                :newest-subagent-ids="newestSubagentIds"
+                                :child-states="childStates"
+                                :newest-child-ids="newestChildIds"
                                 :arrived-ids="arrivedIds"
                                 :card-places="cardPlaces"
                                 :waiting-ids="connection?.waitingIds"

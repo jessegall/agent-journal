@@ -6,11 +6,11 @@ namespace App\Drivers\Claude;
 
 use App\Drivers\HookPayload;
 use App\Drivers\JsonHookProtocol;
-use App\Engine\Drivers\Dto\NativeSubagentIdentity;
-use App\Engine\Drivers\Dto\NativeSubagentMessage;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\Subagents\NativeSubagentIdentity;
+use App\Engine\Drivers\Subagents\NativeSubagentMessage;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -134,8 +134,8 @@ final readonly class HookProtocol extends JsonHookProtocol
         'MultiEdit' => ToolType::Write,
         'NotebookEdit' => ToolType::Write,
         'Bash' => ToolType::Shell,
-        'Task' => ToolType::Subagent,
-        'Agent' => ToolType::Subagent,
+        'Task' => ToolType::Agent,
+        'Agent' => ToolType::Agent,
         'Skill' => ToolType::Skill,
     ];
 
@@ -287,7 +287,7 @@ final readonly class HookProtocol extends JsonHookProtocol
     }
 
     /**
-     * Claude names the shells, monitors and subagents that still run with every stop.
+     * Claude names the shells, monitors and native agents that still run with every stop.
      */
     #[Override]
     public static function runsBesideTurn(array $payload): bool
@@ -299,7 +299,7 @@ final readonly class HookProtocol extends JsonHookProtocol
      * {@inheritDoc}
      */
     #[Override]
-    public function pathInSubagentWorktree(string $path): string
+    public function pathInNativeWorktree(string $path): string
     {
         if (preg_match(self::SUBAGENT_WORKTREE_PATTERN, $path, $match) !== 1) {
             return $path;
@@ -312,7 +312,7 @@ final readonly class HookProtocol extends JsonHookProtocol
      * {@inheritDoc}
      */
     #[Override]
-    public function subagentOfWorktree(string $path): Option
+    public function nativeOfWorktree(string $path): Option
     {
         if (preg_match(self::SUBAGENT_WORKTREE_PATTERN, $path, $match) !== 1) {
             return None::create();
@@ -334,7 +334,7 @@ final readonly class HookProtocol extends JsonHookProtocol
      * A native child writes to its agent with the message tool, and so does the agent to the child, by its id.
      */
     #[Override]
-    public function subagentMessageOf(array $payload): Option
+    public function nativeMessageOf(array $payload): Option
     {
         $hook = HookPayload::fromArray($payload);
 
@@ -454,7 +454,7 @@ final readonly class HookProtocol extends JsonHookProtocol
 
         $isInBackground = ($input['run_in_background'] ?? false) === true;
 
-        if (! $call->isSubagentTool() && ! $isInBackground) {
+        if (! $call->isNativeTool() && ! $isInBackground) {
             $input['timeout'] = self::FOREGROUND_MILLISECONDS;
         }
 

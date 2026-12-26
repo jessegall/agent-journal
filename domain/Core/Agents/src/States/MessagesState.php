@@ -18,7 +18,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Dto\StartObservation;
-use Domain\Core\Agents\Events\SubagentAssigned;
+use Domain\Core\Agents\Events\AgentAssigned;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -39,9 +39,9 @@ use Domain\Core\Inboxes\MessageFilters;
 use Generator;
 
 /**
- * Takes in each message written in an agent's inboxes: a message for the turn it runs goes to that turn, a subagent's
- * answer waits to be quoted in the subject it was started in, and a message a user, the agent's parent or another agent
- * wrote to it becomes an answer the agent owes, with its reply queued.
+ * Takes in each message written in an agent's inboxes: a message for the turn it runs goes to that turn, a child
+ * agent's answer waits to be quoted in the subject it was started in, and a message a user, the agent's parent or
+ * another agent wrote to it becomes an answer the agent owes, with its reply queued.
  */
 #[State(Actor::class, 'agents.messages')]
 final class MessagesState extends ActorState
@@ -82,7 +82,7 @@ final class MessagesState extends ActorState
 
         foreach ($this->assignmentWithWriterOf($event) as $assignment) {
             if ($assignment->isGivenBy($this->actorId)) {
-                yield $this->subagentResultOf($event, $assignment);
+                yield $this->reportsOf($event, $assignment);
             } else {
                 yield $this->assignmentWith($event, $assignment);
             }
@@ -134,11 +134,11 @@ final class MessagesState extends ActorState
     /**
      * Pushes the assignment the agent was given, with its brief as the message to answer.
      *
-     * @param  SubagentAssigned  $event
+     * @param  AgentAssigned  $event
      * @return Generator<mixed, ActorState>
      */
     #[ForActor('actorId')]
-    public function onSubagentAssigned(SubagentAssigned $event): Generator
+    public function onAgentAssigned(AgentAssigned $event): Generator
     {
         if ($event->actorId === $this->actorId) {
             $values = [
@@ -149,7 +149,7 @@ final class MessagesState extends ActorState
                 'owedMessageNumber' => $event->briefNumber,
             ];
 
-            yield $this->states->build(SubagentState::class, $values, $this->actorId);
+            yield $this->states->build(GivenWorkState::class, $values, $this->actorId);
         }
     }
 
@@ -201,11 +201,11 @@ final class MessagesState extends ActorState
     }
 
     /**
-     * The message as the answer of a subagent to its assignment.
+     * The message as the answer of a child agent to its assignment.
      */
-    private function subagentResultOf(MessageCreated $event, AgentAssignment $assignment): SubagentResultState
+    private function reportsOf(MessageCreated $event, AgentAssignment $assignment): WorkReportsState
     {
-        return $this->states->build(SubagentResultState::class, [
+        return $this->states->build(WorkReportsState::class, [
             'subject' => $assignment->subject,
             'replies' => [$event->messageId => $event->inboxId],
         ], $this->actorId);
@@ -214,9 +214,9 @@ final class MessagesState extends ActorState
     /**
      * The agent's assignment with the message as the one to answer.
      */
-    private function assignmentWith(MessageCreated $event, AgentAssignment $assignment): SubagentState
+    private function assignmentWith(MessageCreated $event, AgentAssignment $assignment): GivenWorkState
     {
-        return $this->states->build(SubagentState::class, [
+        return $this->states->build(GivenWorkState::class, [
             'inboxId' => $event->inboxId,
             'parentActorId' => $event->writerId,
             'briefId' => $assignment->message_id,

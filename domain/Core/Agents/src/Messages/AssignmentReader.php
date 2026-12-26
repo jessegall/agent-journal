@@ -21,7 +21,7 @@ use Domain\Core\Inboxes\MessageFilters;
 use Override;
 
 /**
- * The work a parent gave a subagent, and whether it still stands between the two agents it was given between.
+ * The work a parent gave a child agent, and whether it still stands between the two agents it was given between.
  */
 final readonly class AssignmentReader implements Contracts\AssignmentReader
 {
@@ -49,7 +49,7 @@ final readonly class AssignmentReader implements Contracts\AssignmentReader
     }
 
     /**
-     * The work the subagent does in the inbox, while it still stands; none for anyone else there.
+     * The work the child agent does in the inbox, while it still stands; none for anyone else there.
      *
      * @param  string  $inboxId
      * @param  string  $childActorId
@@ -72,7 +72,7 @@ final readonly class AssignmentReader implements Contracts\AssignmentReader
     }
 
     /**
-     * Whether the subagent said it waits for a command in the work, and has not been given its end yet.
+     * Whether the child agent said it waits for a command in the work, and has not been given its end yet.
      */
     public function isWaitingForCommand(AgentAssignment $work): bool
     {
@@ -115,7 +115,7 @@ final readonly class AssignmentReader implements Contracts\AssignmentReader
     }
 
     /**
-     * Whether the child is still there as the subagent of the same parent; an agent deleted since leaves its actor.
+     * Whether the child is still there as the child agent of the same parent; an agent deleted since leaves its actor.
      */
     private static function hasOriginalAgents(AgentAssignmentResource $assignment): bool
     {

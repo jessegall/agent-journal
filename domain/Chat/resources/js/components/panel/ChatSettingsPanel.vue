@@ -19,12 +19,12 @@ defineOptions({
     inheritAttrs: false,
 });
 
-type Setting = "letsSubagentsReadOutside" | "notifiesWhenBehind";
+type Setting = "letsReadOutside" | "notifiesWhenBehind";
 
 const GROUPS: { heading: string; setting: Setting; label: string }[] = [
     {
-        heading: translate("chat.frontend.panel.settings.subagents"),
-        setting: "letsSubagentsReadOutside",
+        heading: translate("chat.frontend.panel.settings.started_agents"),
+        setting: "letsReadOutside",
         label: translate("chat.frontend.panel.settings.read_outside"),
     },
     {

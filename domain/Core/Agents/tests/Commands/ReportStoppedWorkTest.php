@@ -20,7 +20,7 @@ final class ReportStoppedWorkTest extends EngineTestCase
 {
     use SeedsAssignments;
 
-    public function test_a_run_reports_once_why_it_stopped_and_not_after_the_subagent_answered(): void
+    public function test_a_run_reports_once_why_it_stopped_and_not_after_the_child_answered(): void
     {
         Queue::fake();
 

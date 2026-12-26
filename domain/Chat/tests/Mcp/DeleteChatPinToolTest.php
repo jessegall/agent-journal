@@ -36,7 +36,7 @@ final class DeleteChatPinToolTest extends EngineTestCase
         )->assertHasErrors([__('chat.pin_refused.not_pinned')]);
     }
 
-    public function test_a_subagent_closes_its_own_pin_in_the_chat_of_the_user_and_leaves_that_of_another(): void
+    public function test_a_child_closes_its_own_pin_in_the_chat_of_the_user_and_leaves_that_of_another(): void
     {
         [$chatId, $hostActorId] = $this->workAsChildInUserChat();
 

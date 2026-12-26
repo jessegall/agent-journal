@@ -165,7 +165,7 @@ final class AssignTaskTest extends EngineTestCase
         $this->assertRefused($user, $task, $child->id, 'is over');
     }
 
-    public function test_unfinished_tasks_go_back_to_the_parent_once_the_work_of_the_subagent_is_closed(): void
+    public function test_unfinished_tasks_go_back_to_the_parent_once_the_work_of_the_child_is_closed(): void
     {
         $this->actor();
 
@@ -185,7 +185,7 @@ final class AssignTaskTest extends EngineTestCase
         $this->assertStringContainsString("task {$started->number}", $this->heardBy($parent));
     }
 
-    public function test_the_tasks_of_a_deleted_subagent_go_to_its_parent(): void
+    public function test_the_tasks_of_a_deleted_child_go_to_its_parent(): void
     {
         $this->actor();
 

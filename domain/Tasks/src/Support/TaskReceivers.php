@@ -19,7 +19,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Tasks\Exceptions\TaskRefused;
 
 /**
- * Finds who a task is given to and says whether it can get one: a user, a main agent, or a subagent whose work still
+ * Finds who a task is given to and says whether it can get one: a user, a main agent, or a child agent whose work still
  * stands.
  */
 final readonly class TaskReceivers
@@ -56,8 +56,8 @@ final readonly class TaskReceivers
     }
 
     /**
-     * Refuses an actor that cannot do the task, an agent of another user, and to an agent a subagent of another agent;
-     * anyone may keep a task itself.
+     * Refuses an actor that cannot do the task, an agent of another user, and to an agent a child agent of another
+     * agent; anyone may keep a task itself.
      */
     public function assertMayGet(Actor $receiver, Actor $giver): void
     {
@@ -73,26 +73,26 @@ final readonly class TaskReceivers
             ->getOrThrow(TaskRefused::receiverGone());
 
         foreach ($this->agents->findMany(AgentFilters::parentOf($agent->actorId)) as $parent) {
-            $this->assertSubagentMayGet($agent, $parent, $giver);
+            $this->assertChildMayGet($agent, $parent, $giver);
         }
     }
 
     /**
-     * Refuses a subagent whose work is over, and one of another agent than the giver.
+     * Refuses a child agent whose work is over, and one of another agent than the giver.
      */
-    private function assertSubagentMayGet(AgentContract $subagent, AgentContract $parent, Actor $giver): void
+    private function assertChildMayGet(AgentContract $child, AgentContract $parent, Actor $giver): void
     {
-        if ($this->agents->findMany(AgentFilters::all()->only($subagent->id), $this->closedWork) !== []) {
-            throw TaskRefused::receiverDone($subagent->name);
+        if ($this->agents->findMany(AgentFilters::all()->only($child->id), $this->closedWork) !== []) {
+            throw TaskRefused::receiverDone($child->name);
         }
 
-        if (! $this->users->includes($giver) && ! $this->isFamily($subagent->actorId, $giver->actorId())) {
-            throw TaskRefused::strangeSubagent($subagent->name, $parent->name);
+        if (! $this->users->includes($giver) && ! $this->isFamily($child->actorId, $giver->actorId())) {
+            throw TaskRefused::strangeChild($child->name, $parent->name);
         }
     }
 
     /**
-     * Whether one of the two agents started the other, itself or through a subagent of its own.
+     * Whether one of the two agents started the other, itself or through a child agent of its own.
      */
     private function isFamily(string $firstActorId, string $secondActorId): bool
     {

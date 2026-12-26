@@ -387,7 +387,7 @@ final class AgentShowPageTest extends EngineTestCase
 
         $agents = $this->domain(AgentsApi::class);
         $parent = $agents->findOrFailById($host->id);
-        $child = Agent::query()->findOrFail($this->newestSubagentIn('7')->id);
+        $child = Agent::query()->findOrFail($this->newestChildIn('7')->id);
 
         $this->get(route('agents.show', $child->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.title', __('agents.reader.family'))
@@ -405,7 +405,7 @@ final class AgentShowPageTest extends EngineTestCase
             ));
     }
 
-    public function test_a_subagent_of_a_subagent_shows_its_parent_and_its_main_agent(): void
+    public function test_a_child_of_a_child_shows_its_parent_and_its_main_agent(): void
     {
         [$main, $child] = $this->assignedFamily();
 

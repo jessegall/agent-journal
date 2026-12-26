@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
- * Tells the launcher of a subagent on the user's machine after how many tokens its next turn compacts the context.
+ * Tells the launcher of a child agent on the user's machine after how many tokens its next turn compacts the context.
  */
 final readonly class ShowContextWindowController
 {

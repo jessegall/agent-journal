@@ -40,7 +40,7 @@ final class CreateDockItemToolTest extends EngineTestCase
         $this->assertDatabaseCount('chat_dock_items', 0);
     }
 
-    public function test_a_card_of_a_subagent_is_docked_and_closed_in_the_chat_of_the_user(): void
+    public function test_a_card_of_a_child_is_docked_and_closed_in_the_chat_of_the_user(): void
     {
         [$chatId] = $this->workAsChildInUserChat();
 

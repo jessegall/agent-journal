@@ -20,8 +20,9 @@ pub enum ToolType {
     Shell,
     /// It is a tool of the journal.
     Journal,
-    /// It starts a subagent.
-    Subagent,
+    /// It starts another agent.
+    #[serde(rename = "subagent")]
+    Agent,
     /// It loads a skill.
     Skill,
     /// Anything else.

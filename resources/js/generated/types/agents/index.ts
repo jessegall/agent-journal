@@ -251,13 +251,14 @@ readonly model: string,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly effort: string,
-readonly subagentType: SubagentType | null,
+readonly startType: AgentStartType | null,
 readonly originSubject: string | null,
 readonly nativeKey: string | null,
-readonly compactWindow: number,
 readonly branch: string | null,
 readonly role: string | null,
 readonly isDismissed: boolean,
+readonly compactWindow: number,
+readonly assignment: AgentAssignmentResource | null,
 readonly children: AgentResource[] | null,
 readonly nativeOccurrence: NativeOccurrenceResource | null,
 readonly parent: AgentResource | null,
@@ -292,6 +293,13 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
+export type AgentStartOptions = {
+readonly provider: string,
+readonly model: string,
+readonly effort: string,
+readonly role: string,
+readonly isWriter: boolean,
+};
 export type AgentStartResource = {
 readonly id: string,
 readonly actorId: string,
@@ -304,6 +312,7 @@ readonly createdAt: string,
 readonly updatedAt: string,
 };
 export type AgentStartStatus = 'running' | 'finished' | 'failed';
+export type AgentStartType = 'journal' | 'native';
 export type AgentStatus = {
 readonly actorId: string,
 readonly owesReply: boolean,
@@ -350,7 +359,7 @@ export type BulkMessageOutcome = {
 readonly sent: SentMessage[],
 readonly leftOut: LeftOutAgent[],
 };
-export type CleanUpSubagentData = {
+export type CleanUpAgentData = {
 readonly lostFiles: string[],
 };
 export type ConnectedAccountData = {
@@ -377,7 +386,7 @@ export type DeliveryVersionData = {
 readonly version: number,
 };
 export type FamilyLink = {
-readonly type: SubagentType,
+readonly type: AgentStartType,
 readonly originSubject: string,
 readonly nativeKey: string | null,
 };
@@ -449,7 +458,7 @@ readonly packageRunner: any | null,
 export type SendMessagesData = {
 readonly body: string,
 readonly to: string[],
-readonly subagents: boolean,
+readonly includesChildren: boolean,
 readonly requestsAnswer: boolean,
 readonly requestKey?: string,
 };
@@ -483,66 +492,6 @@ export type StartStepStatus = 'waiting' | 'running' | 'done' | 'failed';
 export type StartedConversationData = {
 readonly agentActorId: string,
 readonly inbox: undefined,
-};
-export type SubagentMessageContent = {
-readonly agentId: string,
-readonly type: SubagentMessageType,
-readonly isBySubagent: boolean,
-readonly title: string | null,
-readonly text: string | null,
-readonly changedFiles: number,
-readonly writtenAt: string,
-readonly requestsAnswer: boolean,
-};
-export type SubagentMessageResource = {
-readonly id: string,
-readonly agentId: string,
-readonly messageId: string | null,
-readonly type: SubagentMessageType,
-readonly isBySubagent: boolean,
-readonly changedFiles: number,
-readonly createdAt: string,
-readonly updatedAt: string,
-readonly title: string | null,
-readonly body: string | null,
-readonly agent: AgentResource | null,
-};
-export type SubagentMessageType = 'job' | 'message' | 'report' | 'end';
-export type SubagentProgress = {
-readonly status: SubagentStatus,
-readonly title: string | null,
-readonly work: string | null,
-readonly currentTool: ToolType | null,
-readonly result: string | null,
-readonly startedAt: string,
-readonly changedAt: string,
-readonly waitingFor: SubagentWait | null,
-};
-export type SubagentStanding = {
-readonly agentId: string,
-readonly status: SubagentStatus,
-readonly digest: string,
-readonly progress: SubagentProgress | null,
-};
-export type SubagentStartOptions = {
-readonly provider: string,
-readonly model: string,
-readonly effort: string,
-readonly role: string,
-readonly isWriter: boolean,
-};
-export type SubagentStatus = 'starting' | 'running' | 'waiting' | 'interrupted' | 'stopped' | 'finished';
-export type SubagentType = 'journal' | 'native';
-export type SubagentWait = {
-readonly words: string,
-readonly isForUser: boolean,
-};
-export type SubagentWords = {
-readonly type: SubagentMessageType,
-readonly isBySubagent: boolean,
-readonly body: string | null,
-readonly title: string | null,
-readonly messageId: string | null,
 };
 export type SwitchAgentAccountData = {
 readonly model: string,
@@ -579,4 +528,56 @@ readonly accountId: string,
 readonly provider: string,
 readonly model: string,
 readonly effort: string,
+};
+export type WorkMessageContent = {
+readonly agentId: string,
+readonly type: WorkMessageType,
+readonly isByAssignee: boolean,
+readonly title: string | null,
+readonly text: string | null,
+readonly changedFiles: number,
+readonly writtenAt: string,
+readonly requestsAnswer: boolean,
+};
+export type WorkMessageResource = {
+readonly id: string,
+readonly agentId: string,
+readonly messageId: string | null,
+readonly type: WorkMessageType,
+readonly isByAssignee: boolean,
+readonly title: string | null,
+readonly body: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly changedFiles: number,
+readonly agent: AgentResource | null,
+};
+export type WorkMessageType = 'job' | 'message' | 'report' | 'end';
+export type WorkProgress = {
+readonly status: WorkStatus,
+readonly title: string | null,
+readonly work: string | null,
+readonly currentTool: ToolType | null,
+readonly result: string | null,
+readonly startedAt: string,
+readonly changedAt: string,
+readonly waitingFor: WorkWait | null,
+};
+export type WorkStanding = {
+readonly agentId: string,
+readonly status: WorkStatus,
+readonly digest: string,
+readonly progress: WorkProgress | null,
+};
+export type WorkStatus = 'starting' | 'running' | 'waiting' | 'interrupted' | 'stopped' | 'finished';
+export type WorkWait = {
+readonly words: string,
+readonly isForUser: boolean,
+};
+export type WorkWords = {
+readonly type: WorkMessageType,
+readonly isByAssignee: boolean,
+readonly body: string | null,
+readonly title: string | null,
+readonly messageId: string | null,
 };

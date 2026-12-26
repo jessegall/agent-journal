@@ -19,7 +19,7 @@ import ProfileChecks from "./ProfileChecks.vue";
 import ProfileColumns from "./ProfileColumns.vue";
 import ProfileDanger from "./ProfileDanger.vue";
 import ProfileImage from "./ProfileImage.vue";
-import ProfileSubagents from "./ProfileSubagents.vue";
+import ProfileStartedAgents from "./ProfileStartedAgents.vue";
 import ProfileTop from "./ProfileTop.vue";
 
 /**
@@ -91,7 +91,7 @@ provideActionScope(() => props.reader.menu?.forms ?? []);
                         <template #side>
                             <ProfileAgent :agent="profile.agent" />
                             <ProfileImage :image="profile.image" />
-                            <ProfileSubagents :access="profile.access" />
+                            <ProfileStartedAgents :access="profile.access" />
                         </template>
                     </ProfileColumns>
                     <template v-if="profile.isEditable">

@@ -13,7 +13,7 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
-use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
+use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\LinkAgentToRecord\LinkAgentToRecordCommand;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
@@ -33,13 +33,13 @@ use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Models\AgentStart;
-use Domain\Core\Agents\Models\SubagentMessage;
 use Domain\Core\Agents\Models\TurnDelivery;
+use Domain\Core\Agents\Models\WorkMessage;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Resources\AgentStartResource;
-use Domain\Core\Agents\Resources\SubagentMessageResource;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
+use Domain\Core\Agents\Resources\WorkMessageResource;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Override;
@@ -187,28 +187,28 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function assignSubagent(
+    public function assign(
         string $parentId,
         string $childId,
         string $inboxId,
         string $work,
         AssignmentReceiptData $receipt,
     ): void {
-        $this->commands->dispatch(new AssignSubagentCommand($parentId, $childId, $inboxId, $work, $receipt));
+        $this->commands->dispatch(new AssignAgentCommand($parentId, $childId, $inboxId, $work, $receipt));
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function findSubagentMessages(
-        SubagentMessageFilters $filters,
+    public function findWorkMessages(
+        WorkMessageFilters $filters,
         ResultFormat $format = new ById(),
     ): Collection|LengthAwarePaginator|array {
         return $format->read(
             $filters,
-            SubagentMessage::query(),
-            static fn (SubagentMessage $subagentMessage): SubagentMessageResource => $subagentMessage->asResource(),
+            WorkMessage::query(),
+            static fn (WorkMessage $workMessage): WorkMessageResource => $workMessage->asResource(),
         );
     }
 

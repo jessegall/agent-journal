@@ -52,7 +52,7 @@ final class WorkingProjectReaderTest extends EngineTestCase
         $this->assertNull($this->projectOf($host));
     }
 
-    public function test_a_subagent_that_only_reads_works_in_the_project_of_its_parent(): void
+    public function test_a_child_that_only_reads_works_in_the_project_of_its_parent(): void
     {
         [$host, $checkout] = $this->hostWithCheckout();
         $reader = $this->readerOf($host, $this->mountedRunOf($host, 'claude'));

@@ -69,11 +69,11 @@ final class TaskRefused extends DomainRefusal
     }
 
     /**
-     * The refusal for a subagent that hands on or deletes a task it was given.
+     * The refusal for a child agent that hands on or deletes a task it was given.
      */
-    public static function givenToSubagent(int $number): self
+    public static function givenToChild(int $number): self
     {
-        return new self('task.given_to_subagent', __('tasks.refused.given_to_subagent', ['number' => $number]));
+        return new self('task.given_to_subagent', __('tasks.refused.given_to_started_agent', ['number' => $number]));
     }
 
     /**
@@ -105,7 +105,7 @@ final class TaskRefused extends DomainRefusal
     }
 
     /**
-     * The refusal for giving a task to a subagent whose work is over.
+     * The refusal for giving a task to a child agent whose work is over.
      */
     public static function receiverDone(string $name): self
     {
@@ -113,11 +113,11 @@ final class TaskRefused extends DomainRefusal
     }
 
     /**
-     * The refusal for an agent that gives a task to the subagent of another agent.
+     * The refusal for an agent that gives a task to the child agent of another agent.
      */
-    public static function strangeSubagent(string $name, string $parent): self
+    public static function strangeChild(string $name, string $parent): self
     {
-        return new self('task.strange_subagent', __('tasks.refused.strange_subagent', [
+        return new self('task.strange_subagent', __('tasks.refused.strange_started_agent', [
             'name' => $name,
             'parent' => $parent,
         ]));
@@ -144,7 +144,7 @@ final class TaskRefused extends DomainRefusal
     }
 
     /**
-     * The refusal for an agent that takes a task of a project it does not work in, or hands one to a subagent there.
+     * The refusal for an agent that takes a task of a project it does not work in, or hands one to a child agent there.
      */
     public static function otherProject(Task $task): self
     {

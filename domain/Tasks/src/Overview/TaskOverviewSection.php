@@ -23,7 +23,7 @@ use Override;
 final readonly class TaskOverviewSection implements OverviewSection
 {
     /**
-     * The most tasks of its parent a subagent reads.
+     * The most tasks of its parent a child agent reads.
      */
     private const int PARENT_TASKS_LIMIT = 5;
 
@@ -71,8 +71,8 @@ final readonly class TaskOverviewSection implements OverviewSection
     }
 
     /**
-     * What the agent that started the actor works on, and how many tasks its subagents still have to end, nobody has here
-     * and it has in other projects.
+     * What the agent that started the actor works on, and how many tasks its child agents still have to end, nobody has
+     * here and it has in other projects.
      *
      * @param  Actor  $actor
      * @param  Option<string>  $projectId  the project the actor works in
@@ -92,7 +92,7 @@ final readonly class TaskOverviewSection implements OverviewSection
         }
 
         $counts = [
-            'tasks.overview.of_subagents' => $this->holders
+            'tasks.overview.of_started_agents' => $this->holders
                 ->tasksBelow($actor->actorId())
                 ->notEnded()
                 ->count(),

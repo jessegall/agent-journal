@@ -9,7 +9,7 @@ use App\Engine\Drivers\Contracts\FileWatcher;
 use Override;
 
 /**
- * Codex of a subagent on the user's machine: one `codex exec` for each prompt, on one thread.
+ * Codex of an agent on the user's machine: one `codex exec` for each prompt, on one thread.
  */
 final readonly class RelayDriver extends Drivers\RelayDriver
 {

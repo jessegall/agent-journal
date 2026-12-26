@@ -319,15 +319,15 @@ final class AgentReaderData extends RecordReaderData
     }
 
     /**
-     * The way back from a subagent: its parent, or that it was deleted, and the main agent above that one; none for a main
-     * agent.
+     * The way back from a child agent: its parent, or that it was deleted, and the main agent above that one; none for
+     * a main agent.
      *
      * @param  Agent  $agent
      * @return list<ReaderLineData>
      */
     private static function familyLinesOf(Agent $agent): array
     {
-        if ($agent->subagent_type->isEmpty()) {
+        if ($agent->start_type->isEmpty()) {
             return [];
         }
 
@@ -347,7 +347,7 @@ final class AgentReaderData extends RecordReaderData
     }
 
     /**
-     * The agent as a line that opens it, with what it is to the subagent under its name.
+     * The agent as a line that opens it, with what it is to the child agent under its name.
      */
     private static function wayTo(Agent $agent, string $relation): ReaderLineData
     {

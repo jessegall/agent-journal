@@ -11,8 +11,8 @@ use Domain\Tasks\Commands\ReleaseTasks\ReleaseTasksCommand;
 use Domain\Tasks\Commands\ReturnTasks\ReturnTasksCommand;
 
 /**
- * Finds others for the tasks of a deleted agent or user: the unfinished ones of a subagent go to the agent above it, and
- * all others wait for a user to give them to somebody.
+ * Finds others for the tasks of a deleted agent or user: the unfinished ones of a child agent go to the agent above it,
+ * and all others wait for a user to give them to somebody.
  */
 final readonly class ReleaseTasksOfDeletedHolder
 {

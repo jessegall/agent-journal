@@ -9,13 +9,13 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Codex;
 use App\Engine\Drivers\Contracts\Driver;
-use App\Engine\Drivers\Data\NativeSubagentData;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Drivers\Subagents\NativeSubagentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -155,7 +155,7 @@ final class RecordHookCallTest extends EngineTestCase
         );
     }
 
-    public function test_a_command_of_a_subagent_is_kept_as_a_call_and_starts_no_process_of_the_agent(): void
+    public function test_a_command_of_a_child_is_kept_as_a_call_and_starts_no_process_of_the_agent(): void
     {
         $runId = $this->startRun();
 
@@ -477,7 +477,7 @@ final class RecordHookCallTest extends EngineTestCase
      */
     #[TestWith([Codex\RelayDriver::class])]
     #[TestWith([Claude\RelayDriver::class])]
-    public function test_a_subagent_that_waits_for_a_command_keeps_its_run_through_two_prompts(string $driver): void
+    public function test_a_child_that_waits_for_a_command_keeps_its_run_through_two_prompts(string $driver): void
     {
         $runId = $this->startRun(DriverRunType::Terminal, $driver);
         $this->domain(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId)->asResource());
@@ -580,7 +580,7 @@ final class RecordHookCallTest extends EngineTestCase
      */
     private static function reportsStart(HookCalled $event, string $key): bool
     {
-        $report = $event->nativeSubagent->filter(static fn (NativeSubagentData $child): bool => $child->key === $key);
+        $report = $event->native->filter(static fn (NativeSubagentData $child): bool => $child->key === $key);
 
         return $report->isDefined() && $report->get()->isStarted;
     }
@@ -590,7 +590,7 @@ final class RecordHookCallTest extends EngineTestCase
      */
     private static function reportsStop(HookCalled $event, string $key): bool
     {
-        $report = $event->nativeSubagent->filter(static fn (NativeSubagentData $child): bool => $child->key === $key);
+        $report = $event->native->filter(static fn (NativeSubagentData $child): bool => $child->key === $key);
 
         return $report->isDefined() && $report->get()->sequence === 3;
     }

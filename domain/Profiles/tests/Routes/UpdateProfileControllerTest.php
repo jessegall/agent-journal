@@ -94,16 +94,16 @@ final class UpdateProfileControllerTest extends EngineTestCase
             'tools' => ['read'],
             'journalTools' => ['messages_create'],
             'folders' => ['docs/'],
-            'canDispatchSubagents' => true,
-            'canDispatchNativeSubagents' => true,
+            'canStartAgents' => true,
+            'canStartNativeAgents' => true,
         ]])->assertSessionHasNoErrors();
 
         $expected = ProfileAccessData::from([
             'tools' => ['read'],
             'journalTools' => ['messages_create'],
             'folders' => ['docs'],
-            'canDispatchSubagents' => true,
-            'canDispatchNativeSubagents' => true,
+            'canStartAgents' => true,
+            'canStartNativeAgents' => true,
         ]);
 
         $this->assertEquals($expected, $this->reread($profile)->access);
@@ -113,7 +113,7 @@ final class UpdateProfileControllerTest extends EngineTestCase
         $this->assertEquals(ProfileAccessData::from(), $this->reread($profile)->access);
     }
 
-    public function test_an_unknown_tool_a_folder_outside_and_native_subagents_alone_are_refused(): void
+    public function test_an_unknown_tool_a_folder_outside_and_native_agents_alone_are_refused(): void
     {
         $profile = $this->seeded();
 
@@ -121,8 +121,8 @@ final class UpdateProfileControllerTest extends EngineTestCase
             ->assertSessionHasErrors('access.journalTools.0');
         $this->change($profile, ['access' => ['folders' => ['../other']]])
             ->assertSessionHasErrors('access.folders');
-        $this->change($profile, ['access' => ['canDispatchNativeSubagents' => true]])
-            ->assertSessionHasErrors('access.canDispatchSubagents');
+        $this->change($profile, ['access' => ['canStartNativeAgents' => true]])
+            ->assertSessionHasErrors('access.canStartAgents');
 
         $this->assertEquals(ProfileAccessData::from(), $this->reread($profile)->access);
     }

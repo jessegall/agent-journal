@@ -16,8 +16,8 @@ use App\Engine\Options\Some;
 use Override;
 
 /**
- * The driver of a subagent another driver started itself, shown with its provider's mark. It has no place of its own:
- * it works on the machine, or in the container, of the driver it runs in.
+ * The driver of a native agent another driver started itself, shown with its provider's mark. It has no place of its
+ * own: it works on the machine, or in the container, of the driver it runs in.
  */
 abstract readonly class NativeDriver implements Contracts\NativeDriver
 {

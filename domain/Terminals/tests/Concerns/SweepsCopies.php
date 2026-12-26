@@ -51,7 +51,8 @@ trait SweepsCopies
     }
 
     /**
-     * Makes the copy of a project a subagent has, with a library installed in it that git ignores, and gives its folder.
+     * Makes the copy of a project a child agent has, with a library installed in it that git ignores, and gives its
+     * folder.
      */
     private function copyOf(string $agent): string
     {

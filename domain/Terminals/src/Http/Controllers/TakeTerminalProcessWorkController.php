@@ -16,7 +16,7 @@ use App\Engine\Sessions\DriverRunFilters;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Http\Requests\TakeTerminalProcessWorkLegacyRequest;
 use Domain\Terminals\Http\Requests\TerminalProcessesRequest;
-use Domain\Terminals\Support\LocalSubagentQueue;
+use Domain\Terminals\Support\LocalAgentQueue;
 use Domain\Terminals\Support\LostProcesses;
 use Domain\Terminals\Support\MachineMemoryRecorder;
 use Domain\Terminals\Support\ProcessorTimeRecorder;
@@ -62,7 +62,7 @@ final readonly class TakeTerminalProcessWorkController
         private LostProcesses $lost,
         private ProcessorTimeRecorder $times,
         private MachineMemoryRecorder $memory,
-        private LocalSubagentQueue $subagents,
+        private LocalAgentQueue $children,
         private TerminalRunEnder $runEnder,
         private DriverRunStore $runs,
         private TurnInterrupts $interrupts,
@@ -104,8 +104,8 @@ final readonly class TakeTerminalProcessWorkController
             }
         }
 
-        foreach ($this->subagents->sendAgainWhenLost($run->actorId) as $subagent) {
-            $this->runEnder->end($subagent->token, __('terminals.subagent.never_started'));
+        foreach ($this->children->sendAgainWhenLost($run->actorId) as $child) {
+            $this->runEnder->end($child->token, __('terminals.started_agent.never_started'));
         }
 
         $hasWork = $this->queue->hasWork($run->id);
@@ -133,7 +133,7 @@ final readonly class TakeTerminalProcessWorkController
         $needsFastPoll = $isWorking
             || $takesWake === 'no'
             || $hasWork
-            || $this->subagents->hasWaiting($run->actorId);
+            || $this->children->hasWaiting($run->actorId);
 
         if ($usesSignal && $needsFastPoll) {
             $headers[self::POLL_HEADER] = 'yes';

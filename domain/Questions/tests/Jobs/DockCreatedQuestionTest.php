@@ -31,7 +31,7 @@ final class DockCreatedQuestionTest extends EngineTestCase
     use SeedsChatQuestions;
     use SeedsInbox;
 
-    public function test_the_chat_and_dock_name_the_subagent_who_asked_with_one_batch_per_read(): void
+    public function test_the_chat_and_dock_name_the_child_who_asked_with_one_batch_per_read(): void
     {
         $host = $this->host();
         $hostActor = $this->app->make(ActorResolver::class)->actorOf($host->actorId);
@@ -72,7 +72,7 @@ final class DockCreatedQuestionTest extends EngineTestCase
 
         $this->play($hostRun->id, 'claude', 'subagent start', childId: 'another-subagent');
 
-        $another = $this->newestSubagentIn($chat->id);
+        $another = $this->newestChildIn($chat->id);
 
         $this->assertNotSame($child->id, $another->id);
 

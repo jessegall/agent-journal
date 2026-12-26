@@ -31,12 +31,12 @@ final readonly class HookPayload
     private const string TOOL_NAME = 'tool_name';
 
     /**
-     * The field that holds the identity of the native child a subagent hook is about.
+     * The field that holds the identity of the native child a native agent hook is about.
      */
     private const string AGENT_ID = 'agent_id';
 
     /**
-     * The field that holds the kind of native child a subagent hook is about.
+     * The field that holds the kind of native child a native agent hook is about.
      */
     private const string AGENT_TYPE = 'agent_type';
 

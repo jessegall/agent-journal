@@ -158,7 +158,7 @@ trait MakesPageRecords
             'books/{book}/pages/{page}' => $this->bookPageIn($records['books/{book}']),
             'chats/{inbox}', 'inboxes/{inbox}' => $this->chat(),
             'chats/{inbox}/agent-messages/{record}' => $this->conversationOfAgents($records['chats/{inbox}']),
-            'chats/{inbox}/subagents/{record}' => $this->subagentIn($records['chats/{inbox}']),
+            'chats/{inbox}/subagents/{record}' => $this->childIn($records['chats/{inbox}']),
             'chats/{inbox}/processes/{record}',
             'chats/{inbox}/terminal/{record}' => $this->commandIn($records['chats/{inbox}'], "call-{$this->made}"),
             'chats/{inbox}/documents/{record}', 'documents/{document}' => $this->document(),
@@ -247,7 +247,7 @@ trait MakesPageRecords
     }
 
     /**
-     * A chat of the viewer with an agent that started a subagent, by its id.
+     * A chat of the viewer with an agent that started a child agent, by its id.
      */
     private function chat(): string
     {
@@ -267,9 +267,9 @@ trait MakesPageRecords
      * @param  string  $chatId
      * @return string
      */
-    private function subagentIn(string $chatId): string
+    private function childIn(string $chatId): string
     {
-        return $this->newestSubagentIn($chatId)->id;
+        return $this->newestChildIn($chatId)->id;
     }
 
     /**

@@ -198,7 +198,7 @@ export type BehindAgent = {
 readonly actorId: string,
 readonly failure: string | null,
 readonly isInternal: boolean,
-readonly isSubagent: boolean,
+readonly isStartedByAgent: boolean,
 };
 export type BindOptionData = {
 readonly NonRecursive: boolean,
@@ -456,7 +456,7 @@ readonly type: FileChangeType,
 readonly added: number,
 readonly removed: number,
 readonly entries: FileChangeEntryData[],
-readonly nativeSubagentKey: string | null,
+readonly nativeKey: string | null,
 };
 export type CreateDriverRunHookCallData = {
 readonly id?: string,
@@ -469,7 +469,7 @@ readonly refusal: string | null,
 readonly driverCallId: string | null,
 readonly decision: HookDecision,
 readonly turnId: string,
-readonly nativeSubagentKey: string | null,
+readonly nativeKey: string | null,
 };
 export type CreateFirstUserData = {
 readonly firstName: string,
@@ -790,9 +790,9 @@ readonly type: FileChangeType,
 readonly added: number,
 readonly removed: number,
 readonly entries: FileChangeEntryData[],
-readonly nativeSubagentKey: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly nativeKey: string | null,
 readonly root: DriverRunResource | null,
 };
 export type DriverRunHookCallResource = {
@@ -810,8 +810,8 @@ readonly toolType: ToolType,
 readonly detail: string | null,
 readonly refusal: string | null,
 readonly decision: HookDecision | null,
-readonly nativeSubagentKey: string | null,
-readonly dispatchedSubagentKey: string | null,
+readonly nativeKey: string | null,
+readonly dispatchedNativeKey: string | null,
 readonly root: DriverRunResource | null,
 };
 export type DriverRunResource = {
@@ -2446,7 +2446,7 @@ readonly texts: Record<string, string>,
 };
 export type QueuedAgentData = {
 readonly actorId: string,
-readonly nativeSubagentKey: string | null,
+readonly nativeKey: string | null,
 readonly subject: string,
 readonly minutesWaiting: number,
 };
@@ -3410,7 +3410,7 @@ readonly text: string,
 readonly startedAt: number | null,
 readonly stoppedAt: number | null,
 readonly exitCode: number | null,
-readonly isOfSubagent: boolean,
+readonly isOfNative: boolean,
 };
 export type ShippedModelListData = {
 readonly models: string[],

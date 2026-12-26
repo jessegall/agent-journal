@@ -15,14 +15,14 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\Dto\HookToolUse;
-use App\Engine\Drivers\Dto\NativeSubagentIdentity;
-use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalPrompt;
+use App\Engine\Drivers\Subagents\NativeSubagentIdentity;
+use App\Engine\Drivers\Subagents\NativeSubagentSighting;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -46,7 +46,7 @@ use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunRelationApi;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\Sessions\RunFiles;
-use App\Engine\Sessions\RunSubagents;
+use App\Engine\Sessions\Subagents\RunSubagents;
 use App\Engine\Sessions\ToolCallMatcher;
 use App\Engine\States\Enums\HookType;
 use Carbon\CarbonImmutable;
@@ -65,6 +65,8 @@ use Override;
 
 /**
  * One start of an actor's driver, named by the token its hooks call with: the engine's own root.
+ *
+ * @implements ApiRecordProvider<DriverRunResource>
  *
  * @property string $id
  * @property string $actor_id
@@ -90,9 +92,8 @@ use Override;
  * @property bool $is_in_turn
  * @property list<string> $added_subjects
  * @property ClearableOption<int> $context_window
- * @property-read Carbon|null $newest_call_at
- * @property-read Collection<int, DriverRunHookCall> $awaitingSubagentRequests
- * @property-read int|null $awaiting_subagent_requests_count
+ * @property-read Collection<int, DriverRunHookCall> $awaitingNativeRequests
+ * @property-read int|null $awaiting_native_requests_count
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
  * @property-read int|null $file_changes_count
  * @property-read Collection<int, DriverRunFileChange> $fileChangesInOrder
@@ -117,6 +118,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forOrigin(string $actorId, string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> forShellCall(string $callId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingContext()
+ * @method static \App\Engine\Domains\ModelQuery<static> inFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> inHostRun(string $hostRunId)
  * @method static \App\Engine\Domains\ModelQuery<static> inTerminalSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> inTurn()
@@ -131,7 +133,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> notStopRequested()
  * @method static \App\Engine\Domains\ModelQuery<static> observedQuietSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> onImages(list<string> $digests)
- * @method static \App\Engine\Domains\ModelQuery<static> inFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> openBetween(\Carbon\CarbonInterface $start, \Carbon\CarbonInterface $end)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfNative(string $nativeKey)
@@ -146,8 +147,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withSubjects(list<string> $subjects)
  * @method static \App\Engine\Domains\ModelQuery<static> withToken(string $token)
  * @method static \App\Engine\Domains\ModelQuery<static> working()
- *
- * @implements ApiRecordProvider<DriverRunResource>
  *
  * @mixin \Eloquent
  */
@@ -176,14 +175,14 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         HookType::PromptSubmitted,
         HookType::ToolRequested,
         HookType::ToolFinished,
-        HookType::SubagentStarted,
-        HookType::SubagentStopped,
+        HookType::NativeStarted,
+        HookType::NativeStopped,
     ];
 
     /**
      * The tools that do work, so what an agent closes with after one is worth reading.
      */
-    private const array WORK_TYPES = [ToolType::Write, ToolType::Shell, ToolType::Subagent, ToolType::Other];
+    private const array WORK_TYPES = [ToolType::Write, ToolType::Shell, ToolType::Agent, ToolType::Other];
 
     /**
      * After how many turns in a row that were cut off the agent waits for its user.
@@ -272,8 +271,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Opens the run of a subagent the driver of the host run started itself. No token names it: its calls come in
-     * through the host run.
+     * Opens the run of a native agent. No token names it: its calls come in through the host run.
      *
      * @param  Actor  $actor
      * @param  WorkScope  $scope
@@ -317,16 +315,16 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      * Records the files the run's file watcher found changed, by the native child that changed them when it is known.
      *
      * @param  RecordFileChangesData  $data
-     * @param  Option<string>  $nativeSubagentKey
+     * @param  Option<string>  $nativeKey
      */
-    public function recordFileChanges(RecordFileChangesData $data, Option $nativeSubagentKey = new None()): void
+    public function recordFileChanges(RecordFileChangesData $data, Option $nativeKey = new None()): void
     {
         if ($data->changes === []) {
             return;
         }
 
         foreach ($data->changes as $change) {
-            $this->createFileChange(CreateDriverRunFileChangeData::of($change, $nativeSubagentKey));
+            $this->createFileChange(CreateDriverRunFileChangeData::of($change, $nativeKey));
         }
 
         $this->raise(new FileChangesRecorded(
@@ -348,7 +346,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
         $observedInRun = $observed->ofRunThat(wasStopped: $this->is_stop_requested);
         $isLate = $this->isBeforeNewest($call);
         $turnId = $this->turnIdFor($call, $isLate);
-        $nativeSubagentKey = $this->hooks()->callingSubagentOf($call->payload)->map($this->nativeSubagentKeyOf(...));
+        $nativeKey = $this->hooks()->callingNativeOf($call->payload)->map($this->nativeKeyOf(...));
 
         if (! $isLate) {
             $this->current_turn_id = Some::create($turnId)->filterNot($observed->endsTurn(...));
@@ -357,7 +355,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             $this->is_in_turn = $this->isInTurnAfter($observed);
 
             // What a native child reports is about its own context, never about that of the agent.
-            if ($nativeSubagentKey->isEmpty()) {
+            if ($nativeKey->isEmpty()) {
                 $this->context_percent = $this->contextPercentAfter($call);
                 $this->context_window = $this->contextWindowAfter($call);
                 $this->working_folder = $this->working_folder->orElse($this->reportedFolderOf($call));
@@ -368,13 +366,13 @@ final class DriverRun extends RootModel implements ApiRecordProvider
 
         $hookCall = $this->createHookCall(
             $observedInRun,
-            CreateDriverRunHookCallData::of($observed, $turnId, $nativeSubagentKey),
+            CreateDriverRunHookCallData::of($observed, $turnId, $nativeKey),
         );
 
-        $this->linkStartedSubagent($call);
-        $this->linkDispatchedSubagent($hookCall, $call);
+        $this->linkStartedNative($call);
+        $this->linkDispatchedNative($hookCall, $call);
 
-        $this->endStoppedSubagent($observed);
+        $this->endStoppedNative($observed);
 
         return $hookCall;
     }
@@ -655,9 +653,9 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      * @param  string  $key
      * @return HasMany<DriverRunHookCall, $this>
      */
-    public function subagentDispatches(string $key): HasMany
+    public function nativeDispatches(string $key): HasMany
     {
-        return $this->hookCalls()->dispatchingSubagents([$key]);
+        return $this->hookCalls()->dispatchingNatives([$key]);
     }
 
     /**
@@ -665,9 +663,9 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      *
      * @return HasMany<DriverRunHookCall, $this>
      */
-    public function awaitingSubagentRequests(): HasMany
+    public function awaitingNativeRequests(): HasMany
     {
-        return $this->hookCalls()->awaitingSubagent();
+        return $this->hookCalls()->awaitingNative();
     }
 
     /**
@@ -681,7 +679,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * The run whose driver started the subagent of this run itself, and brings its calls; none for any other run.
+     * The run whose driver started the native agent of this run itself, and brings its calls; none for any other run.
      *
      * @return BelongsTo<self, $this>
      */
@@ -691,7 +689,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * The runs of the subagents the run's driver started itself.
+     * The runs of its native agents.
      *
      * @return HasMany<self, $this>
      */
@@ -707,13 +705,13 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      */
     public function hasLaunchWaiting(): bool
     {
-        return $this->awaitingSubagentRequests()->whereIn('turn_id', [...$this->turnInHand()])->exists();
+        return $this->awaitingNativeRequests()->whereIn('turn_id', [...$this->turnInHand()])->exists();
     }
 
     /**
-     * Whether a subagent the run's driver started itself works now, so not every call is the agent's own.
+     * Whether a native agent works now, so not every call is the agent's own.
      */
-    public function hasSubagentAtWork(): bool
+    public function hasNativeAtWork(): bool
     {
         return $this->observedRuns()->notEnded()->exists() || RunSubagents::of($this)->runningIds() !== [];
     }
@@ -738,7 +736,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Whether the run is that of a subagent another run's driver started itself.
+     * Whether the run is that of a native agent.
      */
     public function isObserved(): bool
     {
@@ -746,8 +744,8 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Whether the run's agent works in a container: a turn on a driver that runs there, or a subagent of one. A run in
-     * a terminal of the user's machine works there, also one on a driver that runs headless.
+     * Whether the run's agent works in a container: a turn on a driver that runs there, or a native agent of one. A run
+     * in a terminal of the user's machine works there, also one on a driver that runs headless.
      */
     public function worksInAgentContainer(): bool
     {
@@ -871,8 +869,8 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * The run whose container or terminal runs the programs of this one: itself, or for a subagent its driver started
-     * itself the run of that driver.
+     * The run whose container or terminal runs the programs of this one: itself, or for a native agent the run of that
+     * driver.
      */
     public function machineRun(): self
     {
@@ -997,9 +995,9 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      * @param  string  $requestId
      * @return Option<DriverRunHookCall>
      */
-    public function shellRequestOfSubagent(string $requestId): Option
+    public function shellRequestOfNative(string $requestId): Option
     {
-        return $this->hookCalls()->whereKey($requestId)->byAnySubagent()->option()
+        return $this->hookCalls()->whereKey($requestId)->byAnyNative()->option()
             ->filter(static fn (DriverRunHookCall $request): bool => $request->shellCommand()->isDefined());
     }
 
@@ -1010,12 +1008,12 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      * @param  Collection<int, DriverRunHookCall>  $requests
      * @return list<DriverRunToolCall>
      */
-    public function toolCallsOfSubagent(Collection $requests): array
+    public function toolCallsOfNative(Collection $requests): array
     {
         $files = RunFiles::of($this);
 
         return array_map(
-            static fn (DriverRunToolCall $call): DriverRunToolCall => $call->withFilePath($files->pathOfSubagent(...)),
+            static fn (DriverRunToolCall $call): DriverRunToolCall => $call->withFilePath($files->pathOfNative(...)),
             $this->toolCallsOf($requests),
         );
     }
@@ -1134,9 +1132,9 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      * @param  array<string, mixed>  $payload
      * @return Option<NativeSubagentSighting>
      */
-    public function nativeSubagentOf(array $payload): Option
+    public function nativeOf(array $payload): Option
     {
-        return $this->hooks()->nativeSubagentOf($payload);
+        return $this->hooks()->nativeOf($payload);
     }
 
     /**
@@ -1164,11 +1162,11 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      * @param  string  $driverCallId
      * @return Option<string>
      */
-    public function callingSubagentKeyOf(string $driverCallId): Option
+    public function callingNativeKeyOf(string $driverCallId): Option
     {
         $call = $this->toolCallsWithDriverIds([$driverCallId])->option();
 
-        return $call->flatMap(static fn (DriverRunHookCall $found): Option => $found->native_subagent_key);
+        return $call->flatMap(static fn (DriverRunHookCall $found): Option => $found->native_key);
     }
 
     /**
@@ -1182,7 +1180,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     /**
      * The key of a native child: the same for all its hook calls, and distinct for every session and child.
      */
-    public function nativeSubagentKeyOf(NativeSubagentIdentity $child): string
+    public function nativeKeyOf(NativeSubagentIdentity $child): string
     {
         $sessionKey = $this->driver::sessionKey();
 
@@ -1195,9 +1193,9 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      *
      * @return Option<DriverRunHookCall>
      */
-    public function onlyAwaitingSubagentRequest(): Option
+    public function onlyAwaitingNativeRequest(): Option
     {
-        $waiting = $this->awaitingSubagentRequests()->whereIn('turn_id', [...$this->turnInHand()])->limit(2)->get();
+        $waiting = $this->awaitingNativeRequests()->whereIn('turn_id', [...$this->turnInHand()])->limit(2)->get();
 
         return Option::when($waiting->count() === 1, $waiting->first());
     }
@@ -1413,7 +1411,7 @@ final class DriverRun extends RootModel implements ApiRecordProvider
             return $query;
         }
 
-        return $query->whereNull('native_subagent_key');
+        return $query->whereNull('native_key');
     }
 
     /**
@@ -1421,21 +1419,21 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      * started it. Several that wait prove nothing: the finish of the right one then links them. Nothing for a child
      * that started before.
      */
-    private function linkStartedSubagent(HookCall $call): void
+    private function linkStartedNative(HookCall $call): void
     {
-        $started = $this->nativeSubagentOf($call->payload)->filter(
+        $started = $this->nativeOf($call->payload)->filter(
             static fn (NativeSubagentSighting $seen): bool => $seen->isStarted,
         );
 
         foreach ($started as $seen) {
-            $key = $this->nativeSubagentKeyOf($seen->identity());
+            $key = $this->nativeKeyOf($seen->identity());
 
-            if ($this->hasSubagentDispatches($key)) {
+            if ($this->hasNativeDispatches($key)) {
                 return;
             }
 
-            foreach ($this->onlyAwaitingSubagentRequest() as $request) {
-                $request->linkDispatchedSubagent(new Some($key));
+            foreach ($this->onlyAwaitingNativeRequest() as $request) {
+                $request->linkDispatchedNative(new Some($key));
             }
         }
     }
@@ -1443,14 +1441,14 @@ final class DriverRun extends RootModel implements ApiRecordProvider
     /**
      * Ends the run of the native child whose stop the call reports and the journal let through.
      */
-    private function endStoppedSubagent(ObservedHookCall $observed): void
+    private function endStoppedNative(ObservedHookCall $observed): void
     {
-        $stopped = $this->nativeSubagentOf($observed->call->payload)
+        $stopped = $this->nativeOf($observed->call->payload)
             ->filter(static fn (NativeSubagentSighting $seen): bool => ! $seen->isStarted)
             ->filterNot(static fn (): bool => $observed->response->decision->isRefusal());
 
         foreach ($stopped as $seen) {
-            foreach (self::query()->openOfNative($this->nativeSubagentKeyOf($seen->identity()))->option() as $run) {
+            foreach (self::query()->openOfNative($this->nativeKeyOf($seen->identity()))->option() as $run) {
                 $run->end();
             }
         }
@@ -1460,21 +1458,21 @@ final class DriverRun extends RootModel implements ApiRecordProvider
      * Links the request of a finished tool to the native child its answer names. A child linked to another request until
      * now changes places with it.
      */
-    private function linkDispatchedSubagent(DriverRunHookCall $finish, HookCall $call): void
+    private function linkDispatchedNative(DriverRunHookCall $finish, HookCall $call): void
     {
-        foreach ($this->hooks()->dispatchedSubagentOf($call->payload) as $child) {
-            $key = $this->nativeSubagentKeyOf($child);
+        foreach ($this->hooks()->dispatchedNativeOf($call->payload) as $child) {
+            $key = $this->nativeKeyOf($child);
 
             foreach ($this->requestFinishedBy($finish) as $request) {
                 if ($request->hasDispatched($key)) {
                     return;
                 }
 
-                foreach ($this->firstSubagentDispatch($key) as $other) {
-                    $other->linkDispatchedSubagent($request->dispatched_subagent_key);
+                foreach ($this->firstNativeDispatch($key) as $other) {
+                    $other->linkDispatchedNative($request->dispatched_native_key);
                 }
 
-                $request->linkDispatchedSubagent(new Some($key));
+                $request->linkDispatchedNative(new Some($key));
             }
         }
     }

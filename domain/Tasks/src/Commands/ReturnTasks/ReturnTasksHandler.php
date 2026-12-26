@@ -23,7 +23,7 @@ final readonly class ReturnTasksHandler extends CommandHandler
     public function __construct(private AgentsApi $agents, private ActorResolver $actors) {}
 
     /**
-     * Gives back each task the subagent still has; nothing when the agent above it is gone too.
+     * Gives back each task the child agent still has; nothing when the agent above it is gone too.
      *
      * @param  ReturnTasksCommand  $command
      * @return Generator<int, NotifyTaskChange|TellWorkerOfComments|WithdrawTaskNotice>
@@ -35,7 +35,7 @@ final readonly class ReturnTasksHandler extends CommandHandler
         }
 
         $parent = $this->actors->actorOf($command->parentActorId);
-        $tasks = Task::query()->heldBy($command->subagentId)->notEnded()->lowestNumberFirst()->lockForUpdate()->get();
+        $tasks = Task::query()->heldBy($command->childId)->notEnded()->lowestNumberFirst()->lockForUpdate()->get();
 
         foreach ($tasks as $task) {
             $previousHolderId = $task->handTo(new Some($parent));
@@ -43,7 +43,7 @@ final readonly class ReturnTasksHandler extends CommandHandler
             yield from WithdrawTaskNotice::forHolder($task->id, $previousHolderId);
             yield new TellWorkerOfComments($task->id);
 
-            yield new NotifyTaskChange($task->id, $parent->actorId(), $command->subagentId, TaskNews::WorkOver);
+            yield new NotifyTaskChange($task->id, $parent->actorId(), $command->childId, TaskNews::WorkOver);
         }
     }
 }

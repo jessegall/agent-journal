@@ -92,13 +92,12 @@ use Override;
  * @property ClearableOption<string> $working_folder
  * @property ClearableOption<string> $started_at
  * @property int $queue_order
- * @property ClearableOption<string> $native_subagent_key
+ * @property ClearableOption<string> $native_key
  * @property ClearableOption<string> $asked_at
  * @property ClearableOption<string> $kept_at
  * @property ClearableOption<string> $stop_requested_at
  * @property ClearableOption<string> $stop_failed_at
  * @property ProcessType $type
- * @property ProcessSource $source
  * @property ClearableOption<int> $number
  * @property ClearableOption<int> $idle_minutes
  * @property ClearableOption<StopReason> $stop_reason
@@ -107,13 +106,14 @@ use Override;
  * @property ClearableOption<string> $without_reply_since
  * @property ClearableOption<string> $journal_work
  * @property ClearableOption<string> $work_subject
+ * @property bool $is_external
  * @property list<string> $added_subjects
  * @property ClearableOption<string> $turn_id
- * @property bool $is_external
  * @property ClearableOption<int> $memory_bytes
  * @property bool $is_memory_incomplete
  * @property ClearableOption<int> $memory_megabytes
  * @property ClearableOption<string> $repeat_key
+ * @property ProcessSource $source
  * @property-read DriverRun|null $run
  *
  * @method static \App\Engine\Domains\ModelQuery<static> aheadOf(Process $process)
@@ -148,10 +148,10 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> pendingInTurnOf(DriverRun $run)
  * @method static \App\Engine\Domains\ModelQuery<static> ofToolCalls(list<string> $toolCallIds)
  * @method static \App\Engine\Domains\ModelQuery<static> onMachineOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> pendingInBackground()
+ * @method static \App\Engine\Domains\ModelQuery<static> pendingInTurnOf(\App\Engine\Sessions\Models\DriverRun $run)
  * @method static \App\Engine\Domains\ModelQuery<static> pendingWithRunsOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> queuedInBackground()
@@ -291,8 +291,8 @@ final class Process extends RootModel implements
     ];
 
     /**
-     * Its place in the queue, the times of its reviews, the native subagent key and the work of the journal it does are
-     * internal to the engine.
+     * Its place in the queue, the times of its reviews, the native key and the work of the journal it does are internal
+     * to the engine.
      *
      * @var list<string>
      */
@@ -304,7 +304,7 @@ final class Process extends RootModel implements
         'kept_at',
         'without_reply_since',
         'stop_failed_at',
-        'native_subagent_key',
+        'native_key',
         'journal_work',
         'work_subject',
         'added_subjects',
@@ -338,7 +338,7 @@ final class Process extends RootModel implements
             'name' => ClearableOption::class,
             'exit_code' => ClearableOption::class,
             'working_folder' => ClearableOption::class,
-            'native_subagent_key' => ClearableOption::class,
+            'native_key' => ClearableOption::class,
             'asked_at' => ClearableOption::class,
             'kept_at' => ClearableOption::class,
             'without_reply_since' => ClearableOption::class,
@@ -379,7 +379,7 @@ final class Process extends RootModel implements
      * Creates the background process of a shell command a native child runs since its request, in the child's own run,
      * or else in the run of the driver that started it, where it keeps the key of the child.
      */
-    public static function createOfSubagent(Actor $actor, DriverRun $run, DriverRunHookCall $request): self
+    public static function createOfNative(Actor $actor, DriverRun $run, DriverRunHookCall $request): self
     {
         $process = new self();
 
@@ -390,12 +390,12 @@ final class Process extends RootModel implements
         $process->started_at = $request->created_at;
 
         if (! $run->isObserved()) {
-            $process->native_subagent_key = $request->native_subagent_key;
+            $process->native_key = $request->native_key;
         }
 
         $process->saveIn($actor, $run);
 
-        $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id, $process->isOfSubagent()));
+        $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id, $process->isOfNative()));
 
         return $process;
     }
@@ -428,7 +428,7 @@ final class Process extends RootModel implements
 
         $process->saveIn($actor, $run);
 
-        $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id, $process->isOfSubagent()));
+        $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id, $process->isOfNative()));
 
         return $process;
     }
@@ -450,7 +450,7 @@ final class Process extends RootModel implements
 
         $process->save();
 
-        $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id, isOfSubagent: false));
+        $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id, isOfNative: false));
 
         return $process;
     }
@@ -550,7 +550,7 @@ final class Process extends RootModel implements
         $this->assignNumber();
         $this->save();
 
-        $this->raise(new BackgroundProcessCreated($this->id, $this->actor_id, $this->isOfSubagent()));
+        $this->raise(new BackgroundProcessCreated($this->id, $this->actor_id, $this->isOfNative()));
     }
 
     /**
@@ -606,7 +606,7 @@ final class Process extends RootModel implements
             $this->shownName(),
             $activity,
             $stopsAfterMinutes,
-            $this->isOfSubagent(),
+            $this->isOfNative(),
             $this->number,
         );
 
@@ -927,9 +927,9 @@ final class Process extends RootModel implements
     /**
      * Whether a native child of the agent started the process, one without a run of its own.
      */
-    public function isOfSubagent(): bool
+    public function isOfNative(): bool
     {
-        return $this->native_subagent_key->isDefined();
+        return $this->native_key->isDefined();
     }
 
     // ----------[ Getters ]----------
@@ -979,7 +979,7 @@ final class Process extends RootModel implements
      */
     public function waitingAgentKey(): string
     {
-        return "{$this->actor_id}:{$this->native_subagent_key->getOrElse('')}";
+        return "{$this->actor_id}:{$this->native_key->getOrElse('')}";
     }
 
     /**
@@ -1434,7 +1434,7 @@ final class Process extends RootModel implements
                 $this->actor_id,
                 $this->subject(),
                 $name,
-                $this->isOfSubagent(),
+                $this->isOfNative(),
                 $exitCode,
                 $isEndUnknown,
                 $this->number,
@@ -1470,7 +1470,7 @@ final class Process extends RootModel implements
 
         $this->save();
 
-        $this->raise(new ProcessCreated($this->id, $this->actor_id, $isInBackground, $this->isOfSubagent()));
+        $this->raise(new ProcessCreated($this->id, $this->actor_id, $isInBackground, $this->isOfNative()));
     }
 
     /**

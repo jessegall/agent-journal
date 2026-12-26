@@ -14,7 +14,7 @@ enum Whose: string
     use ComparesSelf;
 
     case Own = 'own';
-    case Subagents = 'subagents';
+    case StartedAgents = 'subagents';
     case Project = 'project';
     case Others = 'others';
     case All = 'all';
@@ -22,5 +22,5 @@ enum Whose: string
     /**
      * The words for records that stand in no project.
      */
-    public const array WITHOUT_PROJECT = [self::Own, self::Subagents, self::Others, self::All];
+    public const array WITHOUT_PROJECT = [self::Own, self::StartedAgents, self::Others, self::All];
 }

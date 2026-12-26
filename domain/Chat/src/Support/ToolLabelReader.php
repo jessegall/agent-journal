@@ -118,6 +118,6 @@ final readonly class ToolLabelReader
      */
     public function failedWord(): string
     {
-        return __('chat.pages.subagents.did.failed');
+        return __('chat.pages.started_agents.did.failed');
     }
 }

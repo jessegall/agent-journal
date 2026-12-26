@@ -7,7 +7,7 @@ namespace Domain\Projects\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * Where a journal subagent works: in its parent's checkout, or in a worktree of its own.
+ * Where a journal child agent works: in its parent's checkout, or in a worktree of its own.
  */
 enum WorkspaceMode: string
 {

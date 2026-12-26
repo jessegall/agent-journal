@@ -140,7 +140,7 @@ final class HookControllerTest extends EngineTestCase
         $this->assertSame(1, DriverRun::query()->sole()->hookCalls()->count());
     }
 
-    public function test_a_subagent_that_starts_again_after_its_compaction_is_no_start_of_the_agent(): void
+    public function test_a_child_that_starts_again_after_its_compaction_is_no_start_of_the_agent(): void
     {
         $this->dispatch(
             new CreateDriverRunCommand(

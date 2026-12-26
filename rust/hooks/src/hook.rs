@@ -116,8 +116,8 @@ impl Hook {
         Some(Self { program, event, tool, payload })
     }
 
-    /// Whether a subagent of the program itself uses the tool.
-    pub fn is_of_subagent(&self) -> bool {
+    /// Whether an agent the program runs itself uses the tool.
+    pub fn is_of_native(&self) -> bool {
         self.payload.get("agent_id").and_then(Value::as_str).is_some_and(|id| !id.is_empty())
     }
 

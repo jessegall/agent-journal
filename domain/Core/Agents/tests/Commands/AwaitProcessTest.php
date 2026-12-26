@@ -88,14 +88,14 @@ final class AwaitProcessTest extends EngineTestCase
         $this->asActor($other->actorId, fn () => $this->dispatch(new AwaitProcessCommand($processId)));
     }
 
-    public function test_a_subagent_that_runs_in_the_driver_of_another_may_not_end_its_turn_to_wait(): void
+    public function test_a_child_that_runs_in_the_driver_of_another_may_not_end_its_turn_to_wait(): void
     {
         $this->actor();
         $host = $this->host();
         $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
         $processId = $this->backgroundProcessOf($child, self::INBOX_ID, 'the test suite', 'npm test');
 
-        $this->expectExceptionObject(AgentRefused::waitOfNativeSubagent());
+        $this->expectExceptionObject(AgentRefused::waitOfNativeAgent());
 
         $this->asActor($child, fn () => $this->dispatch(new AwaitProcessCommand($processId)));
     }

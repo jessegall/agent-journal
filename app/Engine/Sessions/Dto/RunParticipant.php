@@ -8,7 +8,7 @@ use App\Engine\Data\JournalDto;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
- * A subagent a driver started itself: its own actor, and the record it works for.
+ * A native agent: its own actor, and the record it works for.
  */
 final class RunParticipant extends JournalDto
 {

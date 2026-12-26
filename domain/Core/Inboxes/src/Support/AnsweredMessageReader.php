@@ -13,7 +13,7 @@ use Domain\Core\Inboxes\Contracts\AnsweredMessageSource;
 use Override;
 
 /**
- * Finds which message an agent answers when it names none, as the enabled domains say, such as a subagent its brief.
+ * Finds which message an agent answers when it names none, as the enabled domains say, such as a child agent its brief.
  */
 final readonly class AnsweredMessageReader implements Contracts\AnsweredMessageReader
 {

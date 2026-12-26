@@ -58,7 +58,7 @@ final class RecordOwnerFilterTest extends EngineTestCase
      * @param  list<string>  $found
      */
     #[TestWith([Whose::Own, self::FOUND])]
-    #[TestWith([Whose::Subagents, ['by the child']])]
+    #[TestWith([Whose::StartedAgents, ['by the child']])]
     #[TestWith([Whose::Others, ['by the user', 'by a stranger']])]
     #[TestWith([Whose::All, self::WRITERS])]
     public function test_a_list_and_the_search_give_an_agent_the_records_of_those_it_looks_for(
@@ -136,7 +136,7 @@ final class RecordOwnerFilterTest extends EngineTestCase
     }
 
     /**
-     * Has a user, an agent, its subagent and an agent of another chat each write a document; gives the first agent.
+     * Has a user, an agent, its child agent and an agent of another chat each write a document; gives the first agent.
      */
     private function writeDocuments(): Actor
     {

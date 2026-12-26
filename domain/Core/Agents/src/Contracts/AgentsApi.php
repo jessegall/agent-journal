@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Contracts;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Domains\Contracts\ResultFormat;
@@ -20,10 +19,10 @@ use Domain\Core\Agents\AssignmentFilters;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Resources\AgentStartResource;
-use Domain\Core\Agents\Resources\SubagentMessageResource;
 use Domain\Core\Agents\Resources\TurnDeliveryResource;
-use Domain\Core\Agents\SubagentMessageFilters;
+use Domain\Core\Agents\Resources\WorkMessageResource;
 use Domain\Core\Agents\TurnDeliveryFilters;
+use Domain\Core\Agents\WorkMessageFilters;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -121,7 +120,7 @@ interface AgentsApi extends ResourceApi
     public function withdrawNotice(string $actorId, string $source): void;
 
     /**
-     * The work agents gave their subagents that fits the filters, in the format given.
+     * The work agents gave their child agents that fits the filters, in the format given.
      *
      * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
      *
@@ -135,7 +134,7 @@ interface AgentsApi extends ResourceApi
     ): Collection|LengthAwarePaginator|array;
 
     /**
-     * Makes the child the subagent of the parent for the work the message holds; a repeated request changes nothing.
+     * Gives the child the work of the parent that the message holds; a repeated request changes nothing.
      *
      * @param  string  $parentId
      * @param  string  $childId
@@ -143,7 +142,7 @@ interface AgentsApi extends ResourceApi
      * @param  string  $work
      * @param  AssignmentReceiptData  $receipt  what recognises the request again, and what the child was started on
      */
-    public function assignSubagent(
+    public function assign(
         string $parentId,
         string $childId,
         string $inboxId,
@@ -152,16 +151,16 @@ interface AgentsApi extends ResourceApi
     ): void;
 
     /**
-     * What agents and their subagents wrote each other that fits the filters, in the format given.
+     * What agents and their child agents wrote each other that fits the filters, in the format given.
      *
      * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
      *
-     * @param  SubagentMessageFilters  $filters
+     * @param  WorkMessageFilters  $filters
      * @param  ResultFormat<TResult>  $format
-     * @return ($format is ById ? Collection<string, covariant SubagentMessageResource> : ($format is Paginated ? LengthAwarePaginator<int, covariant SubagentMessageResource> : TResult))
+     * @return ($format is ById ? Collection<string, covariant WorkMessageResource> : ($format is Paginated ? LengthAwarePaginator<int, covariant WorkMessageResource> : TResult))
      */
-    public function findSubagentMessages(
-        SubagentMessageFilters $filters,
+    public function findWorkMessages(
+        WorkMessageFilters $filters,
         ResultFormat $format = new ById(),
     ): Collection|LengthAwarePaginator|array;
 
@@ -171,8 +170,8 @@ interface AgentsApi extends ResourceApi
     public function linkRecord(RecordReference $record, string $actorId): void;
 
     /**
-     * Writes why the work of an assignment stopped as the subagent's report, once for a run; one that answered already
-     * keeps its own answer, unless it stopped in the middle of a turn.
+     * Writes why the work of an assignment stopped as the child agent's report, once for a run; one that answered
+     * already keeps its own answer, unless it stopped in the middle of a turn.
      */
     public function reportStoppedWork(string $assignmentId, string $runId, string $report, bool $isInTurn): void;
 }

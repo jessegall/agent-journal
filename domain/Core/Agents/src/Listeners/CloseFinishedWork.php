@@ -11,14 +11,14 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Support\FinishedWorkCloser;
 
 /**
- * Checks if an ended run was the last step of a subagent's work.
+ * Checks if an ended run was the last step of a child agent's work.
  */
 final readonly class CloseFinishedWork
 {
     public function __construct(private FinishedWorkCloser $work) {}
 
     /**
-     * Closes the finished assignment of a subagent whose run ended.
+     * Closes the finished assignment of a child agent whose run ended.
      */
     public function handle(DriverRunEnded $event): void
     {

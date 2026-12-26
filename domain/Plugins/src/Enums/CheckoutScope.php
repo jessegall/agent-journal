@@ -9,8 +9,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
- * Whose checkout a run checked: one only its agent works in, or one the agent shares with its native subagents, of
- * which no hook can tell who made which edit.
+ * Whose checkout a run checked: one only its agent works in, or one the agent shares with its native agents, of which
+ * no hook can tell who made which edit.
  */
 enum CheckoutScope: string
 {

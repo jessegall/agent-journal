@@ -8,7 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
-use Domain\Core\Agents\Enums\SubagentType;
+use Domain\Core\Agents\Enums\AgentStartType;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -43,7 +43,7 @@ final class ActorTasksPageTest extends EngineTestCase
             ->where('results.items.0.key', $assignedTask->id));
     }
 
-    public function test_the_page_of_an_agent_lists_the_tasks_its_subagents_hold_too(): void
+    public function test_the_page_of_an_agent_lists_the_tasks_its_children_hold_too(): void
     {
         $this->actor();
         [$parent, $child] = $this->assignedFamily();
@@ -56,7 +56,7 @@ final class ActorTasksPageTest extends EngineTestCase
             ->where('results.items.1.key', $parentTask->id));
     }
 
-    public function test_the_filters_count_only_the_tasks_of_the_agent_and_its_subagents(): void
+    public function test_the_filters_count_only_the_tasks_of_the_agent_and_its_children(): void
     {
         $this->actor();
         [$parent, $child] = $this->assignedFamily();
@@ -69,7 +69,7 @@ final class ActorTasksPageTest extends EngineTestCase
         $this->assertSame(2, max(array_column($page['filters']['choices'], 'count')));
     }
 
-    public function test_the_page_asks_no_more_for_many_subagents_than_for_one(): void
+    public function test_the_page_asks_no_more_for_many_children_than_for_one(): void
     {
         $this->actor();
 
@@ -77,12 +77,12 @@ final class ActorTasksPageTest extends EngineTestCase
         $parent = $this->agentOn($accountId);
         $uri = "/tasks/actors/{$parent->actorId()}";
 
-        $this->subagentsOf($parent, $accountId, 1);
+        $this->childrenOf($parent, $accountId, 1);
 
         $this->app->forgetScopedInstances();
         $ofOne = $this->queriesOn('agents', fn (): mixed => $this->get($uri)->assertOk());
 
-        $this->subagentsOf($parent, $accountId, 4);
+        $this->childrenOf($parent, $accountId, 4);
 
         // A request begins without what the one before it kept.
         $this->app->forgetScopedInstances();
@@ -105,14 +105,14 @@ final class ActorTasksPageTest extends EngineTestCase
     }
 
     /**
-     * Gives the agent as many subagents its driver started.
+     * Gives the agent as many child agents its driver started.
      */
-    private function subagentsOf(AgentResource $parent, string $accountId, int $count): void
+    private function childrenOf(AgentResource $parent, string $accountId, int $count): void
     {
         foreach (range(1, $count) as $_) {
             Agent::query()->findOrFail($this->agentOn($accountId)->id)->forceFill([
                 'parent_id' => $parent->id,
-                'subagent_type' => SubagentType::Native,
+                'start_type' => AgentStartType::Native,
             ])->saveQuietly();
         }
     }

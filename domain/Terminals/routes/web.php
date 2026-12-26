@@ -24,9 +24,9 @@ use Domain\Terminals\Http\Controllers\ShowTransferMenuController;
 use Domain\Terminals\Http\Controllers\SignTerminalChatController;
 use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
 use Domain\Terminals\Http\Controllers\SweepTerminalCommandsController;
-use Domain\Terminals\Http\Controllers\TakeSubagentLoginController;
+use Domain\Terminals\Http\Controllers\TakeAgentLoginController;
 use Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController;
-use Domain\Terminals\Http\Controllers\TakeWaitingSubagentsController;
+use Domain\Terminals\Http\Controllers\TakeWaitingAgentsController;
 use Domain\Terminals\Http\Controllers\WakeTerminalDriverController;
 use Domain\Terminals\Http\Middleware\LinkedFolderThrottleMiddleware;
 use Domain\Terminals\Http\Middleware\StopWorkOfEndedRunMiddleware;
@@ -126,7 +126,7 @@ Route::withoutMiddleware([
     Route::post('/hooks/journal/terminal-processes', [TakeTerminalProcessWorkController::class, 'legacy'])
         ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_TERMINAL);
 
-    Route::post('/hooks/journal/terminal-subagents', TakeWaitingSubagentsController::class)
+    Route::post('/hooks/journal/terminal-subagents', TakeWaitingAgentsController::class)
         ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_TERMINAL)
         ->name('terminals.subagents');
 
@@ -134,7 +134,7 @@ Route::withoutMiddleware([
         ->defaults(PolledRoute::DEFAULT, PolledRoute::BY_TERMINAL)
         ->name('terminals.commands');
 
-    Route::post('/terminal/sessions/login', TakeSubagentLoginController::class)->name('terminals.login');
+    Route::post('/terminal/sessions/login', TakeAgentLoginController::class)->name('terminals.login');
 
     Route::post('/terminal/sessions/context-window', ShowContextWindowController::class)->name('terminals.context_window');
 

@@ -15,8 +15,8 @@ use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Optional;
 
 /**
- * What a parent gives agents_dispatch: the subagent's role, its work, the provider, model and effort it runs on, where it works,
- * a key that finds the same dispatch again, the task it is for and the image it starts on.
+ * What a parent gives agents_dispatch: the child agent's role, its work, the provider, model and effort it runs on,
+ * where it works, a key that finds the same dispatch again, the task it is for and the image it starts on.
  */
 final class DispatchAgentData extends CommandData
 {
@@ -65,7 +65,7 @@ final class DispatchAgentData extends CommandData
     }
 
     /**
-     * Where the subagent works: the mode the parent chose, or its parent's checkout for one that only reads and a
+     * Where the child agent works: the mode the parent chose, or its parent's checkout for one that only reads and a
      * worktree for one that changes files; a writer in its parent's checkout is refused.
      */
     public function modeFor(bool $writes): WorkspaceMode
@@ -146,7 +146,7 @@ final class DispatchAgentData extends CommandData
     }
 
     /**
-     * The task the subagent is started for, as the parent named it; none for work that is no task.
+     * The task the child agent is started for, as the parent named it; none for work that is no task.
      *
      * @return Option<string>
      */

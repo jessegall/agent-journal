@@ -9,7 +9,7 @@ use App\Engine\Drivers\Contracts\FileWatcher;
 use Override;
 
 /**
- * Claude of a subagent that Claude Code started itself with its Agent tool.
+ * Claude of a native agent that Claude Code started itself with its Agent tool.
  */
 final readonly class NativeDriver extends Drivers\NativeDriver
 {

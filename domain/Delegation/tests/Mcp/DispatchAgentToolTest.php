@@ -15,7 +15,7 @@ use App\Mcp\JournalServer;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\DeleteAgentData;
-use Domain\Core\Agents\Enums\SubagentType;
+use Domain\Core\Agents\Enums\AgentStartType;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -75,7 +75,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         $this->assertDatabaseHas('agents', [
             'role' => 'Ada',
             'parent_id' => $host->id,
-            'subagent_type' => SubagentType::Journal->value,
+            'start_type' => AgentStartType::Journal->value,
         ]);
 
         $this->assertDatabaseHas('messages', ['body' => self::WORK]);
@@ -114,7 +114,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         $this->assertDatabaseCount('agents', 2);
     }
 
-    public function test_a_subagent_that_changes_files_gets_a_worktree_on_its_own_branch(): void
+    public function test_a_child_that_changes_files_gets_a_worktree_on_its_own_branch(): void
     {
         [$host, $checkout] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($host, 'claude');
@@ -142,7 +142,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         Queue::assertPushed(PrepareProjectCheckout::class);
     }
 
-    public function test_a_subagent_starts_on_the_image_its_parent_names_and_never_on_one_without_a_good_build(): void
+    public function test_a_child_starts_on_the_image_its_parent_names_and_never_on_one_without_a_good_build(): void
     {
         [$host] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($host, 'claude');
@@ -168,7 +168,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         $this->dispatchAs($host, $runId, $arguments)->assertHasNoErrors();
 
         $this->assertDatabaseHas('toolkit_image_choices', [
-            'actor_id' => $this->newestSubagentIn('7')->actorId,
+            'actor_id' => $this->newestChildIn('7')->actorId,
             'toolkit_image_id' => $image->id,
         ]);
     }
@@ -199,7 +199,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         $this->assertDatabaseCount('messages', 0);
     }
 
-    public function test_a_retry_after_the_subagent_was_deleted_is_refused_and_a_new_key_starts_fresh_work(): void
+    public function test_a_retry_after_the_child_was_deleted_is_refused_and_a_new_key_starts_fresh_work(): void
     {
         [$host] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($host, 'claude');
@@ -215,7 +215,7 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->dispatchAs($host, $runId, $arguments)->assertHasNoErrors();
 
-        $this->dispatch(new DeleteAgentCommand($this->newestSubagentIn('7')->id, DeleteAgentData::new()));
+        $this->dispatch(new DeleteAgentCommand($this->newestChildIn('7')->id, DeleteAgentData::new()));
 
         $this->dispatchAs($host, $runId, $arguments)->assertHasErrors([
             DelegationRefused::assignmentGone()->getMessage(),
@@ -249,7 +249,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         $this->assertDatabaseCount('agent_assignments', 1);
     }
 
-    public function test_a_storage_refusal_after_the_subagent_was_started_leaves_no_agent_or_message(): void
+    public function test_a_storage_refusal_after_the_child_was_started_leaves_no_agent_or_message(): void
     {
         [$host] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($host, 'claude');
@@ -365,7 +365,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         $this->assertDatabaseCount('agents', 1);
     }
 
-    public function test_a_caller_whose_profile_does_not_allow_subagents_is_refused(): void
+    public function test_a_caller_whose_profile_does_not_allow_children_is_refused(): void
     {
         [$host] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($host, 'claude');
@@ -388,7 +388,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         $this->assertDatabaseCount('agents', 1);
     }
 
-    public function test_a_subagent_of_an_agent_without_a_project_only_reads(): void
+    public function test_a_child_of_an_agent_without_a_project_only_reads(): void
     {
         [$host] = $this->hostWithCheckout();
         $folder = new Some(WorkingFolderReader::SCRATCH_FOLDER);
@@ -433,7 +433,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         $this->assertDatabaseCount('agents', 2);
     }
 
-    public function test_a_subagent_started_for_a_task_has_it_and_the_same_words_for_another_task_start_another(): void
+    public function test_a_child_started_for_a_task_has_it_and_the_same_words_for_another_task_start_another(): void
     {
         [$host] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($host, 'claude');
@@ -448,7 +448,7 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->dispatchAs($host, $runId, [...$arguments, 'task' => $first->id])->assertHasNoErrors();
 
-        $ada = $this->newestSubagentIn('7');
+        $ada = $this->newestChildIn('7');
 
         $this->assertDatabaseHas('tasks', [
             'id' => $first->id,
@@ -470,7 +470,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         $this->assertDatabaseMissing('tasks', ['holder_actor_id' => $host->actorId]);
     }
 
-    public function test_a_task_of_another_starts_no_subagent(): void
+    public function test_a_task_of_another_starts_no_child(): void
     {
         [$host] = $this->hostWithCheckout();
         $task = $this->taskOf($this->actor(), 'Buy a domain');
@@ -485,7 +485,7 @@ final class DispatchAgentToolTest extends EngineTestCase
         $this->assertDatabaseCount('agents', 1);
     }
 
-    public function test_without_tasks_a_subagent_starts_for_no_task(): void
+    public function test_without_tasks_a_child_starts_for_no_task(): void
     {
         [$host] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($host, 'claude');

@@ -27,7 +27,7 @@ final class TransferSlotKeeperTest extends EngineTestCase
         $this->assertCount(1, $this->slotsOf('two', 1));
     }
 
-    public function test_a_main_agent_and_its_subagents_share_their_slots(): void
+    public function test_a_main_agent_and_its_childs_share_their_slots(): void
     {
         Bus::fake([ReplyToMessage::class]);
 

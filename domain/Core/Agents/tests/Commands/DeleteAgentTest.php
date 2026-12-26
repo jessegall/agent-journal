@@ -145,7 +145,7 @@ final class DeleteAgentTest extends EngineTestCase
         ]);
     }
 
-    public function test_a_subagent_deleted_between_two_turns_leaves_no_process(): void
+    public function test_a_child_deleted_between_two_turns_leaves_no_process(): void
     {
         $agent = $this->agentInOpenTerminal();
         $token = DriverRun::hashOf('turn-token');

@@ -31,8 +31,8 @@ use Domain\Terminals\Commands\RecordTerminalUpdate\RecordTerminalUpdateCommand;
 use Domain\Terminals\Commands\RecordTypedSettings\RecordTypedSettingsCommand;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
 use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalChatContinuationCommand;
-use Domain\Terminals\Commands\StartLocalSubagent\StartLocalSubagentCommand;
-use Domain\Terminals\Commands\StartLocalSubagentAgain\StartLocalSubagentAgainCommand;
+use Domain\Terminals\Commands\StartLocalAgent\StartLocalAgentCommand;
+use Domain\Terminals\Commands\StartLocalAgentAgain\StartLocalAgentAgainCommand;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
 use Domain\Terminals\Files\ClientFilesFile;
 use Domain\Terminals\Files\LoginFilesFile;
@@ -60,7 +60,7 @@ use Domain\Terminals\Menus\SwitchKeyMenu;
 use Domain\Terminals\Menus\UpdatesMenu;
 use Domain\Terminals\Menus\WaitingForOwnerMenu;
 use Domain\Terminals\Models\TerminalChat;
-use Domain\Terminals\Runners\LocalSubagentRunner;
+use Domain\Terminals\Runners\LocalAgentStarter;
 use Domain\Terminals\Runners\TerminalAgentRunner;
 use Domain\Terminals\States\ClosingWordsState;
 use Domain\Terminals\States\TerminalChatState;
@@ -79,8 +79,8 @@ use Override;
     models: ['terminal_chat' => TerminalChat::class],
     commands: [
         StartTerminalSessionCommand::class,
-        StartLocalSubagentCommand::class,
-        StartLocalSubagentAgainCommand::class,
+        StartLocalAgentCommand::class,
+        StartLocalAgentAgainCommand::class,
         CreateTerminalMessageCommand::class,
         RenewTerminalChatConnectionCommand::class,
         DisconnectTerminalChatCommand::class,
@@ -99,7 +99,7 @@ use Override;
     pages: [ConnectionMenu::class, ProjectFilesMenu::class, ProfileMenu::class],
     extensions: [
         TerminalAgentRunner::class,
-        LocalSubagentRunner::class,
+        LocalAgentStarter::class,
         TerminalAgentMenuExtension::class,
         ContinuationPagePart::class,
         TerminalProjectAgents::class,

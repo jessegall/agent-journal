@@ -54,7 +54,7 @@ final readonly class RecordActorSign
             $this->recordSign((string) $actor->actorId());
         }
 
-        // A call of a subagent the driver started itself also shows that the driver is there, so nothing takes it for
+        // A call of a child agent the driver started itself also shows that the driver is there, so nothing takes it for
         // gone.
         foreach (ActAsDriverRun::runBehind($request) as $run) {
             $this->recordSign($run->actor_id);

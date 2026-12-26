@@ -25,8 +25,9 @@ use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\MessageFilters;
 
 /**
- * Shows what agents that are not each other's subagent write to each other as a box in the chat each of them has with its user. One box holds the messages
- * until something is written in the chat below it; the next message then starts a new box.
+ * Shows what agents that are not each other's child agent write to each other as a box in the chat each of them has
+ * with its user. One box holds the messages until something is written in the chat below it; the next message then
+ * starts a new box.
  */
 final readonly class BoxAgentMessage
 {
@@ -49,7 +50,7 @@ final readonly class BoxAgentMessage
 
         if (count($memberIds) < 2
             || new UserActorType()->includesAnyOf($memberIds)
-            || $this->isShownAsSubagent($created->inboxId)) {
+            || $this->isShownAsChild($created->inboxId)) {
             return;
         }
 
@@ -61,9 +62,9 @@ final readonly class BoxAgentMessage
     }
 
     /**
-     * Whether the inbox is that of a subagent, whose messages show apart; one that had a box before keeps its boxes.
+     * Whether the inbox is that of a child agent, whose messages show apart; one that had a box before keeps its boxes.
      */
-    private function isShownAsSubagent(string $inboxId): bool
+    private function isShownAsChild(string $inboxId): bool
     {
         return $this->agents->exists(AgentFilters::givenWorkIn($inboxId))
             && ChatMark::query()->messageBoxesOf($inboxId)->doesntExist();
@@ -107,7 +108,7 @@ final readonly class BoxAgentMessage
 
     /**
      * The chat with a user in which the messages of the agent show: the one its writer works in, the one that already
-     * shows them, or the one it used last; none for an agent without one, such as a subagent.
+     * shows them, or the one it used last; none for an agent without one, such as a child agent.
      *
      * @param  Actor  $agent
      * @param  MessageCreated  $created

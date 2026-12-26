@@ -8,7 +8,7 @@ use App\Engine\Drivers\CleanUp\Contracts\CleanUpReason;
 use Override;
 
 /**
- * The agent above the subagent or a user chose that it stays.
+ * The agent above the child agent or a user chose that it stays.
  */
 final readonly class Kept implements CleanUpReason
 {

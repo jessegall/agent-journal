@@ -17,7 +17,7 @@ function message(id: string, name: string, more: Partial<TalkMessageData> = {}):
         id,
         actorId: name,
         author: { name, initials: name[0], mark: null, isPerson: false, journalName: null },
-        isBySubagent: false,
+        isByAssignee: false,
         isOwn: false,
         text: `Words of ${id}`,
         html: `<p>Words of ${id}</p>`,
@@ -47,10 +47,10 @@ it("puts the agent of the chat on one side and the other on the other, with one 
     expect(talk.findAll(".agent-talk-lit").map((bubble) => bubble.attributes("data-message-id"))).toEqual(["m3"]);
 });
 
-it("puts a subagent on the other side, with what it changed and whether it waits for an answer", () => {
+it("puts a child on the other side, with what it changed and whether it waits for an answer", () => {
     const messages = [
         message("m1", "Wren", { isOwn: true }),
-        message("m2", "Mei", { isBySubagent: true, changes: "3 files", requestsAnswer: true }),
+        message("m2", "Mei", { isByAssignee: true, changes: "3 files", requestsAnswer: true }),
     ];
     const talk = mount(AgentTalk, { props: { messages, litId: null } });
     const runs = talk.findAll("[data-side]");

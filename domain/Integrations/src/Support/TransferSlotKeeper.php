@@ -22,7 +22,7 @@ use Illuminate\Cache\Lock;
 final readonly class TransferSlotKeeper
 {
     /**
-     * The key of the setting with how many transfers a main agent and its subagents have at once.
+     * The key of the setting with how many transfers a main agent and its child agents have at once.
      */
     public const string PER_AGENT = 'integrations.transfers_per_agent';
 
@@ -77,7 +77,7 @@ final readonly class TransferSlotKeeper
      */
     private function mainActorIdOf(string $actorId): string
     {
-        return $this->agents->findFirst(AgentFilters::above($actorId)->withoutSubagents())
+        return $this->agents->findFirst(AgentFilters::above($actorId)->withoutStarted())
             ->map(static fn (AgentContract $agent): string => $agent->actorId)
             ->getOrElse($actorId);
     }

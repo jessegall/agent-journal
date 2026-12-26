@@ -18,16 +18,16 @@ import type {
     ChatMessageEntryData,
     ChatMomentEntryData,
     ChatShowPage,
-    SubagentStateData,
+    StartedAgentStateData,
 } from "@generated/types/chat";
 import type { ChatEntry } from "../../chatEntries";
 import AgentMessageBoxes from "../list/AgentMessageBoxes.vue";
-import SubagentBoxes from "../subagent/SubagentBoxes.vue";
+import StartedAgentBoxes from "@domain/chat/components/started/StartedAgentBoxes.vue";
 import type { CardPlaces } from "../../composables/useCardPlaces";
 
 /**
  * What one turn of a conversation shows: a card, cards that stand in the chat as bars, records drawn by their own
- * domain, boxes of messages with agents or subagents, marks, a compaction as a line across the chat, or a message, of
+ * domain, boxes of messages with agents or children, marks, a compaction as a line across the chat, or a message, of
  * the viewer with what it waits for under it, or of somebody else. A pressed mark is named by its id.
  */
 
@@ -42,8 +42,8 @@ const props = defineProps<{
     };
     conversation: ChatShowPage["conversation"];
     agentMessageStates: AgentMessageStateData[];
-    subagentStates: SubagentStateData[];
-    newestSubagentIds?: ReadonlySet<string>;
+    childStates: StartedAgentStateData[];
+    newestChildIds?: ReadonlySet<string>;
     arrivedIds?: ReadonlySet<string>;
     cardPlaces?: CardPlaces;
     waitingIds?: readonly string[];
@@ -103,11 +103,11 @@ function momentsOf(entries: ChatMomentEntryData[]) {
         <template #agent-message="{ item }">
             <AgentMessageBoxes :entries="alike(item)" :states="agentMessageStates" />
         </template>
-        <template #subagent-message="{ item }">
-            <SubagentBoxes
+        <template #work-message="{ item }">
+            <StartedAgentBoxes
                 :entries="alike(item)"
-                :states="subagentStates"
-                :newest-ids="newestSubagentIds ?? NONE"
+                :states="childStates"
+                :newest-ids="newestChildIds ?? NONE"
                 :arrived-ids="arrivedIds ?? NONE"
             />
         </template>

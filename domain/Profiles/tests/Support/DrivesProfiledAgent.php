@@ -92,7 +92,7 @@ trait DrivesProfiledAgent
         string $command,
         int $exitCode,
         Actor|null $actor = null,
-        bool $isOfSubagent = false,
+        bool $isOfNative = false,
     ): void {
         $segment = WrappedSegmentData::from([
             'id' => (string) Str::ulid(),
@@ -102,7 +102,7 @@ trait DrivesProfiledAgent
         $runner = $actor ?? $this->agent;
 
         $this->app->make(ShellSegmentCache::class)
-            ->register($runner->actorId(), (string) Str::ulid(), [$segment], $isOfSubagent);
+            ->register($runner->actorId(), (string) Str::ulid(), [$segment], $isOfNative);
 
         $stopped = new ShellSegmentStopped($segment->id, $exitCode, new Some($runner->actorId()));
 

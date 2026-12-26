@@ -7,8 +7,8 @@ namespace App\Engine\Sessions;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\ModelQuery;
-use App\Engine\Drivers\Data\NativeSubagentData;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\Subagents\NativeSubagentData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -16,19 +16,20 @@ use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Contracts\RunParticipantSource;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
+use App\Engine\Sessions\Subagents\RunSubagents;
 use App\Engine\States\Enums\HookType;
 
 /**
- * Finds out whose work a call is that came in with the token of a run: that of the agent itself, or that of a subagent
- * its driver started. The driver names the subagent in its hooks, and names the allowed hook in each request to a tool
- * of the journal; nothing else counts as proof.
+ * Finds out whose work a call is that came in with the token of a run: that of the agent itself, or that of a native
+ * agent its driver started. The driver names the native agent in its hooks, and names the allowed hook in each request
+ * to a tool of the journal; nothing else counts as proof.
  */
 final readonly class CallerResolver
 {
     public function __construct(private Journal $journal, private CommandBus $commands) {}
 
     /**
-     * The run the hook call belongs to; none for a tool of a subagent that has no agent.
+     * The run the hook call belongs to; none for a tool of a native agent the journal does not know.
      *
      * @param  DriverRun  $host  the run whose token brought the call
      * @param  HookCall  $call
@@ -36,13 +37,13 @@ final readonly class CallerResolver
      */
     public function runOfHook(DriverRun $host, HookCall $call): Option
     {
-        $subagents = RunSubagents::of($host);
+        $natives = RunSubagents::of($host);
 
-        foreach ($subagents->reportIn($call) as $seen) {
+        foreach ($natives->reportIn($call) as $seen) {
             return new Some($this->runOfReport($host, $seen));
         }
 
-        foreach ($subagents->atWorkIn($call) as $seen) {
+        foreach ($natives->atWorkIn($call) as $seen) {
             return $this->runOfTool($host, $call, $seen);
         }
 
@@ -52,7 +53,7 @@ final readonly class CallerResolver
     /**
      * The run whose agent makes the request to a tool of the journal: the one whose hook call for that tool was let
      * through and did not finish yet. A request that names no hook call the journal knows is the agent's own while no
-     * subagent works in its driver, and nobody's otherwise.
+     * native agent works in its driver, and nobody's otherwise.
      *
      * @param  DriverRun  $host  the run whose token brought the request
      * @param  string  $tool  the name of the tool, without the prefix of the driver
@@ -71,7 +72,7 @@ final readonly class CallerResolver
             }
         }
 
-        return Option::when(! $host->hasSubagentAtWork(), $host);
+        return Option::when(! $host->hasNativeAtWork(), $host);
     }
 
     /**
@@ -90,8 +91,8 @@ final readonly class CallerResolver
     }
 
     /**
-     * The run that keeps the start and stop of the subagent: that of the agent that started it. A driver does not say
-     * who that was, so it is the only one whose request for a subagent waits, and else the agent of the driver.
+     * The run that keeps the start and stop of the native agent: that of the agent that started it. A driver does not
+     * say who that was, so it is the only one whose request for a native agent waits, and else the agent of the driver.
      */
     private function runOfReport(DriverRun $host, NativeSubagentData $seen): DriverRun
     {
@@ -110,7 +111,7 @@ final readonly class CallerResolver
     }
 
     /**
-     * The run that kept the newest start of the subagent.
+     * The run that kept the newest start of the native agent.
      *
      * @param  DriverRun  $host
      * @param  string  $key
@@ -119,15 +120,15 @@ final readonly class CallerResolver
     private function runOfStart(DriverRun $host, string $key): Option
     {
         return DriverRunHookCall::queryUnder(DriverRun::query()->inHostRun($host->id))
-            ->newestOfSubagents([$key], HookType::SubagentStarted)
+            ->newestOfNatives([$key], HookType::NativeStarted)
             ->with('root')
             ->option()
             ->map(static fn (DriverRunHookCall $start): DriverRun => $start->root);
     }
 
     /**
-     * The run of the subagent that uses the tool: the one that requested it, for a finish that comes late, and else the
-     * one it has open now.
+     * The run of the native agent that uses the tool: the one that requested it, for a finish that comes late, and else
+     * the one it has open now.
      *
      * @param  DriverRun  $host
      * @param  HookCall  $call
@@ -153,7 +154,7 @@ final readonly class CallerResolver
     }
 
     /**
-     * The hook calls that asked for the tool call, in the run or in those of the subagents of its driver.
+     * The hook calls that asked for the tool call, in the run or in those of the native agents of its driver.
      *
      * @param  DriverRun  $host
      * @param  string  $driverCallId
@@ -167,7 +168,7 @@ final readonly class CallerResolver
     }
 
     /**
-     * The run of the subagent, opened for it; none when it has no agent.
+     * The run of the native agent, opened for it; none when the journal does not know the agent.
      *
      * @param  DriverRun  $host
      * @param  HookCall  $call

@@ -12,8 +12,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Lets a call of a journal tool act as the agent that made it: the agent of the run, or the subagent its driver started
- * itself, which uses the same token. A call nobody can be proved to have made reaches no tool.
+ * Lets a call of a journal tool act as the agent that made it: the agent of the run, or the child agent its driver
+ * started itself, which uses the same token. A call nobody can be proved to have made reaches no tool.
  */
 final readonly class ActAsToolCaller
 {

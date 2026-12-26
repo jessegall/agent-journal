@@ -46,7 +46,7 @@ final class ShippedProfileCreatorTest extends EngineTestCase
         $this->assertSame($provider->everydayModel()->key(), $models['Researcher']);
     }
 
-    public function test_only_the_main_agent_starts_subagents(): void
+    public function test_only_the_main_agent_starts_children(): void
     {
         $this->dispatch(new CreateFirstUserCommand('Ada', 'Lovelace', 'ada@example.com', 'secret-words'));
 

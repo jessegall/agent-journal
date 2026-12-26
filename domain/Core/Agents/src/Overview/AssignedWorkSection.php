@@ -7,13 +7,13 @@ namespace Domain\Core\Agents\Overview;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Overview\Contracts\OverviewSection;
 use App\Engine\States\Contracts\KnownFrameReader;
-use Domain\Core\Agents\States\SubagentState;
+use Domain\Core\Agents\States\GivenWorkState;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Override;
 
 /**
- * The work a subagent was given and has not reported on, whole, in its overview.
+ * The work a child agent was given and has not reported on, whole, in its overview.
  */
 final readonly class AssignedWorkSection implements OverviewSection
 {
@@ -46,7 +46,7 @@ final readonly class AssignedWorkSection implements OverviewSection
         $lines = [];
 
         foreach ($this->frames->statesOf($actor) as $state) {
-            if ($state instanceof SubagentState && ! $state->isDone) {
+            if ($state instanceof GivenWorkState && ! $state->isDone) {
                 array_push($lines, ...$this->linesOf($state));
             }
         }
@@ -57,10 +57,10 @@ final readonly class AssignedWorkSection implements OverviewSection
     /**
      * Where the work is, with the words of its first message and of the newest one a reply is due to.
      *
-     * @param  SubagentState  $work
+     * @param  GivenWorkState  $work
      * @return list<string>
      */
-    private function linesOf(SubagentState $work): array
+    private function linesOf(GivenWorkState $work): array
     {
         $where = __('agents.overview.assigned_work_line', [
             'inbox' => $work->inboxId,

@@ -33,7 +33,7 @@ final class ChatProcessRequest extends RecordRequest
     }
 
     /**
-     * The process with all it printed, of the chat or of a subagent whose work shows there; none for one of another
+     * The process with all it printed, of the chat or of a child agent whose work shows there; none for one of another
      * chat, or one that is no longer kept.
      *
      * @return Option<ProcessObservation>

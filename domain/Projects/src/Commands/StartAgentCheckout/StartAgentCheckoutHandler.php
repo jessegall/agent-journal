@@ -1,0 +1,155 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Commands\StartAgentCheckout;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Projects\WorkingFolderReader;
+use App\Engine\Records\Contracts\LinkReader;
+use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Projects\Data\CreateProjectCheckoutData;
+use Domain\Projects\Data\StartAgentCheckoutData;
+use Domain\Projects\Dto\CheckoutLocation;
+use Domain\Projects\Enums\FolderMode;
+use Domain\Projects\Enums\WorkspaceMode;
+use Domain\Projects\Exceptions\ProjectRefused;
+use Domain\Projects\Jobs\PrepareProjectCheckout;
+use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectCheckout;
+use Domain\Projects\Support\CheckoutGitRunner;
+use Domain\Projects\Support\FolderSourceResolver;
+use Domain\Projects\Support\VolumeRoomReader;
+use Generator;
+
+#[Handles(StartAgentCheckoutCommand::class)]
+final readonly class StartAgentCheckoutHandler extends CommandHandler
+{
+    public function __construct(
+        private VolumeRoomReader $volumes,
+        private FolderSourceResolver $folderSources,
+        private CheckoutGitRunner $git,
+        private LinkReader $links,
+    ) {}
+
+    /**
+     * The child agent's share of the checkout its parent's run mounted, or its own copy of it on a branch of its own
+     * from the commit the parent stands on. A child agent that only reads gets none when the run works in no project,
+     * and one of a terminal gets a copy of the project of its chat.
+     *
+     * @param  StartAgentCheckoutCommand  $command
+     * @param  DriverRun  $run
+     * @param  Actor  $childActor
+     * @param  InboxContract  $inbox
+     * @param  StartAgentCheckoutData  $data
+     * @return Generator<mixed, PrepareProjectCheckout, mixed, Option<ProjectCheckout>>
+     */
+    public function handle(
+        StartAgentCheckoutCommand $command,
+        DriverRun $run,
+        Actor $childActor,
+        InboxContract $inbox,
+        StartAgentCheckoutData $data,
+    ): Generator {
+        $mounted = ProjectCheckout::query()->forRun($run->asResource())->lockForUpdate()->option();
+
+        $worksInProject = $run->working_folder->reject(WorkingFolderReader::SCRATCH_FOLDER)->isDefined();
+
+        if ($data->mode->is(WorkspaceMode::Direct) && ! $worksInProject) {
+            return None::create();
+        }
+
+        if ($mounted->isEmpty()) {
+            $project = $this->projectOfTerminal($run)->getOrThrow(ProjectRefused::noCheckout());
+            $copy = $this->copyOfProject($project, $childActor, $inbox);
+
+            yield new PrepareProjectCheckout($copy->project_id, $copy->operation_id);
+
+            return new Some($copy);
+        }
+
+        $owner = $mounted->get();
+
+        if ($data->mode->is(WorkspaceMode::Direct)) {
+            return new Some(ProjectCheckout::createShare(
+                $childActor,
+                $owner,
+                CheckoutLocation::reader($command->inboxId),
+            ));
+        }
+
+        $parentFolder = $this->folderSources->gitFolderOf($owner->storage->asResource());
+        $start = new Some($this->git->read($parentFolder));
+
+        $copy = $owner->project->startCheckoutFor(
+            $childActor,
+            CreateProjectCheckoutData::fromFolderMode(FolderMode::Worktree),
+            $this->volumes->room(),
+            new Some($owner),
+        );
+
+        $copy->linkAssignment($inbox, $start);
+
+        yield new PrepareProjectCheckout($copy->project_id, $copy->operation_id);
+
+        return new Some($copy);
+    }
+
+    /**
+     * The project of the chat a terminal works for; none for any other run.
+     *
+     * @param  DriverRun  $run
+     * @return Option<Project>
+     */
+    private function projectOfTerminal(DriverRun $run): Option
+    {
+        return InboxSubject::inboxIdOf($run->subject)
+            ->filter(static fn (): bool => $run->type->is(DriverRunType::Terminal))
+            ->flatMap(fn (string $inboxId): Option => $this->projectAbout(RecordReference::to(Inbox::class, $inboxId)));
+    }
+
+    /**
+     * The project the chat is about; one it only mentions is left out.
+     *
+     * @param  RecordReference  $chat
+     * @return Option<Project>
+     */
+    private function projectAbout(RecordReference $chat): Option
+    {
+        $about = array_filter(
+            $this->links->subjectsOf($chat),
+            static fn (RecordReference $record): bool => $record->isOf(Project::class),
+        );
+
+        return Project::query()->whereKey(array_column($about, 'id'))->oldest('id')->option();
+    }
+
+    /**
+     * The child agent's own copy of the project's folder, from its newest commit; refused, with where to change it,
+     * while agents cannot reach the folder.
+     */
+    private function copyOfProject(Project $project, Actor $childActor, InboxContract $inbox): ProjectCheckout
+    {
+        $project->firstReadySource()->getOrThrow(ProjectRefused::folderNotShared($project));
+
+        $copy = $project->startCheckoutFor(
+            $childActor,
+            CreateProjectCheckoutData::fromFolderMode(FolderMode::Worktree),
+            $this->volumes->room(),
+        );
+
+        $copy->linkAssignment($inbox);
+
+        return $copy;
+    }
+}

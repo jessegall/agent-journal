@@ -53,8 +53,8 @@ const rows: ListPageItemData[] = [
         actions: [],
     },
     {
-        key: "subagent",
-        label: "Subagent",
+        key: "child",
+        label: "StartedAgent",
         line: "Reads only",
         href: "/agents/second",
         icon: "agents",
@@ -89,7 +89,7 @@ describe("ListPageLayout", () => {
         const props = listPageLayout({
             title: "Agents",
             items: [...rows],
-            selectedKey: "subagent",
+            selectedKey: "child",
             actions: {
                 primary: {
                     label: "Add agent",

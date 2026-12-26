@@ -101,7 +101,7 @@ it("stands on one line in compact, without what the agent runs on", () => {
 });
 
 it.each(["compact", "normal", "large"] as const)("lets only the time make way for the menu in %s", (size) => {
-    const view = draw({ ...markedItem("working"), contextMenu: { mark: "agents.subagent/one" } }, size);
+    const view = draw({ ...markedItem("working"), contextMenu: { mark: "agents.started_agent/one" } }, size);
     const makesWay = (part: string) =>
         view.get(`[data-panel-item-${part}]`).classes().includes("group-hover/item:opacity-0");
 

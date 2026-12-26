@@ -11,8 +11,8 @@ use App\Engine\Options\Some;
 use Domain\Projects\Enums\CheckoutRole;
 
 /**
- * How a subagent holds a share of another actor's checkout: its role, the run of a native child, and the inbox of a
- * journal subagent's assignment.
+ * How a child agent holds a share of another actor's checkout: its role, the run of a native child, and the inbox of a
+ * journal child agent's assignment.
  */
 final class CheckoutLocation extends JournalDto
 {
@@ -36,7 +36,7 @@ final class CheckoutLocation extends JournalDto
     }
 
     /**
-     * A journal subagent's share that only reads, for its assignment.
+     * A journal child agent's share that only reads, for its assignment.
      */
     public static function reader(string $assignmentInboxId): self
     {

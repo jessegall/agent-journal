@@ -6,11 +6,11 @@ namespace App\Engine\Sessions\Events;
 
 use App\Engine\Bus\Contracts\ChoosesItsGroups;
 use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
-use App\Engine\Drivers\Data\NativeSubagentData;
-use App\Engine\Drivers\Data\NativeSubagentMessageData;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Drivers\Subagents\NativeSubagentData;
+use App\Engine\Drivers\Subagents\NativeSubagentMessageData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\BackgroundEnd;
@@ -41,13 +41,13 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
      * @param  Option<string>  $response  the text the tool answered with, once it answered
      * @param  Option<string>  $workingFolder  the folder the run works in, when it is known
      * @param  Option<string>  $turnId  the turn of the run the call belongs to
-     * @param  Option<NativeSubagentData>  $nativeSubagent  the native child the call reported starting or stopping
+     * @param  Option<NativeSubagentData>  $native  the native child the call reported starting or stopping
      * @param  Option<RecordUsageLimitsData>  $usageReport  how much of the account's subscription is used, at the end of a turn
-     * @param  bool  $isSubagentTool  whether a subagent of the agent's driver uses the tool, not the agent itself
+     * @param  bool  $isNativeTool  whether a native agent uses the tool, not the agent itself
      * @param  Option<string>  $panicReason  why the agent starts a panic with the call
      * @param  Option<string>  $loadedSkill  the name of the skill the driver itself loads with the call
-     * @param  bool  $isSubagentRequest  whether the agent asks its driver for a subagent with the call
-     * @param  Option<NativeSubagentMessageData>  $subagentMessage  what the agent and a native child of it wrote each other
+     * @param  bool  $isNativeRequest  whether the agent asks its driver for a native agent with the call
+     * @param  Option<NativeSubagentMessageData>  $nativeMessage  what the agent and a native child of it wrote each other
      * @param  bool  $isMovedToBackground  whether the driver moved the tool's shell command to the background
      * @param  list<BackgroundEnd>  $backgroundEnds  the ends of background shell commands the driver tells of
      * @param  list<string>  $refusedCallIds  the driver's ids of earlier calls that never ran, as they were refused
@@ -73,13 +73,13 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
         public Option $response = new None(),
         public Option $workingFolder = new None(),
         public Option $turnId = new None(),
-        public Option $nativeSubagent = new None(),
+        public Option $native = new None(),
         public Option $usageReport = new None(),
-        public bool $isSubagentTool = false,
+        public bool $isNativeTool = false,
         public Option $panicReason = new None(),
         public Option $loadedSkill = new None(),
-        public bool $isSubagentRequest = false,
-        public Option $subagentMessage = new None(),
+        public bool $isNativeRequest = false,
+        public Option $nativeMessage = new None(),
         public bool $isMovedToBackground = false,
         public array $backgroundEnds = [],
         public array $refusedCallIds = [],

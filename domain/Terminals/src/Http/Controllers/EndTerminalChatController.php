@@ -15,7 +15,7 @@ use Illuminate\Http\Response;
 final readonly class EndTerminalChatController
 {
     /**
-     * How much of the reason a subagent stopped is passed on.
+     * How much of the reason a child agent stopped is passed on.
      */
     private const int FAILURE_LENGTH = 1000;
 

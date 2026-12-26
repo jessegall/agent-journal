@@ -19,7 +19,7 @@ final readonly class AwaitProcessHandler extends CommandHandler
 {
     /**
      * Raises the wait for the agent's background process that runs or waits to run; one that ended is not waited for,
-     * and another process is refused. A native subagent cannot wait for one that runs, as nothing starts it again.
+     * and another process is refused. A native agent cannot wait for one that runs, as nothing starts it again.
      *
      * @param  AwaitProcessCommand  $command
      * @return Generator<mixed, AgentWaitStarted, mixed, AwaitOutcome>
@@ -33,7 +33,7 @@ final readonly class AwaitProcessHandler extends CommandHandler
         }
 
         if (Agent::query()->forActorId($command->authenticatedActorId)->native()->exists()) {
-            throw AgentRefused::waitOfNativeSubagent();
+            throw AgentRefused::waitOfNativeAgent();
         }
 
         yield new AgentWaitStarted(

@@ -12,7 +12,7 @@ final readonly class BackgroundProcessCreated implements ProcessEvent, ProcessLi
     /**
      * @param  string  $processId
      * @param  string  $actorId
-     * @param  bool  $isOfSubagent  whether a native child of the agent started it
+     * @param  bool  $isOfNative  whether a native child of the agent started it
      */
-    public function __construct(public string $processId, public string $actorId, public bool $isOfSubagent) {}
+    public function __construct(public string $processId, public string $actorId, public bool $isOfNative) {}
 }

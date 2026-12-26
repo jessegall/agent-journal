@@ -13,7 +13,7 @@ use Domain\Chat\Data\AgentMessageEntryData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
-use Domain\Chat\Http\Cards\SubagentsCard;
+use Domain\Chat\Http\Cards\StartedAgentsCard;
 use Domain\Chat\Listeners\BoxAgentMessage;
 use Domain\Chat\Tests\Support\OpensCards;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -132,11 +132,11 @@ final class BoxAgentMessageTest extends EngineTestCase
             ->where('agentMessages.reader.title', 'Atlas and Hermes'));
     }
 
-    public function test_an_agent_that_is_written_to_is_no_subagent_of_the_chat(): void
+    public function test_an_agent_that_is_written_to_is_no_child_of_the_chat(): void
     {
         $this->write($this->agent, $this->sharedId, 'Do the tests pass?');
 
-        $this->assertSame([], $this->cardIn($this->chatId, SubagentsCard::class)['items']['items']);
+        $this->assertSame([], $this->cardIn($this->chatId, StartedAgentsCard::class)['items']['items']);
     }
 
     /**

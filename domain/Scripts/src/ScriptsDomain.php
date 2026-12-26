@@ -95,13 +95,13 @@ use Domain\Scripts\States\ScriptStopState;
 use Domain\Scripts\Triggers\CreateMessageRequestedTrigger;
 use Domain\Scripts\Triggers\MessageCreatedTrigger;
 use Domain\Scripts\Triggers\MessageReadTrigger;
+use Domain\Scripts\Triggers\NativeStartedTrigger;
+use Domain\Scripts\Triggers\NativeStoppedTrigger;
 use Domain\Scripts\Triggers\PromptSubmittedTrigger;
 use Domain\Scripts\Triggers\SessionEndedTrigger;
 use Domain\Scripts\Triggers\SessionResumedTrigger;
 use Domain\Scripts\Triggers\SessionStartedTrigger;
 use Domain\Scripts\Triggers\StopRequestedTrigger;
-use Domain\Scripts\Triggers\SubagentStartedTrigger;
-use Domain\Scripts\Triggers\SubagentStoppedTrigger;
 use Domain\Scripts\Triggers\ToolFinishedTrigger;
 use Domain\Scripts\Triggers\ToolRequestedTrigger;
 use Override;
@@ -213,8 +213,8 @@ final readonly class ScriptsDomain implements Domain
         ToolFinishedTrigger::class,
         StopRequestedTrigger::class,
         SessionEndedTrigger::class,
-        SubagentStartedTrigger::class,
-        SubagentStoppedTrigger::class,
+        NativeStartedTrigger::class,
+        NativeStoppedTrigger::class,
         MessageCreatedTrigger::class,
         MessageReadTrigger::class,
         CreateMessageRequestedTrigger::class,

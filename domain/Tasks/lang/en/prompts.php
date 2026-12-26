@@ -23,12 +23,6 @@ return [
 
     'log_before_edit' => 'First write where :task stands with task_logs_create; then this edit goes through.',
 
-    // ----------[ Subagent Log Before Edit ]----------
-
-
-    // ----------[ Subagent Log Now ]----------
-
-
     // ----------[ Log Now ]----------
 
     'log_now' => 'You made :count edits without a log line: write where :task stands with task_logs_create.',

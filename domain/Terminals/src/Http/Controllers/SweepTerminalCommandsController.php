@@ -11,7 +11,7 @@ use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Http\Requests\TerminalCommandsRequest;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\ContainerNotices;
-use Domain\Terminals\Support\EndedSubagentReader;
+use Domain\Terminals\Support\EndedAgentReader;
 use Domain\Terminals\Support\FinishedChatReader;
 use Domain\Terminals\Support\IdleAgentReader;
 use Domain\Terminals\Support\MachineCopyRound;
@@ -27,7 +27,7 @@ final readonly class SweepTerminalCommandsController
 {
     public function __construct(
         private EndedCommandReader $commands,
-        private EndedSubagentReader $subagents,
+        private EndedAgentReader $children,
         private IdleAgentReader $idleAgents,
         private SweptCommandLog $log,
         private ContainerNotices $notices,
@@ -67,9 +67,9 @@ final readonly class SweepTerminalCommandsController
         $this->recordSizes($request, $actorId);
 
         $copies = $this->copies->chatsOf($actorId, $request->copyBranches());
-        $endedRunIds = $this->subagents->endedAmong($request->runIds());
+        $endedRunIds = $this->children->endedAmong($request->runIds());
 
-        [$subagents, $agents] = $this->idleAgents
+        [$children, $agents] = $this->idleAgents
             ->idleAmong(array_values(array_diff($request->runIds(), $endedRunIds)))
             ->partition(static fn (TerminalChat $chat): bool => $chat->parent_actor_id->isDefined());
 
@@ -78,9 +78,9 @@ final readonly class SweepTerminalCommandsController
             'ended' => [
                 ...$this->commands->endedAmong($runningIds),
                 ...$endedRunIds,
-                ...$this->subagents->unusedCopiesAmong($request->copyBranches()),
+                ...$this->children->unusedCopiesAmong($request->copyBranches()),
             ],
-            'idle' => $subagents->keys(),
+            'idle' => $children->keys(),
             'idleTests' => $agents->keys(),
             'copyRemovals' => $this->copies->removalsAmong($copies),
             'copiesToRead' => $this->copies->pendingBranches($copies),

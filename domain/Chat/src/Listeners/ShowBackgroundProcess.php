@@ -36,7 +36,7 @@ final readonly class ShowBackgroundProcess
      */
     public function handle(BackgroundProcessCreated $created): void
     {
-        if ($created->isOfSubagent) {
+        if ($created->isOfNative) {
             return;
         }
 

@@ -19,6 +19,6 @@ final class ChatSettingsResource extends JournalResource
     public function __construct(
         public readonly string $id,
         public readonly string $inboxId,
-        public readonly bool $letsSubagentsReadOutside,
+        public readonly bool $letsReadOutside,
     ) {}
 }

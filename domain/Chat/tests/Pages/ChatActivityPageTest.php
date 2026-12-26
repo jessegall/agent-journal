@@ -25,7 +25,7 @@ final class ChatActivityPageTest extends EngineTestCase
     use SeedsInbox;
     use SeedsToolCalls;
 
-    public function test_the_activity_panel_lists_the_journal_tools_and_subagent_attempts_newest_first(): void
+    public function test_the_activity_panel_lists_the_journal_tools_and_child_attempts_newest_first(): void
     {
         $actor = $this->actor();
         $chat = $this->openInbox('Talk', [$actor]);
@@ -34,7 +34,7 @@ final class ChatActivityPageTest extends EngineTestCase
         $this->useTool($runId, 'mcp__journal__tasks_create', ToolType::Journal, 'Fix the socket');
         $this->useTool($runId, 'Bash', ToolType::Shell, 'ls');
         $this->useTool($runId, 'mcp__journal__memories_create', ToolType::Journal, 'The socket drops');
-        $this->useTool($runId, 'Task', ToolType::Subagent, 'Read the tests');
+        $this->useTool($runId, 'Task', ToolType::Agent, 'Read the tests');
 
         $this->get(route('chats.activity', ['inbox' => $chat->id]))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('chat/Chat')

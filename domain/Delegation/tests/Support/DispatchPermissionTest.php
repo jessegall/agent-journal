@@ -17,9 +17,9 @@ final class DispatchPermissionTest extends EngineTestCase
     use SeedsNativeHosts;
 
     /**
-     * What a profile without subagents of the journal allows.
+     * What a profile without child agents of the journal allows.
      */
-    private const array WITHOUT_SUBAGENTS = ['access' => ['canDispatchSubagents' => false]];
+    private const array WITHOUT_CHILDREN = ['access' => ['canStartAgents' => false]];
 
     public function test_an_agent_without_a_profile_may_start_one(): void
     {
@@ -28,7 +28,7 @@ final class DispatchPermissionTest extends EngineTestCase
         $this->assertTrue($this->permission()->refusalFor($this->host()->actorId)->isEmpty());
     }
 
-    public function test_a_subagent_inside_the_program_of_another_is_held_to_the_profile_of_that_one(): void
+    public function test_a_child_inside_the_program_of_another_is_held_to_the_profile_of_that_one(): void
     {
         $this->actor();
 
@@ -37,7 +37,7 @@ final class DispatchPermissionTest extends EngineTestCase
 
         $this->assertTrue($this->permission()->refusalFor($child->actorId)->isEmpty());
 
-        $profile = $this->profile(self::WITHOUT_SUBAGENTS);
+        $profile = $this->profile(self::WITHOUT_CHILDREN);
 
         $this->dispatch(new AddProfileAgentCommand($profile->id, $host->actorId));
 
@@ -52,7 +52,7 @@ final class DispatchPermissionTest extends EngineTestCase
 
         $agentId = $this->host()->actorId;
 
-        $this->hiddenProfile('helper', self::WITHOUT_SUBAGENTS, new Some($agentId));
+        $this->hiddenProfile('helper', self::WITHOUT_CHILDREN, new Some($agentId));
 
         $this->assertTrue($this->permission()->refusalFor($agentId)->isDefined());
     }

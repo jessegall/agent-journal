@@ -57,7 +57,7 @@ const runs = computed(() => {
                         :class="{ 'flex-row-reverse': run.first.isOwn }"
                         :name="run.first.author.name"
                         :author="run.first.author"
-                        :is-subagent="run.first.isBySubagent"
+                        :is-child="run.first.isByAssignee"
                     />
                 </header>
                 <template v-for="message in run.messages" :key="message.id">

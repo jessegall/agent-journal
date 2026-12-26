@@ -22,7 +22,7 @@ final class LogReminderStateTest extends EngineTestCase
     use CallsHooksWithTasks;
 
     /**
-     * The payload of a call the driver makes for a native subagent of the agent.
+     * The payload of a call the driver makes for a native agent of the agent.
      */
     public function test_an_agent_is_asked_for_a_log_line_after_enough_edits_and_held_when_it_writes_none(): void
     {
@@ -63,7 +63,7 @@ final class LogReminderStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $this->requestTool($agent, ToolType::Write)->decision);
     }
 
-    public function test_a_subagent_that_never_started_its_task_is_asked_for_a_log_line_too(): void
+    public function test_a_child_that_never_started_its_task_is_asked_for_a_log_line_too(): void
     {
         $this->actor();
         $this->dispatch(new UpdateSettingCommand(TasksRootState::EDITS_BEFORE_LOG, 3));

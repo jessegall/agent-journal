@@ -13,9 +13,9 @@ import ChooseTransferMenuController from './ChooseTransferMenuController'
 import ShowProfileMenuController from './ShowProfileMenuController'
 import WakeTerminalDriverController from './WakeTerminalDriverController'
 import TakeTerminalProcessWorkController from './TakeTerminalProcessWorkController'
-import TakeWaitingSubagentsController from './TakeWaitingSubagentsController'
+import TakeWaitingAgentsController from './TakeWaitingAgentsController'
 import SweepTerminalCommandsController from './SweepTerminalCommandsController'
-import TakeSubagentLoginController from './TakeSubagentLoginController'
+import TakeAgentLoginController from './TakeAgentLoginController'
 import ShowContextWindowController from './ShowContextWindowController'
 import SignTerminalChatController from './SignTerminalChatController'
 import ShowSettingsMenuController from './ShowSettingsMenuController'
@@ -38,9 +38,9 @@ const Controllers = {
     ShowProfileMenuController: Object.assign(ShowProfileMenuController, ShowProfileMenuController),
     WakeTerminalDriverController: Object.assign(WakeTerminalDriverController, WakeTerminalDriverController),
     TakeTerminalProcessWorkController: Object.assign(TakeTerminalProcessWorkController, TakeTerminalProcessWorkController),
-    TakeWaitingSubagentsController: Object.assign(TakeWaitingSubagentsController, TakeWaitingSubagentsController),
+    TakeWaitingAgentsController: Object.assign(TakeWaitingAgentsController, TakeWaitingAgentsController),
     SweepTerminalCommandsController: Object.assign(SweepTerminalCommandsController, SweepTerminalCommandsController),
-    TakeSubagentLoginController: Object.assign(TakeSubagentLoginController, TakeSubagentLoginController),
+    TakeAgentLoginController: Object.assign(TakeAgentLoginController, TakeAgentLoginController),
     ShowContextWindowController: Object.assign(ShowContextWindowController, ShowContextWindowController),
     SignTerminalChatController: Object.assign(SignTerminalChatController, SignTerminalChatController),
     ShowSettingsMenuController: Object.assign(ShowSettingsMenuController, ShowSettingsMenuController),

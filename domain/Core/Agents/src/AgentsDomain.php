@@ -29,32 +29,32 @@ use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessLineMeasured;
 use App\Enums\Icon;
 use Domain\Core\Agents\Commands\AnswerWaitingMessages\AnswerWaitingMessagesCommand;
-use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
+use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
-use Domain\Core\Agents\Commands\CleanUpFreeSubagents\CleanUpFreeSubagentsCommand;
-use Domain\Core\Agents\Commands\CleanUpSubagent\CleanUpSubagentCommand;
+use Domain\Core\Agents\Commands\CleanUpAgent\CleanUpAgentCommand;
+use Domain\Core\Agents\Commands\CleanUpFreeAgents\CleanUpFreeAgentsCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
-use Domain\Core\Agents\Commands\DismissSubagent\DismissSubagentCommand;
-use Domain\Core\Agents\Commands\ForceSubagentCleanUp\ForceSubagentCleanUpCommand;
+use Domain\Core\Agents\Commands\DismissAgent\DismissAgentCommand;
+use Domain\Core\Agents\Commands\ForceAgentCleanUp\ForceAgentCleanUpCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
-use Domain\Core\Agents\Commands\InterruptQuietSubagent\InterruptQuietSubagentCommand;
+use Domain\Core\Agents\Commands\InterruptQuietAgent\InterruptQuietAgentCommand;
 use Domain\Core\Agents\Commands\LinkAgentToRecord\LinkAgentToRecordCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\NoticeProcessLine\NoticeProcessLineCommand;
-use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
+use Domain\Core\Agents\Commands\ObserveNativeAgent\ObserveNativeAgentCommand;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Commands\ReceiveInstruction\ReceiveInstructionCommand;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\RecordCopyLag\RecordCopyLagCommand;
 use Domain\Core\Agents\Commands\RecordCopySize\RecordCopySizeCommand;
-use Domain\Core\Agents\Commands\RecordSubagentMessage\RecordSubagentMessageCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
+use Domain\Core\Agents\Commands\RecordWorkMessage\RecordWorkMessageCommand;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
-use Domain\Core\Agents\Commands\RetireSubagent\RetireSubagentCommand;
+use Domain\Core\Agents\Commands\RetireAgent\RetireAgentCommand;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Commands\StopAgentProcesses\StopAgentProcessesCommand;
@@ -65,7 +65,7 @@ use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Agents\Http\AgentCommandGuard;
 use Domain\Core\Agents\Http\AgentRequestActor;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
-use Domain\Core\Agents\Http\Menus\SubagentMenu;
+use Domain\Core\Agents\Http\Menus\StartedAgentMenu;
 use Domain\Core\Agents\Http\Pages\AccountShowPage;
 use Domain\Core\Agents\Http\Pages\AccountSignInPage;
 use Domain\Core\Agents\Http\Pages\AccountsIndexPage;
@@ -75,17 +75,17 @@ use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
-use Domain\Core\Agents\Jobs\DoneSubagentRetirement;
+use Domain\Core\Agents\Jobs\DoneAgentRetirement;
 use Domain\Core\Agents\Jobs\FailEachLostStart;
 use Domain\Core\Agents\Jobs\FinishedAgentFileCleanup;
 use Domain\Core\Agents\Jobs\FinishedAgentStateCleanup;
-use Domain\Core\Agents\Jobs\InterruptQuietSubagents;
-use Domain\Core\Agents\Jobs\NotifySubagentProgress;
+use Domain\Core\Agents\Jobs\InterruptQuietAgents;
+use Domain\Core\Agents\Jobs\NotifyWorkProgress;
 use Domain\Core\Agents\Jobs\RemoveFolderOfDeletedAccount;
 use Domain\Core\Agents\Jobs\ResumeCutOffTurns;
 use Domain\Core\Agents\Listeners\AddReadChatToRun;
 use Domain\Core\Agents\Listeners\CloseFinishedWork;
-use Domain\Core\Agents\Listeners\EndNativeSubagent;
+use Domain\Core\Agents\Listeners\EndNativeAgent;
 use Domain\Core\Agents\Listeners\FailStartsOfUnbuiltImage;
 use Domain\Core\Agents\Listeners\FinishAbandonedStart;
 use Domain\Core\Agents\Listeners\FinishStartAtFirstTool;
@@ -98,17 +98,17 @@ use Domain\Core\Agents\Listeners\KeepTextBeforePrompt;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\NoticeProcessLine;
 use Domain\Core\Agents\Listeners\NoticeSharedRecord;
-use Domain\Core\Agents\Listeners\ObserveNativeSubagent;
+use Domain\Core\Agents\Listeners\ObserveNativeAgent;
 use Domain\Core\Agents\Listeners\ReachStartOfDriver;
 use Domain\Core\Agents\Listeners\RecordAssignmentMessage;
 use Domain\Core\Agents\Listeners\RecordCopySize;
-use Domain\Core\Agents\Listeners\RecordNativeSubagentMessage;
+use Domain\Core\Agents\Listeners\RecordNativeAgentMessage;
 use Domain\Core\Agents\Listeners\RecordReceivedInstruction;
 use Domain\Core\Agents\Listeners\RecordUsageReport;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Agents\Listeners\ReplyAfterPreparation;
 use Domain\Core\Agents\Mcp\Tools\AwaitProcessTool;
-use Domain\Core\Agents\Mcp\Tools\CleanUpSubagentTool;
+use Domain\Core\Agents\Mcp\Tools\CleanUpAgentTool;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Core\Agents\Mcp\Tools\CreateManyMessagesTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
@@ -123,10 +123,11 @@ use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Overview\AssignedWorkSection;
 use Domain\Core\Agents\Overview\ConversationOverviewSection;
 use Domain\Core\Agents\Overview\JournalOverviewSection;
-use Domain\Core\Agents\Overview\SubagentOverviewSection;
+use Domain\Core\Agents\Overview\StartedAgentSection;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\ElsewhereMessagesState;
+use Domain\Core\Agents\States\GivenWorkState;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\States\LoadedToolsState;
 use Domain\Core\Agents\States\LostCopyState;
@@ -138,17 +139,16 @@ use Domain\Core\Agents\States\ReplyDuringTurnState;
 use Domain\Core\Agents\States\ReplyToMessageState;
 use Domain\Core\Agents\States\ScriptPromptState;
 use Domain\Core\Agents\States\ShellLineState;
+use Domain\Core\Agents\States\SilentAgentsState;
 use Domain\Core\Agents\States\StopTurnState;
-use Domain\Core\Agents\States\SubagentNoticeState;
-use Domain\Core\Agents\States\SubagentResultState;
-use Domain\Core\Agents\States\SubagentState;
 use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\States\WaitingState;
+use Domain\Core\Agents\States\WorkReportsState;
 use Domain\Core\Agents\Support\AgentDriverSource;
 use Domain\Core\Agents\Support\AgentPresence;
 use Domain\Core\Agents\Support\AgentReceiverSource;
 use Domain\Core\Agents\Support\AgentRunWork;
-use Domain\Core\Agents\Support\AgentSubagents;
+use Domain\Core\Agents\Support\AgentsBelow;
 use Domain\Core\Agents\Support\AgentUsers;
 use Domain\Core\Agents\Support\CopySizeGauge;
 use Domain\Core\Agents\Support\NativeAgentRunner;
@@ -166,21 +166,21 @@ use Override;
 #[Registers(
     models: ['agent' => Agent::class],
     commands: [
-        AssignSubagentCommand::class,
-        DismissSubagentCommand::class,
-        CleanUpSubagentCommand::class,
-        ForceSubagentCleanUpCommand::class,
-        RetireSubagentCommand::class,
-        ObserveNativeSubagentCommand::class,
+        AssignAgentCommand::class,
+        DismissAgentCommand::class,
+        CleanUpAgentCommand::class,
+        ForceAgentCleanUpCommand::class,
+        RetireAgentCommand::class,
+        ObserveNativeAgentCommand::class,
         RecordAgentBranchCommand::class,
         RecordCopyLagCommand::class,
         RecordCopySizeCommand::class,
-        CleanUpFreeSubagentsCommand::class,
+        CleanUpFreeAgentsCommand::class,
         CreateAgentCommand::class,
         StartConversationCommand::class,
         UpdateAgentCommand::class,
         DeleteAgentCommand::class,
-        InterruptQuietSubagentCommand::class,
+        InterruptQuietAgentCommand::class,
         MoveAgentsToAccountCommand::class,
         SwitchAgentAccountCommand::class,
         HoldAgentNoticeCommand::class,
@@ -188,7 +188,7 @@ use Override;
         LinkAgentToRecordCommand::class,
         WithdrawAgentNoticeCommand::class,
         RecordAgentStartCommand::class,
-        RecordSubagentMessageCommand::class,
+        RecordWorkMessageCommand::class,
         RecordTurnDeliveryCommand::class,
         RecordUsedChoiceCommand::class,
         ReadShownMessagesCommand::class,
@@ -206,7 +206,7 @@ use Override;
         CreateAgentTool::class,
         UpdateAgentTool::class,
         DeleteAgentTool::class,
-        CleanUpSubagentTool::class,
+        CleanUpAgentTool::class,
         ReadOverviewTool::class,
         AwaitProcessTool::class,
         StopAgentProcessesTool::class,
@@ -215,8 +215,8 @@ use Override;
     states: [
         AgentsRootState::class,
         MessagesState::class,
-        SubagentState::class,
-        SubagentResultState::class,
+        GivenWorkState::class,
+        WorkReportsState::class,
         TurnMessagesState::class,
         ElsewhereMessagesState::class,
         ReplyToMessageState::class,
@@ -227,7 +227,7 @@ use Override;
         LostCopyState::class,
         HeldNoticesState::class,
         ScriptPromptState::class,
-        SubagentNoticeState::class,
+        SilentAgentsState::class,
         StopTurnState::class,
         ShellLineState::class,
         ClassifyCommandsState::class,
@@ -245,16 +245,16 @@ use Override;
     ],
     extensions: [
         TurnDelivery::class,
-        InterruptQuietSubagents::class,
-        DoneSubagentRetirement::class,
+        InterruptQuietAgents::class,
+        DoneAgentRetirement::class,
         FinishedAgentFileCleanup::class,
         FinishedAgentStateCleanup::class,
-        NotifySubagentProgress::class,
+        NotifyWorkProgress::class,
         FailEachLostStart::class,
         RemoveFolderOfDeletedAccount::class,
         ResumeCutOffTurns::class,
         AssignedWorkSection::class,
-        SubagentOverviewSection::class,
+        StartedAgentSection::class,
         ConversationOverviewSection::class,
         JournalOverviewSection::class,
         AgentDriverSource::class,
@@ -265,12 +265,12 @@ use Override;
         AgentReferencePlaceholder::class,
         InboxSubject::class,
         AccountMenu::class,
-        SubagentMenu::class,
+        StartedAgentMenu::class,
         FirstWordsReceiver::class,
         AssignmentAnswer::class,
         NativeParticipantSource::class,
         AgentPresence::class,
-        AgentSubagents::class,
+        AgentsBelow::class,
         NativeAgentRunner::class,
         AgentUsers::class,
         AgentCommandGuard::class,
@@ -323,16 +323,16 @@ final readonly class AgentsDomain implements Domain
             StartPreparationEvent::class => [ReplyAfterPreparation::class],
             DriverImageBuildFailed::class => [FailStartsOfUnbuiltImage::class],
             HookCalled::class => [
-                ObserveNativeSubagent::class,
+                ObserveNativeAgent::class,
                 RecordUsageReport::class,
                 FinishStartAtFirstTool::class,
                 ForgetClosingText::class,
                 KeepRefusedText::class,
                 KeepTextBeforePrompt::class,
-                RecordNativeSubagentMessage::class,
+                RecordNativeAgentMessage::class,
             ],
             DriverRunEnded::class => [
-                EndNativeSubagent::class,
+                EndNativeAgent::class,
                 ForgetStoppedText::class,
                 FinishAbandonedStart::class,
                 CloseFinishedWork::class,
@@ -380,14 +380,14 @@ final readonly class AgentsDomain implements Domain
                 __('agents.settings.deliveries_kept.unit'),
             ),
             SettingDeclaration::number(
-                SubagentNoticeState::SILENT_AFTER_MINUTES,
+                SilentAgentsState::SILENT_AFTER_MINUTES,
                 __('agents.settings.silent_after.label'),
                 __('agents.settings.silent_after.description'),
                 10,
                 __('agents.settings.silent_after.unit'),
             ),
             SettingDeclaration::number(
-                DoneSubagentRetirement::QUIET_MINUTES,
+                DoneAgentRetirement::QUIET_MINUTES,
                 __('agents.settings.retire_after.label'),
                 __('agents.settings.retire_after.description'),
                 60,

@@ -11,7 +11,7 @@ use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\AnswerBeforeDisplays;
 use Domain\Chat\Listeners\MarkToolUse;
-use Domain\Chat\Listeners\ShowSubagentStep;
+use Domain\Chat\Listeners\ShowStartedAgentStep;
 use ReflectionClass;
 use stdClass;
 use Tests\Support\Attributes\Tests;
@@ -59,16 +59,16 @@ final class DeferredDisplaysTest extends EngineTestCase
         $show = static function (string $actorId, string $step) use (&$ran, $displays): void {
             $event = self::toolRequestOf($actorId);
 
-            $displays->holdNewest(ShowSubagentStep::class, $event, static function () use (&$ran, $step): void {
+            $displays->holdNewest(ShowStartedAgentStep::class, $event, static function () use (&$ran, $step): void {
                 $ran[] = $step;
             });
         };
 
-        $this->assertFalse($displays->isGathered(ShowSubagentStep::class));
+        $this->assertFalse($displays->isGathered(ShowStartedAgentStep::class));
 
         $displays->gatherFromNow();
 
-        $this->assertTrue($displays->isGathered(ShowSubagentStep::class));
+        $this->assertTrue($displays->isGathered(ShowStartedAgentStep::class));
         $this->assertFalse($displays->isGathered(MarkToolUse::class));
 
         $show('ada', 'ada reads');
@@ -82,7 +82,7 @@ final class DeferredDisplaysTest extends EngineTestCase
         $displays->runHeld();
 
         $this->assertSame(['ben builds', 'ada writes'], $ran);
-        $this->assertFalse($displays->isGathered(ShowSubagentStep::class));
+        $this->assertFalse($displays->isGathered(ShowStartedAgentStep::class));
     }
 
     /**

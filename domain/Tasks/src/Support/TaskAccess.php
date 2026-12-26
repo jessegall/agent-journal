@@ -49,14 +49,15 @@ final readonly class TaskAccess
     }
 
     /**
-     * Refuses who may not give the task away or delete it: whoever may not work on it, and a subagent that was given it.
+     * Refuses who may not give the task away or delete it: whoever may not work on it, and a child agent that was given
+     * it.
      */
     public function assertMayHandOver(Actor $actor, Task $task): void
     {
         $this->assertMayWork($actor, $task);
 
-        if ($task->isHeldBy($actor) && ! $task->isMadeBy($actor) && $this->isSubagent($actor)) {
-            throw TaskRefused::givenToSubagent($task->number);
+        if ($task->isHeldBy($actor) && ! $task->isMadeBy($actor) && $this->isChild($actor)) {
+            throw TaskRefused::givenToChild($task->number);
         }
     }
 
@@ -110,7 +111,7 @@ final readonly class TaskAccess
     }
 
     /**
-     * Whether the actor started the holder, itself or through a subagent of its own.
+     * Whether the actor started the holder, itself or through a child agent of its own.
      */
     private function isAbove(Actor $actor, string $holderId): bool
     {
@@ -121,7 +122,7 @@ final readonly class TaskAccess
     /**
      * Whether another agent started it.
      */
-    private function isSubagent(Actor $actor): bool
+    private function isChild(Actor $actor): bool
     {
         return $this->agents->exists(AgentFilters::above($actor->actorId()));
     }

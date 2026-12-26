@@ -13,13 +13,13 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\SubagentProgresses;
+use Domain\Core\Agents\WorkProgresses;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 
 /**
- * Reads what the agents of an inbox do now: one that works, or a subagent that is done.
+ * Reads what the agents of an inbox do now: one that works, or a child agent that is done.
  */
 final readonly class AgentMessageStateReader
 {
@@ -27,7 +27,7 @@ final readonly class AgentMessageStateReader
         private DriverRunStore $runs,
         private ActorResolver $actors,
         private AgentsApi $agents,
-        private SubagentProgresses $progress,
+        private WorkProgresses $progress,
         private InboxesApi $inboxes,
     ) {}
 
@@ -87,7 +87,7 @@ final readonly class AgentMessageStateReader
     }
 
     /**
-     * The inboxes among these where a subagent finished its work, with their agents and progress read once.
+     * The inboxes among these where a child agent finished its work, with their agents and progress read once.
      *
      * @param  list<string>  $inboxIds
      * @return list<string>

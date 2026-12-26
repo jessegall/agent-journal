@@ -11,7 +11,7 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
-use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
+use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\ShellLines\FolderGuard;
@@ -29,49 +29,49 @@ final class FolderGuardTest extends EngineTestCase
     use SeedsInbox;
 
     /**
-     * The copy of the project the subagent works in.
+     * The copy of the project the child agent works in.
      */
     private const string FOLDER = '/Users/ada/.local/share/journal/worktrees/ada-builder/project';
 
     #[TestWith(['cat /Users/ada/notes.md'])]
     #[TestWith(['V=/Users/ada; cat $V/notes.md'])]
     #[TestWith(['for f in ~/notes.md; do cat $f; done'])]
-    public function test_a_subagent_on_the_users_machine_stays_in_its_copy(string $command): void
+    public function test_a_child_on_the_users_machine_stays_in_its_copy(string $command): void
     {
-        [$subagent] = $this->subagentWithRun();
+        [$child] = $this->childWithRun();
 
-        $this->assertTrue($this->isRefused($subagent, $command));
+        $this->assertTrue($this->isRefused($child, $command));
         $this->assertFalse($this->isRefused($this->terminalAgent(), $command));
     }
 
     #[TestWith(['cat %s'])]
     #[TestWith(['F=%s; head -3 $F > /tmp/found.txt'])]
     #[TestWith(['for f in %s; do cat $f; done'])]
-    public function test_a_subagent_reads_what_its_own_run_saved_and_not_what_another_saved(string $command): void
+    public function test_a_child_reads_what_its_own_run_saved_and_not_what_another_saved(string $command): void
     {
-        [$subagent, $runId] = $this->subagentWithRun();
+        [$child, $runId] = $this->childWithRun();
 
-        $this->assertFalse($this->isRefused($subagent, sprintf($command, self::outputOf($runId))));
-        $this->assertTrue($this->isRefused($subagent, sprintf($command, self::outputOf((string) Str::ulid()))));
+        $this->assertFalse($this->isRefused($child, sprintf($command, self::outputOf($runId))));
+        $this->assertTrue($this->isRefused($child, sprintf($command, self::outputOf((string) Str::ulid()))));
     }
 
     public function test_a_loop_reads_what_the_brief_names(): void
     {
-        [$subagent] = $this->subagentWithRun();
+        [$child] = $this->childWithRun();
 
-        $this->assertFalse($this->isRefused($subagent, 'for f in /Users/ada/plans/day.md; do cat $f; done'));
-        $this->assertTrue($this->isRefused($subagent, 'cat /Users/ada/plans/day.md > /Users/ada/plans/copy.md'));
+        $this->assertFalse($this->isRefused($child, 'for f in /Users/ada/plans/day.md; do cat $f; done'));
+        $this->assertTrue($this->isRefused($child, 'cat /Users/ada/plans/day.md > /Users/ada/plans/copy.md'));
     }
 
     #[TestWith([ToolType::Read, '/Users/ada/notes.md'])]
     #[TestWith([ToolType::Read, '../../notes.md'])]
     #[TestWith([ToolType::Write, '/Users/ada/project/app/User.php'])]
     #[TestWith([ToolType::Write, '/Users/ada/plans/day.md'])]
-    public function test_a_file_tool_of_a_subagent_stays_in_its_copy(ToolType $type, string $path): void
+    public function test_a_file_tool_of_a_child_stays_in_its_copy(ToolType $type, string $path): void
     {
-        [$subagent] = $this->subagentWithRun();
+        [$child] = $this->childWithRun();
 
-        $this->assertTrue($this->isFileRefused($subagent, $type, $path));
+        $this->assertTrue($this->isFileRefused($child, $type, $path));
         $this->assertFalse($this->isFileRefused($this->terminalAgent(), $type, $path));
     }
 
@@ -82,20 +82,20 @@ final class FolderGuardTest extends EngineTestCase
     #[TestWith([ToolType::Write, '/tmp/found.txt'])]
     public function test_a_file_tool_opens_its_copy_and_reads_what_the_brief_names(ToolType $type, string $path): void
     {
-        [$subagent] = $this->subagentWithRun();
+        [$child] = $this->childWithRun();
 
-        $this->assertFalse($this->isFileRefused($subagent, $type, $path));
+        $this->assertFalse($this->isFileRefused($child, $type, $path));
     }
 
-    public function test_a_subagent_works_in_its_own_copy_and_not_in_another_wherever_the_setting_puts_them(): void
+    public function test_a_child_works_in_its_own_copy_and_not_in_another_wherever_the_setting_puts_them(): void
     {
         config(['journal.copies_folder' => '.copies']);
 
-        [$subagent] = $this->subagentWithRun();
+        [$child] = $this->childWithRun();
 
         $folder = '/Users/ada/.copies/ada-builder/project';
         $isRefused = fn (string $path): bool => $this->isFileRefused(
-            $subagent,
+            $child,
             ToolType::Write,
             $path,
             "{$folder}/domain",
@@ -107,41 +107,41 @@ final class FolderGuardTest extends EngineTestCase
 
     public function test_a_file_tool_reads_a_skill_of_its_own_run_and_never_its_token(): void
     {
-        [$subagent, $runId] = $this->subagentWithRun();
+        [$child, $runId] = $this->childWithRun();
 
         $folder = '/Users/ada/project/.journal/localhost/chats/'.strtolower($runId);
 
-        $this->assertFalse($this->isFileRefused($subagent, ToolType::Read, "{$folder}/skills/plans/SKILL.md"));
-        $this->assertTrue($this->isFileRefused($subagent, ToolType::Read, "{$folder}/token"));
+        $this->assertFalse($this->isFileRefused($child, ToolType::Read, "{$folder}/skills/plans/SKILL.md"));
+        $this->assertTrue($this->isFileRefused($child, ToolType::Read, "{$folder}/token"));
     }
 
     /**
-     * A subagent on the user's machine whose brief names a folder, with the id of its run.
+     * A child agent on the user's machine whose brief names a folder, with the id of its run.
      *
      * @return array{Actor, string}
      */
-    private function subagentWithRun(): array
+    private function childWithRun(): array
     {
         $parent = $this->terminalAgent();
-        $subagent = $this->terminalAgent();
-        $inbox = $this->openInbox('Plans', [$parent, $subagent]);
+        $child = $this->terminalAgent();
+        $inbox = $this->openInbox('Plans', [$parent, $child]);
 
-        $digest = hash('sha256', $subagent->id);
+        $digest = hash('sha256', $child->id);
         $data = AssignmentReceiptData::new(InboxSubject::of('7'), $digest, $digest);
         $work = 'Read /Users/ada/plans.';
 
         $this->asActor($parent, fn () => $this->dispatch(
-            new AssignSubagentCommand($parent->id, $subagent->id, $inbox->id, $work, $data),
+            new AssignAgentCommand($parent->id, $child->id, $inbox->id, $work, $data),
         ));
 
         $this->dispatch(new CreateDriverRunCommand(
-            $subagent->actorId(),
+            $child->actorId(),
             $inbox->id,
             DriverRun::hashOf('token'),
-            $subagent->driver,
+            $child->driver,
         ));
 
-        return [$subagent, DriverRun::query()->where('actor_id', $subagent->actorId())->sole()->id];
+        return [$child, DriverRun::query()->where('actor_id', $child->actorId())->sole()->id];
     }
 
     /**

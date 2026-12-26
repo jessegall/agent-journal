@@ -14,9 +14,9 @@ use Domain\Core\Inboxes\MessageHeaders;
 use Override;
 
 /**
- * What a subagent writes to its parent in the inbox of its work answers the last message of the parent it received, so
- * the parent is started for it. While the subagent waits for a command, what it writes is only how the work goes, and
- * answers nothing.
+ * What a child agent writes to its parent in the inbox of its work answers the last message of the parent it received,
+ * so the parent is started for it. While the child agent waits for a command, what it writes is only how the work goes,
+ * and answers nothing.
  */
 final readonly class AssignmentAnswer implements AnsweredMessageSource
 {
@@ -34,7 +34,8 @@ final readonly class AssignmentAnswer implements AnsweredMessageSource
     }
 
     /**
-     * The id of the message the work is done for: the last the subagent received, or the brief when that one is gone.
+     * The id of the message the work is done for: the last the child agent received, or the brief when that one is
+     * gone.
      */
     public function instructionIdOf(AgentAssignment $work): string
     {
@@ -51,7 +52,7 @@ final readonly class AssignmentAnswer implements AnsweredMessageSource
     }
 
     /**
-     * Whether the subagent answered the last message it received.
+     * Whether the child agent answered the last message it received.
      */
     public function isAnswered(AgentAssignment $work): bool
     {

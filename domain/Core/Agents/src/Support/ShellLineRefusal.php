@@ -62,8 +62,8 @@ final readonly class ShellLineRefusal
     }
 
     /**
-     * The refusal for a line that belongs in a process, including a subagent's line. A lint of single files does not, as it
-     * ends within a second.
+     * The refusal for a line that belongs in a process, including a child agent's line. A lint of single files does
+     * not, as it ends within a second.
      *
      * @param  ShellLine  $line
      * @param  LineClassification  $classification

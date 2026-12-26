@@ -8,7 +8,7 @@ use App\Engine\Options\Option;
 use Domain\Profiles\Contracts\AgentAccessReader;
 
 /**
- * Whether an agent may start a subagent of the journal: its own profile and, for a native subagent, those of the agents
+ * Whether an agent may start a child agent of the journal: its own profile and, for a native agent, those of the agents
  * above it in the same driver all have to allow it.
  */
 final readonly class DispatchPermission

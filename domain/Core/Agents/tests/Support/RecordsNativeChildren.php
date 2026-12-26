@@ -171,9 +171,9 @@ trait RecordsNativeChildren
     }
 
     /**
-     * The newest subagent started in the chat.
+     * The newest child agent started in the chat.
      */
-    private function newestSubagentIn(string $inboxId): AgentResource
+    private function newestChildIn(string $inboxId): AgentResource
     {
         return Agent::query()->inSubject(InboxSubject::of($inboxId))->newestNumberFirst()->firstOrFail()->asResource();
     }

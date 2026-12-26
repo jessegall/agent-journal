@@ -68,7 +68,7 @@ final readonly class AdvisoryCheckPlanner
     }
 
     /**
-     * The checks of the plugins that read one of the changed paths; a folder a native subagent changed too is a shared
+     * The checks of the plugins that read one of the changed paths; a folder a native agent changed too is a shared
      * one.
      *
      * @param  Collection<int, ProjectPlugin>  $choices
@@ -78,7 +78,7 @@ final readonly class AdvisoryCheckPlanner
     private static function dueAmong(Collection $choices, array $changes): array
     {
         $paths = array_values(array_unique(array_map(self::pathOf(...), $changes)));
-        $isShared = array_filter($changes, self::isByNativeSubagent(...)) !== [];
+        $isShared = array_filter($changes, self::isByNativeAgent(...)) !== [];
         $scope = $isShared ? CheckoutScope::Shared : CheckoutScope::Own;
 
         $planned = [];
@@ -123,11 +123,11 @@ final readonly class AdvisoryCheckPlanner
     }
 
     /**
-     * Whether a native subagent of the run made the change, in the checkout it shares with its agent.
+     * Whether a native agent of the run made the change, in the checkout it shares with its agent.
      */
-    private static function isByNativeSubagent(DriverRunFileChangeResource $change): bool
+    private static function isByNativeAgent(DriverRunFileChangeResource $change): bool
     {
-        return $change->nativeSubagentKey->isDefined();
+        return $change->nativeKey->isDefined();
     }
 
     /**

@@ -63,7 +63,7 @@ final class OnlyTalkTest extends EngineTestCase
     #[TestWith([ToolType::Read, 'Read'])]
     #[TestWith([ToolType::Shell, 'Bash'])]
     #[TestWith([ToolType::Write, 'Edit'])]
-    #[TestWith([ToolType::Subagent, 'Task'])]
+    #[TestWith([ToolType::Agent, 'Task'])]
     #[TestWith([ToolType::Journal, 'mcp__journal__documents_read'])]
     #[TestWith([ToolType::Journal, 'mcp__journal__journal_invites_create'])]
     public function test_a_turn_in_a_chat_with_another_journal_only_talks(ToolType $type, string $tool): void

@@ -20,8 +20,8 @@ final class CreateTerminalChatData extends CommandData
      * @param  array<string, string>  $tabChoices
      * @param  bool  $skipsPermissions  whether the driver starts without asking permission for each tool
      * @param  bool  $canType  whether the chat's terminal can type a waiting message into its driver
-     * @param  string|null  $parentActorId  the agent whose subagent runs in it, without a window
-     * @param  string|null  $copyBranch  the branch of the subagent's own copy of the project; none works in its parent's folder
+     * @param  string|null  $parentActorId  the agent whose child agent runs in it, without a window
+     * @param  string|null  $copyBranch  the branch of the child agent's own copy of the project; none works in its parent's folder
      * @param  bool  $isInCopy  whether the agent works in a copy of the linked folder
      */
     public function __construct(

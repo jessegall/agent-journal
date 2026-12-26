@@ -22,7 +22,7 @@ final readonly class RecordShellSegmentsHandler extends CommandHandler
             $command->actorId,
             $command->toolCallId,
             $command->segments,
-            $command->isOfSubagent,
+            $command->isOfNative,
         );
     }
 }

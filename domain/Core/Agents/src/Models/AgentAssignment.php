@@ -12,7 +12,7 @@ use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
-use Domain\Core\Agents\Events\SubagentAssigned;
+use Domain\Core\Agents\Events\AgentAssigned;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\Concerns\Api\AgentAssignmentRelationApi;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
@@ -32,7 +32,7 @@ use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * The receipt of work a parent gave a journal subagent: the original pair, the subject, the digests of the request
+ * The receipt of work a parent gave a journal child agent: the original pair, the subject, the digests of the request
  * and the inbox and first message of the brief. It holds no work text and stays after either agent goes.
  *
  * @property string $id
@@ -64,7 +64,6 @@ use Override;
  * @property-read Agent $parent
  * @property-read Actor $parentActor
  *
- * @method static \App\Engine\Domains\ModelQuery<static> repliedSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> betweenActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> childIds()
  * @method static \App\Engine\Domains\ModelQuery<static> existingForAgents()
@@ -79,6 +78,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> repliedSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> reportedBefore(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> sampled(int $size)
  * @method static \App\Engine\Domains\ModelQuery<static> withJobStart()
@@ -135,7 +135,7 @@ final class AgentAssignment extends RootModel
 
         $assignment->save();
 
-        $assignment->raise(new SubagentAssigned(
+        $assignment->raise(new AgentAssigned(
             $child->id,
             $child->actor_id,
             $child->number,
@@ -499,7 +499,7 @@ final class AgentAssignment extends RootModel
     }
 
     /**
-     * Limits the query to the receipts of work whose subagent wrote in its inbox after the time.
+     * Limits the query to the receipts of work whose child agent wrote in its inbox after the time.
      *
      * @param  Builder<self>  $query
      * @param  CarbonInterface  $time
@@ -571,7 +571,7 @@ final class AgentAssignment extends RootModel
     }
 
     /**
-     * Loads assignments and their subagents when the subagents still appear in the lists.
+     * Loads assignments and their child agents when the child agents still appear in the lists.
      *
      * @param  Builder<self>  $query
      */
@@ -582,7 +582,7 @@ final class AgentAssignment extends RootModel
     }
 
     /**
-     * Leaves out the receipts of subagents that are kept, or that have subagents of their own in the lists.
+     * Leaves out the receipts of child agents that are kept, or that have child agents of their own in the lists.
      *
      * @param  Builder<self>  $query
      */
@@ -595,7 +595,7 @@ final class AgentAssignment extends RootModel
     }
 
     /**
-     * Limits the query to the receipts of subagents that have an open run or still owe a report.
+     * Limits the query to the receipts of child agents that have an open run or still owe a report.
      *
      * @param  Builder<self>  $query
      */

@@ -25,7 +25,7 @@ final class IndexTasksToolTest extends EngineTestCase
 {
     use SeedsAssignments;
 
-    public function test_an_agent_lists_its_own_tasks_with_its_subagents_those_of_its_subagents_or_all_others_and_reads_any(): void
+    public function test_an_agent_lists_its_own_tasks_with_its_children_those_of_its_children_or_all_others_and_reads_any(): void
     {
         $user = $this->actor();
         [$parent, $child] = $this->assignedFamily();

@@ -119,7 +119,8 @@ final readonly class StartChatHandler extends CommandHandler
     }
 
     /**
-     * The user the agent works for in the chat, in a group the first who may use its account; none in a chat of agents alone, such as that of a subagent.
+     * The user the agent works for in the chat, in a group the first who may use its account; none in a chat of agents
+     * alone, such as that of a child agent.
      *
      * @param  string  $inboxId
      * @param  string  $accountId

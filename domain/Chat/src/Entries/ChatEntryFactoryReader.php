@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Entries;
 
 use App\Http\Support\RecordNumberWriter;
-use Domain\Chat\Dto\SubagentTalk;
+use Domain\Chat\Dto\StartedAgentTalk;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Entries\Dto\MessageBox;
 use Domain\Chat\Entries\Factories\AgentChangeEntryFactory;
@@ -14,7 +14,7 @@ use Domain\Chat\Entries\Factories\CardEntryFactory;
 use Domain\Chat\Entries\Factories\LineEntryFactory;
 use Domain\Chat\Entries\Factories\MessageEntryFactory;
 use Domain\Chat\Entries\Factories\MomentEntryFactory;
-use Domain\Chat\Entries\Factories\SubagentMessageEntryFactory;
+use Domain\Chat\Entries\Factories\WorkMessageEntryFactory;
 use Domain\Chat\Support\InsertedTextNames;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
@@ -32,7 +32,7 @@ final readonly class ChatEntryFactoryReader
         private EntryAuthorReader $authors,
         private EntryRecordReader $records,
         private MessageBoxReader $boxes,
-        private SubagentTalkReader $talks,
+        private StartedAgentTalkReader $talks,
         private RecordMomentRegistry $moments,
         private RecordNumberWriter $numbers,
         private InsertedTextNames $insertedTexts,
@@ -72,7 +72,7 @@ final readonly class ChatEntryFactoryReader
         return new ChatEntryFactory(
             new MessageEntryFactory($authors, $records, $shownTexts, $isAgentAway, $missedIds),
             new AgentMessageEntryFactory($authors, $boxes),
-            new SubagentMessageEntryFactory($authors, $talks, $shownTexts),
+            new WorkMessageEntryFactory($authors, $talks, $shownTexts),
             new AgentChangeEntryFactory($authors),
             new MomentEntryFactory($authors, $records, $moments),
             new CardEntryFactory($authors, $records),
@@ -87,18 +87,18 @@ final readonly class ChatEntryFactoryReader
      * @param  ChatEntryPage  $page
      * @param  Collection<string, covariant MessageContract>  $messages
      * @param  array<string, MessageBox>  $boxes
-     * @param  array<string, SubagentTalk>  $talks
+     * @param  array<string, StartedAgentTalk>  $talks
      * @return list<string>
      */
     private static function actorIdsOf(ChatEntryPage $page, Collection $messages, array $boxes, array $talks): array
     {
         $quotes = $messages->flatMap(static fn (MessageContract $message): array => [...$message->quotedMessage()]);
-        $subagentIds = array_map(static fn (SubagentTalk $talk): string => $talk->subagent->actorId, $talks);
+        $childIds = array_map(static fn (StartedAgentTalk $talk): string => $talk->child->actorId, $talks);
 
         return $messages->concat($quotes)->pluck('actorId')
             ->concat($page->marks()->pluck('actor_id'))
             ->concat(array_merge(...array_column($boxes, 'memberIds')))
-            ->concat($subagentIds)
+            ->concat($childIds)
             ->unique()
             ->values()
             ->all();
@@ -108,13 +108,13 @@ final readonly class ChatEntryFactoryReader
      * The words of the messages and the talks as a user reads them, by the id of their message or mark.
      *
      * @param  Collection<string, covariant MessageContract>  $messages
-     * @param  array<string, SubagentTalk>  $talks
+     * @param  array<string, StartedAgentTalk>  $talks
      * @return array<string, string>
      */
     private function textsOf(Collection $messages, array $talks): array
     {
         $bodies = $messages->map(static fn (MessageContract $message): string => $message->body)->all();
-        $talkBodies = array_map(static fn (SubagentTalk $talk): string => $talk->content->text->getOrElse(''), $talks);
+        $talkBodies = array_map(static fn (StartedAgentTalk $talk): string => $talk->content->text->getOrElse(''), $talks);
 
         return $this->insertedTexts->textsOf($this->numbers->textsOf([...$bodies, ...$talkBodies]));
     }

@@ -7,7 +7,7 @@ import type { ChatActivityData, ChatLayoutData, ChatPanelData } from "@generated
 import { translate } from "@shared/translate";
 
 /**
- * A panel beside a chat that lists what its agents did: the activity, the subagents and the terminal, each line alone
+ * A panel beside a chat that lists what its agents did: the activity, the children and the terminal, each line alone
  * or open to its input and output, as the viewer chose.
  */
 

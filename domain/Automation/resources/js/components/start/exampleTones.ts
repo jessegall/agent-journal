@@ -8,6 +8,6 @@ export const TONE_CLASSES: Record<AutomationExampleData["tone"], string> = {
     blue: "text-tone-work",
     cyan: "text-tone-commit",
     violet: "text-sx-lit",
-    teal: "text-tone-subagent",
+    teal: "text-tone-started-agent",
     green: "text-tone-good",
 };

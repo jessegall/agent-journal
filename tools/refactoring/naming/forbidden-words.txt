@@ -12,6 +12,11 @@ allow:verb Architecture/
 allow:verb tools/refactoring
 begun	an event names what happened, not that something started: say what started (StopRequested, AttemptStarted)
 legacy	version 6 holds no old code (rule 87); name what the thing is now
+subagent	an agent with a parent is just an agent (owner 11585): say child, started agent, native agent, or the work it got
+subagents	an agent with a parent is just an agent (owner 11585): say children, started agents, native agents, or the work
+allow:subagent app/Drivers/
+allow:subagent /Subagents/
+allow:subagents /Subagents/
 computer	the journal says machine, never computer (owner 52021): name it machine
 allow:computer tests/Architecture/MachineTextsTest.php
 deprecated	version 6 holds no old code (rule 87)

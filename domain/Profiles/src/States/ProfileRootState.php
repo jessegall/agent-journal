@@ -42,7 +42,8 @@ final class ProfileRootState extends ActorState implements ToolRuleSource
     ) {}
 
     /**
-     * Refuses the tools a profile that holds the agent does not allow, and allows a subagent of its driver when they do.
+     * Refuses the tools a profile that holds the agent does not allow, and allows a child agent of its driver when they
+     * do.
      *
      * @param  ToolCaller  $caller
      * @return list<ToolRuleData>
@@ -52,7 +53,7 @@ final class ProfileRootState extends ActorState implements ToolRuleSource
     {
         return [
             ...$this->access->accessOf((string) $this->actorId)->toolRules(),
-            ToolRuleData::allow(ToolConditionData::ofTypes(ToolType::Subagent)),
+            ToolRuleData::allow(ToolConditionData::ofTypes(ToolType::Agent)),
         ];
     }
 

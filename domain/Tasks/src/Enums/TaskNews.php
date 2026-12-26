@@ -8,8 +8,8 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 use Domain\Tasks\Models\Task;
 
 /**
- * What an agent is notified of about a task it has: somebody gave it, the work of its subagent is over, or it went to
- * another project.
+ * What an agent is notified of about a task it has: somebody gave it, the work of its child agent is over, or it went
+ * to another project.
  */
 enum TaskNews: string
 {

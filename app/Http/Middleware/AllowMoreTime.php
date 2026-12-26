@@ -10,8 +10,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Gives a request of an agent's tool more time than a page: starting a subagent takes long on a busy machine, and an agent
- * whose request is cut off believes nothing happened. The next request gets its own limit from RequestTimeLimit.
+ * Gives a request of an agent's tool more time than a page: starting a child agent takes long on a busy machine, and an
+ * agent whose request is cut off believes nothing happened. The next request gets its own limit from RequestTimeLimit.
  */
 final readonly class AllowMoreTime
 {

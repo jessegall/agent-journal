@@ -159,7 +159,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $this->assertCount(1, $heard);
     }
 
-    public function test_a_file_a_subagent_changed_while_a_command_of_the_agent_ran_is_not_the_agents(): void
+    public function test_a_file_a_child_changed_while_a_command_of_the_agent_ran_is_not_the_agents(): void
     {
         $actor = $this->actor();
         $host = $this->host();
@@ -183,7 +183,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
                 ->where('items.0.path', 'command.md'));
     }
 
-    public function test_a_change_in_the_worktree_of_a_subagent_shows_only_while_that_subagent_runs(): void
+    public function test_a_change_in_the_worktree_of_a_child_shows_only_while_that_child_runs(): void
     {
         $actor = $this->actor();
         $host = $this->host();
@@ -219,7 +219,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
                 ->where('items.0.path', 'app/current.md'));
     }
 
-    public function test_the_context_a_subagent_reports_is_not_that_of_the_agent(): void
+    public function test_the_context_a_child_reports_is_not_that_of_the_agent(): void
     {
         $actor = $this->actor();
         $host = $this->host();
@@ -234,7 +234,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
     }
 
     #[TimeLimit(seconds: 5, reason: 'Replays native subagent hooks and renders both file views.')]
-    public function test_what_a_native_subagent_changed_shows_only_at_the_subagent(): void
+    public function test_what_a_native_agent_changed_shows_only_at_the_child(): void
     {
         $actor = $this->actor();
         $host = $this->host();
@@ -256,18 +256,18 @@ final class ChatFileEditsPageTest extends EngineTestCase
 
         $address = [
             'inbox' => $chat->id,
-            'record' => $this->newestSubagentIn($chat->id)->id,
+            'record' => $this->newestChildIn($chat->id)->id,
         ];
 
         $response = $this->get(route('chats.subagents.files', $address));
         $response->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('subagentFiles', 2)
-            ->where('subagentFiles.1.path', 'shared.md')
-            ->where('subagentFiles.1.added', 1)
-            ->missing('subagentFiles.1.edits')
+            ->has('childFiles', 2)
+            ->where('childFiles.1.path', 'shared.md')
+            ->where('childFiles.1.added', 1)
+            ->missing('childFiles.1.edits')
             ->missing('fileEditDetails'));
 
-        $key = $response->inertiaProps('subagentFiles.1.editKey');
+        $key = $response->inertiaProps('childFiles.1.editKey');
         $hostKey = $hostPage->inertiaProps('items.0.editKey');
         $address['fileEdits'] = $key.','.$hostKey;
         $page = $response->viewData('page');

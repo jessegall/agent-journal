@@ -147,8 +147,8 @@ interface DriverRunContract extends ApiRecord
     public function spansItsWork(): bool;
 
     /**
-     * The run whose container or terminal runs the programs of this one: itself, or for a subagent its driver started
-     * itself the run of that driver.
+     * The run whose container or terminal runs the programs of this one: itself, or for a native agent the run of that
+     * driver.
      *
      * @return self
      *
@@ -157,7 +157,7 @@ interface DriverRunContract extends ApiRecord
     public function machineRun(): self;
 
     /**
-     * Whether its agent works in a container: a turn on a driver that runs there, or a subagent of one.
+     * Whether its agent works in a container: a turn on a driver that runs there, or a native agent of one.
      *
      * @return bool
      *

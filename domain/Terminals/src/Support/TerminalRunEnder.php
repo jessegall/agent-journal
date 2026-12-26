@@ -17,7 +17,7 @@ use Domain\Terminals\Enums\UpdateFailure;
 use Domain\Terminals\Models\TerminalChat;
 
 /**
- * Ends the run of a chat in a terminal, and notifies the parent of a subagent why it could not go on.
+ * Ends the run of a chat in a terminal, and notifies the parent of a child agent why it could not go on.
  */
 final readonly class TerminalRunEnder
 {
@@ -57,8 +57,8 @@ final readonly class TerminalRunEnder
     }
 
     /**
-     * Writes to the parent of a subagent why it could not go on, once for a run and also when its session ended the run
-     * first; nothing for one that ended well, or a chat of a user.
+     * Writes to the parent of a child agent why it could not go on, once for a run and also when its session ended the
+     * run first; nothing for one that ended well, or a chat of a user.
      */
     private function notifyParent(DriverRunContract $run, string $failure): void
     {
@@ -71,7 +71,7 @@ final readonly class TerminalRunEnder
                 $this->agents->reportStoppedWork(
                     $work->id,
                     $run->id,
-                    __('terminals.subagent.stopped', ['reason' => $failure]),
+                    __('terminals.started_agent.stopped', ['reason' => $failure]),
                     $chat->driverRun->hasUnfinishedTurn(),
                 );
             }

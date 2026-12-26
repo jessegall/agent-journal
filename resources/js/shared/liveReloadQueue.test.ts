@@ -54,12 +54,12 @@ describe("liveReloadQueue", () => {
     it("reads the props of updates that come close together in one reload", () => {
         expect(liveReloads.takesOver(["layout", "agentMessageStates"], {})).toBe(true);
         expect(liveReloads.takesOver(["agentBar", "layout"], {})).toBe(true);
-        expect(liveReloads.takesOver(["subagentStates"], {})).toBe(true);
+        expect(liveReloads.takesOver(["childStates"], {})).toBe(true);
 
         vi.advanceTimersByTime(250);
 
         expect(reload).toHaveBeenCalledTimes(1);
-        expect(reload).toHaveBeenCalledWith({ only: ["layout", "agentMessageStates", "agentBar", "subagentStates"] });
+        expect(reload).toHaveBeenCalledWith({ only: ["layout", "agentMessageStates", "agentBar", "childStates"] });
     });
 
     it("applies Working and the end of the turn from the payload without reading", () => {

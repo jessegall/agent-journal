@@ -700,8 +700,8 @@ final class Project extends RootModel implements
 
     /**
      * The actor's new checkout and the work that prepares it, after the one it has in this project ends: on the
-     * project's own folder, refused while another actor writes in it, or on a separate copy in a new volume. A subagent's
-     * copy is made from the checkout its parent works in, any other from the project's folder.
+     * project's own folder, refused while another actor writes in it, or on a separate copy in a new volume. A child
+     * agent's copy is made from the checkout its parent works in, any other from the project's folder.
      *
      * @param  Actor  $actor
      * @param  CreateProjectCheckoutData  $data

@@ -110,7 +110,7 @@ interface AgentContract extends Actor, ApiRecord
     public Option $usedChoice { get; }
 
     /**
-     * Whether its driver started it as a subagent of its own, outside the journal.
+     * Whether its driver started it as a child agent of its own, outside the journal.
      */
     public bool $isNative { get; }
 
@@ -122,8 +122,8 @@ interface AgentContract extends Actor, ApiRecord
     public bool $isDismissed { get; }
 
     /**
-     * Whether a page offers its model and effort to choose: not for a subagent of a driver, nor for a driver that keeps its
-     * own settings.
+     * Whether a page offers its model and effort to choose: not for a child agent of a driver, nor for a driver that
+     * keeps its own settings.
      */
     public function hasChoosableSettings(): bool;
 }

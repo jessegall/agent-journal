@@ -16,7 +16,7 @@ final readonly class ProcessReviewPrompt
      */
     public static function promptOf(ProcessReviewRequested $event): string
     {
-        $prompt = $event->isOfSubagent ? 'agents.prompts.process_check.subagent' : 'agents.prompts.process_check';
+        $prompt = $event->isOfNative ? 'agents.prompts.process_check.started_agent' : 'agents.prompts.process_check';
 
         $request = __($prompt, [
             'name' => $event->name,

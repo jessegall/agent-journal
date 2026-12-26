@@ -8,17 +8,17 @@ use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Options\Option;
 
 /**
- * The work a subagent was given, as other domains get it.
+ * The work a child agent was given, as other domains get it.
  */
 interface AgentAssignmentContract extends ApiRecord
 {
     /**
-     * The actor of the subagent.
+     * The actor of the child agent.
      */
     public string $childActorId { get; }
 
     /**
-     * The inbox the subagent shares with the agent that gave it the work.
+     * The inbox the child agent shares with the agent that gave it the work.
      */
     public string $inboxId { get; }
 
@@ -28,28 +28,28 @@ interface AgentAssignmentContract extends ApiRecord
     public string $inputDigest { get; }
 
     /**
-     * Whose agent the subagent was started as; none for work from before the journal kept this.
+     * Whose agent the child agent was started as; none for work from before the journal kept this.
      *
      * @var Option<string>
      */
     public Option $provider { get; }
 
     /**
-     * The model the subagent was started on.
+     * The model the child agent was started on.
      *
      * @var Option<string>
      */
     public Option $model { get; }
 
     /**
-     * The effort the subagent was started with.
+     * The effort the child agent was started with.
      *
      * @var Option<string>
      */
     public Option $effort { get; }
 
     /**
-     * Where the subagent was to work, such as in a copy of its own.
+     * Where the child agent was to work, such as in a copy of its own.
      *
      * @var Option<string>
      */

@@ -20,7 +20,7 @@ final readonly class FileChangesController
     public function __construct(private CommandBus $commands, private CallerResolver $callers) {}
 
     /**
-     * Records the reported changes under the run that reports them, those of a subagent's command under its own run.
+     * Records the reported changes under the run that reports them, those of a child agent's command under its own run.
      */
     public function __invoke(FileChangeStoreRequest $request): Response
     {

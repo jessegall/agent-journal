@@ -8,8 +8,8 @@ use App\Engine\Data\CommandData;
 use Spatie\LaravelData\Optional;
 
 /**
- * The receipt of a request for a subagent: the subject it was made in, the digests that recognise it again and what
- * the subagent was started on.
+ * The receipt of a request for a child agent: the subject it was made in, the digests that recognise it again and what
+ * the child agent was started on.
  */
 final class AssignmentReceiptData extends CommandData
 {
@@ -17,7 +17,7 @@ final class AssignmentReceiptData extends CommandData
      * @param  string  $subject  what the parent was working on when it asked, such as inbox:<id>
      * @param  string  $requestDigest  the digest that recognises the request when it is made again
      * @param  string  $inputDigest  the digest of what the request asks for, so one key names one piece of work
-     * @param  string|Optional  $provider  whose agent the subagent was started as
+     * @param  string|Optional  $provider  whose agent the child agent was started as
      * @param  string|Optional  $model
      * @param  string|Optional  $effort
      * @param  string|Optional  $workspaceMode  where it was to work, such as in a copy of its own

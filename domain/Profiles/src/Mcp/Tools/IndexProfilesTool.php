@@ -36,8 +36,8 @@ final class IndexProfilesTool extends IndexTool
         return [
             'name' => $record->name,
             'brief' => $record->brief,
-            'canDispatchSubagents' => $record->access->canDispatchSubagents,
-            'canDispatchNativeSubagents' => $record->access->canDispatchNativeSubagents,
+            'canStartAgents' => $record->access->canStartAgents,
+            'canStartNativeAgents' => $record->access->canStartNativeAgents,
             'canOpenAddresses' => $record->access->canOpenAddresses,
             'addresses' => $record->access->addressLabels(),
             'waitingAddresses' => $record->waitingAddressRequests->flatMap->addressLabels()->all(),

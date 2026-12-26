@@ -75,14 +75,14 @@ final class ValidateChangesStateTest extends EngineTestCase
         $this->assertSame(HookDecision::Neutral, $this->stop()->decision);
     }
 
-    public function test_a_failed_requirement_and_one_another_actor_or_a_native_subagent_ran_do_not_count(): void
+    public function test_a_failed_requirement_and_one_another_actor_or_a_native_agent_ran_do_not_count(): void
     {
         $this->putOnProfile(['requirements' => [self::TESTS]]);
         $this->changeFile();
 
         $this->runCommand(self::TESTS['command'], 1);
         $this->runCommand(self::TESTS['command'], 0, $this->agentActor());
-        $this->runCommand(self::TESTS['command'], 0, isOfSubagent: true);
+        $this->runCommand(self::TESTS['command'], 0, isOfNative: true);
 
         $this->assertSame(HookDecision::Deny, $this->stop()->decision);
     }

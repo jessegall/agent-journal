@@ -85,7 +85,7 @@ final class AgentsIndexPageTest extends EngineTestCase
             ->has('landing.sections', 0));
     }
 
-    public function test_a_native_subagent_is_listed_where_the_agent_that_started_it_works(): void
+    public function test_a_native_agent_is_listed_where_the_agent_that_started_it_works(): void
     {
         $host = $this->host();
         $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude', None::create()));
@@ -163,7 +163,7 @@ final class AgentsIndexPageTest extends EngineTestCase
             ->where('landing.line', trans_choice('agents.landing.agent_count', 1, ['count' => 1])));
     }
 
-    public function test_the_page_of_a_subagent_stands_beside_the_list_of_main_agents(): void
+    public function test_the_page_of_a_child_stands_beside_the_list_of_main_agents(): void
     {
         [$main, $child] = $this->assignedFamily();
 
@@ -171,7 +171,7 @@ final class AgentsIndexPageTest extends EngineTestCase
             ->assertInertia(fn (AssertableInertia $page) => $this->listsOnly($page, $main));
     }
 
-    public function test_a_subagent_whose_parent_was_deleted_is_still_not_listed(): void
+    public function test_a_child_whose_parent_was_deleted_is_still_not_listed(): void
     {
         [$main] = $this->assignedFamily();
 

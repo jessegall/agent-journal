@@ -15,14 +15,14 @@ final class QueuedAgentData extends JournalData
 {
     /**
      * @param  string  $actorId
-     * @param  Option<string>  $nativeSubagentKey  the native child of the actor that waits; none for the actor itself
+     * @param  Option<string>  $nativeKey  the native child of the actor that waits; none for the actor itself
      * @param  string  $subject  what the actor's run works on, such as an inbox
      * @param  int  $minutesWaiting
      */
     public function __construct(
         #[Ulid]
         public readonly string $actorId,
-        public readonly Option $nativeSubagentKey,
+        public readonly Option $nativeKey,
         public readonly string $subject,
         public readonly int $minutesWaiting,
     ) {}

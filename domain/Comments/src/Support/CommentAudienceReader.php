@@ -92,7 +92,7 @@ final readonly class CommentAudienceReader
 
     /**
      * The one agent that is notified of what a user writes: the first of these, or the main agent it works for at any
-     * depth. A comment never starts two agents, and a subagent only works on what its main agent gives it.
+     * depth. A comment never starts two agents, and a child agent only works on what its main agent gives it.
      *
      * @param  list<string>  $agentIds
      * @return Option<string>
@@ -110,13 +110,13 @@ final readonly class CommentAudienceReader
     }
 
     /**
-     * The name of the subagent of the agent whose work the comment is on; none when there is none.
+     * The name of the child agent of the agent whose work the comment is on; none when there is none.
      *
      * @param  Comment  $comment
      * @param  string  $agentId
      * @return Option<string>
      */
-    public function subagentFor(Comment $comment, string $agentId): Option
+    public function childFor(Comment $comment, string $agentId): Option
     {
         $workers = $this->agents->findMany(AgentFilters::below($agentId))
             ->whereIn('actorId', $this->agentsFor($comment));

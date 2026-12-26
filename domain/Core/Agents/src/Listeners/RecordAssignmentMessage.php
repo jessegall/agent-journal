@@ -7,8 +7,8 @@ namespace Domain\Core\Agents\Listeners;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
-use Domain\Core\Agents\Commands\RecordSubagentMessage\RecordSubagentMessageCommand;
-use Domain\Core\Agents\Dto\SubagentWords;
+use Domain\Core\Agents\Commands\RecordWorkMessage\RecordWorkMessageCommand;
+use Domain\Core\Agents\Dto\WorkWords;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -17,7 +17,7 @@ use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\MessageHeaders;
 
 /**
- * Keeps what an agent and its subagent of the journal write each other in the inbox of the work, after the brief.
+ * Keeps what an agent and its child agent of the journal write each other in the inbox of the work, after the brief.
  */
 final readonly class RecordAssignmentMessage
 {
@@ -42,7 +42,7 @@ final readonly class RecordAssignmentMessage
     }
 
     /**
-     * Records the message as a report when the subagent does not work any more.
+     * Records the message as a report when the child agent does not work any more.
      */
     private function record(AgentAssignment $work, MessageCreated $created): void
     {
@@ -50,8 +50,8 @@ final readonly class RecordAssignmentMessage
         $runFilters = DriverRunFilters::byActors($work->child_actor_id)->forSubjects(InboxSubject::of($work->inbox_id));
         $isWorking = $this->runs->exists($runFilters->open());
         $message = $this->inboxes->findMessages($filters, new MessageHeaders())->sole();
-        $words = SubagentWords::inInbox($work, $message, $isWorking);
+        $words = WorkWords::inInbox($work, $message, $isWorking);
 
-        $this->commands->dispatch(new RecordSubagentMessageCommand($work->child_id, $words, $work->subject));
+        $this->commands->dispatch(new RecordWorkMessageCommand($work->child_id, $words, $work->subject));
     }
 }

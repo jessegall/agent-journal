@@ -38,11 +38,11 @@ use Override;
  * @property DataCollection<int, FileChangeEntryData> $entries
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property ClearableOption<string> $native_subagent_key
+ * @property ClearableOption<string> $native_key
  * @property-read DriverRun $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> byAgentItself()
- * @method static \App\Engine\Domains\ModelQuery<static> bySubagent(string $key)
+ * @method static \App\Engine\Domains\ModelQuery<static> byNative(string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> createdUnderName(string $name, \App\Engine\Options\Option<string> $since)
  * @method static \App\Engine\Domains\ModelQuery<static> madeSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -77,7 +77,7 @@ final class DriverRunFileChange extends ChildModel implements Prunable
     {
         return [
             'moved_from' => ClearableOption::class,
-            'native_subagent_key' => ClearableOption::class,
+            'native_key' => ClearableOption::class,
             'type' => FileChangeType::class,
             'entries' => DataCollection::asCast(FileChangeEntryData::class),
         ];
@@ -191,7 +191,7 @@ final class DriverRunFileChange extends ChildModel implements Prunable
     #[Scope]
     protected function byAgentItself(Builder $query): void
     {
-        $query->whereNull('native_subagent_key');
+        $query->whereNull('native_key');
     }
 
     /**
@@ -201,9 +201,9 @@ final class DriverRunFileChange extends ChildModel implements Prunable
      * @param  string  $key
      */
     #[Scope]
-    protected function bySubagent(Builder $query, string $key): void
+    protected function byNative(Builder $query, string $key): void
     {
-        $query->where('native_subagent_key', $key);
+        $query->where('native_key', $key);
     }
 
     /**

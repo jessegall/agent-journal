@@ -41,7 +41,7 @@ final readonly class MarkProcessOfChat
      */
     public function handle(ProcessCreated $created): void
     {
-        if ($created->isInBackground && ! $created->isOfSubagent) {
+        if ($created->isInBackground && ! $created->isOfNative) {
             return;
         }
 

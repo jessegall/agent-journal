@@ -287,7 +287,7 @@ final class NextTaskState extends ActorState implements RemindsAtStop
     }
 
     /**
-     * The task a main agent should start instead of stopping; none for a subagent, which stops once it reported.
+     * The task a main agent should start instead of stopping; none for a child agent, which stops once it reported.
      *
      * @return Option<Task>
      */

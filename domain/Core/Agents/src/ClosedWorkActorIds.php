@@ -17,8 +17,8 @@ use Illuminate\Support\Collection;
 use Override;
 
 /**
- * Gives the actors of the agents whose work as a subagent is over: its inbox was closed, one of the two left it, or the
- * subagent that ran in the driver of another ended.
+ * Gives the actors of the agents whose work as a child agent is over: its inbox was closed, one of the two left it, or
+ * the child agent that ran in the driver of another ended.
  *
  * @implements ResultFormat<list<string>>
  */
@@ -44,7 +44,7 @@ final readonly class ClosedWorkActorIds implements ResultFormat
     }
 
     /**
-     * Whether the work of the subagent is over; an agent that was given none has nothing to end.
+     * Whether the work of the child agent is over; an agent that was given none has nothing to end.
      */
     private function isOver(Agent $agent): bool
     {

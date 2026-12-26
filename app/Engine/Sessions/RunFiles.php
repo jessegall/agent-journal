@@ -11,6 +11,7 @@ use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
+use App\Engine\Sessions\Subagents\RunSubagents;
 use Closure;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -72,9 +73,9 @@ final readonly class RunFiles
      * @param  Collection<int, DriverRunFileChange>  $fileChanges
      * @return list<DriverRunFileChangeResource>
      */
-    public function ofSubagent(Collection $fileChanges): array
+    public function ofNative(Collection $fileChanges): array
     {
-        return $this->namedChanges($fileChanges, $this->pathOfSubagent(...));
+        return $this->namedChanges($fileChanges, $this->pathOfNative(...));
     }
 
     /**
@@ -82,19 +83,19 @@ final readonly class RunFiles
      * while the command ran: a native child that works beside the agent, or the agent beside a child.
      *
      * @param  RecordFileChangesData  $data
-     * @param  Option<string>  $nativeSubagentKey
+     * @param  Option<string>  $nativeKey
      * @return RecordFileChangesData
      */
     public function withoutChangesOfOthers(
         RecordFileChangesData $data,
-        Option $nativeSubagentKey,
+        Option $nativeKey,
     ): RecordFileChangesData {
         $request = $data->call->flatMap(fn (string $id): Option => $this->run->toolCallsWithDriverIds([$id])->option());
 
         foreach ($request as $call) {
             $others = DriverRunFileChange::queryUnder(DriverRun::query()->inHostRun($this->run->machineRun()->id))
                 ->where('created_at', '>=', $call->created_at)
-                ->whereRaw("coalesce(native_subagent_key, '') <> ?", [$nativeSubagentKey->getOrElse('')])
+                ->whereRaw("coalesce(native_key, '') <> ?", [$nativeKey->getOrElse('')])
                 ->pluck('path')
                 ->map($this->pathInProject(...))
                 ->all();
@@ -114,9 +115,9 @@ final readonly class RunFiles
      * The path of a file a native child used, from its own worktree when the file lies in one, else from the folder of
      * the run.
      */
-    public function pathOfSubagent(string $path): string
+    public function pathOfNative(string $path): string
     {
-        return $this->pathInProject($this->run->hooks()->pathInSubagentWorktree($path));
+        return $this->pathInProject($this->run->hooks()->pathInNativeWorktree($path));
     }
 
     /**
@@ -156,7 +157,7 @@ final readonly class RunFiles
      */
     private function isInLeftWorktree(DriverRunFileChange $change, array $runningIds): bool
     {
-        $childId = $this->run->hooks()->subagentOfWorktree($change->path);
+        $childId = $this->run->hooks()->nativeOfWorktree($change->path);
 
         return $childId->filterNot(in_array(?, $runningIds, true))->isDefined();
     }

@@ -13,8 +13,8 @@ use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use Closure;
 
 /**
- * The paths of a shell line that reach outside a local subagent's own folder, such as a search from the home folder. It is
- * a fence for an agent that means well, not a lock: a path known only when the line runs is not seen.
+ * The paths of a shell line that reach outside a local child agent's own folder, such as a search from the home folder.
+ * It is a fence for an agent that means well, not a lock: a path known only when the line runs is not seen.
  */
 final readonly class FolderReach
 {
@@ -38,7 +38,7 @@ final readonly class FolderReach
     ];
 
     /**
-     * Folders outside its own that a subagent may always reach: temporary files, programs and devices.
+     * Folders outside its own that a child agent may always reach: temporary files, programs and devices.
      */
     private const array SHARED_FOLDERS = [
         '/tmp',
@@ -52,12 +52,12 @@ final readonly class FolderReach
     ];
 
     /**
-     * Folders in the user's home a subagent's tools keep their caches, settings and temporary files in.
+     * Folders in the user's home a child agent's tools keep their caches, settings and temporary files in.
      */
     private const array HOME_CACHES = ['.cache', '.npm', '.composer', '.config', '.local/share/journal/tmp'];
 
     /**
-     * @param  string  $folder  the subagent's own folder
+     * @param  string  $folder  the child agent's own folder
      * @param  string  $currentFolder  the folder its shell stands in now, from which a path such as ../src is read
      * @param  list<string>  $driverCaches  home folders contributed by the installed drivers
      */
@@ -68,8 +68,8 @@ final readonly class FolderReach
     ) {}
 
     /**
-     * The reach of a subagent whose shell stands in the folder: the whole folder it works in, or only this one when it
-     * lies outside that.
+     * The reach of a child agent whose shell stands in the folder: the whole folder it works in, or only this one when
+     * it lies outside that.
      *
      * @param  string  $currentFolder
      * @param  list<string>  $driverCaches
@@ -96,11 +96,11 @@ final readonly class FolderReach
     }
 
     /**
-     * The paths of the line outside the folder, as the line wrote them, without those the subagent may read there. Of a
-     * command that runs in such a folder outside, each word is read as a path in it.
+     * The paths of the line outside the folder, as the line wrote them, without those the child agent may read there.
+     * Of a command that runs in such a folder outside, each word is read as a path in it.
      *
      * @param  ShellLine  $line
-     * @param  Closure(string): bool  $isReadable  whether the subagent may read the full path outside
+     * @param  Closure(string): bool  $isReadable  whether the child agent may read the full path outside
      * @return list<string>
      */
     public function outsideOf(ShellLine $line, Closure $isReadable): array
@@ -121,11 +121,11 @@ final readonly class FolderReach
     }
 
     /**
-     * The files outside the folder, as they were named, without those the subagent may open there. One without a full
-     * path is read from the folder the subagent stands in.
+     * The files outside the folder, as they were named, without those the child agent may open there. One without a
+     * full path is read from the folder the child agent stands in.
      *
      * @param  list<string>  $files
-     * @param  Closure(string): bool  $isOpen  whether the subagent may open the full path outside
+     * @param  Closure(string): bool  $isOpen  whether the child agent may open the full path outside
      * @return list<string>
      */
     public function filesOutside(array $files, Closure $isOpen): array
@@ -248,7 +248,7 @@ final readonly class FolderReach
     }
 
     /**
-     * Whether the subagent may reach the path: in its own folder, a shared folder or one of its tools' caches.
+     * Whether the child agent may reach the path: in its own folder, a shared folder or one of its tools' caches.
      */
     private function mayReach(string $path): bool
     {

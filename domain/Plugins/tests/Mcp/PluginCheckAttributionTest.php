@@ -35,7 +35,7 @@ final class PluginCheckAttributionTest extends EngineTestCase
 
     private const string PROJECT = '01JPR0JECTAAAAAAAAAAAAAAAA';
 
-    private const string SUBAGENT_CHECKOUT = '01JSUBAGENTCHECKOUTAAAAAAA';
+    private const string CHILD_CHECKOUT = '01JSUBAGENTCHECKOUTAAAAAAA';
 
     private User $owner;
 
@@ -77,9 +77,9 @@ final class PluginCheckAttributionTest extends EngineTestCase
         parent::tearDown();
     }
 
-    public function test_work_of_a_native_subagent_is_checked_as_a_shared_checkout_without_naming_whose_edit(): void
+    public function test_work_of_a_native_agent_is_checked_as_a_shared_checkout_without_naming_whose_edit(): void
     {
-        $this->editByNativeSubagent('src/Task.php');
+        $this->editByNativeAgent('src/Task.php');
 
         $run = $this->scheduledRuns($this->release->pluginId)->sole();
 
@@ -92,7 +92,7 @@ final class PluginCheckAttributionTest extends EngineTestCase
         });
     }
 
-    public function test_an_own_run_names_its_checkout_and_a_separate_subagent_checkout_is_never_checked_instead(): void
+    public function test_an_own_run_names_its_checkout_and_a_separate_child_checkout_is_never_checked_instead(): void
     {
         $this->edit('src/Task.php');
 
@@ -107,7 +107,7 @@ final class PluginCheckAttributionTest extends EngineTestCase
                 ->assertSee(__('plugins.checkout.own', ['checkout' => $this->choice->checkoutId->get()]));
         });
 
-        $this->moveTo(self::PROJECT, new Some(self::SUBAGENT_CHECKOUT));
+        $this->moveTo(self::PROJECT, new Some(self::CHILD_CHECKOUT));
         $this->edit('src/Other.php');
 
         $this->assertCount(1, $this->scheduledRuns($this->release->pluginId));

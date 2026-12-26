@@ -20,7 +20,7 @@ final class MemoryPolicyTest extends EngineTestCase
 {
     use AssertsRecordOwners;
 
-    public function test_an_agent_changes_its_own_memories_and_those_of_its_subagents_alone(): void
+    public function test_an_agent_changes_its_own_memories_and_those_of_its_children_alone(): void
     {
         $this->actor();
 

@@ -40,7 +40,7 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
-     * The agents given their work in the inbox, as subagents are.
+     * The agents given their work in the inbox, as child agents are.
      */
     public static function givenWorkIn(string $inboxId): self
     {
@@ -52,7 +52,7 @@ final readonly class AgentFilters extends ResourceFilters
      */
     public static function main(): self
     {
-        return self::all()->withoutSubagents();
+        return self::all()->withoutStarted();
     }
 
     /**
@@ -80,7 +80,7 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
-     * The subagents of the actor, at any depth.
+     * The child agents of the actor, at any depth.
      */
     public static function below(string $actorId): self
     {
@@ -96,7 +96,7 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
-     * The subagents started in the subject, such as a chat, the newest first.
+     * The child agents started in the subject, such as a chat, the newest first.
      */
     public static function startedIn(string $subject): self
     {
@@ -104,7 +104,7 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
-     * The subagents started in the subject with those they started themselves, at any depth, the newest first.
+     * The child agents started in the subject with those they started themselves, at any depth, the newest first.
      */
     public static function startedUnder(string $subject): self
     {
@@ -122,7 +122,7 @@ final readonly class AgentFilters extends ResourceFilters
     /**
      * The agents without those another agent started, also when the agent that started one is gone.
      */
-    public function withoutSubagents(): self
+    public function withoutStarted(): self
     {
         return $this->where(static fn (ModelQuery $query): ModelQuery => $query->main());
     }
@@ -130,9 +130,9 @@ final readonly class AgentFilters extends ResourceFilters
     /**
      * The agents another agent started.
      */
-    public function subagents(): self
+    public function started(): self
     {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->subagents());
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->started());
     }
 
     /**

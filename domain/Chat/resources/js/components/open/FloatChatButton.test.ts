@@ -6,7 +6,10 @@ import { nextTick } from "vue";
 const visit = vi.fn();
 
 vi.mock("@inertiajs/vue3", async (load) => ({ ...(await load<object>()), router: { visit } }));
-vi.mock("@/routes/chats", () => ({ index: { url: () => "/chats" }, show: { url: (key: string) => `/chats/${key}` } }));
+vi.mock("@generated/routes/chats", () => ({
+    index: { url: () => "/chats" },
+    show: { url: (key: string) => `/chats/${key}` },
+}));
 
 const { default: FloatChatButton } = await import("./FloatChatButton.vue");
 const { useOpenChats } = await import("../../composables/useOpenChats");

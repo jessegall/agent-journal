@@ -19,8 +19,8 @@ final readonly class OpenObservedRunHandler extends CommandHandler
     public function __construct(private RunSubjectReader $subjects, private ConnectionInterface $database) {}
 
     /**
-     * Opens the run in the period of work that is open for the subagent. Two calls at once wait for each other, so they
-     * open one.
+     * Opens the run in the period of work that is open for the native agent. Two calls at once wait for each other, so
+     * they open one.
      */
     public function handle(OpenObservedRunCommand $command, Actor $actor): DriverRun
     {

@@ -6,8 +6,6 @@ namespace App\Drivers;
 
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Dto\HookToolUse;
-use App\Engine\Drivers\Dto\NativeSubagentIdentity;
-use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\Dto\WebPage;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
@@ -15,6 +13,8 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalTool;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Drivers\Subagents\NativeSubagentIdentity;
+use App\Engine\Drivers\Subagents\NativeSubagentSighting;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -166,11 +166,11 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * {@inheritDoc}
      */
     #[Override]
-    public function nativeSubagentOf(array $payload): Option
+    public function nativeOf(array $payload): Option
     {
         $hook = HookPayload::fromArray($payload);
-        $isStart = $hook->isEvent(HookType::SubagentStarted);
-        $isChildEvent = $isStart || $hook->isEvent(HookType::SubagentStopped);
+        $isStart = $hook->isEvent(HookType::NativeStarted);
+        $isChildEvent = $isStart || $hook->isEvent(HookType::NativeStopped);
         $isKnown = $isChildEvent && $hook->agentId()->isDefined() && $hook->sessionId()->isDefined();
 
         if (! $isKnown) {
@@ -191,7 +191,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * {@inheritDoc}
      */
     #[Override]
-    public function callingSubagentOf(array $payload): Option
+    public function callingNativeOf(array $payload): Option
     {
         $hook = HookPayload::fromArray($payload);
 
@@ -202,7 +202,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * {@inheritDoc}
      */
     #[Override]
-    public function dispatchedSubagentOf(array $payload): Option
+    public function dispatchedNativeOf(array $payload): Option
     {
         $hook = HookPayload::fromArray($payload);
 
@@ -217,7 +217,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * {@inheritDoc}
      */
     #[Override]
-    public function subagentMessageOf(array $payload): Option
+    public function nativeMessageOf(array $payload): Option
     {
         return None::create();
     }
@@ -226,7 +226,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * {@inheritDoc}
      */
     #[Override]
-    public function pathInSubagentWorktree(string $path): string
+    public function pathInNativeWorktree(string $path): string
     {
         return $path;
     }
@@ -235,7 +235,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      * {@inheritDoc}
      */
     #[Override]
-    public function subagentOfWorktree(string $path): Option
+    public function nativeOfWorktree(string $path): Option
     {
         return None::create();
     }
@@ -295,7 +295,7 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
      */
     private function startsSubagent(HookPayload $hook): bool
     {
-        return $this->toolTypeOf($hook->toolName())->is(ToolType::Subagent);
+        return $this->toolTypeOf($hook->toolName())->is(ToolType::Agent);
     }
 
     /**

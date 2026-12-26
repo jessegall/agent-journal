@@ -123,7 +123,7 @@ final class TerminalProjectAgentsTest extends EngineTestCase
         $this->assertStringNotContainsString('ABC123', (string) $response->getContent());
     }
 
-    public function test_a_subagent_without_a_terminal_shows_the_worktree_it_works_in(): void
+    public function test_a_child_without_a_terminal_shows_the_worktree_it_works_in(): void
     {
         $run = $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();

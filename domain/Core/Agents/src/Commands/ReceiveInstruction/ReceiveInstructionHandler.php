@@ -17,7 +17,7 @@ final readonly class ReceiveInstructionHandler extends CommandHandler
     public function __construct(private InboxesApi $inboxes) {}
 
     /**
-     * Keeps the message as the newest instruction the subagent has; nothing for one deleted since.
+     * Keeps the message as the newest instruction the child agent has; nothing for one deleted since.
      */
     public function handle(ReceiveInstructionCommand $command, AgentAssignment $assignment): AgentAssignment
     {

@@ -7,8 +7,8 @@ namespace Domain\Terminals\Data;
 use App\Engine\Data\JournalData;
 
 /**
- * What the copy of a subagent on a user's machine held when that machine last looked: the commit it stands on, and what is
- * in no other place.
+ * What the copy of a child agent on a user's machine held when that machine last looked: the commit it stands on, and
+ * what is in no other place.
  */
 final class CopyStateData extends JournalData
 {

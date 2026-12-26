@@ -92,7 +92,7 @@ final class AnswerQuestionTest extends EngineTestCase
         $this->assertThrows(fn () => $this->dispatch($this->answer($question, '  ')), ValidationException::class);
     }
 
-    public function test_a_question_of_a_subagent_is_answered_in_the_chat_of_the_user_and_reaches_only_it(): void
+    public function test_a_question_of_a_child_is_answered_in_the_chat_of_the_user_and_reaches_only_it(): void
     {
         $host = $this->host();
         $hostActor = $this->app->make(ActorResolver::class)->actorOf($host->actorId);

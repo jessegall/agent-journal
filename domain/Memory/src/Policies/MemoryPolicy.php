@@ -25,7 +25,7 @@ final readonly class MemoryPolicy
     }
 
     /**
-     * Whether the actor may change the memory: an agent its own and those of its subagents.
+     * Whether the actor may change the memory: an agent its own and those of its child agents.
      */
     public function update(Actor $actor, Memory $memory): bool
     {

@@ -55,7 +55,7 @@ final readonly class MeasureProcessLineHandler extends CommandHandler
             ->unique(static fn (Process $process): string => $process->waitingAgentKey())
             ->map(static fn (Process $process): QueuedAgentData => QueuedAgentData::from([
                 'actorId' => $process->actor_id,
-                'nativeSubagentKey' => $process->native_subagent_key,
+                'nativeKey' => $process->native_key,
                 'subject' => $process->subject(),
                 'minutesWaiting' => $process->minutesQueued(),
             ]))

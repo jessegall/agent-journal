@@ -1,0 +1,129 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Entries\Factories;
+
+use App\Engine\Options\Option;
+use App\Http\Data\TextBlockData;
+use App\Http\Support\LineBreakStyle;
+use App\Http\Support\SafeMarkdown;
+use Domain\Chat\Data\WorkMessageData;
+use Domain\Chat\Data\WorkMessageEntryData;
+use Domain\Chat\Dto\StartedAgentTalk;
+use Domain\Chat\Entries\Contracts\MarkEntryFactory;
+use Domain\Chat\Entries\EntryAuthorList;
+use Domain\Chat\Http\Requests\AgentMessagesRequest;
+use Domain\Chat\Models\ChatMark;
+use Domain\Core\Agents\Dto\WorkMessageContent;
+use Domain\Core\Agents\Enums\AgentLocation;
+use Domain\Core\Agents\Enums\WorkMessageType;
+use Override;
+
+/**
+ * Makes the entry of what the agent of a chat and its child agents wrote each other, which opens the child agent beside
+ * the chat.
+ */
+final readonly class WorkMessageEntryFactory implements MarkEntryFactory
+{
+    /**
+     * @param  EntryAuthorList  $authors
+     * @param  array<string, StartedAgentTalk>  $talks  by the id of their mark
+     * @param  array<string, string>  $shownTexts  the text each shows, by the id of its mark
+     */
+    public function __construct(private EntryAuthorList $authors, private array $talks, private array $shownTexts) {}
+
+    /**
+     * {@inheritDoc}
+     *
+     * @return Option<WorkMessageEntryData>
+     */
+    #[Override]
+    public function entryOf(ChatMark $mark): Option
+    {
+        return Option::fromArraysValue($this->talks, $mark->id)->map($this->entryWith($mark, ?));
+    }
+
+    /**
+     * The entry of the mark with what was written, by whoever of the two wrote it.
+     */
+    private function entryWith(ChatMark $mark, StartedAgentTalk $talk): WorkMessageEntryData
+    {
+        $content = $talk->content;
+        $shownText = $this->shownTexts[$mark->id];
+        $writerId = self::writerIdOf($mark, $talk);
+
+        return WorkMessageEntryData::from([
+            ...$this->authors->valuesOf($mark),
+            'actorId' => $writerId,
+            'author' => $this->authors->authorOf($writerId),
+            'text' => $content->text->getOrElse(''),
+            'html' => SafeMarkdown::htmlOf($shownText, LineBreakStyle::Kept),
+            'textBlocks' => TextBlockData::listOf($shownText, $mark->id, LineBreakStyle::Kept),
+            'message' => $this->shownOf($mark, $talk),
+            'requestsAnswer' => $content->requestsAnswer,
+            'href' => self::addressOf($mark, $content),
+        ]);
+    }
+
+    /**
+     * Who of the two wrote it.
+     */
+    private static function writerIdOf(ChatMark $mark, StartedAgentTalk $talk): string
+    {
+        if ($talk->content->isByAssignee) {
+            return $talk->child->actorId;
+        }
+
+        return $mark->actor_id;
+    }
+
+    /**
+     * What the entry shows beside the words.
+     */
+    private function shownOf(ChatMark $mark, StartedAgentTalk $talk): WorkMessageData
+    {
+        $child = $talk->child;
+        $content = $talk->content;
+        $changedFiles = $content->changedFiles;
+
+        $changes = Option::when(
+            $changedFiles > 0,
+            static fn (): string => trans_choice('chat.work_message.files', $changedFiles),
+        );
+
+        return WorkMessageData::from([
+            'agentId' => $content->agentId,
+            'name' => $child->name,
+            'parent' => $this->authors->authorOf($mark->actor_id),
+            'badge' => AgentLocation::of($child)->badge(),
+            'type' => $content->type,
+            'isByAssignee' => $content->isByAssignee,
+            'title' => $content->title->orElse($child->role),
+            'mark' => $this->authors->authorOf($child->actorId)->mark,
+            'changes' => $changes,
+            'state' => $talk->state,
+        ]);
+    }
+
+    /**
+     * Where the card of what was written leads: the job to the child agent, everything after it to that message in its
+     * chat.
+     */
+    private static function addressOf(ChatMark $mark, WorkMessageContent $content): string
+    {
+        $parameters = [
+            'inbox' => $mark->inbox_id,
+            'record' => $content->agentId,
+        ];
+
+        if ($content->type->is(WorkMessageType::Job)) {
+            return route('chats.subagents.show', $parameters);
+        }
+
+        return route('chats.subagents.chat', [
+            ...$parameters,
+            AgentMessagesRequest::OPENED_MESSAGE => $mark->id,
+        ]);
+    }
+}

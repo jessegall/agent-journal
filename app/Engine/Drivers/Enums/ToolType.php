@@ -18,7 +18,7 @@ enum ToolType: string
     case Write = 'write';
     case Shell = 'shell';
     case Journal = 'journal';
-    case Subagent = 'subagent';
+    case Agent = 'subagent';
     case Skill = 'skill';
     case Other = 'other';
 
@@ -34,7 +34,7 @@ enum ToolType: string
             self::Shell => __('core.engine.drivers.tool_type.label.the_shell'),
             self::Journal => __('core.engine.drivers.tool_type.label.the_journals_tools'),
             self::Skill => __('core.engine.drivers.tool_type.label.skills'),
-            self::Subagent => __('core.engine.drivers.tool_type.label.subagents'),
+            self::Agent => __('core.engine.drivers.tool_type.label.started_agents'),
             self::Other => __('core.engine.drivers.tool_type.label.other_tools'),
         };
     }
@@ -46,7 +46,7 @@ enum ToolType: string
      */
     public static function countedTypes(): array
     {
-        return [self::Write, self::Shell, self::Subagent, self::Other];
+        return [self::Write, self::Shell, self::Agent, self::Other];
     }
 
     /**

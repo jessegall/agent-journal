@@ -145,14 +145,14 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator,
     abstract public function terminalDriver(): string;
 
     /**
-     * The driver a subagent on the user's machine runs on, started by the terminal of its parent.
+     * The driver an agent on the user's machine runs on, started by the terminal of its parent.
      *
      * @return class-string<RelayDriver>
      */
     abstract public function relayDriver(): string;
 
     /**
-     * The driver of a subagent the provider's program starts itself, inside the driver of its parent.
+     * The driver of a native agent, which the provider's program starts inside the driver of its parent.
      *
      * @return class-string<NativeDriver>
      */

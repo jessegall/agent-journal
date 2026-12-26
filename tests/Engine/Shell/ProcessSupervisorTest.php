@@ -538,10 +538,10 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->assertSame([$moved->id], $this->requestedInRound());
     }
 
-    public function test_a_command_of_a_native_subagent_is_followed_once_it_runs_for_five_minutes(): void
+    public function test_a_command_of_a_native_agent_is_followed_once_it_runs_for_five_minutes(): void
     {
         $runId = $this->containerRun();
-        $requestId = $this->requestShellOfSubagent($runId);
+        $requestId = $this->requestShellOfNative($runId);
         [$segment] = $this->recordSegmentsOf(DriverRun::query()->sole()->actor_id, $requestId, 1);
 
         $this->signal($segment, ShellSegmentSignal::Started);
@@ -559,15 +559,15 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->assertSame(5, $process->minutesRunning());
         $this->assertRaised(
             ProcessReviewRequested::class,
-            static fn (ProcessReviewRequested $requested): bool => $requested->isOfSubagent,
+            static fn (ProcessReviewRequested $requested): bool => $requested->isOfNative,
         );
     }
 
-    public function test_a_command_of_a_native_subagent_with_a_run_of_its_own_is_followed_as_its_own(): void
+    public function test_a_command_of_a_native_agent_with_a_run_of_its_own_is_followed_as_its_own(): void
     {
         $childId = $this->newActor()->actorId();
         $open = new OpenObservedRunCommand($childId, $this->containerRun(), 'chat', 'a63b');
-        $requestId = $this->requestShellOfSubagent($this->dispatch($open)->id);
+        $requestId = $this->requestShellOfNative($this->dispatch($open)->id);
         [$segment] = $this->recordSegmentsOf($childId, $requestId, 1);
 
         $this->signal($segment, ShellSegmentSignal::Started);
@@ -577,13 +577,13 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->assertSame($childId, Process::query()->sole()->actor_id);
     }
 
-    public function test_a_command_of_a_native_subagent_that_ended_or_is_not_known_to_run_is_not_followed(): void
+    public function test_a_command_of_a_native_agent_that_ended_or_is_not_known_to_run_is_not_followed(): void
     {
         $runId = $this->containerRun();
         $actorId = DriverRun::query()->sole()->actor_id;
 
-        $this->requestShellOfSubagent($runId, 'time make');
-        [$stopped] = $this->recordSegmentsOf($actorId, $this->requestShellOfSubagent($runId), 1);
+        $this->requestShellOfNative($runId, 'time make');
+        [$stopped] = $this->recordSegmentsOf($actorId, $this->requestShellOfNative($runId), 1);
 
         $this->signal($stopped, ShellSegmentSignal::Started);
         $this->signal($stopped, ShellSegmentSignal::Stopped);
@@ -654,7 +654,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
 
         $ofNativeChild = $this->startProcess();
 
-        Process::query()->whereKey($ofNativeChild->id)->update(['native_subagent_key' => 'a63b']);
+        Process::query()->whereKey($ofNativeChild->id)->update(['native_key' => 'a63b']);
 
         $this->superviseAll();
 

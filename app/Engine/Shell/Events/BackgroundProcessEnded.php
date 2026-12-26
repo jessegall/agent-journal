@@ -18,7 +18,7 @@ final readonly class BackgroundProcessEnded implements ProcessEvent, ProcessLine
      * @param  string  $actorId
      * @param  string  $subject  what the agent's run works on, such as an inbox
      * @param  string  $name  the few words the agent gave it
-     * @param  bool  $isOfSubagent  whether a native child of the agent started it, which reads its end itself
+     * @param  bool  $isOfNative  whether a native child of the agent started it, which reads its end itself
      * @param  Option<int>  $exitCode  the code it ended with; none for one that was stopped
      * @param  bool  $isEndUnknown  whether its program could not be reached, so nobody knows that it ended
      * @param  Option<int>  $number
@@ -33,7 +33,7 @@ final readonly class BackgroundProcessEnded implements ProcessEvent, ProcessLine
         public string $actorId,
         public string $subject,
         public string $name,
-        public bool $isOfSubagent,
+        public bool $isOfNative,
         public Option $exitCode,
         public bool $isEndUnknown = false,
         public Option $number = new None(),

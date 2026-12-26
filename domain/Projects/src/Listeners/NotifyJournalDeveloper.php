@@ -25,8 +25,8 @@ use Domain\Projects\Models\Project;
 use Illuminate\Container\Attributes\Config;
 
 /**
- * Lets the agents that work on the code of the journal know of an alert on its health, once for each alert, as what they
- * run may be what it comes from. Subagents are left alone: the agent that started them gets it.
+ * Lets the agents that work on the code of the journal know of an alert on its health, once for each alert, as what
+ * they run may be what it comes from. Child agents are left alone: the agent that started them gets it.
  */
 final readonly class NotifyJournalDeveloper
 {

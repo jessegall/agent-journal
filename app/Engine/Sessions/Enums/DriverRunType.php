@@ -8,7 +8,7 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
  * What a run of an agent's driver is: one turn a worker runs, a driver open in a terminal of the user, or the work of a
- * subagent such a driver started itself, whose calls come in through the run of that driver.
+ * native agent, whose calls come in through the run of that driver.
  */
 enum DriverRunType: string
 {

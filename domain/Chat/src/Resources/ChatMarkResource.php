@@ -31,7 +31,7 @@ final class ChatMarkResource extends JournalResource
      * @param  Option<string>  $runId
      * @param  Option<string>  $processId
      * @param  Option<string>  $boxedInboxId
-     * @param  Option<string>  $subagentMessageId
+     * @param  Option<string>  $workMessageId
      * @param  ChatMarkType  $type
      * @param  Option<string>  $subject
      * @param  Carbon  $createdAt
@@ -56,7 +56,7 @@ final class ChatMarkResource extends JournalResource
         public readonly Option $runId,
         public readonly Option $processId,
         public readonly Option $boxedInboxId,
-        public readonly Option $subagentMessageId,
+        public readonly Option $workMessageId,
         public readonly ChatMarkType $type,
         public readonly Option $subject,
         public readonly Carbon $createdAt,

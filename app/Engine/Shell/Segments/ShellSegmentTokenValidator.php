@@ -32,7 +32,7 @@ final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
 
     /**
      * Whether the token was made for the run that brings the calls of the actors who run the segments: the agent's own,
-     * and those of the subagents its driver started itself.
+     * and those of its native agents.
      *
      * @param  list<string>  $segmentIds
      * @param  string  $token
@@ -70,13 +70,12 @@ final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
         }
 
         return $this->segments->segment($segmentId)
-            ->filterNot(static fn (ShellSegmentTime $segment): bool => $segment->isOfSubagent)
+            ->filterNot(static fn (ShellSegmentTime $segment): bool => $segment->isOfNative)
             ->flatMap(fn (): Option => $this->segments->actorOf($segmentId));
     }
 
     /**
-     * Whether the calls of the actor come in with the token of the run: its own agent, or a subagent the run's driver
-     * started itself.
+     * Whether the calls of the actor come in with the token of the run: its own agent, or a native agent.
      */
     private static function bringsCallsOf(DriverRunContract $run, string $actorId): bool
     {

@@ -60,23 +60,23 @@ use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Dto\FamilyLink;
 use Domain\Core\Agents\Dto\OccurrenceChange;
-use Domain\Core\Agents\Dto\SubagentProgress;
+use Domain\Core\Agents\Dto\WorkProgress;
+use Domain\Core\Agents\Enums\AgentStartType;
 use Domain\Core\Agents\Enums\MainAgentStatus;
-use Domain\Core\Agents\Enums\SubagentType;
 use Domain\Core\Agents\Events\AgentBranchChanged;
 use Domain\Core\Agents\Events\AgentChoiceTaken;
 use Domain\Core\Agents\Events\AgentCopyLagChanged;
 use Domain\Core\Agents\Events\AgentCopySizeChanged;
 use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
+use Domain\Core\Agents\Events\AgentDismissed;
 use Domain\Core\Agents\Events\AgentEvent;
+use Domain\Core\Agents\Events\AgentLinked;
 use Domain\Core\Agents\Events\AgentMoved;
 use Domain\Core\Agents\Events\AgentProcessesStopped;
+use Domain\Core\Agents\Events\AgentReturned;
 use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Events\AgentUpdated;
-use Domain\Core\Agents\Events\SubagentDismissed;
-use Domain\Core\Agents\Events\SubagentLinked;
-use Domain\Core\Agents\Events\SubagentReturned;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\Concerns\Api\AgentRelationApi;
 use Domain\Core\Agents\Resources\AgentResource;
@@ -110,17 +110,17 @@ use Override;
  * @property Carbon|null $updated_at
  * @property DriverEffort $effort
  * @property ClearableOption<string> $parent_id
- * @property ClearableOption<SubagentType> $subagent_type
+ * @property ClearableOption<AgentStartType> $start_type
  * @property ClearableOption<string> $origin_subject
  * @property ClearableOption<string> $native_key
  * @property ClearableOption<string> $branch
  * @property ClearableOption<string> $role
  * @property bool $is_dismissed
- * @property bool $is_kept
  * @property ClearableOption<string> $owner_actor_id
  * @property int $compact_window
  * @property ClearableOption<UsedChoiceData> $used_choice
  * @property ClearableOption<CopyLagData> $copy_lag
+ * @property bool $is_kept
  * @property ClearableOption<int> $copy_bytes
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
@@ -163,8 +163,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> retained()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInRuns(list<string> $runIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> started()
  * @method static \App\Engine\Domains\ModelQuery<static> startedBy(string $parentId)
- * @method static \App\Engine\Domains\ModelQuery<static> subagents()
  * @method static \App\Engine\Domains\ModelQuery<static> underSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> undismissed()
  * @method static \App\Engine\Domains\ModelQuery<static> withActivity(list<string> $containerDriverKeys)
@@ -219,7 +219,7 @@ final class Agent extends RootModel implements
     ];
 
     /**
-     * Whether the subagent is kept and the room its copy takes are for its own pages alone.
+     * Whether the child agent is kept and the room its copy takes are for its own pages alone.
      *
      * @var list<string>
      */
@@ -229,7 +229,7 @@ final class Agent extends RootModel implements
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
      * @column model \App\Engine\Drivers\Contracts\DriverModel
      * @column effort \App\Engine\Drivers\Contracts\DriverEffort
-     * @column subagent_type \App\Engine\Options\ClearableOption<\Domain\Core\Agents\Enums\SubagentType>
+     * @column start_type \App\Engine\Options\ClearableOption<\Domain\Core\Agents\Enums\AgentStartType>
      *
      * @return array<string, string>
      */
@@ -242,7 +242,7 @@ final class Agent extends RootModel implements
             'effort' => DriverEffortCast::class,
             'owner_actor_id' => ClearableOption::class,
             'parent_id' => ClearableOption::class,
-            'subagent_type' => ClearableOption::asCast(SubagentType::class),
+            'start_type' => ClearableOption::asCast(AgentStartType::class),
             'origin_subject' => ClearableOption::class,
             'native_key' => ClearableOption::class,
             'branch' => ClearableOption::class,
@@ -297,9 +297,9 @@ final class Agent extends RootModel implements
     // ----------[ Mutations ]----------
 
     /**
-     * Takes a subagent whose work is over out of the lists.
+     * Takes a child agent whose work is over out of the lists.
      *
-     * @param  Option<SubagentProgress>  $progress
+     * @param  Option<WorkProgress>  $progress
      * @return void
      */
     public function dismiss(Option $progress = new None()): void
@@ -314,7 +314,7 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * Puts a dismissed subagent back in the lists, as it got something new to do.
+     * Puts a dismissed child agent back in the lists, as it got something new to do.
      */
     public function comeBack(): void
     {
@@ -327,12 +327,12 @@ final class Agent extends RootModel implements
         $this->save();
 
         $this->raise(
-            new SubagentReturned($this->id, $this->actor_id, $this->number, $this->name, $this->parentActorId()),
+            new AgentReturned($this->id, $this->actor_id, $this->number, $this->name, $this->parentActorId()),
         );
     }
 
     /**
-     * Takes a subagent out of the lists however far its work is.
+     * Takes a child agent out of the lists however far its work is.
      */
     public function dismissByForce(): void
     {
@@ -345,12 +345,12 @@ final class Agent extends RootModel implements
         $this->save();
 
         $this->raise(
-            new SubagentDismissed($this->id, $this->actor_id, $this->number, $this->name, $this->parentActorId()),
+            new AgentDismissed($this->id, $this->actor_id, $this->number, $this->name, $this->parentActorId()),
         );
     }
 
     /**
-     * Makes the new agent the subagent of the parent, once, in the subject and way of starting the link gives.
+     * Makes the new agent the child agent of the parent, once, in the subject and way of starting the link gives.
      */
     public function linkTo(Agent $parent, FamilyLink $link): void
     {
@@ -358,13 +358,13 @@ final class Agent extends RootModel implements
 
         $this->setParent($parent);
 
-        $this->subagent_type = $link->type;
+        $this->start_type = $link->type;
         $this->origin_subject = $link->originSubject;
         $this->native_key = $link->nativeKey;
 
         $this->save();
 
-        $this->raise(new SubagentLinked($this->id, $this->actor_id, $this->number, $parent->actor_id, $link->type));
+        $this->raise(new AgentLinked($this->id, $this->actor_id, $this->number, $parent->actor_id, $link->type));
     }
 
     /**
@@ -660,7 +660,7 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * The work the agent handed its subagents for one request.
+     * The work the agent handed its child agents for one request.
      *
      * @param  string  $requestDigest
      * @return HasMany<AgentAssignment, $this>
@@ -671,7 +671,7 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * The work the agent was given as a subagent.
+     * The work the agent was given as a child agent.
      *
      * @return HasOne<AgentAssignment, $this>
      */
@@ -681,7 +681,7 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * Every subagent of the agent.
+     * Every child agent of the agent.
      *
      * @return HasMany<Agent, $this>
      */
@@ -737,7 +737,7 @@ final class Agent extends RootModel implements
 
     /**
      * Whether the agent works in its container: on a driver that runs there, and on no local account, whose agents run
-     * on the user's machine. A subagent that runs in the driver of another works where that one does.
+     * on the user's machine. A child agent that runs in the driver of another works where that one does.
      */
     public function worksInAgentContainer(): bool
     {
@@ -753,7 +753,7 @@ final class Agent extends RootModel implements
      */
     public function isNative(): bool
     {
-        return $this->subagent_type->filter(self::isNativeType(...))->isDefined();
+        return $this->start_type->filter(self::isNativeType(...))->isDefined();
     }
 
     /**
@@ -1061,13 +1061,13 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * Refuses to take a subagent out of the lists whose work is not over.
+     * Refuses to take a child agent out of the lists whose work is not over.
      *
-     * @param  Option<SubagentProgress>  $progress
+     * @param  Option<WorkProgress>  $progress
      */
     private static function assertWorkIsOver(Option $progress = new None()): void
     {
-        if ($progress->filter(static fn (SubagentProgress $value): bool => $value->status->isOver())->isEmpty()) {
+        if ($progress->filter(static fn (WorkProgress $value): bool => $value->status->isOver())->isEmpty()) {
             throw AgentRefused::cannotDismiss();
         }
     }
@@ -1077,7 +1077,7 @@ final class Agent extends RootModel implements
      */
     private function assertLinkable(Agent $parent): void
     {
-        if ($this->subagent_type->isDefined() || $this->is($parent)) {
+        if ($this->start_type->isDefined() || $this->is($parent)) {
             throw AgentRefused::invalidParent();
         }
     }
@@ -1137,11 +1137,11 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * Whether the type is that of a subagent its parent's own driver started.
+     * Whether the type is that of a child agent its parent's own driver started.
      */
-    private static function isNativeType(SubagentType $type): bool
+    private static function isNativeType(AgentStartType $type): bool
     {
-        return $type->is(SubagentType::Native);
+        return $type->is(AgentStartType::Native);
     }
 
     /**
@@ -1207,7 +1207,7 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * Limits the query to the subagents started in the subject.
+     * Limits the query to the child agents started in the subject.
      *
      * @param  Builder<self>  $query
      * @param  string  $subject
@@ -1219,7 +1219,7 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * Limits the query to the subagents started in the subject, with those they started themselves.
+     * Limits the query to the child agents started in the subject, with those they started themselves.
      *
      * @param  Builder<self>  $query
      * @param  string  $subject
@@ -1240,8 +1240,8 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * Limits the query to the subagents whose work may go on: a native child still running, or a journal subagent with an
-     * open run, without a report, or that waits. Every other one is over.
+     * Limits the query to the child agents whose work may go on: a native child still running, or a journal child agent
+     * with an open run, without a report, or that waits. Every other one is over.
      *
      * @param  Builder<self>  $query
      * @param  list<string>  $waitingActorIds
@@ -1308,14 +1308,14 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * Limits the query to the subagents a driver started itself.
+     * Limits the query to the child agents a driver started itself.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function native(Builder $query): void
     {
-        $query->where('subagent_type', SubagentType::Native);
+        $query->where('start_type', AgentStartType::Native);
     }
 
     /**
@@ -1346,8 +1346,8 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * Limits the query to the agents on one of the drivers, with the subagents those drivers started themselves, which
-     * work where the driver does.
+     * Limits the query to the agents on one of the drivers, with the child agents those drivers started themselves,
+     * which work where the driver does.
      *
      * @param  Builder<self>  $query
      * @param  list<string>  $driverKeys
@@ -1363,11 +1363,11 @@ final class Agent extends RootModel implements
                     select id from agents where driver in ({$marks})
                     union
                     select agents.id from agents join placed on agents.parent_id = placed.id
-                    where agents.subagent_type = ?
+                    where agents.start_type = ?
                 )
                 select id from placed
             )
-            SQL, [...$driverKeys, SubagentType::Native->value]);
+            SQL, [...$driverKeys, AgentStartType::Native->value]);
     }
 
     /**
@@ -1407,18 +1407,18 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * Limits the query to the agents no other agent started; one whose parent was deleted stays a subagent.
+     * Limits the query to the agents no other agent started; one whose parent was deleted stays a child agent.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function main(Builder $query): void
     {
-        $query->whereNull('subagent_type');
+        $query->whereNull('start_type');
     }
 
     /**
-     * Limits the query to the agents with no agent above them: the main agents, and the subagents whose parent was
+     * Limits the query to the agents with no agent above them: the main agents, and the child agents whose parent was
      * deleted.
      *
      * @param  Builder<self>  $query
@@ -1435,7 +1435,7 @@ final class Agent extends RootModel implements
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function subagents(Builder $query): void
+    protected function started(Builder $query): void
     {
         $query->whereNotNull('parent_id');
     }
@@ -1453,7 +1453,7 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * Limits the query to the subagents the journal gave work, so to none of a program itself.
+     * Limits the query to the child agents the journal gave work, so to none of a program itself.
      *
      * @param  Builder<self>  $query
      */
@@ -1464,7 +1464,7 @@ final class Agent extends RootModel implements
     }
 
     /**
-     * Limits the query to the subagents that wrote about their work after the time.
+     * Limits the query to the child agents that wrote about their work after the time.
      *
      * @param  Builder<self>  $query
      * @param  CarbonInterface  $time
@@ -1510,18 +1510,18 @@ final class Agent extends RootModel implements
         $query->whereRaw(<<<'SQL'
             agents.id in (
                 with recursive givers (parent_id) as (
-                    select parent_id from agents where actor_id = ? and subagent_type = ?
+                    select parent_id from agents where actor_id = ? and start_type = ?
                     union
                     select agents.parent_id from agents join givers on agents.id = givers.parent_id
-                    where agents.subagent_type = ?
+                    where agents.start_type = ?
                 )
                 select parent_id from givers where parent_id is not null
             )
-            SQL, [$actorId, SubagentType::Native->value, SubagentType::Native->value]);
+            SQL, [$actorId, AgentStartType::Native->value, AgentStartType::Native->value]);
     }
 
     /**
-     * Limits the query to the subagents of the actor, with those they started themselves.
+     * Limits the query to the child agents of the actor, with those they started themselves.
      *
      * @param  Builder<self>  $query
      * @param  string  $actorId

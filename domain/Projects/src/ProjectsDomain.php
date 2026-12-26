@@ -63,10 +63,10 @@ use Domain\Projects\Commands\RestartProjectCheckout\RestartProjectCheckoutComman
 use Domain\Projects\Commands\RestoreProjectBackup\RestoreProjectBackupCommand;
 use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverCommand;
 use Domain\Projects\Commands\ShareNativeCheckout\ShareNativeCheckoutCommand;
+use Domain\Projects\Commands\StartAgentCheckout\StartAgentCheckoutCommand;
 use Domain\Projects\Commands\StartFolderWork\StartFolderWorkCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
 use Domain\Projects\Commands\StartStorageInspection\StartStorageInspectionCommand;
-use Domain\Projects\Commands\StartSubagentCheckout\StartSubagentCheckoutCommand;
 use Domain\Projects\Commands\StopFolderAgents\StopFolderAgentsCommand;
 use Domain\Projects\Commands\StopFolderWork\StopFolderWorkCommand;
 use Domain\Projects\Commands\SwitchProjectStorage\SwitchProjectStorageCommand;
@@ -163,7 +163,7 @@ use Override;
     commands: [
         EndNativeCheckoutCommand::class,
         ShareNativeCheckoutCommand::class,
-        StartSubagentCheckoutCommand::class,
+        StartAgentCheckoutCommand::class,
         RefuseProjectDockerCommand::class,
         ChangeProjectDockerCommand::class,
         GrantProjectDockerCommand::class,

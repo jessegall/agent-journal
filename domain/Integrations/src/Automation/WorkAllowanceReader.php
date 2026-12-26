@@ -87,7 +87,8 @@ final readonly class WorkAllowanceReader
     }
 
     /**
-     * The run that started a subagent, by the message that gave it its work: the first one of the inbox the run made.
+     * The run that started a child agent, by the message that gave it its work: the first one of the inbox the run
+     * made.
      *
      * @param  list<string>  $messageIds
      * @return array<string, string>

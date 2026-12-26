@@ -184,7 +184,7 @@ final class ShellLineStateTest extends EngineTestCase
         $this->assertTrue($filled->reason->isEmpty());
     }
 
-    public function test_a_line_with_a_secret_is_refused_for_a_subagent(): void
+    public function test_a_line_with_a_secret_is_refused_for_a_child(): void
     {
         $command = "deploy '[[secret:01jbbbbbbbbbbbbbbbbbbbbbbb]]'";
 
@@ -193,10 +193,10 @@ final class ShellLineStateTest extends EngineTestCase
             'permission_mode' => 'bypassPermissions',
         ]);
 
-        $this->assertSame(__('agents.prompts.secret_in_subagent'), $reply->reason->get());
+        $this->assertSame(__('agents.prompts.secret_in_started_agent'), $reply->reason->get());
     }
 
-    public function test_a_shell_line_of_a_subagent_runs_inside_the_wrapper_without_the_secrets(): void
+    public function test_a_shell_line_of_a_child_runs_inside_the_wrapper_without_the_secrets(): void
     {
         $actorId = $this->claudeAgentId();
         $command = 'deploy';
@@ -214,13 +214,13 @@ final class ShellLineStateTest extends EngineTestCase
 
         $this->startSegmentsOf($reply);
 
-        $this->assertTrue($this->runningSegmentOf($actorId, $command)->get()->isOfSubagent);
+        $this->assertTrue($this->runningSegmentOf($actorId, $command)->get()->isOfNative);
     }
 
     #[TestWith(['plan'])]
     #[TestWith(['default'])]
     #[TestWith(['acceptEdits'])]
-    public function test_a_line_of_a_subagent_the_user_may_refuse_is_left_as_requested(string $permissionMode): void
+    public function test_a_line_of_a_child_the_user_may_refuse_is_left_as_requested(string $permissionMode): void
     {
         $reply = $this->shellRequestOf($this->claudeAgentId(), 'toolu_1', 'npm start', [
             'agent_id' => 'a63b',
@@ -233,7 +233,7 @@ final class ShellLineStateTest extends EngineTestCase
     #[TestWith([StreamJsonDriver::class, 'npm test'])]
     #[TestWith([TerminalDriver::class, 'npm run build'])]
     #[TestWith([TerminalDriver::class, 'npm run check'])]
-    public function test_a_subagent_runs_tests_builds_and_checks_as_processes(string $driver, string $command): void
+    public function test_a_child_runs_tests_builds_and_checks_as_processes(string $driver, string $command): void
     {
         $reply = $this->shellRequestOf($this->claudeAgentId($driver), 'toolu_1', $command, ['agent_id' => 'a63b']);
 
@@ -250,13 +250,13 @@ final class ShellLineStateTest extends EngineTestCase
     {
         $actorId = $this->claudeAgentId();
 
-        $ofSubagent = [
+        $ofChild = [
             'agent_id' => 'a63b',
             'permission_mode' => 'bypassPermissions',
         ];
 
         $this->assertSame($isReading, $this->shellRequestOf($actorId, 'toolu_1', $command)->isReadOnly);
-        $this->assertSame($isReading, $this->shellRequestOf($actorId, 'toolu_2', $command, $ofSubagent)->isReadOnly);
+        $this->assertSame($isReading, $this->shellRequestOf($actorId, 'toolu_2', $command, $ofChild)->isReadOnly);
     }
 
     public function test_the_wrapped_segments_are_kept_for_the_actor_in_line_order(): void

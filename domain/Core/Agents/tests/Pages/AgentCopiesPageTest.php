@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Pages;
 
 use App\Http\Actions\ReaderActionAddress;
-use Domain\Core\Agents\Commands\CleanUpFreeSubagents\CleanUpFreeSubagentsCommand;
-use Domain\Core\Agents\Http\Menus\SubagentMenu;
+use Domain\Core\Agents\Commands\CleanUpFreeAgents\CleanUpFreeAgentsCommand;
+use Domain\Core\Agents\Http\Menus\StartedAgentMenu;
 use Domain\Core\Agents\Http\Pages\AgentCopiesPage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -32,7 +32,7 @@ final class AgentCopiesPageTest extends EngineTestCase
         Agent::query()->whereKey($small->id)->update(['copy_bytes' => 1024 ** 3]);
         Agent::query()->whereKey($large->id)->update(['copy_bytes' => 2 * 1024 ** 3]);
 
-        $address = ReaderActionAddress::withoutRecord(CleanUpFreeSubagentsCommand::class, [
+        $address = ReaderActionAddress::withoutRecord(CleanUpFreeAgentsCommand::class, [
             'notice' => __('agents.pages.copies.cleaning_up'),
         ]);
 
@@ -41,7 +41,7 @@ final class AgentCopiesPageTest extends EngineTestCase
             ->has('results.items', 2)
             ->where('results.items.0.key', $large->id)
             ->where('results.items.0.line', static fn (string $line): bool => str_starts_with($line, '2 GB · '))
-            ->where('results.items.0.contextMenu.mark', SubagentMenu::KEY.'/'.$large->id)
+            ->where('results.items.0.contextMenu.mark', StartedAgentMenu::KEY.'/'.$large->id)
             ->where('frame.note', __('agents.pages.copies.total', ['size' => '3 GB']))
             ->where('pendingAction.href', $address));
     }

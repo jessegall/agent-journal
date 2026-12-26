@@ -22,7 +22,7 @@ enum ChatMarkType: string
     case Refused = 'refused';
     case Record = 'record';
     case AgentMessages = 'agent-messages';
-    case SubagentMessage = 'subagent-message';
+    case WorkMessage = 'work-message';
     case AgentChange = 'agent-change';
 
     /**
@@ -40,7 +40,7 @@ enum ChatMarkType: string
             self::AgentChange => Icon::Agents,
             self::Refused => Icon::Stop,
             self::Record => Icon::Records,
-            self::AgentMessages, self::SubagentMessage => Icon::Agents,
+            self::AgentMessages, self::WorkMessage => Icon::Agents,
         };
     }
 
@@ -62,6 +62,6 @@ enum ChatMarkType: string
      */
     public static function recordTypes(): array
     {
-        return [self::Record, self::AgentMessages, self::SubagentMessage];
+        return [self::Record, self::AgentMessages, self::WorkMessage];
     }
 }

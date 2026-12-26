@@ -19,7 +19,7 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
-use Domain\Core\Agents\Commands\CleanUpFreeSubagents\CleanUpFreeSubagentsCommand;
+use Domain\Core\Agents\Commands\CleanUpFreeAgents\CleanUpFreeAgentsCommand;
 use Domain\Core\Agents\Data\AgentCopyListItemData;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Http\Requests\AgentCopiesRequest;
@@ -102,7 +102,7 @@ final class AgentCopiesPage extends ListPageLayout
             return None::create();
         }
 
-        $address = ReaderActionAddress::withoutRecord(CleanUpFreeSubagentsCommand::class, [
+        $address = ReaderActionAddress::withoutRecord(CleanUpFreeAgentsCommand::class, [
             'notice' => __('agents.pages.copies.cleaning_up'),
         ]);
 

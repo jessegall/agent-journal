@@ -14,15 +14,15 @@ use App\Engine\Sessions\RunFiles;
 final readonly class RecordFileChangesHandler extends CommandHandler
 {
     /**
-     * Records each reported change under the run, those of a subagent's command under that subagent.
+     * Records each reported change under the run, those of a native agent's command under that native agent.
      */
     public function handle(DriverRun $run, RecordFileChangesData $data): DriverRun
     {
-        $nativeSubagentKey = $data->call->flatMap($run->callingSubagentKeyOf(...));
+        $nativeKey = $data->call->flatMap($run->callingNativeKeyOf(...));
 
-        $own = RunFiles::of($run)->withoutChangesOfOthers($data, $nativeSubagentKey);
+        $own = RunFiles::of($run)->withoutChangesOfOthers($data, $nativeKey);
 
-        $run->recordFileChanges($own, $nativeSubagentKey);
+        $run->recordFileChanges($own, $nativeKey);
 
         return $run;
     }

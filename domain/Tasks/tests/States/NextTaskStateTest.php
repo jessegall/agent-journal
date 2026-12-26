@@ -131,7 +131,7 @@ final class NextTaskStateTest extends EngineTestCase
         $this->assertSame(HookDecision::Deny, $refusedAgain->decision);
     }
 
-    public function test_a_subagent_with_an_open_task_may_stop(): void
+    public function test_a_child_with_an_open_task_may_stop(): void
     {
         $this->actor();
 
@@ -252,7 +252,7 @@ final class NextTaskStateTest extends EngineTestCase
         $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($open->id)->status);
     }
 
-    public function test_a_parent_that_finishes_a_task_of_its_subagent_is_handed_none_itself(): void
+    public function test_a_parent_that_finishes_a_task_of_its_child_is_handed_none_itself(): void
     {
         $this->actor();
 

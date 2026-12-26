@@ -54,7 +54,6 @@ use Override;
  * @property string $generation
  * @property ClearableOption<string> $start_commit
  * @property ClearableOption<string> $branch
- * @property bool $is_remote_unread
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property CheckoutRole $role
@@ -63,6 +62,7 @@ use Override;
  * @property ClearableOption<string> $assignment_inbox_id
  * @property string $source_generation
  * @property CarbonImmutable $chosen_at
+ * @property bool $is_remote_unread
  * @property-read Inbox|null $assignmentInbox
  * @property-read Project $project
  * @property-read ProjectCheckout|null $sharedFrom
@@ -172,8 +172,8 @@ final class ProjectCheckout extends RootModel
     }
 
     /**
-     * A subagent's share of another actor's checkout: the same storage, source and commit, ready at once, as the owner
-     * already prepared it.
+     * A child agent's share of another actor's checkout: the same storage, source and commit, ready at once, as the
+     * owner already prepared it.
      */
     public static function createShare(Actor $child, ProjectCheckout $owner, CheckoutLocation $location): self
     {
@@ -270,9 +270,9 @@ final class ProjectCheckout extends RootModel
     }
 
     /**
-     * Links the checkout to the inbox of the journal subagent's assignment it was made for, and to the commit its parent
-     * stood on, which it starts from; refused when the parent's folder has no commit yet. Without a parent's folder it
-     * starts from the newest commit there is once it is prepared.
+     * Links the checkout to the inbox of the journal child agent's assignment it was made for, and to the commit its
+     * parent stood on, which it starts from; refused when the parent's folder has no commit yet. Without a parent's
+     * folder it starts from the newest commit there is once it is prepared.
      *
      * @param  InboxContract  $inbox
      * @param  Option<CheckoutStart>  $parent
@@ -354,7 +354,7 @@ final class ProjectCheckout extends RootModel
     }
 
     /**
-     * Whether the actor only reads the checkout, as a journal subagent that does not change files.
+     * Whether the actor only reads the checkout, as a journal child agent that does not change files.
      */
     public function isReadOnly(): bool
     {
@@ -530,7 +530,7 @@ final class ProjectCheckout extends RootModel
     }
 
     /**
-     * Limits the query to the checkout of a journal subagent's assignment.
+     * Limits the query to the checkout of a journal child agent's assignment.
      *
      * @param  Builder<self>  $query
      * @param  string  $inboxId

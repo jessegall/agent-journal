@@ -33,18 +33,18 @@ final readonly class BulkMessageSender
         private CurrentActor $current,
         private InboxesApi $inboxes,
         private RecordTypeRegistry $types,
-        private WorkingSubagentReader $subagents,
+        private BusyAgentReader $children,
     ) {}
 
     /**
-     * Sends the message to the agents it names, or to the subagents of the sender that are at work; refused when it
+     * Sends the message to the agents it names, or to the child agents of the sender that are at work; refused when it
      * names both or neither, or more agents than one call may send to.
      */
     public function send(SendMessagesData $message): BulkMessageOutcome
     {
         $isForNamed = $message->to !== [];
 
-        if ($isForNamed === $message->subagents) {
+        if ($isForNamed === $message->includesChildren) {
             throw AgentRefused::recipientsUnclear();
         }
 
@@ -52,7 +52,7 @@ final readonly class BulkMessageSender
             return $this->sendToNamed($message);
         }
 
-        return $this->sendToSubagents($message);
+        return $this->sendToChildren($message);
     }
 
     /**
@@ -74,14 +74,14 @@ final readonly class BulkMessageSender
     }
 
     /**
-     * Sends the message to each subagent of the sender that is at work, and names those whose work ended lately.
+     * Sends the message to each child agent of the sender that is at work, and names those whose work ended lately.
      */
-    private function sendToSubagents(SendMessagesData $message): BulkMessageOutcome
+    private function sendToChildren(SendMessagesData $message): BulkMessageOutcome
     {
         $sender = Agent::query()->forActorId($this->current->actor()->actorId())->option()
-            ->getOrThrow(AgentRefused::withoutSubagents());
+            ->getOrThrow(AgentRefused::withoutChildren());
 
-        $atWork = $this->subagents->atWorkFor($sender->id);
+        $atWork = $this->children->atWorkFor($sender->id);
 
         self::assertFew($atWork->count());
 
@@ -91,7 +91,7 @@ final readonly class BulkMessageSender
             $outcomes[] = $this->attempt($agent->name, static fn (): Agent => $agent, $message);
         }
 
-        foreach ($this->subagents->recentlyDoneFor($sender->id, $atWork) as $agent) {
+        foreach ($this->children->recentlyDoneFor($sender->id, $atWork) as $agent) {
             $outcomes[] = new LeftOutAgent($agent->name, __('agents.bulk_message.over'));
         }
 

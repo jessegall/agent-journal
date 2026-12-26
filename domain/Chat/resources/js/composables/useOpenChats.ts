@@ -1,6 +1,6 @@
 import { router } from "@inertiajs/vue3";
 import { computed, ref, type Ref } from "vue";
-import { index, show } from "@/routes/chats";
+import { index, show } from "@generated/routes/chats";
 import { keepStoredJson, readStoredJson } from "@shared/browserStorage";
 import type { WindowPosition } from "@components/layout/FloatingWindow.vue";
 import { freePosition } from "../components/open/windowPositions";

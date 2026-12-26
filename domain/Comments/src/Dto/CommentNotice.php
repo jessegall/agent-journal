@@ -33,15 +33,16 @@ final class CommentNotice extends JournalDto implements AgentNotice
     ) {}
 
     /**
-     * The notice of the comment for the agent, with the name of who wrote it, and of the subagent whose work it is on.
+     * The notice of the comment for the agent, with the name of who wrote it, and of the child agent whose work it is
+     * on.
      *
      * @param  string  $agentActorId
      * @param  Comment  $comment
      * @param  string  $writerName
-     * @param  Option<string>  $subagentName
+     * @param  Option<string>  $childName
      * @return self
      */
-    public static function of(string $agentActorId, Comment $comment, string $writerName, Option $subagentName): self
+    public static function of(string $agentActorId, Comment $comment, string $writerName, Option $childName): self
     {
         $source = RecordReference::of($comment)->toText();
 
@@ -60,11 +61,11 @@ final class CommentNotice extends JournalDto implements AgentNotice
             'quote' => self::shortened($quote),
         ]));
 
-        $subagent = $subagentName->map(static fn (string $name): string => __('comments.prompts.subagent', [
+        $child = $childName->map(static fn (string $name): string => __('comments.prompts.started_agent', [
             'name' => $name,
         ]));
 
-        $sentences = [$line, ...$message, ...$about, ...$subagent, __('comments.prompts.answer')];
+        $sentences = [$line, ...$message, ...$about, ...$child, __('comments.prompts.answer')];
 
         return new self($agentActorId, $source, implode(' ', $sentences));
     }

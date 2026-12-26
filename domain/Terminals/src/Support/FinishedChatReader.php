@@ -17,8 +17,8 @@ use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Support\Collection;
 
 /**
- * Says which folders with the session of a chat nobody needs any more: those of subagents that were cleaned up, and those
- * of chats a user deleted. The folder of any other chat stays, however old it is.
+ * Says which folders with the session of a chat nobody needs any more: those of child agents that were cleaned up, and
+ * those of chats a user deleted. The folder of any other chat stays, however old it is.
  */
 final readonly class FinishedChatReader
 {
@@ -34,7 +34,7 @@ final readonly class FinishedChatReader
     ) {}
 
     /**
-     * Those of the runs whose chat is done. The one of a subagent whose copy still stands on the machine is not.
+     * Those of the runs whose chat is done. The one of a child agent whose copy still stands on the machine is not.
      *
      * @param  list<string>  $runIds
      * @param  list<string>  $copyBranches  the branches of the copies on the machine
@@ -65,7 +65,7 @@ final readonly class FinishedChatReader
             if (! in_array($run->actorId, $agentIds, true)) {
                 $types[$run->id] = FinishedChatType::DeletedAgent;
             } elseif (! in_array($run->actorId, $retainedIds, true)) {
-                $types[$run->id] = FinishedChatType::CleanedUpSubagent;
+                $types[$run->id] = FinishedChatType::CleanedUpAgent;
             } elseif (InboxSubject::inboxIdOf($run->subject)->filterNot($inboxIds->contains(...))->isDefined()) {
                 $types[$run->id] = FinishedChatType::DeletedChat;
             }

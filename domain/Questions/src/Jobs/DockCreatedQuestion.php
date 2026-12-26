@@ -26,7 +26,7 @@ final readonly class DockCreatedQuestion implements Job
     public function __construct(public string $questionId, public RunOrigin $origin) {}
 
     /**
-     * Shows the question once: in the chat of the user a subagent's work began in, or else in the chat of the run it
+     * Shows the question once: in the chat of the user a child agent's work began in, or else in the chat of the run it
      * was raised in; one raised in a run of anything else gets none.
      */
     public function handle(ChatApi $chat, InboxesApi $inboxes): void

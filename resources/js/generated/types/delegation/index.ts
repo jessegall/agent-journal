@@ -27,7 +27,7 @@ readonly provider: string | null,
 readonly model: string | null,
 readonly effort: string | null,
 };
-export type StartSubagentData = {
+export type StartAgentData = {
 readonly parent: string,
 readonly profile: string,
 readonly role: string,

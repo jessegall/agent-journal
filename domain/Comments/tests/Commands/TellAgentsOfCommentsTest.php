@@ -137,14 +137,14 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         Queue::assertPushed(StartWithNotice::class, 1);
     }
 
-    public function test_only_the_main_agent_is_told_of_what_a_user_writes_on_the_work_of_a_subagent(): void
+    public function test_only_the_main_agent_is_told_of_what_a_user_writes_on_the_work_of_a_child(): void
     {
         $main = $this->agentActor();
-        $subagent = $this->agentActor();
+        $child = $this->agentActor();
         $below = $this->agentActor();
 
-        $this->makeSubagentOf($subagent, $main);
-        $this->makeSubagentOf($below, $subagent);
+        $this->makeChildOf($child, $main);
+        $this->makeChildOf($below, $child);
 
         $comment = $this->commentOf($this->actor(), $this->taskOf($below));
 
@@ -167,13 +167,13 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         $this->assertSame([$holder->actorId()], $this->toldOf($this->commentOf($user, $record)));
     }
 
-    public function test_nobody_is_told_of_what_another_agent_writes_on_the_work_of_a_subagent(): void
+    public function test_nobody_is_told_of_what_another_agent_writes_on_the_work_of_a_child(): void
     {
-        $subagent = $this->agentActor();
+        $child = $this->agentActor();
 
-        $this->makeSubagentOf($subagent, $this->agentActor());
+        $this->makeChildOf($child, $this->agentActor());
 
-        $comment = $this->commentOf($this->agentActor(), $this->taskOf($subagent));
+        $comment = $this->commentOf($this->agentActor(), $this->taskOf($child));
 
         $this->assertSame([], $this->toldOf($comment));
     }
@@ -260,7 +260,7 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
     /**
      * Has the agent work for the other, as one it started does.
      */
-    private function makeSubagentOf(Actor $agent, Actor $main): void
+    private function makeChildOf(Actor $agent, Actor $main): void
     {
         $parentId = Agent::query()->forActor($main)->sole()->id;
 

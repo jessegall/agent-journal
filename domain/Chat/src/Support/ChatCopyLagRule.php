@@ -33,7 +33,7 @@ final readonly class ChatCopyLagRule implements CopyLagRule
         $filters = InboxFilters::forActor($this->actors->actorOf($actorId))->withMembers();
         $chats = $this->inboxes->findMany($filters);
 
-        // The chat of a subagent has its parent in it too, whose own copy the setting is not about.
+        // The chat of a child agent has its parent in it too, whose own copy the setting is not about.
         $chatIds = $chats->filter($this->isShownIn(?, $actorId))->pluck('id');
 
         return ChatSettings::query()->inChats($chatIds->values()->all())->silentWhenBehind()->exists();

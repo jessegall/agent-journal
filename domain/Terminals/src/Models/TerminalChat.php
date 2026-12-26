@@ -74,6 +74,7 @@ use Override;
  * @property-read Inbox $inbox
  * @property-read Project $project
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> childrenGoneSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> connected()
  * @method static \App\Engine\Domains\ModelQuery<static> forAgent(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forAgentInFolder(string $agentActorId, string $folder)
@@ -90,14 +91,13 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $id, string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofChildrenOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> ofRunInTerminal(\App\Engine\Sessions\Contracts\DriverRunContract $run)
- * @method static \App\Engine\Domains\ModelQuery<static> ofSubagentsOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> offlineAfter(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> onBranches(list<string> $branches)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> signedAfter(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> startedByUsers()
- * @method static \App\Engine\Domains\ModelQuery<static> subagentsGoneSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingToContinue()
  * @method static \App\Engine\Domains\ModelQuery<static> withStartCode(string $startCode)
  *
@@ -323,7 +323,8 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Binds the chat of a subagent, whose program ended, to the run it is started again with. Raises the event for it.
+     * Binds the chat of a child agent, whose program ended, to the run it is started again with. Raises the event for
+     * it.
      */
     public function startAgain(DriverRun $run): void
     {
@@ -403,7 +404,7 @@ final class TerminalChat extends RootModel
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the chat is of a subagent that is offline, with a parent whose terminal can start it. One that is only
+     * Whether the chat is of a child agent that is offline, with a parent whose terminal can start it. One that is only
      * quiet may still come back, and a second driver beside it would write in the same folder.
      */
     public function canStartAgain(): bool
@@ -706,13 +707,13 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Keeps the chats of the subagents of the agent.
+     * Keeps the chats of the child agents of the agent.
      *
      * @param  Builder<self>  $query
      * @param  string  $actorId
      */
     #[Scope]
-    protected function ofSubagentsOf(Builder $query, string $actorId): void
+    protected function ofChildrenOf(Builder $query, string $actorId): void
     {
         $query->where('parent_actor_id', $actorId);
     }
@@ -730,7 +731,7 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Keeps the chats of subagents whose copy of the project is on one of the branches.
+     * Keeps the chats of child agents whose copy of the project is on one of the branches.
      *
      * @param  Builder<self>  $query
      * @param  list<string>  $branches
@@ -742,13 +743,13 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Keeps the chats of subagents whose program is gone since the time or longer.
+     * Keeps the chats of child agents whose program is gone since the time or longer.
      *
      * @param  Builder<self>  $query
      * @param  CarbonInterface  $time
      */
     #[Scope]
-    protected function subagentsGoneSince(Builder $query, CarbonInterface $time): void
+    protected function childrenGoneSince(Builder $query, CarbonInterface $time): void
     {
         $query->whereNotNull('parent_actor_id')->where('is_connected', false)->where('offline_since', '<=', $time);
     }
@@ -801,7 +802,7 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Keeps the chats a user started in a terminal, without those of the subagents beside them.
+     * Keeps the chats a user started in a terminal, without those of the child agents beside them.
      *
      * @param  Builder<self>  $query
      */

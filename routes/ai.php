@@ -16,7 +16,7 @@ Mcp::web('/mcp', JournalServer::class)
     ->middleware([AllowMoreTime::class, 'web', 'auth']);
 
 // A driver the journal runs reaches the same tools as its run's actor, named by the run's token, with no session. The
-// subagents it starts itself share that token, and each acts as its own actor.
+// native agents it starts itself share that token, and each acts as its own actor.
 Mcp::web('/agent/mcp/v1', JournalServer::class)
     ->defaults(ToolRoute::DEFAULT, true)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])

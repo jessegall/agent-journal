@@ -15,7 +15,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Override;
 
 /**
- * Reads the processes agents started for the chat: its own agents, and the subagents below them.
+ * Reads the processes agents started for the chat: its own agents, and the child agents below them.
  *
  * @implements PageResolver<ProcessListData>
  */
@@ -34,8 +34,8 @@ final readonly class ChatProcessesDataResolver implements PageResolver
     public function resolve(): ProcessListData
     {
         $subject = $this->request->runSubject();
-        $subagentIds = $this->agents->findMany(AgentFilters::startedUnder($subject), new ActorIds());
-        $processes = Process::query()->inRunsForOrOfActors($subject, $subagentIds);
+        $childIds = $this->agents->findMany(AgentFilters::startedUnder($subject), new ActorIds());
+        $processes = Process::query()->inRunsForOrOfActors($subject, $childIds);
 
         return $this->lists->listOf($processes, $this->addressOf(...));
     }

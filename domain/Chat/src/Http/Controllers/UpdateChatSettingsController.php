@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use App\Engine\Bus\CommandBus;
-use Domain\Chat\Commands\LetSubagentsReadOutside\LetSubagentsReadOutsideCommand;
+use Domain\Chat\Commands\LetAgentsReadOutside\LetAgentsReadOutsideCommand;
 use Domain\Chat\Commands\NotifyWhenBehind\NotifyWhenBehindCommand;
 use Domain\Chat\Http\Requests\UpdateChatSettingsRequest;
 use Illuminate\Http\RedirectResponse;
@@ -27,7 +27,7 @@ final readonly class UpdateChatSettingsController
 
         if ($request->changesReach()) {
             $this->commands->dispatch(
-                new LetSubagentsReadOutsideCommand($chatId, $request->letsSubagentsReadOutside()),
+                new LetAgentsReadOutsideCommand($chatId, $request->letsReadOutside()),
             );
         }
 

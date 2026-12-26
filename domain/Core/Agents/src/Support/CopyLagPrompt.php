@@ -58,7 +58,7 @@ final readonly class CopyLagPrompt
             return [];
         }
 
-        $text = trans_choice('agents.prompts.subagent_copy_behind', $lag->commits, [
+        $text = trans_choice('agents.prompts.started_agent_copy_behind', $lag->commits, [
             'name' => $agent->name,
             'base' => $lag->base,
             'files' => implode(', ', $lag->files),

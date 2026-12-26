@@ -135,7 +135,7 @@ final readonly class AgentChatMenuExtension implements MenuExtension
 
     /**
      * The chat the menu opens: the one that stands open when the agent is in it, then the newest the agent has with who
-     * asks, and last its newest with another, such as that of a subagent with its parent. None while it has no chat.
+     * asks, and last its newest with another, such as that of a child agent with its parent. None while it has no chat.
      *
      * @param  AgentContract  $agent
      * @param  Actor  $asker

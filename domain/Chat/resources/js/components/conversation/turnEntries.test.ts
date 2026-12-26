@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { SubagentMessageData } from "@generated/types/chat";
+import type { WorkMessageData } from "@generated/types/chat";
 import type { ChatEntry } from "../../chatEntries";
 import { turnToJoin, type EntryGroup } from "./turnEntries";
 
@@ -20,8 +20,8 @@ function entryOf(given: object): ChatEntry {
 const text = () => entryOf({ type: "message" });
 const step = () => entryOf({ type: "mark" });
 
-function subagent(type: SubagentMessageData["type"], agentId = "wren"): ChatEntry {
-    return entryOf({ type: "subagent-message", message: { type, agentId } });
+function child(type: WorkMessageData["type"], agentId = "wren"): ChatEntry {
+    return entryOf({ type: "work-message", message: { type, agentId } });
 }
 
 function turnsOf(...entries: ChatEntry[]): string[] {
@@ -35,27 +35,27 @@ function turnsOf(...entries: ChatEntry[]): string[] {
     }
 
     return turns.map(({ entry, marks }) => {
-        const name = entry.type === "subagent-message" ? `${entry.message.type} ${entry.message.agentId}` : entry.type;
+        const name = entry.type === "work-message" ? `${entry.message.type} ${entry.message.agentId}` : entry.type;
 
         return `${name} x${marks.length}`;
     });
 }
 
-it("keeps the messages with one subagent in one box and the steps in one fold between two texts", () => {
-    const turns = turnsOf(text(), step(), subagent("message"), step(), subagent("message"), step(), step(), text());
+it("keeps the messages with one child in one box and the steps in one fold between two texts", () => {
+    const turns = turnsOf(text(), step(), child("message"), step(), child("message"), step(), step(), text());
 
     expect(turns).toEqual(["message x1", "mark x4", "message wren x2", "message x1"]);
 });
 
-it("starts new boxes after a text and gives each subagent its own", () => {
-    const talk = subagent("message", "finch");
-    const turns = turnsOf(subagent("message"), talk, subagent("message"), text(), subagent("message"));
+it("starts new boxes after a text and gives each child its own", () => {
+    const talk = child("message", "finch");
+    const turns = turnsOf(child("message"), talk, child("message"), text(), child("message"));
 
     expect(turns).toEqual(["message wren x2", "message finch x1", "message x1", "message wren x1"]);
 });
 
-it("puts subagents started at once together, also with steps between, and never folds a start", () => {
-    const turns = turnsOf(text(), step(), subagent("job"), step(), subagent("job", "finch"), step());
+it("puts children started at once together, also with steps between, and never folds a start", () => {
+    const turns = turnsOf(text(), step(), child("job"), step(), child("job", "finch"), step());
 
     expect(turns).toEqual(["message x1", "mark x1", "job wren x2", "mark x2"]);
 });
@@ -73,14 +73,14 @@ it("puts cards that stand in the chat together, also with steps between, and nev
     ]);
 });
 
-it("never puts a message in a box above the report of the same subagent", () => {
-    const turns = turnsOf(subagent("message"), subagent("report"), subagent("message"), step());
+it("never puts a message in a box above the report of the same child", () => {
+    const turns = turnsOf(child("message"), child("report"), child("message"), step());
 
     expect(turns).toEqual(["message wren x1", "report wren x1", "message wren x1", "mark x1"]);
 });
 
 it("keeps reports in a row together", () => {
-    const turns = turnsOf(subagent("report"), subagent("report", "finch"), step());
+    const turns = turnsOf(child("report"), child("report", "finch"), step());
 
     expect(turns).toEqual(["report wren x2", "mark x1"]);
 });

@@ -67,17 +67,17 @@ trait MovesCommandsToBackground
     /**
      * Records the shell command a native child of the run requests, and gives the id of the request.
      */
-    protected function requestShellOfSubagent(string $runId, string $command = 'node shot.cjs'): string
+    protected function requestShellOfNative(string $runId, string $command = 'node shot.cjs'): string
     {
-        return $this->recordShellHook($runId, 'PreToolUse', $this->subagentPayload($command), $command);
+        return $this->recordShellHook($runId, 'PreToolUse', $this->nativePayload($command), $command);
     }
 
     /**
      * Records the end of that command, or its move to the background, as the tool replied.
      */
-    protected function finishShellOfSubagent(string $runId, string $reply, string $command = 'node shot.cjs'): void
+    protected function finishShellOfNative(string $runId, string $reply, string $command = 'node shot.cjs'): void
     {
-        $payload = [...$this->subagentPayload($command), 'tool_response' => $reply];
+        $payload = [...$this->nativePayload($command), 'tool_response' => $reply];
 
         $this->recordShellHook($runId, 'PostToolUse', $payload, $command);
     }
@@ -88,7 +88,7 @@ trait MovesCommandsToBackground
      * @param  string  $command
      * @return array<string, mixed>
      */
-    private function subagentPayload(string $command): array
+    private function nativePayload(string $command): array
     {
         return [
             'tool_use_id' => 'subagent-'.hash('crc32b', $command),

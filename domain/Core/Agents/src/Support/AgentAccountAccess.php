@@ -113,8 +113,8 @@ final readonly class AgentAccountAccess
     }
 
     /**
-     * The users the agent works for: its owner, or for a subagent the owner of the agent that started it; none when it
-     * belongs to no user.
+     * The users the agent works for: its owner, or for a child agent the owner of the agent that started it; none when
+     * it belongs to no user.
      *
      * @param  Agent  $agent
      * @return list<string>

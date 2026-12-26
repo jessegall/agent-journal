@@ -118,7 +118,7 @@ const chat = {
     dock: { chatKey: conversation.key, items: [], label: "Docked", closeFinished: null },
     agentMessageStates: [],
     missedReplies: [],
-    subagentStates: [],
+    childStates: [],
 };
 
 function list(items: ChatEntry[] = []): ChatEntryListData {

@@ -48,9 +48,9 @@ final class CommentsRootState extends ActorState
             yield $this->states->build(AnswerCommentsState::class, ['waitingIds' => [$comment->id]], $this->actorId);
 
             $writerName = $this->names->nameOf($comment->actor_id);
-            $subagentName = $this->audience->subagentFor($comment, $this->actorId);
+            $childName = $this->audience->childFor($comment, $this->actorId);
 
-            yield new HandCommentToAgent(CommentNotice::of($this->actorId, $comment, $writerName, $subagentName));
+            yield new HandCommentToAgent(CommentNotice::of($this->actorId, $comment, $writerName, $childName));
         }
     }
 }

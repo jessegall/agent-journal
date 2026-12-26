@@ -26,7 +26,7 @@ use Domain\Documents\Models\Document;
 use Override;
 
 /**
- * The documents of a chat: those its agents or their subagents wrote or read, and those its messages name.
+ * The documents of a chat: those its agents or their child agents wrote or read, and those its messages name.
  */
 #[ForRecord(Document::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
@@ -62,8 +62,8 @@ final readonly class ChatDocumentSource implements ChatRecordSource
     }
 
     /**
-     * The ids of the agents in the chat and of the subagents started in it. Only ids are read, as a chat can have started
-     * hundreds.
+     * The ids of the agents in the chat and of the child agents started in it. Only ids are read, as a chat can have
+     * started hundreds.
      *
      * @param  string  $inboxId
      * @param  Ids|ActorIds  $format  whether it gives the agents or their actors

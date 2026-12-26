@@ -160,7 +160,7 @@ final class StartChatToolTest extends EngineTestCase
         $this->assertSame(1, Agent::query()->count());
     }
 
-    public function test_an_agent_in_a_chat_without_a_user_such_as_a_subagent_is_refused(): void
+    public function test_an_agent_in_a_chat_without_a_user_such_as_a_child_is_refused(): void
     {
         $this->actor();
 

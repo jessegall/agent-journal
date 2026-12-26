@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing;
 
-use App\Engine\Actors\Contracts\SubagentSource;
+use App\Engine\Actors\Contracts\StartedAgentSource;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -29,12 +29,12 @@ final readonly class BehindAgentReader
     {
         $internalIds = $this->internalAgents->actorIds();
         $publications = AgentPublication::query()->behind()->amongActors($among)->get();
-        $subagentIds = $this->subagentsAmong($publications->pluck('actor_id')->map(strval(...))->values()->all());
+        $startedIds = $this->startedAmong($publications->pluck('actor_id')->map(strval(...))->values()->all());
 
         return $publications->map(static fn (AgentPublication $publication): BehindAgent => BehindAgent::of(
             $publication,
             in_array($publication->actor_id, $internalIds, true),
-            in_array($publication->actor_id, $subagentIds, true),
+            in_array($publication->actor_id, $startedIds, true),
         ))->values()->all();
     }
 
@@ -44,10 +44,10 @@ final readonly class BehindAgentReader
      * @param  list<string>  $actorIds
      * @return list<string>
      */
-    private function subagentsAmong(array $actorIds): array
+    private function startedAmong(array $actorIds): array
     {
         return $this->journal->extensions()
-            ->implementing(SubagentSource::class)
-            ->gather(static fn (SubagentSource $source): array => $source->subagentsAmong($actorIds));
+            ->implementing(StartedAgentSource::class)
+            ->gather(static fn (StartedAgentSource $source): array => $source->startedAmong($actorIds));
     }
 }

@@ -58,7 +58,7 @@ final class ShellLineReportControllerTest extends EngineTestCase
         $this->assertNotRaised(ShellSegmentStopped::class);
     }
 
-    public function test_the_report_of_a_run_records_the_line_of_a_subagent_its_driver_started(): void
+    public function test_the_report_of_a_run_records_the_line_of_a_child_its_driver_started(): void
     {
         $child = $this->newActor();
 

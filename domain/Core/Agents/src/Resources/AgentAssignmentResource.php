@@ -15,7 +15,7 @@ use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
- * The receipt of a subagent's work as it is sent out: the pair, the subject and the conversation, never its digests.
+ * The receipt of a child agent's work as it is sent out: the pair, the subject and the conversation, never its digests.
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]

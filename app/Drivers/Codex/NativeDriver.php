@@ -9,7 +9,7 @@ use App\Engine\Drivers\Contracts\FileWatcher;
 use Override;
 
 /**
- * Codex of a subagent that Codex started itself in a thread of its own.
+ * Codex of a native agent that Codex started itself in a thread of its own.
  */
 final readonly class NativeDriver extends Drivers\NativeDriver
 {

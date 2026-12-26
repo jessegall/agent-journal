@@ -12,7 +12,7 @@ use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 
 /**
- * The round of a user's machine through the copies of subagents, with real folders of git.
+ * The round of a user's machine through the copies of child agents, with real folders of git.
  */
 #[ScriptTest('resources/terminal/lib/sweep-copies.sh')]
 final class SweepCopiesScriptTest extends EngineTestCase

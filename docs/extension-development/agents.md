@@ -407,7 +407,7 @@ Name it under `states:` in the domain class.
 | `ToolRequested` | it wants to use a tool; refuse one beforehand instead, as below |
 | `ToolFinished` | it used a tool |
 | `StopRequested` | it wants to stop; you can refuse |
-| `SubagentStarted`, `SubagentStopped` | a helper it started itself |
+| `NativeStarted`, `NativeStopped` | a helper it started itself |
 
 You answer with `yield`:
 

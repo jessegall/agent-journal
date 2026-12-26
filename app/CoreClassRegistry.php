@@ -102,7 +102,7 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\CreateJournalProcess\CreateJournalProcessCommand;
-use App\Engine\Shell\Commands\CreateSubagentProcess\CreateSubagentProcessCommand;
+use App\Engine\Shell\Commands\CreateNativeProcess\CreateNativeProcessCommand;
 use App\Engine\Shell\Commands\FillProcessLine\FillProcessLineCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
@@ -368,7 +368,7 @@ final class CoreClassRegistry
         MoveProcessToBackgroundCommand::class,
         PruneProcessesCommand::class,
         CreateBackgroundProcessCommand::class,
-        CreateSubagentProcessCommand::class,
+        CreateNativeProcessCommand::class,
         CreateJournalProcessCommand::class,
         FillProcessLineCommand::class,
         MeasureProcessLineCommand::class,

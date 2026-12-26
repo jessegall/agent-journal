@@ -12,7 +12,7 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Projects\Contracts\ProjectContract;
-use Domain\Terminals\Jobs\ResumeSubagents;
+use Domain\Terminals\Jobs\ResumeAgents;
 use Domain\Terminals\Models\TerminalChat;
 use Generator;
 
@@ -23,12 +23,12 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
 
     /**
      * Makes the new run and binds the chat to it in one transaction, and gives back the run; the agent gets its
-     * instructions as they are now, as an update of the journal may have changed them, and its subagents go on.
+     * instructions as they are now, as an update of the journal may have changed them, and its child agents go on.
      *
      * @param  ReconnectTerminalChatCommand  $command
      * @param  TerminalChat  $terminalChat
      * @param  ProjectContract  $project
-     * @return Generator<int, PublishAgentFilesCommand|ResumeSubagents, mixed, DriverRun>
+     * @return Generator<int, PublishAgentFilesCommand|ResumeAgents, mixed, DriverRun>
      */
     public function handle(
         ReconnectTerminalChatCommand $command,
@@ -49,7 +49,7 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
         $terminalChat->reconnect($run, $command->proof);
 
         yield new PublishAgentFilesCommand([$terminalChat->agent_actor_id]);
-        yield new ResumeSubagents($terminalChat->agent_actor_id);
+        yield new ResumeAgents($terminalChat->agent_actor_id);
 
         return $run;
     }

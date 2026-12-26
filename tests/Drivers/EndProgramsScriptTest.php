@@ -7,6 +7,7 @@ namespace Tests\Drivers;
 use Illuminate\Contracts\Process\InvokedProcess;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Process\PendingProcess;
+use Illuminate\Support\Enumerable;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Sleep;
@@ -174,7 +175,7 @@ final class EndProgramsScriptTest extends EngineTestCase
 
     public function test_a_stop_starts_no_program_for_each_one_that_was_left(): void
     {
-        $this->assertLessThan($this->callsOfStop(1) + 30, $this->callsOfStop(30));
+        $this->assertLessThan($this->callsOfLook(1) + 30, $this->callsOfLook(30));
     }
 
     public function test_nothing_a_command_left_ends_while_an_agent_it_started_works(): void
@@ -225,10 +226,9 @@ final class EndProgramsScriptTest extends EngineTestCase
     }
 
     /**
-     * How many programs the script starts to end a command that left the given number of them running. It waits longer
-     * between two looks than it does otherwise, so a busy machine gives it no more looks than a quiet one.
+     * The most programs the script starts in one look, to end a command that left the given number of them running.
      */
-    private function callsOfStop(int $count): int
+    private function callsOfLook(int $count): int
     {
         $segmentId = (string) Str::ulid();
         $log = "{$this->folder}/{$segmentId}.log";
@@ -239,7 +239,7 @@ final class EndProgramsScriptTest extends EngineTestCase
             for program in cut grep head id sed sort tr; do
                 eval "$program() { echo $program >> '$2'; command $program \"\$@\"; }"
             done
-            sleep() { command sleep 0.7; }
+            eval "sleep() { echo look >> '$2'; command sleep \"\$@\"; }"
             end_leftovers "$1"
             marked_with "$(list_marks)" "$(list_processes)" "$1"
             SH;
@@ -249,7 +249,10 @@ final class EndProgramsScriptTest extends EngineTestCase
 
         $this->assertSame('', $result->output());
 
-        return File::lines($log)->filter()->count();
+        return (int) File::lines($log)
+            ->filter()
+            ->chunkWhile(static fn (string $call): bool => $call !== 'look')
+            ->max(static fn (Enumerable $look): int => $look->count());
     }
 
     /**

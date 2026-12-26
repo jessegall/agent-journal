@@ -21,8 +21,8 @@ use Domain\Terminals\Support\TerminalUpdateOffer;
 use Override;
 
 /**
- * Has a chat say that its terminal is closed, with the command that opens it again, or how it takes the newer files of the
- * journal: by itself, or once its user asks for that. A subagent takes them by itself.
+ * Has a chat say that its terminal is closed, with the command that opens it again, or how it takes the newer files of
+ * the journal: by itself, or once its user asks for that. A child agent takes them by itself.
  */
 final readonly class TerminalChatNotice implements ChatNoticeSource
 {

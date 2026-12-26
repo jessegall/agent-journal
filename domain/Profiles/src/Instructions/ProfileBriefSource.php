@@ -19,7 +19,7 @@ use Override;
 
 /**
  * The brief of the profile an agent is on, the last of the journal's text; none for an agent on no profile or with an
- * empty brief, nor for a subagent on the profile of the main agent, whose brief is for the one the user talks to.
+ * empty brief, nor for a child agent on the profile of the main agent, whose brief is for the one the user talks to.
  */
 final readonly class ProfileBriefSource implements InstructionSource
 {
@@ -32,7 +32,7 @@ final readonly class ProfileBriefSource implements InstructionSource
     public function instructionsFor(Actor $actor): array
     {
         foreach (Profile::query()->forAgent($actor->actorId())->option() as $profile) {
-            if ($profile->is_main_agent && $this->isSubagent($actor)) {
+            if ($profile->is_main_agent && $this->isChild($actor)) {
                 return [];
             }
 
@@ -64,7 +64,7 @@ final readonly class ProfileBriefSource implements InstructionSource
     /**
      * Whether another agent started the actor's agent.
      */
-    private function isSubagent(Actor $actor): bool
+    private function isChild(Actor $actor): bool
     {
         return $this->agents->exists(AgentFilters::parentOf($actor->actorId()));
     }

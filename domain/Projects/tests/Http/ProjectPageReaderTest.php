@@ -257,7 +257,7 @@ final class ProjectPageReaderTest extends EngineTestCase
             ->where('sections.backups.rows.1.actions.0.label', __('projects.actions.restore')));
     }
 
-    public function test_the_copy_of_a_subagent_stands_with_the_name_of_that_subagent(): void
+    public function test_the_copy_of_a_child_stands_with_the_name_of_that_child(): void
     {
         $owner = $this->actor();
         $project = $this->readyProject();
