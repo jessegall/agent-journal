@@ -38,6 +38,7 @@ return [
     'account_refused.sign_in_again' => 'GitHub no longer takes the login of :name. Your user connects that account again under Integrations.',
     'account_refused.unplaced' => 'Your user chose which repositories this chat uses, and :field can reach past them, so nothing was sent to GitHub. Ask less, name one of those repositories, or go on with other work.',
     'account_refused.records_not_listed' => 'GitHub has no such record in the repositories your user chose for this chat, and nothing of another one is shown. Look it up again in one of them.',
+    'account_refused.service_off' => ':service is off for the whole journal, so no key goes out to it. An owner turns it on in the settings of Integrations. An agent goes on with other work.',
     'account_refused.not_listed' => 'This chat may not use :repository. If your user’s account reaches it, they were asked to allow it. Go on with other work.',
     'account_refused.not_in_chat' => 'You cannot write in this chat.',
     'account_refused.not_answering' => ':provider is not answering right now. Try again in a moment.',
@@ -173,11 +174,16 @@ return [
     'frontend.overview.calls' => 'Calls',
     'frontend.overview.history' => 'History',
     'frontend.overview.sign_in' => 'Sign-in',
+    'frontend.overview.service' => 'Service',
     'frontend.overview.state' => 'State',
     'frontend.overview.asked_for' => 'Asked for',
     'frontend.overview.used_by_others' => 'Used by others',
     'frontend.overview.new_chats' => 'New chats',
     'frontend.overview.used_in' => 'Used in',
+    'frontend.updates.journal' => 'Journal',
+    'frontend.updates.line' => 'Only to fetch new versions of the journal',
+    'frontend.updates.question' => 'Let updates use this?',
+    'frontend.updates.switch' => 'Updates use this',
     'frontend.proposal_reading.address' => 'Address',
     'frontend.proposal_review.address' => 'Requests go to',
     'frontend.proposal_review.approve' => 'Approve',
@@ -434,6 +440,13 @@ return [
 
     'limit_chats.title' => 'Limit older chats?',
     'limit_chats.action' => 'Limit',
+
+    // ----------[ Account Updates ]----------
+
+    'account_updates.no' => 'No',
+    'account_updates.off' => 'Off',
+    'account_updates.on' => 'On',
+    'account_updates.yes' => 'Yes',
 
     // ----------[ Account Chats ]----------
 
@@ -780,6 +793,10 @@ return [
     'service_sign_in.way' => 'Sign in with',
     'service_sign_in.without' => 'Without sign-in',
 
+    // ----------[ Service Off ]----------
+
+    'service_off' => 'Off for the whole journal',
+
     // ----------[ Settings ]----------
 
     'settings.agents_propose.description' => 'You approve each one before it works.',
@@ -796,6 +813,10 @@ return [
     'settings.transfers_together.description' => 'How many fetches and pushes of all agents run at once. Each holds one of the requests the journal can serve.',
     'settings.transfers_together.label' => 'Git transfers at once together',
     'settings.transfers_together.unit' => 'transfers',
+    'settings.uses_git_servers.description' => 'Off: no key goes out to a Git server a user connected. Public repositories stay readable.',
+    'settings.uses_git_servers.label' => 'Use Git servers',
+    'settings.uses_github.description' => 'Off: no key goes out to GitHub. Public repositories stay readable. The journal still updates itself, unless its own repository is private.',
+    'settings.uses_github.label' => 'Use GitHub',
     'settings.proposals_kept.description' => 'The newest proposals that were denied, expired or replaced. Older ones are deleted.',
     'settings.proposals_kept.label' => 'Closed proposals kept',
     'settings.proposals_kept.unit' => 'proposals',

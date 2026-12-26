@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Pages;
 
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Http\Data\DialogReferenceData;
+use App\Http\Enums\IconStatus;
+use Closure;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
+use Domain\Integrations\Commands\RequestUpdateUse\RequestUpdateUseCommand;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
-use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Domain\Integrations\Support\ServiceSwitchReader;
+use Domain\Integrations\Tests\Support\PlaysPrivateJournal;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
@@ -18,7 +23,7 @@ use Tests\Support\EngineTestCase;
 #[PageTest(IntegrationShowPage::class)]
 final class IntegrationShowPageTest extends EngineTestCase
 {
-    use SeedsIntegrations;
+    use PlaysPrivateJournal;
 
     public function test_a_waiting_account_shows_the_line_that_connects_it(): void
     {
@@ -96,6 +101,55 @@ final class IntegrationShowPageTest extends EngineTestCase
         ]);
     }
 
+    public function test_an_owner_chooses_at_their_account_whether_updates_use_it(): void
+    {
+        $this->playJournalRepository(true, self::FAKE_TOKEN);
+
+        $owner = $this->makeOwner($this->actor());
+        $account = $this->connectedAccount($owner);
+        $address = route('integrations.show', $account->id);
+
+        $this->dispatch(new RequestUpdateUseCommand($account->id));
+
+        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('chats.updates.isRequested', true)
+            ->where('chats.updates.isOn', false)
+            ->where('results.items', self::hasStatus($account->id, IconStatus::Waiting)));
+
+        $yes = $this->get($address)->inertiaProps('chats.updates.choices.1.href');
+
+        $this->from($address)->post($yes)->assertRedirect($address);
+
+        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('chats.updates.isRequested', false)
+            ->where('chats.updates.isOn', true)
+            ->where('results.items', self::hasStatus($account->id, IconStatus::Open)));
+    }
+
+    public function test_an_account_without_a_request_shows_nothing_on_updates(): void
+    {
+        $this->playJournalRepository();
+
+        $account = $this->connectedAccount($this->makeOwner($this->actor()));
+
+        $this->get(route('integrations.show', $account->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('chats.updates', null)
+            ->where('chats.notice', null));
+    }
+
+    public function test_the_page_says_that_github_is_off_for_the_whole_journal(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $account = $this->connectedAccount($this->actor());
+
+        $this->dispatch(new UpdateSettingCommand(ServiceSwitchReader::GITHUB, false));
+
+        $this->get(route('integrations.show', $account->id))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('chats.notice', __('integrations.service_off')));
+    }
+
     public function test_an_unknown_account_is_not_found(): void
     {
         $this->actor();
@@ -116,5 +170,18 @@ final class IntegrationShowPageTest extends EngineTestCase
 
         $this->get(route('integrations.show', $account->id))->assertNotFound();
         $this->get(route('integrations.list', [$account->id, 'repositories']))->assertNotFound();
+    }
+
+    /**
+     * Whether the item of the account in the list shows the status.
+     *
+     * @param  string  $accountId
+     * @param  IconStatus  $status
+     * @return Closure(Collection<int, array<string, mixed>>): bool
+     */
+    private static function hasStatus(string $accountId, IconStatus $status): Closure
+    {
+        return static fn (Collection $items): bool => $items->firstWhere('key', $accountId)['iconStatus']
+            === $status->value;
     }
 }

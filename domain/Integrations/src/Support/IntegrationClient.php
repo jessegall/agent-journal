@@ -178,6 +178,18 @@ final readonly class IntegrationClient
     }
 
     /**
+     * The service's answer to the read without a token, as anybody gets it.
+     */
+    public function responseWithoutToken(IntegrationManifestData $service, ServiceRequest $read): Response
+    {
+        return $this->send(
+            $service,
+            $read,
+            static fn (PendingRequest $request): Response => $request->get($read->path, $read->query),
+        );
+    }
+
+    /**
      * The service's answer to a request to create a record with the token, its values sent as JSON; refused as a read
      * is.
      *

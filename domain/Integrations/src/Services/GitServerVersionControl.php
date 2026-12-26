@@ -25,6 +25,7 @@ use Domain\Integrations\Enums\RepositoryRights;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Support\GitServerClient;
 use Domain\Integrations\Support\IntegrationSecretReader;
+use Domain\Integrations\Support\ServiceSwitchReader;
 use Override;
 use SensitiveParameter;
 
@@ -46,7 +47,11 @@ final readonly class GitServerVersionControl implements OutsideService, VersionC
      */
     private const string NAME_ALONE = '#^https://[^/]+/[^/]+/?$#Di';
 
-    public function __construct(private GitServerClient $server, private IntegrationSecretReader $credentials) {}
+    public function __construct(
+        private GitServerClient $server,
+        private IntegrationSecretReader $credentials,
+        private ServiceSwitchReader $switches,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -94,6 +99,10 @@ final readonly class GitServerVersionControl implements OutsideService, VersionC
     #[Override]
     public function signIn(#[SensitiveParameter] SignInAnswers $typed): SignIn
     {
+        foreach ($this->switches->refusalFor(self::KEY) as $refusal) {
+            throw SignInRefused::at(self::REPOSITORY, $refusal->getMessage());
+        }
+
         $address = self::addressIn($typed->valueOf(self::REPOSITORY));
         $login = new GitLogin($typed->valueOf(self::USERNAME), $typed->keyOf(self::PASSWORD));
 

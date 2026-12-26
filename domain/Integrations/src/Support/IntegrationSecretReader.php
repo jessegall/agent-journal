@@ -16,13 +16,15 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
  */
 final readonly class IntegrationSecretReader
 {
-    public function __construct(private SecretStorage $secrets) {}
+    public function __construct(private SecretStorage $secrets, private ServiceSwitchReader $switches) {}
 
     /**
-     * The token the permit is for, to send to the server.
+     * The token the permit is for, to send to the server; refused for a service that is off for the whole journal.
      */
     public function open(KeyPermit $permit, string $host): string
     {
+        $this->switches->assertOn($permit->provider);
+
         $reference = $permit->referenceFor($host);
 
         try {

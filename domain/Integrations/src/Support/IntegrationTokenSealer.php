@@ -17,16 +17,19 @@ final readonly class IntegrationTokenSealer
     public function __construct(
         private IntegrationClient $client,
         private SecretStorage $secrets,
+        private ServiceSwitchReader $switches,
     ) {}
 
     /**
-     * The token's identity at the service and the reference of its sealed copy.
+     * The token's identity at the service and the reference of its sealed copy; refused for a service that is off.
      */
     public function seal(
         IntegrationManifestData $service,
         #[SensitiveParameter] string $token,
         string $owner,
     ): SealedIntegrationToken {
+        $this->switches->assertOn($service->key);
+
         $identity = $this->client->identityOf($service, $token);
         $reference = $this->secrets->seal($token, $owner);
 

@@ -9,13 +9,11 @@ use Domain\Integrations\Commands\CreateIntegrationCall\CreateIntegrationCallComm
 use Domain\Integrations\Data\CreateIntegrationCallData;
 use Domain\Integrations\Enums\CallOutcome;
 use Domain\Integrations\Http\Pages\IntegrationCallsPage;
-use Domain\Integrations\Http\Pages\IntegrationShowPage;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(IntegrationShowPage::class)]
 #[PageTest(IntegrationCallsPage::class)]
 final class IntegrationCallsPageTest extends EngineTestCase
 {

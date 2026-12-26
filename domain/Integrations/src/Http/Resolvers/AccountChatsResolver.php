@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Resolvers;
 
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -19,7 +20,9 @@ use Domain\Integrations\Commands\SetNewChatAccess\SetNewChatAccessCommand;
 use Domain\Integrations\Contracts\ChatAddress;
 use Domain\Integrations\Data\AccountChatLineData;
 use Domain\Integrations\Data\AccountChatsData;
+use Domain\Integrations\Data\AccountUpdatesData;
 use Domain\Integrations\Enums\ChatAccountAccess;
+use Domain\Integrations\Enums\UpdateUse;
 use Domain\Integrations\Http\Dialogs\LimitChatsDialog;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Domain\Integrations\Http\Support\AccountRequestReader;
@@ -27,6 +30,7 @@ use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\ChatRepository;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatAccountReader;
+use Domain\Integrations\Support\ServiceSwitchReader;
 use Illuminate\Support\Collection;
 use Override;
 
@@ -50,6 +54,8 @@ final readonly class AccountChatsResolver implements PageResolver
         private InboxesApi $inboxes,
         private ChatAccountReader $chatAccounts,
         private AccountRequestReader $requests,
+        private ServiceSwitchReader $switches,
+        private JournalOwners $owners,
     ) {}
 
     /**
@@ -87,6 +93,9 @@ final readonly class AccountChatsResolver implements PageResolver
             'count' => $on->count() + $older->count() + count($followingIds),
             'requests' => $this->requests->requestsOf($account),
             'grants' => $this->requests->grantsOf($account),
+            'updates' => $this->updatesOf($account),
+            'notice' => $this->switches->refusalFor($account->provider)
+                ->map(static fn (): string => __('integrations.service_off')),
         ]);
 
         return new Some($chats);
@@ -238,6 +247,22 @@ final readonly class AccountChatsResolver implements PageResolver
 
             return ReaderChoiceData::ofAction($action, $access->is($account->new_chats));
         }, $account->chatAccesses());
+    }
+
+    /**
+     * Whether updates of the journal use the account, for an owner of the journal; none while they have nothing to
+     * choose.
+     *
+     * @param  IntegrationAccount  $account
+     * @return Option<AccountUpdatesData>
+     */
+    private function updatesOf(IntegrationAccount $account): Option
+    {
+        if ($account->update_use->is(UpdateUse::NotRequested) || ! $this->owners->includes($this->current->actor())) {
+            return new None();
+        }
+
+        return new Some(AccountUpdatesData::ofAccount($account));
     }
 
     /**

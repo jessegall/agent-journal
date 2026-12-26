@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Toggle from "@components/form/Toggle.vue";
+import WordedToggle from "@components/form/WordedToggle.vue";
 import { useHostedActions } from "@shared/usePageActions";
 import type { ProjectSwitchData } from "@generated/types/projects";
 
@@ -20,13 +20,5 @@ const { choose } = useHostedActions();
 </script>
 
 <template>
-    <span class="flex items-center gap-2 text-small text-text-2">
-        <span aria-hidden="true" v-text="state.word" />
-        <Toggle
-            :label="title"
-            :model-value="state.isOn"
-            class="relative after:absolute after:-inset-3.5"
-            @update:model-value="choose(state.action)"
-        />
-    </span>
+    <WordedToggle :label="title" :word="state.word" :is-on="state.isOn" @turn="choose(state.action)" />
 </template>

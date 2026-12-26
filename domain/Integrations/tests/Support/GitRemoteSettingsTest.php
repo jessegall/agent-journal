@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -12,6 +13,7 @@ use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\RepositoryAddress;
 use Domain\Integrations\Support\FetchKeyKeeper;
 use Domain\Integrations\Support\GitRemoteSettings;
+use Domain\Integrations\Support\ServiceSwitchReader;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Jobs\PrepareProjectRepository;
@@ -100,6 +102,25 @@ final class GitRemoteSettingsTest extends EngineTestCase
         $this->assertSame('git.example.com:3000/Team/sub/Site', $caller->onlyRepository->get()->displayName());
         $this->assertSame([$account->shortName()], $this->settings()->accountNamesFor(self::SITE, $user->actorId()));
         $this->assertSame([], $this->settings()->accountNamesFor(self::SITE, $this->newActor()->actorId()));
+    }
+
+    #[TestWith([ServiceSwitchReader::GITHUB, 'https://github.com/octo-test/hello'])]
+    #[TestWith([ServiceSwitchReader::GIT_SERVER, self::SITE])]
+    public function test_git_gets_no_key_for_a_service_that_is_off(string $switch, string $remote): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $chat = $this->domain(InboxesApi::class)->createFor($user, 'Work', [$user, $agent]);
+
+        $this->accountOnServer($user);
+        $this->workInRun($agent, $chat->id);
+
+        $this->assertNotSame([], $this->settings()->settingsForRemote($remote, $agent->actorId()));
+
+        $this->dispatch(new UpdateSettingCommand($switch, false));
+
+        $this->assertSame([], $this->settings()->settingsForRemote($remote, $agent->actorId()));
+        $this->assertSame([], $this->settings()->accountNamesFor($remote, $user->actorId()));
     }
 
     #[TestWith(['https://git.example.com/Team/sub/Site.git'])]

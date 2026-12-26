@@ -37,6 +37,7 @@ final readonly class GitAccountReader
         private TurnChatReader $turns,
         private ChatAccountReader $chatAccounts,
         private ConnectedServerSource $servers,
+        private ServiceSwitchReader $switches,
     ) {}
 
     /**
@@ -65,6 +66,10 @@ final readonly class GitAccountReader
     {
         if (! $caller->isOpenedFor($address)) {
             return new GitAccountChoice([]);
+        }
+
+        foreach ($this->switches->refusalFor($address->provider()) as $refusal) {
+            return GitAccountChoice::refused($refusal);
         }
 
         if ($this->isUser($caller)) {

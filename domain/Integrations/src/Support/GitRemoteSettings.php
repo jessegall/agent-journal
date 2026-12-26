@@ -46,6 +46,7 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
         private ConnectedServerSource $servers,
         private ActorResolver $actors,
         private GitAccountReader $accounts,
+        private ServiceSwitchReader $switches,
         #[Config('journal.docker.journal_origin')]
         private string $journalOrigin,
     ) {}
@@ -100,10 +101,14 @@ final readonly class GitRemoteSettings implements RemoteSettingsSource
 
     /**
      * Whether the actor may reach the repository with an account: at a Git server they connected, and an agent also at
-     * GitHub.
+     * GitHub. Nobody does at a service that is off for the whole journal.
      */
     private function isReachedBy(Actor $actor, RepositoryAddress $address): bool
     {
+        if ($this->switches->refusalFor($address->provider())->isDefined()) {
+            return false;
+        }
+
         if ($address->isAtGithub()) {
             return ! self::isUser($actor);
         }

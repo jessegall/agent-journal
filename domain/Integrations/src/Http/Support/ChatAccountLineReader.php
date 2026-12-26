@@ -29,6 +29,7 @@ use Domain\Integrations\Models\ChatAccount;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ChatAccountReader;
+use Domain\Integrations\Support\ServiceSwitchReader;
 
 /**
  * Reads the accounts of a chat as rows: each of the viewer with what they can set, and those of others that are on.
@@ -41,6 +42,7 @@ final readonly class ChatAccountLineReader
         private ChatAccountReader $chatAccounts,
         private ActorResolver $actors,
         private ActorUserReader $users,
+        private ServiceSwitchReader $switches,
     ) {}
 
     /**
@@ -83,7 +85,13 @@ final readonly class ChatAccountLineReader
         $access = $this->accessOf($account, $chatId);
         $isViewers = $account->isOwnedBy($viewer);
         $isWorking = $account->readiness()->isOneOf(IntegrationReadiness::Connected, IntegrationReadiness::Ready);
-        $line = $isWorking ? $this->lineOf($account) : $account->readiness()->label();
+        $isServiceOff = $this->switches->refusalFor($account->provider)->isDefined();
+
+        $line = match (true) {
+            $isServiceOff => __('integrations.service_off'),
+            $isWorking => $this->lineOf($account),
+            default => $account->readiness()->label(),
+        };
 
         return new ChatIntegrationData(
             key: $account->id,
@@ -93,7 +101,10 @@ final readonly class ChatAccountLineReader
             needsViewer: $isViewers && ! $isWorking,
             isOff: $access->is(ChatAccountAccess::Off),
             access: $access->label(),
-            choices: $isViewers && $isWorking ? self::choicesOf($account, $chatId, $access) : [],
+            choices: match (true) {
+                $isServiceOff, ! $isViewers, ! $isWorking => [],
+                default => self::choicesOf($account, $chatId, $access),
+            },
             action: match (true) {
                 ! $isViewers => $this->turnOffOf($account, $chatId, $viewer),
                 $isWorking => new None(),

@@ -10,6 +10,7 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Enums\UpdateUse;
 use Domain\Integrations\Models\RepositoryImport;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -45,6 +46,8 @@ final class IntegrationAccountResource extends JournalResource
      * @param  Option<string>  $signInRefusedAt
      * @param  Option<string>  $keyToken
      * @param  ChatAccountAccess  $newChats
+     * @param  Option<string>  $server
+     * @param  UpdateUse  $updateUse
      * @param  Option<string>  $connectCommand
      * @param  string  $recipientName
      * @param  string  $serviceName
@@ -72,6 +75,8 @@ final class IntegrationAccountResource extends JournalResource
         public readonly Option $signInRefusedAt,
         public readonly Option $keyToken,
         public readonly ChatAccountAccess $newChats,
+        public readonly Option $server,
+        public readonly UpdateUse $updateUse,
         public readonly Option $connectCommand,
         public readonly string $recipientName,
         public readonly string $serviceName,

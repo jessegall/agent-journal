@@ -11,6 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Parsing\MatchRemover;
 use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Services\GitServerVersionControl;
 use Illuminate\Support\Str;
 use Override;
 
@@ -150,6 +151,18 @@ final class RepositoryAddress extends JournalDto implements InstanceComparator
     public function isAtGithub(): bool
     {
         return $this->host === IntegrationManifestData::GIT_HOST;
+    }
+
+    /**
+     * The short name of the service that keeps the repository.
+     */
+    public function provider(): string
+    {
+        if ($this->isAtGithub()) {
+            return IntegrationManifestData::GITHUB;
+        }
+
+        return GitServerVersionControl::KEY;
     }
 
     /**

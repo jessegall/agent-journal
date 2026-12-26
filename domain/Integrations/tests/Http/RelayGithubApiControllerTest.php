@@ -14,6 +14,7 @@ use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
@@ -28,6 +29,7 @@ use Domain\Integrations\Data\AddChatRepositoryData;
 use Domain\Integrations\Data\SetChatAccountData;
 use Domain\Integrations\Enums\ChatAccountAccess;
 use Domain\Integrations\Http\Controllers\RelayGithubApiController;
+use Domain\Integrations\Support\ServiceSwitchReader;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Bus;
@@ -110,6 +112,18 @@ final class RelayGithubApiControllerTest extends EngineTestCase
 
         Http::assertSent(static fn (Request $sent): bool => $sent->hasHeader('Authorization', 'Bearer '.self::FAKE_TOKEN)
             && $sent->url() === 'https://'.self::ISSUES.'?page=1&state=open');
+    }
+
+    public function test_nothing_goes_out_with_a_key_while_github_is_off_for_the_whole_journal(): void
+    {
+        $this->chooseAccount();
+        $this->dispatch(new UpdateSettingCommand(ServiceSwitchReader::GITHUB, false));
+
+        $this->githubRequest('GET', self::ISSUES)->assertForbidden()->assertExactJson([
+            'message' => __('integrations.account_refused.service_off', ['service' => 'GitHub']),
+        ]);
+
+        $this->assertNothingReached('/issues');
     }
 
     public function test_a_chat_with_one_user_works_with_their_account_for_its_repositories_without_a_choice(): void

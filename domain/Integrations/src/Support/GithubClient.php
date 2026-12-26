@@ -80,6 +80,16 @@ final readonly class GithubClient
     }
 
     /**
+     * Whether everybody can read the repository, as GitHub shows it without a token.
+     */
+    public function isPublic(string $repository): bool
+    {
+        $github = $this->github();
+
+        return $this->client->responseWithoutToken($github, ServiceRequest::record("repos/{$repository}"))->successful();
+    }
+
+    /**
      * Whether the repository is private and the token reads it.
      */
     public function canReadPrivate(#[SensitiveParameter] string $token, string $repository): bool

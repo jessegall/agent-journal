@@ -138,6 +138,16 @@ final class IntegrationAccountRefused extends DomainRefusal
     }
 
     /**
+     * Refuses every key of a service an owner turned off for the whole journal.
+     */
+    public static function serviceOff(string $service): self
+    {
+        return new self('integration.service_off', __('integrations.account_refused.service_off', [
+            'service' => $service,
+        ]));
+    }
+
+    /**
      * Refuses a repository that a project reaches with the account of somebody who did not give it for this chat.
      */
     public static function needsAccountOf(string $name, string $repository): self
