@@ -6,6 +6,7 @@ namespace Domain\Plans\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
 use Domain\Plans\Models\Plan;
@@ -14,9 +15,10 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[RequiresSkill('plans')]
 #[Name('plans_remove_task')]
-#[Description('plans.mcp.tools.remove_task.description')]
 #[Policy(Plan::class, Authorize::Update)]
+#[Description('plans.mcp.tools.remove_task.description')]
 final class RemovePlanTaskTool extends CommandTool
 {
     protected string $command = RemovePlanTaskCommand::class;

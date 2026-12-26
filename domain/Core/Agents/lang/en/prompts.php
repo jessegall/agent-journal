@@ -226,10 +226,6 @@ return [
 
     'subagent_answer' => "This is the answer of your subagent :name; no other comes, so use it or tell it now [inbox=:inbox, message=:message]:\n\n:body",
 
-    // ----------[ Subagent Brief ]----------
-
-    'subagent_brief' => 'You work as a subagent. Your work is in inbox :inbox, its newest part in message :message. When it is done, answer there with what you found or changed.',
-
     // ----------[ Subagent Words ]----------
 
     'subagent_words' => "Your subagent :name wrote this while it works, not as its answer [inbox=:inbox, message=:message]:\n\n:body",

@@ -5,7 +5,7 @@ An agent is an AI program, such as Claude Code, that works through the journal. 
 | What it gets | You write |
 |---|---|
 | something it can do | [a tool](#a-tool-that-changes-something) |
-| how and when to do it | [instructions](#instructions) |
+| how and when to do it | [how your part works](#how-your-part-works) |
 | what is there now, when it starts | [a part of the overview](#the-overview) |
 | a way of working it reads when needed | [a skill](#a-skill) |
 | a push at the right moment | [a state](#steer-an-agent) |
@@ -166,10 +166,18 @@ These attributes say more about a tool:
 | `#[UseWords('box_labels.tools.done')]` | the words people see when an agent used it, if the name does not say it well |
 | `#[SensitiveTool]` | a key or a password goes through it, so the journal keeps nothing of the call |
 
-## Instructions
+## How your part works
 
-Every Markdown file in `resources/instructions` of your package goes to every agent when it starts, and again after its
-memory was made shorter.
+An agent reads how the journal works when it starts, and again after its memory was made shorter. Your domain adds its
+part in one of two ways:
+
+| How much | Where | What an agent gets |
+|---|---|---|
+| **A few lines** | `resources/instructions/labels.md` | a section in the skill “The journal”, together with those of the other domains |
+| **A whole subject** | `resources/skills/labels/SKILL.md` | a skill of its own; with `required: true` every agent reads it at each start |
+
+A few lines are nearly always enough. The journal itself has a required skill only for messages, tasks, memory,
+processes and searching.
 
 **`resources/instructions/labels.md`**
 
@@ -185,14 +193,52 @@ Every agent reads it each time, so keep it to a few lines.
 
 Users can read the text under **Instructions** in the journal, but not change it.
 
+**`resources/skills/labels/SKILL.md`**
+
+```md
+---
+name: Labels
+description: "Read before you pack a box: how to make its label, print it and put it on."
+required: false
+---
+
+# Labels
+
+…
+```
+
+The description says when to open the skill.
+
+**Does an agent need it for your tools?** Name it on each tool that makes or changes something, or on the base class of
+your tools. An agent then has to read the skill before it uses the first one, and nobody else pays for it:
+
+```php
+use App\Mcp\Attributes\RequiresSkill;
+
+#[Name('box_labels_create')]
+#[RequiresSkill('labels')]
+final class CreateBoxLabelTool extends CommandTool
+```
+
+Leave it off tools that only read, so an agent can always look something up.
+
+## Nothing at a start
+
+The journal puts nothing in the context of an agent when a session starts or after its memory was made shorter, except one
+line that sends it to its overview. Every domain could add to it, and Claude Code and Codex cut a long text off without a
+word. So a `ContextLine` your state yields at `SessionStarted` or `SessionResumed` does not reach the agent. Put it in the
+overview, in a skill, or give it with the first tool.
+
 ## The overview
 
-The overview is what an agent reads first: its tasks, its rules, its memories. Your domain adds a part to it. Leave it
-empty when there is nothing to do, and the heading stays away.
+The overview is what an agent reads first: its memories, the task and the plan it works on, and what runs for it. A new
+session goes on with it as the same agent, also with another program, so it holds what an agent has, and never how
+something works. Your domain adds a part to it. Leave it empty when there is nothing to do, and the heading stays away.
 
-A whole overview has a limit, so the agent gets it in one piece. A line you give always stays. Can there be many? Give an
-`OverviewList` instead: it loses its last lines when the overview is too long, and says how many it left out and which
-tool reads them.
+The higher the `priority()`, the higher your part stands. Memories have 1000, the task in focus 900, the running plan 800,
+subagents 700 and processes 600; everything else has 500 or less. An agent gets the whole overview, so nothing you give is
+left out. Can there be very many? Give the first ones, and a last line with how many more there are and which tool reads
+them.
 
 **`src/Overview/BoxLabelOverviewSection.php`**
 
@@ -218,6 +264,12 @@ final readonly class BoxLabelOverviewSection implements OverviewSection
     public function heading(): string
     {
         return __('box_labels.overview.heading');
+    }
+
+    #[Override]
+    public function priority(): int
+    {
+        return 400;
     }
 
     #[Override]

@@ -1,6 +1,8 @@
 # Codex's settings, written before its first start so it asks nothing: hooks on, the workspaces trusted and the
 # journal's MCP server, reached with the agent's journal token. Its own 32 KiB would cut a longer AGENTS.md short.
 project_doc_max_bytes = 131072
+# The most of a tool's answer that reaches the agent, so the overview comes whole when the agent requests it.
+tool_output_token_limit = 125000
 
 [features]
 hooks = true

@@ -35,6 +35,13 @@ final class WalkResult
     public array $context = [];
 
     /**
+     * The line that sends an agent to its overview at the start of a session; none when no state gave it.
+     *
+     * @var list<string>
+     */
+    private array $startLines = [];
+
+    /**
      * The states each frame yielded, by the frame's place from the top.
      *
      * @var array<int, list<ActorState>>
@@ -236,6 +243,30 @@ final class WalkResult
     private function isRefusedAlready(StateResponse $response): bool
     {
         return $response->decision === $this->frameDecision && $this->frameDecision->isRefusal();
+    }
+
+    /**
+     * Takes the line an agent reads at the start of a session.
+     */
+    public function addStartLine(string $line): void
+    {
+        $this->startLines = [$line];
+
+        $this->context[] = $line;
+    }
+
+    /**
+     * Leaves only the line that sends the agent to its overview, and gives back the lines that were left out.
+     *
+     * @return list<string>
+     */
+    public function keepStartLine(): array
+    {
+        $leftOut = array_values(array_diff($this->context, $this->startLines));
+
+        $this->context = $this->startLines;
+
+        return $leftOut;
     }
 
     /**

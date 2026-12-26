@@ -145,6 +145,7 @@ return [
     'drivers.effort.ultra' => 'Ultra',
     'drivers.claude.account.company' => 'Anthropic',
     'drivers.codex.account.company' => 'OpenAI',
+    'drivers.codex.account.long_output' => 'Its answer is long and has to reach you whole: when you call it in an exec script, the first line of that script is // @exec: {"max_output_tokens": 125000}',
 
     // ----------[ Editor ]----------
 
@@ -1755,6 +1756,12 @@ return [
     'filters.system_log.all' => 'All',
     'filters.system_log.errors' => 'Errors',
     'filters.system_log.warnings' => 'Warnings',
+
+    // ----------[ Overview ]----------
+
+    'overview.process.queued' => '- Process :number (:id), waits in the line since :since: :name',
+    'overview.process.running' => '- Process :number (:id), runs since :since: :name',
+    'overview.processes' => 'Your processes',
 
     // ----------[ Sign In ]----------
 

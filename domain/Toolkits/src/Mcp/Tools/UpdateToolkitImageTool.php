@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Toolkits\Commands\UpdateToolkitImage\UpdateToolkitImageCommand;
 use Domain\Toolkits\Models\ToolkitImage;
@@ -14,9 +15,10 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[RequiresSkill('toolkits')]
 #[Name('toolkit_images_update')]
-#[Description('toolkits.mcp.tools.images_update.description')]
 #[Policy(ToolkitImage::class, Authorize::Update)]
+#[Description('toolkits.mcp.tools.images_update.description')]
 final class UpdateToolkitImageTool extends CommandTool
 {
     protected string $command = UpdateToolkitImageCommand::class;

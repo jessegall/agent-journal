@@ -8,19 +8,12 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Overview\Contracts\OverviewSection;
 use App\Engine\Overview\Dto\OverviewText;
-use App\Engine\Overview\Enums\ShorteningTurn;
 
 /**
- * Puts together what an agent has to know when it starts or lost its context: the sections of every domain.
+ * Puts together what an agent has to know when it starts or lost its context: the sections of every domain, whole.
  */
 final readonly class OverviewReader
 {
-    /**
-     * How long a whole overview may be. Every driver gives its agent an answer of this size in one piece: 42,000 bytes
-     * came whole through Codex, and 49,000 through Claude Code, which keeps back what is over 50,000 characters.
-     */
-    public const int BYTES_LIMIT = 32_000;
-
     /**
      * What stands between two texts of an overview.
      */
@@ -29,28 +22,20 @@ final readonly class OverviewReader
     public function __construct(private Journal $journal) {}
 
     /**
-     * The sections that hold something for the actor, each under its heading, with their lists as short as it takes to
-     * stay within the limit.
+     * The sections that hold something for the actor in their order, each under its heading.
      *
      * @param  Actor  $actor
-     * @param  list<string>  $otherTexts  what the same overview holds beside the sections
      * @return list<string>
      */
-    public function textsFor(Actor $actor, array $otherTexts = []): array
+    public function textsFor(Actor $actor): array
     {
         $texts = $this->journal->extensions()
             ->implementing(OverviewSection::class)
             ->gather(self::textsOf(?, $actor));
 
-        foreach (ShorteningTurn::cases() as $turn) {
-            foreach ($texts as $position => $text) {
-                $excess = self::bytesOf([...self::written($texts), ...$otherTexts]) - self::BYTES_LIMIT;
+        usort($texts, self::byPriority(...));
 
-                $texts[$position] = $text->shortenedBy($turn, $excess);
-            }
-        }
-
-        return self::written($texts);
+        return array_map(self::textOf(...), $texts);
     }
 
     /**
@@ -72,24 +57,18 @@ final readonly class OverviewReader
     }
 
     /**
-     * The sections as they are read.
-     *
-     * @param  list<OverviewText>  $texts
-     * @return list<string>
+     * Orders two sections by their priority, the highest first.
      */
-    private static function written(array $texts): array
+    private static function byPriority(OverviewText $first, OverviewText $second): int
     {
-        return array_map(static fn (OverviewText $text): string => $text->text(), $texts);
+        return $second->priority <=> $first->priority;
     }
 
     /**
-     * How long the texts are in one overview.
-     *
-     * @param  list<string>  $texts
-     * @return int
+     * The section as it is read.
      */
-    private static function bytesOf(array $texts): int
+    private static function textOf(OverviewText $text): string
     {
-        return strlen(implode(self::SEPARATOR, $texts));
+        return $text->text();
     }
 }

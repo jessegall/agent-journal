@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Mcp;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Instructions\InstructionComposer;
-use App\Engine\Overview\OverviewReader;
-use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Mcp\Attributes\WholeOutput;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -18,7 +16,6 @@ use Domain\Instructions\Data\CreateUserInstructionData;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Enums\MemoryStatus;
-use Domain\Memory\States\MemoryRootState;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskHolding;
@@ -75,31 +72,11 @@ final class ReadOverviewToolTest extends EngineTestCase
         );
     }
 
-    public function test_tasks_it_leaves_out_are_counted_with_where_to_read_them(): void
-    {
-        $agent = $this->agentActor();
-
-        $this->writeTasks($agent, TaskStatus::Open, 52);
-
-        $leftOut = __('tasks.overview.left_out', [
-            'count' => 2,
-            'status' => TaskStatus::Open->label(),
-        ]);
-
-        $this->asActor(
-            $agent,
-            fn () => JournalServer::tool(ReadOverviewTool::class)->assertSee($leftOut),
-        );
-    }
-
-    public function test_an_overview_of_many_tasks_and_memories_stays_within_the_limit_with_the_instructions_whole(): void
+    public function test_an_overview_is_whole_and_in_one_answer_however_much_the_agent_has(): void
     {
         $this->actor();
 
         $agent = $this->terminalAgent();
-        $instructions = $this->app->make(InstructionComposer::class)->textFor($agent);
-
-        $this->dispatch(new UpdateSettingCommand(MemoryRootState::OVERVIEW_MEMORY_LIMIT, 60));
 
         $this->writeTasks($agent, TaskStatus::Testing, 50);
         $this->writeTasks($agent, TaskStatus::Open, 97);
@@ -108,32 +85,35 @@ final class ReadOverviewToolTest extends EngineTestCase
         $permanent = $this->asActor($agent, $this->rememberMuch(...));
         $text = $this->asActor($agent, $this->overviewText(...));
 
-        $this->assertLessThanOrEqual(OverviewReader::BYTES_LIMIT, strlen($text));
-        $this->assertStringContainsString($instructions, $text);
+        $this->assertGreaterThan(60_000, strlen($text));
         $this->assertStringContainsString($permanent, $text);
-        $this->assertStringContainsString(__('agents.overview.next'), $text);
-        $this->assertSame(3, substr_count($text, ', '.TaskStatus::Started->label()));
-        $this->assertSame(3, substr_count($text, ', '.TaskStatus::Testing->label()));
-        $this->assertSame(10, substr_count($text, ', '.TaskStatus::Open->label()));
-        $this->assertStringContainsString($this->leftOutTasks(TaskStatus::Testing, 47), $text);
-        $this->assertStringContainsString($this->leftOutTasks(TaskStatus::Open, 87), $text);
-        $this->assertMatchesRegularExpression('/^- Lighter ones left out: \d+/m', $text);
+        $this->assertSame(60, preg_match_all('/^- Memory \d+/m', $text));
+        $this->assertSame(2, substr_count($text, ', '.TaskStatus::Started->label()));
+        $this->assertSame(50, substr_count($text, ', '.TaskStatus::Testing->label()));
+        $this->assertSame(97, substr_count($text, ', '.TaskStatus::Open->label()));
+        $this->assertStringEndsWith(__('agents.overview.next'), $text);
+        $this->assertSame(WholeOutput::META, $this->app->make(ReadOverviewTool::class)->toArray()['_meta']);
     }
 
-    public function test_an_overview_that_fits_leaves_out_nothing(): void
+    public function test_what_the_agent_keeps_and_works_on_stands_above_the_rest(): void
     {
         $this->actor();
 
         $agent = $this->terminalAgent();
 
-        $this->writeTasks($agent, TaskStatus::Testing, 8);
-        $this->writeTasks($agent, TaskStatus::Open, 12);
+        $this->writeTasks($agent, TaskStatus::Started, 1);
+        $this->writeTasks($agent, TaskStatus::Open, 1);
+        $memory = CreateMemoryData::new('Ask first.', weight: 1);
+        $this->asActor($agent, fn () => $this->dispatch(new CreateMemoryCommand($memory)));
 
-        $text = $this->asActor($agent, $this->overviewText(...));
+        preg_match_all('/^## (.+)$/m', $this->asActor($agent, $this->overviewText(...)), $headings);
 
-        $this->assertSame(8, substr_count($text, ', '.TaskStatus::Testing->label()));
-        $this->assertSame(12, substr_count($text, ', '.TaskStatus::Open->label()));
-        $this->assertStringNotContainsString($this->leftOutTasks(TaskStatus::Testing, 5), $text);
+        $next = trim(Str::between(__('agents.overview.next'), '## ', "\n"));
+
+        $this->assertSame(
+            [__('memory.overview.heading'), __('tasks.overview.focus'), __('tasks.overview.heading'), $next],
+            $headings[1],
+        );
     }
 
     /**
@@ -142,17 +122,6 @@ final class ReadOverviewToolTest extends EngineTestCase
     private function overviewText(): string
     {
         return (string) $this->app->make(ReadOverviewTool::class)->handle()->content();
-    }
-
-    /**
-     * The line that counts the tasks left out of the overview.
-     */
-    private function leftOutTasks(TaskStatus $status, int $count): string
-    {
-        return __('tasks.overview.left_out', [
-            'count' => $count,
-            'status' => $status->label(),
-        ]);
     }
 
     /**

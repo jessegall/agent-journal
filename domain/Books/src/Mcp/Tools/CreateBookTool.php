@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Books\Mcp\Tools;
 
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Books\Commands\CreateBook\CreateBookCommand;
 use Domain\Books\Data\BookContentsData;
@@ -19,6 +20,7 @@ use Override;
  * Makes a book and answers with its contents, so the agent has the id of each chapter.
  */
 #[Name('books_create')]
+#[RequiresSkill('books')]
 #[Description('books.mcp.tools.books_create.description')]
 final class CreateBookTool extends CommandTool
 {

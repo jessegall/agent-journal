@@ -183,4 +183,10 @@ return [
     'chat_panel.label' => 'Plans',
     'chat_panel.empty_notice.title' => 'No plans here',
     'chat_panel.empty_notice.text' => 'Plans in this chat',
+
+    // ----------[ Overview ]----------
+
+    'overview.heading' => 'Your other plans',
+    'overview.plan' => '- Plan :number (plan::id), :status: :title',
+    'overview.worked_on' => 'Your plan',
 ];

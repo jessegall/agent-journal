@@ -8,6 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Mcp\Attributes\UseWords;
+use App\Mcp\Attributes\WholeOutput;
 use App\Mcp\JournalTool;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\PlanOverviewReader;
@@ -21,10 +22,11 @@ use Override;
 /**
  * One plan whole: its brief, all that was written about it, and its phases with where each task stands.
  */
+#[WholeOutput]
 #[Name('plan_overview')]
+#[Policy(Plan::class, Authorize::Read)]
 #[UseWords('plans.mcp.tools.overview.done')]
 #[Description('plans.mcp.tools.overview.description')]
-#[Policy(Plan::class, Authorize::Read)]
 final class PlanOverviewTool extends JournalTool
 {
     /**

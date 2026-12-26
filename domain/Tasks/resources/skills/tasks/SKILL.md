@@ -1,3 +1,9 @@
+---
+name: Tasks
+description: "Read at the start of every session: how to work on a task, from starting it to completing it."
+required: true
+---
+
 # Tasks
 
 - Work on one task at a time: start it, log what you do with `task_logs_create`, set it to testing while you try it, and

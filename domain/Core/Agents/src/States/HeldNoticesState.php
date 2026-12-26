@@ -114,18 +114,6 @@ final class HeldNoticesState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Gives the agent its held notices when its turn starts.
-     *
-     * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|OnDelivery>
-     */
-    #[Hook(HookType::SessionStarted)]
-    public function onSessionStarted(HookCall $call): Generator
-    {
-        yield from $this->linesOf($this->sharedNotices());
-    }
-
-    /**
      * Gives the agent its held notices before its next tool; a tool of a subagent without states of its own is none.
      *
      * @param  HookCall  $call
@@ -140,8 +128,8 @@ final class HeldNoticesState extends ActorState
     }
 
     /**
-     * Gives the agent its held notices with the prompt it is sent. Those that need a turn of their own come with a prompt
-     * of the journal itself, once nothing else waits. A turn for a message starts anew, one for news goes on.
+     * Gives the agent its held notices with the prompt it is sent; those that need a turn of their own come with a
+     * prompt of the journal itself, once nothing else waits.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|ForgetRunSubjectsCommand|OnDelivery>
@@ -242,7 +230,15 @@ final class HeldNoticesState extends ActorState
      */
     private function sharedNotices(): array
     {
-        return array_filter($this->notices(), static fn (HeldNoticeData $notice): bool => ! $notice->needsOwnTurn);
+        return array_filter($this->notices(), self::isShared(...));
+    }
+
+    /**
+     * Whether the notice may stand in a turn for anything else.
+     */
+    private static function isShared(HeldNoticeData $notice): bool
+    {
+        return ! $notice->needsOwnTurn;
     }
 
     /**

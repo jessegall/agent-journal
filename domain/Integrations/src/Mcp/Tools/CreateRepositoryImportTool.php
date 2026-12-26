@@ -6,6 +6,7 @@ namespace Domain\Integrations\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\CommandTool;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
@@ -17,6 +18,7 @@ use Override;
 
 #[SensitiveTool]
 #[Name('integrations_import')]
+#[RequiresSkill('integrations')]
 #[Policy(IntegrationAccount::class, Authorize::Use)]
 #[Description('integrations.mcp.tools.create_repository_import.description')]
 final class CreateRepositoryImportTool extends CommandTool

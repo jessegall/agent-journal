@@ -38,7 +38,7 @@ final class InstructionComposerTest extends EngineTestCase
         $text = $this->textFor();
 
         $this->assertStringStartsWith(self::heading('access'), $text);
-        $this->assertLessThan(strpos($text, self::heading('processes')), strpos($text, self::heading('journal')));
+        $this->assertLessThan(strpos($text, self::heading('shell')), strpos($text, self::heading('journal')));
         $this->assertStringNotContainsString('{{', $text);
     }
 

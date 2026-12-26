@@ -726,12 +726,19 @@ final class ScriptsRootStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $haystack = $this->dispatch(new ListenHookCommand($agent->actorId(), $startCall))->context->getOrElse('');
-
-        $this->assertStringContainsString(
-            'reviews=2',
-            $haystack,
+        $toolCall = new HookCall(
+            'PreToolUse',
+            [],
+            ToolType::Read,
+            shellCall: None::create(),
+            toolSummary: None::create(),
         );
+
+        $atStart = $this->dispatch(new ListenHookCommand($agent->actorId(), $startCall))->context->getOrElse('');
+        $atTool = $this->dispatch(new ListenHookCommand($agent->actorId(), $toolCall))->context->getOrElse('');
+
+        $this->assertStringNotContainsString('reviews=2', $atStart);
+        $this->assertStringContainsString('reviews=2', $atTool);
 
         $this->assertDatabaseHas('script_store_values', [
             'script_id' => null,

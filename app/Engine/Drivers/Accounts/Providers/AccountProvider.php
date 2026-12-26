@@ -463,6 +463,16 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator,
     }
 
     /**
+     * What an agent has to do to get a long output of a tool whole; none for a program that lets it through by itself.
+     *
+     * @return Option<string>
+     */
+    public function longOutputWords(): Option
+    {
+        return new None();
+    }
+
+    /**
      * The provider's model a driver reports to run on; none for one the provider does not offer.
      *
      * @param  string  $reported

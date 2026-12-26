@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Command;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\UpdateToolkitEntry\UpdateToolkitEntryCommand;
@@ -19,8 +20,9 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('toolkits_update')]
-#[Description('toolkits.mcp.tools.update.description')]
+#[RequiresSkill('toolkits')]
 #[Policy(ToolkitEntry::class, Authorize::Update)]
+#[Description('toolkits.mcp.tools.update.description')]
 final class UpdateToolkitTool extends CommandTool
 {
     protected string $command = UpdateToolkitEntryCommand::class;

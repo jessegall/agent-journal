@@ -6,6 +6,7 @@ namespace Domain\Books\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Books\Commands\MoveBookChapter\MoveBookChapterCommand;
@@ -18,10 +19,11 @@ use Override;
 /**
  * Puts a chapter at another place in its book.
  */
+#[RequiresSkill('books')]
 #[Name('book_chapters_move')]
+#[Policy(Book::class, Authorize::Update)]
 #[UseWords('books.mcp.tools.book_chapters_move.done')]
 #[Description('books.mcp.tools.book_chapters_move.description')]
-#[Policy(Book::class, Authorize::Update)]
 final class MoveBookChapterTool extends CommandTool
 {
     protected string $command = MoveBookChapterCommand::class;

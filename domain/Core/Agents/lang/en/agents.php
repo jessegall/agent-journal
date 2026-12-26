@@ -198,6 +198,7 @@ return [
 
     // ----------[ Messages ]----------
 
+    'messages.last_words' => 'You wrote the lines under your own name yourself.',
     'messages.takeover_text.left_out' => '{1} One earlier message is left out: read it with messages_index.|[2,*] :count earlier messages are left out: read them with messages_index.',
     'messages.takeover_text.opening' => 'You worked with another driver until now, so this session does not hold what was said last in this conversation. You wrote the lines under your own name yourself. Go on from here:',
     'messages.text.about' => ', about=:records',
@@ -229,10 +230,15 @@ return [
 
     // ----------[ Overview ]----------
 
-    'overview.journal' => 'How to work with the journal',
+    'overview.assigned_work' => 'Your work',
+    'overview.assigned_work_line' => 'You work as a subagent. Your work is in inbox :inbox, its newest part in message :message. When it is done, reply there with what you found or changed.',
+    'overview.conversation' => 'What was said last in this chat',
+    'overview.journal' => 'What your user asks of every agent',
     'overview.message' => '- Message :number (:message) in inbox :inbox',
     'overview.messages' => 'Messages you have not read',
     'overview.next' => "## What now\n\nAnswer the messages that wait, then go on with the task you started. With none started, take the next open one that is yours to do.",
+    'overview.subagent' => '- :name (agent::id), :role, in inbox :inbox',
+    'overview.subagents' => 'Your subagents at work',
 
     // ----------[ Pages ]----------
 

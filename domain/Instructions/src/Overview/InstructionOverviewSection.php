@@ -43,30 +43,39 @@ final readonly class InstructionOverviewSection implements OverviewSection
      * {@inheritDoc}
      */
     #[Override]
+    public function priority(): int
+    {
+        return 250;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function linesFor(Actor $actor): array
     {
         $given = $this->givenTextOf($actor);
 
         $missing = array_filter(
             $this->composer->readingOrderOf($this->written, $actor),
-            static fn (Instruction $piece): bool => ! self::holds($given, $piece),
+            self::isMissing($given, ?),
         );
 
         return array_values(array_map(static fn (Instruction $piece): string => trim($piece->text), $missing));
     }
 
     /**
-     * Whether the text the agent was given holds the piece.
+     * Whether the text the agent was given does not hold the piece.
      *
      * @param  Option<string>  $given
      * @param  Instruction  $piece
      * @return bool
      */
-    private static function holds(Option $given, Instruction $piece): bool
+    private static function isMissing(Option $given, Instruction $piece): bool
     {
         $text = trim($piece->text);
 
-        return $given->filter(Str::contains(?, $text))->isDefined();
+        return $given->filter(Str::contains(?, $text))->isEmpty();
     }
 
     /**

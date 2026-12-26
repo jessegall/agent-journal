@@ -14,8 +14,8 @@ use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\Yaml\Yaml;
 
 /**
- * Reads the skills the journal's domains ship: resources/skills/<key>/SKILL.md, with the name, the description and whether
- * every agent must read it above the text.
+ * Reads the skills the journal and its domains ship: resources/skills/<key>/SKILL.md, with the name, the description
+ * and whether every agent must read it above the text.
  */
 final readonly class ShippedSkillReader
 {
@@ -24,30 +24,43 @@ final readonly class ShippedSkillReader
      */
     private const string DOMAIN_FOLDER = 'resources/skills';
 
+    /**
+     * The folder of the journal's own skills among its resources.
+     */
+    private const string JOURNAL_FOLDER = 'skills';
+
     public function __construct(private Journal $journal, private Filesystem $files) {}
 
     /**
-     * Every shipped skill, in the order of the domains.
+     * Every shipped skill: the journal's own, then those of the domains in their order.
      *
      * @return list<ShippedSkillData>
      */
     public function all(): array
     {
-        $skills = array_map($this->skillsOf(...), $this->journal->domains()->make());
+        $folders = array_map(self::folderOf(...), $this->journal->domains()->make());
+
+        $skills = array_map($this->skillsIn(...), [resource_path(self::JOURNAL_FOLDER), ...$folders]);
 
         return array_merge(...$skills);
     }
 
     /**
-     * The skills the domain ships.
+     * The folder of the skills the domain ships.
+     */
+    private static function folderOf(Domain $domain): string
+    {
+        return DomainFolder::pathOf($domain).'/'.self::DOMAIN_FOLDER;
+    }
+
+    /**
+     * The skills in the folder.
      *
-     * @param  Domain  $domain
+     * @param  string  $folder
      * @return list<ShippedSkillData>
      */
-    private function skillsOf(Domain $domain): array
+    private function skillsIn(string $folder): array
     {
-        $folder = DomainFolder::pathOf($domain).'/'.self::DOMAIN_FOLDER;
-
         $paths = array_values($this->files->glob("{$folder}/*/".SkillFileSource::FILE_NAME));
 
         return array_map($this->skillIn(...), $paths);

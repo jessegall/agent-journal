@@ -16,15 +16,17 @@ use App\Engine\States\Concerns\CountsToolUses;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\ToolUseCounter;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\Events\SkillRead;
+use Domain\Skills\Support\ToolSkillReader;
 use Generator;
 use Override;
 
 /**
- * Holds an agent's tools after a few uses until it read the skills its pins require; it leaves after the last read, and
- * the next session replaces the list.
+ * Holds an agent's tools after a few uses until it read the skills it has to, and at once the tools that require one of
+ * them; it leaves after the last read, and the next session replaces the list.
  */
 #[State(AgentActorType::class, 'skills.read', uniqueBy: new Some([]))]
 final class ReadSkillsState extends ActorState implements ToolUseCounter
@@ -48,7 +50,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
      */
     public bool $isAnnounced = false;
 
-    public function __construct(private readonly Settings $settings) {}
+    public function __construct(private readonly Settings $settings, private readonly ToolSkillReader $toolSkills) {}
 
     /**
      * {@inheritDoc}
@@ -56,9 +58,9 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     #[Override]
     public function behaviours(): array
     {
-        $refusal = __('skills.prompts.read_first', ['skills' => $this->namedSkills()]);
+        $reason = __('skills.prompts.read_first', ['skills' => $this->namedSkills()]);
 
-        return [new ToolUseCountdown($this, $this->limit(), $refusal)];
+        return [new ToolUseCountdown($this, $this->limit(), $reason)];
     }
 
     /**
@@ -68,7 +70,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     public function combine(ActorState $incoming): void
     {
         if ($incoming instanceof self) {
-            $this->unreadIds = $incoming->unreadIds;
+            $this->unreadIds = array_values(array_unique([...$this->unreadIds, ...$incoming->unreadIds]));
 
             $this->restartToolUses();
 
@@ -106,6 +108,22 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     public function onSessionStarted(HookCall $call): array
     {
         $this->unreadIds = [];
+
+        return [];
+    }
+
+    /**
+     * Refuses a tool whose skill was not read, with how to read it.
+     *
+     * @param  HookCall  $call
+     * @return list<StateResponse>
+     */
+    #[Hook(HookType::ToolRequested, includesSubagents: false)]
+    public function onToolRequested(HookCall $call): array
+    {
+        foreach ($this->toolSkills->skillFor($call)->filter(in_array(?, $this->unreadIds, true)) as $skillId) {
+            return [StateResponse::deny(__('skills.prompts.read_for_tool', ['skill' => $skillId]))];
+        }
 
         return [];
     }

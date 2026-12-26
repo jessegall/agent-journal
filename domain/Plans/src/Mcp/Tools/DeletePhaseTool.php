@@ -6,6 +6,7 @@ namespace Domain\Plans\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Plans\Commands\DeletePhase\DeletePhaseCommand;
 use Domain\Plans\Models\Plan;
@@ -15,8 +16,9 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('phases_delete')]
-#[Description('plans.mcp.tools.delete_phase.description')]
+#[RequiresSkill('plans')]
 #[Policy(Plan::class, Authorize::Update)]
+#[Description('plans.mcp.tools.delete_phase.description')]
 final class DeletePhaseTool extends CommandTool
 {
     protected string $command = DeletePhaseCommand::class;

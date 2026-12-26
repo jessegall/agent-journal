@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Tests\Instructions;
 
-use App\Engine\Instructions\InstructionComposer;
+use App\Engine\Instructions\RefusedKeyReader;
 use Domain\Delegation\Instructions\SubagentInstructionFilter;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
@@ -17,51 +17,22 @@ final class SubagentInstructionFilterTest extends EngineTestCase
     use SeedsNativeHosts;
 
     /**
-     * The line over the piece that says how to dispatch.
+     * The key of the skill.
      */
-    private const string DISPATCH_PIECE = '=== dispatch ===';
+    private const string SKILL = 'subagents';
 
-    /**
-     * The line over the piece that says how to choose the model of a subagent.
-     */
-    private const string MODEL_PIECE = '=== choosing-a-model ===';
-
-    public function test_a_main_agent_reads_how_to_choose_the_model_of_a_subagent(): void
+    public function test_only_an_agent_that_can_start_subagents_reads_the_skill_on_them(): void
     {
-        $this->assertStringContainsString(self::MODEL_PIECE, $this->instructionsOnProfile(true));
-    }
-
-    public function test_an_agent_that_starts_no_subagents_reads_nothing_of_choosing_their_model(): void
-    {
-        $this->assertStringNotContainsString(self::MODEL_PIECE, $this->instructionsOnProfile(false));
-    }
-
-    public function test_a_subagent_reads_how_to_dispatch_but_not_how_to_choose_a_model(): void
-    {
-        $this->actor();
-
-        $host = $this->host();
-        $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
-        $text = $this->app->make(InstructionComposer::class)->textFor($child);
-
-        $this->assertStringContainsString(self::DISPATCH_PIECE, $text);
-        $this->assertStringNotContainsString(self::MODEL_PIECE, $text);
-    }
-
-    public function test_an_agent_whose_profile_allows_subagents_reads_how_to_dispatch(): void
-    {
-        $this->assertStringContainsString(self::DISPATCH_PIECE, $this->instructionsOnProfile(true));
-    }
-
-    public function test_an_agent_whose_profile_does_not_allow_subagents_reads_nothing_of_it(): void
-    {
-        $this->assertStringNotContainsString(self::DISPATCH_PIECE, $this->instructionsOnProfile(false));
+        $this->assertNotContains(self::SKILL, $this->refusedOnProfile(true));
+        $this->assertContains(self::SKILL, $this->refusedOnProfile(false));
     }
 
     /**
-     * The instructions an agent on a profile with journal subagents on or off reads.
+     * The keys of the texts an agent on a profile with journal subagents on or off does not read.
+     *
+     * @return list<string>
      */
-    private function instructionsOnProfile(bool $canDispatch): string
+    private function refusedOnProfile(bool $canDispatch): array
     {
         $this->actor();
 
@@ -76,6 +47,6 @@ final class SubagentInstructionFilterTest extends EngineTestCase
 
         $this->dispatch(new AddProfileAgentCommand($profile->id, $host->actorId));
 
-        return $this->app->make(InstructionComposer::class)->textFor($host);
+        return $this->app->make(RefusedKeyReader::class)->refusedKeysFor($host);
     }
 }

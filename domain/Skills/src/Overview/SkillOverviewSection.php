@@ -30,6 +30,15 @@ final readonly class SkillOverviewSection implements OverviewSection
      * {@inheritDoc}
      */
     #[Override]
+    public function priority(): int
+    {
+        return 200;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function linesFor(Actor $actor): array
     {
         $requiredIds = $this->pinnedSkills->requiredSkillIdsOf($actor->actorId());

@@ -6,6 +6,7 @@ namespace Domain\Books\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\RequiresSkill;
 use Domain\Books\Commands\UpdateBookPage\UpdateBookPageCommand;
 use Domain\Books\Enums\BookPageStatus;
 use Domain\Books\Models\BookPage;
@@ -17,9 +18,10 @@ use Override;
 /**
  * Changes one page of a book.
  */
+#[RequiresSkill('books')]
 #[Name('book_pages_update')]
-#[Description('books.mcp.tools.book_pages_update.description')]
 #[Policy(BookPage::class, Authorize::Update)]
+#[Description('books.mcp.tools.book_pages_update.description')]
 final class UpdateBookPageTool extends BookPageWritingTool
 {
     protected string $command = UpdateBookPageCommand::class;

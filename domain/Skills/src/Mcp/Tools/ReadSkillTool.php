@@ -12,6 +12,7 @@ use App\Engine\Bus\Contracts\DisplayDelivery;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Mcp\Attributes\SafeWithOutsiders;
+use App\Mcp\Attributes\WholeOutput;
 use App\Mcp\CommandTool;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
@@ -24,10 +25,11 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[WholeOutput]
 #[SafeWithOutsiders]
 #[Name('skills_read')]
-#[Description('skills.mcp.tools.read.description')]
 #[Policy(Skill::class, Authorize::Read)]
+#[Description('skills.mcp.tools.read.description')]
 final class ReadSkillTool extends CommandTool
 {
     protected string $command = ReadSkillCommand::class;

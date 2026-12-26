@@ -9,6 +9,7 @@ use App\Authorization\Policy;
 use App\Engine\Bus\Command;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Mcp\ProfileSchema;
@@ -20,8 +21,9 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('profiles_update')]
-#[Description('profiles.mcp.tools.update.description')]
+#[RequiresSkill('profiles')]
 #[Policy(Profile::class, Authorize::Update)]
+#[Description('profiles.mcp.tools.update.description')]
 final class UpdateProfileTool extends CommandTool
 {
     protected string $command = UpdateProfileCommand::class;

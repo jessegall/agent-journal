@@ -6,6 +6,7 @@ namespace Domain\Books\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Books\Commands\CreateBookChapter\CreateBookChapterCommand;
 use Domain\Books\Models\Book;
@@ -17,9 +18,10 @@ use Override;
 /**
  * Adds a chapter to a book.
  */
+#[RequiresSkill('books')]
 #[Name('book_chapters_create')]
-#[Description('books.mcp.tools.book_chapters_create.description')]
 #[Policy(Book::class, Authorize::Update)]
+#[Description('books.mcp.tools.book_chapters_create.description')]
 final class CreateBookChapterTool extends CommandTool
 {
     protected string $command = CreateBookChapterCommand::class;

@@ -115,7 +115,8 @@ Your domain class names your PHP classes. Some files are found by their place in
 | `resources/js/layouts/FrameSection.vue`, `ShellSection.vue`, `ShellFooterSection.vue` | Vue files drawn around every page |
 | `resources/js/menuActions.ts` | what a menu item does in the browser |
 | `resources/css/journal.css` | colours |
-| `resources/instructions/*.md` | instructions for agents |
+| `resources/instructions/*.md` | a few lines for agents, in the skill “The journal” |
+| `resources/skills/*/SKILL.md` | a skill of its own |
 | `resources/skills/<name>/SKILL.md` | skills agents can open |
 | `replaces/` | Vue files that take the place of the journal's own |
 

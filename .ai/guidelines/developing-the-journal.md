@@ -210,6 +210,27 @@ When a change of your domain renews the files agents get, name its events on the
 
 For a new driver, look up the provider in `AccountProviderRegistry`. Define keys once for storage and transport. Let the user choose a supported wake method. For a container run, keep the agent’s container across turns. Replace it on image, account or folder changes and stop it when the agent goes offline.
 
+### What an agent reads, and when
+
+The journal puts nothing in the context of an agent at the start of a session or after a compaction. Every domain and
+extension could add to it, and Claude Code and Codex cut a long text off without a word. An agent then goes on without
+what it needs. So the agent gets one fixed line that sends it to its overview, and reads the rest itself.
+
+| What | When the agent reads it | How a domain adds to it |
+|---|---|---|
+| **Overview**: what the agent has, to go on as the same agent | at every start and after a compaction, whole and in one answer | an `OverviewSection` with a `priority()` |
+| **The journal**: what the journal is, and a few lines on each small part | at the same moments, as a skill | a file in `resources/instructions` |
+| **A required skill**: how a large part works, such as tasks | at the same moments | `resources/skills/<name>/SKILL.md` with `required: true` |
+| **The skill of a tool**: how a part works that not every agent uses | before the first use of a tool that makes or changes something there | `#[RequiresSkill('<name>')]` on the tool or its base class; `SkillsRootState` adds the skill to what the agent has to read |
+
+**Do all of these**
+
+1. Never yield a `ContextLine` at `SessionStarted` or `SessionResumed`, and never write there in another way. Only `AgentsRootState` gives the `StartLine`; any other line is left out and logged. What has to reach the agent goes in the overview, or waits for its first tool.
+2. Never put in the overview how something works. That is a skill.
+3. Never shorten what an agent has. A memory, the task in focus and the running plan come whole. Give a list that can grow without end its first lines, and a last line that counts the others and names the tool that reads them.
+4. Mark a tool with a long answer that has to arrive whole with `#[WholeOutput]`. Codex cuts one of over 40,000 characters in the middle, unless the agent requests more: `longAnswerWords()` of the provider says how.
+5. Keep reading, searching and messages free of any skill.
+
 ### States drive an agent's behaviour
 
 Everything the Journal makes an agent do, wait for or leave alone is a state. Each agent has a stack of them. At the bottom stands one root state per domain, which stays. On top come the states for what counts now: a message to answer, a skill to read, a check that must pass.
@@ -253,7 +274,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
 
 **Choice: where does this behaviour go?**
 
-1. **Is it a fact the agent needs once, at its start?** Give an `OverviewSection` in `extensions`, like `NoteOverviewSection`. The agent reads `overview_read` on start and after compaction.
+1. **Is it something the agent has, such as its tasks, that it needs to go on?** Give an `OverviewSection` in `extensions`, like `NoteOverviewSection`, with a `priority()`: the higher, the higher it stands. Another driver goes on with nothing else.
 2. **Does a state already hold this obligation?** Change that state.
 3. **Must the agent do, wait for or leave something until something else happens?** Write a state of its own. The root state of your domain pushes it.
 4. **Do several states need the same reaction, such as counting tool uses?** Write a `Behaviour`, like `ToolUseCountdown`. The state keeps the progress.
@@ -356,7 +377,7 @@ Use the ordinary word in code, also when a domain is called the same. Section 2 
 
 **Choice for each text**
 
-1. **Is it a skill or instruction?** Keep skills and instructions as Markdown. Put instructions in the owner’s `resources/instructions`. Keep each domain’s instructions about its own tools. Use `InstructionFilter` to limit who sees them. Give a skill one job and at most 80 lines. Start with when to act and what to do. Name the exact tool. Use numbered questions where a choice is hard. Leave out schemas and internals. Update all affected instructions and skills in the commit that changes a tool. See `resources/instructions/processes.md`.
+1. **Is it a skill or instruction?** Keep skills and instructions as Markdown. How a domain works goes to every agent in one of two ways. A few lines are a section in the skill “The journal”: put them in the owner’s `resources/instructions`. A large subject, such as tasks or messages, is a skill of its own in `resources/skills/<name>/SKILL.md`, with `required: true` when each agent has to read it at every start. Never put either in the overview. Keep each domain’s text about its own tools. Use `InstructionFilter` to limit who reads them. Give a skill one job and at most 80 lines. Start with when to act and what to do. Name the exact tool. Use numbered questions where a choice is hard. Leave out schemas and internals. Update all affected instructions and skills in the commit that changes a tool. See `resources/skills/processes/SKILL.md`.
 2. **Is it a prompt, notice or refusal for an agent?** Put it in the owner’s `lang/en/prompts.php`. Say what happened and what to do next.
 3. **Will a user see it?** Use `lang/en/core.php` or the domain’s language file. Sort flat keys by where the words appear. Pass values as parameters and give counts their plural forms. Use `__()` in PHP and `translate()` in Vue. Terminal output also comes from language files. Use short dashboard words on screens. Write “Pin”, “Needs you” or “Running · 5 min”. Use verbs for actions and nouns for labels. Never use sentences or ids on screens. Chat’s “Not yours” is `list.others_mark` in `domain/Chat/lang/en/chat.php`.
 4. **Is it only a developer error or log entry?** Keep it beside the code that reports it.

@@ -10,6 +10,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\WorkerAccess;
 use App\Engine\Bus\Command;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Models\Profile;
@@ -19,9 +20,10 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[RequiresSkill('profiles')]
 #[Name('profiles_add_agent')]
-#[Description('profiles.mcp.tools.add_agent.description')]
 #[Policy(Profile::class, Authorize::Read)]
+#[Description('profiles.mcp.tools.add_agent.description')]
 final class AddProfileAgentTool extends CommandTool
 {
     protected string $command = AddProfileAgentCommand::class;

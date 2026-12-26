@@ -2072,17 +2072,10 @@ readonly level: number,
 readonly text: string,
 readonly anchor: string,
 };
-export type OverviewList = {
-readonly lines: string[],
-readonly turn: ShorteningTurn,
-readonly keptCount: number,
-readonly leftOutCount: number,
-readonly leftOutText: string,
-readonly leftOutValues: Record<string, string>,
-};
 export type OverviewText = {
+readonly priority: number,
 readonly heading: string,
-readonly parts: (string| OverviewList)[],
+readonly lines: string[],
 };
 export type OwnerGroupRank = 0 | 1 | 2 | 3 | 4;
 export type PageActionData = {
@@ -3373,7 +3366,6 @@ readonly isOfSubagent: boolean,
 export type ShippedModelListData = {
 readonly models: string[],
 };
-export type ShorteningTurn = 1 | 2 | 3 | 4;
 export type SignActorPresenceData = {
 readonly at: string,
 };

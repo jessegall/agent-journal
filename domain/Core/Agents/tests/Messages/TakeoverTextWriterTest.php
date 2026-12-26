@@ -56,6 +56,24 @@ final class TakeoverTextWriterTest extends EngineTestCase
         $this->assertSame(1, preg_match_all("/^{$user->name()}:/m", $text));
     }
 
+    public function test_an_agent_that_wrote_in_a_chat_reads_its_newest_messages_and_a_new_one_reads_none(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $agent = $this->agentActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $inboxId = $this->openInbox('Talk', [$this->actor(), $agent])->id;
+        $texts = $this->app->make(TakeoverTextWriter::class);
+
+        $inboxes->send($inboxId, 'Paint the fence green.');
+
+        $this->assertTrue($texts->lastWordsFor($agent, $inboxId)->isEmpty());
+
+        $this->asActor($agent, static fn () => $inboxes->send($inboxId, 'It is green now.'));
+
+        $this->assertStringContainsString('It is green now.', $texts->lastWordsFor($agent, $inboxId)->get());
+    }
+
     public function test_only_the_newest_messages_that_fit_are_given_and_the_others_counted(): void
     {
         Queue::fake([ReplyToMessage::class]);

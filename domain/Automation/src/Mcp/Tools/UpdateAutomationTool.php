@@ -6,6 +6,7 @@ namespace Domain\Automation\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\RequiresSkill;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Mcp\AutomationCommandTool;
 use Domain\Automation\Mcp\AutomationToolAccess;
@@ -20,6 +21,7 @@ use Override;
  * Changes the definition of an automation in the verified home.
  */
 #[Name('automations_update')]
+#[RequiresSkill('automations')]
 #[Policy(Automation::class, Authorize::Update)]
 #[Description('automation.mcp.tools.update.description')]
 final class UpdateAutomationTool extends AutomationCommandTool

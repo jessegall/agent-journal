@@ -6,8 +6,6 @@ namespace Domain\Delegation\Instructions;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions\Contracts\InstructionFilter;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Delegation\Support\DispatchPermission;
 use Override;
 
@@ -20,26 +18,18 @@ final readonly class SubagentInstructionFilter implements InstructionFilter
     /**
      * The key of the piece that says how to dispatch.
      */
-    private const string DISPATCH = 'dispatch';
-
     /**
-     * The key of the piece that says how to choose the model of a subagent.
+     * The skill on subagents.
      */
-    private const string CHOOSING_A_MODEL = 'choosing-a-model';
+    private const string SUBAGENTS = 'subagents';
 
-    public function __construct(private DispatchPermission $permission, private AgentsApi $agents) {}
+    public function __construct(private DispatchPermission $permission) {}
 
     #[Override]
     public function refusedKeys(Actor $actor): array
     {
         if ($this->permission->refusalFor($actor->actorId())->isDefined()) {
-            return [self::DISPATCH, self::CHOOSING_A_MODEL];
-        }
-
-        $isSubagent = $this->agents->exists(AgentFilters::parentOf($actor->actorId()));
-
-        if ($isSubagent) {
-            return [self::CHOOSING_A_MODEL];
+            return [self::SUBAGENTS];
         }
 
         return [];

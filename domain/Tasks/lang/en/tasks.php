@@ -244,9 +244,9 @@ return [
 
     // ----------[ Overview ]----------
 
-    'overview.heading' => 'Your tasks',
+    'overview.focus' => 'Your task in focus',
+    'overview.heading' => 'Your other tasks',
     'overview.in_other_projects' => '{1} - You have one more task in another project: read it with tasks_index.|[2,*] - You have :count more tasks in other projects: read them with tasks_index.',
-    'overview.left_out' => '- And :count more with status :status: read them with tasks_index.',
     'overview.of_nobody' => '{1} - Nobody has one open task: read it with tasks_index and whose:others, and start it to take it.|[2,*] - Nobody has :count open tasks: read them with tasks_index and whose:others, and start one to take it.',
     'overview.of_parent' => '- The agent that started you works on task :number: :title',
     'overview.of_subagents' => '{1} - Your subagents still have one task: read it with tasks_index and whose:subagents.|[2,*] - Your subagents still have :count tasks: read them with tasks_index and whose:subagents.',

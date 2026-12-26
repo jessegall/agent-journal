@@ -5,44 +5,34 @@ declare(strict_types=1);
 namespace Domain\Tasks\Overview;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Overview\Contracts\OverviewSection;
-use App\Engine\Overview\Dto\OverviewList;
-use App\Engine\Overview\Enums\ShorteningTurn;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
+use Domain\Tasks\Support\TaskFocusReader;
 use Domain\Tasks\Support\TaskHolderReader;
+use Domain\Tasks\Support\TaskLineWriter;
 use Override;
 
 /**
- * The tasks an agent still has to end in its overview: those in hand first, then those it can take next, and what else
- * there is to know of the tasks around it.
+ * The tasks in an agent's overview that it still has to end beside the ones in hand, and what else there is to know of
+ * the tasks around it.
  */
 final readonly class TaskOverviewSection implements OverviewSection
 {
-    /**
-     * The most tasks of one status the overview names.
-     */
-    private const int TASKS_PER_STATUS_LIMIT = 50;
-
-    /**
-     * The tasks of one status that stay in an overview that is too long.
-     */
-    private const int KEPT_TASKS = 10;
-
-    /**
-     * The tasks in testing that stay in an overview that is too long.
-     */
-    private const int KEPT_TESTING_TASKS = 3;
-
     /**
      * The most tasks of its parent a subagent reads.
      */
     private const int PARENT_TASKS_LIMIT = 5;
 
-    public function __construct(private TaskHolderReader $holders, private WorkingProjectReader $projects) {}
+    public function __construct(
+        private TaskHolderReader $holders,
+        private WorkingProjectReader $projects,
+        private TaskFocusReader $focus,
+        private TaskLineWriter $lines,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -57,19 +47,24 @@ final readonly class TaskOverviewSection implements OverviewSection
      * {@inheritDoc}
      */
     #[Override]
+    public function priority(): int
+    {
+        return 500;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function linesFor(Actor $actor): array
     {
+        $projectId = $this->projects->projectOf($actor->actorId());
         $lines = [];
 
-        $projectId = $this->projects->projectOf($actor->actorId());
-        $owned = Task::query()->heldBy($actor->actorId())->notOfOtherProjects($projectId);
+        foreach ([TaskStatus::Blocked, TaskStatus::Testing, TaskStatus::Open] as $status) {
+            $tasks = $this->focus->tasksBeside($actor, $status, $projectId);
 
-        foreach ([TaskStatus::Started, TaskStatus::Blocked, TaskStatus::Testing, TaskStatus::Open] as $status) {
-            $list = self::listOf($owned->clone()->withStatuses($status), $status);
-
-            if (filled($list->lines)) {
-                $lines[] = $list;
-            }
+            array_push($lines, ...$this->lines->linesOf($tasks));
         }
 
         return [...$lines, ...$this->linesAround($actor, $projectId)];
@@ -83,7 +78,7 @@ final readonly class TaskOverviewSection implements OverviewSection
      * @param  Option<string>  $projectId  the project the actor works in
      * @return list<string>
      */
-    private function linesAround(Actor $actor, Option $projectId): array
+    private function linesAround(Actor $actor, Option $projectId = new None()): array
     {
         $lines = [];
 
@@ -114,52 +109,5 @@ final readonly class TaskOverviewSection implements OverviewSection
         }
 
         return $lines;
-    }
-
-    /**
-     * The tasks of the status, the next to do first.
-     *
-     * @param  ModelQuery<Task>  $ofStatus
-     * @param  TaskStatus  $status
-     * @return OverviewList
-     */
-    private static function listOf(ModelQuery $ofStatus, TaskStatus $status): OverviewList
-    {
-        $leftOut = $ofStatus->count() - self::TASKS_PER_STATUS_LIMIT;
-        $tasks = $ofStatus->nextFirst()->limit(self::TASKS_PER_STATUS_LIMIT)->get();
-
-        return new OverviewList(
-            lines: $tasks->map(self::lineOf(...))->values()->all(),
-            turn: self::turnOf($status),
-            keptCount: $status->is(TaskStatus::Testing) ? self::KEPT_TESTING_TASKS : self::KEPT_TASKS,
-            leftOutCount: max(0, $leftOut),
-            leftOutText: 'tasks.overview.left_out',
-            leftOutValues: ['status' => $status->label()],
-        );
-    }
-
-    /**
-     * When the tasks of the status become fewer: those in testing first, then those not started.
-     */
-    private static function turnOf(TaskStatus $status): ShorteningTurn
-    {
-        return match ($status) {
-            TaskStatus::Testing => ShorteningTurn::First,
-            TaskStatus::Open => ShorteningTurn::Second,
-            default => ShorteningTurn::Last,
-        };
-    }
-
-    /**
-     * The line that shows the task.
-     */
-    private static function lineOf(Task $task): string
-    {
-        return __('tasks.overview.task', [
-            'id' => $task->id,
-            'number' => $task->number,
-            'status' => $task->standing(),
-            'title' => $task->title,
-        ]);
     }
 }

@@ -20,7 +20,7 @@ final class ReadOverviewStateTest extends EngineTestCase
     #[DataProvider('tools')]
     public function test_only_the_overview_itself_lets_the_agent_go_on(string $tool, bool $isFinished): void
     {
-        $state = new ReadOverviewState();
+        $state = $this->app->make(ReadOverviewState::class);
 
         $state->onToolFinished(new HookCall(
             'PostToolUse',
@@ -36,7 +36,7 @@ final class ReadOverviewStateTest extends EngineTestCase
 
     public function test_an_overview_that_failed_does_not_count_as_read(): void
     {
-        $state = new ReadOverviewState();
+        $state = $this->app->make(ReadOverviewState::class);
         $toolName = new Some('mcp__journal__'.ReadOverviewTool::NAME);
 
         $state->onToolFinished(

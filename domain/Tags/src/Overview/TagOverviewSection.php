@@ -32,6 +32,15 @@ final readonly class TagOverviewSection implements OverviewSection
      * {@inheritDoc}
      */
     #[Override]
+    public function priority(): int
+    {
+        return 300;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function linesFor(Actor $actor): array
     {
         $tags = Tag::query()->mostUsedFirst($actor)->limit(self::NAMED_LIMIT)->get();

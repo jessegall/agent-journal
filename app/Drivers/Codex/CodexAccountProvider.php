@@ -516,4 +516,16 @@ final readonly class CodexAccountProvider extends AccountProvider
     {
         return '/home/agent/.codex/auth.json';
     }
+
+    /**
+     * {@inheritDoc}
+     *
+     * The model writes a script around each tool, whose output Codex cuts in the middle unless the script requests
+     * more.
+     */
+    #[Override]
+    public function longOutputWords(): Option
+    {
+        return new Some(__('core.drivers.codex.account.long_output'));
+    }
 }

@@ -6,6 +6,7 @@ namespace Domain\Automation\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\UseWords;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Mcp\AutomationCommandTool;
@@ -20,6 +21,7 @@ use Override;
  * Turns an automation in the verified home on or off.
  */
 #[Name('automations_switch')]
+#[RequiresSkill('automations')]
 #[UseWords('automation.mcp.tools.switch.done')]
 #[Policy(Automation::class, Authorize::Update)]
 #[Description('automation.mcp.tools.switch.description')]

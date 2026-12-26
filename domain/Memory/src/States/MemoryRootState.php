@@ -22,11 +22,6 @@ use Override;
 #[State(AgentActorType::class, 'memory.root', isRoot: true)]
 final class MemoryRootState extends ActorState
 {
-    /**
-     * How many memories the overview shows.
-     */
-    public const string OVERVIEW_MEMORY_LIMIT = 'memory.injected_limit';
-
     public const string TOOL_USES_BEFORE_MEMORY_REQUIRED = 'memory.work_before_required';
 
     public const string WEIGH_AT_CONTEXT_PERCENTS = 'memory.review_marks';

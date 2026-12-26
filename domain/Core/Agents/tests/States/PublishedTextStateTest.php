@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
-use App\Engine\Instructions\InstructionComposer;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -17,6 +16,8 @@ use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Overview\JournalOverviewSection;
 use Domain\Core\Agents\States\PublishedTextState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
@@ -25,16 +26,11 @@ final class PublishedTextStateTest extends EngineTestCase
 {
     use SeedsAccounts;
 
-    public function test_only_an_agent_on_the_users_machine_reads_the_journals_text_in_its_overview(): void
+    public function test_the_overview_holds_no_instructions_when_a_domain_teaches_the_journal(): void
     {
         $this->actor();
 
-        $section = $this->app->make(JournalOverviewSection::class);
-        $onMachine = $this->terminalAgent();
-        $journalText = $this->app->make(InstructionComposer::class)->textFor($onMachine);
-
-        $this->assertSame([$journalText], $section->linesFor($onMachine));
-        $this->assertSame([], $section->linesFor($this->agentActor()));
+        $this->assertSame([], $this->app->make(JournalOverviewSection::class)->linesFor($this->terminalAgent()));
     }
 
     public function test_a_session_starts_with_one_line_and_holds_the_tools_until_the_overview_was_read(): void
@@ -42,6 +38,10 @@ final class PublishedTextStateTest extends EngineTestCase
         $this->actor();
 
         $agent = $this->terminalAgent();
+        $task = CreateTaskData::new(title: 'Paint the fence', brief: 'Green.');
+
+        $this->asActor($agent, fn () => $this->dispatch(new CreateTaskCommand($task)));
+
         $line = __('agents.prompts.read_overview', ['tool' => ReadOverviewTool::NAME]);
         $refusal = __('agents.prompts.read_overview_first', ['tool' => ReadOverviewTool::NAME]);
 

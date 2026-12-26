@@ -6,6 +6,7 @@ namespace Domain\Integrations\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\CommandTool;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
@@ -17,6 +18,7 @@ use Override;
 
 #[SensitiveTool]
 #[Name('integrations_delete')]
+#[RequiresSkill('integrations')]
 #[Policy(IntegrationAccount::class, Authorize::Delete)]
 #[Description('integrations.mcp.tools.delete_account.description')]
 final class DeleteIntegrationAccountTool extends CommandTool

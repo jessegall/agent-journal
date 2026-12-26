@@ -6,6 +6,7 @@ namespace Domain\Plans\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Models\Plan;
@@ -14,9 +15,10 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
+#[RequiresSkill('plans')]
 #[Name('phases_add_task')]
-#[Description('plans.mcp.tools.add_phase_task.description')]
 #[Policy(Plan::class, Authorize::Update)]
+#[Description('plans.mcp.tools.add_phase_task.description')]
 final class AddPhaseTaskTool extends CommandTool
 {
     protected string $command = AddPhaseTaskCommand::class;

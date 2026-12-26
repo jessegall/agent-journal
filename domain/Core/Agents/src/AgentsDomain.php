@@ -120,7 +120,10 @@ use Domain\Core\Agents\Messages\AssignmentAnswer;
 use Domain\Core\Agents\Messages\OutsiderTurnLimit;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\TurnDelivery;
+use Domain\Core\Agents\Overview\AssignedWorkSection;
+use Domain\Core\Agents\Overview\ConversationOverviewSection;
 use Domain\Core\Agents\Overview\JournalOverviewSection;
+use Domain\Core\Agents\Overview\SubagentOverviewSection;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\ElsewhereMessagesState;
@@ -250,6 +253,9 @@ use Override;
         FailEachLostStart::class,
         RemoveFolderOfDeletedAccount::class,
         ResumeCutOffTurns::class,
+        AssignedWorkSection::class,
+        SubagentOverviewSection::class,
+        ConversationOverviewSection::class,
         JournalOverviewSection::class,
         AgentDriverSource::class,
         AgentRunWork::class,

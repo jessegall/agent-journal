@@ -125,13 +125,6 @@ final readonly class MemoryDomain implements Domain
     {
         return [
             SettingDeclaration::number(
-                MemoryRootState::OVERVIEW_MEMORY_LIMIT,
-                __('memory.settings.label.memories_shown_to'),
-                __('memory.settings.description.memories_shown_to'),
-                20,
-                __('memory.settings.unit.memories'),
-            ),
-            SettingDeclaration::number(
                 MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED,
                 __('memory.settings.label.tool_uses_before'),
                 __('memory.settings.description.tool_uses_before'),

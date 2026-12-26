@@ -6,6 +6,7 @@ namespace Domain\Plans\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Enums\PlanStatus;
@@ -16,8 +17,9 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('plans_update')]
-#[Description('plans.mcp.tools.update.description')]
+#[RequiresSkill('plans')]
 #[Policy(Plan::class, Authorize::Update)]
+#[Description('plans.mcp.tools.update.description')]
 final class UpdatePlanTool extends CommandTool
 {
     protected string $command = UpdatePlanCommand::class;

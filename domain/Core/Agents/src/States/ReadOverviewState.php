@@ -14,6 +14,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
+use Domain\Core\Agents\Overview\OverviewLineWriter;
 use Override;
 
 /**
@@ -26,6 +27,8 @@ final class ReadOverviewState extends ActorState
      * Whether the agent read the overview.
      */
     public bool $isRead = false;
+
+    public function __construct(private readonly OverviewLineWriter $overviewLines) {}
 
     /**
      * {@inheritDoc}
@@ -60,7 +63,7 @@ final class ReadOverviewState extends ActorState
             return [];
         }
 
-        return [StateResponse::deny(__('agents.prompts.read_overview_first', ['tool' => ReadOverviewTool::NAME]))];
+        return [StateResponse::deny($this->overviewLines->refusalFor($this->actorId))];
     }
 
     /**

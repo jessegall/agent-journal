@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Publishing;
 
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Instructions\RefusedKeyReader;
 use App\Engine\Publishing\Contracts\PublishedFileReader;
 use App\Engine\Publishing\Data\PublishedFileData;
 use Domain\Skills\Data\SkillReadingData;
+use Domain\Skills\Journal\JournalSkill;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
 
@@ -16,7 +19,12 @@ use Domain\Skills\Resources\SkillResource;
  */
 final readonly class PinnedSkillReader
 {
-    public function __construct(private PublishedFileReader $files) {}
+    public function __construct(
+        private PublishedFileReader $files,
+        private JournalSkill $journal,
+        private RefusedKeyReader $refusedKeys,
+        private ActorResolver $actors,
+    ) {}
 
     /**
      * The ids of the required skills in the agent's version in use, and of those the journal ships; every required skill when it has none in use.
@@ -26,7 +34,13 @@ final readonly class PinnedSkillReader
      */
     public function requiredSkillIdsOf(string $actorId): array
     {
-        $required = Skill::offeredQuery()->readable()->required()->oldestNumberFirst()->get()->values()->all();
+        $leftOut = $this->leftOutKeysOf($actorId);
+
+        $required = Skill::offeredQuery()->readable()->required()->oldestNumberFirst()->get()
+            ->reject(static fn (Skill $skill): bool => in_array($skill->shipped_key, $leftOut, true))
+            ->values()
+            ->all();
+
         $snapshot = $this->files->snapshotInUse($actorId);
 
         if ($snapshot->isEmpty()) {
@@ -37,13 +51,31 @@ final readonly class PinnedSkillReader
     }
 
     /**
+     * The skills the journal ships that the agent does not have to read: those its profile or its rights leave out, and
+     * the one on the journal for an agent that has that text in its own instructions file.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    private function leftOutKeysOf(string $actorId): array
+    {
+        $refused = $this->refusedKeys->refusedKeysFor($this->actors->actorOf($actorId));
+
+        if ($this->journal->isRequiredOf($actorId)) {
+            return $refused;
+        }
+
+        return [...$refused, JournalSkill::KEY];
+    }
+
+    /**
      * The skill as the agent reads it: with the body its version in use holds, or its body now when the version holds
      * none. A skill the journal ships always reads as it is now, as it belongs to the tools of this version.
      */
     public function readingOf(string $actorId, SkillResource $skill): SkillReadingData
     {
         if ($skill->shippedKey->isDefined()) {
-            return SkillReadingData::of($skill, $skill->body);
+            return SkillReadingData::of($skill, $this->journal->textFor($skill, $actorId)->getOrElse($skill->body));
         }
 
         $published = $this->files->read($actorId, SkillFileSource::pathForFolder($skill->folderName));

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Mcp\Tools;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Mcp\ProfileSchema;
@@ -14,6 +15,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('profiles_create')]
+#[RequiresSkill('profiles')]
 #[Description('profiles.mcp.tools.create.description')]
 final class CreateProfileTool extends CommandTool
 {

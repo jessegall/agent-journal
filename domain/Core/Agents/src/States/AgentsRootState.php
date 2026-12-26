@@ -11,6 +11,7 @@ use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Overview\OverviewReader;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessReviewRequested;
@@ -24,6 +25,7 @@ use App\Engine\States\Contracts\KnownFrameReader;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
+use App\Engine\States\StartLine;
 use App\Engine\States\StartWithHook;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
@@ -47,9 +49,9 @@ use Domain\Core\Agents\Events\SubagentProgressReported;
 use Domain\Core\Agents\Events\SubagentReturned;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\DeliverNotice;
-use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
+use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Overview\AgentOverview;
+use Domain\Core\Agents\Overview\OverviewLineWriter;
 use Domain\Core\Agents\Support\CopyLagPrompt;
 use Domain\Core\Agents\Support\ManifestCommandReader;
 use Domain\Core\Agents\Support\ProcessEndPrompt;
@@ -70,7 +72,9 @@ final class AgentsRootState extends ActorState
     public function __construct(
         private readonly StateBuilder $states,
         private readonly CurrentInbox $inbox,
-        private readonly AgentOverview $overview,
+        private readonly OverviewReader $overview,
+        private readonly OverviewLineWriter $overviewLines,
+        private readonly TakeoverTextWriter $takeover,
         private readonly ActorResolver $actors,
         private readonly ShownTextWriter $shownTexts,
         private readonly KnownFrameReader $frames,
@@ -102,7 +106,7 @@ final class AgentsRootState extends ActorState
      * Starts the script prompt state and refreshes the overview after a session start or compaction.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ActorState|ContextLine>
+     * @return Generator<mixed, ActorState|StartLine>
      */
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): Generator
@@ -122,7 +126,7 @@ final class AgentsRootState extends ActorState
 
         $actor = $this->actors->actorOf($this->actorId);
 
-        if ($this->overview->textsFor($actor, $this->inbox->id()) !== []) {
+        if ($this->overview->textsFor($actor) !== []) {
             yield from $this->readingOfOverview();
         }
     }
@@ -131,14 +135,14 @@ final class AgentsRootState extends ActorState
      * Has an agent that comes back from another driver read its overview, which holds what it missed.
      *
      * @param  HookCall  $call
-     * @return list<ActorState|ContextLine>
+     * @return list<ActorState|StartLine>
      */
     #[Hook(HookType::SessionResumed)]
     public function onSessionResumed(HookCall $call): array
     {
         $actor = $this->actors->actorOf($this->actorId);
 
-        if ($this->overview->missedBy($actor, $this->inbox->id())->isDefined()) {
+        if ($this->inbox->id()->flatMap($this->takeover->textFor($actor, ?))->isDefined()) {
             return $this->readingOfOverview();
         }
 
@@ -166,7 +170,7 @@ final class AgentsRootState extends ActorState
 
     /**
      * Keeps the model and the effort a driver in a terminal runs on, as the user chooses them there, and the Git branch it
-     * starts on, and tells an agent whose own copy fell behind so.
+     * starts on, and notifies an agent whose copy of the project fell behind.
      *
      * @param  HookCall  $call
      * @return list<AgentCommand<mixed>|HoldAgentNoticeCommand|ContextLine>
@@ -270,13 +274,13 @@ final class AgentsRootState extends ActorState
     public function onAgentNoticeHeld(AgentNoticeHeld $event): Generator
     {
         if ($event->actorId === $this->actorId) {
-            $needsOwnTurn = $event->inboxId->filter($this->outsiders->isIn(...))->isDefined();
+            $needsTurn = $event->inboxId->filter($this->outsiders->isIn(...))->isDefined();
 
             $notice = HeldNoticeData::from([
                 'text' => $event->text,
                 'inboxId' => $event->inboxId,
                 'version' => $event->version,
-                'needsOwnTurn' => $needsOwnTurn,
+                'needsOwnTurn' => $needsTurn,
             ]);
 
             yield $this->holding($event->source, $notice);
@@ -612,12 +616,12 @@ final class AgentsRootState extends ActorState
     /**
      * The line that sends the agent to its overview, and the state that holds its tools until it read it.
      *
-     * @return list<ActorState|ContextLine>
+     * @return list<ActorState|StartLine>
      */
     private function readingOfOverview(): array
     {
         return [
-            new ContextLine(__('agents.prompts.read_overview', ['tool' => ReadOverviewTool::NAME])),
+            new StartLine($this->overviewLines->lineFor($this->actorId)),
             $this->states->build(ReadOverviewState::class, [], $this->actorId),
         ];
     }

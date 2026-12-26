@@ -115,6 +115,7 @@ use App\Engine\Shell\Commands\StopIdleProcess\StopIdleProcessCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\Overview\ProcessOverviewSection;
 use App\Engine\States\Commands\ClearStates\ClearStatesCommand;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -243,6 +244,7 @@ use Laravel\Mcp\Server\Tool;
         JournalToolsPlaceholder::class,
         TextFilesMount::class,
         HelpSearchSource::class,
+        ProcessOverviewSection::class,
         ...self::PRUNABLE,
         RecordSharePageGuard::class,
         RecordOwnerReaderExtension::class,

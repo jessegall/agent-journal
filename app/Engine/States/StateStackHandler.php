@@ -18,6 +18,7 @@ use App\Engine\States\Exceptions\StateRefused;
 use App\Engine\States\Models\ActorFrame;
 use Closure;
 use Generator;
+use Illuminate\Support\Facades\Log;
 
 /**
  * What every command on an actor's stack shares: walking the stack and saving what the walk changed, pushing the child
@@ -92,6 +93,12 @@ abstract readonly class StateStackHandler extends CommandHandler
         }
 
         yield from $this->removeFinishedStates($this->stackAfter($result, $actor, $stack));
+
+        if ($handler instanceof HookType && $handler->isOneOf(HookType::SessionStarted, HookType::SessionResumed)) {
+            foreach ($result->keepStartLine() as $line) {
+                Log::error('A state gave a line at the start of a session, which no agent reads.', ['line' => $line]);
+            }
+        }
 
         return $result;
     }

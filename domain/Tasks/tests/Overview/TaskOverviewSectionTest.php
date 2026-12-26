@@ -16,8 +16,10 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Overview\TaskOverviewSection;
 use Domain\Tasks\Resources\TaskResource;
+use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
+#[EngineTest(TaskOverviewSection::class)]
 final class TaskOverviewSectionTest extends EngineTestCase
 {
     use SeedsAssignments;
@@ -43,12 +45,12 @@ final class TaskOverviewSectionTest extends EngineTestCase
         $ofParent = $this->linesFor($parent);
         $ofChild = $this->linesFor($child);
 
-        $this->assertStringContainsString('Fix the socket', $ofParent);
+        $this->assertStringNotContainsString('Fix the socket', $ofParent);
         $this->assertStringContainsString('Your subagents still have one task', $ofParent);
         $this->assertStringContainsString('Nobody has one open task', $ofParent);
         $this->assertStringNotContainsString('Read the routes', $ofParent);
         $this->assertStringNotContainsString('Buy a domain', $ofParent);
-        $this->assertStringContainsString('Read the routes', $ofChild);
+        $this->assertStringNotContainsString('Read the routes', $ofChild);
         $this->assertStringContainsString("The agent that started you works on task {$started->number}", $ofChild);
         $this->assertStringNotContainsString('Your subagents', $ofChild);
     }

@@ -86,18 +86,6 @@ final class SubagentResultState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Quotes the answers when a turn about the subject starts.
-     *
-     * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|OnDelivery>
-     */
-    #[Hook(HookType::SessionStarted)]
-    public function onSessionStarted(HookCall $call): Generator
-    {
-        yield from $this->quotes();
-    }
-
-    /**
      * Quotes the answers with the prompt of a turn about the subject.
      *
      * @param  HookCall  $call

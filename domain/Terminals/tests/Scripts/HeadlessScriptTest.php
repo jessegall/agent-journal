@@ -36,7 +36,8 @@ final class HeadlessScriptTest extends EngineTestCase
     /**
      * What stands there for every chat, below the settings of the run.
      */
-    private const string LASTING = 'cli_auth_credentials_store = "file" project_doc_max_bytes = 131072';
+    private const string LASTING = 'cli_auth_credentials_store = "file" project_doc_max_bytes = 131072 '
+        .'tool_output_token_limit = 125000';
 
     /**
      * A journal command that can start subagents: it writes what a subagent was given to the file RESULT names.

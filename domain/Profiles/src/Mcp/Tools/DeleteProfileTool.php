@@ -6,6 +6,7 @@ namespace Domain\Profiles\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
 use Domain\Profiles\Models\Profile;
@@ -15,8 +16,9 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('profiles_delete')]
-#[Description('profiles.mcp.tools.delete.description')]
+#[RequiresSkill('profiles')]
 #[Policy(Profile::class, Authorize::Delete)]
+#[Description('profiles.mcp.tools.delete.description')]
 final class DeleteProfileTool extends CommandTool
 {
     protected string $command = DeleteProfileCommand::class;

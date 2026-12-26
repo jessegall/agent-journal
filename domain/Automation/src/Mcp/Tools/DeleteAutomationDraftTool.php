@@ -7,6 +7,7 @@ namespace Domain\Automation\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Command;
+use App\Mcp\Attributes\RequiresSkill;
 use Domain\Automation\Commands\DeleteAutomationDraft\DeleteAutomationDraftCommand;
 use Domain\Automation\Mcp\DraftCommandTool;
 use Domain\Automation\Models\AutomationDraft;
@@ -19,6 +20,7 @@ use Override;
 /**
  * Deletes a draft.
  */
+#[RequiresSkill('automations')]
 #[Name('automation_drafts_delete')]
 #[Policy(AutomationDraft::class, Authorize::Delete)]
 #[Description('automation.mcp.tools.draft_delete.description')]

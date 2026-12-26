@@ -44,6 +44,7 @@ use Domain\Skills\Http\Pages\SkillShowPage;
 use Domain\Skills\Http\Pages\SkillsIndexPage;
 use Domain\Skills\Instructions\ReplacedSkillPreviewExtension;
 use Domain\Skills\Jobs\WriteShippedSkills;
+use Domain\Skills\Journal\JournalSkill;
 use Domain\Skills\Listeners\AddShippedSkills;
 use Domain\Skills\Listeners\MarkLoadedSkill;
 use Domain\Skills\Listeners\ReadLoadedSkill;
@@ -104,6 +105,7 @@ use Override;
     ],
     extensions: [
         SkillOverviewSection::class,
+        JournalSkill::class,
         ReadSkillMark::class,
         LoadedSkillMark::class,
         SkillFileSource::class,

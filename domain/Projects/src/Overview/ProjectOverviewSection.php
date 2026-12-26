@@ -23,6 +23,12 @@ final readonly class ProjectOverviewSection implements OverviewSection
     }
 
     #[Override]
+    public function priority(): int
+    {
+        return 350;
+    }
+
+    #[Override]
     public function linesFor(Actor $actor): array
     {
         return $this->lines->linesFor($actor->actorId());

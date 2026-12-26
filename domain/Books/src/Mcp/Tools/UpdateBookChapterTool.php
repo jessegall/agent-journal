@@ -6,6 +6,7 @@ namespace Domain\Books\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Books\Commands\UpdateBookChapter\UpdateBookChapterCommand;
 use Domain\Books\Models\Book;
@@ -17,9 +18,10 @@ use Override;
 /**
  * Gives a chapter another title.
  */
+#[RequiresSkill('books')]
 #[Name('book_chapters_update')]
-#[Description('books.mcp.tools.book_chapters_update.description')]
 #[Policy(Book::class, Authorize::Update)]
+#[Description('books.mcp.tools.book_chapters_update.description')]
 final class UpdateBookChapterTool extends CommandTool
 {
     protected string $command = UpdateBookChapterCommand::class;

@@ -7,6 +7,7 @@ namespace Domain\Automation\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Command;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Data\CreateAutomationData;
@@ -23,6 +24,7 @@ use Override;
  * Creates an automation in the verified home.
  */
 #[Name('automations_create')]
+#[RequiresSkill('automations')]
 #[Policy(Automation::class, Authorize::Create)]
 #[Description('automation.mcp.tools.create.description')]
 final class CreateAutomationTool extends CommandTool

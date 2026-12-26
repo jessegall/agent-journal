@@ -33,9 +33,7 @@ final class NoteOverviewSectionTest extends EngineTestCase
             'line' => '203.0.113.7',
         ]);
 
-        [$list] = $this->app->make(NoteOverviewSection::class)->linesFor($user);
-
-        $this->assertSame([[$line], 0], [$list->lines, $list->leftOutCount]);
+        $this->assertSame([$line], $this->app->make(NoteOverviewSection::class)->linesFor($user));
 
         $this->workIn(new None());
 
@@ -53,9 +51,9 @@ final class NoteOverviewSectionTest extends EngineTestCase
 
         $this->workIn(new Some($project->id));
 
-        [$list] = $this->app->make(NoteOverviewSection::class)->linesFor($user);
+        $lines = $this->app->make(NoteOverviewSection::class)->linesFor($user);
 
-        $this->assertCount(30, $list->lines);
-        $this->assertStringEndsWith(trans_choice('notes.overview.left_out', 2), $list->text());
+        $this->assertCount(31, $lines);
+        $this->assertSame(trans_choice('notes.overview.left_out', 2), array_last($lines));
     }
 }

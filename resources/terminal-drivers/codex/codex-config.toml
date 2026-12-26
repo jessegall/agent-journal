@@ -1,5 +1,6 @@
 cli_auth_credentials_store = "file"
 project_doc_max_bytes = 131072
+tool_output_token_limit = 125000
 
 [features]
 hooks = true

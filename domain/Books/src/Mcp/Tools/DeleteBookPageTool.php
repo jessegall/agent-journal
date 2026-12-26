@@ -6,6 +6,7 @@ namespace Domain\Books\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Books\Commands\DeleteBookPage\DeleteBookPageCommand;
 use Domain\Books\Models\BookPage;
@@ -17,9 +18,10 @@ use Override;
 /**
  * Deletes one page of a book.
  */
+#[RequiresSkill('books')]
 #[Name('book_pages_delete')]
-#[Description('books.mcp.tools.book_pages_delete.description')]
 #[Policy(BookPage::class, Authorize::Delete)]
+#[Description('books.mcp.tools.book_pages_delete.description')]
 final class DeleteBookPageTool extends CommandTool
 {
     protected string $command = DeleteBookPageCommand::class;

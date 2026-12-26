@@ -26,6 +26,7 @@ use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
+use Domain\Core\Agents\Overview\AssignedWorkSection;
 use Domain\Core\Agents\States\SubagentState;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
@@ -57,7 +58,7 @@ final class SubagentStateTest extends EngineTestCase
         Queue::fake([ReplyToMessage::class]);
     }
 
-    public function test_a_turn_in_the_assignment_inbox_starts_with_the_brief(): void
+    public function test_the_overview_holds_the_work_of_the_subagent(): void
     {
         [, $child, $inboxId, $briefId] = $this->assignedFamily();
 
@@ -65,18 +66,7 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->openRun($child, $inboxId);
 
-        $this->assertStringContainsString($brief, $this->sessionStartOf($child)->context->getOrElse(''));
-    }
-
-    public function test_a_turn_about_another_subject_gets_no_brief(): void
-    {
-        [, $child, $inboxId, $briefId] = $this->assignedFamily();
-
-        $brief = self::briefPrompt($inboxId, $briefId);
-
-        $this->openRun($child, '8');
-
-        $this->assertStringNotContainsString($brief, $this->sessionStartOf($child)->context->getOrElse(''));
+        $this->assertStringContainsString($brief, $this->workOf($child));
     }
 
     public function test_a_subagent_that_stops_without_a_report_is_told_to_report_first(): void
@@ -192,11 +182,11 @@ final class SubagentStateTest extends EngineTestCase
 
         $this->openRun($child, $inboxId);
 
-        $this->assertStringContainsString($followUp, $this->sessionStartOf($child)->context->getOrElse(''));
+        $this->assertStringContainsString($followUp, $this->workOf($child));
 
         $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $followUpId));
 
-        $this->assertStringNotContainsString($followUp, $this->sessionStartOf($child)->context->getOrElse(''));
+        $this->assertStringNotContainsString($followUp, $this->workOf($child));
 
         Queue::assertPushed(
             ReplyToMessage::class,
@@ -216,7 +206,7 @@ final class SubagentStateTest extends EngineTestCase
 
         $needle = self::briefPrompt($inboxId, $followUpId);
 
-        $haystack = $this->sessionStartOf($child)->context->getOrElse('');
+        $haystack = $this->workOf($child);
 
         $this->assertStringContainsString($needle, $haystack);
     }
@@ -231,7 +221,7 @@ final class SubagentStateTest extends EngineTestCase
 
         $needle = self::briefPrompt($inboxId, $briefId);
 
-        $haystack = $this->sessionStartOf($child)->context->getOrElse('');
+        $haystack = $this->workOf($child);
 
         $this->assertStringNotContainsString($needle, $haystack);
     }
@@ -253,7 +243,7 @@ final class SubagentStateTest extends EngineTestCase
 
         $needle = self::briefPrompt($inboxId, $briefId);
 
-        $haystack = $this->sessionStartOf($child)->context->getOrElse('');
+        $haystack = $this->workOf($child);
 
         $this->assertStringNotContainsString($needle, $haystack);
     }
@@ -353,11 +343,19 @@ final class SubagentStateTest extends EngineTestCase
     }
 
     /**
-     * What the subagent is told of its work in the inbox, whose newest part is the message.
+     * The work of the subagent as its overview holds it; empty when it has none left.
+     */
+    private function workOf(Actor $child): string
+    {
+        return implode("\n", $this->app->make(AssignedWorkSection::class)->linesFor($child));
+    }
+
+    /**
+     * Where the subagent reads its work, whose newest part is the message.
      */
     private static function briefPrompt(string $inboxId, string $messageId): string
     {
-        return __('agents.prompts.subagent_brief', [
+        return __('agents.overview.assigned_work_line', [
             'inbox' => $inboxId,
             'message' => $messageId,
         ]);

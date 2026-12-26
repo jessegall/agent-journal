@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Command;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
@@ -19,8 +20,9 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('toolkits_archive')]
-#[Description('toolkits.mcp.tools.archive.description')]
+#[RequiresSkill('toolkits')]
 #[Policy(ToolkitEntry::class, Authorize::Delete)]
+#[Description('toolkits.mcp.tools.archive.description')]
 final class ArchiveToolkitTool extends CommandTool
 {
     protected string $command = ArchiveToolkitEntryCommand::class;

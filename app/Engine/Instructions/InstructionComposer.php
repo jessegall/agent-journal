@@ -9,7 +9,6 @@ use App\Engine\Domains\ClassSelection;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\JournalClass;
 use App\Engine\Instructions\Attributes\PlaceholderKey;
-use App\Engine\Instructions\Contracts\InstructionFilter;
 use App\Engine\Instructions\Contracts\InstructionPlaceholder;
 use App\Engine\Instructions\Contracts\InstructionSource;
 use App\Engine\Instructions\Dto\Instruction;
@@ -29,6 +28,7 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
         private Journal $journal,
         private PlaceholderFiller $filler,
         private InstructionReader $reader,
+        private RefusedKeyReader $refusedKeys,
     ) {}
 
     /**
@@ -174,7 +174,7 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
      */
     private function givenAmong(array $pieces, Actor $actor): array
     {
-        $refusedKeys = $this->refusedKeysFor($actor);
+        $refusedKeys = $this->refusedKeys->refusedKeysFor($actor);
         $placeholders = $this->placeholders();
 
         $given = self::sorted(
@@ -183,7 +183,7 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
                 || ! in_array($piece->key, $refusedKeys, true),
         );
 
-        return array_map(fn (Instruction $piece): Instruction => $this->filledFor($piece, $actor, $placeholders), $given);
+        return array_map($this->filledFor(?, $actor, $placeholders), $given);
     }
 
     /**
@@ -227,19 +227,6 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
         $text = $this->filler->fill($piece->text, $actor, $placeholders);
 
         return $piece->withText($text);
-    }
-
-    /**
-     * The keys of the pieces any filter leaves out for the actor, each filter called once.
-     *
-     * @param  Actor  $actor
-     * @return list<string>
-     */
-    private function refusedKeysFor(Actor $actor): array
-    {
-        return $this->journal->extensions()
-            ->implementing(InstructionFilter::class)
-            ->gather(static fn (InstructionFilter $filter): array => $filter->refusedKeys($actor));
     }
 
     /**

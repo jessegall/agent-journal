@@ -35,7 +35,7 @@ final class ScriptHooksState extends ActorState
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): Generator
     {
-        yield from $this->inReply(HookType::SessionStarted, $call);
+        yield from $this->afterStart(HookType::SessionStarted, $call);
     }
 
     /**
@@ -47,7 +47,7 @@ final class ScriptHooksState extends ActorState
     #[Hook(HookType::SessionResumed)]
     public function onSessionResumed(HookCall $call): Generator
     {
-        yield from $this->inReply(HookType::SessionResumed, $call);
+        yield from $this->afterStart(HookType::SessionResumed, $call);
     }
 
     /**
@@ -125,6 +125,21 @@ final class ScriptHooksState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Runs the scripts that wait for a start of a session. An agent reads nothing at a start but the line that sends it
+     * to its overview, so what a script writes to it comes with its first tool.
+     *
+     * @param  HookType  $hookType
+     * @param  HookCall  $call
+     * @return Generator<mixed, mixed>
+     */
+    private function afterStart(HookType $hookType, HookCall $call): Generator
+    {
+        $delivery = ScriptDeliveryData::ofOccurrence($hookType->value, $call);
+
+        yield from $this->scripts->evaluate($this->actorId, $hookType, $call, $delivery);
+    }
 
     /**
      * Runs the scripts that wait for the hook moment, with what they say given in the answer.

@@ -7,7 +7,6 @@ namespace App\Engine\Overview\Dto;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\JournalDto;
 use App\Engine\Overview\Contracts\OverviewSection;
-use App\Engine\Overview\Enums\ShorteningTurn;
 
 /**
  * What a section of the overview says to one actor, under its heading.
@@ -15,17 +14,33 @@ use App\Engine\Overview\Enums\ShorteningTurn;
 final class OverviewText extends JournalDto
 {
     /**
+     * @param  int  $priority
      * @param  string  $heading
-     * @param  list<string|OverviewList>  $parts
+     * @param  list<string>  $lines
      */
-    public function __construct(public readonly string $heading, public readonly array $parts) {}
+    public function __construct(
+        public readonly int $priority,
+        public readonly string $heading,
+        public readonly array $lines,
+    ) {}
 
     /**
      * What the section says to the actor.
      */
     public static function of(OverviewSection $section, Actor $actor): self
     {
-        return new self($section->heading(), $section->linesFor($actor));
+        return new self($section->priority(), $section->heading(), $section->linesFor($actor));
+    }
+
+    /**
+     * A record with all that was written about it, as the tool that reads it whole gives it.
+     *
+     * @param  array<string, mixed>  $overview
+     * @return string
+     */
+    public static function ofRecord(array $overview): string
+    {
+        return json_encode($overview, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
     /**
@@ -33,29 +48,7 @@ final class OverviewText extends JournalDto
      */
     public function isEmpty(): bool
     {
-        return $this->parts === [];
-    }
-
-    /**
-     * The text with the lists of that turn that much shorter together, or as short as they may become.
-     */
-    public function shortenedBy(ShorteningTurn $turn, int $bytes): self
-    {
-        $parts = [];
-        $excess = $bytes;
-
-        foreach ($this->parts as $part) {
-            if ($part instanceof OverviewList && $part->turn->is($turn)) {
-                $shorter = $part->shortenedBy($excess);
-                $excess -= $part->bytes() - $shorter->bytes();
-
-                $parts[] = $shorter;
-            } else {
-                $parts[] = $part;
-            }
-        }
-
-        return new self($this->heading, $parts);
+        return $this->lines === [];
     }
 
     /**
@@ -63,18 +56,6 @@ final class OverviewText extends JournalDto
      */
     public function text(): string
     {
-        return implode("\n", ["## {$this->heading}", '', ...array_map(self::textOf(...), $this->parts)]);
-    }
-
-    /**
-     * The line as it is, or the text of the list.
-     */
-    private static function textOf(string|OverviewList $part): string
-    {
-        if ($part instanceof OverviewList) {
-            return $part->text();
-        }
-
-        return $part;
+        return "## {$this->heading}\n\n".implode("\n", $this->lines);
     }
 }

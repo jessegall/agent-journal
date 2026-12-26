@@ -7,6 +7,7 @@ namespace App\Mcp;
 use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Reflection\Reflector;
+use App\Mcp\Attributes\WholeOutput;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Database\Eloquent\Model;
@@ -25,6 +26,24 @@ abstract class JournalTool extends Tool
     public function description(): string
     {
         return __(parent::description());
+    }
+
+    /**
+     * What stands beside the tool in the list of tools, with how long its answer may be when it is given whole.
+     *
+     * @template T of array<string, mixed>
+     *
+     * @param  T  $baseArray
+     * @return T&array{_meta?: array<string, mixed>}
+     */
+    #[Override]
+    public function mergeMeta(array $baseArray): array
+    {
+        if ($this->resolveAttribute(WholeOutput::class) !== null) {
+            $this->setMeta(WholeOutput::META);
+        }
+
+        return parent::mergeMeta($baseArray);
     }
 
     /**

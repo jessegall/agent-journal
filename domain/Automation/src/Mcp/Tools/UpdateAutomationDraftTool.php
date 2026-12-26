@@ -7,6 +7,7 @@ namespace Domain\Automation\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Command;
+use App\Mcp\Attributes\RequiresSkill;
 use Domain\Automation\Commands\ChangeAutomationDraft\ChangeAutomationDraftCommand;
 use Domain\Automation\Data\ChangeAutomationDraftData;
 use Domain\Automation\Mcp\DraftCommandTool;
@@ -21,6 +22,7 @@ use Override;
 /**
  * Fills in, changes or forgets fields of a draft, and leaves the others as they are.
  */
+#[RequiresSkill('automations')]
 #[Name('automation_drafts_update')]
 #[Policy(AutomationDraft::class, Authorize::Update)]
 #[Description('automation.mcp.tools.draft_update.description')]

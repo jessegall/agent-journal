@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\CommandTool;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
@@ -19,6 +20,7 @@ use Override;
 
 #[SensitiveTool]
 #[Name('integrations_create')]
+#[RequiresSkill('integrations')]
 #[Description('integrations.mcp.tools.create_account.description')]
 final class CreateIntegrationAccountTool extends CommandTool
 {

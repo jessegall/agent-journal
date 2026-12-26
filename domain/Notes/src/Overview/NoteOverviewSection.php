@@ -6,8 +6,6 @@ namespace Domain\Notes\Overview;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Overview\Contracts\OverviewSection;
-use App\Engine\Overview\Dto\OverviewList;
-use App\Engine\Overview\Enums\ShorteningTurn;
 use App\Engine\Records\Enums\Whose;
 use App\Engine\Records\RecordOwnerFilter;
 use Domain\Notes\Models\Note;
@@ -24,11 +22,6 @@ final readonly class NoteOverviewSection implements OverviewSection
      */
     private const int NOTES_LIMIT = 30;
 
-    /**
-     * The notes that stay in an overview that is too long.
-     */
-    private const int KEPT_NOTES = 10;
-
     public function __construct(private WorkingProjectReader $projects, private RecordOwnerFilter $owners) {}
 
     /**
@@ -38,6 +31,15 @@ final readonly class NoteOverviewSection implements OverviewSection
     public function heading(): string
     {
         return __('notes.overview.heading');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function priority(): int
+    {
+        return 400;
     }
 
     /**
@@ -54,7 +56,7 @@ final readonly class NoteOverviewSection implements OverviewSection
      *
      * @param  string  $projectId
      * @param  string  $actorId
-     * @return list<OverviewList>
+     * @return list<string>
      */
     private function linesOf(string $projectId, string $actorId): array
     {
@@ -65,19 +67,11 @@ final readonly class NoteOverviewSection implements OverviewSection
         $leftOut = $notes->count() - self::NOTES_LIMIT;
         $lines = $notes->lastChangedFirst()->limit(self::NOTES_LIMIT)->get()->map(self::lineOf(...))->values()->all();
 
-        if ($lines === []) {
-            return [];
+        if ($leftOut > 0) {
+            $lines[] = trans_choice('notes.overview.left_out', $leftOut);
         }
 
-        return [
-            new OverviewList(
-                lines: $lines,
-                turn: ShorteningTurn::Last,
-                keptCount: self::KEPT_NOTES,
-                leftOutCount: max(0, $leftOut),
-                leftOutText: 'notes.overview.left_out',
-            ),
-        ];
+        return $lines;
     }
 
     /**

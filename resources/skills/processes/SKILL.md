@@ -1,3 +1,9 @@
+---
+name: Processes
+description: "Read at the start of every session: how to run tests, builds, servers and other long commands."
+required: true
+---
+
 # Processes
 
 Start every test, check, build, install, server and other long command with `processes_start`, so the user can watch it.

@@ -6,6 +6,7 @@ namespace Domain\Automation\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\RequiresSkill;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Mcp\AutomationCommandTool;
 use Domain\Automation\Mcp\AutomationToolSchema;
@@ -19,6 +20,7 @@ use Override;
  * Removes an automation from the verified home.
  */
 #[Name('automations_delete')]
+#[RequiresSkill('automations')]
 #[Policy(Automation::class, Authorize::Delete)]
 #[Description('automation.mcp.tools.delete.description')]
 final class DeleteAutomationTool extends AutomationCommandTool

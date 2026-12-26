@@ -7,6 +7,7 @@ namespace Domain\Toolkits\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Command;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Toolkits\Catalog\ToolkitDrafter;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
@@ -19,8 +20,9 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('toolkits_copy')]
-#[Description('toolkits.mcp.tools.copy.description')]
+#[RequiresSkill('toolkits')]
 #[Policy(ToolkitEntry::class, Authorize::Read)]
+#[Description('toolkits.mcp.tools.copy.description')]
 final class CopyToolkitTool extends CommandTool
 {
     protected string $command = CopyToolkitEntryCommand::class;

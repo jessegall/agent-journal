@@ -46,6 +46,8 @@ use Domain\Plans\Mcp\Tools\PlanOverviewTool;
 use Domain\Plans\Mcp\Tools\RemovePlanTaskTool;
 use Domain\Plans\Mcp\Tools\UpdatePlanTool;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Overview\PlanOverviewSection;
+use Domain\Plans\Overview\WorkedPlanSection;
 use Domain\Plans\Scripting\PlanCompletedTrigger;
 use Domain\Plans\States\PlansRootState;
 use Domain\Plans\Support\PlanTaskGuard;
@@ -99,6 +101,8 @@ use Override;
         ChatPlanSource::class,
         PlanPanelItemSource::class,
         PlanWorkers::class,
+        WorkedPlanSection::class,
+        PlanOverviewSection::class,
     ],
 )]
 final readonly class PlansDomain implements Domain

@@ -8,6 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Command;
 use App\Engine\Options\Option;
+use App\Mcp\Attributes\RequiresSkill;
 use Domain\Automation\Commands\CreateAutomationDraft\CreateAutomationDraftCommand;
 use Domain\Automation\Data\CreateAutomationDraftData;
 use Domain\Automation\Mcp\AutomationToolSchema;
@@ -23,6 +24,7 @@ use Override;
 /**
  * Starts a draft in the chat of the agent, or in another chat of its user.
  */
+#[RequiresSkill('automations')]
 #[Name('automation_drafts_create')]
 #[Policy(AutomationDraft::class, Authorize::Create)]
 #[Description('automation.mcp.tools.draft_create.description')]

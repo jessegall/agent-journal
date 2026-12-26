@@ -6,6 +6,7 @@ namespace Domain\Documents\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\RequiresSkill;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Enums\DocumentStatus;
 use Domain\Documents\Models\Document;
@@ -15,8 +16,9 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('documents_update')]
-#[Description('documents.mcp.tools.update.description')]
+#[RequiresSkill('documents')]
 #[Policy(Document::class, Authorize::Update)]
+#[Description('documents.mcp.tools.update.description')]
 final class UpdateDocumentTool extends DocumentWritingTool
 {
     protected string $command = UpdateDocumentCommand::class;

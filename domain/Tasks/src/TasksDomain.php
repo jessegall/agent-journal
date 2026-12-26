@@ -80,6 +80,7 @@ use Domain\Tasks\Mcp\Tools\TaskOverviewTool;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskProjectChoice;
+use Domain\Tasks\Overview\TaskInFocusSection;
 use Domain\Tasks\Overview\TaskOverviewSection;
 use Domain\Tasks\Scripting\StatusEnum;
 use Domain\Tasks\Scripting\TaskCreatedTrigger;
@@ -143,6 +144,7 @@ use Override;
         CompletedTrigger::class,
         MakeTask::class,
         TaskEndedSource::class,
+        TaskInFocusSection::class,
         TaskOverviewSection::class,
         TaskCreatedTrigger::class,
         StatusEnum::class,

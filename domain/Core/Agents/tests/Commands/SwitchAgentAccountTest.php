@@ -10,7 +10,6 @@ use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
 use App\Engine\Options\None;
-use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
@@ -19,7 +18,7 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Exceptions\AgentRefused;
-use Domain\Core\Agents\Overview\AgentOverview;
+use Domain\Core\Agents\Messages\TakeoverTextWriter;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -196,7 +195,7 @@ final class SwitchAgentAccountTest extends EngineTestCase
         )
             ->firstOrFail()->inboxId;
 
-        return implode("\n", $this->app->make(AgentOverview::class)->textsFor($actor, new Some($inboxId)));
+        return $this->app->make(TakeoverTextWriter::class)->textFor($actor, $inboxId)->getOrElse('');
     }
 
     /**

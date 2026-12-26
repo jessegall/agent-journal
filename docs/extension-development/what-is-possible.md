@@ -20,7 +20,7 @@ write, and where the journal does it itself, so you can read a real example.
 | A filter in the lists of other domains | a `ListFilterExtension` | `domain/Tags/src/Http/TagFilterExtension.php` |
 | A setting | a `SettingDeclaration` in `settings()` | `domain/Memory/src/MemoryDomain.php` |
 | A tool for agents | a class on `CommandTool`, `IndexTool` or `JournalTool` | `domain/Notes/src/Mcp/Tools` |
-| Instructions every agent reads | a Markdown file in `resources/instructions` | `domain/Tasks/resources/instructions/tasks.md` |
+| How your part works, for every agent | a Markdown file in `resources/instructions`, or a skill in `resources/skills` | `domain/Tags/resources/instructions/tags.md` |
 | A page in Help | a Markdown file in `resources/help` | `domain/Automation/resources/help/checks.md` |
 | Something an agent knows from its start | an `OverviewSection` | `domain/Notes/src/Overview/NoteOverviewSection.php` |
 | Behaviour that steers an agent | a state | `domain/Skills/src/States/ReadSkillsState.php` |

@@ -9,9 +9,8 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Overview\OverviewReader;
 use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\Attributes\UseWords;
+use App\Mcp\Attributes\WholeOutput;
 use App\Mcp\JournalTool;
-use Domain\Core\Agents\Contracts\CurrentInbox;
-use Domain\Core\Agents\Overview\AgentOverview;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
@@ -23,6 +22,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 /**
  * Gives an agent everything it needs to go on: what waits for it, what it holds, and what to do next.
  */
+#[WholeOutput]
 #[Name(self::NAME)]
 #[SafeWithOutsiders]
 #[UseWords('agents.mcp.tools.read_overview.done')]
@@ -38,8 +38,7 @@ final class ReadOverviewTool extends JournalTool
 
     public function __construct(
         private readonly CurrentActor $current,
-        private readonly AgentOverview $overview,
-        private readonly CurrentInbox $inbox,
+        private readonly OverviewReader $overview,
         private readonly InboxesApi $inboxes,
     ) {}
 
@@ -49,10 +48,12 @@ final class ReadOverviewTool extends JournalTool
     public function handle(): Response
     {
         $actor = $this->current->actor();
-        $closing = [...$this->waitingMessagesOf($actor), __('agents.overview.next')];
-        $texts = $this->overview->textsFor($actor, $this->inbox->id(), $closing);
+        $texts = $this->overview->textsFor($actor);
+        $waiting = $this->waitingMessagesOf($actor);
 
-        return Response::text(implode(OverviewReader::SEPARATOR, [...$texts, ...$closing]));
+        return Response::text(
+            implode(OverviewReader::SEPARATOR, [...$texts, ...$waiting, __('agents.overview.next')]),
+        );
     }
 
     /**
@@ -63,15 +64,17 @@ final class ReadOverviewTool extends JournalTool
      */
     private function waitingMessagesOf(Actor $actor): array
     {
-        $waiting = MessageFilters::all()->forActor($actor)->waitingFor($actor)->first(self::MESSAGE_LIMIT);
+        $filters = MessageFilters::all()->forActor($actor)->waitingFor($actor)->first(self::MESSAGE_LIMIT);
 
-        $lines = $this->inboxes->findMessages($waiting, new MessageHeaders())->map(self::lineOf(...))->values()->all();
+        $lines = $this->inboxes->findMessages($filters, new MessageHeaders())->map(self::lineOf(...))->values()->all();
 
         if ($lines === []) {
             return [];
         }
 
-        return [implode("\n", ['## '.__('agents.overview.messages'), '', ...$lines])];
+        $heading = __('agents.overview.messages');
+
+        return ["## {$heading}\n\n".implode("\n", $lines)];
     }
 
     /**

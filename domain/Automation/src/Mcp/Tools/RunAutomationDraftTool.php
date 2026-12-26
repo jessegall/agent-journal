@@ -7,6 +7,7 @@ namespace Domain\Automation\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Command;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\UseWords;
 use Domain\Automation\Commands\RunAutomationDraft\RunAutomationDraftCommand;
 use Domain\Automation\Data\RunNowData;
@@ -21,10 +22,11 @@ use Override;
 /**
  * Runs a complete draft of the agent once.
  */
+#[RequiresSkill('automations')]
 #[Name('automation_drafts_run')]
+#[UseWords('automation.mcp.tools.draft_run.done')]
 #[Policy(AutomationDraft::class, Authorize::Update)]
 #[Description('automation.mcp.tools.draft_run.description')]
-#[UseWords('automation.mcp.tools.draft_run.done')]
 final class RunAutomationDraftTool extends DraftCommandTool
 {
     protected string $command = RunAutomationDraftCommand::class;

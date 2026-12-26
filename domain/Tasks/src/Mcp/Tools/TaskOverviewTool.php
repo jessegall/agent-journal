@@ -7,6 +7,7 @@ namespace Domain\Tasks\Mcp\Tools;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Mcp\Attributes\UseWords;
+use App\Mcp\Attributes\WholeOutput;
 use App\Mcp\JournalTool;
 use Domain\Tasks\Events\TaskRead;
 use Domain\Tasks\Models\Task;
@@ -22,6 +23,7 @@ use Override;
 /**
  * One task as an agent works from it: its brief, where it stands, all that was written about it and the next step.
  */
+#[WholeOutput]
 #[Name('task_overview')]
 #[UseWords('tasks.mcp.tools.overview.done')]
 #[Description('tasks.mcp.tools.overview.description')]

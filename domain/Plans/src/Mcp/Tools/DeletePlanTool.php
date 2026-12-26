@@ -6,6 +6,7 @@ namespace Domain\Plans\Mcp\Tools;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\CommandTool;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
 use Domain\Plans\Models\Plan;
@@ -15,8 +16,9 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('plans_delete')]
-#[Description('plans.mcp.tools.delete.description')]
+#[RequiresSkill('plans')]
 #[Policy(Plan::class, Authorize::Delete)]
+#[Description('plans.mcp.tools.delete.description')]
 final class DeletePlanTool extends CommandTool
 {
     protected string $command = DeletePlanCommand::class;

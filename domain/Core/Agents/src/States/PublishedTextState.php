@@ -18,6 +18,7 @@ use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Dto\InstructionPieces;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Support\JournalTeacherReader;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 
 /**
@@ -57,12 +58,13 @@ final class PublishedTextState extends ActorState
         private readonly PublishedTextReader $publishedText,
         private readonly StateBuilder $states,
         private readonly WalkedAgentReader $agents,
+        private readonly JournalTeacherReader $teachers,
     ) {}
 
     // ----------[ Hooks ]----------
 
     /**
-     * Keeps which text the agent reads in its overview when its session starts.
+     * Keeps which text the agent reads when its session starts.
      *
      * @param  HookCall  $call
      * @return list<never>
@@ -114,7 +116,7 @@ final class PublishedTextState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * What the agent reads of the newer pieces: those that changed, or a line that sends it to its whole overview when
+     * What the agent reads of the newer pieces: those that changed, or what has it read the whole text again when
      * they are too long or the journal has no digests of those it read.
      *
      * @param  InstructionPieces  $pieces
@@ -126,10 +128,7 @@ final class PublishedTextState extends ActorState
         $isTooLong = mb_strlen($changed) > self::CHANGED_CHARACTERS_LIMIT;
 
         if (blank($this->sentPieceDigests) || $isTooLong) {
-            return [
-                new ContextLine(__('agents.prompts.instructions_changed', ['tool' => ReadOverviewTool::NAME])),
-                $this->states->build(ReadOverviewState::class, [], $this->actorId),
-            ];
+            return $this->readAgain();
         }
 
         $lines = [];
@@ -148,6 +147,23 @@ final class PublishedTextState extends ActorState
     }
 
     /**
+     * What has the agent read the whole text again: from the domain that teaches it, or else in its overview.
+     *
+     * @return list<ActorState|ContextLine>
+     */
+    private function readAgain(): array
+    {
+        foreach ($this->teachers->first() as $teacher) {
+            return $teacher->readAgain($this->actorId);
+        }
+
+        return [
+            new ContextLine(__('agents.prompts.instructions_changed', ['tool' => ReadOverviewTool::NAME])),
+            $this->states->build(ReadOverviewState::class, [], $this->actorId),
+        ];
+    }
+
+    /**
      * Keeps that the agent was given the text.
      */
     private function keepSent(string $text): void
@@ -162,9 +178,7 @@ final class PublishedTextState extends ActorState
      */
     private function runsOutsideContainer(): bool
     {
-        $agent = $this->agents->agentOf($this->actorId);
-
-        return $agent->filter(self::worksOutsideAgentContainer(...))->isDefined();
+        return $this->agents->agentOf($this->actorId)->filter(self::worksOutsideAgentContainer(...))->isDefined();
     }
 
     /**

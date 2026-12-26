@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Mcp\Tools;
 
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\CommandTool;
 use Domain\Integrations\Commands\CreateIntegrationProposal\CreateIntegrationProposalCommand;
@@ -13,6 +14,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[SensitiveTool]
+#[RequiresSkill('integrations')]
 #[Name('integration_proposals_create')]
 #[Description('integrations.mcp.tools.create_proposal.description')]
 final class CreateIntegrationProposalTool extends CommandTool

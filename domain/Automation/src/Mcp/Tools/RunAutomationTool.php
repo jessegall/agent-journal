@@ -7,6 +7,7 @@ namespace Domain\Automation\Mcp\Tools;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Command;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\UseWords;
 use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
 use Domain\Automation\Commands\RunCheck\RunCheckCommand;
@@ -23,6 +24,7 @@ use Override;
  * Runs an automation in the verified home immediately.
  */
 #[Name('automations_run')]
+#[RequiresSkill('automations')]
 #[UseWords('automation.mcp.tools.run.done')]
 #[Policy(Automation::class, Authorize::Update)]
 #[Description('automation.mcp.tools.run.description')]

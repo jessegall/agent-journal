@@ -16,7 +16,6 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
-use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Events\AgentDeleted;
@@ -94,23 +93,6 @@ final class SubagentState extends ActorState implements ReplyOwingState
     // ----------[ Hooks ]----------
 
     /**
-     * Reminds the subagent of its work when a turn in the assignment's inbox starts.
-     *
-     * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine>
-     */
-    #[Hook(HookType::SessionStarted)]
-    public function onSessionStarted(HookCall $call): Generator
-    {
-        if ($this->openRunInInbox()->isDefined()) {
-            yield new ContextLine(__('agents.prompts.subagent_brief', [
-                'inbox' => $this->inboxId,
-                'message' => $this->owedMessageId,
-            ]));
-        }
-    }
-
-    /**
      * Keeps the subagent working until it reported to its parent: its stop passes when its closing words become the
      * report, or as a pause while one of its own subagents still works. A command it waits for lets it stop before this.
      *
@@ -123,9 +105,7 @@ final class SubagentState extends ActorState implements ReplyOwingState
         $run = $this->openRunInInbox();
         $words = trim((string) $call->closingWords());
 
-        $owesReport = ! $this->isDone && $this->isTaken && $run->isDefined();
-
-        if (! $owesReport || $this->hasClosingWords($words, $run) || $this->hasWorkingSubagent()) {
+        if (! $this->owesReport($words, $run)) {
             return;
         }
 
@@ -208,6 +188,29 @@ final class SubagentState extends ActorState implements ReplyOwingState
             ->below($this->actorId)
             ->pluck('actor_id')
             ->contains(fn (string $actorId): bool => $this->runs->exists(DriverRunFilters::byActors($actorId)->open()));
+    }
+
+    /**
+     * Whether the agent has work left it wrote no closing words on, with no subagent of its own still at work for it.
+     *
+     * @param  string  $words  the words it ends its turn with
+     * @param  Option<DriverRunContract>  $run
+     * @return bool
+     */
+    private function owesReport(string $words, Option $run = new None()): bool
+    {
+        return $this->isAtWork($run) && ! $this->hasClosingWords($words, $run) && ! $this->hasWorkingSubagent();
+    }
+
+    /**
+     * Whether the agent took the work, has not ended it, and is in a turn for it.
+     *
+     * @param  Option<DriverRunContract>  $run
+     * @return bool
+     */
+    private function isAtWork(Option $run = new None()): bool
+    {
+        return ! $this->isDone && $this->isTaken && $run->isDefined();
     }
 
     /**

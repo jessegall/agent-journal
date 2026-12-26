@@ -6,6 +6,7 @@ namespace Domain\Delegation\Mcp\Tools;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Mcp\Attributes\RequiresSkill;
 use App\Mcp\Attributes\StartsSubagent;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
@@ -18,6 +19,7 @@ use Override;
 
 #[StartsSubagent]
 #[Name('agents_dispatch')]
+#[RequiresSkill('subagents')]
 #[UseWords('delegation.mcp.tools.dispatch.done')]
 #[Description('delegation.mcp.tools.dispatch.description')]
 final class DispatchAgentTool extends CommandTool

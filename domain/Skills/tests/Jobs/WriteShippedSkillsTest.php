@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\Jobs;
 
+use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Publishing\Contracts\PublishedFileReader;
@@ -39,7 +40,7 @@ final class WriteShippedSkillsTest extends EngineTestCase
         $this->write();
         $this->write();
 
-        $skill = Skill::query()->required()->sole();
+        $skill = Skill::query()->shippedAs('memory')->sole();
 
         $this->assertSame(['Memory', 'journal-memory', true], [$skill->name, $skill->folder_name, $skill->is_required]);
         $this->assertStringStartsWith('# Memory', $skill->body);
@@ -50,7 +51,7 @@ final class WriteShippedSkillsTest extends EngineTestCase
         $this->owner();
         $this->write();
 
-        $skill = Skill::query()->required()->sole();
+        $skill = Skill::query()->shippedAs('memory')->sole();
         $journal = __('core.editor.journal');
 
         $this->get(route('skills.show', $skill->id))->assertInertia(static fn (AssertableInertia $page) => $page
@@ -61,14 +62,42 @@ final class WriteShippedSkillsTest extends EngineTestCase
             ->where('versions.0.name', $journal));
     }
 
-    public function test_the_long_instructions_an_agent_seldom_needs_are_skills_it_may_read(): void
+    public function test_the_large_parts_an_agent_does_not_always_use_are_skills_it_reads_when_it_does(): void
     {
         $this->owner();
         $this->write();
 
         $names = Skill::query()->where('is_required', false)->orderBy('name')->pluck('name')->all();
 
-        $this->assertSame(['Automations', 'Integrations', 'Toolkits'], $names);
+        $this->assertSame(
+            ['Automations', 'Books', 'Documents', 'Integrations', 'Plans', 'Profiles', 'Subagents', 'Toolkits'],
+            $names,
+        );
+    }
+
+    public function test_how_the_large_parts_of_the_journal_work_is_read_at_every_start(): void
+    {
+        $this->owner();
+        $this->write();
+
+        $names = Skill::query()->required()->orderBy('name')->pluck('name')->all();
+
+        $this->assertSame(['Memory', 'Messages', 'Processes', 'Search', 'Tasks', 'The journal'], $names);
+    }
+
+    public function test_an_agent_on_the_users_machine_reads_the_small_parts_as_one_skill(): void
+    {
+        $this->owner();
+        $this->write();
+
+        $agent = $this->terminalAgent();
+        $skill = Skill::query()->shippedAs('journal')->sole();
+        $skills = $this->app->make(PinnedSkillReader::class);
+        $read = $skills->readingOf($agent->actorId(), $skill->asResource());
+
+        $this->assertSame($this->app->make(InstructionComposer::class)->textFor($agent), $read->body);
+        $this->assertContains($skill->id, $skills->requiredSkillIdsOf($agent->actorId()));
+        $this->assertNotContains($skill->id, $skills->requiredSkillIdsOf($this->agentActor()->actorId()));
     }
 
     public function test_an_agent_whose_version_has_no_memory_skill_yet_must_read_it_too(): void
@@ -82,7 +111,7 @@ final class WriteShippedSkillsTest extends EngineTestCase
         $this->write();
 
         $this->assertSame(
-            [Skill::query()->required()->sole()->id],
+            Skill::query()->required()->whereNot('shipped_key', 'journal')->oldest('number')->pluck('id')->all(),
             $this->app->make(PinnedSkillReader::class)->requiredSkillIdsOf($agentId),
         );
     }
@@ -119,7 +148,7 @@ final class WriteShippedSkillsTest extends EngineTestCase
 
         $this->app->make(Dispatcher::class)->dispatch(new UpdateChanged());
 
-        $this->assertStringStartsWith('# Memory', Skill::query()->required()->sole()->body);
+        $this->assertStringStartsWith('# Memory', Skill::query()->shippedAs('memory')->sole()->body);
     }
 
     public function test_nothing_is_written_before_the_journal_has_an_owner(): void

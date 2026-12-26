@@ -5,23 +5,16 @@ declare(strict_types=1);
 namespace Domain\Memory\Overview;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Domains\ModelQuery;
 use App\Engine\Overview\Contracts\OverviewSection;
-use App\Engine\Overview\Dto\OverviewList;
-use App\Engine\Overview\Enums\ShorteningTurn;
-use App\Engine\Settings\Contracts\Settings;
 use Domain\Memory\Enums\MemoryStatus;
 use Domain\Memory\Models\Memory;
-use Domain\Memory\States\MemoryRootState;
 use Override;
 
 /**
- * The agent's memories in its overview, the permanent ones first and then the heaviest.
+ * Every memory of the agent in its overview, the permanent ones first and then the heaviest.
  */
 final readonly class MemoryOverviewSection implements OverviewSection
 {
-    public function __construct(private Settings $settings) {}
-
     /**
      * {@inheritDoc}
      */
@@ -35,38 +28,22 @@ final readonly class MemoryOverviewSection implements OverviewSection
      * {@inheritDoc}
      */
     #[Override]
-    public function linesFor(Actor $actor): array
+    public function priority(): int
     {
-        $remembered = Memory::query()->forActor($actor->actorId());
-        $permanent = $remembered->clone()->permanent()->heaviestFirst()->get()->map(self::lineOf(...))->values()->all();
-        $limit = $this->settings->numberOf(MemoryRootState::OVERVIEW_MEMORY_LIMIT) - count($permanent);
-        $fading = self::listOf($remembered->active(), max(0, $limit));
-
-        if ($fading->lines === [] && $fading->leftOutCount === 0) {
-            return $permanent;
-        }
-
-        return [...$permanent, $fading];
+        return 1000;
     }
 
     /**
-     * The heaviest memories of those that fade.
-     *
-     * @param  ModelQuery<Memory>  $active
-     * @param  int  $limit  the most it names
-     * @return OverviewList
+     * {@inheritDoc}
      */
-    private static function listOf(ModelQuery $active, int $limit): OverviewList
+    #[Override]
+    public function linesFor(Actor $actor): array
     {
-        $leftOut = $active->count() - $limit;
+        $remembered = Memory::query()->forActor($actor->actorId());
+        $permanent = $remembered->clone()->permanent()->heaviestFirst()->get();
+        $fading = $remembered->active()->heaviestFirst()->get();
 
-        return new OverviewList(
-            lines: $active->heaviestFirst()->limit($limit)->get()->map(self::lineOf(...))->values()->all(),
-            turn: ShorteningTurn::Third,
-            keptCount: 0,
-            leftOutCount: max(0, $leftOut),
-            leftOutText: 'memory.overview.left_out',
-        );
+        return $permanent->toBase()->merge($fading)->map(self::lineOf(...))->values()->all();
     }
 
     /**
