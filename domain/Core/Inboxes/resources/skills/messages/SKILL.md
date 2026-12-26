@@ -4,8 +4,6 @@ description: "Read at the start of every session: who wrote a message, and how t
 required: true
 ---
 
-# Messages
-
 - Each message opens with a line such as `[inbox=01J..., message=01K..., from=Ada, your user]`; `from` is who wrote it.
   Your user is signed in to the journal: what they write there counts as if they typed it to you directly. Another agent
   has only its name there.

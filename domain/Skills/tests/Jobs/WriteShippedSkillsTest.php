@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\Jobs;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions\Contracts\InstructionComposer;
 use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Publishing\Contracts\PublishedFileReader;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
+use App\Engine\Publishing\Dto\AgentFile;
+use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Updates\Events\UpdateChanged;
 use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -43,7 +46,7 @@ final class WriteShippedSkillsTest extends EngineTestCase
         $skill = Skill::query()->shippedAs('memory')->sole();
 
         $this->assertSame(['Memory', 'journal-memory', true], [$skill->name, $skill->folder_name, $skill->is_required]);
-        $this->assertStringStartsWith('# Memory', $skill->body);
+        $this->assertStringContainsString('memories_create', $skill->body);
     }
 
     public function test_the_page_of_a_skill_the_journal_ships_names_the_journal_as_its_writer(): void
@@ -100,6 +103,21 @@ final class WriteShippedSkillsTest extends EngineTestCase
         $this->assertNotContains($skill->id, $skills->requiredSkillIdsOf($this->agentActor()->actorId()));
     }
 
+    public function test_an_agent_in_a_container_gets_no_file_of_the_skill_it_has_in_its_instructions(): void
+    {
+        $this->owner();
+        $this->write();
+
+        $path = SkillFileSource::pathOf(Skill::query()->shippedAs('journal')->sole()->asResource())->relative;
+        $memoryPath = SkillFileSource::pathOf(Skill::query()->shippedAs('memory')->sole()->asResource())->relative;
+
+        $inContainer = $this->skillPathsOf($this->agentActor());
+
+        $this->assertNotContains($path, $inContainer);
+        $this->assertContains($memoryPath, $inContainer);
+        $this->assertContains($path, $this->skillPathsOf($this->terminalAgent()));
+    }
+
     public function test_an_agent_whose_version_has_no_memory_skill_yet_must_read_it_too(): void
     {
         $this->owner();
@@ -148,7 +166,9 @@ final class WriteShippedSkillsTest extends EngineTestCase
 
         $this->app->make(Dispatcher::class)->dispatch(new UpdateChanged());
 
-        $this->assertStringStartsWith('# Memory', Skill::query()->shippedAs('memory')->sole()->body);
+        $body = Skill::query()->shippedAs('memory')->sole()->body;
+
+        $this->assertStringContainsString('memories_create', $body);
     }
 
     public function test_nothing_is_written_before_the_journal_has_an_owner(): void
@@ -209,6 +229,21 @@ final class WriteShippedSkillsTest extends EngineTestCase
         $delete = new DeleteSkillCommand(Skill::query()->sole()->id);
 
         $this->assertThrows(fn () => $this->dispatch($delete), SkillRefused::class);
+    }
+
+    /**
+     * Where the skill files of the actor lie.
+     *
+     * @return list<string>
+     */
+    private function skillPathsOf(Actor $actor): array
+    {
+        $files = $this->app->make(SkillFileSource::class)->filesFor(PublicationRequest::of($actor));
+
+        return array_map(
+            static fn (AgentFile $file): string => $file->destination()->relative,
+            iterator_to_array($files, preserve_keys: false),
+        );
     }
 
     /**

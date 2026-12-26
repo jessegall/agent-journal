@@ -4,8 +4,6 @@ description: "Read before you start a subagent: how to hand work to a subagent, 
 required: false
 ---
 
-# Subagents
-
 Hand a job to a subagent with `agents_dispatch` when it can be handed off whole and you can go on without it. Do a few
 steps yourself, and ask the user first when the job needs an answer.
 

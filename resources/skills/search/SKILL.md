@@ -4,8 +4,6 @@ description: "Read at the start of every session: how to find what was said, dec
 required: true
 ---
 
-# Search
-
 `search` looks in every text of the journal: the messages of all chats you may read, tasks with their logs, documents,
 books, notes, comments, memories, plans and the help. Use it before you ask your user, guess, or go through a list.
 

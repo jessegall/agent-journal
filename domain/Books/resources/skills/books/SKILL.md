@@ -4,8 +4,6 @@ description: "Read before you make or change a book: its chapters, its pages and
 required: false
 ---
 
-# Books
-
 A book is a text of many pages that a user reads on one screen, such as a functional design, a manual, a study or an idea
 to work out. It is not only for software.
 

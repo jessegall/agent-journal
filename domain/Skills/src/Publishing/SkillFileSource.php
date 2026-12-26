@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Publishing;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Publishing\Contracts\AgentEditReader;
@@ -15,6 +16,7 @@ use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
+use Domain\Skills\Journal\JournalSkill;
 use Domain\Skills\Models\Skill;
 use Domain\Skills\Resources\SkillResource;
 use Generator;
@@ -23,7 +25,7 @@ use Symfony\Component\Yaml\Yaml;
 
 /**
  * Gives an agent each journal skill as skills/<folder name>/SKILL.md, leaving out a skill its project has of the same
- * name.
+ * name, and the one on the journal for an agent that has its text already.
  */
 final readonly class SkillFileSource implements AgentFileSource
 {
@@ -40,6 +42,7 @@ final readonly class SkillFileSource implements AgentFileSource
         private ProjectSkillReader $projectSkills,
         private PublishedFileReader $published,
         private AgentEditReader $agentEdits,
+        private JournalSkill $journal,
     ) {}
 
     /**
@@ -49,7 +52,7 @@ final readonly class SkillFileSource implements AgentFileSource
     public function filesFor(PublicationRequest $request): Generator
     {
         $projectSkills = $this->projectSkills->pathsOf($request->actor);
-        $current = self::currentTextsOf($projectSkills);
+        $current = $this->currentTextsOf($request->actor, $projectSkills);
         $texts = $this->textsGivenTo($request, $current);
 
         foreach ($texts as $relative => $text) {
@@ -95,18 +98,20 @@ final readonly class SkillFileSource implements AgentFileSource
     }
 
     /**
-     * The journal's skills as they are now, by their path, without those the project has of the same name.
+     * The journal's skills as they are now, by their path, without those the actor has from elsewhere.
      *
+     * @param  Actor  $actor
      * @param  array<string, string>  $projectSkills
      * @return array<string, EditedText>
      */
-    private static function currentTextsOf(array $projectSkills): array
+    private function currentTextsOf(Actor $actor, array $projectSkills): array
     {
         $skills = Skill::offeredQuery()->readable()->oldestNumberFirst()->get();
+        $knownKeys = $this->journal->isRequiredOf($actor->actorId()) ? [] : [JournalSkill::KEY];
         $current = [];
 
         foreach ($skills as $skill) {
-            if (array_key_exists($skill->folder_name, $projectSkills)) {
+            if (array_key_exists($skill->folder_name, $projectSkills) || in_array($skill->shipped_key, $knownKeys, true)) {
                 continue;
             }
 

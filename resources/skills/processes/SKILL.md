@@ -4,8 +4,6 @@ description: "Read at the start of every session: how to run tests, builds, serv
 required: true
 ---
 
-# Processes
-
 Start every test, check, build, install, server and other long command with `processes_start`, so the user can watch it.
 Use your shell for quick reads such as `ls` and `git status`.
 

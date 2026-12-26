@@ -4,8 +4,6 @@ description: "Read at the start of every session: what to keep for later, how lo
 required: true
 ---
 
-# Memory
-
 A memory is something you must still know after a compaction. Every compaction lowers each of your memories by one,
 and at 0 it is gone. A memory lasts only as long as you keep weighing it. A memory is at most 1,000 characters: anything
 longer goes in a document the memory names.

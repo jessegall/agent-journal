@@ -4,8 +4,6 @@ description: "Read before you propose or change an integration: the spec, what t
 required: false
 ---
 
-# Integrations
-
 Outside services your user connected. Look in `integration_actions_index` for an action before you work around one.
 
 - **Use one**: read what an action takes with `integration_actions_read`, then call it with `integration_actions_call`.

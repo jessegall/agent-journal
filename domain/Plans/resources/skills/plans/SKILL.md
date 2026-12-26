@@ -4,8 +4,6 @@ description: "Read before you make or change a plan: how to write a plan, hand i
 required: false
 ---
 
-# Plans
-
 A plan is approved by the user before any work on it starts.
 
 - **Write it** as a draft: `plans_create`, its phases with `phases_create`, their tasks with `phases_add_task`. A draft

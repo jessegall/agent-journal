@@ -4,8 +4,6 @@ description: "Read before you write or change a document: revisions, whose it is
 required: false
 ---
 
-# Documents
-
 - Before you work on a subject, look for a document about it with `search` and read it. Read a document someone names
   before you answer. Ask `documents_read` for the `chapters` first when it is long.
 - A list and the search give your own documents, those of your subagents and what a user wrote. Found nothing? Look with

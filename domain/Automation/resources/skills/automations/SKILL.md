@@ -4,8 +4,6 @@ description: "Read before you make or change an automation: reminders, drafts, w
 required: false
 ---
 
-# Automations
-
 Use `automations_create` when the user asks for something to happen later or repeat in the current chat, or when you
 need a reminder to return to this chat. For a reminder, choose `chat.send_message` and give the message under
 `action.input.text`. Read the current definition and version with `automations_read`, or find it with

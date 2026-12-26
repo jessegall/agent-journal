@@ -4,8 +4,6 @@ description: "Read when a command the work needs is missing, or before you chang
 required: false
 ---
 
-# Toolkits
-
 When a command the work needs is missing, find it in a toolkit and get it onto an image. Toolkits and images are shared
 by everyone in the journal: a toolkit is a named group of tools, an image is a named set of toolkits that agents start
 on, and a profile picks one image.
