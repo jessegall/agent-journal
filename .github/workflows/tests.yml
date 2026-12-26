@@ -133,4 +133,4 @@ jobs:
                   docker run --rm --init --network host --volume "$PWD:/app" \
                       --env DB_HOST --env DB_PORT --env DB_DATABASE --env DB_USERNAME --env DB_PASSWORD --env REDIS_HOST \
                       journal-development \
-                      sh -c 'git config --system --add safe.directory /app && setsid --wait php tests/bin/run-tests.php --processes=4'
+                      sh -c 'git config --system --add safe.directory /app && setsid --wait php tests/bin/run-tests.php --processes=3'
