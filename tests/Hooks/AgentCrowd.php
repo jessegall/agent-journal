@@ -46,9 +46,9 @@ final class AgentCrowd
      * What is looked at each second: the threads at work, all there are, and the requests that wait for one.
      */
     private const array THREAD_COUNTS = [
-        'busy threads' => 'frankenphp_busy_threads',
-        'all threads' => 'frankenphp_total_threads',
-        'waiting for a thread' => 'frankenphp_queue_depth',
+        'busy threads' => 'frankenphp_busy_workers',
+        'all threads' => 'frankenphp_total_workers',
+        'waiting for a thread' => 'frankenphp_worker_queue_depth',
     ];
 
     /**
