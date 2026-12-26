@@ -19,6 +19,7 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
+use GuzzleHttp\Handler\CurlMultiHandler;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Promise\Utils;
@@ -79,12 +80,19 @@ final class AgentCrowd
 
     private float $endsAt = 0.0;
 
+    /**
+     * One for all agents, or each would be waited for before the next one begins.
+     */
+    private readonly CurlMultiHandler $transfer;
+
     public function __construct(
         private readonly CommandBus $commands,
         private readonly CurrentActor $current,
         private readonly AccountProviderRegistry $providers,
         private readonly Factory $http,
-    ) {}
+    ) {
+        $this->transfer = new CurlMultiHandler();
+    }
 
     /**
      * Makes the agents, with a new user whose agents they are.
@@ -130,7 +138,7 @@ final class AgentCrowd
      */
     public function report(): string
     {
-        $lines = [sprintf('%-28s %7s %7s %7s %7s %7s', 'hook', 'count', 'mean', 'middle', '95%', 'longest')];
+        $lines = [sprintf('%-40s %7s %7s %7s %7s %7s', 'hook', 'count', 'mean', 'middle', '95%', 'longest')];
 
         ksort($this->waits);
 
@@ -138,7 +146,7 @@ final class AgentCrowd
             sort($waits);
 
             $lines[] = sprintf(
-                '%-28s %7d %7d %7d %7d %7d',
+                '%-40s %7d %7d %7d %7d %7d',
                 $sort,
                 count($waits),
                 array_sum($waits) / count($waits),
@@ -149,7 +157,7 @@ final class AgentCrowd
         }
 
         foreach ($this->threads as $name => $counts) {
-            $lines[] = sprintf('%-28s %7s %7.1f %7s %7s %7d', $name, '', array_sum($counts) / count($counts), '', '', max($counts));
+            $lines[] = sprintf('%-40s %7s %7.1f %7s %7s %7d', $name, '', array_sum($counts) / count($counts), '', '', max($counts));
         }
 
         foreach ($this->refusals as $status => $count) {
@@ -215,12 +223,12 @@ final class AgentCrowd
             return Create::promiseFor(null);
         }
 
-        return $this->http->async()->withOptions(['delay' => 1000])->get(self::COUNTS)->then(
+        return $this->http->setHandler($this->transfer)->async()->withOptions(['delay' => 1000])->get(self::COUNTS)->buildPromise()->then(
             function (mixed $answer): PromiseInterface {
                 $text = $answer instanceof Response ? $answer->body() : '';
 
                 foreach (self::THREAD_COUNTS as $name => $count) {
-                    if (preg_match("/^{$count} (\d+)/m", $text, $found) === 1) {
+                    if (preg_match("/^{$count}\S* (\d+)/m", $text, $found) === 1) {
                         $this->threads[$name][] = (int) $found[1];
                     }
                 }
@@ -240,12 +248,13 @@ final class AgentCrowd
     {
         $sort = trim($hook['hook_event_name'].' '.($hook['tool_name'] ?? ''));
 
-        return $this->http->async()
+        return $this->http->setHandler($this->transfer)->async()
             ->timeout(60)
             ->withToken($agent->token)
             ->withHeaders([HookController::KEY_HEADER => (string) Str::ulid()])
             ->withOptions(['delay' => $pause])
             ->post(self::ADDRESS, $hook)
+            ->buildPromise()
             ->then(fn (mixed $answer): null => $this->note($sort, $answer));
     }
 
