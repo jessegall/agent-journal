@@ -10,6 +10,7 @@ use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\ScanCache\FactCache;
 use Tests\Support\ScanCache\FileFingerprint;
+use Tests\Support\ScanCache\ScanCache;
 
 /**
  * Two checkouts that read the shared facts of one rule, each with its own version of a file.
@@ -29,11 +30,27 @@ final class FactCacheTest extends EngineTestCase
         $firstVersion = FileFingerprint::ofFileCode(self::PATH, 'first');
         $secondVersion = FileFingerprint::ofFileCode(self::PATH, 'second');
 
-        FactCache::putMany([self::SCAN => [self::PATH => [$firstVersion, ['found in the first']]]]);
-        FactCache::putMany([self::SCAN => [self::PATH => [$secondVersion, ['found in the second']]]]);
+        FactCache::putMany([self::SCAN => [self::PATH => [$firstVersion, ['found in the first'], []]]]);
+        FactCache::putMany([self::SCAN => [self::PATH => [$secondVersion, ['found in the second'], []]]]);
 
         $this->assertSame(['found in the first'], $this->factsOf($firstVersion));
         $this->assertSame(['found in the second'], $this->factsOf($secondVersion));
+    }
+
+    public function test_facts_hold_only_while_each_file_they_rest_on_is_the_same(): void
+    {
+        $version = FileFingerprint::ofFileCode(self::PATH, 'judged beside others');
+        $beside = 'artisan';
+
+        FactCache::putMany([
+            self::SCAN => [self::PATH => [$version, ['found'], [$beside => ScanCache::fingerprintAt($beside)]]],
+        ]);
+
+        $this->assertSame(['found'], $this->factsOf($version));
+
+        FactCache::putMany([self::SCAN => [self::PATH => [$version, ['found'], [$beside => 'as it was before']]]]);
+
+        $this->assertNull($this->factsOf($version));
     }
 
     public function test_the_facts_stay_in_memory_when_only_the_app_has_a_redis(): void
@@ -63,7 +80,7 @@ final class FactCacheTest extends EngineTestCase
     {
         $fingerprint = FileFingerprint::ofFileCode(self::PATH, 'names itself');
 
-        FactCache::putMany([self::SCAN => [self::PATH => [$fingerprint, [base_path(self::PATH)]]]]);
+        FactCache::putMany([self::SCAN => [self::PATH => [$fingerprint, [base_path(self::PATH)], []]]]);
 
         $this->assertSame([base_path(self::PATH)], $this->factsOf($fingerprint));
     }
@@ -78,7 +95,7 @@ final class FactCacheTest extends EngineTestCase
         $places = base_path(self::PATH).':7 beside '.base_path('app/Other.php').' in Fixtures'.base_path('Zebra.php');
         $facts = ["call\t\"Greeting\"\t{$places}", 's:3:"a/b"'];
 
-        FactCache::putMany([self::SCAN => [self::PATH => [$fingerprint, $facts]]]);
+        FactCache::putMany([self::SCAN => [self::PATH => [$fingerprint, $facts, []]]]);
 
         $this->assertStringContainsString(
             '@checkout@/app/Greeting.php:7 beside @checkout@/app/Other.php in Fixtures'.base_path('Zebra.php'),

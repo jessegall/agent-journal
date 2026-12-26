@@ -72,10 +72,12 @@ final class ReadNote
             return self::filesNamedFor($name);
         }
 
+        $class = Reflector::of($name);
+        $traits = array_map(static fn (Reflector $trait): string => $trait->name(), $class->allTraits());
         $files = [];
 
-        foreach (Reflector::of($name)->typeNames() as $type) {
-            array_push($files, ...Reflector::of($type)->fileName()->map(static fn (string $file) => [$file])->getOrElse([]));
+        foreach ([...$class->typeNames(), ...$traits] as $type) {
+            array_push($files, ...iterator_to_array(Reflector::of($type)->fileName(), false));
         }
 
         return array_values(array_filter($files, self::isOfProject(...)));

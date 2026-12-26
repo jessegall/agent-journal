@@ -807,7 +807,9 @@ final class ScanCache
         $named = $file->map(NamedCodeFinder::filesFrom(...))->getOrElse([]);
         $declared = $scan instanceof CodeDependentScan ? $scan->codeFiles() : [];
         $others = self::codeOf([...$declared, ...$named]);
-        $version = $others === '' ? $code : FileFingerprint::combined([$code, $others]);
+        // A rule may read a class of a library, which changes only with this file.
+        $libraries = self::fingerprintAt('composer.lock');
+        $version = FileFingerprint::combined([$code, $others, $libraries]);
 
         return $scan->key().'@'.(substr($version, 0, 12) ?: 'none');
     }

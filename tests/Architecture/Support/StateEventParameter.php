@@ -13,6 +13,7 @@ use PhpParser\Node\Param;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\ClassMethod;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ReadNote;
 
 /**
  * Identifies a state event parameter: the first parameter of a state's method, typed with an event.
@@ -53,6 +54,8 @@ final class StateEventParameter
      */
     private static function isEvent(string $type): bool
     {
+        ReadNote::addClass($type);
+
         $reflector = Reflector::factory();
 
         return $reflector->isSubclassOf($type, BusMessage::class) && ! $reflector->isSubclassOf($type, Command::class);

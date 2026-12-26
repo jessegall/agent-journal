@@ -21,6 +21,7 @@ use Tests\Architecture\Validators\Architecture\BindingDefinitionScan;
 use Tests\Architecture\Validators\Facts\NamespacesDeclared;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
+use Tests\Support\ScanCache\ReadNote;
 
 /**
  * Judges the container bindings the code states: no interface names its implementation with #[Bind], a #[Bind] target
@@ -101,6 +102,8 @@ final readonly class BindingRuleValidator
                 ),
             ];
         }
+
+        ReadNote::addClass($definition->concrete);
 
         if (! self::exists($definition->abstract)
             || ! Reflector::factory()->is($definition->concrete, $definition->abstract)) {

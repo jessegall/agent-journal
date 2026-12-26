@@ -85,7 +85,7 @@ final class NamedCodeFinder
      */
     private static function pathOf(string $root, string $class): string
     {
-        $relative = str_replace(['Tests\\', '\\'], ['tests/', '/'], $class);
+        $relative = str_replace(['Tests\\', 'Tools\\Refactoring\\', '\\'], ['tests/', 'tools/refactoring/', '/'], $class);
 
         return "{$root}/{$relative}.php";
     }
