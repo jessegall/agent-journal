@@ -138,6 +138,8 @@
     <php>
         <ini name="memory_limit" value="1G"/>
         <env name="APP_ENV" value="testing"/>
+        <!-- An agent that runs the tests has this in its shell, and a hook then counts as one of a program in that shell. -->
+        <env name="JOURNAL_SEGMENT" value="" force="true"/>
         <env name="INTEGRATION_CREDENTIALS_KEY" value="dGVzdC1jcmVkZW50aWFscy1rZXktMzItYnl0ZXMtISE=" force="true"/>
         <env name="INTEGRATION_CREDENTIAL_SERVICE" value="1" force="true"/>
         <!-- The tests choose their arrangement themselves; a development .env set up for the contained host must not. -->

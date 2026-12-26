@@ -125,6 +125,46 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame('', $result->errorOutput());
     }
 
+    /**
+     * What claude -p and codex exec report of their own session when an agent runs them.
+     */
+    #[TestWith(['SessionStart'])]
+    #[TestWith(['UserPromptSubmit'])]
+    #[TestWith(['Stop'])]
+    #[TestWith(['SessionEnd'])]
+    public function test_the_session_of_a_program_the_agent_starts_in_its_shell_is_not_reported(string $hookType): void
+    {
+        $received = sys_get_temp_dir().'/journal-received-'.Str::random(8);
+        $refusal = [
+            'stderr' => 'Go on.',
+            'exitCode' => 2,
+        ];
+
+        $nested = $this->relay($refusal, $hookType, received: $received, environment: ['JOURNAL_SEGMENT' => '01J']);
+
+        $this->assertSame([0, '', ''], [$nested->exitCode(), $nested->output(), $nested->errorOutput()]);
+        $this->assertFileDoesNotExist($received);
+
+        $this->relay($refusal, $hookType, received: $received);
+
+        $this->assertFileExists($received);
+
+        File::delete($received);
+    }
+
+    public function test_the_tools_of_a_program_the_agent_starts_in_its_shell_follow_the_rules_of_the_agent(): void
+    {
+        $refusal = [
+            'stderr' => 'Read the skill first.',
+            'exitCode' => 2,
+        ];
+
+        $result = $this->relay($refusal, 'PreToolUse', environment: ['JOURNAL_SEGMENT' => '01J']);
+
+        $this->assertSame(2, $result->exitCode());
+        $this->assertStringContainsString('Read the skill first.', $result->errorOutput());
+    }
+
     public function test_a_reply_whose_text_is_no_string_fails_the_hook(): void
     {
         $result = $this->relay([

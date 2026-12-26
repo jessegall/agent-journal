@@ -69,6 +69,10 @@ main() {
     hook_type=$2
     failure=$(choose_failure_code "$hook_type")
     limit=$(choose_reply_limit "$hook_type")
+    if is_nested "$hook_type"; then
+        cat > /dev/null
+        exit 0
+    fi
     command -v jq > /dev/null 2>&1 || fail "jq is missing, so the hook cannot be relayed" "$failure"
     folder=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX")
     trap 'clean_up "$folder"' EXIT
@@ -106,6 +110,14 @@ main() {
     read_reply "$folder/reply" || fail "the journal's reply was unreadable" "$failure"
     [ "$REPLY_CODE" != 0 ] || end_shell_look "$hook_type"
     play_reply "$folder/reply"
+}
+
+# Whether the hook is of a program the agent started in its own shell, such as claude -p: only what that shell runs has
+# JOURNAL_SEGMENT. Its start and end would count as those of the agent, and close the agent's session. Its tools do
+# follow the rules of the agent.
+is_nested() {
+    [ -n "${JOURNAL_SEGMENT:-}" ] || return 1
+    case "$1" in PreToolUse | PostToolUse*) return 1 ;; esac
 }
 
 # Ends the hook: what still looks at the files for a tool that does not run stops, and keeps nothing.
