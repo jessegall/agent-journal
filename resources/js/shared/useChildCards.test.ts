@@ -172,3 +172,20 @@ it("opens a tab again after the page was read anew, and not once the viewer went
     cardsOf([tab]);
     expect(router.visit).not.toHaveBeenCalled();
 });
+
+it("keeps a card open that the viewer moves in another window of the browser, and opens none that was closed", async () => {
+    const cards = ref([cardOf("agents"), cardOf("guests")]);
+    const shown = cardsOf(cards);
+
+    ask("/pages/1/agents");
+    cards.value = [cardOf("agents", false, "window"), cardOf("guests", false, "window")];
+    await nextTick();
+    expect(shown.openKeys()).toEqual(["agents"]);
+
+    cards.value = [cardOf("agents"), cardOf("guests")];
+    await nextTick();
+    expect(shown.openKeys()).toEqual(["agents"]);
+
+    ask("/pages/2");
+    expect(shown.openKeys()).toEqual([]);
+});

@@ -19,7 +19,7 @@ type OpenCards = {
  * Which floating cards of a page are open: one at a time under its button, and any that the viewer made a window. A visit
  * to the address of a card opens it at once, over the page as it stands, and closes a panel that is open beside the page
  * first; any other visit closes the one under its button. The address of a card that is a tab opens the panel, as that of
- * any other tab.
+ * any other tab. A card that the viewer moves in another window of the browser stays open here, at its new place.
  */
 export function useChildCards(cards: () => ChildCardData[], pageHref: () => string): OpenCards {
     const page = usePage();
@@ -57,6 +57,8 @@ export function useChildCards(cards: () => ChildCardData[], pageHref: () => stri
 
         if (card !== undefined) leaveCardAddress();
     });
+
+    watch(() => new Map(cards().map(({ key, place }) => [key, place])), keepMovedOpen);
 
     onMounted(openTabAgain);
 
@@ -107,6 +109,26 @@ export function useChildCards(cards: () => ChildCardData[], pageHref: () => stri
         if (opensAt(card) === "window") windows.setOpen(card.key, isNowOpen);
         else if (isNowOpen) openKey.value = card.key;
         else if (openKey.value === card.key) openKey.value = null;
+    }
+
+    /** On a phone every card opens under its button, wherever it stands on another screen. */
+    function keepMovedOpen(_places: Map<string, CardPlace>, earlier: Map<string, CardPlace>): void {
+        if (isPhone.value) return;
+
+        cards().forEach((card) => {
+            const isMovedFromButton = card.place === "window" && earlier.get(card.key) === "button";
+            const isMovedFromWindow = card.place === "button" && earlier.get(card.key) === "window";
+
+            if (isMovedFromButton && openKey.value === card.key) {
+                openKey.value = null;
+                windows.setOpen(card.key, true);
+            }
+
+            if (isMovedFromWindow && windows.isOpen(card.key)) {
+                windows.setOpen(card.key, false);
+                openKey.value = card.key;
+            }
+        });
     }
 
     /** Opens the card the address names. A window leaves the address at once, as it stays open without it. */
