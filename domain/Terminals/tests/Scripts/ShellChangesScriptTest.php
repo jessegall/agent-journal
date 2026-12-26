@@ -97,7 +97,7 @@ final class ShellChangesScriptTest extends EngineTestCase
         ));
         $this->assertSame(['type' => 'add', 'text' => 'three'], $report['changes'][1]['entries'][2]);
         $this->assertStringNotContainsString('A  ', $this->git('status --short'));
-        $this->assertSame([], File::glob("{$this->home}/server/shell-changes/*"));
+        $this->assertSame([], File::glob("{$this->home}/server/shell-changes/{call-*,turn}", GLOB_BRACE));
     }
 
     public function test_no_program_the_settings_of_the_folder_name_is_started(): void
@@ -147,11 +147,88 @@ final class ShellChangesScriptTest extends EngineTestCase
         $this->step('after', 'call-1');
 
         // The later state is told from the earlier one by its time.
-        touch(File::glob("{$this->home}/server/shell-changes/last-*")[0], time() + 5);
+        touch(File::glob("{$this->home}/server/shell-changes/kept-*/tree")[0], time() + 5);
 
         $this->step('after', 'call-2');
 
         $this->assertCount(1, $this->sent());
+    }
+
+    public function test_only_the_first_command_waits_for_a_look_at_the_files(): void
+    {
+        File::put("{$this->home}/bin/git", "#!/bin/sh\necho \"$*\" >> '{$this->home}/looks'\nexec /usr/bin/git \"$@\"\n");
+        File::chmod("{$this->home}/bin/git", 0755);
+
+        $this->step('before', 'call-1');
+
+        $this->assertStringContainsString('write-tree', File::get("{$this->home}/looks"));
+
+        $this->step('after', 'call-1');
+        File::delete("{$this->home}/looks");
+        $this->step('before', 'call-2');
+
+        $this->assertStringNotContainsString('write-tree', File::get("{$this->home}/looks"));
+
+        File::append("{$this->home}/project/kept.txt", "three\n");
+        $this->step('after', 'call-2');
+
+        $this->assertSame(['kept.txt'], array_column($this->sent()[0]['changes'], 'path'));
+    }
+
+    public function test_what_somebody_else_changed_between_two_commands_is_not_of_the_second(): void
+    {
+        File::ensureDirectoryExists("{$this->home}/project/docs");
+        File::put("{$this->home}/project/docs/old.txt", "old\n");
+
+        $this->step('before', 'call-1');
+        $this->step('after', 'call-1');
+
+        File::put("{$this->home}/project/mine.txt", "mine\n");
+        File::delete("{$this->home}/project/docs/old.txt");
+
+        $this->step('before', 'call-2');
+        File::ensureDirectoryExists("{$this->home}/project/made");
+        File::put("{$this->home}/project/made/kept.txt", "new\n");
+        $this->step('after', 'call-2');
+
+        $this->assertSame(['made/kept.txt'], array_column($this->sent()[0]['changes'], 'path'));
+    }
+
+    public function test_a_file_with_an_old_time_and_a_folder_that_is_gone_count_too(): void
+    {
+        File::ensureDirectoryExists("{$this->home}/project/gone/deep");
+        File::put("{$this->home}/project/gone/deep/one.txt", "one\n");
+
+        $this->step('before', 'call-1');
+        $this->step('after', 'call-1');
+        $this->step('before', 'call-2');
+
+        File::put("{$this->home}/project/unpacked.txt", "old\n");
+        touch("{$this->home}/project/unpacked.txt", time() - 86_400);
+        File::deleteDirectory("{$this->home}/project/gone");
+
+        $this->step('after', 'call-2');
+
+        $changes = $this->sent()[0]['changes'];
+
+        $this->assertSame(['gone/deep/one.txt', 'unpacked.txt'], array_column($changes, 'path'));
+        $this->assertSame(['delete', 'create'], array_column($changes, 'type'));
+    }
+
+    public function test_an_edit_of_the_agent_itself_is_not_shown_again_with_the_next_command(): void
+    {
+        $this->step('before', 'call-1');
+        $this->step('after', 'call-1');
+
+        File::append("{$this->home}/project/kept.txt", "edited\n");
+        $this->step('renew', 'call-2');
+        $this->step('before', 'call-3');
+        File::append("{$this->home}/project/kept.txt", "formatted\n");
+        $this->step('after', 'call-3');
+
+        $added = array_filter($this->sent()[0]['changes'][0]['entries'], static fn (array $line): bool => $line['type'] === 'add');
+
+        $this->assertSame(['formatted'], array_column($added, 'text'));
     }
 
     /**
@@ -177,7 +254,7 @@ final class ShellChangesScriptTest extends EngineTestCase
             'JOURNAL_SERVER_FOLDER' => "{$this->home}/server",
             'JOURNAL_PROJECT_ROOT' => "{$this->home}/project",
             'JOURNAL_TOKEN' => 'token',
-        ])->run(['sh', dirname(__DIR__, 2).'/resources/terminal/shell-changes.sh', $step, $step === 'before'
+        ])->run(['sh', dirname(__DIR__, 2).'/resources/terminal/shell-changes.sh', $step, in_array($step, ['before', 'renew'], true)
             ? $payload
             : $call]);
 

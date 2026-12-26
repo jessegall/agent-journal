@@ -1,9 +1,13 @@
 #!/bin/sh
 # Sends the journal the files a shell command of an agent in a terminal changed, as a container's scan does. Git writes
 # nothing in the project's repository, and a folder outside the project is never looked at.
+#
+# A look at all files takes long in a large project, so a command waits for one only when there was none before. How the
+# files were after the last command is how they are before the next one; what others changed in between has an older time.
 #   shell-changes.sh before <hook payload file>
 #   shell-changes.sh after <id of the tool call>
 #   shell-changes.sh forget <id of the tool call>
+#   shell-changes.sh renew <hook payload file>    after a tool of the agent that writes files itself
 set -eu
 
 . "$JOURNAL_BUNDLE/lib/signed-request.sh"
@@ -12,6 +16,8 @@ set -eu
 CHANGES_MOST=64
 UNTRACKED_BYTES_MOST=1048576
 LEFT_MINUTES=60
+# Past this many kept files the next look starts afresh, so what is kept never grows without end.
+KEPT_FILES_MOST=5000
 
 ROOT="$JOURNAL_SERVER_FOLDER/shell-changes"
 
@@ -21,6 +27,7 @@ main() {
         before) keep_state_before "$2" ;;
         after) send_changes "$2" ;;
         forget) forget_state "$2" ;;
+        renew) renew_kept "$2" ;;
     esac
 }
 
@@ -31,18 +38,68 @@ forget_state() {
 }
 
 keep_state_before() {
-    local call='' cwd='' line='' state folder number=0
+    local call='' cwd='' line='' state folder kept number=0
     eval "$(jq -r '@sh "call=\(.tool_use_id // "") cwd=\(.cwd // "") line=\(.tool_input.command // "" | tostring)"' "$1")"
     case "$call" in '' | *[!0-9A-Za-z_-]*) return 0 ;; esac
-    mkdir -p "$ROOT/objects"
-    find "$ROOT" -mindepth 1 -maxdepth 1 -name 'call-*' -mmin "+$LEFT_MINUTES" -exec rm -rf {} +
     state="$ROOT/call-$call"
     mkdir -p "$state"
+    # Whatever changes from here on may be of this command.
+    : > "$state/start"
+    clear_old_states
     list_folders "$cwd" "$line" > "$state/folders"
     while IFS= read -r folder; do
         number=$((number + 1))
-        take_tree "$folder" "$state/git-$number" > "$state/tree-$number" || : > "$state/tree-$number"
+        kept=$(name_kept "$folder")
+        [ -s "$kept/tree" ] || look_afresh "$folder" "$kept"
+        cp "$kept/tree" "$state/tree-$number" 2> /dev/null || : > "$state/tree-$number"
     done < "$state/folders"
+}
+
+# Removes the states of commands whose end never came, and all that is kept once no command used it for long.
+clear_old_states() {
+    find "$ROOT" -mindepth 1 -maxdepth 1 -name 'call-*' -mmin "+$LEFT_MINUTES" -exec rm -rf {} +
+    if [ -n "$(find "$ROOT/used" -mmin "+$LEFT_MINUTES" 2> /dev/null)" ]; then drop_kept; fi
+    mkdir -p "$ROOT/objects"
+    : > "$ROOT/used"
+}
+
+# Where the last look at the folder is kept.
+name_kept() {
+    printf '%s/kept-%s\n' "$ROOT" "$(printf '%s' "$1" | cksum | cut -d ' ' -f 1)"
+}
+
+drop_kept() {
+    rm -rf "$ROOT/objects" "$ROOT"/kept-*
+}
+
+# Looks at the folder and keeps what it finds: look_afresh <folder> <where it is kept>
+look_afresh() {
+    local tree=''
+    wait_for_turn
+    mkdir -p "$2" "$ROOT/objects"
+    tree=$(take_tree "$1" "$2/git") || tree=''
+    [ -z "$tree" ] || printf '%s\n' "$tree" > "$2/tree"
+    end_turn
+}
+
+# Looks anew after a tool that wrote files itself, so the next command does not show those again. While a command runs
+# nothing is kept: what that changes would never be reported.
+renew_kept() {
+    local cwd folder kept tree
+    [ -d "$ROOT/objects" ] || return 0
+    cwd=$(jq -r '.cwd // ""' "$1")
+    list_folders "$cwd" '' | while IFS= read -r folder; do
+        kept=$(name_kept "$folder")
+        [ -s "$kept/tree" ] && ! runs_command || continue
+        wait_for_turn
+        tree=$(take_tree "$folder" "$kept/git") || tree=''
+        [ -z "$tree" ] || runs_command || printf '%s\n' "$tree" > "$kept/tree"
+        end_turn
+    done
+}
+
+runs_command() {
+    [ -n "$(find "$ROOT" -mindepth 1 -maxdepth 1 -name 'call-*')" ]
 }
 
 # The working folder of the command, and each worktree of the project its line names, as a line often goes there itself:
@@ -119,7 +176,7 @@ drop_repositories() {
 
 # Two commands at once both see what either changed: what one reported is where the other starts from.
 send_changes() {
-    local state folder last after number=0
+    local state folder kept after number=0
     state="$ROOT/call-$1"
     [ -d "$state" ] || return 0
     wait_for_turn
@@ -127,17 +184,16 @@ send_changes() {
     while IFS= read -r folder; do
         number=$((number + 1))
         [ -s "$state/tree-$number" ] || continue
-        last="$ROOT/last-$(printf '%s' "$folder" | cksum | cut -d ' ' -f 1)"
-        [ ! -f "$last" ] || [ ! "$last" -nt "$state/tree-$number" ] || cp "$last" "$state/tree-$number"
-        after=$(take_tree "$folder" "$state/git-$number") || continue
-        describe_changes "$folder" "$(cat "$state/tree-$number")" "$after" "$state/git-$number" >> "$state/report"
-        printf '%s\n' "$after" > "$last"
+        kept=$(name_kept "$folder")
+        [ ! "$kept/tree" -nt "$state/tree-$number" ] || cp "$kept/tree" "$state/tree-$number"
+        after=$(take_tree "$folder" "$kept/git") || continue
+        describe_changes "$folder" "$(cat "$state/tree-$number")" "$after" "$kept/git" "$state" >> "$state/report"
+        printf '%s\n' "$after" > "$kept/tree"
     done < "$state/folders"
     post_report "$state" "$1" || :
     rm -rf "$state"
-    # With no other command under way nothing refers to the kept states any more.
-    if [ -z "$(find "$ROOT" -mindepth 1 -maxdepth 1 -name 'call-*')" ]; then rm -rf "$ROOT/objects" "$ROOT"/last-*; fi
-    rmdir "$ROOT/turn" 2> /dev/null || :
+    runs_command || [ "$(find "$ROOT/objects" -type f | wc -l)" -le "$KEPT_FILES_MOST" ] || drop_kept
+    end_turn
 }
 
 wait_for_turn() {
@@ -149,13 +205,54 @@ wait_for_turn() {
     done
 }
 
-# Each changed file as a JSON line, as the journal shows it:
-# describe_changes <folder> <tree before> <tree after> <git folder made for it>
+end_turn() {
+    rmdir "$ROOT/turn" 2> /dev/null || :
+}
+
+# The lines <status> <tab> <path> of the files that changed since the command started, by the time the file system gave
+# them: a time a command cannot set itself. A file that is gone counts when something changed in the folder it was in:
+#   print_changed_since <state of the command> < lines
+print_changed_since() {
+    local names="$1/names" tab emptied path newline='
+'
+    tab=$(printf '\t')
+    cat > "$names"
+    # shellcheck disable=SC2016
+    cut -f 2- "$names" | sed 's|^|./|' | tr '\n' '\0' |
+        xargs -0 sh -c 'find "$@" -prune -newercm "$0" 2> /dev/null; :' "$1/start" | sed 's|^\./||' > "$1/touched"
+    emptied=$(grep '^D' "$names" | cut -f 2- | sed 's|[^/]*$||; s|^|./|' | sort -u | print_changed_folders "$1/start")
+    {
+        sed "s/^/A$tab/" "$1/touched"
+        sed "s/^/M$tab/" "$1/touched"
+        sed "s/^/T$tab/" "$1/touched"
+        grep '^D' "$names" | cut -f 2- | while IFS= read -r path; do
+            case "$newline$emptied$newline" in
+                *"$newline./${path%"${path##*/}"}$newline"*) printf 'D\t%s\n' "$path" ;;
+            esac
+        done
+    } > "$1/wanted"
+    grep -Fx -f "$1/wanted" "$names" || :
+}
+
+# The folders of the lines in which something came or went since the command started; of one that is gone, the nearest
+# folder above it says so: print_changed_folders <file made at the start> < lines
+print_changed_folders() {
+    local folder nearest
+    while IFS= read -r folder; do
+        nearest=${folder%/}
+        while [ ! -d "$nearest" ]; do nearest=$(dirname "$nearest"); done
+        [ -z "$(find "$nearest" -prune -newer "$1")" ] || printf '%s\n' "$folder"
+    done
+}
+
+# Each file the command changed as a JSON line, as the journal shows it:
+# describe_changes <folder> <tree before> <tree after> <git folder made for it> <state of the command>
 describe_changes() (
     local status path type
     [ "$2" != "$3" ] || return 0
     cd "$1" || return 0
-    git_here "$4" -c core.quotePath=false diff-tree -r --no-renames --name-status "$2" "$3" | head -n "$CHANGES_MOST" |
+    git_here "$4" -c core.quotePath=false diff-tree -r --no-renames --name-status "$2" "$3" |
+        print_changed_since "$5" | head -n "$CHANGES_MOST" |
         while IFS="$(printf '\t')" read -r status path; do
             case "$status" in A) type=create ;; D) type=delete ;; *) type=update ;; esac
             git_here "$4" diff-tree -r -p -U3 --no-renames --no-ext-diff --no-textconv "$2" "$3" -- "$path" |

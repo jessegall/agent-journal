@@ -109,6 +109,7 @@ main() {
     keep_driver_facts "$folder/payload"
     read_reply "$folder/reply" || fail "the journal's reply was unreadable" "$failure"
     [ "$REPLY_CODE" != 0 ] || end_shell_look "$hook_type"
+    renew_shell_look "$hook_type" "$folder/payload"
     play_reply "$folder/reply"
 }
 
@@ -409,6 +410,15 @@ start_shell_look() {
     [ "$1" = PreToolUse ] && follows_shell || return 0
     sh "$JOURNAL_BUNDLE/shell-changes.sh" before "$2" > /dev/null 2>&1 &
     SHELL_LOOK=$!
+}
+
+# After a tool that writes files itself, the look before the next command is made ready, so that waits for none.
+renew_shell_look() {
+    [ "$1" = PostToolUse ] && [ -z "$HOOK_AGENT" ] || return 0
+    case "$HOOK_TOOL" in Edit | Write | NotebookEdit | apply_patch) ;; *) return 0 ;; esac
+    [ -n "${JOURNAL_SERVER_FOLDER:-}" ] && [ -f "${JOURNAL_BUNDLE:-}/shell-changes.sh" ] || return 0
+    cp "$2" "$JOURNAL_SERVER_FOLDER/shell-changes/renewed" 2> /dev/null || return 0
+    nohup sh "$JOURNAL_BUNDLE/shell-changes.sh" renew "$JOURNAL_SERVER_FOLDER/shell-changes/renewed" > /dev/null 2>&1 &
 }
 
 # Before a command, waits until its state is kept, or drops it for one the journal's reply names as one that only reads.
