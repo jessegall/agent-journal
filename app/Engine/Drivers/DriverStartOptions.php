@@ -143,36 +143,4 @@ final readonly class DriverStartOptions
     {
         return $this->environment->valueOf(self::TOKEN_VARIABLE);
     }
-
-    /**
-     * The prompt with the line that names the commands of the image in front of it; the prompt as it came for a turn on no
-     * image.
-     */
-    public function promptWithCommands(string $prompt): string
-    {
-        foreach ($this->driverImage as $image) {
-            $names = $image->commands;
-
-            sort($names);
-
-            return self::commandsPrompt($names).PHP_EOL.PHP_EOL.$prompt;
-        }
-
-        return $prompt;
-    }
-
-    /**
-     * The line that names the commands, or says there are none.
-     *
-     * @param  list<string>  $names
-     * @return string
-     */
-    private static function commandsPrompt(array $names): string
-    {
-        if ($names === []) {
-            return __('core.prompts.no_commands');
-        }
-
-        return __('core.prompts.commands_available', ['names' => implode(', ', $names)]);
-    }
 }

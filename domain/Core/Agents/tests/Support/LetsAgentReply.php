@@ -102,7 +102,7 @@ trait LetsAgentReply
         Closure $work = static function (): void {},
     ): void {
         $filters = MessageFilters::inInbox($this->inboxId)->waitingFor($this->agent);
-        $prompts = [__('core.prompts.no_commands')];
+        $prompts = [];
 
         foreach ($this->domain(InboxesApi::class)->findMessages($filters) as $message) {
             $prompts[] = self::presented($this->inboxId, $message->id, $message->body);

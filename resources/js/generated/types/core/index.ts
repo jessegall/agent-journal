@@ -1809,7 +1809,8 @@ readonly causes: HealthCauseData[],
 export type MemoryShortage = {
 readonly neededBytes: number,
 readonly freeBytes: number,
-readonly isOfComputer: boolean,
+readonly isOfTerminal: boolean,
+readonly startingBytes: number,
 };
 export type MemoryWait = {
 readonly processId: string,

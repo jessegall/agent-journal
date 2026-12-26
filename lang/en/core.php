@@ -489,6 +489,7 @@ return [
     'engine.shell.parsing.lexing.token_readers.arithmetic_command.read.skip_bracketed' => 'The arithmetic command opened here is never closed.',
     'engine.shell.memory_wait.computer' => 'This computer is short of memory. It starts by itself once there is room.',
     'engine.shell.memory_wait.containers' => 'Not enough free memory: :free GB free, :needed GB needed. It starts by itself once there is room.',
+    'engine.shell.memory_wait.containers_starting' => 'Not enough free memory: :free GB free, :needed GB needed, and :starting GB for what just started. It starts by itself once there is room.',
     'engine.shell.parsing.limit.reason.the_line_holds' => 'The line holds more than :value segments.',
     'engine.shell.parsing.limit.reason.the_line_is' => 'The line is longer than :value bytes.',
     'engine.shell.parsing.limit.reason.the_line_nests' => 'The line nests past a depth of :value.',
@@ -1780,6 +1781,8 @@ return [
 
     // ----------[ Overview ]----------
 
+    'overview.image_commands' => 'Commands of your image',
+    'overview.image_commands_names' => ':names. Every other program you find in your container may run too, such as docker.',
     'overview.process.queued' => '- Process :number (:id), waits in the line since :since: :name',
     'overview.process.running' => '- Process :number (:id), runs since :since: :name',
     'overview.processes' => 'Your processes',

@@ -15,7 +15,6 @@ use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
 use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\AgentImageResolver;
-use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Drivers\Contracts\LaunchableDriver;
@@ -231,8 +230,8 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     }
 
     /**
-     * The start with its window in the environment, where the driver's hooks tell the journal at how many tokens the
-     * context is full; a driver that chooses its own window tells it itself.
+     * The start with its window in the environment, from which the driver's hooks report at how many tokens the context
+     * is full; a driver that chooses its own window reports it itself.
      */
     private static function sizedStartOf(DriverStartOptions $start): DriverStartOptions
     {
@@ -410,7 +409,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         TurnCollector $collector,
     ): bool {
         foreach ($this->startedDriver($driver, $start, $collector) as $running) {
-            $sessionId = $this->runDriver($running, $start, $origin, $prompt, $delivery, $collector);
+            $sessionId = $this->runDriver($running, $origin, $prompt, $delivery, $collector);
 
             // A conversation that moved to a new image stays in its old one until a turn there was completed.
             $isProven = ! $start->isMovingSession || $collector->hasCompleted();
@@ -419,7 +418,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
                 $this->recordSession($agent, $settings, $usedId, $origin->runId);
             }
 
-            $this->closeTurn($origin, $sessionId, $collector);
+            $this->closeTurn($origin, $collector, $sessionId);
 
             return true;
         }
@@ -459,16 +458,16 @@ final readonly class SessionRunner implements Contracts\SessionRunner
      * Gives the collector what the ended turn left behind, and takes back its texts when it ended without a reply.
      *
      * @param  RunOrigin  $origin
-     * @param  Option<string>  $sessionId  none when the driver never got the prompt
      * @param  TurnCollector  $collector
+     * @param  Option<string>  $sessionId  none when the driver never got the prompt
      *
      * @throws TurnBrokenOff when the driver was gone before its turn ended
      */
-    private function closeTurn(RunOrigin $origin, Option $sessionId, TurnCollector $collector): void
+    private function closeTurn(RunOrigin $origin, TurnCollector $collector, Option $sessionId = new None()): void
     {
         $endedRun = DriverRun::query()->findOrFail($origin->runId);
 
-        if ($sessionId->isDefined() && $this->brokeOff($endedRun, $collector)) {
+        if ($sessionId->isDefined() && $this->isBrokenOff($endedRun, $collector)) {
             throw TurnBrokenOff::inRun($origin);
         }
 
@@ -492,7 +491,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     /**
      * Whether the active run ended before the driver reported how its turn finished.
      */
-    private function brokeOff(DriverRun $run, TurnCollector $collector): bool
+    private function isBrokenOff(DriverRun $run, TurnCollector $collector): bool
     {
         return $run->isActive() && ! $collector->hasEnded;
     }
@@ -521,7 +520,6 @@ final readonly class SessionRunner implements Contracts\SessionRunner
      * prompt, when a stop was requested or the run was ended while the driver started, as deleting its agent does.
      *
      * @param  RunningDriver  $run
-     * @param  DriverStartOptions  $start
      * @param  RunOrigin  $origin
      * @param  string  $prompt
      * @param  PromptDelivery  $delivery  told when the driver took the prompt
@@ -532,7 +530,6 @@ final readonly class SessionRunner implements Contracts\SessionRunner
      */
     private function runDriver(
         RunningDriver $run,
-        DriverStartOptions $start,
         RunOrigin $origin,
         string $prompt,
         PromptDelivery $delivery,
@@ -547,7 +544,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         }
 
         try {
-            $run->send($start->promptWithCommands($prompt), $delivery->alsoTakenBy($collector->takePrompt(...)));
+            $run->send($prompt, $delivery->alsoTakenBy($collector->takePrompt(...)));
         } catch (Throwable $error) {
             if ($collector->isInTurn()) {
                 throw TurnBrokenOff::by($origin, $error);

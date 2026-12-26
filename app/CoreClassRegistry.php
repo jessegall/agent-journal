@@ -95,6 +95,7 @@ use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\HookWorkerKeeper;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
+use App\Engine\Sessions\Overview\ImageCommandsSection;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
@@ -252,6 +253,7 @@ use Laravel\Mcp\Server\Tool;
         TextFilesMount::class,
         HelpSearchSource::class,
         ProcessOverviewSection::class,
+        ImageCommandsSection::class,
         ...self::PRUNABLE,
         RecordSharePageGuard::class,
         RecordOwnerReaderExtension::class,

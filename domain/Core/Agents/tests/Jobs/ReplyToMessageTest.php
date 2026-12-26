@@ -46,6 +46,7 @@ use Tests\Drivers\ContainerRecordedLauncher;
 use Tests\Engine\Fixtures\FirstImageSource;
 use Tests\Engine\Fixtures\ImageSourcesDomain;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\RecordedDriver;
 use Tests\Support\WorkingLauncher;
 use ValueError;
 
@@ -96,8 +97,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         Queue::swap($queue);
 
         $text = $this->app->make(MessageTextWriter::class)->textsOf($sharedId, [$reply->id], $this->agent)->text;
-        $prompt = __('core.prompts.no_commands')."\n\n{$text}";
-        $recording = $this->driverShowing(self::RECORDING, self::QUESTION, $prompt);
+        $recording = $this->driverShowing(self::RECORDING, self::QUESTION, $text);
 
         $this->app->instance(DriverLauncher::class, new ContainerRecordedLauncher(
             $this->app->make(DockerDriverLauncher::class),
@@ -119,11 +119,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $this->asActor($this->agent, fn (): mixed => $this->dispatch($read));
 
         $presented = self::presented($this->inboxId, $job->messageId, self::QUESTION);
-        $recordingOf = fn (string $prompt) => $this->driverShowing(
-            self::RECORDING,
-            self::QUESTION,
-            "{$prompt}\n\n{$presented}",
-        );
+        $recordingOf = fn (): RecordedDriver => $this->driverShowing(self::RECORDING, self::QUESTION, $presented);
 
         $this->runWith($job, $recordingOf);
 
