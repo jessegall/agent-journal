@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node;
 use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Stmt\Class_;
-use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The model and role of a static model call.
@@ -55,7 +55,7 @@ final class ModelCallList
 
         $class = self::classOf($call, $call->class);
 
-        if ($class !== null && ParsedFile::extendsType($class, Model::class)) {
+        if ($class !== null && Reflector::isStrictSubtype($class, Model::class)) {
             return $class;
         }
 
@@ -130,7 +130,7 @@ final class ModelCallList
         $name = $call->name->toString();
         $class = self::classOf($call, $call->class);
 
-        return $class !== null && ParsedFile::isLoadable($class)
+        return $class !== null && Reflector::exists($class)
             && self::startsWith($name, [...self::CONSTRUCTOR_PREFIXES, 'of'])
             && self::returnsInstance($class, $name);
     }
@@ -154,7 +154,7 @@ final class ModelCallList
      */
     private static function returnsInstance(string $class, string $method): bool
     {
-        $type = ParsedFile::reflectionOf($class);
+        $type = Reflector::of($class);
 
         if (! $type->hasMethod($method)) {
             return false;
@@ -163,7 +163,7 @@ final class ModelCallList
         foreach ($type->method($method)->returnType() as $returned) {
             $name = $returned->name();
 
-            if (in_array($name, ['self', 'static'], true) || ParsedFile::matchesType($name, $class)) {
+            if (in_array($name, ['self', 'static'], true) || Reflector::matchesType($name, $class)) {
                 return true;
             }
         }

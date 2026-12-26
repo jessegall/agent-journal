@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Support;
 
 use App\Engine\Reflection\DeclaredType;
+use App\Engine\Reflection\Reflector;
 use Closure;
 use PhpParser\Node;
 use PhpParser\Node\ComplexType;
@@ -16,7 +17,6 @@ use PhpParser\Node\NullableType;
 use PhpParser\Node\Stmt;
 use PhpParser\Node\UnionType;
 use Tests\Support\ScanCache\NodeIndex;
-use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The types an expression's value is declared to be, read from a parsed tree without type inference. 'string' marks
@@ -103,7 +103,7 @@ final readonly class DeclaredTypeReader
      */
     public static function enclosing(Node $node, string $type): Node|null
     {
-        $enclosingType = ParsedFile::reflectionOf($type);
+        $enclosingType = Reflector::of($type);
         $parent = $node->getAttribute('parent');
 
         while ($parent instanceof Node) {
@@ -268,11 +268,11 @@ final readonly class DeclaredTypeReader
      */
     private static function declaredTypeOf(string $class, string $property): array
     {
-        if (! ParsedFile::isLoadable($class) || ! ParsedFile::reflectionOf($class)->hasProperty($property)) {
+        if (! Reflector::exists($class) || ! Reflector::of($class)->hasProperty($property)) {
             return [];
         }
 
-        return array_values(iterator_to_array(ParsedFile::reflectionOf($class)->property($property)->namedType()));
+        return array_values(iterator_to_array(Reflector::of($class)->property($property)->namedType()));
     }
 
     /**
@@ -284,11 +284,11 @@ final readonly class DeclaredTypeReader
      */
     private static function declaredReturnOf(string $class, string $method): array
     {
-        if (! ParsedFile::isLoadable($class)) {
+        if (! Reflector::exists($class)) {
             return [];
         }
 
-        $type = ParsedFile::reflectionOf($class);
+        $type = Reflector::of($class);
 
         if (! $type->hasMethod($method)) {
             return [];

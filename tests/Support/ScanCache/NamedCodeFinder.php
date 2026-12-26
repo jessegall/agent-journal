@@ -10,7 +10,7 @@ namespace Tests\Support\ScanCache;
  */
 final class NamedCodeFinder
 {
-    private const string IMPORT = '/^use ((?:Tests\\\\Architecture\\\\(?:Support|Validators)|Tools\\\\Refactoring\\\\PHP\\\\Support)\\\\[\w\\\\]+)/m';
+    private const string IMPORT = '/^use (Tests\\\\Architecture\\\\(?:Support|Validators)\\\\[\w\\\\]+)/m';
 
     private const string CLASS_NAME = '/\b[A-Z]\w+/';
 
@@ -85,7 +85,7 @@ final class NamedCodeFinder
      */
     private static function pathOf(string $root, string $class): string
     {
-        $relative = str_replace(['Tests\\', 'Tools\\Refactoring\\', '\\'], ['tests/', 'tools/refactoring/', '/'], $class);
+        $relative = str_replace(['Tests\\', '\\'], ['tests/', '/'], $class);
 
         return "{$root}/{$relative}.php";
     }

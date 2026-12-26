@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
+use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Override;
@@ -317,7 +318,7 @@ final readonly class IdRelationValidator extends CodeValidator
      */
     private static function holdsActorTrait(string $trait): bool
     {
-        return trait_exists($trait) && ParsedFile::reflectionOf($trait)->uses(BelongsToOneActor::class);
+        return trait_exists($trait) && Reflector::of($trait)->uses(BelongsToOneActor::class);
     }
 
     /**

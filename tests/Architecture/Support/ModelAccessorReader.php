@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Engine\Reflection\Reflector;
 use Illuminate\Database\Eloquent\Model;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * What the model accessor rules share: which answers of a model belong in a Laravel accessor, the faults of its
@@ -75,8 +75,8 @@ final class ModelAccessorReader
             if (
                 ! $isNaming
                 && $called !== $class
-                && ParsedFile::isLoadable($called)
-                && ParsedFile::reflectionOf($called)->isSubclassOf(Model::class)
+                && Reflector::exists($called)
+                && Reflector::of($called)->isSubclassOf(Model::class)
             ) {
                 return true;
             }
@@ -149,11 +149,11 @@ final class ModelAccessorReader
 
         $full = self::importedName($source, preg_replace('/<.*$/', '', ltrim($piece, '\\')));
 
-        if (! ParsedFile::isLoadable($full)) {
+        if (! Reflector::exists($full)) {
             return false;
         }
 
-        $type = ParsedFile::reflectionOf($full);
+        $type = Reflector::of($full);
 
         return ! $type->isTrait() && ! $type->isEnum() && ! $type->isSubclassOf(Model::class);
     }
@@ -178,11 +178,11 @@ final class ModelAccessorReader
 
         $full = self::importedName($source, $enum[1]);
 
-        if (! ParsedFile::isLoadable($full)) {
+        if (! Reflector::exists($full)) {
             return false;
         }
 
-        return ParsedFile::reflectionOf($full)->backingType()->isDefined();
+        return Reflector::of($full)->backingType()->isDefined();
     }
 
     /**

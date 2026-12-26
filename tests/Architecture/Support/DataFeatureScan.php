@@ -7,6 +7,7 @@ namespace Tests\Architecture\Support;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedParameter;
+use App\Engine\Reflection\Reflector;
 use BackedEnum;
 use DateTimeInterface;
 use Illuminate\Support\Arr;
@@ -455,7 +456,7 @@ final readonly class DataFeatureScan implements FileScan
 
         $parameters = [];
 
-        $declared = ParsedFile::reflectionOf($class)->constructor()
+        $declared = Reflector::of($class)->constructor()
             ->map(fn (ReflectedMethod $constructor) => $constructor->parameters())
             ->getOrElse([]);
 
@@ -542,7 +543,7 @@ final readonly class DataFeatureScan implements FileScan
         foreach (self::typeNames($parameter) as $type) {
             if (
                 self::isCastType($type)
-                && (ParsedFile::matchesType($converted, $type) || ParsedFile::matchesType($type, $converted))
+                && (Reflector::matchesType($converted, $type) || Reflector::matchesType($type, $converted))
             ) {
                 return true;
             }
@@ -595,7 +596,7 @@ final readonly class DataFeatureScan implements FileScan
      */
     private static function isEnum(string $class): bool
     {
-        return ParsedFile::isLoadable($class) && ParsedFile::matchesType($class, BackedEnum::class);
+        return ParsedFile::isLoadable($class) && Reflector::matchesType($class, BackedEnum::class);
     }
 
     /**
@@ -604,7 +605,7 @@ final readonly class DataFeatureScan implements FileScan
      */
     private static function isDate(string $class): bool
     {
-        return ParsedFile::isLoadable($class) && ParsedFile::matchesType($class, DateTimeInterface::class);
+        return ParsedFile::isLoadable($class) && Reflector::matchesType($class, DateTimeInterface::class);
     }
 
     /**

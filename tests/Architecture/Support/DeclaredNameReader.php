@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Support;
 
+use App\Engine\Reflection\Reflector;
 use PhpParser\Node;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassConst;
@@ -15,7 +16,6 @@ use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Property;
 use PhpParser\Node\Stmt\Trait_;
 use PhpParser\NodeFinder;
-use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * The names the project's PHP code declares, read from its syntax trees: each type, member, parameter and local
@@ -325,10 +325,10 @@ final class DeclaredNameReader
      */
     private static function overridesVendor(string $method, array $parents): bool
     {
-        $known = array_filter($parents, ParsedFile::isLoadable(...));
+        $known = array_filter($parents, Reflector::exists(...));
 
         foreach ($known as $parent) {
-            if (array_any(ParsedFile::reflectionOf($parent)->typeNames(), self::isVendorTypeWith(?, $method))) {
+            if (array_any(Reflector::of($parent)->typeNames(), self::isVendorTypeWith(?, $method))) {
                 return true;
             }
         }
@@ -345,6 +345,6 @@ final class DeclaredNameReader
      */
     private static function isVendorTypeWith(string $type, string $method): bool
     {
-        return preg_match('/^(App|Domain|Tests|Database)\\\\/', $type) !== 1 && ParsedFile::reflectionOf($type)->hasMethod($method);
+        return preg_match('/^(App|Domain|Tests|Database)\\\\/', $type) !== 1 && Reflector::of($type)->hasMethod($method);
     }
 }

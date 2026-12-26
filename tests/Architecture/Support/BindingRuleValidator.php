@@ -21,7 +21,6 @@ use Tests\Architecture\Validators\Architecture\BindingDefinitionScan;
 use Tests\Architecture\Validators\Facts\NamespacesDeclared;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
-use Tests\Support\ScanCache\ReadNote;
 
 /**
  * Judges the container bindings the code states: no interface names its implementation with #[Bind], a #[Bind] target
@@ -93,7 +92,7 @@ final readonly class BindingRuleValidator
 
         if (! str_ends_with($definition->file, 'ServiceProvider.php')
             && self::exists($definition->abstract)
-            && ParsedFile::reflectionOf($definition->abstract)->isInterface()) {
+            && Reflector::of($definition->abstract)->isInterface()) {
             return [
                 $definition->violation(
                     $userOwner,
@@ -102,8 +101,6 @@ final readonly class BindingRuleValidator
                 ),
             ];
         }
-
-        ReadNote::addClass($definition->concrete);
 
         if (! self::exists($definition->abstract)
             || ! Reflector::factory()->is($definition->concrete, $definition->abstract)) {
@@ -181,11 +178,11 @@ final readonly class BindingRuleValidator
      */
     private function firstScopedDependency(string $class, array $scoped, array $visited): string|null
     {
-        if (! self::exists($class) || ! ParsedFile::reflectionOf($class)->isClass() || in_array($class, $visited, true)) {
+        if (! self::exists($class) || ! Reflector::of($class)->isClass() || in_array($class, $visited, true)) {
             return null;
         }
 
-        $parameters = ParsedFile::reflectionOf($class)->constructor()
+        $parameters = Reflector::of($class)->constructor()
             ->map(fn (ReflectedMethod $constructor) => $constructor->parameters())
             ->getOrElse([]);
 
@@ -259,7 +256,7 @@ final readonly class BindingRuleValidator
                 continue;
             }
 
-            $class = ParsedFile::reflectionOf($abstract);
+            $class = Reflector::of($abstract);
             $line = $type->getStartLine();
             $isScoped = $class->hasAttribute(Scoped::class);
             $isSingleton = $class->hasAttribute(Singleton::class);
@@ -349,7 +346,7 @@ final readonly class BindingRuleValidator
             return null;
         }
 
-        return ParsedFile::reflectionOf($name)->findAttribute(Bind::class)
+        return Reflector::of($name)->findAttribute(Bind::class)
             ->map(fn (Bind $bind) => $bind->concrete)
             ->getOrElse(null);
     }
@@ -360,7 +357,7 @@ final readonly class BindingRuleValidator
      */
     private static function isScopedClass(string|null $name = null): bool
     {
-        return $name !== null && self::exists($name) && ParsedFile::reflectionOf($name)->hasAttribute(Scoped::class);
+        return $name !== null && self::exists($name) && Reflector::of($name)->hasAttribute(Scoped::class);
     }
 
     /**
@@ -410,6 +407,6 @@ final readonly class BindingRuleValidator
      */
     private static function exists(string $name): bool
     {
-        return ParsedFile::isLoadable($name) && ! ParsedFile::reflectionOf($name)->isTrait();
+        return Reflector::exists($name) && ! Reflector::of($name)->isTrait();
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Pages;
 
+use App\Engine\Reflection\Reflector;
 use Override;
 use PhpParser\Node;
 use PhpParser\Node\ArrayItem;
@@ -245,11 +246,11 @@ final readonly class PageReadScan extends CodeValidator
     {
         $parent = $node->getAttribute('parent');
 
-        while ($parent instanceof Node && ! ParsedFile::reflectionOf($type)->isInstance($parent)) {
+        while ($parent instanceof Node && ! Reflector::of($type)->isInstance($parent)) {
             $parent = $parent->getAttribute('parent');
         }
 
-        return ParsedFile::reflectionOf($type)->asInstance($parent)->getOrElse(null);
+        return Reflector::of($type)->asInstance($parent)->getOrElse(null);
     }
 
     // ----------[ Tests ]----------
