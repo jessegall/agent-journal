@@ -91,7 +91,7 @@ copy_scripts() {
     scripts=$(print_agents_home)/scripts
     mkdir -p "$scripts/folder-work" "$scripts/lib" && chmod 700 "$(print_agents_home)" "$scripts" || return 1
     cp "$JOURNAL_BUNDLE/folder-work/serve.sh" "$JOURNAL_BUNDLE/folder-work/work.sh" "$scripts/folder-work/" || return 1
-    cp "$JOURNAL_BUNDLE/lib/run-locked.sh" "$JOURNAL_BUNDLE/lib/agent-folders.sh" \
+    cp "$JOURNAL_BUNDLE/lib/run-locked.sh" "$JOURNAL_BUNDLE/lib/git-folders.sh" "$JOURNAL_BUNDLE/lib/agent-folders.sh" \
         "$JOURNAL_BUNDLE/lib/signed-request.sh" "$scripts/lib/"
 }
 

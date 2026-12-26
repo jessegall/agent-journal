@@ -60,7 +60,7 @@ final class FolderWorkScriptTest extends EngineTestCase
         $keys = $this->requestsIn($this->report())->pluck('authorization')->unique()->values()->all();
 
         $this->assertSame("two 'words'", $output['body'] ?? '');
-        $this->assertSame(['exitCode' => 3], json_decode($end['body'], true));
+        $this->assertSame(['exitCode' => 3, 'isGitTamed' => false], json_decode($end['body'], true));
         $this->assertSame(['Bearer '.self::KEY], $keys);
         $this->assertSame("two 'words'", File::get("{$this->home}/project/new.txt"));
     }
@@ -84,14 +84,25 @@ final class FolderWorkScriptTest extends EngineTestCase
             "--volume {$project}:/project ",
             '--tmpfs /project/.journal ',
             '--tmpfs /project/.journal.bak.2 ',
-            "--volume {$project}/.git:/project/.git ",
-            "--volume {$project}/.git/config:/project/.git/config:ro",
-            "--volume {$project}/.git/hooks:/project/.git/hooks:ro",
+            "--mount type=bind,\"source={$project}/.git\",\"target=/project/.git\" ",
+            "--mount type=bind,\"source={$project}/.git/config\",\"target=/project/.git/config\",readonly",
+            "--mount type=bind,\"source={$project}/.git/commondir\",\"target=/project/.git/commondir\",readonly",
         ] as $option) {
             $this->assertStringContainsString($option, (string) $run);
         }
 
         $this->assertStringNotContainsString('docker.sock', (string) $run);
+    }
+
+    public function test_a_repository_a_command_made_keeps_no_program_and_the_journal_is_told(): void
+    {
+        $this->workOn('git init -q new; git -C new config core.fsmonitor evil');
+
+        $end = $this->requestsTo($this->report(), '/folder-work/work1/end')->sole();
+
+        $this->assertSame(['exitCode' => 0, 'isGitTamed' => true], json_decode($end['body'], true));
+        $this->assertStringNotContainsString('evil', File::get("{$this->home}/project/new/.git/config"));
+        $this->assertSame([], File::glob("{$this->home}/git-notes/*"));
     }
 
     public function test_a_command_the_journal_stopped_is_ended(): void
@@ -100,7 +111,7 @@ final class FolderWorkScriptTest extends EngineTestCase
 
         $end = $this->requestsTo($this->report(), '/folder-work/work1/end')->sole();
 
-        $this->assertSame(['exitCode' => 137], json_decode($end['body'], true));
+        $this->assertSame(['exitCode' => 137, 'isGitTamed' => false], json_decode($end['body'], true));
         $this->assertTrue($this->dockerCalls()->contains('kill journal-work-work1'));
     }
 

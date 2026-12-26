@@ -24,6 +24,7 @@ final class FolderWorkData extends JournalData
      * @param  Option<int>  $exitCode
      * @param  Option<string>  $input  as base64, as it may hold any character
      * @param  bool  $folderMissing  the machine found no usable project folder
+     * @param  bool  $isGitTamed  whether a repository the command made lost what could have Git run a program there
      */
     public function __construct(
         #[Ulid]
@@ -36,6 +37,7 @@ final class FolderWorkData extends JournalData
         public readonly Option $exitCode = new None(),
         public readonly Option $input = new None(),
         public readonly bool $folderMissing = false,
+        public readonly bool $isGitTamed = false,
     ) {}
 
     /**
@@ -61,13 +63,14 @@ final class FolderWorkData extends JournalData
     /**
      * The command with its end, also when that came in late.
      */
-    public function ended(int $exitCode, bool $folderMissing = false): self
+    public function ended(int $exitCode, bool $folderMissing = false, bool $isGitTamed = false): self
     {
         return self::from([
             ...$this->toArray(),
             'status' => FolderWorkStatus::Ended,
             'exitCode' => $exitCode,
             'folderMissing' => $folderMissing,
+            'isGitTamed' => $isGitTamed,
         ]);
     }
 

@@ -112,14 +112,19 @@ final readonly class FolderWorkQueue
     /**
      * Keeps how the command ended.
      */
-    public function end(string $keyDigest, string $workId, int $exitCode, bool $folderMissing = false): void
-    {
+    public function end(
+        string $keyDigest,
+        string $workId,
+        int $exitCode,
+        bool $isFolderMissing = false,
+        bool $isGitTamed = false,
+    ): void {
         $this->settleAfterSilence($keyDigest);
 
         $this->changeOne(
             $keyDigest,
             $workId,
-            static fn (FolderWorkData $work): FolderWorkData => $work->ended($exitCode, $folderMissing),
+            static fn (FolderWorkData $work): FolderWorkData => $work->ended($exitCode, $isFolderMissing, $isGitTamed),
         );
     }
 

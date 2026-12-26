@@ -9,8 +9,10 @@ KEPT_BYTES_LIMIT=52428800
 RUN_SECONDS_LIMIT=600
 
 main() {
-    local folder=$1 origin=$2 image=$3 key work delay=2 status
+    local folder=$1 origin=$2 image=$3 key work note delay=2 status
     read -r key
+    # shellcheck disable=SC1091
+    . "$(dirname "$0")/../lib/git-folders.sh"
     # shellcheck disable=SC1091
     . "$(dirname "$0")/../lib/run-locked.sh"
     # shellcheck disable=SC1091
@@ -19,21 +21,35 @@ main() {
         is_lockable_folder "$folder" || exit 1
     fi
     umask 077
-    work=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") || exit 1
+    work=$(mktemp -d "${TMPDIR:-/tmp}/journal.XXXXXX") && note=$(make_note "$folder $origin") || exit 1
     # shellcheck disable=SC2064
-    trap "end_locked_commands '$(quote_text "$folder")'; rm -rf -- '$work'" EXIT
+    trap "end_work '$(quote_text "$folder")' '$(quote_text "$note")'; rm -rf -- '$work'" EXIT
     trap 'exit 143' TERM INT
-    end_locked_commands "$folder"
+    end_work "$folder" "$note"
     while :; do
         status=$(post_with_key "$key" "$origin/folder-work/next" '' "$work/next.json")
         case "$status" in
-            200) run_work "$folder" "$origin" "$image" "$key" "$work"; delay=2; continue ;;
+            200) run_work "$folder" "$origin" "$image" "$key" "$work" "$note"; delay=2; continue ;;
             204) delay=2 ;;
             401 | 403 | 404) exit 0 ;;
             *) delay=$(longer_delay "$delay") ;;
         esac
         sleep "$delay"
     done
+}
+
+# The file with what is known of the repositories in the folder while a command runs. It outlives this script, so what a
+# command that was cut off left behind is still seen.
+make_note() {
+    local notes
+    notes=$(cd "$(dirname "$0")/../.." && pwd -P)/git-notes
+    mkdir -p "$notes" && printf '%s/%s\n' "$notes" "$(printf '%s' "$1" | cksum | tr ' ' -)"
+}
+
+# Ends what still runs in the folder, and looks at the repositories it left.
+end_work() {
+    end_locked_commands "$1"
+    [ ! -d "$1" ] || tame_git_folders "$1" "$2" > /dev/null
 }
 
 # A quote in the text cannot end the quoted text it is put in.
@@ -43,7 +59,7 @@ quote_text() {
 
 # Runs one piece of work; the folder is looked at again, as a link may have taken its place since.
 run_work() {
-    local folder=$1 origin=$2 image=$3 key=$4 work=$5 id command pid code
+    local folder=$1 origin=$2 image=$3 key=$4 work=$5 note=$6 id command pid code is_tamed=false
     id=$(jq -r '.id' "$work/next.json")
     case "$id" in '' | *[!0-9A-Za-z]*) return 0 ;; esac
     command=$(jq -r '.command' "$work/next.json")
@@ -53,22 +69,28 @@ run_work() {
             /dev/null 'application/json' > /dev/null
         return 0
     fi
-    run_locked "$folder" "$image" "journal-work-$id" "$command" "$work/input" > "$work/output" 2>&1 &
+    run_locked "$folder" "$image" "journal-work-$id" "$command" "$work/input" "$note" > "$work/output" 2>&1 &
     pid=$!
-    send_output_while_running "$origin" "$id" "$key" "$pid" "$work"
+    : > "$work/tamed"
+    send_output_while_running "$origin" "$id" "$key" "$pid" "$work" "$folder" "$note"
     wait "$pid"
     code=$?
+    tame_git_folders "$folder" "$note" >> "$work/tamed"
+    [ ! -s "$work/tamed" ] || is_tamed=true
     post_output "$origin" "$id" "$key" "$work" > /dev/null
-    post_with_key "$key" "$origin/folder-work/$id/end" "{\"exitCode\":$code}" /dev/null 'application/json' > /dev/null
+    post_with_key "$key" "$origin/folder-work/$id/end" "{\"exitCode\":$code,\"isGitTamed\":$is_tamed}" \
+        /dev/null 'application/json' > /dev/null
 }
 
-# Sends the output every second, which also says that the machine is there, and ends a command that the journal
-# stopped, that ran too long by the clock, also while the machine slept, or that printed too much.
+# Sends the output every second, which also says that the machine is there, looks at the repositories the index names by
+# then, and ends a command that the journal stopped, that ran too long by the clock, also while the machine slept, or that
+# printed too much.
 send_output_while_running() {
-    local origin=$1 id=$2 key=$3 pid=$4 work=$5 container started
+    local origin=$1 id=$2 key=$3 pid=$4 work=$5 folder=$6 note=$7 container started
     container=journal-work-$id
     started=$(date +%s)
     while kill -0 "$pid" 2> /dev/null; do
+        [ ! -f "$note.mounts" ] || tame_named_repositories "$folder" "$note" >> "$work/tamed"
         case "$(post_output "$origin" "$id" "$key" "$work")" in
             401 | 403 | 404 | 410) docker kill "$container" > /dev/null 2>&1 ;;
         esac

@@ -85,18 +85,21 @@ final readonly class MachineFolder
      * What became of the command as an agent reads it, with what it printed.
      *
      * @param  FolderWorkData  $work
-     * @return array{id: string, status: string, exit_code?: int, output?: string}
+     * @return array{id: string, status: string, exit_code?: int, output?: string, note?: string}
      */
     public function reportOf(FolderWorkData $work): array
     {
         $exitCode = $work->exitCode->map(static fn (int $code): array => ['exit_code' => $code]);
         $output = $this->outputOf($work)->map(static fn (string $text): array => ['output' => $text]);
 
+        $note = Option::when($work->isGitTamed, ['note' => __('projects.mcp.tools.folder_run.git_tamed')]);
+
         return [
             'id' => $work->id,
             'status' => $work->status->value,
             ...$exitCode->getOrElse([]),
             ...$output->getOrElse([]),
+            ...$note->getOrElse([]),
         ];
     }
 

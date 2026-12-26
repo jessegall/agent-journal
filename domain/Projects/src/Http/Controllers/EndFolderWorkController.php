@@ -25,6 +25,7 @@ final readonly class EndFolderWorkController
             $work,
             $request->integer('exitCode'),
             $request->boolean('folderMissing'),
+            $request->boolean('isGitTamed'),
         );
 
         return new Response(status: Response::HTTP_NO_CONTENT);
