@@ -8,16 +8,21 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\HookEventLog;
+use App\Engine\Sessions\HookEventRunner;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
+use App\Engine\States\Enums\HookType;
 use App\Http\Controllers\Hooks\HookController;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -33,6 +38,7 @@ use Domain\Tasks\Enums\TaskStatus;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\Tests;
@@ -83,6 +89,39 @@ final class HookControllerTest extends EngineTestCase
         $this->assertRaised(
             HookCalled::class,
             fn (HookCalled $call) => $call->event === 'PreToolUse' && $call->toolName->isSameAs(new Some('Bash')),
+        );
+    }
+
+    public function test_a_stop_after_a_tool_rust_answered_is_the_newest_call(): void
+    {
+        $this->dispatch(new CreateDriverRunCommand(
+            $this->agentActor()->actorId(),
+            self::CHAT_INBOX_ID,
+            DriverRun::hashOf(self::TOKEN),
+            driver: StreamJsonDriver::class,
+        ));
+
+        $run = DriverRun::query()->sole();
+
+        // Rust writes the id of a hook in lower case.
+        $hookId = Str::lower((string) Str::ulid());
+        $tool = new HookEvent($hookId, $run->id, $this->recorded('shell command'), HookResponse::neutral());
+
+        $this->app->make(HookEventLog::class)->add($run->actor_id, $tool);
+        $this->app->make(HookEventRunner::class)->run($run->actor_id);
+
+        $this->travel(1)->seconds();
+
+        $stop = [
+            ...$this->recorded('shell command'),
+            'hook_event_name' => HookType::StopRequested->value,
+        ];
+
+        $this->withToken(self::TOKEN)->postJson('/hooks/claude', $stop)->assertOk();
+
+        $this->assertSame(
+            [HookType::StopRequested->value, HookType::ToolRequested->value],
+            $run->refresh()->hookCalls()->newestFirst()->pluck('event')->all(),
         );
     }
 

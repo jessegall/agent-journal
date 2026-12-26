@@ -22,6 +22,7 @@ use App\Engine\Sessions\Dto\HookRequest;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
+use App\Engine\Sessions\HookId;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunEntrance;
 use App\Engine\Settings\Contracts\Settings;
@@ -32,7 +33,6 @@ use App\Mcp\ToolUseReader;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -83,7 +83,7 @@ final readonly class HookController
     private function replyTo(Request $request, string $provider, DriverRun $run): array
     {
         $hooks = $this->providers->hooksFor($provider)->getOrThrow(new NotFoundHttpException());
-        $hookId = (string) Str::ulid();
+        $hookId = HookId::next();
         $reported = $hooks->callOf($request->json()->all(), $run->working_folder);
         $call = $this->toolUses->withToolUse($reported)->withHookId($hookId);
 

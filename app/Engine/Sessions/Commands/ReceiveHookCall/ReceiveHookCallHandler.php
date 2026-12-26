@@ -16,6 +16,7 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Dto\HookReceipt;
 use App\Engine\Sessions\Dto\HookRequest;
+use App\Engine\Sessions\HookId;
 use App\Engine\Sessions\HookReceiptLog;
 use App\Engine\Sessions\Hours\HookTimer;
 use App\Engine\Sessions\Models\DriverRun;
@@ -24,7 +25,6 @@ use App\Engine\States\PreparedStates;
 use App\Engine\States\StackLock;
 use App\Engine\States\ToolCardComparer;
 use Generator;
-use Illuminate\Support\Str;
 
 #[Handles(ReceiveHookCallCommand::class)]
 final readonly class ReceiveHookCallHandler extends CommandHandler
@@ -89,7 +89,7 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
         HookCall $call,
         Option $request = new None(),
     ): HookReceipt {
-        $hookId = $call->hookId->getOrCall(static fn (): string => (string) Str::ulid());
+        $hookId = $call->hookId->getOrCall(HookId::next(...));
         $response = $this->responseOf($actor, $call->withHookId($hookId));
         $receipt = new HookReceipt($hookId, $response);
 
