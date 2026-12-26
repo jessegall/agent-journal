@@ -165,7 +165,7 @@ final class FactCache
      * checkout's folder; one HSET per scan, all sent in one pipeline.
      *
      * @param  array<string, array<string, array{string, list<mixed>, array<string, string>}>>  $entries  by scan identity,
-     *     then by the file's checkout path: its fingerprint, its facts, and the fingerprint of each file read beside it
+     *                                                                                                    then by the file's checkout path: its fingerprint, its facts, and the fingerprint of each file read beside it
      */
     public static function putMany(array $entries): void
     {

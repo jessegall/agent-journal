@@ -7,8 +7,8 @@ namespace Tests\Architecture\Support;
 use App\Engine\Reflection\ReflectedParameter;
 use App\Engine\Reflection\Reflector;
 use Tests\Architecture\Validators\CodeStyle\TrailingNullScan;
-use Tools\Refactoring\PHP\Support\SourceEdit;
 use Tests\Support\ScanCache\ParsedFile;
+use Tools\Refactoring\PHP\Support\SourceEdit;
 
 /**
  * Checks the cached call locations against current signatures so changes to a callee take effect on unchanged callers.
