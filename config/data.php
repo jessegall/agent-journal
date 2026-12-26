@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Casts\OptionCast;
 use App\Engine\Data\Normalizers\PublicPropertiesNormalizer;
+use App\Engine\Data\Validation\EnumRuleReplacer;
 use App\Engine\Data\Validation\OptionalWhenDefaultedRuleInferrer;
 use App\Engine\Drivers\Accounts\Casts\AccountProviderCast;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -95,6 +96,7 @@ return [
         RequiredRuleInferrer::class,
         OptionalWhenDefaultedRuleInferrer::class,
         BuiltInTypesRuleInferrer::class,
+        EnumRuleReplacer::class,
         AttributesRuleInferrer::class,
     ],
 
