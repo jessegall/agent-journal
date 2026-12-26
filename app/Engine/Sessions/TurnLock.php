@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
+use App\Engine\Domains\ConnectionLock;
 use Illuminate\Database\ConnectionInterface;
 
 /**
@@ -19,7 +20,7 @@ final readonly class TurnLock
      */
     public function hasTaken(string $actorId): bool
     {
-        return $this->isGranted('select pg_try_advisory_lock(hashtextextended(?, 0)) as granted', $actorId);
+        return $this->lockOf($actorId)->tryAcquire();
     }
 
     /**
@@ -27,7 +28,7 @@ final readonly class TurnLock
      */
     public function release(string $actorId): void
     {
-        $this->isGranted('select pg_advisory_unlock(hashtextextended(?, 0)) as granted', $actorId);
+        $this->lockOf($actorId)->release();
     }
 
     /**
@@ -45,12 +46,10 @@ final readonly class TurnLock
     }
 
     /**
-     * Whether the database grants what the query requests of the agent's lock.
+     * The lock under the name of the agent.
      */
-    private function isGranted(string $query, string $actorId): bool
+    private function lockOf(string $actorId): ConnectionLock
     {
-        $result = $this->database->selectOne($query, ["agent-turn:{$actorId}"]);
-
-        return (bool) $result->granted;
+        return ConnectionLock::named($this->database, "agent-turn:{$actorId}");
     }
 }

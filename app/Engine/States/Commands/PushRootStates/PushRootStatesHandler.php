@@ -23,5 +23,7 @@ final readonly class PushRootStatesHandler extends StateStackHandler
     public function handle(Actor $actor): Generator
     {
         yield from $this->pushMissingRootStates($actor);
+
+        $this->keepCard($actor);
     }
 }

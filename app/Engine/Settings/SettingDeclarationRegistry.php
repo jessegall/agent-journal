@@ -24,6 +24,7 @@ use App\Engine\Shell\Listeners\QueueReadingComparison;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessSupervisor;
+use App\Engine\States\ToolCardReader;
 use App\Engine\SystemLog\Models\SystemLogEntry;
 use App\Engine\Updates\UpdateFolder;
 use Illuminate\Container\Attributes\Config;
@@ -303,6 +304,12 @@ final class SettingDeclarationRegistry
                 QueueReadingComparison::SETTING,
                 __('core.engine.settings.declaration_registry.engine_settings.compare_readings'),
                 __('core.engine.settings.declaration_registry.engine_settings.compare_readings_description'),
+                SettingGroup::Developer,
+            ),
+            SettingDeclaration::switch(
+                ToolCardReader::SETTING,
+                __('core.engine.settings.declaration_registry.engine_settings.prepare_answers'),
+                __('core.engine.settings.declaration_registry.engine_settings.prepare_answers_description'),
                 SettingGroup::Developer,
             ),
         ];

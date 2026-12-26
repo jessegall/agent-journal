@@ -16,8 +16,11 @@ use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
+use App\Engine\States\Contracts\ToolRuleSource;
+use App\Engine\States\Data\ToolConditionData;
+use App\Engine\States\Data\ToolRuleData;
+use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -36,7 +39,7 @@ use Override;
  * holds their edits when they go on without one. It leaves once each count is back at nothing.
  */
 #[State(AgentActorType::class, 'tasks.log', uniqueBy: new Some([]))]
-final class LogReminderState extends ActorState
+final class LogReminderState extends ActorState implements ToolRuleSource
 {
     /**
      * How many edits an agent can still make once it was reminded of a log line.
@@ -70,36 +73,25 @@ final class LogReminderState extends ActorState
         return $this->edits === 0 && $this->subagentEdits === [];
     }
 
-    // ----------[ Hooks ]----------
-
     /**
-     * Holds an edit when the agent was reminded of a log line and went on without writing one.
+     * Holds the edits of one that was reminded of a log line and went on without writing one.
      *
-     * @param  HookCall  $call
-     * @return Generator<mixed, StateResponse>
+     * @param  ToolCaller  $caller
+     * @return list<ToolRuleData>
      */
-    #[Hook(HookType::ToolRequested)]
-    public function onToolRequested(HookCall $call): Generator
+    #[Override]
+    public function toolRules(ToolCaller $caller): array
     {
-        foreach ($call->subagentId() as $subagentId) {
-            yield from $this->holdSubagentEdit($call, $subagentId);
+        $edits = ! $caller->isObserved ? $this->edits : max([0, ...array_values($this->subagentEdits)]);
 
-            return;
+        if ($edits < $this->editsBeforeLog() + self::EDITS_AFTER_ASKING) {
+            return [];
         }
 
-        if (
-            $call->toolType->isNot(ToolType::Write)
-            || $this->edits < $this->editsBeforeLog() + self::EDITS_AFTER_ASKING
-        ) {
-            return;
-        }
-
-        foreach ($this->taskInHand() as $task) {
-            yield StateResponse::deny(__('tasks.prompts.log_before_edit', ['task' => $task->nameForAgents()]));
-
-            return;
-        }
+        return [...$this->refusalFor($caller)->map(ToolRuleData::deny(ToolConditionData::ofTypes(ToolType::Write), ?))];
     }
+
+    // ----------[ Hooks ]----------
 
     /**
      * Counts an edit, and reminds the agent or the subagent of a log line after enough of them.
@@ -168,21 +160,20 @@ final class LogReminderState extends ActorState
     }
 
     /**
-     * Holds an edit of the subagent when it was reminded of a log line and went on without writing one.
+     * Why the edits are held; none while the agent has no task to write a log line on.
      *
-     * @param  HookCall  $call
-     * @param  string  $subagentId
-     * @return Generator<mixed, StateResponse>
+     * @param  ToolCaller  $caller
+     * @return Option<string>
      */
-    private function holdSubagentEdit(HookCall $call, string $subagentId): Generator
+    private function refusalFor(ToolCaller $caller): Option
     {
-        $edits = Option::fromArraysValue($this->subagentEdits, $subagentId);
-
-        foreach ($edits as $count) {
-            if ($call->toolType->is(ToolType::Write) && $count >= $this->editsBeforeLog() + self::EDITS_AFTER_ASKING) {
-                yield StateResponse::deny(__('tasks.prompts.subagent_log_before_edit'));
-            }
+        if ($caller->isObserved) {
+            return new Some(__('tasks.prompts.subagent_log_before_edit'));
         }
+
+        return $this->taskInHand()->map(static fn (Task $task): string => __('tasks.prompts.log_before_edit', [
+            'task' => $task->nameForAgents(),
+        ]));
     }
 
     /**

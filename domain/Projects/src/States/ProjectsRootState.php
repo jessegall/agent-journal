@@ -6,23 +6,28 @@ namespace Domain\Projects\States;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
-use App\Engine\Drivers\JournalTool;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
+use App\Engine\States\Attributes\StaleAfter;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
+use App\Engine\States\Contracts\ToolRuleSource;
+use App\Engine\States\Data\ToolConditionData;
+use App\Engine\States\Data\ToolRuleData;
+use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
-use Domain\Projects\Models\Project;
+use Domain\Projects\Events\ProjectFolderAgentCreated;
 use Domain\Projects\Support\ProjectLineReader;
 use Generator;
+use Override;
 
 /**
  * Sends an agent in a container the projects it holds at the next message once they changed since its overview.
  */
+#[StaleAfter(ProjectFolderAgentCreated::class)]
 #[State(AgentActorType::class, 'projects.root', isRoot: true)]
-final class ProjectsRootState extends ActorState
+final class ProjectsRootState extends ActorState implements ToolRuleSource
 {
     /**
      * The tool that starts a command in the agent's container.
@@ -37,6 +42,18 @@ final class ProjectsRootState extends ActorState
     public array $sentLines = [];
 
     public function __construct(private readonly ProjectLineReader $lines) {}
+
+    /**
+     * Refuses to write or run in the container of an agent whose project stands on its user's machine.
+     *
+     * @param  ToolCaller  $caller
+     * @return list<ToolRuleData>
+     */
+    #[Override]
+    public function toolRules(ToolCaller $caller): array
+    {
+        return $this->lines->machineLineFor($this->actorId)->map(self::rulesOfMachineProject(...))->getOrElse([]);
+    }
 
     // ----------[ Hooks ]----------
 
@@ -81,39 +98,20 @@ final class ProjectsRootState extends ActorState
         yield from $this->contextLinesOf($lines);
     }
 
-    /**
-     * Refuses a tool that writes or runs in the container of an agent whose folder is on the user's machine, as nothing it
-     * does there reaches the project.
-     *
-     * @param  HookCall  $call
-     * @return Generator<int, StateResponse>
-     */
-    #[Hook(HookType::ToolRequested)]
-    public function onToolRequested(HookCall $call): Generator
-    {
-        if (! self::changesContainer($call)) {
-            return;
-        }
-
-        foreach ($this->lines->machineLineFor($this->actorId) as $line) {
-            yield StateResponse::deny($line);
-        }
-    }
-
     // ----------[ Internals ]----------
 
     /**
-     * Whether the tool writes or runs in the agent's own container.
+     * The rules for everything that writes or runs in the agent's own container, with where the project stands.
+     *
+     * @param  string  $line
+     * @return list<ToolRuleData>
      */
-    private static function changesContainer(HookCall $call): bool
+    private static function rulesOfMachineProject(string $line): array
     {
-        $journalTool = $call->toolName->filter(JournalTool::isNamed(...))->map(JournalTool::nameOf(...));
-
-        foreach ($journalTool as $name) {
-            return $name === self::PROCESS_TOOL;
-        }
-
-        return $call->toolType->isOneOf(ToolType::Write, ToolType::Shell);
+        return [
+            ToolRuleData::deny(ToolConditionData::ofTypes(ToolType::Write, ToolType::Shell)->ofDriver(), $line),
+            ...ToolRuleData::denyJournalTools([self::PROCESS_TOOL], $line),
+        ];
     }
 
     /**

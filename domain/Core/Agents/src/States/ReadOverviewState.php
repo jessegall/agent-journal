@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\Some;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Contracts\ToolRuleSource;
+use App\Engine\States\Data\ToolConditionData;
+use App\Engine\States\Data\ToolRuleData;
+use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Overview\OverviewLineWriter;
@@ -21,7 +25,7 @@ use Override;
  * Holds the tools of an agent that starts or lost its context until it read its overview.
  */
 #[State(AgentActorType::class, 'agents.read_overview', uniqueBy: new Some([]))]
-final class ReadOverviewState extends ActorState
+final class ReadOverviewState extends ActorState implements ToolRuleSource
 {
     /**
      * Whether the agent read the overview.
@@ -48,23 +52,24 @@ final class ReadOverviewState extends ActorState
         return $this->isRead;
     }
 
-    // ----------[ Hooks ]----------
-
     /**
-     * Refuses a tool that changes or runs something while the overview was not read.
+     * {@inheritDoc}
      *
-     * @param  HookCall  $call
-     * @return list<StateResponse>
+     * @return list<ToolRuleData>
      */
-    #[Hook(HookType::ToolRequested, includesSubagents: false)]
-    public function onToolRequested(HookCall $call): array
+    #[Override]
+    public function toolRules(ToolCaller $caller): array
     {
-        if ($call->toolType->isAlwaysAllowed()) {
+        if ($caller->isObserved) {
             return [];
         }
 
-        return [StateResponse::deny($this->overviewLines->refusalFor($this->actorId))];
+        $changing = ToolConditionData::ofTypes(...ToolType::countedTypes());
+
+        return [ToolRuleData::deny($changing, $this->overviewLines->refusalFor($this->actorId))];
     }
+
+    // ----------[ Hooks ]----------
 
     /**
      * Lets the agent go on once it read the overview; a call that failed gave it none.

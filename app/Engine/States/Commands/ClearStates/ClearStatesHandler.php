@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\States\Models\ActorFrame;
+use App\Engine\States\Models\ToolCard;
 use App\Engine\States\QuietStackReader;
 use App\Engine\States\StackLock;
 
@@ -28,6 +29,7 @@ final readonly class ClearStatesHandler extends CommandHandler
         }
 
         ActorFrame::query()->forActor($command->actorId)->delete();
+        ToolCard::query()->forActor($actor)->delete();
 
         ActorFrame::markCleared($actor);
     }

@@ -36,6 +36,14 @@ final readonly class FolderGuard
     ) {}
 
     /**
+     * Whether the agent has to stay in its folder, so what it may reach depends on the files it names.
+     */
+    public function holdsInFolder(string $actorId): bool
+    {
+        return $this->guardedAgentOf($actorId)->isDefined();
+    }
+
+    /**
      * Why the line must be refused, as it reaches outside the folder; none when it may run.
      *
      * @param  string  $actorId
@@ -108,10 +116,21 @@ final readonly class FolderGuard
      */
     private function reachOf(string $actorId, HookCall $call): Option
     {
-        return $this->agents->agentOf($this->machineActorIdOf($actorId))
-            ->filter(static fn (Agent $agent): bool => $agent->parent_id->isDefined() && $agent->isLocal())
+        return $this->guardedAgentOf($actorId)
             ->flatMap(static fn (): Option => $call->workingFolder())
             ->map($this->reachFrom(?, $actorId));
+    }
+
+    /**
+     * The agent whose driver runs on the machine, when it has to stay in its folder; none for any other agent.
+     *
+     * @param  string  $actorId
+     * @return Option<Agent>
+     */
+    private function guardedAgentOf(string $actorId): Option
+    {
+        return $this->agents->agentOf($this->machineActorIdOf($actorId))
+            ->filter(static fn (Agent $agent): bool => $agent->parent_id->isDefined() && $agent->isLocal());
     }
 
     /**

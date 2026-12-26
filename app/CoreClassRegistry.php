@@ -79,6 +79,7 @@ use App\Engine\Sessions\Commands\CutOffDriverRun\CutOffDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\ForgetAgentSessions\ForgetAgentSessionsCommand;
 use App\Engine\Sessions\Commands\ForgetRunSubjects\ForgetRunSubjectsCommand;
+use App\Engine\Sessions\Commands\HandleHookEvents\HandleHookEventsCommand;
 use App\Engine\Sessions\Commands\LeaveCutOffRun\LeaveCutOffRunCommand;
 use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
@@ -86,6 +87,7 @@ use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\Sessions\Commands\RecordDriverImage\RecordDriverImageCommand;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Commands\RecordHookCalls\RecordHookCallsCommand;
 use App\Engine\Sessions\Commands\RecordToolRefusal\RecordToolRefusalCommand;
 use App\Engine\Sessions\Commands\ReuseRunToken\ReuseRunTokenCommand;
 use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
@@ -119,8 +121,11 @@ use App\Engine\Shell\Overview\ProcessOverviewSection;
 use App\Engine\States\Commands\ClearStates\ClearStatesCommand;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Commands\ListenHooks\ListenHooksCommand;
+use App\Engine\States\Commands\MarkToolCardsStale\MarkToolCardsStaleCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\States\Commands\RestoreRootStates\RestoreRootStatesCommand;
+use App\Engine\States\ToolLinesState;
 use App\Engine\SystemLog\Commands\RecordSystemLogEntry\RecordSystemLogEntryCommand;
 use App\Engine\SystemLog\Models\SystemLogEntry;
 use App\Engine\Texts\TextFilesMount;
@@ -233,6 +238,7 @@ use Laravel\Mcp\Server\Tool;
     ],
     commands: self::COMMANDS,
     tools: self::TOOLS,
+    states: [ToolLinesState::class],
     pages: self::PAGES,
     extensions: [
         ...self::MENUS,
@@ -349,6 +355,8 @@ final class CoreClassRegistry
         UpdateAgentPublicationCommand::class,
         StopDriverRunCommand::class,
         RecordHookCallCommand::class,
+        RecordHookCallsCommand::class,
+        HandleHookEventsCommand::class,
         ReceiveHookCallCommand::class,
         RecordFileChangesCommand::class,
         RecordToolRefusalCommand::class,
@@ -381,6 +389,8 @@ final class CoreClassRegistry
         UpdateDomainSwitchCommand::class,
         LearnShellClassificationCommand::class,
         ListenHookCommand::class,
+        ListenHooksCommand::class,
+        MarkToolCardsStaleCommand::class,
         ListenEventCommand::class,
         PushRootStatesCommand::class,
         RestoreRootStatesCommand::class,

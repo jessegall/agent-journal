@@ -54,12 +54,14 @@ use App\Engine\Reflection\ReflectorCache;
 use App\Engine\RequestLog\Queries\QueryRecorder;
 use App\Engine\Sessions;
 use App\Engine\Sessions\AbandonedTurnCleaner;
+use App\Engine\Sessions\Console\HookEventRunner;
 use App\Engine\Sessions\Console\HookHourPrinter;
 use App\Engine\Sessions\Console\TurnDispatcherRunner;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\HookReceiptLog;
 use App\Engine\Sessions\Hours\HookHourLog;
 use App\Engine\Sessions\Listeners\DeleteRecordsOfRetiredActor;
@@ -82,6 +84,7 @@ use App\Engine\Shell\Listeners\StopProcessesOfEndedRun;
 use App\Engine\Shell\ProcessSupervisor;
 use App\Engine\Shell\UnreportedProcessFinisher;
 use App\Engine\States;
+use App\Engine\States\Console\ToolCardCountPrinter;
 use App\Engine\States\StateEventListener;
 use App\Engine\States\StateTypeRegistry;
 use App\Engine\Updates\Console\BuildCacheChoiceWriter;
@@ -273,10 +276,12 @@ final class EngineServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 BackgroundRunner::class,
+                HookEventRunner::class,
                 BuildCacheChoiceWriter::class,
                 GithubKeyPrinter::class,
                 HookHourPrinter::class,
                 ReadingCountPrinter::class,
+                ToolCardCountPrinter::class,
                 SignalListenerRunner::class,
                 TurnDispatcherRunner::class,
                 UpdateChangeNotifier::class,
@@ -318,6 +323,7 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(RecordPruner::class)->everyFiveMinutes()->name('prune-records')->withoutOverlapping();
         $schedule->call(GoneRecordCleaner::class)->daily()->name('delete-what-names-gone-records');
         $schedule->call(HookReceiptLog::class.'@deleteOld')->hourly()->name('delete-old-hook-receipts');
+        $schedule->call(HookEventLog::class.'@deleteOld')->daily()->name('delete-old-hook-events');
         $schedule->call(HookHourLog::class.'@deleteOld')->daily()->name('delete-old-hook-hours');
         $schedule->call(UsageReceiptLog::class.'@deleteOld')->daily()->name('delete-old-usage-receipts');
         $schedule->call(DisposableAttemptLog::class.'@deleteOld')->daily()->name('delete-old-disposable-attempts');
@@ -423,6 +429,7 @@ final class EngineServiceProvider extends ServiceProvider
         $this->app->when(DomainRegistry::class)->needs('$coreFolder')->give(base_path('domain/Core'));
 
         $this->app->bind(HookLog::class, Sessions\DriverRunStore::class);
+        $this->app->bind(States\Contracts\ToolCallerReader::class, Sessions\ToolCallerReader::class);
 
         $this->app->scoped(PreparedStartRegistry::class);
         $this->app->scoped(Settings\StoredSettingValues::class);

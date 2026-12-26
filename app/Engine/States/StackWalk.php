@@ -13,6 +13,9 @@ use App\Engine\Reflection\Reflector;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Contracts\RemindsAtStop;
+use App\Engine\States\Contracts\ToolRuleSource;
+use App\Engine\States\Contracts\ToolTextSource;
+use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 
 /**
@@ -128,7 +131,8 @@ final class StackWalk
     }
 
     /**
-     * The receiver's method for the input; an event a receiver has no method of its own for reaches its onEvent.
+     * The rules of the receiver for the tool, and then its method for the input; an event a receiver has no method of its
+     * own for reaches its onEvent.
      */
     private function callReceiver(
         WalkResult $result,
@@ -136,6 +140,12 @@ final class StackWalk
         string|HookType $handler,
         object $input,
     ): void {
+        $isToolRequest = $input instanceof HookCall && $input->isOf(HookType::ToolRequested);
+
+        if ($isToolRequest && $receiver instanceof ToolRuleSource) {
+            $this->applyRules($result, $receiver, $input);
+        }
+
         $reflector = Reflector::of($receiver);
         $method = self::methodFor($reflector, $handler, $input)->filter($reflector->hasPublicInstanceMethod(...));
 
@@ -149,6 +159,33 @@ final class StackWalk
 
         if ($isEventForAnyReceiver) {
             $this->addYields($result, $receiver, $receiver->onEvent($input));
+        }
+    }
+
+    /**
+     * Applies the rules of the receiver that are about the tool of the call, and has it let go of the texts once the
+     * agent has them.
+     */
+    private function applyRules(
+        WalkResult $result,
+        StateReceiver&ToolRuleSource $receiver,
+        HookCall $call,
+    ): void {
+        $keys = [];
+
+        foreach ($receiver->toolRules(ToolCaller::ofCall($call)) as $rule) {
+            if ($rule->appliesTo($call)) {
+                $result->applyRule($rule, $call);
+
+                $keys = [...$keys, ...$rule->key];
+            }
+        }
+
+        // A call that got its response before let the agent have only the texts there were then.
+        $given = $call->givenTextKeys->map(array_intersect($keys, ?))->map(array_values(...))->getOrElse($keys);
+
+        if ($receiver instanceof ToolTextSource && $given !== []) {
+            $result->add($receiver, new OnDelivery(static fn (): iterable => $receiver->releaseTexts($given)));
         }
     }
 

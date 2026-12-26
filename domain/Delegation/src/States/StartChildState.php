@@ -14,6 +14,8 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Concerns\HasNoToolRules;
+use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Enums\HookType;
 use Carbon\CarbonImmutable;
 use Domain\Automation\AutomationDomain;
@@ -34,8 +36,10 @@ use Override;
  */
 #[RequiresOptionalDomain(AutomationDomain::class)]
 #[State(AgentActorType::class, 'delegation.start-child', uniqueBy: new Some(['requestId']))]
-final class StartChildState extends ActorState
+final class StartChildState extends ActorState implements ToolRuleSource
 {
+    use HasNoToolRules;
+
     /**
      * How long to wait before signalling the parent again.
      */
@@ -182,9 +186,9 @@ final class StartChildState extends ActorState
     {
         $home = InboxSubject::of($this->inboxId);
 
-        $waiting = AutomationFilters::waitingOnRun($this->requestId, $this->version);
+        $filters = AutomationFilters::waitingOnRun($this->requestId, $this->version);
 
-        if ($event->place === $home && ! $this->automations->exists($waiting)) {
+        if ($event->place === $home && ! $this->automations->exists($filters)) {
             $this->hasEnded = true;
         }
 

@@ -12,6 +12,9 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Contracts\ToolRuleSource;
+use App\Engine\States\Data\ToolRuleData;
+use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
@@ -21,7 +24,7 @@ use Override;
  * Stops a turn at the agent's next tool, once, when the user requested it; a new turn or the end of the run lets it go.
  */
 #[State(AgentActorType::class, 'agents.stop_turn', uniqueBy: new Some(['runId']))]
-final class StopTurnState extends ActorState
+final class StopTurnState extends ActorState implements ToolRuleSource
 {
     /**
      * The run the user wants stopped.
@@ -49,20 +52,38 @@ final class StopTurnState extends ActorState
      * {@inheritDoc}
      */
     #[Override]
-    public function onEnter(): iterable
+    public function isFinished(): bool
     {
-        $this->signals->changedForRun($this->runId);
-
-        return [];
+        return $this->isDone;
     }
+
+    /**
+     * Stops the turn before the next tool of the run the stop was meant for.
+     *
+     * @param  ToolCaller  $caller
+     * @return list<ToolRuleData>
+     */
+    #[Override]
+    public function toolRules(ToolCaller $caller): array
+    {
+        if ($this->isDone || ! $caller->matchesRun($this->runId)) {
+            return [];
+        }
+
+        return [ToolRuleData::stop(__('agents.prompts.turn_stopped'))];
+    }
+
+    // ----------[ Lifecycle ]----------
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function isFinished(): bool
+    public function onEnter(): iterable
     {
-        return $this->isDone;
+        $this->signals->changedForRun($this->runId);
+
+        return [];
     }
 
     // ----------[ Hooks ]----------
@@ -130,15 +151,17 @@ final class StopTurnState extends ActorState
     }
 
     /**
-     * Stops the turn before the tool runs, each time the driver goes on after a stop.
+     * Keeps that the driver was given the stop, and has the waiter interrupt a turn that goes on after it.
      *
      * @param  HookCall  $call
-     * @return list<StateResponse>
+     * @return list<never>
      */
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): array
     {
-        return $this->stop($call, isInterruptDue: $this->isGiven);
+        $this->stop($call, isInterruptDue: $this->isGiven);
+
+        return [];
     }
 
     /**

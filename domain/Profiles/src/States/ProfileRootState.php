@@ -10,51 +10,53 @@ use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
+use App\Engine\States\Attributes\StaleAfter;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
+use App\Engine\States\Contracts\ToolRuleSource;
+use App\Engine\States\Data\ToolConditionData;
+use App\Engine\States\Data\ToolRuleData;
+use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Profiles\Enums\AddressRequestStatus;
 use Domain\Profiles\Events\AddressRequestDecided;
+use Domain\Profiles\Events\ProfileEvent;
 use Domain\Profiles\Jobs\HandAddressDecision;
 use Domain\Profiles\Models\AddressRequest;
 use Domain\Profiles\Support\AgentAccessReader;
 use Generator;
+use Override;
 
 /**
  * Holds an agent to its profile's access: refuses the tools it does not allow, starts the checks of its requirements
  * when it changes files, and gives it what a user decided about its addresses. The profile counts as it is at each call.
  */
+#[StaleAfter(ProfileEvent::class)]
 #[State(AgentActorType::class, 'profiles.root', isRoot: true)]
-final class ProfileRootState extends ActorState
+final class ProfileRootState extends ActorState implements ToolRuleSource
 {
     public function __construct(
         private readonly StateBuilder $states,
         private readonly AgentAccessReader $access,
     ) {}
 
-    // ----------[ Hooks ]----------
-
     /**
-     * Refuses a tool a profile that holds the agent does not allow, and allows a native subagent only when they do.
+     * Refuses the tools a profile that holds the agent does not allow, and allows a subagent of its driver when they do.
      *
-     * @param  HookCall  $call
-     * @return iterable<StateResponse>
+     * @param  ToolCaller  $caller
+     * @return list<ToolRuleData>
      */
-    #[Hook(HookType::ToolRequested)]
-    public function onToolRequested(HookCall $call): iterable
+    #[Override]
+    public function toolRules(ToolCaller $caller): array
     {
-        foreach ($this->access->accessOf((string) $this->actorId)->refusalOf($call) as $reason) {
-            return [StateResponse::deny($reason)];
-        }
-
-        if ($call->toolType->is(ToolType::Subagent)) {
-            return [StateResponse::allow()];
-        }
-
-        return [];
+        return [
+            ...$this->access->accessOf((string) $this->actorId)->toolRules(),
+            ToolRuleData::allow(ToolConditionData::ofTypes(ToolType::Subagent)),
+        ];
     }
+
+    // ----------[ Hooks ]----------
 
     /**
      * Starts the checks of a file an edit tool changed, before the scan of the folder records it. Those of a native

@@ -1,0 +1,152 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Sessions;
+
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Sessions\Dto\HookEvent;
+use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Encryption\Encrypter;
+use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Collection;
+use stdClass;
+
+/**
+ * Keeps the hooks that got their response until they are handled, in the order they came. What a hook holds is encrypted,
+ * as a tool can print anything.
+ */
+final readonly class HookEventLog
+{
+    /**
+     * The table of the waiting hooks.
+     */
+    private const string TABLE = 'hook_events';
+
+    /**
+     * How often a hook is tried before it is set aside.
+     */
+    private const int MOST_ATTEMPTS = 3;
+
+    /**
+     * How many hooks are looked at for the actors that wait.
+     */
+    private const int MOST_LOOKED_AT = 1000;
+
+    /**
+     * How long a hook that was set aside is kept, in days, so its cause can be found.
+     */
+    private const int KEPT_DAYS = 7;
+
+    public function __construct(private ConnectionInterface $database, private Encrypter $encrypter) {}
+
+    /**
+     * Adds the hook behind those of the actor that wait already.
+     */
+    public function add(string $actorId, HookEvent $event): void
+    {
+        $payload = [
+            'call' => $event->payload,
+            'textKeys' => $event->textKeys,
+            'response' => $event->response->toValues(),
+        ];
+
+        $this->database->table(self::TABLE)->insert([
+            'hook_id' => $event->hookId,
+            'run_id' => $event->runId,
+            'actor_id' => $actorId,
+            'payload' => $this->encrypter->encrypt($payload),
+            'created_at' => CarbonImmutable::now(),
+        ]);
+    }
+
+    /**
+     * The hooks of the actor that wait, the first that came on top. One that failed before comes alone, so it holds up no
+     * other when it fails again.
+     *
+     * @param  string  $actorId
+     * @param  int  $most
+     * @return list<HookEvent>
+     */
+    public function waitingFor(string $actorId, int $most): array
+    {
+        $waiting = $this->waiting()->where('actor_id', $actorId)->orderBy('id')->limit($most)->get();
+
+        return self::triedTogether($waiting)->map($this->eventIn(...))->values()->all();
+    }
+
+    /**
+     * The actors of the hooks that wait longest, the one that waits longest first.
+     *
+     * @return list<string>
+     */
+    public function waitingActorIds(): array
+    {
+        $actorIds = $this->waiting()->orderBy('id')->limit(self::MOST_LOOKED_AT)->pluck('actor_id');
+
+        return $actorIds->unique()->values()->all();
+    }
+
+    /**
+     * Lets go of the hooks once they are handled.
+     *
+     * @param  list<HookEvent>  $events
+     */
+    public function forget(array $events): void
+    {
+        $this->database->table(self::TABLE)->whereIn('hook_id', array_column($events, 'hookId'))->delete();
+    }
+
+    /**
+     * Counts a failed attempt for the first hook of the actor that waits, which sets it aside after the last one.
+     */
+    public function countFailure(string $actorId): void
+    {
+        $first = $this->waiting()->where('actor_id', $actorId)->min('id');
+
+        $this->database->table(self::TABLE)->where('id', $first)->increment('attempts');
+    }
+
+    /**
+     * Lets go of the hooks that were set aside long ago.
+     */
+    public function deleteOld(): void
+    {
+        $oldest = CarbonImmutable::now()->subDays(self::KEPT_DAYS);
+
+        $this->database->table(self::TABLE)->where('created_at', '<', $oldest)->delete();
+    }
+
+    /**
+     * The first hook alone when it failed before, or else all until the first that did.
+     *
+     * @param  Collection<int, stdClass>  $waiting
+     * @return Collection<int, stdClass>
+     */
+    private static function triedTogether(Collection $waiting): Collection
+    {
+        $untilFailed = $waiting->takeUntil(static fn (stdClass $record): bool => $record->attempts > 0);
+
+        return $untilFailed->whenEmpty(static fn (): Collection => $waiting->take(1));
+    }
+
+    /**
+     * The hooks that are not set aside.
+     */
+    private function waiting(): Builder
+    {
+        return $this->database->table(self::TABLE)->where('attempts', '<', self::MOST_ATTEMPTS);
+    }
+
+    /**
+     * The hook a record holds.
+     */
+    private function eventIn(stdClass $record): HookEvent
+    {
+        $kept = $this->encrypter->decrypt($record->payload);
+        $response = HookResponse::ofValues($kept['response']);
+
+        return new HookEvent($record->hook_id, $record->run_id, $kept['call'], $response, $kept['textKeys']);
+    }
+}

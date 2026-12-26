@@ -9,4 +9,5 @@ declare(strict_types=1);
  */
 return [
     'ActorFrame' => 'A state stores its own values after it heard an event; an event of its own would be heard by the states again and store them again.',
+    'ToolCard' => 'It is written after every event the states of its actor get; an event of its own would reach them again and write it again.',
 ];

@@ -139,6 +139,7 @@ final readonly class GrowingTableValidator extends CodeValidator
         ],
         'rows that go by themselves once they are handled' => [
             'ActorFrame',
+            'ToolCard',
             'DriverImageUse',
             'HealthAlert',
             'HealthPoint',
@@ -321,6 +322,7 @@ final readonly class GrowingTableValidator extends CodeValidator
     /**
      * The values the registry's attribute gives as extensions.
      *
+     * @param  Class_  $registry
      * @return list<Arg>
      */
     private static function extensionsOf(Class_ $registry): array
@@ -358,6 +360,8 @@ final readonly class GrowingTableValidator extends CodeValidator
     /**
      * The value of the registry's constant of the name.
      *
+     * @param  Class_  $registry
+     * @param  string  $constant
      * @return list<Node>
      */
     private static function valuesOf(Class_ $registry, string $constant): array

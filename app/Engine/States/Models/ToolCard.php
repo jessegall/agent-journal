@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\States\Models;
+
+use App\Engine\Actors\Concerns\BelongsToOneActor;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\RootModel;
+use App\Engine\States\Data\ToolCardData;
+use App\Engine\States\Resources\ToolCardResource;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Support\Carbon;
+use Override;
+
+/**
+ * What the states of an actor say about its next tool, kept for the run it has open. A stale one was written before a
+ * change of something a state reads elsewhere, and is not used until it is written again.
+ *
+ * @property string $id
+ * @property string $actor_id
+ * @property ToolCardData $card
+ * @property bool $is_stale
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
+ */
+#[Table('tool_cards')]
+final class ToolCard extends RootModel
+{
+    use BelongsToOneActor;
+
+    /**
+     * @column card \App\Engine\States\Data\ToolCardData
+     *
+     * @return array<string, string>
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'card' => ToolCardData::class,
+            'is_stale' => 'boolean',
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * The first card of the actor, for the run it has open.
+     */
+    public static function create(Actor $actor, ToolCardData $card): self
+    {
+        $created = new self();
+
+        $created->setActor($actor);
+
+        $created->rewrite($card);
+
+        return $created;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Writes what holds now in place of what the card held.
+     */
+    public function rewrite(ToolCardData $card): void
+    {
+        $this->card = $card;
+        $this->is_stale = false;
+
+        $this->save();
+    }
+
+    /**
+     * Marks every card as stale, so none is used until it is written again.
+     */
+    public static function markAllStale(): void
+    {
+        self::query()->where('is_stale', false)->update(['is_stale' => true]);
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the card is of the run and still holds.
+     */
+    public function holdsFor(string $runId): bool
+    {
+        return ! $this->is_stale && $this->card->runId === $runId;
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): ToolCardResource
+    {
+        return ToolCardResource::from($this);
+    }
+}

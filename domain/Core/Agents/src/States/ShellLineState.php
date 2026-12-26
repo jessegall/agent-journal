@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Models\Actor;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\Option;
@@ -18,11 +19,17 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
+use App\Engine\States\Contracts\ToolRuleSource;
+use App\Engine\States\Data\ToolConditionData;
+use App\Engine\States\Data\ToolRuleData;
+use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\ShellLineProof;
 use App\Engine\States\ShellLineRewrite;
 use App\Engine\States\StartWithHook;
 use App\Engine\States\StateResponse;
+use App\Mcp\Attributes\RunsShellCommand;
+use App\Mcp\Contracts\ToolIndex;
 use Domain\Core\Agents\ShellLines\FolderGuard;
 use Domain\Core\Agents\ShellLines\ProcessGuard;
 use Domain\Core\Agents\ShellLines\ReadOnlyLines;
@@ -31,13 +38,14 @@ use Domain\Core\Agents\ShellLines\ShellLineRewriter;
 use Domain\Core\Agents\ShellLines\UnknownCommandReader;
 use Domain\Core\Agents\Support\ShellLineRefusal;
 use Generator;
+use Override;
 
 /**
  * Has each shell line an agent wants to run go through the segment wrapper, so every segment's start and stop reach the
  * journal, and pushes the classification state for the segments without a rule. Keeps a subagent's files in its folder.
  */
 #[State(Actor::class, 'agents.shell_line')]
-final class ShellLineState extends ActorState
+final class ShellLineState extends ActorState implements ToolRuleSource
 {
     public const string TOOL_USES_BEFORE_CLASSIFYING = 'agents.tool_uses_before_classifying';
 
@@ -52,7 +60,32 @@ final class ShellLineState extends ActorState
         private readonly ShellLineRewriter $rewriter,
         private readonly UnknownCommandReader $unknownCommands,
         private readonly HookTimer $timer,
+        private readonly ToolIndex $tools,
     ) {}
+
+    /**
+     * Has the states see a shell command and a process, and the files an agent names that has to stay in its folder, as
+     * what may run depends on those.
+     *
+     * @param  ToolCaller  $caller
+     * @return list<ToolRuleData>
+     */
+    #[Override]
+    public function toolRules(ToolCaller $caller): array
+    {
+        $seen = $this->folderGuard->holdsInFolder($this->actorId)
+            ? [ToolType::Shell, ToolType::Read, ToolType::Write]
+            : [ToolType::Shell];
+
+        $rules = [ToolRuleData::leaveToStates(ToolConditionData::ofTypes(...$seen))];
+        $starters = $this->tools->namesWith(RunsShellCommand::class);
+
+        if ($starters !== []) {
+            $rules[] = ToolRuleData::leaveToStates(ToolConditionData::ofJournalTools($starters));
+        }
+
+        return $rules;
+    }
 
     // ----------[ Hooks ]----------
 

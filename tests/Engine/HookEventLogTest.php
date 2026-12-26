@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine;
+
+use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\Dto\HookEvent;
+use App\Engine\Sessions\HookEventLog;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
+
+#[EngineTest(HookEventLog::class)]
+final class HookEventLogTest extends EngineTestCase
+{
+    public function test_the_hooks_of_an_actor_wait_in_the_order_they_came_until_they_are_handled(): void
+    {
+        $log = $this->app->make(HookEventLog::class);
+        $first = self::eventOf('mvn verify');
+        $second = self::eventOf('go test ./...');
+
+        $log->add('actor-1', $first);
+        $log->add('actor-2', self::eventOf('npm test'));
+        $log->add('actor-1', $second);
+
+        $this->assertEquals([$first, $second], $log->waitingFor('actor-1', 10));
+        $this->assertEquals([$first], $log->waitingFor('actor-1', 1));
+        $this->assertSame(['actor-1', 'actor-2'], $log->waitingActorIds());
+
+        $log->forget([$first]);
+
+        $this->assertEquals([$second], $log->waitingFor('actor-1', 10));
+        $this->assertSame(['actor-2', 'actor-1'], $log->waitingActorIds());
+    }
+
+    public function test_what_a_hook_holds_cannot_be_read_in_the_table(): void
+    {
+        $this->app->make(HookEventLog::class)->add('actor-1', self::eventOf('echo a-secret-word'));
+
+        $this->assertStringNotContainsString('a-secret-word', (string) DB::table('hook_events')->value('payload'));
+    }
+
+    /**
+     * A shell command that was refused, with one text the agent got.
+     */
+    private static function eventOf(string $command): HookEvent
+    {
+        return new HookEvent(
+            (string) Str::ulid(),
+            (string) Str::ulid(),
+            [
+                'hook_event_name' => 'PreToolUse',
+                'tool_input' => ['command' => $command],
+            ],
+            new HookResponse(HookDecision::Deny, new Some('Start it as a process.'), isReadOnly: true),
+            ['message:1@2'],
+        );
+    }
+}

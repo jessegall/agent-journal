@@ -16,8 +16,10 @@ use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;
+use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
+use App\Engine\States\Attributes\StaleAfter;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\AnyEventReceiver;
 use App\Engine\States\Enums\HookType;
@@ -57,6 +59,13 @@ final class StateTypeRegistry
      * @var array<class-string, array<string, list<string>>>
      */
     private array $boundListeners = [];
+
+    /**
+     * Whether each event read so far is one after which no card holds, by its class.
+     *
+     * @var array<class-string, bool>
+     */
+    private array $staleEvents = [];
 
     public function __construct(private readonly Journal $journal, private readonly ReflectorFactory $reflectors) {}
 
@@ -165,9 +174,9 @@ final class StateTypeRegistry
      * @param  HookType  $hook
      * @return list<string>
      */
-    public function stateNamesAnswering(HookType $hook): array
+    public function stateNamesHandling(HookType $hook): array
     {
-        return $this->answering[$hook->value] ??= $this->statesAnswering($hook);
+        return $this->answering[$hook->value] ??= $this->statesHandling($hook);
     }
 
     /**
@@ -177,7 +186,7 @@ final class StateTypeRegistry
     {
         return array_any(
             [$state, ...$state->behaviours()],
-            fn (StateReceiver $receiver): bool => $this->isAnsweredBy($receiver::class, $hook),
+            fn (StateReceiver $receiver): bool => $this->isHandledBy($receiver::class, $hook),
         );
     }
 
@@ -204,6 +213,20 @@ final class StateTypeRegistry
     public function boundListenersOf(string $event): array
     {
         return $this->boundListeners[$event] ??= $this->boundListenersFor($event);
+    }
+
+    /**
+     * Whether a state named the event, or what it extends, as one after which its rules about tools may not hold.
+     *
+     * @param  class-string  $event
+     * @return bool
+     */
+    public function makesCardsStale(string $event): bool
+    {
+        return $this->staleEvents[$event] ??= array_any(
+            $this->staleEventNames(),
+            Reflector::matchesType($event, ?),
+        );
     }
 
     /**
@@ -260,6 +283,24 @@ final class StateTypeRegistry
     }
 
     /**
+     * The events the states named with StaleAfter, and that of a changed setting, as a state may read any of them.
+     *
+     * @return list<class-string>
+     */
+    private function staleEventNames(): array
+    {
+        $names = [SettingUpdated::class];
+
+        foreach ($this->states()->names() as $class) {
+            foreach ($this->reflectors->make($class)->findAttribute(StaleAfter::class) as $stale) {
+                array_push($names, ...$stale->events);
+            }
+        }
+
+        return array_values(array_unique($names));
+    }
+
+    /**
      * Refuses a domain that registers two root states for one actor type.
      *
      * @param  string  $domain
@@ -268,6 +309,7 @@ final class StateTypeRegistry
     private static function assertOneRootPerActorType(string $domain, array $states): void
     {
         $actorTypes = array_merge(...array_map(self::actorTypeOf(...), $states));
+
         $repeated = array_keys(
             array_filter(array_count_values($actorTypes), static fn (int $count): bool => $count > 1),
         );
@@ -407,14 +449,14 @@ final class StateTypeRegistry
      * @param  HookType  $hook
      * @return list<string>
      */
-    private function statesAnswering(HookType $hook): array
+    private function statesHandling(HookType $hook): array
     {
         $names = [];
 
         foreach ($this->states()->names() as $class) {
             $hasBehaviours = $this->reflectors->make($class)->declaringClassOf('behaviours') !== ActorState::class;
 
-            if ($hasBehaviours || $this->isAnsweredBy($class, $hook)) {
+            if ($hasBehaviours || $this->isHandledBy($class, $hook)) {
                 $names[] = self::nameOfClass($class);
             }
         }
@@ -427,8 +469,9 @@ final class StateTypeRegistry
      *
      * @param  class-string<StateReceiver>  $class
      * @param  HookType  $hook
+     * @return bool
      */
-    private function isAnsweredBy(string $class, HookType $hook): bool
+    public function isHandledBy(string $class, HookType $hook): bool
     {
         return array_any($this->reflectors->make($class)->methods(), self::isMarkedFor(?, $hook));
     }

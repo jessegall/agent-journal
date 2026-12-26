@@ -46,6 +46,18 @@ services:
             interval: 2s
             retries: 60
 
+    hooks:
+        image: ${HOOKS_PROGRAM_IMAGE:-agent-journal-6-hooks}
+        environment:
+            APP_ENV: production
+            APP_KEY: ${APP_KEY:-}
+            SERVER_HOST: 0.0.0.0
+            SERVER_PORT: "54711"
+        healthcheck:
+            test: ["CMD", "hooks", "up"]
+            interval: 2s
+            retries: 60
+
     reverb:
         <<: *app
         command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=54705"]
@@ -55,6 +67,13 @@ services:
         <<: *app
         command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=5"]
         healthcheck: { disable: true }
+
+    # Handles the hooks that wait. Started by measure-events.sh, as many side by side as it measures.
+    events:
+        <<: *app
+        command: ["php", "artisan", "journal:handle-hook-events"]
+        healthcheck: { disable: true }
+        profiles: ["events"]
 
     web:
         image: ${HOOKS_WEB_IMAGE:-agent-journal-6-web}

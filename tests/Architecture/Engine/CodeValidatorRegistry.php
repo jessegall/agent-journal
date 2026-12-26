@@ -39,6 +39,7 @@ use Tests\Architecture\Validators\Architecture\StaticCacheScan;
 use Tests\Architecture\Validators\Architecture\StaticFactoryScan;
 use Tests\Architecture\Validators\Architecture\StatusNamedStateScan;
 use Tests\Architecture\Validators\Architecture\TableScan;
+use Tests\Architecture\Validators\Architecture\ToolRuleStateValidator;
 use Tests\Architecture\Validators\Architecture\TransactionSqlScan;
 use Tests\Architecture\Validators\Architecture\UndocumentedMutationScan;
 use Tests\Architecture\Validators\Architecture\UniqueJobValidator;
@@ -784,6 +785,7 @@ final class CodeValidatorRegistry
         SingleKeySpreadValidator::class,
         SingleUseIfConditionScan::class,
         StackWriteScan::class,
+        ToolRuleStateValidator::class,
         StateEffectScan::class,
         StaticCacheScan::class,
         StatusNamedStateScan::class,
@@ -1094,9 +1096,11 @@ final class CodeValidatorRegistry
 
         $ruleKey = implode("\0", [$scan::class, ...$scan->paths()]);
         $handed = self::$handedFiles[$ruleKey] ??= array_flip(self::filesReadBy($scan));
+
         $isForeign = static fn (string $file): bool => ! isset($handed[$file])
             && ! self::isFixture($file)
             && str_starts_with($file, base_path().'/');
+
         $foreign = array_values(array_filter($files, $isForeign));
 
         if ($foreign !== []) {
@@ -1166,6 +1170,7 @@ final class CodeValidatorRegistry
             );
 
             StaleRuleWalk::run(self::staleAmong(self::covering($changed)));
+
             ScanCache::warmScoped($validators, $changedByValidator);
 
             return;
@@ -1205,7 +1210,7 @@ final class CodeValidatorRegistry
     {
         $files = array_map(static fn (string $rule): array => self::filesReadBy(self::validatorOf($rule)), $rules);
 
-        $phpFiles = array_filter(array_merge(...$files), static fn (string $file): bool => str_ends_with($file, '.php'));
+        $phpFiles = array_filter(array_merge(...$files), str_ends_with(?, '.php'));
 
         return ScanCache::index(array_values(array_unique($phpFiles)));
     }

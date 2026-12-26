@@ -9,6 +9,8 @@ APP=journal-hooks-app-1
 
 main() {
     local agents
+    echo "== warming up"
+    docker exec "$APP" php tests/Hooks/play-agents.php 1 20 1 working > /dev/null
     for agents in 20 50 100 200; do
         measure "$agents" working
     done

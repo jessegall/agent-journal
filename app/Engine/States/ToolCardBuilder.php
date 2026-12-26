@@ -1,0 +1,90 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\States;
+
+use App\Engine\States\Contracts\ToolRuleSource;
+use App\Engine\States\Data\ToolCardData;
+use App\Engine\States\Data\ToolConditionData;
+use App\Engine\States\Data\ToolFrameData;
+use App\Engine\States\Data\ToolRuleData;
+use App\Engine\States\Dto\ToolCaller;
+use App\Engine\States\Enums\HookType;
+use App\Engine\States\Exceptions\StateRefused;
+
+/**
+ * Writes down the rules of the states of a stack for the next tool of a run.
+ */
+final readonly class ToolCardBuilder
+{
+    public function __construct(private StateTypeRegistry $types) {}
+
+    /**
+     * The card of the states for the run of the caller.
+     *
+     * @param  list<ActorState>  $states  the stack, top first
+     * @param  ToolCaller  $caller
+     * @return ToolCardData
+     */
+    public function cardOf(array $states, ToolCaller $caller): ToolCardData
+    {
+        $frames = [];
+
+        foreach ($states as $state) {
+            $rules = $this->rulesOf($state, $caller);
+
+            if ($rules !== []) {
+                $frames[] = ToolFrameData::from(['rules' => $rules]);
+            }
+        }
+
+        return ToolCardData::from([
+            'runId' => $caller->runId->getOrThrow(StateRefused::cardWithoutRun()),
+            'frames' => $frames,
+        ]);
+    }
+
+    /**
+     * The rules of the state and of its behaviours; none for a state that is finished.
+     *
+     * @param  ActorState  $state
+     * @param  ToolCaller  $caller
+     * @return list<ToolRuleData>
+     */
+    private function rulesOf(ActorState $state, ToolCaller $caller): array
+    {
+        if ($state->isFinished()) {
+            return [];
+        }
+
+        $rules = [];
+
+        foreach ([$state, ...$state->behaviours()] as $receiver) {
+            array_push($rules, ...$this->rulesOfReceiver($receiver, $caller));
+        }
+
+        return $rules;
+    }
+
+    /**
+     * The rules of the receiver. One that handles a request for a tool and gives none, such as a state of an extension, gets
+     * every call.
+     *
+     * @param  StateReceiver  $receiver
+     * @param  ToolCaller  $caller
+     * @return iterable<ToolRuleData>
+     */
+    private function rulesOfReceiver(StateReceiver $receiver, ToolCaller $caller): iterable
+    {
+        if ($receiver instanceof ToolRuleSource) {
+            return $receiver->toolRules($caller);
+        }
+
+        if ($this->types->isHandledBy($receiver::class, HookType::ToolRequested)) {
+            return [ToolRuleData::leaveToStates(ToolConditionData::everyTool())];
+        }
+
+        return [];
+    }
+}

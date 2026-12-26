@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\States;
 
-use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
+use App\Engine\States\Attributes\StaleAfter;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Contracts\ToolRuleSource;
+use App\Engine\States\Data\ToolRuleData;
+use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
+use Domain\JournalLinks\Events\JournalLinkEvent;
 use Domain\JournalLinks\Support\OnlyTalk;
 use Override;
 
@@ -19,8 +22,9 @@ use Override;
  * Holds an agent in a terminal to talking for the rest of the turn in which it read a message of a chat with another
  * journal. Its next prompt starts a turn of its own.
  */
+#[StaleAfter(JournalLinkEvent::class)]
 #[State(AgentActorType::class, 'journal_links.outsider_turn', uniqueBy: new Some(['inboxId']))]
-final class OutsiderTurnState extends ActorState
+final class OutsiderTurnState extends ActorState implements ToolRuleSource
 {
     /**
      * The inbox of the chat with the other journal.
@@ -66,18 +70,13 @@ final class OutsiderTurnState extends ActorState
     }
 
     /**
-     * Refuses a tool that does more than talk in the chat, until the user lets the agents work there.
+     * {@inheritDoc}
      *
-     * @param  HookCall  $call
-     * @return list<StateResponse>
+     * @return list<ToolRuleData>
      */
-    #[Hook(HookType::ToolRequested)]
-    public function onToolRequested(HookCall $call): array
+    #[Override]
+    public function toolRules(ToolCaller $caller): array
     {
-        if ($this->onlyTalk->holdsIn($this->inboxId) && $this->onlyTalk->refuses($call, $this->inboxId)) {
-            return [StateResponse::deny(OnlyTalk::refusalIn($this->inboxId))];
-        }
-
-        return [];
+        return $this->onlyTalk->rulesIn($this->inboxId);
     }
 }

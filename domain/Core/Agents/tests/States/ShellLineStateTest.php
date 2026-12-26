@@ -58,12 +58,12 @@ final class ShellLineStateTest extends EngineTestCase
 
     #[TestWith(['sleep 30'])]
     #[TestWith(['npm test'])]
+    #[TestWith(['vendor/bin/pint --test'])]
     #[TestWith(['sleep 1m && cat log.txt'])]
     #[TestWith(['cd web && npm run build'])]
-    #[TestWith(['vendor/bin/pint --test'])]
     #[TestWith(['vendor/bin/pint --test domain'])]
-    #[TestWith(['npx prettier --check src --config settings.json'])]
     #[TestWith(['sleep 4; cat log.txt; sleep 4'])]
+    #[TestWith(['npx prettier --check src --config settings.json'])]
     #[TestWith(['until [ -f done ]; do sleep 2; done; cat log.txt'])]
     #[TestWith(["for i in 1 2 3; do\n  curl -s localhost && break\n  sleep 1\ndone"])]
     public function test_a_line_that_waits_or_runs_a_test_or_build_is_refused(string $command): void
@@ -76,15 +76,15 @@ final class ShellLineStateTest extends EngineTestCase
 
     #[TestWith(['npm --version'])]
     #[TestWith(['vendor/bin/pint'])]
-    #[TestWith(['php -l app/User.php && sh -n run.sh'])]
-    #[TestWith(['docker exec web php -l app/User.php'])]
     #[TestWith(['node --check app.js'])]
-    #[TestWith(['vendor/bin/pint --test app/User.php app/Team.php'])]
-    #[TestWith(['npx prettier --check src/app.ts'])]
     #[TestWith(['sleep 2; cat log.txt'])]
     #[TestWith(['grep -rn "sleep 30" src'])]
+    #[TestWith(['npx prettier --check src/app.ts'])]
+    #[TestWith(['php -l app/User.php && sh -n run.sh'])]
+    #[TestWith(['docker exec web php -l app/User.php'])]
     #[TestWith(['for i in 1 2 3; do echo $i; done; sleep 1'])]
     #[TestWith(["echo 'while true; do sleep 60; done' > wait.sh"])]
+    #[TestWith(['vendor/bin/pint --test app/User.php app/Team.php'])]
     #[TestWith(["cat > wait.sh <<'E'\nwhile true; do sleep 60; done\nE"])]
     public function test_a_short_pause_and_a_line_that_only_names_a_wait_run(string $command): void
     {
@@ -93,17 +93,17 @@ final class ShellLineStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $reply->decision);
     }
 
+    #[TestWith(['kill -9 -1'])]
     #[TestWith(['pkill -f "cat" -n'])]
-    #[TestWith(['cd src; /usr/bin/pkill node; ls'])]
     #[TestWith(['sudo killall Finder'])]
     #[TestWith(["sh -c 'pkill -f run.sh'"])]
     #[TestWith(['kill $(pgrep -f run.sh)'])]
     #[TestWith(['pgrep node | xargs kill -9'])]
-    #[TestWith(['ps ax | grep node | xargs kill'])]
-    #[TestWith(['for id in $(pgrep node); do kill $id; done'])]
-    #[TestWith(['kill -9 -1'])]
-    #[TestWith(['pgrep node | while read id; do kill "$id"; done'])]
     #[TestWith(['if true; then pkill node; fi'])]
+    #[TestWith(['ps ax | grep node | xargs kill'])]
+    #[TestWith(['cd src; /usr/bin/pkill node; ls'])]
+    #[TestWith(['for id in $(pgrep node); do kill $id; done'])]
+    #[TestWith(['pgrep node | while read id; do kill "$id"; done'])]
     public function test_a_line_that_ends_programs_by_name_is_refused_on_the_machine_of_a_user(string $command): void
     {
         $reply = $this->shellRequestOf($this->claudeAgentId(TerminalDriver::class), 'toolu_1', $command);
@@ -125,17 +125,17 @@ final class ShellLineStateTest extends EngineTestCase
         $this->assertStringContainsString($tool, $reply->reason->get());
     }
 
-    #[TestWith(['kill 1234'])]
-    #[TestWith(['kill -9 1234 1235'])]
     #[TestWith(['kill -l'])]
+    #[TestWith(['kill 1234'])]
+    #[TestWith(['pgrep -fl node'])]
+    #[TestWith(['kill -9 1234 1235'])]
+    #[TestWith(['grep -rn pkill src'])]
     #[TestWith(['kill "$(cat run.pid)"'])]
     #[TestWith(['docker exec web pkill node'])]
-    #[TestWith(['grep -rn pkill src'])]
-    #[TestWith(['pgrep -fl node'])]
-    #[TestWith(['for name in web app; do docker exec $name pkill node; done'])]
     #[TestWith(['for id in 12 13; do kill $id; done'])]
     #[TestWith(['if ps -p "$ID" > /dev/null; then kill "$ID"; fi'])]
     #[TestWith(['for file in src/*; do grep "pkill node" $file; done'])]
+    #[TestWith(['for name in web app; do docker exec $name pkill node; done'])]
     public function test_a_line_that_ends_one_exact_program_or_one_in_a_container_runs(string $command): void
     {
         $reply = $this->shellRequestOf($this->claudeAgentId(TerminalDriver::class), 'toolu_1', $command);
@@ -143,17 +143,20 @@ final class ShellLineStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $reply->decision);
     }
 
-    #[TestWith(['kill $(pgrep node)', HookDecision::Deny])]
     #[TestWith(['npm test', HookDecision::Neutral])]
+    #[TestWith(['kill $(pgrep node)', HookDecision::Deny])]
     public function test_a_process_that_ends_programs_by_name_does_not_start(
         string $command,
         HookDecision $decision,
     ): void {
         $call = new HookCall(
             'PreToolUse',
-            ['tool_input' => ['name' => 'tests', 'command' => $command]],
+            ['tool_input' => [
+                'name' => 'tests',
+                'command' => $command,
+            ]],
             ToolType::Journal,
-            toolName: new Some('processes_start'),
+            toolName: new Some('mcp__journal__processes_start'),
             toolSummary: None::create(),
         );
 
@@ -214,9 +217,9 @@ final class ShellLineStateTest extends EngineTestCase
         $this->assertTrue($this->runningSegmentOf($actorId, $command)->get()->isOfSubagent);
     }
 
+    #[TestWith(['plan'])]
     #[TestWith(['default'])]
     #[TestWith(['acceptEdits'])]
-    #[TestWith(['plan'])]
     public function test_a_line_of_a_subagent_the_user_may_refuse_is_left_as_requested(string $permissionMode): void
     {
         $reply = $this->shellRequestOf($this->claudeAgentId(), 'toolu_1', 'npm start', [
@@ -238,15 +241,19 @@ final class ShellLineStateTest extends EngineTestCase
         $this->assertTrue($reply->shellCommand->isEmpty());
     }
 
-    #[TestWith(['cd src && git status --short | head -5', true])]
-    #[TestWith(["for file in *.md; do\n  cat \$file\ndone", false])]
+    #[TestWith(['frobnicate notes.md', false])]
     #[TestWith(['ls() { touch x; }; ls', false])]
     #[TestWith(['cat notes.md > copy.md', false])]
-    #[TestWith(['frobnicate notes.md', false])]
+    #[TestWith(['cd src && git status --short | head -5', true])]
+    #[TestWith(["for file in *.md; do\n  cat \$file\ndone", false])]
     public function test_the_answer_says_whether_the_whole_line_only_reads(string $command, bool $isReading): void
     {
         $actorId = $this->claudeAgentId();
-        $ofSubagent = ['agent_id' => 'a63b', 'permission_mode' => 'bypassPermissions'];
+
+        $ofSubagent = [
+            'agent_id' => 'a63b',
+            'permission_mode' => 'bypassPermissions',
+        ];
 
         $this->assertSame($isReading, $this->shellRequestOf($actorId, 'toolu_1', $command)->isReadOnly);
         $this->assertSame($isReading, $this->shellRequestOf($actorId, 'toolu_2', $command, $ofSubagent)->isReadOnly);
@@ -272,7 +279,10 @@ final class ShellLineStateTest extends EngineTestCase
     }
 
     #[TestWith([['permission_mode' => 'bypassPermissions']])]
-    #[TestWith([['permission_mode' => 'bypassPermissions', 'agent_id' => 'a63b']])]
+    #[TestWith([[
+        'permission_mode' => 'bypassPermissions',
+        'agent_id' => 'a63b',
+    ]])]
     public function test_a_loop_gets_one_id_that_the_journal_keeps(array $payload): void
     {
         $actorId = $this->claudeAgentId();

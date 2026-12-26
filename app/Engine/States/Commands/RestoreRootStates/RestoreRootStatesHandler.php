@@ -27,5 +27,7 @@ final readonly class RestoreRootStatesHandler extends StateStackHandler
         ActorFrame::query()->forActor($command->actorId)->forTypes([ActorFrame::CLEARED])->delete();
 
         yield from $this->pushMissingRootStates($actor);
+
+        $this->keepCard($actor);
     }
 }

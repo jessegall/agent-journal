@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
+use App\Engine\Bus\Contracts\NewestDisplay;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -16,12 +20,13 @@ use Domain\Chat\Support\ChatMemberCache;
 use Domain\Chat\Support\ChatViewerReader;
 use Domain\Core\Agents\InboxSubject;
 use Illuminate\Contracts\Events\Dispatcher;
+use Override;
 
 /**
  * Sends the current turn state to viewers of its chat when the turn starts, stops or ends.
  */
 #[DisplayOnly]
-final readonly class ShowAgentTurn
+final readonly class ShowAgentTurn implements NewestDisplay
 {
     public function __construct(
         private DriverRunStore $runs,
@@ -36,7 +41,7 @@ final readonly class ShowAgentTurn
      */
     public function handle(DriverRunShownEvent $event): void
     {
-        if ($event instanceof HookCalled && ! $event->changesWhatShows) {
+        if (self::shownBy($event)->isEmpty()) {
             return;
         }
 
@@ -47,6 +52,23 @@ final readonly class ShowAgentTurn
                 $this->members->forget($inboxId);
             }
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function shownBy(object $event): Option
+    {
+        if (! $event instanceof DriverRunShownEvent) {
+            return new None();
+        }
+
+        if ($event instanceof HookCalled && ! $event->changesWhatShows) {
+            return new None();
+        }
+
+        return new Some("{$event->subject} {$event->actorId}");
     }
 
     /**

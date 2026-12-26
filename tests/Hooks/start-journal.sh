@@ -18,7 +18,7 @@ main() {
     run_compose "$2" up --detach --wait postgres redis
     run_compose "$2" run --rm --no-deps app php artisan migrate --force --quiet
     run_compose "$2" up --detach --wait app
-    run_compose "$2" up --detach reverb queue web
+    run_compose "$2" up --detach hooks reverb queue web
     run_compose "$2" ps
 }
 
@@ -49,7 +49,7 @@ write_settings() {
 run_compose() {
     local folder=$1
     shift
-    HOOKS_SOURCE=$folder docker compose --file "$COMPOSE" "$@"
+    HOOKS_SOURCE=$folder docker compose --file "$COMPOSE" --env-file "$folder/.env" "$@"
 }
 
 main "$@"

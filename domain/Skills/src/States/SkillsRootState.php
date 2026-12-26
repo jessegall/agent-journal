@@ -8,22 +8,30 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
+use App\Engine\States\Attributes\StaleAfter;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
+use App\Engine\States\Contracts\ToolRuleSource;
+use App\Engine\States\Data\ToolRuleData;
+use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StartWithHook;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Skills\Events\SkillCreated;
+use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\Events\SkillRead;
 use Domain\Skills\Publishing\PinnedSkillReader;
 use Domain\Skills\Support\ToolSkillReader;
 use Generator;
+use Override;
 
 /**
  * The state every agent starts with for its skills: it keeps which ones the agent has to read in this session and which
  * it read, and pushes the state that holds its tools until it read them all.
  */
+#[StaleAfter(SkillCreated::class, SkillDeleted::class)]
 #[State(AgentActorType::class, 'skills.root', isRoot: true)]
-final class SkillsRootState extends ActorState
+final class SkillsRootState extends ActorState implements ToolRuleSource
 {
     /**
      * The setting of how many tools an agent may use before it must read its required skills.
@@ -49,6 +57,26 @@ final class SkillsRootState extends ActorState
         private readonly StateBuilder $states,
         private readonly ToolSkillReader $toolSkills,
     ) {}
+
+    /**
+     * Refuses each tool of the journal whose skill the agent did not read in this session, with how to read it.
+     *
+     * @param  ToolCaller  $caller
+     * @return list<ToolRuleData>
+     */
+    #[Override]
+    public function toolRules(ToolCaller $caller): array
+    {
+        $rules = [];
+
+        foreach ($this->unreadToolSkills($caller) as $skillId => $tools) {
+            $reason = __('skills.prompts.read_for_tool', ['skill' => $skillId]);
+
+            array_push($rules, ...ToolRuleData::denyJournalTools($tools, $reason));
+        }
+
+        return $rules;
+    }
 
     // ----------[ Hooks ]----------
 
@@ -109,6 +137,22 @@ final class SkillsRootState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The tools that require a skill the agent did not read, by the id of that skill; empty for one without a driver of
+     * its own, which may not have the tool that reads a skill.
+     *
+     * @param  ToolCaller  $caller
+     * @return array<string, list<string>>
+     */
+    private function unreadToolSkills(ToolCaller $caller): array
+    {
+        if ($caller->isObserved) {
+            return [];
+        }
+
+        return array_diff_key($this->toolSkills->toolsBySkill(), array_flip($this->readIds));
+    }
 
     /**
      * The state in which the agent reads the skills.

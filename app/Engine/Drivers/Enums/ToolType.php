@@ -40,14 +40,21 @@ enum ToolType: string
     }
 
     /**
+     * The types a state that counts tool uses counts.
+     *
+     * @return non-empty-list<self>
+     */
+    public static function countedTypes(): array
+    {
+        return [self::Write, self::Shell, self::Subagent, self::Other];
+    }
+
+    /**
      * Whether a state that counts tool uses lets this tool through uncounted: reading, opening web pages, loading a skill and
      * the journal's own tools.
      */
     public function isAlwaysAllowed(): bool
     {
-        return match ($this) {
-            self::Read, self::Web, self::Journal, self::Skill => true,
-            self::Write, self::Shell, self::Subagent, self::Other => false,
-        };
+        return $this->isNotOneOf(...self::countedTypes());
     }
 }

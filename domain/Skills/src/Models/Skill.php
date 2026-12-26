@@ -101,6 +101,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> required()
  * @method static \App\Engine\Domains\ModelQuery<static> shippedAs(string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> shippedOutside(list<string> $keys)
+ * @method static \App\Engine\Domains\ModelQuery<static> shippedUnder(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutText()
  * @method static \App\Engine\Domains\ModelQuery<static> written()
@@ -528,6 +529,18 @@ final class Skill extends RootModel implements
     protected function shippedAs(Builder $query, string $key): void
     {
         $query->where('shipped_key', $key);
+    }
+
+    /**
+     * Limits the query to the skills the journal ships under one of the keys.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $keys
+     */
+    #[Scope]
+    protected function shippedUnder(Builder $query, array $keys): void
+    {
+        $query->whereIn('shipped_key', $keys);
     }
 
     /**

@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Support;
 
-use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Drivers\HookCall;
-use App\Engine\Drivers\JournalTool;
+use App\Engine\States\Data\ToolConditionData;
+use App\Engine\States\Data\ToolRuleData;
 use App\Mcp\Attributes\SafeWithOutsiders;
 use App\Mcp\Contracts\ToolIndex;
 use Domain\JournalLinks\Models\JournalLink;
@@ -30,35 +29,44 @@ final readonly class OnlyTalk
     }
 
     /**
-     * Whether the tool is refused to an agent that only talks in the chat.
+     * The rules for an agent whose turn is about the chat: while it only talks there, every tool that does more is
+     * refused; one that has to name the chat is refused when it names another.
+     *
+     * @param  string  $inboxId
+     * @return list<ToolRuleData>
      */
-    public function refuses(HookCall $call, string $inboxId): bool
+    public function rulesIn(string $inboxId): array
     {
-        if ($call->isToolSearch) {
-            return false;
+        if (! $this->holdsIn($inboxId)) {
+            return [];
         }
 
-        return $call->toolName
-            ->filter(static fn (): bool => $call->toolType->is(ToolType::Journal))
-            ->map(JournalTool::nameOf(...))
-            ->flatMap($this->tools->classNamed(...))
-            ->flatMap(SafeWithOutsiders::findOn(...))
-            ->filter(self::isAllowed(?, $call, $inboxId))
-            ->isEmpty();
+        $safe = $this->tools->namesWith(SafeWithOutsiders::class);
+        $onThatChat = array_values(array_filter($safe, $this->isOnlyForThatChat(...)));
+
+        $doesMore = ToolConditionData::everyTool()
+            ->exceptToolSearch()
+            ->exceptJournalTools(array_values(array_diff($safe, $onThatChat)))
+            ->exceptGiven($onThatChat, $inboxId);
+
+        return [ToolRuleData::deny($doesMore, self::refusalIn($inboxId))];
     }
 
     /**
-     * Whether a tool with the mark may be used: always, or only on this chat for one that has to name it.
+     * Whether the tool may be used only for the chat the agent talks in.
      */
-    private static function isAllowed(SafeWithOutsiders $mark, HookCall $call, string $inboxId): bool
+    private function isOnlyForThatChat(string $tool): bool
     {
-        return ! $mark->onlyOnThatChat || $call->isJournalToolWith($inboxId);
+        return $this->tools->classNamed($tool)
+            ->flatMap(SafeWithOutsiders::findOn(...))
+            ->filter(static fn (SafeWithOutsiders $mark): bool => $mark->onlyOnThatChat)
+            ->isDefined();
     }
 
     /**
      * What the agent reads when a tool is refused.
      */
-    public static function refusalIn(string $inboxId): string
+    private static function refusalIn(string $inboxId): string
     {
         return __('journal-links.prompts.only_talk', ['inbox' => $inboxId]);
     }

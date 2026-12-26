@@ -16,6 +16,8 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Concerns\HasNoToolRules;
+use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Events\AgentProcessesStopped;
@@ -29,8 +31,10 @@ use Override;
  * that end as of the end of any process it started. The wait lasts until the agent goes on with that notice.
  */
 #[State(Actor::class, 'agents.waiting', uniqueBy: new Some(['processId']))]
-final class WaitingState extends ActorState
+final class WaitingState extends ActorState implements ToolRuleSource
 {
+    use HasNoToolRules;
+
     /**
      * The id of the process the agent waits for.
      */

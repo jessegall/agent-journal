@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine\States;
+
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Some;
+use App\Engine\States\Enums\HookType;
+use App\Engine\States\StackWalk;
+use App\Engine\States\ToolLinesState;
+use App\Engine\States\WalkResult;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
+
+#[StateTest(ToolLinesState::class)]
+final class ToolLinesStateTest extends EngineTestCase
+{
+    public function test_the_next_tool_gives_the_lines_and_the_state_is_finished(): void
+    {
+        $state = self::stateWith([
+            'one' => 'Two tasks wait.',
+            'two' => 'A comment came in.',
+        ]);
+
+        $expected = implode("\n", $state->lines);
+
+        $result = $this->walk($state, self::toolRequest());
+
+        $this->assertSame($expected, $result->response()->context->get());
+        $this->assertTrue($state->isFinished());
+    }
+
+    public function test_a_tool_that_got_its_response_before_lets_go_of_the_lines_it_gave_alone(): void
+    {
+        $state = self::stateWith([
+            'one' => 'Two tasks wait.',
+            'two' => 'A comment came in.',
+        ]);
+
+        $this->walk($state, self::toolRequest()->withGivenTexts(['one']));
+
+        $this->assertSame(['two' => 'A comment came in.'], $state->lines);
+
+        $this->walk($state, self::toolRequest()->withGivenTexts([]));
+
+        $this->assertFalse($state->isFinished());
+    }
+
+    public function test_a_prompt_gives_the_lines_when_no_tool_came_after_them(): void
+    {
+        $state = self::stateWith(['one' => 'Two tasks wait.']);
+
+        $result = $this->walk($state, HookCall::ofHookType(HookType::PromptSubmitted));
+
+        $this->assertSame('Two tasks wait.', $result->response()->context->get());
+        $this->assertTrue($state->isFinished());
+    }
+
+    public function test_the_lines_of_a_later_tool_come_after_those_that_wait(): void
+    {
+        $state = self::stateWith(['one' => 'Two tasks wait.']);
+
+        $state->combine(self::stateWith(['two' => 'A comment came in.']));
+
+        $this->assertSame([
+            'one' => 'Two tasks wait.',
+            'two' => 'A comment came in.',
+        ], $state->lines);
+    }
+
+    /**
+     * The state with the lines, by the id of the hook each came from.
+     *
+     * @param  array<string, string>  $lines
+     * @return ToolLinesState
+     */
+    private static function stateWith(array $lines): ToolLinesState
+    {
+        $state = new ToolLinesState();
+
+        $state->lines = $lines;
+
+        return $state;
+    }
+
+    private static function toolRequest(): HookCall
+    {
+        return new HookCall(HookType::ToolRequested->value, [], ToolType::Write, toolName: new Some('Edit'));
+    }
+
+    /**
+     * What the state alone gives for the call.
+     */
+    private function walk(ToolLinesState $state, HookCall $call): WalkResult
+    {
+        return $this->app->make(StackWalk::class)->requestStates([$state], HookType::from($call->event), $call);
+    }
+}

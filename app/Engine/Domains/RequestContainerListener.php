@@ -33,8 +33,8 @@ final readonly class RequestContainerListener
     }
 
     /**
-     * Hands the event to the listener; a display-only listener that fails leaves the work it describes going on, and one
-     * of a request that answers first runs after the answer.
+     * Hands the event to the listener; a display-only listener that fails leaves the work it describes going on. One of a
+     * request that answers first runs after the answer, and one that shows how something stands after the last event.
      */
     public function handle(object $event): void
     {
@@ -42,6 +42,12 @@ final readonly class RequestContainerListener
         $displays = $container->make(DisplayDelivery::class);
         $held = $container->make(DeferredDisplays::class);
         $deliver = $displays->attempt($this->listener, $this->deliver($event, ...), ...);
+
+        if ($held->isGathered($this->listener)) {
+            $held->holdNewest($this->listener, $event, $deliver);
+
+            return;
+        }
 
         if ($held->isHeld($this->listener, $event)) {
             $held->hold($deliver);

@@ -20,6 +20,9 @@ use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
+use App\Engine\States\Contracts\ToolTextSource;
+use App\Engine\States\Data\ToolRuleData;
+use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use Carbon\CarbonImmutable;
@@ -40,7 +43,7 @@ use Override;
  * with someone of another journal waits for a turn of its own, so those words never stand in a turn about other work.
  */
 #[State(AgentActorType::class, 'agents.held_notices', uniqueBy: new Some([]))]
-final class HeldNoticesState extends ActorState
+final class HeldNoticesState extends ActorState implements ToolTextSource
 {
     use ForgetsLeftInboxes;
     use ForgetsReadMessages;
@@ -73,17 +76,6 @@ final class HeldNoticesState extends ActorState
      * {@inheritDoc}
      */
     #[Override]
-    public function onEnter(): iterable
-    {
-        $this->signals->changedForActor($this->actorId);
-
-        return [];
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function combine(ActorState $incoming): void
     {
         if ($incoming instanceof self) {
@@ -111,21 +103,53 @@ final class HeldNoticesState extends ActorState
         return array_key_exists($source, $this->heldNotices);
     }
 
-    // ----------[ Hooks ]----------
-
     /**
-     * Gives the agent its held notices before its next tool; a tool of a subagent without states of its own is none.
+     * Gives the agent its held notices with its next tool; one that works in the run of another gets none.
      *
-     * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|OnDelivery>
+     * @param  ToolCaller  $caller
+     * @return Generator<mixed, ToolRuleData>
      */
-    #[Hook(HookType::ToolRequested)]
-    public function onToolRequested(HookCall $call): Generator
+    #[Override]
+    public function toolRules(ToolCaller $caller): Generator
     {
-        if (! $call->isToolOfAnother()) {
-            yield from $this->linesOf($this->sharedNotices());
+        if (! $caller->isActorOfRun) {
+            return;
+        }
+
+        foreach ($this->sharedNotices() as $source => $notice) {
+            yield ToolRuleData::text(self::keyOf($source, $notice), $notice->text);
         }
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function releaseTexts(array $keys): iterable
+    {
+        $isGiven = static fn (HeldNoticeData $notice, string $source): bool => in_array(
+            self::keyOf($source, $notice),
+            $keys,
+            true,
+        );
+
+        return $this->release(array_filter($this->notices(), $isGiven, ARRAY_FILTER_USE_BOTH));
+    }
+
+    // ----------[ Lifecycle ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function onEnter(): iterable
+    {
+        $this->signals->changedForActor($this->actorId);
+
+        return [];
+    }
+
+    // ----------[ Hooks ]----------
 
     /**
      * Gives the agent its held notices with the prompt it is sent; those that need a turn of their own come with a
@@ -221,6 +245,15 @@ final class HeldNoticesState extends ActorState
     private function notices(): array
     {
         return array_map(HeldNoticeData::from(...), $this->heldNotices);
+    }
+
+    /**
+     * The name of a notice in a rule: its source, with the version of the message it was written about, so a newer one
+     * from the same source stays held.
+     */
+    private static function keyOf(string $source, HeldNoticeData $notice): string
+    {
+        return implode('@', [$source, ...$notice->version]);
     }
 
     /**

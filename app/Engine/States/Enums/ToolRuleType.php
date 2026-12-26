@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\States\Enums;
+
+use App\Engine\Domains\Concerns\ComparesSelf;
+
+/**
+ * What a rule about tools says when it applies: the tool may run, it may not, the turn ends, a text goes along, or the
+ * states themselves have to see the call.
+ */
+enum ToolRuleType: string
+{
+    use ComparesSelf;
+
+    case Allow = 'allow';
+
+    case Deny = 'deny';
+
+    case Stop = 'stop';
+
+    case Text = 'text';
+
+    case LeaveToStates = 'leave_to_states';
+}

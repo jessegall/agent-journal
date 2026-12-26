@@ -5,6 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
+use App\Engine\Bus\Contracts\NewestDisplay;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\HookCalled;
 use Domain\Chat\Broadcasts\ChatAgentUsageShown;
@@ -14,13 +18,14 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Illuminate\Contracts\Events\Dispatcher;
+use Override;
 
 /**
  * Sends the open chat what its agent has in use, each time the agent reports limits or its context changed, and at the
  * end of its turn.
  */
 #[DisplayOnly]
-final readonly class ShowAgentUsage
+final readonly class ShowAgentUsage implements NewestDisplay
 {
     public function __construct(
         private ChatViewerReader $viewers,
@@ -34,7 +39,7 @@ final readonly class ShowAgentUsage
      */
     public function handle(HookCalled|DriverRunEnded $event): void
     {
-        if (self::reportsNothing($event)) {
+        if (self::shownBy($event)->isEmpty()) {
             return;
         }
 
@@ -51,6 +56,23 @@ final readonly class ShowAgentUsage
                 $this->events->dispatch(new ChatAgentUsageShown($viewerIds, $event->subject, $usage));
             }
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function shownBy(object $event): Option
+    {
+        if (! $event instanceof HookCalled && ! $event instanceof DriverRunEnded) {
+            return new None();
+        }
+
+        if (self::reportsNothing($event)) {
+            return new None();
+        }
+
+        return new Some("{$event->subject} {$event->actorId}");
     }
 
     /**

@@ -33,4 +33,28 @@ final readonly class ToolSkillReader
             ->flatMap(static fn (string $key): Option => Skill::query()->shippedAs($key)->option())
             ->map(static fn (Skill $skill): string => $skill->id);
     }
+
+    /**
+     * The names of the tools that require a skill, by the id of the skill; without those whose skill is not there.
+     *
+     * @return array<string, list<string>>
+     */
+    public function toolsBySkill(): array
+    {
+        $toolsByKey = [];
+
+        foreach ($this->tools->namesWith(RequiresSkill::class) as $name) {
+            foreach ($this->tools->classNamed($name)->flatMap(RequiresSkill::keyOf(...)) as $key) {
+                $toolsByKey[$key][] = $name;
+            }
+        }
+
+        $toolsBySkill = [];
+
+        foreach (Skill::query()->shippedUnder(array_keys($toolsByKey))->get() as $skill) {
+            $toolsBySkill[$skill->id] = $toolsByKey[(string) $skill->shipped_key];
+        }
+
+        return $toolsBySkill;
+    }
 }

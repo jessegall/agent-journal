@@ -17,6 +17,9 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
+use App\Engine\States\Contracts\ToolTextSource;
+use App\Engine\States\Data\ToolRuleData;
+use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
@@ -28,6 +31,7 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Generator;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -35,7 +39,7 @@ use Override;
  * turn about the subject it started them in, at most 25 a hook, marking each read as it is quoted.
  */
 #[State(Actor::class, 'agents.subagent_results', uniqueBy: new Some(['subject']))]
-final class SubagentResultState extends ActorState
+final class SubagentResultState extends ActorState implements ToolTextSource
 {
     use ForgetsLeftInboxes;
     use ForgetsReadMessages;
@@ -83,6 +87,43 @@ final class SubagentResultState extends ActorState
         return $this->replies === [];
     }
 
+    /**
+     * Quotes the answers with the next tool of a turn about the subject, each named by its id and version.
+     *
+     * @param  ToolCaller  $caller
+     * @return Generator<mixed, ToolRuleData>
+     */
+    #[Override]
+    public function toolRules(ToolCaller $caller): Generator
+    {
+        if ($caller->isObserved || ! $this->isTurnOfSubject()) {
+            return;
+        }
+
+        $messages = $this->messagesOf($this->page());
+
+        foreach ($this->quotesOf($messages) as $messageId => $quote) {
+            yield ToolRuleData::text("{$messageId}@{$messages[$messageId]->version}", $quote);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @return list<ReadShownMessagesCommand>
+     */
+    #[Override]
+    public function releaseTexts(array $keys): array
+    {
+        $versions = [];
+
+        foreach ($keys as $key) {
+            $versions[Str::before($key, '@')] = (int) Str::after($key, '@');
+        }
+
+        return $this->readingOf($versions);
+    }
+
     // ----------[ Hooks ]----------
 
     /**
@@ -98,15 +139,21 @@ final class SubagentResultState extends ActorState
     }
 
     /**
-     * Quotes the answers before the next tool of a turn about the subject.
+     * Lets go of answers that were deleted or read elsewhere, which are quoted no more.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ContextLine|OnDelivery>
+     * @return list<never>
      */
     #[Hook(HookType::ToolRequested, includesSubagents: false)]
-    public function onToolRequested(HookCall $call): Generator
+    public function onToolRequested(HookCall $call): array
     {
-        yield from $this->quotes();
+        if ($this->isTurnOfSubject()) {
+            $page = $this->page();
+
+            $this->forgetGone($page, $this->messagesOf($page));
+        }
+
+        return [];
     }
 
     // ----------[ Internals ]----------
@@ -119,46 +166,90 @@ final class SubagentResultState extends ActorState
      */
     private function quotes(): Generator
     {
-        $openRun = $this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open());
-        $isForSubject = $openRun->filter($this->isForSubject(...))->isDefined();
-
-        if (! $isForSubject) {
+        if (! $this->isTurnOfSubject()) {
             return;
         }
 
-        $page = array_slice($this->replies, 0, self::QUOTE_LIMIT, true);
+        $page = $this->page();
         $messages = $this->messagesOf($page);
-        $writerIds = $messages->pluck('actorId')->values()->all();
-        $writers = Agent::query()->forActorIds($writerIds)->get()->keyBy('actor_id');
 
-        foreach ($messages as $message) {
-            $writer = Option::fromValue($writers->get($message->actorId));
-
-            yield new ContextLine(self::quoteOf($message, $writer));
+        foreach ($this->quotesOf($messages) as $quote) {
+            yield new ContextLine($quote);
         }
 
-        yield new OnDelivery(fn (): Generator => $this->release($page, $messages));
+        $this->forgetGone($page, $messages);
+
+        yield new OnDelivery(fn (): array => $this->readingOf($messages->pluck('version', 'id')->all()));
     }
 
     /**
-     * Lets go of the answers of the page that were deleted or read already, and reads each one quoted, which lets go of
-     * it too; one that changed since it was quoted stays, to be quoted again.
+     * What the agent reads of each message, by its id.
+     *
+     * @param  Collection<string, covariant MessageContract>  $messages
+     * @return array<string, string>
+     */
+    private function quotesOf(Collection $messages): array
+    {
+        $writerIds = $messages->pluck('actorId')->values()->all();
+        $writers = Agent::query()->forActorIds($writerIds)->get()->keyBy('actor_id');
+
+        $quotes = [];
+
+        foreach ($messages as $messageId => $message) {
+            $writer = Option::fromValue($writers->get($message->actorId));
+
+            $quotes[$messageId] = self::quoteOf($message, $writer);
+        }
+
+        return $quotes;
+    }
+
+    /**
+     * The oldest answers that go along at once.
+     *
+     * @return array<string, string>
+     */
+    private function page(): array
+    {
+        return array_slice($this->replies, 0, self::QUOTE_LIMIT, true);
+    }
+
+    /**
+     * Whether the running turn of the agent is about the subject.
+     */
+    private function isTurnOfSubject(): bool
+    {
+        return $this->runs->findFirst(DriverRunFilters::byActors($this->actorId)->open())
+            ->filter($this->isForSubject(...))
+            ->isDefined();
+    }
+
+    /**
+     * Lets go of the answers of the page that were deleted or read already.
      *
      * @param  array<string, string>  $page
      * @param  Collection<string, covariant MessageContract>  $messages
-     * @return Generator<mixed, ReadShownMessagesCommand>
      */
-    private function release(array $page, Collection $messages): Generator
+    private function forgetGone(array $page, Collection $messages): void
     {
-        $gone = array_diff_key($page, $messages->all());
+        $this->replies = array_diff_key($this->replies, array_diff_key($page, $messages->all()));
+    }
 
-        $this->replies = array_diff_key($this->replies, $gone);
-
-        if ($messages->isNotEmpty()) {
-            $inboxIds = array_values(array_unique($messages->pluck('inboxId')->all()));
-
-            yield new ReadShownMessagesCommand($inboxIds, $messages->pluck('version', 'id')->all());
+    /**
+     * Reads each message quoted, which lets go of it too; one that changed since it was quoted stays, to be quoted again.
+     *
+     * @param  array<string, int>  $versions  the version that was quoted, by the id of the message
+     * @return list<ReadShownMessagesCommand>
+     */
+    private function readingOf(array $versions): array
+    {
+        if ($versions === []) {
+            return [];
         }
+
+        $inboxIds = array_values(array_unique(array_intersect_key($this->replies, $versions)));
+
+        return [new ReadShownMessagesCommand($inboxIds, $versions)];
     }
 
     /**

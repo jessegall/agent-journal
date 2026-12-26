@@ -3649,9 +3649,32 @@ readonly isImage: boolean,
 export type TextWordsOfferData = {
 readonly component: PageComponentData,
 };
+export type ToolCardData = {
+readonly runId: string,
+readonly frames: ToolFrameData[],
+};
+export type ToolCardOutcome = 'same' | 'different' | 'left_to_states' | 'not_ready';
+export type ToolCardResource = {
+readonly id: string,
+readonly actorId: string,
+readonly card: ToolCardData,
+readonly isStale: boolean,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
 export type ToolChoiceData = {
 readonly label: string,
 readonly fields: ToolFieldData[],
+};
+export type ToolConditionData = {
+readonly origin: ToolOrigin,
+readonly types: ToolType[],
+readonly journalTools: string[],
+readonly exceptJournalTools: string[],
+readonly folders: string[],
+readonly isToolSearchLeftOut: boolean,
+readonly exceptToolsGiven: string[],
+readonly givenValue: string | null,
 };
 export type ToolDescriptionData = {
 readonly purpose: string,
@@ -3673,10 +3696,21 @@ readonly fields: ToolFieldData[],
 readonly choices: ToolChoiceData[],
 readonly example: ToolExampleData | null,
 };
+export type ToolFrameData = {
+readonly rules: ToolRuleData[],
+};
+export type ToolOrigin = 'anywhere' | 'journal' | 'driver';
 export type ToolRefusalData = {
 readonly toolName: string,
 readonly reason: string,
 };
+export type ToolRuleData = {
+readonly type: ToolRuleType,
+readonly condition: ToolConditionData,
+readonly text: string | null,
+readonly key: string | null,
+};
+export type ToolRuleType = 'allow' | 'deny' | 'stop' | 'text' | 'leave_to_states';
 export type ToolSnapshotData = {
 readonly version: string,
 readonly toolVersions: Record<string, string>,

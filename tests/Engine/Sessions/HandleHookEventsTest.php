@@ -1,0 +1,244 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine\Sessions;
+
+use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\HandleHookEvents\HandleHookEventsCommand;
+use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
+use App\Engine\Sessions\Dto\HookEvent;
+use App\Engine\Sessions\HookEventLog;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\States\Enums\HookType;
+use App\Engine\States\Models\ActorFrame;
+use App\Mcp\ToolUseReader;
+use Domain\Chat\Models\ChatMark;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Tests\Hooks\AgentCrowd;
+use Tests\Hooks\PlayedAgent;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
+
+#[CommandTest(HandleHookEventsCommand::class)]
+final class HandleHookEventsTest extends EngineTestCase
+{
+    /**
+     * The name the state of the lines for finished tools is stored under.
+     */
+    private const string TOOL_LINES = 'engine.tool_lines';
+
+    /**
+     * The ids of the journal, of a session and of a tool call.
+     */
+    private const string IDS = '/\b01[a-hjkmnp-tv-z0-9]{24}\b|\b[0-9a-f]{8}-[0-9a-f-]{27}\b|toolu_\w+/i';
+
+    public function test_hooks_handled_in_one_go_leave_what_they_leave_one_by_one(): void
+    {
+        [$alone, $together] = $this->openRuns();
+        $lines = [];
+
+        foreach (self::hooksOf($alone) as $payload) {
+            $response = $this->receive($alone, $payload);
+
+            if ($payload['hook_event_name'] === HookType::ToolFinished->value) {
+                array_push($lines, ...$response->context);
+            }
+        }
+
+        foreach (self::hooksOf($together) as $payload) {
+            $this->add($together, $payload, HookResponse::neutral());
+        }
+
+        $handled = $this->dispatch(new HandleHookEventsCommand($together->actor_id));
+
+        $this->assertSame(count(self::hooksOf($together)), $handled);
+        $this->assertDatabaseEmpty('hook_events');
+        $this->assertSame($this->framesOf($alone), $this->framesOf($together));
+        $this->assertSame($lines, $this->toolLinesOf($together));
+        $this->assertSame($this->callsOf($alone), $this->callsOf($together));
+        $this->assertNotEmpty($this->processesOf($alone));
+        $this->assertSame($this->processesOf($alone), $this->processesOf($together));
+        $this->assertNotEmpty($this->marksOf($alone));
+        $this->assertSame($this->marksOf($alone), $this->marksOf($together));
+    }
+
+    public function test_a_refused_tool_is_recorded_with_its_refusal_and_starts_no_process(): void
+    {
+        [$run] = $this->openRuns();
+        $refusal = new HookResponse(HookDecision::Deny, new Some('Start it as a process.'));
+
+        $this->add($run, self::hooksOf($run)[0], $refusal);
+
+        $this->dispatch(new HandleHookEventsCommand($run->actor_id));
+
+        $this->assertDatabaseHas('driver_run_hook_calls', [
+            'driver_run_id' => $run->id,
+            'decision' => HookDecision::Deny->value,
+        ]);
+
+        $this->assertDatabaseMissing('processes', ['actor_id' => $run->actor_id]);
+    }
+
+    public function test_a_hook_of_a_run_that_is_gone_is_let_go_of(): void
+    {
+        [$run] = $this->openRuns();
+        $event = new HookEvent((string) Str::ulid(), (string) Str::ulid(), self::hooksOf($run)[0], HookResponse::neutral());
+
+        $this->app->make(HookEventLog::class)->add($run->actor_id, $event);
+
+        $this->assertSame(1, $this->dispatch(new HandleHookEventsCommand($run->actor_id)));
+        $this->assertDatabaseEmpty('hook_events');
+        $this->assertSame([], $this->callsOf($run));
+    }
+
+    /**
+     * The runs of two agents of one user.
+     *
+     * @return list<DriverRun>
+     */
+    private function openRuns(): array
+    {
+        $this->app->make(AgentCrowd::class)->gather(2, seed: 1);
+
+        return DriverRun::query()->orderBy('id')->get()->all();
+    }
+
+    /**
+     * What an agent sends: its overview, then shell commands, files it reads and tools of the journal.
+     *
+     * @param  DriverRun  $run
+     * @return list<array<string, mixed>>
+     */
+    private static function hooksOf(DriverRun $run): array
+    {
+        $agent = new PlayedAgent($run->id, 7);
+        $opening = array_slice($agent->opening(), 2);
+        $work = array_map(static fn (): array => $agent->nextHook(), range(1, 20));
+
+        return [...$opening, ...$work];
+    }
+
+    /**
+     * Sends the hook as the driver does, and gives back the response.
+     *
+     * @param  DriverRun  $run
+     * @param  array<string, mixed>  $payload
+     * @return HookResponse
+     */
+    private function receive(DriverRun $run, array $payload): HookResponse
+    {
+        return $this->dispatch(new ReceiveHookCallCommand($run->id, $this->callOf($run, $payload)));
+    }
+
+    /**
+     * Adds the hook with the response it got to those that wait.
+     *
+     * @param  DriverRun  $run
+     * @param  array<string, mixed>  $payload
+     * @param  HookResponse  $response
+     */
+    private function add(DriverRun $run, array $payload, HookResponse $response): void
+    {
+        $event = new HookEvent((string) Str::ulid(), $run->id, $payload, $response);
+
+        $this->app->make(HookEventLog::class)->add($run->actor_id, $event);
+    }
+
+    /**
+     * @param  DriverRun  $run
+     * @param  array<string, mixed>  $payload
+     * @return HookCall
+     */
+    private function callOf(DriverRun $run, array $payload): HookCall
+    {
+        $reported = $run->hooks()->callOf($payload, $run->working_folder);
+
+        return $this->app->make(ToolUseReader::class)->withToolUse($reported);
+    }
+
+    /**
+     * The states of the agent with their values, without those of the lines for finished tools.
+     *
+     * @param  DriverRun  $run
+     * @return list<string>
+     */
+    private function framesOf(DriverRun $run): array
+    {
+        return ActorFrame::query()->forActor($run->actor_id)->where('type', '!=', self::TOOL_LINES)->orderBy('depth')
+            ->get()
+            ->map(static fn (ActorFrame $frame): string => self::withoutIds([$frame->type, $frame->data]))
+            ->all();
+    }
+
+    /**
+     * @param  DriverRun  $run
+     * @return list<string>
+     */
+    private function toolLinesOf(DriverRun $run): array
+    {
+        return ActorFrame::query()->forActor($run->actor_id)->where('type', self::TOOL_LINES)->get()
+            ->flatMap(static fn (ActorFrame $frame): array => array_values($frame->data['lines']))
+            ->all();
+    }
+
+    /**
+     * @param  DriverRun  $run
+     * @return list<string>
+     */
+    private function callsOf(DriverRun $run): array
+    {
+        return DB::table('driver_run_hook_calls')->where('driver_run_id', $run->id)->orderBy('id')
+            ->get(['number', 'event', 'tool_name', 'tool_type', 'detail', 'decision', 'refusal', 'payload'])
+            ->map(static fn (object $call): string => self::withoutIds((array) $call))
+            ->all();
+    }
+
+    /**
+     * @param  DriverRun  $run
+     * @return list<string>
+     */
+    private function processesOf(DriverRun $run): array
+    {
+        return DB::table('processes')->where('actor_id', $run->actor_id)->orderBy('id')
+            ->get(['command', 'status', 'exit_code', 'working_folder', 'is_short'])
+            ->map(static fn (object $process): string => self::withoutIds((array) $process))
+            ->all();
+    }
+
+    /**
+     * @param  DriverRun  $run
+     * @return list<string>
+     */
+    private function marksOf(DriverRun $run): array
+    {
+        return ChatMark::query()->where('actor_id', $run->actor_id)->orderBy('id')->get()
+            ->map(static fn (ChatMark $mark): string => self::withoutIds($mark->only([
+                'type',
+                'icon',
+                'details',
+                'occurrence',
+                'preview',
+                'is_inline',
+                'search',
+            ])))
+            ->all();
+    }
+
+    /**
+     * The values as text, with each id of the two agents written the same.
+     *
+     * @param  array<array-key, mixed>  $values
+     * @return string
+     */
+    private static function withoutIds(array $values): string
+    {
+        $text = json_encode($values, JSON_THROW_ON_ERROR);
+
+        return (string) preg_replace(self::IDS, '#', $text);
+    }
+}

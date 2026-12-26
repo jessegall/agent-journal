@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine\States;
+
+use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\States\Data\ToolCardData;
+use App\Engine\States\Data\ToolConditionData;
+use App\Engine\States\Data\ToolFrameData;
+use App\Engine\States\Data\ToolRuleData;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
+
+#[EngineTest(ToolCardData::class)]
+final class ToolCardDataTest extends EngineTestCase
+{
+    public function test_a_card_without_rules_lets_a_tool_through_and_says_nothing(): void
+    {
+        $response = self::cardOf()->responseTo(self::shellCall())->get();
+
+        $this->assertSame(HookDecision::Neutral, $response->decision);
+        $this->assertTrue($response->context->isEmpty());
+    }
+
+    public function test_the_first_frame_that_decides_ends_the_answer(): void
+    {
+        $shell = ToolConditionData::ofTypes(ToolType::Shell);
+
+        $response = self::cardOf(
+            [ToolRuleData::text('one', 'A message waits.')],
+            [ToolRuleData::allow($shell)],
+            [ToolRuleData::deny($shell, 'No shell.'), ToolRuleData::text('two', 'Never seen.')],
+        )->responseTo(self::shellCall())->get();
+
+        $this->assertSame(HookDecision::Allow, $response->decision);
+        $this->assertSame('A message waits.', $response->context->get());
+    }
+
+    public function test_in_a_frame_a_stop_holds_over_a_refusal_and_the_first_refusal_keeps_its_reason(): void
+    {
+        $everyTool = ToolConditionData::everyTool();
+        $refusals = [ToolRuleData::deny($everyTool, 'First.'), ToolRuleData::deny($everyTool, 'Second.')];
+
+        $refused = self::cardOf($refusals)->responseTo(self::shellCall())->get();
+        $stopped = self::cardOf([...$refusals, ToolRuleData::stop('Stopped.')])->responseTo(self::shellCall())->get();
+
+        $this->assertSame('First.', $refused->reason->get());
+        $this->assertSame(HookDecision::Stop, $stopped->decision);
+        $this->assertSame('Stopped.', $stopped->reason->get());
+    }
+
+    public function test_a_rule_that_asks_the_states_leaves_the_answer_to_them_unless_a_frame_above_decided(): void
+    {
+        $asking = [ToolRuleData::leaveToStates(ToolConditionData::ofTypes(ToolType::Shell))];
+        $denying = [ToolRuleData::deny(ToolConditionData::everyTool(), 'No.')];
+
+        $this->assertTrue(self::cardOf($asking, $denying)->responseTo(self::shellCall())->isEmpty());
+        $this->assertSame('No.', self::cardOf($denying, $asking)->responseTo(self::shellCall())->get()->reason->get());
+    }
+
+    public function test_a_stored_card_reads_back_the_same(): void
+    {
+        $card = self::cardOf([ToolRuleData::text('one', 'A message waits.')], [ToolRuleData::stop('Stopped.')]);
+
+        $stored = json_decode($card->toJson(), true, flags: JSON_THROW_ON_ERROR);
+
+        $this->assertSame($card->toArray(), ToolCardData::from($stored)->toArray());
+    }
+
+    /**
+     * A card of the frames, the top one first.
+     *
+     * @param  list<ToolRuleData>  ...$frames
+     * @return ToolCardData
+     */
+    private static function cardOf(array ...$frames): ToolCardData
+    {
+        return new ToolCardData('run-1', array_map(
+            static fn (array $rules): ToolFrameData => new ToolFrameData($rules),
+            array_values($frames),
+        ));
+    }
+
+    /**
+     * A request to run a shell command.
+     */
+    private static function shellCall(): HookCall
+    {
+        return new HookCall('PreToolUse', [], ToolType::Shell);
+    }
+}

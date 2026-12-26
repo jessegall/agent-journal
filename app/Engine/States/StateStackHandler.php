@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -16,6 +17,7 @@ use App\Engine\States\Dto\KnownStack;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Exceptions\StateRefused;
 use App\Engine\States\Models\ActorFrame;
+use App\Engine\States\Models\ToolCard;
 use Closure;
 use Generator;
 use Illuminate\Support\Facades\Log;
@@ -33,7 +35,36 @@ abstract readonly class StateStackHandler extends CommandHandler
         protected KnownFrameReader $knownFrames,
         private StackLock $lock,
         private PreparedStates $prepared,
+        private ToolCardReader $cards,
     ) {}
+
+    /**
+     * Writes down the rules of the stack, as it stands after this command, for the next tool of the actor; without an open
+     * run its card goes.
+     */
+    protected function keepCard(Actor $actor): void
+    {
+        if (! $this->cards->isKept()) {
+            return;
+        }
+
+        $written = ToolCard::query()->forActor($actor)->option();
+        $card = $this->cards->cardFor($actor);
+
+        if ($card->isEmpty()) {
+            $written->map(static fn (ToolCard $left): mixed => $left->delete());
+
+            return;
+        }
+
+        foreach ($written as $kept) {
+            $kept->rewrite($card->get());
+
+            return;
+        }
+
+        ToolCard::create($actor, $card->get());
+    }
 
     /**
      * Walks the actor's stack with the input and gives back what its states yield, with the context line a batch of
@@ -67,15 +98,96 @@ abstract readonly class StateStackHandler extends CommandHandler
         string|HookType $handler,
         object $input,
     ): Generator {
-        $frames = $stack->frames;
-        $states = array_map($this->stateOf(...), $frames);
+        $states = array_map($this->stateOf(...), $stack->frames);
         $result = $this->walk->requestStates($states, $handler, $input);
-        $reached = array_slice($frames, 0, $result->reachedFrames, true);
 
-        foreach ($reached as $index => $frame) {
-            $frame->saveData($this->builder->valuesOf($states[$index]));
+        $this->saveReached($stack, $states, $result->reachedFrames);
+
+        yield from $this->applyYields($actor, $stack, $result);
+
+        if ($handler instanceof HookType && $handler->isOneOf(HookType::SessionStarted, HookType::SessionResumed)) {
+            foreach ($result->keepStartLine() as $line) {
+                Log::error('A state gave a line at the start of a session, which no agent reads.', ['line' => $line]);
+            }
         }
 
+        return $result;
+    }
+
+    /**
+     * Gives the hook calls one after the other to the states of the stack, which are built and saved once for all of them;
+     * the stack is read again only after a call that can have changed it.
+     *
+     * @param  Actor  $actor
+     * @param  KnownStack  $stack  read under the actor's lock
+     * @param  list<HookCall>  $calls
+     * @return Generator<int, BusMessage|AtomicCommandBatch, mixed, list<WalkResult>>
+     */
+    protected function walkCalls(Actor $actor, KnownStack $stack, array $calls): Generator
+    {
+        $states = array_map($this->stateOf(...), $stack->frames);
+        $reachedFrames = 0;
+        $results = [];
+
+        foreach ($calls as $call) {
+            $result = $this->walk->requestStates($states, HookType::from($call->event), $call);
+            $reachedFrames = max($reachedFrames, $result->reachedFrames);
+
+            $results[] = $result;
+
+            if (! $result->hasYields() && ! self::hasFinishedState($states)) {
+                continue;
+            }
+
+            $this->saveReached($stack, $states, $reachedFrames);
+
+            yield from $this->applyYields($actor, $stack, $result);
+
+            $stack = $this->knownFrames->stackOf($actor);
+            $states = array_map($this->stateOf(...), $stack->frames);
+            $reachedFrames = 0;
+        }
+
+        $this->saveReached($stack, $states, $reachedFrames);
+
+        return $results;
+    }
+
+    /**
+     * Whether one of the states is finished, so it can leave the stack.
+     *
+     * @param  list<ActorState>  $states
+     * @return bool
+     */
+    private static function hasFinishedState(array $states): bool
+    {
+        return array_any($states, static fn (ActorState $state): bool => $state->isFinished());
+    }
+
+    /**
+     * Saves the values of the states a walk reached, from the top down.
+     *
+     * @param  KnownStack  $stack
+     * @param  list<ActorState>  $states
+     * @param  int  $reachedFrames
+     */
+    private function saveReached(KnownStack $stack, array $states, int $reachedFrames): void
+    {
+        foreach (array_slice($stack->frames, 0, $reachedFrames, true) as $index => $frame) {
+            $frame->saveData($this->builder->valuesOf($states[$index]));
+        }
+    }
+
+    /**
+     * Sends the messages a walk yielded, puts the states it yielded on the stack, and lets go of the finished ones.
+     *
+     * @param  Actor  $actor
+     * @param  KnownStack  $stack
+     * @param  WalkResult  $result
+     * @return Generator<int, BusMessage|AtomicCommandBatch>
+     */
+    private function applyYields(Actor $actor, KnownStack $stack, WalkResult $result): Generator
+    {
         foreach ($result->messages as $message) {
             $answer = yield $message;
 
@@ -85,22 +197,14 @@ abstract readonly class StateStackHandler extends CommandHandler
         }
 
         foreach ($result->startedChildren as $position => $startedChildren) {
-            yield from $this->saveStartedChildren($actor, $startedChildren, $frames[$position]);
+            yield from $this->saveStartedChildren($actor, $startedChildren, $stack->frames[$position]);
         }
 
         foreach ($result->children as $position => $children) {
-            yield from $this->pushChildren($actor, $children, $frames[$position]);
+            yield from $this->pushChildren($actor, $children, $stack->frames[$position]);
         }
 
         yield from $this->removeFinishedStates($this->stackAfter($result, $actor, $stack));
-
-        if ($handler instanceof HookType && $handler->isOneOf(HookType::SessionStarted, HookType::SessionResumed)) {
-            foreach ($result->keepStartLine() as $line) {
-                Log::error('A state gave a line at the start of a session, which no agent reads.', ['line' => $line]);
-            }
-        }
-
-        return $result;
     }
 
     /**

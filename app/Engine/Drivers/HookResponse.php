@@ -42,6 +42,55 @@ final readonly class HookResponse
     }
 
     /**
+     * The names of the values in which this response differs from the second.
+     *
+     * @param  self  $second
+     * @return list<string>
+     */
+    public function differencesFrom(self $second): array
+    {
+        return array_keys([
+            'decision' => $this->decision === $second->decision,
+            'reason' => $this->reason->isSameAs($second->reason),
+            'context' => $this->context->isSameAs($second->context),
+        ], false, true);
+    }
+
+    /**
+     * The response as plain values, as it is stored.
+     *
+     * @return array{decision: string, reason: string|null, shellCommand: string|null, context: string|null, isReadOnly: bool}
+     */
+    public function toValues(): array
+    {
+        return [
+            'decision' => $this->decision->value,
+            'reason' => Option::plainValueOf($this->reason),
+            'shellCommand' => Option::plainValueOf($this->shellCommand),
+            'context' => Option::plainValueOf($this->context),
+            'isReadOnly' => $this->isReadOnly,
+        ];
+    }
+
+    /**
+     * The response the stored values hold.
+     *
+     * @param  array{decision: string, reason: string|null, shellCommand: string|null, context: string|null, isReadOnly?: bool}  $values
+     * @param  bool  $isRepeated
+     * @return self
+     */
+    public static function ofValues(array $values, bool $isRepeated = false): self
+    {
+        $decision = HookDecision::from($values['decision']);
+        $reason = Option::fromValue($values['reason']);
+        $shellCommand = Option::fromValue($values['shellCommand']);
+        $context = Option::fromValue($values['context']);
+        $isReadOnly = Option::fromArraysValue($values, 'isReadOnly')->getOrElse(false);
+
+        return new self($decision, $reason, $shellCommand, $context, $isRepeated, $isReadOnly);
+    }
+
+    /**
      * An answer that neither allows nor denies, with no lines for the driver to read.
      */
     public static function neutral(): self

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\States;
 
-use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunContract;
@@ -12,24 +11,28 @@ use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
-use App\Engine\States\Attributes\Hook;
+use App\Engine\States\Attributes\StaleAfter;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
-use App\Engine\States\Enums\HookType;
-use App\Engine\States\StateResponse;
+use App\Engine\States\Contracts\ToolRuleSource;
+use App\Engine\States\Data\ToolRuleData;
+use App\Engine\States\Dto\ToolCaller;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Events\MessageRead;
+use Domain\JournalLinks\Events\JournalLinkEvent;
 use Domain\JournalLinks\Support\LinkedJournalsCache;
 use Domain\JournalLinks\Support\OnlyTalk;
 use Generator;
+use Override;
 
 /**
  * Holds an agent to talking in a chat with another journal, unless its user lets it work there: in each turn about that
  * chat, and in a terminal for the turn in which it read a message of it.
  */
+#[StaleAfter(JournalLinkEvent::class)]
 #[State(AgentActorType::class, 'journal_links.root', isRoot: true)]
-final class JournalLinksRootState extends ActorState
+final class JournalLinksRootState extends ActorState implements ToolRuleSource
 {
     public function __construct(
         private readonly StateBuilder $states,
@@ -38,24 +41,15 @@ final class JournalLinksRootState extends ActorState
         private readonly OnlyTalk $onlyTalk,
     ) {}
 
-    // ----------[ Hooks ]----------
-
     /**
-     * Refuses a tool that does more than talk in a turn about a chat with another journal.
+     * {@inheritDoc}
      *
-     * @param  HookCall  $call
-     * @return iterable<StateResponse>
+     * @return list<ToolRuleData>
      */
-    #[Hook(HookType::ToolRequested)]
-    public function onToolRequested(HookCall $call): iterable
+    #[Override]
+    public function toolRules(ToolCaller $caller): array
     {
-        foreach ($this->inboxOfTurn() as $inboxId) {
-            if ($this->onlyTalk->holdsIn($inboxId) && $this->onlyTalk->refuses($call, $inboxId)) {
-                return [StateResponse::deny(OnlyTalk::refusalIn($inboxId))];
-            }
-        }
-
-        return [];
+        return $this->inboxOfTurn()->map($this->onlyTalk->rulesIn(...))->getOrElse([]);
     }
 
     // ----------[ Events ]----------

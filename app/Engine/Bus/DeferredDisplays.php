@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Bus;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
+use App\Engine\Bus\Contracts\NewestDisplay;
 use App\Engine\Reflection\ReflectorFactory;
 use App\Engine\Sessions\Events\HookCalled;
 use Closure;
@@ -12,15 +13,18 @@ use Illuminate\Container\Attributes\Scoped;
 
 /**
  * Holds the display-only listeners of the hook calls of a request that answers first, as a hook whose driver waits, and
- * runs them in the order they were raised once the answer went out.
+ * runs them in the order they were raised once the answer went out. Of events handled in one go it holds only those that
+ * show how something stands, each once.
  */
 #[Scoped]
 final class DeferredDisplays
 {
     private bool $isDeferring = false;
 
+    private bool $isGathering = false;
+
     /**
-     * @var list<Closure(): void>
+     * @var array<array-key, Closure(): void>
      */
     private array $held = [];
 
@@ -32,6 +36,46 @@ final class DeferredDisplays
     public function deferFromNow(): void
     {
         $this->isDeferring = true;
+    }
+
+    /**
+     * Holds, from now until the held ones run, the display-only listeners that show how something stands.
+     */
+    public function gatherFromNow(): void
+    {
+        $this->isGathering = true;
+    }
+
+    /**
+     * Whether the listener waits because more events follow that change what it shows.
+     *
+     * @phpstan-assert-if-true class-string<NewestDisplay> $listener
+     *
+     * @param  class-string  $listener
+     * @return bool
+     */
+    public function isGathered(string $listener): bool
+    {
+        return $this->isGathering && $this->reflectors->make($listener)->implements(NewestDisplay::class);
+    }
+
+    /**
+     * Keeps a delivery of the listener in place of an earlier one that shows the same; an event that changes nothing on a
+     * page leaves none.
+     *
+     * @param  class-string<NewestDisplay>  $listener
+     * @param  object  $event
+     * @param  Closure(): void  $deliver
+     */
+    public function holdNewest(string $listener, object $event, Closure $deliver): void
+    {
+        foreach ($listener::shownBy($event) as $shown) {
+            $key = "{$listener} {$shown}";
+
+            unset($this->held[$key]);
+
+            $this->held[$key] = $deliver;
+        }
     }
 
     /**
@@ -65,6 +109,7 @@ final class DeferredDisplays
     public function runHeld(): void
     {
         $this->isDeferring = false;
+        $this->isGathering = false;
 
         while ($this->held !== []) {
             $deliver = array_shift($this->held);

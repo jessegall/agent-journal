@@ -20,9 +20,11 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Concerns\HasNoToolRules;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\KnownFrameReader;
 use App\Engine\States\Contracts\StateBuilder;
+use App\Engine\States\Contracts\ToolRuleSource;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use App\Engine\States\StartLine;
@@ -67,8 +69,10 @@ use Override;
  * state for each piece of its work.
  */
 #[State(AgentActorType::class, 'agents.root', isRoot: true)]
-final class AgentsRootState extends ActorState
+final class AgentsRootState extends ActorState implements ToolRuleSource
 {
+    use HasNoToolRules;
+
     public function __construct(
         private readonly StateBuilder $states,
         private readonly CurrentInbox $inbox,

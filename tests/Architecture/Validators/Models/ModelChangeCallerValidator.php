@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Models;
 
+use App\Engine\Sessions\HookCallRecordHandler;
 use App\Engine\States\StateStackHandler;
 use Override;
 use PhpParser\Node\Expr\MethodCall;
@@ -33,7 +34,7 @@ final readonly class ModelChangeCallerValidator extends CodeValidator
      * The one class outside a command that changes a model: the state stack, which saves the frames it walks while it
      * answers a hook.
      */
-    private const array EXCEPTIONS = [StateStackHandler::class];
+    private const array EXCEPTIONS = [StateStackHandler::class, HookCallRecordHandler::class];
 
     // ----------[ Rule ]----------
 

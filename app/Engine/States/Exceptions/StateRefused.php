@@ -30,6 +30,14 @@ final class StateRefused extends LogicException
     }
 
     /**
+     * Fails for a card that no run is named for.
+     */
+    public static function cardWithoutRun(): self
+    {
+        return new self('The rules for the next tool are written down for a run, and none was named.');
+    }
+
+    /**
      * Fails for a domain that registers a second root state for one actor type.
      */
     public static function secondRoot(string $domain, string $actorType): self

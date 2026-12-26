@@ -16,17 +16,15 @@ use App\Engine\States\Concerns\CountsToolUses;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\ToolUseCounter;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\Events\SkillRead;
-use Domain\Skills\Support\ToolSkillReader;
 use Generator;
 use Override;
 
 /**
- * Holds an agent's tools after a few uses until it read the skills it has to, and at once the tools that require one of
- * them; it leaves after the last read, and the next session replaces the list.
+ * Holds an agent's tools after a few uses until it read the skills it has to; it leaves after the last read, and the
+ * next session replaces the list.
  */
 #[State(AgentActorType::class, 'skills.read', uniqueBy: new Some([]))]
 final class ReadSkillsState extends ActorState implements ToolUseCounter
@@ -36,7 +34,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     /**
      * From how few tool uses left the agent is reminded of them.
      */
-    private const int USES_LEFT_TOLD = 2;
+    private const int USES_LEFT_NOTED = 2;
 
     /**
      * The required skills the agent has not read yet.
@@ -50,7 +48,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
      */
     public bool $isAnnounced = false;
 
-    public function __construct(private readonly Settings $settings, private readonly ToolSkillReader $toolSkills) {}
+    public function __construct(private readonly Settings $settings) {}
 
     /**
      * {@inheritDoc}
@@ -113,22 +111,6 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     }
 
     /**
-     * Refuses a tool whose skill was not read, with how to read it.
-     *
-     * @param  HookCall  $call
-     * @return list<StateResponse>
-     */
-    #[Hook(HookType::ToolRequested, includesSubagents: false)]
-    public function onToolRequested(HookCall $call): array
-    {
-        foreach ($this->toolSkills->skillFor($call)->filter(in_array(?, $this->unreadIds, true)) as $skillId) {
-            return [StateResponse::deny(__('skills.prompts.read_for_tool', ['skill' => $skillId]))];
-        }
-
-        return [];
-    }
-
-    /**
      * Shows the agent once what to read and within how many tool uses, and then only when it has two or fewer left.
      *
      * @param  HookCall  $call
@@ -156,7 +138,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
             return;
         }
 
-        if ($usesLeft <= self::USES_LEFT_TOLD && $this->startsNewCount()) {
+        if ($usesLeft <= self::USES_LEFT_NOTED && $this->startsNewCount()) {
             yield new ContextLine(__('skills.prompts.read_uses_left', $values));
         }
     }

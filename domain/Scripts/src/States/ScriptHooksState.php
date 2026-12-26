@@ -9,20 +9,44 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
+use App\Engine\States\Attributes\StaleAfter;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Contracts\ToolRuleSource;
+use App\Engine\States\Data\ToolConditionData;
+use App\Engine\States\Data\ToolRuleData;
+use App\Engine\States\Dto\ToolCaller;
 use App\Engine\States\Enums\HookType;
 use Domain\Scripts\Data\ScriptDeliveryData;
+use Domain\Scripts\Events\ScriptEvent;
 use Domain\Scripts\Runs\ScriptTriggerRunner;
 use Generator;
+use Override;
 
 /**
  * Runs the scripts that wait for an agent's hook moments, apart from its stop: what they say is given with the answer,
  * and what they say when the session ends waits for the next turn.
  */
+#[StaleAfter(ScriptEvent::class)]
 #[State(Contracts\Actor::class, 'scripts.hooks', uniqueBy: new Some([]))]
-final class ScriptHooksState extends ActorState
+final class ScriptHooksState extends ActorState implements ToolRuleSource
 {
     public function __construct(private readonly ScriptTriggerRunner $scripts) {}
+
+    /**
+     * Has the states see every tool while a saved script waits for one.
+     *
+     * @param  ToolCaller  $caller
+     * @return list<ToolRuleData>
+     */
+    #[Override]
+    public function toolRules(ToolCaller $caller): array
+    {
+        if (! $this->scripts->isWaitedFor(HookType::ToolRequested)) {
+            return [];
+        }
+
+        return [ToolRuleData::leaveToStates(ToolConditionData::everyTool())];
+    }
 
     // ----------[ Hooks ]----------
 

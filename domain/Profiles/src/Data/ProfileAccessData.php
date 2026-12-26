@@ -6,11 +6,11 @@ namespace Domain\Profiles\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Drivers\HookCall;
-use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\States\Data\ToolConditionData;
+use App\Engine\States\Data\ToolRuleData;
 use App\Mcp\Attributes\AlwaysAvailable;
 use App\Mcp\Attributes\RunsShellCommand;
 use App\Mcp\Attributes\StartsSubagent;
@@ -30,6 +30,18 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 final class ProfileAccessData extends JournalData
 {
+    /**
+     * The types of the tools of a driver, without the one that starts a subagent, which has rules of its own.
+     */
+    private const array DRIVER_TYPES = [
+        ToolType::Read,
+        ToolType::Web,
+        ToolType::Write,
+        ToolType::Shell,
+        ToolType::Skill,
+        ToolType::Other,
+    ];
+
     /**
      * @param  list<ToolType>  $tools  what the driver's own tools may do
      * @param  list<string>  $journalTools  names of the journal's tools, such as scripts_update
@@ -147,46 +159,97 @@ final class ProfileAccessData extends JournalData
     }
 
     /**
-     * Why the call is refused; none when the profile allows it.
+     * The rules for the tools the profile does not allow, each with its reason.
      *
-     * @param  HookCall  $call
-     * @return Option<string>
+     * @return list<ToolRuleData>
      */
-    public function refusalOf(HookCall $call): Option
+    public function toolRules(): array
     {
-        if ($call->toolType->is(ToolType::Subagent)) {
-            return $this->dispatchRefusal(true);
+        $starters = self::toolIndex()->namesWith(StartsSubagent::class);
+        $rules = [];
+
+        foreach ($this->dispatchRefusal(true) as $reason) {
+            $rules[] = ToolRuleData::deny(ToolConditionData::ofTypes(ToolType::Subagent), $reason);
         }
 
-        $journalToolName = self::journalToolNameOf($call);
-
-        if ($journalToolName->filter(self::startsSubagent(...))->isDefined()) {
-            return $this->dispatchRefusal(false);
+        foreach ($this->dispatchRefusal(false) as $reason) {
+            array_push($rules, ...ToolRuleData::denyJournalTools($starters, $reason));
         }
 
-        return $journalToolName->flatMap($this->refusalOfJournalTool(...))
-            ->orElse($this->refusalOfCall($call));
+        return [...$rules, ...$this->journalToolRules($starters), ...$this->typeRules(), ...$this->folderRules()];
     }
 
     /**
-     * The name of the journal tool the call is of; none for any other tool.
+     * The rules for the tools of the journal the profile does not name, and for those that run a command while it has no
+     * shell. The tools that start a subagent have rules of their own.
      *
-     * @param  HookCall  $call
-     * @return Option<string>
+     * @param  list<string>  $starters
+     * @return list<ToolRuleData>
      */
-    private static function journalToolNameOf(HookCall $call): Option
+    private function journalToolRules(array $starters): array
     {
-        return $call->toolName->filter(JournalTool::isNamed(...))->map(JournalTool::nameOf(...));
+        $free = [...self::toolIndex()->namesWith(AlwaysAvailable::class), ...$starters];
+        $rules = [];
+
+        if ($this->journalTools !== []) {
+            $outsideList = ToolConditionData::everyJournalTool()
+                ->exceptJournalTools([...$this->journalTools, ...$free]);
+
+            $rules[] = ToolRuleData::deny($outsideList, $this->outsideListRefusal(ToolRuleData::TOOL_NAME));
+        }
+
+        foreach ($this->refusalOfTool(ToolType::Shell) as $reason) {
+            $running = array_diff(self::toolIndex()->namesWith(RunsShellCommand::class), $free);
+
+            array_push($rules, ...ToolRuleData::denyJournalTools(array_values($running), $reason));
+        }
+
+        return $rules;
     }
 
     /**
-     * Whether the registered tool starts a subagent of the journal.
+     * A rule for each type of tool outside the journal the profile does not allow.
+     *
+     * @return list<ToolRuleData>
      */
-    private static function startsSubagent(string $name): bool
+    private function typeRules(): array
     {
-        $tools = self::toolIndex()->namesWith(StartsSubagent::class);
+        $rules = [];
 
-        return in_array($name, $tools, true);
+        foreach (self::DRIVER_TYPES as $type) {
+            foreach ($this->refusalOfTool($type) as $reason) {
+                $rules[] = ToolRuleData::deny(ToolConditionData::ofTypes($type), $reason);
+            }
+        }
+
+        return $rules;
+    }
+
+    /**
+     * The rule that keeps changes inside the folders of the profile; none when it names no folders.
+     *
+     * @return list<ToolRuleData>
+     */
+    private function folderRules(): array
+    {
+        if ($this->folders === []) {
+            return [];
+        }
+
+        $outside = ToolConditionData::ofTypes(...self::DRIVER_TYPES)->changingOutside($this->folders);
+
+        return [ToolRuleData::deny($outside, $this->fileRefusal())];
+    }
+
+    /**
+     * Why a change outside the folders of the profile is refused, with a place for the name of the file.
+     */
+    private function fileRefusal(): string
+    {
+        return __('profiles.prompts.files_refused', [
+            'folders' => Arr::join($this->folders, ', ', ' and '),
+            'file' => ToolRuleData::FILE,
+        ]);
     }
 
     /**
@@ -242,12 +305,7 @@ final class ProfileAccessData extends JournalData
         }
 
         if ($this->isOutsideList($name)) {
-            $allowed = implode(', ', $this->journalTools);
-
-            return new Some(__('profiles.prompts.journal_tool_refused', [
-                'name' => $name,
-                'allowed' => $allowed,
-            ]));
+            return new Some($this->outsideListRefusal($name));
         }
 
         if (in_array($name, $tools->namesWith(RunsShellCommand::class), true)) {
@@ -293,18 +351,14 @@ final class ProfileAccessData extends JournalData
     }
 
     /**
-     * The refusal of what the call does outside the journal, or of the files it changes; none for a tool of the journal.
-     *
-     * @param  HookCall  $call
-     * @return Option<string>
+     * Why a tool of the journal the profile does not name is refused.
      */
-    private function refusalOfCall(HookCall $call): Option
+    private function outsideListRefusal(string $name): string
     {
-        if ($call->toolType->is(ToolType::Journal)) {
-            return None::create();
-        }
-
-        return $this->refusalOfTool($call->toolType)->orElse($this->refusalOfFiles($call->targetFiles));
+        return __('profiles.prompts.journal_tool_refused', [
+            'name' => $name,
+            'allowed' => implode(', ', $this->journalTools),
+        ]);
     }
 
     /**
@@ -334,36 +388,6 @@ final class ProfileAccessData extends JournalData
     private function isAllowed(ToolType $type): bool
     {
         return $this->tools === [] || in_array($type, $this->tools, true);
-    }
-
-    /**
-     * Why changing the files is refused, naming the first one outside the folders; none when all lie inside.
-     *
-     * @param  list<string>  $files
-     * @return Option<string>
-     */
-    private function refusalOfFiles(array $files): Option
-    {
-        if ($this->folders === []) {
-            return None::create();
-        }
-
-        $folders = Arr::join($this->folders, ', ', ' and ');
-        $outside = array_find($files, $this->isOutsideFolders(...));
-
-        return Option::fromValue($outside)
-            ->map(static fn (string $file): string => __('profiles.prompts.files_refused', [
-                'folders' => $folders,
-                'file' => $file,
-            ]));
-    }
-
-    /**
-     * Whether the file lies in none of the folders.
-     */
-    private function isOutsideFolders(string $file): bool
-    {
-        return ! array_any($this->folders, static fn (string $folder): bool => str_starts_with($file, "{$folder}/"));
     }
 
     /**

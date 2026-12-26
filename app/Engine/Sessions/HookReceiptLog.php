@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
-use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\HookReceipt;
@@ -62,25 +61,18 @@ final readonly class HookReceiptLog
      */
     public function keep(string $runId, HookRequest $request, HookReceipt $receipt): void
     {
-        $response = $receipt->response;
-
         $this->database->table(self::TABLE)->insert([
             'id' => $receipt->hookId,
             'run_id' => $runId,
             'request_key' => $request->key,
             'digest' => $request->digest,
-            'response' => $this->encrypter->encrypt([
-                'decision' => $response->decision->value,
-                'reason' => Option::plainValueOf($response->reason),
-                'shellCommand' => Option::plainValueOf($response->shellCommand),
-                'context' => Option::plainValueOf($response->context),
-            ]),
+            'response' => $this->encrypter->encrypt($receipt->response->toValues()),
             'created_at' => CarbonImmutable::now(),
         ]);
     }
 
     /**
-     * Lets go of the answers no hook asks for any more.
+     * Lets go of the answers no hook needs any more.
      */
     public function deleteOld(): void
     {
@@ -94,14 +86,6 @@ final readonly class HookReceiptLog
      */
     private function responseIn(stdClass $receipt): HookResponse
     {
-        $kept = $this->encrypter->decrypt($receipt->response);
-
-        return new HookResponse(
-            HookDecision::from($kept['decision']),
-            Option::fromValue($kept['reason']),
-            Option::fromValue($kept['shellCommand']),
-            Option::fromValue($kept['context']),
-            isRepeated: true,
-        );
+        return HookResponse::ofValues($this->encrypter->decrypt($receipt->response), isRepeated: true);
     }
 }

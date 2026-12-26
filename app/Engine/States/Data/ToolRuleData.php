@@ -1,0 +1,133 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\States\Data;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\JournalTool;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\States\Enums\ToolRuleType;
+
+/**
+ * A rule of a state for the next tool of its agent, given before the agent requests one.
+ */
+final class ToolRuleData extends JournalData
+{
+    /**
+     * Stands in the text of a rule for the name of the tool of the journal the agent requests.
+     */
+    public const string TOOL_NAME = '<<tool>>';
+
+    /**
+     * Stands in the text of a rule for the first file the tool changes outside the folders of the condition.
+     */
+    public const string FILE = '<<file>>';
+
+    /**
+     * @param  ToolRuleType  $type
+     * @param  ToolConditionData  $condition
+     * @param  Option<string>  $text  why the tool is refused, or what the agent reads with it; none for a rule that says nothing
+     * @param  Option<string>  $key  the name by which the state knows a text again once the agent has it
+     */
+    public function __construct(
+        public readonly ToolRuleType $type,
+        public readonly ToolConditionData $condition,
+        public readonly Option $text = new None(),
+        public readonly Option $key = new None(),
+    ) {}
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * The rule that lets the tools run, whatever the states below say.
+     */
+    public static function allow(ToolConditionData $condition): self
+    {
+        return new self(ToolRuleType::Allow, $condition);
+    }
+
+    /**
+     * The rule that refuses the tools, with the reason.
+     */
+    public static function deny(ToolConditionData $condition, string $reason): self
+    {
+        return new self(ToolRuleType::Deny, $condition, new Some($reason));
+    }
+
+    /**
+     * The rule that refuses these tools of the journal, with the reason; no rule when there are none.
+     *
+     * @param  list<string>  $names
+     * @param  string  $reason
+     * @return list<self>
+     */
+    public static function denyJournalTools(array $names, string $reason): array
+    {
+        if ($names === []) {
+            return [];
+        }
+
+        return [self::deny(ToolConditionData::ofJournalTools($names), $reason)];
+    }
+
+    /**
+     * The rule that ends the turn at the next tool, with the reason.
+     */
+    public static function stop(string $reason): self
+    {
+        return new self(ToolRuleType::Stop, ToolConditionData::everyTool(), new Some($reason));
+    }
+
+    /**
+     * The rule that gives the agent a text with its next tool.
+     */
+    public static function text(string $key, string $text): self
+    {
+        return new self(ToolRuleType::Text, ToolConditionData::everyTool(), new Some($text), new Some($key));
+    }
+
+    /**
+     * The rule that leaves the tools to the states, which need the call itself to decide.
+     */
+    public static function leaveToStates(ToolConditionData $condition): self
+    {
+        return new self(ToolRuleType::LeaveToStates, $condition);
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the rule is about the tool of the call.
+     */
+    public function appliesTo(HookCall $call): bool
+    {
+        return $this->condition->holdsFor($call);
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * The text of the rule for the call, with the names of its tool and its file filled in; none for a rule without one.
+     *
+     * @param  HookCall  $call
+     * @return Option<string>
+     */
+    public function textFor(HookCall $call): Option
+    {
+        $names = [];
+
+        foreach ($call->toolName->map(JournalTool::nameOf(...)) as $tool) {
+            $names[self::TOOL_NAME] = $tool;
+        }
+
+        foreach ($this->condition->fileOutsideIn($call) as $file) {
+            $names[self::FILE] = $file;
+        }
+
+        return $this->text->map(strtr(?, $names));
+    }
+}

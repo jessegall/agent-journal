@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Dto;
 
-use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\States\Data\ToolRuleData;
 use Closure;
 use Domain\Profiles\Models\Profile;
 
@@ -57,14 +57,15 @@ final readonly class AgentAccess
     }
 
     /**
-     * Why the call is refused; none when it is allowed.
+     * The rules for the tools it may not use, those of its own profile first.
      *
-     * @param  HookCall  $call
-     * @return Option<string>
+     * @return list<ToolRuleData>
      */
-    public function refusalOf(HookCall $call): Option
+    public function toolRules(): array
     {
-        return $this->firstRefusal(static fn (Profile $profile): Option => $profile->access->refusalOf($call));
+        $perProfile = array_map(static fn (Profile $profile): array => $profile->access->toolRules(), $this->profiles);
+
+        return array_merge([], ...$perProfile);
     }
 
     /**
@@ -145,7 +146,11 @@ final readonly class AgentAccess
      */
     public function grantsFor(string $key, string $journalTool): array
     {
-        return $this->refusalOfJournalTool($journalTool)->isDefined() ? [] : $this->grantsOf($key);
+        if ($this->refusalOfJournalTool($journalTool)->isDefined()) {
+            return [];
+        }
+
+        return $this->grantsOf($key);
     }
 
     /**

@@ -130,6 +130,7 @@ final readonly class HookCall
      * @param  Option<string>  $runId  the driver run the call came from, if known
      * @param  bool  $isToolSearch  whether the tool only finds other tools for the driver, so nothing is done with it yet
      * @param  list<string>  $filePaths  the files and folders a tool that reads or changes them is given, as named
+     * @param  Option<list<string>>  $givenTextKeys  the texts the agent got with the response that was given before; none while the call still waits for one
      */
     public function __construct(
         public string $event,
@@ -150,6 +151,7 @@ final readonly class HookCall
         public Option $runId = new None(),
         public bool $isToolSearch = false,
         public array $filePaths = [],
+        public Option $givenTextKeys = new None(),
     ) {}
 
     /**
@@ -201,6 +203,17 @@ final readonly class HookCall
                 self::TEXTS => array_values($texts),
             ],
         ]);
+    }
+
+    /**
+     * The call as one that got its response before, with the texts the agent got then.
+     *
+     * @param  list<string>  $textKeys  as the rules of the states named them
+     * @return self
+     */
+    public function withGivenTexts(array $textKeys): self
+    {
+        return clone ($this, ['givenTextKeys' => new Some($textKeys)]);
     }
 
     /**

@@ -7,11 +7,14 @@ namespace App\Engine\States;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Contracts\WalkEffect;
+use App\Engine\States\Data\ToolRuleData;
+use App\Engine\States\Enums\ToolRuleType;
 use App\Engine\States\Exceptions\StateRefused;
 
 /**
@@ -217,6 +220,23 @@ final class WalkResult
             $context,
             isReadOnly: $this->isReadOnly,
         );
+    }
+
+    /**
+     * Takes what a rule of the frame in hand says about the tool of the call; one that leaves it to the states says
+     * nothing here.
+     */
+    public function applyRule(ToolRuleData $rule, HookCall $call): void
+    {
+        $text = $rule->textFor($call);
+
+        match ($rule->type) {
+            ToolRuleType::Allow => $this->decideFrame(StateResponse::allow()),
+            ToolRuleType::Deny => $this->decideFrame(StateResponse::deny($text->get())),
+            ToolRuleType::Stop => $this->decideFrame(StateResponse::stop($text->get())),
+            ToolRuleType::Text => $this->addContext($text->get()),
+            ToolRuleType::LeaveToStates => null,
+        };
     }
 
     /**
