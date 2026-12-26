@@ -23,6 +23,11 @@ final class StaleRuleWalk
     private const string WALKERS_VARIABLE = 'ARCHITECTURE_WALKERS';
 
     /**
+     * Enough to read every file for all rules at once, as after a change of the libraries.
+     */
+    private const string MEMORY_LIMIT = '1G';
+
+    /**
      * Reads every file for the rules; nothing starts when there are none.
      *
      * @param  list<class-string<CodeValidator<mixed>>>  $rules
@@ -43,7 +48,7 @@ final class StaleRuleWalk
         }
 
         $environment = ['WALK_RUN' => (string) Str::ulid()];
-        $command = [PHP_BINARY, 'tests/bin/walk-rules.php', ...$rules];
+        $command = [PHP_BINARY, '-d', 'memory_limit='.self::MEMORY_LIMIT, 'tests/bin/walk-rules.php', ...$rules];
 
         $results = Process::pool(static function (Pool $pool) use ($environment, $command): void {
             foreach (range(1, self::walkerCount()) as $number) {
