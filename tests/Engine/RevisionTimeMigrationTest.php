@@ -23,15 +23,16 @@ final class RevisionTimeMigrationTest extends EngineTestCase
 
     public function test_the_newest_version_takes_the_time_of_its_text_and_an_earlier_one_that_it_was_made(): void
     {
+        $this->freezeSecond();
         $this->actor();
 
-        $made = now()->startOfSecond();
+        $made = now();
         $document = $this->document();
 
         $this->writeLater($document, 'Second text.');
         $this->travel(1)->hours();
 
-        $settled = now()->startOfSecond();
+        $settled = now();
         $data = UpdateDocumentData::fromDocumentStatus(DocumentStatus::Settled);
 
         $this->dispatch(new UpdateDocumentCommand($document->id, $data));

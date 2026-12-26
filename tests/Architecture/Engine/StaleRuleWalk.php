@@ -18,7 +18,7 @@ final class StaleRuleWalk
 {
     /**
      * The environment variable with how many processes share the files. One without it, as each takes about 400 MB and a
-     * core from everything else on the computer.
+     * core from everything else on the machine.
      */
     private const string WALKERS_VARIABLE = 'ARCHITECTURE_WALKERS';
 
@@ -43,11 +43,13 @@ final class StaleRuleWalk
         }
 
         $environment = ['WALK_RUN' => (string) Str::ulid()];
-        $command = [PHP_BINARY, 'tests/bin/walk-rules.php', ...$rules];
+        $memory = ini_get('memory_limit');
+        // A walker gets the memory of this run, as PHP's own limit is too little when many facts are stale.
+        $command = [PHP_BINARY, '-d', "memory_limit={$memory}", 'tests/bin/walk-rules.php', ...$rules];
 
-        $results = Process::pool(static function (Pool $pool) use ($environment, $command): void {
+        $results = Process::pool(static function (Pool $walkers) use ($environment, $command): void {
             foreach (range(1, self::walkerCount()) as $number) {
-                $pool->as("walker {$number}")->path(base_path())->forever()->env($environment)->command($command);
+                $walkers->as("walker {$number}")->path(base_path())->forever()->env($environment)->command($command);
             }
         })->start()->wait();
 
