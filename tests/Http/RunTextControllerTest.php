@@ -118,17 +118,17 @@ final class RunTextControllerTest extends EngineTestCase
         $texts = $this->app->make(RunTextLog::class);
         $this->report('first', 0, 'I look at the folder.')->assertNoContent();
 
-        $texts->writeUnwritten($this->origin, static fn (array $unwritten): bool => false);
+        $texts->writeUnwritten($this->origin, static fn (string $unwritten): bool => false);
         $this->assertThrows(fn () => $texts->writeUnwritten(
             $this->origin,
-            static fn (array $unwritten): bool => throw new RuntimeException('The message could not be sent.'),
+            static fn (string $unwritten): bool => throw new RuntimeException('The message could not be sent.'),
         ), RuntimeException::class);
 
         $this->assertSame(['I look at the folder.'], $texts->textsOf($this->origin));
 
         $written = [];
-        $texts->writeUnwritten($this->origin, static function (array $unwritten) use (&$written): bool {
-            $written = $unwritten;
+        $texts->writeUnwritten($this->origin, static function (string $unwritten) use (&$written): bool {
+            $written[] = $unwritten;
 
             return true;
         });
@@ -137,14 +137,14 @@ final class RunTextControllerTest extends EngineTestCase
         $this->assertSame([], $texts->textsOf($this->origin));
     }
 
-    public function test_the_writer_gets_when_the_first_unwritten_text_was_written(): void
+    public function test_the_writer_gets_when_each_unwritten_text_was_written(): void
     {
         $texts = $this->app->make(RunTextLog::class);
 
         $this->reportAt('2026-12-22T03:10:00+00:00');
         $this->report('second', 0, 'Then I send it.')->assertNoContent();
 
-        $this->assertSame('2026-12-22T03:10:00+00:00', $this->firstMomentOf($texts));
+        $this->assertSame(['2026-12-22T03:10:00+00:00', 'unknown'], $this->writtenTimesOf($texts));
     }
 
     public function test_a_text_that_comes_under_a_cleared_name_has_its_own_moment(): void
@@ -155,7 +155,7 @@ final class RunTextControllerTest extends EngineTestCase
         $texts->clear($this->origin);
         $this->reportAt('2026-12-22T04:00:00+00:00');
 
-        $this->assertSame('2026-12-22T04:00:00+00:00', $this->firstMomentOf($texts));
+        $this->assertSame(['2026-12-22T04:00:00+00:00'], $this->writtenTimesOf($texts));
     }
 
     public function test_a_text_with_an_access_key_is_not_passed_on(): void
@@ -185,22 +185,26 @@ final class RunTextControllerTest extends EngineTestCase
     }
 
     /**
-     * When the first text that stands in no message yet was written, as its writer hears it.
+     * When each text that stands in no message yet was written, as its writer gets it.
+     *
+     * @return list<string>
      */
-    private function firstMomentOf(RunTextLog $texts): string
+    private function writtenTimesOf(RunTextLog $texts): array
     {
-        $moment = '';
+        $times = [];
 
         $texts->writeUnwritten($this->origin, static function (
-            array $unwritten,
+            string $unwritten,
             Option $writtenAt,
-        ) use (&$moment): bool {
-            $moment = $writtenAt->map(static fn (CarbonImmutable $at): string => $at->toIso8601String())->getOrElse('');
+        ) use (&$times): bool {
+            $times[] = $writtenAt
+                ->map(static fn (CarbonImmutable $time): string => $time->toIso8601String())
+                ->getOrElse('unknown');
 
             return true;
         });
 
-        return $moment;
+        return $times;
     }
 
     /**

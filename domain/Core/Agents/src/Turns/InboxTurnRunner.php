@@ -225,7 +225,7 @@ final readonly class InboxTurnRunner
                 return;
             }
 
-            foreach ($this->wordsFor($inboxId, $reply) as $words) {
+            foreach ($this->replyIn($inboxId, $reply) as $words) {
                 $this->inboxes->send($inboxId, self::bodyOf($words), $newestId, $origin);
 
                 return;
@@ -311,7 +311,23 @@ final readonly class InboxTurnRunner
             return $reply->closingWords;
         }
 
-        return new Some($reply->text);
+        return new Some($reply->text());
+    }
+
+    /**
+     * What the agent answers with in the inbox it works in, once what it wrote on the way stands there before it.
+     *
+     * @param  string  $inboxId
+     * @param  TurnReply  $reply
+     * @return Option<string>
+     */
+    private function replyIn(string $inboxId, TurnReply $reply): Option
+    {
+        if ($this->outsiders->isIn($inboxId)) {
+            return $reply->closingWords;
+        }
+
+        return new Some($this->texts->keepLines($inboxId, $reply));
     }
 
     /**

@@ -11,6 +11,7 @@ use App\Engine\Sessions\Commands\HandleHookEvents\HandleHookEventsCommand;
 use App\Engine\Sessions\Hours\HandledHookTimer;
 use App\Engine\Shell\Exceptions\HookProgramAway;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Log\Context\Repository;
 use Throwable;
 
 /**
@@ -26,18 +27,19 @@ final readonly class HookEventRunner
         private HookEventLock $lock,
         private ExceptionHandler $failures,
         private HandledHookTimer $timer,
+        private Repository $context,
     ) {}
 
     /**
-     * Handles the hooks of the actor in one go as that actor, for a caller that holds its lock, and returns how many
-     * there were. A failure is reported and counted for the first of them.
+     * Handles the hooks of the actor's first run that waits in one go, as that actor in that run, for a caller that holds
+     * its lock, and returns how many there were. A failure is reported and counted for the first of them.
      */
     public function run(string $actorId): int
     {
         $this->displays->gatherFromNow();
 
         try {
-            return $this->current->actingAs($actorId, fn (): int => $this->handle($actorId));
+            return $this->context->scope(fn (): int => $this->handleAs($actorId));
         } catch (HookProgramAway $away) {
             // No hook is at fault: each of them is handled once the program is back.
             throw $away;
@@ -48,6 +50,14 @@ final readonly class HookEventRunner
 
             return 1;
         }
+    }
+
+    /**
+     * Handles the hooks as the actor they came from.
+     */
+    private function handleAs(string $actorId): int
+    {
+        return $this->current->actingAs($actorId, fn (): int => $this->handle($actorId));
     }
 
     /**

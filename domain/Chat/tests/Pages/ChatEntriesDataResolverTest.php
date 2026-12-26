@@ -4,10 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Some;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Dto\HookEvent;
+use App\Engine\Sessions\HookEventLog;
+use App\Engine\Sessions\HookEventRunner;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunResource;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -18,6 +26,7 @@ use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -133,6 +142,44 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $ids = array_column([...$older['items'], ...$newest['items']], 'id');
 
         $this->assertCount(ChatEntryPager::PAGE_SIZE + 6, array_unique($ids));
+    }
+
+    public function test_what_an_agent_writes_in_one_turn_stands_between_what_came_into_the_chat_meanwhile(): void
+    {
+        Queue::fake([MentionLinker::class, ReplyToMessage::class]);
+
+        $agent = $this->agentActor();
+        $chatId = $this->chatWith($this->actor(), $agent);
+        $run = $this->openRunIn($chatId, $agent);
+
+        $this->travel(10)->seconds();
+        $this->handleToolUse($run, 'I look at the folder.', secondsAgo: 1);
+
+        $this->travel(10)->seconds();
+        $this->markChat($chatId);
+        $this->travel(10)->seconds();
+        $this->handleToolUse($run, 'It was written before the mark.', secondsAgo: 11);
+
+        $this->travel(10)->seconds();
+        $this->handleToolUse($run, 'It is full.', secondsAgo: 2);
+        $this->writeMessages($chatId, 1, 'Question');
+
+        $this->travel(10)->seconds();
+        $this->asActor($agent, fn (): MessageHeader => $this->writeMessages($chatId, 1, 'Reply'));
+
+        $order = [
+            'I look at the folder.',
+            'It was written before the mark.',
+            'working Reading',
+            'It is full.',
+            'Question 1',
+            'Reply 1',
+        ];
+
+        // The steps of the agent stand between them too.
+        $texts = array_column($this->entriesOf($chatId)['items'], 'text');
+
+        $this->assertSame($order, array_values(array_intersect($texts, $order)));
     }
 
     public function test_a_chat_opens_at_its_newest_and_takes_all_but_the_replies_the_viewer_missed_as_read(): void
@@ -465,6 +512,42 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $data = CreateChatMarkData::new(ChatMarkType::Working, 'Reading');
 
         $this->dispatch(new CreateChatMarkCommand($chatId, $data));
+    }
+
+    /**
+     * A run in which the agent works in the chat.
+     */
+    private function openRunIn(string $chatId, Actor $agent): DriverRunResource
+    {
+        $command = new CreateDriverRunCommand(
+            $agent->actorId(),
+            $chatId,
+            DriverRun::hashOf('token'),
+            StreamJsonDriver::class,
+        );
+
+        return $this->dispatch($command);
+    }
+
+    /**
+     * Has a worker handle that the agent wants to read a file, after it wrote the line.
+     */
+    private function handleToolUse(DriverRunResource $run, string $line, int $secondsAgo): void
+    {
+        $id = (string) Str::ulid();
+
+        $payload = [
+            'hook_event_name' => 'PreToolUse',
+            'tool_name' => 'Read',
+            'tool_input' => ['file_path' => '/app/README.md'],
+            'tool_use_id' => $id,
+            'journal_texts' => [['id' => $id, 'text' => $line, 'secondsAgo' => $secondsAgo]],
+        ];
+
+        $event = new HookEvent($id, $run->id, $payload, HookResponse::neutral());
+
+        $this->app->make(HookEventLog::class)->add($run->actorId, $event);
+        $this->app->make(HookEventRunner::class)->finishAll($run->actorId);
     }
 
     /**

@@ -170,7 +170,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         );
     }
 
-    public function test_everything_the_agent_showed_in_the_turn_stands_in_its_message_once(): void
+    public function test_each_text_the_agent_showed_in_the_turn_stands_in_the_chat_once(): void
     {
         $run = $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
@@ -187,8 +187,10 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $bodies = array_column($this->messagesOf($chat), 'body');
 
-        $this->assertContains("I look at\nthe folder.\n\n".self::SAMPLE_CLOSING_WORDS, $bodies);
-        $this->assertSame('Nothing left.', array_last($bodies));
+        $this->assertSame(
+            ["I look at\nthe folder.", self::SAMPLE_CLOSING_WORDS, 'Go on.', 'Nothing left.'],
+            array_slice($bodies, -4),
+        );
     }
 
     public function test_what_the_agent_wrote_before_someone_elses_message_stands_before_it(): void
@@ -220,7 +222,8 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $this->assertSame([
             'Rename the folder.',
-            "I look at the folder.\n\nIt is there.",
+            'I look at the folder.',
+            'It is there.',
             'Call it notes.',
             'Now it is called notes.',
         ], array_column($this->messagesOf($chat), 'body'));
@@ -306,7 +309,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $send();
 
         $this->assertSame(
-            ['Rename the folder.', "I look at the folder.\n\nIt is there.", 'Call it notes.'],
+            ['Rename the folder.', 'I look at the folder.', 'It is there.', 'Call it notes.'],
             array_column($this->messagesOf($chat), 'body'),
         );
 
@@ -469,6 +472,33 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $this->assertSame(HookDecision::Deny, $refused->decision);
         $this->assertSame(['A report.'], array_column($this->messagesOf($chat), 'body'));
+    }
+
+    public function test_a_line_that_waited_before_a_tool_of_the_journal_stands_above_what_came_after_it(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+
+        $this->travel(10)->seconds();
+        $this->freezeSecond();
+
+        $this->receivedHook($run->id, $chat, 'PreToolUse', [
+            'tool_name' => 'mcp__journal__tasks_index',
+            'tool_input' => [],
+            'tool_use_id' => 'call-1',
+            'journal_texts' => [['id' => 'line-1', 'text' => 'I look at the tasks.', 'secondsAgo' => 2]],
+        ]);
+
+        $writtenAt = now()->subSeconds(2);
+
+        $this->travel(5)->seconds();
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => 'There are three.']);
+
+        $messages = array_slice($this->messagesOf($chat), -2);
+
+        $this->assertSame(['I look at the tasks.', 'There are three.'], array_column($messages, 'body'));
+        $this->assertTrue($writtenAt->equalTo($messages[0]->createdAt));
+        $this->assertTrue(now()->equalTo($messages[1]->createdAt));
     }
 
     #[TestWith([true])]
@@ -750,12 +780,12 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame(HookDecision::Deny, $refused->decision);
 
         $this->assertSame(
-            ['Rename the folder.', "It is renamed.\n\nLogged it."],
+            ['Rename the folder.', 'It is renamed.', 'Logged it.'],
             array_column($this->messagesOf($chat), 'body'),
         );
     }
 
-    public function test_a_report_the_agent_repeats_after_a_refused_stop_stands_once_in_the_message(): void
+    public function test_a_report_the_agent_repeats_after_a_refused_stop_stands_once_in_the_chat(): void
     {
         $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 0));
 
@@ -773,7 +803,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => "{$report}\n\nMemory kept."]);
 
         $this->assertSame(
-            ['Rename the folder.', "I keep a memory.\n\n{$report}\n\nMemory kept."],
+            ['Rename the folder.', 'I keep a memory.', "{$report}\n\nMemory kept."],
             array_column($this->messagesOf($chat), 'body'),
         );
     }

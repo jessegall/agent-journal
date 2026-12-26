@@ -16,7 +16,9 @@ use App\Engine\Sessions\Data\StoppedTextData;
 use App\Engine\Sessions\DriverRunFilters;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnReply;
+use App\Engine\Sessions\MessageKeyFilter;
 use Carbon\CarbonImmutable;
+use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 
@@ -128,12 +130,38 @@ final readonly class ShownTextKeeper
             return false;
         }
 
-        $words = trim($reply->closingWords->getOrElse($reply->text));
+        $words = trim($reply->closingWords->getOrElse($reply->text()));
 
         return $words !== ''
             && $this->inboxes->messageExists(
                 MessageFilters::inInbox($inboxId)->writtenWith($reply->origin->actorId, $words),
             );
+    }
+
+    /**
+     * Writes what the agent wrote on the way as messages of their own, each where it wrote it, and returns what is left
+     * for its reply. That is all of it where another agent reads, and where one of the texts holds a key.
+     */
+    public function keepLines(string $inboxId, TurnReply $reply): string
+    {
+        $lines = array_slice($reply->texts, 0, -1);
+
+        $isAmongUsers = $this->texts->isAmongUsers($inboxId, $reply->origin->actorId);
+
+        if (! $isAmongUsers || ! array_all($lines, MessageKeyFilter::allows(...))) {
+            return $reply->text();
+        }
+
+        foreach ($lines as $line) {
+            $writtenAt = $this->log->writtenAtOf($reply->origin, $line);
+            $key = new Some($this->log->sendKeyOf($reply->origin, [$line]));
+
+            $this->commands->dispatch(
+                new WriteShownTextCommand($reply->origin->actorId, $inboxId, $line, $writtenAt, $key),
+            );
+        }
+
+        return array_last($reply->texts);
     }
 
     /**

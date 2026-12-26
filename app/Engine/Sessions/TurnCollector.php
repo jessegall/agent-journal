@@ -268,6 +268,8 @@ final class TurnCollector implements DriverListener
      *
      * @param  list<string>  $written
      * @return bool
+     *
+     * @phpstan-assert-if-true non-empty-list<string> $written
      */
     private function hasReply(array $written): bool
     {
@@ -281,13 +283,15 @@ final class TurnCollector implements DriverListener
      */
     public function turnReply(): Option
     {
-        foreach ($this->origin as $origin) {
-            return $this->reply()->map(
-                fn (string $text): TurnReply => new TurnReply($origin, $text, $this->closingWords()),
-            );
+        $texts = $this->writtenTexts();
+
+        if (! $this->hasReply($texts)) {
+            return None::create();
         }
 
-        return None::create();
+        return $this->origin->map(
+            fn (RunOrigin $origin): TurnReply => new TurnReply($origin, $texts, $this->closingWords()),
+        );
     }
 
     /**

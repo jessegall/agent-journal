@@ -25,7 +25,7 @@ use Override;
 
 /**
  * Writes what the agent of a terminal chat wrote in its turn so far as its message, before someone else's message comes
- * in, so each stands in the chat where it was written. Texts too long for one message wait for the end of the turn,
+ * in, so each stands in the chat where it was written. A text too long for one message waits for the end of the turn,
  * and none is written where someone of another journal reads along.
  */
 final readonly class UnsentTextWriter implements MessagePreparation
@@ -60,16 +60,16 @@ final readonly class UnsentTextWriter implements MessagePreparation
     }
 
     /**
-     * Writes the texts of the run that stand in no message yet as one message of its agent.
+     * Writes each text of the run that stands in no message yet as a message of its agent.
      */
     private function writeTextsOf(RunOrigin $origin, string $inboxId): void
     {
         $this->texts->writeUnwritten(
             $origin,
-            fn (array $texts, Option $writtenAt, string $key): bool => $this->writeMessage(
+            fn (string $text, Option $writtenAt, string $key): bool => $this->writeMessage(
                 $origin,
                 $inboxId,
-                $texts,
+                $text,
                 $key,
                 $writtenAt,
             ),
@@ -77,12 +77,12 @@ final readonly class UnsentTextWriter implements MessagePreparation
     }
 
     /**
-     * Writes the texts as one message of the agent, and says whether they stand in one now: they do not when they are
-     * too long. A text that reached the journal after a later message still stands where the agent wrote it.
+     * Writes the text as a message of the agent, and says whether it stands in one now: it does not when it is too
+     * long. A text that reached the journal after a later message still stands where the agent wrote it.
      *
      * @param  RunOrigin  $origin
      * @param  string  $inboxId
-     * @param  list<string>  $texts
+     * @param  string  $body
      * @param  string  $key
      * @param  Option<CarbonImmutable>  $writtenAt
      * @return bool
@@ -90,12 +90,10 @@ final readonly class UnsentTextWriter implements MessagePreparation
     private function writeMessage(
         RunOrigin $origin,
         string $inboxId,
-        array $texts,
+        string $body,
         string $key,
         Option $writtenAt = new None(),
     ): bool {
-        $body = implode("\n\n", $texts);
-
         if (mb_strlen($body) > CreateMessageData::BODY_LENGTH_LIMIT) {
             return false;
         }

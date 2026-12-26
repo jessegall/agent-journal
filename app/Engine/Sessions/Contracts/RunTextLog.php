@@ -51,8 +51,15 @@ interface RunTextLog
      * @param  array<string, string>  $reported  by the driver's id of each
      * @param  bool  $isWork  whether the tool is not one of the journal's own
      * @param  Option<CarbonInterface>  $reportedAt  when the last of those was written; none when the driver did not say
+     * @param  Option<CarbonInterface>  $calledAt  when the agent used the tool; none for now
      */
-    public function noteTool(RunOrigin $origin, array $reported, bool $isWork, Option $reportedAt = new None()): void;
+    public function noteTool(
+        RunOrigin $origin,
+        array $reported,
+        bool $isWork,
+        Option $reportedAt = new None(),
+        Option $calledAt = new None(),
+    ): void;
 
     /**
      * Remembers when the turn the run ends with was stopped, so a text of an unknown time that still comes in stands
@@ -66,8 +73,9 @@ interface RunTextLog
      *
      * @param  RunOrigin  $origin
      * @param  array<string, string>  $reported  by the driver's id of each
+     * @param  Option<CarbonInterface>  $calledAt  when the agent used the tool; none for now
      */
-    public function noteReply(RunOrigin $origin, array $reported): void;
+    public function noteReply(RunOrigin $origin, array $reported, Option $calledAt = new None()): void;
 
     /**
      * Notes that the agent sent its report to another agent with a tool: all it wrote before counts as written, also a
@@ -75,8 +83,9 @@ interface RunTextLog
      *
      * @param  RunOrigin  $origin
      * @param  array<string, string>  $reported  by the driver's id of each
+     * @param  Option<CarbonInterface>  $calledAt  when the agent used the tool; none for now
      */
-    public function noteReport(RunOrigin $origin, array $reported): void;
+    public function noteReport(RunOrigin $origin, array $reported, Option $calledAt = new None()): void;
 
     /**
      * Counts a text that reads as these closing words as written, as they only close an answer sent with a tool. One the
@@ -101,13 +110,21 @@ interface RunTextLog
     public function stayingSince(RunOrigin $origin): Option;
 
     /**
-     * Gives what the run wrote that stands in no message yet to the writer, one write at a time for the run while no new
-     * piece comes in, and keeps that just that stands in a message once the writer says it wrote it.
+     * When the driver wrote the text; none when it did not say.
      *
      * @param  RunOrigin  $origin
-     * @param  Closure(list<string>, Option<CarbonImmutable>, string): bool  $write  writes the texts, when the first was written
-     *                                                                               if the driver said, under the key sendKeyOf()
-     *                                                                               gives, and says whether it did
+     * @param  string  $text  one that stands in no message yet
+     * @return Option<CarbonImmutable>
+     */
+    public function writtenAtOf(RunOrigin $origin, string $text): Option;
+
+    /**
+     * Gives each text of the run that stands in no message yet to the writer, one write at a time for the run while no
+     * new piece comes in, and keeps that it stands in a message once the writer says it wrote it.
+     *
+     * @param  RunOrigin  $origin
+     * @param  Closure(string, Option<CarbonImmutable>, string): bool  $write  gets the text, when it was written and
+     *                                                                         its key of sendKeyOf()
      */
     public function writeUnwritten(RunOrigin $origin, Closure $write): void;
 

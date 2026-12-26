@@ -70,8 +70,8 @@ final readonly class HookEventLog
     }
 
     /**
-     * The hooks of the actor that wait, the first that came on top. One that failed before comes alone, so it holds up no
-     * other when it fails again.
+     * The hooks of the first run of the actor that waits, the first that came on top. One that failed before comes alone,
+     * so it holds up no other when it fails again.
      *
      * @param  string  $actorId
      * @param  int  $most
@@ -135,14 +135,17 @@ final readonly class HookEventLog
     }
 
     /**
-     * The first hook alone when it failed before, or else all until the first that did.
+     * The first hook alone when it failed before, or else all of its run until the first that did.
      *
      * @param  Collection<int, stdClass>  $waiting
      * @return Collection<int, stdClass>
      */
     private static function triedTogether(Collection $waiting): Collection
     {
-        $untilFailed = $waiting->takeUntil(static fn (stdClass $record): bool => $record->attempts > 0);
+        $runId = $waiting->value('run_id');
+
+        $untilFailed = $waiting->takeWhile(static fn (stdClass $record): bool => $record->run_id === $runId)
+            ->takeUntil(static fn (stdClass $record): bool => $record->attempts > 0);
 
         return $untilFailed->whenEmpty(static fn (): Collection => $waiting->take(1));
     }

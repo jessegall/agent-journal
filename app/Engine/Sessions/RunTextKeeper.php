@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Engine\Sessions;
 
 use App\Engine\Drivers\Enums\DriverTextType;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Contracts\TurnTextReceiver;
 use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
+use Carbon\CarbonImmutable;
 use Override;
 
 /**
@@ -26,9 +28,14 @@ final readonly class RunTextKeeper implements TurnTextReceiver
     #[Override]
     public function receive(RunOrigin $origin, TurnTextPiece $piece): void
     {
-        if ($piece->type->is(DriverTextType::Reply)) {
-            $this->texts->keep($origin, RunTextPieceData::new($piece->textId(), $piece->position - 1, $piece->words));
+        if ($piece->type->isNot(DriverTextType::Reply)) {
+            return;
         }
+
+        $index = $piece->position - 1;
+        $startedAt = Option::when($index === 0, CarbonImmutable::now()->toIso8601ZuluString('microsecond'));
+
+        $this->texts->keep($origin, RunTextPieceData::new($piece->textId(), $index, $piece->words, $startedAt));
     }
 
     /**

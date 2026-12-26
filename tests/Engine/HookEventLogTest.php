@@ -18,6 +18,10 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(HookEventLog::class)]
 final class HookEventLogTest extends EngineTestCase
 {
+    private const string RUN_ID = '01mas000000000000000000001';
+
+    private const string LATER_RUN_ID = '01mas000000000000000000002';
+
     public function test_the_hooks_of_an_actor_wait_in_the_order_they_came_until_they_are_handled(): void
     {
         $log = $this->app->make(HookEventLog::class);
@@ -36,6 +40,22 @@ final class HookEventLogTest extends EngineTestCase
 
         $this->assertEquals([$second], $log->waitingFor('actor-1', 10));
         $this->assertSame(['actor-2', 'actor-1'], $log->waitingActorIds());
+    }
+
+    public function test_the_hooks_of_a_later_run_wait_until_those_of_the_first_are_handled(): void
+    {
+        $log = $this->app->make(HookEventLog::class);
+        $first = self::eventOf('mvn verify');
+        $later = self::eventOf('go test ./...', self::LATER_RUN_ID);
+
+        $log->add('actor-1', $first);
+        $log->add('actor-1', $later);
+
+        $this->assertEquals([$first], $log->waitingFor('actor-1', 10));
+
+        $log->forget([$first]);
+
+        $this->assertEquals([$later], $log->waitingFor('actor-1', 10));
     }
 
     public function test_the_shell_line_of_a_hook_comes_back_as_it_was_read(): void
@@ -59,11 +79,11 @@ final class HookEventLogTest extends EngineTestCase
     /**
      * A shell command that was refused, with one text the agent got.
      */
-    private static function eventOf(string $command): HookEvent
+    private static function eventOf(string $command, string $runId = self::RUN_ID): HookEvent
     {
         return new HookEvent(
             (string) Str::ulid(),
-            (string) Str::ulid(),
+            $runId,
             [
                 'hook_event_name' => 'PreToolUse',
                 'tool_input' => ['command' => $command],

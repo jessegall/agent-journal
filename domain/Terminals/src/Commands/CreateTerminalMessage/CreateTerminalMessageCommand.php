@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Terminals\Commands\TerminalCommand;
 
 /**
@@ -27,6 +28,7 @@ final readonly class CreateTerminalMessageCommand extends TerminalCommand
      * @param  list<string>  $readerIds  the actors that already have the message, as they heard it in the driver
      * @param  bool  $isTurnReply  whether the agent closed its turn with it
      * @param  Option<string>  $repliesToMessageId  the message it answers
+     * @param  Option<MessageCopy>  $copy  when it was written, for one that stands there in the inbox; none for now
      */
     public function __construct(
         public string $writerId,
@@ -35,5 +37,6 @@ final readonly class CreateTerminalMessageCommand extends TerminalCommand
         public array $readerIds,
         public bool $isTurnReply = false,
         public Option $repliesToMessageId = new None(),
+        public Option $copy = new None(),
     ) {}
 }

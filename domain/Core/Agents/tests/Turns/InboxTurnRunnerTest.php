@@ -46,7 +46,7 @@ final class InboxTurnRunnerTest extends EngineTestCase
     {
         $bodies = $this->bodiesAfterTurnWith($this->actor(), new Some('Port 8080.'));
 
-        $this->assertSame([self::ON_THE_WAY."\n\nPort 8080."], $bodies);
+        $this->assertSame([self::ON_THE_WAY, 'Port 8080.'], $bodies);
     }
 
     public function test_where_someone_of_another_journal_reads_along_only_the_closing_words_are_written(): void
@@ -132,10 +132,10 @@ final class InboxTurnRunnerTest extends EngineTestCase
             $requestIds[$this->asActor($other, static fn (): string => $inboxes->send($inboxId, $words)->id)] = 1;
         }
 
-        $text = implode("\n\n", [...$onTheWay, ...$closingWords]);
+        $texts = [...$onTheWay, ...$closingWords];
         $sessions = $this->createStub(SessionRunner::class);
 
-        $sessions->method('request')->willReturn(new Some(new TurnReply($origin, $text, $closingWords)));
+        $sessions->method('request')->willReturn(new Some(new TurnReply($origin, $texts, $closingWords)));
 
         $this->app->instance(SessionRunner::class, $sessions);
 

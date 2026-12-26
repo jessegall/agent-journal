@@ -54,7 +54,13 @@ final readonly class ShownTextWriter
     public function batchesBefore(HookCall $call): array
     {
         foreach ($this->run->origin() as $origin) {
-            $this->texts->noteTool($origin, $call->writtenTexts(), $call->isWork(), $call->writtenAt());
+            $this->texts->noteTool(
+                $origin,
+                $call->writtenTexts(),
+                $call->isWork(),
+                $call->writtenAt(),
+                $call->cameAt,
+            );
 
             return [...$this->batchOf($origin)];
         }
@@ -109,9 +115,9 @@ final readonly class ShownTextWriter
 
         foreach ($origins as $origin) {
             if ($this->isReadByAgent($origin)) {
-                $this->texts->noteReport($origin, $call->writtenTexts());
+                $this->texts->noteReport($origin, $call->writtenTexts(), $call->cameAt);
             } else {
-                $this->texts->noteReply($origin, $call->writtenTexts());
+                $this->texts->noteReply($origin, $call->writtenTexts(), $call->cameAt);
             }
         }
     }
@@ -122,7 +128,7 @@ final readonly class ShownTextWriter
     private function isReadByAgent(RunOrigin $origin): bool
     {
         return InboxSubject::inboxIdOf($origin->subject)
-            ->filterNot($this->isWithoutOtherAgents(?, $origin->actorId))
+            ->filterNot($this->isAmongUsers(?, $origin->actorId))
             ->isDefined();
     }
 
@@ -135,12 +141,12 @@ final readonly class ShownTextWriter
      */
     private function batchOf(RunOrigin $origin, bool $isOfStoppedTurn = false): Option
     {
-        if ($this->unwrittenTextOf($origin)->isEmpty()) {
+        if ($this->messagesOf($origin, $isOfStoppedTurn) === []) {
             return new None();
         }
 
         return InboxSubject::inboxIdOf($origin->subject)
-            ->filter($this->isWithoutOtherAgents(?, $origin->actorId))
+            ->filter($this->isAmongUsers(?, $origin->actorId))
             ->filterNot($this->outsiders->isIn(...))
             ->map($this->batchIn(?, $origin, $isOfStoppedTurn));
     }
@@ -156,22 +162,57 @@ final readonly class ShownTextWriter
     }
 
     /**
-     * What stays and stands in no message yet, as one text; none when there is nothing, when it is too long for a message,
-     * or when it holds replies, which wait for the end of the turn.
+     * The texts that stay and stand in no message yet, by the message they come in: each has one of its own, and those
+     * of a stopped turn share one. A text that is too long, or that holds replies, waits for the end of the turn.
      *
      * @param  RunOrigin  $origin
-     * @return Option<string>
+     * @param  bool  $isOfStoppedTurn
+     * @return list<non-empty-list<string>>
      */
-    private function unwrittenTextOf(RunOrigin $origin): Option
+    private function messagesOf(RunOrigin $origin, bool $isOfStoppedTurn): array
     {
-        return Option::fromValue(implode("\n\n", $this->texts->stayingTextsOf($origin)))
-            ->filter(static fn (string $body): bool => mb_strlen($body) <= CreateMessageData::BODY_LENGTH_LIMIT)
-            ->filterNot(fn (string $body): bool => $this->replies->textOf($body)->replies !== []);
+        $texts = $this->texts->stayingTextsOf($origin);
+
+        if ($texts === []) {
+            return [];
+        }
+
+        $messages = array_chunk($texts, 1);
+
+        if ($isOfStoppedTurn || $this->awaitsStoppedText($origin)) {
+            $messages = [$texts];
+        }
+
+        return array_values(array_filter($messages, $this->canBeMessage(...)));
     }
 
     /**
-     * The command that writes the text as the agent, which then stands in a message; none when another message took the
-     * text in while this write waited.
+     * Whether a turn of the run was stopped and its text stands in no message yet.
+     */
+    private function awaitsStoppedText(RunOrigin $origin): bool
+    {
+        return $this->texts->stoppedTextOf($origin)
+            ->filter(static fn (StoppedTextData $stopped): bool => $stopped->key->isEmpty())
+            ->isDefined();
+    }
+
+    /**
+     * Whether the texts can stand in a message together: not too long, and without replies.
+     *
+     * @param  list<string>  $texts
+     * @return bool
+     */
+    private function canBeMessage(array $texts): bool
+    {
+        $body = implode("\n\n", $texts);
+
+        return mb_strlen($body) <= CreateMessageData::BODY_LENGTH_LIMIT
+            && $this->replies->textOf($body)->replies === [];
+    }
+
+    /**
+     * The commands that write the texts as the agent, which then stand in messages; none for a text another message
+     * took in while this write waited.
      *
      * @param  string  $inboxId
      * @param  RunOrigin  $origin
@@ -180,16 +221,16 @@ final readonly class ShownTextWriter
      */
     private function write(string $inboxId, RunOrigin $origin, bool $isOfStoppedTurn): Generator
     {
-        $texts = $this->texts->stayingTextsOf($origin);
+        $written = [];
 
-        foreach ($this->unwrittenTextOf($origin) as $text) {
-            $writtenAt = $this->texts->stayingSince($origin);
+        foreach ($this->messagesOf($origin, $isOfStoppedTurn) as $texts) {
+            $writtenAt = $this->writtenAtOf($origin, $texts, $isOfStoppedTurn);
             $key = new Some($this->texts->sendKeyOf($origin, $texts));
 
             yield new WriteShownTextCommand(
                 $origin->actorId,
                 $inboxId,
-                $text,
+                implode("\n\n", $texts),
                 $writtenAt,
                 $key,
                 $isOfStoppedTurn,
@@ -197,10 +238,29 @@ final readonly class ShownTextWriter
 
             $this->texts->noteStoppedMessage($origin, $texts, $key->get(), $writtenAt);
 
-            return $texts;
+            array_push($written, ...$texts);
         }
 
-        return [];
+        return $written;
+    }
+
+    /**
+     * When the agent wrote the only text, or the first of several and of a stopped turn; none when unknown.
+     *
+     * @param  RunOrigin  $origin
+     * @param  non-empty-list<string>  $texts
+     * @param  bool  $isOfStoppedTurn
+     * @return Option<CarbonImmutable>
+     */
+    private function writtenAtOf(RunOrigin $origin, array $texts, bool $isOfStoppedTurn): Option
+    {
+        $since = $this->texts->stayingSince($origin);
+
+        if ($isOfStoppedTurn || count($texts) > 1) {
+            return $since;
+        }
+
+        return $this->texts->writtenAtOf($origin, $texts[0])->orElse($since);
     }
 
     /**
@@ -270,9 +330,9 @@ final readonly class ShownTextWriter
     }
 
     /**
-     * Whether the agent is the only one in the inbox.
+     * Whether no other agent is in the inbox.
      */
-    private function isWithoutOtherAgents(string $inboxId, string $actorId): bool
+    public function isAmongUsers(string $inboxId, string $actorId): bool
     {
         $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
         $otherIds = array_values(array_diff($memberIds, [$actorId]));

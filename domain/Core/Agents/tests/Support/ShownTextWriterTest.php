@@ -20,8 +20,11 @@ use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Data\RunTextPieceData;
+use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
+use App\Engine\Sessions\HookEventLog;
+use App\Engine\Sessions\HookEventRunner;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunDeliveries;
 use App\Engine\Sessions\RunTextKeeper;
@@ -31,6 +34,7 @@ use Carbon\CarbonImmutable;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Illuminate\Log\Context\Repository;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
@@ -104,6 +108,49 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->assertTrue(now()->subSeconds(6)->equalTo($message->created_at));
     }
 
+    public function test_lines_between_tools_stand_in_the_chat_once_a_worker_handled_each_tool(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+
+        // A worker knows the run from the hook alone.
+        $this->app->make(Repository::class)->flush();
+
+        $this->travel(10)->seconds();
+        $this->freezeSecond();
+        $writtenAt = now()->subSeconds(6);
+
+        foreach ([self::SAMPLE_LINE, 'It is there.'] as $number => $line) {
+            $text = ['id' => "text-{$number}", 'text' => $line, 'secondsAgo' => 6];
+
+            $this->handleRead($origin, [$text]);
+        }
+
+        $messages = DB::table('messages')->orderBy('id')->get();
+
+        $this->assertSame([self::SAMPLE_LINE, 'It is there.'], $messages->pluck('body')->all());
+        $this->assertTrue($writtenAt->equalTo($messages[0]->created_at));
+    }
+
+    public function test_a_reply_a_worker_handles_later_does_not_take_in_what_the_agent_wrote_after_it(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+        $texts = $this->app->make(RunTextLog::class);
+
+        $this->travel(10)->seconds();
+        $repliedAt = now();
+
+        $this->travel(2)->seconds();
+        $writtenAt = new Some(now()->toIso8601ZuluString('microsecond'));
+
+        $this->travel(2)->seconds();
+        $texts->noteReply($origin, [], new Some($repliedAt));
+        $texts->add($origin, RunTextPieceData::new('after', 0, self::SAMPLE_LINE, $writtenAt));
+
+        $this->assertSame([self::SAMPLE_LINE], $texts->textsOf($origin));
+    }
+
     public function test_what_a_turn_wrote_until_it_was_stopped_stays_as_its_message(): void
     {
         $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
@@ -111,10 +158,12 @@ final class ShownTextWriterTest extends EngineTestCase
         $agent = $this->agentActor();
         $origin = $this->runIn($agent, $this->actor());
 
+        $this->toolRequestOf($agent);
+
+        $this->travel(2)->seconds();
         $this->freezeSecond();
         $stoppedAt = now();
 
-        $this->toolRequestOf($agent);
         $this->show($origin, 1, self::SAMPLE_LINE);
         $this->dispatch(new StopDriverRunCommand($origin->runId));
         $this->show($origin, 2, 'What came until its driver was gone.');
@@ -184,7 +233,7 @@ final class ShownTextWriterTest extends EngineTestCase
 
         [$waiting] = $this->app->make(ShownTextWriter::class)->batchesOfStopped($origin);
 
-        $texts->writeUnwritten($origin, static fn (array $taken): bool => $taken === [self::SAMPLE_LINE]);
+        $texts->writeUnwritten($origin, static fn (string $taken): bool => $taken === self::SAMPLE_LINE);
 
         $this->assertSame([], iterator_to_array($waiting->steps));
 
@@ -415,6 +464,28 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->app->make(CurrentRun::class)->enter($run);
 
         return DriverRun::query()->findOrFail($run->id)->origin();
+    }
+
+    /**
+     * Has a worker handle that the agent wants to read a file, with the texts its hook brought.
+     *
+     * @param  RunOrigin  $origin
+     * @param  list<array<string, mixed>>  $texts
+     */
+    private function handleRead(RunOrigin $origin, array $texts): void
+    {
+        $payload = [
+            'hook_event_name' => 'PreToolUse',
+            'tool_name' => 'Read',
+            'tool_input' => ['file_path' => '/app/README.md'],
+            'tool_use_id' => (string) Str::ulid(),
+            'journal_texts' => $texts,
+        ];
+
+        $event = new HookEvent((string) Str::ulid(), $origin->runId, $payload, HookResponse::neutral());
+
+        $this->app->make(HookEventLog::class)->add($origin->actorId, $event);
+        $this->app->make(HookEventRunner::class)->finishAll($origin->actorId);
     }
 
     /**

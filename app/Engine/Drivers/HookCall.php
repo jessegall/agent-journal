@@ -133,6 +133,7 @@ final readonly class HookCall
      * @param  list<string>  $filePaths  the files and folders a tool that reads or changes them is given, as named
      * @param  Option<list<string>>  $givenTextKeys  the texts the agent got with the response that was given before; none while the call still waits for one
      * @param  list<WrappedSegmentData>  $givenSegments  the parts of its shell line that run in the wrapper since that response
+     * @param  Option<CarbonInterface>  $cameAt  when it reached the journal; none for one that is handled at once
      */
     public function __construct(
         public string $event,
@@ -155,6 +156,7 @@ final readonly class HookCall
         public array $filePaths = [],
         public Option $givenTextKeys = new None(),
         public array $givenSegments = [],
+        public Option $cameAt = new None(),
     ) {}
 
     /**
@@ -194,7 +196,7 @@ final readonly class HookCall
     public function withoutTextsBefore(CarbonInterface $moment): self
     {
         $reported = $this->reportedTexts();
-        $texts = array_filter($reported, self::isNewSince(?, $moment));
+        $texts = array_filter($reported, $this->isNewSince(?, $moment));
 
         if ($texts === $reported) {
             return $this;
@@ -286,6 +288,22 @@ final readonly class HookCall
     public function mayComeFrom(string $runId): bool
     {
         return $this->runId->map(static fn (string $callingId): bool => $callingId === $runId)->getOrElse(true);
+    }
+
+    /**
+     * The call as one that reached the journal at that time, for one that is handled later.
+     */
+    public function withArrival(CarbonInterface $cameAt): self
+    {
+        return clone ($this, ['cameAt' => new Some($cameAt)]);
+    }
+
+    /**
+     * When the call reached the journal: now for one that is handled at once.
+     */
+    private function arrivedAt(): CarbonInterface
+    {
+        return $this->cameAt->getOrElse(now());
     }
 
     /**
@@ -436,7 +454,7 @@ final readonly class HookCall
 
         $newestAge = max(0, min($ages));
 
-        return new Some(now()->subSeconds($newestAge));
+        return new Some($this->arrivedAt()->toImmutable()->subSeconds($newestAge));
     }
 
     /**
@@ -732,11 +750,12 @@ final readonly class HookCall
     /**
      * Whether the text was written at that moment or later, or the driver does not say when.
      */
-    private static function isNewSince(mixed $text, CarbonInterface $moment): bool
+    private function isNewSince(mixed $text, CarbonInterface $moment): bool
     {
         $secondsAgo = is_array($text) ? $text['secondsAgo'] ?? null : null;
 
-        return ! is_int($secondsAgo) || now()->subSeconds($secondsAgo)->greaterThanOrEqualTo($moment);
+        return ! is_int($secondsAgo)
+            || $this->arrivedAt()->toImmutable()->subSeconds($secondsAgo)->greaterThanOrEqualTo($moment);
     }
 
     /**

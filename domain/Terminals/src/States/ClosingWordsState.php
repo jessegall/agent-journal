@@ -28,6 +28,7 @@ use Domain\Core\Inboxes\Contracts\AnsweredMessageReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Models\TerminalChat;
@@ -128,23 +129,23 @@ final class ClosingWordsState extends ActorState
             $questions = $origin->flatMap($this->questions->questionFor(?, $chat->inbox_id));
             $inboxId = $questions->map(self::inboxOf(...))->getOrElse($chat->inbox_id);
             $closing = $this->isNothingNew($chat, $words) ? '' : $words;
-            $body = $this->bodyIn($inboxId, $chat, $closing, $hasJustAnswered);
+            $texts = $this->textsIn($inboxId, $chat, $closing, $hasJustAnswered);
 
-            if (Option::fromValue($body)->isEmpty()) {
+            if ($texts === []) {
                 $this->closeTurn();
 
                 return;
             }
 
             foreach ($questions as $question) {
-                yield new AtomicCommandBatch($this->answerTo($question, $body));
+                yield new AtomicCommandBatch($this->answerTo($question, implode("\n\n", $texts)));
 
                 return;
             }
 
             yield new OnDelivery(
-                fn (): array => [$this->batchOf($chat->inbox_id, $body, isTurnReply: true)],
-                otherwise: new Some(fn (): array => [$this->batchOf($chat->inbox_id, $body, isTurnReply: false)]),
+                fn (): array => [$this->batchOf($chat->inbox_id, $texts, isTurnReply: true)],
+                otherwise: new Some(fn (): array => [$this->batchOf($chat->inbox_id, $texts, isTurnReply: false)]),
             );
         }
     }
@@ -329,26 +330,37 @@ final class ClosingWordsState extends ActorState
 
     /**
      * What the turn leaves in the inbox: every text of it, or only the closing words where someone of another journal
-     * reads along; empty when the agent just answered there.
+     * reads along; nothing when the agent just answered there.
+     *
+     * @param  string  $inboxId
+     * @param  TerminalChat  $chat
+     * @param  string  $closingWords
+     * @param  bool  $hasJustAnswered
+     * @return list<string>
      */
-    private function bodyIn(string $inboxId, TerminalChat $chat, string $closingWords, bool $hasJustAnswered): string
+    private function textsIn(string $inboxId, TerminalChat $chat, string $closingWords, bool $hasJustAnswered): array
     {
         if (! $this->outsiders->isIn($inboxId)) {
-            return $this->bodyOf($chat, $closingWords, $hasJustAnswered);
+            return $this->textsOf($chat, $closingWords, $hasJustAnswered);
         }
 
         if ($hasJustAnswered) {
-            return '';
+            return [];
         }
 
-        return $closingWords;
+        return [...Option::fromValue($closingWords)];
     }
 
     /**
      * Every text of the turn in its order, the closing words last. What stands in a message already, as someone else wrote
      * in the chat meanwhile, is left out, and so is a text another holds.
+     *
+     * @param  TerminalChat  $chat
+     * @param  string  $closingWords
+     * @param  bool  $hasJustAnswered
+     * @return list<string>
      */
-    private function bodyOf(TerminalChat $chat, string $closingWords, bool $hasJustAnswered): string
+    private function textsOf(TerminalChat $chat, string $closingWords, bool $hasJustAnswered): array
     {
         $shown = $this->run->origin()->map($this->texts->textsOf(...))->getOrElse([]);
         $texts = $this->withoutRepeated($chat, $shown);
@@ -375,7 +387,7 @@ final class ClosingWordsState extends ActorState
             static fn (string $text): bool => Option::fromValue($text)->isDefined(),
         );
 
-        return implode("\n\n", self::withoutRepeats(array_values($filled)));
+        return self::withoutRepeats(array_values($filled));
     }
 
     /**
@@ -410,27 +422,40 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
-     * The write of the words in the inbox, in the transaction of the hook: the words count as written only when it succeeds.
+     * The write of the texts in the inbox, in the transaction of the hook: they count as written only when it succeeds.
+     *
+     * @param  string  $inboxId
+     * @param  non-empty-list<string>  $texts
+     * @param  bool  $isTurnReply
+     * @return AtomicCommandBatch
      */
-    private function batchOf(string $inboxId, string $words, bool $isTurnReply): AtomicCommandBatch
+    private function batchOf(string $inboxId, array $texts, bool $isTurnReply): AtomicCommandBatch
     {
-        return new AtomicCommandBatch($this->writeOf($inboxId, $words, $isTurnReply));
+        return new AtomicCommandBatch($this->writeOf($inboxId, $texts, $isTurnReply));
     }
 
     /**
-     * The command that writes the words in the inbox as the agent; those of a child agent are its answer to what it
-     * received last of its parent, unless it goes on.
+     * The commands that write the texts in the inbox as the agent: the last is the reply, and each before it stands
+     * where the agent wrote it. Those of a child agent are together its answer to what it received last of its parent,
+     * unless it goes on.
      *
      * @param  string  $inboxId
-     * @param  string  $words
+     * @param  non-empty-list<string>  $texts
      * @param  bool  $isTurnReply
      * @return Generator<int, CreateTerminalMessageCommand>
      */
-    private function writeOf(string $inboxId, string $words, bool $isTurnReply): Generator
+    private function writeOf(string $inboxId, array $texts, bool $isTurnReply): Generator
     {
-        $answeredId = $this->answered->answeredBy($inboxId, $this->actorId)->filter(static fn (): bool => $isTurnReply);
+        $workId = $this->answered->answeredBy($inboxId, $this->actorId);
+        $answeredId = $workId->filter(static fn (): bool => $isTurnReply);
+        $lines = self::linesIn($texts, $workId);
+        $reply = implode("\n\n", array_slice($texts, count($lines)));
 
-        foreach (self::partsOf($words) as $part) {
+        foreach ($lines as $line) {
+            yield from $this->writeLine($inboxId, $line);
+        }
+
+        foreach (self::partsOf($reply) as $part) {
             yield new CreateTerminalMessageCommand(
                 $this->actorId,
                 $inboxId,
@@ -442,6 +467,45 @@ final class ClosingWordsState extends ActorState
         }
 
         $this->closeTurn();
+    }
+
+    /**
+     * What the agent wrote on the way to its reply; none in an answer to its parent, which is one message.
+     *
+     * @param  non-empty-list<string>  $texts
+     * @param  Option<string>  $workId  the message of its parent it answers
+     * @return list<string>
+     */
+    private static function linesIn(array $texts, Option $workId): array
+    {
+        if ($workId->isDefined()) {
+            return [];
+        }
+
+        return array_slice($texts, 0, -1);
+    }
+
+    /**
+     * The commands that write what the agent wrote on the way, at the time it did.
+     *
+     * @param  string  $inboxId
+     * @param  string  $line
+     * @return Generator<int, CreateTerminalMessageCommand>
+     */
+    private function writeLine(string $inboxId, string $line): Generator
+    {
+        $writtenAt = $this->run->origin()->flatMap($this->texts->writtenAtOf(?, $line));
+        $copy = new Some(new MessageCopy(writtenAt: $writtenAt));
+
+        foreach (self::partsOf($line) as $part) {
+            yield new CreateTerminalMessageCommand(
+                $this->actorId,
+                $inboxId,
+                CreateMessageData::new($part),
+                [],
+                copy: $copy,
+            );
+        }
     }
 
     /**

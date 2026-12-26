@@ -19,16 +19,24 @@ final readonly class TurnReply
 
     /**
      * @param  RunOrigin  $origin
-     * @param  string  $text
+     * @param  non-empty-list<string>  $texts  all it wrote that stands in no message yet, its closing words last
      * @param  Option<string>  $closingWords
      */
-    public function __construct(public RunOrigin $origin, public string $text, public Option $closingWords) {}
+    public function __construct(public RunOrigin $origin, public array $texts, public Option $closingWords) {}
+
+    /**
+     * All the texts as one.
+     */
+    public function text(): string
+    {
+        return implode("\n\n", $this->texts);
+    }
 
     /**
      * Whether the turn wrote nothing but that it has nothing to add.
      */
     public function hasNothingNew(): bool
     {
-        return trim($this->text) === self::NOTHING_NEW;
+        return trim($this->text()) === self::NOTHING_NEW;
     }
 }

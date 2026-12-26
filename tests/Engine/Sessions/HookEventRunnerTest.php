@@ -5,15 +5,22 @@ declare(strict_types=1);
 namespace Tests\Engine\Sessions;
 
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\Dto\HookWait;
+use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\HookEventRunner;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\States\Enums\HookType;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Tests\Hooks\AgentCrowd;
 use Tests\Hooks\PlayedAgent;
@@ -55,6 +62,58 @@ final class HookEventRunnerTest extends EngineTestCase
             'hooks' => 1,
             'replied_ms' => 7,
         ]);
+    }
+
+    public function test_the_hooks_of_each_run_are_handled_inside_that_run(): void
+    {
+        $first = $this->openRun();
+        $second = $this->openAnotherRunOf($first);
+
+        $this->addTools($first, 2);
+        $this->addTools($second, 1);
+
+        $seen = [];
+
+        Event::listen(function (HookCalled $called) use (&$seen): void {
+            $entered = $this->currentRunId()->getOrElse('none');
+
+            $seen[] = [$called->runId, $entered];
+        });
+
+        $this->app->make(HookEventRunner::class)->finishAll($first->actor_id);
+
+        $this->assertSame(
+            [[$first->id, $first->id], [$first->id, $first->id], [$second->id, $second->id]],
+            $seen,
+        );
+
+        $this->assertTrue($this->currentRunId()->isEmpty());
+    }
+
+    /**
+     * A second run of the same agent, with a program that signs in with another word.
+     */
+    private function openAnotherRunOf(DriverRun $run): DriverRun
+    {
+        $command = new CreateDriverRunCommand(
+            $run->actor_id,
+            'chat',
+            DriverRun::hashOf('second'),
+            $run->driver,
+            workingFolder: new None(),
+        );
+
+        return DriverRun::query()->findOrFail($this->dispatch($command)->id);
+    }
+
+    /**
+     * The id of the run that is entered now, for its own actor.
+     *
+     * @return Option<string>
+     */
+    private function currentRunId(): Option
+    {
+        return $this->app->make(CurrentRun::class)->origin()->map(static fn (RunOrigin $origin): string => $origin->runId);
     }
 
     /**

@@ -9,8 +9,8 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\HookCall;
-use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\RecordHookCalls\RecordHookCallsCommand;
+use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\HookEventLog;
@@ -32,6 +32,7 @@ final readonly class HandleHookEventsHandler extends CommandHandler
 
     public function __construct(
         private CommandBus $commands,
+        private CurrentRun $currentRun,
         private HookEventLog $events,
         private StackLock $lock,
         private ToolUseReader $toolUses,
@@ -40,8 +41,8 @@ final readonly class HandleHookEventsHandler extends CommandHandler
     ) {}
 
     /**
-     * Gives the hooks to the states of the actor, lets go of them, and has them recorded after the commit. A hook whose
-     * run is gone is only let go of.
+     * Gives the hooks of the first run that waits to the states of the actor, lets go of them, and has them recorded
+     * after the commit. A hook whose run is gone is only let go of.
      *
      * @param  HandleHookEventsCommand  $command
      * @param  Actor  $actor
@@ -53,21 +54,40 @@ final readonly class HandleHookEventsHandler extends CommandHandler
 
         $events = $this->events->waitingFor($command->actorId, self::MOST);
 
+        if ($events === []) {
+            return 0;
+        }
+
         $this->keepLines($events);
 
-        $observed = $this->observedByRun($events);
-
-        if ($observed !== []) {
-            $this->commands->dispatch(new ListenHooksCommand($command->actorId, self::callsOf($observed)));
-        }
+        // All of them came from one run.
+        $records = DriverRun::findById($events[0]->runId)->map($this->listen(?, $events));
 
         $this->events->forget($events);
 
-        foreach ($observed as $runId => $ofRun) {
-            yield new RecordHookCallsCommand($runId, $ofRun);
+        foreach ($records as $record) {
+            yield $record;
         }
 
         return count($events);
+    }
+
+    /**
+     * Enters the run as a request of it does, gives its hooks to the states, and returns the command that records them.
+     *
+     * @param  DriverRun  $run
+     * @param  non-empty-list<HookEvent>  $events
+     * @return RecordHookCallsCommand
+     */
+    private function listen(DriverRun $run, array $events): RecordHookCallsCommand
+    {
+        $this->currentRun->enter($run->asResource());
+
+        $observed = array_map($this->observedIn($run, ?), $events);
+
+        $this->commands->dispatch(new ListenHooksCommand($run->actor_id, array_column($observed, 'call')));
+
+        return new RecordHookCallsCommand($run->id, $observed);
     }
 
     /**
@@ -85,42 +105,17 @@ final readonly class HandleHookEventsHandler extends CommandHandler
     }
 
     /**
-     * The calls of the hooks with the response each got, by the id of their run.
-     *
-     * @param  list<HookEvent>  $events
-     * @return array<string, non-empty-list<ObservedHookCall>>
+     * The call of the hook with the response it got, whose wait goes to the times of the hour.
      */
-    private function observedByRun(array $events): array
+    private function observedIn(DriverRun $run, HookEvent $event): ObservedHookCall
     {
-        $runs = DriverRun::query()->findMany(array_unique(array_column($events, 'runId')))->keyBy('id');
-        $observed = [];
+        $observed = new ObservedHookCall($this->callOf($event, $run), $event->response);
 
-        foreach ($events as $event) {
-            foreach (Option::fromValue($runs->get($event->runId)) as $run) {
-                $call = new ObservedHookCall($this->callOf($event, $run), $event->response);
-
-                $observed[$run->id][] = $call;
-
-                foreach ($event->wait as $wait) {
-                    $this->timer->note($run->actor_id, $run->driver::key(), $call, $wait);
-                }
-            }
+        foreach ($event->wait as $wait) {
+            $this->timer->note($run->actor_id, $run->driver::key(), $observed, $wait);
         }
 
         return $observed;
-    }
-
-    /**
-     * The calls of all runs, one after the other.
-     *
-     * @param  array<string, non-empty-list<ObservedHookCall>>  $observed
-     * @return list<HookCall>
-     */
-    private static function callsOf(array $observed): array
-    {
-        $all = array_merge(...array_values($observed));
-
-        return array_column($all, 'call');
     }
 
     /**
@@ -130,8 +125,13 @@ final readonly class HandleHookEventsHandler extends CommandHandler
     {
         $reported = $run->hooks()->callOf($event->payload, $run->working_folder);
 
-        return $this->toolUses->withToolUse($reported)
-            ->fromRun($run->id, canHoldStop: ! $run->isObserved())
+        $call = $this->toolUses->withToolUse($reported);
+
+        foreach ($event->wait as $wait) {
+            $call = $call->withArrival($wait->arrivedAt());
+        }
+
+        return $call->fromRun($run->id, canHoldStop: ! $run->isObserved())
             ->withoutTextsBefore($run->created_at)
             ->withHookId($event->hookId)
             ->withGivenResponse($event->textKeys, $event->segments);
