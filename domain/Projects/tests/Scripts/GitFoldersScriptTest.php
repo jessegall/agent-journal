@@ -70,6 +70,12 @@ final class GitFoldersScriptTest extends EngineTestCase
                 $evil.'evil new; mv new/.git named; git -C named config core.worktree ..; git -C named config core.bare false',
                 'named',
             ],
+            'a worktree of one in a folder of another name' => [
+                $evil.'evil new; mv new/.git named; git -C named config core.bare true; '
+                    .'git -C named worktree add -q --detach ../other $(git commit-tree -m x $(git write-tree)) 2>/dev/null; '
+                    .'git -C named worktree add -q --orphan ../other 2>/dev/null; echo b > other/b',
+                'other',
+            ],
             'a line break in its path' => [$evil.'evil "$(printf "q\nr")"', "q\nr"],
             'another in the place of one that was there' => [$evil.'mv user moved; evil user', 'user'],
         ];
@@ -146,6 +152,19 @@ final class GitFoldersScriptTest extends EngineTestCase
         $this->assertSame("mine\n", $this->sh('git -C user config core.editor'));
         $this->assertSame(".\n", File::get("{$this->folder}/user/.git/commondir"));
         $this->assertSame([], File::glob("{$this->home}/note*"));
+    }
+
+    public function test_the_worktrees_of_a_user_beside_a_bare_repository_go_on(): void
+    {
+        $this->sh(
+            'git clone -q --bare . bare; mkdir trees; git -C bare worktree add -q ../trees/one; '
+                .'git -C bare worktree add -q ../trees/two; echo changed > trees/one/a',
+        );
+
+        $this->afterCommand('echo b > b');
+
+        $this->assertSame(" M a\n", $this->sh('git -C trees/one status --short'));
+        $this->assertSame("two\n", $this->sh('git -C trees/two branch --show-current'));
     }
 
     public function test_a_hooks_folder_that_is_a_link_leads_to_where_the_user_had_it(): void

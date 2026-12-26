@@ -32,6 +32,9 @@ stop_journal() {
 copy_checkout() {
     git clone --quiet --shared "$1" "$2"
     cp -Rc "$1/vendor" "$2/vendor" 2> /dev/null || cp -R "$1/vendor" "$2/vendor"
+    # The web server counts its busy threads only when it is told to.
+    sed -i.bak "s|^\([[:space:]]*\)admin .*|&\\
+\1metrics|" "$2/.docker/app/Caddyfile"
     mkdir -p "$2/bootstrap/cache" "$2/storage/framework/cache" "$2/storage/framework/sessions" \
         "$2/storage/framework/views" "$2/storage/logs"
 }

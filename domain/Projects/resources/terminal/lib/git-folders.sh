@@ -48,11 +48,19 @@ print_git_folder() {
         */[Hh][Ee][Aa][Dd])
             path=${path%/*}
             [ -e "$path/objects" ] || [ -e "$path/commondir" ] || return 0
+            ! is_worktree_of_repository "$path" || return 0
             type=folder
             ;;
         *) if [ -L "$path" ]; then type=link; elif [ -d "$path" ]; then type=folder; else type=file; fi ;;
     esac
     printf '%s %s %s\n' "$type" "$(print_inode "$path")" "$path"
+}
+
+# A repository in a folder of any name keeps its worktrees in it. Its commondir leads back to that repository, so it may
+# not be replaced, and nothing has to: the repository has its worktrees read-only as a whole, or loses them.
+is_worktree_of_repository() {
+    case "${1##*/worktrees/}" in "$1" | */*) return 1 ;; esac
+    [ -f "${1%/worktrees/*}/HEAD" ] && [ -d "${1%/worktrees/*}/objects" ]
 }
 
 # The disk gives a folder that takes the place of another one a number of its own.

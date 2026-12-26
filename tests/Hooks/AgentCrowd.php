@@ -19,6 +19,7 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Data\CreateInboxData;
+use GuzzleHttp\Handler\CurlMultiHandler;
 use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Promise\Utils;
@@ -36,6 +37,20 @@ final class AgentCrowd
      * The front door of the second journal, as the containers beside it reach it.
      */
     private const string ADDRESS = 'http://web:54700/hooks/claude';
+
+    /**
+     * Where the web server of this container gives its counts.
+     */
+    private const string COUNTS = 'http://127.0.0.1:2019/metrics';
+
+    /**
+     * What is looked at each second: the threads at work, all there are, and the requests that wait for one.
+     */
+    private const array THREAD_COUNTS = [
+        'busy threads' => 'frankenphp_busy_workers',
+        'all threads' => 'frankenphp_total_workers',
+        'waiting for a thread' => 'frankenphp_worker_queue_depth',
+    ];
 
     /**
      * @var list<PlayedAgent>
@@ -56,14 +71,28 @@ final class AgentCrowd
      */
     private array $refusals = [];
 
+    /**
+     * What was counted of the threads, by its name.
+     *
+     * @var array<string, list<int>>
+     */
+    private array $threads = [];
+
     private float $endsAt = 0.0;
+
+    /**
+     * One for all agents, or each would be waited for before the next one begins.
+     */
+    private readonly CurlMultiHandler $transfer;
 
     public function __construct(
         private readonly CommandBus $commands,
         private readonly CurrentActor $current,
         private readonly AccountProviderRegistry $providers,
         private readonly Factory $http,
-    ) {}
+    ) {
+        $this->transfer = new CurlMultiHandler();
+    }
 
     /**
      * Makes the agents, with a new user whose agents they are.
@@ -101,7 +130,7 @@ final class AgentCrowd
         $this->refusals = [];
         $this->endsAt = microtime(true) + $seconds;
 
-        Utils::all(array_map($this->goOn(...), $this->agents))->wait();
+        Utils::all([$this->watchThreads(), ...array_map($this->goOn(...), $this->agents)])->wait();
     }
 
     /**
@@ -109,7 +138,7 @@ final class AgentCrowd
      */
     public function report(): string
     {
-        $lines = [sprintf('%-28s %7s %7s %7s %7s %7s', 'hook', 'count', 'mean', 'middle', '95%', 'longest')];
+        $lines = [sprintf('%-40s %7s %7s %7s %7s %7s', 'hook', 'count', 'mean', 'middle', '95%', 'longest')];
 
         ksort($this->waits);
 
@@ -117,7 +146,7 @@ final class AgentCrowd
             sort($waits);
 
             $lines[] = sprintf(
-                '%-28s %7d %7d %7d %7d %7d',
+                '%-40s %7d %7d %7d %7d %7d',
                 $sort,
                 count($waits),
                 array_sum($waits) / count($waits),
@@ -125,6 +154,10 @@ final class AgentCrowd
                 $waits[(int) floor((count($waits) - 1) * 0.95)],
                 $waits[count($waits) - 1],
             );
+        }
+
+        foreach ($this->threads as $name => $counts) {
+            $lines[] = sprintf('%-40s %7s %7.1f %7s %7s %7d', $name, '', array_sum($counts) / count($counts), '', '', max($counts));
         }
 
         foreach ($this->refusals as $status => $count) {
@@ -182,6 +215,30 @@ final class AgentCrowd
     }
 
     /**
+     * Looks each second how many threads are at work, until the time is over.
+     */
+    private function watchThreads(): PromiseInterface
+    {
+        if (microtime(true) >= $this->endsAt) {
+            return Create::promiseFor(null);
+        }
+
+        return $this->http->setHandler($this->transfer)->async()->withOptions(['delay' => 1000])->get(self::COUNTS)->buildPromise()->then(
+            function (mixed $answer): PromiseInterface {
+                $text = $answer instanceof Response ? $answer->body() : '';
+
+                foreach (self::THREAD_COUNTS as $name => $count) {
+                    if (preg_match("/^{$count}\S* (\d+)/m", $text, $found) === 1) {
+                        $this->threads[$name][] = (int) $found[1];
+                    }
+                }
+
+                return $this->watchThreads();
+            },
+        );
+    }
+
+    /**
      * @param  PlayedAgent  $agent
      * @param  array<string, mixed>  $hook
      * @param  int  $pause  in milliseconds
@@ -191,12 +248,13 @@ final class AgentCrowd
     {
         $sort = trim($hook['hook_event_name'].' '.($hook['tool_name'] ?? ''));
 
-        return $this->http->async()
+        return $this->http->setHandler($this->transfer)->async()
             ->timeout(60)
             ->withToken($agent->token)
             ->withHeaders([HookController::KEY_HEADER => (string) Str::ulid()])
             ->withOptions(['delay' => $pause])
             ->post(self::ADDRESS, $hook)
+            ->buildPromise()
             ->then(fn (mixed $answer): null => $this->note($sort, $answer));
     }
 
