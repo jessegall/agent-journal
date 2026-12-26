@@ -41,6 +41,7 @@ use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Contracts\Config\Repository;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use Illuminate\Foundation\Http\FormRequest;
@@ -100,7 +101,11 @@ abstract class EngineTestCase extends TestCase
 
         // A served request draws lots to trim its log, which would add a query to one page and not to the next.
         Lottery::alwaysLose();
+
         $this->beforeApplicationDestroyed(static fn () => Lottery::determineResultNormally());
+
+        // The names of the records are kept outside the application, so one a test adds would name records in the next.
+        $this->beforeApplicationDestroyed(static fn () => Relation::morphMap([], merge: false));
     }
 
     /**
