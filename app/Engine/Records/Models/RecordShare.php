@@ -36,7 +36,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRecords(string $type, list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> havingAudience(\App\Engine\Records\Dto\Audience $audience)
- * @method static \App\Engine\Domains\ModelQuery<static> namingGone(string $end, string $type, \App\Engine\Domains\RootModel $named)
+ * @method static \App\Engine\Domains\ModelQuery<static> namingGone(string $end, string $type, \Illuminate\Database\Eloquent\Model $named)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofRecord(\App\Engine\Records\RecordReference $record)

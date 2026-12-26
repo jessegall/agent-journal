@@ -39,7 +39,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> joiningAny(string $type, list<string> $ids, string $linkedType)
  * @method static \App\Engine\Domains\ModelQuery<static> joiningType(\App\Engine\Records\RecordReference $record, string $type)
- * @method static \App\Engine\Domains\ModelQuery<static> namingGone(string $end, string $type, \App\Engine\Domains\RootModel $named)
+ * @method static \App\Engine\Domains\ModelQuery<static> namingGone(string $end, string $type, \Illuminate\Database\Eloquent\Model $named)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()

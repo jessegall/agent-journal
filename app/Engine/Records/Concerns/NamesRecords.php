@@ -7,6 +7,7 @@ namespace App\Engine\Records\Concerns;
 use App\Engine\Domains\RootModel;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query;
 
 /**
@@ -45,10 +46,10 @@ trait NamesRecords
      * @param  Builder<self>  $query
      * @param  string  $end
      * @param  string  $type
-     * @param  RootModel  $named  one of the records of the type, for the table they stand in
+     * @param  Model  $named  one of the records of the type, for the table they stand in
      */
     #[Scope]
-    protected function namingGone(Builder $query, string $end, string $type, RootModel $named): void
+    protected function namingGone(Builder $query, string $end, string $type, Model $named): void
     {
         $query->where("{$end}_type", $type)->whereNotExists(
             fn (Query\Builder $records): Query\Builder => $records->from($named->getTable(), 'named')
