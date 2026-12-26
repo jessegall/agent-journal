@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\Sessions;
 
 use App\Engine\Drivers\Data\HookResponseData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Data\HookEventData;
 use App\Engine\Sessions\Dto\HookEvent;
+use App\Engine\Sessions\Dto\HookWait;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Database\ConnectionInterface;
@@ -52,6 +55,8 @@ final readonly class HookEventLog
             'response' => HookResponseData::of($event->response),
             'textKeys' => $event->textKeys,
             'segments' => $event->segments,
+            'cameAt' => $event->wait->map(static fn (HookWait $wait): int => $wait->cameAt),
+            'waitedMs' => $event->wait->map(static fn (HookWait $wait): int => $wait->milliseconds),
         ]);
 
         $this->database->table(self::TABLE)->insert([
@@ -164,6 +169,22 @@ final readonly class HookEventLog
             $stored->response->asResponse(),
             $stored->textKeys,
             $stored->segments,
+            self::waitIn($stored),
         );
+    }
+
+    /**
+     * How long the agent waited for the response, when that was not counted yet.
+     *
+     * @param  HookEventData  $stored
+     * @return Option<HookWait>
+     */
+    private static function waitIn(HookEventData $stored): Option
+    {
+        foreach ($stored->cameAt as $cameAt) {
+            return $stored->waitedMs->map(static fn (int $waitedMs): HookWait => new HookWait($cameAt, $waitedMs));
+        }
+
+        return new None();
     }
 }

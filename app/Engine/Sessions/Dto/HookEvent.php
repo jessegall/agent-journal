@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Dto;
 
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 
 /**
@@ -19,6 +21,7 @@ final readonly class HookEvent
      * @param  HookResponse  $response
      * @param  list<string>  $textKeys  of the texts the agent got with the response, as the rules of its states named them
      * @param  list<WrappedSegmentData>  $segments  the parts of its shell line that run in the wrapper
+     * @param  Option<HookWait>  $wait  how long the agent waited for the response; none when that was counted already
      */
     public function __construct(
         public string $hookId,
@@ -27,5 +30,6 @@ final readonly class HookEvent
         public HookResponse $response,
         public array $textKeys = [],
         public array $segments = [],
+        public Option $wait = new None(),
     ) {}
 }

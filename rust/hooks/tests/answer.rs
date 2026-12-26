@@ -146,6 +146,8 @@ async fn a_tool_is_answered_from_the_card_and_waits_for_php(app: Application) ->
     assert_eq!(waiting[0]["call"]["tool_name"], "Edit");
     assert_eq!(waiting[0]["textKeys"], json!(["text-1"]));
     assert_eq!(waiting[0]["response"]["decision"], "neutral");
+    assert!(waiting[0]["cameAt"].as_u64().unwrap() > 0);
+    assert!(waiting[0]["waitedMs"].as_u64().unwrap() < 5000);
     php.assert_nothing_sent();
 
     Ok(())

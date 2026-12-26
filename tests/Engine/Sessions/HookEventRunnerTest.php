@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Engine\Sessions;
 
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\HookEvent;
+use App\Engine\Sessions\Dto\HookWait;
 use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\HookEventRunner;
 use App\Engine\Sessions\Models\DriverRun;
@@ -13,6 +15,7 @@ use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\ToolCardReader;
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Tests\Hooks\AgentCrowd;
 use Tests\Hooks\PlayedAgent;
@@ -48,6 +51,25 @@ final class HookEventRunnerTest extends EngineTestCase
 
         $this->assertDatabaseCount('hook_events', 2);
         $this->assertSame([HookType::PromptSubmitted->value], $this->recordedOf($run));
+    }
+
+    public function test_how_long_the_agent_waited_goes_to_the_sums_of_the_hour(): void
+    {
+        $run = $this->openRun();
+        $wait = new HookWait(cameAt: CarbonImmutable::now()->getTimestampMs(), milliseconds: 7);
+        $payload = new PlayedAgent($run->id, 7)->nextHook();
+
+        $event = new HookEvent((string) Str::ulid(), $run->id, $payload, HookResponse::neutral(), wait: new Some($wait));
+
+        $this->app->make(HookEventLog::class)->add($run->actor_id, $event);
+        $this->app->make(HookEventRunner::class)->run($run->actor_id);
+
+        $this->assertDatabaseHas('hook_hours', [
+            'hook_type' => 'PreToolUse',
+            'tool_type' => 'shell',
+            'hooks' => 1,
+            'replied_ms' => 7,
+        ]);
     }
 
     /**

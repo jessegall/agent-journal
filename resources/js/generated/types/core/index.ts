@@ -1337,6 +1337,8 @@ readonly call: Record<string, any>,
 readonly response: HookResponseData,
 readonly textKeys: string[],
 readonly segments: WrappedSegmentData[],
+readonly cameAt: number | null,
+readonly waitedMs: number | null,
 };
 export type HookGap = {
 readonly milliseconds: number,

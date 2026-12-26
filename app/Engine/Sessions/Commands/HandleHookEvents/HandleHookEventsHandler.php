@@ -14,6 +14,7 @@ use App\Engine\Sessions\Commands\RecordHookCalls\RecordHookCallsCommand;
 use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\HookEventLog;
+use App\Engine\Sessions\Hours\HandledHookTimer;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHooks\ListenHooksCommand;
 use App\Engine\States\StackLock;
@@ -33,6 +34,7 @@ final readonly class HandleHookEventsHandler extends CommandHandler
         private HookEventLog $events,
         private StackLock $lock,
         private ToolUseReader $toolUses,
+        private HandledHookTimer $timer,
     ) {}
 
     /**
@@ -76,7 +78,12 @@ final readonly class HandleHookEventsHandler extends CommandHandler
 
         foreach ($events as $event) {
             foreach (Option::fromValue($runs->get($event->runId)) as $run) {
-                $observed[$run->id][] = new ObservedHookCall($this->callOf($event, $run), $event->response);
+                $call = new ObservedHookCall($this->callOf($event, $run), $event->response);
+                $observed[$run->id][] = $call;
+
+                foreach ($event->wait as $wait) {
+                    $this->timer->note($run->actor_id, $run->driver::key(), $call, $wait);
+                }
             }
         }
 

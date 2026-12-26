@@ -6,6 +6,7 @@ namespace App\Engine\Sessions\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\HookResponseData;
+use App\Engine\Options\Option;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
@@ -19,6 +20,8 @@ final class HookEventData extends JournalData
      * @param  HookResponseData  $response
      * @param  list<string>  $textKeys  of the texts the agent got with the response, as the rules of its states named them
      * @param  list<WrappedSegmentData>  $segments  the sections of its shell line that run in the wrapper
+     * @param  Option<int>  $cameAt  when it reached the front door, in milliseconds of the clock; none when the app answered
+     * @param  Option<int>  $waitedMs  how long the agent waited for the response, in milliseconds
      */
     public function __construct(
         public readonly array $call,
@@ -26,5 +29,7 @@ final class HookEventData extends JournalData
         public readonly array $textKeys,
         #[DataCollectionOf(WrappedSegmentData::class)]
         public readonly array $segments,
+        public readonly Option $cameAt,
+        public readonly Option $waitedMs,
     ) {}
 }

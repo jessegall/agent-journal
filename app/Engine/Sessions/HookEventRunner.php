@@ -7,6 +7,7 @@ namespace App\Engine\Sessions;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\DeferredDisplays;
 use App\Engine\Sessions\Commands\HandleHookEvents\HandleHookEventsCommand;
+use App\Engine\Sessions\Hours\HandledHookTimer;
 use App\Engine\Settings\Settings;
 use App\Engine\States\ToolCardReader;
 use Illuminate\Contracts\Debug\ExceptionHandler;
@@ -24,6 +25,7 @@ final readonly class HookEventRunner
         private HookEventLock $lock,
         private ExceptionHandler $failures,
         private Settings $settings,
+        private HandledHookTimer $timer,
     ) {}
 
     /**
@@ -35,11 +37,7 @@ final readonly class HookEventRunner
         $this->displays->gatherFromNow();
 
         try {
-            $handled = $this->commands->dispatch(new HandleHookEventsCommand($actorId));
-
-            $this->displays->runHeld();
-
-            return $handled;
+            return $this->handle($actorId);
         } catch (Throwable $failure) {
             $this->failures->report($failure);
 
@@ -47,6 +45,20 @@ final readonly class HookEventRunner
 
             return 1;
         }
+    }
+
+    /**
+     * Handles the hooks of the actor, and then what only shows them: the cards and marks, and the times of the hour.
+     */
+    private function handle(string $actorId): int
+    {
+        $handled = $this->commands->dispatch(new HandleHookEventsCommand($actorId));
+
+        $this->displays->runHeld();
+
+        $this->timer->save();
+
+        return $handled;
     }
 
     /**

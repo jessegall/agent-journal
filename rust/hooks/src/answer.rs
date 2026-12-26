@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use laravel::http::{IntoResponse, Json, Request, Response as HttpResponse};
 use laravel::{OrAbort, crypt, db, str, task};
@@ -22,6 +22,9 @@ use crate::waiting::{MOST_ATTEMPTS, until_handled};
 
 /// The name the hook script gives each sending of a hook, the same when it sends it again.
 const KEY_HEADER: &str = "journal-hook-key";
+
+/// The header in which the front door says when a hook came in (App\Http\Middleware\HookTimeRecorder).
+const DOOR_HEADER: &str = "journal-came-at";
 
 /// How Claude calls an agent that may do everything.
 const UNRESTRICTED_MODE: &str = "bypassPermissions";
@@ -95,6 +98,7 @@ struct Sending<'request> {
     line: Option<LineAnswer>,
     key: Option<&'request str>,
     digest: String,
+    came_at: u64,
 }
 
 /// Answers the hook in the request.
@@ -129,7 +133,14 @@ async fn ready_answer(request: &Request, provider: &str, body: &[u8]) -> laravel
         Some(hook) => line_of(&hook).await?,
         None => return Ok(Err(LeftToPhp::Unreadable)),
     };
-    let sending = Sending { program, body, line, key: request.header(KEY_HEADER), digest: hash_of(body) };
+    let sending = Sending {
+        program,
+        body,
+        line,
+        key: request.header(KEY_HEADER),
+        digest: hash_of(body),
+        came_at: came_at(request),
+    };
 
     loop {
         let ready = db::transaction(async |_| sending.answer_for(&run).await).await?;
@@ -265,7 +276,7 @@ impl Sending<'_> {
         let hook_id = str::ulid().to_string();
         let (run_id, actor_id) = (&run.id, &run.actor_id);
         let stored = serde_json::to_value(StoredResponse::of(response, line))?;
-        let event = event_of(&hook.payload, response, &stored, line);
+        let event = event_of(&hook.payload, response, &stored, line, self.came_at);
         let payload = crypt::encrypt_string(&event.to_string())?;
 
         db::query!(
@@ -325,13 +336,31 @@ async fn is_behind(run: &Run) -> laravel::Result<bool> {
     Ok(is_behind != Some(false))
 }
 
+/// When the hook reached the front door, in milliseconds of the clock; now when the door did not say it.
+fn came_at(request: &Request) -> u64 {
+    request.header(DOOR_HEADER).and_then(|text| text.parse().ok()).unwrap_or_else(milliseconds_now)
+}
+
+fn milliseconds_now() -> u64 {
+    let since = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
+
+    u64::try_from(since.as_millis()).unwrap_or_default()
+}
+
 /// The hook as PHP reads it back (App\Engine\Sessions\HookEventLog).
-fn event_of(payload: &Map<String, Value>, response: &Response, stored: &Value, line: Option<&RunningLine>) -> Value {
+fn event_of(
+    payload: &Map<String, Value>,
+    response: &Response,
+    stored: &Value,
+    line: Option<&RunningLine>,
+    came_at: u64,
+) -> Value {
     let segments = line.map(|line| line.segments.as_slice()).unwrap_or_default();
     let segments: Vec<Value> =
         segments.iter().map(|segment| json!({ "id": segment.id, "text": segment.text })).collect();
 
-    json!({ "call": payload, "textKeys": response.text_keys, "segments": segments, "response": stored })
+    json!({ "call": payload, "textKeys": response.text_keys, "segments": segments, "response": stored, "cameAt": came_at,
+        "waitedMs": milliseconds_now().saturating_sub(came_at) })
 }
 
 /// Lets the workers of PHP know that a hook waits.
