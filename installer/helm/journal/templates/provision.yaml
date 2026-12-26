@@ -1,5 +1,5 @@
 {{- if has .Values.stage (list "schema" "beside" "update") }}
-# Gives the journal its two database roles before the migrations, as the bootstrap superuser; safe to run again.
+# Gives the journal its three database roles before the migrations, as the bootstrap superuser; safe to run again.
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -34,6 +34,7 @@ spec:
               for i in $(seq 30); do pg_isready -h postgres -U postgres >/dev/null && break; sleep 2; done;
               psql -X -v ON_ERROR_STOP=1 -h postgres -U postgres -d postgres
               -v migrate_password="$MIGRATE_PASSWORD" -v runtime_password="$RUNTIME_PASSWORD"
+              -v app_key="$APP_KEY"
               -f /opt/provision/provision.sql
           env:
             - name: PGPASSWORD
@@ -42,6 +43,8 @@ spec:
               valueFrom: {secretKeyRef: {name: journal-migrator, key: DB_PASSWORD}}
             - name: RUNTIME_PASSWORD
               valueFrom: {secretKeyRef: {name: journal-runtime, key: DB_PASSWORD}}
+            - name: APP_KEY
+              valueFrom: {secretKeyRef: {name: journal-app, key: APP_KEY}}
           volumeMounts:
             - {name: provision, mountPath: /opt/provision, readOnly: true}
 {{- end }}

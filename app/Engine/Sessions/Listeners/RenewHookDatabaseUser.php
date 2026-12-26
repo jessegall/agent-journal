@@ -6,6 +6,7 @@ namespace App\Engine\Sessions\Listeners;
 
 use App\Engine\Sessions\Models\Support\HookDatabaseUser;
 use Illuminate\Database\Events\MigrationsEnded;
+use Illuminate\Database\Events\NoPendingMigrations;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Log;
 
@@ -17,9 +18,10 @@ final readonly class RenewHookDatabaseUser
     public function __construct(private HookDatabaseUser $user) {}
 
     /**
-     * Renews the user. Where the journal may make none, as in a cluster, the app goes on answering every hook.
+     * Renews the user, also when no table had to change. Where there is none and the journal may make none, the app goes on
+     * answering every hook.
      */
-    public function handle(MigrationsEnded $event): void
+    public function handle(MigrationsEnded|NoPendingMigrations $event): void
     {
         if ($event->method !== 'up') {
             return;

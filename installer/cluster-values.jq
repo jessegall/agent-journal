@@ -8,7 +8,8 @@
   images: {
     app: "\($registry)/app:\($commit)",
     credentials: "\($registry)/credentials:\($commit)",
-    web: "\($registry)/web:\($commit)"
+    web: "\($registry)/web:\($commit)",
+    hooks: "\($registry)/hooks:\($commit)"
   },
   ingress: (if $domain == "" then {} else {host: $domain} + $certificate end),
   webNodePort: (if $domain == "" then ($port | tonumber) else "" end),

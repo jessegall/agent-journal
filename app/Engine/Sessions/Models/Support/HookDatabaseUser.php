@@ -50,7 +50,8 @@ final readonly class HookDatabaseUser
     ) {}
 
     /**
-     * Creates the user when it is missing, gives it the password of today, and lets it do what stands above and no more.
+     * Lets the user do what stands above and no more. Where the journal may make users, it creates a missing one and gives
+     * it the password of today; in a cluster that is done beforehand (installer/helm/journal/files/provision.sql).
      */
     public function renew(): void
     {
@@ -58,13 +59,38 @@ final readonly class HookDatabaseUser
         $shell = $this->database->connection($this->shellConnection);
         $name = $journal->getDatabaseName().self::NAME_SUFFIX;
 
-        $this->create($journal, $name);
+        if (self::canCreateUsers($journal)) {
+            $this->create($journal, $name);
+        }
 
-        // Both can be one database, so all is taken before anything is given.
-        self::revoke($journal, $name);
-        self::revoke($shell, $name);
-        self::grant($journal, $name, self::GRANTS);
-        self::grant($shell, $name, self::SHELL_GRANTS);
+        self::allowInBoth($journal, $shell, $name);
+    }
+
+    /**
+     * Gives the user its rights in both databases, which can be one and the same.
+     *
+     * @param  Connection  $journal
+     * @param  Connection  $shell
+     * @param  string  $user
+     */
+    private static function allowInBoth(Connection $journal, Connection $shell, string $user): void
+    {
+        $connections = [$shell->getDatabaseName() => $shell, $journal->getDatabaseName() => $journal];
+        $grants = [$journal->getDatabaseName() => self::GRANTS];
+
+        $grants[$shell->getDatabaseName()] = [...$grants[$shell->getDatabaseName()] ?? [], ...self::SHELL_GRANTS];
+
+        foreach ($grants as $database => $allowed) {
+            self::allowOnly($connections[$database], $user, $allowed);
+        }
+    }
+
+    /**
+     * Whether the journal works as a user of the database that can make others.
+     */
+    private static function canCreateUsers(Connection $connection): bool
+    {
+        return (bool) $connection->scalar('select rolsuper or rolcreaterole from pg_roles where rolname = current_user');
     }
 
     /**
@@ -83,6 +109,22 @@ final readonly class HookDatabaseUser
         $connection->statement(
             "alter role \"{$user}\" with login nosuperuser nocreatedb nocreaterole noreplication password {$password}",
         );
+    }
+
+    /**
+     * Gives the user these rights in the database and no other, in one go, so it never stands without them.
+     *
+     * @param  Connection  $connection
+     * @param  string  $user
+     * @param  array<string, list<string>>  $grants
+     */
+    private static function allowOnly(Connection $connection, string $user, array $grants): void
+    {
+        $connection->transaction(static function () use ($connection, $user, $grants): void {
+            self::revoke($connection, $user);
+
+            self::grant($connection, $user, $grants);
+        });
     }
 
     /**

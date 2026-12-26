@@ -1,4 +1,4 @@
-{{- range $name, $port := dict "web" 54700 "app" 54706 "reverb" 54705 "postgres" 5432 "redis" 6379 }}
+{{- range $name, $port := dict "web" 54700 "app" 54706 "hooks" 54711 "reverb" 54705 "postgres" 5432 "redis" 6379 }}
 ---
 apiVersion: v1
 kind: Service

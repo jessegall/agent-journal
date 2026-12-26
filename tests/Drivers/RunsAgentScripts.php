@@ -73,4 +73,13 @@ trait RunsAgentScripts
     {
         posix_mkfifo("{$folder}/curl.log", 0600);
     }
+
+    /**
+     * Puts a command of that name before those of the machine.
+     */
+    private function addCommand(string $folder, string $name, string $body): void
+    {
+        File::put("{$folder}/bin/{$name}", "#!/bin/sh\n{$body}\n");
+        File::chmod("{$folder}/bin/{$name}", 0755);
+    }
 }

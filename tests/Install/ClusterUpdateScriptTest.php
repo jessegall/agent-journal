@@ -92,8 +92,8 @@ final class ClusterUpdateScriptTest extends EngineTestCase
 
         $this->folder = "{$this->docker->home}/journal";
 
-        foreach (['scripts', 'installer', 'resources/terminal'] as $part) {
-            File::copyDirectory(dirname(__DIR__, 2)."/{$part}", "{$this->folder}/{$part}");
+        foreach (['scripts', 'installer', 'resources/terminal'] as $copied) {
+            File::copyDirectory(dirname(__DIR__, 2)."/{$copied}", "{$this->folder}/{$copied}");
         }
 
         File::copy(dirname(__DIR__, 2).'/update.sh', "{$this->folder}/update.sh");
@@ -157,7 +157,12 @@ final class ClusterUpdateScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->output.$run->errorOutput);
 
         $this->assertSame(
-            ["journal/app:{$this->commit}", "journal/credentials:{$this->commit}", "journal/web:{$this->commit}"],
+            [
+                "journal/app:{$this->commit}",
+                "journal/credentials:{$this->commit}",
+                "journal/web:{$this->commit}",
+                "journal/hooks:{$this->commit}",
+            ],
             $world->images(),
         );
 

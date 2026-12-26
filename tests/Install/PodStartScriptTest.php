@@ -28,9 +28,9 @@ final class PodStartScriptTest extends EngineTestCase
     ): void {
         $folder = $this->scriptFolder();
 
-        $this->addProgram($folder, 'getent', 'echo "10.43.0.9 STREAM web"');
-        $this->addProgram($folder, 'sleep', 'exit 0');
-        $this->addProgram($folder, 'php', <<<SH
+        $this->addCommand($folder, 'getent', 'echo "10.43.0.9 STREAM web"');
+        $this->addCommand($folder, 'sleep', 'exit 0');
+        $this->addCommand($folder, 'php', <<<SH
             echo try >> {$folder}/tries
             [ "\$(grep -c try {$folder}/tries)" -ge {$opensAt} ]
             SH);
@@ -47,12 +47,12 @@ final class PodStartScriptTest extends EngineTestCase
     {
         $folder = $this->scriptFolder();
 
-        $this->addProgram($folder, 'getent', <<<SH
+        $this->addCommand($folder, 'getent', <<<SH
             echo try >> {$folder}/tries
             [ "\$(grep -c try {$folder}/tries)" -ge 3 ] && echo "10.43.0.9 STREAM web"
             SH);
-        $this->addProgram($folder, 'sleep', 'exit 0');
-        $this->addProgram($folder, 'php', 'exit 0');
+        $this->addCommand($folder, 'sleep', 'exit 0');
+        $this->addCommand($folder, 'php', 'exit 0');
 
         $script = base_path('installer/helm/journal/files/client.sh');
         $service = ['sh', '-c', 'echo "$JOURNAL_DOCKER_JOURNAL_ADDRESS"'];
@@ -60,14 +60,5 @@ final class PodStartScriptTest extends EngineTestCase
 
         $this->assertSame("10.43.0.9\n", $run->output(), $run->errorOutput());
         $this->assertCount(3, File::lines("{$folder}/tries")->filter());
-    }
-
-    /**
-     * Puts a program of that name before those of the machine.
-     */
-    private function addProgram(string $folder, string $name, string $body): void
-    {
-        File::put("{$folder}/bin/{$name}", "#!/bin/sh\n{$body}\n");
-        File::chmod("{$folder}/bin/{$name}", 0755);
     }
 }

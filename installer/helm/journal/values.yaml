@@ -17,6 +17,7 @@ images:
   app: ""
   credentials: ""
   web: ""
+  hooks: ""
   postgres: postgres:18-alpine
   redis: redis:8-alpine
   dind: docker:28-dind
@@ -62,6 +63,7 @@ resources:
   credentials: {requests: {cpu: 5m, memory: 64Mi}}
   web: {requests: {cpu: 25m, memory: 32Mi}}
   signals: {requests: {cpu: 5m, memory: 16Mi}}
+  hooks: {requests: {cpu: 10m, memory: 32Mi}}
   reverb: {requests: {cpu: 25m, memory: 96Mi}}
   postgres: {requests: {cpu: 100m, memory: 256Mi}}
   redis: {requests: {cpu: 25m, memory: 32Mi}}

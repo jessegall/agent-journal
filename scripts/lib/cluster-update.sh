@@ -108,7 +108,7 @@ abort_cluster_update() {
 remove_cluster_images() {
     local image root=
     [ "$(id -u)" -eq 0 ] || root=sudo
-    for image in app credentials web; do
+    for image in app credentials web hooks; do
         docker image rm "$registry/$image:$1" > /dev/null 2>&1 || :
         ! needs_k3s_rights "$context" || $root k3s ctr images rm "$registry/$image:$1" > /dev/null 2>&1 || :
     done

@@ -1,0 +1,46 @@
+{{- if has .Values.stage (list "serve" "beside" "update") }}
+# Answers the hooks around the tools of agents (rust/hooks) while the front door sends them here. It reads what agents
+# send, so it gets as little as can be: one key, no file to write, no right of the system, and no way to the internet.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: hooks}
+spec:
+  replicas: 1
+  strategy: {type: RollingUpdate, rollingUpdate: {maxSurge: 1, maxUnavailable: 0}}
+  selector: {matchLabels: {journal-role: hooks}}
+  template:
+    metadata:
+      labels: {journal-role: hooks}
+      annotations: {journal-commit: {{ .Values.commit | quote }}}
+    spec:
+      {{- include "journal.pod" . | nindent 6 }}
+      securityContext:
+        {{- with .Values.appArmor }}
+        appArmorProfile: {type: {{ . }}}
+        {{- end }}
+      containers:
+        - name: hooks
+          image: {{ .Values.images.hooks | quote }}
+          imagePullPolicy: {{ .Values.pullPolicy }}
+          securityContext:
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources: {{ .Values.resources.hooks | toJson }}
+          env:
+            - {name: APP_ENV, value: production}
+            - {name: SERVER_HOST, value: 0.0.0.0}
+            - {name: SERVER_PORT, value: "54711"}
+            - {name: DB_HOST, value: postgres}
+            - {name: DB_PORT, value: "5432"}
+            - {name: DB_DATABASE, value: journal}
+            # The password of its own user of the database is made from this key (files/provision.sql).
+            - name: APP_KEY
+              valueFrom:
+                secretKeyRef: {name: journal-app, key: APP_KEY}
+          ports: [{containerPort: 54711}]
+          lifecycle: {preStop: {exec: {command: ["sleep", "5"]}}}
+          readinessProbe: {httpGet: {path: /up, port: 54711}, periodSeconds: 5, timeoutSeconds: 5}
+          livenessProbe: {httpGet: {path: /up, port: 54711}, periodSeconds: 30, timeoutSeconds: 10, failureThreshold: 6}
+{{- end }}

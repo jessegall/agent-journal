@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds the journal's three images on a machine without Docker and gives them to its k3s. BuildKit, which Docker builds
+# Builds the journal's images on a machine without Docker and gives them to its k3s. BuildKit, which Docker builds
 # with too, runs only while this script does. Reads the GitHub key for private packages, which may be empty, from its
 # standard input. Runs as root:
 #   sh build-in-k3s.sh <release folder> <registry> <commit>
@@ -35,6 +35,7 @@ main() {
     build_image app "$release/.docker/app" --opt target=app --opt build-arg:VITE_REVERB_APP_KEY=journal6
     build_image credentials "$release/.docker/app" --opt target=credentials
     build_image web "$release/.docker/web"
+    build_image hooks "$release/.docker/hooks"
     run_buildctl prune --keep-duration 168h > /dev/null 2>&1 || :
 }
 

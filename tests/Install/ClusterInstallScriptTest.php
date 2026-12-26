@@ -78,12 +78,12 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
 
         $this->assertContains(
-            "save journal/app:$commit journal/credentials:$commit journal/web:$commit",
+            "save journal/app:$commit journal/credentials:$commit journal/web:$commit journal/hooks:$commit",
             $this->withoutRegistry($calls),
         );
 
         $this->assertContains('k3s ctr images import -', $calls);
-        $this->assertCount(3, preg_grep('/^k3s ctr images label .+ io\.cri-containerd\.pinned=pinned$/', $calls) ?: []);
+        $this->assertCount(4, preg_grep('/^k3s ctr images label .+ io\.cri-containerd\.pinned=pinned$/', $calls) ?: []);
         $this->assertContains('k3s kubectl config view --raw', $calls);
         $this->assertLessThan($this->stageAt($calls, 'schema'), $this->stageAt($calls, 'data'));
         $this->assertLessThan($this->stageAt($calls, 'serve'), $this->stageAt($calls, 'schema'));
@@ -99,7 +99,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $run = $this->install($docker, $world->settings());
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
-        $this->assertSame(["journal/app:$commit", "journal/credentials:$commit", "journal/web:$commit"], $world->images());
+        $this->assertSame($this->imagesOf($commit), $world->images());
         $this->assertTrue($world->isTidy());
         $this->assertStringContainsString(self::NODE_ADDRESS.'/setup/open/ab12cd34ef56ab78', $run->output);
     }
@@ -114,7 +114,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $run = $this->install($docker, $world->settings());
 
         $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
-        $this->assertSame(["journal/app:$commit", "journal/credentials:$commit", "journal/web:$commit"], $world->images());
+        $this->assertSame($this->imagesOf($commit), $world->images());
     }
 
     public function test_a_k3s_that_stays_away_ends_the_install(): void
@@ -210,11 +210,11 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertSame('journal-tls', $values['ingress']['tlsSecret']);
     }
 
-    public function test_a_certificate_that_is_refused_is_said_with_when_the_next_one_can_come(): void
+    public function test_a_certificate_that_is_refused_is_shown_with_when_the_next_one_can_come(): void
     {
         $reason = 'Failed to create Order: 429 rateLimited: too many certificates (5), retry after 2026-12-22 22:05:59 UTC: see';
 
-        $docker = $this->clusterAnswering([
+        $docker = $this->clusterReplying([
             'get clusterissuers -o jsonpath={.items[0].metadata.name}' => 'letsencrypt',
             'get certificate journal-tls -o json' => '\'{"status":{"conditions":[{"type":"Ready","status":"False"}]}}\'',
             'get orders.acme.cert-manager.io -o json' => "'{\"items\":[{\"status\":{\"state\":\"errored\",\"reason\":\"{$reason}\"}}]}'",
@@ -392,13 +392,13 @@ final class ClusterInstallScriptTest extends EngineTestCase
     /**
      * The chart's values of an install in a cluster whose kubectl gives these answers before the recorded ones.
      *
-     * @param  array<string, string>  $answers
+     * @param  array<string, string>  $replies
      * @param  array<string, string>  $settings
      * @return array<string, mixed>
      */
-    private function valuesWith(array $answers, array $settings = []): array
+    private function valuesWith(array $replies, array $settings = []): array
     {
-        $docker = $this->clusterAnswering($answers);
+        $docker = $this->clusterReplying($replies);
 
         $docker->addExecutable('helm', self::VALUES_KEEPING_HELM);
 
@@ -411,16 +411,16 @@ final class ClusterInstallScriptTest extends EngineTestCase
     /**
      * A local cluster whose kubectl gives these answers to the calls that end so, and the recorded ones to every other.
      *
-     * @param  array<string, string>  $answers
+     * @param  array<string, string>  $replies
      * @return RecordedDocker
      */
-    private function clusterAnswering(array $answers): RecordedDocker
+    private function clusterReplying(array $replies): RecordedDocker
     {
         $docker = $this->localCluster();
         $cases = '';
 
-        foreach ($answers as $call => $answer) {
-            $cases .= "    *'{$call}') echo {$answer}; exit 0 ;;\n";
+        foreach ($replies as $call => $reply) {
+            $cases .= "    *'{$call}') echo {$reply}; exit 0 ;;\n";
         }
 
         // The recorded one answers under its own name, so it keeps that in a folder beside the others.
@@ -496,7 +496,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
     /**
      * The screens the installer shows one after the other when the place is chosen, each played by its name.
      */
-    private function screensOf(RecordedDocker $docker, string $place): string
+    private function screensOf(RecordedDocker $docker, string $machine): string
     {
         $root = dirname(__DIR__, 2);
         $script = "{$docker->home}/screens.sh";
@@ -518,7 +518,7 @@ final class ClusterInstallScriptTest extends EngineTestCase
             run_one_screen() { :; }
             offer_docker() { echo docker >> "\$HOME/screens"; }
             inspect_machine() { echo checks >> "\$HOME/screens"; }
-            choose_machine() { echo place >> "\$HOME/screens"; echo '{"place": "$place", "address": "a"}' > "\$(print_location_file)"; }
+            choose_machine() { echo place >> "\$HOME/screens"; echo '{"place": "$machine", "address": "a"}' > "\$(print_location_file)"; }
             choose_install_location() { echo location >> "\$HOME/screens"; }
             : > "\$HOME/screens"
             install_menu_run "$root" folder address:1
@@ -545,6 +545,19 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertNotEmpty($found, $stage);
 
         return (int) array_key_first($found);
+    }
+
+    /**
+     * The images of the journal at the commit, in the order they are built.
+     *
+     * @return list<string>
+     */
+    private function imagesOf(string $commit): array
+    {
+        return array_map(
+            static fn (string $name): string => "journal/{$name}:{$commit}",
+            ['app', 'credentials', 'web', 'hooks'],
+        );
     }
 
     /**

@@ -53,6 +53,21 @@ final class HookDatabaseUserTest extends EngineTestCase
         $this->assertFalse(DB::scalar("select has_schema_privilege(?, 'public', 'create')", [$this->renewedUser()]));
     }
 
+    public function test_where_the_journal_may_make_no_user_one_made_beforehand_gets_its_rights(): void
+    {
+        $user = $this->renewedUser();
+        $owner = DB::scalar('select current_user');
+
+        DB::statement("revoke all on hook_receipts from \"{$user}\"");
+        DB::statement('create role hook_migrator_test');
+        DB::statement("grant \"{$owner}\" to hook_migrator_test");
+        DB::statement('set local role hook_migrator_test');
+
+        $this->renewedUser();
+
+        $this->assertTrue(DB::scalar("select has_table_privilege(?, 'hook_receipts', 'insert')", [$user]));
+    }
+
     /**
      * The name of the user, once its rights were given anew.
      */

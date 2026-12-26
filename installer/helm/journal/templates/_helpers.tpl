@@ -36,6 +36,12 @@ imagePullSecrets: [{name: {{ . | quote }}}]
 {{- $connections := list
   (dict "name" "web-journal" "from" "web" "to" "journal" "port" 54706)
   (dict "name" "web-app" "from" "web" "to" "app" "port" 54706)
+  (dict "name" "web-hooks" "from" "web" "to" "hooks" "port" 54711)
+  (dict "name" "app-hooks" "from" "app" "to" "hooks" "port" 54711)
+  (dict "name" "journal-hooks" "from" "journal" "to" "hooks" "port" 54711)
+  (dict "name" "hooks-app" "from" "hooks" "to" "app" "port" 54706)
+  (dict "name" "hooks-journal" "from" "hooks" "to" "journal" "port" 54706)
+  (dict "name" "hooks-postgres" "from" "hooks" "to" "postgres" "port" 5432)
   (dict "name" "app-reverb" "from" "app" "to" "reverb" "port" 54705)
   (dict "name" "app-postgres" "from" "app" "to" "postgres" "port" 5432)
   (dict "name" "app-redis" "from" "app" "to" "redis" "port" 6379)

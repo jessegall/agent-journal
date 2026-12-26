@@ -102,6 +102,7 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Events\MigrationsEnded;
+use Illuminate\Database\Events\NoPendingMigrations;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Queue\Events\Looping;
 use Illuminate\Support\Facades\Route;
@@ -171,6 +172,7 @@ final class EngineServiceProvider extends ServiceProvider
         AgentContainerStopped::class => [StopProcessesOfContainer::class],
         ToolRefused::class => [RecordRefusedToolCall::class],
         MigrationsEnded::class => [RenewHookDatabaseUser::class],
+        NoPendingMigrations::class => [RenewHookDatabaseUser::class],
     ];
 
     /**

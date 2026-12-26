@@ -3,7 +3,9 @@
 # release that changes none.
 set -u
 
-! php artisan migrate:status --pending=1 > /dev/null 2>&1 || exit 0
-trap 'php artisan up > /dev/null 2>&1' EXIT
-php artisan down > /dev/null
+if ! php artisan migrate:status --pending=1 > /dev/null 2>&1; then
+    trap 'php artisan up > /dev/null 2>&1' EXIT
+    php artisan down > /dev/null
+fi
+# With no table to change it still gives the program that answers hooks its rights in the database.
 php artisan migrate --force --isolated

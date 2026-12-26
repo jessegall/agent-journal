@@ -258,7 +258,7 @@ builds_without_docker() {
     needs_k3s_rights "$1" && ! docker info --format '{{.ServerVersion}}' > /dev/null 2>&1
 }
 
-# Builds the journal's three images of the release on this machine, named by the registry and the commit; without Docker
+# Builds the journal's images of the release on this machine, named by the registry and the commit; without Docker
 # they go straight into the k3s of this machine.
 build_cluster_images() {
     local release=$1 registry=$2 commit=$3 context=$4 key=$5
@@ -271,7 +271,8 @@ build_cluster_images() {
         -t "$registry/app:$commit" "$release" &&
         JOURNAL_GITHUB_KEY=$key docker build -f "$release/.docker/app/Dockerfile" --target credentials \
             --secret id=github_key,env=JOURNAL_GITHUB_KEY -t "$registry/credentials:$commit" "$release" &&
-        docker build -f "$release/.docker/web/Dockerfile" -t "$registry/web:$commit" "$release"
+        docker build -f "$release/.docker/web/Dockerfile" -t "$registry/web:$commit" "$release" &&
+        docker build -f "$release/.docker/hooks/Dockerfile" -t "$registry/hooks:$commit" "$release"
 }
 
 # Gives the cluster the images: pushed to the registry the install names, or loaded into the single-node cluster on
@@ -280,7 +281,7 @@ deliver_cluster_images() {
     local registry=$1 commit=$2 context=$3 image
     ! builds_without_docker "$context" || return 0
     if [ -n "${JOURNAL_IMAGE_REGISTRY:-}" ]; then
-        for image in app credentials web; do
+        for image in app credentials web hooks; do
             docker push "$registry/$image:$commit" || return 1
         done
         return 0
@@ -312,16 +313,16 @@ clear_image_cache() {
 }
 
 load_cluster_images() {
-    kind load docker-image "$1/app:$2" "$1/credentials:$2" "$1/web:$2" --name "$3"
+    kind load docker-image "$1/app:$2" "$1/credentials:$2" "$1/web:$2" "$1/hooks:$2" --name "$3"
 }
 
 load_into_k3d() {
-    k3d image import "$1/app:$2" "$1/credentials:$2" "$1/web:$2" -c "$3"
+    k3d image import "$1/app:$2" "$1/credentials:$2" "$1/web:$2" "$1/hooks:$2" -c "$3"
 }
 
 load_into_minikube() {
     local image
-    for image in app credentials web; do
+    for image in app credentials web hooks; do
         minikube image load "$1/$image:$2" || return 1
     done
 }
@@ -332,8 +333,9 @@ load_into_k3s() {
     local root='' image
     command -v k3s > /dev/null 2>&1 || return 1
     [ "$(id -u)" -eq 0 ] || root=sudo
-    docker save "$1/app:$2" "$1/credentials:$2" "$1/web:$2" | $root k3s ctr images import - > /dev/null || return 1
-    for image in app credentials web; do
+    docker save "$1/app:$2" "$1/credentials:$2" "$1/web:$2" "$1/hooks:$2" | $root k3s ctr images import - > /dev/null ||
+        return 1
+    for image in app credentials web hooks; do
         $root k3s ctr images label "$1/$image:$2" io.cri-containerd.pinned=pinned > /dev/null || return 1
     done
 }
