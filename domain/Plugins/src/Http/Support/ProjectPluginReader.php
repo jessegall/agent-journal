@@ -56,6 +56,8 @@ final readonly class ProjectPluginReader
             'name' => PluginManifest::nameIn($release->manifest),
             'project' => $project->name,
             'isOn' => $isOn,
+            'checkLabel' => PluginManifest::of($release->manifest)->checkLabel()
+                ->getOrCall(static fn (): string => __('plugins.project_plugin_reader.scan')),
             'switchHref' => PluginSwitches::addressOf($choice, $project, $plugin)
                 ->filter(static fn (): bool => $isOwner),
             'startHref' => Option::when(

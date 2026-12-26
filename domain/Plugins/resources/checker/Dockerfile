@@ -7,9 +7,9 @@ RUN apk add --no-cache git
 WORKDIR /source
 RUN git init --quiet . \
     && git fetch --quiet --depth 1 https://github.com/jessegall/code-commandments.git \
-        9f8c1ab36489f9c937f6fa605d4e5b4a4e4deb5b \
+        f80aee6e2c9f8558e8e504fdc8937180ffaff0e6 \
     && git checkout --quiet FETCH_HEAD \
-    && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=8.25.0" -o /commandments ./cmd/commandments
+    && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X main.version=8.27.0" -o /commandments ./cmd/commandments
 
 # Debian, as the reader of C# needs the C library of Debian.
 FROM php:8.5-cli
@@ -27,12 +27,12 @@ RUN apt-get update \
 RUN set -eu; \
     machine=$(dpkg --print-architecture); \
     case $machine in \
-        amd64) sum=aa844f5a9ec47c019c935513b1e6d2b05a175cdb288f9fb3bce521a9d96a340b ;; \
-        arm64) sum=529cc148dedf3a0f55b12387f1c1e76318207008acf72b8c3862fa4fdf530716 ;; \
+        amd64) sum=a3db938714dbc12b2034346f999e830d620d0952cc737c30262533d03e0c4af1 ;; \
+        arm64) sum=4092ef38928d5d466464d44052169086afdc45a0d64f17e84c2a13ab8aea6a28 ;; \
         *) echo "There is no reader of C# for $machine." >&2; exit 1 ;; \
     esac; \
     curl --fail --silent --show-error --location --output /usr/local/bin/roslyn-bridge \
-        "https://github.com/jessegall/code-commandments/releases/download/v8.25.0/roslyn-bridge-linux-$machine"; \
+        "https://github.com/jessegall/code-commandments/releases/download/v8.27.0/roslyn-bridge-linux-$machine"; \
     echo "$sum  /usr/local/bin/roslyn-bridge" | sha256sum --check --quiet; \
     chmod 0755 /usr/local/bin/roslyn-bridge
 

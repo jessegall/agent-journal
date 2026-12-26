@@ -1,6 +1,6 @@
 #!/bin/sh
 # Kills each part of the second journal while agents work, and counts whether a hook got lost, was recorded twice or never
-# got its answer. Rust has to answer (the setting hooks.prepare_answers).
+# got its answer.
 #   sh tests/Hooks/break-parts.sh <folder of the journal> [agents]
 set -eu
 

@@ -28,11 +28,17 @@ final readonly class CheckerDescription
     private const array IMAGE_FILES = ['**'];
 
     /**
+     * The shape of the words on its button: one line of at most 30 characters, without a space at either end.
+     */
+    private const string LABEL_SHAPE = '/^\S(?:[^\p{C}\p{Zl}\p{Zp}]{0,28}\S)?$/uD';
+
+    /**
      * @param  string  $key
      * @param  non-empty-list<string>  $files  the patterns of the files it needs
      * @param  Option<string>  $settingsFile  relative to the project
      * @param  Option<string>  $rulesFile  relative to the package
      * @param  Option<CheckImage>  $checkImage  the one the plugin brings; none for a checker of the journal
+     * @param  Option<string>  $label  the words on the button that starts it
      */
     private function __construct(
         public string $key,
@@ -40,11 +46,12 @@ final readonly class CheckerDescription
         public Option $settingsFile = new None(),
         public Option $rulesFile = new None(),
         public Option $checkImage = new None(),
+        public Option $label = new None(),
     ) {}
 
     /**
-     * The checker as the manifest declares it; refused without a key or files, with a path that leads outside, or with
-     * rules in a file the package does not name.
+     * The checker as the manifest declares it; refused without a key or files, with a path that leads outside, with rules
+     * in a file the package does not name, or with a label that does not fit a button.
      *
      * @param  mixed  $declared
      * @param  list<string>  $packageFiles
@@ -69,21 +76,31 @@ final readonly class CheckerDescription
         $files = array_values((array) ($fields['files'] ?? []));
         $settingsFile = Option::fromArraysValue($fields, 'settings');
         $rulesFile = Option::fromArraysValue($fields, 'rules');
+        $label = Option::fromArraysValue($fields, 'label');
 
         $hasFiles = $files !== [] && array_all($files, PackagePath::isPattern(...));
 
-        $misplaced = [
+        $misfits = [
             ...$settingsFile->filterNot(self::isSettingsFile(...)),
             ...$rulesFile->filterNot(in_array(?, $packageFiles, true)),
+            ...$label->filterNot(self::isLabel(...)),
         ];
 
-        $isValid = PluginManifest::isKey($key) && $hasFiles && $misplaced === [];
+        $isValid = PluginManifest::isKey($key) && $hasFiles && $misfits === [];
 
         if (! $isValid) {
             throw PluginRefused::invalidChecker();
         }
 
-        return new self($key, $files, $settingsFile, $rulesFile, $checkImage);
+        return new self($key, $files, $settingsFile, $rulesFile, $checkImage, $label);
+    }
+
+    /**
+     * Whether the value fits the button that starts the check.
+     */
+    private static function isLabel(mixed $label): bool
+    {
+        return is_string($label) && preg_match(self::LABEL_SHAPE, $label) === 1;
     }
 
     /**

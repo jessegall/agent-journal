@@ -308,6 +308,8 @@ async fn a_shell_line_runs_in_the_wrapper_with_ids_php_can_read(app: Application
     assert_eq!(event["response"]["shellCommand"], line.as_str());
     assert_eq!(segments.len(), 2);
     assert_eq!(segments[1]["text"], "cat go.mod");
+    assert_eq!(event["line"]["source"], "ls -la src && cat go.mod");
+    assert_eq!(event["line"]["segments"][1]["does"]["actions"], json!(["read"]));
 
     for segment in segments {
         assert!(line.contains(segment["id"].as_str().unwrap()));

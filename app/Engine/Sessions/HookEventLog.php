@@ -57,6 +57,7 @@ final readonly class HookEventLog
             'segments' => $event->segments,
             'cameAt' => $event->wait->map(static fn (HookWait $wait): int => $wait->cameAt),
             'waitedMs' => $event->wait->map(static fn (HookWait $wait): int => $wait->milliseconds),
+            'line' => $event->line,
         ]);
 
         $this->database->table(self::TABLE)->insert([
@@ -170,6 +171,7 @@ final readonly class HookEventLog
             $stored->textKeys,
             $stored->segments,
             self::waitIn($stored),
+            $stored->line,
         );
     }
 

@@ -16,6 +16,7 @@ use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\Hours\HandledHookTimer;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Lines\HookLineCache;
 use App\Engine\States\Commands\ListenHooks\ListenHooksCommand;
 use App\Engine\States\StackLock;
 use App\Mcp\ToolUseReader;
@@ -35,6 +36,7 @@ final readonly class HandleHookEventsHandler extends CommandHandler
         private StackLock $lock,
         private ToolUseReader $toolUses,
         private HandledHookTimer $timer,
+        private HookLineCache $lines,
     ) {}
 
     /**
@@ -50,6 +52,9 @@ final readonly class HandleHookEventsHandler extends CommandHandler
         $this->lock->acquire($actor);
 
         $events = $this->events->waitingFor($command->actorId, self::MOST);
+
+        $this->keepLines($events);
+
         $observed = $this->observedByRun($events);
 
         if ($observed !== []) {
@@ -66,6 +71,20 @@ final readonly class HandleHookEventsHandler extends CommandHandler
     }
 
     /**
+     * Keeps the shell lines the hooks brought, so nothing that handles them reads one again.
+     *
+     * @param  list<HookEvent>  $events
+     */
+    private function keepLines(array $events): void
+    {
+        foreach ($events as $event) {
+            foreach ($event->line as $line) {
+                $this->lines->add($line);
+            }
+        }
+    }
+
+    /**
      * The calls of the hooks with the response each got, by the id of their run.
      *
      * @param  list<HookEvent>  $events
@@ -79,6 +98,7 @@ final readonly class HandleHookEventsHandler extends CommandHandler
         foreach ($events as $event) {
             foreach (Option::fromValue($runs->get($event->runId)) as $run) {
                 $call = new ObservedHookCall($this->callOf($event, $run), $event->response);
+
                 $observed[$run->id][] = $call;
 
                 foreach ($event->wait as $wait) {

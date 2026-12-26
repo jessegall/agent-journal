@@ -9,6 +9,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\HookEventLog;
+use App\Engine\Shell\Contracts\ShellLineReader;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\EngineTest;
@@ -35,6 +36,17 @@ final class HookEventLogTest extends EngineTestCase
 
         $this->assertEquals([$second], $log->waitingFor('actor-1', 10));
         $this->assertSame(['actor-2', 'actor-1'], $log->waitingActorIds());
+    }
+
+    public function test_the_shell_line_of_a_hook_comes_back_as_it_was_read(): void
+    {
+        $log = $this->app->make(HookEventLog::class);
+        $command = "sudo docker exec web sh -s \"\$1\" 2>> out.txt <<'END'\nls\nEND\n";
+        $line = $this->app->make(ShellLineReader::class)->read($command);
+
+        $log->add('actor-1', new HookEvent('hook-1', 'run-1', [], HookResponse::neutral(), line: new Some($line)));
+
+        $this->assertEquals(new Some($line), $log->waitingFor('actor-1', 1)[0]->line);
     }
 
     public function test_what_a_hook_holds_cannot_be_read_in_the_table(): void

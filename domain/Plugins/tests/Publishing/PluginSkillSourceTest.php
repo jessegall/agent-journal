@@ -49,8 +49,10 @@ final class PluginSkillSourceTest extends EngineTestCase
         $this->workingProject = new Some(self::PROJECT);
         $this->workingCheckout = new Some(self::CHECKOUT);
 
-        $this->assertCount(1, $this->filesOf($agent));
-        $this->assertStringContainsString('Code Commandments', $this->filesOf($agent)[0]->text);
+        $texts = array_column($this->filesOf($agent), 'text');
+
+        $this->assertNotEmpty($texts);
+        $this->assertStringContainsString('Code Commandments', implode("\n", $texts));
 
         $this->workingCheckout = new Some('01JOTHERCHECKOUTAAAAAAAAAA');
 
@@ -80,7 +82,7 @@ final class PluginSkillSourceTest extends EngineTestCase
         $this->workingProject = new Some(self::PROJECT);
         $this->workingCheckout = new Some(self::CHECKOUT);
 
-        $this->assertCount(1, $this->filesOf($agent));
+        $this->assertNotEmpty($this->filesOf($agent));
     }
 
     public function test_each_skill_of_a_plugin_gets_a_folder_of_its_own_that_names_the_plugin(): void

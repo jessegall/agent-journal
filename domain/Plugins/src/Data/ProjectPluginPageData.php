@@ -20,6 +20,7 @@ final class ProjectPluginPageData extends JournalData
      * @param  string  $name
      * @param  string  $project
      * @param  bool  $isOn
+     * @param  string  $checkLabel  the words on the button that starts a check
      * @param  Option<string>  $switchHref  none for a viewer who may not switch it, or while it cannot be switched on
      * @param  Option<string>  $startHref  where a check is started; none while the plugin is off
      * @param  ProjectPluginSettingsFormData  $settings
@@ -32,6 +33,7 @@ final class ProjectPluginPageData extends JournalData
         public readonly string $name,
         public readonly string $project,
         public readonly bool $isOn,
+        public readonly string $checkLabel,
         public readonly Option $switchHref,
         public readonly Option $startHref,
         public readonly ProjectPluginSettingsFormData $settings,

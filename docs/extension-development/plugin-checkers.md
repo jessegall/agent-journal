@@ -14,6 +14,7 @@ journal as for every check: findings, tasks for them, reviews and numbers.
     "permissions": ["project.read", "checks.run", "checks.run-image"],
     "files": ["skills/words.md"],
     "checker": {
+        "label": "Count words",
         "image": "ghcr.io/someone/words@sha256:0123…",
         "command": ["check", "{project}"]
     }
@@ -22,6 +23,7 @@ journal as for every check: findings, tasks for them, reviews and numbers.
 
 | Field | What it is |
 |---|---|
+| `label` | the words on the button that starts it, on one line of at most 30 characters; “Scan” when left out |
 | `image` | the image with its whole `sha256` digest; a tag alone is refused, as what stands behind it can change |
 | `command` | the program and its arguments, each a text of its own; `{project}` becomes the folder of the project |
 | `key` | the name of the check, `checker` when left out |

@@ -7,12 +7,12 @@ namespace Domain\Plugins\Dto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Domain\Plugins\Support\PathPattern;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 /**
- * What a project says in its own .commandments/config.json about which files are judged and which rules are off. Only
- * these lists are read: a rule the project wrote itself never runs in a check.
+ * What a project says in its own .commandments/config.json about which files are judged and which rules are off.
  */
 final readonly class CommandmentsConfig
 {
@@ -91,16 +91,10 @@ final readonly class CommandmentsConfig
      */
     private static function holds(string $pattern, string $path): bool
     {
-        $isAnywhere = str_starts_with($pattern, '**/');
-        $quoted = preg_quote(trim(Str::after($pattern, '**/'), '/'), '#');
-        $start = $isAnywhere ? '(?:.*/)?' : '';
+        $named = trim($pattern, '/');
+        $inside = "{$named}/**";
 
-        $expression = strtr($quoted, [
-            '\*' => '.*',
-            '\?' => '.',
-        ]);
-
-        return preg_match("#^{$start}{$expression}(?:/.*)?$#", $path) === 1;
+        return new PathPattern($named)->matches($path) || new PathPattern($inside)->matches($path);
     }
 
     /**

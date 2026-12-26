@@ -27,8 +27,8 @@ main() {
     root=${5:-}
     read -r key
     log=$(log_file "$folder" "$process")
-    # The terminal may close while this ends what the command left.
-    trap '' HUP
+    # A terminal that closes ends every program below it, also this one: the end of the command is still to be reported.
+    trap '' HUP TERM
     JOURNAL_COMMANDS_FOLDER="$folder/commands"
     export JOURNAL_COMMANDS_FOLDER
     mkdir -p "$JOURNAL_COMMANDS_FOLDER"
@@ -57,7 +57,10 @@ main() {
     # A stop that came while the command started finds it now.
     [ ! -f "$log.stop" ] || kill -TERM "$pid" 2> /dev/null
     # Beside the output, as Docker may take long to say what runs in a container.
-    keep_most_memory "$JOURNAL_COMMANDS_FOLDER" "$process" "$pid" "$log.memory" > /dev/null 2>&1 < /dev/null &
+    (
+        trap - HUP TERM
+        keep_most_memory "$JOURNAL_COMMANDS_FOLDER" "$process" "$pid" "$log.memory"
+    ) > /dev/null 2>&1 < /dev/null &
     measurer=$!
     post_output_while_running "$origin" "$process" "$key" "$pid" "$log"
     wait "$pid"
@@ -95,14 +98,14 @@ start_command() {
         *'[['*:*']]'*)
             printf '%s\n' "$4" > "$3.origin"
             (
-                trap - HUP
+                trap - HUP TERM
                 cd "$1" && JOURNAL_TOKEN=$6 JOURNAL_ORIGIN_FILE="$3.origin" \
                     run_in_group "$BUNDLE/bin/journal-command-executor" --unreported "$5" sh -c "$2"
             ) > "$3" 2>&1 < /dev/null &
             ;;
         *)
             (
-                trap - HUP
+                trap - HUP TERM
                 add_programs
                 export JOURNAL_SEGMENT="$5"
                 cd "$1" && run_in_group sh -c "$2"

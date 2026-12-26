@@ -13,6 +13,7 @@ use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
 use App\Mcp\ToolUseReader;
@@ -82,6 +83,24 @@ final class HandleHookEventsTest extends EngineTestCase
         ]);
 
         $this->assertDatabaseMissing('processes', ['actor_id' => $run->actor_id]);
+    }
+
+    public function test_a_shell_line_that_came_with_its_hook_is_not_read_again(): void
+    {
+        [$run] = $this->openRuns();
+
+        $this->receive($run, new PlayedAgent($run->id, 7)->opening()[0]);
+
+        $hook = array_find(self::hooksOf($run), static fn (array $hook): bool => $hook['tool_name'] === 'Bash');
+        $line = $this->app->make(ShellLineReader::class)->read($hook['tool_input']['command']);
+        $event = new HookEvent((string) Str::ulid(), $run->id, $hook, HookResponse::neutral(), line: new Some($line));
+
+        $this->app->make(HookEventLog::class)->add($run->actor_id, $event);
+
+        config(['journal.hooks.address' => 'http://127.0.0.1:1']);
+
+        $this->assertSame(1, $this->dispatch(new HandleHookEventsCommand($run->actor_id)));
+        $this->assertDatabaseEmpty('hook_events');
     }
 
     public function test_a_hook_of_a_run_that_is_gone_is_let_go_of(): void

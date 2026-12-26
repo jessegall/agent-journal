@@ -23,6 +23,11 @@ final class LeftPrograms
     private const int LOOK_MICROSECONDS = 2_000;
 
     /**
+     * How often the environment of a program that shows none is read.
+     */
+    private const int MOST_ENVIRONMENT_LOOKS = 5;
+
+    /**
      * Marks everything this run starts from now on, and ends what a run left that was cut off itself.
      */
     public static function mark(): void
@@ -100,12 +105,35 @@ final class LeftPrograms
      */
     private static function runOf(string $folder): string
     {
-        $environment = (string) @file_get_contents("{$folder}/environ");
+        $environment = self::environmentOf($folder);
 
         if (preg_match('/(?:^|\0)'.self::MARK.'=(\d+)/', $environment, $match) !== 1) {
             return '';
         }
 
         return $match[1];
+    }
+
+    /**
+     * The environment of the program; blank for one that ended. It shows none for a moment while another program takes its
+     * place, so then it is read again.
+     */
+    private static function environmentOf(string $folder): string
+    {
+        $environment = '';
+
+        for ($looks = 0; $looks < self::MOST_ENVIRONMENT_LOOKS && $environment === ''; $looks++) {
+            if ($looks > 0) {
+                usleep(self::LOOK_MICROSECONDS);
+            }
+
+            if (self::isGone($folder) || ! is_readable("{$folder}/environ")) {
+                return '';
+            }
+
+            $environment = (string) @file_get_contents("{$folder}/environ");
+        }
+
+        return $environment;
     }
 }

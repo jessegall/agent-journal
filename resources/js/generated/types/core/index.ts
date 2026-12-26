@@ -1297,6 +1297,7 @@ readonly textKeys: string[],
 readonly segments: WrappedSegmentData[],
 readonly cameAt: number | null,
 readonly waitedMs: number | null,
+readonly line: ShellLine | null,
 };
 export type HookGap = {
 readonly milliseconds: number,

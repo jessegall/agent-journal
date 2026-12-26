@@ -444,6 +444,7 @@ return [
     'engine.setups.run_status.label.skipped' => 'Skipped',
     'engine.shell.console.signal_listener_runner.description' => 'Record the signals of agents\' commands as they come, until stopped',
     'engine.shell.console.signal_listener_runner.started' => 'Waiting for signals.',
+    'engine.shell.hook_program_away' => 'The program that reads shell commands cannot be reached at :address.',
     'engine.shell.jobs.start_process.not_started' => 'The command could not start because the agent is not running.',
     'engine.shell.memory_wait.computer' => 'This computer is short of memory. It starts by itself once there is room.',
     'engine.shell.memory_wait.containers' => 'Not enough free memory: :free GB free, :needed GB needed. It starts by itself once there is room.',

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions;
 
+use App\Engine\Shell\Exceptions\HookProgramAway;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Foundation\Application;
 
 /**
@@ -17,6 +19,7 @@ final readonly class HookEventWorker
         private HookEventLog $events,
         private HookEventLock $lock,
         private HookEventSignal $signal,
+        private ExceptionHandler $failures,
     ) {}
 
     /**
@@ -66,6 +69,12 @@ final readonly class HookEventWorker
     {
         $this->app->forgetScopedInstances();
 
-        return $this->app->make(HookEventRunner::class)->run($actorId);
+        try {
+            return $this->app->make(HookEventRunner::class)->run($actorId);
+        } catch (HookProgramAway $away) {
+            $this->failures->report($away);
+
+            return 0;
+        }
     }
 }

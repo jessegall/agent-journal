@@ -17,13 +17,28 @@ use Override;
  */
 final readonly class ShellLineReader implements Contracts\ShellLineReader
 {
-    public function __construct(private HookProgram $program) {}
+    public function __construct(private HookProgram $program, private HookLineCache $hookLines) {}
 
     /**
      * {@inheritDoc}
      */
     #[Override]
     public function read(string $line, ShellDialect $dialect = ShellDialect::Bash): ShellLine
+    {
+        $ofHook = $this->hookLines->find($line)
+            ->filter(static fn (): bool => $dialect->is(ShellDialect::Bash));
+
+        return $ofHook->getOrCall(fn (): ShellLine => $this->requestLine($line, $dialect));
+    }
+
+    /**
+     * The line as the program reads it, with the actions agents gave the commands no rule covers.
+     *
+     * @param  string  $line
+     * @param  ShellDialect  $dialect
+     * @return ShellLine
+     */
+    private function requestLine(string $line, ShellDialect $dialect): ShellLine
     {
         $question = ReadQuestionData::from([
             'command' => $line,

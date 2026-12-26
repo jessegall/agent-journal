@@ -861,6 +861,7 @@ export type ProjectPluginPageData = {
 readonly name: string,
 readonly project: string,
 readonly isOn: boolean,
+readonly checkLabel: string,
 readonly switchHref: string | null,
 readonly startHref: string | null,
 readonly settings: ProjectPluginSettingsFormData,

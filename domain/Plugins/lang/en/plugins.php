@@ -75,6 +75,10 @@ return [
     'reasons.unreadable-report' => 'Report could not be read',
     'reasons.unsupported-source' => 'Not a Git checkout',
 
+    // ----------[ Project Plugin Reader ]----------
+
+    'project_plugin_reader.scan' => 'Scan',
+
     // ----------[ Refused ]----------
 
     'refused.already_approved' => 'Release :version is approved already.',
@@ -92,7 +96,7 @@ return [
     'refused.grant_moved' => 'The project\'s access changed meanwhile (now :revision). Look again.',
     'refused.incompatible' => '{0} The journal cannot run these checks.|[1,*] Settings that do not fit: :keys.',
     'refused.invalid_check' => 'The plugin file has a check without an id, or with a path outside the project.',
-    'refused.invalid_checker' => 'The plugin file has a checker without a key or files, or with a path outside the project.',
+    'refused.invalid_checker' => 'The plugin file has a checker without a key or files, with a path outside the project, or with a label that is not one line of at most 30 characters.',
     'refused.invalid_dashboard' => 'The plugin file has an invalid dashboard.',
     'refused.invalid_image' => 'The program of the checker needs an image with its sha256 digest, a command and the permission checks.run-image.',
     'refused.invalid_list' => 'This list is not a list of plugins.',
@@ -504,8 +508,7 @@ return [
     'frontend.project.off' => 'Off',
     'frontend.project.on' => 'On',
     'frontend.project.on_for' => 'On for :project',
-    'frontend.project.check_changes' => 'Check changes',
-    'frontend.project.check_whole' => 'Check whole project',
+    'frontend.project.check_whole' => 'Whole project',
     'frontend.project.daily' => 'Daily',
     'frontend.project.more_checks' => 'More checks',
     'frontend.project.never' => 'Never',

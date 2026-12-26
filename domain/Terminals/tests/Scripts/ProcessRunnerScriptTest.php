@@ -116,6 +116,38 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         $this->assertSame([], File::files("{$folder}/chat/commands"));
     }
 
+    public function test_a_terminal_that_ends_every_program_at_once_leaves_the_runner_to_report_the_end(): void
+    {
+        $folder = sys_get_temp_dir().'/process-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/my project");
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => "{$folder}/report.jsonl",
+        ]);
+
+        // A terminal that closes ends all programs below it: the runner first, then what it runs.
+        $command = "kill -TERM \"\$(cat '{$folder}/chat/processes/process-1.log.runner')\"; kill -TERM \$\$";
+
+        $result = Process::input(self::KEY."\n")->run([
+            'sh',
+            $this->runnerIn($folder),
+            $journal->address(),
+            "{$folder}/chat",
+            'process-1',
+            $command,
+            realpath("{$folder}/my project"),
+        ]);
+
+        $journal->stop();
+
+        $end = $this->requestsTo("{$folder}/report.jsonl", '/shell-segments/process-1')->pluck('body')->last();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame(143, json_decode((string) $end, true)['exitCode']);
+        $this->assertFileDoesNotExist("{$folder}/chat/processes/process-1.log.runner");
+    }
+
     public function test_a_start_that_comes_twice_at_once_runs_once(): void
     {
         $folder = sys_get_temp_dir().'/process-'.Str::random(8);

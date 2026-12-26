@@ -9,6 +9,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\DeferredDisplays;
 use App\Engine\Sessions\Commands\HandleHookEvents\HandleHookEventsCommand;
 use App\Engine\Sessions\Hours\HandledHookTimer;
+use App\Engine\Shell\Exceptions\HookProgramAway;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Throwable;
 
@@ -37,6 +38,9 @@ final readonly class HookEventRunner
 
         try {
             return $this->current->actingAs($actorId, fn (): int => $this->handle($actorId));
+        } catch (HookProgramAway $away) {
+            // No hook is at fault: each of them is handled once the program is back.
+            throw $away;
         } catch (Throwable $failure) {
             $this->failures->report($failure);
 

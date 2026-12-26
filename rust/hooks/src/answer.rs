@@ -10,15 +10,17 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use laravel::http::{IntoResponse, Json, Request, Response as HttpResponse};
 use laravel::{OrAbort, crypt, db, str, task};
 use serde::{Deserialize, Serialize};
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
+use shell::Dialect;
 
 use crate::card::{Card, Decision, Response};
 use crate::digest::hash_of;
 use crate::hook::{Event, Hook, Program};
 use crate::pass_on::pass_on;
 use crate::reply::Reply;
-use crate::shell_line::{LineAnswer, Running, RunningLine, answer_to, learned_shapes};
+use crate::shell_line::{LineAnswer, RULES, Running, RunningLine, answer_to, learned_shapes};
 use crate::waiting::{MOST_ATTEMPTS, until_handled};
+use crate::whole_line::WholeLine;
 
 /// The name the hook script gives each sending of a hook, the same when it sends it again.
 const KEY_HEADER: &str = "journal-hook-key";
@@ -96,6 +98,8 @@ struct Sending<'request> {
     program: Program,
     body: &'request [u8],
     line: Option<LineAnswer>,
+    /// The shell line as PHP gets it, so PHP never has to read it again.
+    whole_line: Option<WholeLine>,
     key: Option<&'request str>,
     digest: String,
     came_at: u64,
@@ -129,14 +133,14 @@ async fn ready_answer(request: &Request, provider: &str, body: &[u8]) -> laravel
         return Ok(Err(LeftToPhp::UnknownRun));
     };
     // Which tools of the journal run something outside it stands on the card; a line is that of the program's own shell.
-    let line = match Hook::read(program, body, None, &HashMap::new()) {
-        Some(hook) => line_of(&hook).await?,
-        None => return Ok(Err(LeftToPhp::Unreadable)),
+    let Some(hook) = Hook::read(program, body, None, &HashMap::new()) else {
+        return Ok(Err(LeftToPhp::Unreadable));
     };
     let sending = Sending {
         program,
         body,
-        line,
+        line: line_of(&hook).await?,
+        whole_line: whole_line_of(&hook).await?,
         key: request.header(KEY_HEADER),
         digest: hash_of(body),
         came_at: came_at(request),
@@ -169,6 +173,15 @@ async fn line_of(hook: &Hook) -> laravel::Result<Option<LineAnswer>> {
     };
 
     Ok(answer_to(command, learned_shapes().await?.as_ref(), running))
+}
+
+/// The shell line in the hook with everything it does; none without one.
+async fn whole_line_of(hook: &Hook) -> laravel::Result<Option<WholeLine>> {
+    let (Some(command), Some(rules)) = (hook.command(), RULES.as_ref()) else {
+        return Ok(None);
+    };
+
+    Ok(Some(WholeLine::read(rules, command, Dialect::Bash, learned_shapes().await?.as_ref())))
 }
 
 /// The open run the token belongs to, its newest when an earlier one had the same.
@@ -278,7 +291,7 @@ impl Sending<'_> {
         let hook_id = str::ulid().to_string();
         let (run_id, actor_id) = (&run.id, &run.actor_id);
         let stored = serde_json::to_value(StoredResponse::of(response, line))?;
-        let event = event_of(&hook.payload, response, &stored, line, self.came_at);
+        let event = self.event_of(hook, response, &stored, line);
         let payload = crypt::encrypt_string(&event.to_string())?;
 
         db::query!(
@@ -301,6 +314,23 @@ impl Sending<'_> {
         }
 
         Ok(())
+    }
+
+    /// The hook as PHP reads it back (App\Engine\Sessions\HookEventLog).
+    fn event_of(&self, hook: &Hook, response: &Response, stored: &Value, line: Option<&RunningLine>) -> Value {
+        let segments = line.map(|line| line.segments.as_slice()).unwrap_or_default();
+        let segments: Vec<Value> =
+            segments.iter().map(|segment| json!({ "id": segment.id, "text": segment.text })).collect();
+
+        json!({
+            "call": hook.payload,
+            "textKeys": response.text_keys,
+            "segments": segments,
+            "line": self.whole_line,
+            "response": stored,
+            "cameAt": self.came_at,
+            "waitedMs": milliseconds_now().saturating_sub(self.came_at),
+        })
     }
 }
 
@@ -347,22 +377,6 @@ fn milliseconds_now() -> u64 {
     let since = SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default();
 
     u64::try_from(since.as_millis()).unwrap_or_default()
-}
-
-/// The hook as PHP reads it back (App\Engine\Sessions\HookEventLog).
-fn event_of(
-    payload: &Map<String, Value>,
-    response: &Response,
-    stored: &Value,
-    line: Option<&RunningLine>,
-    came_at: u64,
-) -> Value {
-    let segments = line.map(|line| line.segments.as_slice()).unwrap_or_default();
-    let segments: Vec<Value> =
-        segments.iter().map(|segment| json!({ "id": segment.id, "text": segment.text })).collect();
-
-    json!({ "call": payload, "textKeys": response.text_keys, "segments": segments, "response": stored, "cameAt": came_at,
-        "waitedMs": milliseconds_now().saturating_sub(came_at) })
 }
 
 /// Lets the workers of PHP know that a hook waits.

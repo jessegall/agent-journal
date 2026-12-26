@@ -7,9 +7,10 @@ namespace Tests\Engine\Shell;
 use App\Engine\Shell\Contracts\LineWrapper;
 use App\Engine\Shell\Contracts\SegmentShape;
 use App\Engine\Shell\Contracts\ShellLineReader;
+use App\Engine\Shell\Exceptions\HookProgramAway;
 use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Lines\HookProgram;
-use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Sleep;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
@@ -41,12 +42,24 @@ final class HookProgramTest extends EngineTestCase
         $this->assertSame('$TOOL now', $shapes->ofCommand('$TOOL now'));
     }
 
-    public function test_a_question_without_an_answer_fails(): void
+    public function test_a_program_that_is_away_is_asked_again_before_the_question_fails(): void
     {
+        Sleep::fake();
+
         config(['journal.hooks.address' => 'http://127.0.0.1:1']);
 
-        $this->expectException(ConnectionException::class);
+        try {
+            $this->app->make(ShellLineReader::class)->read('true');
 
-        $this->app->make(ShellLineReader::class)->read('true');
+            $this->fail('The program answered.');
+        } catch (HookProgramAway $away) {
+            $this->assertSame(503, $away->getStatusCode());
+        }
+
+        Sleep::assertSequence([
+            Sleep::for(100)->milliseconds(),
+            Sleep::for(300)->milliseconds(),
+            Sleep::for(1000)->milliseconds(),
+        ]);
     }
 }

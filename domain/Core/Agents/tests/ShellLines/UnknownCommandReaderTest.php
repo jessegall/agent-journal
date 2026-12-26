@@ -7,6 +7,8 @@ namespace Domain\Core\Agents\Tests\ShellLines;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use Domain\Core\Agents\ShellLines\UnknownCommandReader;
 use Domain\Core\Agents\Support\ShellLineRefusal;
+use Illuminate\Support\Facades\File;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -26,6 +28,11 @@ final class UnknownCommandReaderTest extends EngineTestCase
      */
     private const string WRITES = 'WRITE_TOOL_CARD_CASES';
 
+    /**
+     * In how many batches the kept commands are read, as all in one go takes too long for one test.
+     */
+    private const int BATCH_COUNT = 4;
+
     public function test_a_command_no_rule_covers_is_named_with_its_shape(): void
     {
         $line = $this->app->make(ShellLineReader::class)->read('ls src && frobnicate --all');
@@ -35,27 +42,57 @@ final class UnknownCommandReaderTest extends EngineTestCase
         $this->assertSame(['frobnicate --all'], array_values($unknown));
     }
 
-    public function test_the_kept_verdicts_are_those_the_kept_commands_get(): void
+    #[TestWith([0])]
+    #[TestWith([1])]
+    #[TestWith([2])]
+    #[TestWith([3])]
+    public function test_the_kept_verdicts_are_those_the_kept_commands_get(int $batch): void
     {
-        $verdicts = [];
-
-        foreach (file(base_path(self::COMMANDS), FILE_IGNORE_NEW_LINES) as $case) {
-            $command = json_decode($case, true, flags: JSON_THROW_ON_ERROR);
-
-            $verdicts[$command['id']] = $this->verdictOn($command['source']);
-        }
-
-        $written = json_encode($verdicts, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT)."\n";
+        $sources = self::keptCommands();
+        $size = (int) ceil(count($sources) / self::BATCH_COUNT);
+        $verdicts = array_map($this->verdictOn(...), array_slice($sources, $batch * $size, $size, true));
 
         if (getenv(self::WRITES) !== false) {
-            file_put_contents(base_path(self::FILE), $written);
+            self::keep($verdicts, $sources);
         }
 
-        $this->assertStringEqualsFile(
-            base_path(self::FILE),
-            $written,
+        $kept = File::json(base_path(self::FILE), JSON_THROW_ON_ERROR);
+
+        $this->assertSame(array_keys($sources), array_keys($kept));
+        $this->assertSame(
+            array_intersect_key($kept, $verdicts),
+            $verdicts,
             'Run this test with '.self::WRITES.'=1 and test Rust again.',
         );
+    }
+
+    /**
+     * The commands that are kept, by their id.
+     *
+     * @return array<string, string>
+     */
+    private static function keptCommands(): array
+    {
+        $cases = array_map(
+            static fn (string $case): array => json_decode($case, true, flags: JSON_THROW_ON_ERROR),
+            file(base_path(self::COMMANDS), FILE_IGNORE_NEW_LINES),
+        );
+
+        return array_column($cases, 'source', 'id');
+    }
+
+    /**
+     * Writes these verdicts beside those that were kept, in the order of the commands.
+     *
+     * @param  array<string, string>  $verdicts
+     * @param  array<string, string>  $sources
+     */
+    private static function keep(array $verdicts, array $sources): void
+    {
+        $known = [...File::json(base_path(self::FILE), JSON_THROW_ON_ERROR), ...$verdicts];
+        $ordered = array_intersect_key([...$sources, ...$known], $sources);
+
+        File::put(base_path(self::FILE), json_encode($ordered, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT)."\n");
     }
 
     /**

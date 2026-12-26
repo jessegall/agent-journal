@@ -303,6 +303,16 @@ final readonly class PluginManifest
     }
 
     /**
+     * The words on the button that starts a check; none when the plugin names none.
+     *
+     * @return Option<string>
+     */
+    public function checkLabel(): Option
+    {
+        return $this->checker->flatMap(static fn (CheckerDescription $checker): Option => $checker->label);
+    }
+
+    /**
      * The file in the project that holds the settings of the checker.
      *
      * @return Option<string>

@@ -6,14 +6,17 @@ namespace Tests\Engine\Sessions;
 
 use App\Engine\Bus\LeftMessageSender;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Dto\HookEvent;
 use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\HookEventWorker;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
+use App\Engine\Shell\Exceptions\HookProgramAway;
 use App\Engine\States\Models\ActorFrame;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use RuntimeException;
 use Tests\Hooks\AgentCrowd;
@@ -78,6 +81,34 @@ final class HookEventWorkerTest extends EngineTestCase
         $this->assertDatabaseCount('hook_events', 1);
 
         Exceptions::assertReportedCount(3);
+    }
+
+    public function test_hooks_wait_for_the_program_that_reads_commands_and_none_counts_as_failed(): void
+    {
+        Exceptions::fake();
+        Sleep::fake();
+
+        [$run] = $this->openRuns();
+
+        $this->openSession($run);
+        $this->addHooks($run, 3);
+
+        $address = config('journal.hooks.address');
+        $worker = $this->app->make(HookEventWorker::class);
+
+        config(['journal.hooks.address' => 'http://127.0.0.1:1']);
+
+        $handled = array_map(static fn (): int => $worker->handleNext(), range(1, 4));
+
+        $this->assertSame([0, 0, 0, 0], $handled);
+        $this->assertSame([0, 0, 0], DB::table('hook_events')->pluck('attempts')->all());
+
+        Exceptions::assertReported(HookProgramAway::class);
+
+        config(['journal.hooks.address' => $address]);
+
+        $this->assertSame(3, $worker->handleNext());
+        $this->assertDatabaseEmpty('hook_events');
     }
 
     public function test_a_failure_halfway_leaves_every_hook_waiting(): void
@@ -147,6 +178,17 @@ final class HookEventWorkerTest extends EngineTestCase
         $this->app->make(AgentCrowd::class)->gather(2, seed: 1);
 
         return DriverRun::query()->orderBy('id')->get()->all();
+    }
+
+    /**
+     * Starts the session of the agent, which gives it the states that look at its commands.
+     */
+    private function openSession(DriverRun $run): void
+    {
+        $start = new PlayedAgent($run->id, 7)->opening()[0];
+        $call = $run->hooks()->callOf($start, $run->working_folder);
+
+        $this->dispatch(new ReceiveHookCallCommand($run->id, $call));
     }
 
     /**

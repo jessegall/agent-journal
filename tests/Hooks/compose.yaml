@@ -81,18 +81,21 @@ services:
 
     queue:
         <<: *app
+        networks: *with-hooks
         command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=5"]
         healthcheck: { disable: true }
 
-    # Keeps the workers that handle waiting hooks, once the journal prepares what agents may use next.
+    # Keeps the workers that handle waiting hooks.
     background:
         <<: *app
+        networks: *with-hooks
         command: ["php", "artisan", "journal:run-background"]
         healthcheck: { disable: true }
 
     # Handles the hooks that wait. Started by measure-events.sh, as many side by side as it measures.
     events:
         <<: *app
+        networks: *with-hooks
         command: ["php", "artisan", "journal:handle-hook-events"]
         healthcheck: { disable: true }
         profiles: ["events"]

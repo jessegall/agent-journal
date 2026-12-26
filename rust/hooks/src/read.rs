@@ -91,10 +91,7 @@ fn question_in<T: DeserializeOwned>(request: &Request) -> laravel::Result<T> {
 impl ReadQuestion {
     /// How the command is read by these rules, and by what agents said.
     fn answer(&self, rules: &Rules) -> WholeLine {
-        let line = ShellLine::read(&self.command, self.dialect.into());
-        let does = self.learned_shapes().complete(&line, rules.classify(&line));
-
-        WholeLine::of(rules, &line, &does)
+        WholeLine::read(rules, &self.command, self.dialect.into(), &self.learned_shapes())
     }
 
     /// The actions agents gave; an action this program does not know is left out.

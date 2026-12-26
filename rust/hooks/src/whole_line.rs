@@ -2,8 +2,8 @@
 
 use serde::Serialize;
 use shell::{
-    Actions, Argument, HereDocument, Join, LineClassification, Outcome, Redirect, Rules, Segment,
-    SegmentClassification, ShellLine, Span, Unresolved, Value, ValueType, Wrapping, shape_of,
+    Actions, Argument, Dialect, HereDocument, Join, LearnedShapes, LineClassification, Outcome, Redirect, Rules,
+    Segment, SegmentClassification, ShellLine, Span, Unresolved, Value, ValueType, Wrapping, shape_of,
 };
 
 use crate::shell_line::TOKEN_TYPES;
@@ -15,6 +15,8 @@ const TOKENS: Wrapping<'_> = Wrapping { token_types: &TOKEN_TYPES, fills_tokens:
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WholeLine {
+    /// The command as it was written.
+    source: String,
     /// How far it could be read.
     outcome: &'static str,
     /// The commands in it, in order.
@@ -130,11 +132,20 @@ struct SpanAnswer {
 }
 
 impl WholeLine {
+    /// How the command is read by these rules, and by what agents said.
+    pub fn read(rules: &Rules, command: &str, dialect: Dialect, learned: &LearnedShapes) -> Self {
+        let line = ShellLine::read(command, dialect);
+        let does = learned.complete(&line, rules.classify(&line));
+
+        Self::of(rules, &line, &does)
+    }
+
     /// The line with what it does.
-    pub fn of(rules: &Rules, line: &ShellLine<'_>, does: &LineClassification<'_>) -> Self {
+    fn of(rules: &Rules, line: &ShellLine<'_>, does: &LineClassification<'_>) -> Self {
         let segments = line.segments.iter().zip(&does.segments);
 
         Self {
+            source: line.source.to_owned(),
             outcome: outcome_name(line.outcome),
             segments: segments.map(|(segment, does)| SegmentAnswer::of(rules, segment, does)).collect(),
             compound_redirects: line.compound_redirects.iter().map(RedirectAnswer::of).collect(),

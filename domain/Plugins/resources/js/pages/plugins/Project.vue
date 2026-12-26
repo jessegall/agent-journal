@@ -80,7 +80,7 @@ function startRun(reach: RunReach): void {
                 <SaveMark :status="status" />
                 <template v-if="choice.startHref">
                     <SplitButton
-                        :label="translate('plugins.frontend.project.check_changes')"
+                        :label="choice.checkLabel"
                         :menu-label="translate('plugins.frontend.project.more_checks')"
                         :disabled="start.processing"
                         is-call-to-action

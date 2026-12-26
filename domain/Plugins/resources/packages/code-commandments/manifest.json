@@ -1,15 +1,78 @@
 {
+  "key": "code-commandments",
+  "name": "Code Commandments",
+  "version": "8.27.0",
+  "manifestVersion": 2,
+  "protocolVersion": 1,
+  "files": [
+    "rules/rules.json",
+    "skills/code-commandments-php-laravel-idioms.md",
+    "skills/code-commandments-php-spatie-data.md",
+    "skills/code-commandments-shared-absence.md",
+    "skills/code-commandments-shared-class-layout.md",
+    "skills/code-commandments-shared-dependencies.md",
+    "skills/code-commandments-shared-documentation.md",
+    "skills/code-commandments-shared-exceptions.md",
+    "skills/code-commandments-shared-flow.md",
+    "skills/code-commandments-shared-method-mood.md",
+    "skills/code-commandments-shared-settled-tests.md",
+    "skills/code-commandments-shared-type-honesty.md",
+    "skills/code-commandments.md"
+  ],
+  "permissions": [
+    "project.read",
+    "checks.run",
+    "skills.publish",
+    "tools.run"
+  ],
+  "checker": {
     "key": "code-commandments",
-    "name": "Code Commandments",
-    "version": "8.25.0.1",
-    "manifestVersion": 1,
-    "protocolVersion": 1,
-    "files": ["skills/code-commandments.md", "rules/rules.json"],
-    "permissions": ["project.read", "checks.run", "skills.publish"],
-    "checker": {
-        "key": "code-commandments",
-        "files": ["**/*.php", "**/*.vue", "**/*.ts", "**/*.tsx", "**/*.py", "**/*.cs", "**/*.go"],
-        "settings": ".commandments/config.json",
-        "rules": "rules/rules.json"
+    "label": "Scan for sins",
+    "files": [
+      "**/*.php",
+      "**/*.vue",
+      "**/*.ts",
+      "**/*.tsx",
+      "**/*.mts",
+      "**/*.cts",
+      "**/*.js",
+      "**/*.jsx",
+      "**/*.mjs",
+      "**/*.cjs",
+      "**/*.py",
+      "**/*.cs",
+      "**/*.go"
+    ],
+    "settings": ".commandments/config.json",
+    "rules": "rules/rules.json"
+  },
+  "tools": [
+    {
+      "id": "check",
+      "title": "Check the code",
+      "description": "Checks the code of the project with every rule it has turned on, in PHP, Vue, TypeScript, Python, C# and Go, and gives back each finding with its rule, file and line. Use it before you call work on code done.",
+      "input": {
+        "type": "object",
+        "properties": {
+          "reach": {
+            "type": "string",
+            "description": "changes: only findings on the changed lines. project: every finding in the project, which takes longer.",
+            "enum": [
+              "changes",
+              "project"
+            ],
+            "default": "changes"
+          }
+        }
+      },
+      "runs": "process",
+      "command": [
+        "commandments",
+        "check",
+        "{project}",
+        "--changes={changes}",
+        "--progress"
+      ]
     }
+  ]
 }

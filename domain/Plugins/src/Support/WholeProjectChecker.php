@@ -32,7 +32,11 @@ final readonly class WholeProjectChecker
      */
     private const int MEMORY_GIGABYTES = 2;
 
-    private const int SECONDS_LIMIT = 1200;
+    /**
+     * The seconds a first check of a large project may take. With the copy before it the check ends before the worker of
+     * long jobs is stopped.
+     */
+    private const int SECONDS_LIMIT = 1620;
 
     /**
      * The megabytes of its report Docker keeps; a longer one loses its start and cannot be read.
