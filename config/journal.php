@@ -144,6 +144,20 @@ return [
         'driver_stdio_root' => env('DRIVER_STDIO_ROOT', '/srv/journal/driver-stdio'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Hooks
+    |--------------------------------------------------------------------------
+    |
+    | Where the program that answers the hooks around the tools of agents
+    | (rust/hooks) is reached by the other services of the journal.
+    |
+    */
+
+    'hooks' => [
+        'address' => env('JOURNAL_HOOKS_ADDRESS', 'http://hooks:54711'),
+    ],
+
     'docker' => [
 
         /*

@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
+use App\Engine\Options\Some;
 use App\Engine\Settings\Data\SettingChoiceData;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Enums\SettingType;
@@ -113,7 +114,7 @@ final readonly class TestDomain implements Domain
                 'Comes before every box label.',
                 SettingGroup::Domain,
                 'Box',
-                'text',
+                new Some('text'),
             ),
             new SettingDeclaration(
                 'boxes.size',

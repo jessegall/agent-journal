@@ -65,7 +65,15 @@ final readonly class SettingDeclaration
     }
 
     /**
-     * A setting that holds text in the unit, such as a list of percentages.
+     * A setting that holds text, such as a name.
+     *
+     * @param  string  $key
+     * @param  string  $label
+     * @param  string  $description
+     * @param  SettingGroup  $group
+     * @param  string  $default
+     * @param  Option<string>  $unit
+     * @return self
      */
     public static function text(
         string $key,
@@ -73,7 +81,7 @@ final readonly class SettingDeclaration
         string $description,
         SettingGroup $group,
         string $default,
-        string $unit,
+        Option $unit = new None(),
     ): self {
         return new self(
             $key,
@@ -82,7 +90,7 @@ final readonly class SettingDeclaration
             $group,
             SettingType::Text,
             $default,
-            unit: new Some($unit),
+            unit: $unit,
         );
     }
 

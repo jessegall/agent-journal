@@ -20,6 +20,7 @@ use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Shell\Listeners\QueueReadingComparison;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessSupervisor;
@@ -56,14 +57,7 @@ final class SettingDeclarationRegistry
      */
     public function find(string $key): Option
     {
-        $this->byKey ??= array_column(
-            array_map(
-                static fn (SettingDeclaration $declaration): array => [$declaration->key, $declaration],
-                $this->all(),
-            ),
-            1,
-            0,
-        );
+        $this->byKey ??= array_column($this->all(), null, 'key');
 
         return Option::fromArraysValue($this->byKey, $key);
     }
@@ -81,7 +75,7 @@ final class SettingDeclarationRegistry
     }
 
     /**
-     * The settings for the memory of Docker and of the agents in it; none where the machine tells nothing about itself.
+     * The settings for the memory of Docker and of the agents in it; none where the memory of the machine is not known.
      *
      * @return list<SettingDeclaration>
      */
@@ -90,25 +84,29 @@ final class SettingDeclarationRegistry
         $settings = [];
 
         foreach ($this->shares->calculatedTotalBytes() as $totalBytes) {
+            $default = intdiv($totalBytes, MachineShares::MEGABYTE);
+
             $settings[] = new SettingDeclaration(
                 MachineShares::TOTAL,
                 __('core.engine.settings.declaration_registry.engine_settings.docker_memory'),
                 __('core.engine.settings.declaration_registry.engine_settings.docker_memory_description'),
                 SettingGroup::Resources,
                 SettingType::Number,
-                default: intdiv($totalBytes, MachineShares::MEGABYTE),
+                default: $default,
                 unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.megabytes')),
             );
         }
 
         foreach ($this->shares->division() as $division) {
+            $default = intdiv($division->agentBytes(), MachineShares::MEGABYTE);
+
             $settings[] = new SettingDeclaration(
                 MachineShares::AGENT_MEMORY,
                 __('core.engine.settings.declaration_registry.engine_settings.agent_memory'),
                 __('core.engine.settings.declaration_registry.engine_settings.agent_memory_description'),
                 SettingGroup::Resources,
                 SettingType::Number,
-                default: intdiv($division->agentBytes(), MachineShares::MEGABYTE),
+                default: $default,
                 unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.megabytes')),
             );
         }
@@ -123,7 +121,7 @@ final class SettingDeclarationRegistry
      */
     private function engineSettings(): array
     {
-        $commandsAtOnce = $this->shares->commandsAtOnce()->getOrElse(ProcessQueue::DEFAULT_LIMIT);
+        $default = $this->shares->commandsAtOnce()->getOrElse(ProcessQueue::DEFAULT_LIMIT);
 
         return [
             SettingDeclaration::text(
@@ -132,7 +130,6 @@ final class SettingDeclarationRegistry
                 __('core.engine.settings.declaration_registry.engine_settings.journal_name_description'),
                 SettingGroup::System,
                 $this->installedName,
-                '',
             ),
             SettingDeclaration::switch(
                 UpdateFolder::AUTOMATIC,
@@ -238,11 +235,11 @@ final class SettingDeclarationRegistry
                 ProcessQueue::LIMIT,
                 __('core.engine.settings.declaration_registry.engine_settings.processes_at_once'),
                 __('core.engine.settings.declaration_registry.engine_settings.processes_at_once_description', [
-                    'count' => $commandsAtOnce,
+                    'count' => $default,
                 ]),
                 SettingGroup::Resources,
                 SettingType::Number,
-                default: $commandsAtOnce,
+                default: $default,
             ),
             SettingDeclaration::switch(
                 ProcessQueue::WAITS_FOR_MEMORY,
@@ -300,6 +297,12 @@ final class SettingDeclarationRegistry
                 ProviderHookProtocol::SHOW_CONTEXT,
                 __('core.engine.settings.declaration_registry.engine_settings.show_context'),
                 __('core.engine.settings.declaration_registry.engine_settings.show_context_description'),
+                SettingGroup::Developer,
+            ),
+            SettingDeclaration::switch(
+                QueueReadingComparison::SETTING,
+                __('core.engine.settings.declaration_registry.engine_settings.compare_readings'),
+                __('core.engine.settings.declaration_registry.engine_settings.compare_readings_description'),
                 SettingGroup::Developer,
             ),
         ];

@@ -68,12 +68,14 @@ use App\Engine\Sessions\PreparedStartRegistry;
 use App\Engine\Sessions\ReplacedImageCleaner;
 use App\Engine\Settings;
 use App\Engine\Settings\Events\SettingUpdated;
+use App\Engine\Shell\Console\ReadingCountPrinter;
 use App\Engine\Shell\Console\SignalListenerRunner;
 use App\Engine\Shell\Events\JournalWorkEnded;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Listeners\EndJournalProcess;
 use App\Engine\Shell\Listeners\FillRaisedProcessLine;
 use App\Engine\Shell\Listeners\FinishBackgroundProcess;
+use App\Engine\Shell\Listeners\QueueReadingComparison;
 use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\Shell\Listeners\StopProcessesOfContainer;
 use App\Engine\Shell\Listeners\StopProcessesOfEndedRun;
@@ -150,7 +152,7 @@ final class EngineServiceProvider extends ServiceProvider
      * @var array<class-string, list<class-string>>
      */
     private const array ENGINE_LISTENERS = [
-        HookCalled::class => [RecordShellCall::class],
+        HookCalled::class => [RecordShellCall::class, QueueReadingComparison::class],
         DriverRunStarted::class => [RecordRunStartSign::class, UpdateFilesAtStart::class, CompareChange::class],
         DriverRunEnded::class => [StopProcessesOfEndedRun::class],
         FileChangesRecorded::class => [PublishChange::class, CompareChange::class],
@@ -274,6 +276,7 @@ final class EngineServiceProvider extends ServiceProvider
                 BuildCacheChoiceWriter::class,
                 GithubKeyPrinter::class,
                 HookHourPrinter::class,
+                ReadingCountPrinter::class,
                 SignalListenerRunner::class,
                 TurnDispatcherRunner::class,
                 UpdateChangeNotifier::class,

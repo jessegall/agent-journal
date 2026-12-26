@@ -1560,6 +1560,15 @@ readonly segments: SegmentClassification[],
 readonly syntaxActions: Action[],
 };
 export type LineOutcome = 'complete' | 'unsupported' | 'invalid' | 'limit_exceeded';
+export type LineReadingData = {
+readonly outcome: string,
+readonly segments: SegmentReadingData[],
+readonly actions: string[],
+readonly isKnown: boolean,
+readonly isReadOnly: boolean,
+readonly wrapped: string,
+readonly microseconds: number,
+};
 export type LinkResource = {
 readonly id: string,
 readonly actorId: string,
@@ -2534,6 +2543,7 @@ readonly overview: ReadingChapterData | null,
 readonly chaptersLabel: string | null,
 readonly hasNames: boolean,
 };
+export type ReadingCount = 'compared' | 'different' | 'php_microseconds' | 'program_microseconds';
 export type ReadingFoldData = {
 readonly label: string,
 readonly blocks: ReadingBlockData[],
@@ -2571,6 +2581,13 @@ mainComponent: PageComponentData | null,
 hitGroups?: ReadingHitGroupData[],
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type ReadingQuestionData = {
+readonly command: string,
+readonly dialect: ShellDialect,
+readonly learned: Record<string, string[]>,
+readonly fillsSecrets: boolean,
+readonly marksLine: boolean,
 };
 export type ReadingSectionData = {
 readonly label: string,
@@ -3044,6 +3061,22 @@ readonly actions: Action[],
 readonly unresolved: UnresolvedReason[],
 readonly tools: string[],
 readonly onlyReads: ReadOnlyProof,
+};
+export type SegmentEffectData = {
+readonly actions: string[],
+readonly unresolved: string[],
+readonly tools: string[],
+readonly isReadOnly: boolean,
+};
+export type SegmentReadingData = {
+readonly start: number,
+readonly end: number,
+readonly program: string | null,
+readonly arguments: string[],
+readonly dynamicArguments: number[],
+readonly join: string,
+readonly shape: string | null,
+readonly does: SegmentEffectData,
 };
 export type ServedRequestType = 'page' | 'program' | 'poll';
 export type ServedTime = {
