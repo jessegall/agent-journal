@@ -28,6 +28,21 @@ final class FolderRunToolTest extends EngineTestCase
             ->assertSee('"exit_code":3');
     }
 
+    public function test_a_command_that_made_a_repository_is_told_what_was_taken_from_it(): void
+    {
+        [, $agent] = $this->agentOnMachine();
+
+        $note = __('projects.mcp.tools.folder_run.git_tamed');
+
+        $this->asActor($agent, fn () => JournalServer::tool(FolderRunTool::class, ['line' => 'true']))
+            ->assertDontSee($note);
+
+        $this->isMachineGitTamed = true;
+
+        $this->asActor($agent, fn () => JournalServer::tool(FolderRunTool::class, ['line' => 'git init new']))
+            ->assertSee($note);
+    }
+
     public function test_a_machine_that_is_offline_is_refused_at_once(): void
     {
         [, $agent] = $this->agentOnMachine();

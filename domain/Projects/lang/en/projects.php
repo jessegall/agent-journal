@@ -312,6 +312,7 @@ return [
     'mcp.tools.folder_result.id.description' => 'The id folder_run gave.',
     'mcp.tools.folder_run.description' => 'Runs a shell command in the folder on the user\'s computer, in a container without network. Use it to search, list, test and use Git. After 20 seconds it answers that the command still runs, with an id for folder_result.',
     'mcp.tools.folder_run.done' => 'Ran a command on your computer',
+    'mcp.tools.folder_run.git_tamed' => 'Your command made a Git repository in the folder on the computer of your user. Git runs no program there that an agent named, so that repository kept only plain settings, such as its remotes and branches. Its hooks and its earlier settings stand beside it with -not-used behind their name.',
     'mcp.tools.folder_run.line.description' => 'The shell command. It starts in the root of the folder.',
     'mcp.tools.folder_stop.description' => 'Stops a command of folder_run that you started, and gives what it printed. Waits up to 20 seconds for its end.',
     'mcp.tools.folder_stop.done' => 'Stopped a command on your computer',

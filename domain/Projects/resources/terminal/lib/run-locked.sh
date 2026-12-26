@@ -2,9 +2,10 @@
 # Sourced by the script that fetches the work of agents.
 
 # Runs the shell command in the folder from the image, without a network, with the file as its input. The container, and
-# everything the command started, is gone at the end.
+# everything the command started, is gone at the end. The note says which repositories are there before it.
 run_locked() {
-    local folder=$1 image=$2 name=$3 command=$4 input=$5 hidden
+    local folder=$1 image=$2 name=$3 command=$4 input=$5 note=$6 hidden mount
+    note_git_folders "$folder" "$note" || return 1
     set -- --rm --init --interactive --name "$name" --label "$(print_folder_label "$folder")" --pull never --network none \
         --read-only --tmpfs /tmp:size=512m --cap-drop ALL --security-opt no-new-privileges --pids-limit 512 --memory 4g \
         --user "$(id -u):$(id -g)" --env HOME=/tmp --volume "$folder:/project" --workdir /project
@@ -12,21 +13,9 @@ run_locked() {
     for hidden in "$folder"/.journal "$folder"/.journal.bak*; do
         [ ! -d "$hidden" ] || set -- "$@" --tmpfs "/project/${hidden##*/}"
     done
-    if [ -d "$folder/.git" ]; then
-        protect_git_settings "$folder"
-        set -- "$@" --volume "$folder/.git:/project/.git"
-        for hidden in config hooks modules worktrees; do
-            set -- "$@" --volume "$folder/.git/$hidden:/project/.git/$hidden:ro"
-        done
-    fi
+    print_git_mounts "$folder" "$note" > "$note.mounts"
+    while IFS= read -r mount; do set -- "$@" --mount "$mount"; done < "$note.mounts"
     docker run "$@" "$image" sh -c "$command" < "$input"
-}
-
-# Git runs the programs its settings name, also when the user looks at a change, so a command may only read them. Each
-# has to be there before it can be mounted.
-protect_git_settings() {
-    mkdir -p "$1/.git/hooks" "$1/.git/modules" "$1/.git/worktrees"
-    [ -e "$1/.git/config" ] || : > "$1/.git/config"
 }
 
 print_folder_label() {

@@ -46,6 +46,7 @@ lib/drivers/claude.sh	resources/terminal-drivers/claude/lib/drivers/claude.sh
 lib/drivers/codex.sh	resources/terminal-drivers/codex/lib/drivers/codex.sh
 lib/end-orphans.sh	resources/terminal/lib/end-orphans.sh
 lib/end-programs.sh	resources/terminal/lib/end-programs.sh
+lib/git-folders.sh	domain/Projects/resources/terminal/lib/git-folders.sh
 lib/headless.sh	domain/Terminals/resources/terminal/lib/headless.sh
 lib/journal-programs.sh	resources/terminal/lib/journal-programs.sh
 lib/journal-updates.sh	domain/Terminals/resources/terminal/lib/journal-updates.sh

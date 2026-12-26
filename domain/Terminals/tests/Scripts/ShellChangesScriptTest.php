@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\CoversNothing;
+use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 
 /**
@@ -16,6 +17,7 @@ use Tests\Support\EngineTestCase;
  * keeps what would be sent.
  */
 #[CoversNothing]
+#[ScriptTest('domain/Terminals/resources/terminal/shell-changes.sh')]
 final class ShellChangesScriptTest extends EngineTestCase
 {
     private const string CURL = <<<'SH'
@@ -96,6 +98,32 @@ final class ShellChangesScriptTest extends EngineTestCase
         $this->assertSame(['type' => 'add', 'text' => 'three'], $report['changes'][1]['entries'][2]);
         $this->assertStringNotContainsString('A  ', $this->git('status --short'));
         $this->assertSame([], File::glob("{$this->home}/server/shell-changes/*"));
+    }
+
+    public function test_no_program_the_settings_of_the_folder_name_is_started(): void
+    {
+        $ran = "{$this->home}/ran";
+
+        $this->git('init -q nested');
+        $this->git('-C nested commit -q --allow-empty -m nested');
+        File::put("{$this->home}/project/.gitmodules", "[submodule \"n\"]\n\tpath = nested\n\tignore = none\n");
+        File::put("{$this->home}/project/.gitattributes", "* filter=x diff=x\n");
+        $this->git('add -A');
+
+        foreach (['core.fsmonitor', '-C nested config core.fsmonitor', 'filter.x.clean', 'diff.x.textconv'] as $name) {
+            $setting = str_starts_with($name, '-C') ? $name : "config {$name}";
+
+            $this->git("{$setting} 'touch {$ran}; cat #'");
+        }
+
+        File::delete($ran);
+
+        $this->step('before', 'call-1');
+        File::append("{$this->home}/project/kept.txt", "three\n");
+        $this->step('after', 'call-1');
+
+        $this->assertFileDoesNotExist($ran);
+        $this->assertSame(['kept.txt'], array_column($this->sent()[0]['changes'], 'path'));
     }
 
     public function test_a_worktree_the_line_names_is_looked_at_and_a_command_that_changed_nothing_reports_nothing(): void

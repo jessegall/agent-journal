@@ -29,6 +29,11 @@ trait PlaysFolderMachine
     private bool $isMachineBusy = false;
 
     /**
+     * Whether the machine finds that a command made a repository, and took away what it could have Git run.
+     */
+    private bool $isMachineGitTamed = false;
+
+    /**
      * An agent in the folder of a project on a machine that is online.
      *
      * @return array{0: Project, 1: Actor}
@@ -73,7 +78,7 @@ trait PlaysFolderMachine
 
             $queue->keepOutput($digest, $work->id, $result->output().$result->errorOutput());
 
-            $queue->end($digest, $work->id, (int) $result->exitCode());
+            $queue->end($digest, $work->id, (int) $result->exitCode(), isGitTamed: $this->isMachineGitTamed);
         }
     }
 }
