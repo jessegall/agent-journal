@@ -108,6 +108,18 @@ jobs:
                   composer lint:check
                   php -d memory_limit=3G vendor/bin/phpstan analyse --error-format=github
 
+            # The program that answers the hooks reads and writes tables PHP made, with a key both know.
+            - name: Check and test the programs in Rust
+              if: success() || failure()
+              env:
+                  APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+                  DB_DATABASE: journal_rust_test
+                  PGPASSWORD: secret
+              run: |
+                  createdb --host 127.0.0.1 --username journal journal_rust_test
+                  php artisan migrate --force
+                  sh tests/bin/test-rust.sh
+
             # The tests of scripts change the owner of files and end programs, so they run where the journal itself runs: as
             # root, in the container of development, which has the same programs. They get a session of their own: what
             # shares the session of the main program of a container counts as part of it, and is never ended as left over.
