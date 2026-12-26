@@ -38,6 +38,20 @@ final class AgentCrowd
     private const string ADDRESS = 'http://web:54700/hooks/claude';
 
     /**
+     * Where the web server of this container gives its counts.
+     */
+    private const string COUNTS = 'http://127.0.0.1:2019/metrics';
+
+    /**
+     * What is looked at each second: the threads at work, all there are, and the requests that wait for one.
+     */
+    private const array THREAD_COUNTS = [
+        'busy threads' => 'frankenphp_busy_threads',
+        'all threads' => 'frankenphp_total_threads',
+        'waiting for a thread' => 'frankenphp_queue_depth',
+    ];
+
+    /**
      * @var list<PlayedAgent>
      */
     private array $agents = [];
@@ -55,6 +69,13 @@ final class AgentCrowd
      * @var array<int, int>
      */
     private array $refusals = [];
+
+    /**
+     * What was counted of the threads, by its name.
+     *
+     * @var array<string, list<int>>
+     */
+    private array $threads = [];
 
     private float $endsAt = 0.0;
 
@@ -101,7 +122,7 @@ final class AgentCrowd
         $this->refusals = [];
         $this->endsAt = microtime(true) + $seconds;
 
-        Utils::all(array_map($this->goOn(...), $this->agents))->wait();
+        Utils::all([$this->watchThreads(), ...array_map($this->goOn(...), $this->agents)])->wait();
     }
 
     /**
@@ -125,6 +146,10 @@ final class AgentCrowd
                 $waits[(int) floor((count($waits) - 1) * 0.95)],
                 $waits[count($waits) - 1],
             );
+        }
+
+        foreach ($this->threads as $name => $counts) {
+            $lines[] = sprintf('%-28s %7s %7.1f %7s %7s %7d', $name, '', array_sum($counts) / count($counts), '', '', max($counts));
         }
 
         foreach ($this->refusals as $status => $count) {
@@ -179,6 +204,30 @@ final class AgentCrowd
         $pause = $agent->pause();
 
         return $this->send($agent, $agent->nextHook(), $pause)->then(fn (): PromiseInterface => $this->goOn($agent));
+    }
+
+    /**
+     * Looks each second how many threads are at work, until the time is over.
+     */
+    private function watchThreads(): PromiseInterface
+    {
+        if (microtime(true) >= $this->endsAt) {
+            return Create::promiseFor(null);
+        }
+
+        return $this->http->async()->withOptions(['delay' => 1000])->get(self::COUNTS)->then(
+            function (mixed $answer): PromiseInterface {
+                $text = $answer instanceof Response ? $answer->body() : '';
+
+                foreach (self::THREAD_COUNTS as $name => $count) {
+                    if (preg_match("/^{$count} (\d+)/m", $text, $found) === 1) {
+                        $this->threads[$name][] = (int) $found[1];
+                    }
+                }
+
+                return $this->watchThreads();
+            },
+        );
     }
 
     /**
