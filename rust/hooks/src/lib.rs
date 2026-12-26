@@ -1,0 +1,34 @@
+//! Answers the hooks around the tools of an agent, and the questions the journal has about a shell command.
+
+mod read;
+mod up;
+
+use laravel::Application;
+use laravel::foundation::ApplicationBuilder;
+use laravel::http::middleware::{LimitBody, Timeout};
+use laravel::routing::Router;
+
+/// The largest hook that is read, in megabytes: a hook carries what a tool printed.
+const BODY_MEGABYTES: usize = 8;
+
+/// The program with its routes and limits.
+///
+/// It trusts every host, as it makes no address from one: the front door passes on the address a user or an agent
+/// reached the journal at, whichever that is. A hook that waits has a limit of its own, so the framework ends none.
+pub fn configure() -> ApplicationBuilder {
+    Application::configure()
+        .with_routing(|routing, _| {
+            routing.routes(routes).health("/up");
+        })
+        .with_commands(|commands, _| {
+            commands.add::<up::Up>();
+        })
+        .with_middleware(|middleware, _| {
+            middleware.trust_hosts(["*"]).append(LimitBody::megabytes(BODY_MEGABYTES)).append(Timeout::none());
+        })
+}
+
+/// The addresses the program answers at.
+fn routes(route: &mut Router) {
+    route.post("/read", read::read);
+}

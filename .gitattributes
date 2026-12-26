@@ -16,6 +16,8 @@
 /tests export-ignore
 /tools export-ignore
 /stubs export-ignore
+/rust/*/tests export-ignore
+/rust/*/examples export-ignore
 /domain/*/tests export-ignore
 /domain/Core/*/tests export-ignore
 /CHANGELOG.md export-ignore

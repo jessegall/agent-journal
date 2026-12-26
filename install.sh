@@ -444,7 +444,7 @@ build_progress() {
 
 # The build steps the journal's Dockerfiles plan, known before Docker starts the stages that hold them.
 list_build_steps() {
-    cat .docker/app/Dockerfile .docker/web/Dockerfile 2> /dev/null | grep -cE '^(FROM|RUN|COPY|ADD|WORKDIR)[[:space:]]' || :
+    cat .docker/app/Dockerfile .docker/web/Dockerfile .docker/hooks/Dockerfile 2> /dev/null | grep -cE '^(FROM|RUN|COPY|ADD|WORKDIR)[[:space:]]' || :
 }
 
 # Downloads the images and builds the journal's own, as one run the bar follows.

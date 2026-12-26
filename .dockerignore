@@ -18,12 +18,16 @@
 !public
 !resources
 !routes
+!rust
 !tsconfig.json
 !tsconfig.paths.json
 !vite.config.ts
 !vite.install-restarts.ts
 !vite.quiet-reloads.ts
 !vite.replaced-files.ts
+rust/target
+rust/*/tests
+rust/*/examples
 domain/*/tests
 domain/Core/*/tests
 **/*.test.ts

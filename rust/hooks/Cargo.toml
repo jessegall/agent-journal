@@ -1,0 +1,22 @@
+[package]
+name = "hooks"
+description = "Answers the hooks around the tools of an agent."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# Beta: one exact version, raised on purpose and only with the tests in tests/framework.rs.
+laravel-rust = { version = "=0.5.0", default-features = false, features = ["database-postgres"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+shell = { path = "../shell" }
+
+[dev-dependencies]
+futures-util = "0.3"
+tokio = { version = "1", features = ["sync", "test-util", "time"] }
+tokio-postgres = "0.7"

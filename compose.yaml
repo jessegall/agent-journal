@@ -124,6 +124,29 @@ services:
         depends_on:
             - app
 
+    # Answers the hooks around the tools of agents (rust/hooks). The journal reaches it at hooks:54711; it gets no more of
+    # the journal's settings than the ones named here.
+    hooks:
+        cpu_shares: *goes-first
+        labels:
+            journal.role: Hooks of agents
+        restart: unless-stopped
+        image: ${COMPOSE_PROJECT_NAME}-hooks
+        build:
+            context: .
+            dockerfile: .docker/hooks/Dockerfile
+        environment:
+            APP_ENV: production
+            APP_KEY: ${APP_KEY:-}
+            SERVER_HOST: 0.0.0.0
+            SERVER_PORT: "54711"
+        healthcheck:
+            test: ["CMD", "hooks", "up"]
+            interval: 5s
+            timeout: 5s
+            retries: 3
+            start_period: 10s
+
     # The websocket server; the app and the queue worker publish to it at reverb:54705 (REVERB_HOST, REVERB_PORT).
     reverb:
         cpu_shares: *goes-first
