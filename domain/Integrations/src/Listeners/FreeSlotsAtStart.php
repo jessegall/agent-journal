@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Listeners;
 
-use Domain\Integrations\Support\TransferSlotKeeper;
+use Domain\Integrations\Support\TransferRound;
 use Illuminate\Console\Events\CommandStarting;
 
 /**
  * Frees every slot for a transfer when the web server starts, as the transfers that held them ended with the one before.
+ * It is made at the start of every command, also in a new copy that has no key yet, so it needs the cache alone.
  */
 final readonly class FreeSlotsAtStart
 {
@@ -17,7 +18,7 @@ final readonly class FreeSlotsAtStart
      */
     private const string WEB_SERVER = 'octane:frankenphp';
 
-    public function __construct(private TransferSlotKeeper $slots) {}
+    public function __construct(private TransferRound $round) {}
 
     /**
      * Frees the slots when the command is that of the web server. It starts also while the cache cannot be reached; the
@@ -26,7 +27,7 @@ final readonly class FreeSlotsAtStart
     public function handle(CommandStarting $event): void
     {
         if ($event->command === self::WEB_SERVER) {
-            rescue(fn () => $this->slots->clear());
+            rescue(fn () => $this->round->startNext());
         }
     }
 }

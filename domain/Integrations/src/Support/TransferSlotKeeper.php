@@ -38,13 +38,9 @@ final readonly class TransferSlotKeeper
      */
     public const int TOGETHER_DEFAULT = 16;
 
-    /**
-     * What counts how often every slot was cleared; the slots from before are held by nobody any more.
-     */
-    private const string ROUND = 'integrations.git.slot-round';
-
     public function __construct(
         private CacheManager $cache,
+        private TransferRound $round,
         private Settings $settings,
         private AgentsApi $agents,
     ) {}
@@ -77,14 +73,6 @@ final readonly class TransferSlotKeeper
     }
 
     /**
-     * Frees every slot, as the transfers that held them ended with the web server.
-     */
-    public function clear(): void
-    {
-        $this->cache->increment(self::ROUND);
-    }
-
-    /**
      * The main agent above the agent, or the agent itself when no other started it.
      */
     private function mainActorIdOf(string $actorId): string
@@ -103,7 +91,7 @@ final readonly class TransferSlotKeeper
      */
     private function freeAmong(string $name, int $count): Option
     {
-        $round = (int) $this->cache->get(self::ROUND, 0);
+        $round = $this->round->number();
 
         for ($number = 1; $number <= $count; $number++) {
             $lock = $this->cache->lock("integrations.git.slot.{$round}.{$name}.{$number}", TransferSlot::SECONDS);
