@@ -169,6 +169,15 @@ final class TerminalProcessQueueTest extends EngineTestCase
         $this->assertSame(1797997634, $queue->lastPrintedAt('process-1')->get());
     }
 
+    public function test_output_that_ends_in_the_middle_of_a_character_is_kept_as_text_a_database_takes(): void
+    {
+        $queue = $this->app->make(TerminalProcessQueue::class);
+
+        $queue->keepOutput('process-1', "one\0 \xe2");
+
+        $this->assertSame('one ?', $queue->outputOf('process-1')->get());
+    }
+
     public function test_the_output_comes_without_the_codes_of_its_colours(): void
     {
         $queue = $this->app->make(TerminalProcessQueue::class);

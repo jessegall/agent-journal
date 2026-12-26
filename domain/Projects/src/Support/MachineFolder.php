@@ -111,7 +111,7 @@ final readonly class MachineFolder
      */
     public function outputOf(FolderWorkData $work): Option
     {
-        return $this->queue->outputOf($work->id)->map(mb_scrub(...));
+        return $this->queue->outputOf($work->id);
     }
 
     /**

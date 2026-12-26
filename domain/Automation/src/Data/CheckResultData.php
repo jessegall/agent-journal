@@ -8,8 +8,8 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Shell\Support\PrintedText;
 use Domain\Automation\Enums\CheckStatus;
-use Illuminate\Support\Str;
 
 /**
  * What the most recent attempt to run a check found.
@@ -87,8 +87,6 @@ final class CheckResultData extends JournalData
      */
     private static function tail(string $output): string
     {
-        $clean = Str::remove("\0", mb_scrub($output, 'UTF-8'));
-
-        return mb_substr($clean, -self::OUTPUT_LIMIT, null, 'UTF-8');
+        return mb_substr(PrintedText::clean($output), -self::OUTPUT_LIMIT, null, 'UTF-8');
     }
 }

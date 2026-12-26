@@ -9,6 +9,7 @@ use App\Drivers\Data\TerminalProcessWorkData;
 use App\Drivers\Enums\TerminalWorkType;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Data\UsedMemoryData;
+use App\Engine\Shell\Support\PrintedText;
 use Carbon\CarbonImmutable;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Encryption\Encrypter;
@@ -162,14 +163,15 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     public function keepOutput(string $processId, string $output): void
     {
         $key = $this->outputKey($processId);
-        $isPrinted = Option::fromValue($output)->isDefined();
+        $printed = PrintedText::clean($output);
+        $isPrinted = Option::fromValue($printed)->isDefined();
 
         // The waiter sends the output only when it grew, and once more at the end.
-        if ($isPrinted && $output !== $this->cache->get($key)) {
+        if ($isPrinted && $printed !== $this->cache->get($key)) {
             $this->cache->put("{$key}:at", now()->getTimestamp(), self::KEPT_SECONDS_LIMIT);
         }
 
-        $this->cache->put($key, $output, self::KEPT_SECONDS_LIMIT);
+        $this->cache->put($key, $printed, self::KEPT_SECONDS_LIMIT);
     }
 
     /**
