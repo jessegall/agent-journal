@@ -29,19 +29,19 @@ readonly key: string,
 readonly line: string,
 readonly repository: RequestedRepositoryLineData,
 };
-export type AccountUpdatesData = {
-readonly isRequested: boolean,
-readonly isOn: boolean,
-readonly word: string,
-readonly choices: PageActionData[],
-readonly turn: PageActionData,
-};
 export type AccountTokenDialog = {
 tokenForm: IntegrationTokenFormData,
 dialogTitle: string,
 step: PageComponentData,
 shownStep: StepProgressData | null,
 closeValues: Record<string, string>,
+};
+export type AccountUpdatesData = {
+readonly isRequested: boolean,
+readonly isOn: boolean,
+readonly word: string,
+readonly choices: PageActionData[],
+readonly turn: PageActionData,
 };
 export type ActionChange = 'changed' | 'new' | 'removed' | 'unchanged';
 export type ActionChoiceData = {

@@ -231,6 +231,7 @@ readonly isStopped: boolean,
 readonly exitCode: number | null,
 readonly input: string | null,
 readonly folderMissing: boolean,
+readonly isGitTamed: boolean,
 };
 export type FolderWorkStatus = 'waiting' | 'running' | 'ended' | 'not_run' | 'unknown';
 export type GitFolder = {
