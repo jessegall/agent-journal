@@ -14,6 +14,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Engine\Fixtures\BoxValidationState;
 use Tests\Engine\TestDomainTestCase;
 use Tests\Support\Attributes\EngineTest;
+use Tests\Support\CardResponse;
 
 #[EngineTest(ToolCardBuilder::class)]
 final class ToolCardBuilderTest extends TestDomainTestCase
@@ -22,7 +23,7 @@ final class ToolCardBuilderTest extends TestDomainTestCase
     {
         $card = $this->app->make(ToolCardBuilder::class)->cardOf([new BoxValidationState()], ToolCaller::ofRun('run-1'));
 
-        $this->assertTrue($card->responseTo(new HookCall('PreToolUse', [], ToolType::Read))->isEmpty());
+        $this->assertTrue(CardResponse::of($card, new HookCall('PreToolUse', [], ToolType::Read))->isEmpty());
     }
 
     #[TestWith([true, true, true])]

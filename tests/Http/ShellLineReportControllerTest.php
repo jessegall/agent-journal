@@ -12,7 +12,7 @@ use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Events\ShellSegmentStopped;
-use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Http\Controllers\Hooks\ShellLineReportController;
 use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\Response;

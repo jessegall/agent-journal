@@ -10,7 +10,6 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ShellLineReader;
-use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use Domain\Core\Agents\Commands\AssignAgent\AssignAgentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\InboxSubject;
@@ -150,7 +149,7 @@ final class FolderGuardTest extends EngineTestCase
     private function isRefused(Actor $agent, string $command): bool
     {
         $call = new HookCall('PreToolUse', ['cwd' => self::FOLDER], ToolType::Shell);
-        $line = $this->app->make(ShellLineReader::class)->read($command, ShellDialect::Bash);
+        $line = $this->app->make(ShellLineReader::class)->read($command);
 
         return $this->app->make(FolderGuard::class)->refusalOf($agent->actorId(), $call, $line)->isDefined();
     }

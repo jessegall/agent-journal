@@ -18,6 +18,7 @@ services:
         environment:
             JOURNAL_SOURCE_FOLDER: ${JOURNAL_SOURCE_FOLDER:-}
             REDIS_SCAN_CACHE_HOST: test-redis
+            JOURNAL_HOOKS_ADDRESS: http://hooks:54711
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
@@ -102,6 +103,7 @@ services:
             ]
         environment:
             REDIS_SCAN_CACHE_HOST: test-redis
+            JOURNAL_HOOKS_ADDRESS: http://hooks:54711
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage

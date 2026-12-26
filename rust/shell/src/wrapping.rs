@@ -4,7 +4,7 @@ use crate::classifying::is_one_of;
 use crate::{Argument, Join, Outcome, Segment, ShellLine};
 
 /// The program in every image of an agent that follows one command: when it starts, what it takes and how it ends.
-const WRAPPER: &str = "journal-command-executor";
+pub(crate) const WRAPPER: &str = "journal-command-executor";
 
 /// What makes the wrapper start a command in a session of its own, so it goes on when the line has ended.
 const DETACH_OPTION: &str = "--detach";

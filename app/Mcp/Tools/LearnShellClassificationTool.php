@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
-use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
+use App\Engine\Shell\Lines\Enums\Action;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;

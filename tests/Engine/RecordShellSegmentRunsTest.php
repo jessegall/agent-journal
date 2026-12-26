@@ -12,7 +12,7 @@ use App\Engine\Shell\Data\RecordShellSegmentRunsData;
 use App\Engine\Shell\Data\ShellSegmentRunData;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Events\ShellSegmentStopped;
-use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use Override;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;

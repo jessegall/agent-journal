@@ -7,21 +7,14 @@ namespace App\Engine\Shell\Scripts;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Parsing\SourceSpan;
-use App\Engine\Shell\Classifying\ArgumentCursor;
-use App\Engine\Shell\Classifying\Dto\ClassificationRuleSet;
-use App\Engine\Shell\Classifying\Dto\WrapperRule;
 use App\Engine\Shell\Contracts\ShellLineReader;
-use App\Engine\Shell\Parsing\Dto\Argument;
-use App\Engine\Shell\Parsing\Dto\CommandSegment;
-use App\Engine\Shell\Parsing\Dto\ShellLine;
-use App\Engine\Shell\Parsing\Enums\Join;
-use App\Engine\Shell\Parsing\Enums\RedirectType;
-use App\Engine\Shell\Parsing\Enums\ShellDialect;
-use App\Engine\Shell\Parsing\Enums\ShellLimit;
+use App\Engine\Shell\Lines\Dto\Argument;
+use App\Engine\Shell\Lines\Dto\CommandSegment;
+use App\Engine\Shell\Lines\Dto\ShellLine;
+use App\Engine\Shell\Lines\Enums\Join;
+use App\Engine\Shell\Lines\Enums\RedirectType;
 use App\Engine\Shell\Scripts\Dto\ScriptReading;
 use App\Engine\Shell\Scripts\Dto\ScriptRun;
-use App\Engine\Shell\Wrapping\LineWrapper;
 
 /**
  * Finds the scripts a shell line runs: a file given to an interpreter or run by its path, and a program written inside
@@ -29,11 +22,6 @@ use App\Engine\Shell\Wrapping\LineWrapper;
  */
 final readonly class ScriptRunReader
 {
-    /**
-     * The programs that run a command in a container.
-     */
-    private const array CONTAINER_PROGRAMS = ['docker', 'podman'];
-
     /**
      * The programs whose output is the text they are given.
      */
@@ -44,7 +32,12 @@ final readonly class ScriptRunReader
      */
     private const array WRITING_REDIRECTS = [RedirectType::Output, RedirectType::Append, RedirectType::Clobber];
 
-    public function __construct(private ClassificationRuleSet $rules, private ShellLineReader $reader) {}
+    /**
+     * How many lines deep a shell that runs a shell is followed.
+     */
+    private const int DEPTH_LIMIT = 32;
+
+    public function __construct(private ShellLineReader $reader) {}
 
     /**
      * The scripts the line runs and the files it writes, their paths from the folder it runs in.
@@ -71,7 +64,7 @@ final readonly class ScriptRunReader
         $commands = [];
 
         foreach ($line->segments as $segment) {
-            foreach ($this->commandOf($segment, $isInContainer) as $command) {
+            foreach (self::commandOf($segment, $isInContainer) as $command) {
                 $commands[] = $command;
 
                 foreach ($this->shellSourceIn($command, $depth) as $source) {
@@ -102,7 +95,7 @@ final readonly class ScriptRunReader
         $current = $folder;
 
         foreach ($line->segments as $index => $segment) {
-            foreach ($this->commandOf($segment, $isInContainer) as $command) {
+            foreach (self::commandOf($segment, $isInContainer) as $command) {
                 $run = self::runOf($command, $line, $current);
                 $inputRun = self::inputRunOf($command, $line, $index, $current);
                 $runs = [...$run, ...$inputRun];
@@ -128,109 +121,18 @@ final readonly class ScriptRunReader
      * @param  bool  $isInContainer
      * @return Option<ShellInvocation>
      */
-    private function commandOf(CommandSegment $segment, bool $isInContainer): Option
+    private static function commandOf(CommandSegment $segment, bool $isInContainer): Option
     {
-        $command = [...$segment->program, ...$segment->arguments];
-        $isInside = $isInContainer;
+        $words = $segment->wordsBehindWrappers();
+        $isInside = $isInContainer || $segment->runsInContainer();
 
-        while ($command !== []) {
-            $name = $command[0]->literal();
-
-            if ($name->isEmpty()) {
-                return new None();
-            }
-
-            $arguments = array_slice($command, 1);
-            $basename = basename($name->get());
-
-            if ($basename === LineWrapper::WRAPPER) {
-                $command = self::afterExecutor($arguments);
-
-                continue;
-            }
-
-            $program = $this->rules->programNamed($basename);
-            $wrapperArguments = $this->rules->withoutLeadingOptions($program, $arguments);
-            $wrapper = $this->rules->wrapperOf($program, $wrapperArguments);
-
-            if ($wrapper->isEmpty()) {
-                return $name->map(static fn (string $written): ShellInvocation => new ShellInvocation(
-                    $written,
-                    $arguments,
-                    $isInside,
-                ));
-            }
-
-            $isInside = $isInside || in_array($program, self::CONTAINER_PROGRAMS, true);
-            $command = self::wrappedBy($wrapper->get(), $wrapperArguments);
-        }
-
-        return new None();
-    }
-
-    /**
-     * The command after the shell executor's flags and segment identifier.
-     *
-     * @param  list<Argument>  $arguments
-     * @return list<Argument>
-     */
-    private static function afterExecutor(array $arguments): array
-    {
-        $cursor = new ArgumentCursor($arguments);
-
-        while ($cursor->isAt('--detach', '--unreported')) {
-            $cursor->advance();
-        }
-
-        $cursor->advance();
-
-        return $cursor->rest();
-    }
-
-    /**
-     * The command a wrapper runs: what stands after its own words, options and assignments.
-     *
-     * @param  WrapperRule  $wrapper
-     * @param  list<Argument>  $arguments
-     * @return list<Argument>
-     */
-    private static function wrappedBy(WrapperRule $wrapper, array $arguments): array
-    {
-        $cursor = new ArgumentCursor($arguments);
-
-        $cursor->advance(count($wrapper->subcommands));
-
-        while (! $cursor->isAtEnd()) {
-            if ($cursor->isAt('--')) {
-                $cursor->advance();
-
-                break;
-            }
-
-            $isAssignment = $wrapper->takesAssignments && $cursor->text()->filter(self::isAssignment(...))->isDefined();
-
-            if (! $cursor->isAtOption() && ! $isAssignment) {
-                break;
-            }
-
-            $takesNext = $cursor->text()->filter($wrapper->takesNextArgument(...))->isDefined();
-
-            $count = $takesNext ? 2 : 1;
-
-            $cursor->advance($count);
-        }
-
-        $cursor->advance($wrapper->leadingOperands);
-
-        return $cursor->rest();
-    }
-
-    /**
-     * Whether the argument sets a variable, NAME=value.
-     */
-    private static function isAssignment(string $text): bool
-    {
-        return preg_match('/^[A-Za-z_]\w*=/', $text) === 1;
+        return Option::fromArraysValue($words, 0)
+            ->flatMap(static fn (Argument $program): Option => $program->literal())
+            ->map(static fn (string $name): ShellInvocation => new ShellInvocation(
+                $name,
+                array_slice($words, 1),
+                $isInside,
+            ));
     }
 
     /**
@@ -315,10 +217,9 @@ final readonly class ScriptRunReader
 
         foreach ($redirects as $redirect) {
             foreach ($redirect->hereDocument as $document) {
-                return $document->body->map(static fn (SourceSpan $body): ScriptRun => ScriptRun::ofProgram(
-                    $body->slice($line->source),
-                    $command->isInContainer,
-                ));
+                $program = $document->body->slice($line->source);
+
+                return new Some(ScriptRun::ofProgram($program, $command->isInContainer));
             }
 
             if ($redirect->type->is(RedirectType::Input)) {
@@ -377,12 +278,12 @@ final readonly class ScriptRunReader
     {
         $isShell = $command->interpreter()->filter(static fn (Interpreter $found): bool => $found->isShell());
 
-        if ($isShell->isEmpty() || ShellLimit::Depth->isPassedBy($depth + 1)) {
+        if ($isShell->isEmpty() || $depth >= self::DEPTH_LIMIT) {
             return new None();
         }
 
         return $command->inlineScript()
             ->flatMap(static fn (Argument $script): Option => $script->literal())
-            ->map($this->reader->read(?, ShellDialect::Bash));
+            ->map($this->reader->read(...));
     }
 }

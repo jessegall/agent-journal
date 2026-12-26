@@ -6,7 +6,6 @@ namespace App\Engine\Shell\Scripts;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Options\Option;
-use App\Engine\Shell\Classifying\ArgumentCursor;
 
 /**
  * A program that runs a script: which options hold the script itself, and which take a value of their own.

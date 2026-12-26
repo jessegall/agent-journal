@@ -22,13 +22,14 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Reflection\Reflector;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\AgentSessionResource;
-use App\Engine\Shell\Classifying\Dto\ClassificationRuleSet;
+use App\Engine\Shell\Lines\HookProgram;
 use App\Engine\States\StateTypeRegistry;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Dialogs\OpenDialogReader;
@@ -48,6 +49,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Foundation\Testing\TestCase;
+use Illuminate\Http\Client\Factory;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Event;
@@ -58,7 +60,6 @@ use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\ReloadRequest;
 use Override;
-use ReflectionClass;
 use Tests\Support\TimeLimits\TestAlarm;
 use Throwable;
 
@@ -80,11 +81,6 @@ abstract class EngineTestCase extends TestCase
     private array $madeRequests = [];
 
     /**
-     * The rules of the shell commands, read by the first test that needs them; none until then.
-     */
-    private static ClassificationRuleSet|null $commandRules = null;
-
-    /**
      * Every test runs with exception handling off, so the real error shows; a test that asserts a handled answer turns
      * it on itself.
      */
@@ -97,7 +93,9 @@ abstract class EngineTestCase extends TestCase
         $this->withoutVite();
 
         $this->forgetFormRequestsWithEachRequest();
-        $this->shareCommandRules();
+
+        // The program that reads shell commands is no outside service: a test that plays those still has them read.
+        $this->app->when(HookProgram::class)->needs(Factory::class)->give(static fn (): Factory => new Factory());
 
         // A served request draws lots to trim its log, which would add a query to one page and not to the next.
         Lottery::alwaysLose();
@@ -149,20 +147,6 @@ abstract class EngineTestCase extends TestCase
         } finally {
             set_time_limit(0);
         }
-    }
-
-    /**
-     * Has the tests of one process share the rules of the shell commands, as a server reads that big file once too: no
-     * test can change them.
-     */
-    private function shareCommandRules(): void
-    {
-        $read = $this->app->getBindings()[ClassificationRuleSet::class]['concrete'];
-
-        $this->app->singleton(
-            ClassificationRuleSet::class,
-            static fn (): ClassificationRuleSet => self::$commandRules ??= $read(),
-        );
     }
 
     /**
@@ -235,13 +219,11 @@ abstract class EngineTestCase extends TestCase
     protected function forgetApis(): void
     {
         foreach (get_declared_interfaces() as $api) {
-            $interface = new ReflectionClass($api);
-
-            if ($interface->getAttributes(Scoped::class) === [] || ! $this->app->resolved($api)) {
+            if (! $this->app->resolved($api) || ! Reflector::of($api)->hasAttribute(Scoped::class)) {
                 continue;
             }
 
-            $bound = $interface->getAttributes(Bind::class)[0]->newInstance()->concrete;
+            $bound = Reflector::of($api)->attribute(Bind::class)->concrete;
 
             if ($this->app->make($api)::class === $bound) {
                 $this->app->forgetInstance($api);

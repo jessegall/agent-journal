@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
-use App\Engine\Shell\Classifying\Contracts\CommandClassifier;
-use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
+use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Data\LearnShellClassificationData;
 use App\Engine\Shell\Events\ShellClassificationCreated;
+use App\Engine\Shell\Lines\Enums\Action;
 use App\Engine\Shell\Models\Support\ShapeClassificationSchemaBuilder;
-use App\Engine\Shell\Parsing\Enums\ShellDialect;
-use App\Engine\Shell\Parsing\ShellLineReader;
 use Override;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -38,11 +36,10 @@ final class LearnShellClassificationTest extends EngineTestCase
 
         $this->classify('zork --fast build/out', [Action::Read, Action::Build]);
 
-        $line = $this->app->make(ShellLineReader::class)->read('zork --fast src/main.zk', ShellDialect::Bash);
-        $classification = $this->app->make(CommandClassifier::class)->classify($line);
+        $line = $this->app->make(ShellLineReader::class)->read('zork --fast src/main.zk');
 
-        $this->assertTrue($classification->isKnown());
-        $this->assertSame([Action::Read, Action::Build], $classification->actions());
+        $this->assertTrue($line->isKnown);
+        $this->assertSame([Action::Read, Action::Build], $line->actions);
         $this->assertRaised(ShellClassificationCreated::class);
     }
 

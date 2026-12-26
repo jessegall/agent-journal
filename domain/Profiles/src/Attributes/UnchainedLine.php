@@ -34,7 +34,7 @@ final class UnchainedLine extends CustomValidationAttribute implements Validatio
     #[Override]
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (! self::reader()->isSingleCommand((string) $value)) {
+        if (! self::reader()->read((string) $value)->isSingleCommand) {
             $fail(__('profiles.attributes.unchained_line.validate', ['value' => $value]));
         }
     }

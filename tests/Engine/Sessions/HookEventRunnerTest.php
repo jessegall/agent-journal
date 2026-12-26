@@ -12,9 +12,7 @@ use App\Engine\Sessions\HookEventLog;
 use App\Engine\Sessions\HookEventRunner;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
-use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\ToolCardReader;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
 use Tests\Hooks\AgentCrowd;
@@ -27,8 +25,6 @@ final class HookEventRunnerTest extends EngineTestCase
 {
     public function test_a_request_of_the_agent_comes_after_the_tools_it_used_before(): void
     {
-        $this->dispatch(new UpdateSettingCommand(ToolCardReader::SETTING, true));
-
         $run = $this->openRun();
 
         $this->addTools($run, 2);
@@ -40,17 +36,6 @@ final class HookEventRunnerTest extends EngineTestCase
             [HookType::ToolRequested->value, HookType::ToolFinished->value, HookType::PromptSubmitted->value],
             $this->recordedOf($run),
         );
-    }
-
-    public function test_nothing_is_looked_for_while_no_hook_ever_waits(): void
-    {
-        $run = $this->openRun();
-
-        $this->addTools($run, 2);
-        $this->sendPrompt($run);
-
-        $this->assertDatabaseCount('hook_events', 2);
-        $this->assertSame([HookType::PromptSubmitted->value], $this->recordedOf($run));
     }
 
     public function test_how_long_the_agent_waited_goes_to_the_sums_of_the_hour(): void

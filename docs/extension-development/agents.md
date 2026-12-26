@@ -421,6 +421,16 @@ You answer with `yield`:
 
 ### Refuse a tool beforehand
 
+```text
+ the agent wants to use a tool
+          |
+ a small program reads the card of the agent  ->  yes or no, at once
+          |
+ the journal, behind it:  your states  ->  the event HookCalled  ->  the next card
+```
+
+**A listener of `HookCalled` follows a tool, but cannot stop it**: the answer was given already. Only a state refuses one.
+
 Give the tools your state refuses in `toolRules()`. The journal reads them while the agent thinks, so its next tool does
 not wait for your code. This one holds new labels while ten of the agent are not printed:
 

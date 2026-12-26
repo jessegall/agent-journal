@@ -17,7 +17,7 @@ use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
-use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use Domain\Chat\Broadcasts\ChatAgentActivityShown;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Listeners\LogAgentShellSegment;

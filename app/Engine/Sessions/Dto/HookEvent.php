@@ -7,7 +7,7 @@ namespace App\Engine\Sessions\Dto;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 
 /**
  * A hook that got its response and still has to be handled.

@@ -8,8 +8,7 @@ use App\Engine\Options\Option;
 use App\Engine\Parsing\MatchRemover;
 use App\Engine\Sessions\MessageKeyFilter;
 use App\Engine\Shell\Contracts\ShellLineReader;
-use App\Engine\Shell\Parsing\Dto\CommandSegment;
-use App\Engine\Shell\Parsing\Enums\ShellDialect;
+use App\Engine\Shell\Lines\Dto\CommandSegment;
 use Domain\Chat\Dto\PreviewLine;
 use Illuminate\Support\Str;
 
@@ -112,15 +111,10 @@ final readonly class MarkPreviewFilter
      */
     public function programNameOf(string $command): Option
     {
-        $segments = $this->reader->read($command, ShellDialect::Bash)->segments;
-        $names = array_map(self::baseNameIn(...), $segments);
+        $segments = $this->reader->read($command)->segments;
+        $first = array_find($segments, self::doesMoreThanChangeFolder(...)) ?? $segments[0] ?? null;
 
-        $first = array_find(
-            $names,
-            static fn (string $name): bool => $name !== self::FOLDER_CHANGE,
-        ) ?? self::FOLDER_CHANGE;
-
-        return Option::fromValue($first)->filter(self::isKnownExecutable(...));
+        return Option::fromValue($first)->flatMap(self::baseNameIn(...))->filter(self::isKnownExecutable(...));
     }
 
     /**
@@ -145,7 +139,7 @@ final readonly class MarkPreviewFilter
             return $this->commandLine($command);
         }
 
-        $segments = $this->reader->read($command, ShellDialect::Bash)->segments;
+        $segments = $this->reader->read($command)->segments;
         $first = array_find($segments, self::doesMoreThanChangeFolder(...)) ?? $segments[0] ?? null;
         $executable = Option::fromValue($first)->flatMap(self::executableOf(...));
 
@@ -207,15 +201,18 @@ final readonly class MarkPreviewFilter
      */
     private static function doesMoreThanChangeFolder(CommandSegment $segment): bool
     {
-        return self::baseNameIn($segment) !== self::FOLDER_CHANGE;
+        return self::baseNameIn($segment)->filter(static fn (string $name): bool => $name === self::FOLDER_CHANGE)->isEmpty();
     }
 
     /**
-     * The name of the program the segment runs, without its folder; empty when it is not written out.
+     * The name of the program the segment runs, without its folder; none when it is not written out.
+     *
+     * @param  CommandSegment  $segment
+     * @return Option<string>
      */
-    private static function baseNameIn(CommandSegment $segment): string
+    private static function baseNameIn(CommandSegment $segment): Option
     {
-        return self::executableOf($segment)->map(self::baseNameOf(...))->getOrElse('');
+        return self::executableOf($segment)->map(self::baseNameOf(...));
     }
 
     /**

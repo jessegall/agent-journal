@@ -127,6 +127,12 @@ jobs:
               if: success() || failure()
               run: docker build --target development --tag journal-development --file .docker/app/Dockerfile .
 
+            - name: Start the program that reads shell commands
+              if: success() || failure()
+              run: |
+                  docker build --tag journal-test-hooks --file .docker/hooks/Dockerfile .
+                  docker run --detach --network host --env SERVER_PORT=54711 journal-test-hooks
+
             - name: Test everything else
               if: success() || failure()
               run: |

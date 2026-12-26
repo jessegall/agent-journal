@@ -2,6 +2,7 @@
 
 mod action;
 mod assignment;
+mod behind;
 mod call;
 mod find;
 mod git;
@@ -17,6 +18,7 @@ mod words;
 mod wrapper;
 
 pub use action::{Action, Actions};
+pub use behind::Behind;
 pub use learned::{LearnedShapes, shape_of};
 pub use outcome::{LineClassification, ReadOnlyProof, SegmentClassification, Unresolved};
 pub use rules::Rules;

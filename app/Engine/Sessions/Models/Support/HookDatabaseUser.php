@@ -33,7 +33,6 @@ final readonly class HookDatabaseUser
         'hook_events' => ['select (id, actor_id, attempts)', 'insert'],
         'sequence hook_events_id_seq' => ['usage'],
         'hook_receipts' => ['select (run_id, request_key, digest, response)', 'insert'],
-        'hook_settings' => ['select'],
     ];
 
     /**
@@ -75,14 +74,14 @@ final readonly class HookDatabaseUser
      */
     private static function allowInBoth(Connection $journal, Connection $shell, string $user): void
     {
-        $connections = [$shell->getDatabaseName() => $shell, $journal->getDatabaseName() => $journal];
-        $grants = [$journal->getDatabaseName() => self::GRANTS];
+        if ($shell->getDatabaseName() === $journal->getDatabaseName()) {
+            self::allowOnly($journal, $user, [...self::GRANTS, ...self::SHELL_GRANTS]);
 
-        $grants[$shell->getDatabaseName()] = [...$grants[$shell->getDatabaseName()] ?? [], ...self::SHELL_GRANTS];
-
-        foreach ($grants as $database => $allowed) {
-            self::allowOnly($connections[$database], $user, $allowed);
+            return;
         }
+
+        self::allowOnly($shell, $user, self::SHELL_GRANTS);
+        self::allowOnly($journal, $user, self::GRANTS);
     }
 
     /**

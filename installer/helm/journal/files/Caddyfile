@@ -110,31 +110,23 @@
 	# When a hook came in, for the times of hooks: waiting for a free place in the app counts too.
 	request_header /hooks/* Journal-Came-At {time.now.unix_ms}
 
-	# The hooks before and after a tool go to Rust (rust/hooks) while that says it takes them. When it does not, or is
-	# gone, they go to the app, as every other hook does.
+	# The hooks before and after a tool go to Rust (rust/hooks), which asks the app what it cannot answer itself. While it
+	# starts again nobody answers them: the hook script tries again, and lets no tool run without an answer.
 	@tool_hooks {
 		path /hooks/*
 		header Journal-Hook-Event PreToolUse
 		header Journal-Hook-Event PostToolUse
 	}
 	handle @tool_hooks {
-		# Without buffers: a hook that is read here would reach the app empty when Rust takes none.
 		reverse_proxy hooks:54711 {
 			import forwarded
-			health_uri /takes-hooks
+			health_uri /up
 			health_interval 1s
 			health_timeout 2s
-			health_status 204
+			health_status 200
 			lb_try_duration 0s
 			transport http {
 				dial_timeout 2s
-			}
-		}
-	}
-	handle_errors 503 {
-		handle @tool_hooks {
-			reverse_proxy app:54706 {
-				import canonical
 			}
 		}
 	}

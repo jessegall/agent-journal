@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
+use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Segments\ShellSegmentCache;
-use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\FindsShellSegments;

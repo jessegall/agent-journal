@@ -19,7 +19,8 @@ const PATIENCE: Duration = Duration::from_secs(120);
 const OWN_HEADERS: [&str; 7] =
     ["accept-encoding", "connection", "content-length", "content-type", "host", "keep-alive", "transfer-encoding"];
 
-/// Sends the hook as it came, and answers with the status and the body PHP gives.
+/// Sends the hook as it came, and answers with the status and the body PHP gives. While PHP cannot be reached, as when it
+/// starts again after an update, the answer has the status at which the hook script tries again.
 pub async fn pass_on(request: &Request, provider: &str, body: &[u8]) -> laravel::Result<Response> {
     let address = std::env::var(ADDRESS).unwrap_or_else(|_| USUAL_ADDRESS.to_owned());
     let headers = request
@@ -32,7 +33,9 @@ pub async fn pass_on(request: &Request, provider: &str, body: &[u8]) -> laravel:
         .headers(headers)
         .timeout(PATIENCE)
         .body(body.to_vec(), "application/json")
-        .await?;
+        .await
+        .ok()
+        .or_abort(503)?;
     let status = StatusCode::from_u16(answered.status().as_u16()).ok().or_abort(502)?;
     let text = answered.text().into_owned();
 

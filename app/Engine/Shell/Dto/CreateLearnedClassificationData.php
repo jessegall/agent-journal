@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Dto;
 
 use App\Engine\Data\JournalDto;
-use App\Engine\Shell\Classifying\Enums\Action;
+use App\Engine\Shell\Lines\Enums\Action;
 
 /**
  * The shape of a segment, the program it runs and the actions an agent says it takes.

@@ -1,6 +1,7 @@
 #!/bin/sh
 # Makes this copy of the project ready to test in an agent's container: sh tests/bin/prepare-container.sh
-# It installs the libraries and starts a Postgres and a Redis in the Docker of the project, which answer on 127.0.0.1.
+# It installs the libraries and starts a Postgres, a Redis and the program for hooks in the Docker of the project, which
+# answer on 127.0.0.1.
 # Run it again after a pause: that Docker stops when nobody uses it.
 set -eu
 
@@ -17,6 +18,9 @@ main() {
     # The code rules keep what they read in it: once it is full, what was used longest ago goes first.
     start_container journal-test-redis 6379 redis:8-alpine redis-server --save '' --appendonly no \
         --maxmemory 400mb --maxmemory-policy allkeys-lru
+    # The program that reads shell commands for the journal.
+    docker build --tag journal-test-hooks --file .docker/hooks/Dockerfile .
+    start_container journal-test-hooks 54711 --env SERVER_HOST=0.0.0.0 --env SERVER_PORT=54711 journal-test-hooks
     wait_for_postgres
     # Composer starts the journal once it has the libraries, which reads the database: so that one runs by now.
     [ -f vendor/autoload.php ] || composer install --no-interaction

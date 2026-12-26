@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Attributes;
 
 use App\Engine\Shell\Contracts\ShellLineReader;
-use App\Engine\Shell\Parsing\Dto\CommandSegment;
-use App\Engine\Shell\Parsing\Enums\Join;
-use App\Engine\Shell\Parsing\Enums\ShellDialect;
+use App\Engine\Shell\Lines\Dto\CommandSegment;
+use App\Engine\Shell\Lines\Enums\Join;
+use App\Engine\Shell\Lines\Enums\ShellDialect;
 use Attribute;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -69,6 +69,6 @@ final class PlainCommand extends CustomValidationAttribute implements Validation
     {
         return $segment->join->isOneOf(Join::Pipe, Join::PipeWithErrors)
             || $segment->redirects !== []
-            || $segment->programName()->getOrElse('') === 'tee';
+            || $segment->programName()->filter(static fn (string $name): bool => $name === 'tee')->isDefined();
     }
 }

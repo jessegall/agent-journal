@@ -42,21 +42,6 @@ final readonly class HookResponse
     }
 
     /**
-     * The names of the values in which this response differs from the second.
-     *
-     * @param  self  $second
-     * @return list<string>
-     */
-    public function differencesFrom(self $second): array
-    {
-        return array_keys([
-            'decision' => $this->decision === $second->decision,
-            'reason' => $this->reason->isSameAs($second->reason),
-            'context' => $this->context->isSameAs($second->context),
-        ], false, true);
-    }
-
-    /**
      * An answer that neither allows nor denies, with no lines for the driver to read.
      */
     public static function neutral(): self

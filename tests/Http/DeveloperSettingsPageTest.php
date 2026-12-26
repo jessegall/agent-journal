@@ -27,7 +27,7 @@ final class DeveloperSettingsPageTest extends EngineTestCase
         $this->get(route('settings.developer'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('settings/Index')
             ->where('section.key', SettingGroup::Developer->value)
-            ->has('section.settings', 4)
+            ->has('section.settings', 2)
             ->where('section.settings.0.key', UpdateFolder::HOT_RELOAD)
             ->where('section.settings.0.value', true)
             ->where('section.settings.0.default', true)

@@ -31,7 +31,7 @@ use App\Engine\Sessions\Dto\TurnTextPiece;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
-use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Enums\Icon;

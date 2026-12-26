@@ -6,7 +6,6 @@ namespace Tests\Engine\Shell;
 
 use App\Engine\Options\Some;
 use App\Engine\Shell\Contracts\ShellLineReader;
-use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Scripts\Dto\ScriptReading;
 use App\Engine\Shell\Scripts\Dto\ScriptRun;
 use App\Engine\Shell\Scripts\ScriptRunReader;
@@ -107,7 +106,7 @@ final class ScriptRunReaderTest extends EngineTestCase
      */
     private function readingOf(string $line): ScriptReading
     {
-        $read = $this->app->make(ShellLineReader::class)->read($line, ShellDialect::Bash);
+        $read = $this->app->make(ShellLineReader::class)->read($line);
 
         return $this->app->make(ScriptRunReader::class)->read($read, new Some(self::FOLDER));
     }

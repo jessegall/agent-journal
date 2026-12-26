@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Support;
 
-use App\Engine\Options\None;
-use App\Engine\Shell\Parsing\Dto\ShellLine;
-use App\Engine\Shell\Parsing\Enums\LineOutcome;
-use App\Engine\Shell\Parsing\Enums\ShellDialect;
+use App\Engine\Shell\Lines\Dto\ShellLine;
+use App\Engine\Shell\Lines\Enums\LineOutcome;
 use Domain\Core\Agents\Support\RunText;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
@@ -29,10 +27,21 @@ final class RunTextTest extends EngineTestCase
     }
 
     /**
-     * The line as it is read, before it is split.
+     * A line with this text, without its segments.
      */
     private static function lineOf(string $source): ShellLine
     {
-        return new ShellLine($source, ShellDialect::Bash, LineOutcome::Complete, [], new None());
+        return new ShellLine(
+            source: $source,
+            outcome: LineOutcome::Complete,
+            segments: [],
+            compoundRedirects: [],
+            actions: [],
+            isKnown: false,
+            isReadOnly: false,
+            isSingleCommand: false,
+            hasTokens: false,
+            unfilledTokens: [],
+        );
     }
 }

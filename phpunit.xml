@@ -146,6 +146,8 @@
         <env name="AGENTS_PROTECTED_ACCOUNT_TRIAL" value="" force="true"/>
         <!-- The server's agent image digest is a deployment's; a test names the image it needs itself. -->
         <env name="AGENT_IMAGE" value="" force="true"/>
+        <!-- The program in Rust that reads shell commands, which runs beside the tests. -->
+        <env name="JOURNAL_HOOKS_ADDRESS" value="http://127.0.0.1:54711"/>
         <env name="JOURNAL_PUBLISHING_ROOT" value="/tmp/journal-publishing-test" force="true"/>
         <env name="AGENTS_SECURITY_PROFILES" value="/etc/journal/security" force="true"/>
         <!-- A machine of eight processors with room, so no test depends on how busy the computer is. -->

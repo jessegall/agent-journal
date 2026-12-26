@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Data;
 
 use App\Engine\Data\CommandData;
-use App\Engine\Shell\Classifying\Enums\Action;
+use App\Engine\Shell\Lines\Enums\Action;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 use Spatie\LaravelData\Attributes\Validation\Present;

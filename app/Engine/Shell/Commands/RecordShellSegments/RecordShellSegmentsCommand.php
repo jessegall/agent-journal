@@ -7,7 +7,7 @@ namespace App\Engine\Shell\Commands\RecordShellSegments;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
-use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 
 /**
  * Keeps the wrapped segments of an actor's shell tool call, so their times can be recorded.

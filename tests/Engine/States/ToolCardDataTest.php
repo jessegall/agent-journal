@@ -12,6 +12,7 @@ use App\Engine\States\Data\ToolConditionData;
 use App\Engine\States\Data\ToolFrameData;
 use App\Engine\States\Data\ToolRuleData;
 use Tests\Support\Attributes\EngineTest;
+use Tests\Support\CardResponse;
 use Tests\Support\EngineTestCase;
 
 #[EngineTest(ToolCardData::class)]
@@ -19,7 +20,7 @@ final class ToolCardDataTest extends EngineTestCase
 {
     public function test_a_card_without_rules_lets_a_tool_through_and_says_nothing(): void
     {
-        $response = self::cardOf()->responseTo(self::shellCall())->get();
+        $response = CardResponse::of(self::cardOf(), self::shellCall())->get();
 
         $this->assertSame(HookDecision::Neutral, $response->decision);
         $this->assertTrue($response->context->isEmpty());
@@ -29,11 +30,11 @@ final class ToolCardDataTest extends EngineTestCase
     {
         $shell = ToolConditionData::ofTypes(ToolType::Shell);
 
-        $response = self::cardOf(
+        $response = CardResponse::of(self::cardOf(
             [ToolRuleData::text('one', 'A message waits.')],
             [ToolRuleData::allow($shell)],
             [ToolRuleData::deny($shell, 'No shell.'), ToolRuleData::text('two', 'Never seen.')],
-        )->responseTo(self::shellCall())->get();
+        ), self::shellCall())->get();
 
         $this->assertSame(HookDecision::Allow, $response->decision);
         $this->assertSame('A message waits.', $response->context->get());
@@ -44,8 +45,8 @@ final class ToolCardDataTest extends EngineTestCase
         $everyTool = ToolConditionData::everyTool();
         $refusals = [ToolRuleData::deny($everyTool, 'First.'), ToolRuleData::deny($everyTool, 'Second.')];
 
-        $refused = self::cardOf($refusals)->responseTo(self::shellCall())->get();
-        $stopped = self::cardOf([...$refusals, ToolRuleData::stop('Stopped.')])->responseTo(self::shellCall())->get();
+        $refused = CardResponse::of(self::cardOf($refusals), self::shellCall())->get();
+        $stopped = CardResponse::of(self::cardOf([...$refusals, ToolRuleData::stop('Stopped.')]), self::shellCall())->get();
 
         $this->assertSame('First.', $refused->reason->get());
         $this->assertSame(HookDecision::Stop, $stopped->decision);
@@ -57,8 +58,8 @@ final class ToolCardDataTest extends EngineTestCase
         $asking = [ToolRuleData::leaveToStates(ToolConditionData::ofTypes(ToolType::Shell))];
         $denying = [ToolRuleData::deny(ToolConditionData::everyTool(), 'No.')];
 
-        $this->assertTrue(self::cardOf($asking, $denying)->responseTo(self::shellCall())->isEmpty());
-        $this->assertSame('No.', self::cardOf($denying, $asking)->responseTo(self::shellCall())->get()->reason->get());
+        $this->assertTrue(CardResponse::of(self::cardOf($asking, $denying), self::shellCall())->isEmpty());
+        $this->assertSame('No.', CardResponse::of(self::cardOf($denying, $asking), self::shellCall())->get()->reason->get());
     }
 
     public function test_a_stored_card_reads_back_the_same(): void

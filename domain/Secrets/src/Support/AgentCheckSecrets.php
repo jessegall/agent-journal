@@ -21,7 +21,7 @@ final readonly class AgentCheckSecrets implements CheckSecrets
     public function __construct(
         private SecretStorage $secrets,
         private SecretAccess $access,
-        private SecretTokens $tokens,
+        private SecretTokenReader $tokens,
     ) {}
 
     /**

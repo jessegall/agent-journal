@@ -7,7 +7,7 @@ namespace App\Engine\Sessions\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\HookResponseData;
 use App\Engine\Options\Option;
-use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**

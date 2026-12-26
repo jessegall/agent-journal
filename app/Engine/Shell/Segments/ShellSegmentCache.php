@@ -8,9 +8,9 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Contracts;
+use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\Shell\Segments\Dto\ShellCallProgress;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
-use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Carbon\CarbonInterface;
 use Closure;
 use Illuminate\Cache\CacheManager;
@@ -231,7 +231,7 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
             $startedAt,
             $stoppedAt,
             $exitCode,
-            $record['isOfNative'] ?? false,
+            $record['isOfNative'],
         ));
     }
 

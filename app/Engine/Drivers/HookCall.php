@@ -12,7 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Dto\BackgroundEnd;
-use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use App\Engine\Shell\Lines\Data\WrappedSegmentData;
 use App\Engine\States\Enums\HookType;
 use App\Mcp\Attributes\ToolUse;
 use Carbon\CarbonInterface;
@@ -194,7 +194,7 @@ final readonly class HookCall
     public function withoutTextsBefore(CarbonInterface $moment): self
     {
         $reported = $this->reportedTexts();
-        $texts = array_filter($reported, static fn (mixed $text): bool => ! self::isWrittenBefore($text, $moment));
+        $texts = array_filter($reported, self::isNewSince(?, $moment));
 
         if ($texts === $reported) {
             return $this;
@@ -505,7 +505,7 @@ final readonly class HookCall
      */
     public function isScheduledPrompt(): bool
     {
-        $scheduled = $this->payload[self::SCHEDULED_PROMPTS] ?? [];
+        $scheduled = $this->payload[self::SCHEDULED_PROMPTS] ?? null;
 
         return is_array($scheduled) && in_array($this->payload['prompt_id'] ?? null, $scheduled, true);
     }
@@ -720,7 +720,7 @@ final readonly class HookCall
      */
     private function reportedTexts(): array
     {
-        $reported = $this->payload[self::TEXTS] ?? [];
+        $reported = $this->payload[self::TEXTS] ?? null;
 
         if (is_array($reported)) {
             return $reported;
@@ -730,13 +730,13 @@ final readonly class HookCall
     }
 
     /**
-     * Whether the driver says that the text was written before that moment.
+     * Whether the text was written at that moment or later, or the driver does not say when.
      */
-    private static function isWrittenBefore(mixed $text, CarbonInterface $moment): bool
+    private static function isNewSince(mixed $text, CarbonInterface $moment): bool
     {
         $secondsAgo = is_array($text) ? $text['secondsAgo'] ?? null : null;
 
-        return is_int($secondsAgo) && now()->subSeconds($secondsAgo)->isBefore($moment);
+        return ! is_int($secondsAgo) || now()->subSeconds($secondsAgo)->greaterThanOrEqualTo($moment);
     }
 
     /**

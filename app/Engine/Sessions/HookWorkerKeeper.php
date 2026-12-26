@@ -6,8 +6,6 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Background\Contracts\BackgroundWork;
 use App\Engine\Machine\MachineReader;
-use App\Engine\Settings\StoredSettingValues;
-use App\Engine\States\ToolCardReader;
 use Illuminate\Process\Factory;
 use Illuminate\Process\FakeInvokedProcess;
 use Illuminate\Process\InvokedProcess;
@@ -50,8 +48,6 @@ final class HookWorkerKeeper implements BackgroundWork
 
     public function __construct(
         private readonly Factory $processes,
-        private readonly StoredSettingValues $chosen,
-        private readonly ToolCardReader $cards,
         private readonly MachineReader $machine,
     ) {}
 
@@ -61,15 +57,6 @@ final class HookWorkerKeeper implements BackgroundWork
     #[Override]
     public function run(): void
     {
-        // The setting may have changed since the last round.
-        $this->chosen->forget();
-
-        if (! $this->cards->isKept()) {
-            $this->stop();
-
-            return;
-        }
-
         $this->startMissingWorkers();
     }
 

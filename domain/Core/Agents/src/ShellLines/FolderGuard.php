@@ -11,8 +11,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunContract;
-use App\Engine\Shell\Parsing\Dto\ShellLine;
-use App\Engine\Shell\Parsing\Enums\LineOutcome;
+use App\Engine\Shell\Lines\Dto\ShellLine;
+use App\Engine\Shell\Lines\Enums\LineOutcome;
 use Closure;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\FolderReach;
@@ -32,7 +32,6 @@ final readonly class FolderGuard
         private AccountProviderRegistry $providers,
         private OutsideReach $outsideReach,
         private OutsidePathReader $outsidePaths,
-        private ReadOnlyLines $readOnlyLines,
     ) {}
 
     /**
@@ -81,9 +80,12 @@ final readonly class FolderGuard
         foreach ($this->reachOf($actorId, $call) as $reach) {
             $onlyReads = $call->toolType->is(ToolType::Read);
             $outside = $reach->filesOutside($call->filePaths, $this->openPathsOf($actorId, $onlyReads, $reach));
-            $isAllowed = $onlyReads && $this->outsideReach->letsRead($actorId, $outside);
 
-            if ($outside !== [] && ! $isAllowed) {
+            if ($outside === []) {
+                continue;
+            }
+
+            if (! $onlyReads || ! $this->outsideReach->letsRead($actorId, $outside)) {
                 return new Some($this->refusalFor($reach, $outside));
             }
         }
@@ -205,7 +207,7 @@ final readonly class FolderGuard
      */
     private function countsAsReading(ShellLine $line): bool
     {
-        return $line->outcome->isNot(LineOutcome::Complete) || $this->readOnlyLines->includes($line);
+        return $line->outcome->isNot(LineOutcome::Complete) || $line->isReadOnly;
     }
 
     /**

@@ -103,4 +103,28 @@ final class WalkedAgentReaderTest extends EngineTestCase
 
         $this->assertSame(['Ada', 'Ada'], $names);
     }
+
+    public function test_work_that_goes_on_in_a_walk_shares_what_it_read_until_the_walk_is_closed(): void
+    {
+        $this->actor();
+
+        $actorId = $this->agentActor()->actorId();
+        $reader = $this->app->make(WalkedAgentReader::class);
+        $walk = $this->app->make(CurrentWalk::class);
+        $name = static fn (): string => $reader->agentOf($actorId)->get()->name;
+
+        $walk->during(static function () use ($name): void {
+            $name();
+        });
+
+        $before = $walk->goOn($name);
+
+        Agent::query()->forActorId($actorId)->update(['name' => 'Ada']);
+
+        $this->assertSame($before, $walk->goOn($name));
+
+        $walk->close();
+
+        $this->assertSame('Ada', $walk->goOn($name));
+    }
 }

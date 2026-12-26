@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\ShellLines;
 
-use App\Engine\Shell\Classifying\Contracts\CommandClassifier;
-use App\Engine\Shell\Parsing\Enums\ShellDialect;
-use App\Engine\Shell\Parsing\ShellLineReader;
-use Domain\Core\Agents\ShellLines\ReadOnlyLines;
+use App\Engine\Shell\Contracts\ShellLineReader;
 use Domain\Core\Agents\ShellLines\UnknownCommandReader;
 use Domain\Core\Agents\Support\ShellLineRefusal;
 use Tests\Support\Attributes\Tests;
@@ -31,7 +28,7 @@ final class UnknownCommandReaderTest extends EngineTestCase
 
     public function test_a_command_no_rule_covers_is_named_with_its_shape(): void
     {
-        $line = $this->app->make(ShellLineReader::class)->read('ls src && frobnicate --all', ShellDialect::Bash);
+        $line = $this->app->make(ShellLineReader::class)->read('ls src && frobnicate --all');
 
         $unknown = $this->app->make(UnknownCommandReader::class)->commandsIn($line);
 
@@ -66,10 +63,9 @@ final class UnknownCommandReaderTest extends EngineTestCase
      */
     private function verdictOn(string $command): string
     {
-        $line = $this->app->make(ShellLineReader::class)->read($command, ShellDialect::Bash);
-        $classification = $this->app->make(CommandClassifier::class)->classify($line);
+        $line = $this->app->make(ShellLineReader::class)->read($command);
 
-        if (ShellLineRefusal::reasonFor($line, $classification)->isDefined()) {
+        if (ShellLineRefusal::reasonFor($line)->isDefined()) {
             return 'refused';
         }
 
@@ -77,7 +73,7 @@ final class UnknownCommandReaderTest extends EngineTestCase
             return 'unknown';
         }
 
-        if ($this->app->make(ReadOnlyLines::class)->includes($line)) {
+        if ($line->isReadOnly) {
             return 'reads';
         }
 

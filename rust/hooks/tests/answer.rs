@@ -259,6 +259,19 @@ async fn php_answers_without_a_card_that_holds(app: Application) -> laravel::Res
 
 #[ignore = "needs a Postgres"]
 #[laravel::test(app = common::at_postgres)]
+async fn a_hook_is_sent_again_while_php_is_away(app: Application) -> laravel::Result<()> {
+    let agent = Agent::open().await;
+
+    // Without a card PHP has to answer, and nobody listens at the address of the trial.
+    agent.send(&app, "PreToolUse", "one").await.assert_status(503);
+
+    assert!(agent.waiting().await.is_empty());
+
+    Ok(())
+}
+
+#[ignore = "needs a Postgres"]
+#[laravel::test(app = common::at_postgres)]
 async fn php_never_packs_a_reply_that_is_read_here(app: Application) -> laravel::Result<()> {
     let php = php_answers();
     let agent = Agent::open().await;
@@ -349,32 +362,6 @@ fn shell_rule() -> Value {
     rules[0]["key"] = Value::Null;
 
     rules
-}
-
-#[ignore = "needs a Postgres"]
-#[laravel::test(app = common::at_postgres)]
-async fn hooks_come_here_while_the_setting_is_on(app: Application) -> laravel::Result<()> {
-    let php = db::connection(common::PHP)?;
-
-    db::query!(php, "DELETE FROM setting_values WHERE key = 'hooks.prepare_answers'").delete().await?;
-    app.get("/takes-hooks").await.assert_status(503);
-
-    for (value, status) in [("true", 204), ("false", 503)] {
-        let id = str::ulid().to_string().to_lowercase();
-
-        db::query!(
-            php,
-            "INSERT INTO setting_values (id, key, value, created_at, updated_at)
-            VALUES ({id}, 'hooks.prepare_answers', {value}::json, now(), now())
-            ON CONFLICT (key) DO UPDATE SET value = excluded.value"
-        )
-        .insert()
-        .await?;
-
-        app.get("/takes-hooks").await.assert_status(status);
-    }
-
-    Ok(())
 }
 
 #[ignore = "needs a Postgres"]

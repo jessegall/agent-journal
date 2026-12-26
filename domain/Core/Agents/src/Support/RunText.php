@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
-use App\Engine\Shell\Parsing\Dto\ShellLine;
+use App\Engine\Shell\Lines\Dto\ShellLine;
 
 /**
  * The text of a line that runs, for what has to be found in a loop or a block, which the reader does not split.

@@ -6,9 +6,9 @@ namespace Domain\Core\Agents\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Shell\Parsing\Dto\Argument;
-use App\Engine\Shell\Parsing\Dto\CommandSegment;
-use App\Engine\Shell\Parsing\Dto\Redirect;
+use App\Engine\Shell\Lines\Dto\Argument;
+use App\Engine\Shell\Lines\Dto\CommandSegment;
+use App\Engine\Shell\Lines\Dto\Redirect;
 
 /**
  * Reads the words of one command that can name a path. The text a search looks for names none, and neither does a slash

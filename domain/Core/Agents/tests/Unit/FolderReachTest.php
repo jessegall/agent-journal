@@ -8,7 +8,6 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Contracts\ShellLineReader;
-use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use Domain\Core\Agents\Support\FolderReach;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -127,7 +126,7 @@ final class FolderReachTest extends EngineTestCase
         string $folder,
     ): void {
         $reach = FolderReach::from($currentFolder, workFolder: Option::fromValue($workFolder));
-        $back = $this->app->make(ShellLineReader::class)->read("cd {$folder}", ShellDialect::Bash);
+        $back = $this->app->make(ShellLineReader::class)->read("cd {$folder}");
 
         $this->assertSame($folder, $reach->folder);
         $this->assertSame([], $reach->outsideOf($back, self::readsNothing(...)));
@@ -137,7 +136,7 @@ final class FolderReachTest extends EngineTestCase
     {
         $reach = FolderReach::from(self::FOLDER.'/domain/Plugins', workFolder: new Some(self::FOLDER));
         $read = fn (string $command): array => $reach->outsideOf(
-            $this->app->make(ShellLineReader::class)->read($command, ShellDialect::Bash),
+            $this->app->make(ShellLineReader::class)->read($command),
             self::readsNothing(...),
         );
 
@@ -160,7 +159,7 @@ final class FolderReachTest extends EngineTestCase
         $isReadable = static fn (string $path): bool => FolderReach::contains('/Users/ada/plans', $path)
             && ! str_ends_with($path, 'closed.md');
 
-        $line = $this->app->make(ShellLineReader::class)->read($command, ShellDialect::Bash);
+        $line = $this->app->make(ShellLineReader::class)->read($command);
 
         $this->assertSame($outside, FolderReach::from(self::FOLDER)->outsideOf($line, $isReadable));
     }
@@ -179,7 +178,7 @@ final class FolderReachTest extends EngineTestCase
      */
     private function outsideOf(string $command): array
     {
-        $line = $this->app->make(ShellLineReader::class)->read($command, ShellDialect::Bash);
+        $line = $this->app->make(ShellLineReader::class)->read($command);
 
         $caches = $this->app->make(AccountProviderRegistry::class)->homeCacheFolders();
 

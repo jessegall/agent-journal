@@ -13,8 +13,8 @@ mod wrapping;
 
 pub use argument::{Argument, Value, ValueType};
 pub use classifying::{
-    Action, Actions, LearnedShapes, LineClassification, ReadOnlyProof, Rules, SegmentClassification, Unresolved,
-    shape_of,
+    Action, Actions, Behind, LearnedShapes, LineClassification, ReadOnlyProof, Rules, SegmentClassification,
+    Unresolved, shape_of,
 };
 pub use limit::Limit;
 pub use line::{Dialect, Join, Outcome, Segment, ShellLine};

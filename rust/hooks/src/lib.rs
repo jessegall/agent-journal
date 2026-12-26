@@ -7,12 +7,12 @@ mod digest;
 pub mod hook;
 mod pass_on;
 mod read;
-mod readiness;
 pub mod reply;
 pub mod shell_line;
 pub mod tool;
 mod up;
 mod waiting;
+mod whole_line;
 
 use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
@@ -43,6 +43,6 @@ pub fn configure() -> ApplicationBuilder {
 /// The addresses the program answers at.
 fn routes(route: &mut Router) {
     route.post("/hooks/{provider}", answer::answer);
-    route.get("/takes-hooks", readiness::takes_hooks);
     route.post("/read", read::read);
+    route.post("/wrap", read::wrap);
 }

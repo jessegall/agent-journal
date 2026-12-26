@@ -4,16 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Contracts;
 
-use App\Engine\Shell\Parsing\Dto\ShellLine;
-use App\Engine\Shell\Wrapping;
-use App\Engine\Shell\Wrapping\Dto\WrappedLine;
-use Illuminate\Container\Attributes\Bind;
+use App\Engine\Shell\Lines\Dto\ShellLine;
+use App\Engine\Shell\Lines\Dto\WrappedLine;
 
 /**
  * Rewrites a shell line so each segment that runs a program starts with the segment wrapper and its id, leaving the
  * rest of the line as the agent wrote it.
  */
-#[Bind(Wrapping\LineWrapper::class)]
 interface LineWrapper
 {
     /**
@@ -26,18 +23,4 @@ interface LineWrapper
      * @return WrappedLine
      */
     public function wrap(ShellLine $line, bool $fillsSecrets = true, bool $marksLine = false): WrappedLine;
-
-    /**
-     * Whether the line holds a token whose value is filled in as it runs.
-     */
-    public function hasTokens(ShellLine $line): bool;
-
-    /**
-     * The tokens the wrapper cannot fill in, since they stand outside the arguments of a program it runs: in
-     * a loop, a subshell, a variable or the text a program reads.
-     *
-     * @param  ShellLine  $line
-     * @return list<string>
-     */
-    public function unfilledTokensOf(ShellLine $line): array;
 }

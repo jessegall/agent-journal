@@ -53,22 +53,21 @@ final class FrontDoorTest extends EngineTestCase
 
     #[TestWith([self::CUSTOM_SERVER])]
     #[TestWith([self::CLUSTER])]
-    public function test_the_hooks_around_tools_go_to_rust_and_to_the_app_while_that_takes_none(string $file): void
+    public function test_the_hooks_around_tools_go_to_rust_alone(string $file): void
     {
         $settings = File::get(base_path($file));
 
         $events = '/@tool_hooks \{\s+path \/hooks\/\*\s+header (\S+) PreToolUse\s+header \1 PostToolUse\s+\}/';
-        $program = '/reverse_proxy (@tool_hooks )?hooks:54711 \{[^{}]*health_uri \/takes-hooks\s[^{}]*health_status 204\s/';
-        $app = '/handle_errors 503 \{\s+handle @tool_hooks \{\s+(import app|reverse_proxy app:54706 \{)\s/';
+        $program = '/reverse_proxy (@tool_hooks )?hooks:54711 \{[^{}]*health_uri \/up\s[^{}]*health_status 200\s/';
 
         $this->assertMatchesRegularExpression($events, $settings);
         $this->assertMatchesRegularExpression($program, $settings);
-        $this->assertMatchesRegularExpression($app, $settings);
+        $this->assertDoesNotMatchRegularExpression('/handle_errors 503 \{\s+handle @tool_hooks/', $settings);
     }
 
     #[TestWith([self::CUSTOM_SERVER])]
     #[TestWith([self::CLUSTER])]
-    public function test_a_hook_rust_does_not_take_still_reaches_the_app_whole(string $file): void
+    public function test_a_hook_reaches_rust_without_being_read_first(string $file): void
     {
         $settings = File::get(base_path($file));
 

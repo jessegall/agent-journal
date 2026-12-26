@@ -15,6 +15,7 @@ use App\Engine\States\Data\ToolRuleData;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Enums\ToolRuleType;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\CardResponse;
 use Tests\Support\EngineTestCase;
 
 /**
@@ -179,7 +180,7 @@ final class ToolFrameDataTest extends EngineTestCase
      */
     private static function caseOf(string $name, ToolCardData $card, HookCall $tool): array
     {
-        $response = $card->responseTo($tool)
+        $response = CardResponse::of($card, $tool)
             ->map(static fn (HookResponse $given): array => [
                 'decision' => $given->decision->value,
                 'reason' => Option::plainValueOf($given->reason),

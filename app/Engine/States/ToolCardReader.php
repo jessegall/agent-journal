@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Settings\Settings;
 use App\Engine\States\Contracts\ToolCallerReader;
 use App\Engine\States\Data\ToolCardData;
 
@@ -17,25 +16,12 @@ use App\Engine\States\Data\ToolCardData;
  */
 final readonly class ToolCardReader
 {
-    /**
-     * The setting that has the journal prepare what an agent may use next.
-     */
-    public const string SETTING = 'hooks.prepare_answers';
-
     public function __construct(
-        private Settings $settings,
         private KnownFrameReader $frames,
         private ToolCallerReader $callers,
         private ToolCardBuilder $builder,
+        private CurrentWalk $walk,
     ) {}
-
-    /**
-     * Whether the journal keeps a card for each actor at work.
-     */
-    public function isKept(): bool
-    {
-        return $this->settings->switchOf(self::SETTING);
-    }
 
     /**
      * The card for the run the actor has open; none while it has none.
@@ -52,8 +38,13 @@ final readonly class ToolCardReader
             return new None();
         }
 
+        // Only states that were just walked, and changed nothing, still hold what that walk read.
+        if ($states->isEmpty()) {
+            $this->walk->close();
+        }
+
         $stack = $states->getOrCall(fn (): array => $this->frames->statesOf($actor));
 
-        return new Some($this->builder->cardOf($stack, $caller->get()));
+        return new Some($this->walk->goOn(fn (): ToolCardData => $this->builder->cardOf($stack, $caller->get())));
     }
 }

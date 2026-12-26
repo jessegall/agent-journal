@@ -6,10 +6,9 @@ namespace Domain\Core\Agents\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Shell\Classifying\Dto\LineClassification;
-use App\Engine\Shell\Classifying\Dto\SegmentClassification;
-use App\Engine\Shell\Classifying\Enums\Action;
-use App\Engine\Shell\Parsing\Dto\ShellLine;
+use App\Engine\Shell\Lines\Dto\SegmentEffect;
+use App\Engine\Shell\Lines\Dto\ShellLine;
+use App\Engine\Shell\Lines\Enums\Action;
 
 /**
  * Why an agent may not run a line in its shell: it waits there, or it runs a test, a check or a build, which belong in
@@ -36,7 +35,6 @@ final readonly class ShellLineRefusal
      * The seconds in each unit sleep takes.
      */
     private const array UNIT_SECONDS = [
-        '' => 1,
         's' => 1,
         'm' => 60,
         'h' => 3600,
@@ -47,10 +45,9 @@ final readonly class ShellLineRefusal
      * What the agent reads when the line is refused; none for a line it may run.
      *
      * @param  ShellLine  $line
-     * @param  LineClassification  $classification
      * @return Option<string>
      */
-    public static function reasonFor(ShellLine $line, LineClassification $classification): Option
+    public static function reasonFor(ShellLine $line): Option
     {
         $runText = RunText::of($line);
 
@@ -58,7 +55,7 @@ final readonly class ShellLineRefusal
             return Option::fromValue(__('agents.prompts.no_waiting'));
         }
 
-        return self::processReasonFor($line, $classification);
+        return self::processReasonFor($line);
     }
 
     /**
@@ -66,13 +63,12 @@ final readonly class ShellLineRefusal
      * not, as it ends within a second.
      *
      * @param  ShellLine  $line
-     * @param  LineClassification  $classification
      * @return Option<string>
      */
-    public static function processReasonFor(ShellLine $line, LineClassification $classification): Option
+    public static function processReasonFor(ShellLine $line): Option
     {
-        foreach ($classification->segments as $index => $segment) {
-            if (self::isTestOrBuild($segment) && ! FileLintReader::isFileLint($line->segments[$index])) {
+        foreach ($line->segments as $segment) {
+            if (self::isTestOrBuild($segment->does) && ! FileLintReader::isFileLint($segment)) {
                 return Option::fromValue(__('agents.prompts.start_as_process'));
             }
         }
@@ -98,7 +94,7 @@ final readonly class ShellLineRefusal
         }
 
         return array_sum(array_map(
-            static fn (array $pause): float => (float) $pause[1] * self::UNIT_SECONDS[$pause[2]],
+            static fn (array $pause): float => (float) $pause[1] * (self::UNIT_SECONDS[$pause[2]] ?? 1),
             $pauses,
         ));
     }
@@ -106,7 +102,7 @@ final readonly class ShellLineRefusal
     /**
      * Whether the segment runs a test, a check or a build; one that mends what it finds, such as a formatter, does not.
      */
-    private static function isTestOrBuild(SegmentClassification $segment): bool
+    private static function isTestOrBuild(SegmentEffect $segment): bool
     {
         if (in_array(Action::Edit, $segment->actions, true)) {
             return false;

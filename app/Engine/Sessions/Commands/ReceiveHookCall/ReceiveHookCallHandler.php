@@ -23,7 +23,6 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\PreparedStates;
 use App\Engine\States\StackLock;
-use App\Engine\States\ToolCardComparer;
 use Generator;
 
 #[Handles(ReceiveHookCallCommand::class)]
@@ -36,7 +35,6 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
         private StackLock $lock,
         private PreparedStates $prepared,
         private HookTimer $timer,
-        private ToolCardComparer $cards,
     ) {}
 
     /**
@@ -53,6 +51,27 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
         // The row of the run stays free: its lock would make the actor's calls wait for each other's recording.
         $run = DriverRun::query()->findOrFail($command->runId);
 
+        $call = $command->call->fromRun($run->id, canHoldStop: ! $run->isObserved())->withoutTextsBefore($run->created_at);
+        $receipt = $this->receiptFor($run, $call, $command->request);
+
+        $this->timer->endWalk($run, $call, $receipt->response);
+
+        yield new RecordHookCallCommand($run->id, $call->withHookId($receipt->hookId), $receipt->response);
+
+        return $receipt->response;
+    }
+
+    /**
+     * The response to the call with the id of its hook: the one it got when it was sent before, or what the states decide
+     * now, one call of the actor at a time.
+     *
+     * @param  DriverRun  $run
+     * @param  HookCall  $call
+     * @param  Option<HookRequest>  $request
+     * @return HookReceipt
+     */
+    private function receiptFor(DriverRun $run, HookCall $call, Option $request = new None()): HookReceipt
+    {
         $actor = $this->actors->actorOf($run->actor_id);
 
         // The states are built before the lock, so the actor's other calls do not wait for that. What they decide on is
@@ -61,17 +80,12 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
 
         $this->lock->acquire($actor);
 
-        $call = $command->call->fromRun($run->id, canHoldStop: ! $run->isObserved())->withoutTextsBefore($run->created_at);
-        $kept = $command->request->flatMap($this->receipts->receiptOf($run->id, ?));
-        $receipt = $kept->getOrCall(fn (): HookReceipt => $this->decide($run, $actor, $call, $command->request));
+        $kept = $request->flatMap($this->receipts->receiptOf($run->id, ?));
+        $receipt = $kept->getOrCall(fn (): HookReceipt => $this->decide($run, $actor, $call, $request));
 
         $this->prepared->clear();
 
-        $this->timer->endWalk($run, $call, $receipt->response);
-
-        yield new RecordHookCallCommand($run->id, $call->withHookId($receipt->hookId), $receipt->response);
-
-        return $receipt->response;
+        return $receipt;
     }
 
     /**
@@ -90,7 +104,8 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
         Option $request = new None(),
     ): HookReceipt {
         $hookId = $call->hookId->getOrCall(HookId::next(...));
-        $response = $this->responseOf($actor, $call->withHookId($hookId));
+        $listen = new ListenHookCommand($actor->actorId(), $call->withHookId($hookId));
+        $response = $this->commands->dispatch($listen);
         $receipt = new HookReceipt($hookId, $response);
 
         foreach ($request as $named) {
@@ -98,24 +113,5 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
         }
 
         return $receipt;
-    }
-
-    /**
-     * What the states of the actor answer; at a tool the card that lay ready for it is held beside their answer.
-     */
-    private function responseOf(Actor $actor, HookCall $call): HookResponse
-    {
-        $listen = new ListenHookCommand($actor->actorId(), $call);
-
-        if (! $this->cards->isDueFor($call)) {
-            return $this->commands->dispatch($listen);
-        }
-
-        $card = $this->cards->cardFor($actor, $call);
-        $response = $this->commands->dispatch($listen);
-
-        $this->cards->compare($call, $response, $card);
-
-        return $response;
     }
 }

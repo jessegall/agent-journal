@@ -6,8 +6,8 @@ namespace Domain\Core\Agents\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Shell\Parsing\Dto\Argument;
-use App\Engine\Shell\Parsing\Dto\CommandSegment;
+use App\Engine\Shell\Lines\Dto\Argument;
+use App\Engine\Shell\Lines\Dto\CommandSegment;
 
 /**
  * Recognises a lint of single files, such as php -l or a linter given only file names. It ends within a second, so it

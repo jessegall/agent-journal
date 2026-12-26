@@ -8,15 +8,14 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Shell\Contracts\LineWrapper;
-use App\Engine\Shell\Parsing\Dto\ShellLine;
+use App\Engine\Shell\Lines\Dto\ShellLine;
 
 /**
  * Refuses a shell line whose program would get the token of a secret instead of its value.
  */
 final readonly class SecretGuard
 {
-    public function __construct(private LineWrapper $wrapper, private ShellLineRewriter $rewriter) {}
+    public function __construct(private ShellLineRewriter $rewriter) {}
 
     /**
      * Why a line with the token of a secret must be refused: its program would get the token instead of the value.
@@ -28,7 +27,7 @@ final readonly class SecretGuard
      */
     public function refusalOf(string $actorId, HookCall $call, ShellLine $line): Option
     {
-        if (! $this->wrapper->hasTokens($line)) {
+        if (! $line->hasTokens) {
             return new None();
         }
 
@@ -40,12 +39,10 @@ final readonly class SecretGuard
             return new Some(__('agents.prompts.secret_in_process'));
         }
 
-        $unfilled = $this->wrapper->unfilledTokensOf($line);
-
-        if ($unfilled === []) {
+        if ($line->unfilledTokens === []) {
             return new None();
         }
 
-        return new Some(__('agents.prompts.secret_not_filled', ['secrets' => implode(', ', $unfilled)]));
+        return new Some(__('agents.prompts.secret_not_filled', ['secrets' => implode(', ', $line->unfilledTokens)]));
     }
 }

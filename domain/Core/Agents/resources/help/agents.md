@@ -20,9 +20,7 @@ When its work is merged and read, its copy is removed. Work that is not merged y
 
 ## Before each step
 
-Before an agent uses a tool, it asks the journal whether it may. The journal has the answer ready while the agent still thinks, so the agent hardly waits.
-
-With **Rust answers tools** on, under [Developer](page:settings.developer), a small, fast program gives that answer, and many more agents can work at once. Off, the journal gives it itself. The answer is the same.
+Before an agent uses a tool, it asks the journal whether it may. The journal has the answer ready while the agent still thinks, and a small, fast program gives it. So the agent hardly waits, and many agents can work at once.
 
 While the journal is being updated, the agent waits for it.
 

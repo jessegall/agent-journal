@@ -18,7 +18,7 @@ use Override;
  */
 final readonly class SecretKeySource implements SavedKeySource
 {
-    public function __construct(private SecretStorage $storage, private SecretTokens $tokens) {}
+    public function __construct(private SecretStorage $storage, private SecretTokenReader $tokens) {}
 
     /**
      * {@inheritDoc}

@@ -31,7 +31,7 @@ use Domain\Secrets\Models\Secret;
 use Domain\Secrets\Support\AgentCheckSecrets;
 use Domain\Secrets\Support\ProfileSecretGrant;
 use Domain\Secrets\Support\SecretKeySource;
-use Domain\Secrets\Support\SecretTokens;
+use Domain\Secrets\Support\SecretTokenReader;
 use Override;
 
 /**
@@ -50,7 +50,7 @@ use Override;
         InsertSecret::class,
         ProfileSecretGrant::class,
         AgentCheckSecrets::class,
-        SecretTokens::class,
+        SecretTokenReader::class,
         SecretKeySource::class,
         SharedSecretsPlaceholder::class,
     ],

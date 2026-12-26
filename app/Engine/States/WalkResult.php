@@ -209,22 +209,6 @@ final class WalkResult
     }
 
     /**
-     * Applies the rules of a frame to the call and ends it: whether they allowed or refused, which ends the walk.
-     *
-     * @param  list<ToolRuleData>  $rules
-     * @param  HookCall  $call
-     * @return bool
-     */
-    public function finishRules(array $rules, HookCall $call): bool
-    {
-        foreach ($rules as $rule) {
-            $this->applyRule($rule, $call);
-        }
-
-        return $this->finishFrame();
-    }
-
-    /**
      * Ends a frame: whether its receivers allowed or refused, which ends the walk.
      */
     public function finishFrame(): bool

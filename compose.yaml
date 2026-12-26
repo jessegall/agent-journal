@@ -200,6 +200,7 @@ services:
               required: false
         environment: *journal-environment
         image: ${COMPOSE_PROJECT_NAME}-app
+        networks: *with-hooks
         pull_policy: never
         command: ["php", "artisan", "schedule:work"]
         volumes:
@@ -229,6 +230,7 @@ services:
               required: false
         environment: *worker-environment
         image: ${COMPOSE_PROJECT_NAME}-app
+        networks: *with-hooks
         pull_policy: never
         command: ["php", "artisan", "queue:work", "--tries=3", "--backoff=5"]
         volumes:
@@ -302,6 +304,7 @@ services:
     # worker finishes its build before it stops.
     images:
         <<: *queue
+        networks: [default]
         cpu_shares: 1024
         labels:
             journal.role: Image worker
@@ -333,6 +336,7 @@ services:
     # Signs agents' drivers in to their accounts, so a sign-in never waits for an image build.
     signins:
         <<: *queue
+        networks: [default]
         cpu_shares: *goes-first
         labels:
             journal.role: Sign-in worker

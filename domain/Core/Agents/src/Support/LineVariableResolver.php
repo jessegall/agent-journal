@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Options\Option;
-use App\Engine\Shell\Parsing\Dto\Argument;
-use App\Engine\Shell\Parsing\Dto\ArgumentValue;
-use App\Engine\Shell\Parsing\Dto\CommandSegment;
-use App\Engine\Shell\Parsing\Dto\Redirect;
-use App\Engine\Shell\Parsing\Dto\ShellLine;
-use App\Engine\Shell\Parsing\Enums\ArgumentValueType;
+use App\Engine\Shell\Lines\Dto\Argument;
+use App\Engine\Shell\Lines\Dto\ArgumentValue;
+use App\Engine\Shell\Lines\Dto\CommandSegment;
+use App\Engine\Shell\Lines\Dto\Redirect;
+use App\Engine\Shell\Lines\Dto\ShellLine;
+use App\Engine\Shell\Lines\Enums\ArgumentValueType;
 use Illuminate\Support\Str;
 
 /**
@@ -43,14 +43,7 @@ final class LineVariableResolver
     {
         $resolver = new self($line->source);
 
-        return new ShellLine(
-            source: $line->source,
-            dialect: $line->dialect,
-            outcome: $line->outcome,
-            segments: array_map($resolver->resolveSegment(...), $line->segments),
-            diagnostic: $line->diagnostic,
-            compoundRedirects: $line->compoundRedirects,
-        );
+        return $line->withSegments(array_map($resolver->resolveSegment(...), $line->segments));
     }
 
     /**
@@ -58,14 +51,11 @@ final class LineVariableResolver
      */
     private function resolveSegment(CommandSegment $segment): CommandSegment
     {
-        $resolved = new CommandSegment(
-            span: $segment->span,
-            assignments: array_map($this->resolveArgument(...), $segment->assignments),
-            program: $segment->program->map($this->resolveArgument(...)),
-            arguments: array_merge(...array_map($this->wordsOf(...), $segment->arguments)),
-            redirects: array_map($this->resolveRedirect(...), $segment->redirects),
-            join: $segment->join,
-        );
+        $assignments = array_map($this->resolveArgument(...), $segment->assignments);
+        $arguments = array_merge(...array_map($this->wordsOf(...), $segment->arguments));
+        $redirects = array_map($this->resolveRedirect(...), $segment->redirects);
+        $program = $segment->program->map($this->resolveArgument(...));
+        $resolved = $segment->withWords($assignments, $arguments, $redirects, $program);
 
         $isDeclaration = $resolved->programName()->filter(in_array(?, self::DECLARATIONS, true))->isDefined();
 
@@ -129,13 +119,7 @@ final class LineVariableResolver
      */
     private function resolveRedirect(Redirect $redirect): Redirect
     {
-        return new Redirect(
-            type: $redirect->type,
-            descriptor: $redirect->descriptor,
-            target: $this->resolveArgument($redirect->target),
-            span: $redirect->span,
-            hereDocument: $redirect->hereDocument,
-        );
+        return $redirect->withTarget($this->resolveArgument($redirect->target));
     }
 
     /**
@@ -143,7 +127,7 @@ final class LineVariableResolver
      */
     private function resolveArgument(Argument $argument): Argument
     {
-        return new Argument($argument->span, array_map($this->resolveValue(...), $argument->values));
+        return $argument->withValues(array_map($this->resolveValue(...), $argument->values));
     }
 
     /**
@@ -152,23 +136,13 @@ final class LineVariableResolver
     private function resolveValue(ArgumentValue $value): ArgumentValue
     {
         if ($value->type->isNot(ArgumentValueType::Parameter)) {
-            return new ArgumentValue(
-                type: $value->type,
-                span: $value->span,
-                values: array_map($this->resolveValue(...), $value->values),
-                tokens: $value->tokens,
-                text: $value->text,
-            );
+            return $value->withValues(array_map($this->resolveValue(...), $value->values));
         }
 
         $name = trim($value->span->slice($this->source), '${}');
 
         return Option::fromArraysValue($this->values, $name)
-            ->map(static fn (string $text): ArgumentValue => ArgumentValue::of(
-                ArgumentValueType::Literal,
-                $value->span,
-                Option::fromValue($text),
-            ))
+            ->map(ArgumentValue::ofText($value->span, ?))
             ->getOrElse($value);
     }
 }

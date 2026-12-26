@@ -47,10 +47,6 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     protected function keepCard(Actor $actor, Option $states = new None()): void
     {
-        if (! $this->cards->isKept()) {
-            return;
-        }
-
         $written = ToolCard::query()->forActor($actor)->option();
         $card = $this->cards->cardFor($actor, $states);
 
@@ -199,6 +195,10 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     private function applyYields(Actor $actor, KnownStack $stack, WalkResult $result): Generator
     {
+        if ($result->hasYields()) {
+            $this->walk->close();
+        }
+
         foreach ($result->messages as $message) {
             $returned = yield $message;
 

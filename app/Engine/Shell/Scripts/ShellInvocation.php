@@ -6,8 +6,7 @@ namespace App\Engine\Shell\Scripts;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Shell\Classifying\ArgumentCursor;
-use App\Engine\Shell\Parsing\Dto\Argument;
+use App\Engine\Shell\Lines\Dto\Argument;
 
 /**
  * The command a segment runs in the end, without the wrappers before it such as sudo or docker exec.

@@ -6,8 +6,7 @@ namespace Domain\Terminals\Tests\Scripts;
 
 use App\Engine\Shell\Contracts\LineWrapper;
 use App\Engine\Shell\Contracts\ShellLineReader;
-use App\Engine\Shell\Parsing\Enums\ShellDialect;
-use App\Engine\Shell\Wrapping\Dto\WrappedLine;
+use App\Engine\Shell\Lines\Dto\WrappedLine;
 use Illuminate\Contracts\Process\InvokedProcess;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -426,7 +425,7 @@ final class EndCommandsScriptTest extends EngineTestCase
      */
     private function markedLine(string $source): WrappedLine
     {
-        $line = $this->app->make(ShellLineReader::class)->read($source, ShellDialect::Bash);
+        $line = $this->app->make(ShellLineReader::class)->read($source);
 
         return $this->app->make(LineWrapper::class)->wrap($line, marksLine: true);
     }

@@ -56,6 +56,14 @@ final class StackWalk
     }
 
     /**
+     * Closes the walk, as what its states yielded may change what they read.
+     */
+    public function close(): void
+    {
+        $this->walk->close();
+    }
+
+    /**
      * Enters the state and gives back what it yields.
      */
     public function enter(ActorState $state): WalkResult

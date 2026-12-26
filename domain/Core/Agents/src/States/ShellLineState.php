@@ -10,12 +10,10 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Hours\HookTimer;
-use App\Engine\Shell\Classifying\Contracts\CommandClassifier;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Contracts\ShellLineReader;
-use App\Engine\Shell\Parsing\Dto\ShellLine;
-use App\Engine\Shell\Parsing\Enums\ShellDialect;
-use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use App\Engine\Shell\Lines\Data\WrappedSegmentData;
+use App\Engine\Shell\Lines\Dto\ShellLine;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -33,7 +31,6 @@ use App\Mcp\Attributes\RunsShellCommand;
 use App\Mcp\Contracts\ToolIndex;
 use Domain\Core\Agents\ShellLines\FolderGuard;
 use Domain\Core\Agents\ShellLines\ProcessGuard;
-use Domain\Core\Agents\ShellLines\ReadOnlyLines;
 use Domain\Core\Agents\ShellLines\SecretGuard;
 use Domain\Core\Agents\ShellLines\ShellLineRewriter;
 use Domain\Core\Agents\ShellLines\UnknownCommandReader;
@@ -53,12 +50,10 @@ final class ShellLineState extends ActorState implements ToolRuleSource
 
     public function __construct(
         private readonly ShellLineReader $reader,
-        private readonly CommandClassifier $classifier,
         private readonly StateBuilder $states,
         private readonly ProcessGuard $processGuard,
         private readonly FolderGuard $folderGuard,
         private readonly SecretGuard $secretGuard,
-        private readonly ReadOnlyLines $readOnlyLines,
         private readonly ShellLineRewriter $rewriter,
         private readonly UnknownCommandReader $unknownCommands,
         private readonly HookTimer $timer,
@@ -166,7 +161,7 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     {
         $this->timer->startLine();
 
-        $line = $this->reader->read($shell->command, ShellDialect::Bash);
+        $line = $this->reader->read($shell->command);
 
         foreach ($this->refusalOf($call, $line) as $reason) {
             $this->timer->endLine();
@@ -176,7 +171,7 @@ final class ShellLineState extends ActorState implements ToolRuleSource
             return;
         }
 
-        if ($this->readOnlyLines->includes($line)) {
+        if ($line->isReadOnly) {
             yield new ShellLineProof();
         }
 
@@ -244,7 +239,7 @@ final class ShellLineState extends ActorState implements ToolRuleSource
     private function processRefusalOf(HookCall $call): Option
     {
         return $call->processCommand()
-            ->map($this->reader->read(?, ShellDialect::Bash))
+            ->map($this->reader->read(...))
             ->flatMap($this->processGuard->refusalOf($this->actorId, ?));
     }
 
@@ -257,13 +252,11 @@ final class ShellLineState extends ActorState implements ToolRuleSource
      */
     private function waitRefusalOf(HookCall $call, ShellLine $line): Option
     {
-        $classification = $this->classifier->classify($line);
-
         if ($call->isNativeTool()) {
-            return ShellLineRefusal::processReasonFor($line, $classification);
+            return ShellLineRefusal::processReasonFor($line);
         }
 
-        return ShellLineRefusal::reasonFor($line, $classification);
+        return ShellLineRefusal::reasonFor($line);
     }
 
     /**

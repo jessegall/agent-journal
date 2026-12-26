@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Tests\Engine\Sessions;
 
 use App\Engine\Sessions\HookWorkerKeeper;
-use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
-use App\Engine\States\ToolCardReader;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Support\Facades\Process;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -24,15 +22,6 @@ final class HookWorkerKeeperTest extends EngineTestCase
      */
     private const int LONG_RUN = 100;
 
-    public function test_no_worker_runs_while_nothing_is_prepared(): void
-    {
-        Process::fake();
-
-        $this->app->make(HookWorkerKeeper::class)->run();
-
-        Process::assertNothingRan();
-    }
-
     #[TestWith([1, 2])]
     #[TestWith([8, 6])]
     #[TestWith([64, 16])]
@@ -41,8 +30,6 @@ final class HookWorkerKeeperTest extends EngineTestCase
         Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
 
         $this->writeMachine(total: 16, available: 8, cores: $cores);
-
-        $this->switchPreparing(true);
 
         $keeper = $this->app->make(HookWorkerKeeper::class);
 
@@ -58,8 +45,6 @@ final class HookWorkerKeeperTest extends EngineTestCase
 
         $this->writeMachine(total: 16, available: 8, cores: 4);
 
-        $this->switchPreparing(true);
-
         $keeper = $this->app->make(HookWorkerKeeper::class);
 
         $keeper->run();
@@ -68,35 +53,20 @@ final class HookWorkerKeeperTest extends EngineTestCase
         Process::assertRanTimes(self::isHookWorker(...), 6);
     }
 
-    public function test_the_workers_stop_once_nothing_is_prepared_any_more(): void
+    public function test_workers_that_were_stopped_are_started_again(): void
     {
         Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
 
         $this->writeMachine(total: 16, available: 8, cores: 4);
 
-        $this->switchPreparing(true);
-
         $keeper = $this->app->make(HookWorkerKeeper::class);
 
         $keeper->run();
 
-        $this->switchPreparing(false);
-
-        $keeper->run();
-
-        $this->switchPreparing(true);
-
+        $keeper->stop();
         $keeper->run();
 
         Process::assertRanTimes(self::isHookWorker(...), 6);
-    }
-
-    /**
-     * Chooses whether the journal prepares what agents may use next.
-     */
-    private function switchPreparing(bool $isOn): void
-    {
-        $this->dispatch(new UpdateSettingCommand(ToolCardReader::SETTING, $isOn));
     }
 
     /**

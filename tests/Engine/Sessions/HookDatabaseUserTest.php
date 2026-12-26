@@ -18,7 +18,6 @@ final class HookDatabaseUserTest extends EngineTestCase
     #[TestWith(['hook_events', 'delete', false])]
     #[TestWith(['driver_runs', 'update', false])]
     #[TestWith(['hook_receipts', 'insert', true])]
-    #[TestWith(['hook_settings', 'select', true])]
     #[TestWith(['setting_values', 'select', false])]
     public function test_the_user_may_do_only_what_the_answers_need(string $table, string $right, bool $isAllowed): void
     {

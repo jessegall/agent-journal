@@ -159,10 +159,11 @@ final class ReceiveHookCallTest extends EngineTestCase
     }
 
     /**
-     * Eight calls side by side each wait for this work of the seven before them.
+     * Eight calls side by side each wait for this work of the seven before them, the card for the next tool
+     * included.
      */
-    #[TestWith([HookType::ToolRequested, 13])]
-    #[TestWith([HookType::ToolFinished, 9])]
+    #[TestWith([HookType::ToolRequested, 15])]
+    #[TestWith([HookType::ToolFinished, 15])]
     public function test_the_other_calls_of_the_agent_wait_for_few_queries_and_one_read_of_it(
         HookType $type,
         int $most,

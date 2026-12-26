@@ -11,7 +11,6 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Shell\Contracts\ShellLineReader;
-use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Scripts\Dto\ScriptReading;
 use App\Engine\Shell\Scripts\ScriptRunReader;
 use App\Engine\States\ActorState;
@@ -206,7 +205,7 @@ final class ScriptPromptState extends ActorState implements ToolRuleSource
     private function readingOf(HookCall $call): Option
     {
         foreach ($call->shellCommand() as $command) {
-            $line = $this->lines->read($command, ShellDialect::Bash);
+            $line = $this->lines->read($command);
             $reading = $this->scripts->read($line, $call->workingFolder());
 
             return new Some($reading);

@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Tests\Drivers;
 
 use App\Engine\Options\Option;
-use App\Engine\Shell\Classifying\RuleBasedClassifier;
-use App\Engine\Shell\Parsing\Enums\ShellDialect;
-use App\Engine\Shell\Parsing\ShellLineReader;
+use App\Engine\Shell\Contracts\ShellLineReader;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -824,8 +822,8 @@ final class JournalHookScriptTest extends EngineTestCase
 
         posix_mkfifo("{$this->checkout}/changes", 0600);
 
-        $read = $this->app->make(ShellLineReader::class)->read($line, ShellDialect::Bash);
-        $isReading = $this->app->make(RuleBasedClassifier::class)->classify($read)->isReadOnly();
+        $read = $this->app->make(ShellLineReader::class)->read($line);
+        $isReading = $read->isReadOnly;
         $journal = MockServer::start("{$this->checkout}/router.php", [
             'REPLY' => json_encode(['exitCode' => 0, ...($isReading ? ['isReadOnly' => true] : [])], JSON_THROW_ON_ERROR),
             'CHANGES' => "{$this->checkout}/changes",

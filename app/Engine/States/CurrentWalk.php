@@ -19,9 +19,14 @@ use Override;
 final class CurrentWalk implements Contracts\CurrentWalk
 {
     /**
-     * How many walks began.
+     * How many walks there were.
      */
-    private int $begun = 0;
+    private int $walks = 0;
+
+    /**
+     * Whether nothing may go on in the walk that began last.
+     */
+    private bool $isClosed = true;
 
     /**
      * The number of the walk that runs; none between walks.
@@ -51,11 +56,55 @@ final class CurrentWalk implements Contracts\CurrentWalk
      */
     public function during(Closure $walk): void
     {
+        $this->walks++;
+
+        $this->underNumber($walk);
+
+        $this->isClosed = false;
+    }
+
+    /**
+     * Runs the work as a part of the last walk, so it shares what that read, and gives its result; in a walk of its own
+     * once that one is closed.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
+    public function goOn(Closure $work): mixed
+    {
+        if ($this->isClosed) {
+            $this->walks++;
+        }
+
+        return $this->underNumber($work);
+    }
+
+    /**
+     * Closes the last walk, as what its states yielded may change what they read.
+     */
+    public function close(): void
+    {
+        $this->isClosed = true;
+    }
+
+    /**
+     * Runs the work under the number of the walk that began last, and gives its result.
+     *
+     * @template T
+     *
+     * @param  Closure(): T  $work
+     * @return T
+     */
+    private function underNumber(Closure $work): mixed
+    {
         $interrupted = $this->number;
-        $this->number = new Some(++$this->begun);
+
+        $this->number = new Some($this->walks);
 
         try {
-            $walk();
+            return $work();
         } finally {
             $this->number = $interrupted;
         }

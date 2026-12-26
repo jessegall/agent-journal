@@ -7,8 +7,8 @@ namespace Domain\Core\Agents\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Shell\Parsing\Dto\CommandSegment;
-use App\Engine\Shell\Parsing\Dto\ShellLine;
+use App\Engine\Shell\Lines\Dto\CommandSegment;
+use App\Engine\Shell\Lines\Dto\ShellLine;
 use App\Engine\Shell\Scripts\ScriptPath;
 
 /**
