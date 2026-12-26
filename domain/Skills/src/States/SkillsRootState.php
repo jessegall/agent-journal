@@ -69,7 +69,7 @@ final class SkillsRootState extends ActorState implements ToolRuleSource
     {
         $rules = [];
 
-        foreach ($this->unreadToolSkills($caller) as $skillId => $tools) {
+        foreach ($this->unreadToolSkills() as $skillId => $tools) {
             $reason = __('skills.prompts.read_for_tool', ['skill' => $skillId]);
 
             array_push($rules, ...ToolRuleData::denyJournalTools($tools, $reason));
@@ -105,7 +105,7 @@ final class SkillsRootState extends ActorState implements ToolRuleSource
      * @param  HookCall  $call
      * @return Generator<mixed, StartWithHook>
      */
-    #[Hook(HookType::ToolRequested, includesSubagents: false)]
+    #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): Generator
     {
         $added = array_diff([...$this->toolSkills->skillFor($call)], $this->requiredIds);
@@ -139,18 +139,12 @@ final class SkillsRootState extends ActorState implements ToolRuleSource
     // ----------[ Internals ]----------
 
     /**
-     * The tools that require a skill the agent did not read, by the id of that skill; empty for one without a driver of
-     * its own, which may not have the tool that reads a skill.
+     * The tools that require a skill the agent did not read, by the id of that skill.
      *
-     * @param  ToolCaller  $caller
      * @return array<string, list<string>>
      */
-    private function unreadToolSkills(ToolCaller $caller): array
+    private function unreadToolSkills(): array
     {
-        if ($caller->isObserved) {
-            return [];
-        }
-
         return array_diff_key($this->toolSkills->toolsBySkill(), array_flip($this->readIds));
     }
 

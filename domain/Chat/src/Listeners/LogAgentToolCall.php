@@ -23,11 +23,11 @@ final readonly class LogAgentToolCall
     public function __construct(private AgentActivityFeed $feed, private MarkPreviewFilter $previews) {}
 
     /**
-     * Adds the requested tool to the agent's activities; one of a subagent shows at that subagent only.
+     * Adds the requested tool to the activities of its agent.
      */
     public function handle(HookCalled $call): void
     {
-        if (! $call->isToolRequest() || $call->isSubagentTool) {
+        if (! $call->isToolRequest()) {
             return;
         }
 

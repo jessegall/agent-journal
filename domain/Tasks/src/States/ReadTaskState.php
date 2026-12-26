@@ -94,7 +94,7 @@ final class ReadTaskState extends ActorState implements ToolUseCounter
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine>
      */
-    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
         $usesLeft = max(0, $this->limit() - $this->toolUses);

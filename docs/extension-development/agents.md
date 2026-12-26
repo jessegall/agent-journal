@@ -376,7 +376,7 @@ final class BoxLabelsRootState extends ActorState
      *
      * @return Generator<mixed, StateResponse>
      */
-    #[Hook(HookType::StopRequested, includesSubagents: false)]
+    #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
         $labels = BoxLabel::query()->withStatuses(BoxLabelStatus::Open)->findMany($this->newLabelIds);

@@ -76,7 +76,7 @@ final class MemoryMarksState extends ActorState
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|StartWithHook>
      */
-    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
         yield from $this->reminderAtMark($call);

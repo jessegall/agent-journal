@@ -75,7 +75,7 @@ final class TasksRootState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Reminds the agent of many tasks left started or in testing, and follows its edits and those of its subagents from
+     * Reminds the agent of many tasks left started or in testing, and follows its edits from
      * the first one without a log line.
      *
      * @param  HookCall  $call
@@ -84,9 +84,7 @@ final class TasksRootState extends ActorState
     #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
-        if (! $call->isSubagentTool()) {
-            yield from $this->reportTaskCount();
-        }
+        yield from $this->reportTaskCount();
 
         if ($call->toolType->is(ToolType::Write)) {
             yield from $this->startUnlessFollowed(LogReminderState::class);

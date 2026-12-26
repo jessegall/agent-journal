@@ -109,7 +109,7 @@ final class TerminalChatState extends ActorState
      * @param  HookCall  $call
      * @return list<never>
      */
-    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): array
     {
         $scheduled = $this->prompts->scheduledBy($call, $this->actorId);

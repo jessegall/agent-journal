@@ -34,7 +34,6 @@ final class TasksRootStateTest extends EngineTestCase
 
         ActorFrame::query()->forActor($agent->actorId())->forTypes(['tasks.root'])->sole()->saveData([
             'edits' => 3,
-            'subagentEdits' => ['child' => 2],
             'needsNextTask' => true,
             'hasWorkedSinceOpenTaskNudge' => false,
             'refusedFor' => $task->id,
@@ -52,7 +51,6 @@ final class TasksRootStateTest extends EngineTestCase
         $logFrame = ActorFrame::query()->forActor($agent->actorId())->forTypes(['tasks.log'])->sole();
 
         $this->assertSame(3, $logFrame->data['edits']);
-        $this->assertSame(['child' => 2], $logFrame->data['subagentEdits']);
 
         $this->assertNotSame(HookDecision::Deny, $this->callHook($agent, 'Stop', ToolType::Other)->decision);
         $this->assertStringContainsString($task->id, $this->linesAfter($agent, ToolType::Journal));

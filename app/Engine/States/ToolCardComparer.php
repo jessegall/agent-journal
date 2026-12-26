@@ -28,9 +28,7 @@ final readonly class ToolCardComparer
      */
     public function isDueFor(HookCall $call): bool
     {
-        $isToolOfRun = $call->isOf(HookType::ToolRequested) && ! $call->isToolOfAnother();
-
-        return $isToolOfRun && $this->settings->switchOf(ToolCardReader::SETTING);
+        return $call->isOf(HookType::ToolRequested) && $this->settings->switchOf(ToolCardReader::SETTING);
     }
 
     /**

@@ -111,7 +111,7 @@ final readonly class HandleHookEventsHandler extends CommandHandler
         $reported = $run->hooks()->callOf($event->payload, $run->working_folder);
 
         return $this->toolUses->withToolUse($reported)
-            ->fromRun($run->id, $run->isObserved())
+            ->fromRun($run->id, canHoldStop: ! $run->isObserved())
             ->withoutTextsBefore($run->created_at)
             ->withHookId($event->hookId)
             ->withGivenResponse($event->textKeys, $event->segments);

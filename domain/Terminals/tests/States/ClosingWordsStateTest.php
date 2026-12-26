@@ -346,10 +346,6 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $texts->add($origin, RunTextPieceData::new('first', 0, 'I look at the folder.'));
 
-        $this->receivedHook($run->id, $chat, 'PreToolUse', ['agent_id' => 'child']);
-
-        $this->assertCount(1, $this->messagesOf($chat));
-
         $this->receivedHook($run->id, $chat, 'PreToolUse', []);
 
         $this->asActor($chat->agent_actor_id, fn () => $inboxes->send($chat->inbox_id, 'It is there.'));

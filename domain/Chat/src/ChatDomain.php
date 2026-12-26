@@ -142,7 +142,6 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\ChatPreference;
 use Domain\Chat\Models\ChatSettings;
 use Domain\Chat\Models\DockItem;
-use Domain\Chat\States\ChatRootState;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Chat\Support\ChatBelongings;
 use Domain\Chat\Support\ChatCopyLagRule;
@@ -213,7 +212,6 @@ use Override;
         CreateChatPinTool::class,
         DeleteChatPinTool::class,
     ],
-    states: [ChatRootState::class],
     pages: [
         ChatsIndexPage::class,
         FilesIndexPage::class,

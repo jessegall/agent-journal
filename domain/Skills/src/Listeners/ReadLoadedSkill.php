@@ -19,11 +19,11 @@ final readonly class ReadLoadedSkill
     public function __construct(private CommandBus $commands, private CurrentActor $current) {}
 
     /**
-     * Reads the skill for the agent; nothing for a call that was refused, one of a subagent, or a skill of the project.
+     * Reads the skill for the agent; nothing for a call that was refused or a skill of the project.
      */
     public function handle(HookCalled $call): void
     {
-        if ($call->isSubagentTool || $call->decision->is(HookDecision::Deny)) {
+        if ($call->decision->is(HookDecision::Deny)) {
             return;
         }
 

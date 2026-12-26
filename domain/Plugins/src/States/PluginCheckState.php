@@ -162,7 +162,7 @@ final class PluginCheckState extends ActorState
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|OnDelivery|ScheduleAdvisoryCheckCommand>
      */
-    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
         yield from $this->advise();

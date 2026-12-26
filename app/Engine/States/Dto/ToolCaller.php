@@ -15,30 +15,24 @@ use App\Engine\Options\Some;
 final readonly class ToolCaller
 {
     /**
-     * @param  bool  $isObserved  whether the driver of another run works for the agent, so it may miss tools of the journal
-     * @param  bool  $isActorOfRun  whether the run belongs to the agent that uses the tool
      * @param  Option<string>  $runId  none while nothing names the run
      */
-    public function __construct(
-        public bool $isObserved = false,
-        public bool $isActorOfRun = true,
-        public Option $runId = new None(),
-    ) {}
+    public function __construct(public Option $runId = new None()) {}
 
     /**
      * The run the call came from.
      */
     public static function ofCall(HookCall $call): self
     {
-        return new self($call->isSubagentTool(), ! $call->isToolOfAnother(), $call->runId);
+        return new self($call->runId);
     }
 
     /**
      * The run with the id, whose agent uses the tool itself.
      */
-    public static function ofRun(string $runId, bool $isObserved): self
+    public static function ofRun(string $runId): self
     {
-        return new self($isObserved, runId: new Some($runId));
+        return new self(new Some($runId));
     }
 
     /**

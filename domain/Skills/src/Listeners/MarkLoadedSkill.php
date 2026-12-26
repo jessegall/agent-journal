@@ -23,12 +23,11 @@ final readonly class MarkLoadedSkill
     public function __construct(private ChatApi $chat) {}
 
     /**
-     * Writes the line of the skill the call loads; nothing for any other call, one the journal refused or one of a
-     * subagent.
+     * Writes the line of the skill the call loads; nothing for any other call or one the journal refused.
      */
     public function handle(HookCalled $call): void
     {
-        $isLoaded = ! $call->isSubagentTool && $call->decision->isNot(HookDecision::Deny) && ! $call->wasStopped;
+        $isLoaded = $call->decision->isNot(HookDecision::Deny) && ! $call->wasStopped;
 
         foreach ($call->loadedSkill->filter(static fn (): bool => $isLoaded) as $name) {
             $this->chat->mark(

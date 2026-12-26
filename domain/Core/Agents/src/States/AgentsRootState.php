@@ -161,7 +161,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      * @param  HookCall  $call
      * @return list<UpdateAgentCommand|RecordUsedChoiceCommand|OnDelivery>
      */
-    #[Hook(HookType::ToolRequested, includesSubagents: false)]
+    #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): array
     {
         $write = new OnDelivery(
@@ -191,7 +191,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      * @param  HookCall  $call
      * @return list<UpdateAgentCommand|RecordUsedChoiceCommand>
      */
-    #[Hook(HookType::SessionEnded, includesSubagents: false)]
+    #[Hook(HookType::SessionEnded)]
     public function onSessionEnded(HookCall $call): array
     {
         return $this->settingsChangeOf($call);
@@ -205,7 +205,7 @@ final class AgentsRootState extends ActorState implements ToolRuleSource
      * @param  HookCall  $call
      * @return list<RecordAgentBranchCommand|StartWithHook>
      */
-    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): array
     {
         $this->shownTexts->dropReplaced($call);

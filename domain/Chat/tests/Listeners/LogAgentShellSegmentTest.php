@@ -133,15 +133,6 @@ final class LogAgentShellSegmentTest extends EngineTestCase
             && count($shown->broadcastWith()['activities']) === 1);
     }
 
-    public function test_a_command_of_a_native_subagent_does_not_show_as_one_of_the_agent(): void
-    {
-        $runId = $this->startChatRun($this->agent, $this->chatId);
-
-        $this->startCommand($runId, 'npm ci', isOfSubagent: true);
-
-        $this->assertSame([], $this->recentOf($runId));
-    }
-
     public function test_a_segment_of_no_known_call_reaches_nobody(): void
     {
         Event::fake([ChatAgentActivityShown::class]);
@@ -168,11 +159,11 @@ final class LogAgentShellSegmentTest extends EngineTestCase
     /**
      * Runs the command through the run's shell tool and starts its one segment.
      */
-    private function startCommand(string $runId, string $command, bool $isOfSubagent = false): void
+    private function startCommand(string $runId, string $command): void
     {
         $call = new HookCall(
             'PreToolUse',
-            $isOfSubagent ? ['agent_id' => 'a63b'] : [],
+            [],
             ToolType::Shell,
             toolName: new Some('Bash'),
             shellCall: new Some(ShellCall::requested('toolu_1', $command)),
@@ -191,7 +182,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
                 $this->agent->actorId(),
                 $request->id,
                 $segments,
-                $isOfSubagent,
+                isOfSubagent: false,
             ),
         );
 

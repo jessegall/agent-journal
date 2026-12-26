@@ -61,14 +61,6 @@ final class ReadLoadedSkillTest extends EngineTestCase
         $this->assertSame([[$skill->id, $this->agent->actorId()]], $this->reads);
     }
 
-    public function test_a_skill_a_subagent_loads_counts_not_for_its_parent(): void
-    {
-        $this->skill();
-        $this->receive('Skill', ['skill' => 'releases'], ['agent_id' => 'child']);
-
-        $this->assertSame([], $this->reads);
-    }
-
     /**
      * Records a tool request as Claude sends it, for a run in the chat.
      *

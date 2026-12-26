@@ -55,13 +55,6 @@ final class MarkLoadedSkillTest extends EngineTestCase
         $this->assertTrue($mark->is_inline);
     }
 
-    public function test_a_skill_of_a_subagent_stays_out_of_the_chat(): void
-    {
-        $this->receive('Skill', ['skill' => self::SKILL], ['agent_id' => 'child']);
-
-        $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $this->chatId]);
-    }
-
     public function test_any_other_tool_writes_no_skill(): void
     {
         $this->receive('Read', ['file_path' => '/projects/current/notes.md']);

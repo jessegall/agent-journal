@@ -136,7 +136,7 @@ final class WaitingState extends ActorState implements ToolRuleSource
      * @param  HookCall  $call
      * @return list<never>
      */
-    #[Hook(HookType::ToolRequested, includesSubagents: false)]
+    #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): array
     {
         return $this->goOn();
@@ -149,7 +149,7 @@ final class WaitingState extends ActorState implements ToolRuleSource
      * @param  HookCall  $call
      * @return list<never>
      */
-    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): array
     {
         if ($call->toolName->filter(self::beginsWait(...))->isDefined()) {

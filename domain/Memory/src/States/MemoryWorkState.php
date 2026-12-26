@@ -45,7 +45,7 @@ final class MemoryWorkState extends ActorState implements RemindsAtStop
      * @param  HookCall  $call
      * @return list<never>
      */
-    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): array
     {
         $this->toolUses++;

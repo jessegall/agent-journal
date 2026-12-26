@@ -85,7 +85,7 @@ final class PublishedTextState extends ActorState implements ToolTextSource
     #[Override]
     public function toolRules(ToolCaller $caller): Generator
     {
-        if ($caller->isObserved || ! $this->runsOutsideContainer()) {
+        if (! $this->runsOutsideContainer()) {
             return;
         }
 
@@ -148,7 +148,7 @@ final class PublishedTextState extends ActorState implements ToolTextSource
      * @param  HookCall  $call
      * @return list<never>
      */
-    #[Hook(HookType::ToolRequested, includesSubagents: false)]
+    #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): array
     {
         if (! $this->runsOutsideContainer()) {

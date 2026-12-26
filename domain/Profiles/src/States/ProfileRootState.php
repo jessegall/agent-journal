@@ -59,8 +59,8 @@ final class ProfileRootState extends ActorState implements ToolRuleSource
     // ----------[ Hooks ]----------
 
     /**
-     * Starts the checks of a file an edit tool changed, before the scan of the folder records it. Those of a native
-     * subagent are held against the agent it works for, whose stop can wait for them.
+     * Starts the checks of a file an edit tool changed, before the scan of the folder records it. An agent whose stop
+     * cannot wait for them leaves them to the one that is responsible for its changes.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ActorState>
@@ -68,7 +68,7 @@ final class ProfileRootState extends ActorState implements ToolRuleSource
     #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
-        if ($call->targetFiles !== [] && ! $call->isOfOwnRun) {
+        if ($call->targetFiles !== [] && $call->canHoldStop) {
             yield $this->validateChanges();
         }
     }
@@ -76,7 +76,7 @@ final class ProfileRootState extends ActorState implements ToolRuleSource
     // ----------[ Events ]----------
 
     /**
-     * Starts the checks of the files the agent or a native subagent of it changed, with whatever tool.
+     * Starts the checks of the files the agent is responsible for, with whatever tool they were changed.
      *
      * @param  FileChangesRecorded  $event
      * @return Generator<mixed, ActorState>

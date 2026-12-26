@@ -86,7 +86,7 @@ final class NextTaskState extends ActorState implements RemindsAtStop
      * @param  HookCall  $call
      * @return Generator<mixed, AtomicCommandBatch>
      */
-    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
         // A journal command, such as weighing memories or writing a log, is no work that lets the agent stop.

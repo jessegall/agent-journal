@@ -9,7 +9,6 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Reflection\Reflector;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
@@ -28,15 +27,13 @@ use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Events\TaskUpdated;
-use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
 use Domain\Tasks\Models\Task;
 use Generator;
-use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 /**
- * Counts the edits an agent and its driver's subagents make without a log line: it reminds them after enough of them, and
- * holds their edits when they go on without one. It leaves once each count is back at nothing.
+ * Counts the edits an agent makes without a log line: it reminds the agent after enough of them, and holds its edits when
+ * it goes on without one. It leaves once the count is back at nothing.
  */
 #[State(AgentActorType::class, 'tasks.log', uniqueBy: new Some([]))]
 final class LogReminderState extends ActorState implements ToolRuleSource
@@ -51,13 +48,6 @@ final class LogReminderState extends ActorState implements ToolRuleSource
      */
     public int $edits = 0;
 
-    /**
-     * The edits each subagent the agent's driver runs made since its last log line, by the driver's id of it.
-     *
-     * @var array<string, int>
-     */
-    public array $subagentEdits = [];
-
     public function __construct(
         private readonly Settings $settings,
         private readonly WorkingProjectReader $projects,
@@ -70,7 +60,7 @@ final class LogReminderState extends ActorState implements ToolRuleSource
     #[Override]
     public function isFinished(): bool
     {
-        return $this->edits === 0 && $this->subagentEdits === [];
+        return $this->edits === 0;
     }
 
     /**
@@ -82,19 +72,17 @@ final class LogReminderState extends ActorState implements ToolRuleSource
     #[Override]
     public function toolRules(ToolCaller $caller): array
     {
-        $edits = ! $caller->isObserved ? $this->edits : max([0, ...array_values($this->subagentEdits)]);
-
-        if ($edits < $this->editsBeforeLog() + self::EDITS_AFTER_ASKING) {
+        if ($this->edits < $this->editsBeforeLog() + self::EDITS_AFTER_ASKING) {
             return [];
         }
 
-        return [...$this->refusalFor($caller)->map(ToolRuleData::deny(ToolConditionData::ofTypes(ToolType::Write), ?))];
+        return [...$this->refusal()->map(ToolRuleData::deny(ToolConditionData::ofTypes(ToolType::Write), ?))];
     }
 
     // ----------[ Hooks ]----------
 
     /**
-     * Counts an edit, and reminds the agent or the subagent of a log line after enough of them.
+     * Counts an edit, and reminds the agent of a log line after enough of them.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine>
@@ -102,12 +90,6 @@ final class LogReminderState extends ActorState implements ToolRuleSource
     #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
-        foreach ($call->subagentId() as $subagentId) {
-            yield from $this->countSubagentEdit($call, $subagentId);
-
-            return;
-        }
-
         if ($call->toolType->is(ToolType::Write)) {
             $this->edits++;
 
@@ -162,49 +144,13 @@ final class LogReminderState extends ActorState implements ToolRuleSource
     /**
      * Why the edits are held; none while the agent has no task to write a log line on.
      *
-     * @param  ToolCaller  $caller
      * @return Option<string>
      */
-    private function refusalFor(ToolCaller $caller): Option
+    private function refusal(): Option
     {
-        if ($caller->isObserved) {
-            return new Some(__('tasks.prompts.subagent_log_before_edit'));
-        }
-
         return $this->taskInHand()->map(static fn (Task $task): string => __('tasks.prompts.log_before_edit', [
             'task' => $task->nameForAgents(),
         ]));
-    }
-
-    /**
-     * Counts an edit of the subagent and reminds it of a log line after enough of them; its log line starts the count
-     * again.
-     *
-     * @param  HookCall  $call
-     * @param  string  $subagentId
-     * @return Generator<mixed, ContextLine>
-     */
-    private function countSubagentEdit(HookCall $call, string $subagentId): Generator
-    {
-        foreach ($call->toolName as $toolName) {
-            if (str_ends_with($toolName, Reflector::of(CreateTaskLogTool::class)->attribute(Name::class)->value)) {
-                unset($this->subagentEdits[$subagentId]);
-
-                return;
-            }
-        }
-
-        if ($call->toolType->isNot(ToolType::Write)) {
-            return;
-        }
-
-        $this->subagentEdits[$subagentId] ??= 0;
-
-        $edits = ++$this->subagentEdits[$subagentId];
-
-        if ($edits === $this->editsBeforeLog()) {
-            yield new ContextLine(__('tasks.prompts.subagent_log_now', ['count' => $edits]));
-        }
     }
 
     /**
@@ -233,8 +179,8 @@ final class LogReminderState extends ActorState implements ToolRuleSource
     }
 
     /**
-     * The task the agent logs on: the one it started, or for a subagent the first it was given that is not
-     * of another project.
+     * The task the agent logs on: the one it started, or for an agent with a parent the first it was given that is not of
+     * another project.
      *
      * @return Option<Task>
      */

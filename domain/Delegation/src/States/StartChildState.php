@@ -119,7 +119,7 @@ final class StartChildState extends ActorState implements ToolRuleSource
      * @param  HookCall  $call
      * @return Generator<int, ResumeChildStart>
      */
-    #[Hook(HookType::ToolRequested, includesSubagents: false)]
+    #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): Generator
     {
         yield from $this->startChild($call);
@@ -131,7 +131,7 @@ final class StartChildState extends ActorState implements ToolRuleSource
      * @param  HookCall  $call
      * @return Generator<int, ResumeChildStart>
      */
-    #[Hook(HookType::StopRequested, includesSubagents: false)]
+    #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
         yield from $this->startChild($call);

@@ -121,7 +121,7 @@ final readonly class HookCall
      * @param  bool  $isMovedToBackground  whether the driver moved the shell command to the background
      * @param  list<BackgroundEnd>  $backgroundEnds  the ends of background commands the driver reported
      * @param  list<string>  $refusedCallIds  the driver's ids of earlier calls that never ran, as they were refused
-     * @param  bool  $isOfOwnRun  whether the run belongs to the subagent the call is about
+     * @param  bool  $canHoldStop  whether the journal can keep the agent of the run at work when it wants to stop
      * @param  list<string>  $loadedTools  the journal's tools the call loaded or used, by the journal's own names
      * @param  Option<string>  $toolName  the tool the call is about; none for a call about no tool
      * @param  Option<ShellCall>  $shellCall
@@ -143,7 +143,7 @@ final readonly class HookCall
         public bool $isMovedToBackground = false,
         public array $backgroundEnds = [],
         public array $refusedCallIds = [],
-        public bool $isOfOwnRun = false,
+        public bool $canHoldStop = true,
         public array $loadedTools = [],
         public Option $toolName = new None(),
         public Option $shellCall = new None(),
@@ -177,13 +177,13 @@ final readonly class HookCall
     }
 
     /**
-     * The call as one that came from the driver run, which may be that of the subagent the call is about.
+     * The call as one that came from the driver run.
      */
-    public function fromRun(string $runId, bool $isOfOwnRun = false): self
+    public function fromRun(string $runId, bool $canHoldStop = true): self
     {
         return clone ($this, [
             'runId' => new Some($runId),
-            'isOfOwnRun' => $isOfOwnRun,
+            'canHoldStop' => $canHoldStop,
         ]);
     }
 
@@ -278,14 +278,6 @@ final readonly class HookCall
     public function isWork(): bool
     {
         return $this->toolType->isNot(ToolType::Journal) && ! $this->isToolSearch;
-    }
-
-    /**
-     * Whether a subagent without a run of its own used the tool.
-     */
-    public function isToolOfAnother(): bool
-    {
-        return $this->isSubagentTool() && ! $this->isOfOwnRun;
     }
 
     /**

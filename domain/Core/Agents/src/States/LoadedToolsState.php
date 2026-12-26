@@ -77,7 +77,7 @@ final class LoadedToolsState extends ActorState
      * @param  HookCall  $call
      * @return list<never>
      */
-    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): array
     {
         $loaded = array_diff_key(array_flip($call->loadedTools), $this->versions);

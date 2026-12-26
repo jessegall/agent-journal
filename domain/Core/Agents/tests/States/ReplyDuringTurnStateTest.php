@@ -193,36 +193,6 @@ final class ReplyDuringTurnStateTest extends EngineTestCase
         $this->assertSame(1, $this->owedCountOf($this->agent));
     }
 
-    public function test_a_subagent_of_the_agent_gets_no_message_and_is_not_counted_or_held(): void
-    {
-        $this->startTurn();
-
-        $messageId = $this->write();
-        $subagent = ['agent_id' => 'a63b'];
-
-        $toSubagent = $this->listen(HookType::ToolFinished, ToolType::Shell, $subagent);
-        $toAgent = $this->listen(HookType::ToolFinished, ToolType::Shell);
-
-        foreach (range(1, $this->limit() + 1) as $use) {
-            $ofSubagent = $this->listen(HookType::ToolRequested, ToolType::Shell, $subagent);
-
-            $this->assertNotSame(
-                HookDecision::Deny,
-                $ofSubagent->decision,
-                "Tool use {$use} of the subagent was refused.",
-            );
-        }
-
-        $this->assertStringNotContainsString($messageId, $toSubagent->context->getOrElse(''));
-        $this->assertStringContainsString($messageId, $toAgent->context->getOrElse(''));
-        $this->assertNotContains(HookDecision::Deny, $this->decisionsOfToolUses($this->limit()));
-        $this->assertSame(HookDecision::Deny, $this->listen(HookType::ToolRequested, ToolType::Shell)->decision);
-        $this->assertNotSame(
-            HookDecision::Deny,
-            $this->listen(HookType::ToolRequested, ToolType::Shell, $subagent)->decision,
-        );
-    }
-
     public function test_the_agent_stops_only_after_it_answered(): void
     {
         $this->startTurn();

@@ -60,10 +60,6 @@ final class ReadOverviewState extends ActorState implements ToolRuleSource
     #[Override]
     public function toolRules(ToolCaller $caller): array
     {
-        if ($caller->isObserved) {
-            return [];
-        }
-
         $changing = ToolConditionData::ofTypes(...ToolType::countedTypes());
 
         return [ToolRuleData::deny($changing, $this->overviewLines->refusalFor($this->actorId))];
@@ -77,7 +73,7 @@ final class ReadOverviewState extends ActorState implements ToolRuleSource
      * @param  HookCall  $call
      * @return list<never>
      */
-    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): array
     {
         $this->isRead = ! $call->isFailedTool && $call->toolName->filter(self::showsOverview(...))->isDefined();

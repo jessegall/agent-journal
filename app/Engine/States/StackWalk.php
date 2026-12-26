@@ -28,7 +28,7 @@ final class StackWalk
     /**
      * The hook method of each receiver class per hook type, found once per worker; empty for a class that answers none.
      *
-     * @var array<class-string, array<string, array{}|array{method: string, includesSubagents: bool}>>
+     * @var array<class-string, array<string, Option<string>>>
      */
     private static array $hookMethods = [];
 
@@ -148,7 +148,7 @@ final class StackWalk
         }
 
         $reflector = Reflector::of($receiver);
-        $method = self::methodFor($reflector, $handler, $input)->filter($reflector->hasPublicInstanceMethod(...));
+        $method = self::methodFor($reflector, $handler)->filter($reflector->hasPublicInstanceMethod(...));
 
         foreach ($method as $name) {
             $this->addYields($result, $receiver, $receiver->{$name}($input));
@@ -214,61 +214,46 @@ final class StackWalk
      *
      * @param  Reflector<object>  $reflector
      * @param  string|HookType  $handler
-     * @param  object  $input
      * @return Option<string>
      */
-    private static function methodFor(Reflector $reflector, string|HookType $handler, object $input): Option
+    private static function methodFor(Reflector $reflector, string|HookType $handler): Option
     {
         if ($handler instanceof HookType) {
-            $isSubagentTool = $input instanceof HookCall && $input->isSubagentTool();
-
-            return self::hookMethodOf($reflector, $handler, $isSubagentTool);
+            return self::hookMethodOf($reflector, $handler);
         }
 
         return new Some($handler);
     }
 
     /**
-     * The name of the receiver's method marked as answering the hook type; none when it answers none, or leaves out the
-     * tools of subagents and the call is about one.
+     * The name of the receiver's method marked as answering the hook type; none when it answers none.
      *
      * @param  Reflector<object>  $reflector
      * @param  HookType  $type
-     * @param  bool  $isSubagentTool
      * @return Option<string>
      */
-    private static function hookMethodOf(Reflector $reflector, HookType $type, bool $isSubagentTool): Option
+    private static function hookMethodOf(Reflector $reflector, HookType $type): Option
     {
-        $found = self::$hookMethods[$reflector->name()][$type->value] ??= self::findHookMethod($reflector, $type);
-
-        if ($found === [] || ($isSubagentTool && ! $found['includesSubagents'])) {
-            return None::create();
-        }
-
-        return new Some($found['method']);
+        return self::$hookMethods[$reflector->name()][$type->value] ??= self::findHookMethod($reflector, $type);
     }
 
     /**
-     * The receiver's method marked for the hook type, with whether it reaches the tools of subagents; empty when none
-     * is.
+     * The receiver's method marked for the hook type, looked up among all of its methods.
      *
      * @param  Reflector<object>  $reflector
      * @param  HookType  $type
-     * @return array{}|array{method: string, includesSubagents: bool}
+     * @return Option<string>
      */
-    private static function findHookMethod(Reflector $reflector, HookType $type): array
+    private static function findHookMethod(Reflector $reflector, HookType $type): Option
     {
         foreach ($reflector->methods() as $method) {
             foreach ($method->findAttribute(Hook::class) as $hook) {
                 if ($hook->type === $type) {
-                    return [
-                        'method' => $method->name(),
-                        'includesSubagents' => $hook->includesSubagents,
-                    ];
+                    return new Some($method->name());
                 }
             }
         }
 
-        return [];
+        return new None();
     }
 }

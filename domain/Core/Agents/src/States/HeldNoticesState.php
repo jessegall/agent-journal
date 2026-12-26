@@ -104,7 +104,7 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     }
 
     /**
-     * Gives the agent its held notices with its next tool; one that works in the run of another gets none.
+     * Gives the agent its held notices with its next tool.
      *
      * @param  ToolCaller  $caller
      * @return Generator<mixed, ToolRuleData>
@@ -112,10 +112,6 @@ final class HeldNoticesState extends ActorState implements ToolTextSource
     #[Override]
     public function toolRules(ToolCaller $caller): Generator
     {
-        if (! $caller->isActorOfRun) {
-            return;
-        }
-
         foreach ($this->sharedNotices() as $source => $notice) {
             yield ToolRuleData::text(self::keyOf($source, $notice), $notice->text);
         }

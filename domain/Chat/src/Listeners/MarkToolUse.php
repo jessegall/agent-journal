@@ -47,14 +47,12 @@ final readonly class MarkToolUse
 
     /**
      * Writes one line for a tool an agent requests to use in a chat, in the words of its domain, or Request refused
-     * when the journal refused it. Nothing for a stopped run, a shell call, a tool of a subagent, or a tool that shows
-     * in another place or at another moment.
+     * when the journal refused it. Nothing for a stopped run, a shell call, or a tool that shows in another place or at
+     * another moment.
      */
     public function handle(HookCalled $call): void
     {
-        $isStopped = $call->wasStopped || $call->decision->is(HookDecision::Stop);
-
-        if ($isStopped || $call->isSubagentTool) {
+        if ($call->wasStopped || $call->decision->is(HookDecision::Stop)) {
             return;
         }
 

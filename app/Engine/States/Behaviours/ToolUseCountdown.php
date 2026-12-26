@@ -36,7 +36,7 @@ final class ToolUseCountdown extends Behaviour implements ToolRuleSource
     #[Override]
     public function toolRules(ToolCaller $caller): array
     {
-        if ($caller->isObserved || ! $this->isSpent()) {
+        if (! $this->isSpent()) {
             return [];
         }
 
@@ -49,7 +49,7 @@ final class ToolUseCountdown extends Behaviour implements ToolRuleSource
      * @param  HookCall  $call
      * @return list<never>
      */
-    #[Hook(HookType::ToolRequested, includesSubagents: false)]
+    #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): array
     {
         if (! $this->isAllowedWithoutCounting($call) && $this->hasToolUsesLeft()) {

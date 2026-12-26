@@ -116,7 +116,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine>
      */
-    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
         if (! $this->isCounting()) {

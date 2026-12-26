@@ -133,7 +133,7 @@ abstract class OwedReplyState extends ActorState implements ReplyOwingState
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine>
      */
-    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
         $this->isAtPrompt = false;

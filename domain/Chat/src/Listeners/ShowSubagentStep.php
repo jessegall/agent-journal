@@ -50,7 +50,7 @@ final readonly class ShowSubagentStep implements NewestDisplay
     #[Override]
     public static function shownBy(object $event): Option
     {
-        if (! $event instanceof HookCalled || $event->isSubagentTool) {
+        if (! $event instanceof HookCalled) {
             return new None();
         }
 

@@ -181,21 +181,6 @@ final class LogAgentToolCallTest extends EngineTestCase
         );
     }
 
-    public function test_a_tool_of_a_subagent_shows_nothing_in_the_chat_of_its_agent(): void
-    {
-        $runId = $this->startChatRun($this->agent, $this->chatId);
-
-        $this->dispatch(new RecordHookCallCommand($runId, new HookCall(
-            'PreToolUse',
-            ['tool_use_id' => 'toolu_1', 'agent_id' => 'a63b'],
-            ToolType::Read,
-            toolName: new Some('Read'),
-        ), HookResponse::neutral()));
-
-        $this->assertSame([], $this->recentOf($runId, $this->chatId));
-        $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $this->chatId]);
-    }
-
     public function test_a_new_run_starts_with_nothing_shown(): void
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);

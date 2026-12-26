@@ -17,7 +17,7 @@ final class ToolCardBuilderTest extends TestDomainTestCase
 {
     public function test_a_state_that_answers_tools_without_saying_so_beforehand_has_to_see_every_call(): void
     {
-        $card = $this->app->make(ToolCardBuilder::class)->cardOf([new BoxValidationState()], ToolCaller::ofRun('run-1', isObserved: false));
+        $card = $this->app->make(ToolCardBuilder::class)->cardOf([new BoxValidationState()], ToolCaller::ofRun('run-1'));
 
         $this->assertTrue($card->responseTo(new HookCall('PreToolUse', [], ToolType::Read))->isEmpty());
     }
@@ -28,6 +28,6 @@ final class ToolCardBuilderTest extends TestDomainTestCase
 
         $state->isDone = true;
 
-        $this->assertSame([], $this->app->make(ToolCardBuilder::class)->cardOf([$state], ToolCaller::ofRun('run-1', isObserved: false))->frames);
+        $this->assertSame([], $this->app->make(ToolCardBuilder::class)->cardOf([$state], ToolCaller::ofRun('run-1'))->frames);
     }
 }

@@ -96,7 +96,7 @@ final class SubagentResultState extends ActorState implements ToolTextSource
     #[Override]
     public function toolRules(ToolCaller $caller): Generator
     {
-        if ($caller->isObserved || ! $this->isTurnOfSubject()) {
+        if (! $this->isTurnOfSubject()) {
             return;
         }
 
@@ -144,7 +144,7 @@ final class SubagentResultState extends ActorState implements ToolTextSource
      * @param  HookCall  $call
      * @return list<never>
      */
-    #[Hook(HookType::ToolRequested, includesSubagents: false)]
+    #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): array
     {
         if ($this->isTurnOfSubject()) {

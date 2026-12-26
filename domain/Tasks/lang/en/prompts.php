@@ -25,11 +25,9 @@ return [
 
     // ----------[ Subagent Log Before Edit ]----------
 
-    'subagent_log_before_edit' => 'Log where your task stands with task_logs_create; then this edit goes through.',
 
     // ----------[ Subagent Log Now ]----------
 
-    'subagent_log_now' => 'You made :count edits without a log: write where your task stands with task_logs_create.',
 
     // ----------[ Log Now ]----------
 

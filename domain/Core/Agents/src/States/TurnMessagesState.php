@@ -31,7 +31,7 @@ final class TurnMessagesState extends NewMessagesState
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|OnDelivery>
      */
-    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
         $messageIds = $this->pendingIds();
